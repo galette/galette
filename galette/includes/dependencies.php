@@ -40,11 +40,15 @@ use Galette\Entity\FieldsConfig;
 use Galette\Entity\ListsConfig;
 use Galette\Events\ContribListener;
 use Galette\Events\MemberListener;
+use Galette\Events\WebhookListener;
 use Galette\Interfaces\PermissionResolverInterface;
 use Galette\Middleware\Csrf;
 use Galette\Navigation\ReleaseNotices;
+use Galette\Repository\Webhooks;
 use Galette\Twig\ViewFactory;
 use Galette\Util\Release;
+use Galette\Webhooks\DeliveryQueue;
+use Galette\Webhooks\Payload\PayloadBuilder;
 use League\Event\EventDispatcher;
 use Psr\Clock\ClockInterface;
 use Psr\Container\ContainerInterface;
@@ -142,7 +146,14 @@ return [
     // -------------------------------------------------------------------------
     EventDispatcher::class => create()
         ->method('subscribeListenersFrom', get(MemberListener::class))
-        ->method('subscribeListenersFrom', get(ContribListener::class)),
+        ->method('subscribeListenersFrom', get(ContribListener::class))
+        ->method('subscribeListenersFrom', get(WebhookListener::class)),
+    WebhookListener::class => factory(fn(ContainerInterface $c): WebhookListener => new WebhookListener(
+        webhooks: $c->get(Webhooks::class),
+        queue: $c->get(DeliveryQueue::class),
+        //built on first use only: it loads fields configuration
+        payload_builder: fn(): PayloadBuilder => $c->get(PayloadBuilder::class)
+    )),
 
     // -------------------------------------------------------------------------
     // ACLs and CSRF
