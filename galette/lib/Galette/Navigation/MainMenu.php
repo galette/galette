@@ -344,7 +344,7 @@ class MainMenu
             )],
             ['webhook:manage', new MenuEntry(
                 label: _T("Webhooks"),
-                route: new RouteTarget('webhooks', aliases: ['addWebhook', 'editWebhook']),
+                route: new RouteTarget('webhooks', aliases: ['addWebhook', 'editWebhook', 'webhookDeliveries']),
                 title: _T("Notify external services when data changes")
             )],
             ['config:fields', new MenuEntry(
