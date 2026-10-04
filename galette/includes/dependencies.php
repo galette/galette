@@ -48,7 +48,9 @@ use Galette\Repository\Webhooks;
 use Galette\Twig\ViewFactory;
 use Galette\Util\Release;
 use Galette\Webhooks\DeliveryQueue;
+use Galette\Webhooks\Dispatcher;
 use Galette\Webhooks\Payload\PayloadBuilder;
+use Galette\Webhooks\ShutdownDispatcher;
 use League\Event\EventDispatcher;
 use Psr\Clock\ClockInterface;
 use Psr\Container\ContainerInterface;
@@ -152,7 +154,11 @@ return [
         webhooks: $c->get(Webhooks::class),
         queue: $c->get(DeliveryQueue::class),
         //built on first use only: it loads fields configuration
-        payload_builder: fn(): PayloadBuilder => $c->get(PayloadBuilder::class)
+        payload_builder: fn(): PayloadBuilder => $c->get(PayloadBuilder::class),
+        shutdown: new ShutdownDispatcher(
+            preferences: $c->get(Preferences::class),
+            dispatcher: fn(): Dispatcher => $c->get(Dispatcher::class)
+        )
     )),
 
     // -------------------------------------------------------------------------

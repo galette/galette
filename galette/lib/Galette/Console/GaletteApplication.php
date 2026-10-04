@@ -72,7 +72,8 @@ class GaletteApplication extends Application
                 $this->make($container, Command\TwoFactorSuspend::class),
                 $this->make($container, Command\FeatureEnable::class),
                 $this->make($container, Command\FeatureDisable::class),
-                $this->make($container, Command\ProcessMailingQueue::class)
+                $this->make($container, Command\ProcessMailingQueue::class),
+                $this->make($container, Command\ProcessWebhooks::class)
             ]);
         }
         $this->addCommand($this->make($container, Command\CacheClear::class));
