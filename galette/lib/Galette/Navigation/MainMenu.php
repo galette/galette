@@ -342,6 +342,11 @@ class MainMenu
                     ) : _T("Information about available plugins"),
                 badge: $plugins_updates > 0 ? $plugins_updates : null
             )],
+            ['webhook:manage', new MenuEntry(
+                label: _T("Webhooks"),
+                route: new RouteTarget('webhooks', aliases: ['addWebhook', 'editWebhook']),
+                title: _T("Notify external services when data changes")
+            )],
             ['config:fields', new MenuEntry(
                 label: _T("Core lists"),
                 route: new RouteTarget('configureListFields', ['table' => 'adherents']),
