@@ -25,6 +25,8 @@ class PluginInstall extends Install
     private ?string $plugin_id = null;
     /** Namespace of the plugin being installed or updated */
     private ?string $plugin_namespace = null;
+    /** Whether run() has marked the plugin as installed */
+    private bool $marked_installed = false;
 
     /**
      * Main constructor
@@ -72,6 +74,37 @@ class PluginInstall extends Install
         $this->plugin_id = $id;
         $this->plugin_namespace = $plugins->getNamespace($id);
         $plugins->loadModuleL10N($id, $i18n->getLongID());
+        return $this;
+    }
+
+    /**
+     * Prepare installation for a plugin: mode and installed version come from its current state
+     *
+     * A plugin that is not up to date is upgraded from its installed version;
+     * any other one gets a new installation.
+     *
+     * @param Plugins            $plugins Plugins manager
+     * @param string             $id      Plugin ID
+     * @param I18n               $i18n    Current language
+     * @param array<int, string> $errors  Errors array
+     */
+    public function prepareFor(Plugins $plugins, string $id, I18n $i18n, array &$errors = []): self
+    {
+        $this
+            ->setDbType(TYPE_DB, $errors)
+            ->setTablesPrefix(PREFIX_DB)
+            ->setPlugin($plugins, $id, $i18n);
+
+        if ($plugins->isDisabled($id) && $plugins->getDisabledCause($id) === Plugins::DISABLED_NOT_UP2DATE) {
+            $this
+                ->setMode(self::UPDATE)
+                ->setInstalledVersion($plugins->getInstalledDbVersion($id));
+        } else {
+            $this
+                ->setMode(self::INSTALL)
+                ->setInstalledVersion(version: null);
+        }
+
         return $this;
     }
 
@@ -130,6 +163,41 @@ class PluginInstall extends Install
         }
         $this->proceedReport(_T('Default data'), $res);
         return $res === true;
+    }
+
+    /**
+     * Run plugin database scripts, create default data on install,
+     * and mark plugin as installed when scripts succeed
+     *
+     * Plugin is marked as installed even if its default data cannot be created:
+     * its tables are there, it is usable.
+     *
+     * @param Db      $zdb     Database instance
+     * @param Plugins $plugins Plugins manager
+     * @param string  $id      Plugin ID
+     *
+     * @return bool false if scripts, or default data creation, have failed
+     */
+    public function run(Db $zdb, Plugins $plugins, string $id): bool
+    {
+        $module = $plugins->getModule($id);
+        if (!$this->executeScripts($zdb, $module['root'])) {
+            return false;
+        }
+        $done = $this->initPlugin($plugins, $zdb);
+        $this->setPluginInstalled($zdb, $plugins, $id);
+        $this->marked_installed = true;
+        return $done;
+    }
+
+    /**
+     * Whether run() has marked the plugin as installed
+     *
+     * It is, even if run() failed to create plugin default data.
+     */
+    public function isPluginMarkedInstalled(): bool
+    {
+        return $this->marked_installed;
     }
 
     /**
