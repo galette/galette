@@ -18,6 +18,7 @@ use Galette\Core\Db;
 use Galette\Core\Galette;
 use Galette\Core\History;
 use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
 use Galette\Core\MailingHistory;
 use Galette\Core\Plugins;
 use Galette\Core\Plugins\FixturesContext;
@@ -76,6 +77,8 @@ class SeedFixtures extends AbstractCommand
     protected Plugins $plugins;
     #[Inject]
     protected Permissions $permissions;
+    #[Inject]
+    protected ObjectFactory $factory;
     /** @var array<string,mixed> */
     #[Inject('members_fields')]
     protected array $members_fields;
@@ -960,7 +963,7 @@ class SeedFixtures extends AbstractCommand
         $created_groups = [];
 
         foreach ($this->getGroupDefinitions() as $group_def) {
-            $group = new Group();
+            $group = $this->factory->make(Group::class);
             $group->setLogin($this->login);
             $group->setName($group_def['name']);
 

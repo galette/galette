@@ -197,7 +197,7 @@ class MembersController extends GaletteRoutingTestCase
         //reset admin status
         $this->resetAdminStatus($adm_member);
 
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
@@ -779,7 +779,7 @@ class MembersController extends GaletteRoutingTestCase
         );
 
         //filter request on members that do not belong to any group
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Grouped');
         $this->assertTrue($group->store());
         $this->assertTrue($group->setMembers([$member_one, $member_two]));
@@ -962,7 +962,7 @@ class MembersController extends GaletteRoutingTestCase
         //reset admin status
         $this->resetAdminStatus($adm_member);
 
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
@@ -1151,7 +1151,7 @@ class MembersController extends GaletteRoutingTestCase
 
         //groups managers using addMemberChild route must be set as parent, as every other member
         $this->logSuperAdmin();
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
@@ -1302,7 +1302,7 @@ class MembersController extends GaletteRoutingTestCase
         //reset admin status
         $this->resetAdminStatus($adm_member);
 
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
@@ -1466,7 +1466,7 @@ class MembersController extends GaletteRoutingTestCase
         //reset admin status
         $this->resetAdminStatus($adm_member);
 
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
@@ -1542,7 +1542,7 @@ class MembersController extends GaletteRoutingTestCase
         $role = new \Galette\Access\Role();
         $role->setName('Treasurer');
         $this->assertTrue($role->store($this->zdb));
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Treasury');
         $this->assertTrue($group->store());
 
@@ -1637,17 +1637,17 @@ class MembersController extends GaletteRoutingTestCase
         $this->login->logOut();
 
         $this->logSuperAdmin();
-        $other = new \Galette\Entity\Group();
+        $other = $this->container->make(\Galette\Entity\Group::class);
         $other->setName('Also managed by member one');
         $this->assertTrue($other->store());
         $this->assertTrue($other->setManagers([new \Galette\Entity\Adherent($this->zdb, $member_one_id)]));
         $this->assertTrue($group->setMembers([$member_two]));
-        $not_managed = new \Galette\Entity\Group();
+        $not_managed = $this->container->make(\Galette\Entity\Group::class);
         $not_managed->setName('Not managed by member one');
         $this->assertTrue($not_managed->store());
         $this->assertTrue($not_managed->setMembers([$member_two]));
         //member two is not part of this one
-        $unlinked = new \Galette\Entity\Group();
+        $unlinked = $this->container->make(\Galette\Entity\Group::class);
         $unlinked->setName('Unlinked, not managed by member one');
         $this->assertTrue($unlinked->store());
         $this->login->logOut();
@@ -2077,7 +2077,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->assertCount(1, $this->zdb->execute($remove_members));
 
         $this->logSuperAdmin();
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
@@ -2227,7 +2227,7 @@ class MembersController extends GaletteRoutingTestCase
 
         //groups managers using addMemberChild route must be set as parent, as every other member
         $this->logSuperAdmin();
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
@@ -2517,7 +2517,7 @@ class MembersController extends GaletteRoutingTestCase
         $member_one = $this->getMemberOne();
         $member_two = $this->getMemberTwo();
         $this->logSuperAdmin();
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Read from a role');
         $this->assertTrue($group->store());
         $this->assertTrue($group->setMembers([$member_two]));
@@ -2744,7 +2744,7 @@ class MembersController extends GaletteRoutingTestCase
         $mdata['nom_adh'] = 'Group manager changed name';
         $request = $request->withParsedBody($mdata);
 
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
@@ -3037,7 +3037,7 @@ class MembersController extends GaletteRoutingTestCase
         //reset admin status
         $this->resetAdminStatus($adm_member);
 
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
@@ -3060,7 +3060,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->login->logOut();
 
         //sub groups are displayed with their full name, without HTML entities
-        $g2 = new \Galette\Entity\Group();
+        $g2 = $this->container->make(\Galette\Entity\Group::class);
         $g2->setName('Group 2');
         $g2->setParentGroup((int)$g1->getId());
         $this->assertTrue($g2->store());
@@ -3200,7 +3200,7 @@ class MembersController extends GaletteRoutingTestCase
         //reset admin status
         $this->resetAdminStatus($adm_member);
 
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
@@ -3413,7 +3413,7 @@ class MembersController extends GaletteRoutingTestCase
         //reset admin status
         $this->resetAdminStatus($adm_member);
 
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
@@ -3452,7 +3452,7 @@ class MembersController extends GaletteRoutingTestCase
         //try to mass change on an emty group
         $this->revokeFromRole(\Galette\Access\Roles::MANAGER, 'member:mass-edit');
         $this->logSuperAdmin();
-        $g2 = new \Galette\Entity\Group();
+        $g2 = $this->container->make(\Galette\Entity\Group::class);
         $g2->setName('Group 2');
         $this->assertTrue($g2->store());
         $filters->selected = [$member_one->id, $member_two->id, $member_three->id];
@@ -3489,10 +3489,10 @@ class MembersController extends GaletteRoutingTestCase
         $this->expectFlashData(['success_detected' => ['3 members has been changed successfully!']]);
 
         //load groups again, members are cached on the instances above
-        $reloaded_g2 = new \Galette\Entity\Group($g2->getId());
+        $reloaded_g2 = $this->container->make(\Galette\Entity\Group::class, ['args' => $g2->getId()]);
         $this->assertCount(0, $reloaded_g2->getMembers());
         //members are still in their other groups
-        $reloaded_g1 = new \Galette\Entity\Group($g1->getId());
+        $reloaded_g1 = $this->container->make(\Galette\Entity\Group::class, ['args' => $g1->getId()]);
         $this->assertCount(2, $reloaded_g1->getMembers());
 
         //no group selected in the lists, nothing to do
@@ -3662,7 +3662,7 @@ class MembersController extends GaletteRoutingTestCase
         //reset admin status
         $this->resetAdminStatus($adm_member);
 
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
@@ -3813,7 +3813,7 @@ class MembersController extends GaletteRoutingTestCase
         //reset admin status
         $this->resetAdminStatus($adm_member);
 
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
@@ -4193,7 +4193,7 @@ class MembersController extends GaletteRoutingTestCase
         $member_two = $this->getMemberTwo();
 
         $this->logSuperAdmin();
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Removal group');
         $this->assertTrue($group->store());
         $this->assertTrue($group->setMembers([$member_two]));

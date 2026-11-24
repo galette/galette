@@ -29,11 +29,7 @@ trait AccessControlled
      */
     protected function isGranted(string $permission, Login $login): bool
     {
-        global $container;
-
-        /** @var AccessControl $access */
-        $access = $container->get(AccessControl::class);
-        return $access->can($permission, $this, $login);
+        return $this->getAccessControl()->can($permission, $this, $login);
     }
 
     /**
@@ -48,11 +44,22 @@ trait AccessControlled
      */
     protected function getGroupScope(string|array $permission, Login $login): ?array
     {
+        return $this->getAccessControl()->getGroupScope($permission, $login);
+    }
+
+    /**
+     * Get access control service
+     *
+     * Classes that receive it from their constructor override this method.
+     */
+    protected function getAccessControl(): AccessControl
+    {
+        //transitional, until every class using this trait gets the service injected
         global $container;
 
         /** @var AccessControl $access */
         $access = $container->get(AccessControl::class);
-        return $access->getGroupScope($permission, $login);
+        return $access;
     }
 
     /**

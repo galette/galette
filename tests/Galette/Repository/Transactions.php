@@ -259,13 +259,13 @@ class Transactions extends GaletteTestCase
         $this->assertSame(3, $transactions->getCount());
 
         //second member manages two groups, first member is part of both of them
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
         $this->assertTrue($g1->setMembers([$member_one, $member_two]));
 
-        $g2 = new \Galette\Entity\Group();
+        $g2 = $this->container->make(\Galette\Entity\Group::class);
         $g2->setName('Group 2');
         $this->assertTrue($g2->store());
         $this->assertTrue($g2->setManagers([$member_two]));

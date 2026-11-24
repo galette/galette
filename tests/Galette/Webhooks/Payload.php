@@ -240,10 +240,10 @@ class Payload extends GaletteTestCase
         global $zdb;
         $zdb = $this->zdb;
 
-        $parent = new \Galette\Entity\Group();
+        $parent = $this->container->make(\Galette\Entity\Group::class);
         $parent->setName('Payload parent');
         $this->assertTrue($parent->store());
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Payload child');
         $group->setParentGroup($parent->getId());
         $this->assertTrue($group->store());

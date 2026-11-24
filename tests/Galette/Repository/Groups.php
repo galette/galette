@@ -79,20 +79,20 @@ class Groups extends GaletteTestCase
     #[DataProvider('groupsProvider')]
     public function testCreateGroups(string $parent_name, array $children): void
     {
-        $parent_group = new \Galette\Entity\Group();
+        $parent_group = $this->container->make(\Galette\Entity\Group::class);
         $parent_group->setName($parent_name);
         $this->assertTrue($parent_group->store());
         $parent_id = $parent_group->getId();
 
         foreach ($children as $child => $firstchildren) {
-            $first_child_group = new \Galette\Entity\Group();
+            $first_child_group = $this->container->make(\Galette\Entity\Group::class);
             $first_child_group->setName($child);
             $first_child_group->setParentGroup($parent_id);
             $this->assertTrue($first_child_group->store());
             $first_child_id = $first_child_group->getId();
 
             foreach ($firstchildren as $firstchild => $secondchildren) {
-                $second_child_group = new \Galette\Entity\Group();
+                $second_child_group = $this->container->make(\Galette\Entity\Group::class);
                 $firstname = is_array($secondchildren) ? $firstchild : $secondchildren;
                 $second_child_group->setName($firstname);
                 $second_child_group->setParentGroup($first_child_id);
@@ -100,7 +100,7 @@ class Groups extends GaletteTestCase
                 $second_child_id = $second_child_group->getId();
                 if (is_array($secondchildren)) {
                     foreach ($secondchildren as $secondchild) {
-                        $third_child_group = new \Galette\Entity\Group();
+                        $third_child_group = $this->container->make(\Galette\Entity\Group::class);
                         $third_child_group->setName($secondchild);
                         $third_child_group->setParentGroup($second_child_id);
                         $this->assertTrue($third_child_group->store());
@@ -146,7 +146,7 @@ class Groups extends GaletteTestCase
             $this->testCreateGroups($group['parent_name'], $group['children']);
         }
 
-        $groups = new \Galette\Repository\Groups($this->zdb, $this->login);
+        $groups = $this->container->make(\Galette\Repository\Groups::class);
 
         $parents_list = $groups->getList(full: false);
         $this->assertCount(3, $parents_list);
@@ -164,12 +164,12 @@ class Groups extends GaletteTestCase
 
         //set manager on one group, impersonate him, and check it gets only one group
         $this->getMemberOne();
-        $group = new \Galette\Entity\Group((int)$europe);
+        $group = $this->container->make(\Galette\Entity\Group::class, ['args' => (int)$europe]);
         $this->assertTrue($group->setManagers([$this->adh]));
 
         $this->login->impersonate($this->adh->id);
 
-        $groups = new \Galette\Repository\Groups($this->zdb, $this->login);
+        $groups = $this->container->make(\Galette\Repository\Groups::class);
         $parents_list = $groups->getList();
         $this->assertCount(1, $parents_list);
     }
@@ -184,7 +184,7 @@ class Groups extends GaletteTestCase
             $this->testCreateGroups($group['parent_name'], $group['children']);
         }
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setLogin($this->login);
         $unique_name = 'One group to rule them all';
         $group->setName($unique_name);
@@ -219,6 +219,21 @@ class Groups extends GaletteTestCase
     }
 
     /**
+     * Test group existence check
+     */
+    public function testExists(): void
+    {
+        $this->testGetList();
+
+        $select = $this->zdb->select(\Galette\Entity\Group::TABLE);
+        $select->where(['group_name' => 'Europe']);
+        $europe = (int)$this->zdb->execute($select)->current()->{\Galette\Entity\Group::PK};
+
+        $this->assertTrue(\Galette\Repository\Groups::exists($this->zdb, $europe));
+        $this->assertFalse(\Galette\Repository\Groups::exists($this->zdb, $europe + 1000));
+    }
+
+    /**
      * Test groups names and lookup by name
      */
     public function testFindByName(): void
@@ -247,7 +262,7 @@ class Groups extends GaletteTestCase
         $select = $this->zdb->select(\Galette\Entity\Group::TABLE);
         $select->where(['group_name' => 'Belgique']);
         $belgique = (int)$this->zdb->execute($select)->current()->{\Galette\Entity\Group::PK};
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Nord');
         $group->setParentGroup($belgique);
         $this->assertTrue($group->store());
@@ -275,10 +290,10 @@ class Groups extends GaletteTestCase
             $this->testCreateGroups($group['parent_name'], $group['children']);
         }
 
-        $france = new \Galette\Entity\Group();
+        $france = $this->container->make(\Galette\Entity\Group::class);
         $this->assertTrue($france->loadFromName('France'));
 
-        $allemagne = new \Galette\Entity\Group();
+        $allemagne = $this->container->make(\Galette\Entity\Group::class);
         $this->assertTrue($allemagne->loadFromName('Allemagne'));
 
         $member = $this->getMemberOne();
@@ -336,7 +351,7 @@ class Groups extends GaletteTestCase
         $this->logSuperAdmin();
         $this->login->impersonate($member2->id);
 
-        $groups = new \Galette\Repository\Groups($this->zdb, $this->login);
+        $groups = $this->container->make(\Galette\Repository\Groups::class);
         $users = $groups->getManagerUsers([$allemagne->getId()]);
         $this->assertEquals([$member->id], $users);
         $users = $groups->getManagerUsers([$france->getId()]);
@@ -362,11 +377,11 @@ class Groups extends GaletteTestCase
         $member_two = $this->getMemberTwo();
 
         $this->logSuperAdmin();
-        $managed = new \Galette\Entity\Group();
+        $managed = $this->container->make(\Galette\Entity\Group::class);
         $managed->setName('Managed by member one');
         $this->assertTrue($managed->store());
         $this->assertTrue($managed->setManagers([$member_one]));
-        $other = new \Galette\Entity\Group();
+        $other = $this->container->make(\Galette\Entity\Group::class);
         $other->setName('Not managed');
         $this->assertTrue($other->store());
         $this->login->logOut();

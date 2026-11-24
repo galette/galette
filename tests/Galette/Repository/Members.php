@@ -136,7 +136,7 @@ class Members extends GaletteTestCase
     {
         $this->logSuperAdmin();
         $manager = $this->getMemberOne();
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Managed for list data');
         $this->assertTrue($group->store());
         $this->assertTrue($group->setManagers([$manager]));
@@ -1426,54 +1426,54 @@ class Members extends GaletteTestCase
         $this->assertSame(10, count($list));
         $this->assertSame(10, $members->getCount());
 
-        $world_group = new \Galette\Entity\Group();
+        $world_group = $this->container->make(\Galette\Entity\Group::class);
         $world_group->setName('World');
         $this->assertTrue($world_group->store());
         $world = $world_group->getId();
         $this->assertGreaterThan(0, $world);
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Europe')->setParentGroup($world);
         $this->assertTrue($group->store());
         $europe = $group->getId();
         $this->assertGreaterThan(0, $europe);
         $this->assertTrue($group->setMembers([$list[0], $list[1]]));
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Asia')->setParentGroup($world);
         $this->assertTrue($group->store());
         $asia = $group->getId();
         $this->assertGreaterThan(0, $asia);
         $this->assertTrue($group->setMembers([$list[2], $list[3]]));
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Africa')->setParentGroup($world);
         $this->assertTrue($group->store());
         $africa = $group->getId();
         $this->assertGreaterThan(0, $africa);
         $this->assertTrue($group->setMembers([$list[4], $list[5]]));
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('America')->setParentGroup($world);
         $this->assertTrue($group->store());
         $america = $group->getId();
         $this->assertGreaterThan(0, $america);
         $this->assertTrue($group->setMembers([$list[6], $list[7]]));
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Antarctica')->setParentGroup($world);
         $this->assertTrue($group->store());
         $antarctica = $group->getId();
         $this->assertGreaterThan(0, $antarctica);
         $this->assertTrue($group->setMembers([$list[8], $list[9]]));
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Activities');
         $this->assertTrue($group->store());
         $activities = $group->getId();
         $this->assertGreaterThan(0, $activities);
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Pony')->setParentGroup($activities);
         $this->assertTrue($group->store());
         $pony = $group->getId();
@@ -1486,7 +1486,7 @@ class Members extends GaletteTestCase
         $this->assertTrue($group->setMembers($members));
         $this->assertSame(5, count($group->getMembers()));
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Swimming pool')->setParentGroup($activities);
         $this->assertTrue($group->store());
         $pool = $group->getId();
@@ -1541,7 +1541,7 @@ class Members extends GaletteTestCase
         $world_group->setParentGroup($world_group->getId());
 
         //test addMember
-        $world_group = new \Galette\Entity\Group($world);
+        $world_group = $this->container->make(\Galette\Entity\Group::class, ['args' => $world]);
         $this->assertCount(2, $world_group->getMembers());
         //add member for a new user
         $world_group->addMember($list[2]);
@@ -1552,7 +1552,7 @@ class Members extends GaletteTestCase
         $world_group->addMember($list[2]);
         $this->assertCount(3, $world_group->getMembers());
 
-        $world_group = new \Galette\Entity\Group($world);
+        $world_group = $this->container->make(\Galette\Entity\Group::class, ['args' => $world]);
         $this->assertCount(3, $world_group->getMembers());
     }
 
@@ -1571,11 +1571,11 @@ class Members extends GaletteTestCase
         $members = new \Galette\Repository\Members($filters);
         $this->assertSame(10, $members->getList()->count());
 
-        $parent = new \Galette\Entity\Group();
+        $parent = $this->container->make(\Galette\Entity\Group::class);
         $parent->setName('Activities');
         $this->assertTrue($parent->store());
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Pony')->setParentGroup($parent->getId());
         $this->assertTrue($group->store());
         $this->assertTrue($group->setMembers([$list[0], $list[1], $list[2]]));
@@ -1850,7 +1850,7 @@ class Members extends GaletteTestCase
         $members = new \Galette\Repository\Members();
         $this->logSuperAdmin();
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Scoped');
         $this->assertTrue($group->store());
         $gid = $group->getId();

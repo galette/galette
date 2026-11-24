@@ -148,7 +148,7 @@ class AdvancedMembersList extends GaletteTestCase
      */
     public function testSavedGroups(): void
     {
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Relative dates group');
         $this->assertTrue($group->store());
         $gid = $group->getId();
