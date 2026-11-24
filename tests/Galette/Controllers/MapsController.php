@@ -91,7 +91,7 @@ class MapsController extends GaletteRoutingTestCase
      */
     private function makeMemberTwoManager(array $members): void
     {
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Maps group');
         $this->assertTrue($group->store());
         $this->assertTrue($group->setManagers([$this->getMemberTwo()]));

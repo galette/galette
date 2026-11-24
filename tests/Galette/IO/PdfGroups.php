@@ -29,7 +29,7 @@ class PdfGroups extends GaletteTestCase
         $this->grantToRole(\Galette\Access\Roles::MEMBER, ['group:read', 'group:export']);
         try {
             $this->logSuperAdmin();
-            $group = new \Galette\Entity\Group();
+            $group = $this->container->make(\Galette\Entity\Group::class);
             $group->setName('Exported from a role');
             $this->assertTrue($group->store());
             $this->getMemberTwo();
@@ -61,7 +61,7 @@ class PdfGroups extends GaletteTestCase
         $this->logSuperAdmin();
         $groups = [];
         for ($i = 1; $i <= 40; ++$i) {
-            $group = new \Galette\Entity\Group();
+            $group = $this->container->make(\Galette\Entity\Group::class);
             $group->setName('Kept together ' . $i);
             $this->assertTrue($group->store());
             $groups[] = $group;

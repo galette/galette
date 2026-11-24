@@ -12,7 +12,7 @@ namespace Galette\Filters;
 
 use Analog\Analog;
 use Galette\Core\Pagination;
-use Galette\Entity\Group;
+use Galette\Repository\Groups;
 use Galette\Repository\Members;
 use Slim\Views\Twig;
 
@@ -206,9 +206,8 @@ class MembersList extends Pagination
                     } elseif (is_numeric($value) && $value > 0) {
                         $value = (int)$value;
                         //check group existence
-                        $g = new Group();
-                        $res = $g->load($value);
-                        if ($res === true) {
+                        global $zdb;
+                        if (Groups::exists($zdb, $value)) {
                             $this->group_filter = $value;
                         } else {
                             Analog::log(

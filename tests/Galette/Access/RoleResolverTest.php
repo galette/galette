@@ -205,7 +205,7 @@ class RoleResolverTest extends GaletteTestCase
         $member_one = $this->getMemberOne();
 
         $this->logSuperAdmin();
-        $other = new \Galette\Entity\Group();
+        $other = $this->container->make(\Galette\Entity\Group::class);
         $other->setName('Not managed');
         $this->assertTrue($other->store());
         $this->login->logOut();
@@ -277,7 +277,7 @@ class RoleResolverTest extends GaletteTestCase
         $member_two = $this->getMemberTwo();
 
         $this->logSuperAdmin();
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Treasurers group');
         $this->assertTrue($group->store());
         $this->login->logOut();
@@ -343,7 +343,7 @@ class RoleResolverTest extends GaletteTestCase
 
         $this->logSuperAdmin();
         $this->assertNull($this->access->getGroupScope('member:read'));
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Scoped group');
         $this->assertTrue($group->store());
         $this->login->logOut();
@@ -368,7 +368,7 @@ class RoleResolverTest extends GaletteTestCase
         $member_one = $this->getMemberOne();
 
         $this->logSuperAdmin();
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Secretaries group');
         $this->assertTrue($group->store());
         $this->assertTrue($group->setManagers([$member_one]));
@@ -418,12 +418,12 @@ class RoleResolverTest extends GaletteTestCase
         $member_two = $this->getMemberTwo();
 
         $this->logSuperAdmin();
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Readers group');
         $this->assertTrue($group->store());
         $this->assertTrue($group->setMembers([$member_two]));
         //member two belongs to both groups, it must be listed once
-        $other_group = new \Galette\Entity\Group();
+        $other_group = $this->container->make(\Galette\Entity\Group::class);
         $other_group->setName('Other readers group');
         $this->assertTrue($other_group->store());
         $this->assertTrue($other_group->setMembers([$member_two]));
@@ -486,7 +486,7 @@ class RoleResolverTest extends GaletteTestCase
         ]);
 
         $this->logSuperAdmin();
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Treasurers group');
         $this->assertTrue($group->store());
         $this->assertTrue($group->setMembers([$member_two]));
@@ -611,7 +611,7 @@ class RoleResolverTest extends GaletteTestCase
         $member_two = $this->getMemberTwo();
 
         $this->logSuperAdmin();
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Treasurers group');
         $this->assertTrue($group->store());
         $this->assertTrue($group->setMembers([$member_two]));
@@ -686,7 +686,7 @@ class RoleResolverTest extends GaletteTestCase
         $member_two = $this->getMemberTwo();
 
         $this->logSuperAdmin();
-        $other = new \Galette\Entity\Group();
+        $other = $this->container->make(\Galette\Entity\Group::class);
         $other->setName('Not managed');
         $this->assertTrue($other->store());
         $this->login->logOut();

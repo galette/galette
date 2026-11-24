@@ -32,7 +32,7 @@ class GroupsController extends GaletteRoutingTestCase
         global $zdb;
         $zdb = $this->zdb;
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A used group');
         $this->assertTrue($group->store());
         $group_id = $group->getId();
@@ -105,7 +105,7 @@ class GroupsController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($request);
         $this->assertSame(301, $test_response->getStatusCode());
         $this->flash_data = [];
-        $this->assertSame('Renamed by member one', (new \Galette\Entity\Group($group->getId()))->getName());
+        $this->assertSame('Renamed by member one', $this->container->make(\Galette\Entity\Group::class, ['args' => $group->getId()])->getName());
 
         //forged request: member two promoted as co-manager, and removed from members
         $request = $this->createRequest('doEditGroup', ['id' => (string)$group->getId()], 'POST');
@@ -128,7 +128,7 @@ class GroupsController extends GaletteRoutingTestCase
         );
         $this->login->logOut();
 
-        $group = new \Galette\Entity\Group($group->getId());
+        $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $group->getId()]);
         $this->assertSame(
             [(int)$member_one->id],
             array_map(fn($m) => (int)$m->id, $group->getManagers())
@@ -147,7 +147,7 @@ class GroupsController extends GaletteRoutingTestCase
         $this->flash_data = [];
         $this->login->logOut();
 
-        $group = new \Galette\Entity\Group($group->getId());
+        $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $group->getId()]);
         $managers = array_map(fn($m) => (int)$m->id, $group->getManagers());
         sort($managers);
         $expected = [(int)$member_one->id, (int)$member_two->id];
@@ -170,7 +170,7 @@ class GroupsController extends GaletteRoutingTestCase
         $member_two = $this->getMemberTwo();
 
         $this->logSuperAdmin();
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Persons of the group page');
         $this->assertTrue($group->store());
         $this->assertTrue($group->setManagers([$member_one]));
@@ -211,7 +211,7 @@ class GroupsController extends GaletteRoutingTestCase
         $this->assertSame(301, $test_response->getStatusCode());
         $this->flash_data = [];
 
-        $group = new \Galette\Entity\Group($group->getId());
+        $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $group->getId()]);
         $this->assertSame([], $group->getManagers());
         $this->assertSame(
             [(int)$member_two->id],
@@ -231,10 +231,10 @@ class GroupsController extends GaletteRoutingTestCase
         $member_one = $this->getMemberOne();
 
         $this->logSuperAdmin();
-        $other = new \Galette\Entity\Group();
+        $other = $this->container->make(\Galette\Entity\Group::class);
         $other->setName('Not managed');
         $this->assertTrue($other->store());
-        $managed_parent = new \Galette\Entity\Group();
+        $managed_parent = $this->container->make(\Galette\Entity\Group::class);
         $managed_parent->setName('Managed parent');
         $this->assertTrue($managed_parent->store());
         $this->assertTrue($managed_parent->setManagers([$member_one]));
@@ -252,7 +252,7 @@ class GroupsController extends GaletteRoutingTestCase
             $test_response = $this->app->handle($request);
             $this->assertSame(301, $test_response->getStatusCode());
             $this->flash_data = [];
-            return (new \Galette\Entity\Group((int)explode('|', $reordered)[0]))->getParentGroup()?->getId();
+            return $this->container->make(\Galette\Entity\Group::class, ['args' => (int)explode('|', $reordered)[0]])->getParentGroup()?->getId();
         };
 
         foreach ([false, true] as $allowed) {
@@ -318,10 +318,10 @@ class GroupsController extends GaletteRoutingTestCase
         $member_one = $this->getMemberOne();
 
         $this->logSuperAdmin();
-        $other = new \Galette\Entity\Group();
+        $other = $this->container->make(\Galette\Entity\Group::class);
         $other->setName('Not managed');
         $this->assertTrue($other->store());
-        $managed_parent = new \Galette\Entity\Group();
+        $managed_parent = $this->container->make(\Galette\Entity\Group::class);
         $managed_parent->setName('Managed parent');
         $this->assertTrue($managed_parent->store());
         $this->assertTrue($managed_parent->setManagers([$member_one]));
@@ -329,7 +329,7 @@ class GroupsController extends GaletteRoutingTestCase
 
         $mdata = $this->dataAdherentOne();
         $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
-        $parent_id = fn(): ?int => (new \Galette\Entity\Group($group->getId()))->getParentGroup()?->getId();
+        $parent_id = fn(): ?int => $this->container->make(\Galette\Entity\Group::class, ['args' => $group->getId()])->getParentGroup()?->getId();
         $warning = 'Trying to move group ' . $group->getId() . ' under group ' . $other->getId()
             . ' without appropriate permissions';
         $edit = function (string $parent) use ($group): void {
@@ -421,7 +421,7 @@ class GroupsController extends GaletteRoutingTestCase
                 'Unrelated child' => 'Unrelated root'
             ] as $name => $parent
         ) {
-            $created[$name] = new \Galette\Entity\Group();
+            $created[$name] = $this->container->make(\Galette\Entity\Group::class);
             $created[$name]->setName($name);
             if ($parent !== null) {
                 $created[$name]->setParentGroup(($created[$parent] ?? $group)->getId());
@@ -482,7 +482,7 @@ class GroupsController extends GaletteRoutingTestCase
         $group = $this->logGroupManager();
         $this->login->logOut();
 
-        $other = new \Galette\Entity\Group();
+        $other = $this->container->make(\Galette\Entity\Group::class);
         $other->setName('Not managed');
         $this->assertTrue($other->store());
 
@@ -539,7 +539,7 @@ class GroupsController extends GaletteRoutingTestCase
         try {
             $group = $this->logGroupManager();
             $this->login->logOut();
-            $other = new \Galette\Entity\Group();
+            $other = $this->container->make(\Galette\Entity\Group::class);
             $other->setName('Read only');
             $this->assertTrue($other->store());
 
@@ -573,10 +573,10 @@ class GroupsController extends GaletteRoutingTestCase
             $group = $this->logGroupManager();
             $this->login->logOut();
 
-            $other = new \Galette\Entity\Group();
+            $other = $this->container->make(\Galette\Entity\Group::class);
             $other->setName('Not managed');
             $this->assertTrue($other->store());
-            $child = new \Galette\Entity\Group();
+            $child = $this->container->make(\Galette\Entity\Group::class);
             $child->setName('Not managed child');
             $child->setParentGroup($group->getId());
             $this->assertTrue($child->store());
@@ -606,9 +606,9 @@ class GroupsController extends GaletteRoutingTestCase
                     'Trying to remove group ' . $refused->getId() . ' without appropriate permissions'
                 );
                 $this->expectLogEntry(\Analog\Analog::ERROR, 'An error occurred on delete');
-                $this->assertTrue((new \Galette\Entity\Group())->load($target->getId()));
+                $this->assertTrue($this->container->make(\Galette\Entity\Group::class)->load($target->getId()));
             }
-            $this->assertTrue((new \Galette\Entity\Group())->load($child->getId()));
+            $this->assertTrue($this->container->make(\Galette\Entity\Group::class)->load($child->getId()));
 
             //without subgroups, managed group can be removed
             $this->assertTrue($child->remove());
@@ -617,7 +617,7 @@ class GroupsController extends GaletteRoutingTestCase
             $test_response = $this->app->handle($request);
             $this->assertSame(301, $test_response->getStatusCode());
             $this->expectFlashData(['success_detected' => ['Successfully deleted!']]);
-            $this->assertFalse((new \Galette\Entity\Group())->load($group->getId()));
+            $this->assertFalse($this->container->make(\Galette\Entity\Group::class)->load($group->getId()));
         } finally {
             $this->revokeFromRole(\Galette\Access\Roles::MANAGER, 'group:delete');
             $this->login->logOut();
@@ -670,7 +670,7 @@ class GroupsController extends GaletteRoutingTestCase
                 \Analog\Analog::WARNING,
                 'Trying to change managers of group ' . $group->getId() . ' without appropriate permissions'
             );
-            $stored = new \Galette\Entity\Group($group->getId());
+            $stored = $this->container->make(\Galette\Entity\Group::class, ['args' => $group->getId()]);
             $this->assertSame(
                 [(int)$member_one->id],
                 array_map(fn($m) => (int)$m->id, $stored->getManagers())

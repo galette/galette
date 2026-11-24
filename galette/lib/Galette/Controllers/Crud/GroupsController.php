@@ -88,7 +88,7 @@ class GroupsController extends CrudController
             );
         }
 
-        $group = new Group();
+        $group = $this->factory->make(Group::class);
         $group
             ->setLogin($this->login)
             ->setName($name)
@@ -138,8 +138,8 @@ class GroupsController extends CrudController
         ?string $option = null,
         int|string|null $value = null
     ): Response {
-        $groups = new Groups($this->zdb, $this->login);
-        $group = new Group();
+        $groups = $this->factory->make(Groups::class);
+        $group = $this->factory->make(Group::class);
         $group->setLogin($this->login);
 
         $groups_root = $groups->getList(full: false);
@@ -201,7 +201,7 @@ class GroupsController extends CrudController
                 $item = explode('|', (string)$value);
                 $id = $item[0];
                 $parentId = $item[1];
-                $group = new Group((int)$id);
+                $group = $this->factory->make(Group::class, ['args' => (int)$id]);
                 if (!$group->canEdit($this->login)) {
                     Analog::log(
                         'Trying to reorder group ' . $id . ' without appropriate permissions',
@@ -212,7 +212,7 @@ class GroupsController extends CrudController
                 if (!$this->canMoveUnder($group, (int)$parentId)) {
                     continue;
                 }
-                $parentGroup = new Group((int)$parentId);
+                $parentGroup = $this->factory->make(Group::class, ['args' => (int)$parentId]);
                 if ($parentId != '0') {
                     $group->setParentGroup((int)$parentId);
                     $change = sprintf(
@@ -271,7 +271,10 @@ class GroupsController extends CrudController
                 'is_manager'        => false,
                 'linked'            => false,
                 'can_edit_persons'  => true,
-                'can_edit_managers' => $this->accessControl->can('member:manage', new Group((int)($post['id_group'] ?? 0)))
+                'can_edit_managers' => $this->accessControl->can(
+                    'member:manage',
+                    $this->factory->make(Group::class, ['args' => (int)($post['id_group'] ?? 0)])
+                )
             ]
         );
         return $response;
@@ -301,8 +304,8 @@ class GroupsController extends CrudController
     )]
     public function edit(Request $request, Response $response, int $id): Response
     {
-        $groups = new Groups($this->zdb, $this->login);
-        $group = new Group();
+        $groups = $this->factory->make(Groups::class);
+        $group = $this->factory->make(Group::class);
         $group->setLogin($this->login);
 
         $groups_list = $groups->getList();
@@ -360,7 +363,7 @@ class GroupsController extends CrudController
     public function doEdit(Request $request, Response $response, int $id): Response
     {
         $post = $request->getParsedBody();
-        $group = new Group($id);
+        $group = $this->factory->make(Group::class, ['args' => $id]);
         if (!$group->canEdit($this->login)) {
             throw new \RuntimeException('Trying to edit group without appropriate permissions');
         }
@@ -371,7 +374,7 @@ class GroupsController extends CrudController
                 throw new \RuntimeException(
                     sprintf(
                         _T('Group `%1$s` cannot be set as parent!'),
-                        (new Group((int)$post['parent_group']))->getName() ?? $post['parent_group']
+                        $this->factory->make(Group::class, ['args' => (int)$post['parent_group']])->getName() ?? $post['parent_group']
                     )
                 );
             }
@@ -445,7 +448,7 @@ class GroupsController extends CrudController
             $result = false;
         } else {
             $id = $post['id_group'];
-            $group = new Group((int)$id);
+            $group = $this->factory->make(Group::class, ['args' => (int)$id]);
             if (!$group->canEdit($this->login)) {
                 throw new \RuntimeException('Trying to reorder groups without appropriate permissions');
             }
@@ -502,7 +505,7 @@ class GroupsController extends CrudController
      */
     public function confirmRemoveTitle(array $args): string
     {
-        $group = new Group((int)$args['id']);
+        $group = $this->factory->make(Group::class, ['args' => (int)$args['id']]);
         return sprintf(
             _T('Remove group %1$s'),
             $group->getFullName()
@@ -517,7 +520,7 @@ class GroupsController extends CrudController
      */
     protected function doDelete(array $args, array $post): bool
     {
-        $group = new Group((int)$post['id']);
+        $group = $this->factory->make(Group::class, ['args' => (int)$post['id']]);
         $group->setLogin($this->login);
         $cascade = isset($post['cascade']);
         if (!$this->canDeleteGroup($group, $cascade)) {
@@ -598,7 +601,7 @@ class GroupsController extends CrudController
             return true;
         }
 
-        $parent = new Group($parent_id);
+        $parent = $this->factory->make(Group::class, ['args' => $parent_id]);
         if ($parent->getId() !== null && $parent->canEdit($this->login)) {
             return true;
         }

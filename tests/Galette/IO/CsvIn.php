@@ -1232,7 +1232,7 @@ class CsvIn extends GaletteTestCase
      */
     private function createGroup(string $name, ?int $parent = null): int
     {
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName($name);
         if ($parent !== null) {
             $group->setParentGroup($parent);

@@ -165,7 +165,7 @@ class RoleTest extends GaletteTestCase
         $role = $this->createRole('Treasurer');
 
         $this->logSuperAdmin();
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Treasury');
         $this->assertTrue($group->store());
         $this->login->logOut();

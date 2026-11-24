@@ -19,7 +19,7 @@ use Galette\Entity\ContributionsTypes;
 use Galette\Repository\Members;
 use Galette\DynamicFields\DynamicField;
 use Galette\Repository\PaymentTypes;
-use Galette\Entity\Group;
+use Galette\Repository\Groups;
 use Galette\Util\RelativeDate;
 
 use function Safe\preg_replace;
@@ -647,13 +647,13 @@ class AdvancedMembersList extends MembersList
                         }
 
                         if ($valid) {
+                            global $zdb;
                             foreach ($value as $id => $gs) {
                                 if ($id === 'empty' || trim((string)$gs['group']) === '') {
                                     //placeholder for the form, not a criteria
                                     continue;
                                 }
-                                $group = new Group();
-                                if ($group->load((int)$gs['group']) === true) {
+                                if (Groups::exists($zdb, (int)$gs['group'])) {
                                     $this->groups_search[$id] = ['group' => $gs['group']];
                                 } else {
                                     Analog::log(

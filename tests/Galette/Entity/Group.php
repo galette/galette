@@ -27,7 +27,7 @@ class Group extends GaletteTestCase
         global $zdb;
         $zdb = $this->zdb;
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $this->logSuperAdmin();
         $group->setLogin($this->login);
         $this->assertNull($group->getId());
@@ -47,7 +47,7 @@ class Group extends GaletteTestCase
         global $zdb;
         $zdb = $this->zdb;
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setLogin($this->login);
 
         $group->setName('A group');
@@ -68,14 +68,14 @@ class Group extends GaletteTestCase
         $this->assertNull($group->getParentGroup());
 
         //edit group
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $this->assertTrue($group->load($group_id));
         $this->assertSame('A group', $group->getName());
 
         $group->setName('A group - edited');
         $this->assertTrue($group->store());
 
-        $group = new \Galette\Entity\Group($group_id);
+        $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $group_id]);
         $this->assertSame('A group - edited', $group->getName());
     }
 
@@ -87,14 +87,14 @@ class Group extends GaletteTestCase
         global $zdb;
         $zdb = $this->zdb;
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setLogin($this->login);
 
         $group->setName('A group');
         $this->assertTrue($group->store());
 
         //Adding another group with same name throws an exception
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setLogin($this->login);
 
         $this->expectExceptionMessage('The group name you have requested already exists in the database.');
@@ -110,7 +110,7 @@ class Group extends GaletteTestCase
         global $zdb;
         $zdb = $this->zdb;
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setLogin($this->login);
 
         $group->setName('A group');
@@ -118,15 +118,15 @@ class Group extends GaletteTestCase
         $group_id = $group->getId();
 
         //update without changes should be ok
-        $group = new \Galette\Entity\Group($group_id);
+        $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $group_id]);
         $this->assertTrue($group->store());
 
         //update with changes should be ok
-        $group = new \Galette\Entity\Group($group_id);
+        $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $group_id]);
         $group->setName('A group - edited');
         $this->assertTrue($group->store());
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Unique one');
         $this->assertTrue($group->store());
 
@@ -144,19 +144,19 @@ class Group extends GaletteTestCase
         global $zdb;
         $zdb = $this->zdb;
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A parent group');
         $this->assertTrue($group->store());
         $parent_id = $group->getId();
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A child group');
         $group->setParentGroup($parent_id);
         $this->assertTrue($group->store());
         $child_id_1 = $group->getId();
         $this->assertSame($parent_id, $group->getParentGroup()->getId());
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Another child group');
         $this->assertTrue($group->store());
         $child_id_2 = $group->getId();
@@ -166,39 +166,39 @@ class Group extends GaletteTestCase
         $this->assertSame($parent_id, $group->getParentGroup()->getId());
 
         //non-logged-in will not see children groups
-        $group = new \Galette\Entity\Group($parent_id);
+        $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $parent_id]);
         $group->setLogin($this->login);
         $children = $group->getGroups();
         $this->assertCount(0, $children);
 
         //admin will not see children groups
-        $group = new \Galette\Entity\Group($parent_id);
+        $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $parent_id]);
         $this->logSuperAdmin();
         $group->setLogin($this->login);
         $children = $group->getGroups();
         $this->assertCount(2, $children);
 
-        $group = new \Galette\Entity\Group($child_id_1);
+        $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $child_id_1]);
         $this->assertTrue($group->detach());
 
-        $group = new \Galette\Entity\Group($parent_id);
+        $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $parent_id]);
         $this->logSuperAdmin();
         $group->setLogin($this->login);
         $children = $group->getGroups();
         $this->assertCount(1, $children);
         $this->assertSame('Another child group', $children[0]->getName());
 
-        $group = new \Galette\Entity\Group($child_id_2);
+        $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $child_id_2]);
         $this->assertSame(['A parent group'], $group->getParents());
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A second level child group');
         $group->setParentGroup($child_id_2);
         $this->assertTrue($group->store());
         $child_id_3 = $group->getId();
         $this->assertSame($child_id_2, $group->getParentGroup()->getId());
 
-        $group = new \Galette\Entity\Group($child_id_3);
+        $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $child_id_3]);
         $this->assertSame(['A parent group', 'Another child group'], $group->getParents());
 
         //an unknown parent is refused, current one is kept
@@ -223,18 +223,18 @@ class Group extends GaletteTestCase
         global $zdb;
         $zdb = $this->zdb;
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A parent group');
         $this->assertTrue($group->store());
         $parent_id = $group->getId();
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A child group');
         $group->setParentGroup($parent_id);
         $this->assertTrue($group->store());
         $this->assertSame($parent_id, $group->getParentGroup()->getId());
 
-        $group = new \Galette\Entity\Group($parent_id);
+        $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $parent_id]);
         $this->logSuperAdmin();
         $group->setLogin($this->login);
         $this->assertFalse($group->remove()); //still have children, not removed
@@ -266,18 +266,18 @@ class Group extends GaletteTestCase
         global $zdb;
         $zdb = $this->zdb;
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A parent group');
         $this->assertTrue($group->store());
         $parent_id = $group->getId();
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A child group');
         $group->setParentGroup($parent_id);
         $this->assertTrue($group->store());
         $this->assertSame($parent_id, $group->getParentGroup()->getId());
 
-        $group = new \Galette\Entity\Group($parent_id);
+        $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $parent_id]);
         $this->logSuperAdmin();
         $group->setLogin($this->login);
         $this->assertTrue($group->remove(cascade: true)); //cascade removal, all will be removed
@@ -292,7 +292,7 @@ class Group extends GaletteTestCase
         global $zdb;
         $zdb = $this->zdb;
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A used group');
         $this->assertTrue($group->store());
         $group_id = $group->getId();
@@ -307,7 +307,7 @@ class Group extends GaletteTestCase
             }
         );
 
-        $group = new \Galette\Entity\Group($group_id);
+        $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $group_id]);
         $this->assertFalse($group->remove());
         $this->assertSame($group_id, $seen);
         $this->assertSame(['Group is used by a plugin.'], $group->getRemovalBlockers());
@@ -331,12 +331,12 @@ class Group extends GaletteTestCase
         global $zdb;
         $zdb = $this->zdb;
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A parent group');
         $this->assertTrue($group->store());
         $parent_id = $group->getId();
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A used child group');
         $group->setParentGroup($parent_id);
         $this->assertTrue($group->store());
@@ -353,7 +353,7 @@ class Group extends GaletteTestCase
         $emitter->subscribeTo('group.before_remove', $listener);
 
         try {
-            $group = new \Galette\Entity\Group($parent_id);
+            $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $parent_id]);
             $this->logSuperAdmin();
             $group->setLogin($this->login);
             $this->assertFalse($group->remove(cascade: true));
@@ -391,7 +391,7 @@ class Group extends GaletteTestCase
         }
 
         try {
-            $group = new \Galette\Entity\Group();
+            $group = $this->container->make(\Galette\Entity\Group::class);
             $group->setName('An evented group');
             $this->assertTrue($group->store());
             $parent_id = $group->getId();
@@ -399,7 +399,7 @@ class Group extends GaletteTestCase
             $group->setName('A renamed evented group');
             $this->assertTrue($group->store());
 
-            $child = new \Galette\Entity\Group();
+            $child = $this->container->make(\Galette\Entity\Group::class);
             $child->setName('An evented child group');
             $child->setParentGroup($parent_id);
             $this->assertTrue($child->store());
@@ -408,7 +408,7 @@ class Group extends GaletteTestCase
             $child->disableEvents();
             $this->assertTrue($child->store());
 
-            $group = new \Galette\Entity\Group($parent_id);
+            $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $parent_id]);
             $this->logSuperAdmin();
             $group->setLogin($this->login);
             $this->assertTrue($group->remove(cascade: true));
@@ -435,7 +435,7 @@ class Group extends GaletteTestCase
     public function testCanEdit(): void
     {
         $this->logSuperAdmin();
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Editable group');
         $this->assertTrue($group->store());
         $this->login->logOut();
