@@ -446,11 +446,13 @@ class Adherent extends GaletteTestCase
         //tests for group managers
         //test insert failing
         $g1 = $this->getMockBuilder(\Galette\Entity\Group::class)
+            ->disableOriginalConstructor()
             ->onlyMethods(['getId'])
             ->getMock();
         $g1->method('getId')->willReturn(1);
 
         $g2 = $this->getMockBuilder(\Galette\Entity\Group::class)
+            ->disableOriginalConstructor()
             ->onlyMethods(['getId'])
             ->getMock();
         $g2->method('getId')->willReturn(2);
@@ -535,7 +537,7 @@ class Adherent extends GaletteTestCase
         $member = $this->getMemberOne();
 
         //the group our manager owns; they are not a member of it
-        $managed = new \Galette\Entity\Group();
+        $managed = $this->container->make(\Galette\Entity\Group::class);
         $managed->setName('Managed group');
         $this->assertTrue($managed->store());
 
@@ -760,11 +762,13 @@ class Adherent extends GaletteTestCase
             ->getMock();
 
         $g1 = $this->getMockBuilder(\Galette\Entity\Group::class)
+            ->disableOriginalConstructor()
             ->onlyMethods(['getId'])
             ->getMock();
         $g1->method('getId')->willReturn(1);
 
         $g2 = $this->getMockBuilder(\Galette\Entity\Group::class)
+            ->disableOriginalConstructor()
             ->onlyMethods(['getId'])
             ->getMock();
         $g2->method('getId')->willReturn(2);
@@ -834,11 +838,13 @@ class Adherent extends GaletteTestCase
             ->getMock();
 
         $g1 = $this->getMockBuilder(\Galette\Entity\Group::class)
+            ->disableOriginalConstructor()
             ->onlyMethods(['getId'])
             ->getMock();
         $g1->method('getId')->willReturn(1);
 
         $g2 = $this->getMockBuilder(\Galette\Entity\Group::class)
+            ->disableOriginalConstructor()
             ->onlyMethods(['getId'])
             ->getMock();
         $g2->method('getId')->willReturn(2);
@@ -1104,11 +1110,13 @@ class Adherent extends GaletteTestCase
             ->getMock();
 
         $g1 = $this->getMockBuilder(\Galette\Entity\Group::class)
+            ->disableOriginalConstructor()
             ->onlyMethods(['getId'])
             ->getMock();
         $g1->method('getId')->willReturn(1);
 
         $g2 = $this->getMockBuilder(\Galette\Entity\Group::class)
+            ->disableOriginalConstructor()
             ->onlyMethods(['getId'])
             ->getMock();
         $g2->method('getId')->willReturn(2);
@@ -1946,12 +1954,12 @@ class Adherent extends GaletteTestCase
         $adh1 = $this->getMemberOne();
         $adh2 = $this->getMemberTwo();
 
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$adh2]));
 
-        $g2 = new \Galette\Entity\Group();
+        $g2 = $this->container->make(\Galette\Entity\Group::class);
         $g2->setName('Group 2');
         $this->assertTrue($g2->store());
         $this->assertTrue($g2->setMembers([$adh1, $adh2]));

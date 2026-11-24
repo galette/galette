@@ -432,7 +432,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
         $this->getMemberTwo();
 
         $this->logSuperAdmin();
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Managed by member one');
         $this->assertTrue($group->store());
         $this->assertTrue($group->setManagers([$member_one]));

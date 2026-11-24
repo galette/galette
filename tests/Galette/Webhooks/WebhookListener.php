@@ -116,7 +116,7 @@ class WebhookListener extends GaletteTestCase
         //only the webhook subscribed to groups events gets them
         global $zdb;
         $zdb = $this->zdb;
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Webhooks group');
         $this->assertTrue($group->store());
 
@@ -141,7 +141,7 @@ class WebhookListener extends GaletteTestCase
         $zdb = $this->zdb;
         //tests already run in a transaction
         $this->assertTrue($this->zdb->inTransaction());
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Rolled back group');
         $this->assertTrue($group->store());
         $this->assertCount(1, $this->getDeliveries());
@@ -163,7 +163,7 @@ class WebhookListener extends GaletteTestCase
             queue: new DeliveryQueue($this->zdb),
             payload_builder: fn() => throw new \RuntimeException('Builder is broken')
         );
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $listener->enqueue(WebhookEvent::GroupCreated, $group);
 
         $this->assertSame([], $listener->getEnqueued());
@@ -183,7 +183,7 @@ class WebhookListener extends GaletteTestCase
         //stored before any webhook exists, nothing is queued by then
         global $zdb;
         $zdb = $this->zdb;
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Partially notified');
         $this->assertTrue($group->store());
 
@@ -252,7 +252,7 @@ class WebhookListener extends GaletteTestCase
                 throw new \LogicException('Table must not exist');
             }
         );
-        $listener->enqueue(WebhookEvent::GroupCreated, new \Galette\Entity\Group());
+        $listener->enqueue(WebhookEvent::GroupCreated, $this->container->make(\Galette\Entity\Group::class));
 
         $this->assertSame([], $listener->getEnqueued());
         //transaction is still usable

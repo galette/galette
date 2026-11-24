@@ -60,7 +60,7 @@ class AjaxControllerTest extends GaletteRoutingTestCase
         $this->assertTrue($member_two->check(['pref_lang' => 'en_US'], [], []));
         $this->assertTrue($member_two->store());
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Group 1');
         $this->assertTrue($group->store());
         $this->assertTrue($group->setManagers([$member_two]));
