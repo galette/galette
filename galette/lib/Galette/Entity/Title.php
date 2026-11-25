@@ -50,10 +50,12 @@ class Title extends AbstractEntity
     /**
      * Main constructor
      *
+     * @param Db                                       $zdb  Database instance
      * @param int|ArrayObject<string, int|string>|null $args Arguments
      */
-    public function __construct(int|ArrayObject|null $args = null)
+    public function __construct(Db $zdb, int|ArrayObject|null $args = null)
     {
+        $this->zdb = $zdb;
         if (is_int($args)) {
             $this->load($args);
         } elseif ($args instanceof ArrayObject) {

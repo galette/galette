@@ -101,6 +101,7 @@ controller; inject it wherever objects are built.
 |-------|--------------------|
 | `Galette\Entity\Group` | `Db`, `History`, `EventDispatcher` and `AccessControl` come before `$args` |
 | `Galette\Repository\Groups` | `AccessControl` and `ObjectFactory` added after `Db` and `Login` |
+| `Galette\Entity\Title` | `Db` comes before `$args` |
 
 `Galette\Repository\Groups::exists()` checks a group exists without building it.
 
