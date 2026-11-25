@@ -55,7 +55,7 @@ class Title extends AbstractEntity
      */
     public function __construct(Db $zdb, int|ArrayObject|null $args = null)
     {
-        $this->zdb = $zdb;
+        parent::__construct($zdb);
         if (is_int($args)) {
             $this->load($args);
         } elseif ($args instanceof ArrayObject) {
@@ -70,7 +70,7 @@ class Title extends AbstractEntity
      */
     public function load(int $id): static
     {
-        $row = RowsCache::get(zdb: $this->getDB(), table: self::TABLE, pk: self::PK, id: $id);
+        $row = RowsCache::get(zdb: $this->zdb, table: self::TABLE, pk: self::PK, id: $id);
         if ($row === null) {
             //let the parent report the missing title
             return parent::load($id);

@@ -51,7 +51,7 @@ class Role extends AbstractEntity
      */
     public function __construct(Db $zdb, int|ArrayObject|null $args = null)
     {
-        $this->zdb = $zdb;
+        parent::__construct($zdb);
         if (is_int($args)) {
             $this->load($args);
         } elseif ($args instanceof ArrayObject) {
@@ -167,9 +167,9 @@ class Role extends AbstractEntity
                 $this->permissions = ($this->permissions_loader)()[$this->id] ?? [];
                 sort($this->permissions);
             } elseif ($this->isLoaded()) {
-                $select = $this->getDB()->select(Roles::PERMISSIONS_TABLE);
+                $select = $this->zdb->select(Roles::PERMISSIONS_TABLE);
                 $select->columns(['permission'])->where([self::PK => $this->id]);
-                foreach ($this->getDB()->execute($select) as $row) {
+                foreach ($this->zdb->execute($select) as $row) {
                     $this->permissions[] = (string)$row->permission;
                 }
                 sort($this->permissions);
@@ -271,7 +271,7 @@ class Role extends AbstractEntity
             return true;
         }
 
-        $zdb = $this->getDB();
+        $zdb = $this->zdb;
         $delete = $zdb->delete(Roles::PERMISSIONS_TABLE);
         $delete->where([self::PK => $this->id]);
         $zdb->execute($delete);

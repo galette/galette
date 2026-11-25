@@ -68,7 +68,7 @@ class Webhook extends AbstractEntity
      */
     public function __construct(Db $zdb, int|ArrayObject|null $args = null)
     {
-        $this->zdb = $zdb;
+        parent::__construct($zdb);
         if (is_int($args)) {
             $this->load($args);
         } elseif ($args instanceof ArrayObject) {
@@ -272,7 +272,7 @@ class Webhook extends AbstractEntity
 
         $modification_date = date(self::DATETIME_FORMAT);
         try {
-            $zdb = $this->getDB();
+            $zdb = $this->zdb;
             $update = $zdb->update(self::TABLE);
             $update
                 ->set(['secret' => $secret, 'modification_date' => $modification_date])
