@@ -97,7 +97,7 @@ class AbstractEntity extends GaletteTestCase
     #[\PHPUnit\Framework\Attributes\DataProvider('booleansProvider')]
     public function testLoadBooleans(mixed $raw, bool $expected): void
     {
-        $entity = new \Galette\Tests\Fixtures\TypedEntity();
+        $entity = new \Galette\Tests\Fixtures\TypedEntity($this->zdb);
         $entity->loadFromRS(new \ArrayObject(
             ['id_typed' => '3', 'flag' => $raw, 'number' => '42', 'optional' => null, 'label' => 'A label'],
             \ArrayObject::ARRAY_AS_PROPS
@@ -115,10 +115,7 @@ class AbstractEntity extends GaletteTestCase
      */
     public function testBooleansToDb(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
-        $entity = new \Galette\Tests\Fixtures\TypedEntity();
+        $entity = new \Galette\Tests\Fixtures\TypedEntity($this->zdb);
         $method = new \ReflectionMethod(\Galette\Entity\AbstractEntity::class, 'toColumnData');
 
         $entity->flag = false;

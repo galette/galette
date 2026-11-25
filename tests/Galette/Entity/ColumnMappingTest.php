@@ -80,7 +80,7 @@ class ColumnMappingTest extends GaletteTestCase
      */
     public function testGetColumnMappingForInsert(): void
     {
-        $entity = new TestEntityWithColumns();
+        $entity = new TestEntityWithColumns($this->zdb);
         $entity->setName('Test Name');
         $entity->setEmail('test@example.com');
         $entity->setCreatedAt('2026-03-20');
@@ -126,7 +126,7 @@ class ColumnMappingTest extends GaletteTestCase
      */
     public function testGetColumnMappingForUpdate(): void
     {
-        $entity = new TestEntityWithColumns();
+        $entity = new TestEntityWithColumns($this->zdb);
         $entity->setName('Updated Name');
         $entity->setEmail('updated@example.com');
         $entity->setUpdatedAt('2026-03-20');
@@ -162,7 +162,7 @@ class ColumnMappingTest extends GaletteTestCase
      */
     public function testToColumnDataForInsert(): void
     {
-        $entity = new TestEntityWithColumns();
+        $entity = new TestEntityWithColumns($this->zdb);
         $entity->setName('John Doe');
         $entity->setEmail('john@example.com');
         $entity->setCreatedAt('2026-03-20');
@@ -194,7 +194,7 @@ class ColumnMappingTest extends GaletteTestCase
      */
     public function testToColumnDataForUpdate(): void
     {
-        $entity = new TestEntityWithColumns();
+        $entity = new TestEntityWithColumns($this->zdb);
         $entity->setName('Jane Doe');
         $entity->setEmail('jane@example.com');
         $entity->setUpdatedAt('2026-03-21');
@@ -225,7 +225,7 @@ class ColumnMappingTest extends GaletteTestCase
      */
     public function testUninitializedPropertiesReturnNull(): void
     {
-        $entity = new TestEntityWithColumns();
+        $entity = new TestEntityWithColumns($this->zdb);
         // Don't initialize any properties
 
         $reflection = new \ReflectionMethod($entity, 'getColumnMapping');
@@ -245,7 +245,7 @@ class ColumnMappingTest extends GaletteTestCase
      */
     public function testLoadFromRSUsesToPropertyMap(): void
     {
-        $entity = new TestEntityWithColumns();
+        $entity = new TestEntityWithColumns($this->zdb);
 
         $rs = new ArrayObject([
             'test_id' => 42,
@@ -269,7 +269,7 @@ class ColumnMappingTest extends GaletteTestCase
      */
     public function testStaticPropertiesAreIgnored(): void
     {
-        $entity = new TestEntityWithColumns();
+        $entity = new TestEntityWithColumns($this->zdb);
 
         $reflection = new \ReflectionMethod($entity, 'getColumnMapping');
 
@@ -284,7 +284,7 @@ class ColumnMappingTest extends GaletteTestCase
      */
     public function testPropertiesWithoutColumnAttributeAreIgnored(): void
     {
-        $entity = new TestEntityWithColumns();
+        $entity = new TestEntityWithColumns($this->zdb);
         $entity->setNonMappedProp('should not appear');
 
         $reflection = new \ReflectionMethod($entity, 'getColumnMapping');
@@ -300,7 +300,7 @@ class ColumnMappingTest extends GaletteTestCase
      */
     public function testCustomColumnNamesAreUsed(): void
     {
-        $entity = new TestEntityWithColumns();
+        $entity = new TestEntityWithColumns($this->zdb);
         $entity->setName('Test');
 
         $reflection = new \ReflectionMethod($entity, 'toColumnData');
