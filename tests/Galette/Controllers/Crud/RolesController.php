@@ -78,7 +78,7 @@ class RolesController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($request);
         $select = $this->zdb->select(Roles::TABLE);
         $select->where(['name' => 'Treasurer']);
-        $role = new Role($this->zdb->execute($select)->current());
+        $role = $this->container->make(Role::class, ['args' => $this->zdb->execute($select)->current()]);
         $this->assertSame(1, $role->getParentId());
         $edit_url = $this->routeparser->urlFor('editRole', ['id' => (string)$role->getId()]);
         $this->assertSame(['Location' => [$edit_url]], $test_response->getHeaders());
@@ -103,7 +103,7 @@ class RolesController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($request);
         $this->assertSame(['Location' => [$edit_url]], $test_response->getHeaders());
         $this->expectFlashData(['success_detected' => ['Role \'Treasurer\' has been successfully modified.']]);
-        $role = new Role($role->getId());
+        $role = $this->container->make(Role::class, ['args' => $role->getId()]);
         $this->assertNull($role->getParentId());
         $this->assertSame(['contribution:create', 'contribution:edit'], $role->getPermissions());
 
@@ -111,7 +111,7 @@ class RolesController extends GaletteRoutingTestCase
         $request = $request->withParsedBody(['name' => 'Treasurer', 'permissions' => ['member:fly' => '1']]);
         $this->app->handle($request);
         $this->expectFlashData(['error_detected' => ['Role \'Treasurer\' has not been modified!']]);
-        $this->assertSame(['contribution:create', 'contribution:edit'], (new Role($role->getId()))->getPermissions());
+        $this->assertSame(['contribution:create', 'contribution:edit'], $this->container->make(Role::class, ['args' => $role->getId()])->getPermissions());
 
         //give and take back
         $request = $this->createRequest('giveRole', ['id' => (string)$role->getId()], 'POST');
@@ -242,7 +242,7 @@ class RolesController extends GaletteRoutingTestCase
         $this->app->handle($request);
         $this->expectFlashData(['success_detected' => ['Role \'Group manager\' has been successfully modified.']]);
 
-        $role = new Role(3);
+        $role = $this->container->make(Role::class, ['args' => 3]);
         $this->assertSame('Group manager', $role->getName());
         $this->assertSame(1, $role->getParentId());
         $this->assertSame(['group:edit'], $role->getPermissions());
