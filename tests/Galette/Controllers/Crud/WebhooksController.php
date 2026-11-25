@@ -127,7 +127,7 @@ class WebhooksController extends GaletteRoutingTestCase
         $role = $this->container->make(\Galette\Access\Role::class);
         $role->setName('Webhooks keeper');
         $role->setPermissions(['webhook:manage'], $this->container->get(\Galette\Access\Permissions::class));
-        $this->assertTrue($role->store($this->zdb));
+        $this->assertTrue($role->save());
         $this->assertTrue($this->container->get(\Galette\Access\Roles::class)->give($member->id, $role->getId()));
         $mdata = $this->dataAdherentOne();
         $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));

@@ -31,14 +31,14 @@ class Title extends GaletteTestCase
 
         $title->short = 'Te.';
         $title->long = 'Test';
-        $this->assertTrue($title->store($this->zdb));
+        $this->assertTrue($title->save());
 
         $id = $title->id;
         $title = $this->container->make(\Galette\Entity\Title::class, ['args' => $id]); //reload
 
         //$title->long = 'Test title 🤘'; //FIXME: works locally, fails on gh actions...
         $title->long = 'Test title';
-        $this->assertTrue($title->store($this->zdb));
+        $this->assertTrue($title->save());
         $title = $this->container->make(\Galette\Entity\Title::class, ['args' => $id]); //reload
 
         //$this->assertSame('Test title 🤘', $title->long); //FIXME: works locally, fails on gh actions...

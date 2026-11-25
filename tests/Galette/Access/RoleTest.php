@@ -57,7 +57,7 @@ class RoleTest extends GaletteTestCase
         $role->setName($name)
             ->setParentId($parent)
             ->setPermissions($permissions, new Permissions());
-        $this->assertTrue($role->store($this->zdb));
+        $this->assertTrue($role->save());
         return $role;
     }
 
@@ -76,7 +76,7 @@ class RoleTest extends GaletteTestCase
         $this->assertSame(['contribution:create', 'contribution:edit'], $role->getPermissions());
 
         $role->setPermissions(['member:read'], new Permissions())->setParentId(parent: null);
-        $this->assertTrue($role->store($this->zdb));
+        $this->assertTrue($role->save());
         $role = $this->container->make(Role::class, ['args' => $role->getId()]);
         $this->assertNull($role->getParentId());
         $this->assertSame(['member:read'], $role->getPermissions());
@@ -94,7 +94,7 @@ class RoleTest extends GaletteTestCase
     {
         $role = $this->container->make(Role::class);
         $role->setName('  ');
-        $this->assertFalse($role->store($this->zdb));
+        $this->assertFalse($role->save());
         $this->expectLogEntry(\Analog\Analog::ERROR, 'preInsert failed!');
 
         $this->expectException(\InvalidArgumentException::class);

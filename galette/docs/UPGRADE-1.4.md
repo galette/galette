@@ -28,6 +28,7 @@ them and use the replacement when there is one.
 | `Galette\Util\Text::convertHtmlToText($html)` | `Galette\Util\Html::convertToText($html)` |
 | `Galette\IO\PdfMembersCardsAdaptative` | `Galette\IO\PdfMembersCards` |
 | `AbstractEntity::getPkField()` | `static::PK`, or `MyEntity::PK` |
+| `AbstractEntity::store($zdb)` | `save()` |
 | `ScheduledPayments::getListFromContribution($id)` | set `$filters->from_contribution = $id`, then `getList(as_object: true)` |
 
 Removed without replacement:

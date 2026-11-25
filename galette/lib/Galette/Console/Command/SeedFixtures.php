@@ -1030,7 +1030,7 @@ class SeedFixtures extends AbstractCommand
             $role->setName($role_def['name']);
             $role->setParentId($system[$role_def['parent']] ?? null);
             $role->setPermissions($role_def['permissions'], $this->permissions);
-            if (!$role->store($this->zdb)) {
+            if (!$role->save()) {
                 $io->error('Failed to create role: ' . $role_def['name']);
                 continue;
             }

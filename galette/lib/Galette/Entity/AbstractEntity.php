@@ -83,20 +83,6 @@ abstract class AbstractEntity
     }
 
     /**
-     * Store entity in database
-     *
-     * @param Db $zdb Database instance
-     * @deprecated 1.3.0 Use save() instead
-     */
-    public function store(Db $zdb): bool
-    {
-        if (!isset($this->zdb)) {
-            $this->zdb = $zdb;
-        }
-        return $this->save();
-    }
-
-    /**
      * Instructions to be processed before insert
      */
     protected function preInsert(): bool

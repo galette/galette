@@ -185,7 +185,7 @@ class RolesTest extends GaletteTestCase
 
         $role = $this->container->make(\Galette\Access\Role::class);
         $role->setName('Treasurer');
-        $this->assertTrue($role->store($this->zdb));
+        $this->assertTrue($role->save());
         $this->assertTrue($roles->give($member->id, $role->getId(), $group->getId()));
         $this->assertTrue($roles->give($member->id, $role->getId()));
 
