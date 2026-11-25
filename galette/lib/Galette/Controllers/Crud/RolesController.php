@@ -93,7 +93,7 @@ class RolesController extends CrudController
         }
 
         try {
-            $stored = $role->getName() !== '' && $role->store($this->zdb);
+            $stored = $role->getName() !== '' && $role->save();
         } catch (Throwable $e) {
             Logs::exception($e, 'Unable to add role `' . $role->getName() . '`', Analog::INFO);
             $stored = false;
@@ -257,7 +257,7 @@ class RolesController extends CrudController
                 $role->setParentId($parent > 0 ? $parent : null);
             }
             $role->setPermissions(array_keys($post['permissions'] ?? []), $this->permissions);
-            $stored = $role->store($this->zdb);
+            $stored = $role->save();
         } catch (Throwable $e) {
             Logs::exception($e, 'Unable to store role #' . $id, Analog::INFO);
             $stored = false;
