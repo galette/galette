@@ -1496,7 +1496,7 @@ class MembersController extends GaletteRoutingTestCase
     public function testShowPageRoles(): void
     {
         $member_one = $this->getMemberOne();
-        $role = new \Galette\Access\Role();
+        $role = $this->container->make(\Galette\Access\Role::class);
         $role->setName('Treasurer');
         $this->assertTrue($role->store($this->zdb));
         $roles = $this->container->get(\Galette\Access\Roles::class);
@@ -1539,7 +1539,7 @@ class MembersController extends GaletteRoutingTestCase
     {
         $member_one = $this->getMemberOne();
         $roles = $this->container->get(\Galette\Access\Roles::class);
-        $role = new \Galette\Access\Role();
+        $role = $this->container->make(\Galette\Access\Role::class);
         $role->setName('Treasurer');
         $this->assertTrue($role->store($this->zdb));
         $group = $this->container->make(\Galette\Entity\Group::class);
@@ -1657,7 +1657,7 @@ class MembersController extends GaletteRoutingTestCase
         $insert = $this->zdb->insert(\Galette\Access\Roles::TABLE);
         $insert->values(['name' => 'Group keeper']);
         $this->zdb->execute($insert);
-        $role_id = (int)$this->zdb->getLastGeneratedValue(new \Galette\Access\Role());
+        $role_id = (int)$this->zdb->getLastGeneratedValue($this->container->make(\Galette\Access\Role::class));
         $insert = $this->zdb->insert(\Galette\Access\Roles::PERMISSIONS_TABLE);
         $insert->values([\Galette\Access\Roles::PK => $role_id, 'permission' => 'member:manage']);
         $this->zdb->execute($insert);

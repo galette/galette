@@ -124,7 +124,7 @@ class WebhooksController extends GaletteRoutingTestCase
         //a staff member given webhooks management through a role
         $member = $this->getMemberOne();
         $this->getStaffMember($member);
-        $role = new \Galette\Access\Role();
+        $role = $this->container->make(\Galette\Access\Role::class);
         $role->setName('Webhooks keeper');
         $role->setPermissions(['webhook:manage'], $this->container->get(\Galette\Access\Permissions::class));
         $this->assertTrue($role->store($this->zdb));
