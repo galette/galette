@@ -115,7 +115,7 @@ class TitlesController extends CrudController
     )]
     public function edit(Request $request, Response $response, int $id): Response
     {
-        $title = new Title($id);
+        $title = $this->factory->make(Title::class, ['args' => $id]);
         $mode = $this->isAjax($request) ? 'ajax' : '';
 
         // display page
@@ -166,7 +166,7 @@ class TitlesController extends CrudController
         $success_detected = [];
         $msg = null;
 
-        $title = new Title($id);
+        $title = $this->factory->make(Title::class, ['args' => $id]);
         $title->short = $post['short_label'];
         $title->long = $post['long_label'];
         if ((isset($post['short_label']) && $post['short_label'] != '') && (isset($post['long_label']) && $post['long_label'] != '')) {
@@ -248,7 +248,7 @@ class TitlesController extends CrudController
      */
     public function confirmRemoveTitle(array $args): string
     {
-        $title = new Title((int)$args['id']);
+        $title = $this->factory->make(Title::class, ['args' => (int)$args['id']]);
         return sprintf(
             _T('Remove title %1$s'),
             $title->short
@@ -263,7 +263,7 @@ class TitlesController extends CrudController
      */
     protected function doDelete(array $args, array $post): bool
     {
-        $title = new Title((int)$args['id']);
+        $title = $this->factory->make(Title::class, ['args' => (int)$args['id']]);
         return $title->remove($this->zdb);
     }
 
