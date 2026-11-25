@@ -385,7 +385,7 @@ class Adherent implements AccessManagementInterface
         $this->id = (int)$r->id_adh;
         //Identity
         if ($r->titre_adh !== null) {
-            $this->title = new Title((int)$r->titre_adh);
+            $this->title = new Title($this->zdb, (int)$r->titre_adh);
         }
         $this->company_name = $r->societe_adh;
         $this->name = $r->nom_adh;
@@ -1398,7 +1398,7 @@ class Adherent implements AccessManagementInterface
                     if ($value == '-1') {
                         $this->$prop = null;
                     } elseif (!$value instanceof Title) {
-                        $this->$prop = new Title((int)$value);
+                        $this->$prop = new Title($this->zdb, (int)$value);
                     }
                 } else {
                     $this->$prop = null;

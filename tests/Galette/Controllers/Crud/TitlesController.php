@@ -177,6 +177,6 @@ class TitlesController extends GaletteRoutingTestCase
             ['error_detected' => ['An error occurred trying to delete :(']]
         );
         $this->expectLogEntry(\Analog\Analog::ERROR, 'You cannot delete Mr. or Mrs. titles!');
-        $this->assertSame('Mr.', (new Title(Title::MR))->short);
+        $this->assertSame('Mr.', $this->container->make(Title::class, ['args' => Title::MR])->short);
     }
 }

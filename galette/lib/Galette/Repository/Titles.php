@@ -69,7 +69,7 @@ class Titles
         $pols = [];
         foreach ($results as $r) {
             $pk = self::PK;
-            $pols[$r->$pk] = new Title($r);
+            $pols[$r->$pk] = new Title($this->zdb, $r);
         }
         return $pols;
     }

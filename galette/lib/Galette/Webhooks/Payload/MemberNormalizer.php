@@ -216,7 +216,7 @@ class MemberNormalizer implements Normalizer
             return null;
         }
         try {
-            $title = new Title((int)$value);
+            $title = new Title($this->zdb, (int)$value);
             return ['id' => (int)$value, 'label' => (string)$title->short];
         } catch (Throwable) {
             // no log: already logged by AbstractEntity::load()
