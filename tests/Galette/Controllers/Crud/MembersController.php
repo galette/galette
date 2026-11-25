@@ -1498,7 +1498,7 @@ class MembersController extends GaletteRoutingTestCase
         $member_one = $this->getMemberOne();
         $role = $this->container->make(\Galette\Access\Role::class);
         $role->setName('Treasurer');
-        $this->assertTrue($role->store($this->zdb));
+        $this->assertTrue($role->save());
         $roles = $this->container->get(\Galette\Access\Roles::class);
         $this->assertTrue($roles->give($member_one->id, $role->getId()));
 
@@ -1541,7 +1541,7 @@ class MembersController extends GaletteRoutingTestCase
         $roles = $this->container->get(\Galette\Access\Roles::class);
         $role = $this->container->make(\Galette\Access\Role::class);
         $role->setName('Treasurer');
-        $this->assertTrue($role->store($this->zdb));
+        $this->assertTrue($role->save());
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Treasury');
         $this->assertTrue($group->store());

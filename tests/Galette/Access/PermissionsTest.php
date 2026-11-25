@@ -122,20 +122,20 @@ class PermissionsTest extends GaletteTestCase
         $role = $this->container->make(Role::class);
         $role->setName('Plugin one manager')
             ->setPermissions(['member:read', 'plugin1:manage'], $catalog);
-        $this->assertTrue($role->store($this->zdb));
+        $this->assertTrue($role->save());
 
         try {
             //plugin is now disabled
             $role = $this->container->make(Role::class, ['args' => $role->getId()]);
             $role->setPermissions(['member:edit'], new Permissions());
-            $this->assertTrue($role->store($this->zdb));
+            $this->assertTrue($role->save());
 
             $role = $this->container->make(Role::class, ['args' => $role->getId()]);
             $this->assertSame(['member:edit', 'plugin1:manage'], $role->getPermissions());
 
             //plugin is back
             $role->setPermissions(['member:edit'], $catalog);
-            $this->assertTrue($role->store($this->zdb));
+            $this->assertTrue($role->save());
             $this->assertSame(['member:edit'], $this->container->make(Role::class, ['args' => $role->getId()])->getPermissions());
         } finally {
             $role->delete();

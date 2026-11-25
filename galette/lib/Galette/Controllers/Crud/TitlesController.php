@@ -170,7 +170,7 @@ class TitlesController extends CrudController
         $title->short = $post['short_label'];
         $title->long = $post['long_label'];
         if ((isset($post['short_label']) && $post['short_label'] != '') && (isset($post['long_label']) && $post['long_label'] != '')) {
-            $res = $title->store($this->zdb);
+            $res = $title->save();
         } else {
             $res = false;
             $error_detected[] = _T("Missing required title's short or long form!");
