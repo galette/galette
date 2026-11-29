@@ -542,10 +542,8 @@ class RoleResolverTest extends GaletteTestCase
             $this->assertTrue($edited->load((int)$contribution->id));
             //transaction is not shown...
             $this->assertFalse($edited->isTransactionPart());
-            $this->expectLogEntry(
-                \Analog\Analog::ERROR,
-                'No transaction #' . $transaction->id . ' (user ' . $member_one->id . ')'
-            );
+            //...apart from the link itself, without logging any error
+            $this->assertTrue($edited->isHiddenTransactionPart());
 
             //...but kept, as the form posts no transaction
             $posted = ['type_paiement_cotis' => 2, \Galette\Entity\Transaction::PK => ''] + $data;
@@ -553,16 +551,12 @@ class RoleResolverTest extends GaletteTestCase
             $this->assertTrue($edited->store());
             $this->assertSame((int)$transaction->id, $stored());
 
-            //posting the hidden transaction keeps it, an unknown one is refused
+            //posting the hidden transaction keeps it, an unknown one is refused without being loaded
             $this->assertTrue($edited->check(
                 [\Galette\Entity\Transaction::PK => (string)$transaction->id] + $posted,
                 $edited->getRequired(),
                 []
             ));
-            $this->expectLogEntry(
-                \Analog\Analog::ERROR,
-                'No transaction #' . $transaction->id . ' (user ' . $member_one->id . ')'
-            );
             $this->assertTrue($edited->store());
             $this->assertSame((int)$transaction->id, $stored());
             $errors = $edited->check(
@@ -571,7 +565,6 @@ class RoleResolverTest extends GaletteTestCase
                 []
             );
             $this->assertSame(['- You are not allowed to attach a contribution to this transaction!'], $errors);
-            $this->expectLogEntry(\Analog\Analog::ERROR, 'No transaction #999999 (user ' . $member_one->id . ')');
             $this->expectLogEntry(
                 \Analog\Analog::WARNING,
                 'Trying to detach a contribution from hidden transaction #' . $transaction->id
@@ -593,10 +586,6 @@ class RoleResolverTest extends GaletteTestCase
             $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been threw attempting to edit/store a contribution');
             $this->assertSame((int)$transaction->id, $stored());
             $this->assertTrue($edited->load((int)$contribution->id));
-            $this->expectLogEntry(
-                \Analog\Analog::ERROR,
-                'No transaction #' . $transaction->id . ' (user ' . $member_one->id . ')'
-            );
 
             //its amount cannot change, transaction balance would be disclosed checking it
             foreach ([91, 93] as $amount) {

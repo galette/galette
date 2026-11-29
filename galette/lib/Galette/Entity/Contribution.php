@@ -408,7 +408,13 @@ class Contribution implements AccessManagementInterface
         $transpk = Transaction::PK;
         if ($r->$transpk != '') {
             $this->transaction_id = (int)$r->$transpk;
-            $transaction = new Transaction($this->zdb, $this->login, $this->transaction_id);
+            //loading from constructor does not load dynamic fields twice
+            $transaction = new Transaction(
+                zdb: $this->zdb,
+                login: $this->login,
+                args: $this->transaction_id,
+                quiet: true
+            );
             //a transaction current user cannot load is not shown, and is kept as is on store
             $this->transaction = $transaction->id !== null ? $transaction : null;
         } else {
@@ -437,10 +443,15 @@ class Contribution implements AccessManagementInterface
             $this->amount = $args['amount'];
         }
         if (isset($args['trans'])) {
-            $this->transaction = new Transaction($this->zdb, $this->login, (int)$args['trans']);
-            $this->member ??= $this->transaction->member;
-            $this->amount = $this->transaction->getMissingAmount();
-            $this->payment_type = $this->transaction->payment_type;
+            $transaction = new Transaction($this->zdb, $this->login, (int)$args['trans']);
+            //a transaction current user cannot load is not attached
+            if ($transaction->id !== null) {
+                $this->transaction = $transaction;
+                $this->transaction_id = $transaction->id;
+                $this->member ??= $this->transaction->member;
+                $this->amount = $this->transaction->getMissingAmount();
+                $this->payment_type = $this->transaction->payment_type;
+            }
         }
         $this->setContributionType((int)$args['type']);
         if (!$this->isFee()) {
@@ -603,12 +614,11 @@ class Contribution implements AccessManagementInterface
                         break;
                     case Transaction::PK:
                         if ($value != '') {
-                            $transaction = new Transaction($this->zdb, $this->login, (int)$value);
-                            if ($transaction->id === null && (int)$value === $this->transaction_id) {
-                                //current transaction is hidden from current user: keep it as is
-                                break;
-                            }
-                            if ($this->transaction === null && $this->transaction_id !== null) {
+                            if ($this->isHiddenTransactionPart()) {
+                                if ((int)$value === $this->transaction_id) {
+                                    //current transaction is hidden from current user: keep it as is
+                                    break;
+                                }
                                 //current transaction is hidden from current user: it cannot be detached
                                 Analog::log(
                                     'Trying to detach a contribution from hidden transaction #' . $this->transaction_id,
@@ -617,6 +627,7 @@ class Contribution implements AccessManagementInterface
                                 $this->errors[] = _T("- You are not allowed to attach a contribution to this transaction!");
                                 break;
                             }
+                            $transaction = new Transaction($this->zdb, $this->login, (int)$value);
                             //attaching to another transaction is granted on that transaction;
                             //a transaction that cannot be loaded is never attached
                             if (
@@ -681,7 +692,7 @@ class Contribution implements AccessManagementInterface
             }
         }
 
-        if ($this->transaction == null && $this->transaction_id !== null) {
+        if ($this->isHiddenTransactionPart()) {
             //transaction cannot be loaded: its balance must not be disclosed, amount cannot change
             if ($this->amount !== null && $this->amount != $this->orig_amount) {
                 $this->errors[] = _T("- You are not allowed to change the amount of a contribution attached to a transaction you cannot access!");
@@ -1112,6 +1123,16 @@ class Contribution implements AccessManagementInterface
     }
 
     /**
+     * Is current contribution part of a transaction current user cannot load
+     *
+     * Only the link can be shown, never any detail of the transaction.
+     */
+    public function isHiddenTransactionPart(): bool
+    {
+        return $this->transaction === null && $this->transaction_id !== null;
+    }
+
+    /**
      * Execute post contribution script
      *
      * @param ExternalScript       $es     External script to execute
@@ -1342,7 +1363,12 @@ class Contribution implements AccessManagementInterface
             switch ($name) {
                 case 'transaction':
                     if (is_int($value)) {
-                        $this->$name = new Transaction($this->zdb, $this->login, $value);
+                        $transaction = new Transaction($this->zdb, $this->login, $value);
+                        //a transaction current user cannot load is not attached
+                        if ($transaction->id !== null) {
+                            $this->transaction = $transaction;
+                            $this->transaction_id = $transaction->id;
+                        }
                     } else {
                         Analog::log(
                             'Trying to set a transaction from an id that is not an integer.',

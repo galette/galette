@@ -72,11 +72,13 @@ class Transaction implements AccessManagementInterface
      * @param null|int|ArrayObject<string, int|string> $args  Either a ResultSet row or its id for to load
      *                                                        a specific transaction, or null to just
      *                                                        instantiate object
+     * @param bool                                     $quiet See load()
      */
     public function __construct(
         private Db $zdb,
         private Login $login,
-        ArrayObject|int|null $args = null
+        ArrayObject|int|null $args = null,
+        bool $quiet = false
     ) {
         $this->setFields();
 
@@ -84,7 +86,7 @@ class Transaction implements AccessManagementInterface
             $this->date = date("Y-m-d");
 
             if (is_int($args) && $args > 0) {
-                $this->load($args);
+                $this->load($args, $quiet);
             }
         } elseif ($args instanceof ArrayObject) {
             $this->loadFromRS($args);
@@ -134,16 +136,18 @@ class Transaction implements AccessManagementInterface
     /**
      * Loads a transaction from its id
      *
-     * @param int $id the identifier for the transaction to load
+     * @param int  $id    the identifier for the transaction to load
+     * @param bool $quiet log at INFO level rather than ERROR when transaction
+     *                    cannot be loaded (missing, or not allowed for current user)
      *
      * @return bool true if query succeed, false otherwise
      */
-    public function load(int $id): bool
+    public function load(int $id, bool $quiet = false): bool
     {
         if (!$this->login->isLogged()) {
             Analog::log(
                 'Non-logged-in users cannot load transaction id `' . $id . '`',
-                Analog::ERROR
+                $quiet ? Analog::INFO : Analog::ERROR
             );
             return false;
         }
@@ -191,7 +195,7 @@ class Transaction implements AccessManagementInterface
             } else {
                 Analog::log(
                     'No transaction #' . $id . ' (user ' . $this->login->id . ')',
-                    Analog::ERROR
+                    $quiet ? Analog::INFO : Analog::ERROR
                 );
                 return false;
             }

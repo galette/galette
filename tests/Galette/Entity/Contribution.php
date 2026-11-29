@@ -663,8 +663,9 @@ class Contribution extends GaletteTestCase
             \Analog\Analog::ERROR,
             'Non-logged-in users cannot load transaction id `46`'
         );
-        $this->assertInstanceOf(\Galette\Entity\Transaction::class, $contrib->transaction);
-        $this->assertNull($contrib->transaction->id);
+        $this->assertNull($contrib->transaction);
+        $this->assertFalse($contrib->isTransactionPart());
+        $this->assertFalse($contrib->isHiddenTransactionPart());
 
         $contrib->member = 'not a member'; //@phpstan-ignore assign.propertyType (class handle that)
         $this->assertNull($contrib->member);
