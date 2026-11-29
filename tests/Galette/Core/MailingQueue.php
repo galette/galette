@@ -771,6 +771,7 @@ class MailingQueue extends GaletteTestCase
      */
     public function testDirectSendingCountsAgainstQuota(): void
     {
+        $this->preferences->pref_mail_method = GaletteMail::METHOD_PHPMAIL;
         $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
 
         //no quota configured: nothing is counted, nothing is stored
@@ -816,8 +817,9 @@ class MailingQueue extends GaletteTestCase
         $this->assertSame(2, $this->countDirectRows());
         $this->expectLogEntry(\Analog\Analog::WARNING, 'Sending quota reached');
 
-        //reset preference for other tests
+        //reset preferences for other tests
         $this->preferences->pref_mail_daily_limit = 0;
+        $this->preferences->pref_mail_method = GaletteMail::METHOD_DISABLED;
     }
 
     /**
@@ -826,6 +828,7 @@ class MailingQueue extends GaletteTestCase
      */
     public function testQuotaManagedSendingIsNotCountedTwice(): void
     {
+        $this->preferences->pref_mail_method = GaletteMail::METHOD_PHPMAIL;
         $this->preferences->pref_mail_daily_limit = 5;
 
         $mail = $this->buildRecordingMail(['user1@example.com' => 'User 1']);
@@ -835,6 +838,7 @@ class MailingQueue extends GaletteTestCase
         $this->assertSame(0, $this->countDirectRows());
 
         $this->preferences->pref_mail_daily_limit = 0;
+        $this->preferences->pref_mail_method = GaletteMail::METHOD_DISABLED;
     }
 
     /**

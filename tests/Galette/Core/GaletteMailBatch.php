@@ -23,6 +23,25 @@ class GaletteMailBatch extends GaletteTestCase
     protected int $seed = 20240131082140;
 
     /**
+     * Set up tests
+     */
+    public function setUp(): void
+    {
+        parent::setUp();
+        //nothing leaves while emailing is disabled
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_PHPMAIL;
+    }
+
+    /**
+     * Tear down tests
+     */
+    public function tearDown(): void
+    {
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
+        parent::tearDown();
+    }
+
+    /**
      * Build a recipients map (email => name)
      *
      * @param int $count Number of recipients
@@ -153,6 +172,33 @@ class GaletteMailBatch extends GaletteTestCase
         $this->assertCount(1, $mail->recorder->sent);
         $this->assertSame(3, $mail->recorder->sent[0]['bcc']);
         $this->assertSame(1, $mail->recorder->close_count);
+
+        $this->preferences->pref_mail_batch_size = 0;
+    }
+
+    /**
+     * Test nothing leaves while emailing is disabled
+     *
+     * No transport is set up then, and PHPMailer would fall back to PHP mail().
+     */
+    public function testSendWhenDisabled(): void
+    {
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
+
+        //single message, then batched one
+        foreach ([0, 2] as $batch_size) {
+            $this->preferences->pref_mail_batch_size = $batch_size;
+
+            $mail = new RecordingGaletteMail($this->preferences);
+            $mail->setSubject('Disabled subject');
+            $mail->setMessage('Disabled body');
+            $mail->setRecipients($this->makeRecipients(5));
+
+            $this->assertSame(\Galette\Core\GaletteMail::MAIL_ERROR, $mail->send());
+            $this->assertSame([], $mail->recorder->sent);
+            $this->assertSame([], $mail->getSentRecipients());
+            $this->assertSame(['Emailing has been disabled in the preferences.'], $mail->getErrors());
+        }
 
         $this->preferences->pref_mail_batch_size = 0;
     }
