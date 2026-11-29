@@ -328,7 +328,11 @@ class MailingsController extends CrudController
                 $goto = $this->routeparser->urlFor('mailing');
             }
 
-            if (isset($post['mailing_confirm']) && count($error_detected) == 0) {
+            if (isset($post['mailing_confirm']) && Galette::isDemo()) {
+                //a demo shows how a mailing is composed, it never sends nor queues it
+                $error_detected[] = _T("Application runs under demo mode. This functionnality is not enabled, sorry.");
+                $mailing->current_step = Mailing::STEP_PREVIEW;
+            } elseif (isset($post['mailing_confirm']) && count($error_detected) == 0) {
                 $mailing->current_step = Mailing::STEP_SEND;
 
                 //when hourly/daily limits are set, sending must be spread over

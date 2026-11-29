@@ -837,6 +837,11 @@ class GaletteController extends AbstractController
                     'Location',
                     $this->routeparser->urlFor('pdf-members-labels') . '?session_var=' . $session_var
                 );
+        } elseif (Galette::isDemo()) {
+            //nothing is sent from a demo, do not even queue
+            $error_detected[] = _T("Application runs under demo mode. This functionnality is not enabled, sorry.");
+        } elseif ($this->preferences->pref_mail_method <= GaletteMail::METHOD_DISABLED) {
+            $error_detected[] = _T("Emailing has been disabled in the preferences.");
         } else {
             $queue = new MailingQueue($this->zdb, $this->preferences);
             if ($queue->mustQueue()) {

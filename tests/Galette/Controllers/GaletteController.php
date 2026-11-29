@@ -991,7 +991,31 @@ class GaletteController extends GaletteRoutingTestCase
             kind: \Galette\Core\MailingQueue::KIND_REMINDER
         )['total']);
 
+        //emailing disabled: nothing is sent, nor queued, quota or not
+        //failed attempts above are recorded, and make reminders no longer due
+        $this->zdb->execute(
+            $this->zdb->delete(\Galette\Entity\Reminder::TABLE)
+        );
+        $this->assertCount(2, $reminders->getList($this->zdb));
         $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
+        foreach ([0, 10] as $daily_limit) {
+            $this->preferences->pref_mail_daily_limit = $daily_limit;
+            $test_response = $this->app->handle($request);
+            $this->expectNoLogEntry();
+            $this->expectFlashData(['error_detected' => ['Emailing has been disabled in the preferences.']]);
+            $this->assertEquals(301, $test_response->getStatusCode());
+            $this->assertSame(
+                ['Location' => [$this->routeparser->urlFor('reminders')]],
+                $test_response->getHeaders()
+            );
+            $this->assertSame(0, $queue->getStats(
+                mailing_id: null,
+                kind: \Galette\Core\MailingQueue::KIND_REMINDER
+            )['total']);
+        }
+        $this->preferences->pref_mail_daily_limit = 0;
+        //still due: nothing has been recorded as sent
+        $this->assertCount(2, $reminders->getList($this->zdb));
     }
 
     /**
