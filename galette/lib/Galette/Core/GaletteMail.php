@@ -255,6 +255,10 @@ class GaletteMail
         $this->errors = [];
         $this->sent_recipients = [];
 
+        if (!$this->isSendingAllowed()) {
+            return self::MAIL_ERROR;
+        }
+
         if (!$this->checkQuota()) {
             return self::MAIL_ERROR;
         }
@@ -319,6 +323,37 @@ class GaletteMail
             $this->releaseMailer();
             return self::MAIL_ERROR;
         }
+    }
+
+    /**
+     * Can a message leave at all?
+     *
+     * A disabled method sets no transport up, and PHPMailer would then fall
+     * back to PHP mail(): callers are not trusted to have checked. A demo
+     * hands its credentials to everyone, members addresses included, so it
+     * never sends anything, whatever its preferences say.
+     */
+    private function isSendingAllowed(): bool
+    {
+        if (Galette::isDemo()) {
+            Analog::log(
+                '[' . static::class . '] Email not sent: application runs under demo mode.',
+                Analog::INFO
+            );
+            $this->errors[] = _T("Application runs under demo mode. This functionnality is not enabled, sorry.");
+            return false;
+        }
+
+        if ($this->preferences->pref_mail_method <= self::METHOD_DISABLED) {
+            Analog::log(
+                '[' . static::class . '] Email not sent: emailing has been disabled in the preferences.',
+                Analog::INFO
+            );
+            $this->errors[] = _T("Emailing has been disabled in the preferences.");
+            return false;
+        }
+
+        return true;
     }
 
     /**
