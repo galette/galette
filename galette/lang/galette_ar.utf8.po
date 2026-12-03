@@ -13,12 +13,14 @@
 # Hothaifa Jaber <i74ifa@icloud.com>, 2022.
 # AOSUS <aosus@protonmail.com>, 2022.
 # ButterflyOfFire <boffire@users.noreply.hosted.weblate.org>, 2023, 2024, 2025.
+# Mansoour MEN'S <dngooll77@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-11-16 07:05+0100\n"
-"PO-Revision-Date: 2026-10-06 05:58+0000\n"
-"Last-Translator: Johan Cwiklinski <trasher@x-tnd.be>\n"
+"PO-Revision-Date: 2026-12-04 06:50+0000\n"
+"Last-Translator: Mansoour MEN'S <dngooll77@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Arabic <https://hosted.weblate.org/projects/galette/galette/"
 "ar/>\n"
 "Language: ar\n"
@@ -26,7 +28,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=6; plural=n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 "
 "&& n%100<=10 ? 3 : n%100>=11 ? 4 : 5;\n"
-"X-Generator: Weblate 2026.10.1.dev0\n"
+"X-Generator: Weblate 2026.12.1.dev0\n"
 
 msgid "Members"
 msgstr "الأعضاء"
@@ -4670,7 +4672,7 @@ msgid "Send anonymous and imprecise data about your Galette instance"
 msgstr ""
 
 msgid "Send telemetry information"
-msgstr ""
+msgstr "إرسال معلومات عن بعد"
 
 msgid "Register your organization as a Galette user"
 msgstr ""
@@ -7239,7 +7241,7 @@ msgid "Send an email"
 msgstr ""
 
 msgid "Is a company"
-msgstr "هل هو شخص معنوي ؟"
+msgstr "Yes هو شخص معنوي ؟"
 
 msgid "Is a man"
 msgstr ""
