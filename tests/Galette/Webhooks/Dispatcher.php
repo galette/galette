@@ -451,6 +451,20 @@ class Dispatcher extends GaletteTestCase
     }
 
     /**
+     * Test only due deliveries are sent
+     */
+    public function testNotDue(): void
+    {
+        [, $id] = $this->queue();
+        //sent and scheduled again by another worker after it has been selected
+        $this->setDelivery($id, ['next_attempt_at' => $this->clock->now()->modify('+5 minutes')->format('Y-m-d H:i:s')]);
+
+        $this->assertSame(0, $this->getDispatcher()->processIds([$id])->getTotal());
+        $this->assertCount(0, $this->requests);
+        $this->assertSame(DeliveryQueue::STATUS_PENDING, (int)$this->getDelivery($id)->status);
+    }
+
+    /**
      * Test deliveries of inactive webhooks wait
      */
     public function testInactive(): void

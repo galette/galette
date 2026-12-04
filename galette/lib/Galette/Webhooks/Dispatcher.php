@@ -155,19 +155,20 @@ class Dispatcher
             ->where->equalTo(DeliveryQueue::PK, $id)
             ->notEqualTo('status', DeliveryQueue::STATUS_SENDING);
         $this->zdb->execute($update);
-        return $this->deliver($id);
+        return $this->deliver($id, scheduled: false);
     }
 
     /**
      * Claim and send a delivery
      *
-     * @param int $id Delivery identifier
+     * @param int  $id        Delivery identifier
+     * @param bool $scheduled Send only if due
      *
-     * @return ?DeliveryResult Null if another worker took it
+     * @return ?DeliveryResult Null if not sent: another worker took it, or it is not due
      */
-    private function deliver(int $id): ?DeliveryResult
+    private function deliver(int $id, bool $scheduled = true): ?DeliveryResult
     {
-        if (!$this->claim($id)) {
+        if (!$this->claim($id, $scheduled)) {
             return null;
         }
 
@@ -331,16 +332,23 @@ class Dispatcher
     /**
      * Take ownership of a pending delivery
      *
-     * @param int $id Delivery identifier
+     * Deliveries are selected before being claimed: by then, another worker may
+     * have sent one and scheduled its next attempt.
+     *
+     * @param int  $id        Delivery identifier
+     * @param bool $scheduled Claim only if due
      *
      * @return bool Whether the delivery now belongs to this worker
      */
-    private function claim(int $id): bool
+    private function claim(int $id, bool $scheduled): bool
     {
         $update = $this->zdb->update(DeliveryQueue::TABLE);
         $update
             ->set(['status' => DeliveryQueue::STATUS_SENDING, 'claimed_at' => $this->now()])
             ->where([DeliveryQueue::PK => $id, 'status' => DeliveryQueue::STATUS_PENDING]);
+        if ($scheduled) {
+            $update->where->lessThanOrEqualTo('next_attempt_at', $this->now());
+        }
         return $this->zdb->execute($update)->count() === 1;
     }
 
