@@ -21,6 +21,9 @@ const TEST_WEBHOOK = {
 };
 
 test.describe('Webhooks', () => {
+  // The instance-wide preference below must stay set until the last test of the file is done
+  test.describe.configure({ mode: 'serial' });
+
   const allowLocal = async (browser: Browser, allow: boolean) => {
     const context = await browser.newContext();
     const res = await context.request.post('/test/preferences', { data: { action: 'allow_local_webhooks', allow } });
