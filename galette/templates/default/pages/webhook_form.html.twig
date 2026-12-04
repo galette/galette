@@ -41,8 +41,8 @@
             <div class="ui stackable four column grid">
             {% for subject, events in grouped_events %}
                 <div class="column">
-                    <div class="grouped fields">
-                        <label>{{ subject }}</label>
+                    <div class="grouped fields" role="group" aria-labelledby="events_group_{{ loop.index }}">
+                        <p class="ui sub header" id="events_group_{{ loop.index }}">{{ subject }}</p>
                         {% for event in events %}
                         <div class="field">
                             <div class="ui checkbox">
