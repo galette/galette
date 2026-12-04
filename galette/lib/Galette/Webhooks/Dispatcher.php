@@ -302,6 +302,7 @@ class Dispatcher
             Logs::exception($store_error, sprintf('Webhook delivery #%1$d failure cannot be stored', $id));
         }
 
+        $error = 'Unexpected error, details are in Galette logs.';
         try {
             $update = $this->zdb->update(DeliveryQueue::TABLE);
             $update
@@ -310,9 +311,17 @@ class Dispatcher
                     'attempts' => new Expression('attempts + 1'),
                     'claimed_at' => null,
                     'next_attempt_at' => null,
+                    'last_error' => $error,
                 ])
                 ->where([DeliveryQueue::PK => $id]);
-            $this->zdb->execute($update);
+            if ($this->zdb->execute($update)->count() === 1) {
+                return new DeliveryResult(
+                    id: $id,
+                    status: DeliveryQueue::STATUS_FAILED,
+                    status_code: null,
+                    error: $error
+                );
+            }
         } catch (Throwable $release_error) {
             Logs::exception($release_error, sprintf('Webhook delivery #%1$d cannot be released', $id));
         }

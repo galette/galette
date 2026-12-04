@@ -334,6 +334,46 @@ class Dispatcher extends GaletteTestCase
     }
 
     /**
+     * Test a delivery whose failure cannot be stored is reported as given up
+     */
+    public function testUnexpectedErrorNotStored(): void
+    {
+        [, $id] = $this->queue();
+        $body = FnStream::decorate(Utils::streamFor(''), [
+            'read' => fn(int $length): string => throw new \RuntimeException('Broken stream'),
+        ]);
+        $this->mock->append(new Response(500, [], $body));
+
+        //storing the failure ends with a log entry, make it fail
+        $handler = \Analog\Analog::handler();
+        \Analog\Analog::handler(function (array $info) use ($handler): mixed {
+            if (str_contains((string)$info['message'], 'Unexpected error: Broken stream')) {
+                throw new \RuntimeException('Log unavailable');
+            }
+            return $handler->log($info);
+        });
+        try {
+            $report = $this->getDispatcher()->process();
+        } finally {
+            \Analog\Analog::handler($handler);
+        }
+
+        $this->assertSame(1, $report->getFailed());
+        $row = $this->getDelivery($id);
+        $this->assertSame(DeliveryQueue::STATUS_FAILED, (int)$row->status);
+        $this->assertNull($row->claimed_at);
+        $this->assertSame('Unexpected error, details are in Galette logs.', $row->last_error);
+        $this->expectLogEntry(
+            \Analog\Analog::ERROR,
+            sprintf('Webhook delivery #%1$d cannot be sent | Broken stream', $id)
+        );
+        $this->expectLogEntry(
+            \Analog\Analog::ERROR,
+            sprintf('Webhook delivery #%1$d failure cannot be stored | Log unavailable', $id)
+        );
+    }
+
+    /**
      * Test nothing is sent to a host that resolves to a private address
      */
     public function testForbiddenTarget(): void
