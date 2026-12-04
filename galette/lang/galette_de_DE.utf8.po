@@ -42,14 +42,14 @@
 # Academion <m.holzhausen@tutamail.com>, 2026.
 # Poly <robloxlucak@gmail.com>, 2026.
 # Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
+# TwentyE <twentye@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-11-16 07:05+0100\n"
-"PO-Revision-Date: 2026-10-18 05:50+0000\n"
-"Last-Translator: Johan Cwiklinski "
-"<trasher@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-05 19:51+0000\n"
+"Last-Translator: TwentyE <twentye@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/galette/galette/"
 "de/>\n"
 "Language: de_DE\n"
@@ -57,7 +57,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2026.12.2.dev0\n"
 
 msgid "Members"
 msgstr "Mitglieder"
@@ -96,51 +96,57 @@ msgid "Plugins"
 msgstr "Plugins"
 
 msgid "Roles"
-msgstr ""
+msgstr "Rollen"
 
 msgid "Create members"
-msgstr ""
+msgstr "Mitgliedskonten erstellen"
 
 msgid "Create child members"
-msgstr ""
+msgstr "Unterkonten erstellen"
 
 msgid "Display members"
-msgstr ""
+msgstr "Mitglieder anzeigen"
 
 msgid "Edit members"
-msgstr ""
+msgstr "Mitglieder bearbeiten"
 
 msgid "Delete members"
-msgstr ""
+msgstr "Mitglieder löschen"
 
 msgid ""
 "Manage members administrative information (status, exemption, account, "
 "parent)"
 msgstr ""
+"Administrative Informationen von Mitgliedern verwalten (Status, Befreiung, "
+"Account, übergeordnetes Konto)"
 
 msgid "Grant administrator rights to members"
-msgstr ""
+msgstr "Mitgliedern Adminrechte geben"
 
 msgid "Change or delete members in mass"
-msgstr ""
+msgstr "Mehrere Mitglieder gleichzeitig bearbeiten oder löschen"
 
 msgid "Send members new password links, reset their two-factor authentication"
 msgstr ""
+"Mitgliedern neue Links zur Passwortvergabe schicken und Zwei-Faktor "
+"Authentifizierung zurücksetzen"
 
 msgid "Import members"
-msgstr ""
+msgstr "Mitgliedskonten importieren"
 
 msgid "Export members as CSV"
-msgstr ""
+msgstr "Mitglieder als CSV exportieren"
 
 msgid "Print members cards, labels and attendance sheets"
-msgstr ""
+msgstr "Mitgliederausweise, Mitgliedslabel und Anwesenheitsliste drucken"
 
+#, fuzzy
 msgid "Create contributions"
-msgstr ""
+msgstr "Mitarbeit erstellen"
 
+#, fuzzy
 msgid "Display contributions"
-msgstr ""
+msgstr "Mitwirkungen anzeigen"
 
 msgid "Add contributions in mass"
 msgstr ""
@@ -155,22 +161,22 @@ msgid "Export contributions as CSV"
 msgstr ""
 
 msgid "Manage scheduled payments"
-msgstr ""
+msgstr "geplante Zahlungen bearbeiten"
 
 msgid "Send reminders to late members"
 msgstr "Erinnerungen an überfällige Mitglieder versenden"
 
 msgid "Create transactions"
-msgstr ""
+msgstr "Überweisung erstellen"
 
 msgid "Display transactions"
-msgstr ""
+msgstr "Überweisungen anzeigen"
 
 msgid "Edit transactions"
-msgstr ""
+msgstr "Überweisungen bearbeiten"
 
 msgid "Delete transactions"
-msgstr ""
+msgstr "Überweisungen löschen"
 
 msgid "Attach contributions to transactions"
 msgstr ""
@@ -234,7 +240,7 @@ msgid "Member"
 msgstr "Mitglied"
 
 msgid "Up to date member"
-msgstr ""
+msgstr "Mitglied auf neuestem Stand"
 
 msgid "Group manager"
 msgstr "Gruppenmanager"
@@ -247,23 +253,25 @@ msgstr "Administrator"
 
 msgid "Feature turned on"
 msgid_plural "Features turned on"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Funktion angeschaltet"
+msgstr[1] "Funktionen angeschaltet"
 
 msgid "Feature turned off"
 msgid_plural "Features turned off"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Funktioniert ausgeschaltet"
+msgstr[1] "Funktionen ausgeschaltet"
 
 msgid ""
 "Please set your instance URL from the advanced configuration, or define the "
 "\"GALETTE_URI\" constant."
 msgstr ""
+"Bitte lege die Sitzungs-URL in den erweiterten Einstellungen fest, oder "
+"definiere die Konstante \"GALETTE_URI\"."
 
 #. TRANS: %1$s is the member name
 #, php-format
 msgid "Two-factor authentication reset for %1$s"
-msgstr ""
+msgstr "Zwei-Faktor-Authentifizierung für %1$s zurückgesetzt"
 
 #, fuzzy
 #| msgid "Authentication failed"
@@ -271,12 +279,10 @@ msgid "Authentication throttled"
 msgstr "Anmeldung fehlgeschlagen"
 
 msgid "Too many failed attempts. Please try again later."
-msgstr ""
+msgstr "Zu viele Fehlversuche. Versuche es später erneut."
 
-#, fuzzy
-#| msgid "No password"
 msgid "Wrong password!"
-msgstr "Kein Passwort"
+msgstr "Falsches Passwort"
 
 msgid "Administration tools"
 msgstr "Administrationswerkzeuge"
@@ -316,49 +322,42 @@ msgstr "Dynamic dates wurde repariert."
 msgid "An error occurred fixing dynamic dates :("
 msgstr "Ein Fehler ist bei der Behebung dynamischer Daten aufgetreten :("
 
-#, fuzzy
-#| msgid "Attendance sheet configuration"
 msgid "Advanced configuration"
-msgstr "Konfiguration der Anwesenheitsliste"
+msgstr "Erweiterte Einstellungen"
 
-#, fuzzy
-#| msgid "Please confirm your email address:"
 msgid "Please confirm your password again."
-msgstr "Bitte bestätigen Sie Ihre E-Mail Adresse:"
+msgstr "Bitte bestätigen Sie Ihr Passwort:"
 
 #. TRANS: parameter is the preference name
-#, fuzzy, php-format
-#| msgid "Preferences has been saved."
+#, php-format
 msgid "Preference '%1$s' has been stored."
-msgstr "Einstellungen wurden gespeichert."
+msgstr "Präferenz %1$s wurde gespeichert."
 
 #. TRANS: parameter is the preference name
-#, fuzzy, php-format
-#| msgid "Preferences has been saved."
+#, php-format
 msgid "Preference '%1$s' has been reset to its default."
-msgstr "Einstellungen wurden gespeichert."
+msgstr "Präferenz '%1$s' wurde zurückgesetzt."
 
 #, php-format
 msgid "Set by the %s constant in behavior.inc.php, which takes precedence."
-msgstr ""
+msgstr "Gesetzt durch die Konstante %s in behavior.inc.php, welche Vorrang hat."
 
 msgid "An error occurred :("
 msgstr "Ein Fehler ist aufgetreten :("
 
 #. TRANS: parameter is a comma separated list of feature names
-#, fuzzy, php-format
-#| msgid "Model parameted on %1$s"
+#, php-format
 msgid "Feature turned on: %1$s."
 msgid_plural "Features turned on: %1$s."
-msgstr[0] "Modelparameter am %1$s"
-msgstr[1] "Modelparameter am %1$s"
+msgstr[0] "Funktion eingeschaltet: %1$s"
+msgstr[1] "Funktionen eingeschaltet: %1$s"
 
 #. TRANS: parameter is a comma separated list of feature names
 #, php-format
 msgid "Feature turned off: %1$s."
 msgid_plural "Features turned off: %1$s."
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "Funktion ausgeschaltet: %1$s."
+msgstr[1] "Funktionen ausgeschaltet: %1$s."
 
 msgid "- ERROR -"
 msgstr "- FEHLER -"
@@ -386,12 +385,11 @@ msgid "You currently use Galette %1$s, and %2$s is available."
 msgstr "Es wird derzeit Galette %1$s genutzt und %2$s ist verfügbar."
 
 #. TRANS: %1$d is the number of plugins that have a new release
-#, fuzzy, php-format
-#| msgid "A new Galette release is available."
+#, php-format
 msgid "%1$d plugin has a new release available"
 msgid_plural "%1$d plugins have a new release available"
-msgstr[0] "Eine neue Galette Version is verfügbar."
-msgstr[1] "Eine neue Galette Version is verfügbar."
+msgstr[0] "Eine neue Version für das Plugin %1$d ist verfügbar."
+msgstr[1] "Eine neue Version für die Plugins %1$d sind verfügbar."
 
 msgid "Your password is too weak! Please consider updating it."
 msgstr "Ihr Passwort ist zu schwach! Bitte erwägen Sie, es zu ändern."
