@@ -157,6 +157,22 @@ class Dispatcher
             return null;
         }
 
+        try {
+            return $this->send($id);
+        } catch (Throwable $e) {
+            //a claimed delivery must never be left in sending state
+            Logs::exception($e, sprintf('Webhook delivery #%1$d cannot be sent', $id));
+            return $this->release($id, $e);
+        }
+    }
+
+    /**
+     * Send a claimed delivery
+     *
+     * @param int $id Delivery identifier
+     */
+    private function send(int $id): ?DeliveryResult
+    {
         $row = $this->load($id);
         if ($row === null) {
             return null;
@@ -204,14 +220,56 @@ class Dispatcher
         $error = sprintf('HTTP %1$d: %2$s', $code, $response->getBody()->read(self::EXCERPT_LENGTH));
         if ($code === 410) {
             //receiver asks not to be called anymore, as Standard Webhooks recommends
-            $webhook->setActive(active: false)->save();
-            Analog::log(
-                sprintf('Webhook "%1$s" has been disabled, its receiver answered 410 Gone.', $webhook->getName()),
-                Analog::WARNING
-            );
+            try {
+                $webhook->setActive(active: false)->save();
+                Analog::log(
+                    sprintf('Webhook "%1$s" has been disabled, its receiver answered 410 Gone.', $webhook->getName()),
+                    Analog::WARNING
+                );
+            } catch (Throwable $e) {
+                //the delivery is given up anyway
+                Logs::exception($e, sprintf('Webhook "%1$s" cannot be disabled', $webhook->getName()));
+            }
             return $this->markFailed(row: $row, code: $code, error: $error, final: true);
         }
         return $this->markFailed($row, $code, $error);
+    }
+
+    /**
+     * Record an unexpected failure of a claimed delivery
+     *
+     * Counted as a failed attempt; if even that cannot be stored, the delivery
+     * is given up rather than sent again and again.
+     *
+     * @param int       $id Delivery identifier
+     * @param Throwable $e  Failure
+     */
+    private function release(int $id, Throwable $e): ?DeliveryResult
+    {
+        try {
+            $row = $this->load($id);
+            if ($row !== null) {
+                return $this->markFailed($row, code: null, error: 'Unexpected error: ' . $e->getMessage());
+            }
+        } catch (Throwable $store_error) {
+            Logs::exception($store_error, sprintf('Webhook delivery #%1$d failure cannot be stored', $id));
+        }
+
+        try {
+            $update = $this->zdb->update(DeliveryQueue::TABLE);
+            $update
+                ->set([
+                    'status' => DeliveryQueue::STATUS_FAILED,
+                    'attempts' => new Expression('attempts + 1'),
+                    'claimed_at' => null,
+                    'next_attempt_at' => null,
+                ])
+                ->where([DeliveryQueue::PK => $id]);
+            $this->zdb->execute($update);
+        } catch (Throwable $release_error) {
+            Logs::exception($release_error, sprintf('Webhook delivery #%1$d cannot be released', $id));
+        }
+        return null;
     }
 
     /**
@@ -287,6 +345,8 @@ class Dispatcher
         $attempts = (int)$row->attempts + 1;
         $final = $final || $attempts >= self::MAX_ATTEMPTS;
         $status = $final ? DeliveryQueue::STATUS_FAILED : DeliveryQueue::STATUS_PENDING;
+        //an excerpt can cut a character in two, and an answer may not be UTF-8 at all:
+        //mb_substr() replaces invalid sequences, the database would reject them
         $error = mb_substr($error, 0, self::EXCERPT_LENGTH);
 
         $update = $this->zdb->update(DeliveryQueue::TABLE);

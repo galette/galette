@@ -23,8 +23,10 @@ use GuzzleHttp\Exception\ConnectException;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Middleware;
+use GuzzleHttp\Psr7\FnStream;
 use GuzzleHttp\Psr7\Request;
 use GuzzleHttp\Psr7\Response;
+use GuzzleHttp\Psr7\Utils;
 use Psr\Clock\ClockInterface;
 use Psr\Http\Message\RequestInterface;
 use Safe\DateTimeImmutable;
@@ -246,6 +248,53 @@ class Dispatcher extends GaletteTestCase
         $this->assertSame(DeliveryQueue::STATUS_PENDING, (int)$row->status);
         $this->assertNull($row->response_code);
         $this->assertSame('Connection refused', $row->last_error);
+    }
+
+    /**
+     * Test an answer excerpt is always stored as valid UTF-8
+     */
+    public function testInvalidUtf8Excerpt(): void
+    {
+        [, $id] = $this->queue();
+        //a multibyte character cut by the excerpt, then a latin1 answer
+        $this->mock->append(new Response(500, [], str_repeat('é', 511) . 'aé'));
+        $this->mock->append(new Response(500, [], "Erreur \xE9tendue"));
+        $dispatcher = $this->getDispatcher();
+
+        $this->assertSame(1, $dispatcher->process()->getRetried());
+        $row = $this->getDelivery($id);
+        $this->assertSame(DeliveryQueue::STATUS_PENDING, (int)$row->status);
+        $this->assertTrue(mb_check_encoding($row->last_error, 'UTF-8'));
+        $this->assertSame('HTTP 500: ' . str_repeat('é', 511) . 'a?', $row->last_error);
+
+        $this->wait(\Galette\Webhooks\Dispatcher::BACKOFF[1]);
+        $this->assertSame(1, $dispatcher->process()->getRetried());
+        $row = $this->getDelivery($id);
+        $this->assertSame(2, (int)$row->attempts);
+        $this->assertSame('HTTP 500: Erreur ?tendue', $row->last_error);
+    }
+
+    /**
+     * Test an unexpected error does not leave a delivery claimed
+     */
+    public function testUnexpectedError(): void
+    {
+        [, $id] = $this->queue();
+        $body = FnStream::decorate(Utils::streamFor(''), [
+            'read' => fn(int $length): string => throw new \RuntimeException('Broken stream'),
+        ]);
+        $this->mock->append(new Response(500, [], $body));
+
+        $this->assertSame(1, $this->getDispatcher()->process()->getRetried());
+        $row = $this->getDelivery($id);
+        $this->assertSame(DeliveryQueue::STATUS_PENDING, (int)$row->status);
+        $this->assertSame(1, (int)$row->attempts);
+        $this->assertNull($row->claimed_at);
+        $this->assertSame('Unexpected error: Broken stream', $row->last_error);
+        $this->expectLogEntry(
+            \Analog\Analog::ERROR,
+            sprintf('Webhook delivery #%1$d cannot be sent | Broken stream', $id)
+        );
     }
 
     /**
