@@ -739,7 +739,12 @@ final class PreferencesSchema
             /* Webhooks deliveries are left to the cron script */
             'pref_webhooks_cron' => ['type' => self::TYPE_BOOL, 'default' => false, 'advanced' => true],
             /* Webhooks may target loopback, private and reserved addresses */
-            'pref_webhooks_allow_local' => ['type' => self::TYPE_BOOL, 'default' => false, 'advanced' => true],
+            'pref_webhooks_allow_local' => [
+                'type' => self::TYPE_BOOL,
+                'default' => false,
+                'advanced' => true,
+                'demo_locked' => true,
+            ],
             'pref_redirect_on_create' => [
                 'type' => self::TYPE_INT,
                 'default' => Adherent::AFTER_ADD_DEFAULT,
