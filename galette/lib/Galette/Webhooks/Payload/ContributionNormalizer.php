@@ -59,9 +59,13 @@ class ContributionNormalizer implements Normalizer
         $data = [
             'id' => $subject->id,
             'kind' => $subject->getRawType(),
-            'type' => $type !== null ? ['id' => (int)$type->id, 'label' => (string)$type->libelle] : null,
+            //original labels: payloads must not depend on the language of whoever triggered the event
+            'type' => $type !== null ? ['id' => (int)$type->id, 'label' => (string)$type->label] : null,
             'amount' => $subject->amount,
-            'payment_type' => ['id' => $subject->getPaymentTypeId(), 'label' => $subject->getPaymentType()],
+            'payment_type' => [
+                'id' => $subject->getPaymentTypeId(),
+                'label' => $subject->getPaymentType(translated: false),
+            ],
             'date' => $subject->getDate('date', translated: false),
             'begin_date' => $subject->getDate('begin_date', translated: false),
             'end_date' => $subject->getDate('end_date', translated: false),

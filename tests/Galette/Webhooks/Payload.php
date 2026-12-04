@@ -142,6 +142,16 @@ class Payload extends GaletteTestCase
         //comments are kept for staff
         $data = $builder->build(WebhookEvent::ContributionCreated, $this->contrib, Authentication::ACCESS_MANAGER)->data;
         $this->assertArrayNotHasKey('info', $data);
+
+        //labels do not depend on the language of whoever triggers the event
+        $this->i18n->changeLanguage('fr_FR');
+        try {
+            $data = $builder->build(WebhookEvent::ContributionCreated, $this->contrib, Authentication::ACCESS_STAFF)->data;
+            $this->assertSame(['id' => 1, 'label' => 'annual fee'], $data['type']);
+            $this->assertSame(['id' => 3, 'label' => 'Check'], $data['payment_type']);
+        } finally {
+            $this->i18n->changeLanguage('en_US');
+        }
     }
 
     /**
@@ -176,6 +186,19 @@ class Payload extends GaletteTestCase
         $this->assertSame(\Galette\Entity\PaymentType::CHECK, $data['payment_type']['id']);
         $this->assertSame('Desc ' . $this->seed, $data['description']);
         $this->assertSame($member->id, $data['member']['id']);
+
+        //label does not depend on the language of whoever triggers the event
+        $this->i18n->changeLanguage('fr_FR');
+        try {
+            $data = $this->getBuilder()->build(
+                WebhookEvent::TransactionCreated,
+                $transaction,
+                Authentication::ACCESS_STAFF
+            )->data;
+            $this->assertSame(['id' => \Galette\Entity\PaymentType::CHECK, 'label' => 'Check'], $data['payment_type']);
+        } finally {
+            $this->i18n->changeLanguage('en_US');
+        }
     }
 
     /**

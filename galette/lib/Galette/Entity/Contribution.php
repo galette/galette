@@ -1265,15 +1265,17 @@ class Contribution implements AccessManagementInterface
 
     /**
      * Get payment type label
+     *
+     * @param bool $translated Translated label (default) or original one
      */
-    public function getPaymentType(): string
+    public function getPaymentType(bool $translated = true): string
     {
         if ($this->payment_type === null) {
             return '-';
         }
 
         $ptype = new PaymentType($this->zdb, $this->payment_type);
-        return $ptype->getName();
+        return $ptype->getName(translated: $translated);
     }
 
     /**

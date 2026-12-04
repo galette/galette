@@ -60,7 +60,8 @@ class TransactionNormalizer implements Normalizer
             'date' => $subject->getDate('date', translated: false),
             'amount' => $subject->amount,
             'payment_type' => $subject->payment_type !== null
-                ? ['id' => (int)$subject->payment_type, 'label' => $subject->getPaymentType()]
+                //original label: payloads must not depend on the language of whoever triggered the event
+                ? ['id' => (int)$subject->payment_type, 'label' => $subject->getPaymentType(translated: false)]
                 : null,
             'member' => $member_id !== null ? $this->members->summarize((int)$member_id, $access_level) : null,
         ];
