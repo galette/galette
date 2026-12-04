@@ -12,7 +12,9 @@ namespace Galette\Tests\Webhooks;
 
 use ArrayObject;
 use Galette\Core\Authentication;
+use Galette\Core\Db;
 use Galette\Entity\Webhook;
+use Galette\Tests\Fixtures\FailingDb;
 use Galette\Tests\GaletteTestCase;
 use Galette\Webhooks\DeliveryQueue;
 use Galette\Webhooks\Payload\Envelope;
@@ -78,13 +80,15 @@ class Dispatcher extends GaletteTestCase
 
     /**
      * Get dispatcher, with a mocked HTTP client
+     *
+     * @param ?Db $zdb Database, defaults to the test one
      */
-    private function getDispatcher(): \Galette\Webhooks\Dispatcher
+    private function getDispatcher(?Db $zdb = null): \Galette\Webhooks\Dispatcher
     {
         $stack = HandlerStack::create($this->mock);
         $stack->push(Middleware::history($this->requests));
         return new \Galette\Webhooks\Dispatcher(
-            zdb: $this->zdb,
+            zdb: $zdb ?? $this->zdb,
             clock: $this->clock,
             guard: new TargetGuard(
                 allow_local: false,
@@ -92,6 +96,24 @@ class Dispatcher extends GaletteTestCase
             ),
             client: new Client(['handler' => $stack])
         );
+    }
+
+    /**
+     * Get test database, refusing updates containing a text
+     *
+     * @param string $text Text
+     */
+    private function getFailingDb(string $text): Db
+    {
+        $zdb = (new \ReflectionClass(FailingDb::class))->newInstanceWithoutConstructor();
+        //same connection, to see the test transaction
+        foreach ((new \ReflectionClass(Db::class))->getProperties() as $property) {
+            if (!$property->isStatic() && $property->isInitialized($this->zdb)) {
+                $property->setValue($zdb, $property->getValue($this->zdb));
+            }
+        }
+        $zdb->refused = $text;
+        return $zdb;
     }
 
     /**
@@ -344,19 +366,7 @@ class Dispatcher extends GaletteTestCase
         ]);
         $this->mock->append(new Response(500, [], $body));
 
-        //storing the failure ends with a log entry, make it fail
-        $handler = \Analog\Analog::handler();
-        \Analog\Analog::handler(function (array $info) use ($handler): mixed {
-            if (str_contains((string)$info['message'], 'Unexpected error: Broken stream')) {
-                throw new \RuntimeException('Log unavailable');
-            }
-            return $handler->log($info);
-        });
-        try {
-            $report = $this->getDispatcher()->process();
-        } finally {
-            \Analog\Analog::handler($handler);
-        }
+        $report = $this->getDispatcher($this->getFailingDb('Unexpected error: Broken stream'))->process();
 
         $this->assertSame(1, $report->getFailed());
         $row = $this->getDelivery($id);
@@ -369,7 +379,7 @@ class Dispatcher extends GaletteTestCase
         );
         $this->expectLogEntry(
             \Analog\Analog::ERROR,
-            sprintf('Webhook delivery #%1$d failure cannot be stored | Log unavailable', $id)
+            sprintf('Webhook delivery #%1$d failure cannot be stored | Database unavailable', $id)
         );
     }
 
@@ -476,6 +486,27 @@ class Dispatcher extends GaletteTestCase
             \Analog\Analog::WARNING,
             sprintf('Webhook delivery #%1$d (group.created) failed, attempt 1/6: HTTP 410: ', $first)
         );
+    }
+
+    /**
+     * Test an attempt does not overwrite the one of a worker that took over
+     */
+    public function testLostClaim(): void
+    {
+        [, $id] = $this->queue();
+        $other_claim = $this->clock->now()->modify('+11 minutes')->format('Y-m-d H:i:s');
+        $this->mock->append(function () use ($id, $other_claim): Response {
+            //this worker stalled: its claim has been released, and taken by another one
+            $this->setDelivery($id, ['claimed_at' => $other_claim]);
+            return new Response(503);
+        });
+
+        $this->assertSame(0, $this->getDispatcher()->process()->getTotal());
+        $row = $this->getDelivery($id);
+        $this->assertSame(DeliveryQueue::STATUS_SENDING, (int)$row->status);
+        $this->assertSame($other_claim, $row->claimed_at);
+        $this->assertSame(0, (int)$row->attempts);
+        $this->assertNull($row->last_error);
     }
 
     /**

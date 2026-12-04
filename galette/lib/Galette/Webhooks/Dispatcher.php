@@ -168,25 +168,27 @@ class Dispatcher
      */
     private function deliver(int $id, bool $scheduled = true): ?DeliveryResult
     {
-        if (!$this->claim($id, $scheduled)) {
+        $claim = $this->claim($id, $scheduled);
+        if ($claim === null) {
             return null;
         }
 
         try {
-            return $this->send($id);
+            return $this->send($id, $claim);
         } catch (Throwable $e) {
             //a claimed delivery must never be left in sending state
             Logs::exception($e, sprintf('Webhook delivery #%1$d cannot be sent', $id));
-            return $this->release($id, $e);
+            return $this->release($id, $claim, $e);
         }
     }
 
     /**
      * Send a claimed delivery
      *
-     * @param int $id Delivery identifier
+     * @param int    $id    Delivery identifier
+     * @param string $claim Claim date
      */
-    private function send(int $id): ?DeliveryResult
+    private function send(int $id, string $claim): ?DeliveryResult
     {
         $row = $this->load($id);
         if ($row === null) {
@@ -199,6 +201,7 @@ class Dispatcher
             // no log: already logged by AbstractEntity::load(), and stored on the delivery
             return $this->markFailed(
                 row: $row,
+                claim: $claim,
                 code: null,
                 error: 'Webhook cannot be loaded: ' . $e->getMessage(),
                 final: true
@@ -228,12 +231,12 @@ class Dispatcher
         } catch (Throwable $e) {
             // no log: network errors, timeouts, a forbidden target and an invalid stored secret
             // are stored on the delivery, and shown on its deliveries page
-            return $this->markFailed($row, code: null, error: $e->getMessage());
+            return $this->markFailed(row: $row, claim: $claim, code: null, error: $e->getMessage());
         }
 
         $code = $response->getStatusCode();
         if ($code >= 200 && $code < 300) {
-            return $this->markDelivered($row, $code);
+            return $this->markDelivered($row, $claim, $code);
         }
 
         //only an excerpt of the answer is kept
@@ -258,9 +261,9 @@ class Dispatcher
                 //the delivery is given up anyway
                 Logs::exception($e, sprintf('Webhook "%1$s" cannot be disabled', $webhook->getName()));
             }
-            return $this->markFailed(row: $row, code: $code, error: $error, final: true);
+            return $this->markFailed(row: $row, claim: $claim, code: $code, error: $error, final: true);
         }
-        return $this->markFailed($row, $code, $error);
+        return $this->markFailed(row: $row, claim: $claim, code: $code, error: $error);
     }
 
     /**
@@ -295,15 +298,21 @@ class Dispatcher
      * Counted as a failed attempt; if even that cannot be stored, the delivery
      * is given up rather than sent again and again.
      *
-     * @param int       $id Delivery identifier
-     * @param Throwable $e  Failure
+     * @param int       $id    Delivery identifier
+     * @param string    $claim Claim date
+     * @param Throwable $e     Failure
      */
-    private function release(int $id, Throwable $e): ?DeliveryResult
+    private function release(int $id, string $claim, Throwable $e): ?DeliveryResult
     {
         try {
             $row = $this->load($id);
             if ($row !== null) {
-                return $this->markFailed($row, code: null, error: 'Unexpected error: ' . $e->getMessage());
+                return $this->markFailed(
+                    row: $row,
+                    claim: $claim,
+                    code: null,
+                    error: 'Unexpected error: ' . $e->getMessage()
+                );
             }
         } catch (Throwable $store_error) {
             Logs::exception($store_error, sprintf('Webhook delivery #%1$d failure cannot be stored', $id));
@@ -320,7 +329,7 @@ class Dispatcher
                     'next_attempt_at' => null,
                     'last_error' => $error,
                 ])
-                ->where([DeliveryQueue::PK => $id]);
+                ->where($this->getClaimWhere($id, $claim));
             if ($this->zdb->execute($update)->count() === 1) {
                 return new DeliveryResult(
                     id: $id,
@@ -344,13 +353,14 @@ class Dispatcher
      * @param int  $id        Delivery identifier
      * @param bool $scheduled Claim only if due, for an active webhook
      *
-     * @return bool Whether the delivery now belongs to this worker
+     * @return ?string Claim date, identifying the claim; null if the delivery cannot be claimed
      */
-    private function claim(int $id, bool $scheduled): bool
+    private function claim(int $id, bool $scheduled): ?string
     {
+        $claim = $this->now();
         $update = $this->zdb->update(DeliveryQueue::TABLE);
         $update
-            ->set(['status' => DeliveryQueue::STATUS_SENDING, 'claimed_at' => $this->now()])
+            ->set(['status' => DeliveryQueue::STATUS_SENDING, 'claimed_at' => $claim])
             ->where([DeliveryQueue::PK => $id, 'status' => DeliveryQueue::STATUS_PENDING]);
         if ($scheduled) {
             $active = $this->zdb->select(Webhook::TABLE);
@@ -361,7 +371,27 @@ class Dispatcher
                 ->lessThanOrEqualTo('next_attempt_at', $this->now())
                 ->in(Webhook::PK, $active);
         }
-        return $this->zdb->execute($update)->count() === 1;
+        return $this->zdb->execute($update)->count() === 1 ? $claim : null;
+    }
+
+    /**
+     * Get condition matching a delivery as long as it is claimed by this worker
+     *
+     * A claim this worker took too long to complete may have been released and
+     * taken by another worker: its outcome must not overwrite the other one.
+     *
+     * @param int    $id    Delivery identifier
+     * @param string $claim Claim date
+     *
+     * @return array<string, int|string>
+     */
+    private function getClaimWhere(int $id, string $claim): array
+    {
+        return [
+            DeliveryQueue::PK => $id,
+            'status' => DeliveryQueue::STATUS_SENDING,
+            'claimed_at' => $claim,
+        ];
     }
 
     /**
@@ -382,10 +412,13 @@ class Dispatcher
     /**
      * Record a successful delivery
      *
-     * @param ArrayObject<string, mixed> $row  Delivery row
-     * @param int                        $code HTTP status code
+     * @param ArrayObject<string, mixed> $row   Delivery row
+     * @param string                     $claim Claim date
+     * @param int                        $code  HTTP status code
+     *
+     * @return ?DeliveryResult Null if the claim has been lost meanwhile
      */
-    private function markDelivered(ArrayObject $row, int $code): DeliveryResult
+    private function markDelivered(ArrayObject $row, string $claim, int $code): ?DeliveryResult
     {
         $update = $this->zdb->update(DeliveryQueue::TABLE);
         $update
@@ -398,8 +431,10 @@ class Dispatcher
                 'response_code' => $code,
                 'last_error' => null,
             ])
-            ->where([DeliveryQueue::PK => (int)$row->{DeliveryQueue::PK}]);
-        $this->zdb->execute($update);
+            ->where($this->getClaimWhere((int)$row->{DeliveryQueue::PK}, $claim));
+        if ($this->zdb->execute($update)->count() !== 1) {
+            return null;
+        }
         return new DeliveryResult(
             id: (int)$row->{DeliveryQueue::PK},
             status: DeliveryQueue::STATUS_DELIVERED,
@@ -412,12 +447,20 @@ class Dispatcher
      * Record a failed attempt, scheduling the next one if any
      *
      * @param ArrayObject<string, mixed> $row   Delivery row
+     * @param string                     $claim Claim date
      * @param ?int                       $code  HTTP status code, if a response was received
      * @param string                     $error Error message
      * @param bool                       $final Do not retry
+     *
+     * @return ?DeliveryResult Null if the claim has been lost meanwhile
      */
-    private function markFailed(ArrayObject $row, ?int $code, string $error, bool $final = false): DeliveryResult
-    {
+    private function markFailed(
+        ArrayObject $row,
+        string $claim,
+        ?int $code,
+        string $error,
+        bool $final = false
+    ): ?DeliveryResult {
         $attempts = (int)$row->attempts + 1;
         $final = $final || $attempts >= self::MAX_ATTEMPTS;
         $status = $final ? DeliveryQueue::STATUS_FAILED : DeliveryQueue::STATUS_PENDING;
@@ -437,8 +480,10 @@ class Dispatcher
                 'response_code' => $code,
                 'last_error' => $error,
             ])
-            ->where([DeliveryQueue::PK => (int)$row->{DeliveryQueue::PK}]);
-        $this->zdb->execute($update);
+            ->where($this->getClaimWhere((int)$row->{DeliveryQueue::PK}, $claim));
+        if ($this->zdb->execute($update)->count() !== 1) {
+            return null;
+        }
 
         Analog::log(
             sprintf(
