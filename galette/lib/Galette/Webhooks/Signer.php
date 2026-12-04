@@ -14,6 +14,7 @@ use InvalidArgumentException;
 use Safe\Exceptions\UrlException;
 
 use function Safe\base64_decode;
+use function Safe\preg_match;
 
 /**
  * Webhooks signature, following the Standard Webhooks specification
@@ -111,7 +112,7 @@ final readonly class Signer
         string $payload,
         ?int $now = null
     ): bool {
-        if (!ctype_digit($timestamp) || abs(($now ?? time()) - (int)$timestamp) > self::TOLERANCE) {
+        if (preg_match('/^\d+$/D', $timestamp) !== 1 || abs(($now ?? time()) - (int)$timestamp) > self::TOLERANCE) {
             return false;
         }
 
