@@ -139,6 +139,13 @@ class Payload extends GaletteTestCase
             $data['member']
         );
 
+        //part of a transaction whoever triggered the event cannot see
+        $transaction_id = new \ReflectionProperty(\Galette\Entity\Contribution::class, 'transaction_id');
+        $transaction_id->setValue($this->contrib, 12);
+        $this->assertTrue($this->contrib->isHiddenTransactionPart());
+        $data = $builder->build(WebhookEvent::ContributionCreated, $this->contrib, Authentication::ACCESS_STAFF)->data;
+        $this->assertSame(12, $data['transaction_id']);
+
         //comments are kept for staff
         $data = $builder->build(WebhookEvent::ContributionCreated, $this->contrib, Authentication::ACCESS_MANAGER)->data;
         $this->assertArrayNotHasKey('info', $data);

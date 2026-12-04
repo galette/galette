@@ -69,7 +69,8 @@ class ContributionNormalizer implements Normalizer
             'date' => $subject->getDate('date', translated: false),
             'begin_date' => $subject->getDate('begin_date', translated: false),
             'end_date' => $subject->getDate('end_date', translated: false),
-            'transaction_id' => $subject->transaction?->id,
+            //whoever triggered the event may not see the transaction, contributions events are for staff
+            'transaction_id' => $subject->getTransactionId(),
             'member' => $member_id !== null ? $this->members->summarize((int)$member_id, $access_level) : null,
         ];
         if ($access_level >= Authentication::ACCESS_STAFF) {

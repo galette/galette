@@ -1123,6 +1123,16 @@ class Contribution implements AccessManagementInterface
     }
 
     /**
+     * Get identifier of the transaction contribution is part of
+     *
+     * Set even when current user cannot load that transaction.
+     */
+    public function getTransactionId(): ?int
+    {
+        return $this->transaction_id;
+    }
+
+    /**
      * Is current contribution part of a transaction current user cannot load
      *
      * Only the link can be shown, never any detail of the transaction.
