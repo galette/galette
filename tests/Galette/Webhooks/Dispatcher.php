@@ -463,6 +463,27 @@ class Dispatcher extends GaletteTestCase
     }
 
     /**
+     * Test a 410 answer keeps a receiver whose URL case only changed while sending
+     */
+    public function testGoneAfterCaseChange(): void
+    {
+        [$webhook, $id] = $this->queue();
+        $this->mock->append(function () use ($webhook): Response {
+            (new Webhook($webhook->getId()))->setUrl('https://example.com/Hook')->save();
+            return new Response(410);
+        });
+
+        $this->assertSame(1, $this->getDispatcher()->process()->getFailed());
+        $reloaded = new Webhook($webhook->getId());
+        $this->assertTrue($reloaded->isActive());
+        $this->assertSame('https://example.com/Hook', $reloaded->getUrl());
+        $this->expectLogEntry(
+            \Analog\Analog::WARNING,
+            sprintf('Webhook delivery #%1$d (group.created) failed, attempt 1/6: HTTP 410: ', $id)
+        );
+    }
+
+    /**
      * Test a 410 answer stops the batch for that webhook
      */
     public function testGoneStopsBatch(): void

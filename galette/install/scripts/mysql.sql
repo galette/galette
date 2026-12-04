@@ -293,8 +293,8 @@ DROP TABLE IF EXISTS galette_webhooks;
 CREATE TABLE galette_webhooks (
   id_webhook int unsigned NOT NULL auto_increment,
   name varchar(100) COLLATE utf8mb4_unicode_520_ci NOT NULL,
-  url varchar(2048) COLLATE utf8mb4_unicode_520_ci NOT NULL,
-  secret varchar(100) COLLATE utf8mb4_unicode_520_ci NOT NULL,
+  url varchar(2048) COLLATE utf8mb4_bin NOT NULL,
+  secret varchar(100) COLLATE utf8mb4_bin NOT NULL,
   events text COLLATE utf8mb4_unicode_520_ci NOT NULL,
   access_level tinyint NOT NULL DEFAULT 2,
   active tinyint(1) NOT NULL DEFAULT 1,
