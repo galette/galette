@@ -451,6 +451,32 @@ class Dispatcher extends GaletteTestCase
     }
 
     /**
+     * Test a 410 answer stops the batch for that webhook
+     */
+    public function testGoneStopsBatch(): void
+    {
+        [$webhook, $first] = $this->queue();
+        $envelope = new Envelope(WebhookEvent::GroupCreated, ['id' => 2, 'name' => 'Another group']);
+        $second = (new DeliveryQueue($this->zdb))->enqueue($webhook, $envelope, 'msg_test_2');
+        $this->setDelivery($second, ['next_attempt_at' => $this->clock->now()->format('Y-m-d H:i:s')]);
+        $this->mock->append(new Response(410), new Response(204));
+
+        $report = $this->getDispatcher()->process();
+        $this->assertSame(1, $report->getTotal());
+        $this->assertCount(1, $this->requests);
+        $this->assertSame(DeliveryQueue::STATUS_FAILED, (int)$this->getDelivery($first)->status);
+        $this->assertSame(DeliveryQueue::STATUS_PENDING, (int)$this->getDelivery($second)->status);
+        $this->expectLogEntry(
+            \Analog\Analog::WARNING,
+            'Webhook "receiver" has been disabled, its receiver answered 410 Gone.'
+        );
+        $this->expectLogEntry(
+            \Analog\Analog::WARNING,
+            sprintf('Webhook delivery #%1$d (group.created) failed, attempt 1/6: HTTP 410: ', $first)
+        );
+    }
+
+    /**
      * Test only due deliveries are sent
      */
     public function testNotDue(): void

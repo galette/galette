@@ -162,7 +162,7 @@ class Dispatcher
      * Claim and send a delivery
      *
      * @param int  $id        Delivery identifier
-     * @param bool $scheduled Send only if due
+     * @param bool $scheduled Send only if due, to an active webhook
      *
      * @return ?DeliveryResult Null if not sent: another worker took it, or it is not due
      */
@@ -333,10 +333,10 @@ class Dispatcher
      * Take ownership of a pending delivery
      *
      * Deliveries are selected before being claimed: by then, another worker may
-     * have sent one and scheduled its next attempt.
+     * have sent one and scheduled its next attempt, or disabled its webhook.
      *
      * @param int  $id        Delivery identifier
-     * @param bool $scheduled Claim only if due
+     * @param bool $scheduled Claim only if due, for an active webhook
      *
      * @return bool Whether the delivery now belongs to this worker
      */
@@ -347,7 +347,13 @@ class Dispatcher
             ->set(['status' => DeliveryQueue::STATUS_SENDING, 'claimed_at' => $this->now()])
             ->where([DeliveryQueue::PK => $id, 'status' => DeliveryQueue::STATUS_PENDING]);
         if ($scheduled) {
-            $update->where->lessThanOrEqualTo('next_attempt_at', $this->now());
+            $active = $this->zdb->select(Webhook::TABLE);
+            $active
+                ->columns([Webhook::PK])
+                ->where(['active' => $this->zdb->isPostgres() ? 'true' : 1]);
+            $update->where
+                ->lessThanOrEqualTo('next_attempt_at', $this->now())
+                ->in(Webhook::PK, $active);
         }
         return $this->zdb->execute($update)->count() === 1;
     }
