@@ -142,7 +142,7 @@ test.describe('Webhooks', () => {
   });
 
   test('Webhooks - Staff member cannot manage webhooks', async ({ loggedInAs }) => {
-    const page = await loggedInAs('treasurer');
+    const page = await loggedInAs('staff');
 
     await page.goto('/dashboard');
     await expect(page.locator('nav.menu a[href$="/webhooks"]')).toHaveCount(0);
