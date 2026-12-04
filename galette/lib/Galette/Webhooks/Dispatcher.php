@@ -373,6 +373,8 @@ class Dispatcher
                 'attempts' => $attempts,
                 'claimed_at' => null,
                 'next_attempt_at' => $final ? null : $this->now(self::BACKOFF[$attempts]),
+                //a delivery sent again is no longer delivered
+                'delivered_at' => null,
                 'response_code' => $code,
                 'last_error' => $error,
             ])

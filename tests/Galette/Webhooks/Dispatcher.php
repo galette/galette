@@ -473,6 +473,19 @@ class Dispatcher extends GaletteTestCase
         $this->assertSame(200, $result->status_code);
         $this->assertSame(7, (int)$this->getDelivery($id)->attempts);
 
+        $this->assertNotNull($this->getDelivery($id)->delivered_at);
+
+        //a delivered one sent again that fails is no longer delivered
+        $this->mock->append(new Response(500));
+        $result = $this->getDispatcher()->sendNow($id);
+        $this->assertNotNull($result);
+        $this->assertFalse($result->isSuccess());
+        $this->assertNull($this->getDelivery($id)->delivered_at);
+        $this->expectLogEntry(
+            \Analog\Analog::WARNING,
+            sprintf('Webhook delivery #%1$d (group.created) failed, attempt 8/6: HTTP 500: ', $id)
+        );
+
         //a delivery being sent by another worker is left alone
         $this->setDelivery($id, ['status' => DeliveryQueue::STATUS_SENDING]);
         $this->assertNull($this->getDispatcher()->sendNow($id));
