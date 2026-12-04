@@ -47,8 +47,8 @@ use Slim\Psr7\Response;
 )]
 class WebhooksController extends CrudController
 {
-    /** Session key holding values of a form that could not be stored */
-    private const string FORM_SESSION_KEY = 'webhook_form';
+    /** Session key prefix holding values of a form that could not be stored */
+    private const string FORM_SESSION_KEY = 'webhook_form_';
 
     #[Inject]
     protected Dispatcher $dispatcher;
@@ -395,7 +395,7 @@ class WebhooksController extends CrudController
 
         if ($errors !== []) {
             //values are kept, not the object: it holds a database connection
-            $this->session->{self::FORM_SESSION_KEY} = $post;
+            $this->session->{self::getFormSessionKey($webhook)} = $post;
             return $this->redirect(
                 response: $response,
                 redirect_url: $is_new
@@ -451,6 +451,18 @@ class WebhooksController extends CrudController
     }
 
     /**
+     * Get session key holding values of a webhook form that could not be stored
+     *
+     * One per webhook: values must not show up in the form of another one
+     *
+     * @param Webhook $webhook Webhook
+     */
+    private static function getFormSessionKey(Webhook $webhook): string
+    {
+        return self::FORM_SESSION_KEY . ($webhook->isNew() ? 'new' : (string)$webhook->getId());
+    }
+
+    /**
      * Display form
      *
      * @param Webhook $webhook    Webhook
@@ -459,11 +471,12 @@ class WebhooksController extends CrudController
     private function renderForm(Response $response, Webhook $webhook, string $page_title): Response
     {
         //values of a form that could not be stored take precedence
-        $post = $this->session->{self::FORM_SESSION_KEY} ?? null;
+        $key = self::getFormSessionKey($webhook);
+        $post = $this->session->{$key} ?? null;
         if (is_array($post)) {
             $this->hydrate($webhook, $post);
         }
-        unset($this->session->{self::FORM_SESSION_KEY});
+        unset($this->session->{$key});
 
         $this->view->render(
             $response,

@@ -224,7 +224,7 @@ class WebhooksController extends GaletteRoutingTestCase
         ]);
         $this->assertSame([], (new \Galette\Repository\Webhooks($this->zdb))->getList());
         //kept values are not used here
-        unset($this->session->webhook_form);
+        unset($this->session->webhook_form_new);
     }
 
     /**
@@ -277,6 +277,45 @@ class WebhooksController extends GaletteRoutingTestCase
         );
         $this->expectFlashData(['error_detected' => ['This webhook does not exist.']]);
         $this->expectLogEntry(\Analog\Analog::ERROR, 'An error occurred loading Galette\Entity\Webhook #999999');
+    }
+
+    /**
+     * Test values of a form that could not be stored only show up in their own webhook form
+     */
+    public function testKeptValuesBelongToTheirWebhook(): void
+    {
+        $this->logSuperAdmin();
+        $first = (string)$this->createWebhook()->getId();
+        $second = (string)$this->createWebhook()->getId();
+
+        $request = $this->createRequest('doEditWebhook', ['id' => $first], 'POST')->withParsedBody([
+            'name' => 'Kept for first',
+            'url' => 'ftp://example.com/first',
+            'events' => ['member.created'],
+            'access_level' => (string)Authentication::ACCESS_STAFF,
+        ]);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('editWebhook', ['id' => $first])]],
+            $test_response->getHeaders()
+        );
+        $this->expectFlashData([
+            'error_detected' => ['URL must be a valid http or https address, without credentials.'],
+        ]);
+
+        //another webhook form is not filled with them
+        $test_response = $this->app->handle($this->createRequest('editWebhook', ['id' => $second]));
+        $this->expectOK($test_response);
+        $this->assertStringNotContainsString('Kept for first', (string)$test_response->getBody());
+
+        //nor the add one
+        $test_response = $this->app->handle($this->createRequest('addWebhook'));
+        $this->expectOK($test_response);
+        $this->assertStringNotContainsString('Kept for first', (string)$test_response->getBody());
+
+        $test_response = $this->app->handle($this->createRequest('editWebhook', ['id' => $first]));
+        $this->expectOK($test_response);
+        $this->assertStringContainsString('value="Kept for first"', (string)$test_response->getBody());
     }
 
     /**
