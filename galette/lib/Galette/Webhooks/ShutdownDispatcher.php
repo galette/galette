@@ -16,6 +16,7 @@ use Galette\Core\Preferences;
 use Throwable;
 
 use function Safe\fastcgi_finish_request;
+use function Safe\session_write_close;
 
 /**
  * Sends deliveries once the response has been sent, for instances without cron
@@ -79,6 +80,11 @@ class ShutdownDispatcher
             /** @var Dispatcher $dispatcher */
             $dispatcher = ($this->dispatcher)();
             if (function_exists('fastcgi_finish_request')) {
+                //session is otherwise written, and unlocked, after shutdown functions:
+                //next request of the same visitor would wait for every delivery
+                if (session_status() === PHP_SESSION_ACTIVE) {
+                    session_write_close();
+                }
                 fastcgi_finish_request();
                 $dispatcher->process();
             } else {
