@@ -70,7 +70,7 @@
     "leaflet-legend": "^1.0.2",
     "leaflet.fullscreen": "^5.3.3",
     "leaflet.locatecontrol": "^0.91.0",
-    "leaflet.markercluster": "^1.5.3",
+    "leaflet.markercluster": "^2.0.0",
     "maplibre-gl": "^6.20.0",
     "sortablejs": "^1.15.7",
     "summernote": "^0.9.1"
