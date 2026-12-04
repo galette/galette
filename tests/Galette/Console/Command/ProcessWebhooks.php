@@ -16,6 +16,7 @@ use Galette\Tests\GaletteTestCase;
 use Galette\Webhooks\DeliveryQueue;
 use Galette\Webhooks\Dispatcher;
 use Galette\Webhooks\Payload\Envelope;
+use Galette\Webhooks\TargetGuard;
 use Galette\Webhooks\WebhookEvent;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
@@ -67,9 +68,10 @@ class ProcessWebhooks extends GaletteTestCase
         $this->container->set(
             Dispatcher::class,
             new Dispatcher(
-                $this->zdb,
-                $this->container->get(ClockInterface::class),
-                new Client(['handler' => HandlerStack::create($mock)])
+                zdb: $this->zdb,
+                clock: $this->container->get(ClockInterface::class),
+                guard: new TargetGuard(allow_local: false, resolver: fn(string $host): array => ['93.184.215.14']),
+                client: new Client(['handler' => HandlerStack::create($mock)])
             )
         );
 

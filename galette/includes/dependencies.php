@@ -51,6 +51,7 @@ use Galette\Webhooks\DeliveryQueue;
 use Galette\Webhooks\Dispatcher;
 use Galette\Webhooks\Payload\PayloadBuilder;
 use Galette\Webhooks\ShutdownDispatcher;
+use Galette\Webhooks\TargetGuard;
 use League\Event\EventDispatcher;
 use Psr\Clock\ClockInterface;
 use Psr\Container\ContainerInterface;
@@ -150,6 +151,9 @@ return [
         ->method('subscribeListenersFrom', get(MemberListener::class))
         ->method('subscribeListenersFrom', get(ContribListener::class))
         ->method('subscribeListenersFrom', get(WebhookListener::class)),
+    TargetGuard::class => factory(fn(Preferences $preferences): TargetGuard => new TargetGuard(
+        allow_local: $preferences->pref_webhooks_allow_local
+    )),
     WebhookListener::class => factory(fn(ContainerInterface $c): WebhookListener => new WebhookListener(
         webhooks: $c->get(Webhooks::class),
         queue: $c->get(DeliveryQueue::class),

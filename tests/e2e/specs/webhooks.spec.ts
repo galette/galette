@@ -9,9 +9,10 @@
  *
  * Webhooks point to a closed local port: sending a test event fails right away,
  * without any external service, and the failure shows up in the deliveries log.
+ * Local addresses are refused by default, they are allowed for these tests.
  */
 
-import { expect } from '@playwright/test';
+import { expect, type Browser } from '@playwright/test';
 import { test } from '../fixtures/auth.fixture';
 
 const TEST_WEBHOOK = {
@@ -20,6 +21,20 @@ const TEST_WEBHOOK = {
 };
 
 test.describe('Webhooks', () => {
+  const allowLocal = async (browser: Browser, allow: boolean) => {
+    const context = await browser.newContext();
+    const res = await context.request.post('/test/preferences', { data: { action: 'allow_local_webhooks', allow } });
+    expect(res.ok()).toBeTruthy();
+    await context.close();
+  };
+
+  test.beforeAll(async ({ browser }) => {
+    await allowLocal(browser, true);
+  });
+
+  test.afterAll(async ({ browser }) => {
+    await allowLocal(browser, false);
+  });
 
   test('Webhooks - Configuration menu entry', async ({ loggedInPage: page }) => {
     await page.goto('/dashboard');

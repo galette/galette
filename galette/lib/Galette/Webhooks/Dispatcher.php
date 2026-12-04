@@ -46,6 +46,8 @@ class Dispatcher
 
     public const float TIMEOUT = 5.0;
     public const float CONNECT_TIMEOUT = 2.0;
+    /** cURL options; a request giving its own replaces those of the client */
+    private const array CURL_OPTIONS = [CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS];
 
     private readonly ClientInterface $client;
 
@@ -54,17 +56,19 @@ class Dispatcher
      *
      * @param Db               $zdb    Database instance
      * @param ClockInterface   $clock  Clock
+     * @param TargetGuard      $guard  Allowed target addresses
      * @param ?ClientInterface $client HTTP client, mainly for tests
      */
     public function __construct(
         private readonly Db $zdb,
         private readonly ClockInterface $clock,
+        private readonly TargetGuard $guard,
         ?ClientInterface $client = null
     ) {
         $this->client = $client ?? new Client([
             RequestOptions::TIMEOUT => self::TIMEOUT,
             RequestOptions::CONNECT_TIMEOUT => self::CONNECT_TIMEOUT,
-            'curl' => [CURLOPT_PROTOCOLS => CURLPROTO_HTTP | CURLPROTO_HTTPS],
+            'curl' => self::CURL_OPTIONS,
         ]);
     }
 
@@ -203,8 +207,11 @@ class Dispatcher
         $payload = (string)$row->payload;
         $timestamp = $this->clock->now()->getTimestamp();
         try {
+            //checked at each attempt: the host may resolve elsewhere since the webhook has been stored
+            $resolve = $this->guard->check($webhook->getUrl());
             $headers = (new Signer($webhook->getSecret()))->getHeaders((string)$row->message_id, $timestamp, $payload);
             $response = $this->client->request('POST', $webhook->getUrl(), [
+                'curl' => self::CURL_OPTIONS + ($resolve !== [] ? [CURLOPT_RESOLVE => $resolve] : []),
                 RequestOptions::HEADERS => $headers + [
                     'Content-Type' => 'application/json',
                     'User-Agent' => 'Galette/' . ltrim(GALETTE_VERSION, 'v'),
@@ -216,8 +223,8 @@ class Dispatcher
                 RequestOptions::HTTP_ERRORS => false,
             ]);
         } catch (Throwable $e) {
-            // no log: network errors, timeouts and an invalid stored secret are stored on the delivery,
-            // and shown on its deliveries page
+            // no log: network errors, timeouts, a forbidden target and an invalid stored secret
+            // are stored on the delivery, and shown on its deliveries page
             return $this->markFailed($row, code: null, error: $e->getMessage());
         }
 

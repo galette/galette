@@ -16,6 +16,7 @@ use Galette\Tests\GaletteRoutingTestCase;
 use Galette\Webhooks\DeliveryQueue;
 use Galette\Webhooks\Dispatcher;
 use Galette\Webhooks\Payload\Envelope;
+use Galette\Webhooks\TargetGuard;
 use Galette\Webhooks\WebhookEvent;
 use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
@@ -31,6 +32,24 @@ use Psr\Clock\ClockInterface;
 class WebhooksController extends GaletteRoutingTestCase
 {
     protected int $seed = 20261005093000;
+
+    /**
+     * Set up tests
+     */
+    public function setUp(): void
+    {
+        parent::setUp();
+        //every host name resolves to a public address, without querying any DNS
+        $this->container->set(TargetGuard::class, self::getTargetGuard());
+    }
+
+    /**
+     * Get a target guard that does not query any DNS
+     */
+    public static function getTargetGuard(): TargetGuard
+    {
+        return new TargetGuard(allow_local: false, resolver: fn(string $host): array => ['93.184.215.14']);
+    }
 
     /**
      * Create a webhook
@@ -181,6 +200,34 @@ class WebhooksController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test local and private targets are refused
+     */
+    public function testLocalTarget(): void
+    {
+        $this->logSuperAdmin();
+
+        $request = $this->createRequest('doAddWebhook', [], 'POST')->withParsedBody([
+            'name' => 'Metadata',
+            'url' => 'http://169.254.169.254/latest/meta-data/',
+            'events' => ['member.created'],
+            'access_level' => (string)Authentication::ACCESS_STAFF,
+        ]);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('addWebhook')]],
+            $test_response->getHeaders()
+        );
+        $this->expectFlashData([
+            'error_detected' => [
+                'URL must target a public address: local and private networks are not allowed.',
+            ],
+        ]);
+        $this->assertSame([], (new \Galette\Repository\Webhooks($this->zdb))->getList());
+        //kept values are not used here
+        unset($this->session->webhook_form);
+    }
+
+    /**
      * Test edition
      */
     public function testEdit(): void
@@ -269,9 +316,10 @@ class WebhooksController extends GaletteRoutingTestCase
         $this->container->set(
             Dispatcher::class,
             new Dispatcher(
-                $this->zdb,
-                $this->container->get(ClockInterface::class),
-                new Client(['handler' => HandlerStack::create($mock)])
+                zdb: $this->zdb,
+                clock: $this->container->get(ClockInterface::class),
+                guard: self::getTargetGuard(),
+                client: new Client(['handler' => HandlerStack::create($mock)])
             )
         );
         return $mock;

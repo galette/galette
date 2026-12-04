@@ -31,6 +31,7 @@ declare(strict_types=1);
  * - no_towns: Have the town search of a member find no town, without querying
  *   nominatim (member: its id)
  * - reset_registration: Forget the instance has been registered on the telemetry server
+ * - allow_local_webhooks: Allow or refuse webhooks to local addresses (allow: bool)
  */
 
 use Galette\Core\Db;
@@ -229,6 +230,12 @@ try {
                     $member->pays_adh
                 );
                 echo json_encode(['success' => true, 'message' => 'No towns']);
+                break;
+
+            case 'allow_local_webhooks':
+                $preferences->pref_webhooks_allow_local = (bool)($input['allow'] ?? true);
+                $preferences->store();
+                echo json_encode(['success' => true, 'message' => 'Local webhooks set']);
                 break;
 
             case 'reset_registration':

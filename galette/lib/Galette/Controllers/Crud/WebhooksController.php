@@ -22,6 +22,8 @@ use Galette\Webhooks\DeliveryQueue;
 use Galette\Webhooks\DeliveryResult;
 use Galette\Webhooks\Dispatcher;
 use Galette\Webhooks\Payload\PayloadBuilder;
+use Galette\Webhooks\TargetGuard;
+use Galette\Webhooks\UnsafeTargetException;
 use Galette\Webhooks\WebhookEvent;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
@@ -54,6 +56,8 @@ class WebhooksController extends CrudController
     protected DeliveryQueue $queue;
     #[Inject]
     protected PayloadBuilder $payload_builder;
+    #[Inject]
+    protected TargetGuard $target_guard;
 
     // CRUD - Create
 
@@ -366,6 +370,14 @@ class WebhooksController extends CrudController
 
         $this->hydrate($webhook, $post);
         $errors = $webhook->validate();
+        if ($errors === []) {
+            try {
+                $this->target_guard->check($webhook->getUrl());
+            } catch (UnsafeTargetException) {
+                // no log: a validation failure, reported to the user
+                $errors[] = _T('URL must target a public address: local and private networks are not allowed.');
+            }
+        }
 
         if ($errors === []) {
             try {

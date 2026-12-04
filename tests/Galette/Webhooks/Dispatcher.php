@@ -17,6 +17,7 @@ use Galette\Tests\GaletteTestCase;
 use Galette\Webhooks\DeliveryQueue;
 use Galette\Webhooks\Payload\Envelope;
 use Galette\Webhooks\Signer;
+use Galette\Webhooks\TargetGuard;
 use Galette\Webhooks\WebhookEvent;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\ConnectException;
@@ -82,7 +83,15 @@ class Dispatcher extends GaletteTestCase
     {
         $stack = HandlerStack::create($this->mock);
         $stack->push(Middleware::history($this->requests));
-        return new \Galette\Webhooks\Dispatcher($this->zdb, $this->clock, new Client(['handler' => $stack]));
+        return new \Galette\Webhooks\Dispatcher(
+            zdb: $this->zdb,
+            clock: $this->clock,
+            guard: new TargetGuard(
+                allow_local: false,
+                resolver: fn(string $host): array => $host === 'internal.example.com' ? ['10.0.0.5'] : ['93.184.215.14']
+            ),
+            client: new Client(['handler' => $stack])
+        );
     }
 
     /**
@@ -322,6 +331,40 @@ class Dispatcher extends GaletteTestCase
             \Analog\Analog::ERROR,
             sprintf('Webhook delivery #%1$d cannot be sent | Broken stream', $id)
         );
+    }
+
+    /**
+     * Test nothing is sent to a host that resolves to a private address
+     */
+    public function testForbiddenTarget(): void
+    {
+        [$webhook, $id] = $this->queue();
+        //stored when it resolved elsewhere
+        $update = $this->zdb->update(Webhook::TABLE);
+        $update->set(['url' => 'https://internal.example.com/hook'])->where([Webhook::PK => $webhook->getId()]);
+        $this->zdb->execute($update);
+
+        $this->assertSame(1, $this->getDispatcher()->process()->getRetried());
+        $this->assertCount(0, $this->requests);
+        $this->assertSame(
+            'internal.example.com resolves to a local or private address.',
+            $this->getDelivery($id)->last_error
+        );
+    }
+
+    /**
+     * Test delivery connects to the checked addresses
+     */
+    public function testPinnedAddresses(): void
+    {
+        $this->queue();
+        $this->mock->append(new Response(204));
+        $this->getDispatcher()->process();
+
+        $this->assertCount(1, $this->requests);
+        $curl = $this->requests[0]['options']['curl'];
+        $this->assertSame(['example.com:443:93.184.215.14'], $curl[CURLOPT_RESOLVE]);
+        $this->assertSame(CURLPROTO_HTTP | CURLPROTO_HTTPS, $curl[CURLOPT_PROTOCOLS]);
     }
 
     /**
