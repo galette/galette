@@ -142,9 +142,24 @@ class Webhook extends AbstractEntity
 
         if (!array_key_exists($this->access_level, self::getAccessLevels())) {
             $errors[] = _T('Invalid access level.');
+        } elseif ($this->getEvents() !== [] && $this->getAllowedEvents() !== $this->getEvents()) {
+            $errors[] = _T('Contributions and transactions events require at least the staff member access level.');
         }
 
         return $errors;
+    }
+
+    /**
+     * Get subscribed events this webhook access level allows to receive
+     *
+     * @return array<WebhookEvent>
+     */
+    public function getAllowedEvents(): array
+    {
+        return array_values(array_filter(
+            $this->getEvents(),
+            fn(WebhookEvent $event): bool => $this->access_level >= $event->getMinimumAccessLevel()
+        ));
     }
 
     /**

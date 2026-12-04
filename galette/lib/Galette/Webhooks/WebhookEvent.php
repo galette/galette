@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace Galette\Webhooks;
 
+use Galette\Core\Authentication;
+
 /**
  * Public catalog of webhooks events
  *
@@ -105,6 +107,21 @@ enum WebhookEvent: string
     public function getSubject(): string
     {
         return explode('.', $this->value)[0];
+    }
+
+    /**
+     * Get lowest webhook access level allowed to receive this event
+     *
+     * Group managers cannot see contributions nor transactions.
+     *
+     * @return int One of Authentication::ACCESS_* constants
+     */
+    public function getMinimumAccessLevel(): int
+    {
+        return match ($this->getSubject()) {
+            'contribution', 'transaction' => Authentication::ACCESS_STAFF,
+            default => Authentication::ACCESS_MANAGER,
+        };
     }
 
     /**

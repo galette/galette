@@ -112,6 +112,22 @@ class Webhook extends GaletteTestCase
         $webhook = $this->getWebhook()->setEvents([WebhookEvent::Ping]);
         $this->assertSame([], $webhook->getEvents());
         $this->assertSame(['Select at least one event.'], $webhook->validate());
+
+        //group managers do not see contributions nor transactions
+        $webhook = $this->getWebhook()
+            ->setAccessLevel(Authentication::ACCESS_MANAGER)
+            ->setEvents([WebhookEvent::MemberCreated, WebhookEvent::ContributionCreated]);
+        $this->assertSame([WebhookEvent::MemberCreated], $webhook->getAllowedEvents());
+        $this->assertSame(
+            ['Contributions and transactions events require at least the staff member access level.'],
+            $webhook->validate()
+        );
+        $webhook->setEvents([WebhookEvent::MemberCreated, WebhookEvent::GroupDeleted]);
+        $this->assertSame([], $webhook->validate());
+        $webhook = $this->getWebhook()
+            ->setAccessLevel(Authentication::ACCESS_STAFF)
+            ->setEvents([WebhookEvent::TransactionDeleted]);
+        $this->assertSame([], $webhook->validate());
     }
 
     /**

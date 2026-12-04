@@ -129,6 +129,28 @@ class WebhookListener extends GaletteTestCase
     }
 
     /**
+     * Test group manager level webhooks never get contributions nor transactions
+     */
+    public function testManagerLevelSkipsContributions(): void
+    {
+        //refused by the form, but may come from a direct database change
+        $manager = $this->createWebhook('manager', [WebhookEvent::GroupCreated], Authentication::ACCESS_MANAGER);
+        $update = $this->zdb->update(\Galette\Entity\Webhook::TABLE);
+        $update
+            ->set(['events' => '["contribution.created","group.created"]'])
+            ->where([\Galette\Entity\Webhook::PK => $manager->getId()]);
+        $this->zdb->execute($update);
+        $staff = $this->createWebhook('staff', [WebhookEvent::ContributionCreated], Authentication::ACCESS_STAFF);
+
+        $listener = $this->container->get(\Galette\Events\WebhookListener::class);
+        $listener->enqueue(WebhookEvent::ContributionCreated, new \Galette\Entity\Contribution($this->zdb, $this->login));
+
+        $deliveries = $this->getDeliveries();
+        $this->assertCount(1, $deliveries);
+        $this->assertSame($staff->getId(), (int)$deliveries[0]['id_webhook']);
+    }
+
+    /**
      * Test deliveries belong to the transaction the event is sent from
      */
     public function testRollback(): void
