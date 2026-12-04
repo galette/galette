@@ -122,6 +122,12 @@ class Webhook extends GaletteTestCase
             ['Contributions and transactions events require at least the staff member access level.'],
             $webhook->validate()
         );
+        //nor stored without validation
+        $this->assertFalse($webhook->save());
+        $this->expectLogEntry(
+            \Analog\Analog::ERROR,
+            'Webhook "My receiver" cannot be stored: its access level does not allow some of its events.'
+        );
         $webhook->setEvents([WebhookEvent::MemberCreated, WebhookEvent::GroupDeleted]);
         $this->assertSame([], $webhook->validate());
         $webhook = $this->getWebhook()

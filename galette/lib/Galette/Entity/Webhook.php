@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Entity;
 
+use Analog\Analog;
 use ArrayObject;
 use Galette\Core\Authentication;
 use Galette\Entity\Attributes\Column;
@@ -89,6 +90,27 @@ class Webhook extends AbstractEntity
     public function isNew(): bool
     {
         return !isset($this->id);
+    }
+
+    /**
+     * Save webhook
+     *
+     * Events its access level does not allow are refused here as well, not
+     * only by validate(): such a webhook would be sent data it must not see.
+     */
+    public function save(): bool
+    {
+        if ($this->getAllowedEvents() !== $this->getEvents()) {
+            Analog::log(
+                sprintf(
+                    'Webhook "%1$s" cannot be stored: its access level does not allow some of its events.',
+                    $this->name
+                ),
+                Analog::ERROR
+            );
+            return false;
+        }
+        return parent::save();
     }
 
     /**

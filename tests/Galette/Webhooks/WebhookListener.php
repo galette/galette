@@ -78,7 +78,14 @@ class WebhookListener extends GaletteTestCase
     public function testEnqueue(): void
     {
         $staff = $this->createWebhook('staff', [WebhookEvent::MemberCreated], Authentication::ACCESS_STAFF);
-        $manager = $this->createWebhook('manager', WebhookEvent::subscribable(), Authentication::ACCESS_MANAGER);
+        $manager = $this->createWebhook(
+            'manager',
+            array_values(array_filter(
+                WebhookEvent::subscribable(),
+                fn(WebhookEvent $event): bool => $event->getMinimumAccessLevel() <= Authentication::ACCESS_MANAGER
+            )),
+            Authentication::ACCESS_MANAGER
+        );
         $this->createWebhook(
             name: 'inactive',
             events: WebhookEvent::subscribable(),
