@@ -251,6 +251,33 @@ class Dispatcher extends GaletteTestCase
     }
 
     /**
+     * Test no delivery is started once time budget is spent
+     */
+    public function testTimeBudget(): void
+    {
+        $ids = [];
+        for ($i = 0; $i < 3; ++$i) {
+            [, $ids[]] = $this->queue();
+        }
+        $slow = function (): Response {
+            $this->wait(6);
+            return new Response(200);
+        };
+        $this->mock->append($slow, $slow, $slow, $slow);
+
+        //second delivery starts after 6 seconds, third one would after 12
+        $report = $this->getDispatcher()->process(time_budget: 10);
+        $this->assertSame(2, $report->getDelivered());
+        $this->assertSame(DeliveryQueue::STATUS_PENDING, (int)$this->getDelivery($ids[2])->status);
+
+        [, $other] = $this->queue();
+        $report = $this->getDispatcher()->processIds([$ids[2], $other], time_budget: 5);
+        $this->assertSame(1, $report->getDelivered());
+        $this->assertSame(DeliveryQueue::STATUS_DELIVERED, (int)$this->getDelivery($ids[2])->status);
+        $this->assertSame(DeliveryQueue::STATUS_PENDING, (int)$this->getDelivery($other)->status);
+    }
+
+    /**
      * Test an answer excerpt is always stored as valid UTF-8
      */
     public function testInvalidUtf8Excerpt(): void

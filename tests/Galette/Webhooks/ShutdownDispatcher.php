@@ -49,7 +49,7 @@ class ShutdownDispatcher extends GaletteTestCase
         $dispatcher = $this->createMock(Dispatcher::class);
         $dispatcher->expects($this->once())
             ->method('processIds')
-            ->with([3, 4])
+            ->with([3, 4], \Galette\Webhooks\ShutdownDispatcher::TIME_BUDGET)
             ->willReturn(new DispatchReport());
         $dispatcher->expects($this->never())->method('process');
 

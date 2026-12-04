@@ -21,15 +21,24 @@ use function Safe\session_write_close;
 /**
  * Sends deliveries once the response has been sent, for instances without cron
  *
- * With PHP-FPM, the response is flushed first and every due delivery is
+ * With PHP-FPM, the response is flushed first and due deliveries are
  * processed, retries included. Elsewhere the visitor would wait for the
  * receivers: only the deliveries of the current request are sent then, and
  * retries are left to the next requests or to the cron script.
+ *
+ * Either way, no delivery is started after a few seconds (and, with PHP-FPM,
+ * after a few deliveries), so that a slow or unreachable receiver never makes
+ * the request reach its time limit; what is left waits for a later run.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 class ShutdownDispatcher
 {
+    /** Most due deliveries sent at the end of a request, with PHP-FPM */
+    public const int LIMIT = 5;
+    /** No delivery is started after this many seconds */
+    public const int TIME_BUDGET = 10;
+
     private bool $scheduled = false;
 
     /**
@@ -86,9 +95,9 @@ class ShutdownDispatcher
                     session_write_close();
                 }
                 fastcgi_finish_request();
-                $dispatcher->process();
+                $dispatcher->process(limit: self::LIMIT, time_budget: self::TIME_BUDGET);
             } else {
-                $dispatcher->processIds($deliveries);
+                $dispatcher->processIds($deliveries, time_budget: self::TIME_BUDGET);
             }
         } catch (Throwable $e) {
             Logs::exception($e, 'Unable to send webhooks deliveries');

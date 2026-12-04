@@ -71,10 +71,12 @@ class Dispatcher
     /**
      * Send due deliveries
      *
-     * @param int $limit Maximum number of deliveries to send
+     * @param int  $limit       Maximum number of deliveries to send
+     * @param ?int $time_budget No new delivery is started once this many seconds have passed
      */
-    public function process(int $limit = self::BATCH_SIZE): DispatchReport
+    public function process(int $limit = self::BATCH_SIZE, ?int $time_budget = null): DispatchReport
     {
+        $deadline = $this->getDeadline($time_budget);
         $this->releaseStaleClaims();
 
         $select = $this->zdb->select(DeliveryQueue::TABLE, 'd');
@@ -95,6 +97,9 @@ class Dispatcher
 
         $report = new DispatchReport();
         foreach ($this->zdb->execute($select) as $row) {
+            if ($this->isPast($deadline)) {
+                break;
+            }
             $result = $this->deliver((int)$row->{DeliveryQueue::PK});
             if ($result !== null) {
                 $report->add($result);
@@ -108,12 +113,17 @@ class Dispatcher
     /**
      * Send given deliveries, if they are still pending
      *
-     * @param array<int> $ids Deliveries identifiers
+     * @param array<int> $ids         Deliveries identifiers
+     * @param ?int       $time_budget No new delivery is started once this many seconds have passed
      */
-    public function processIds(array $ids): DispatchReport
+    public function processIds(array $ids, ?int $time_budget = null): DispatchReport
     {
+        $deadline = $this->getDeadline($time_budget);
         $report = new DispatchReport();
         foreach ($ids as $id) {
+            if ($this->isPast($deadline)) {
+                break;
+            }
             $result = $this->deliver($id);
             if ($result !== null) {
                 $report->add($result);
@@ -412,6 +422,26 @@ class Dispatcher
             //housekeeping must never get in the way of a sending
             Logs::exception($e, 'Unable to purge webhooks deliveries', Analog::WARNING);
         }
+    }
+
+    /**
+     * Get the timestamp after which no delivery should be started
+     *
+     * @param ?int $time_budget Time budget, in seconds
+     */
+    private function getDeadline(?int $time_budget): ?int
+    {
+        return $time_budget === null ? null : $this->clock->now()->getTimestamp() + $time_budget;
+    }
+
+    /**
+     * Has deadline passed?
+     *
+     * @param ?int $deadline Deadline timestamp, if any
+     */
+    private function isPast(?int $deadline): bool
+    {
+        return $deadline !== null && $this->clock->now()->getTimestamp() >= $deadline;
     }
 
     /**
