@@ -26,11 +26,13 @@ use Laminas\Db\Adapter\Driver\DriverInterface;
 use Laminas\Db\Adapter\Driver\Pdo\Pdo;
 use Laminas\Db\Adapter\Driver\AbstractConnection;
 use Laminas\Db\Adapter\Platform\PlatformInterface;
+use Laminas\Db\Adapter\StatementContainer;
 use Laminas\Db\Sql\Insert;
 use Laminas\Db\Sql\Update;
 use Laminas\Db\Sql\Select;
 use Laminas\Db\Sql\Delete;
 use Laminas\Db\ResultSet\ResultSet;
+use Laminas\Db\Sql\PreparableSqlInterface;
 use Laminas\Db\Sql\Sql;
 use Laminas\Db\Sql\SqlInterface;
 
@@ -709,12 +711,38 @@ class Db
             );
         } catch (Throwable $e) {
             if ($this->log_execute) {
-                Logs::exception($e, 'Query error: ' . ($query_string ?? ''));
+                Logs::exception($e, 'Query error: ' . $this->getLoggableQuery($sql));
             }
             if ($this->isDuplicateException($sql, $e)) {
                 throw new \OverflowException('Duplicate entry', 0, $e);
             }
             throw $e;
+        }
+    }
+
+    /**
+     * Query to log when it fails: values are replaced with placeholders,
+     * since they may hold passwords, tokens or personal data.
+     * Full queries are still written to the SQL debug log when it is enabled.
+     *
+     * @param SqlInterface $sql SQL object
+     */
+    private function getLoggableQuery(SqlInterface $sql): string
+    {
+        try {
+            if (!$sql instanceof PreparableSqlInterface) {
+                //DDL statements do not carry any value
+                return $this->sql->buildSqlString($sql);
+            }
+
+            $statement = new StatementContainer();
+            $this->sql->getSqlPlatform()
+                ->setSubject($sql)
+                ->prepareStatement($this->db, $statement);
+            return $statement->getSql();
+        } catch (Throwable) {
+            // no log: called while logging the query error itself
+            return '(query cannot be rebuilt)';
         }
     }
 

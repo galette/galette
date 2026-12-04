@@ -679,6 +679,45 @@ class Db extends BaseGaletteTestCase
     }
 
     /**
+     * Test values of a failing query are not logged
+     */
+    public function testExecuteWExceptionDoesNotLogValues(): void
+    {
+        global $galette_log_var;
+
+        $insert = $this->zdb->insert('preferences');
+        $insert->values([
+            'nom_pref' => 'pref_not_logged',
+            'val_pref' => 'not-logged-secret',
+            'notknown' => 'not-logged-either',
+        ]);
+
+        $exception_thrown = false;
+        try {
+            $this->zdb->execute($insert);
+        } catch (\PDOException) {
+            $exception_thrown = true;
+        }
+        $this->assertTrue($exception_thrown);
+        //full query is still available to the caller
+        $this->assertStringContainsString('not-logged-secret', $this->zdb->query_string);
+
+        $this->assertStringNotContainsString('pref_not_logged', (string)$galette_log_var);
+        $this->assertStringNotContainsString('not-logged-secret', (string)$galette_log_var);
+        $this->assertStringNotContainsString('not-logged-either', (string)$galette_log_var);
+        $this->expectLogEntry(
+            \Analog\Analog::ERROR,
+            'Query error: INSERT INTO ' . ($this->zdb->isPostgres() ? '"galette_preferences"' : '`galette_preferences`')
+        );
+        $warning = new \ArrayObject([
+            'Level' => 'Error',
+            'Code'  => 1054,
+            'Message' => "regex:/Unknown column 'notknown'.*/i"
+        ]);
+        $this->expected_mysql_warnings[] = $warning;
+    }
+
+    /**
      * Test serialization
      */
     public function testSerialization(): void
