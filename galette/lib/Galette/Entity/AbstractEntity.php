@@ -145,16 +145,13 @@ abstract class AbstractEntity
             return true;
         } catch (Throwable $e) {
             $zdb->rollBack();
+            //column names only: values may hold passwords, tokens or personal data
             $msg = sprintf(
-                "An error occurred inserting %s: %s\n%s",
+                'An error occurred inserting %s, columns: %s',
                 static::class,
-                $e->getMessage(),
-                var_export($data, return: true)
+                implode(', ', array_keys($data))
             );
-            Logs::exception(
-                $e,
-                sprintf("An error occurred inserting %s, data: %s", static::class, var_export($data, return: true))
-            );
+            Logs::exception($e, $msg);
             throw new EntityException($msg, $e->getCode(), $e);
         }
     }
@@ -262,16 +259,13 @@ abstract class AbstractEntity
             return true;
         } catch (Throwable $e) {
             $zdb->rollBack();
+            //column names only: values may hold passwords, tokens or personal data
             $msg = sprintf(
-                "An error occurred updating %s: %s\n%s",
+                'An error occurred updating %s, columns: %s',
                 static::class,
-                $e->getMessage(),
-                var_export($data, return: true)
+                implode(', ', array_keys($data))
             );
-            Logs::exception(
-                $e,
-                sprintf("An error occurred updating %s, data: %s", static::class, var_export($data, return: true))
-            );
+            Logs::exception($e, $msg);
             throw new EntityException($msg, $e->getCode(), $e);
         }
     }

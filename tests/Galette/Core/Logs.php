@@ -139,4 +139,43 @@ class Logs extends GaletteTestCase
         $this->assertStringContainsString('Stack trace', (string)$galette_log_var);
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Storing | Bad date');
     }
+
+    /**
+     * Test values are hidden from database errors, whatever their language
+     */
+    public function testHideValues(): void
+    {
+        global $galette_log_var;
+
+        $long = str_repeat('0123456789', 8);
+        $db_error = new \PDOException(
+            "SQLSTATE[23502]: Not null violation: 7 ERREUR:  une valeur NULL viole la contrainte NOT NULL\n"
+            . "DETAIL:  La ligne en échec contient (10, null, my-secret-token, " . substr($long, 0, 64) . "...).\n"
+            . "LINE 1: ...TO galette_titles (id_title, short_label) VALUES ('my-secret...\n"
+            . "                                                             ^"
+        );
+        \Galette\Core\Logs::hideValues($db_error, ['my-secret-token', $long, 'abc', 10, null]);
+
+        //wrapping exception quoting the database error
+        $e = new \RuntimeException('Storing failed: ' . $db_error->getMessage(), 0, $db_error);
+        \Galette\Core\Logs::exception($e, 'Storing');
+        $log = (string)$galette_log_var;
+
+        $this->assertStringNotContainsString('my-secret', $log);
+        $this->assertStringNotContainsString('0123456789', $log);
+        $this->assertStringNotContainsString('LINE 1', $log);
+        $this->assertStringContainsString('La ligne en échec contient (10, null, ***, ***...).', $log);
+        $this->assertStringContainsString('Caused by: PDOException: SQLSTATE[23502]', $log);
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Storing | Storing failed: SQLSTATE[23502]');
+
+        //logged again while bubbling up
+        \Galette\Core\Logs::exception($e, 'Caller');
+        $this->assertStringNotContainsString('my-secret', (string)$galette_log_var);
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Caller | Storing failed');
+
+        //other exceptions are not changed
+        \Galette\Core\Logs::exception(new \RuntimeException("my-secret-token\nLINE 1\n  ^"), 'Other');
+        $this->assertStringContainsString("my-secret-token\nLINE 1\n  ^", (string)$galette_log_var);
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Other | my-secret-token');
+    }
 }

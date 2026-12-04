@@ -743,6 +743,69 @@ class Db extends BaseGaletteTestCase
     }
 
     /**
+     * Test values quoted by the database in its errors are not logged
+     */
+    public function testExecuteWExceptionHidesQuotedValues(): void
+    {
+        global $galette_log_var;
+
+        //not null: PostgreSQL quotes the whole row
+        $insert = $this->zdb->insert(\Galette\Entity\Title::TABLE);
+        $insert->values([
+            'short_label' => null,
+            'long_label' => 'not-logged-label',
+        ]);
+        $this->failInSavepoint($insert, \PDOException::class);
+
+        //duplicate key: both engines quote the key value
+        $insert = $this->zdb->insert('preferences');
+        $insert->values([
+            'nom_pref' => 'pref_admin_login',
+            'val_pref' => 'not-logged-secret',
+        ]);
+        $this->failInSavepoint($insert, \OverflowException::class);
+
+        $log = (string)$galette_log_var;
+        $this->assertStringNotContainsString('pref_admin_login', $log);
+        $this->assertStringNotContainsString('not-logged-secret', $log);
+        $this->assertStringNotContainsString('not-logged-label', $log);
+        $quote = $this->zdb->isPostgres() ? '"' : '`';
+        $this->expectLogEntry(\Analog\Analog::ERROR, "Query error: INSERT INTO {$quote}galette_preferences{$quote}");
+        $this->expectLogEntry(\Analog\Analog::ERROR, "Query error: INSERT INTO {$quote}galette_titles{$quote}");
+
+        $this->expected_mysql_warnings[] = new \ArrayObject([
+            'Level' => 'Error',
+            'Code'  => 1062,
+            'Message' => "Duplicate entry 'pref_admin_login' for key 'nom_pref'"
+        ]);
+    }
+
+    /**
+     * Execute a query expected to fail, without aborting the test transaction
+     * (PostgreSQL only: MariaDB reports an unknown error after a rollback to a savepoint)
+     *
+     * @param \Laminas\Db\Sql\SqlInterface $sql       Query
+     * @param class-string<\Throwable>     $exception Expected exception class
+     */
+    private function failInSavepoint(\Laminas\Db\Sql\SqlInterface $sql, string $exception): void
+    {
+        $mode = \Laminas\Db\Adapter\Adapter::QUERY_MODE_EXECUTE;
+        if ($this->zdb->isPostgres()) {
+            $this->zdb->db->query('SAVEPOINT hide_values', $mode);
+        }
+        $thrown = null;
+        try {
+            $this->zdb->execute($sql);
+        } catch (\Throwable $e) {
+            $thrown = $e;
+        }
+        if ($this->zdb->isPostgres()) {
+            $this->zdb->db->query('ROLLBACK TO SAVEPOINT hide_values', $mode);
+        }
+        $this->assertInstanceOf($exception, $thrown);
+    }
+
+    /**
      * Test serialization
      */
     public function testSerialization(): void

@@ -737,8 +737,11 @@ class Db
             if (self::$profiler instanceof QueryProfiler) {
                 self::$profiler->profilerFailed($e->getMessage(), $profiler_mark);
             }
+            [$loggable_query, $values] = $this->getLoggableQuery($sql);
+            //database errors may quote values of the query
+            Logs::hideValues($e, $values);
             if ($this->log_execute) {
-                Logs::exception($e, 'Query error: ' . $this->getLoggableQuery($sql));
+                Logs::exception($e, 'Query error: ' . $loggable_query);
             }
             if ($this->isDuplicateException($sql, $e)) {
                 throw new \OverflowException('Duplicate entry', 0, $e);
@@ -748,28 +751,34 @@ class Db
     }
 
     /**
-     * Query to log when it fails: values are replaced with placeholders,
-     * since they may hold passwords, tokens or personal data.
+     * Query to log when it fails, with placeholders instead of values,
+     * and those values, to keep them out of the logged error.
+     * Values may hold passwords, tokens or personal data.
      * Full queries are still written to the SQL debug log when it is enabled.
      *
      * @param SqlInterface $sql SQL object
+     *
+     * @return array{0: string, 1: array<mixed>}
      */
-    private function getLoggableQuery(SqlInterface $sql): string
+    private function getLoggableQuery(SqlInterface $sql): array
     {
         try {
             if (!$sql instanceof PreparableSqlInterface) {
                 //DDL statements do not carry any value
-                return $this->sql->buildSqlString($sql);
+                return [$this->sql->buildSqlString($sql), []];
             }
 
             $statement = new StatementContainer();
             $this->sql->getSqlPlatform()
                 ->setSubject($sql)
                 ->prepareStatement($this->db, $statement);
-            return $statement->getSql();
+            return [
+                $statement->getSql(),
+                $statement->getParameterContainer()?->getNamedArray() ?? []
+            ];
         } catch (Throwable) {
             // no log: called while logging the query error itself
-            return '(query cannot be rebuilt)';
+            return ['(query cannot be rebuilt)', []];
         }
     }
 
