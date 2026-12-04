@@ -156,9 +156,10 @@ class WebhookListener extends GaletteTestCase
         $webhook = $this->createWebhook('failing', [WebhookEvent::GroupCreated], Authentication::ACCESS_STAFF);
 
         $listener = new \Galette\Events\WebhookListener(
-            new \Galette\Repository\Webhooks($this->zdb),
-            new DeliveryQueue($this->zdb),
-            fn() => throw new \RuntimeException('Builder is broken')
+            zdb: $this->zdb,
+            webhooks: new \Galette\Repository\Webhooks($this->zdb),
+            queue: new DeliveryQueue($this->zdb),
+            payload_builder: fn() => throw new \RuntimeException('Builder is broken')
         );
         $group = new \Galette\Entity\Group();
         $listener->enqueue(WebhookEvent::GroupCreated, $group);
@@ -170,5 +171,37 @@ class WebhookListener extends GaletteTestCase
             'Unable to queue webhooks for group.created event | Builder is broken'
         );
         $this->assertTrue($webhook->isActive());
+    }
+
+    /**
+     * Test a database failure does not break the transaction the event is sent from
+     */
+    public function testDatabaseFailureKeepsTransaction(): void
+    {
+        $this->createWebhook('failing', [WebhookEvent::GroupCreated], Authentication::ACCESS_STAFF);
+        //tests already run in a transaction
+        $this->assertTrue($this->zdb->inTransaction());
+
+        $listener = new \Galette\Events\WebhookListener(
+            zdb: $this->zdb,
+            webhooks: new \Galette\Repository\Webhooks($this->zdb),
+            queue: new DeliveryQueue($this->zdb),
+            payload_builder: function (): \Galette\Webhooks\Payload\PayloadBuilder {
+                $this->zdb->execute($this->zdb->select('no_such_table'));
+                throw new \LogicException('Table must not exist');
+            }
+        );
+        $listener->enqueue(WebhookEvent::GroupCreated, new \Galette\Entity\Group());
+
+        $this->assertSame([], $listener->getEnqueued());
+        //transaction is still usable
+        $this->assertSame([], $this->getDeliveries());
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Query error: SELECT');
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Unable to queue webhooks for group.created event');
+        $this->expected_mysql_warnings[] = new \ArrayObject([
+            'Level' => 'Error',
+            'Code' => 1146,
+            'Message' => "regex:/Table '.*no_such_table' doesn't exist/",
+        ]);
     }
 }

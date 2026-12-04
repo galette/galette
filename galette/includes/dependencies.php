@@ -155,6 +155,7 @@ return [
         allow_local: $preferences->pref_webhooks_allow_local
     )),
     WebhookListener::class => factory(fn(ContainerInterface $c): WebhookListener => new WebhookListener(
+        zdb: $c->get(Db::class),
         webhooks: $c->get(Webhooks::class),
         queue: $c->get(DeliveryQueue::class),
         //built on first use only: it loads fields configuration
