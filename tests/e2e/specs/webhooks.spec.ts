@@ -24,11 +24,14 @@ test.describe('Webhooks', () => {
   // The instance-wide preference below must stay set until the last test of the file is done
   test.describe.configure({ mode: 'serial' });
 
-  const allowLocal = async (browser: Browser, allow: boolean) => {
+  const testApi = async (browser: Browser, data: Record<string, unknown>) => {
     const context = await browser.newContext();
-    const res = await context.request.post('/test/preferences', { data: { action: 'allow_local_webhooks', allow } });
-    expect(res.ok()).toBeTruthy();
+    const res = await context.request.post('/test/preferences', { data });
+    expect(res.ok(), JSON.stringify(data)).toBeTruthy();
     await context.close();
+  };
+  const allowLocal = async (browser: Browser, allow: boolean) => {
+    await testApi(browser, { action: 'allow_local_webhooks', allow });
   };
 
   test.beforeAll(async ({ browser }) => {
@@ -55,6 +58,13 @@ test.describe('Webhooks', () => {
 
     let webhookId = '';
     let secret = '';
+
+    // Removed by the last test, unless one before has failed
+    test.afterAll(async ({ browser }) => {
+      if (webhookId !== '') {
+        await testApi(browser, { action: 'remove_webhook', webhook: Number(webhookId) });
+      }
+    });
 
     test('Webhooks - Create new webhook', async ({ loggedInPage: page }) => {
       await page.goto('/webhooks/add');
