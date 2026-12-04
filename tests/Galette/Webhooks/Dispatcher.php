@@ -405,6 +405,8 @@ class Dispatcher extends GaletteTestCase
         $curl = $this->requests[0]['options']['curl'];
         $this->assertSame(['example.com:443:93.184.215.14'], $curl[CURLOPT_RESOLVE]);
         $this->assertSame(CURLPROTO_HTTP | CURLPROTO_HTTPS, $curl[CURLOPT_PROTOCOLS]);
+        //answer is not buffered whatever its size
+        $this->assertInstanceOf(\Galette\Webhooks\ExcerptSink::class, $this->requests[0]['options']['sink']);
     }
 
     /**

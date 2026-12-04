@@ -218,6 +218,8 @@ class Dispatcher
                     'User-Agent' => 'Galette/' . ltrim(GALETTE_VERSION, 'v'),
                 ],
                 RequestOptions::BODY => $payload,
+                //only an excerpt of the answer is kept, see below
+                RequestOptions::SINK => new ExcerptSink(self::EXCERPT_LENGTH),
                 //a redirection could lead anywhere, including to non http targets
                 RequestOptions::ALLOW_REDIRECTS => false,
                 //error statuses are handled below, they are not exceptional
@@ -234,8 +236,12 @@ class Dispatcher
             return $this->markDelivered($row, $code);
         }
 
-        //only an excerpt of the answer is kept, no need to read it all
-        $error = sprintf('HTTP %1$d: %2$s', $code, $response->getBody()->read(self::EXCERPT_LENGTH));
+        //only an excerpt of the answer is kept
+        $body = $response->getBody();
+        if ($body->isSeekable()) {
+            $body->rewind();
+        }
+        $error = sprintf('HTTP %1$d: %2$s', $code, $body->read(self::EXCERPT_LENGTH));
         if ($code === 410) {
             //receiver asks not to be called anymore, as Standard Webhooks recommends
             try {
