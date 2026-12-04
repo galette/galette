@@ -208,6 +208,17 @@ class Dispatcher
             );
         }
 
+        if ((int)$row->access_level > $webhook->getAccessLevel()) {
+            //access level has been lowered since: payload holds data the webhook must not get anymore
+            return $this->markFailed(
+                row: $row,
+                claim: $claim,
+                code: null,
+                error: 'Webhook access level has been lowered since this notification was queued.',
+                final: true
+            );
+        }
+
         $payload = (string)$row->payload;
         $timestamp = $this->clock->now()->getTimestamp();
         try {

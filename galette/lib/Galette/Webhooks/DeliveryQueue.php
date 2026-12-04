@@ -77,6 +77,8 @@ class DeliveryQueue
             'message_id' => $message_id,
             'event_type' => $envelope->type->value,
             'payload' => json_encode($envelope),
+            //payload has been filtered at this level
+            'access_level' => $webhook->getAccessLevel(),
             'status' => self::STATUS_PENDING,
             'attempts' => 0,
             'next_attempt_at' => $now,

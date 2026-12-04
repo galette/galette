@@ -510,6 +510,41 @@ class Dispatcher extends GaletteTestCase
     }
 
     /**
+     * Test nothing built for a higher access level than the current one is sent
+     */
+    public function testLoweredAccessLevel(): void
+    {
+        [$webhook, $id] = $this->queue();
+        $webhook->setAccessLevel(Authentication::ACCESS_MANAGER);
+        $this->assertTrue($webhook->save());
+
+        $this->assertSame(1, $this->getDispatcher()->process()->getFailed());
+        $this->assertCount(0, $this->requests);
+        $error = 'Webhook access level has been lowered since this notification was queued.';
+        $this->assertSame($error, $this->getDelivery($id)->last_error);
+
+        //not even when sent again by hand
+        $result = $this->getDispatcher()->sendNow($id);
+        $this->assertNotNull($result);
+        $this->assertFalse($result->isSuccess());
+        $this->assertCount(0, $this->requests);
+
+        //sent again once the level is back
+        $webhook->setAccessLevel(Authentication::ACCESS_STAFF);
+        $this->assertTrue($webhook->save());
+        $this->mock->append(new Response(204));
+        $this->assertTrue($this->getDispatcher()->sendNow($id)?->isSuccess());
+        $this->expectLogEntry(
+            \Analog\Analog::WARNING,
+            sprintf('Webhook delivery #%1$d (group.created) failed, attempt 1/6: %2$s', $id, $error)
+        );
+        $this->expectLogEntry(
+            \Analog\Analog::WARNING,
+            sprintf('Webhook delivery #%1$d (group.created) failed, attempt 2/6: %2$s', $id, $error)
+        );
+    }
+
+    /**
      * Test only due deliveries are sent
      */
     public function testNotDue(): void

@@ -73,6 +73,7 @@ CREATE TABLE galette_webhooks_deliveries (
   message_id character varying(64) NOT NULL,
   event_type character varying(100) NOT NULL,
   payload text NOT NULL,
+  access_level smallint NOT NULL,
   status smallint NOT NULL DEFAULT 0,
   attempts integer NOT NULL DEFAULT 0,
   next_attempt_at timestamp DEFAULT NULL,

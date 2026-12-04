@@ -78,6 +78,7 @@ CREATE TABLE galette_webhooks_deliveries (
   message_id varchar(64) COLLATE utf8mb4_unicode_520_ci NOT NULL,
   event_type varchar(100) COLLATE utf8mb4_unicode_520_ci NOT NULL,
   payload longtext COLLATE utf8mb4_unicode_520_ci NOT NULL,
+  access_level tinyint NOT NULL,
   status tinyint(1) NOT NULL DEFAULT 0,
   attempts int unsigned NOT NULL DEFAULT 0,
   next_attempt_at datetime DEFAULT NULL,
