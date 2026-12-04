@@ -36,6 +36,8 @@ class DeliveryQueue
     public const int STATUS_FAILED = 2;
     /** Row claimed by a worker, delivery in progress */
     public const int STATUS_SENDING = 3;
+    /** Minutes after which a due delivery is overdue */
+    public const int OVERDUE_DELAY = 15;
 
     /**
      * Constructor
@@ -82,6 +84,30 @@ class DeliveryQueue
         ]);
         $this->zdb->execute($insert);
         return $this->zdb->getLastGeneratedValue($this);
+    }
+
+    /**
+     * Count deliveries of active webhooks that should have been sent a while ago
+     *
+     * Retries are only sent by later requests under PHP-FPM, or by the cron
+     * task: without them, failed deliveries wait forever.
+     */
+    public function countOverdue(): int
+    {
+        $select = $this->zdb->select(self::TABLE, 'd');
+        $select
+            ->columns(['count' => new Expression('COUNT(*)')])
+            ->join(
+                ['w' => PREFIX_DB . Webhook::TABLE],
+                'd.' . Webhook::PK . ' = w.' . Webhook::PK,
+                []
+            )
+            ->where([
+                'd.status' => self::STATUS_PENDING,
+                'w.active' => $this->zdb->isPostgres() ? 'true' : 1,
+            ]);
+        $select->where->lessThan('d.next_attempt_at', date('Y-m-d H:i:s', time() - self::OVERDUE_DELAY * 60));
+        return (int)$this->zdb->execute($select)->current()?->count;
     }
 
     /**

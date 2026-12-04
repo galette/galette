@@ -111,6 +111,7 @@ class WebhooksController extends CrudController
                 'documentation' => 'usermanual/webhooks.html',
                 'webhooks' => (new Webhooks($this->zdb))->getList(),
                 'summaries' => $this->queue->getSummaries(),
+                'overdue' => $this->queue->countOverdue(),
             ]
         );
         return $response;

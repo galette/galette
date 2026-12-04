@@ -16,6 +16,14 @@
             {{ _T("Add a webhook") }}
         </a>
     </div>
+    {% if overdue > 0 %}
+    <div class="ui warning message">
+        <div class="header">{{ _Tn("%1$s notification is overdue", "%1$s notifications are overdue", overdue)|format(overdue) }}</div>
+        <p>
+            {{ _T("They should have been sent more than %1$s minutes ago. Unless PHP runs with PHP-FPM, failed notifications are only sent again by a cron task: schedule it, as explained in the documentation.")|format(constant('Galette\\Webhooks\\DeliveryQueue::OVERDUE_DELAY')) }}
+        </p>
+    </div>
+    {% endif %}
     {% if webhooks|length == 0 %}
     <div class="ui info message">
         <div class="header">{{ _T("No webhook yet") }}</div>

@@ -109,6 +109,24 @@ class WebhooksController extends GaletteRoutingTestCase
             $body
         );
         $this->assertStringContainsString('Never', $body);
+        $this->assertStringNotContainsString('overdue', $body);
+
+        //a delivery nothing has sent for a while
+        $queue = new DeliveryQueue($this->zdb);
+        $id = $queue->enqueue(
+            $webhook,
+            new Envelope(WebhookEvent::MemberCreated, ['id' => 1]),
+            'msg_overdue'
+        );
+        $update = $this->zdb->update(DeliveryQueue::TABLE);
+        $update
+            ->set(['next_attempt_at' => date('Y-m-d H:i:s', time() - 3600)])
+            ->where([DeliveryQueue::PK => $id]);
+        $this->zdb->execute($update);
+        $this->assertSame(1, $queue->countOverdue());
+        $test_response = $this->app->handle($request);
+        $this->expectOK($test_response);
+        $this->assertStringContainsString('1 notification is overdue', (string)$test_response->getBody());
     }
 
     /**
