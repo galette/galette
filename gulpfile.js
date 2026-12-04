@@ -83,7 +83,6 @@ const paths = {
       './node_modules/leaflet/dist/leaflet.css',
       './node_modules/leaflet.fullscreen/dist/Control.FullScreen.css',
       './node_modules/leaflet-gesture-handling/dist/leaflet-gesture-handling.css',
-      './node_modules/leaflet.markercluster/dist/MarkerCluster.css',
       './node_modules/leaflet.markercluster/dist/MarkerCluster.Default.css',
       './node_modules/leaflet-control-geocoder/dist/Control.Geocoder.css',
       './node_modules/leaflet-legend/leaflet-legend.css',
@@ -132,7 +131,7 @@ const paths = {
       './node_modules/leaflet/dist/leaflet.js',
       './node_modules/leaflet.fullscreen/dist/Control.FullScreen.umd.js',
       './node_modules/leaflet-gesture-handling/dist/leaflet-gesture-handling.min.js',
-      './node_modules/leaflet.markercluster/dist/leaflet.markercluster.js',
+      './node_modules/leaflet.markercluster/dist/leaflet.markercluster-global.js',
       './node_modules/leaflet-control-geocoder/dist/Control.Geocoder.js',
       './node_modules/leaflet-legend/leaflet-legend.js',
       './ui/js/maps.js'
