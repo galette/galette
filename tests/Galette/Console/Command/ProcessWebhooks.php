@@ -46,9 +46,12 @@ class ProcessWebhooks extends GaletteTestCase
     }
 
     /**
-     * Test pending deliveries are sent
+     * Queue deliveries, and have their receiver answer given responses
+     *
+     * @param int             $count     Number of deliveries
+     * @param array<Response> $responses Receiver answers
      */
-    public function testProcess(): void
+    private function queue(int $count, array $responses): MockHandler
     {
         $webhook = (new Webhook())
             ->setName('console')
@@ -56,7 +59,7 @@ class ProcessWebhooks extends GaletteTestCase
             ->setEvents([WebhookEvent::GroupCreated]);
         $this->assertTrue($webhook->save());
         $queue = new DeliveryQueue($this->zdb);
-        foreach ([1, 2] as $id) {
+        for ($id = 1; $id <= $count; ++$id) {
             $queue->enqueue(
                 $webhook,
                 new Envelope(WebhookEvent::GroupCreated, ['id' => $id]),
@@ -64,7 +67,7 @@ class ProcessWebhooks extends GaletteTestCase
             );
         }
 
-        $mock = new MockHandler([new Response(200), new Response(500)]);
+        $mock = new MockHandler($responses);
         $this->container->set(
             Dispatcher::class,
             new Dispatcher(
@@ -74,6 +77,15 @@ class ProcessWebhooks extends GaletteTestCase
                 client: new Client(['handler' => HandlerStack::create($mock)])
             )
         );
+        return $mock;
+    }
+
+    /**
+     * Test pending deliveries are sent
+     */
+    public function testProcess(): void
+    {
+        $mock = $this->queue(2, [new Response(200), new Response(500)]);
 
         $commandTester = $this->runCommand(['--limit' => 5]);
         $this->assertSame(Command::SUCCESS, $commandTester->getStatusCode());
@@ -82,6 +94,23 @@ class ProcessWebhooks extends GaletteTestCase
             $commandTester->getDisplay()
         );
         $this->assertSame(0, $mock->count());
+    }
+
+    /**
+     * Test command fails when a delivery has been given up on
+     */
+    public function testProcessFailed(): void
+    {
+        $this->queue(1, [new Response(410)]);
+
+        $commandTester = $this->runCommand();
+        $this->assertSame(Command::FAILURE, $commandTester->getStatusCode());
+        $this->assertStringContainsString(
+            'Webhooks processed: 0 delivered, 0 to be retried, 1 failed.',
+            $commandTester->getDisplay()
+        );
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Webhook "console" has been disabled');
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'failed, attempt 1/6: HTTP 410: ');
     }
 
     /**

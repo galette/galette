@@ -57,15 +57,20 @@ class ProcessWebhooks extends AbstractCommand
         }
 
         $report = $container->get(Dispatcher::class)->process($limit);
-        $this->io->success(
-            sprintf(
-                'Webhooks processed: %1$d delivered, %2$d to be retried, %3$d failed.',
-                $report->getDelivered(),
-                $report->getRetried(),
-                $report->getFailed()
-            )
+        $message = sprintf(
+            'Webhooks processed: %1$d delivered, %2$d to be retried, %3$d failed.',
+            $report->getDelivered(),
+            $report->getRetried(),
+            $report->getFailed()
         );
 
+        //fails when a delivery has been given up on, as the cron script does
+        if ($report->getFailed() > 0) {
+            $this->io->warning($message);
+            return Command::FAILURE;
+        }
+
+        $this->io->success($message);
         return Command::SUCCESS;
     }
 }
