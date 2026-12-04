@@ -238,11 +238,15 @@ class Dispatcher
         if ($code === 410) {
             //receiver asks not to be called anymore, as Standard Webhooks recommends
             try {
-                $webhook->setActive(active: false)->save();
-                Analog::log(
-                    sprintf('Webhook "%1$s" has been disabled, its receiver answered 410 Gone.', $webhook->getName()),
-                    Analog::WARNING
-                );
+                if ($this->disable($webhook)) {
+                    Analog::log(
+                        sprintf(
+                            'Webhook "%1$s" has been disabled, its receiver answered 410 Gone.',
+                            $webhook->getName()
+                        ),
+                        Analog::WARNING
+                    );
+                }
             } catch (Throwable $e) {
                 //the delivery is given up anyway
                 Logs::exception($e, sprintf('Webhook "%1$s" cannot be disabled', $webhook->getName()));
@@ -250,6 +254,32 @@ class Dispatcher
             return $this->markFailed(row: $row, code: $code, error: $error, final: true);
         }
         return $this->markFailed($row, $code, $error);
+    }
+
+    /**
+     * Disable a webhook whose receiver is gone
+     *
+     * Only the receiver that answered is disabled: settings changed meanwhile,
+     * such as a new URL, are kept as they are.
+     *
+     * @param Webhook $webhook Webhook, as it was when the delivery was sent
+     *
+     * @return bool Whether webhook has been disabled
+     */
+    private function disable(Webhook $webhook): bool
+    {
+        $update = $this->zdb->update(Webhook::TABLE);
+        $update
+            ->set([
+                'active' => $this->zdb->isPostgres() ? 'false' : 0,
+                'modification_date' => $this->now(),
+            ])
+            ->where([
+                Webhook::PK => $webhook->getId(),
+                'url' => $webhook->getUrl(),
+                'secret' => $webhook->getSecret(),
+            ]);
+        return $this->zdb->execute($update)->count() === 1;
     }
 
     /**

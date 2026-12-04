@@ -389,6 +389,28 @@ class Dispatcher extends GaletteTestCase
     }
 
     /**
+     * Test a 410 answer keeps a receiver changed while sending
+     */
+    public function testGoneAfterChange(): void
+    {
+        [$webhook, $id] = $this->queue();
+        $this->mock->append(function () use ($webhook): Response {
+            (new Webhook($webhook->getId()))->setUrl('https://example.org/new-hook')->save();
+            return new Response(410);
+        });
+
+        $this->assertSame(1, $this->getDispatcher()->process()->getFailed());
+        $this->assertSame(DeliveryQueue::STATUS_FAILED, (int)$this->getDelivery($id)->status);
+        $reloaded = new Webhook($webhook->getId());
+        $this->assertTrue($reloaded->isActive());
+        $this->assertSame('https://example.org/new-hook', $reloaded->getUrl());
+        $this->expectLogEntry(
+            \Analog\Analog::WARNING,
+            sprintf('Webhook delivery #%1$d (group.created) failed, attempt 1/6: HTTP 410: ', $id)
+        );
+    }
+
+    /**
      * Test deliveries of inactive webhooks wait
      */
     public function testInactive(): void
