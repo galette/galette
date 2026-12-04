@@ -153,7 +153,7 @@ class SignerTest extends TestCase
     public function testInvalidSecret(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        new Signer('MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw');
+        (new Signer('MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw'))->sign('msg_1', 0, '');
     }
 
     /**
@@ -162,6 +162,6 @@ class SignerTest extends TestCase
     public function testInvalidBase64Secret(): void
     {
         $this->expectException(InvalidArgumentException::class);
-        new Signer('whsec_not base64!');
+        (new Signer('whsec_not base64!'))->sign('msg_1', 0, '');
     }
 }

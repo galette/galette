@@ -65,7 +65,7 @@ class Webhook extends GaletteTestCase
         $loaded
             ->setActive(active: false)
             ->setAccessLevel(Authentication::ACCESS_ADMIN)
-            ->setUrl('http://192.168.1.10:5678/webhook');
+            ->setUrl('http://localhost:5678/webhook');
         $this->assertTrue($loaded->save());
 
         $reloaded = new \Galette\Entity\Webhook($id);
