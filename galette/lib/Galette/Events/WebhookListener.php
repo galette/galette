@@ -133,10 +133,6 @@ class WebhookListener implements ListenerSubscriber
         $enqueued = [];
         foreach ($webhooks as $webhook) {
             $level = $webhook->getAccessLevel();
-            if ($level < $event->getMinimumAccessLevel()) {
-                //refused when stored; access level is checked again in case of a direct database change
-                continue;
-            }
             $envelopes[$level] ??= $builder->build($event, $subject, $level);
             $enqueued[] = $this->queue->enqueue($webhook, $envelopes[$level], $message_id);
         }

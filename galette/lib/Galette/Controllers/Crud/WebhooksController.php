@@ -71,6 +71,9 @@ class WebhooksController extends CrudController
     )]
     public function add(Request $request, Response $response): Response
     {
+        if (!$this->canCreate()) {
+            return $this->levelTooLow($response);
+        }
         return $this->renderForm($response, new Webhook(), _T('New webhook'));
     }
 
@@ -84,7 +87,30 @@ class WebhooksController extends CrudController
     )]
     public function doAdd(Request $request, Response $response): Response
     {
+        if (!$this->canCreate()) {
+            return $this->levelTooLow($response);
+        }
         return $this->store($request, $response, new Webhook());
+    }
+
+    /**
+     * Is current user access level enough to create any webhook?
+     */
+    private function canCreate(): bool
+    {
+        return Webhook::getAccessLevels($this->login->getAccessLevel()) !== [];
+    }
+
+    /**
+     * Redirect to list when current user access level is lower than any webhook one
+     */
+    private function levelTooLow(Response $response): Response
+    {
+        return $this->redirect(
+            response: $response,
+            redirect_url: $this->redirectUri([]),
+            errors: [_T('Your access level does not allow to create webhooks.')]
+        );
     }
 
     // /CRUD - Create
@@ -109,7 +135,12 @@ class WebhooksController extends CrudController
             [
                 'page_title' => _T('Webhooks'),
                 'documentation' => 'usermanual/webhooks.html',
-                'webhooks' => (new Webhooks($this->zdb))->getList(),
+                //webhooks above current user access level are not shown at all
+                'webhooks' => array_filter(
+                    (new Webhooks($this->zdb))->getList(),
+                    fn(Webhook $webhook): bool => $webhook->isManageableBy($this->login->getAccessLevel())
+                ),
+                'can_create' => $this->canCreate(),
                 'summaries' => $this->queue->getSummaries(),
                 'overdue' => $this->queue->countOverdue(),
             ]
@@ -273,7 +304,7 @@ class WebhooksController extends CrudController
     public function retryDelivery(Request $request, Response $response, int $id): Response
     {
         $webhook_id = $this->queue->getWebhookId($id);
-        if ($webhook_id === null) {
+        if ($webhook_id === null || $this->loadWebhook($webhook_id) === null) {
             return $this->notFound($response);
         }
 
@@ -371,6 +402,9 @@ class WebhooksController extends CrudController
 
         $this->hydrate($webhook, $post);
         $errors = $webhook->validate();
+        if ($errors === [] && !$webhook->isManageableBy($this->login->getAccessLevel())) {
+            $errors[] = _T('A webhook access level cannot be higher than yours.');
+        }
         if ($errors === []) {
             try {
                 $this->target_guard->check($webhook->getUrl());
@@ -488,25 +522,41 @@ class WebhooksController extends CrudController
                 'webhook' => $webhook,
                 'is_new' => $webhook->isNew(),
                 'grouped_events' => WebhookEvent::grouped(),
-                'access_levels' => Webhook::getAccessLevels(),
+                'access_levels' => Webhook::getAccessLevels($this->login->getAccessLevel()),
             ]
         );
         return $response;
     }
 
     /**
-     * Load a webhook
+     * Load a webhook current user can manage
+     *
+     * A webhook above current user access level is reported as unknown: its
+     * URL, secret and deliveries would disclose data that user cannot see.
      *
      * @param int $id Webhook identifier
      */
     private function loadWebhook(int $id): ?Webhook
     {
         try {
-            return new Webhook($id);
+            $webhook = new Webhook($id);
         } catch (EntityException) {
             // no log: already logged by AbstractEntity::load()
             return null;
         }
+
+        if (!$webhook->isManageableBy($this->login->getAccessLevel())) {
+            Analog::log(
+                sprintf(
+                    'User "%1$s" tried to reach webhook #%2$d, whose access level is higher than theirs.',
+                    (string)$this->login->login,
+                    $id
+                ),
+                Analog::WARNING
+            );
+            return null;
+        }
+        return $webhook;
     }
 
     /**
@@ -571,7 +621,11 @@ class WebhooksController extends CrudController
     protected function doDelete(array $args, array $post): bool
     {
         $webhook = $this->loadWebhook((int)$args['id']);
-        return $webhook !== null && $webhook->delete();
+        if ($webhook === null) {
+            $this->flash->addMessage('error_detected', _T('This webhook does not exist.'));
+            return false;
+        }
+        return $webhook->delete();
     }
 
     // /CRUD - Delete

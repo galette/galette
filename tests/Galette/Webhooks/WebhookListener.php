@@ -78,14 +78,7 @@ class WebhookListener extends GaletteTestCase
     public function testEnqueue(): void
     {
         $staff = $this->createWebhook('staff', [WebhookEvent::MemberCreated], Authentication::ACCESS_STAFF);
-        $manager = $this->createWebhook(
-            'manager',
-            array_values(array_filter(
-                WebhookEvent::subscribable(),
-                fn(WebhookEvent $event): bool => $event->getMinimumAccessLevel() <= Authentication::ACCESS_MANAGER
-            )),
-            Authentication::ACCESS_MANAGER
-        );
+        $admin = $this->createWebhook('admin', WebhookEvent::subscribable(), Authentication::ACCESS_ADMIN);
         $this->createWebhook(
             name: 'inactive',
             events: WebhookEvent::subscribable(),
@@ -99,7 +92,7 @@ class WebhookListener extends GaletteTestCase
         $this->assertCount(2, $deliveries);
         [$first, $second] = $deliveries;
 
-        $this->assertSame([$staff->getId(), $manager->getId()], [(int)$first['id_webhook'], (int)$second['id_webhook']]);
+        $this->assertSame([$staff->getId(), $admin->getId()], [(int)$first['id_webhook'], (int)$second['id_webhook']]);
         //same event, same message
         $this->assertSame($first['message_id'], $second['message_id']);
         $this->assertMatchesRegularExpression('/^msg_[0-9a-f]{32}$/', $first['message_id']);
@@ -112,11 +105,13 @@ class WebhookListener extends GaletteTestCase
 
         //each payload is filtered at its webhook access level
         $staff_payload = json_decode($first['payload'], associative: true);
-        $manager_payload = json_decode($second['payload'], associative: true);
+        $admin_payload = json_decode($second['payload'], associative: true);
         $this->assertSame('member.created', $staff_payload['type']);
         $this->assertSame($member->id, $staff_payload['data']['id']);
         $this->assertArrayHasKey('others_infos_admin', $staff_payload['data']);
-        $this->assertArrayNotHasKey('others_infos_admin', $manager_payload['data']);
+        //administrator flag is for administrators only
+        $this->assertArrayNotHasKey('admin', $staff_payload['data']);
+        $this->assertArrayHasKey('admin', $admin_payload['data']);
 
         //only the webhook subscribed to groups events gets them
         global $zdb;
@@ -127,34 +122,12 @@ class WebhookListener extends GaletteTestCase
 
         $deliveries = $this->getDeliveries();
         $this->assertCount(3, $deliveries);
-        $this->assertSame($manager->getId(), (int)$deliveries[2]['id_webhook']);
+        $this->assertSame($admin->getId(), (int)$deliveries[2]['id_webhook']);
         $this->assertSame('group.created', $deliveries[2]['event_type']);
         $this->assertSame(
             array_map(fn(array $delivery): int => (int)$delivery['id_delivery'], $deliveries),
             array_slice($this->container->get(\Galette\Events\WebhookListener::class)->getEnqueued(), -3)
         );
-    }
-
-    /**
-     * Test group manager level webhooks never get contributions nor transactions
-     */
-    public function testManagerLevelSkipsContributions(): void
-    {
-        //refused by the form, but may come from a direct database change
-        $manager = $this->createWebhook('manager', [WebhookEvent::GroupCreated], Authentication::ACCESS_MANAGER);
-        $update = $this->zdb->update(\Galette\Entity\Webhook::TABLE);
-        $update
-            ->set(['events' => '["contribution.created","group.created"]'])
-            ->where([\Galette\Entity\Webhook::PK => $manager->getId()]);
-        $this->zdb->execute($update);
-        $staff = $this->createWebhook('staff', [WebhookEvent::ContributionCreated], Authentication::ACCESS_STAFF);
-
-        $listener = $this->container->get(\Galette\Events\WebhookListener::class);
-        $listener->enqueue(WebhookEvent::ContributionCreated, new \Galette\Entity\Contribution($this->zdb, $this->login));
-
-        $deliveries = $this->getDeliveries();
-        $this->assertCount(1, $deliveries);
-        $this->assertSame($staff->getId(), (int)$deliveries[0]['id_webhook']);
     }
 
     /**

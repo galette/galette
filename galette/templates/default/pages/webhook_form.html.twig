@@ -26,7 +26,7 @@
                         <option value="{{ level }}"{% if level == webhook.getAccessLevel() %} selected="selected"{% endif %}>{{ label }}</option>
                     {% endfor %}
                 </select>
-                <span class="tip" id="access_level-tip">{{ _T("Members fields are sent as a user with this role would see them, according to the core fields configuration. Passwords are never sent.") }} {{ _T("A group manager level webhook receives every member, not only those of the managed groups, and no contribution nor transaction.") }}</span>
+                <span class="tip" id="access_level-tip">{{ _T("Members fields are sent as a user with this role would see them, according to the core fields configuration. Passwords are never sent.") }} {{ _T("It cannot be higher than your own access level.") }}</span>
             </div>
             <div class="field">
                 <div class="ui toggle checkbox">

@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace Galette\Entity;
 
-use Analog\Analog;
 use ArrayObject;
 use Galette\Core\Authentication;
 use Galette\Entity\Attributes\Column;
@@ -73,15 +72,37 @@ class Webhook extends AbstractEntity
     /**
      * Access levels a webhook can be given
      *
+     * There is no group manager level: a webhook is not bound to groups, it
+     * would receive members of every group.
+     *
+     * @param int|null $max Highest level to return, usually the one of who
+     *                      edits the webhook; all of them when null
+     *
      * @return array<int, string>
      */
-    public static function getAccessLevels(): array
+    public static function getAccessLevels(?int $max = null): array
     {
-        return [
-            Authentication::ACCESS_MANAGER => _T('Group manager'),
+        $levels = [
             Authentication::ACCESS_STAFF => _T('Staff member'),
             Authentication::ACCESS_ADMIN => _T('Administrator'),
         ];
+        if ($max === null) {
+            return $levels;
+        }
+        return array_filter($levels, fn(int $level): bool => $level <= $max, ARRAY_FILTER_USE_KEY);
+    }
+
+    /**
+     * Can someone with given access level manage this webhook?
+     *
+     * Managing a webhook gives access to what it sends, through its URL
+     * and its deliveries log: it requires at least its access level.
+     *
+     * @param int $level Access level, one of Authentication::ACCESS_* constants
+     */
+    public function isManageableBy(int $level): bool
+    {
+        return $this->access_level <= $level;
     }
 
     /**
@@ -90,27 +111,6 @@ class Webhook extends AbstractEntity
     public function isNew(): bool
     {
         return !isset($this->id);
-    }
-
-    /**
-     * Save webhook
-     *
-     * Events its access level does not allow are refused here as well, not
-     * only by validate(): such a webhook would be sent data it must not see.
-     */
-    public function save(): bool
-    {
-        if ($this->getAllowedEvents() !== $this->getEvents()) {
-            Analog::log(
-                sprintf(
-                    'Webhook "%1$s" cannot be stored: its access level does not allow some of its events.',
-                    $this->name
-                ),
-                Analog::ERROR
-            );
-            return false;
-        }
-        return parent::save();
     }
 
     /**
@@ -164,24 +164,9 @@ class Webhook extends AbstractEntity
 
         if (!array_key_exists($this->access_level, self::getAccessLevels())) {
             $errors[] = _T('Invalid access level.');
-        } elseif ($this->getEvents() !== [] && $this->getAllowedEvents() !== $this->getEvents()) {
-            $errors[] = _T('Contributions and transactions events require at least the staff member access level.');
         }
 
         return $errors;
-    }
-
-    /**
-     * Get subscribed events this webhook access level allows to receive
-     *
-     * @return array<WebhookEvent>
-     */
-    public function getAllowedEvents(): array
-    {
-        return array_values(array_filter(
-            $this->getEvents(),
-            fn(WebhookEvent $event): bool => $this->access_level >= $event->getMinimumAccessLevel()
-        ));
     }
 
     /**

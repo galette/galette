@@ -536,8 +536,8 @@ class Dispatcher extends GaletteTestCase
     public function testLoweredAccessLevel(): void
     {
         [$webhook, $id] = $this->queue();
-        $webhook->setAccessLevel(Authentication::ACCESS_MANAGER);
-        $this->assertTrue($webhook->save());
+        //built while the webhook was at administrator level
+        $this->setDelivery($id, ['access_level' => Authentication::ACCESS_ADMIN]);
 
         $this->assertSame(1, $this->getDispatcher()->process()->getFailed());
         $this->assertCount(0, $this->requests);
@@ -551,7 +551,7 @@ class Dispatcher extends GaletteTestCase
         $this->assertCount(0, $this->requests);
 
         //sent again once the level is back
-        $webhook->setAccessLevel(Authentication::ACCESS_STAFF);
+        $webhook->setAccessLevel(Authentication::ACCESS_ADMIN);
         $this->assertTrue($webhook->save());
         $this->mock->append(new Response(204));
         $this->assertTrue($this->getDispatcher()->sendNow($id)?->isSuccess());

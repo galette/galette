@@ -87,6 +87,105 @@ class WebhooksController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test those granted webhooks management cannot go above their own access level
+     */
+    public function testBoundToEditorLevel(): void
+    {
+        $this->logSuperAdmin();
+        $admin_webhook = $this->createWebhook()->setName('Admin level')->setAccessLevel(Authentication::ACCESS_ADMIN);
+        $this->assertTrue($admin_webhook->save());
+        $staff_webhook = $this->createWebhook()->setName('Staff level');
+        $this->assertTrue($staff_webhook->save());
+        $admin_id = (string)$admin_webhook->getId();
+        $staff_id = (string)$staff_webhook->getId();
+        $delivery = (new DeliveryQueue($this->zdb))->enqueue(
+            $admin_webhook,
+            new Envelope(WebhookEvent::MemberCreated, ['id' => 1]),
+            'msg_bound'
+        );
+
+        //a staff member given webhooks management through a role
+        $member = $this->getMemberOne();
+        $this->getStaffMember($member);
+        $role = new \Galette\Access\Role();
+        $role->setName('Webhooks keeper');
+        $role->setPermissions(['webhook:manage'], $this->container->get(\Galette\Access\Permissions::class));
+        $this->assertTrue($role->store($this->zdb));
+        $this->assertTrue($this->container->get(\Galette\Access\Roles::class)->give($member->id, $role->getId()));
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $this->assertSame(Authentication::ACCESS_STAFF, $this->login->getAccessLevel());
+
+        //higher level webhooks are not listed
+        $test_response = $this->app->handle($this->createRequest('webhooks'));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('Staff level', $body);
+        $this->assertStringNotContainsString('Admin level', $body);
+
+        //nor reachable
+        $routes = [
+            'editWebhook' => 'GET',
+            'doEditWebhook' => 'POST',
+            'webhookDeliveries' => 'GET',
+            'regenerateWebhookSecret' => 'POST',
+            'pingWebhook' => 'POST',
+            'doRemoveWebhook' => 'POST',
+            //identified by its delivery
+            'retryWebhookDelivery' => 'POST',
+        ];
+        foreach ($routes as $route => $method) {
+            $id = $route === 'retryWebhookDelivery' ? (string)$delivery : $admin_id;
+            $request = $this->createRequest($route, ['id' => $id], $method)
+                ->withParsedBody(['confirm' => '1', 'id' => $admin_id]);
+            $test_response = $this->app->handle($request);
+            $this->assertSame(
+                ['Location' => [$this->routeparser->urlFor('webhooks')]],
+                $test_response->getHeaders(),
+                $route
+            );
+            $this->expectFlashData(['error_detected' => ['This webhook does not exist.']]);
+            $this->expectLogEntry(
+                \Analog\Analog::WARNING,
+                sprintf(
+                    'User "%1$s" tried to reach webhook #%2$s, whose access level is higher than theirs.',
+                    $mdata['login_adh'],
+                    $admin_id
+                )
+            );
+        }
+        $this->assertSame('Admin level', (new Webhook((int)$admin_id))->getName());
+
+        //only levels up to their own are offered
+        $test_response = $this->app->handle($this->createRequest('addWebhook'));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('<option value="' . Authentication::ACCESS_STAFF . '"', $body);
+        $this->assertStringNotContainsString('<option value="' . Authentication::ACCESS_ADMIN . '"', $body);
+
+        //and a higher one is refused
+        foreach (
+            [
+                $this->createRequest('doAddWebhook', [], 'POST'),
+                $this->createRequest('doEditWebhook', ['id' => $staff_id], 'POST'),
+            ] as $request
+        ) {
+            $this->app->handle($request->withParsedBody([
+                'name' => 'Raised',
+                'url' => 'https://attacker.example.com/hook',
+                'events' => ['member.created'],
+                'access_level' => (string)Authentication::ACCESS_ADMIN,
+            ]));
+            $this->expectFlashData(['error_detected' => ['A webhook access level cannot be higher than yours.']]);
+        }
+        $webhooks = (new \Galette\Repository\Webhooks($this->zdb))->getList();
+        $this->assertCount(2, $webhooks);
+        $this->assertSame(Authentication::ACCESS_STAFF, (new Webhook((int)$staff_id))->getAccessLevel());
+
+        $this->resetStaffStatus($member, $member);
+    }
+
+    /**
      * Test list page
      */
     public function testList(): void
@@ -148,7 +247,7 @@ class WebhooksController extends GaletteRoutingTestCase
             'name' => 'Automation',
             'url' => 'http://localhost:5678/webhook/galette',
             'events' => ['member.created', 'group.created', 'unknown.event'],
-            'access_level' => (string)Authentication::ACCESS_MANAGER,
+            'access_level' => (string)Authentication::ACCESS_STAFF,
             'active' => '1',
         ]);
         $test_response = $this->app->handle($request);
@@ -158,7 +257,7 @@ class WebhooksController extends GaletteRoutingTestCase
         $webhook = reset($webhooks);
         $this->assertSame('Automation', $webhook->getName());
         $this->assertSame([WebhookEvent::MemberCreated, WebhookEvent::GroupCreated], $webhook->getEvents());
-        $this->assertSame(Authentication::ACCESS_MANAGER, $webhook->getAccessLevel());
+        $this->assertSame(Authentication::ACCESS_STAFF, $webhook->getAccessLevel());
         $this->assertTrue($webhook->isActive());
 
         //redirected to edit page, for the secret to be copied

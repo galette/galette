@@ -10,12 +10,14 @@
     <p>
         {{ _T("Webhooks notify external services, such as an automation tool or a website, when members, contributions, transactions or groups change. Each notification is a signed JSON request, sent in the background and retried for a while if the service does not answer.") }}
     </p>
+    {% if can_create %}
     <div class="ui basic fitted segment">
         <a class="ui tiny labeled icon button" href="{{ url_for('addWebhook') }}">
             <i class="plus circle green icon" aria-hidden="true"></i>
             {{ _T("Add a webhook") }}
         </a>
     </div>
+    {% endif %}
     {% if overdue > 0 %}
     <div class="ui warning message">
         <div class="header">{{ _Tn("%1$s notification is overdue", "%1$s notifications are overdue", overdue)|format(overdue) }}</div>

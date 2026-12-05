@@ -113,27 +113,42 @@ class Webhook extends GaletteTestCase
         $this->assertSame([], $webhook->getEvents());
         $this->assertSame(['Select at least one event.'], $webhook->validate());
 
-        //group managers do not see contributions nor transactions
-        $webhook = $this->getWebhook()
-            ->setAccessLevel(Authentication::ACCESS_MANAGER)
-            ->setEvents([WebhookEvent::MemberCreated, WebhookEvent::ContributionCreated]);
-        $this->assertSame([WebhookEvent::MemberCreated], $webhook->getAllowedEvents());
-        $this->assertSame(
-            ['Contributions and transactions events require at least the staff member access level.'],
-            $webhook->validate()
-        );
-        //nor stored without validation
-        $this->assertFalse($webhook->save());
-        $this->expectLogEntry(
-            \Analog\Analog::ERROR,
-            'Webhook "My receiver" cannot be stored: its access level does not allow some of its events.'
-        );
-        $webhook->setEvents([WebhookEvent::MemberCreated, WebhookEvent::GroupDeleted]);
-        $this->assertSame([], $webhook->validate());
+        //no group manager level: a webhook is not bound to groups
+        $webhook = $this->getWebhook()->setAccessLevel(Authentication::ACCESS_MANAGER);
+        $this->assertSame(['Invalid access level.'], $webhook->validate());
+
         $webhook = $this->getWebhook()
             ->setAccessLevel(Authentication::ACCESS_STAFF)
             ->setEvents([WebhookEvent::TransactionDeleted]);
         $this->assertSame([], $webhook->validate());
+    }
+
+    /**
+     * Test access levels are bound to the one of who edits the webhook
+     */
+    public function testAccessLevelBound(): void
+    {
+        $this->assertSame(
+            [Authentication::ACCESS_STAFF, Authentication::ACCESS_ADMIN],
+            array_keys(\Galette\Entity\Webhook::getAccessLevels())
+        );
+        $this->assertSame(
+            [Authentication::ACCESS_STAFF, Authentication::ACCESS_ADMIN],
+            array_keys(\Galette\Entity\Webhook::getAccessLevels(Authentication::ACCESS_SUPERADMIN))
+        );
+        $this->assertSame(
+            [Authentication::ACCESS_STAFF],
+            array_keys(\Galette\Entity\Webhook::getAccessLevels(Authentication::ACCESS_STAFF))
+        );
+        $this->assertSame([], \Galette\Entity\Webhook::getAccessLevels(Authentication::ACCESS_MANAGER));
+
+        $webhook = $this->getWebhook()->setAccessLevel(Authentication::ACCESS_ADMIN);
+        $this->assertTrue($webhook->isManageableBy(Authentication::ACCESS_SUPERADMIN));
+        $this->assertTrue($webhook->isManageableBy(Authentication::ACCESS_ADMIN));
+        $this->assertFalse($webhook->isManageableBy(Authentication::ACCESS_STAFF));
+        $webhook->setAccessLevel(Authentication::ACCESS_STAFF);
+        $this->assertTrue($webhook->isManageableBy(Authentication::ACCESS_STAFF));
+        $this->assertFalse($webhook->isManageableBy(Authentication::ACCESS_MANAGER));
     }
 
     /**
