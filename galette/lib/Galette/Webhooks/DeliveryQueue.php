@@ -155,16 +155,22 @@ class DeliveryQueue
     /**
      * Get latest deliveries of a webhook
      *
+     * Deliveries built for a higher access level than the viewer's are left
+     * out: the webhook level may have been lowered since, their payloads hold
+     * data that viewer cannot see.
+     *
      * @param int $webhook_id Webhook identifier
+     * @param int $max_level  Viewer access level, one of Authentication::ACCESS_* constants
      * @param int $limit      Maximum number of deliveries
      *
      * @return list<\ArrayObject<string, mixed>>
      */
-    public function getForWebhook(int $webhook_id, int $limit = 100): array
+    public function getForWebhook(int $webhook_id, int $max_level, int $limit = 100): array
     {
         $select = $this->zdb->select(self::TABLE);
+        $select->where([Webhook::PK => $webhook_id]);
+        $select->where->lessThanOrEqualTo('access_level', $max_level);
         $select
-            ->where([Webhook::PK => $webhook_id])
             ->order(self::PK . ' DESC')
             ->limit($limit);
         $deliveries = [];

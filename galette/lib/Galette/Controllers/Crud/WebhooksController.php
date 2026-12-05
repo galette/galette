@@ -263,7 +263,10 @@ class WebhooksController extends CrudController
                 ),
                 'documentation' => 'usermanual/webhooks.html#deliveries-and-retries',
                 'webhook' => $webhook,
-                'deliveries' => array_map($this->prettifyPayload(...), $this->queue->getForWebhook($id)),
+                'deliveries' => array_map(
+                    $this->prettifyPayload(...),
+                    $this->queue->getForWebhook($id, $this->login->getAccessLevel())
+                ),
                 'max_attempts' => Dispatcher::MAX_ATTEMPTS,
             ]
         );

@@ -103,6 +103,21 @@ class WebhooksController extends GaletteRoutingTestCase
             new Envelope(WebhookEvent::MemberCreated, ['id' => 1]),
             'msg_bound'
         );
+        //built while the staff webhook was at administrator level
+        $queue = new DeliveryQueue($this->zdb);
+        $hidden = $queue->enqueue(
+            $staff_webhook,
+            new Envelope(WebhookEvent::MemberCreated, ['id' => 1, 'others_infos_admin' => 'Admin only note']),
+            'msg_hidden'
+        );
+        $update = $this->zdb->update(DeliveryQueue::TABLE);
+        $update->set(['access_level' => Authentication::ACCESS_ADMIN])->where([DeliveryQueue::PK => $hidden]);
+        $this->zdb->execute($update);
+        $queue->enqueue(
+            $staff_webhook,
+            new Envelope(WebhookEvent::MemberCreated, ['id' => 1, 'info_public' => 'Staff visible note']),
+            'msg_shown'
+        );
 
         //a staff member given webhooks management through a role
         $member = $this->getMemberOne();
@@ -155,6 +170,13 @@ class WebhooksController extends GaletteRoutingTestCase
             );
         }
         $this->assertSame('Admin level', (new Webhook((int)$admin_id))->getName());
+
+        //deliveries built for a higher level are not shown
+        $test_response = $this->app->handle($this->createRequest('webhookDeliveries', ['id' => $staff_id]));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('Staff visible note', $body);
+        $this->assertStringNotContainsString('Admin only note', $body);
 
         //only levels up to their own are offered
         $test_response = $this->app->handle($this->createRequest('addWebhook'));
