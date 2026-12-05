@@ -11,6 +11,7 @@ declare(strict_types=1);
 use Galette\Core\Install as GaletteInstall;
 use Galette\Core\Db as GaletteDb;
 use Galette\Core\Login;
+use Galette\Core\Opcache;
 
 /**
  * @var GaletteInstall $install
@@ -27,6 +28,8 @@ $disable_ok = true;
 if ($config_file_ok === true && $objects_ok === true) {
     //re-secure the installer by removing the enable file
     $disable_ok = $install->disableInstaller();
+    //previous version scripts may still be cached, i.e. when a symlink has been switched
+    (new Opcache())->reset();
     echo '<p class="ui green message">' . _T("Configuration file created!")
         . '<br/>' . _T("Data initialized.") . '</p>';
     if ($disable_ok !== true) {

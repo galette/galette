@@ -226,11 +226,26 @@ class Db
         }
 
         try {
-            return $this->getDbVersion() === GALETTE_DB_VERSION;
+            $db_version = $this->getDbVersion();
         } catch (LogicException) {
             // no log: already logged by getDbVersion()
             return false;
         }
+
+        if ($db_version !== GALETTE_DB_VERSION) {
+            //code root helps spotting a previous version still running (stale OPcache, symlinks)
+            Analog::log(
+                sprintf(
+                    'Database version %1$s does not match version %2$s expected by code in %3$s',
+                    $db_version,
+                    GALETTE_DB_VERSION,
+                    GALETTE_ROOT
+                ),
+                Analog::WARNING
+            );
+            return false;
+        }
+        return true;
     }
 
     /**
