@@ -176,6 +176,65 @@ class WebhookListener extends GaletteTestCase
     }
 
     /**
+     * Test deliveries queued before a failure are still sent, unless rolled back
+     */
+    public function testPartialFailure(): void
+    {
+        //stored before any webhook exists, nothing is queued by then
+        global $zdb;
+        $zdb = $this->zdb;
+        $group = new \Galette\Entity\Group();
+        $group->setName('Partially notified');
+        $this->assertTrue($group->store());
+
+        $this->createWebhook('first', [WebhookEvent::GroupCreated], Authentication::ACCESS_STAFF);
+        $this->createWebhook('second', [WebhookEvent::GroupCreated], Authentication::ACCESS_STAFF);
+
+        $queue = new class ($this->zdb) extends DeliveryQueue {
+            private int $calls = 0;
+
+            /**
+             * Queue a delivery, failing from the second one
+             *
+             * @param Webhook                                $webhook    Webhook
+             * @param \Galette\Webhooks\Payload\Envelope $envelope   Envelope
+             * @param string                                 $message_id Message identifier
+             */
+            public function enqueue(
+                Webhook $webhook,
+                \Galette\Webhooks\Payload\Envelope $envelope,
+                string $message_id
+            ): int {
+                if (++$this->calls > 1) {
+                    throw new \RuntimeException('Queue is broken');
+                }
+                return parent::enqueue($webhook, $envelope, $message_id);
+            }
+        };
+        $listener = new \Galette\Events\WebhookListener(
+            zdb: $this->zdb,
+            webhooks: new \Galette\Repository\Webhooks($this->zdb),
+            queue: $queue,
+            payload_builder: fn() => $this->container->get(\Galette\Webhooks\Payload\PayloadBuilder::class)
+        );
+        $listener->enqueue(WebhookEvent::GroupCreated, $group);
+
+        $this->expectLogEntry(
+            \Analog\Analog::ERROR,
+            'Unable to queue webhooks for group.created event | Queue is broken'
+        );
+        $deliveries = $this->getDeliveries();
+        if ($this->zdb->isPostgres()) {
+            //rolled back to the savepoint
+            $this->assertSame([], $deliveries);
+            $this->assertSame([], $listener->getEnqueued());
+        } else {
+            $this->assertCount(1, $deliveries);
+            $this->assertSame([(int)$deliveries[0]['id_delivery']], $listener->getEnqueued());
+        }
+    }
+
+    /**
      * Test a database failure does not break the transaction the event is sent from
      */
     public function testDatabaseFailureKeepsTransaction(): void

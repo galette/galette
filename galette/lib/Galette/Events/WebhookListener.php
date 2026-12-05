@@ -84,11 +84,12 @@ class WebhookListener implements ListenerSubscriber
     public function enqueue(WebhookEvent $event, object $subject): void
     {
         $savepoint = $this->zdb->isPostgres() && $this->zdb->inTransaction();
+        $before = count($this->enqueued);
         try {
             if ($savepoint) {
                 $this->zdb->db->query('SAVEPOINT galette_webhooks', Adapter::QUERY_MODE_EXECUTE);
             }
-            $enqueued = $this->queue($event, $subject);
+            $this->queue($event, $subject);
             if ($savepoint) {
                 $this->zdb->db->query('RELEASE SAVEPOINT galette_webhooks', Adapter::QUERY_MODE_EXECUTE);
             }
@@ -97,15 +98,16 @@ class WebhookListener implements ListenerSubscriber
             if ($savepoint) {
                 try {
                     $this->zdb->db->query('ROLLBACK TO SAVEPOINT galette_webhooks', Adapter::QUERY_MODE_EXECUTE);
+                    //rows queued before the error are gone
+                    array_splice($this->enqueued, $before);
                 } catch (Throwable $rollback_error) {
                     Logs::exception($rollback_error, 'Unable to roll webhooks queuing back');
                 }
             }
-            return;
+            //rows queued before the error are kept otherwise, and must be sent as well
         }
 
-        if ($enqueued !== []) {
-            array_push($this->enqueued, ...$enqueued);
+        if (count($this->enqueued) > $before) {
             $this->shutdown?->schedule($this->getEnqueued(...));
         }
     }
@@ -113,16 +115,17 @@ class WebhookListener implements ListenerSubscriber
     /**
      * Queue deliveries of webhooks subscribed to an event
      *
+     * Each delivery is recorded as soon as it is queued: should a later one
+     * fail, those before are still known.
+     *
      * @param WebhookEvent $event   Public event
      * @param object       $subject Object carried by the internal event
-     *
-     * @return list<int> Queued deliveries
      */
-    private function queue(WebhookEvent $event, object $subject): array
+    private function queue(WebhookEvent $event, object $subject): void
     {
         $webhooks = $this->webhooks->getActiveFor($event);
         if ($webhooks === []) {
-            return [];
+            return;
         }
 
         /** @var PayloadBuilder $builder */
@@ -130,13 +133,11 @@ class WebhookListener implements ListenerSubscriber
         $message_id = DeliveryQueue::generateMessageId();
         /** @var array<int, Envelope> $envelopes Envelopes per access level */
         $envelopes = [];
-        $enqueued = [];
         foreach ($webhooks as $webhook) {
             $level = $webhook->getAccessLevel();
             $envelopes[$level] ??= $builder->build($event, $subject, $level);
-            $enqueued[] = $this->queue->enqueue($webhook, $envelopes[$level], $message_id);
+            $this->enqueued[] = $this->queue->enqueue($webhook, $envelopes[$level], $message_id);
         }
-        return $enqueued;
     }
 
     /**
