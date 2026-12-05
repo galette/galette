@@ -73,6 +73,8 @@ test.describe('Webhooks', () => {
       await page.locator('input#url').fill(TEST_WEBHOOK.url);
       await page.locator('input[name="events[]"][value="member.created"]').check({ force: true });
       await page.locator('input[name="events[]"][value="group.deleted"]').check({ force: true });
+      // Inactive: members and groups other specs change would add deliveries
+      await page.locator('input#active').uncheck({ force: true });
       await page.locator('form.ui.form button[type="submit"].primary').click();
 
       // Redirected to edit page, with a generated secret
@@ -85,6 +87,7 @@ test.describe('Webhooks', () => {
       await expect(page.locator('input[name="events[]"][value="member.created"]')).toBeChecked();
       await expect(page.locator('input[name="events[]"][value="group.deleted"]')).toBeChecked();
       await expect(page.locator('input[name="events[]"][value="member.updated"]')).not.toBeChecked();
+      await expect(page.locator('input#active')).not.toBeChecked();
     });
 
     test('Webhooks - Refuse invalid URL', async ({ loggedInPage: page }) => {
