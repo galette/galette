@@ -477,7 +477,8 @@ class Dispatcher
         $status = $final ? DeliveryQueue::STATUS_FAILED : DeliveryQueue::STATUS_PENDING;
         //an excerpt can cut a character in two, and an answer may not be UTF-8 at all:
         //mb_substr() replaces invalid sequences, the database would reject them
-        $error = mb_substr($error, 0, self::EXCERPT_LENGTH);
+        //PostgreSQL rejects NUL bytes in text values
+        $error = mb_substr(str_replace("\0", '', $error), 0, self::EXCERPT_LENGTH);
 
         $update = $this->zdb->update(DeliveryQueue::TABLE);
         $update
