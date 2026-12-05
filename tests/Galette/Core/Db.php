@@ -469,6 +469,26 @@ class Db extends BaseGaletteTestCase
     }
 
     /**
+     * Test database version that does not match code
+     */
+    public function testDbVersionMismatch(): void
+    {
+        $this->zdb = $this->getMockBuilder(\Galette\Core\Db::class)
+            ->onlyMethods(['getDbVersion'])
+            ->getMock();
+        $this->zdb->expects($this->once())
+            ->method('getDbVersion')
+            ->willReturn('0.900');
+
+        $this->assertFalse($this->zdb->checkDbVersion());
+        $this->expectLogEntry(
+            \Analog\Analog::WARNING,
+            'Database version 0.900 does not match version ' . GALETTE_DB_VERSION
+                . ' expected by code in ' . GALETTE_ROOT
+        );
+    }
+
+    /**
      * Test get columns method
      */
     public function testGetColumns(): void
