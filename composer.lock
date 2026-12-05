@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "48c4658588db25d9c9adc57acc8ec6eb",
+    "content-hash": "1a61a3efa6a5e89b8846f9523f8cd5eb",
     "packages": [
         {
             "name": "akrabat/rka-slim-session-middleware",

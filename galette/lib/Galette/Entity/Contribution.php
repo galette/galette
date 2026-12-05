@@ -1123,6 +1123,16 @@ class Contribution implements AccessManagementInterface
     }
 
     /**
+     * Get identifier of the transaction contribution is part of
+     *
+     * Set even when current user cannot load that transaction.
+     */
+    public function getTransactionId(): ?int
+    {
+        return $this->transaction_id;
+    }
+
+    /**
      * Is current contribution part of a transaction current user cannot load
      *
      * Only the link can be shown, never any detail of the transaction.
@@ -1265,15 +1275,17 @@ class Contribution implements AccessManagementInterface
 
     /**
      * Get payment type label
+     *
+     * @param bool $translated Translated label (default) or original one
      */
-    public function getPaymentType(): string
+    public function getPaymentType(bool $translated = true): string
     {
         if ($this->payment_type === null) {
             return '-';
         }
 
         $ptype = new PaymentType($this->zdb, $this->payment_type);
-        return $ptype->getName();
+        return $ptype->getName(translated: $translated);
     }
 
     /**
