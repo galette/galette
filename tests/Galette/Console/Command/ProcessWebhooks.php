@@ -40,7 +40,10 @@ class ProcessWebhooks extends GaletteTestCase
      */
     private function runCommand(array $input = []): CommandTester
     {
-        $commandTester = new CommandTester(new ProcessWebhooksCommand(GALETTE_ROOT));
+        $commandTester = new CommandTester(
+            //built from the container, as the console application does, for its dependencies to be injected
+            $this->container->make(ProcessWebhooksCommand::class, ['basepath' => GALETTE_ROOT])
+        );
         $commandTester->execute($input);
         return $commandTester;
     }

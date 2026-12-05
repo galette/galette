@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Console\Command;
 
+use DI\Attribute\Inject;
 use Galette\Webhooks\Dispatcher;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -28,6 +29,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class ProcessWebhooks extends AbstractCommand
 {
+    #[Inject]
+    protected Dispatcher $dispatcher;
+
     /**
      * Configure command options
      */
@@ -48,15 +52,13 @@ class ProcessWebhooks extends AbstractCommand
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        global $container;
-
         $limit = (int)$input->getOption('limit');
         if ($limit < 1) {
             $this->io->error('Limit must be a positive number.');
             return Command::INVALID;
         }
 
-        $report = $container->get(Dispatcher::class)->process($limit);
+        $report = $this->dispatcher->process($limit);
         $message = sprintf(
             'Webhooks processed: %1$d delivered, %2$d to be retried, %3$d failed.',
             $report->getDelivered(),
