@@ -126,6 +126,7 @@ class Payload extends GaletteTestCase
         $this->assertEqualsWithDelta(92.0, $data['amount'], 0.001);
         $this->assertSame(3, $data['payment_type']['id']);
         $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $data['begin_date']);
+        $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $data['end_date']);
         $this->assertNull($data['transaction_id']);
         $this->assertSame('FAKER' . $this->seed, $data['info']);
         $this->assertSame(
@@ -159,6 +160,21 @@ class Payload extends GaletteTestCase
         } finally {
             $this->i18n->changeLanguage('en_US');
         }
+
+        //an end date given to a donation is not stored, nor sent
+        $donation = $this->createContrib([
+            'id_adh' => $this->adh->id,
+            'id_type_cotis' => 4,
+            'montant_cotis' => 12,
+            'type_paiement_cotis' => 3,
+            'date_enreg' => date('Y-m-d'),
+            'date_debut_cotis' => date('Y-m-d'),
+            'date_fin_cotis' => date('Y-m-d', time() + 365 * 86400),
+        ]);
+        $this->assertFalse($donation->isFee());
+        $data = $builder->build(WebhookEvent::ContributionCreated, $donation, Authentication::ACCESS_STAFF)->data;
+        $this->assertSame('donation', $data['kind']);
+        $this->assertNull($data['end_date']);
     }
 
     /**

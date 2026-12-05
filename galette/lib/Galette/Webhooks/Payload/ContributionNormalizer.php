@@ -68,7 +68,8 @@ class ContributionNormalizer implements Normalizer
             ],
             'date' => $subject->getDate('date', translated: false),
             'begin_date' => $subject->getDate('begin_date', translated: false),
-            'end_date' => $subject->getDate('end_date', translated: false),
+            //a donation end date is not stored, but kept on the object
+            'end_date' => $subject->isFee() ? $subject->getDate('end_date', translated: false) : null,
             //whoever triggered the event may not see the transaction, contributions events are for staff
             'transaction_id' => $subject->getTransactionId(),
             'member' => $member_id !== null ? $this->members->summarize((int)$member_id, $access_level) : null,
