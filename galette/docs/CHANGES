@@ -43,6 +43,7 @@ Plugins and development
 - Listing contributions logged an error for each one that is part of a transaction from another member
 - Stricter checks on CSV imports and on members social networks links
 - Values of a failing database query, which may hold passwords or personal data, are no longer written to the logs
+- Galette could still ask for an update once done, when the web server kept running the previous version (i.e. after switching a symlink)
 
 1.3.3 -> 1.3.4
 
