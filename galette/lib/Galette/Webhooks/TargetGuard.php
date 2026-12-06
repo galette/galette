@@ -15,6 +15,7 @@ use Safe\Exceptions\UrlException;
 use Throwable;
 
 use function Safe\dns_get_record;
+use function Safe\inet_pton;
 use function Safe\parse_url;
 
 /**
@@ -114,7 +115,12 @@ final readonly class TargetGuard
      */
     public static function isPublic(string $address): bool
     {
-        return filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE) !== false;
+        if (filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE) === false) {
+            return false;
+        }
+        //deprecated IPv6 site-local fec0::/10 is still routed on some networks, PHP accepts it
+        $packed = inet_pton($address);
+        return !(strlen($packed) === 16 && ord($packed[0]) === 0xfe && (ord($packed[1]) & 0xc0) === 0xc0);
     }
 
     /**

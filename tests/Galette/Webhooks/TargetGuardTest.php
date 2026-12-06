@@ -57,6 +57,11 @@ class TargetGuardTest extends TestCase
             'ipv6 loopback' => ['http://[::1]:5678/hook', '::1 is a local or private address.'],
             'ipv4 mapped' => ['https://[::ffff:127.0.0.1]/hook', '::ffff:127.0.0.1 is a local or private address.'],
             'unspecified' => ['https://0.0.0.0/hook', '0.0.0.0 is a local or private address.'],
+            'ipv6 site-local' => ['http://[fec0::1]/hook', 'fec0::1 is a local or private address.'],
+            'ipv6 site-local, end of range' => [
+                'http://[feff:ffff::1]/hook',
+                'feff:ffff::1 is a local or private address.'
+            ],
             'local name' => ['http://localhost:5678/hook', 'localhost resolves to a local or private address.'],
             'one private address' => [
                 'https://intranet.example.com/hook',
@@ -97,6 +102,7 @@ class TargetGuardTest extends TestCase
         );
         //nothing to resolve
         $this->assertSame([], $guard->check('https://93.184.215.14/hook'));
+        $this->assertSame([], $guard->check('https://[2606:2800:21f:cb07:6820:80da:af6b:8b2c]/hook'));
     }
 
     /**
@@ -107,5 +113,6 @@ class TargetGuardTest extends TestCase
         $guard = $this->getGuard(allow_local: true);
         $this->assertSame([], $guard->check('http://localhost:5678/hook'));
         $this->assertSame([], $guard->check('https://192.168.1.10/hook'));
+        $this->assertSame([], $guard->check('http://[fec0::1]/hook'));
     }
 }
