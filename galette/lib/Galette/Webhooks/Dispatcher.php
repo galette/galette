@@ -338,6 +338,9 @@ class Dispatcher
                     'attempts' => new Expression('attempts + 1'),
                     'claimed_at' => null,
                     'next_attempt_at' => null,
+                    //a delivery sent again is no longer delivered
+                    'delivered_at' => null,
+                    'response_code' => null,
                     'last_error' => $error,
                 ])
                 ->where($this->getClaimWhere($id, $claim));

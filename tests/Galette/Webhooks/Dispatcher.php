@@ -366,12 +366,21 @@ class Dispatcher extends GaletteTestCase
         ]);
         $this->mock->append(new Response(500, [], $body));
 
+        //outcome of a previous sending, as a delivered one sent again
+        $update = $this->zdb->update(DeliveryQueue::TABLE);
+        $update
+            ->set(['delivered_at' => date('Y-m-d H:i:s'), 'response_code' => 200])
+            ->where([DeliveryQueue::PK => $id]);
+        $this->zdb->execute($update);
+
         $report = $this->getDispatcher($this->getFailingDb('Unexpected error: Broken stream'))->process();
 
         $this->assertSame(1, $report->getFailed());
         $row = $this->getDelivery($id);
         $this->assertSame(DeliveryQueue::STATUS_FAILED, (int)$row->status);
         $this->assertNull($row->claimed_at);
+        $this->assertNull($row->delivered_at);
+        $this->assertNull($row->response_code);
         $this->assertSame('Unexpected error, details are in Galette logs.', $row->last_error);
         $this->expectLogEntry(
             \Analog\Analog::ERROR,
