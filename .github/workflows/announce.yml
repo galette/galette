@@ -29,8 +29,8 @@ permissions:
 jobs:
   announce:
     runs-on: ubuntu-latest
-    # A prerelease is never announced. That is what keeps the rolling `nightly`
-    # release of nightly.yml from tooting the first night it is created.
+    # A prerelease is never announced: release candidates are not news. Nightly
+    # builds are published by galette/nightly, never on this repository.
     if: github.repository == 'galette/galette' && github.event.release.prerelease != true
 
     env:
