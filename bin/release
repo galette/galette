@@ -52,7 +52,8 @@ def run(cmd, cwd=None):
     code ever being looked at, so a failed composer install produced an archive
     without vendor/ and the script still exited 0, announcing a release.
     """
-    p1 = subprocess.Popen(cmd, shell=True, cwd=cwd)
+    # pipefail: in `git archive | bzip2`, only bzip2's status would be seen
+    p1 = subprocess.Popen('set -o pipefail; ' + cmd, shell=True, cwd=cwd, executable='/bin/bash')
     p1.communicate()
     if p1.returncode != 0:
         print_err('Command failed with exit code %d: %s' % (p1.returncode, cmd))
@@ -304,12 +305,13 @@ def _do_build(ver):
             if ascLocal:
                 loctxt = ' locally'
             if msg is not None:
-                msg += ' and has been %ssigned!' % loctxt
+                msg += ' and has been%s signed!' % loctxt
             else:
-                msg = 'Release has been %ssigned!' % loctxt
+                msg = 'Release has been%s signed!' % loctxt
 
         msg += '\n\nYou will *NOT* build another one :)'
         print_err(msg)
+        sys.exit(1)
     else:
         print('Building %s...' % rel_name)
 
@@ -639,7 +641,7 @@ def valid_commit(repo, c):
             repo_commit.message
         ), None, 'on_grey', attrs=['bold']))
         return True
-    except gitdb.exc.BadObject:
+    except (gitdb.exc.BadObject, gitdb.exc.BadName, ValueError):
         return False
 
 
@@ -775,6 +777,7 @@ def main():
             assume_yes = True
         else:
             print_err('Invalid commit ref %s' % args.commit)
+            sys.exit(1)
     elif (args.extra or args.commit) and (not args.extra or not args.commit or not args.version):
         print_err('You have to specify --version --commit and --extra all together')
         sys.exit(1)
@@ -787,6 +790,7 @@ def main():
             extra = args.extra
         else:
             print_err('Invalid commit ref %s' % args.commit)
+            sys.exit(1)
     elif args.version:
         if not valid_version(args.version):
             print_err('%s is not a valid version number!' % args.version)
@@ -795,6 +799,7 @@ def main():
             # check if specified version exists
             if not is_existing_version(args.version):
                 print_err('%s does not exist!' % args.version)
+                sys.exit(1)
             else:
                 build = True
                 buildver = args.version
