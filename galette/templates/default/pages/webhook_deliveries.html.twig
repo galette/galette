@@ -5,8 +5,11 @@
  #}
 
 {% extends 'page.html.twig' %}
+{% import "macros.twig" as macros %}
 
 {% block content %}
+    {{ macros.experimentalBanner() }}
+
     {% set date_format = _T('Y-m-d H:i:s') %}
     <div class="ui basic fitted segment">
         <form action="{{ url_for('pingWebhook', {'id': webhook.getId()}) }}" method="post" class="ui form">

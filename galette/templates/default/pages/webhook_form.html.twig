@@ -5,8 +5,11 @@
  #}
 
 {% extends 'page.html.twig' %}
+{% import "macros.twig" as macros %}
 
 {% block content %}
+    {{ macros.experimentalBanner() }}
+
     {% set selected_events = webhook.getEvents() %}
     <form action="{% if is_new %}{{ url_for('doAddWebhook') }}{% else %}{{ url_for('doEditWebhook', {'id': webhook.getId()}) }}{% endif %}" method="post" class="ui form">
         <div class="ui segment">

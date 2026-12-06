@@ -218,6 +218,7 @@ class WebhooksController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($request);
         $this->expectOK($test_response);
         $this->assertStringContainsString('No webhook yet', (string)$test_response->getBody());
+        $this->assertStringContainsString('Experimental feature. Be careful using it.', (string)$test_response->getBody());
 
         $webhook = $this->createWebhook();
         $test_response = $this->app->handle($request);

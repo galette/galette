@@ -5,8 +5,11 @@
  #}
 
 {% extends 'page.html.twig' %}
+{% import "macros.twig" as macros %}
 
 {% block content %}
+    {{ macros.experimentalBanner() }}
+
     <p>
         {{ _T("Webhooks notify external services, such as an automation tool or a website, when members, contributions, transactions or groups change. Each notification is a signed JSON request, sent in the background and retried for a while if the service does not answer.") }}
     </p>
