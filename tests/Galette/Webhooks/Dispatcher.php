@@ -636,6 +636,28 @@ class Dispatcher extends GaletteTestCase
     }
 
     /**
+     * Test end of request dispatch releases claims of a worker that died
+     *
+     * Released deliveries are not sent, but they can be retried.
+     */
+    public function testStaleClaimAfterIds(): void
+    {
+        [, $stale] = $this->queue();
+        [, $sent] = $this->queue();
+        $this->setDelivery($stale, [
+            'status' => DeliveryQueue::STATUS_SENDING,
+            'claimed_at' => $this->clock->now()->modify('-11 minutes')->format('Y-m-d H:i:s'),
+        ]);
+        $this->mock->append(new Response(204));
+
+        $this->assertSame(1, $this->getDispatcher()->processIds([$sent])->getDelivered());
+        $this->assertCount(1, $this->requests);
+        $row = $this->getDelivery($stale);
+        $this->assertSame(DeliveryQueue::STATUS_PENDING, (int)$row->status);
+        $this->assertNull($row->claimed_at);
+    }
+
+    /**
      * Test old deliveries are purged
      */
     public function testPurge(): void

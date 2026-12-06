@@ -122,6 +122,8 @@ class Dispatcher
      */
     public function processIds(array $ids, ?int $time_budget = null): DispatchReport
     {
+        //without PHP-FPM nor cron, a delivery whose worker died would remain claimed, and could not be retried
+        $this->releaseStaleClaims();
         $deadline = $this->getDeadline($time_budget);
         $report = new DispatchReport();
         foreach ($ids as $id) {
