@@ -76,9 +76,16 @@ class Webhook extends GaletteTestCase
         $this->assertSame($webhook->getCreationDate(), $reloaded->getCreationDate());
 
         //regenerated secret is stored
-        $reloaded->regenerateSecret();
+        $stale = new \Galette\Entity\Webhook($id);
+        $this->assertTrue($reloaded->regenerateSecret());
         $this->assertNotSame($secret, $reloaded->getSecret());
-        $this->assertTrue($reloaded->save());
+        $this->assertSame($reloaded->getSecret(), (new \Galette\Entity\Webhook($id))->getSecret());
+
+        //an edit loaded before the rotation does not restore the revoked secret
+        $this->assertTrue($stale->setName('Renamed')->save());
+        $this->assertSame($reloaded->getSecret(), (new \Galette\Entity\Webhook($id))->getSecret());
+        //nor does an edit loaded after it
+        $this->assertTrue($reloaded->setActive(active: true)->save());
         $this->assertSame($reloaded->getSecret(), (new \Galette\Entity\Webhook($id))->getSecret());
 
         $this->assertTrue($reloaded->delete());

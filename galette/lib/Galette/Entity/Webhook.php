@@ -12,10 +12,12 @@ namespace Galette\Entity;
 
 use ArrayObject;
 use Galette\Core\Authentication;
+use Galette\Core\Logs;
 use Galette\Entity\Attributes\Column;
 use Galette\Webhooks\Signer;
 use Galette\Webhooks\WebhookEvent;
 use Safe\Exceptions\UrlException;
+use Throwable;
 
 use function Safe\json_decode;
 use function Safe\json_encode;
@@ -40,7 +42,8 @@ class Webhook extends AbstractEntity
     private string $name = '';
     #[Column('url')]
     private string $url = '';
-    #[Column('secret')]
+    /** Only stored at creation and by regenerateSecret(): an edit must not restore a revoked secret */
+    #[Column('secret', updatable: false)]
     private string $secret = '';
     /** JSON list of subscribed events values */
     #[Column('events')]
@@ -250,12 +253,34 @@ class Webhook extends AbstractEntity
     }
 
     /**
-     * Replace secret with a new random one
+     * Replace secret with a new random one, and store it
+     *
+     * The secret is left out of ordinary updates: an edit that loaded the
+     * webhook before a concurrent rotation would restore the revoked secret.
      */
-    public function regenerateSecret(): self
+    public function regenerateSecret(): bool
     {
-        $this->secret = Signer::generateSecret();
-        return $this;
+        $secret = Signer::generateSecret();
+        if ($this->isNew()) {
+            $this->secret = $secret;
+            return true;
+        }
+
+        $modification_date = date('Y-m-d H:i:s');
+        try {
+            $zdb = $this->getDB();
+            $update = $zdb->update(self::TABLE);
+            $update
+                ->set(['secret' => $secret, 'modification_date' => $modification_date])
+                ->where([self::PK => $this->id]);
+            $zdb->execute($update);
+        } catch (Throwable $e) {
+            Logs::exception($e, sprintf('Secret of webhook #%1$d cannot be stored', $this->id));
+            return false;
+        }
+        $this->secret = $secret;
+        $this->modification_date = $modification_date;
+        return true;
     }
 
     /**

@@ -223,8 +223,7 @@ class WebhooksController extends CrudController
             return $this->notFound($response);
         }
 
-        $webhook->regenerateSecret();
-        $stored = $webhook->save();
+        $stored = $webhook->regenerateSecret();
         return $this->redirect(
             response: $response,
             redirect_url: $this->routeparser->urlFor('editWebhook', ['id' => (string)$id]),
