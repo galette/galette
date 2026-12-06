@@ -404,12 +404,16 @@ class WebhooksController extends CrudController
             );
         }
 
+        $stored_url = $is_new ? null : $webhook->getUrl();
         $this->hydrate($webhook, $post);
         $errors = $webhook->validate();
         if ($errors === [] && !$webhook->isManageableBy($this->login->getAccessLevel())) {
             $errors[] = _T('A webhook access level cannot be higher than yours.');
         }
-        if ($errors === []) {
+        //a webhook whose target is no longer allowed, or no longer resolves, must remain possible to disable;
+        //nothing is sent to an inactive one, and targets are checked again before any sending
+        $disabling = !$webhook->isActive() && $webhook->getUrl() === $stored_url;
+        if ($errors === [] && !$disabling) {
             try {
                 $this->target_guard->check($webhook->getUrl());
             } catch (UnsafeTargetException) {

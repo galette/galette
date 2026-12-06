@@ -380,6 +380,51 @@ class WebhooksController extends GaletteRoutingTestCase
         $this->assertSame([], (new \Galette\Repository\Webhooks($this->zdb))->getList());
         //kept values are not used here
         unset($this->session->webhook_form_new);
+
+        //stored while local targets were allowed: it can still be disabled
+        $webhook = $this->createWebhook()->setUrl('http://10.0.0.5/hook');
+        $this->assertTrue($webhook->save());
+        $id = (string)$webhook->getId();
+        $values = [
+            'name' => 'n8n',
+            'url' => 'http://10.0.0.5/hook',
+            'events' => ['member.created'],
+            'access_level' => (string)Authentication::ACCESS_STAFF,
+        ];
+        $test_response = $this->app->handle(
+            $this->createRequest('doEditWebhook', ['id' => $id], 'POST')->withParsedBody($values)
+        );
+        $this->assertSame(['Location' => [$this->routeparser->urlFor('webhooks')]], $test_response->getHeaders());
+        $this->assertFalse((new Webhook((int)$id))->isActive());
+        $this->expectFlashData([
+            'success_detected' => ['Webhook n8n has been stored.'],
+            'warning_detected' => ['This webhook does not use https: data will be sent unencrypted.'],
+        ]);
+
+        //but not enabled again, nor sent elsewhere
+        foreach (
+            [
+                ['active' => '1'] + $values,
+                ['url' => 'http://10.0.0.6/hook'] + $values,
+            ] as $posted
+        ) {
+            $test_response = $this->app->handle(
+                $this->createRequest('doEditWebhook', ['id' => $id], 'POST')->withParsedBody($posted)
+            );
+            $this->assertSame(
+                ['Location' => [$this->routeparser->urlFor('editWebhook', ['id' => $id])]],
+                $test_response->getHeaders()
+            );
+            $this->expectFlashData([
+                'error_detected' => [
+                    'URL must target a public address: local and private networks are not allowed.',
+                ],
+            ]);
+            unset($this->session->{'webhook_form_' . $id});
+        }
+        $stored = new Webhook((int)$id);
+        $this->assertFalse($stored->isActive());
+        $this->assertSame('http://10.0.0.5/hook', $stored->getUrl());
     }
 
     /**
