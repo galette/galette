@@ -133,6 +133,9 @@ class Dispatcher
                 $report->add($result);
             }
         }
+
+        //the only dispatch of instances without PHP-FPM nor cron
+        $this->purge();
         return $report;
     }
 
@@ -349,6 +352,7 @@ class Dispatcher
                     'next_attempt_at' => null,
                     //a delivery sent again is no longer delivered
                     'delivered_at' => null,
+                    'last_attempt_at' => $this->now(),
                     'response_code' => null,
                     'last_error' => $error,
                 ])
@@ -451,6 +455,7 @@ class Dispatcher
                 'claimed_at' => null,
                 'next_attempt_at' => null,
                 'delivered_at' => $this->now(),
+                'last_attempt_at' => $this->now(),
                 'response_code' => $code,
                 'last_error' => null,
             ])
@@ -501,6 +506,7 @@ class Dispatcher
                 'next_attempt_at' => $final ? null : $this->now(self::BACKOFF[$attempts]),
                 //a delivery sent again is no longer delivered
                 'delivered_at' => null,
+                'last_attempt_at' => $this->now(),
                 'response_code' => $code,
                 'last_error' => $error,
             ])
@@ -545,7 +551,10 @@ class Dispatcher
     }
 
     /**
-     * Remove old delivered and failed deliveries
+     * Remove deliveries completed long ago
+     *
+     * Measured from the last attempt: a notification queued long ago, for a
+     * webhook that has been disabled meanwhile, keeps its history once sent.
      */
     private function purge(): void
     {
@@ -553,7 +562,7 @@ class Dispatcher
             $delete = $this->zdb->delete(DeliveryQueue::TABLE);
             $delete->where
                 ->in('status', [DeliveryQueue::STATUS_DELIVERED, DeliveryQueue::STATUS_FAILED])
-                ->lessThan('creation_date', $this->now(-self::RETENTION_DAYS * 86400));
+                ->lessThan('last_attempt_at', $this->now(-self::RETENTION_DAYS * 86400));
             $this->zdb->execute($delete);
         } catch (Throwable $e) {
             //housekeeping must never get in the way of a sending

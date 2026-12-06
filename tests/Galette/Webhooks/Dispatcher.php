@@ -218,6 +218,7 @@ class Dispatcher extends GaletteTestCase
         $this->assertSame(1, (int)$row->attempts);
         $this->assertSame(204, (int)$row->response_code);
         $this->assertSame('2026-10-04 12:00:00', $row->delivered_at);
+        $this->assertSame('2026-10-04 12:00:00', $row->last_attempt_at);
         $this->assertNull($row->next_attempt_at);
 
         //nothing left to send
@@ -642,28 +643,65 @@ class Dispatcher extends GaletteTestCase
         [, $old] = $this->queue();
         [, $recent] = $this->queue();
         [, $pending] = $this->queue();
+        [, $late] = $this->queue();
+        $long_ago = $this->clock->now()->modify('-40 days')->format('Y-m-d H:i:s');
         $this->setDelivery($old, [
             'status' => DeliveryQueue::STATUS_DELIVERED,
-            'creation_date' => $this->clock->now()->modify('-31 days')->format('Y-m-d H:i:s'),
+            'creation_date' => $long_ago,
+            'last_attempt_at' => $this->clock->now()->modify('-31 days')->format('Y-m-d H:i:s'),
         ]);
+        //retention is measured from the last attempt, not from the creation
         $this->setDelivery($recent, [
             'status' => DeliveryQueue::STATUS_FAILED,
-            'creation_date' => $this->clock->now()->modify('-29 days')->format('Y-m-d H:i:s'),
+            'creation_date' => $long_ago,
+            'last_attempt_at' => $this->clock->now()->modify('-29 days')->format('Y-m-d H:i:s'),
         ]);
         //pending deliveries are never purged
         $this->setDelivery($pending, [
             'next_attempt_at' => $this->clock->now()->modify('+1 day')->format('Y-m-d H:i:s'),
-            'creation_date' => $this->clock->now()->modify('-31 days')->format('Y-m-d H:i:s'),
+            'creation_date' => $long_ago,
         ]);
+        //queued long ago, for a webhook disabled meanwhile: kept once sent
+        $this->setDelivery($late, ['creation_date' => $long_ago]);
+        $this->mock->append(new Response(204));
 
-        $this->assertSame(0, $this->getDispatcher()->process()->getTotal());
+        $this->assertSame(1, $this->getDispatcher()->process()->getDelivered());
+        $this->assertSame([$recent, $pending, $late], $this->getDeliveryIds());
+    }
+
+    /**
+     * Test end of request dispatch purges as well
+     *
+     * It is the only one of instances without PHP-FPM nor cron.
+     */
+    public function testPurgeAfterIds(): void
+    {
+        [, $old] = $this->queue();
+        [, $sent] = $this->queue();
+        $this->setDelivery($old, [
+            'status' => DeliveryQueue::STATUS_DELIVERED,
+            'last_attempt_at' => $this->clock->now()->modify('-31 days')->format('Y-m-d H:i:s'),
+        ]);
+        $this->mock->append(new Response(204));
+
+        $this->assertSame(1, $this->getDispatcher()->processIds([$sent])->getDelivered());
+        $this->assertSame([$sent], $this->getDeliveryIds());
+    }
+
+    /**
+     * Get stored deliveries identifiers
+     *
+     * @return array<int>
+     */
+    private function getDeliveryIds(): array
+    {
         $select = $this->zdb->select(DeliveryQueue::TABLE);
         $select->columns([DeliveryQueue::PK])->order(DeliveryQueue::PK);
         $ids = [];
         foreach ($this->zdb->execute($select) as $row) {
             $ids[] = (int)$row->{DeliveryQueue::PK};
         }
-        $this->assertSame([$recent, $pending], $ids);
+        return $ids;
     }
 
     /**

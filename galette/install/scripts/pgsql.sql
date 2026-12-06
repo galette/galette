@@ -308,6 +308,7 @@ CREATE TABLE galette_webhooks_deliveries (
   next_attempt_at timestamp DEFAULT NULL,
   claimed_at timestamp DEFAULT NULL,
   delivered_at timestamp DEFAULT NULL,
+  last_attempt_at timestamp DEFAULT NULL,
   response_code smallint DEFAULT NULL,
   last_error text,
   creation_date timestamp NOT NULL,
@@ -315,7 +316,7 @@ CREATE TABLE galette_webhooks_deliveries (
   UNIQUE (id_webhook, message_id)
 );
 CREATE INDEX galette_webhooks_deliveries_status_idx ON galette_webhooks_deliveries (status, next_attempt_at);
-CREATE INDEX galette_webhooks_deliveries_creation_idx ON galette_webhooks_deliveries (creation_date);
+CREATE INDEX galette_webhooks_deliveries_last_attempt_idx ON galette_webhooks_deliveries (last_attempt_at);
 
 -- table for groups
 DROP TABLE IF EXISTS galette_groups CASCADE;

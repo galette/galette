@@ -316,13 +316,14 @@ CREATE TABLE galette_webhooks_deliveries (
   next_attempt_at datetime DEFAULT NULL,
   claimed_at datetime DEFAULT NULL,
   delivered_at datetime DEFAULT NULL,
+  last_attempt_at datetime DEFAULT NULL,
   response_code smallint DEFAULT NULL,
   last_error text COLLATE utf8mb4_unicode_520_ci,
   creation_date datetime NOT NULL,
   PRIMARY KEY (id_delivery),
   UNIQUE KEY galette_webhooks_deliveries_message (id_webhook, message_id),
   KEY galette_webhooks_deliveries_status (status, next_attempt_at),
-  KEY galette_webhooks_deliveries_creation (creation_date),
+  KEY galette_webhooks_deliveries_last_attempt (last_attempt_at),
   FOREIGN KEY (id_webhook) REFERENCES galette_webhooks (id_webhook) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
 
