@@ -115,6 +115,7 @@ class MainMenuTest extends GaletteTestCase
                 'preferences',
                 'mapsSettings',
                 'plugins',
+                'webhooks',
                 'configureListFields',
                 'configureCoreFields',
                 'configureDynamicFields',

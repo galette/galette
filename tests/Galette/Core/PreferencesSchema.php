@@ -224,6 +224,16 @@ class PreferencesSchema extends GaletteTestCase
     }
 
     /**
+     * A demonstration instance must not let visitors reach the server own networks
+     */
+    public function testDemoLocked(): void
+    {
+        $this->assertTrue(Schema::isDemoLocked('pref_webhooks_allow_local'));
+        $this->assertContains('pref_webhooks_allow_local', Schema::getDemoLocked());
+        $this->assertFalse(Schema::isDemoLocked('pref_nom'));
+    }
+
+    /**
      * Settings driving a feature that has not been released yet must say so,
      * so the advanced configuration page can warn before they are set.
      */
