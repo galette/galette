@@ -24,6 +24,8 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
 use Psr\Clock\ClockInterface;
 
+use function Safe\json_decode;
+
 /**
  * Webhooks controller tests
  *
@@ -220,6 +222,62 @@ class WebhooksController extends GaletteRoutingTestCase
         $this->assertStringNotContainsString('Nothing is sent to any external service.', $body);
 
         $this->resetStaffStatus($member, $member);
+    }
+
+    /**
+     * Test mass changes are notified, though they disable events
+     */
+    public function testMassChanges(): void
+    {
+        $this->logSuperAdmin();
+        $webhook = $this->createWebhook()->setEvents([
+            WebhookEvent::MemberUpdated,
+            WebhookEvent::ContributionCreated,
+            WebhookEvent::ContributionUpdated,
+        ]);
+        $this->assertTrue($webhook->save());
+        $member = $this->getMemberOne();
+
+        $this->app->handle($this->createRequest('massstoremembers', [], 'POST')->withParsedBody([
+            'confirm' => 1,
+            'id' => [$member->id],
+            'ville_adh' => 'Mass city',
+        ]));
+        $this->expectFlashData(['success_detected' => ['1 member has been changed successfully!']]);
+
+        $this->app->handle($this->createRequest('doMassAddContributions', [], 'POST')->withParsedBody([
+            'id' => [$member->id],
+            'id_type_cotis' => 4,
+            'montant_cotis' => 12,
+            'type_paiement_cotis' => \Galette\Entity\PaymentType::CHECK,
+            'date_enreg' => date('Y-m-d'),
+            'date_debut_cotis' => date('Y-m-d'),
+        ]));
+        $select = $this->zdb->select(\Galette\Entity\Contribution::TABLE);
+        $select->columns([\Galette\Entity\Contribution::PK])->where([\Galette\Entity\Adherent::PK => $member->id]);
+        $contribution_id = (int)$this->zdb->execute($select)->current()->{\Galette\Entity\Contribution::PK};
+
+        $this->app->handle($this->createRequest('massstorecontributions', [], 'POST')->withParsedBody([
+            'confirm' => 1,
+            'id' => [$contribution_id],
+            'type_paiement_cotis' => \Galette\Entity\PaymentType::CASH,
+        ]));
+        $this->expectFlashData(['success_detected' => ['1 contribution has been changed successfully!']]);
+
+        $select = $this->zdb->select(DeliveryQueue::TABLE);
+        $select->columns(['event_type', 'payload'])->order(DeliveryQueue::PK);
+        $deliveries = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $deliveries[] = [$row->event_type, json_decode($row->payload, associative: true)['data']['id']];
+        }
+        $this->assertSame(
+            [
+                ['member.updated', $member->id],
+                ['contribution.created', $contribution_id],
+                ['contribution.updated', $contribution_id],
+            ],
+            $deliveries
+        );
     }
 
     /**

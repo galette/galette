@@ -23,6 +23,8 @@ use Galette\Core\AuthThrottle;
 use Galette\Core\GaletteMail;
 use Galette\Core\Gaptcha;
 use Galette\Entity\Adherent;
+use Galette\Events\WebhookListener;
+use Galette\Webhooks\WebhookEvent;
 use Galette\Entity\Contribution;
 use Galette\Entity\ContributionsTypes;
 use Galette\Entity\DynamicFieldsHandle;
@@ -84,6 +86,10 @@ class MembersController extends CrudController
 
     #[Inject]
     protected Coordinates $coordinates;
+
+    /** Mass changes disable events, mails would be sent for each of them: webhooks are notified on their own */
+    #[Inject]
+    protected WebhookListener $webhook_listener;
 
     // CRUD - Create
 
@@ -1643,6 +1649,7 @@ class MembersController extends CrudController
                         if (!$done) {
                             $error_detected[] = _T("An error occurred while saving the member.");
                         } else {
+                            $this->webhook_listener->enqueue(WebhookEvent::MemberUpdated, $member);
                             if (
                                 isset($post['group_to_add'])
                                 && $this->login->isGroupManager((int)$post['group_to_add'])
