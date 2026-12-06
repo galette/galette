@@ -551,6 +551,14 @@ class WebhooksController extends GaletteRoutingTestCase
             $body
         );
 
+        //receiver answer is shown as text, flash messages are not escaped
+        $mock->append(new Response(500, [], '<script>alert("down")</script>'));
+        $test_response = $this->app->handle($this->createRequest('pingWebhook', ['id' => $id], 'POST'));
+        $this->assertSame(['Location' => [$deliveries_url]], $test_response->getHeaders());
+        $this->expectFlashData([
+            'error_detected' => ['Delivery failed: HTTP 500: &lt;script&gt;alert(&quot;down&quot;)&lt;/script&gt;']
+        ]);
+
         //unknown delivery
         $test_response = $this->app->handle(
             $this->createRequest('retryWebhookDelivery', ['id' => '999999'], 'POST')

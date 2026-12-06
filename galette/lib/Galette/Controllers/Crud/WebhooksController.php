@@ -379,7 +379,8 @@ class WebhooksController extends CrudController
                 sprintf(
                     //TRANS: %1$s is the error message
                     _T('Delivery failed: %1$s'),
-                    (string)$result->error
+                    //flash messages are displayed raw, and the error may hold the receiver answer
+                    htmlspecialchars((string)$result->error)
                 )
             ]
         );
