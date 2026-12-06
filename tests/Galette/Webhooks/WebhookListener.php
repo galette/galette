@@ -196,9 +196,9 @@ class WebhookListener extends GaletteTestCase
             /**
              * Queue a delivery, failing from the second one
              *
-             * @param Webhook                                $webhook    Webhook
+             * @param Webhook                            $webhook    Webhook
              * @param \Galette\Webhooks\Payload\Envelope $envelope   Envelope
-             * @param string                                 $message_id Message identifier
+             * @param string                             $message_id Message identifier
              */
             public function enqueue(
                 Webhook $webhook,
