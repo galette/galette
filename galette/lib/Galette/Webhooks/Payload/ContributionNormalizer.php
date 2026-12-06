@@ -61,7 +61,8 @@ class ContributionNormalizer implements Normalizer
             'kind' => $subject->getRawType(),
             //original labels: payloads must not depend on the language of whoever triggered the event
             'type' => $type !== null ? ['id' => (int)$type->id, 'label' => (string)$type->label] : null,
-            'amount' => $subject->amount,
+            //as stored: the object keeps the amount as it has been posted
+            'amount' => $subject->amount !== null ? round($subject->amount, 2) : null,
             'payment_type' => [
                 'id' => $subject->getPaymentTypeId(),
                 'label' => $subject->getPaymentType(translated: false),

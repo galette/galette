@@ -58,7 +58,8 @@ class TransactionNormalizer implements Normalizer
         $data = [
             'id' => $subject->id,
             'date' => $subject->getDate('date', translated: false),
-            'amount' => $subject->amount,
+            //as stored: the object keeps the amount as it has been posted
+            'amount' => round($subject->amount, 2),
             'payment_type' => $subject->payment_type !== null
                 //original label: payloads must not depend on the language of whoever triggered the event
                 ? ['id' => (int)$subject->payment_type, 'label' => $subject->getPaymentType(translated: false)]

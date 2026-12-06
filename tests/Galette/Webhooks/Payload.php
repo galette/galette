@@ -165,7 +165,7 @@ class Payload extends GaletteTestCase
         $donation = $this->createContrib([
             'id_adh' => $this->adh->id,
             'id_type_cotis' => 4,
-            'montant_cotis' => 12,
+            'montant_cotis' => '10.009',
             'type_paiement_cotis' => 3,
             'date_enreg' => date('Y-m-d'),
             'date_debut_cotis' => date('Y-m-d'),
@@ -175,6 +175,9 @@ class Payload extends GaletteTestCase
         $data = $builder->build(WebhookEvent::ContributionCreated, $donation, Authentication::ACCESS_STAFF)->data;
         $this->assertSame('donation', $data['kind']);
         $this->assertNull($data['end_date']);
+        //amount as it is stored
+        $this->assertSame(10.01, $data['amount']);
+        $this->assertSame(10.01, (new \Galette\Entity\Contribution($this->zdb, $this->login, $donation->id))->amount);
     }
 
     /**
@@ -189,7 +192,7 @@ class Payload extends GaletteTestCase
             [
                 'id_adh' => $member->id,
                 'trans_date' => '2026-10-01',
-                'trans_amount' => 150,
+                'trans_amount' => '150.009',
                 'trans_desc' => 'Desc ' . $this->seed,
                 'type_paiement_trans' => \Galette\Entity\PaymentType::CHECK,
             ],
@@ -205,7 +208,12 @@ class Payload extends GaletteTestCase
         )->data;
         $this->assertSame($transaction->id, $data['id']);
         $this->assertSame('2026-10-01', $data['date']);
-        $this->assertEqualsWithDelta(150.0, $data['amount'], 0.001);
+        //amount as it is stored
+        $this->assertSame(150.01, $data['amount']);
+        $this->assertSame(
+            150.01,
+            (new \Galette\Entity\Transaction($this->zdb, $this->login, $transaction->id))->amount
+        );
         $this->assertSame(\Galette\Entity\PaymentType::CHECK, $data['payment_type']['id']);
         $this->assertSame('Desc ' . $this->seed, $data['description']);
         $this->assertSame($member->id, $data['member']['id']);
