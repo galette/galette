@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Controllers\Crud;
 
+use DI\Attribute\Inject;
 use Galette\Entity\PaymentType;
 use Galette\Entity\ScheduledPayment;
 use Analog\Analog;
@@ -26,6 +27,8 @@ use Galette\Entity\Transaction;
 use Galette\Repository\Members;
 use Galette\Entity\ContributionsTypes;
 use Galette\Repository\PaymentTypes;
+use Galette\Events\WebhookListener;
+use Galette\Webhooks\WebhookEvent;
 
 /**
  * Galette contributions controller
@@ -53,6 +56,10 @@ use Galette\Repository\PaymentTypes;
 )]
 class ContributionsController extends CrudController
 {
+    /** Mass changes disable events, mails would be sent for each of them: webhooks are notified on their own */
+    #[Inject]
+    protected WebhookListener $webhook_listener;
+
     // CRUD - Create
 
     /**
@@ -393,6 +400,7 @@ class ContributionsController extends CrudController
             if (count($error_detected) == 0) {
                 $store = $contrib->store();
                 if ($store === true) {
+                    $this->webhook_listener->enqueue(WebhookEvent::ContributionCreated, $contrib);
                     $files_res = $contrib->handleFiles($request->getUploadedFiles());
                     if (is_array($files_res)) {
                         $error_detected = array_merge($error_detected, $files_res);
@@ -1163,7 +1171,9 @@ class ContributionsController extends CrudController
 
                     $valid = $contrib->check($post, [], $disabled);
                     if ($valid === true) {
-                        $contrib->store();
+                        if ($contrib->store()) {
+                            $this->webhook_listener->enqueue(WebhookEvent::ContributionUpdated, $contrib);
+                        }
                         ++$mass;
                     } else {
                         foreach ($valid as $error) {

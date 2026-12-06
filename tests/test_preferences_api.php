@@ -31,12 +31,15 @@ declare(strict_types=1);
  * - no_towns: Have the town search of a member find no town, without querying
  *   nominatim (member: its id)
  * - reset_registration: Forget the instance has been registered on the telemetry server
+ * - allow_local_webhooks: Allow or refuse webhooks to local addresses (allow: bool)
+ * - remove_webhook: Remove a webhook, if it still exists (webhook: its id)
  */
 
 use Galette\Core\Db;
 use Galette\Core\GaletteMail;
 use Galette\Core\Preferences;
 use Galette\Entity\Adherent;
+use Galette\Entity\Webhook;
 use Galette\Maps\Center;
 use Galette\Maps\Coordinates;
 use Galette\Maps\NominatimTowns;
@@ -229,6 +232,21 @@ try {
                     $member->pays_adh
                 );
                 echo json_encode(['success' => true, 'message' => 'No towns']);
+                break;
+
+            case 'allow_local_webhooks':
+                $preferences->pref_webhooks_allow_local = (bool)($input['allow'] ?? true);
+                $preferences->store();
+                echo json_encode(['success' => true, 'message' => 'Local webhooks set']);
+                break;
+
+            case 'remove_webhook':
+                $select = $zdb->select(Webhook::TABLE)->where([Webhook::PK => (int)($input['webhook'] ?? 0)]);
+                $row = $zdb->execute($select)->current();
+                if ($row !== null) {
+                    (new Webhook($row))->delete();
+                }
+                echo json_encode(['success' => true, 'message' => 'Webhook removed']);
                 break;
 
             case 'reset_registration':

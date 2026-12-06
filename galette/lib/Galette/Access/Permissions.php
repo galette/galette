@@ -121,6 +121,7 @@ class Permissions
             'security' => _T('Security'),
             'plugin' => _T('Plugins'),
             'role' => _T('Roles'),
+            'webhook' => _T('Webhooks'),
             default => $this->plugins_domains[$domain] ?? ucfirst($domain),
         };
     }
@@ -397,6 +398,12 @@ class Permissions
             new Permission(
                 name: 'plugin:manage',
                 label: _T('Manage plugins'),
+                level: $admin,
+                group: false
+            ),
+            new Permission(
+                name: 'webhook:manage',
+                label: _T('Manage webhooks'),
                 level: $admin,
                 group: false
             ),

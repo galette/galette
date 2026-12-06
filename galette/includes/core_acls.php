@@ -37,6 +37,7 @@ $core_acls = [
     'doAuthAttempts'                    => 'security:manage',
     '/(.+)?preferences(.+)?/i'          => 'config:preferences',
     '/(.+)?(Core|Dynamic|List)Field(.+)?/i'  => 'config:fields',
+    '/(.+)?[wW]ebhook(.+)?/i'           => 'webhook:manage',
     //removal of references, exports and scheduled payments, before the removal rule below
     'removeStatus'                      => 'config:references',
     'doRemoveStatus'                    => 'config:references',
