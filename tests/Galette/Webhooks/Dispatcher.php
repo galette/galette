@@ -81,9 +81,10 @@ class Dispatcher extends GaletteTestCase
     /**
      * Get dispatcher, with a mocked HTTP client
      *
-     * @param ?Db $zdb Database, defaults to the test one
+     * @param ?Db  $zdb         Database, defaults to the test one
+     * @param bool $allow_local Allow local and private targets
      */
-    private function getDispatcher(?Db $zdb = null): \Galette\Webhooks\Dispatcher
+    private function getDispatcher(?Db $zdb = null, bool $allow_local = false): \Galette\Webhooks\Dispatcher
     {
         $stack = HandlerStack::create($this->mock);
         $stack->push(Middleware::history($this->requests));
@@ -91,7 +92,7 @@ class Dispatcher extends GaletteTestCase
             zdb: $zdb ?? $this->zdb,
             clock: $this->clock,
             guard: new TargetGuard(
-                allow_local: false,
+                allow_local: $allow_local,
                 resolver: fn(string $host): array => $host === 'internal.example.com' ? ['10.0.0.5'] : ['93.184.215.14']
             ),
             client: new Client(['handler' => $stack])
@@ -424,8 +425,19 @@ class Dispatcher extends GaletteTestCase
         $curl = $this->requests[0]['options']['curl'];
         $this->assertSame(['example.com:443:93.184.215.14'], $curl[CURLOPT_RESOLVE]);
         $this->assertSame(CURLPROTO_HTTP | CURLPROTO_HTTPS, $curl[CURLOPT_PROTOCOLS]);
+        //no proxy, it would resolve host itself
+        $this->assertSame('', $curl[CURLOPT_PROXY]);
         //answer is not buffered whatever its size
         $this->assertInstanceOf(\Galette\Webhooks\ExcerptSink::class, $this->requests[0]['options']['sink']);
+
+        //proxies are kept when local targets are allowed
+        $this->queue();
+        $this->mock->append(new Response(204));
+        $this->getDispatcher(allow_local: true)->process();
+        $this->assertCount(2, $this->requests);
+        $curl = $this->requests[1]['options']['curl'];
+        $this->assertArrayNotHasKey(CURLOPT_RESOLVE, $curl);
+        $this->assertArrayNotHasKey(CURLOPT_PROXY, $curl);
     }
 
     /**

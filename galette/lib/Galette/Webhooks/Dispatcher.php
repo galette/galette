@@ -225,8 +225,17 @@ class Dispatcher
             //checked at each attempt: the host may resolve elsewhere since the webhook has been stored
             $resolve = $this->guard->check($webhook->getUrl());
             $headers = (new Signer($webhook->getSecret()))->getHeaders((string)$row->message_id, $timestamp, $payload);
+            $curl = self::CURL_OPTIONS;
+            if ($resolve !== []) {
+                $curl[CURLOPT_RESOLVE] = $resolve;
+            }
+            if (!$this->guard->allowsLocal()) {
+                //a proxy resolves the host itself, the checked addresses would not be used;
+                //an empty value disables proxies from environment variables as well
+                $curl[CURLOPT_PROXY] = '';
+            }
             $response = $this->client->request('POST', $webhook->getUrl(), [
-                'curl' => self::CURL_OPTIONS + ($resolve !== [] ? [CURLOPT_RESOLVE => $resolve] : []),
+                'curl' => $curl,
                 RequestOptions::HEADERS => $headers + [
                     'Content-Type' => 'application/json',
                     'User-Agent' => 'Galette/' . ltrim(GALETTE_VERSION, 'v'),

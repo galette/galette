@@ -51,6 +51,14 @@ final readonly class TargetGuard
     }
 
     /**
+     * Are local and private addresses allowed?
+     */
+    public function allowsLocal(): bool
+    {
+        return $this->allow_local;
+    }
+
+    /**
      * Check URL targets public addresses only
      *
      * @param string $url URL
