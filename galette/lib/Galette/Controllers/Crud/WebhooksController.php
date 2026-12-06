@@ -140,9 +140,10 @@ class WebhooksController extends CrudController
                     (new Webhooks($this->zdb))->getList(),
                     fn(Webhook $webhook): bool => $webhook->isManageableBy($this->login->getAccessLevel())
                 ),
+                'sees_all' => $this->login->getAccessLevel() >= max(array_keys(Webhook::getAccessLevels())),
                 'can_create' => $this->canCreate(),
                 'summaries' => $this->queue->getSummaries(),
-                'overdue' => $this->queue->countOverdue(),
+                'overdue' => $this->queue->countOverdue($this->login->getAccessLevel()),
             ]
         );
         return $response;

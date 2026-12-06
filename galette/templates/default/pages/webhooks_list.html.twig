@@ -31,8 +31,13 @@
     {% endif %}
     {% if webhooks|length == 0 %}
     <div class="ui info message">
+        {% if sees_all %}
         <div class="header">{{ _T("No webhook yet") }}</div>
         <p>{{ _T("Nothing is sent to any external service.") }}</p>
+        {% else %}
+        <div class="header">{{ _T("No webhook available") }}</div>
+        <p>{{ _T("Webhooks with an access level higher than yours are not listed.") }}</p>
+        {% endif %}
     </div>
     {% else %}
     {% set date_format = _T('Y-m-d H:i:s') %}

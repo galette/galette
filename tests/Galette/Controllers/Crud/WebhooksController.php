@@ -131,12 +131,19 @@ class WebhooksController extends GaletteRoutingTestCase
         $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
         $this->assertSame(Authentication::ACCESS_STAFF, $this->login->getAccessLevel());
 
-        //higher level webhooks are not listed
+        //higher level webhooks are not listed, nor their overdue deliveries counted
+        $update = $this->zdb->update(DeliveryQueue::TABLE);
+        $update->set(['next_attempt_at' => date('Y-m-d H:i:s', time() - 3600)])
+            ->where->in(DeliveryQueue::PK, [$delivery, $hidden]);
+        $this->zdb->execute($update);
+        $this->assertSame(2, $queue->countOverdue(Authentication::ACCESS_ADMIN));
+        $this->assertSame(0, $queue->countOverdue(Authentication::ACCESS_STAFF));
         $test_response = $this->app->handle($this->createRequest('webhooks'));
         $this->expectOK($test_response);
         $body = (string)$test_response->getBody();
         $this->assertStringContainsString('Staff level', $body);
         $this->assertStringNotContainsString('Admin level', $body);
+        $this->assertStringNotContainsString('overdue', $body);
 
         //nor reachable
         $routes = [
@@ -204,6 +211,14 @@ class WebhooksController extends GaletteRoutingTestCase
         $this->assertCount(2, $webhooks);
         $this->assertSame(Authentication::ACCESS_STAFF, (new Webhook((int)$staff_id))->getAccessLevel());
 
+        //hidden webhooks may still send notifications
+        $this->assertTrue((new Webhook((int)$staff_id))->delete());
+        $test_response = $this->app->handle($this->createRequest('webhooks'));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('Webhooks with an access level higher than yours are not listed.', $body);
+        $this->assertStringNotContainsString('Nothing is sent to any external service.', $body);
+
         $this->resetStaffStatus($member, $member);
     }
 
@@ -245,7 +260,7 @@ class WebhooksController extends GaletteRoutingTestCase
             ->set(['next_attempt_at' => date('Y-m-d H:i:s', time() - 3600)])
             ->where([DeliveryQueue::PK => $id]);
         $this->zdb->execute($update);
-        $this->assertSame(1, $queue->countOverdue());
+        $this->assertSame(1, $queue->countOverdue(Authentication::ACCESS_ADMIN));
         $test_response = $this->app->handle($request);
         $this->expectOK($test_response);
         $this->assertStringContainsString('1 notification is overdue', (string)$test_response->getBody());

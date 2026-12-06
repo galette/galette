@@ -93,8 +93,10 @@ class DeliveryQueue
      *
      * Retries are only sent by later requests under PHP-FPM, or by the cron
      * task: without them, failed deliveries wait forever.
+     *
+     * @param int $max_level Access level of who looks, higher webhooks and deliveries are not counted
      */
-    public function countOverdue(): int
+    public function countOverdue(int $max_level): int
     {
         $select = $this->zdb->select(self::TABLE, 'd');
         $select
@@ -108,7 +110,10 @@ class DeliveryQueue
                 'd.status' => self::STATUS_PENDING,
                 'w.active' => $this->zdb->isPostgres() ? 'true' : 1,
             ]);
-        $select->where->lessThan('d.next_attempt_at', date('Y-m-d H:i:s', time() - self::OVERDUE_DELAY * 60));
+        $select->where
+            ->lessThanOrEqualTo('w.access_level', $max_level)
+            ->lessThanOrEqualTo('d.access_level', $max_level)
+            ->lessThan('d.next_attempt_at', date('Y-m-d H:i:s', time() - self::OVERDUE_DELAY * 60));
         return (int)$this->zdb->execute($select)->current()?->count;
     }
 
