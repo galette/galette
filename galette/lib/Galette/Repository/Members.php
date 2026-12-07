@@ -367,11 +367,14 @@ class Members
                 $emitter->dispatch(new GaletteEvent('member.before_remove', $p));
             }
 
+            /** @var ObjectFactory $factory */
+            $factory = $container->get(ObjectFactory::class);
+
             //delete contributions, through entities so their events are dispatched
             $select = $zdb->select(Contribution::TABLE);
             $select->where->in(self::PK, $list);
             foreach ($zdb->execute($select) as $row) {
-                $contribution = new Contribution($zdb, $login, $row);
+                $contribution = $factory->make(Contribution::class, ['args' => $row]);
                 if (!$contribution->remove(transaction: false)) {
                     throw new \Exception('Unable to remove contribution #' . $contribution->id);
                 }
@@ -381,8 +384,6 @@ class Members
             $select = $zdb->select(Transaction::TABLE);
             $select->where->in(self::PK, $list);
             $transactions = [];
-            /** @var ObjectFactory $factory */
-            $factory = $container->get(ObjectFactory::class);
             foreach ($zdb->execute($select) as $row) {
                 $transactions[] = $factory->make(Transaction::class, ['args' => $row]);
             }

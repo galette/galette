@@ -340,7 +340,7 @@ class AjaxController extends AbstractController
         if ($member->canShow($this->login)) {
             $args['adh'] = (int)$post['member_id'];
         }
-        $contrib = new Contribution($this->zdb, $this->login, $args);
+        $contrib = $this->factory->make(Contribution::class, ['args' => $args]);
 
         return $this->withJson(
             $response,

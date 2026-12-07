@@ -31,7 +31,7 @@ class Transactions extends GaletteTestCase
     {
         parent::setUp();
 
-        $this->contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $this->contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $this->transaction = $this->container->make(\Galette\Entity\Transaction::class);
 
         $this->adh = new \Galette\Entity\Adherent($this->zdb);

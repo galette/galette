@@ -72,7 +72,7 @@ class ScheduledPayments extends GaletteTestCase
             )
         );
 
-        $fresh = new \Galette\Entity\Contribution($this->zdb, $this->login, (int)$this->contrib->id);
+        $fresh = $this->container->make(\Galette\Entity\Contribution::class, ['args' => (int)$this->contrib->id]);
         $expected = [$fresh->id, \Galette\Entity\Adherent::getSName($this->zdb, (int)$this->adh->id), $fresh->hasSchedule(), $fresh->isScheduleFullyAllocated()];
         $this->assertSame([$expected, $expected], $listed);
 

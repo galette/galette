@@ -15,6 +15,7 @@ use DateInterval;
 use Galette\Entity\Attributes\Column;
 use Safe\DateTime;
 use Galette\Events\GaletteEvent;
+use Galette\Access\AccessControl;
 use Galette\Access\MembersScope;
 use Galette\Features\AccessControlled;
 use Galette\Features\HasEvent;
@@ -25,13 +26,16 @@ use Analog\Analog;
 use Galette\Core\Logs;
 use Laminas\Db\Sql\Expression;
 use Galette\Core\Db;
+use Galette\Core\History;
 use Galette\Core\Login;
 use Galette\Core\ObjectFactory;
+use Galette\Core\Preferences;
 use Galette\IO\ExternalScript;
 use Galette\IO\PdfContribution;
 use Galette\Repository\PaymentTypes;
 use Galette\Features\Dynamics;
 use Galette\Helpers\EntityHelper;
+use League\Event\EventDispatcher;
 
 use function Safe\mkdir;
 
@@ -133,19 +137,29 @@ class Contribution implements AccessManagementInterface
     /**
      * Default constructor
      *
-     * @param Db                                                          $zdb   Database
-     * @param Login                                                       $login Login instance
-     * @param null|int|array<string,mixed>|ArrayObject<string,int|string> $args  Either a ResultSet row to load
-     *                                                                           a specific contribution, or a type id
-     *                                                                           to just instantiate object
+     * @param Db                                                          $zdb           Database
+     * @param Login                                                       $login         Login instance
+     * @param Preferences                                                 $preferences   Preferences instance
+     * @param History                                                     $history       History instance
+     * @param EventDispatcher                                             $emitter       Event dispatcher
+     * @param AccessControl                                               $accessControl Access control
+     * @param ObjectFactory                                               $factory       Objects factory
+     * @param null|int|array<string,mixed>|ArrayObject<string,int|string> $args          Either a ResultSet row to
+     *                                                                                   load a specific contribution,
+     *                                                                                   or a type id to just
+     *                                                                                   instantiate object
      */
     public function __construct(
-        private Db $zdb,
-        private Login $login,
+        private readonly Db $zdb,
+        private readonly Login $login,
+        private readonly Preferences $preferences,
+        private readonly History $history,
+        private readonly EventDispatcher $emitter,
+        private readonly AccessControl $accessControl,
+        private readonly ObjectFactory $factory,
         int|array|ArrayObject|null $args = null
     ) {
-        global $preferences;
-        $this->payment_type = $preferences->pref_default_paymenttype;
+        $this->payment_type = $this->preferences->pref_default_paymenttype;
 
         $this
             ->setFields()
@@ -232,30 +246,28 @@ class Contribution implements AccessManagementInterface
      */
     private function retrieveEndDate(): void
     {
-        global $preferences;
-
         $now = new DateTime();
         $begin_date = new DateTime($this->begin_date);
         $original_begin_date = clone $begin_date;
 
-        if ($this->type->extension > ContributionsTypes::DONATION_TYPE && $preferences->pref_beg_membership == '') {
+        if ($this->type->extension > ContributionsTypes::DONATION_TYPE && $this->preferences->pref_beg_membership == '') {
             $dext = new DateInterval('P' . $this->type->extension . 'M');
             $end_date = $begin_date->add($dext);
-        } elseif ($preferences->pref_beg_membership != '') {
+        } elseif ($this->preferences->pref_beg_membership != '') {
             //case beginning of membership
-            [$j, $m] = explode('/', (string)$preferences->pref_beg_membership);
+            [$j, $m] = explode('/', (string)$this->preferences->pref_beg_membership);
             $next_begin_date = new DateTime($begin_date->format('Y') . '-' . $m . '-' . $j);
             while ($next_begin_date <= $begin_date) {
                 $next_begin_date->add(new DateInterval('P1Y'));
             }
 
-            if ($preferences->pref_membership_offermonths > 0) {
+            if ($this->preferences->pref_membership_offermonths > 0) {
                 //count days until next membership begin date
                 $diff1 = (int)$now->diff($next_begin_date)->format('%a');
 
                 //count days between next membership begin date and offered months
                 $tdate = clone $next_begin_date;
-                $tdate->sub(new DateInterval('P' . $preferences->pref_membership_offermonths . 'M'));
+                $tdate->sub(new DateInterval('P' . $this->preferences->pref_membership_offermonths . 'M'));
                 $diff2 = (int)$next_begin_date->diff($tdate)->format('%a');
 
                 //when number of days until next membership begin date is less than or equal to the offered months, it's free :)
@@ -265,10 +277,10 @@ class Contribution implements AccessManagementInterface
             }
 
             $end_date = clone $next_begin_date;
-        } elseif ($preferences->pref_membership_ext != '' && $preferences->pref_membership_ext != 0) {
+        } elseif ($this->hasMembershipExtension() && $this->preferences->pref_membership_ext != 0) {
             //case membership extension
             if ($this->extension == null) {
-                $this->extension = $preferences->pref_membership_ext;
+                $this->extension = $this->preferences->pref_membership_ext;
             }
             $dext = new DateInterval('P' . $this->extension . 'M');
             // Caution : the end_date to retrieve is the day before the next_begin_date.
@@ -423,16 +435,16 @@ class Contribution implements AccessManagementInterface
     }
 
     /**
-     * Get objects factory
+     * Are memberships extended by a number of months, rather than from a fixed date?
+     *
+     * The preference is an empty string when a fixed start date is set instead.
      */
-    private function getFactory(): ObjectFactory
+    private function hasMembershipExtension(): bool
     {
-        //transitional, until contributions are built from the container
-        global $container;
-
-        /** @var ObjectFactory $factory */
-        $factory = $container->get(ObjectFactory::class);
-        return $factory;
+        //documented as an int, as the schema casts it; but an empty value is not cast
+        /** @var int|'' $extension */
+        $extension = $this->preferences->pref_membership_ext;
+        return $extension !== '';
     }
 
     /**
@@ -440,7 +452,7 @@ class Contribution implements AccessManagementInterface
      */
     private function newScheduledPayment(): ScheduledPayment
     {
-        return $this->getFactory()->make(ScheduledPayment::class, ['login' => $this->login]);
+        return $this->factory->make(ScheduledPayment::class, ['login' => $this->login]);
     }
 
     /**
@@ -451,7 +463,7 @@ class Contribution implements AccessManagementInterface
      */
     private function newTransaction(int $id, bool $quiet = false): Transaction
     {
-        return $this->getFactory()->make(
+        return $this->factory->make(
             Transaction::class,
             ['zdb' => $this->zdb, 'login' => $this->login, 'args' => $id, 'quiet' => $quiet]
         );
@@ -464,8 +476,6 @@ class Contribution implements AccessManagementInterface
      */
     private function loadFromArray(array $args): void
     {
-        global $preferences;
-
         $this->date = date("Y-m-d");
         if (isset($args['adh']) && $args['adh'] != '') {
             $this->member = (int)$args['adh'];
@@ -489,7 +499,7 @@ class Contribution implements AccessManagementInterface
             //for donations, begin date is current date
             $this->begin_date = $this->date;
         } else {
-            if ($preferences->pref_membership_ext != '') {
+            if ($this->hasMembershipExtension()) {
                 //calculate begin date for membership fee with membership extension
                 $this->loadWithMembershipExt();
             } else {
@@ -532,8 +542,6 @@ class Contribution implements AccessManagementInterface
      */
     private function loadWithEndofMembershipDate(): void
     {
-        global $preferences;
-
         //compare dates only: due_date is stored without time, so $now must be
         //reset to midnight - otherwise, on the very last valid day of membership
         //(due_date === today), the member would be wrongly considered expired and
@@ -551,7 +559,7 @@ class Contribution implements AccessManagementInterface
             //no current membership (new member or membership expired):
             //align begin date to the start of the current membership period,
             //that is the most recent membership begin date on or before now.
-            $next_begin_date = $preferences->getMembershipPeriodStart($now)
+            $next_begin_date = $this->preferences->getMembershipPeriodStart($now)
                 ?? throw new \RuntimeException('Beginning of membership date is not defined!');
         }
         $this->begin_date = $next_begin_date->format('Y-m-d');
@@ -570,7 +578,6 @@ class Contribution implements AccessManagementInterface
      */
     public function check(array $values, array $required, array $disabled, ?array $files = null): bool|array
     {
-        global $preferences;
         $this->errors = [];
 
         $fields = array_keys($this->fields);
@@ -684,7 +691,7 @@ class Contribution implements AccessManagementInterface
                         }
                         break;
                     case 'duree_mois_cotis':
-                        if ($preferences->pref_membership_ext != '' && $value != '') {
+                        if ($this->hasMembershipExtension() && $value != '') {
                             if (!is_numeric($value) || $value <= 0) {
                                 $this->errors[] = _T("- The duration must be a positive integer!");
                             } else {
@@ -699,7 +706,7 @@ class Contribution implements AccessManagementInterface
 
         //check end date
         if (
-            $preferences->pref_membership_ext == ''
+            !$this->hasMembershipExtension()
             && $this->isFee()
             && new DateTime($this->end_date) <= new DateTime($this->begin_date)
         ) {
@@ -821,8 +828,6 @@ class Contribution implements AccessManagementInterface
      */
     public function store(): bool
     {
-        global $hist, $emitter;
-
         if (count($this->errors) > 0) {
             throw new \RuntimeException(
                 'Existing errors prevents storing contribution: '
@@ -862,13 +867,13 @@ class Contribution implements AccessManagementInterface
                     $this->id = $this->zdb->getLastGeneratedValue($this);
 
                     // logging
-                    $hist->add(
+                    $this->history->add(
                         _T("Contribution added"),
                         Adherent::getSName($this->zdb, $this->member)
                     );
                     $event = $this->getAddEventName();
                 } else {
-                    $hist->add(_T("Fail to add new contribution."));
+                    $this->history->add(_T("Fail to add new contribution."));
                     throw new \Exception(
                         'An error occurred inserting new contribution!'
                     );
@@ -882,7 +887,7 @@ class Contribution implements AccessManagementInterface
                 //edit == 0 does not mean there were an error, but that there
                 //were nothing to change
                 if ($edit->count() > 0) {
-                    $hist->add(
+                    $this->history->add(
                         _T("Contribution updated"),
                         Adherent::getSName($this->zdb, $this->member)
                     );
@@ -903,7 +908,7 @@ class Contribution implements AccessManagementInterface
 
             //send event at the end of process, once all has been stored
             if ($this->areEventsEnabled()) {
-                $emitter->dispatch(new GaletteEvent($event, $this));
+                $this->emitter->dispatch(new GaletteEvent($event, $this));
             }
 
             return true;
@@ -946,8 +951,6 @@ class Contribution implements AccessManagementInterface
      */
     public function remove(bool $transaction = true): bool
     {
-        global $emitter;
-
         try {
             if ($transaction) {
                 $this->zdb->beginTransaction();
@@ -969,7 +972,7 @@ class Contribution implements AccessManagementInterface
             if ($transaction) {
                 $this->zdb->commit();
             }
-            $emitter->dispatch(new GaletteEvent('contribution.remove', $this));
+            $this->emitter->dispatch(new GaletteEvent('contribution.remove', $this));
             return true;
         } catch (Throwable $e) {
             if ($transaction) {
@@ -1072,7 +1075,10 @@ class Contribution implements AccessManagementInterface
     {
         try {
             //first, we check if contribution is part of transaction
-            $c = new Contribution($this->zdb, $this->login, $this->id);
+            $c = $this->factory->make(
+                self::class,
+                ['zdb' => $this->zdb, 'login' => $this->login, 'args' => $this->id]
+            );
             if ($c->isTransactionPartOf($trans_id)) {
                 $update = $this->zdb->update(self::TABLE);
                 $update->set(
@@ -1191,8 +1197,6 @@ class Contribution implements AccessManagementInterface
         ?array $extra = null,
         ?array $pextra = null
     ): string|bool {
-        global $preferences;
-
         $payment = [
             'id'    => $this->getPaymentTypeId(),
             'type'  => $this->getPaymentType()
@@ -1208,7 +1212,7 @@ class Contribution implements AccessManagementInterface
 
         $voucher_path = null;
         if (isset($this->id)) {
-            $voucher = new PdfContribution($this, $this->zdb, $preferences);
+            $voucher = new PdfContribution($this, $this->zdb, $this->preferences);
             $voucher->store(GALETTE_CACHE_DIR . '/pdf_contribs');
             $voucher_path = $voucher->getPath();
         }
@@ -1652,12 +1656,10 @@ class Contribution implements AccessManagementInterface
      */
     public function setPaymentType(int $value): void
     {
-        global $preferences;
-
         if (!isset($this->ptypes_list)) {
             $ptypes = new PaymentTypes(
                 $this->zdb,
-                $preferences,
+                $this->preferences,
                 $this->login
             );
             $this->ptypes_list = $ptypes->getList();
@@ -1689,5 +1691,21 @@ class Contribution implements AccessManagementInterface
     {
         $this->checklogin = false;
         return $this;
+    }
+
+    /**
+     * Get login dynamic fields are checked against
+     */
+    private function getDynamicsLogin(): Login
+    {
+        return $this->login;
+    }
+
+    /**
+     * Get access control service
+     */
+    protected function getAccessControl(): AccessControl
+    {
+        return $this->accessControl;
     }
 }

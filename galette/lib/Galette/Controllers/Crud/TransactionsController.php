@@ -182,10 +182,10 @@ class TransactionsController extends ContributionsController
         ];
 
         if ($trans->id != '') {
-            $contribs = new Contributions($this->zdb, $this->login);
+            $contribs = $this->factory->make(Contributions::class);
             $params['contribs'] = $contribs->getListFromTransaction($trans->id);
         }
-        $params['contribution'] = new Contribution($this->zdb, $this->login);
+        $params['contribution'] = $this->factory->make(Contribution::class);
 
         // members
         $m = new Members();
@@ -382,7 +382,7 @@ class TransactionsController extends ContributionsController
         $transaction = $this->factory->make(Transaction::class, ['args' => $id]);
         $done = false;
         if ($transaction->canAttachAndDetach($this->login)) {
-            $contribution = new Contribution($this->zdb, $this->login, $cid);
+            $contribution = $this->factory->make(Contribution::class, ['args' => $cid]);
             if ($contribution->canShow($this->login) && $contribution->setTransactionPart($id)) {
                 $done = true;
                 $this->flash->addMessage(
@@ -428,7 +428,7 @@ class TransactionsController extends ContributionsController
         $transaction = $this->factory->make(Transaction::class, ['args' => $id]);
         $done = false;
         if ($transaction->canAttachAndDetach($this->login)) {
-            $contribution = new Contribution($this->zdb, $this->login, $cid);
+            $contribution = $this->factory->make(Contribution::class, ['args' => $cid]);
             if ($contribution->canShow($this->login) && $contribution->unsetTransactionPart($id)) {
                 $done = true;
                 $this->flash->addMessage(

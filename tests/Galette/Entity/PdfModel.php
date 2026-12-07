@@ -44,7 +44,7 @@ class PdfModel extends GaletteTestCase
             $this->members_fields,
             $this->history
         );
-        $this->contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $this->contrib = $this->container->make(\Galette\Entity\Contribution::class);
     }
 
     /**
