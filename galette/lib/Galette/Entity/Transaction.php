@@ -25,6 +25,7 @@ use Galette\Repository\Contributions;
 use Galette\Core\Db;
 use Galette\Core\History;
 use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
 use Galette\Core\Preferences;
 use Galette\Features\AccessControlled;
 use Galette\Features\Dynamics;
@@ -75,6 +76,7 @@ class Transaction implements AccessManagementInterface
      * @param Preferences                              $preferences   Preferences instance
      * @param EventDispatcher                          $emitter       Event dispatcher
      * @param AccessControl                            $accessControl Access control
+     * @param ObjectFactory                            $factory       Objects factory
      * @param null|int|ArrayObject<string, int|string> $args          Either a ResultSet row or its id for to load
      *                                                                a specific transaction, or null to just
      *                                                                instantiate object
@@ -86,6 +88,7 @@ class Transaction implements AccessManagementInterface
         private readonly Preferences $preferences,
         private readonly EventDispatcher $emitter,
         private readonly AccessControl $accessControl,
+        private readonly ObjectFactory $factory,
         ArrayObject|int|null $args = null,
         bool $quiet = false
     ) {
@@ -248,7 +251,7 @@ class Transaction implements AccessManagementInterface
             //remove associated contributions if needed
             //a listed transaction may be outdated: ask the database
             if ($this->queryDispatchedAmount() > 0) {
-                $c = new Contributions($this->zdb, $this->login);
+                $c = $this->factory->make(Contributions::class, ['login' => $this->login]);
                 $clist = $c->getListFromTransaction($this->id);
                 $cids = [];
                 foreach ($clist as $cid) {

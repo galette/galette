@@ -70,7 +70,7 @@ class ScheduledPaymentController extends CrudController
         } else {
             $scheduled = $this->factory->make(ScheduledPayment::class);
         }
-        $contribution = new Contribution($this->zdb, $this->login);
+        $contribution = $this->factory->make(Contribution::class);
         if (!$contribution->load($id_cotis) || !$contribution->canSchedule($this->login)) {
             return $this->refuseSchedule($response, 'contribution #' . $id_cotis);
         }

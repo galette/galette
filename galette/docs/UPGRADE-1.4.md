@@ -105,7 +105,9 @@ controller; inject it wherever objects are built.
 | `Galette\Entity\AbstractEntity` | takes `Db`: subclasses call `parent::__construct($zdb)`; `getDB()` is removed, use `$this->zdb` |
 | `Galette\Access\Role` | `Db` comes before `$args` |
 | `Galette\Entity\Title` | `Db` comes before `$args` |
-| `Galette\Entity\Transaction` | `Preferences`, `EventDispatcher` and `AccessControl` added after `Db` and `Login` |
+| `Galette\Entity\Transaction` | `Preferences`, `EventDispatcher`, `AccessControl` and `ObjectFactory` added after `Db` and `Login` |
+| `Galette\Entity\Contribution` | `Preferences`, `History`, `EventDispatcher`, `AccessControl` and `ObjectFactory` added after `Db` and `Login` |
+| `Galette\Repository\Contributions` | `AccessControl` and `ObjectFactory` added after `Db` and `Login`, before `$filters` |
 | `Galette\Repository\Transactions` | `AccessControl` and `ObjectFactory` added after `Db` and `Login`, before `$filters` |
 | `Galette\Entity\ScheduledPayment` | `Login`, `Preferences` and `ObjectFactory` added after `Db` |
 | `Galette\Repository\ScheduledPayments` | `AccessControl` and `ObjectFactory` added after `Db` and `Login`, before `$filters` |

@@ -1120,10 +1120,9 @@ class SeedFixtures extends AbstractCommand
                 }
             }
 
-            $contrib = new Contribution(
-                $this->zdb,
-                $this->login,
-                ['type' => $contrib_data['id_type_cotis']]
+            $contrib = $this->factory->make(
+                Contribution::class,
+                ['args' => ['type' => $contrib_data['id_type_cotis']]]
             );
             // Disable events to avoid mail/PDF generation in CLI context
             $contrib->disableEvents();

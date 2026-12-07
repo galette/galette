@@ -483,10 +483,9 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
     public function createContrib(array $data, ?\Galette\Entity\Contribution $contrib = null): \Galette\Entity\Contribution
     {
         if ($contrib === null) {
-            $this->contrib = new \Galette\Entity\Contribution(
-                $this->zdb,
-                $this->login,
-                ['type' => $data['id_type_cotis']]
+            $this->contrib = $this->container->make(
+                \Galette\Entity\Contribution::class,
+                ['login' => $this->login, 'args' => ['type' => $data['id_type_cotis']]]
             );
             $contrib = $this->contrib;
         }

@@ -218,10 +218,9 @@ class ContributionsController extends CrudController
                 $cparams['amount'] = (int)$get['montant_cotis'];
             }
 
-            $contrib = new Contribution(
-                $this->zdb,
-                $this->login,
-                $cparams
+            $contrib = $this->factory->make(
+                Contribution::class,
+                ['args' => $cparams]
             );
         }
 
@@ -258,7 +257,7 @@ class ContributionsController extends CrudController
             'type' => $post[ContributionsTypes::PK],
             'adh' => $post[Adherent::PK]
         ];
-        $contrib = new Contribution($this->zdb, $this->login, $args);
+        $contrib = $this->factory->make(Contribution::class, ['args' => $args]);
 
         //the member is checked with posted data, where groups managers are told to select one they manage
         if (!$this->accessControl->can('contribution:create')) {
@@ -328,10 +327,9 @@ class ContributionsController extends CrudController
         $ct = new ContributionsTypes($this->zdb);
         $contributions_types = $ct->getList($type === Contribution::TYPE_FEE);
 
-        $contribution = new Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => array_keys($contributions_types)[0]]
+        $contribution = $this->factory->make(
+            Contribution::class,
+            ['args' => ['type' => array_keys($contributions_types)[0]]]
         );
 
         $data = [
@@ -384,7 +382,7 @@ class ContributionsController extends CrudController
 
         foreach ($members_ids as $member_id) {
             $post[Adherent::PK] = (int)$member_id;
-            $contrib = new Contribution($this->zdb, $this->login);
+            $contrib = $this->factory->make(Contribution::class);
             $contrib->disableEvents();
 
             // regular fields
@@ -810,7 +808,7 @@ class ContributionsController extends CrudController
             $contrib = $this->session->contribution;
             $this->session->contribution = null;
         } else {
-            $contrib = new Contribution($this->zdb, $this->login);
+            $contrib = $this->factory->make(Contribution::class);
             if (!$contrib->load($id)) {
                 //not possible to load contribution, exit
                 return $this->redirectWithErrors(
@@ -854,7 +852,7 @@ class ContributionsController extends CrudController
     )]
     public function doEdit(Request $request, Response $response, int $id, ?string $type = null): Response
     {
-        $contrib = new Contribution($this->zdb, $this->login, $id);
+        $contrib = $this->factory->make(Contribution::class, ['args' => $id]);
         if (!$contrib->canEdit($this->login)) {
             Analog::log(
                 'Trying to edit contribution without appropriate ACLs',
@@ -1014,7 +1012,7 @@ class ContributionsController extends CrudController
         ];
 
         //dynamic fields
-        $contribution = new Contribution($this->zdb, $this->login);
+        $contribution = $this->factory->make(Contribution::class);
 
         // display page
         $this->view->render(
@@ -1072,7 +1070,7 @@ class ContributionsController extends CrudController
             }
 
             //handle dynamic fields
-            $contribution = new Contribution($this->zdb, $this->login);
+            $contribution = $this->factory->make(Contribution::class);
             $dynamic_fields = $contribution->getDynamicFields()->getFields();
             foreach ($dynamic_fields as $field) {
                 $mass_id = 'mass_info_field_' . $field->getId();
@@ -1137,7 +1135,7 @@ class ContributionsController extends CrudController
             $ids = $post['id'] ?? [];
             unset($post['confirm'], $post['id'], $post['ajax']);
 
-            $contribution = new Contribution($this->zdb, $this->login);
+            $contribution = $this->factory->make(Contribution::class);
             $dynamic_fields = [];
             foreach ($contribution->getDynamicFields()->getFields() as $field) {
                 $dynamic_fields['info_field_' . $field->getId() . '_1'] = true;
@@ -1165,7 +1163,7 @@ class ContributionsController extends CrudController
                 $disabled = array_combine($disabled, $disabled);
 
                 foreach ($ids as $id) {
-                    $contrib = new Contribution($this->zdb, $this->login);
+                    $contrib = $this->factory->make(Contribution::class);
                     $contrib->disableEvents();
                     if (!$contrib->load((int)$id) || !$contrib->canEdit($this->login)) {
                         continue;
@@ -1331,7 +1329,7 @@ class ContributionsController extends CrudController
         foreach ($this->zdb->execute($select) as $row) {
             $entity = $is_transactions
                 ? $this->factory->make(Transaction::class, ['args' => $row])
-                : new Contribution($this->zdb, $this->login, $row);
+                : $this->factory->make(Contribution::class, ['args' => $row]);
             if (!$entity->canDelete($this->login)) {
                 Analog::log(
                     'Trying to remove ' . $raw_type . ' #' . $entity->id . ' without appropriate permissions',
@@ -1345,7 +1343,7 @@ class ContributionsController extends CrudController
             $select = $this->zdb->select(Contribution::TABLE);
             $select->where->in(Transaction::PK, $ids ?: [0]);
             foreach ($this->zdb->execute($select) as $row) {
-                $contribution = new Contribution($this->zdb, $this->login, $row);
+                $contribution = $this->factory->make(Contribution::class, ['args' => $row]);
                 if (!$contribution->canDelete($this->login)) {
                     Analog::log(
                         'Trying to remove contribution #' . $contribution->id

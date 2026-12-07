@@ -258,11 +258,11 @@ class RoleResolverTest extends GaletteTestCase
         $this->resolver->reset();
 
         $this->logMemberOne();
-        $this->assertTrue($this->access->can('contribution:create', new \Galette\Entity\Contribution($this->zdb, $this->login)));
+        $this->assertTrue($this->access->can('contribution:create', $this->container->make(\Galette\Entity\Contribution::class)));
         //member two is not in the managed group
         $this->assertFalse($this->access->can(
             'contribution:create',
-            new \Galette\Entity\Contribution($this->zdb, $this->login, ['type' => 1, 'adh' => (int)$member_two->id])
+            $this->container->make(\Galette\Entity\Contribution::class, ['args' => ['type' => 1, 'adh' => (int)$member_two->id]])
         ));
         //a member that could not be loaded is not a new one
         $this->assertFalse($this->access->can('member:edit', new \Galette\Entity\Adherent($this->zdb)));
@@ -538,7 +538,7 @@ class RoleResolverTest extends GaletteTestCase
                 return $trans_id === null ? null : (int)$trans_id;
             };
 
-            $edited = new \Galette\Entity\Contribution($this->zdb, $this->login);
+            $edited = $this->container->make(\Galette\Entity\Contribution::class);
             $this->assertTrue($edited->load((int)$contribution->id));
             //transaction is not shown...
             $this->assertFalse($edited->isTransactionPart());
@@ -628,9 +628,9 @@ class RoleResolverTest extends GaletteTestCase
             $this->logMemberOne();
 
             $filters = new \Galette\Filters\ContributionsList();
-            $contributions = new \Galette\Repository\Contributions($this->zdb, $this->login, $filters);
+            $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
             $this->assertContains((int)$contribution->id, $this->getContributionsIds($contributions));
-            $this->assertTrue((new \Galette\Entity\Contribution($this->zdb, $this->login))->load((int)$contribution->id));
+            $this->assertTrue(($this->container->make(\Galette\Entity\Contribution::class))->load((int)$contribution->id));
 
             $filters->filtre_cotis_adh = (int)$member_two->id;
             $this->assertContains((int)$contribution->id, $this->getContributionsIds($contributions));
@@ -644,7 +644,7 @@ class RoleResolverTest extends GaletteTestCase
             );
             $filters->filtre_cotis_adh = null;
             $this->assertNotContains((int)$contribution->id, $this->getContributionsIds($contributions));
-            $this->assertFalse((new \Galette\Entity\Contribution($this->zdb, $this->login))->load((int)$contribution->id));
+            $this->assertFalse(($this->container->make(\Galette\Entity\Contribution::class))->load((int)$contribution->id));
             $this->expectLogEntry(
                 \Analog\Analog::ERROR,
                 'No contribution #' . $contribution->id . ' (user ' . $member_one->id . ')'

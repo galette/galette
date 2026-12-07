@@ -85,7 +85,7 @@ class Members extends GaletteTestCase
             //set first member displayed publicly an active and up-to-date member
             if ($member->appearsInMembersList() && !$member->isDueFree() && $first === true) {
                 $first = false;
-                $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+                $contrib = $this->container->make(\Galette\Entity\Contribution::class);
 
                 $now = new DateTime();
                 $begin_date = clone $now;
@@ -1053,7 +1053,7 @@ class Members extends GaletteTestCase
 
         $this->assertSame(0, $list->count());
 
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
 
         $now = new DateTime();
         $begin_date = clone $now;
@@ -1140,7 +1140,7 @@ class Members extends GaletteTestCase
         $contrib_staff = $this->createSearchField('contrib', 'Staff contribution note', \Galette\Entity\FieldsConfig::STAFF);
 
         $this->logSuperAdmin();
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $begin_date = new DateTime();
         $due_date = clone $begin_date;
         $due_date->add(new \DateInterval('P1Y'));
@@ -1631,7 +1631,7 @@ class Members extends GaletteTestCase
         $this->assertSame(0, (int)$counts['nomail']['late']);
 
         //create a close to be expired contribution
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $now = new DateTime();
         $begin_date = clone $now;
         $begin_date->add(new \DateInterval('P6D'));
@@ -1749,7 +1749,7 @@ class Members extends GaletteTestCase
         $this->zdb->execute($delete);
 
         //create a close to be expired contribution without email
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $begin_date = clone $now;
         $begin_date->add(new \DateInterval('P6D'));
         $begin_date->sub(new \DateInterval('P1Y'));
@@ -2078,7 +2078,7 @@ class Members extends GaletteTestCase
         $own_contrib = $this->createContrib($data);
         $other_contrib = $this->createContrib(
             [\Galette\Entity\Adherent::PK => $member_two->id] + $data,
-            new \Galette\Entity\Contribution($this->zdb, $this->login, ['type' => $data['id_type_cotis']])
+            $this->container->make(\Galette\Entity\Contribution::class, ['args' => ['type' => $data['id_type_cotis']]])
         );
 
         $removed = [];

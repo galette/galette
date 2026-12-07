@@ -68,7 +68,7 @@ class Galette extends GaletteTestCase
         $this->assertInstanceOf(\Galette\Core\I18n::class, $this->session->i18n_test);
 
         //entities
-        $contribution = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contribution = $this->container->make(\Galette\Entity\Contribution::class);
         $this->session->contribution_test = $contribution;
         $this->assertInstanceOf(\Galette\Entity\Contribution::class, $this->session->contribution_test);
 

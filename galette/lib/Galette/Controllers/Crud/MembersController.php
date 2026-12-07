@@ -1067,7 +1067,7 @@ class MembersController extends CrudController
             ->loadFromLoginOrMail($this->login->login);
         $adh_dynamics = new DynamicFieldsHandle($this->zdb, $this->login, $member);
 
-        $contrib = new Contribution($this->zdb, $this->login);
+        $contrib = $this->factory->make(Contribution::class);
         $contrib_dynamics = new DynamicFieldsHandle($this->zdb, $this->login, $contrib);
 
         //Contributions types

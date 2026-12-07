@@ -29,7 +29,7 @@ class Reminders extends GaletteTestCase
     {
         parent::setUp();
 
-        $this->contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $this->contrib = $this->container->make(\Galette\Entity\Contribution::class);
 
         $this->adh = new \Galette\Entity\Adherent($this->zdb);
         $this->adh->setDependencies(
