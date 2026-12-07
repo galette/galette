@@ -130,7 +130,7 @@ msgstr "Roles"
 #: ../lib/Galette/Webhooks/WebhookEvent.php:120
 #: ../templates/default/pages/webhooks_list.html.twig:45
 msgid "Webhooks"
-msgstr ""
+msgstr "Webhooks"
 
 #: ../lib/Galette/Access/Permissions.php:194
 msgid "Create members"
@@ -309,10 +309,8 @@ msgid "Manage plugins"
 msgstr "Manage plugins"
 
 #: ../lib/Galette/Access/Permissions.php:406
-#, fuzzy
-#| msgid "Manage roles"
 msgid "Manage webhooks"
-msgstr "Manage roles"
+msgstr "Manage webhooks"
 
 #: ../lib/Galette/Access/Permissions.php:412
 #: ../lib/Galette/Navigation/MainMenu.php:402
@@ -401,17 +399,14 @@ msgid "Two-factor authentication reset for %1$s"
 msgstr "Two-factor authentication reset for %1$s"
 
 #: ../lib/Galette/Console/Command/TwoFactorSuspend.php:125
-#, fuzzy
-#| msgid "Two-factor authentication enabled"
 msgid "Two-factor authentication resumed"
-msgstr "Two-factor authentication enabled"
+msgstr "Two-factor authentication resumed"
 
 #. TRANS: %1$s is a date and time
 #: ../lib/Galette/Console/Command/TwoFactorSuspend.php:144
-#, fuzzy, php-format
-#| msgid "Two-factor authentication reset for %1$s"
+#, php-format
 msgid "Two-factor authentication suspended until %1$s"
-msgstr "Two-factor authentication reset for %1$s"
+msgstr "Two-factor authentication suspended until %1$s"
 
 #: ../lib/Galette/Controllers/AbstractController.php:359
 #: ../lib/Galette/Controllers/AuthController.php:124
@@ -551,35 +546,25 @@ msgstr[0] "Feature turned off: %1$s."
 msgstr[1] "Features turned off: %1$s."
 
 #: ../lib/Galette/Controllers/AdvancedConfigController.php:344
-#, fuzzy
-#| msgid "Search has been saved."
 msgid "OPcache has been reset."
-msgstr "Search has been saved."
+msgstr "OPcache has been reset."
 
 #: ../lib/Galette/Controllers/AdvancedConfigController.php:345
-#, fuzzy
-#| msgid "The map could not be loaded."
 msgid "OPcache could not be reset."
-msgstr "The map could not be loaded."
+msgstr "OPcache could not be reset."
 
 #: ../lib/Galette/Controllers/AdvancedConfigController.php:360
 #: ../lib/Galette/Core/CacheManager.php:205
-#, fuzzy
-#| msgid "Unknown"
 msgid "Unknown cache."
-msgstr "Unknown"
+msgstr "Unknown cache."
 
 #: ../lib/Galette/Controllers/AdvancedConfigController.php:371
-#, fuzzy
-#| msgid "Search has been saved."
 msgid "Cache has been cleared."
-msgstr "Search has been saved."
+msgstr "Cache has been cleared."
 
 #: ../lib/Galette/Controllers/AdvancedConfigController.php:372
-#, fuzzy
-#| msgid "Previous version selection"
 msgid "Previous versions caches have been deleted."
-msgstr "Previous version selection"
+msgstr "Previous versions caches have been deleted."
 
 #: ../lib/Galette/Controllers/AjaxController.php:57
 #: ../webroot/installer.php:350
@@ -1820,95 +1805,86 @@ msgstr "Unable to detach contribution from transaction"
 
 #: ../lib/Galette/Controllers/Crud/WebhooksController.php:77
 msgid "New webhook"
-msgstr ""
+msgstr "New webhook"
 
 #: ../lib/Galette/Controllers/Crud/WebhooksController.php:112
 msgid "Your access level does not allow to create webhooks."
-msgstr ""
+msgstr "Your access level does not allow to create webhooks."
 
 #. TRANS: %1$s is the webhook name
 #: ../lib/Galette/Controllers/Crud/WebhooksController.php:185
 #: ../templates/default/pages/webhooks_list.html.twig:101
-#, fuzzy, php-format
-#| msgid "Edit field %1$s"
+#, php-format
 msgid "Edit webhook %1$s"
-msgstr "Edit field %1$s"
+msgstr "Edit webhook %1$s"
 
 #: ../lib/Galette/Controllers/Crud/WebhooksController.php:232
 msgid "A new secret has been generated, update it on the receiver side."
-msgstr ""
+msgstr "A new secret has been generated, update it on the receiver side."
 
 #: ../lib/Galette/Controllers/Crud/WebhooksController.php:234
-#, fuzzy
-#| msgid "An error occurred displaying news :("
 msgid "An error occurred generating a new secret."
-msgstr "An error occurred displaying news :("
+msgstr "An error occurred generating a new secret."
 
 #. TRANS: %1$s is the webhook name
 #: ../lib/Galette/Controllers/Crud/WebhooksController.php:261
 #: ../templates/default/pages/webhooks_list.html.twig:105
 #, php-format
 msgid "Deliveries of webhook %1$s"
-msgstr ""
+msgstr "Deliveries of webhook %1$s"
 
 #: ../lib/Galette/Controllers/Crud/WebhooksController.php:358
 msgid "This delivery is being sent already."
-msgstr ""
+msgstr "This delivery is being sent already."
 
 #. TRANS: %1$d is the HTTP status code
 #: ../lib/Galette/Controllers/Crud/WebhooksController.php:369
 #, php-format
 msgid "Delivery succeeded, the receiver answered %1$d."
-msgstr ""
+msgstr "Delivery succeeded, the receiver answered %1$d."
 
 #. TRANS: %1$s is the error message
 #: ../lib/Galette/Controllers/Crud/WebhooksController.php:382
-#, fuzzy, php-format
-#| msgid "Keep field %1$s"
+#, php-format
 msgid "Delivery failed: %1$s"
-msgstr "Keep field %1$s"
+msgstr "Delivery failed: %1$s"
 
 #: ../lib/Galette/Controllers/Crud/WebhooksController.php:425
 msgid "This webhook does not use https: data will be sent unencrypted."
-msgstr ""
+msgstr "This webhook does not use https: data will be sent unencrypted."
 
 #. TRANS: %1$s is the webhook name
 #: ../lib/Galette/Controllers/Crud/WebhooksController.php:436
-#, fuzzy, php-format
-#| msgid "Preference '%1$s' has been stored."
+#, php-format
 msgid "Webhook %1$s has been stored."
-msgstr "Preference '%1$s' has been stored."
+msgstr "Webhook %1$s has been stored."
 
 #: ../lib/Galette/Controllers/Crud/WebhooksController.php:456
 msgid "A webhook access level cannot be higher than yours."
-msgstr ""
+msgstr "A webhook access level cannot be higher than yours."
 
 #: ../lib/Galette/Controllers/Crud/WebhooksController.php:462
 msgid ""
 "URL must target a public address: local and private networks are not allowed."
 msgstr ""
+"URL must target a public address: local and private networks are not allowed."
 
 #: ../lib/Galette/Controllers/Crud/WebhooksController.php:470
 #: ../lib/Galette/Controllers/Crud/WebhooksController.php:477
-#, fuzzy
-#| msgid "An error occurred storing the field."
 msgid "An error occurred storing the webhook :("
-msgstr "An error occurred storing the field."
+msgstr "An error occurred storing the webhook :("
 
 #: ../lib/Galette/Controllers/Crud/WebhooksController.php:602
 #: ../lib/Galette/Controllers/Crud/WebhooksController.php:657
-#, fuzzy
-#| msgid "%1$s does not exist"
 msgid "This webhook does not exist."
-msgstr "%1$s does not exist"
+msgstr "This webhook does not exist."
 
 #. TRANS: %1$s is the webhook name
 #: ../lib/Galette/Controllers/Crud/WebhooksController.php:642
 #: ../templates/default/pages/webhooks_list.html.twig:109
-#, fuzzy, php-format
-#| msgid "Remove member %1$s"
+#, php-format
 msgid "Remove webhook %1$s"
-msgstr "Remove member %1$s"
+msgstr "Remove webhook %1$s"
 
 #: ../lib/Galette/Controllers/CrudController.php:212
 #: ../lib/Galette/Controllers/CsvController.php:514
@@ -2079,17 +2055,12 @@ msgstr ""
 "it back on from the advanced configuration as soon as the cause is fixed."
 
 #: ../lib/Galette/Controllers/GaletteController.php:147
-#, fuzzy
-#| msgid ""
-#| "Script protection is turned off: a script injected in a page would run. "
-#| "Turn it back on from the advanced configuration as soon as the cause is "
-#| "fixed."
 msgid ""
 "Script protection is turned off: a script injected in a page would run. Only "
 "the super administrator can turn it back on."
 msgstr ""
-"Script protection is turned off: a script injected in a page would run. Turn "
-"it back on from the advanced configuration as soon as the cause is fixed."
+"Script protection is turned off: a script injected in a page would run. Only "
+"the super administrator can turn it back on."
 
 #: ../lib/Galette/Controllers/GaletteController.php:237
 #: ../lib/Galette/Core/Install.php:1260
@@ -2625,16 +2596,15 @@ msgstr "No"
 #. TRANS: parameter is a path on the server
 #: ../lib/Galette/Core/CacheManager.php:323
 #: ../lib/Galette/Core/CacheManager.php:423
-#, fuzzy, php-format
-#| msgid "Manage roles and their permissions"
+#, php-format
 msgid "Unable to remove %1$s, check the files permissions."
-msgstr "Manage roles and their permissions"
+msgstr "Unable to remove %1$s, check the files permissions."
 
 #. TRANS: parameter is a path on the server
 #: ../lib/Galette/Core/CacheManager.php:387
 #, php-format
 msgid "%1$s is not in the cache directory."
-msgstr ""
+msgstr "%1$s is not in the cache directory."
 
 #: ../lib/Galette/Core/CheckModules.php:70
 #, php-format
@@ -3162,20 +3132,19 @@ msgstr ""
 
 #. TRANS: parameter is the setting name; pdf and odt must not be translated
 #: ../lib/Galette/Core/PreferencesSchema.php:1271
-#, fuzzy, php-format
-#| msgid ""
-#| "- Value for '%1$s' must be web addresses such as %2$s separated by spaces!"
+#, php-format
 msgid ""
 "- Value for '%1$s' must be file extensions such as pdf or odt separated by "
 "spaces!"
 msgstr ""
-"- Value for '%1$s' must be web addresses such as %2$s separated by spaces!"
+"- Value for '%1$s' must be file extensions such as pdf or odt separated by "
+"spaces!"
 
 #. TRANS: first parameter is the setting name, second a list of file extensions
 #: ../lib/Galette/Core/PreferencesSchema.php:1273
 #, php-format
 msgid "- '%1$s' cannot allow %2$s: a web server could run such files."
-msgstr ""
+msgstr "- '%1$s' cannot allow %2$s: a web server could run such files."
 
 #: ../lib/Galette/Defaults/MembersFields.php:34
 msgid "Member id:"
@@ -4423,33 +4392,26 @@ msgid "Transaction updated"
 msgstr "Transaction updated"
 
 #: ../lib/Galette/Entity/Webhook.php:152
-#, fuzzy
-#| msgid "Form is mandatory!"
 msgid "Name is mandatory."
-msgstr "Form is mandatory!"
+msgstr "Name is mandatory."
 
 #. TRANS: %1$d is the maximum number of characters
 #: ../lib/Galette/Entity/Webhook.php:156
-#, fuzzy, php-format
-#| msgid "(at least %1$s characters)"
+#, php-format
 msgid "Name must not exceed %1$d characters."
-msgstr "(at least %1$s characters)"
+msgstr "Name must not exceed %1$d characters."
 
 #: ../lib/Galette/Entity/Webhook.php:162
 msgid "URL must be a valid http or https address, without credentials."
-msgstr ""
+msgstr "URL must be a valid http or https address, without credentials."
 
 #: ../lib/Galette/Entity/Webhook.php:166
-#, fuzzy
-#| msgid "Select an action"
 msgid "Select at least one event."
-msgstr "Select an action"
+msgstr "Select at least one event."
 
 #: ../lib/Galette/Entity/Webhook.php:170
-#, fuzzy
-#| msgid "Inaccessible"
 msgid "Invalid access level."
-msgstr "Inaccessible"
+msgstr "Invalid access level."
 
 #: ../lib/Galette/Enums/PasswordStrength.php:46
 #: ../templates/default/pages/preferences.html.twig:1164
@@ -5077,6 +5039,8 @@ msgid ""
 "Import model cannot contain the member identifier, existing members cannot "
 "be updated by an import."
 msgstr ""
+"Import model cannot contain the member identifier, existing members cannot "
+"be updated by an import."
 
 #: ../lib/Galette/IO/CsvIn.php:275
 #, php-format
@@ -5625,7 +5589,7 @@ msgstr "Display members positions on maps, and choose the background map"
 
 #: ../lib/Galette/Navigation/MainMenu.php:348
 msgid "Notify external services when data changes"
-msgstr ""
+msgstr "Notify external services when data changes"
 
 #: ../lib/Galette/Navigation/MainMenu.php:353
 msgid "Customize lists fields and order"
@@ -5860,23 +5824,21 @@ msgstr "YYYY-MM-DD"
 #: ../lib/Galette/Updater/AbstractUpdater.php:357
 #, php-format
 msgid "Picture %1$s has an unknown format (%2$s), it has not been restored."
-msgstr ""
+msgstr "Picture %1$s has an unknown format (%2$s), it has not been restored."
 
 #. TRANS: %1$s is the picture file path
 #: ../lib/Galette/Updater/AbstractUpdater.php:398
-#, fuzzy, php-format
-#| msgid "Unable to create datadir in %1$s!"
+#, php-format
 msgid "Unable to write picture %1$s."
-msgstr "Unable to create datadir in %1$s!"
+msgstr "Unable to write picture %1$s."
 
 #. TRANS: %1$d is a number of files, %2$s a directory
 #: ../lib/Galette/Updater/AbstractUpdater.php:410
-#, fuzzy, php-format
-#| msgid "An email has been sent to %1$s"
+#, php-format
 msgid "%1$d picture has been written to %2$s."
 msgid_plural "%1$d pictures have been written to %2$s."
-msgstr[0] "An email has been sent to %1$s"
-msgstr[1] "An email has been sent to %1$s"
+msgstr[0] "%1$d picture has been written to %2$s."
+msgstr[1] "%1$d pictures have been written to %2$s."
 
 #: ../lib/Galette/Updater/ScheduledPaymentsFix.php:77
 #, php-format
@@ -6057,64 +6019,44 @@ msgid "years"
 msgstr "years"
 
 #: ../lib/Galette/Webhooks/WebhookEvent.php:130
-#, fuzzy
-#| msgid "Member card updated"
 msgid "Member created"
-msgstr "Member card updated"
+msgstr "Member created"
 
 #: ../lib/Galette/Webhooks/WebhookEvent.php:131
-#, fuzzy
-#| msgid "Member card updated"
 msgid "Member updated"
-msgstr "Member card updated"
+msgstr "Member updated"
 
 #: ../lib/Galette/Webhooks/WebhookEvent.php:132
-#, fuzzy
-#| msgid "Member Picture deleted"
 msgid "Member deleted"
-msgstr "Member Picture deleted"
+msgstr "Member deleted"
 
 #: ../lib/Galette/Webhooks/WebhookEvent.php:133
-#, fuzzy
-#| msgid "Contribution updated"
 msgid "Contribution created"
-msgstr "Contribution updated"
+msgstr "Contribution created"
 
 #: ../lib/Galette/Webhooks/WebhookEvent.php:135
-#, fuzzy
-#| msgid "Contribution updated"
 msgid "Contribution deleted"
-msgstr "Contribution updated"
+msgstr "Contribution deleted"
 
 #: ../lib/Galette/Webhooks/WebhookEvent.php:136
-#, fuzzy
-#| msgid "Transaction related"
 msgid "Transaction created"
-msgstr "Transaction related"
+msgstr "Transaction created"
 
 #: ../lib/Galette/Webhooks/WebhookEvent.php:138
-#, fuzzy
-#| msgid "Transaction related"
 msgid "Transaction deleted"
-msgstr "Transaction related"
+msgstr "Transaction deleted"
 
 #: ../lib/Galette/Webhooks/WebhookEvent.php:139
-#, fuzzy
-#| msgid "Group updated"
 msgid "Group created"
-msgstr "Group updated"
+msgstr "Group created"
 
 #: ../lib/Galette/Webhooks/WebhookEvent.php:141
-#, fuzzy
-#| msgid "Group updated"
 msgid "Group deleted"
-msgstr "Group updated"
+msgstr "Group deleted"
 
 #: ../lib/Galette/Webhooks/WebhookEvent.php:142
-#, fuzzy
-#| msgid "Test message"
 msgid "Test event"
-msgstr "Test message"
+msgstr "Test event"
 
 #: ../webroot/installer.php:140
 msgid "No host"
@@ -7346,10 +7288,9 @@ msgstr "Maximum allowed size is %1$s"
 
 #: ../templates/default/components/forms/max_size.html.twig:19
 #: ../templates/default/pages/mailing_form.html.twig:80
-#, fuzzy, php-format
-#| msgid "New version: %1$s"
+#, php-format
 msgid "Allowed extensions: %1$s"
-msgstr "New version: %1$s"
+msgstr "Allowed extensions: %1$s"
 
 #: ../templates/default/components/forms/member_dropdown.html.twig:18
 #: ../templates/default/components/forms/member_dropdown.html.twig:19
@@ -8425,12 +8366,13 @@ msgid ""
 "password alone. It resumes on its own, or with galette:twofactor:suspend --"
 "resume."
 msgstr ""
+"Two-factor authentication is suspended until %1$s: members log in with their "
+"password alone. It resumes on its own, or with galette:twofactor:suspend --"
+"resume."
 
 #: ../templates/default/elements/modes.html.twig:29
-#, fuzzy
-#| msgid "Two-factor authentication disabled"
 msgid "Two-factor suspended"
-msgstr "Two-factor authentication disabled"
+msgstr "Two-factor suspended"
 
 #: ../templates/default/elements/navigate.html.twig:8
 msgid "Pagination"
@@ -8511,7 +8453,7 @@ msgstr "If this label is changed, keep its translations in other languages"
 
 #: ../templates/default/elements/webhook_delivery_status.html.twig:7
 msgid "Delivered"
-msgstr ""
+msgstr "Delivered"
 
 #: ../templates/default/elements/webhook_delivery_status.html.twig:9
 #: ../templates/default/pages/mailing_queue.html.twig:44
@@ -8519,14 +8461,12 @@ msgid "Failed"
 msgstr "Failed"
 
 #: ../templates/default/elements/webhook_delivery_status.html.twig:11
-#, fuzzy
-#| msgid "Send"
 msgid "Sending"
-msgstr "Send"
+msgstr "Sending"
 
 #: ../templates/default/elements/webhook_delivery_status.html.twig:13
 msgid "Pending"
-msgstr ""
+msgstr "Pending"
 
 #: ../templates/default/macros.twig:147
 msgid "For the selection:"
@@ -9078,76 +9018,63 @@ msgid "Go to %s"
 msgstr "Go to %s"
 
 #: ../templates/default/pages/advanced_config.html.twig:268
-#, fuzzy
-#| msgid "Galette news"
 msgid "Galette cache"
-msgstr "Galette news"
+msgstr "Galette cache"
 
 #: ../templates/default/pages/advanced_config.html.twig:272
-#, fuzzy, php-format
-#| msgid "%1$s week"
-#| msgid_plural "%1$s weeks"
+#, php-format
 msgid "%1$s file"
 msgid_plural "%1$s files"
-msgstr[0] "%1$s week"
-msgstr[1] "%1$s weeks"
+msgstr[0] "%1$s file"
+msgstr[1] "%1$s files"
 
 #: ../templates/default/pages/advanced_config.html.twig:277
-#, fuzzy
-#| msgid "Cache"
 msgid "Clear cache"
-msgstr "Cache"
+msgstr "Clear cache"
 
 #: ../templates/default/pages/advanced_config.html.twig:284
-#, fuzzy
-#| msgid "Previous version selection"
 msgid "Previous versions"
-msgstr "Previous version selection"
+msgstr "Previous versions"
 
 #: ../templates/default/pages/advanced_config.html.twig:288
-#, fuzzy, php-format
-#| msgid "%1$s entry"
-#| msgid_plural "%1$s entries"
+#, php-format
 msgid "%1$s directory"
 msgid_plural "%1$s directories"
-msgstr[0] "%1$s entry"
-msgstr[1] "%1$s entries"
+msgstr[0] "%1$s directory"
+msgstr[1] "%1$s directories"
 
 #: ../templates/default/pages/advanced_config.html.twig:293
-#, fuzzy
-#| msgid "Previous version selection"
 msgid "Delete previous versions"
-msgstr "Previous version selection"
+msgstr "Delete previous versions"
 
 #: ../templates/default/pages/advanced_config.html.twig:301
-#, fuzzy
-#| msgid "apache_user"
 msgid "OPcache used"
-msgstr "apache_user"
+msgstr "OPcache used"
 
 #: ../templates/default/pages/advanced_config.html.twig:306
-#, fuzzy, php-format
-#| msgid "%1$s plus %2$s"
+#, php-format
 msgid "%1$s of %2$s"
-msgstr "%1$s plus %2$s"
+msgstr "%1$s of %2$s"
 
 #: ../templates/default/pages/advanced_config.html.twig:315
 msgid "Reset OPcache"
-msgstr ""
+msgstr "Reset OPcache"
 
 #: ../templates/default/pages/advanced_config.html.twig:326
 msgid ""
 "Clearing the cache loses no data: the next pages may only be slower to "
 "display."
 msgstr ""
+"Clearing the cache loses no data: the next pages may only be slower to "
+"display."
 
 #: ../templates/default/pages/advanced_config.html.twig:328
 msgid "Resetting OPcache applies to every application of the same PHP pool."
-msgstr ""
+msgstr "Resetting OPcache applies to every application of the same PHP pool."
 
 #: ../templates/default/pages/advanced_config.html.twig:330
 msgid "To clear one cache only, as the web server user:"
-msgstr ""
+msgstr "To clear one cache only, as the web server user:"
 
 #: ../templates/default/pages/advanced_config.html.twig:341
 msgid "Statuses"
@@ -11934,12 +11861,6 @@ msgid "Configure dynamic fields"
 msgstr "Configure dynamic fields"
 
 #: ../templates/default/pages/preferences.html.twig:1128
-#, fuzzy
-#| msgid ""
-#| "Asks for a code from an application on the member's phone in addition to "
-#| "their password, so that a stolen password is not enough on its own. "
-#| "Members who have to hold one are sent to enrolment at their next login; "
-#| "switching back to disabled lets everyone in again without a code."
 msgid ""
 "Asks for a code from an application on the member's phone in addition to "
 "their password, so that a stolen password is not enough on its own. Every "
@@ -11947,9 +11868,9 @@ msgid ""
 "sent to enrolment at their next login."
 msgstr ""
 "Asks for a code from an application on the member's phone in addition to "
-"their password, so that a stolen password is not enough on its own. Members "
-"who have to hold one are sent to enrolment at their next login; switching "
-"back to disabled lets everyone in again without a code."
+"their password, so that a stolen password is not enough on its own. Every "
+"member can turn it on from their account; members who have to hold one are "
+"sent to enrolment at their next login."
 
 #: ../templates/default/pages/preferences.html.twig:1128
 msgid "Two-factor authentication:"
@@ -12678,108 +12599,108 @@ msgstr ""
 "useless on its own."
 
 #: ../templates/default/pages/webhook_deliveries.html.twig:18
-#, fuzzy
-#| msgid "Send a test email"
 msgid "Send a test event"
-msgstr "Send a test email"
+msgstr "Send a test event"
 
 #: ../templates/default/pages/webhook_deliveries.html.twig:22
 msgid "Edit webhook"
-msgstr ""
+msgstr "Edit webhook"
 
 #: ../templates/default/pages/webhook_deliveries.html.twig:28
 msgid ""
 "This webhook is disabled: pending deliveries wait until it is enabled again. "
 "A test event is sent anyway."
 msgstr ""
+"This webhook is disabled: pending deliveries wait until it is enabled again. "
+"A test event is sent anyway."
 
 #: ../templates/default/pages/webhook_deliveries.html.twig:33
 msgid "No delivery yet"
-msgstr ""
+msgstr "No delivery yet"
 
 #: ../templates/default/pages/webhook_deliveries.html.twig:34
 msgid ""
 "Deliveries are listed here once a subscribed event occurs. Finished ones are "
 "kept 30 days."
 msgstr ""
+"Deliveries are listed here once a subscribed event occurs. Finished ones are "
+"kept 30 days."
 
 #: ../templates/default/pages/webhook_deliveries.html.twig:38
 msgid "Latest deliveries"
-msgstr ""
+msgstr "Latest deliveries"
 
 #: ../templates/default/pages/webhook_deliveries.html.twig:42
 #: ../templates/default/pages/webhook_deliveries.html.twig:53
 msgid "Event"
-msgstr ""
+msgstr "Event"
 
 #: ../templates/default/pages/webhook_deliveries.html.twig:44
 #: ../templates/default/pages/webhook_deliveries.html.twig:60
 msgid "Attempts"
-msgstr ""
+msgstr "Attempts"
 
 #: ../templates/default/pages/webhook_deliveries.html.twig:63
-#, fuzzy, php-format
-#| msgid "Delete role '%1$s'"
+#, php-format
 msgid "Delivered on %1$s"
-msgstr "Delete role '%1$s'"
+msgstr "Delivered on %1$s"
 
 #: ../templates/default/pages/webhook_deliveries.html.twig:65
-#, fuzzy, php-format
-#| msgid "Next page (%1$s)"
+#, php-format
 msgid "Next attempt on %1$s"
-msgstr "Next page (%1$s)"
+msgstr "Next attempt on %1$s"
 
 #: ../templates/default/pages/webhook_deliveries.html.twig:71
 msgid "Payload"
-msgstr ""
+msgstr "Payload"
 
 #: ../templates/default/pages/webhook_deliveries.html.twig:80
-#, fuzzy
-#| msgid "Send an email"
 msgid "Send again"
-msgstr "Send an email"
+msgstr "Send again"
 
 #: ../templates/default/pages/webhook_form.html.twig:21
 #: ../templates/default/pages/webhooks_list.html.twig:49
 #: ../templates/default/pages/webhooks_list.html.twig:63
 msgid "URL"
-msgstr ""
+msgstr "URL"
 
 #: ../templates/default/pages/webhook_form.html.twig:23
 msgid ""
 "Address requests are sent to, with POST. Prefer https: data is sent "
 "unencrypted otherwise."
 msgstr ""
+"Address requests are sent to, with POST. Prefer https: data is sent "
+"unencrypted otherwise."
 
 #: ../templates/default/pages/webhook_form.html.twig:26
 msgid "Data access level"
-msgstr ""
+msgstr "Data access level"
 
 #: ../templates/default/pages/webhook_form.html.twig:32
 msgid ""
 "Members fields are sent as a user with this role would see them, according "
 "to the core fields configuration. Passwords are never sent."
 msgstr ""
+"Members fields are sent as a user with this role would see them, according "
+"to the core fields configuration. Passwords are never sent."
 
 #: ../templates/default/pages/webhook_form.html.twig:32
 msgid "It cannot be higher than your own access level."
-msgstr ""
+msgstr "It cannot be higher than your own access level."
 
 #: ../templates/default/pages/webhook_form.html.twig:43
 #: ../templates/default/pages/webhooks_list.html.twig:50
 #: ../templates/default/pages/webhooks_list.html.twig:70
 msgid "Events"
-msgstr ""
+msgstr "Events"
 
 #: ../templates/default/pages/webhook_form.html.twig:75
 msgid "Deliveries and test event"
-msgstr ""
+msgstr "Deliveries and test event"
 
 #: ../templates/default/pages/webhook_form.html.twig:79
-#, fuzzy
-#| msgid "secret"
 msgid "Signing secret"
-msgstr "secret"
+msgstr "Signing secret"
 
 #: ../templates/default/pages/webhook_form.html.twig:80
 msgid ""
@@ -12787,28 +12708,25 @@ msgid ""
 "receiver checks the webhook-signature header with this secret. Libraries "
 "doing so exist for most languages."
 msgstr ""
+"Requests are signed following the Standard Webhooks specification: the "
+"receiver checks the webhook-signature header with this secret. Libraries "
+"doing so exist for most languages."
 
 #: ../templates/default/pages/webhook_form.html.twig:83
-#, fuzzy
-#| msgid "secret"
 msgid "Secret"
-msgstr "secret"
+msgstr "Secret"
 
 #: ../templates/default/pages/webhook_form.html.twig:86
-#, fuzzy
-#| msgid "Copy the codes"
 msgid "Copy the secret"
-msgstr "Copy the codes"
+msgstr "Copy the secret"
 
 #: ../templates/default/pages/webhook_form.html.twig:93
-#, fuzzy
-#| msgid "Generate labels"
 msgid "Generate a new secret"
-msgstr "Generate labels"
+msgstr "Generate a new secret"
 
 #: ../templates/default/pages/webhook_form.html.twig:95
 msgid "The receiver will refuse requests until it is given the new secret."
-msgstr ""
+msgstr "The receiver will refuse requests until it is given the new secret."
 
 #: ../templates/default/pages/webhooks_list.html.twig:14
 msgid ""
@@ -12817,19 +12735,21 @@ msgid ""
 "notification is a signed JSON request, sent in the background and retried "
 "for a while if the service does not answer."
 msgstr ""
+"Webhooks notify external services, such as an automation tool or a website, "
+"when members, contributions, transactions or groups change. Each "
+"notification is a signed JSON request, sent in the background and retried "
+"for a while if the service does not answer."
 
 #: ../templates/default/pages/webhooks_list.html.twig:20
-#, fuzzy
-#| msgid "Add a member"
 msgid "Add a webhook"
-msgstr "Add a member"
+msgstr "Add a webhook"
 
 #: ../templates/default/pages/webhooks_list.html.twig:26
 #, php-format
 msgid "%1$s notification is overdue"
 msgid_plural "%1$s notifications are overdue"
-msgstr[0] ""
-msgstr[1] ""
+msgstr[0] "%1$s notification is overdue"
+msgstr[1] "%1$s notifications are overdue"
 
 #: ../templates/default/pages/webhooks_list.html.twig:28
 #, php-format
@@ -12838,62 +12758,50 @@ msgid ""
 "PHP-FPM, failed notifications are only sent again by a cron task: schedule "
 "it, as explained in the documentation."
 msgstr ""
+"They should have been sent more than %1$s minutes ago. Unless PHP runs with "
+"PHP-FPM, failed notifications are only sent again by a cron task: schedule "
+"it, as explained in the documentation."
 
 #: ../templates/default/pages/webhooks_list.html.twig:35
 msgid "No webhook yet"
-msgstr ""
+msgstr "No webhook yet"
 
 #: ../templates/default/pages/webhooks_list.html.twig:36
 msgid "Nothing is sent to any external service."
-msgstr ""
+msgstr "Nothing is sent to any external service."
 
 #: ../templates/default/pages/webhooks_list.html.twig:38
 msgid "No webhook available"
-msgstr ""
+msgstr "No webhook available"
 
 #: ../templates/default/pages/webhooks_list.html.twig:39
 msgid "Webhooks with an access level higher than yours are not listed."
-msgstr ""
+msgstr "Webhooks with an access level higher than yours are not listed."
 
 #: ../templates/default/pages/webhooks_list.html.twig:52
 #: ../templates/default/pages/webhooks_list.html.twig:84
-#, fuzzy
-#| msgid "Last day!"
 msgid "Last delivery"
-msgstr "Last day!"
+msgstr "Last delivery"
 
 #: ../templates/default/pages/webhooks_list.html.twig:65
 #: ../templates/default/pages/webhooks_list.html.twig:66
 msgid "Data is sent unencrypted"
-msgstr ""
+msgstr "Data is sent unencrypted"
 
 #: ../templates/default/pages/webhooks_list.html.twig:92
-#, fuzzy, php-format
-#| msgid "%1$s entry"
-#| msgid_plural "%1$s entries"
+#, php-format
 msgid "%1$s pending"
 msgid_plural "%1$s pending"
-msgstr[0] "%1$s entry"
-msgstr[1] "%1$s entries"
+msgstr[0] "%1$s pending"
+msgstr[1] "%1$s pending"
 
 #: ../templates/default/pages/webhooks_list.html.twig:95
-#, fuzzy, php-format
-#| msgid "%1$s day"
-#| msgid_plural "%1$s days"
+#, php-format
 msgid "%1$s failed"
 msgid_plural "%1$s failed"
-msgstr[0] "%1$s day"
-msgstr[1] "%1$s days"
+msgstr[0] "%1$s failed"
+msgstr[1] "%1$s failed"
 
 #: ../templates/default/public_page.html.twig:69
 msgid "Public page content"
 msgstr "Public page content"
-
-#~ msgid "Two-factor authentication is not enabled on this instance."
-#~ msgstr "Two-factor authentication is not enabled on this instance."
-
-#~ msgid "An SQL error has occurred."
-#~ msgstr "An SQL error has occurred."
-
-#~ msgid "Disabled (default)"
-#~ msgstr "Disabled (default)"
