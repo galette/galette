@@ -33,7 +33,7 @@ class ScheduledPayment extends GaletteTestCase
         $this->createContribution();
 
         $this->assertFalse($this->contrib->hasSchedule());
-        $scheduledPayment = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $this->assertFalse($scheduledPayment->isContributionHandled($this->contrib->id));
         $now = new DateTime();
 
@@ -58,7 +58,7 @@ class ScheduledPayment extends GaletteTestCase
         $this->assertTrue($this->contrib->hasSchedule());
         $this->assertTrue($scheduledPayment->isContributionHandled($this->contrib->id));
 
-        $scheduledPayment = new \Galette\Entity\ScheduledPayment($this->zdb, $pid);
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class, ['args' => $pid]);
         $this->assertSame($data[\Galette\Entity\Contribution::PK], $scheduledPayment->getContribution()->id);
         $this->assertSame($data['id_paymenttype'], $scheduledPayment->getPaymentType()->id);
         $this->assertSame($data['scheduled_date'], $scheduledPayment->getScheduledDate());
@@ -77,7 +77,7 @@ class ScheduledPayment extends GaletteTestCase
         //create contribution for member
         $this->createContribution();
 
-        $scheduledPayment = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $now = new DateTime();
 
         //no amount, will take contribution amount
@@ -99,7 +99,7 @@ class ScheduledPayment extends GaletteTestCase
 
         $pid = $scheduledPayment->getId();
 
-        $scheduledPayment = new \Galette\Entity\ScheduledPayment($this->zdb, $pid);
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class, ['args' => $pid]);
         $this->assertSame($data[\Galette\Entity\Contribution::PK], $scheduledPayment->getContribution()->id);
         $this->assertSame($data['id_paymenttype'], $scheduledPayment->getPaymentType()->id);
         $this->assertSame($data['scheduled_date'], $scheduledPayment->getScheduledDate());
@@ -115,7 +115,7 @@ class ScheduledPayment extends GaletteTestCase
         $this->assertTrue($check);
         $this->assertTrue($scheduledPayment->store());
 
-        $scheduledPayment = new \Galette\Entity\ScheduledPayment($this->zdb, $pid);
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class, ['args' => $pid]);
         $this->assertSame($data[\Galette\Entity\Contribution::PK], $scheduledPayment->getContribution()->id);
         $this->assertSame($data['id_paymenttype'], $scheduledPayment->getPaymentType()->id);
         $this->assertSame($data['scheduled_date'], $scheduledPayment->getScheduledDate());
@@ -134,7 +134,7 @@ class ScheduledPayment extends GaletteTestCase
         //create contribution for member
         $this->createContribution();
 
-        $scheduledPayment = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $now = new DateTime();
 
         $data = [];
@@ -254,7 +254,7 @@ class ScheduledPayment extends GaletteTestCase
         //create contribution for member
         $this->createContribution();
 
-        $scheduledPayment = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $now = new DateTime();
 
         //no amount, will take contribution amount
@@ -291,7 +291,7 @@ class ScheduledPayment extends GaletteTestCase
         //create contribution for member
         $this->createContribution();
 
-        $scheduledPayment = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $now = new DateTime();
 
         //no amount, will take contribution amount
@@ -338,7 +338,7 @@ class ScheduledPayment extends GaletteTestCase
         //create contribution for member
         $this->createContribution();
 
-        $scheduledPayment = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $now = new DateTime();
 
         $nonfulls = $scheduledPayment->getNotFullyAllocated();
@@ -375,7 +375,7 @@ class ScheduledPayment extends GaletteTestCase
         $this->assertTrue($check);
         $this->assertTrue($scheduledPayment->store());
 
-        $scheduledPayment = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $data['amount'] = 24.5;
         $check = $scheduledPayment->check($data);
         if (count($scheduledPayment->getErrors())) {
@@ -396,7 +396,7 @@ class ScheduledPayment extends GaletteTestCase
             $test
         );
 
-        $scheduledPayment = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $data['amount'] = 92 - 34.5;
         $check = $scheduledPayment->check($data);
         if (count($scheduledPayment->getErrors())) {
@@ -419,7 +419,7 @@ class ScheduledPayment extends GaletteTestCase
         //create contribution for member
         $this->createContribution();
 
-        $scheduledPayment = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $now = new DateTime();
 
         $data = [
@@ -440,7 +440,7 @@ class ScheduledPayment extends GaletteTestCase
         $this->assertTrue($check);
         $this->assertTrue($scheduledPayment->store());
 
-        $scheduledPayment = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $data['amount'] = 25.0;
         $check = $scheduledPayment->check($data);
         if (count($scheduledPayment->getErrors())) {
@@ -462,7 +462,7 @@ class ScheduledPayment extends GaletteTestCase
         //create contribution for member
         $this->createContribution();
 
-        $scheduledPayment = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $now = new DateTime();
 
         $data = [
@@ -483,7 +483,7 @@ class ScheduledPayment extends GaletteTestCase
         $this->assertTrue($check);
         $this->assertTrue($scheduledPayment->store());
 
-        $scheduledPayment = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $data['amount'] = 25.0;
         $check = $scheduledPayment->check($data);
         if (count($scheduledPayment->getErrors())) {
@@ -497,7 +497,7 @@ class ScheduledPayment extends GaletteTestCase
         $this->assertFalse($scheduledPayment->isFullyAllocated($this->contrib));
 
         //contribution amount is 92
-        $scheduledPayment = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $data['amount'] = 92 - 35 + 1;
         $check = $scheduledPayment->check($data);
         $this->assertFalse($check);
@@ -527,7 +527,7 @@ class ScheduledPayment extends GaletteTestCase
         //create contribution for member
         $this->createContribution();
 
-        $scheduledPayment = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $now = new DateTime();
 
         $data = [
@@ -550,7 +550,7 @@ class ScheduledPayment extends GaletteTestCase
         $this->assertTrue($scheduledPayment->store());
         $this->assertFalse($scheduledPayment->isDue());
 
-        $scheduledPayment = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $scheduled_date = clone $now;
         $scheduled_date = $scheduled_date->modify('+1 month');
         $data['scheduled_date'] = $scheduled_date->format('Y-m-d');
@@ -565,7 +565,7 @@ class ScheduledPayment extends GaletteTestCase
         $this->assertTrue($scheduledPayment->store());
         $this->assertFalse($scheduledPayment->isDue());
 
-        $scheduledPayment = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $scheduled_date = clone $now;
         $scheduled_date = $scheduled_date->modify('-1 month');
         $data['scheduled_date'] = $scheduled_date->format('Y-m-d');

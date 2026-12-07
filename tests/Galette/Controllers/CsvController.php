@@ -971,7 +971,7 @@ class CsvController extends GaletteRoutingTestCase
             'comment' => 'FAKER' . $this->seed
         ];
 
-        $scheduledPayment = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $check = $scheduledPayment->check($data);
         if (count($scheduledPayment->getErrors())) {
             var_dump($scheduledPayment->getErrors());

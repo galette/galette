@@ -98,7 +98,7 @@ class ScheduledPaymentController extends GaletteRoutingTestCase
             'scheduled_date' => date('Y-m-d'),
             'id_paymenttype' => \Galette\Entity\PaymentType::CREDITCARD
         ];
-        $scheduled_one = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduled_one = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $check = $scheduled_one->check($data);
         $this->assertTrue($check, print_r($scheduled_one->getErrors(), return: true));
         $store = $scheduled_one->store();
@@ -110,7 +110,7 @@ class ScheduledPaymentController extends GaletteRoutingTestCase
             'scheduled_date' => date('Y-m-d'),
             'id_paymenttype' => \Galette\Entity\PaymentType::CREDITCARD
         ];
-        $scheduled_two = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduled_two = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $check = $scheduled_two->check($data);
         $this->assertTrue($check, print_r($scheduled_two->getErrors(), return: true));
         $store = $scheduled_two->store();
@@ -374,7 +374,7 @@ class ScheduledPaymentController extends GaletteRoutingTestCase
             $contrib_data = $this->getContribData();
             $contrib_data['type_paiement_cotis'] = \Galette\Entity\PaymentType::SCHEDULED;
             $this->createContrib($contrib_data);
-            $scheduled = new \Galette\Entity\ScheduledPayment($this->zdb);
+            $scheduled = $this->container->make(\Galette\Entity\ScheduledPayment::class);
             $this->assertTrue($scheduled->check([
                 \Galette\Entity\Contribution::PK => $this->contrib->id,
                 'id_paymenttype' => \Galette\Entity\PaymentType::CASH,
@@ -413,7 +413,7 @@ class ScheduledPaymentController extends GaletteRoutingTestCase
                 'Trying to remove scheduled payment #' . $scheduled->getId() . ' without appropriate permissions'
             );
             $this->expectLogEntry(\Analog\Analog::ERROR, 'An error occurred on delete');
-            $this->assertTrue((new \Galette\Entity\ScheduledPayment($this->zdb))->load($scheduled->getId()));
+            $this->assertTrue($this->container->make(\Galette\Entity\ScheduledPayment::class)->load($scheduled->getId()));
 
             //once member two is managed, contribution can be scheduled
             $this->assertTrue($group->setMembers([$member_two]));

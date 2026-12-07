@@ -133,7 +133,7 @@ class ContributionsController extends CrudController
         $params['type_cotis_options'] = $contributions_types;
 
         if ($contrib->id) {
-            $params['scheduled'] = new ScheduledPayment($this->zdb, $contrib->id);
+            $params['scheduled'] = $this->factory->make(ScheduledPayment::class, ['args' => $contrib->id]);
         }
 
         // members
