@@ -74,7 +74,7 @@ class WebhooksController extends CrudController
         if (!$this->canCreate()) {
             return $this->levelTooLow($response);
         }
-        return $this->renderForm($response, new Webhook(), _T('New webhook'));
+        return $this->renderForm($response, $this->factory->make(Webhook::class), _T('New webhook'));
     }
 
     /**
@@ -90,7 +90,7 @@ class WebhooksController extends CrudController
         if (!$this->canCreate()) {
             return $this->levelTooLow($response);
         }
-        return $this->store($request, $response, new Webhook());
+        return $this->store($request, $response, $this->factory->make(Webhook::class));
     }
 
     /**
@@ -571,7 +571,7 @@ class WebhooksController extends CrudController
     private function loadWebhook(int $id): ?Webhook
     {
         try {
-            $webhook = new Webhook($id);
+            $webhook = $this->factory->make(Webhook::class, ['args' => $id]);
         } catch (EntityException) {
             // no log: already logged by AbstractEntity::load()
             return null;

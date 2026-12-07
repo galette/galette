@@ -244,7 +244,7 @@ try {
                 $select = $zdb->select(Webhook::TABLE)->where([Webhook::PK => (int)($input['webhook'] ?? 0)]);
                 $row = $zdb->execute($select)->current();
                 if ($row !== null) {
-                    (new Webhook($row))->delete();
+                    (new Webhook($zdb, $row))->delete();
                 }
                 echo json_encode(['success' => true, 'message' => 'Webhook removed']);
                 break;
