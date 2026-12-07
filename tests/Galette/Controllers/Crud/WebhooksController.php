@@ -58,7 +58,7 @@ class WebhooksController extends GaletteRoutingTestCase
      */
     private function createWebhook(): Webhook
     {
-        $webhook = (new Webhook())
+        $webhook = $this->container->make(Webhook::class)
             ->setName('n8n')
             ->setUrl('https://n8n.example.com/webhook/galette')
             ->setEvents([WebhookEvent::MemberCreated]);
@@ -178,7 +178,7 @@ class WebhooksController extends GaletteRoutingTestCase
                 )
             );
         }
-        $this->assertSame('Admin level', (new Webhook((int)$admin_id))->getName());
+        $this->assertSame('Admin level', $this->container->make(Webhook::class, ['args' => (int)$admin_id])->getName());
 
         //deliveries built for a higher level are not shown
         $test_response = $this->app->handle($this->createRequest('webhookDeliveries', ['id' => $staff_id]));
@@ -211,10 +211,10 @@ class WebhooksController extends GaletteRoutingTestCase
         }
         $webhooks = (new \Galette\Repository\Webhooks($this->zdb))->getList();
         $this->assertCount(2, $webhooks);
-        $this->assertSame(Authentication::ACCESS_STAFF, (new Webhook((int)$staff_id))->getAccessLevel());
+        $this->assertSame(Authentication::ACCESS_STAFF, $this->container->make(Webhook::class, ['args' => (int)$staff_id])->getAccessLevel());
 
         //hidden webhooks may still send notifications
-        $this->assertTrue((new Webhook((int)$staff_id))->delete());
+        $this->assertTrue($this->container->make(Webhook::class, ['args' => (int)$staff_id])->delete());
         $test_response = $this->app->handle($this->createRequest('webhooks'));
         $this->expectOK($test_response);
         $body = (string)$test_response->getBody();
@@ -453,7 +453,7 @@ class WebhooksController extends GaletteRoutingTestCase
             $this->createRequest('doEditWebhook', ['id' => $id], 'POST')->withParsedBody($values)
         );
         $this->assertSame(['Location' => [$this->routeparser->urlFor('webhooks')]], $test_response->getHeaders());
-        $this->assertFalse((new Webhook((int)$id))->isActive());
+        $this->assertFalse($this->container->make(Webhook::class, ['args' => (int)$id])->isActive());
         $this->expectFlashData([
             'success_detected' => ['Webhook n8n has been stored.'],
         ]);
@@ -479,7 +479,7 @@ class WebhooksController extends GaletteRoutingTestCase
             ]);
             unset($this->session->{'webhook_form_' . $id});
         }
-        $stored = new Webhook((int)$id);
+        $stored = $this->container->make(Webhook::class, ['args' => (int)$id]);
         $this->assertFalse($stored->isActive());
         $this->assertSame('https://10.0.0.5/hook', $stored->getUrl());
     }
@@ -508,7 +508,7 @@ class WebhooksController extends GaletteRoutingTestCase
         );
         $this->expectFlashData(['success_detected' => ['Webhook n8n renamed has been stored.']]);
 
-        $webhook = new Webhook((int)$id);
+        $webhook = $this->container->make(Webhook::class, ['args' => (int)$id]);
         $this->assertSame('n8n renamed', $webhook->getName());
         $this->assertSame([WebhookEvent::ContributionCreated], $webhook->getEvents());
         $this->assertSame(Authentication::ACCESS_ADMIN, $webhook->getAccessLevel());
@@ -524,7 +524,7 @@ class WebhooksController extends GaletteRoutingTestCase
         $this->expectFlashData([
             'success_detected' => ['A new secret has been generated, update it on the receiver side.'],
         ]);
-        $this->assertNotSame($secret, (new Webhook((int)$id))->getSecret());
+        $this->assertNotSame($secret, $this->container->make(Webhook::class, ['args' => (int)$id])->getSecret());
 
         //unknown webhook
         $test_response = $this->app->handle($this->createRequest('editWebhook', ['id' => '999999']));

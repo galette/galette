@@ -56,7 +56,7 @@ class ProcessWebhooks extends GaletteTestCase
      */
     private function queue(int $count, array $responses): MockHandler
     {
-        $webhook = (new Webhook())
+        $webhook = $this->container->make(Webhook::class)
             ->setName('console')
             ->setUrl('https://example.com/hook')
             ->setEvents([WebhookEvent::GroupCreated]);

@@ -136,7 +136,7 @@ class Dispatcher extends GaletteTestCase
      */
     private function queue(bool $active = true): array
     {
-        $webhook = (new Webhook())
+        $webhook = $this->container->make(Webhook::class)
             ->setName('receiver')
             ->setUrl('https://example.com/hook')
             ->setEvents([WebhookEvent::GroupCreated])
@@ -451,7 +451,7 @@ class Dispatcher extends GaletteTestCase
 
         $this->assertSame(1, $this->getDispatcher()->process()->getFailed());
         $this->assertSame(DeliveryQueue::STATUS_FAILED, (int)$this->getDelivery($id)->status);
-        $this->assertFalse((new Webhook($webhook->getId()))->isActive());
+        $this->assertFalse($this->container->make(Webhook::class, ['args' => $webhook->getId()])->isActive());
         $this->expectLogEntry(
             \Analog\Analog::WARNING,
             'Webhook "receiver" has been disabled, its receiver answered 410 Gone.'
@@ -469,13 +469,13 @@ class Dispatcher extends GaletteTestCase
     {
         [$webhook, $id] = $this->queue();
         $this->mock->append(function () use ($webhook): Response {
-            (new Webhook($webhook->getId()))->setUrl('https://example.org/new-hook')->save();
+            $this->container->make(Webhook::class, ['args' => $webhook->getId()])->setUrl('https://example.org/new-hook')->save();
             return new Response(410);
         });
 
         $this->assertSame(1, $this->getDispatcher()->process()->getFailed());
         $this->assertSame(DeliveryQueue::STATUS_FAILED, (int)$this->getDelivery($id)->status);
-        $reloaded = new Webhook($webhook->getId());
+        $reloaded = $this->container->make(Webhook::class, ['args' => $webhook->getId()]);
         $this->assertTrue($reloaded->isActive());
         $this->assertSame('https://example.org/new-hook', $reloaded->getUrl());
         $this->expectLogEntry(
@@ -491,12 +491,12 @@ class Dispatcher extends GaletteTestCase
     {
         [$webhook, $id] = $this->queue();
         $this->mock->append(function () use ($webhook): Response {
-            (new Webhook($webhook->getId()))->setUrl('https://example.com/Hook')->save();
+            $this->container->make(Webhook::class, ['args' => $webhook->getId()])->setUrl('https://example.com/Hook')->save();
             return new Response(410);
         });
 
         $this->assertSame(1, $this->getDispatcher()->process()->getFailed());
-        $reloaded = new Webhook($webhook->getId());
+        $reloaded = $this->container->make(Webhook::class, ['args' => $webhook->getId()]);
         $this->assertTrue($reloaded->isActive());
         $this->assertSame('https://example.com/Hook', $reloaded->getUrl());
         $this->expectLogEntry(

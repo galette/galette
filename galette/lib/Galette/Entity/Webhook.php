@@ -12,6 +12,7 @@ namespace Galette\Entity;
 
 use ArrayObject;
 use Galette\Core\Authentication;
+use Galette\Core\Db;
 use Galette\Core\Logs;
 use Galette\Entity\Attributes\Column;
 use Galette\Webhooks\Signer;
@@ -62,10 +63,12 @@ class Webhook extends AbstractEntity
     /**
      * Main constructor
      *
+     * @param Db                                       $zdb  Database instance
      * @param int|ArrayObject<string, int|string>|null $args Identifier to load, or database row
      */
-    public function __construct(int|ArrayObject|null $args = null)
+    public function __construct(Db $zdb, int|ArrayObject|null $args = null)
     {
+        $this->zdb = $zdb;
         if (is_int($args)) {
             $this->load($args);
         } elseif ($args instanceof ArrayObject) {
