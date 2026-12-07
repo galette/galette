@@ -679,7 +679,7 @@ class PdfController extends AbstractController
             $pdf = new PdfMembersCards($this->preferences);
             $pdf->drawCards($members);
         } else {
-            $contribution = new Contribution($this->zdb, $login);
+            $contribution = $this->factory->make(Contribution::class, ['login' => $login]);
             if (!$contribution->load($id)) {
                 //not possible to load contribution, exit
                 return $this->redirectWithErrors(

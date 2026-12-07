@@ -630,7 +630,7 @@ class DynamicFieldsHandle extends GaletteTestCase
         rename(GALETTE_FILES_PATH . $field->getFileName($contrib->id, 2), $legacy);
         $this->files[] = $legacy;
 
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login, $contrib->id);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class, ['args' => $contrib->id]);
         $this->assertTrue($contrib->remove());
 
         $this->assertFileDoesNotExist($current);
@@ -680,7 +680,7 @@ class DynamicFieldsHandle extends GaletteTestCase
         $this->createContribution();
         $file = $this->storeFile($this->contrib, $field, 1);
 
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login, $this->contrib->id);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class, ['args' => $this->contrib->id]);
         $this->assertTrue($contrib->remove(transaction: false));
         $this->assertFileExists($file);
 
@@ -706,7 +706,7 @@ class DynamicFieldsHandle extends GaletteTestCase
         $this->createContribution();
         $file = $this->storeFile($this->contrib, $field, 1);
 
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login, $this->contrib->id);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class, ['args' => $this->contrib->id]);
         $this->assertTrue($contrib->remove(transaction: false));
 
         //the caller fails after the removal: everything is rolled back

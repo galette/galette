@@ -177,7 +177,7 @@ class Payload extends GaletteTestCase
         $this->assertNull($data['end_date']);
         //amount as it is stored
         $this->assertSame(10.01, $data['amount']);
-        $this->assertSame(10.01, (new \Galette\Entity\Contribution($this->zdb, $this->login, $donation->id))->amount);
+        $this->assertSame(10.01, ($this->container->make(\Galette\Entity\Contribution::class, ['args' => $donation->id]))->amount);
     }
 
     /**

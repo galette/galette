@@ -29,7 +29,7 @@ class HasEvent extends GaletteTestCase
         $this->adh = new \Galette\Entity\Adherent($this->zdb);
 
         //per default, add and edit events are active on contributions
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $this->assertTrue($contrib->areEventsEnabled());
         $this->assertTrue($contrib->hasAddEvent());
         $this->assertTrue($contrib->hasEditEvent());

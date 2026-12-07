@@ -43,7 +43,7 @@ class Contribution extends GaletteTestCase
     {
         parent::setUp();
 
-        $this->contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $this->contrib = $this->container->make(\Galette\Entity\Contribution::class);
 
         $this->adh = new \Galette\Entity\Adherent($this->zdb);
         $this->adh->setDependencies(
@@ -128,10 +128,7 @@ class Contribution extends GaletteTestCase
 
         $this->assertTrue($preferences->store());
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login
-        );
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
 
         //Reset preferences
         $preferences->pref_beg_membership = $this->preferences->getDefaults()['pref_beg_membership'];
@@ -181,10 +178,9 @@ class Contribution extends GaletteTestCase
      */
     public function testEmptyDonation(): void
     {
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => 4] //donation in kind
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => 4]] //donation in kind
         );
         $this->assertNull($contrib->id); //@phpstan-ignore method.impossibleType (class handle that)
         $this->assertEquals(date('Y-m-d'), $contrib->date);
@@ -247,10 +243,9 @@ class Contribution extends GaletteTestCase
 
         $this->assertTrue($preferences->store());
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => 4] //donation in kind
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => 4]] //donation in kind
         );
 
         //Reset preferences
@@ -313,10 +308,9 @@ class Contribution extends GaletteTestCase
         $expected_end->add(new \DateInterval('P1Y'));
         $expected_end->sub(new \DateInterval('P1D'));
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => 1] //annual fee
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => 1]] //annual fee
         );
         $this->assertNull($contrib->id); //@phpstan-ignore method.impossibleType (class handle that)
         $this->assertEquals($now->format('Y-m-d'), $contrib->date);
@@ -383,10 +377,9 @@ class Contribution extends GaletteTestCase
         $expected_end->add(new \DateInterval('P2M'));
         $expected_end->sub(new \DateInterval('P1D'));
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => $contribtype->id] //annual fee
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => $contribtype->id]] //annual fee
         );
         $this->assertNull($contrib->id); //@phpstan-ignore method.impossibleType (class handle that)
         $this->assertEquals($now->format('Y-m-d'), $contrib->date);
@@ -457,10 +450,9 @@ class Contribution extends GaletteTestCase
 
         $this->assertTrue($preferences->store());
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => 1] //annual fee
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => 1]] //annual fee
         );
 
         //Reset preferences
@@ -551,10 +543,9 @@ class Contribution extends GaletteTestCase
 
         $this->assertTrue($preferences->store());
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => 1] //annual fee
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => 1]] //annual fee
         );
 
         //Reset preferences
@@ -712,10 +703,9 @@ class Contribution extends GaletteTestCase
         $this->assertSame(\Galette\Entity\PaymentType::HELLOASSO, $contrib->getPaymentTypeId());
 
         $this->logSuperAdmin();
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => 1]
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => 1]]
         );
         $contrib->payment_type = \Galette\Entity\PaymentType::SCHEDULED;
         $this->assertSame('Payment schedule', $contrib->getPaymentType());
@@ -742,12 +732,11 @@ class Contribution extends GaletteTestCase
         $this->logSuperAdmin();
         $this->getMemberOne();
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            [
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => [
                 'type' => 1 //annual fee
-            ]
+            ]]
         );
 
         //create contribution for member
@@ -772,10 +761,9 @@ class Contribution extends GaletteTestCase
         $this->assertTrue($store);
         $this->assertSame(0.0, $contrib->amount);
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            $contrib->id
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => $contrib->id]
         );
         $this->assertSame(0.0, $contrib->amount);
     }
@@ -834,7 +822,7 @@ class Contribution extends GaletteTestCase
         ];
         $this->createContrib($data);
 
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login, $this->contrib->id);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class, ['args' => $this->contrib->id]);
         $this->assertSame(1280.00, $contrib->amount);
         $this->assertNull($contrib->end_date);
 
@@ -851,7 +839,7 @@ class Contribution extends GaletteTestCase
         ];
         $this->createContrib($data);
 
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login, $this->contrib->id);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class, ['args' => $this->contrib->id]);
         $this->assertSame(0.00, $contrib->amount);
         $this->assertNull($contrib->end_date);
     }
@@ -874,12 +862,11 @@ class Contribution extends GaletteTestCase
         $due_date->sub(new \DateInterval('P1D'));
 
         //instantiate contribution as annual fee
-        $this->contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            [
+        $this->contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => [
                 'type' => 1 //annual fee
-            ]
+            ]]
         );
         $this->assertSame(
             [
@@ -907,7 +894,7 @@ class Contribution extends GaletteTestCase
         $this->createContrib($data, $this->contrib);
 
         $this->assertSame(0.0, $this->contrib->amount);
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login, $this->contrib->id);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class, ['args' => $this->contrib->id]);
         $this->assertSame(0.0, $contrib->amount);
 
         //change amount
@@ -921,7 +908,7 @@ class Contribution extends GaletteTestCase
         $store = $contrib->store();
         $this->assertTrue($store);
 
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login, $this->contrib->id);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class, ['args' => $this->contrib->id]);
         $this->assertSame(42.0, $contrib->amount);
 
         //change amount back to 0
@@ -935,7 +922,7 @@ class Contribution extends GaletteTestCase
         $store = $contrib->store();
         $this->assertTrue($store);
 
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login, $this->contrib->id);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class, ['args' => $this->contrib->id]);
         $this->assertSame(0.0, $contrib->amount);
     }
 
@@ -947,10 +934,9 @@ class Contribution extends GaletteTestCase
     {
         global $preferences;
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => 1] //annual fee
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => 1]] //annual fee
         );
 
         // First, check for 12 months renewal
@@ -967,10 +953,9 @@ class Contribution extends GaletteTestCase
             $due_date->add(new \DateInterval('P1Y'));
         }
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => 1] // annual fee
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => 1]] // annual fee
         );
         $this->assertSame($due_date->format('Y-m-d'), $contrib->end_date);
 
@@ -983,10 +968,9 @@ class Contribution extends GaletteTestCase
         $due_date->add(new \DateInterval('P1Y'));
         $due_date->sub(new \DateInterval('P1D'));
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => 1] // annual fee
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => 1]] // annual fee
         );
         $this->assertSame($due_date->format('Y-m-d'), $contrib->end_date);
 
@@ -1000,10 +984,9 @@ class Contribution extends GaletteTestCase
             extension: 2
         ));
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => $contribtype->id] // "monthly" fee
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => $contribtype->id]] // "monthly" fee
         );
         $this->assertSame($due_date->format('Y-m-d'), $contrib->end_date);
 
@@ -1019,10 +1002,9 @@ class Contribution extends GaletteTestCase
 
         $this->expectException('RuntimeException');
         $this->expectExceptionMessage('Unable to define end date; none of pref_beg_membership nor pref_membership_ext are defined!');
-        new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => 1] //annual fee
+        $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => 1]] //annual fee
         );
     }
 
@@ -1040,10 +1022,9 @@ class Contribution extends GaletteTestCase
             extension: 2
         ));
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => $contribtype->id] //monthly fee
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => $contribtype->id]] //monthly fee
         );
 
         $due_date = new DateTime();
@@ -1084,7 +1065,7 @@ class Contribution extends GaletteTestCase
         $this->assertTrue($store);
 
         //create first contribution for member
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
 
         $now = new DateTime();
         $due_date = clone $now;
@@ -1114,7 +1095,7 @@ class Contribution extends GaletteTestCase
         //load member from db
         $adh = new \Galette\Entity\Adherent($this->zdb, $adh->id);
 
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $begin_date = clone $due_date;
         $begin_date->add(new \DateInterval('P1D'));
         $begin_date->sub(new \DateInterval('P3M'));
@@ -1198,7 +1179,7 @@ class Contribution extends GaletteTestCase
         $this->createContribution();
 
         $id = $this->contrib->id;
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class, ['login' => $this->login]);
 
         $this->assertTrue($contrib->load((int)$id));
         $this->checkContribExpected($contrib);
@@ -1225,7 +1206,7 @@ class Contribution extends GaletteTestCase
         $this->assertSame(
             1,
             $this->countQueries(
-                fn() => new \Galette\Entity\Contribution($this->zdb, $this->login, $id),
+                fn() => $this->container->make(\Galette\Entity\Contribution::class, ['args' => $id]),
                 $field_types
             )
         );
@@ -1237,7 +1218,7 @@ class Contribution extends GaletteTestCase
         $this->assertSame(
             1,
             $this->countQueries(
-                fn() => new \Galette\Entity\Contribution($this->zdb, $this->login, $row),
+                fn() => $this->container->make(\Galette\Entity\Contribution::class, ['args' => $row]),
                 $field_types
             )
         );
@@ -1455,11 +1436,11 @@ class Contribution extends GaletteTestCase
         ];
         $this->createContrib($data);
 
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login, $this->contrib->id);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class, ['args' => $this->contrib->id]);
         $this->assertSame(100.00, $contrib->amount);
         $this->assertSame($end_date->format('Y-m-d'), $contrib->end_date);
 
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login, ['type' => 1, 'adh' => $this->adh->id]);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class, ['args' => ['type' => 1, 'adh' => $this->adh->id]]);
         $this->assertSame($ny_begin_date->format('Y-m-d'), $contrib->begin_date);
     }
 
@@ -1485,7 +1466,7 @@ class Contribution extends GaletteTestCase
         $due_date->add(new \DateInterval('P1Y'));
         $end_date = clone $due_date;
 
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $insert = $this->zdb->insert(\Galette\Entity\Contribution::TABLE);
         $insert->values(
             [
@@ -1511,13 +1492,13 @@ class Contribution extends GaletteTestCase
         );
         $this->zdb->execute($update);
 
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login, $contribution_id);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class, ['args' => $contribution_id]);
         $this->assertSame(100.00, $contrib->amount);
         $this->assertSame($end_date->format('Y-m-d'), $contrib->end_date);
 
         //next contribution starts the day after due date: tomorrow when member
         //is still up to date today, today when membership ended yesterday
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login, ['type' => 1, 'adh' => $this->adh->id, 'payment_type' => 1]);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class, ['args' => ['type' => 1, 'adh' => $this->adh->id, 'payment_type' => 1]]);
         $ny_begin_date = clone $due_date;
         $ny_begin_date->add(new \DateInterval('P1D'));
         $this->assertSame($ny_begin_date->format('Y-m-d'), $contrib->begin_date);
@@ -1579,7 +1560,7 @@ class Contribution extends GaletteTestCase
         $preferences->pref_membership_ext = '';
 
         //existing contribution covering the current period
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $insert = $this->zdb->insert(\Galette\Entity\Contribution::TABLE);
         $insert->values(
             [
@@ -1602,10 +1583,9 @@ class Contribution extends GaletteTestCase
         $ny_end_date->add(new \DateInterval('P1Y'));
         $ny_end_date->sub(new \DateInterval('P1D'));
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => 1, 'adh' => $this->adh->id]
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => 1, 'adh' => $this->adh->id]]
         );
 
         //reset preferences before asserting, so a failure does not leak
@@ -1654,10 +1634,9 @@ class Contribution extends GaletteTestCase
         $new_begin_date = clone $beg_membership;
         $new_begin_date->sub(new \DateInterval('P1Y'));
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => 1, 'adh' => $this->adh->id]
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => 1, 'adh' => $this->adh->id]]
         );
         $this->assertSame($new_begin_date->format('Y-m-d'), $contrib->begin_date);
         $this->assertSame($end_date->format('Y-m-d'), $contrib->end_date);
@@ -1668,7 +1647,7 @@ class Contribution extends GaletteTestCase
         $begin_date = clone $beg_membership;
         $begin_date->sub(new \DateInterval('P1Y'));
 
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $insert = $this->zdb->insert(\Galette\Entity\Contribution::TABLE);
         $insert->values(
             [
@@ -1685,10 +1664,9 @@ class Contribution extends GaletteTestCase
         $add = $this->zdb->execute($insert);
         $this->assertSame(1, $add->count());
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => 1, 'adh' => $this->adh->id]
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => 1, 'adh' => $this->adh->id]]
         );
 
         //reset preferences before asserting, so a failure does not leak
@@ -1771,7 +1749,7 @@ class Contribution extends GaletteTestCase
         $preferences->pref_membership_ext = '';
 
         //existing contribution covering the current period, ending today
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $insert = $this->zdb->insert(\Galette\Entity\Contribution::TABLE);
         $insert->values(
             [
@@ -1793,10 +1771,9 @@ class Contribution extends GaletteTestCase
         $ny_end_date->add(new \DateInterval('P1Y'));
         $ny_end_date->sub(new \DateInterval('P1D'));
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => 1, 'adh' => $this->adh->id]
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => 1, 'adh' => $this->adh->id]]
         );
 
         //reset preferences before asserting, so a failure does not leak
@@ -1838,7 +1815,7 @@ class Contribution extends GaletteTestCase
         $begin_date->sub(new \DateInterval('P6M'));
 
         //existing contribution ending today
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $insert = $this->zdb->insert(\Galette\Entity\Contribution::TABLE);
         $insert->values(
             [
@@ -1860,10 +1837,9 @@ class Contribution extends GaletteTestCase
         $ny_end_date->add(new \DateInterval('P12M'));
         $ny_end_date->sub(new \DateInterval('P1D'));
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => 1, 'adh' => $this->adh->id, 'payment_type' => 1]
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => 1, 'adh' => $this->adh->id, 'payment_type' => 1]]
         );
 
         $this->assertSame(
@@ -1897,10 +1873,9 @@ class Contribution extends GaletteTestCase
         $contrib_data['duree_mois_cotis'] = 6;
         $contrib_data['date_fin_cotis'] = $due_date->format('Y-m-d');
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => 1] //annual fee
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => 1]] //annual fee
         );
         $check = $contrib->check($contrib_data, [], []);
         $this->assertTrue($check);
@@ -1914,10 +1889,9 @@ class Contribution extends GaletteTestCase
 
         $this->assertTrue($preferences->store());
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => 1] //annual fee
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => 1]] //annual fee
         );
         $check = $contrib->check($contrib_data, [], []);
 
@@ -1951,10 +1925,9 @@ class Contribution extends GaletteTestCase
         $contrib_data['duree_mois_cotis'] = 6;
         $contrib_data['date_fin_cotis'] = $due_date->format('Y-m-d');
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            ['type' => 1] //annual fee
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => 1]] //annual fee
         );
 
         //user not logged-in, check fails.
@@ -1995,14 +1968,14 @@ class Contribution extends GaletteTestCase
             $group = $this->logGroupManager();
             $this->assertTrue($group->setMembers([$member_two]));
 
-            $contribution = new \Galette\Entity\Contribution($this->zdb, $this->login);
+            $contribution = $this->container->make(\Galette\Entity\Contribution::class);
             $this->assertTrue($contribution->load($contrib_id));
             $this->assertTrue($contribution->canEdit($this->login));
             $data['montant_cotis'] = 93;
             $this->assertTrue($contribution->check($data, $contribution->getRequired(), []));
 
             //a new contribution still requires create permission
-            $contribution = new \Galette\Entity\Contribution($this->zdb, $this->login, ['type' => 1]);
+            $contribution = $this->container->make(\Galette\Entity\Contribution::class, ['args' => ['type' => 1]]);
             $check = $contribution->check($data, $contribution->getRequired(), []);
             $this->assertIsArray($check);
             $this->assertContains('- Please select a member from a group you manage.', $check);
@@ -2046,7 +2019,7 @@ class Contribution extends GaletteTestCase
             $group = $this->logGroupManager();
             $this->assertTrue($group->setMembers([$member_two]));
 
-            $contribution = new \Galette\Entity\Contribution($this->zdb, $this->login, ['type' => 1]);
+            $contribution = $this->container->make(\Galette\Entity\Contribution::class, ['args' => ['type' => 1]]);
             $check = $contribution->check($data, $contribution->getRequired(), []);
             $this->assertIsArray($check);
             $this->assertContains('- You are not allowed to attach a contribution to this transaction!', $check);
@@ -2057,7 +2030,7 @@ class Contribution extends GaletteTestCase
             $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been threw attempting to edit/store a contribution');
 
             $this->grantToRole(\Galette\Access\Roles::MANAGER, 'transaction:attach');
-            $contribution = new \Galette\Entity\Contribution($this->zdb, $this->login, ['type' => 1]);
+            $contribution = $this->container->make(\Galette\Entity\Contribution::class, ['args' => ['type' => 1]]);
             $this->assertTrue($contribution->check($data, $contribution->getRequired(), []));
         } finally {
             $this->login->logOut();

@@ -384,7 +384,7 @@ class ContribListenerTest extends GaletteTestCase
         $this->preferences->pref_mail_method = GaletteMail::METHOD_DISABLED;
         $this->preferences->pref_bool_mailadh = false;
 
-        $contrib = new Contribution($this->zdb, $this->login, ['type' => 1]);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class, ['args' => ['type' => 1]]);
         $contrib->setSendmail();
         $this->createContrib($this->getContribData(), $contrib);
         $this->login->logout();

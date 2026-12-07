@@ -18,8 +18,10 @@ use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Predicate\Expression as PredicateExpression;
 use Galette\Core\Db;
 use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
 use Galette\Core\History;
 use Galette\Entity\Contribution;
+use Galette\Access\AccessControl;
 use Galette\Access\MembersScope;
 use Galette\Features\AccessControlled;
 use Galette\Entity\Adherent;
@@ -52,13 +54,17 @@ class Contributions
     /**
      * Default constructor
      *
-     * @param Db                 $zdb     Database
-     * @param Login              $login   Login
-     * @param ?ContributionsList $filters Filtering
+     * @param Db                 $zdb           Database
+     * @param Login              $login         Login
+     * @param AccessControl      $accessControl Access control
+     * @param ObjectFactory      $factory       Objects factory
+     * @param ?ContributionsList $filters       Filtering
      */
     public function __construct(
         private readonly Db $zdb,
         private readonly Login $login,
+        private readonly AccessControl $accessControl,
+        private readonly ObjectFactory $factory,
         private readonly ?ContributionsList $filters = new ContributionsList()
     ) {
     }
@@ -134,7 +140,10 @@ class Contributions
             $results = $this->zdb->execute($select);
             if ($as_contrib) {
                 foreach ($results as $row) {
-                    $contributions[] = new Contribution($this->zdb, $this->login, $row);
+                    $contributions[] = $this->factory->make(
+                        Contribution::class,
+                        ['login' => $this->login, 'args' => $row]
+                    );
                 }
                 $this->setListData($contributions);
             } else {
@@ -497,7 +506,10 @@ class Contributions
             $select->where->in(self::PK, $list);
             $contributions = $this->zdb->execute($select);
             foreach ($contributions as $contribution) {
-                $c = new Contribution($this->zdb, $this->login, $contribution);
+                $c = $this->factory->make(
+                    Contribution::class,
+                    ['login' => $this->login, 'args' => $contribution]
+                );
                 $res = $c->remove(transaction: false);
                 if ($res === false) {
                     throw new \Exception();
@@ -521,5 +533,13 @@ class Contributions
             Logs::exception($e, 'An error occurred trying to remove contributions', Analog::ERROR);
             throw $e;
         }
+    }
+
+    /**
+     * Get access control service
+     */
+    protected function getAccessControl(): AccessControl
+    {
+        return $this->accessControl;
     }
 }

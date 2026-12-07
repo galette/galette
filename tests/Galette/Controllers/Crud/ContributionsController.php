@@ -546,13 +546,12 @@ class ContributionsController extends GaletteRoutingTestCase
         $cdata['id_type_cotis'] = 5; //donation
         $cdata['id_adh'] = $member_three->id; //member not part of "Group 1"
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            [
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => [
                 'type' => $cdata['id_type_cotis'], //donation
                 'adh' => $cdata['id_adh'],  //member not part of "Group 1"
-            ]
+            ]]
         );
         $check = $contrib->check($cdata, $contrib->getRequired(), []);
         $this->assertSame(
@@ -1681,7 +1680,7 @@ class ContributionsController extends GaletteRoutingTestCase
         $bool_field = 'info_field_' . $df->getId() . '_1';
 
         $this->logSuperAdmin();
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $this->assertTrue($contrib->load($contrib_one->id));
         $this->assertTrue($contrib->check([$bool_field => '1'], [], []));
         $this->assertTrue($contrib->store());
@@ -1731,7 +1730,7 @@ class ContributionsController extends GaletteRoutingTestCase
         $this->expectFlashData(['success_detected' => ['2 contributions have been changed successfully!']]);
 
         foreach ([$contrib_one, $contrib_two] as $orig) {
-            $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+            $contrib = $this->container->make(\Galette\Entity\Contribution::class);
             $this->assertTrue($contrib->load($orig->id));
             $this->assertSame(\Galette\Entity\PaymentType::CASH, $contrib->payment_type);
             $this->assertSame('2020-01-15', $contrib->raw_date->format('Y-m-d'));
@@ -1743,7 +1742,7 @@ class ContributionsController extends GaletteRoutingTestCase
         }
 
         //not posted boolean dynamic field is left untouched
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $this->assertTrue($contrib->load($contrib_one->id));
         $values = $contrib->getDynamicFields()->getValues($df->getId());
         $this->assertSame('1', (string)$values[0]['field_val']);
@@ -1757,13 +1756,13 @@ class ContributionsController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($request);
         $this->assertSame(301, $test_response->getStatusCode());
         $this->expectFlashData(['success_detected' => ['2 contributions have been changed successfully!']]);
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $this->assertTrue($contrib->load($contrib_one->id));
         $values = $contrib->getDynamicFields()->getValues($df->getId());
         $this->assertSame('0', (string)$values[0]['field_val']);
 
         //payment type cannot be changed on a contribution with a scheduled payment
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $this->assertTrue($contrib->load($contrib_two->id));
         $contrib->payment_type = \Galette\Entity\PaymentType::SCHEDULED;
         $this->assertTrue($contrib->store());
@@ -1793,7 +1792,7 @@ class ContributionsController extends GaletteRoutingTestCase
                 )
             ]
         ]);
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $this->assertTrue($contrib->load($contrib_two->id));
         $this->assertSame(\Galette\Entity\PaymentType::SCHEDULED, $contrib->payment_type);
         $this->assertTrue($contrib->load($contrib_one->id));
