@@ -47,7 +47,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-11-16 07:05+0100\n"
+"POT-Creation-Date: 2026-12-06 23:29+0100\n"
 "PO-Revision-Date: 2026-12-05 19:51+0000\n"
 "Last-Translator: TwentyE <twentye@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/galette/galette/"
@@ -97,6 +97,9 @@ msgstr "Plugins"
 
 msgid "Roles"
 msgstr "Rollen"
+
+msgid "Webhooks"
+msgstr ""
 
 msgid "Create members"
 msgstr "Mitgliedskonten erstellen"
@@ -233,6 +236,11 @@ msgstr ""
 msgid "Manage plugins"
 msgstr ""
 
+#, fuzzy
+#| msgid "Manage members"
+msgid "Manage webhooks"
+msgstr "Mitglieder verwalten"
+
 msgid "Manage roles and their permissions"
 msgstr ""
 
@@ -271,6 +279,17 @@ msgstr ""
 #. TRANS: %1$s is the member name
 #, php-format
 msgid "Two-factor authentication reset for %1$s"
+msgstr "Zwei-Faktor-Authentifizierung für %1$s zurückgesetzt"
+
+#, fuzzy
+#| msgid "Authentication failed"
+msgid "Two-factor authentication resumed"
+msgstr "Anmeldung fehlgeschlagen"
+
+#. TRANS: %1$s is a date and time
+#, fuzzy, php-format
+#| msgid "Two-factor authentication reset for %1$s"
+msgid "Two-factor authentication suspended until %1$s"
 msgstr "Zwei-Faktor-Authentifizierung für %1$s zurückgesetzt"
 
 #, fuzzy
@@ -340,7 +359,8 @@ msgstr "Präferenz '%1$s' wurde zurückgesetzt."
 
 #, php-format
 msgid "Set by the %s constant in behavior.inc.php, which takes precedence."
-msgstr "Gesetzt durch die Konstante %s in behavior.inc.php, welche Vorrang hat."
+msgstr ""
+"Gesetzt durch die Konstante %s in behavior.inc.php, welche Vorrang hat."
 
 msgid "An error occurred :("
 msgstr "Ein Fehler ist aufgetreten :("
@@ -358,6 +378,29 @@ msgid "Feature turned off: %1$s."
 msgid_plural "Features turned off: %1$s."
 msgstr[0] "Funktion ausgeschaltet: %1$s."
 msgstr[1] "Funktionen ausgeschaltet: %1$s."
+
+#, fuzzy
+#| msgid "Search has been saved."
+msgid "OPcache has been reset."
+msgstr "Die Suche wurde gespeichert."
+
+msgid "OPcache could not be reset."
+msgstr ""
+
+#, fuzzy
+#| msgid "Unknown"
+msgid "Unknown cache."
+msgstr "Unbekannt"
+
+#, fuzzy
+#| msgid "Search has been saved."
+msgid "Cache has been cleared."
+msgstr "Die Suche wurde gespeichert."
+
+#, fuzzy
+#| msgid "Previous version selection"
+msgid "Previous versions caches have been deleted."
+msgstr "Vorherige Version ausgewählt"
 
 msgid "- ERROR -"
 msgstr "- FEHLER -"
@@ -780,6 +823,12 @@ msgstr "Bitte geben Sie einen Betreff für die Nachricht ein."
 msgid "Please enter a message."
 msgstr "Bitte geben Sie eine Nachricht ein."
 
+msgid ""
+"Application runs under demo mode. This functionnality is not enabled, sorry."
+msgstr ""
+"Anwendung läuft im Präsentationsmodus. Diese Funktion ist leider nicht "
+"verfügbar."
+
 msgid "The mailing could not be queued, nothing has been sent."
 msgstr ""
 
@@ -1194,6 +1243,77 @@ msgstr "Beitrag wurde erfolgreich aus der aktuellen Transaktion entfernt"
 msgid "Unable to detach contribution from transaction"
 msgstr "Der Beitrag konnte nicht von der Transaktion getrennt werden"
 
+msgid "New webhook"
+msgstr ""
+
+msgid "Your access level does not allow to create webhooks."
+msgstr ""
+
+#. TRANS: %1$s is the webhook name
+#, fuzzy, php-format
+#| msgid "Edit field %1$s"
+msgid "Edit webhook %1$s"
+msgstr "Das Feld %1$s bearbeiten"
+
+msgid "A new secret has been generated, update it on the receiver side."
+msgstr ""
+
+#, fuzzy
+#| msgid "An error occurred displaying preview :("
+msgid "An error occurred generating a new secret."
+msgstr "Beim Anzeigen der Vorschau ist ein Fehler aufgetreten :("
+
+#. TRANS: %1$s is the webhook name
+#, php-format
+msgid "Deliveries of webhook %1$s"
+msgstr ""
+
+msgid "This delivery is being sent already."
+msgstr ""
+
+#. TRANS: %1$d is the HTTP status code
+#, php-format
+msgid "Delivery succeeded, the receiver answered %1$d."
+msgstr ""
+
+#. TRANS: %1$s is the error message
+#, fuzzy, php-format
+#| msgid "Edit field %1$s"
+msgid "Delivery failed: %1$s"
+msgstr "Das Feld %1$s bearbeiten"
+
+msgid "This webhook does not use https: data will be sent unencrypted."
+msgstr ""
+
+#. TRANS: %1$s is the webhook name
+#, fuzzy, php-format
+#| msgid "Preference '%1$s' has been stored."
+msgid "Webhook %1$s has been stored."
+msgstr "Präferenz %1$s wurde gespeichert."
+
+msgid "A webhook access level cannot be higher than yours."
+msgstr ""
+
+msgid ""
+"URL must target a public address: local and private networks are not allowed."
+msgstr ""
+
+#, fuzzy
+#| msgid "An error occurred storing the field."
+msgid "An error occurred storing the webhook :("
+msgstr "Beim Speichern des Feldes ist ein Fehler aufgetreten."
+
+#, fuzzy
+#| msgid "Title %1$s does not exists!"
+msgid "This webhook does not exist."
+msgstr "Titel %1$s existiert nicht!"
+
+#. TRANS: %1$s is the webhook name
+#, fuzzy, php-format
+#| msgid "Remove member %1$s"
+msgid "Remove webhook %1$s"
+msgstr "Mitglied %1$s entfernen"
+
 msgid "Removal has not been confirmed!"
 msgstr "Das Entfernen wurde (noch) nicht bestätigt!"
 
@@ -1316,6 +1436,11 @@ msgid ""
 "it back on from the advanced configuration as soon as the cause is fixed."
 msgstr ""
 
+msgid ""
+"Script protection is turned off: a script injected in a page would run. Only "
+"the super administrator can turn it back on."
+msgstr ""
+
 msgid "Settings"
 msgstr "Einstellungen"
 
@@ -1410,6 +1535,13 @@ msgstr "Beim Speichern der Listenkonfiguration ist ein Fehler aufgetreten :("
 
 msgid "No reminder to send for now."
 msgstr "Es wurde keine Erinnerung geschickt."
+
+#, fuzzy
+#| msgid "Email sent is disabled in the preferences. Ask galette admin"
+msgid "Emailing has been disabled in the preferences."
+msgstr ""
+"E-Mail ist in den Einstellungen deaktiviert. Kontaktieren Sie einen "
+"Adminstrator"
 
 msgid "Reminder has not been sent:"
 msgstr "Erinnerung wurde nicht gesandt:"
@@ -1604,9 +1736,6 @@ msgstr ""
 msgid "Two-factor authentication has been reset for this member."
 msgstr "Die E-Mail an das Mitglied wurde gesendet."
 
-msgid "Two-factor authentication is not enabled on this instance."
-msgstr ""
-
 msgid "Two-factor authentication is not enabled."
 msgstr ""
 
@@ -1660,6 +1789,16 @@ msgstr "Ja"
 msgid "No"
 msgstr "Nein"
 
+#. TRANS: parameter is a path on the server
+#, php-format
+msgid "Unable to remove %1$s, check the files permissions."
+msgstr ""
+
+#. TRANS: parameter is a path on the server
+#, php-format
+msgid "%1$s is not in the cache directory."
+msgstr ""
+
 #, php-format
 msgid "'%s' module"
 msgstr "'%s' Module"
@@ -1676,13 +1815,6 @@ msgstr "Ok"
 #, php-format
 msgid "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
 msgstr "Die Mindestversion für %1$s Engine ist %2$s, %1$s %3$s gefunden!"
-
-#, fuzzy
-#| msgid "Email sent is disabled in the preferences. Ask galette admin"
-msgid "Emailing has been disabled in the preferences."
-msgstr ""
-"E-Mail ist in den Einstellungen deaktiviert. Kontaktieren Sie einen "
-"Adminstrator"
 
 #, fuzzy, php-format
 #| msgid "Emailing method:"
@@ -1866,9 +1998,6 @@ msgstr "Letzte Seite (%1$s)"
 msgid "All"
 msgstr "Alle"
 
-msgid "An SQL error has occurred."
-msgstr "Ein SQL-Fehler ist aufgetreten."
-
 #, fuzzy
 #| msgid "Default"
 msgid "Default data"
@@ -1909,12 +2038,6 @@ msgstr ""
 #, php-format
 msgid "Preference '%1$s' holds a secret and cannot be reset to its default!"
 msgstr ""
-
-msgid ""
-"Application runs under demo mode. This functionnality is not enabled, sorry."
-msgstr ""
-"Anwendung läuft im Präsentationsmodus. Diese Funktion ist leider nicht "
-"verfügbar."
 
 msgid "Y-m-d H:i:s"
 msgstr "d/m/Y H:i:s"
@@ -2061,6 +2184,344 @@ msgstr ""
 msgid ""
 "- Value for '%1$s' must be web addresses such as %2$s separated by spaces!"
 msgstr ""
+
+#. TRANS: parameter is the setting name; pdf and odt must not be translated
+#, php-format
+msgid ""
+"- Value for '%1$s' must be file extensions such as pdf or odt separated by "
+"spaces!"
+msgstr ""
+
+#. TRANS: first parameter is the setting name, second a list of file extensions
+#, php-format
+msgid "- '%1$s' cannot allow %2$s: a web server could run such files."
+msgstr ""
+
+msgid "Member id:"
+msgstr "Mitglieds-ID:"
+
+msgid "Status:"
+msgstr "Status:"
+
+msgid "Name:"
+msgstr "Name:"
+
+msgid "First name:"
+msgstr "Vorname:"
+
+msgid "Company:"
+msgstr "Firma:"
+
+msgid "Nickname:"
+msgstr "Rufname:"
+
+msgid "Title:"
+msgstr "Anrede:"
+
+msgid "Birth date:"
+msgstr "Geburtsdatum:"
+
+msgid "Gender:"
+msgstr "Geschlecht:"
+
+msgid "Address:"
+msgstr "Adresse:"
+
+msgid "Zip Code:"
+msgstr "Postleitzahl:"
+
+msgid "City:"
+msgstr "Stadt:"
+
+msgid "Region:"
+msgstr "Region:"
+
+msgid "Country:"
+msgstr "Land:"
+
+msgid "Phone:"
+msgstr "Telefon:"
+
+msgid "Mobile phone:"
+msgstr "Mobilnummer:"
+
+msgid "E-Mail:"
+msgstr "E-Mail:"
+
+msgid "Other information (admin):"
+msgstr "Andere Informationen (Administrator):"
+
+msgid "Other information:"
+msgstr "Andere Informationen:"
+
+msgid "Profession:"
+msgstr "Beruf:"
+
+msgid "Username:"
+msgstr "Benutzername:"
+
+msgid "Password:"
+msgstr "Passwort:"
+
+msgid "Creation date:"
+msgstr "Erstelldatum:"
+
+msgid "Modification date:"
+msgstr "Änderungsdatum:"
+
+msgid "Account:"
+msgstr "Konto:"
+
+msgid "Galette Admin:"
+msgstr "Galette Administration:"
+
+msgid "Freed of dues:"
+msgstr "Beitragsfrei:"
+
+msgid "Be visible on public pages:"
+msgstr "Auf öffentlichen Seiten sichtbar sein:"
+
+msgid "Due date:"
+msgstr "Fälligkeitsdatum:"
+
+msgid "Language:"
+msgstr "Sprache:"
+
+msgid "Birthplace:"
+msgstr "Geburtsort:"
+
+msgid "Id GNUpg (GPG):"
+msgstr "Id GNUpg (GPG):"
+
+msgid "fingerprint:"
+msgstr "Fingerabdruck:"
+
+msgid "Parent:"
+msgstr "Übergeordnetes Element:"
+
+msgid "Member number:"
+msgstr "Mitgliedsnummer:"
+
+msgid "Picture:"
+msgstr "Bild:"
+
+msgid "Name"
+msgstr "Name"
+
+msgid "State of dues"
+msgstr "Zustand der Gebühren"
+
+msgid "[{ASSO_NAME}] Your identifiers"
+msgstr "[{ASSO_NAME}] Ihre Kennzeichnung"
+
+msgid ""
+"Hello,{NEWLINE}You've just been registered on the members management system "
+"of {ASSO_NAME}.{NEWLINE}It is now possible to follow in real time the state "
+"of your membership and to update your preferences from the web interface."
+"{NEWLINE}Please login at this address to set your new password :{BR}"
+"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
+"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Hallo,{NEWLINE}Sie haben sich soeben in dem Mitgliederverwaltungssystem von "
+"{ASSO_NAME} eingeschrieben.{NEWLINE}Es ist jetzt möglich, den Stand Ihres "
+"Abonnements in Echtzeit zu verfolgen und Ihre Präferenzen über die "
+"Webschnittstelle zu aktualisieren.{NEWLINE}Bitte loggen Sie sich unter "
+"folgender Adresse ein, um ein Passwort zu vergeben:{BR}{CHG_PWD_URI}{NEWLINE}"
+"Benutzername: {LOGIN}{BR}Der obige Link ist gültig bis {LINK_VALIDITY}."
+"{NEWLINE}Bis bald!{NEWLINE}(Diese E-Mail wurde automatisch versendet)"
+
+msgid "New user registration"
+msgstr "Registrierung neuer Benutzer"
+
+msgid ""
+"Hello,{NEWLINE}Someone (probably you) asked to recover your password."
+"{NEWLINE}Please login at this address to set your new password :{BR}"
+"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
+"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Hallo,{NEWLINE}Jemand (wahrscheinlich Sie) will Ihr Passwort "
+"wiederherstellen. {NEWLINE}Bitte loggen Sie sich unter folgender Adresse ein "
+"und setzen Sie Ihr neues Passwort:{BR}{CHG_PWD_URI}{NEWLINE}Benutzername: "
+"{LOGIN}{BR}Der obige Link ist gültig bis {LINK_VALIDITY}.{NEWLINE}Bis bald!"
+"{NEWLINE}(Diese E-Mail wurde automatisch versendet)"
+
+msgid "Lost password email"
+msgstr "E-Mail bei vergessenem Passwort"
+
+msgid "[{ASSO_NAME}] Your contribution"
+msgstr "[{ASSO_NAME}] Ihr Beitrag"
+
+msgid ""
+"Hello,{NEWLINE}Your contribution has successfully been taken into account by "
+"{ASSO_NAME}.{NEWLINE}It is valid until {DEADLINE}.{NEWLINE}You can now login "
+"and browse or modify your personal data using your galette identifiers at "
+"this address:{BR}{LOGIN_URI}.{NEWLINE}{CONTRIB_INFO}{NEWLINE}See you soon!"
+"{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Hallo,{NEWLINE}Ihr Beitrag wurde von {ASSO_NAME} erfolgreich berücksichtigt."
+"{NEWLINE}Es ist gütig bis {DEADLINE}.{NEWLINE}Sie können sich jetzt "
+"einloggen und Ihre persönlichen Daten ansehen oder ändern, indem Sie Ihr "
+"galette Kennung unter folgender Adresse verwenden: {BR}{LOGIN_URI}.{NEWLINE}"
+"{CONTRIB_INFO}{NEWLINE}Bis bald!{NEWLINE}(Diese E-Mail wurde automatisch "
+"versendet)"
+
+msgid "Receipt send for new contribution"
+msgstr "Quittung für neuen Beitrag senden"
+
+msgid "[{ASSO_NAME}] New registration from {NAME_ADH}"
+msgstr "[{ASSO_NAME}] Neue Registrierung von {NAME_ADH}"
+
+msgid ""
+"Hello dear Administrator,{NEWLINE}A new member has been registered with the "
+"following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}* E-"
+"mail: {MAIL_ADH}{NEWLINE}Yours sincerely,{BR}Galette"
+msgstr ""
+"Hallo liebe/r Administrator/in,{NEWLINE}Ein neues Mitglied hat sich "
+"registriert mit den folgenden Informationen:{BR}* Name: {NAME_ADH}{BR}* "
+"Login: {LOGIN}{BR}* E-Mail: {MAIL_ADH}{NEWLINE}Mit freundlichen Grüßen,{BR}"
+"Galette"
+
+msgid "New user registration (sent to admin)"
+msgstr "Registrierung neuer Benutzer (wird an den Admin gesendet)"
+
+msgid "[{ASSO_NAME}] New contribution for {NAME_ADH}"
+msgstr "[{ASSO_NAME}] Neuer Beitrag für {NAME_ADH}"
+
+msgid ""
+"Hello dear Administrator,{NEWLINE}A contribution from {NAME_ADH} has been "
+"registered (new deadline: {DEADLINE}){BR}{CONTRIB_INFO}{NEWLINE}Yours "
+"sincerly,{BR}Galette"
+msgstr ""
+"Hallo liebe/r Administrator/in,{NEWLINE}Ein Beitrag von {NAME_ADH} wurde "
+"erfolgreich registriert (neue Frist: {DEADLINE}){BR}{CONTRIB_INFO}{NEWLINE}"
+"Mit freundlichen Grüßen,{BR}Galette"
+
+msgid "New contribution (sent to admin)"
+msgstr "Neuer Beitrag (wird Administrator gesendet)"
+
+msgid "[{ASSO_NAME}] New self registration from {NAME_ADH}"
+msgstr "[{ASSO_NAME}] Neue Selbstregistrierung von {NAME_ADH}"
+
+msgid ""
+"Hello dear Administrator,{NEWLINE}A new member has self registered on line "
+"with the following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}"
+"* E-mail: {MAIL_ADH}{NEWLINE}Yours sincerly,{BR}Galette"
+msgstr ""
+"Hallo liebe/r Administrator/in,{NEWLINE}Ein neues Mitglied hat sich selbst "
+"online mit den folgenden Informationen registriert:{BR}* Name: {NAME_ADH}{BR}"
+"* Login: {LOGIN}{BR}* E-Mail: {MAIL_ADH}{NEWLINE}Mit freundlichen Grüßen,{BR}"
+"Galette"
+
+msgid "New self registration (sent to admin)"
+msgstr "Neue Selbstregistrierung (wird Administrator gesendet)"
+
+msgid "[{ASSO_NAME}] Your account has been modified"
+msgstr "[{ASSO_NAME}] Ihr Konto wurde geändert"
+
+msgid ""
+"Hello!{NEWLINE}Your account on {ASSO_NAME} (with the login '{LOGIN}') has "
+"been modified by an administrator or a staff member.{NEWLINE}You can log "
+"into {LOGIN_URI} to review modifications and/or change it.{NEWLINE}See you "
+"soon!{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Hallo!{NEWLINE}Ihr Konto bei {ASSO_NAME} (mit der Anmeldung'{LOGIN}') wurde "
+"von einem Administrator oder einem Mitarbeiter geändert.{NEWLINE}Sie können "
+"sich anmelden unter {LOGIN_URI} um die Änderungen zu überprüfen und/oder zu "
+"ändern.{NEWLINE}Bis bald!{NEWLINE}(Diese E-Mail wurde automatisch versendet)"
+
+msgid "Informs user that his account has been modified"
+msgstr "Das Mitglied über die Kontenänderung informieren"
+
+msgid "[{ASSO_NAME}] Your membership is about to expire"
+msgstr "[{ASSO_NAME}] Ihre Mitgliedschaft läuft demnächst aus"
+
+msgid ""
+"Hello,{NEWLINE}Your {ASSO_NAME} membership is about to expire in "
+"{DAYS_REMAINING} days.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Hallo,{NEWLINE}Ihre Mitgliedschaft bei {ASSO_NAME} läuft in {DAYS_REMAINING} "
+"Tagen aus.{NEWLINE}Bis bald!{NEWLINE}(Diese E-Mail wurde automatisch "
+"gesendet)"
+
+msgid "Impending due date"
+msgstr "Bevorstehendes Fälligkeitsdatum"
+
+msgid "[{ASSO_NAME}] Your membership has expired"
+msgstr "[{ASSO_NAME}] Ihre Mitgliedschaft ist abgelaufen"
+
+msgid ""
+"Hello,{NEWLINE}Your {ASSO_NAME} membership has expired for {DAYS_EXPIRED} "
+"days.{NEWLINE}See you soon!{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Hallo,{NEWLINE}Ihre Mitgliedschaft bei {ASSO_NAME} ist vor {DAYS_EXPIRED} "
+"abgelaufen.{NEWLINE}Bis bald!{NEWLINE}(Diese E-Mail wurde automatisch "
+"versendet)"
+
+msgid "Late due date"
+msgstr "Fälligkeitsdatum"
+
+msgid "[{ASSO_NAME}] Your donation"
+msgstr "[{ASSO_NAME}] Ihre Spende"
+
+msgid ""
+"Hello,{NEWLINE}Your donation to {ASSO_NAME} has successfully been stored."
+"{NEWLINE}{CONTRIB_INFO}{NEWLINE}Thank you!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Hallo,{NEWLINE}Ihre Spende an {ASSO_NAME} wurde erfolgreich gespeichert."
+"{NEWLINE}{CONTRIB_INFO}{NEWLINE}Vielen Dank!{NEWLINE}(Diese E-Mail wurde "
+"automatisch versendet)"
+
+msgid "Receipt send for new donations"
+msgstr "Quittung für neue Spenden senden"
+
+msgid "[{ASSO_NAME}] New donation for {NAME_ADH}"
+msgstr "[{ASSO_NAME}] Neue Spende für {NAME_ADH}"
+
+msgid ""
+"Hello dear Administrator,{NEWLINE}A donation from {NAME_ADH} has been "
+"registered{BR}{CONTRIB_INFO}{NEWLINE}Yours sincerly,{BR}Galette"
+msgstr ""
+"Hallo liebe/r Administrator/in,{NEWLINE}Eine Spende von {NAME_ADH} wurde "
+"registiert{BR}{CONTRIB_INFO}{NEWLINE}Mit freundlichen Grüßen,{BR}Galette"
+
+msgid "New donation (sent to admin)"
+msgstr "Neue Spende (wird Administrator gesendet)"
+
+msgid "[{ASSO_NAME}] Account {NAME_ADH} has been modified"
+msgstr "[{ASSO_NAME}] Konto {NAME_ADH} wurde geändert"
+
+msgid ""
+"Hello!{NEWLINE}{NAME_ADH} has modified his/her account.{NEWLINE}See you soon!"
+"{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Hallo!{NEWLINE}{NAME_ADH} hat ihr/sein Konto geändert.{NEWLINE}Bis bald!"
+"{NEWLINE}(Diese E-Mail wurde automatisch versendet)"
+
+msgid "Informs admin a member edit his information"
+msgstr "Informiert Admin ein Mitglied seine Informationen bearbeitet"
+
+msgid "[{ASSO_NAME}] Account {NAME_ADH} is inactive"
+msgstr "[{ASSO_NAME}] Konto {NAME_ADH} ist inaktiv"
+
+msgid ""
+"Hello!{NEWLINE}A password recovery request has been made on your account on "
+"{ASSO_NAME}, but it is currently inactive and therefore cannot be processed."
+"{NEWLINE}Please contact an administrator or a staff member if you think this "
+"is a mistake.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Hallo!{NEWLINE}Ein Antrag auf Passwortzurücksetzung wurde auf Ihrem Konto "
+"auf {ASSO_NAME} eingereicht, aber es ist zur Zeit inaktiv und kann deshalb "
+"nicht bearbeitet werden.{NEWLINE}Bitte kontaktieren Sie den Adminstrator "
+"oder einen Mitarbeiter, falls Sie denken, dass dies ein Fehler sei.{NEWLINE}"
+"Bis bald!{NEWLINE}(Diese E-Mail wurde automatisch versendet)"
+
+msgid "Lost password email (disabled)"
+msgstr "E-Mail bei vergessenem Passwort (deaktiviert)"
 
 msgid "Missing required field name!"
 msgstr "Erforderlicher Feldname fehlt!"
@@ -2408,9 +2869,6 @@ msgstr "%1$s darf nicht leer sein!"
 msgid "Unknown type %1$s!"
 msgstr "Unbekannter Typ %1$s!"
 
-msgid "Name"
-msgstr "Name"
-
 msgid "Title"
 msgstr "Anrede"
 
@@ -2581,6 +3039,30 @@ msgstr "Neue Transaktion konnte nicht hinzugefügt werden."
 msgid "Transaction updated"
 msgstr "Transaktion aktualisiert"
 
+#, fuzzy
+#| msgid "Form is mandatory!"
+msgid "Name is mandatory."
+msgstr "Das Formular ist obligatorisch!"
+
+#. TRANS: %1$d is the maximum number of characters
+#, fuzzy, php-format
+#| msgid "(at least %1$s characters)"
+msgid "Name must not exceed %1$d characters."
+msgstr "(mindestens %1$s Zeichen)"
+
+msgid "URL must be a valid http or https address, without credentials."
+msgstr ""
+
+#, fuzzy
+#| msgid "Select an action"
+msgid "Select at least one event."
+msgstr "Wähle eine Aktion"
+
+#, fuzzy
+#| msgid "Inaccessible"
+msgid "Invalid access level."
+msgstr "Unzugänglich"
+
 msgid "Weak"
 msgstr "Schwach"
 
@@ -2694,6 +3176,13 @@ msgstr ""
 #, php-format
 msgid "Missing required field %1$s"
 msgstr "Benötigtes Feld %1$s fehlt"
+
+#, php-format
+msgid "File extension is not allowed, only %s files are."
+msgstr "- Dateityp ist nicht erlaubt, nur %s Dateien sind erlaubt."
+
+msgid "File does not comply with requirements."
+msgstr "Datei genügt nicht den Anforderungen."
 
 #. TRANS: parameter is the maximum allowed size, units included
 #, php-format
@@ -3012,6 +3501,11 @@ msgstr "Firmen"
 msgid "File %1$s cannot be open!"
 msgstr "Die Datei %1$s kann nicht geöffnet werden!"
 
+msgid ""
+"Import model cannot contain the member identifier, existing members cannot "
+"be updated by an import."
+msgstr ""
+
 #, php-format
 msgid ""
 "Fields count mismatch... There should be %1$s fields and there are %2$s (row "
@@ -3085,10 +3579,6 @@ msgstr ""
 "enthalten."
 
 #, php-format
-msgid "File extension is not allowed, only %s files are."
-msgstr "- Dateityp ist nicht erlaubt, nur %s Dateien sind erlaubt."
-
-#, php-format
 msgid "Image is too small. The minimum image side size allowed is %1$spx"
 msgstr "Das Bild ist zu klein. Die mindest Bildgröße beträgt %1$spx"
 
@@ -3097,9 +3587,6 @@ msgstr "Mime_Typ nicht erlaubt"
 
 msgid "A file with that name already exists!"
 msgstr "Eine Datei mit diesem Namen existiert schon!"
-
-msgid "File does not comply with requirements."
-msgstr "Datei genügt nicht den Anforderungen."
 
 msgid "Unable to write file or temporary file"
 msgstr "Konnte die (temporäre) Datei nicht schreiben"
@@ -3420,6 +3907,9 @@ msgstr "Anwendungsprotokolle anzeigen"
 msgid "Display members positions on maps, and choose the background map"
 msgstr ""
 
+msgid "Notify external services when data changes"
+msgstr ""
+
 msgid "Customize lists fields and order"
 msgstr "Listenfelder und -reihenfolge anpassen"
 
@@ -3585,6 +4075,25 @@ msgstr "Vorgemerkte Zahlungen gelöscht (%1$s)"
 msgid "YYYY-MM-DD"
 msgstr "DD/MM/YYYY"
 
+#. TRANS: %1$s is the picture identifier, %2$s its format
+#, php-format
+msgid "Picture %1$s has an unknown format (%2$s), it has not been restored."
+msgstr ""
+
+#. TRANS: %1$s is the picture file path
+#, fuzzy, php-format
+#| msgid "Unable to create datadir in %1$s!"
+msgid "Unable to write picture %1$s."
+msgstr "Kann kein Datenverzeichnis im Verzeichnis %1$s erstellen!"
+
+#. TRANS: %1$d is a number of files, %2$s a directory
+#, fuzzy, php-format
+#| msgid "An email has been sent to %1$s"
+msgid "%1$d picture has been written to %2$s."
+msgid_plural "%1$d pictures have been written to %2$s."
+msgstr[0] "Eine E-Mail wurde an %1$s geschickt"
+msgstr[1] "Eine E-Mail wurde an %1$s geschickt"
+
 #, php-format
 msgid "Table %1$s has been converted to InnoDB/utf8mb4."
 msgstr ""
@@ -3748,6 +4257,56 @@ msgstr "Monate"
 msgid "years"
 msgstr ""
 
+#, fuzzy
+#| msgid "Member card updated"
+msgid "Member created"
+msgstr "Mitgliedskarte upgedatet"
+
+#, fuzzy
+#| msgid "Member card updated"
+msgid "Member updated"
+msgstr "Mitgliedskarte upgedatet"
+
+#, fuzzy
+#| msgid "Member Picture deleted"
+msgid "Member deleted"
+msgstr "Bild des Mitglieds gelöscht"
+
+#, fuzzy
+#| msgid "No contribution created!"
+msgid "Contribution created"
+msgstr "Kein Beitrag erstellt!"
+
+#, fuzzy
+#| msgid "Contribution updated"
+msgid "Contribution deleted"
+msgstr "Beitrag upgedated"
+
+#, fuzzy
+#| msgid "Transaction related"
+msgid "Transaction created"
+msgstr "Transaktionsbezogen"
+
+#, fuzzy
+#| msgid "Transaction related"
+msgid "Transaction deleted"
+msgstr "Transaktionsbezogen"
+
+#, fuzzy
+#| msgid "Group updated"
+msgid "Group created"
+msgstr "Gruppe upgedated"
+
+#, fuzzy
+#| msgid "Group updated"
+msgid "Group deleted"
+msgstr "Gruppe upgedated"
+
+#, fuzzy
+#| msgid "Test message"
+msgid "Test event"
+msgstr "Testmeldung"
+
 msgid "No host"
 msgstr "Kein Host"
 
@@ -3810,329 +4369,6 @@ msgstr "Datenbankinstallation"
 
 msgid "Documentation"
 msgstr "Dokumentation"
-
-msgid "Member id:"
-msgstr "Mitglieds-ID:"
-
-msgid "Status:"
-msgstr "Status:"
-
-msgid "Name:"
-msgstr "Name:"
-
-msgid "First name:"
-msgstr "Vorname:"
-
-msgid "Company:"
-msgstr "Firma:"
-
-msgid "Nickname:"
-msgstr "Rufname:"
-
-msgid "Title:"
-msgstr "Anrede:"
-
-msgid "Birth date:"
-msgstr "Geburtsdatum:"
-
-msgid "Gender:"
-msgstr "Geschlecht:"
-
-msgid "Address:"
-msgstr "Adresse:"
-
-msgid "Zip Code:"
-msgstr "Postleitzahl:"
-
-msgid "City:"
-msgstr "Stadt:"
-
-msgid "Region:"
-msgstr "Region:"
-
-msgid "Country:"
-msgstr "Land:"
-
-msgid "Phone:"
-msgstr "Telefon:"
-
-msgid "Mobile phone:"
-msgstr "Mobilnummer:"
-
-msgid "E-Mail:"
-msgstr "E-Mail:"
-
-msgid "Other information (admin):"
-msgstr "Andere Informationen (Administrator):"
-
-msgid "Other information:"
-msgstr "Andere Informationen:"
-
-msgid "Profession:"
-msgstr "Beruf:"
-
-msgid "Username:"
-msgstr "Benutzername:"
-
-msgid "Password:"
-msgstr "Passwort:"
-
-msgid "Creation date:"
-msgstr "Erstelldatum:"
-
-msgid "Modification date:"
-msgstr "Änderungsdatum:"
-
-msgid "Account:"
-msgstr "Konto:"
-
-msgid "Galette Admin:"
-msgstr "Galette Administration:"
-
-msgid "Freed of dues:"
-msgstr "Beitragsfrei:"
-
-msgid "Be visible on public pages:"
-msgstr "Auf öffentlichen Seiten sichtbar sein:"
-
-msgid "Due date:"
-msgstr "Fälligkeitsdatum:"
-
-msgid "Language:"
-msgstr "Sprache:"
-
-msgid "Birthplace:"
-msgstr "Geburtsort:"
-
-msgid "Id GNUpg (GPG):"
-msgstr "Id GNUpg (GPG):"
-
-msgid "fingerprint:"
-msgstr "Fingerabdruck:"
-
-msgid "Parent:"
-msgstr "Übergeordnetes Element:"
-
-msgid "Member number:"
-msgstr "Mitgliedsnummer:"
-
-msgid "Picture:"
-msgstr "Bild:"
-
-msgid "State of dues"
-msgstr "Zustand der Gebühren"
-
-msgid "[{ASSO_NAME}] Your identifiers"
-msgstr "[{ASSO_NAME}] Ihre Kennzeichnung"
-
-msgid ""
-"Hello,{NEWLINE}You've just been registered on the members management system "
-"of {ASSO_NAME}.{NEWLINE}It is now possible to follow in real time the state "
-"of your membership and to update your preferences from the web interface."
-"{NEWLINE}Please login at this address to set your new password :{BR}"
-"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
-"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Hallo,{NEWLINE}Sie haben sich soeben in dem Mitgliederverwaltungssystem von "
-"{ASSO_NAME} eingeschrieben.{NEWLINE}Es ist jetzt möglich, den Stand Ihres "
-"Abonnements in Echtzeit zu verfolgen und Ihre Präferenzen über die "
-"Webschnittstelle zu aktualisieren.{NEWLINE}Bitte loggen Sie sich unter "
-"folgender Adresse ein, um ein Passwort zu vergeben:{BR}{CHG_PWD_URI}{NEWLINE}"
-"Benutzername: {LOGIN}{BR}Der obige Link ist gültig bis {LINK_VALIDITY}."
-"{NEWLINE}Bis bald!{NEWLINE}(Diese E-Mail wurde automatisch versendet)"
-
-msgid "New user registration"
-msgstr "Registrierung neuer Benutzer"
-
-msgid ""
-"Hello,{NEWLINE}Someone (probably you) asked to recover your password."
-"{NEWLINE}Please login at this address to set your new password :{BR}"
-"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
-"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Hallo,{NEWLINE}Jemand (wahrscheinlich Sie) will Ihr Passwort "
-"wiederherstellen. {NEWLINE}Bitte loggen Sie sich unter folgender Adresse ein "
-"und setzen Sie Ihr neues Passwort:{BR}{CHG_PWD_URI}{NEWLINE}Benutzername: "
-"{LOGIN}{BR}Der obige Link ist gültig bis {LINK_VALIDITY}.{NEWLINE}Bis bald!"
-"{NEWLINE}(Diese E-Mail wurde automatisch versendet)"
-
-msgid "Lost password email"
-msgstr "E-Mail bei vergessenem Passwort"
-
-msgid "[{ASSO_NAME}] Your contribution"
-msgstr "[{ASSO_NAME}] Ihr Beitrag"
-
-msgid ""
-"Hello,{NEWLINE}Your contribution has successfully been taken into account by "
-"{ASSO_NAME}.{NEWLINE}It is valid until {DEADLINE}.{NEWLINE}You can now login "
-"and browse or modify your personal data using your galette identifiers at "
-"this address:{BR}{LOGIN_URI}.{NEWLINE}{CONTRIB_INFO}{NEWLINE}See you soon!"
-"{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"Hallo,{NEWLINE}Ihr Beitrag wurde von {ASSO_NAME} erfolgreich berücksichtigt."
-"{NEWLINE}Es ist gütig bis {DEADLINE}.{NEWLINE}Sie können sich jetzt "
-"einloggen und Ihre persönlichen Daten ansehen oder ändern, indem Sie Ihr "
-"galette Kennung unter folgender Adresse verwenden: {BR}{LOGIN_URI}.{NEWLINE}"
-"{CONTRIB_INFO}{NEWLINE}Bis bald!{NEWLINE}(Diese E-Mail wurde automatisch "
-"versendet)"
-
-msgid "Receipt send for new contribution"
-msgstr "Quittung für neuen Beitrag senden"
-
-msgid "[{ASSO_NAME}] New registration from {NAME_ADH}"
-msgstr "[{ASSO_NAME}] Neue Registrierung von {NAME_ADH}"
-
-msgid ""
-"Hello dear Administrator,{NEWLINE}A new member has been registered with the "
-"following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}* E-"
-"mail: {MAIL_ADH}{NEWLINE}Yours sincerely,{BR}Galette"
-msgstr ""
-"Hallo liebe/r Administrator/in,{NEWLINE}Ein neues Mitglied hat sich "
-"registriert mit den folgenden Informationen:{BR}* Name: {NAME_ADH}{BR}* "
-"Login: {LOGIN}{BR}* E-Mail: {MAIL_ADH}{NEWLINE}Mit freundlichen Grüßen,{BR}"
-"Galette"
-
-msgid "New user registration (sent to admin)"
-msgstr "Registrierung neuer Benutzer (wird an den Admin gesendet)"
-
-msgid "[{ASSO_NAME}] New contribution for {NAME_ADH}"
-msgstr "[{ASSO_NAME}] Neuer Beitrag für {NAME_ADH}"
-
-msgid ""
-"Hello dear Administrator,{NEWLINE}A contribution from {NAME_ADH} has been "
-"registered (new deadline: {DEADLINE}){BR}{CONTRIB_INFO}{NEWLINE}Yours "
-"sincerly,{BR}Galette"
-msgstr ""
-"Hallo liebe/r Administrator/in,{NEWLINE}Ein Beitrag von {NAME_ADH} wurde "
-"erfolgreich registriert (neue Frist: {DEADLINE}){BR}{CONTRIB_INFO}{NEWLINE}"
-"Mit freundlichen Grüßen,{BR}Galette"
-
-msgid "New contribution (sent to admin)"
-msgstr "Neuer Beitrag (wird Administrator gesendet)"
-
-msgid "[{ASSO_NAME}] New self registration from {NAME_ADH}"
-msgstr "[{ASSO_NAME}] Neue Selbstregistrierung von {NAME_ADH}"
-
-msgid ""
-"Hello dear Administrator,{NEWLINE}A new member has self registered on line "
-"with the following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}"
-"* E-mail: {MAIL_ADH}{NEWLINE}Yours sincerly,{BR}Galette"
-msgstr ""
-"Hallo liebe/r Administrator/in,{NEWLINE}Ein neues Mitglied hat sich selbst "
-"online mit den folgenden Informationen registriert:{BR}* Name: {NAME_ADH}{BR}"
-"* Login: {LOGIN}{BR}* E-Mail: {MAIL_ADH}{NEWLINE}Mit freundlichen Grüßen,{BR}"
-"Galette"
-
-msgid "New self registration (sent to admin)"
-msgstr "Neue Selbstregistrierung (wird Administrator gesendet)"
-
-msgid "[{ASSO_NAME}] Your account has been modified"
-msgstr "[{ASSO_NAME}] Ihr Konto wurde geändert"
-
-msgid ""
-"Hello!{NEWLINE}Your account on {ASSO_NAME} (with the login '{LOGIN}') has "
-"been modified by an administrator or a staff member.{NEWLINE}You can log "
-"into {LOGIN_URI} to review modifications and/or change it.{NEWLINE}See you "
-"soon!{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"Hallo!{NEWLINE}Ihr Konto bei {ASSO_NAME} (mit der Anmeldung'{LOGIN}') wurde "
-"von einem Administrator oder einem Mitarbeiter geändert.{NEWLINE}Sie können "
-"sich anmelden unter {LOGIN_URI} um die Änderungen zu überprüfen und/oder zu "
-"ändern.{NEWLINE}Bis bald!{NEWLINE}(Diese E-Mail wurde automatisch versendet)"
-
-msgid "Informs user that his account has been modified"
-msgstr "Das Mitglied über die Kontenänderung informieren"
-
-msgid "[{ASSO_NAME}] Your membership is about to expire"
-msgstr "[{ASSO_NAME}] Ihre Mitgliedschaft läuft demnächst aus"
-
-msgid ""
-"Hello,{NEWLINE}Your {ASSO_NAME} membership is about to expire in "
-"{DAYS_REMAINING} days.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Hallo,{NEWLINE}Ihre Mitgliedschaft bei {ASSO_NAME} läuft in {DAYS_REMAINING} "
-"Tagen aus.{NEWLINE}Bis bald!{NEWLINE}(Diese E-Mail wurde automatisch "
-"gesendet)"
-
-msgid "Impending due date"
-msgstr "Bevorstehendes Fälligkeitsdatum"
-
-msgid "[{ASSO_NAME}] Your membership has expired"
-msgstr "[{ASSO_NAME}] Ihre Mitgliedschaft ist abgelaufen"
-
-msgid ""
-"Hello,{NEWLINE}Your {ASSO_NAME} membership has expired for {DAYS_EXPIRED} "
-"days.{NEWLINE}See you soon!{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"Hallo,{NEWLINE}Ihre Mitgliedschaft bei {ASSO_NAME} ist vor {DAYS_EXPIRED} "
-"abgelaufen.{NEWLINE}Bis bald!{NEWLINE}(Diese E-Mail wurde automatisch "
-"versendet)"
-
-msgid "Late due date"
-msgstr "Fälligkeitsdatum"
-
-msgid "[{ASSO_NAME}] Your donation"
-msgstr "[{ASSO_NAME}] Ihre Spende"
-
-msgid ""
-"Hello,{NEWLINE}Your donation to {ASSO_NAME} has successfully been stored."
-"{NEWLINE}{CONTRIB_INFO}{NEWLINE}Thank you!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Hallo,{NEWLINE}Ihre Spende an {ASSO_NAME} wurde erfolgreich gespeichert."
-"{NEWLINE}{CONTRIB_INFO}{NEWLINE}Vielen Dank!{NEWLINE}(Diese E-Mail wurde "
-"automatisch versendet)"
-
-msgid "Receipt send for new donations"
-msgstr "Quittung für neue Spenden senden"
-
-msgid "[{ASSO_NAME}] New donation for {NAME_ADH}"
-msgstr "[{ASSO_NAME}] Neue Spende für {NAME_ADH}"
-
-msgid ""
-"Hello dear Administrator,{NEWLINE}A donation from {NAME_ADH} has been "
-"registered{BR}{CONTRIB_INFO}{NEWLINE}Yours sincerly,{BR}Galette"
-msgstr ""
-"Hallo liebe/r Administrator/in,{NEWLINE}Eine Spende von {NAME_ADH} wurde "
-"registiert{BR}{CONTRIB_INFO}{NEWLINE}Mit freundlichen Grüßen,{BR}Galette"
-
-msgid "New donation (sent to admin)"
-msgstr "Neue Spende (wird Administrator gesendet)"
-
-msgid "[{ASSO_NAME}] Account {NAME_ADH} has been modified"
-msgstr "[{ASSO_NAME}] Konto {NAME_ADH} wurde geändert"
-
-msgid ""
-"Hello!{NEWLINE}{NAME_ADH} has modified his/her account.{NEWLINE}See you soon!"
-"{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"Hallo!{NEWLINE}{NAME_ADH} hat ihr/sein Konto geändert.{NEWLINE}Bis bald!"
-"{NEWLINE}(Diese E-Mail wurde automatisch versendet)"
-
-msgid "Informs admin a member edit his information"
-msgstr "Informiert Admin ein Mitglied seine Informationen bearbeitet"
-
-msgid "[{ASSO_NAME}] Account {NAME_ADH} is inactive"
-msgstr "[{ASSO_NAME}] Konto {NAME_ADH} ist inaktiv"
-
-msgid ""
-"Hello!{NEWLINE}A password recovery request has been made on your account on "
-"{ASSO_NAME}, but it is currently inactive and therefore cannot be processed."
-"{NEWLINE}Please contact an administrator or a staff member if you think this "
-"is a mistake.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Hallo!{NEWLINE}Ein Antrag auf Passwortzurücksetzung wurde auf Ihrem Konto "
-"auf {ASSO_NAME} eingereicht, aber es ist zur Zeit inaktiv und kann deshalb "
-"nicht bearbeitet werden.{NEWLINE}Bitte kontaktieren Sie den Adminstrator "
-"oder einen Mitarbeiter, falls Sie denken, dass dies ein Fehler sei.{NEWLINE}"
-"Bis bald!{NEWLINE}(Diese E-Mail wurde automatisch versendet)"
-
-msgid "Lost password email (disabled)"
-msgstr "E-Mail bei vergessenem Passwort (deaktiviert)"
 
 msgid "Realization:"
 msgstr "Realisierung:"
@@ -4911,6 +5147,11 @@ msgstr ""
 msgid "Maximum allowed size is %1$s"
 msgstr "Die Datei ist zu groß. Die maximale Dateigröße beträgt %1$s"
 
+#, fuzzy, php-format
+#| msgid "Remove transaction #%1$s"
+msgid "Allowed extensions: %1$s"
+msgstr "Entferne Transaktion #%1$s"
+
 msgid "Load previous members..."
 msgstr "Lade vorherige Mitglieder..."
 
@@ -5558,6 +5799,18 @@ msgstr "Vorführung"
 msgid "Maintenance"
 msgstr "Wartung"
 
+#, php-format
+msgid ""
+"Two-factor authentication is suspended until %1$s: members log in with their "
+"password alone. It resumes on its own, or with galette:twofactor:suspend --"
+"resume."
+msgstr ""
+
+#, fuzzy
+#| msgid "Authentication failed"
+msgid "Two-factor suspended"
+msgstr "Anmeldung fehlgeschlagen"
+
 msgid "Pagination"
 msgstr "Pagination"
 
@@ -5615,6 +5868,20 @@ msgid ""
 msgstr ""
 
 msgid "If this label is changed, keep its translations in other languages"
+msgstr ""
+
+msgid "Delivered"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+#, fuzzy
+#| msgid "Send"
+msgid "Sending"
+msgstr "Senden"
+
+msgid "Pending"
 msgstr ""
 
 msgid "For the selection:"
@@ -5782,6 +6049,9 @@ msgstr "Die Nutzungsdaten sind über ein Jahr alt."
 
 msgid "Do you want to send it again?"
 msgstr "Willst du es nochmal senden?"
+
+msgid "Update your information"
+msgstr "Ihre Informationen aktualisieren"
 
 msgid "Language menu"
 msgstr "Sprachmenü"
@@ -6021,6 +6291,65 @@ msgstr ""
 
 #, php-format
 msgid "Go to %s"
+msgstr ""
+
+#, fuzzy
+#| msgid "Galette news"
+msgid "Galette cache"
+msgstr "Galette Nachrichten"
+
+#, fuzzy, php-format
+#| msgid "%s field"
+msgid "%1$s file"
+msgid_plural "%1$s files"
+msgstr[0] "%s Feld"
+msgstr[1] "%s Feld"
+
+#, fuzzy
+#| msgid "Cache"
+msgid "Clear cache"
+msgstr "Zwischenspeicher"
+
+#, fuzzy
+#| msgid "Previous version selection"
+msgid "Previous versions"
+msgstr "Vorherige Version ausgewählt"
+
+#, fuzzy, php-format
+#| msgid "%1$s entry"
+#| msgid_plural "%1$s entries"
+msgid "%1$s directory"
+msgid_plural "%1$s directories"
+msgstr[0] "%1$s Eintrag"
+msgstr[1] "%1$s Einträge"
+
+#, fuzzy
+#| msgid "Previous version selection"
+msgid "Delete previous versions"
+msgstr "Vorherige Version ausgewählt"
+
+#, fuzzy
+#| msgid "apache_user"
+msgid "OPcache used"
+msgstr "apache Benutzer"
+
+#, fuzzy, php-format
+#| msgid "How much is %1$s plus %2$s?"
+msgid "%1$s of %2$s"
+msgstr "Wie viel ist %1$s plus %2$s?"
+
+msgid "Reset OPcache"
+msgstr ""
+
+msgid ""
+"Clearing the cache loses no data: the next pages may only be slower to "
+"display."
+msgstr ""
+
+msgid "Resetting OPcache applies to every application of the same PHP pool."
+msgstr ""
+
+msgid "To clear one cache only, as the web server user:"
 msgstr ""
 
 #, fuzzy
@@ -6996,9 +7325,6 @@ msgstr "Gesendet"
 msgid "Remaining"
 msgstr "Warnung"
 
-msgid "Failed"
-msgstr ""
-
 #, php-format
 msgid "Sent in the last hour: %1$s of %2$s"
 msgstr ""
@@ -7586,9 +7912,6 @@ msgstr "Registrierungsdatum:"
 msgid "Date on which you registered your Galette instance."
 msgstr "Datum an dem Galette registriert wurde."
 
-msgid "Update your information"
-msgstr "Ihre Informationen aktualisieren"
-
 msgid "Not registered"
 msgstr "Nicht angemeldet"
 
@@ -8021,20 +8344,15 @@ msgstr "Neues dynamisches Feld"
 
 msgid ""
 "Asks for a code from an application on the member's phone in addition to "
-"their password, so that a stolen password is not enough on its own. Members "
-"who have to hold one are sent to enrolment at their next login; switching "
-"back to disabled lets everyone in again without a code."
+"their password, so that a stolen password is not enough on its own. Every "
+"member can turn it on from their account; members who have to hold one are "
+"sent to enrolment at their next login."
 msgstr ""
 
 #, fuzzy
 #| msgid "Use SMTP authentication?"
 msgid "Two-factor authentication:"
 msgstr "SMTP Anmeldung nutzen?"
-
-#, fuzzy
-#| msgid "None (default)"
-msgid "Disabled (default)"
-msgstr "Kein Level (Standard)"
 
 msgid "Optional, each member decides"
 msgstr ""
@@ -8572,8 +8890,185 @@ msgid ""
 "useless on its own."
 msgstr ""
 
+#, fuzzy
+#| msgid "Send an email"
+msgid "Send a test event"
+msgstr "E-Mail senden"
+
+#, fuzzy
+#| msgid "Edit member"
+msgid "Edit webhook"
+msgstr "Bearbeite Mitglied"
+
+msgid ""
+"This webhook is disabled: pending deliveries wait until it is enabled again. "
+"A test event is sent anyway."
+msgstr ""
+
+msgid "No delivery yet"
+msgstr ""
+
+msgid ""
+"Deliveries are listed here once a subscribed event occurs. Finished ones are "
+"kept 30 days."
+msgstr ""
+
+msgid "Latest deliveries"
+msgstr ""
+
+msgid "Event"
+msgstr ""
+
+msgid "Attempts"
+msgstr ""
+
+#, fuzzy, php-format
+#| msgid "Model parameted on %1$s"
+msgid "Delivered on %1$s"
+msgstr "Modelparameter am %1$s"
+
+#, fuzzy, php-format
+#| msgid "Next page (%1$s)"
+msgid "Next attempt on %1$s"
+msgstr "Nächste Seite (%1$s)"
+
+#, fuzzy
+#| msgid "Reload"
+msgid "Payload"
+msgstr "Neu laden"
+
+#, fuzzy
+#| msgid "Send an email"
+msgid "Send again"
+msgstr "E-Mail senden"
+
+msgid "URL"
+msgstr ""
+
+msgid ""
+"Address requests are sent to, with POST. Prefer https: data is sent "
+"unencrypted otherwise."
+msgstr ""
+
+msgid "Data access level"
+msgstr ""
+
+msgid ""
+"Members fields are sent as a user with this role would see them, according "
+"to the core fields configuration. Passwords are never sent."
+msgstr ""
+
+msgid "It cannot be higher than your own access level."
+msgstr ""
+
+msgid "Events"
+msgstr ""
+
+msgid "Deliveries and test event"
+msgstr ""
+
+#, fuzzy
+#| msgid "Secretary"
+msgid "Signing secret"
+msgstr "Schriftführer"
+
+msgid ""
+"Requests are signed following the Standard Webhooks specification: the "
+"receiver checks the webhook-signature header with this secret. Libraries "
+"doing so exist for most languages."
+msgstr ""
+
+#, fuzzy
+#| msgid "Secretary"
+msgid "Secret"
+msgstr "Schriftführer"
+
+#, fuzzy
+#| msgid "For the selection:"
+msgid "Copy the secret"
+msgstr "Für die Auswahl:"
+
+#, fuzzy
+#| msgid "Generate labels"
+msgid "Generate a new secret"
+msgstr "Erstelle Beschreibungen"
+
+msgid "The receiver will refuse requests until it is given the new secret."
+msgstr ""
+
+msgid ""
+"Webhooks notify external services, such as an automation tool or a website, "
+"when members, contributions, transactions or groups change. Each "
+"notification is a signed JSON request, sent in the background and retried "
+"for a while if the service does not answer."
+msgstr ""
+
+#, fuzzy
+#| msgid "Add a member"
+msgid "Add a webhook"
+msgstr "Mitglied hinzufügen"
+
+#, php-format
+msgid "%1$s notification is overdue"
+msgid_plural "%1$s notifications are overdue"
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgid ""
+"They should have been sent more than %1$s minutes ago. Unless PHP runs with "
+"PHP-FPM, failed notifications are only sent again by a cron task: schedule "
+"it, as explained in the documentation."
+msgstr ""
+
+msgid "No webhook yet"
+msgstr ""
+
+msgid "Nothing is sent to any external service."
+msgstr ""
+
+#, fuzzy
+#| msgid "Globally available"
+msgid "No webhook available"
+msgstr "Global verfügbar"
+
+msgid "Webhooks with an access level higher than yours are not listed."
+msgstr ""
+
+#, fuzzy
+#| msgid "Last day!"
+msgid "Last delivery"
+msgstr "Letzter Tag!"
+
+msgid "Data is sent unencrypted"
+msgstr ""
+
+#, fuzzy, php-format
+#| msgid "%1$s entry"
+#| msgid_plural "%1$s entries"
+msgid "%1$s pending"
+msgid_plural "%1$s pending"
+msgstr[0] "%1$s Eintrag"
+msgstr[1] "%1$s Einträge"
+
+#, fuzzy, php-format
+#| msgid "%1$s entry"
+#| msgid_plural "%1$s entries"
+msgid "%1$s failed"
+msgid_plural "%1$s failed"
+msgstr[0] "%1$s Eintrag"
+msgstr[1] "%1$s Einträge"
+
 msgid "Public page content"
 msgstr "Inhalt der öffentlichen Seite"
+
+#~ msgid "An SQL error has occurred."
+#~ msgstr "Ein SQL-Fehler ist aufgetreten."
+
+#, fuzzy
+#~| msgid "None (default)"
+#~ msgid "Disabled (default)"
+#~ msgstr "Kein Level (Standard)"
 
 #, fuzzy, php-format
 #~| msgid "Remove group %1$s"
@@ -8639,9 +9134,6 @@ msgstr "Inhalt der öffentlichen Seite"
 
 #~ msgid "Manage managers"
 #~ msgstr "Manager verwalten"
-
-#~ msgid "Manage members"
-#~ msgstr "Mitglieder verwalten"
 
 #~ msgid "No manager attached"
 #~ msgstr "Kein Mitglied hinzugefügt"
@@ -8975,10 +9467,6 @@ msgstr "Inhalt der öffentlichen Seite"
 #~ msgstr "%s Titel"
 
 #, php-format
-#~ msgid "%s field"
-#~ msgstr "%s Feld"
-
-#, php-format
 #~ msgid "%s payment type"
 #~ msgstr "%s Zahlungsart"
 
@@ -9061,9 +9549,6 @@ msgstr "Inhalt der öffentlichen Seite"
 
 #~ msgid "Status label"
 #~ msgstr "Statusbezeichnung"
-
-#~ msgid "Reload"
-#~ msgstr "Neu laden"
 
 #~ msgid ""
 #~ "Reload date information according to selected member and contribution type"
@@ -9250,9 +9735,6 @@ msgstr "Inhalt der öffentlichen Seite"
 #~ msgid "Generate members's card"
 #~ msgstr "Erstelle Mitgliedskarte"
 
-#~ msgid "Edit member"
-#~ msgstr "Bearbeite Mitglied"
-
 #~ msgid "View member's contributions"
 #~ msgstr "Beiträge des Mitgliedes ansehen"
 
@@ -9314,9 +9796,6 @@ msgstr "Inhalt der öffentlichen Seite"
 
 #~ msgid "- Empty transaction description!"
 #~ msgstr "- Leere Transaktionsbeschreibung!"
-
-#~ msgid "Globally available"
-#~ msgstr "Global verfügbar"
 
 #~ msgid "Available with reservations"
 #~ msgstr "Verfügbar mit Reservierungen"
@@ -9449,9 +9928,6 @@ msgstr "Inhalt der öffentlichen Seite"
 
 #~ msgid "%count transactions requested, and %done created"
 #~ msgstr "%count Transaktionen beantragt und %done erstellt"
-
-#~ msgid "No contribution created!"
-#~ msgstr "Kein Beitrag erstellt!"
 
 #~ msgid "Core data"
 #~ msgstr "Standard Daten"

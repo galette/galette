@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-11-16 07:05+0100\n"
+"POT-Creation-Date: 2026-12-06 23:29+0100\n"
 "PO-Revision-Date: 2026-10-18 05:50+0000\n"
 "Last-Translator: Johan Cwiklinski "
 "<trasher@users.noreply.hosted.weblate.org>\n"
@@ -59,6 +59,9 @@ msgid "Plugins"
 msgstr "Dodaci"
 
 msgid "Roles"
+msgstr ""
+
+msgid "Webhooks"
 msgstr ""
 
 msgid "Create members"
@@ -190,6 +193,11 @@ msgstr ""
 msgid "Manage plugins"
 msgstr ""
 
+#, fuzzy
+#| msgid "Manage members"
+msgid "Manage webhooks"
+msgstr "Upravljaj članovima"
+
 msgid "Manage roles and their permissions"
 msgstr ""
 
@@ -230,6 +238,17 @@ msgstr ""
 #. TRANS: %1$s is the member name
 #, php-format
 msgid "Two-factor authentication reset for %1$s"
+msgstr "Dvofaktorska autentifikacija za člana %1$s je poništena"
+
+#, fuzzy
+#| msgid "Two-factor authentication enabled"
+msgid "Two-factor authentication resumed"
+msgstr "Dvofaktorska autentifikacija je uključena"
+
+#. TRANS: %1$s is a date and time
+#, fuzzy, php-format
+#| msgid "Two-factor authentication reset for %1$s"
+msgid "Two-factor authentication suspended until %1$s"
 msgstr "Dvofaktorska autentifikacija za člana %1$s je poništena"
 
 msgid "Authentication throttled"
@@ -318,6 +337,29 @@ msgid_plural "Features turned off: %1$s."
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
+
+#, fuzzy
+#| msgid "Search has been saved."
+msgid "OPcache has been reset."
+msgstr "Pretraga je spremljena."
+
+msgid "OPcache could not be reset."
+msgstr ""
+
+#, fuzzy
+#| msgid "Unknown"
+msgid "Unknown cache."
+msgstr "Nepoznato"
+
+#, fuzzy
+#| msgid "Search has been saved."
+msgid "Cache has been cleared."
+msgstr "Pretraga je spremljena."
+
+#, fuzzy
+#| msgid "Previous version selection"
+msgid "Previous versions caches have been deleted."
+msgstr "Odabir prethodne verzije"
 
 msgid "- ERROR -"
 msgstr "- POGREŠKA -"
@@ -729,6 +771,11 @@ msgstr "Unesite predmet poruke."
 msgid "Please enter a message."
 msgstr "Unesite tekst poruke."
 
+msgid ""
+"Application runs under demo mode. This functionnality is not enabled, sorry."
+msgstr ""
+"Aplikacija radi u demonstracijskom načinu. Ova funkcija nije omogućena."
+
 msgid "The mailing could not be queued, nothing has been sent."
 msgstr ""
 "Skupnu poruku nije bilo moguće dodati u red za slanje. Ništa nije poslano."
@@ -1130,6 +1177,77 @@ msgstr "Uplata je uspješno odvojena od trenutne transakcije"
 msgid "Unable to detach contribution from transaction"
 msgstr "Nije moguće odvojiti uplatu od transakcije"
 
+msgid "New webhook"
+msgstr ""
+
+msgid "Your access level does not allow to create webhooks."
+msgstr ""
+
+#. TRANS: %1$s is the webhook name
+#, fuzzy, php-format
+#| msgid "Edit field %1$s"
+msgid "Edit webhook %1$s"
+msgstr "Uredi polje %1$s"
+
+msgid "A new secret has been generated, update it on the receiver side."
+msgstr ""
+
+#, fuzzy
+#| msgid "An error occurred displaying news :("
+msgid "An error occurred generating a new secret."
+msgstr "Došlo je do pogreške pri prikazu novosti :("
+
+#. TRANS: %1$s is the webhook name
+#, php-format
+msgid "Deliveries of webhook %1$s"
+msgstr ""
+
+msgid "This delivery is being sent already."
+msgstr ""
+
+#. TRANS: %1$d is the HTTP status code
+#, php-format
+msgid "Delivery succeeded, the receiver answered %1$d."
+msgstr ""
+
+#. TRANS: %1$s is the error message
+#, fuzzy, php-format
+#| msgid "Edit field %1$s"
+msgid "Delivery failed: %1$s"
+msgstr "Uredi polje %1$s"
+
+msgid "This webhook does not use https: data will be sent unencrypted."
+msgstr ""
+
+#. TRANS: %1$s is the webhook name
+#, fuzzy, php-format
+#| msgid "Preference '%1$s' has been stored."
+msgid "Webhook %1$s has been stored."
+msgstr "Postavka '%1$s' je spremljena."
+
+msgid "A webhook access level cannot be higher than yours."
+msgstr ""
+
+msgid ""
+"URL must target a public address: local and private networks are not allowed."
+msgstr ""
+
+#, fuzzy
+#| msgid "An error occurred storing the field."
+msgid "An error occurred storing the webhook :("
+msgstr "Došlo je do pogreške pri spremanju polja."
+
+#, fuzzy
+#| msgid "Title %1$s does not exists!"
+msgid "This webhook does not exist."
+msgstr "Oslovljavanje %1$s ne postoji!"
+
+#. TRANS: %1$s is the webhook name
+#, fuzzy, php-format
+#| msgid "Remove member %1$s"
+msgid "Remove webhook %1$s"
+msgstr "Ukloni člana %1$s"
+
 msgid "Removal has not been confirmed!"
 msgstr "Brisanje nije potvrđeno!"
 
@@ -1247,6 +1365,11 @@ msgid ""
 "it back on from the advanced configuration as soon as the cause is fixed."
 msgstr ""
 
+msgid ""
+"Script protection is turned off: a script injected in a page would run. Only "
+"the super administrator can turn it back on."
+msgstr ""
+
 msgid "Settings"
 msgstr "Postavke"
 
@@ -1334,6 +1457,9 @@ msgstr "Došlo je do pogreške pri spremanju postavki popisa :("
 
 msgid "No reminder to send for now."
 msgstr "Trenutno nema podsjetnika za slanje."
+
+msgid "Emailing has been disabled in the preferences."
+msgstr "Slanje e-pošte isključeno je u postavkama."
 
 msgid "Reminder has not been sent:"
 msgstr "Podsjetnik nije poslan:"
@@ -1529,9 +1655,6 @@ msgstr ""
 msgid "Two-factor authentication has been reset for this member."
 msgstr "Dvofaktorska autentifikacija za ovog člana je poništena."
 
-msgid "Two-factor authentication is not enabled on this instance."
-msgstr "Dvofaktorska autentifikacija nije uključena u ovoj instalaciji."
-
 msgid "Two-factor authentication is not enabled."
 msgstr "Dvofaktorska autentifikacija nije uključena."
 
@@ -1597,6 +1720,16 @@ msgstr "Da"
 msgid "No"
 msgstr "Ne"
 
+#. TRANS: parameter is a path on the server
+#, php-format
+msgid "Unable to remove %1$s, check the files permissions."
+msgstr ""
+
+#. TRANS: parameter is a path on the server
+#, php-format
+msgid "%1$s is not in the cache directory."
+msgstr ""
+
 #, php-format
 msgid "'%s' module"
 msgstr "modul '%s'"
@@ -1614,9 +1747,6 @@ msgstr "U redu"
 msgid "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
 msgstr ""
 "Najmanja podržana verzija sustava %1$s je %2$s, a pronađena je %1$s %3$s!"
-
-msgid "Emailing has been disabled in the preferences."
-msgstr "Slanje e-pošte isključeno je u postavkama."
 
 #, php-format
 msgid "Unknown emailing method '%s'."
@@ -1798,9 +1928,6 @@ msgstr "Posljednja stranica (%1$s)"
 msgid "All"
 msgstr "Sve"
 
-msgid "An SQL error has occurred."
-msgstr "Došlo je do SQL pogreške."
-
 #, fuzzy
 #| msgid "Default"
 msgid "Default data"
@@ -1842,11 +1969,6 @@ msgid "Preference '%1$s' holds a secret and cannot be reset to its default!"
 msgstr ""
 "Postavka '%1$s' sadrži tajni podatak i ne može se vratiti na zadanu "
 "vrijednost!"
-
-msgid ""
-"Application runs under demo mode. This functionnality is not enabled, sorry."
-msgstr ""
-"Aplikacija radi u demonstracijskom načinu. Ova funkcija nije omogućena."
 
 msgid "Y-m-d H:i:s"
 msgstr "d.m.Y H:i:s"
@@ -1986,6 +2108,342 @@ msgstr ""
 msgid ""
 "- Value for '%1$s' must be web addresses such as %2$s separated by spaces!"
 msgstr ""
+
+#. TRANS: parameter is the setting name; pdf and odt must not be translated
+#, fuzzy, php-format
+#| msgid "- Value for '%1$s' must be %2$s seconds or more!"
+msgid ""
+"- Value for '%1$s' must be file extensions such as pdf or odt separated by "
+"spaces!"
+msgstr "- Vrijednost postavke '%1$s' mora biti najmanje %2$s sekundi!"
+
+#. TRANS: first parameter is the setting name, second a list of file extensions
+#, php-format
+msgid "- '%1$s' cannot allow %2$s: a web server could run such files."
+msgstr ""
+
+msgid "Member id:"
+msgstr "ID člana:"
+
+msgid "Status:"
+msgstr "Status:"
+
+msgid "Name:"
+msgstr "Naziv:"
+
+msgid "First name:"
+msgstr "Ime:"
+
+msgid "Company:"
+msgstr "Tvrtka:"
+
+msgid "Nickname:"
+msgstr "Nadimak:"
+
+msgid "Title:"
+msgstr "Oslovljavanje:"
+
+msgid "Birth date:"
+msgstr "Datum rođenja:"
+
+msgid "Gender:"
+msgstr "Spol:"
+
+msgid "Address:"
+msgstr "Adresa:"
+
+msgid "Zip Code:"
+msgstr "Poštanski broj:"
+
+msgid "City:"
+msgstr "Grad:"
+
+msgid "Region:"
+msgstr "Regija:"
+
+msgid "Country:"
+msgstr "Država:"
+
+msgid "Phone:"
+msgstr "Telefon:"
+
+msgid "Mobile phone:"
+msgstr "Mobitel:"
+
+msgid "E-Mail:"
+msgstr "E-pošta:"
+
+msgid "Other information (admin):"
+msgstr "Dodatni podaci (administrator):"
+
+msgid "Other information:"
+msgstr "Dodatni podaci:"
+
+msgid "Profession:"
+msgstr "Zanimanje:"
+
+msgid "Username:"
+msgstr "Korisničko ime:"
+
+msgid "Password:"
+msgstr "Lozinka:"
+
+msgid "Creation date:"
+msgstr "Datum stvaranja:"
+
+msgid "Modification date:"
+msgstr "Datum izmjene:"
+
+msgid "Account:"
+msgstr "Račun:"
+
+msgid "Galette Admin:"
+msgstr "Administrator Galettea:"
+
+msgid "Freed of dues:"
+msgstr "Oslobođen članarine:"
+
+msgid "Be visible on public pages:"
+msgstr "Vidljiv na javnim stranicama:"
+
+msgid "Due date:"
+msgstr "Datum isteka članstva:"
+
+msgid "Language:"
+msgstr "Jezik:"
+
+msgid "Birthplace:"
+msgstr "Mjesto rođenja:"
+
+msgid "Id GNUpg (GPG):"
+msgstr "GNUpg (GPG) ID:"
+
+msgid "fingerprint:"
+msgstr "Otisak ključa:"
+
+msgid "Parent:"
+msgstr "Nadređeni član:"
+
+msgid "Member number:"
+msgstr "Članski broj:"
+
+msgid "Picture:"
+msgstr "Fotografija:"
+
+msgid "Name"
+msgstr "Prezime"
+
+msgid "State of dues"
+msgstr "Stanje članarine"
+
+msgid "[{ASSO_NAME}] Your identifiers"
+msgstr "[{ASSO_NAME}] Vaši pristupni podaci"
+
+msgid ""
+"Hello,{NEWLINE}You've just been registered on the members management system "
+"of {ASSO_NAME}.{NEWLINE}It is now possible to follow in real time the state "
+"of your membership and to update your preferences from the web interface."
+"{NEWLINE}Please login at this address to set your new password :{BR}"
+"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
+"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Pozdrav,{NEWLINE}upravo ste registrirani u sustavu za upravljanje članovima "
+"organizacije {ASSO_NAME}.{NEWLINE}Sada možete u svakom trenutku pratiti "
+"stanje svojeg članstva i ažurirati postavke putem mrežnog sučelja.{NEWLINE}"
+"Otvorite ovu adresu kako biste postavili novu lozinku:{BR}{CHG_PWD_URI}"
+"{NEWLINE}Korisničko ime: {LOGIN}{BR}Poveznica vrijedi do {LINK_VALIDITY}."
+"{NEWLINE}Do skorog viđenja!{NEWLINE}(ova je poruka poslana automatski)"
+
+msgid "New user registration"
+msgstr "Registracija novog korisnika"
+
+msgid ""
+"Hello,{NEWLINE}Someone (probably you) asked to recover your password."
+"{NEWLINE}Please login at this address to set your new password :{BR}"
+"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
+"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Pozdrav,{NEWLINE}netko (vjerojatno vi) zatražio je oporavak vaše lozinke."
+"{NEWLINE}Otvorite ovu adresu kako biste postavili novu lozinku:{BR}"
+"{CHG_PWD_URI}{NEWLINE}Korisničko ime: {LOGIN}{BR}Poveznica vrijedi do "
+"{LINK_VALIDITY}.{NEWLINE}Do skorog viđenja!{NEWLINE}(ova je poruka poslana "
+"automatski)"
+
+msgid "Lost password email"
+msgstr "Poruka za oporavak lozinke"
+
+msgid "[{ASSO_NAME}] Your contribution"
+msgstr "[{ASSO_NAME}] Vaša uplata"
+
+msgid ""
+"Hello,{NEWLINE}Your contribution has successfully been taken into account by "
+"{ASSO_NAME}.{NEWLINE}It is valid until {DEADLINE}.{NEWLINE}You can now login "
+"and browse or modify your personal data using your galette identifiers at "
+"this address:{BR}{LOGIN_URI}.{NEWLINE}{CONTRIB_INFO}{NEWLINE}See you soon!"
+"{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Pozdrav,{NEWLINE}vaša uplata za {ASSO_NAME} uspješno je evidentirana."
+"{NEWLINE}Članstvo vrijedi do {DEADLINE}.{NEWLINE}Sada se možete prijaviti "
+"svojim pristupnim podacima za Galette te pregledavati ili mijenjati osobne "
+"podatke na ovoj adresi:{BR}{LOGIN_URI}.{NEWLINE}{CONTRIB_INFO}{NEWLINE}Do "
+"skorog viđenja!{NEWLINE}(ova je poruka poslana automatski)"
+
+msgid "Receipt send for new contribution"
+msgstr "Slanje potvrde za novu uplatu"
+
+msgid "[{ASSO_NAME}] New registration from {NAME_ADH}"
+msgstr "[{ASSO_NAME}] Nova registracija: {NAME_ADH}"
+
+msgid ""
+"Hello dear Administrator,{NEWLINE}A new member has been registered with the "
+"following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}* E-"
+"mail: {MAIL_ADH}{NEWLINE}Yours sincerely,{BR}Galette"
+msgstr ""
+"Poštovani administratore,{NEWLINE}registriran je novi član sa sljedećim "
+"podacima:{BR}* Ime i prezime: {NAME_ADH}{BR}* Korisničko ime: {LOGIN}{BR}* E-"
+"pošta: {MAIL_ADH}{NEWLINE}Srdačan pozdrav,{BR}Galette"
+
+msgid "New user registration (sent to admin)"
+msgstr "Registracija novog korisnika (poruka administratoru)"
+
+msgid "[{ASSO_NAME}] New contribution for {NAME_ADH}"
+msgstr "[{ASSO_NAME}] Nova uplata za {NAME_ADH}"
+
+msgid ""
+"Hello dear Administrator,{NEWLINE}A contribution from {NAME_ADH} has been "
+"registered (new deadline: {DEADLINE}){BR}{CONTRIB_INFO}{NEWLINE}Yours "
+"sincerly,{BR}Galette"
+msgstr ""
+"Poštovani administratore,{NEWLINE}evidentirana je uplata člana {NAME_ADH} "
+"(novi datum isteka članstva: {DEADLINE}){BR}{CONTRIB_INFO}{NEWLINE}Srdačan "
+"pozdrav,{BR}Galette"
+
+msgid "New contribution (sent to admin)"
+msgstr "Nova uplata (poruka administratoru)"
+
+msgid "[{ASSO_NAME}] New self registration from {NAME_ADH}"
+msgstr "[{ASSO_NAME}] Nova samostalna registracija: {NAME_ADH}"
+
+msgid ""
+"Hello dear Administrator,{NEWLINE}A new member has self registered on line "
+"with the following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}"
+"* E-mail: {MAIL_ADH}{NEWLINE}Yours sincerly,{BR}Galette"
+msgstr ""
+"Poštovani administratore,{NEWLINE}novi član samostalno se registrirao putem "
+"interneta sa sljedećim podacima:{BR}* Ime i prezime: {NAME_ADH}{BR}* "
+"Korisničko ime: {LOGIN}{BR}* E-pošta: {MAIL_ADH}{NEWLINE}Srdačan pozdrav,{BR}"
+"Galette"
+
+msgid "New self registration (sent to admin)"
+msgstr "Nova samostalna registracija (poruka administratoru)"
+
+msgid "[{ASSO_NAME}] Your account has been modified"
+msgstr "[{ASSO_NAME}] Vaš račun je izmijenjen"
+
+msgid ""
+"Hello!{NEWLINE}Your account on {ASSO_NAME} (with the login '{LOGIN}') has "
+"been modified by an administrator or a staff member.{NEWLINE}You can log "
+"into {LOGIN_URI} to review modifications and/or change it.{NEWLINE}See you "
+"soon!{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Pozdrav!{NEWLINE}Vaš račun u organizaciji {ASSO_NAME} (s korisničkim imenom "
+"'{LOGIN}') izmijenio je administrator ili član uprave.{NEWLINE}Možete se "
+"prijaviti na {LOGIN_URI} kako biste pregledali i/ili promijenili podatke."
+"{NEWLINE}Do skorog viđenja!{NEWLINE}(ova je poruka poslana automatski)"
+
+msgid "Informs user that his account has been modified"
+msgstr "Obavijest korisniku o izmjeni njegova računa"
+
+msgid "[{ASSO_NAME}] Your membership is about to expire"
+msgstr "[{ASSO_NAME}] Vaše članstvo uskoro istječe"
+
+msgid ""
+"Hello,{NEWLINE}Your {ASSO_NAME} membership is about to expire in "
+"{DAYS_REMAINING} days.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Pozdrav,{NEWLINE}vaše članstvo u organizaciji {ASSO_NAME} istječe za "
+"{DAYS_REMAINING} dana.{NEWLINE}Do skorog viđenja!{NEWLINE}(ova je poruka "
+"poslana automatski)"
+
+msgid "Impending due date"
+msgstr "Članstvo uskoro istječe"
+
+msgid "[{ASSO_NAME}] Your membership has expired"
+msgstr "[{ASSO_NAME}] Vaše članstvo je isteklo"
+
+msgid ""
+"Hello,{NEWLINE}Your {ASSO_NAME} membership has expired for {DAYS_EXPIRED} "
+"days.{NEWLINE}See you soon!{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Pozdrav,{NEWLINE}vaše članstvo u organizaciji {ASSO_NAME} isteklo je prije "
+"{DAYS_EXPIRED} dana.{NEWLINE}Do skorog viđenja!{NEWLINE}(ova je poruka "
+"poslana automatski)"
+
+msgid "Late due date"
+msgstr "Članstvo je isteklo"
+
+msgid "[{ASSO_NAME}] Your donation"
+msgstr "[{ASSO_NAME}] Vaša donacija"
+
+msgid ""
+"Hello,{NEWLINE}Your donation to {ASSO_NAME} has successfully been stored."
+"{NEWLINE}{CONTRIB_INFO}{NEWLINE}Thank you!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Pozdrav,{NEWLINE}vaša donacija organizaciji {ASSO_NAME} uspješno je "
+"evidentirana.{NEWLINE}{CONTRIB_INFO}{NEWLINE}Hvala!{NEWLINE}(ova je poruka "
+"poslana automatski)"
+
+msgid "Receipt send for new donations"
+msgstr "Slanje potvrde za nove donacije"
+
+msgid "[{ASSO_NAME}] New donation for {NAME_ADH}"
+msgstr "[{ASSO_NAME}] Nova donacija za {NAME_ADH}"
+
+msgid ""
+"Hello dear Administrator,{NEWLINE}A donation from {NAME_ADH} has been "
+"registered{BR}{CONTRIB_INFO}{NEWLINE}Yours sincerly,{BR}Galette"
+msgstr ""
+"Poštovani administratore,{NEWLINE}evidentirana je donacija člana {NAME_ADH}"
+"{BR}{CONTRIB_INFO}{NEWLINE}Srdačan pozdrav,{BR}Galette"
+
+msgid "New donation (sent to admin)"
+msgstr "Nova donacija (poruka administratoru)"
+
+msgid "[{ASSO_NAME}] Account {NAME_ADH} has been modified"
+msgstr "[{ASSO_NAME}] Račun člana {NAME_ADH} je izmijenjen"
+
+msgid ""
+"Hello!{NEWLINE}{NAME_ADH} has modified his/her account.{NEWLINE}See you soon!"
+"{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Pozdrav!{NEWLINE}Član {NAME_ADH} izmijenio je svoj račun.{NEWLINE}Do skorog "
+"viđenja!{NEWLINE}(ova je poruka poslana automatski)"
+
+msgid "Informs admin a member edit his information"
+msgstr "Obavijest administratoru da je član uredio svoje podatke"
+
+msgid "[{ASSO_NAME}] Account {NAME_ADH} is inactive"
+msgstr "[{ASSO_NAME}] Račun člana {NAME_ADH} nije aktivan"
+
+msgid ""
+"Hello!{NEWLINE}A password recovery request has been made on your account on "
+"{ASSO_NAME}, but it is currently inactive and therefore cannot be processed."
+"{NEWLINE}Please contact an administrator or a staff member if you think this "
+"is a mistake.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Pozdrav!{NEWLINE}Zatražen je oporavak lozinke za vaš račun u organizaciji "
+"{ASSO_NAME}, ali račun trenutno nije aktivan pa se zahtjev ne može obraditi."
+"{NEWLINE}Ako mislite da je riječ o pogrešci, obratite se administratoru ili "
+"članu uprave.{NEWLINE}Do skorog viđenja!{NEWLINE}(ova je poruka poslana "
+"automatski)"
+
+msgid "Lost password email (disabled)"
+msgstr "Poruka za oporavak lozinke (neaktivan račun)"
 
 msgid "Missing required field name!"
 msgstr "Nedostaje obvezni naziv polja!"
@@ -2328,9 +2786,6 @@ msgstr "Polje %1$s ne smije biti prazno!"
 msgid "Unknown type %1$s!"
 msgstr "Nepoznata vrsta %1$s!"
 
-msgid "Name"
-msgstr "Prezime"
-
 msgid "Title"
 msgstr "Naslov"
 
@@ -2498,6 +2953,30 @@ msgstr "Dodavanje nove transakcije nije uspjelo."
 msgid "Transaction updated"
 msgstr "Transakcija je ažurirana"
 
+#, fuzzy
+#| msgid "Form is mandatory!"
+msgid "Name is mandatory."
+msgstr "Obrazac je obvezan!"
+
+#. TRANS: %1$d is the maximum number of characters
+#, fuzzy, php-format
+#| msgid "(at least %1$s characters)"
+msgid "Name must not exceed %1$d characters."
+msgstr "(najmanje %1$s znakova)"
+
+msgid "URL must be a valid http or https address, without credentials."
+msgstr ""
+
+#, fuzzy
+#| msgid "Select an action"
+msgid "Select at least one event."
+msgstr "Odaberite radnju"
+
+#, fuzzy
+#| msgid "Inaccessible"
+msgid "Invalid access level."
+msgstr "Nedostupno"
+
 msgid "Weak"
 msgstr "Slaba"
 
@@ -2604,6 +3083,13 @@ msgstr "Došlo je do pogreške pri slanju obavijesti o računu administratoru"
 #, php-format
 msgid "Missing required field %1$s"
 msgstr "Nedostaje obvezno polje %1$s"
+
+#, php-format
+msgid "File extension is not allowed, only %s files are."
+msgstr "Nastavak datoteke nije dopušten. Dopuštene su samo datoteke %s."
+
+msgid "File does not comply with requirements."
+msgstr "Datoteka ne ispunjava zahtjeve."
 
 #. TRANS: parameter is the maximum allowed size, units included
 #, php-format
@@ -2913,6 +3399,11 @@ msgstr "Pravne osobe"
 msgid "File %1$s cannot be open!"
 msgstr "Datoteka %1$s ne može biti otvorena!"
 
+msgid ""
+"Import model cannot contain the member identifier, existing members cannot "
+"be updated by an import."
+msgstr ""
+
 #, php-format
 msgid ""
 "Fields count mismatch... There should be %1$s fields and there are %2$s (row "
@@ -2986,10 +3477,6 @@ msgstr ""
 "Naziv datoteke nije valjan. Ne smije sadržavati posebne znakove ni razmake."
 
 #, php-format
-msgid "File extension is not allowed, only %s files are."
-msgstr "Nastavak datoteke nije dopušten. Dopuštene su samo datoteke %s."
-
-#, php-format
 msgid "Image is too small. The minimum image side size allowed is %1$spx"
 msgstr "Slika je premala. Najmanja dopuštena duljina stranice slike je %1$spx"
 
@@ -2998,9 +3485,6 @@ msgstr "MIME vrsta nije dopuštena"
 
 msgid "A file with that name already exists!"
 msgstr "Datoteka s tim nazivom već postoji!"
-
-msgid "File does not comply with requirements."
-msgstr "Datoteka ne ispunjava zahtjeve."
 
 msgid "Unable to write file or temporary file"
 msgstr "Nije moguće zapisati datoteku ili privremenu datoteku"
@@ -3316,6 +3800,9 @@ msgstr "Pregledaj zapisnike aplikacije"
 msgid "Display members positions on maps, and choose the background map"
 msgstr ""
 
+msgid "Notify external services when data changes"
+msgstr ""
+
 msgid "Customize lists fields and order"
 msgstr "Prilagodi polja popisa i njihov redoslijed"
 
@@ -3479,6 +3966,26 @@ msgstr "Zakazana plaćanja su izbrisana (%1$s)"
 msgid "YYYY-MM-DD"
 msgstr "DD.MM.YYYY"
 
+#. TRANS: %1$s is the picture identifier, %2$s its format
+#, php-format
+msgid "Picture %1$s has an unknown format (%2$s), it has not been restored."
+msgstr ""
+
+#. TRANS: %1$s is the picture file path
+#, fuzzy, php-format
+#| msgid "Unable to create datadir in %1$s!"
+msgid "Unable to write picture %1$s."
+msgstr "Nije moguće stvoriti mapu podataka u %1$s!"
+
+#. TRANS: %1$d is a number of files, %2$s a directory
+#, fuzzy, php-format
+#| msgid "An email has been sent to %1$s"
+msgid "%1$d picture has been written to %2$s."
+msgid_plural "%1$d pictures have been written to %2$s."
+msgstr[0] "Poruka e-pošte poslana je na adresu %1$s"
+msgstr[1] "Poruka e-pošte poslana je na adresu %1$s"
+msgstr[2] "Poruka e-pošte poslana je na adresu %1$s"
+
 #, php-format
 msgid "Table %1$s has been converted to InnoDB/utf8mb4."
 msgstr "Tablica %1$s pretvorena je u InnoDB/utf8mb4."
@@ -3619,6 +4126,56 @@ msgstr "mjeseci"
 msgid "years"
 msgstr "godine"
 
+#, fuzzy
+#| msgid "Member card updated"
+msgid "Member created"
+msgstr "Članski karton je ažuriran"
+
+#, fuzzy
+#| msgid "Member card updated"
+msgid "Member updated"
+msgstr "Članski karton je ažuriran"
+
+#, fuzzy
+#| msgid "Member Picture deleted"
+msgid "Member deleted"
+msgstr "Fotografija člana je izbrisana"
+
+#, fuzzy
+#| msgid "Contribution updated"
+msgid "Contribution created"
+msgstr "Uplata je ažurirana"
+
+#, fuzzy
+#| msgid "Contribution updated"
+msgid "Contribution deleted"
+msgstr "Uplata je ažurirana"
+
+#, fuzzy
+#| msgid "Transaction related"
+msgid "Transaction created"
+msgstr "Povezano s transakcijom"
+
+#, fuzzy
+#| msgid "Transaction related"
+msgid "Transaction deleted"
+msgstr "Povezano s transakcijom"
+
+#, fuzzy
+#| msgid "Group updated"
+msgid "Group created"
+msgstr "Grupa je ažurirana"
+
+#, fuzzy
+#| msgid "Group updated"
+msgid "Group deleted"
+msgstr "Grupa je ažurirana"
+
+#, fuzzy
+#| msgid "Test message"
+msgid "Test event"
+msgstr "Probna poruka"
+
 msgid "No host"
 msgstr "Nema adrese poslužitelja"
 
@@ -3678,326 +4235,6 @@ msgstr "Instalacija baze podataka"
 
 msgid "Documentation"
 msgstr "Dokumentacija"
-
-msgid "Member id:"
-msgstr "ID člana:"
-
-msgid "Status:"
-msgstr "Status:"
-
-msgid "Name:"
-msgstr "Naziv:"
-
-msgid "First name:"
-msgstr "Ime:"
-
-msgid "Company:"
-msgstr "Tvrtka:"
-
-msgid "Nickname:"
-msgstr "Nadimak:"
-
-msgid "Title:"
-msgstr "Oslovljavanje:"
-
-msgid "Birth date:"
-msgstr "Datum rođenja:"
-
-msgid "Gender:"
-msgstr "Spol:"
-
-msgid "Address:"
-msgstr "Adresa:"
-
-msgid "Zip Code:"
-msgstr "Poštanski broj:"
-
-msgid "City:"
-msgstr "Grad:"
-
-msgid "Region:"
-msgstr "Regija:"
-
-msgid "Country:"
-msgstr "Država:"
-
-msgid "Phone:"
-msgstr "Telefon:"
-
-msgid "Mobile phone:"
-msgstr "Mobitel:"
-
-msgid "E-Mail:"
-msgstr "E-pošta:"
-
-msgid "Other information (admin):"
-msgstr "Dodatni podaci (administrator):"
-
-msgid "Other information:"
-msgstr "Dodatni podaci:"
-
-msgid "Profession:"
-msgstr "Zanimanje:"
-
-msgid "Username:"
-msgstr "Korisničko ime:"
-
-msgid "Password:"
-msgstr "Lozinka:"
-
-msgid "Creation date:"
-msgstr "Datum stvaranja:"
-
-msgid "Modification date:"
-msgstr "Datum izmjene:"
-
-msgid "Account:"
-msgstr "Račun:"
-
-msgid "Galette Admin:"
-msgstr "Administrator Galettea:"
-
-msgid "Freed of dues:"
-msgstr "Oslobođen članarine:"
-
-msgid "Be visible on public pages:"
-msgstr "Vidljiv na javnim stranicama:"
-
-msgid "Due date:"
-msgstr "Datum isteka članstva:"
-
-msgid "Language:"
-msgstr "Jezik:"
-
-msgid "Birthplace:"
-msgstr "Mjesto rođenja:"
-
-msgid "Id GNUpg (GPG):"
-msgstr "GNUpg (GPG) ID:"
-
-msgid "fingerprint:"
-msgstr "Otisak ključa:"
-
-msgid "Parent:"
-msgstr "Nadređeni član:"
-
-msgid "Member number:"
-msgstr "Članski broj:"
-
-msgid "Picture:"
-msgstr "Fotografija:"
-
-msgid "State of dues"
-msgstr "Stanje članarine"
-
-msgid "[{ASSO_NAME}] Your identifiers"
-msgstr "[{ASSO_NAME}] Vaši pristupni podaci"
-
-msgid ""
-"Hello,{NEWLINE}You've just been registered on the members management system "
-"of {ASSO_NAME}.{NEWLINE}It is now possible to follow in real time the state "
-"of your membership and to update your preferences from the web interface."
-"{NEWLINE}Please login at this address to set your new password :{BR}"
-"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
-"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Pozdrav,{NEWLINE}upravo ste registrirani u sustavu za upravljanje članovima "
-"organizacije {ASSO_NAME}.{NEWLINE}Sada možete u svakom trenutku pratiti "
-"stanje svojeg članstva i ažurirati postavke putem mrežnog sučelja.{NEWLINE}"
-"Otvorite ovu adresu kako biste postavili novu lozinku:{BR}{CHG_PWD_URI}"
-"{NEWLINE}Korisničko ime: {LOGIN}{BR}Poveznica vrijedi do {LINK_VALIDITY}."
-"{NEWLINE}Do skorog viđenja!{NEWLINE}(ova je poruka poslana automatski)"
-
-msgid "New user registration"
-msgstr "Registracija novog korisnika"
-
-msgid ""
-"Hello,{NEWLINE}Someone (probably you) asked to recover your password."
-"{NEWLINE}Please login at this address to set your new password :{BR}"
-"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
-"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Pozdrav,{NEWLINE}netko (vjerojatno vi) zatražio je oporavak vaše lozinke."
-"{NEWLINE}Otvorite ovu adresu kako biste postavili novu lozinku:{BR}"
-"{CHG_PWD_URI}{NEWLINE}Korisničko ime: {LOGIN}{BR}Poveznica vrijedi do "
-"{LINK_VALIDITY}.{NEWLINE}Do skorog viđenja!{NEWLINE}(ova je poruka poslana "
-"automatski)"
-
-msgid "Lost password email"
-msgstr "Poruka za oporavak lozinke"
-
-msgid "[{ASSO_NAME}] Your contribution"
-msgstr "[{ASSO_NAME}] Vaša uplata"
-
-msgid ""
-"Hello,{NEWLINE}Your contribution has successfully been taken into account by "
-"{ASSO_NAME}.{NEWLINE}It is valid until {DEADLINE}.{NEWLINE}You can now login "
-"and browse or modify your personal data using your galette identifiers at "
-"this address:{BR}{LOGIN_URI}.{NEWLINE}{CONTRIB_INFO}{NEWLINE}See you soon!"
-"{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"Pozdrav,{NEWLINE}vaša uplata za {ASSO_NAME} uspješno je evidentirana."
-"{NEWLINE}Članstvo vrijedi do {DEADLINE}.{NEWLINE}Sada se možete prijaviti "
-"svojim pristupnim podacima za Galette te pregledavati ili mijenjati osobne "
-"podatke na ovoj adresi:{BR}{LOGIN_URI}.{NEWLINE}{CONTRIB_INFO}{NEWLINE}Do "
-"skorog viđenja!{NEWLINE}(ova je poruka poslana automatski)"
-
-msgid "Receipt send for new contribution"
-msgstr "Slanje potvrde za novu uplatu"
-
-msgid "[{ASSO_NAME}] New registration from {NAME_ADH}"
-msgstr "[{ASSO_NAME}] Nova registracija: {NAME_ADH}"
-
-msgid ""
-"Hello dear Administrator,{NEWLINE}A new member has been registered with the "
-"following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}* E-"
-"mail: {MAIL_ADH}{NEWLINE}Yours sincerely,{BR}Galette"
-msgstr ""
-"Poštovani administratore,{NEWLINE}registriran je novi član sa sljedećim "
-"podacima:{BR}* Ime i prezime: {NAME_ADH}{BR}* Korisničko ime: {LOGIN}{BR}* E-"
-"pošta: {MAIL_ADH}{NEWLINE}Srdačan pozdrav,{BR}Galette"
-
-msgid "New user registration (sent to admin)"
-msgstr "Registracija novog korisnika (poruka administratoru)"
-
-msgid "[{ASSO_NAME}] New contribution for {NAME_ADH}"
-msgstr "[{ASSO_NAME}] Nova uplata za {NAME_ADH}"
-
-msgid ""
-"Hello dear Administrator,{NEWLINE}A contribution from {NAME_ADH} has been "
-"registered (new deadline: {DEADLINE}){BR}{CONTRIB_INFO}{NEWLINE}Yours "
-"sincerly,{BR}Galette"
-msgstr ""
-"Poštovani administratore,{NEWLINE}evidentirana je uplata člana {NAME_ADH} "
-"(novi datum isteka članstva: {DEADLINE}){BR}{CONTRIB_INFO}{NEWLINE}Srdačan "
-"pozdrav,{BR}Galette"
-
-msgid "New contribution (sent to admin)"
-msgstr "Nova uplata (poruka administratoru)"
-
-msgid "[{ASSO_NAME}] New self registration from {NAME_ADH}"
-msgstr "[{ASSO_NAME}] Nova samostalna registracija: {NAME_ADH}"
-
-msgid ""
-"Hello dear Administrator,{NEWLINE}A new member has self registered on line "
-"with the following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}"
-"* E-mail: {MAIL_ADH}{NEWLINE}Yours sincerly,{BR}Galette"
-msgstr ""
-"Poštovani administratore,{NEWLINE}novi član samostalno se registrirao putem "
-"interneta sa sljedećim podacima:{BR}* Ime i prezime: {NAME_ADH}{BR}* "
-"Korisničko ime: {LOGIN}{BR}* E-pošta: {MAIL_ADH}{NEWLINE}Srdačan pozdrav,{BR}"
-"Galette"
-
-msgid "New self registration (sent to admin)"
-msgstr "Nova samostalna registracija (poruka administratoru)"
-
-msgid "[{ASSO_NAME}] Your account has been modified"
-msgstr "[{ASSO_NAME}] Vaš račun je izmijenjen"
-
-msgid ""
-"Hello!{NEWLINE}Your account on {ASSO_NAME} (with the login '{LOGIN}') has "
-"been modified by an administrator or a staff member.{NEWLINE}You can log "
-"into {LOGIN_URI} to review modifications and/or change it.{NEWLINE}See you "
-"soon!{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"Pozdrav!{NEWLINE}Vaš račun u organizaciji {ASSO_NAME} (s korisničkim imenom "
-"'{LOGIN}') izmijenio je administrator ili član uprave.{NEWLINE}Možete se "
-"prijaviti na {LOGIN_URI} kako biste pregledali i/ili promijenili podatke."
-"{NEWLINE}Do skorog viđenja!{NEWLINE}(ova je poruka poslana automatski)"
-
-msgid "Informs user that his account has been modified"
-msgstr "Obavijest korisniku o izmjeni njegova računa"
-
-msgid "[{ASSO_NAME}] Your membership is about to expire"
-msgstr "[{ASSO_NAME}] Vaše članstvo uskoro istječe"
-
-msgid ""
-"Hello,{NEWLINE}Your {ASSO_NAME} membership is about to expire in "
-"{DAYS_REMAINING} days.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Pozdrav,{NEWLINE}vaše članstvo u organizaciji {ASSO_NAME} istječe za "
-"{DAYS_REMAINING} dana.{NEWLINE}Do skorog viđenja!{NEWLINE}(ova je poruka "
-"poslana automatski)"
-
-msgid "Impending due date"
-msgstr "Članstvo uskoro istječe"
-
-msgid "[{ASSO_NAME}] Your membership has expired"
-msgstr "[{ASSO_NAME}] Vaše članstvo je isteklo"
-
-msgid ""
-"Hello,{NEWLINE}Your {ASSO_NAME} membership has expired for {DAYS_EXPIRED} "
-"days.{NEWLINE}See you soon!{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"Pozdrav,{NEWLINE}vaše članstvo u organizaciji {ASSO_NAME} isteklo je prije "
-"{DAYS_EXPIRED} dana.{NEWLINE}Do skorog viđenja!{NEWLINE}(ova je poruka "
-"poslana automatski)"
-
-msgid "Late due date"
-msgstr "Članstvo je isteklo"
-
-msgid "[{ASSO_NAME}] Your donation"
-msgstr "[{ASSO_NAME}] Vaša donacija"
-
-msgid ""
-"Hello,{NEWLINE}Your donation to {ASSO_NAME} has successfully been stored."
-"{NEWLINE}{CONTRIB_INFO}{NEWLINE}Thank you!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Pozdrav,{NEWLINE}vaša donacija organizaciji {ASSO_NAME} uspješno je "
-"evidentirana.{NEWLINE}{CONTRIB_INFO}{NEWLINE}Hvala!{NEWLINE}(ova je poruka "
-"poslana automatski)"
-
-msgid "Receipt send for new donations"
-msgstr "Slanje potvrde za nove donacije"
-
-msgid "[{ASSO_NAME}] New donation for {NAME_ADH}"
-msgstr "[{ASSO_NAME}] Nova donacija za {NAME_ADH}"
-
-msgid ""
-"Hello dear Administrator,{NEWLINE}A donation from {NAME_ADH} has been "
-"registered{BR}{CONTRIB_INFO}{NEWLINE}Yours sincerly,{BR}Galette"
-msgstr ""
-"Poštovani administratore,{NEWLINE}evidentirana je donacija člana {NAME_ADH}"
-"{BR}{CONTRIB_INFO}{NEWLINE}Srdačan pozdrav,{BR}Galette"
-
-msgid "New donation (sent to admin)"
-msgstr "Nova donacija (poruka administratoru)"
-
-msgid "[{ASSO_NAME}] Account {NAME_ADH} has been modified"
-msgstr "[{ASSO_NAME}] Račun člana {NAME_ADH} je izmijenjen"
-
-msgid ""
-"Hello!{NEWLINE}{NAME_ADH} has modified his/her account.{NEWLINE}See you soon!"
-"{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"Pozdrav!{NEWLINE}Član {NAME_ADH} izmijenio je svoj račun.{NEWLINE}Do skorog "
-"viđenja!{NEWLINE}(ova je poruka poslana automatski)"
-
-msgid "Informs admin a member edit his information"
-msgstr "Obavijest administratoru da je član uredio svoje podatke"
-
-msgid "[{ASSO_NAME}] Account {NAME_ADH} is inactive"
-msgstr "[{ASSO_NAME}] Račun člana {NAME_ADH} nije aktivan"
-
-msgid ""
-"Hello!{NEWLINE}A password recovery request has been made on your account on "
-"{ASSO_NAME}, but it is currently inactive and therefore cannot be processed."
-"{NEWLINE}Please contact an administrator or a staff member if you think this "
-"is a mistake.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Pozdrav!{NEWLINE}Zatražen je oporavak lozinke za vaš račun u organizaciji "
-"{ASSO_NAME}, ali račun trenutno nije aktivan pa se zahtjev ne može obraditi."
-"{NEWLINE}Ako mislite da je riječ o pogrešci, obratite se administratoru ili "
-"članu uprave.{NEWLINE}Do skorog viđenja!{NEWLINE}(ova je poruka poslana "
-"automatski)"
-
-msgid "Lost password email (disabled)"
-msgstr "Poruka za oporavak lozinke (neaktivan račun)"
 
 msgid "Realization:"
 msgstr "Izrada:"
@@ -4745,6 +4982,11 @@ msgstr "Odaberite grupu iz koje želite ukloniti odabrane članove"
 msgid "Maximum allowed size is %1$s"
 msgstr "Najveća dopuštena veličina je %1$s"
 
+#, fuzzy, php-format
+#| msgid "Remove transaction #%1$s"
+msgid "Allowed extensions: %1$s"
+msgstr "Ukloni transakciju #%1$s"
+
 msgid "Load previous members..."
 msgstr "Učitaj prethodne članove…"
 
@@ -5379,6 +5621,18 @@ msgstr "Demonstracija"
 msgid "Maintenance"
 msgstr "Održavanje"
 
+#, php-format
+msgid ""
+"Two-factor authentication is suspended until %1$s: members log in with their "
+"password alone. It resumes on its own, or with galette:twofactor:suspend --"
+"resume."
+msgstr ""
+
+#, fuzzy
+#| msgid "Two-factor authentication disabled"
+msgid "Two-factor suspended"
+msgstr "Dvofaktorska autentifikacija je isključena"
+
 msgid "Pagination"
 msgstr "Straničenje"
 
@@ -5436,6 +5690,20 @@ msgstr ""
 msgid "If this label is changed, keep its translations in other languages"
 msgstr ""
 "Ako je ova oznaka promijenjena, zadrži njezine prijevode na drugim jezicima"
+
+msgid "Delivered"
+msgstr ""
+
+msgid "Failed"
+msgstr "Neuspješno"
+
+#, fuzzy
+#| msgid "Send"
+msgid "Sending"
+msgstr "Pošalji"
+
+msgid "Pending"
+msgstr ""
 
 msgid "For the selection:"
 msgstr "Za odabrane:"
@@ -5596,6 +5864,9 @@ msgstr "Vaši telemetrijski podaci stariji su od godinu dana."
 
 msgid "Do you want to send it again?"
 msgstr "Želite li ih ponovno poslati?"
+
+msgid "Update your information"
+msgstr "Ažuriraj svoje podatke"
 
 msgid "Language menu"
 msgstr "Izbornik jezika"
@@ -5818,6 +6089,68 @@ msgstr "definirano"
 #, php-format
 msgid "Go to %s"
 msgstr "Idi na %s"
+
+#, fuzzy
+#| msgid "Galette news"
+msgid "Galette cache"
+msgstr "Novosti o Galetteu"
+
+#, fuzzy, php-format
+#| msgid "%1$s week"
+#| msgid_plural "%1$s weeks"
+msgid "%1$s file"
+msgid_plural "%1$s files"
+msgstr[0] "%1$s tjedan"
+msgstr[1] "%1$s tjedana"
+msgstr[2] "%1$s tjedana"
+
+#, fuzzy
+#| msgid "Cache"
+msgid "Clear cache"
+msgstr "Predmemorija"
+
+#, fuzzy
+#| msgid "Previous version selection"
+msgid "Previous versions"
+msgstr "Odabir prethodne verzije"
+
+#, fuzzy, php-format
+#| msgid "%1$s entry"
+#| msgid_plural "%1$s entries"
+msgid "%1$s directory"
+msgid_plural "%1$s directories"
+msgstr[0] "%1$s zapis"
+msgstr[1] "%1$s zapisa"
+msgstr[2] "%1$s zapisa"
+
+#, fuzzy
+#| msgid "Previous version selection"
+msgid "Delete previous versions"
+msgstr "Odabir prethodne verzije"
+
+#, fuzzy
+#| msgid "apache_user"
+msgid "OPcache used"
+msgstr "apache_user"
+
+#, fuzzy, php-format
+#| msgid "%1$s plus %2$s"
+msgid "%1$s of %2$s"
+msgstr "%1$s plus %2$s"
+
+msgid "Reset OPcache"
+msgstr ""
+
+msgid ""
+"Clearing the cache loses no data: the next pages may only be slower to "
+"display."
+msgstr ""
+
+msgid "Resetting OPcache applies to every application of the same PHP pool."
+msgstr ""
+
+msgid "To clear one cache only, as the web server user:"
+msgstr ""
 
 msgid "Statuses"
 msgstr "Statusi"
@@ -6788,9 +7121,6 @@ msgstr "Poslano"
 msgid "Remaining"
 msgstr "Preostalo"
 
-msgid "Failed"
-msgstr "Neuspješno"
-
 #, php-format
 msgid "Sent in the last hour: %1$s of %2$s"
 msgstr "Poslano u posljednjem satu: %1$s od %2$s"
@@ -7373,9 +7703,6 @@ msgstr "Datum registracije:"
 msgid "Date on which you registered your Galette instance."
 msgstr "Datum registracije vaše instalacije Galettea."
 
-msgid "Update your information"
-msgstr "Ažuriraj svoje podatke"
-
 msgid "Not registered"
 msgstr "Nije registrirano"
 
@@ -7792,11 +8119,17 @@ msgstr "Visina iskaznice od 40 do 55 mm:"
 msgid "Configure dynamic fields"
 msgstr "Postavi dinamička polja"
 
+#, fuzzy
+#| msgid ""
+#| "Asks for a code from an application on the member's phone in addition to "
+#| "their password, so that a stolen password is not enough on its own. "
+#| "Members who have to hold one are sent to enrolment at their next login; "
+#| "switching back to disabled lets everyone in again without a code."
 msgid ""
 "Asks for a code from an application on the member's phone in addition to "
-"their password, so that a stolen password is not enough on its own. Members "
-"who have to hold one are sent to enrolment at their next login; switching "
-"back to disabled lets everyone in again without a code."
+"their password, so that a stolen password is not enough on its own. Every "
+"member can turn it on from their account; members who have to hold one are "
+"sent to enrolment at their next login."
 msgstr ""
 "Uz lozinku traži kod iz aplikacije na telefonu člana, tako da ukradena "
 "lozinka sama nije dovoljna za prijavu. Članovi za koje je to obvezno pri "
@@ -7805,9 +8138,6 @@ msgstr ""
 
 msgid "Two-factor authentication:"
 msgstr "Dvofaktorska autentifikacija:"
-
-msgid "Disabled (default)"
-msgstr "Isključena (zadano)"
 
 msgid "Optional, each member decides"
 msgstr "Neobvezna, svaki član odlučuje"
@@ -8345,8 +8675,183 @@ msgstr ""
 "Dodavanjem koda iz aplikacije na telefonu ukradena lozinka sama po sebi više "
 "nije dovoljna za prijavu."
 
+#, fuzzy
+#| msgid "Send a test email"
+msgid "Send a test event"
+msgstr "Pošalji probnu poruku"
+
+msgid "Edit webhook"
+msgstr ""
+
+msgid ""
+"This webhook is disabled: pending deliveries wait until it is enabled again. "
+"A test event is sent anyway."
+msgstr ""
+
+msgid "No delivery yet"
+msgstr ""
+
+msgid ""
+"Deliveries are listed here once a subscribed event occurs. Finished ones are "
+"kept 30 days."
+msgstr ""
+
+msgid "Latest deliveries"
+msgstr ""
+
+msgid "Event"
+msgstr ""
+
+msgid "Attempts"
+msgstr ""
+
+#, fuzzy, php-format
+#| msgid "Model parameted on %1$s"
+msgid "Delivered on %1$s"
+msgstr "Predložak postavljen %1$s"
+
+#, fuzzy, php-format
+#| msgid "Next page (%1$s)"
+msgid "Next attempt on %1$s"
+msgstr "Sljedeća stranica (%1$s)"
+
+msgid "Payload"
+msgstr ""
+
+#, fuzzy
+#| msgid "Send an email"
+msgid "Send again"
+msgstr "Pošalji poruku e-pošte"
+
+msgid "URL"
+msgstr ""
+
+msgid ""
+"Address requests are sent to, with POST. Prefer https: data is sent "
+"unencrypted otherwise."
+msgstr ""
+
+msgid "Data access level"
+msgstr ""
+
+msgid ""
+"Members fields are sent as a user with this role would see them, according "
+"to the core fields configuration. Passwords are never sent."
+msgstr ""
+
+msgid "It cannot be higher than your own access level."
+msgstr ""
+
+msgid "Events"
+msgstr ""
+
+msgid "Deliveries and test event"
+msgstr ""
+
+#, fuzzy
+#| msgid "secret"
+msgid "Signing secret"
+msgstr "tajno"
+
+msgid ""
+"Requests are signed following the Standard Webhooks specification: the "
+"receiver checks the webhook-signature header with this secret. Libraries "
+"doing so exist for most languages."
+msgstr ""
+
+#, fuzzy
+#| msgid "secret"
+msgid "Secret"
+msgstr "tajno"
+
+#, fuzzy
+#| msgid "Copy the codes"
+msgid "Copy the secret"
+msgstr "Kopiraj kodove"
+
+#, fuzzy
+#| msgid "Generate labels"
+msgid "Generate a new secret"
+msgstr "Izradi adresne naljepnice"
+
+msgid "The receiver will refuse requests until it is given the new secret."
+msgstr ""
+
+msgid ""
+"Webhooks notify external services, such as an automation tool or a website, "
+"when members, contributions, transactions or groups change. Each "
+"notification is a signed JSON request, sent in the background and retried "
+"for a while if the service does not answer."
+msgstr ""
+
+#, fuzzy
+#| msgid "Add a member"
+msgid "Add a webhook"
+msgstr "Dodaj člana"
+
+#, php-format
+msgid "%1$s notification is overdue"
+msgid_plural "%1$s notifications are overdue"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#, php-format
+msgid ""
+"They should have been sent more than %1$s minutes ago. Unless PHP runs with "
+"PHP-FPM, failed notifications are only sent again by a cron task: schedule "
+"it, as explained in the documentation."
+msgstr ""
+
+msgid "No webhook yet"
+msgstr ""
+
+msgid "Nothing is sent to any external service."
+msgstr ""
+
+msgid "No webhook available"
+msgstr ""
+
+msgid "Webhooks with an access level higher than yours are not listed."
+msgstr ""
+
+#, fuzzy
+#| msgid "Last day!"
+msgid "Last delivery"
+msgstr "Posljednji dan!"
+
+msgid "Data is sent unencrypted"
+msgstr ""
+
+#, fuzzy, php-format
+#| msgid "%1$s entry"
+#| msgid_plural "%1$s entries"
+msgid "%1$s pending"
+msgid_plural "%1$s pending"
+msgstr[0] "%1$s zapis"
+msgstr[1] "%1$s zapisa"
+msgstr[2] "%1$s zapisa"
+
+#, fuzzy, php-format
+#| msgid "%1$s day"
+#| msgid_plural "%1$s days"
+msgid "%1$s failed"
+msgid_plural "%1$s failed"
+msgstr[0] "%1$s dan"
+msgstr[1] "%1$s dana"
+msgstr[2] "%1$s dana"
+
 msgid "Public page content"
 msgstr "Sadržaj javne stranice"
+
+#~ msgid "Two-factor authentication is not enabled on this instance."
+#~ msgstr "Dvofaktorska autentifikacija nije uključena u ovoj instalaciji."
+
+#~ msgid "An SQL error has occurred."
+#~ msgstr "Došlo je do SQL pogreške."
+
+#~ msgid "Disabled (default)"
+#~ msgstr "Isključena (zadano)"
 
 #, php-format
 #~ msgid "Keep group %1$s"
@@ -8412,9 +8917,6 @@ msgstr "Sadržaj javne stranice"
 
 #~ msgid "Manage managers"
 #~ msgstr "Upravljaj voditeljima"
-
-#~ msgid "Manage members"
-#~ msgstr "Upravljaj članovima"
 
 #~ msgid "No manager attached"
 #~ msgstr "Nema dodijeljenih voditelja"

@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-11-16 07:05+0100\n"
+"POT-Creation-Date: 2026-12-06 23:29+0100\n"
 "PO-Revision-Date: 2026-10-18 05:50+0000\n"
 "Last-Translator: Johan Cwiklinski "
 "<trasher@users.noreply.hosted.weblate.org>\n"
@@ -68,6 +68,9 @@ msgid "Plugins"
 msgstr "Розширення"
 
 msgid "Roles"
+msgstr ""
+
+msgid "Webhooks"
 msgstr ""
 
 msgid "Create members"
@@ -199,6 +202,11 @@ msgstr ""
 msgid "Manage plugins"
 msgstr ""
 
+#, fuzzy
+#| msgid "Manage members"
+msgid "Manage webhooks"
+msgstr "Управління членами"
+
 msgid "Manage roles and their permissions"
 msgstr ""
 
@@ -238,6 +246,17 @@ msgstr ""
 #, php-format
 msgid "Two-factor authentication reset for %1$s"
 msgstr ""
+
+#, fuzzy
+#| msgid "Authentication failed"
+msgid "Two-factor authentication resumed"
+msgstr "Автентифікація не вдалася"
+
+#. TRANS: %1$s is a date and time
+#, fuzzy, php-format
+#| msgid "Authentication failed"
+msgid "Two-factor authentication suspended until %1$s"
+msgstr "Автентифікація не вдалася"
 
 #, fuzzy
 #| msgid "Authentication failed"
@@ -332,6 +351,29 @@ msgid_plural "Features turned off: %1$s."
 msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
+
+#, fuzzy
+#| msgid "Search has been saved."
+msgid "OPcache has been reset."
+msgstr "Пошук збережено."
+
+msgid "OPcache could not be reset."
+msgstr ""
+
+#, fuzzy
+#| msgid "Unknown"
+msgid "Unknown cache."
+msgstr "Невідомо"
+
+#, fuzzy
+#| msgid "Search has been saved."
+msgid "Cache has been cleared."
+msgstr "Пошук збережено."
+
+#, fuzzy
+#| msgid "Previous version selection"
+msgid "Previous versions caches have been deleted."
+msgstr "Вибір попередньої версії"
 
 msgid "- ERROR -"
 msgstr "- ПОМИЛКА -"
@@ -766,6 +808,12 @@ msgstr "Уведіть об’єкт для повідомлення."
 msgid "Please enter a message."
 msgstr "Уведіть повідомлення."
 
+msgid ""
+"Application runs under demo mode. This functionnality is not enabled, sorry."
+msgstr ""
+"Застосунок працює в показовому режимі. Цю функціональність не увімкнено, "
+"вибачте."
+
 msgid "The mailing could not be queued, nothing has been sent."
 msgstr ""
 
@@ -1184,6 +1232,77 @@ msgstr "Внесок успішно від'єднано від поточног�
 msgid "Unable to detach contribution from transaction"
 msgstr "Не вдається від’єднати внесок від переказу"
 
+msgid "New webhook"
+msgstr ""
+
+msgid "Your access level does not allow to create webhooks."
+msgstr ""
+
+#. TRANS: %1$s is the webhook name
+#, fuzzy, php-format
+#| msgid "Edit field %1$s"
+msgid "Edit webhook %1$s"
+msgstr "Редагування поля %1$s"
+
+msgid "A new secret has been generated, update it on the receiver side."
+msgstr ""
+
+#, fuzzy
+#| msgid "An error occurred displaying preview :("
+msgid "An error occurred generating a new secret."
+msgstr "Під час відображення попереднього перегляду сталася помилка :("
+
+#. TRANS: %1$s is the webhook name
+#, php-format
+msgid "Deliveries of webhook %1$s"
+msgstr ""
+
+msgid "This delivery is being sent already."
+msgstr ""
+
+#. TRANS: %1$d is the HTTP status code
+#, php-format
+msgid "Delivery succeeded, the receiver answered %1$d."
+msgstr ""
+
+#. TRANS: %1$s is the error message
+#, fuzzy, php-format
+#| msgid "Edit field %1$s"
+msgid "Delivery failed: %1$s"
+msgstr "Редагування поля %1$s"
+
+msgid "This webhook does not use https: data will be sent unencrypted."
+msgstr ""
+
+#. TRANS: %1$s is the webhook name
+#, fuzzy, php-format
+#| msgid "Preferences has been saved."
+msgid "Webhook %1$s has been stored."
+msgstr "Налаштування збережено."
+
+msgid "A webhook access level cannot be higher than yours."
+msgstr ""
+
+msgid ""
+"URL must target a public address: local and private networks are not allowed."
+msgstr ""
+
+#, fuzzy
+#| msgid "An error occurred storing the field."
+msgid "An error occurred storing the webhook :("
+msgstr "Під час зберігання поля сталася помилка."
+
+#, fuzzy
+#| msgid "Title %1$s does not exists!"
+msgid "This webhook does not exist."
+msgstr "Заголовка %1$s не існує!"
+
+#. TRANS: %1$s is the webhook name
+#, fuzzy, php-format
+#| msgid "Remove member %1$s"
+msgid "Remove webhook %1$s"
+msgstr "Видалити члена %1$s"
+
 msgid "Removal has not been confirmed!"
 msgstr "Видалення не підтверджено!"
 
@@ -1303,6 +1422,11 @@ msgid ""
 "it back on from the advanced configuration as soon as the cause is fixed."
 msgstr ""
 
+msgid ""
+"Script protection is turned off: a script injected in a page would run. Only "
+"the super administrator can turn it back on."
+msgstr ""
+
 msgid "Settings"
 msgstr "Налаштування"
 
@@ -1396,6 +1520,13 @@ msgstr "Під час зберігання конфігурації спискі
 
 msgid "No reminder to send for now."
 msgstr "Нагадувань про надсилання поки що немає."
+
+#, fuzzy
+#| msgid "Email sent is disabled in the preferences. Ask galette admin"
+msgid "Emailing has been disabled in the preferences."
+msgstr ""
+"Надісланий електронний лист у налаштуваннях вимкнено. Запитайте "
+"адміністратора Galette"
 
 msgid "Reminder has not been sent:"
 msgstr "Нагадування не надіслано:"
@@ -1590,9 +1721,6 @@ msgstr ""
 msgid "Two-factor authentication has been reset for this member."
 msgstr "Членові надіслано повідомлення на е-пошту."
 
-msgid "Two-factor authentication is not enabled on this instance."
-msgstr ""
-
 msgid "Two-factor authentication is not enabled."
 msgstr ""
 
@@ -1646,6 +1774,16 @@ msgstr "Так"
 msgid "No"
 msgstr "Ні"
 
+#. TRANS: parameter is a path on the server
+#, php-format
+msgid "Unable to remove %1$s, check the files permissions."
+msgstr ""
+
+#. TRANS: parameter is a path on the server
+#, php-format
+msgid "%1$s is not in the cache directory."
+msgstr ""
+
 #, php-format
 msgid "'%s' module"
 msgstr "Модуль \"%s\""
@@ -1662,13 +1800,6 @@ msgstr "Гаразд"
 #, php-format
 msgid "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
 msgstr "Мінімальна версія для двигуна %1$s – %2$s, знайдено %1$s %3$s!"
-
-#, fuzzy
-#| msgid "Email sent is disabled in the preferences. Ask galette admin"
-msgid "Emailing has been disabled in the preferences."
-msgstr ""
-"Надісланий електронний лист у налаштуваннях вимкнено. Запитайте "
-"адміністратора Galette"
 
 #, fuzzy, php-format
 #| msgid "Emailing method:"
@@ -1850,9 +1981,6 @@ msgstr "Остання сторінка (%1$s)"
 msgid "All"
 msgstr "Усе"
 
-msgid "An SQL error has occurred."
-msgstr "Сталася помилка SQL."
-
 #, fuzzy
 #| msgid "Default"
 msgid "Default data"
@@ -1893,12 +2021,6 @@ msgstr ""
 #, php-format
 msgid "Preference '%1$s' holds a secret and cannot be reset to its default!"
 msgstr ""
-
-msgid ""
-"Application runs under demo mode. This functionnality is not enabled, sorry."
-msgstr ""
-"Застосунок працює в показовому режимі. Цю функціональність не увімкнено, "
-"вибачте."
 
 msgid "Y-m-d H:i:s"
 msgstr "Y-m-d H:i:s"
@@ -2041,6 +2163,340 @@ msgstr ""
 msgid ""
 "- Value for '%1$s' must be web addresses such as %2$s separated by spaces!"
 msgstr ""
+
+#. TRANS: parameter is the setting name; pdf and odt must not be translated
+#, php-format
+msgid ""
+"- Value for '%1$s' must be file extensions such as pdf or odt separated by "
+"spaces!"
+msgstr ""
+
+#. TRANS: first parameter is the setting name, second a list of file extensions
+#, php-format
+msgid "- '%1$s' cannot allow %2$s: a web server could run such files."
+msgstr ""
+
+msgid "Member id:"
+msgstr "ID члена:"
+
+msgid "Status:"
+msgstr "Стан:"
+
+msgid "Name:"
+msgstr "ім'я:"
+
+msgid "First name:"
+msgstr "Ім'я:"
+
+msgid "Company:"
+msgstr "Компанія:"
+
+msgid "Nickname:"
+msgstr "Позивний:"
+
+msgid "Title:"
+msgstr "Заголовок:"
+
+msgid "Birth date:"
+msgstr "День народження:"
+
+msgid "Gender:"
+msgstr "Стать:"
+
+msgid "Address:"
+msgstr "Адреса:"
+
+msgid "Zip Code:"
+msgstr "ZIP-код:"
+
+msgid "City:"
+msgstr "Місто:"
+
+msgid "Region:"
+msgstr "регіон:"
+
+msgid "Country:"
+msgstr "Країна:"
+
+msgid "Phone:"
+msgstr "Телефон:"
+
+msgid "Mobile phone:"
+msgstr "Мобільний телефон:"
+
+msgid "E-Mail:"
+msgstr "Е--пошта:"
+
+msgid "Other information (admin):"
+msgstr "Інші відомості (адміністратор):"
+
+msgid "Other information:"
+msgstr "Інші відомості:"
+
+msgid "Profession:"
+msgstr "Професія:"
+
+msgid "Username:"
+msgstr "Ім'я користувача:"
+
+msgid "Password:"
+msgstr "Пароль:"
+
+msgid "Creation date:"
+msgstr "Дата створення:"
+
+msgid "Modification date:"
+msgstr "Дата змінення:"
+
+msgid "Account:"
+msgstr "Обліковий запис:"
+
+msgid "Galette Admin:"
+msgstr "Адміністратор Galette:"
+
+msgid "Freed of dues:"
+msgstr "Звільнено від внесків:"
+
+msgid "Be visible on public pages:"
+msgstr "Бути видимим на публічних сторінках:"
+
+msgid "Due date:"
+msgstr "Строк виконання:"
+
+msgid "Language:"
+msgstr "Мова:"
+
+msgid "Birthplace:"
+msgstr "Місце народження:"
+
+msgid "Id GNUpg (GPG):"
+msgstr "ID GNUpg (GPG):"
+
+msgid "fingerprint:"
+msgstr "відбиток пальця:"
+
+msgid "Parent:"
+msgstr "Батько:"
+
+msgid "Member number:"
+msgstr "Номер члена:"
+
+msgid "Picture:"
+msgstr "Зображення:"
+
+msgid "Name"
+msgstr "Ім'я"
+
+msgid "State of dues"
+msgstr "Стан зборів"
+
+msgid "[{ASSO_NAME}] Your identifiers"
+msgstr "[{ASSO_NAME}] Ваші ідентифікатори"
+
+msgid ""
+"Hello,{NEWLINE}You've just been registered on the members management system "
+"of {ASSO_NAME}.{NEWLINE}It is now possible to follow in real time the state "
+"of your membership and to update your preferences from the web interface."
+"{NEWLINE}Please login at this address to set your new password :{BR}"
+"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
+"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Вітання,{NEWLINE}Ви щойно підписалися на систему управління членами "
+"{ASSO_NAME}.{NEWLINE}Тепер можна наживо стежити за станом своєї підписки й "
+"оновлювати свої налаштування з вебінтерфейсу.{NEWLINE}Будь ласка, увійдіть "
+"за цією адресою, щоб встановити новий пароль :{BR}{CHG_PWD_URI}{NEWLINE}Ім'я "
+"користувача: {LOGIN}{BR}Наведене вище посилання дійсне до {LINK_VALIDITY}."
+"{NEWLINE}Бувайте!{NEWLINE}(Це повідомлення було надіслано автоматично)"
+
+msgid "New user registration"
+msgstr "Реєстрація нового користувача"
+
+msgid ""
+"Hello,{NEWLINE}Someone (probably you) asked to recover your password."
+"{NEWLINE}Please login at this address to set your new password :{BR}"
+"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
+"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Вітання,{NEWLINE}Хтось (мабуть, ви) попросив відновити ваш пароль.{NEWLINE}"
+"Будь ласка, увійдіть за цією адресою, щоб встановити новий пароль :{BR}"
+"{CHG_PWD_URI}{NEWLINE}Ім'я користувача: {LOGIN}{BR}Наведене вище посилання "
+"дійсне до {LINK_VALIDITY}.{NEWLINE}Бувайте!{NEWLINE}(Це повідомлення було "
+"надіслано автоматично)"
+
+msgid "Lost password email"
+msgstr "Повідомлення щодо втраченого паролю"
+
+msgid "[{ASSO_NAME}] Your contribution"
+msgstr "[{ASSO_NAME}] Ваш внесок"
+
+msgid ""
+"Hello,{NEWLINE}Your contribution has successfully been taken into account by "
+"{ASSO_NAME}.{NEWLINE}It is valid until {DEADLINE}.{NEWLINE}You can now login "
+"and browse or modify your personal data using your galette identifiers at "
+"this address:{BR}{LOGIN_URI}.{NEWLINE}{CONTRIB_INFO}{NEWLINE}See you soon!"
+"{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Вітання,{NEWLINE}Ваш внесок успішно враховано {ASSO_NAME}.{NEWLINE}Він діє "
+"до {DEADLINE}.{NEWLINE}Тепер ви можете увійти та переглянути або змінити "
+"свої особисті дані за допомогою ідентифікаторів Galette за цією адресою:{BR}"
+"{LOGIN_URI}.{NEWLINE}{CONTRIB_INFO}{NEWLINE}Бувайте!{NEWLINE}(Це "
+"повідомлення надіслано автоматично)"
+
+msgid "Receipt send for new contribution"
+msgstr "Квитанцію надіслано для нового внеску"
+
+msgid "[{ASSO_NAME}] New registration from {NAME_ADH}"
+msgstr "[{ASSO_NAME}] Нова реєстрація від {NAME_ADH}"
+
+msgid ""
+"Hello dear Administrator,{NEWLINE}A new member has been registered with the "
+"following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}* E-"
+"mail: {MAIL_ADH}{NEWLINE}Yours sincerely,{BR}Galette"
+msgstr ""
+"Вітання, шановний Адміністраторе,{NEWLINE}Новий член зареєстрований з такими "
+"відомостями:{BR}* Ім'я: {NAME_ADH}{BR}* Логін: {LOGIN}{BR}* Е-пошта: "
+"{MAIL_ADH}{NEWLINE}З повагою,{BR}Galette"
+
+msgid "New user registration (sent to admin)"
+msgstr "Реєстрація нового користувача (надіслано адміністраторові)"
+
+msgid "[{ASSO_NAME}] New contribution for {NAME_ADH}"
+msgstr "[{ASSO_NAME}] Новий внесок для {NAME_ADH}"
+
+msgid ""
+"Hello dear Administrator,{NEWLINE}A contribution from {NAME_ADH} has been "
+"registered (new deadline: {DEADLINE}){BR}{CONTRIB_INFO}{NEWLINE}Yours "
+"sincerly,{BR}Galette"
+msgstr ""
+"Вітання, шановний Адміністраторе,{NEWLINE}Було зареєстровано внесок від "
+"{NAME_ADH} (новий крайній строк: {DEADLINE}){BR}{CONTRIB_INFO}{NEWLINE}З "
+"повагою,{BR}Galette"
+
+msgid "New contribution (sent to admin)"
+msgstr "Новий внесок (надіслано адміністраторові)"
+
+msgid "[{ASSO_NAME}] New self registration from {NAME_ADH}"
+msgstr "[{ASSO_NAME}] Нова самостійна реєстрація від {NAME_ADH}"
+
+msgid ""
+"Hello dear Administrator,{NEWLINE}A new member has self registered on line "
+"with the following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}"
+"* E-mail: {MAIL_ADH}{NEWLINE}Yours sincerly,{BR}Galette"
+msgstr ""
+"Вітання, шановний Адміністраторе,{NEWLINE}Новий член зареєструвався "
+"самостійно онлайн з такими відомостями:{BR}* Ім'я: {NAME_ADH}{BR}* Логін: "
+"{LOGIN}{BR}* Е-пошта {MAIL_ADH}{NEWLINE}З повагою,{BR}Galette"
+
+msgid "New self registration (sent to admin)"
+msgstr "Нова самостійна реєстрація (надіслано адміністраторові)"
+
+msgid "[{ASSO_NAME}] Your account has been modified"
+msgstr "[{ASSO_NAME}] Ваш обліковий запис було змінено"
+
+msgid ""
+"Hello!{NEWLINE}Your account on {ASSO_NAME} (with the login '{LOGIN}') has "
+"been modified by an administrator or a staff member.{NEWLINE}You can log "
+"into {LOGIN_URI} to review modifications and/or change it.{NEWLINE}See you "
+"soon!{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Вітання!{NEWLINE}Ваш обліковий запис на {ASSO_NAME} (з логіном '{LOGIN}') "
+"було змінено адміністратором або співробітником.{NEWLINE}Ви можете увійти за "
+"посиланням {LOGIN_URI}, щоб переглянути зміни та/або редагувати їх.{NEWLINE}"
+"Бувайте!{NEWLINE}(це повідомлення надіслано автоматично)"
+
+msgid "Informs user that his account has been modified"
+msgstr "Повідомляє користувача про те, що його обліковий запис змінено"
+
+msgid "[{ASSO_NAME}] Your membership is about to expire"
+msgstr "[{ASSO_NAME}] Ваше членство скоро припиниться"
+
+msgid ""
+"Hello,{NEWLINE}Your {ASSO_NAME} membership is about to expire in "
+"{DAYS_REMAINING} days.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Вітання,{NEWLINE}Ваше членство у {ASSO_NAME} незабаром припиниться, через "
+"{DAYS_REMAINING} днів.{NEWLINE}Бувайте!{NEWLINE}(це повідомлення надіслано "
+"автоматично)"
+
+msgid "Impending due date"
+msgstr "Спливний строк"
+
+msgid "[{ASSO_NAME}] Your membership has expired"
+msgstr "[{ASSO_NAME}] Ваше членство припинилося"
+
+msgid ""
+"Hello,{NEWLINE}Your {ASSO_NAME} membership has expired for {DAYS_EXPIRED} "
+"days.{NEWLINE}See you soon!{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Вітання,{NEWLINE}Ваше членство в {ASSO_NAME} припиниться через "
+"{DAYS_EXPIRED} днів.{NEWLINE}Бувайте!{NEWLINE}(це повідомлення було "
+"надіслано автоматично)"
+
+msgid "Late due date"
+msgstr "Спізнілий строк"
+
+msgid "[{ASSO_NAME}] Your donation"
+msgstr "[{ASSO_NAME}] Ваша пожертва"
+
+msgid ""
+"Hello,{NEWLINE}Your donation to {ASSO_NAME} has successfully been stored."
+"{NEWLINE}{CONTRIB_INFO}{NEWLINE}Thank you!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Вітання,{NEWLINE}Ваша пожертва до {ASSO_NAME} успішно збережена.{NEWLINE}"
+"{CONTRIB_INFO}{NEWLINE}Дякуємо!{NEWLINE}(це повідомлення було надіслано "
+"автоматично)"
+
+msgid "Receipt send for new donations"
+msgstr "Квитанцію на нові пожертви надіслано"
+
+msgid "[{ASSO_NAME}] New donation for {NAME_ADH}"
+msgstr "[{ASSO_NAME}] Нова пожертва для {NAME_ADH}"
+
+msgid ""
+"Hello dear Administrator,{NEWLINE}A donation from {NAME_ADH} has been "
+"registered{BR}{CONTRIB_INFO}{NEWLINE}Yours sincerly,{BR}Galette"
+msgstr ""
+"Вітання, шановний Адміністраторе,{NEWLINE}Зареєстровано пожертву від "
+"{NAME_ADH}{BR}{CONTRIB_INFO}{NEWLINE}З повагою,{BR}Galette"
+
+msgid "New donation (sent to admin)"
+msgstr "Нова пожертва (надіслано адміністраторові)"
+
+msgid "[{ASSO_NAME}] Account {NAME_ADH} has been modified"
+msgstr "[{ASSO_NAME}] Обліковий запис {NAME_ADH} було змінено"
+
+msgid ""
+"Hello!{NEWLINE}{NAME_ADH} has modified his/her account.{NEWLINE}See you soon!"
+"{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Вітання!{NEWLINE}{NAME_ADH} змінив(ла) свій обліковий запис.{NEWLINE}Бувайте!"
+"{NEWLINE}(це повідомлення було надіслано автоматично)"
+
+msgid "Informs admin a member edit his information"
+msgstr "Повідомляє адміністратора про те, що користувач редагує свої відомості"
+
+msgid "[{ASSO_NAME}] Account {NAME_ADH} is inactive"
+msgstr "[{ASSO_NAME}] Обліковий запис {NAME_ADH} бездіяльний"
+
+msgid ""
+"Hello!{NEWLINE}A password recovery request has been made on your account on "
+"{ASSO_NAME}, but it is currently inactive and therefore cannot be processed."
+"{NEWLINE}Please contact an administrator or a staff member if you think this "
+"is a mistake.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Вітання!{NEWLINE}Запит на відновлення пароля був зроблений у вашому "
+"обліковому записі {ASSO_NAME}, але наразі він бездіяльний і тому не може "
+"бути оброблений.{NEWLINE}Будь ласка, зв'яжіться з адміністратором або "
+"співробітником, якщо ви думаєте, що це помилка.{NEWLINE}Бувайте!{NEWLINE}(це "
+"повідомлення було надіслано автоматично)"
+
+msgid "Lost password email (disabled)"
+msgstr "Е-пошта втраченого пароля (вимкнено)"
 
 msgid "Missing required field name!"
 msgstr "Відсутня назва обов'язкового поля!"
@@ -2382,9 +2838,6 @@ msgstr "%1$s не має бути порожнім!"
 msgid "Unknown type %1$s!"
 msgstr "Невідомий тип %1$s!"
 
-msgid "Name"
-msgstr "Ім'я"
-
 msgid "Title"
 msgstr "Заголовок"
 
@@ -2557,6 +3010,30 @@ msgstr "Не вдалося додати новий переказ."
 msgid "Transaction updated"
 msgstr "Переказ оновлено"
 
+#, fuzzy
+#| msgid "Form is mandatory!"
+msgid "Name is mandatory."
+msgstr "Форма обов'язкова!"
+
+#. TRANS: %1$d is the maximum number of characters
+#, fuzzy, php-format
+#| msgid "(at least %1$s characters)"
+msgid "Name must not exceed %1$d characters."
+msgstr "(принаймні %1$s знаків)"
+
+msgid "URL must be a valid http or https address, without credentials."
+msgstr ""
+
+#, fuzzy
+#| msgid "Select an action"
+msgid "Select at least one event."
+msgstr "Виберіть дію"
+
+#, fuzzy
+#| msgid "Inaccessible"
+msgid "Invalid access level."
+msgstr "Недоступно"
+
 msgid "Weak"
 msgstr "Слабкий"
 
@@ -2675,6 +3152,13 @@ msgstr ""
 #, php-format
 msgid "Missing required field %1$s"
 msgstr "Відсутнє обов'язкове поле %1$s"
+
+#, php-format
+msgid "File extension is not allowed, only %s files are."
+msgstr "Розширення файлів не дозволено, є лише %s файлів."
+
+msgid "File does not comply with requirements."
+msgstr "Файл не відповідає вимогам."
 
 #. TRANS: parameter is the maximum allowed size, units included
 #, php-format
@@ -2994,6 +3478,11 @@ msgstr "Компанії"
 msgid "File %1$s cannot be open!"
 msgstr "Не вдалося відкрити файл %1$s!"
 
+msgid ""
+"Import model cannot contain the member identifier, existing members cannot "
+"be updated by an import."
+msgstr ""
+
 #, php-format
 msgid ""
 "Fields count mismatch... There should be %1$s fields and there are %2$s (row "
@@ -3065,10 +3554,6 @@ msgstr ""
 "пробіли."
 
 #, php-format
-msgid "File extension is not allowed, only %s files are."
-msgstr "Розширення файлів не дозволено, є лише %s файлів."
-
-#, php-format
 msgid "Image is too small. The minimum image side size allowed is %1$spx"
 msgstr ""
 "Зображення замале. Мінімальний дозволений розмір сторони зображення – %1$spx"
@@ -3078,9 +3563,6 @@ msgstr "Mime-Type не дозволено"
 
 msgid "A file with that name already exists!"
 msgstr "Файл із такою назвою вже існує!"
-
-msgid "File does not comply with requirements."
-msgstr "Файл не відповідає вимогам."
 
 msgid "Unable to write file or temporary file"
 msgstr "Не вдається записати файл або тимчасовий файл"
@@ -3397,6 +3879,9 @@ msgstr "Перегляд журналів застосунку"
 msgid "Display members positions on maps, and choose the background map"
 msgstr ""
 
+msgid "Notify external services when data changes"
+msgstr ""
+
 msgid "Customize lists fields and order"
 msgstr "Налаштування полів списків та впорядкування"
 
@@ -3558,6 +4043,26 @@ msgstr "Заплановані платежі видалено (%1$s)"
 #. TRANS: see https://fomantic-ui.com/modules/calendar.html#custom-format - must be the same as Y-m-d for PHP https://www.php.net/manual/datetime.format.php
 msgid "YYYY-MM-DD"
 msgstr "DD.MM.YYYY"
+
+#. TRANS: %1$s is the picture identifier, %2$s its format
+#, php-format
+msgid "Picture %1$s has an unknown format (%2$s), it has not been restored."
+msgstr ""
+
+#. TRANS: %1$s is the picture file path
+#, fuzzy, php-format
+#| msgid "Unable to create datadir in %1$s!"
+msgid "Unable to write picture %1$s."
+msgstr "Не вдалося створити каталог даних у %1$s!"
+
+#. TRANS: %1$d is a number of files, %2$s a directory
+#, fuzzy, php-format
+#| msgid "An email has been sent to %1$s"
+msgid "%1$d picture has been written to %2$s."
+msgid_plural "%1$d pictures have been written to %2$s."
+msgstr[0] "Електронний лист надіслано на %1$s"
+msgstr[1] "Електронний лист надіслано на %1$s"
+msgstr[2] "Електронний лист надіслано на %1$s"
 
 #, php-format
 msgid "Table %1$s has been converted to InnoDB/utf8mb4."
@@ -3726,6 +4231,56 @@ msgstr "місяців"
 msgid "years"
 msgstr ""
 
+#, fuzzy
+#| msgid "Member card updated"
+msgid "Member created"
+msgstr "Картку члена оновлено"
+
+#, fuzzy
+#| msgid "Member card updated"
+msgid "Member updated"
+msgstr "Картку члена оновлено"
+
+#, fuzzy
+#| msgid "Member Picture deleted"
+msgid "Member deleted"
+msgstr "Зображення члена видалено"
+
+#, fuzzy
+#| msgid "Contribution updated"
+msgid "Contribution created"
+msgstr "Внесок оновлено"
+
+#, fuzzy
+#| msgid "Contribution updated"
+msgid "Contribution deleted"
+msgstr "Внесок оновлено"
+
+#, fuzzy
+#| msgid "Transaction related"
+msgid "Transaction created"
+msgstr "Пов’язано з переказом"
+
+#, fuzzy
+#| msgid "Transaction related"
+msgid "Transaction deleted"
+msgstr "Пов’язано з переказом"
+
+#, fuzzy
+#| msgid "Group updated"
+msgid "Group created"
+msgstr "Групу оновлено"
+
+#, fuzzy
+#| msgid "Group updated"
+msgid "Group deleted"
+msgstr "Групу оновлено"
+
+#, fuzzy
+#| msgid "Test message"
+msgid "Test event"
+msgstr "Перевірочне повідомлення"
+
 msgid "No host"
 msgstr "Немає хосту"
 
@@ -3788,325 +4343,6 @@ msgstr "Установлення бази даних"
 
 msgid "Documentation"
 msgstr "Документація"
-
-msgid "Member id:"
-msgstr "ID члена:"
-
-msgid "Status:"
-msgstr "Стан:"
-
-msgid "Name:"
-msgstr "ім'я:"
-
-msgid "First name:"
-msgstr "Ім'я:"
-
-msgid "Company:"
-msgstr "Компанія:"
-
-msgid "Nickname:"
-msgstr "Позивний:"
-
-msgid "Title:"
-msgstr "Заголовок:"
-
-msgid "Birth date:"
-msgstr "День народження:"
-
-msgid "Gender:"
-msgstr "Стать:"
-
-msgid "Address:"
-msgstr "Адреса:"
-
-msgid "Zip Code:"
-msgstr "ZIP-код:"
-
-msgid "City:"
-msgstr "Місто:"
-
-msgid "Region:"
-msgstr "регіон:"
-
-msgid "Country:"
-msgstr "Країна:"
-
-msgid "Phone:"
-msgstr "Телефон:"
-
-msgid "Mobile phone:"
-msgstr "Мобільний телефон:"
-
-msgid "E-Mail:"
-msgstr "Е--пошта:"
-
-msgid "Other information (admin):"
-msgstr "Інші відомості (адміністратор):"
-
-msgid "Other information:"
-msgstr "Інші відомості:"
-
-msgid "Profession:"
-msgstr "Професія:"
-
-msgid "Username:"
-msgstr "Ім'я користувача:"
-
-msgid "Password:"
-msgstr "Пароль:"
-
-msgid "Creation date:"
-msgstr "Дата створення:"
-
-msgid "Modification date:"
-msgstr "Дата змінення:"
-
-msgid "Account:"
-msgstr "Обліковий запис:"
-
-msgid "Galette Admin:"
-msgstr "Адміністратор Galette:"
-
-msgid "Freed of dues:"
-msgstr "Звільнено від внесків:"
-
-msgid "Be visible on public pages:"
-msgstr "Бути видимим на публічних сторінках:"
-
-msgid "Due date:"
-msgstr "Строк виконання:"
-
-msgid "Language:"
-msgstr "Мова:"
-
-msgid "Birthplace:"
-msgstr "Місце народження:"
-
-msgid "Id GNUpg (GPG):"
-msgstr "ID GNUpg (GPG):"
-
-msgid "fingerprint:"
-msgstr "відбиток пальця:"
-
-msgid "Parent:"
-msgstr "Батько:"
-
-msgid "Member number:"
-msgstr "Номер члена:"
-
-msgid "Picture:"
-msgstr "Зображення:"
-
-msgid "State of dues"
-msgstr "Стан зборів"
-
-msgid "[{ASSO_NAME}] Your identifiers"
-msgstr "[{ASSO_NAME}] Ваші ідентифікатори"
-
-msgid ""
-"Hello,{NEWLINE}You've just been registered on the members management system "
-"of {ASSO_NAME}.{NEWLINE}It is now possible to follow in real time the state "
-"of your membership and to update your preferences from the web interface."
-"{NEWLINE}Please login at this address to set your new password :{BR}"
-"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
-"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Вітання,{NEWLINE}Ви щойно підписалися на систему управління членами "
-"{ASSO_NAME}.{NEWLINE}Тепер можна наживо стежити за станом своєї підписки й "
-"оновлювати свої налаштування з вебінтерфейсу.{NEWLINE}Будь ласка, увійдіть "
-"за цією адресою, щоб встановити новий пароль :{BR}{CHG_PWD_URI}{NEWLINE}Ім'я "
-"користувача: {LOGIN}{BR}Наведене вище посилання дійсне до {LINK_VALIDITY}."
-"{NEWLINE}Бувайте!{NEWLINE}(Це повідомлення було надіслано автоматично)"
-
-msgid "New user registration"
-msgstr "Реєстрація нового користувача"
-
-msgid ""
-"Hello,{NEWLINE}Someone (probably you) asked to recover your password."
-"{NEWLINE}Please login at this address to set your new password :{BR}"
-"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
-"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Вітання,{NEWLINE}Хтось (мабуть, ви) попросив відновити ваш пароль.{NEWLINE}"
-"Будь ласка, увійдіть за цією адресою, щоб встановити новий пароль :{BR}"
-"{CHG_PWD_URI}{NEWLINE}Ім'я користувача: {LOGIN}{BR}Наведене вище посилання "
-"дійсне до {LINK_VALIDITY}.{NEWLINE}Бувайте!{NEWLINE}(Це повідомлення було "
-"надіслано автоматично)"
-
-msgid "Lost password email"
-msgstr "Повідомлення щодо втраченого паролю"
-
-msgid "[{ASSO_NAME}] Your contribution"
-msgstr "[{ASSO_NAME}] Ваш внесок"
-
-msgid ""
-"Hello,{NEWLINE}Your contribution has successfully been taken into account by "
-"{ASSO_NAME}.{NEWLINE}It is valid until {DEADLINE}.{NEWLINE}You can now login "
-"and browse or modify your personal data using your galette identifiers at "
-"this address:{BR}{LOGIN_URI}.{NEWLINE}{CONTRIB_INFO}{NEWLINE}See you soon!"
-"{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"Вітання,{NEWLINE}Ваш внесок успішно враховано {ASSO_NAME}.{NEWLINE}Він діє "
-"до {DEADLINE}.{NEWLINE}Тепер ви можете увійти та переглянути або змінити "
-"свої особисті дані за допомогою ідентифікаторів Galette за цією адресою:{BR}"
-"{LOGIN_URI}.{NEWLINE}{CONTRIB_INFO}{NEWLINE}Бувайте!{NEWLINE}(Це "
-"повідомлення надіслано автоматично)"
-
-msgid "Receipt send for new contribution"
-msgstr "Квитанцію надіслано для нового внеску"
-
-msgid "[{ASSO_NAME}] New registration from {NAME_ADH}"
-msgstr "[{ASSO_NAME}] Нова реєстрація від {NAME_ADH}"
-
-msgid ""
-"Hello dear Administrator,{NEWLINE}A new member has been registered with the "
-"following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}* E-"
-"mail: {MAIL_ADH}{NEWLINE}Yours sincerely,{BR}Galette"
-msgstr ""
-"Вітання, шановний Адміністраторе,{NEWLINE}Новий член зареєстрований з такими "
-"відомостями:{BR}* Ім'я: {NAME_ADH}{BR}* Логін: {LOGIN}{BR}* Е-пошта: "
-"{MAIL_ADH}{NEWLINE}З повагою,{BR}Galette"
-
-msgid "New user registration (sent to admin)"
-msgstr "Реєстрація нового користувача (надіслано адміністраторові)"
-
-msgid "[{ASSO_NAME}] New contribution for {NAME_ADH}"
-msgstr "[{ASSO_NAME}] Новий внесок для {NAME_ADH}"
-
-msgid ""
-"Hello dear Administrator,{NEWLINE}A contribution from {NAME_ADH} has been "
-"registered (new deadline: {DEADLINE}){BR}{CONTRIB_INFO}{NEWLINE}Yours "
-"sincerly,{BR}Galette"
-msgstr ""
-"Вітання, шановний Адміністраторе,{NEWLINE}Було зареєстровано внесок від "
-"{NAME_ADH} (новий крайній строк: {DEADLINE}){BR}{CONTRIB_INFO}{NEWLINE}З "
-"повагою,{BR}Galette"
-
-msgid "New contribution (sent to admin)"
-msgstr "Новий внесок (надіслано адміністраторові)"
-
-msgid "[{ASSO_NAME}] New self registration from {NAME_ADH}"
-msgstr "[{ASSO_NAME}] Нова самостійна реєстрація від {NAME_ADH}"
-
-msgid ""
-"Hello dear Administrator,{NEWLINE}A new member has self registered on line "
-"with the following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}"
-"* E-mail: {MAIL_ADH}{NEWLINE}Yours sincerly,{BR}Galette"
-msgstr ""
-"Вітання, шановний Адміністраторе,{NEWLINE}Новий член зареєструвався "
-"самостійно онлайн з такими відомостями:{BR}* Ім'я: {NAME_ADH}{BR}* Логін: "
-"{LOGIN}{BR}* Е-пошта {MAIL_ADH}{NEWLINE}З повагою,{BR}Galette"
-
-msgid "New self registration (sent to admin)"
-msgstr "Нова самостійна реєстрація (надіслано адміністраторові)"
-
-msgid "[{ASSO_NAME}] Your account has been modified"
-msgstr "[{ASSO_NAME}] Ваш обліковий запис було змінено"
-
-msgid ""
-"Hello!{NEWLINE}Your account on {ASSO_NAME} (with the login '{LOGIN}') has "
-"been modified by an administrator or a staff member.{NEWLINE}You can log "
-"into {LOGIN_URI} to review modifications and/or change it.{NEWLINE}See you "
-"soon!{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"Вітання!{NEWLINE}Ваш обліковий запис на {ASSO_NAME} (з логіном '{LOGIN}') "
-"було змінено адміністратором або співробітником.{NEWLINE}Ви можете увійти за "
-"посиланням {LOGIN_URI}, щоб переглянути зміни та/або редагувати їх.{NEWLINE}"
-"Бувайте!{NEWLINE}(це повідомлення надіслано автоматично)"
-
-msgid "Informs user that his account has been modified"
-msgstr "Повідомляє користувача про те, що його обліковий запис змінено"
-
-msgid "[{ASSO_NAME}] Your membership is about to expire"
-msgstr "[{ASSO_NAME}] Ваше членство скоро припиниться"
-
-msgid ""
-"Hello,{NEWLINE}Your {ASSO_NAME} membership is about to expire in "
-"{DAYS_REMAINING} days.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Вітання,{NEWLINE}Ваше членство у {ASSO_NAME} незабаром припиниться, через "
-"{DAYS_REMAINING} днів.{NEWLINE}Бувайте!{NEWLINE}(це повідомлення надіслано "
-"автоматично)"
-
-msgid "Impending due date"
-msgstr "Спливний строк"
-
-msgid "[{ASSO_NAME}] Your membership has expired"
-msgstr "[{ASSO_NAME}] Ваше членство припинилося"
-
-msgid ""
-"Hello,{NEWLINE}Your {ASSO_NAME} membership has expired for {DAYS_EXPIRED} "
-"days.{NEWLINE}See you soon!{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"Вітання,{NEWLINE}Ваше членство в {ASSO_NAME} припиниться через "
-"{DAYS_EXPIRED} днів.{NEWLINE}Бувайте!{NEWLINE}(це повідомлення було "
-"надіслано автоматично)"
-
-msgid "Late due date"
-msgstr "Спізнілий строк"
-
-msgid "[{ASSO_NAME}] Your donation"
-msgstr "[{ASSO_NAME}] Ваша пожертва"
-
-msgid ""
-"Hello,{NEWLINE}Your donation to {ASSO_NAME} has successfully been stored."
-"{NEWLINE}{CONTRIB_INFO}{NEWLINE}Thank you!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Вітання,{NEWLINE}Ваша пожертва до {ASSO_NAME} успішно збережена.{NEWLINE}"
-"{CONTRIB_INFO}{NEWLINE}Дякуємо!{NEWLINE}(це повідомлення було надіслано "
-"автоматично)"
-
-msgid "Receipt send for new donations"
-msgstr "Квитанцію на нові пожертви надіслано"
-
-msgid "[{ASSO_NAME}] New donation for {NAME_ADH}"
-msgstr "[{ASSO_NAME}] Нова пожертва для {NAME_ADH}"
-
-msgid ""
-"Hello dear Administrator,{NEWLINE}A donation from {NAME_ADH} has been "
-"registered{BR}{CONTRIB_INFO}{NEWLINE}Yours sincerly,{BR}Galette"
-msgstr ""
-"Вітання, шановний Адміністраторе,{NEWLINE}Зареєстровано пожертву від "
-"{NAME_ADH}{BR}{CONTRIB_INFO}{NEWLINE}З повагою,{BR}Galette"
-
-msgid "New donation (sent to admin)"
-msgstr "Нова пожертва (надіслано адміністраторові)"
-
-msgid "[{ASSO_NAME}] Account {NAME_ADH} has been modified"
-msgstr "[{ASSO_NAME}] Обліковий запис {NAME_ADH} було змінено"
-
-msgid ""
-"Hello!{NEWLINE}{NAME_ADH} has modified his/her account.{NEWLINE}See you soon!"
-"{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"Вітання!{NEWLINE}{NAME_ADH} змінив(ла) свій обліковий запис.{NEWLINE}Бувайте!"
-"{NEWLINE}(це повідомлення було надіслано автоматично)"
-
-msgid "Informs admin a member edit his information"
-msgstr "Повідомляє адміністратора про те, що користувач редагує свої відомості"
-
-msgid "[{ASSO_NAME}] Account {NAME_ADH} is inactive"
-msgstr "[{ASSO_NAME}] Обліковий запис {NAME_ADH} бездіяльний"
-
-msgid ""
-"Hello!{NEWLINE}A password recovery request has been made on your account on "
-"{ASSO_NAME}, but it is currently inactive and therefore cannot be processed."
-"{NEWLINE}Please contact an administrator or a staff member if you think this "
-"is a mistake.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Вітання!{NEWLINE}Запит на відновлення пароля був зроблений у вашому "
-"обліковому записі {ASSO_NAME}, але наразі він бездіяльний і тому не може "
-"бути оброблений.{NEWLINE}Будь ласка, зв'яжіться з адміністратором або "
-"співробітником, якщо ви думаєте, що це помилка.{NEWLINE}Бувайте!{NEWLINE}(це "
-"повідомлення було надіслано автоматично)"
-
-msgid "Lost password email (disabled)"
-msgstr "Е-пошта втраченого пароля (вимкнено)"
 
 msgid "Realization:"
 msgstr "Здійснення:"
@@ -4875,6 +5111,11 @@ msgstr "Виберіть групу, з якої потрібно видалит
 msgid "Maximum allowed size is %1$s"
 msgstr "Файл завеликий. Найбільш допустимий розмір - %1$s"
 
+#, fuzzy, php-format
+#| msgid "Remove transaction #%1$s"
+msgid "Allowed extensions: %1$s"
+msgstr "Видалити переказ #%1$s"
+
 msgid "Load previous members..."
 msgstr "Завантажити попередніх членів..."
 
@@ -5525,6 +5766,18 @@ msgstr "Показ"
 msgid "Maintenance"
 msgstr "Головне меню"
 
+#, php-format
+msgid ""
+"Two-factor authentication is suspended until %1$s: members log in with their "
+"password alone. It resumes on its own, or with galette:twofactor:suspend --"
+"resume."
+msgstr ""
+
+#, fuzzy
+#| msgid "Authentication failed"
+msgid "Two-factor suspended"
+msgstr "Автентифікація не вдалася"
+
 #, fuzzy
 #| msgid "Navigation"
 msgid "Pagination"
@@ -5586,6 +5839,20 @@ msgid ""
 msgstr ""
 
 msgid "If this label is changed, keep its translations in other languages"
+msgstr ""
+
+msgid "Delivered"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+#, fuzzy
+#| msgid "Send"
+msgid "Sending"
+msgstr "Надіслати"
+
+msgid "Pending"
 msgstr ""
 
 msgid "For the selection:"
@@ -5746,6 +6013,9 @@ msgstr "Вашим телеметричним даним більше одног
 
 msgid "Do you want to send it again?"
 msgstr "Надіслати їх знову?"
+
+msgid "Update your information"
+msgstr "Оновіть свої відомості"
 
 msgid "Language menu"
 msgstr "Мовне меню"
@@ -5987,6 +6257,67 @@ msgstr ""
 
 #, php-format
 msgid "Go to %s"
+msgstr ""
+
+#, fuzzy
+#| msgid "Galette news"
+msgid "Galette cache"
+msgstr "Новини Галетти"
+
+#, fuzzy, php-format
+#| msgid "%s field"
+msgid "%1$s file"
+msgid_plural "%1$s files"
+msgstr[0] "Поле %s"
+msgstr[1] "Поле %s"
+msgstr[2] "Поле %s"
+
+#, fuzzy
+#| msgid "Cache"
+msgid "Clear cache"
+msgstr "Кеш"
+
+#, fuzzy
+#| msgid "Previous version selection"
+msgid "Previous versions"
+msgstr "Вибір попередньої версії"
+
+#, fuzzy, php-format
+#| msgid "%1$s entry"
+#| msgid_plural "%1$s entries"
+msgid "%1$s directory"
+msgid_plural "%1$s directories"
+msgstr[0] "%1$s запис"
+msgstr[1] "%1$s записи"
+msgstr[2] "%1$s записів"
+
+#, fuzzy
+#| msgid "Previous version selection"
+msgid "Delete previous versions"
+msgstr "Вибір попередньої версії"
+
+#, fuzzy
+#| msgid "apache_user"
+msgid "OPcache used"
+msgstr "apache_user"
+
+#, fuzzy, php-format
+#| msgid "How much is %1$s plus %2$s?"
+msgid "%1$s of %2$s"
+msgstr "Скільки дорівнюватиме %1$s дoдaти %2$s?"
+
+msgid "Reset OPcache"
+msgstr ""
+
+msgid ""
+"Clearing the cache loses no data: the next pages may only be slower to "
+"display."
+msgstr ""
+
+msgid "Resetting OPcache applies to every application of the same PHP pool."
+msgstr ""
+
+msgid "To clear one cache only, as the web server user:"
 msgstr ""
 
 #, fuzzy
@@ -6964,9 +7295,6 @@ msgstr "Надіслано"
 msgid "Remaining"
 msgstr "Увага"
 
-msgid "Failed"
-msgstr ""
-
 #, php-format
 msgid "Sent in the last hour: %1$s of %2$s"
 msgstr ""
@@ -7564,9 +7892,6 @@ msgstr "Дата реєстрації:"
 msgid "Date on which you registered your Galette instance."
 msgstr "Дата, коли ви зареєстрували зразок Galette."
 
-msgid "Update your information"
-msgstr "Оновіть свої відомості"
-
 msgid "Not registered"
 msgstr "Не зареєстровано"
 
@@ -7993,20 +8318,15 @@ msgstr "Нове динамічне поле"
 
 msgid ""
 "Asks for a code from an application on the member's phone in addition to "
-"their password, so that a stolen password is not enough on its own. Members "
-"who have to hold one are sent to enrolment at their next login; switching "
-"back to disabled lets everyone in again without a code."
+"their password, so that a stolen password is not enough on its own. Every "
+"member can turn it on from their account; members who have to hold one are "
+"sent to enrolment at their next login."
 msgstr ""
 
 #, fuzzy
 #| msgid "Use SMTP authentication?"
 msgid "Two-factor authentication:"
 msgstr "Використовувати автентифікацію SMTP?"
-
-#, fuzzy
-#| msgid "None (default)"
-msgid "Disabled (default)"
-msgstr "Немає (типово)"
 
 msgid "Optional, each member decides"
 msgstr ""
@@ -8547,8 +8867,186 @@ msgid ""
 "useless on its own."
 msgstr ""
 
+#, fuzzy
+#| msgid "Send an email"
+msgid "Send a test event"
+msgstr "Надіслати повідомлення на е-пошту"
+
+#, fuzzy
+#| msgid "Edit member"
+msgid "Edit webhook"
+msgstr "Редагувати члена"
+
+msgid ""
+"This webhook is disabled: pending deliveries wait until it is enabled again. "
+"A test event is sent anyway."
+msgstr ""
+
+msgid "No delivery yet"
+msgstr ""
+
+msgid ""
+"Deliveries are listed here once a subscribed event occurs. Finished ones are "
+"kept 30 days."
+msgstr ""
+
+msgid "Latest deliveries"
+msgstr ""
+
+msgid "Event"
+msgstr ""
+
+msgid "Attempts"
+msgstr ""
+
+#, fuzzy, php-format
+#| msgid "Model parameted on %1$s"
+msgid "Delivered on %1$s"
+msgstr "Модель з параметром %1$s"
+
+#, fuzzy, php-format
+#| msgid "Next page (%1$s)"
+msgid "Next attempt on %1$s"
+msgstr "Наступна сторінка (%1$s)"
+
+#, fuzzy
+#| msgid "Reload"
+msgid "Payload"
+msgstr "Перезавантажити"
+
+#, fuzzy
+#| msgid "Send an email"
+msgid "Send again"
+msgstr "Надіслати повідомлення на е-пошту"
+
+msgid "URL"
+msgstr ""
+
+msgid ""
+"Address requests are sent to, with POST. Prefer https: data is sent "
+"unencrypted otherwise."
+msgstr ""
+
+msgid "Data access level"
+msgstr ""
+
+msgid ""
+"Members fields are sent as a user with this role would see them, according "
+"to the core fields configuration. Passwords are never sent."
+msgstr ""
+
+msgid "It cannot be higher than your own access level."
+msgstr ""
+
+msgid "Events"
+msgstr ""
+
+msgid "Deliveries and test event"
+msgstr ""
+
+#, fuzzy
+#| msgid "Secretary"
+msgid "Signing secret"
+msgstr "Секретар"
+
+msgid ""
+"Requests are signed following the Standard Webhooks specification: the "
+"receiver checks the webhook-signature header with this secret. Libraries "
+"doing so exist for most languages."
+msgstr ""
+
+#, fuzzy
+#| msgid "Secretary"
+msgid "Secret"
+msgstr "Секретар"
+
+#, fuzzy
+#| msgid "For the selection:"
+msgid "Copy the secret"
+msgstr "Для вибору:"
+
+#, fuzzy
+#| msgid "Generate labels"
+msgid "Generate a new secret"
+msgstr "Утворити мітки"
+
+msgid "The receiver will refuse requests until it is given the new secret."
+msgstr ""
+
+msgid ""
+"Webhooks notify external services, such as an automation tool or a website, "
+"when members, contributions, transactions or groups change. Each "
+"notification is a signed JSON request, sent in the background and retried "
+"for a while if the service does not answer."
+msgstr ""
+
+#, fuzzy
+#| msgid "Add a member"
+msgid "Add a webhook"
+msgstr "Додати члена"
+
+#, php-format
+msgid "%1$s notification is overdue"
+msgid_plural "%1$s notifications are overdue"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#, php-format
+msgid ""
+"They should have been sent more than %1$s minutes ago. Unless PHP runs with "
+"PHP-FPM, failed notifications are only sent again by a cron task: schedule "
+"it, as explained in the documentation."
+msgstr ""
+
+msgid "No webhook yet"
+msgstr ""
+
+msgid "Nothing is sent to any external service."
+msgstr ""
+
+msgid "No webhook available"
+msgstr ""
+
+msgid "Webhooks with an access level higher than yours are not listed."
+msgstr ""
+
+#, fuzzy
+#| msgid "Last day!"
+msgid "Last delivery"
+msgstr "Останній день!"
+
+msgid "Data is sent unencrypted"
+msgstr ""
+
+#, fuzzy, php-format
+#| msgid "%1$s entry"
+#| msgid_plural "%1$s entries"
+msgid "%1$s pending"
+msgid_plural "%1$s pending"
+msgstr[0] "%1$s запис"
+msgstr[1] "%1$s записи"
+msgstr[2] "%1$s записів"
+
+#, fuzzy, php-format
+#| msgid "%1$s entry"
+#| msgid_plural "%1$s entries"
+msgid "%1$s failed"
+msgid_plural "%1$s failed"
+msgstr[0] "%1$s запис"
+msgstr[1] "%1$s записи"
+msgstr[2] "%1$s записів"
+
 msgid "Public page content"
 msgstr "Зміст загальнодоступної сторінки"
+
+#~ msgid "An SQL error has occurred."
+#~ msgstr "Сталася помилка SQL."
+
+#, fuzzy
+#~| msgid "None (default)"
+#~ msgid "Disabled (default)"
+#~ msgstr "Немає (типово)"
 
 #, fuzzy, php-format
 #~| msgid "Remove group %1$s"
@@ -8614,9 +9112,6 @@ msgstr "Зміст загальнодоступної сторінки"
 
 #~ msgid "Manage managers"
 #~ msgstr "Управління менеджерами"
-
-#~ msgid "Manage members"
-#~ msgstr "Управління членами"
 
 #~ msgid "No manager attached"
 #~ msgstr "Менеджера не долучено"
@@ -8936,10 +9431,6 @@ msgstr "Зміст загальнодоступної сторінки"
 #~ msgstr "Заголовок %s"
 
 #, php-format
-#~ msgid "%s field"
-#~ msgstr "Поле %s"
-
-#, php-format
 #~ msgid "%s payment type"
 #~ msgstr "Вид оплати %s"
 
@@ -9022,9 +9513,6 @@ msgstr "Зміст загальнодоступної сторінки"
 
 #~ msgid "Status label"
 #~ msgstr "Підпис стану"
-
-#~ msgid "Reload"
-#~ msgstr "Перезавантажити"
 
 #~ msgid ""
 #~ "Reload date information according to selected member and contribution type"
@@ -9211,9 +9699,6 @@ msgstr "Зміст загальнодоступної сторінки"
 
 #~ msgid "Generate members's card"
 #~ msgstr "Утворення картки члена"
-
-#~ msgid "Edit member"
-#~ msgstr "Редагувати члена"
 
 #~ msgid "View member's contributions"
 #~ msgstr "Переглянути внески вкладника"

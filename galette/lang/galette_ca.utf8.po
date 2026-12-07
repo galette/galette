@@ -15,7 +15,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-11-16 07:05+0100\n"
+"POT-Creation-Date: 2026-12-06 23:29+0100\n"
 "PO-Revision-Date: 2026-10-11 06:55+0000\n"
 "Last-Translator: Johan Cwiklinski <trasher@x-tnd.be>\n"
 "Language-Team: Catalan <https://hosted.weblate.org/projects/galette/galette/"
@@ -70,6 +70,9 @@ msgid "Plugins"
 msgstr "Connectors"
 
 msgid "Roles"
+msgstr ""
+
+msgid "Webhooks"
 msgstr ""
 
 msgid "Create members"
@@ -202,6 +205,10 @@ msgstr ""
 msgid "Manage plugins"
 msgstr ""
 
+#, fuzzy
+msgid "Manage webhooks"
+msgstr "Gestiona els membres"
+
 msgid "Manage roles and their permissions"
 msgstr ""
 
@@ -241,6 +248,15 @@ msgstr ""
 #, php-format
 msgid "Two-factor authentication reset for %1$s"
 msgstr ""
+
+#, fuzzy
+msgid "Two-factor authentication resumed"
+msgstr "Ha fallat l'autenticació"
+
+#. TRANS: %1$s is a date and time
+#, fuzzy, php-format
+msgid "Two-factor authentication suspended until %1$s"
+msgstr "Ha fallat l'autenticació"
 
 #, fuzzy
 msgid "Authentication throttled"
@@ -345,6 +361,28 @@ msgid "Feature turned off: %1$s."
 msgid_plural "Features turned off: %1$s."
 msgstr[0] ""
 msgstr[1] ""
+
+#, fuzzy
+#| msgid "Search has been saved."
+msgid "OPcache has been reset."
+msgstr "S'ha desat la cerca."
+
+msgid "OPcache could not be reset."
+msgstr ""
+
+#, fuzzy
+msgid "Unknown cache."
+msgstr "Desconegut"
+
+#, fuzzy
+#| msgid "Search has been saved."
+msgid "Cache has been cleared."
+msgstr "S'ha desat la cerca."
+
+#, fuzzy
+#| msgid "Previous version selection"
+msgid "Previous versions caches have been deleted."
+msgstr "Selecció de versió anterior"
 
 #, fuzzy
 msgid "- ERROR -"
@@ -815,6 +853,13 @@ msgstr "Escriviu un objecte per al missatge."
 msgid "Please enter a message."
 msgstr "Introduïu un missatge."
 
+#, fuzzy
+msgid ""
+"Application runs under demo mode. This functionnality is not enabled, sorry."
+msgstr ""
+"L'aplicació s'executa sota el mode de demostració. Aquesta funciónalitat no "
+"està habilitada."
+
 msgid "The mailing could not be queued, nothing has been sent."
 msgstr ""
 
@@ -1255,6 +1300,74 @@ msgstr "La contribució s'ha separat correctament de la transacció actual"
 msgid "Unable to detach contribution from transaction"
 msgstr "No s'ha pogut separar la contribució de la transacció"
 
+msgid "New webhook"
+msgstr ""
+
+msgid "Your access level does not allow to create webhooks."
+msgstr ""
+
+#. TRANS: %1$s is the webhook name
+#, fuzzy, php-format
+#| msgid "Edit field %1$s"
+msgid "Edit webhook %1$s"
+msgstr "Edita el camp %1$s"
+
+msgid "A new secret has been generated, update it on the receiver side."
+msgstr ""
+
+#, fuzzy
+msgid "An error occurred generating a new secret."
+msgstr "S'ha produït un error en mostrar la vista prèvia ("
+
+#. TRANS: %1$s is the webhook name
+#, php-format
+msgid "Deliveries of webhook %1$s"
+msgstr ""
+
+msgid "This delivery is being sent already."
+msgstr ""
+
+#. TRANS: %1$d is the HTTP status code
+#, php-format
+msgid "Delivery succeeded, the receiver answered %1$d."
+msgstr ""
+
+#. TRANS: %1$s is the error message
+#, fuzzy, php-format
+#| msgid "Edit field %1$s"
+msgid "Delivery failed: %1$s"
+msgstr "Edita el camp %1$s"
+
+msgid "This webhook does not use https: data will be sent unencrypted."
+msgstr ""
+
+#. TRANS: %1$s is the webhook name
+#, fuzzy, php-format
+#| msgid "Preferences has been saved."
+msgid "Webhook %1$s has been stored."
+msgstr "S'han desat les preferències."
+
+msgid "A webhook access level cannot be higher than yours."
+msgstr ""
+
+msgid ""
+"URL must target a public address: local and private networks are not allowed."
+msgstr ""
+
+#, fuzzy
+msgid "An error occurred storing the webhook :("
+msgstr "S'ha produït un error en emmagatzemar el camp."
+
+#, fuzzy
+msgid "This webhook does not exist."
+msgstr "El títol de títol no existeix!"
+
+#. TRANS: %1$s is the webhook name
+#, fuzzy, php-format
+#| msgid "Remove member %1$s"
+msgid "Remove webhook %1$s"
+msgstr "Elimina el membre %1$s"
+
 #, fuzzy
 msgid "Removal has not been confirmed!"
 msgstr "La supressió no s'ha confirmat!"
@@ -1386,6 +1499,11 @@ msgid ""
 "it back on from the advanced configuration as soon as the cause is fixed."
 msgstr ""
 
+msgid ""
+"Script protection is turned off: a script injected in a page would run. Only "
+"the super administrator can turn it back on."
+msgstr ""
+
 msgid "Settings"
 msgstr "Configuració"
 
@@ -1492,6 +1610,12 @@ msgstr "Hi ha hagut un error en desar la configuració de la llista :("
 #, fuzzy
 msgid "No reminder to send for now."
 msgstr "No hi ha recordatori per enviar ara."
+
+#, fuzzy
+msgid "Emailing has been disabled in the preferences."
+msgstr ""
+"El correu enviat està desactivat a les preferències. Pregunta-ho a "
+"l'administrador de galette"
 
 msgid "Reminder has not been sent:"
 msgstr "El recordatori no s'ha enviat:"
@@ -1695,9 +1819,6 @@ msgstr ""
 msgid "Two-factor authentication has been reset for this member."
 msgstr "S'ha enviat un correu electrònic al membre."
 
-msgid "Two-factor authentication is not enabled on this instance."
-msgstr ""
-
 msgid "Two-factor authentication is not enabled."
 msgstr ""
 
@@ -1751,6 +1872,16 @@ msgstr "Sí"
 msgid "No"
 msgstr "No"
 
+#. TRANS: parameter is a path on the server
+#, php-format
+msgid "Unable to remove %1$s, check the files permissions."
+msgstr ""
+
+#. TRANS: parameter is a path on the server
+#, php-format
+msgid "%1$s is not in the cache directory."
+msgstr ""
+
 #, php-format
 msgid "'%s' module"
 msgstr "mòdul '%s'"
@@ -1770,12 +1901,6 @@ msgstr "D'acord"
 #, php-format
 msgid "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
 msgstr ""
-
-#, fuzzy
-msgid "Emailing has been disabled in the preferences."
-msgstr ""
-"El correu enviat està desactivat a les preferències. Pregunta-ho a "
-"l'administrador de galette"
 
 #, fuzzy, php-format
 msgid "Unknown emailing method '%s'."
@@ -1969,10 +2094,6 @@ msgid "All"
 msgstr "Tot"
 
 #, fuzzy
-msgid "An SQL error has occurred."
-msgstr "Hi ha hagut un error SQL."
-
-#, fuzzy
 msgid "Default data"
 msgstr "Camps per defecte"
 
@@ -2014,13 +2135,6 @@ msgstr ""
 #, php-format
 msgid "Preference '%1$s' holds a secret and cannot be reset to its default!"
 msgstr ""
-
-#, fuzzy
-msgid ""
-"Application runs under demo mode. This functionnality is not enabled, sorry."
-msgstr ""
-"L'aplicació s'executa sota el mode de demostració. Aquesta funciónalitat no "
-"està habilitada."
 
 #, fuzzy
 msgid "Y-m-d H:i:s"
@@ -2188,6 +2302,383 @@ msgstr ""
 msgid ""
 "- Value for '%1$s' must be web addresses such as %2$s separated by spaces!"
 msgstr ""
+
+#. TRANS: parameter is the setting name; pdf and odt must not be translated
+#, php-format
+msgid ""
+"- Value for '%1$s' must be file extensions such as pdf or odt separated by "
+"spaces!"
+msgstr ""
+
+#. TRANS: first parameter is the setting name, second a list of file extensions
+#, php-format
+msgid "- '%1$s' cannot allow %2$s: a web server could run such files."
+msgstr ""
+
+msgid "Member id:"
+msgstr "ID de usuari:"
+
+msgid "Status:"
+msgstr "Estat:"
+
+msgid "Name:"
+msgstr "Nom:"
+
+msgid "First name:"
+msgstr "Nom:"
+
+msgid "Company:"
+msgstr "Companyia:"
+
+msgid "Nickname:"
+msgstr "Àlies:"
+
+msgid "Title:"
+msgstr "Títol:"
+
+msgid "Birth date:"
+msgstr "Data de naixement:"
+
+msgid "Gender:"
+msgstr "Gènere:"
+
+msgid "Address:"
+msgstr "Adreça:"
+
+msgid "Zip Code:"
+msgstr "Codi postal:"
+
+msgid "City:"
+msgstr "Ciutat:"
+
+msgid "Region:"
+msgstr "Regió:"
+
+msgid "Country:"
+msgstr "País:"
+
+msgid "Phone:"
+msgstr "Telèfon:"
+
+msgid "Mobile phone:"
+msgstr "Telèfon mòbil:"
+
+msgid "E-Mail:"
+msgstr "Correu electrònic:"
+
+msgid "Other information (admin):"
+msgstr "Altres informacions (admin):"
+
+msgid "Other information:"
+msgstr "Altres informacions:"
+
+msgid "Profession:"
+msgstr "Professió:"
+
+msgid "Username:"
+msgstr "Nom d'usuari:"
+
+msgid "Password:"
+msgstr "Contrasenya:"
+
+msgid "Creation date:"
+msgstr "Data de creació:"
+
+msgid "Modification date:"
+msgstr "Data de modificació:"
+
+msgid "Account:"
+msgstr "Compte:"
+
+msgid "Galette Admin:"
+msgstr "Administrador Galette:"
+
+msgid "Freed of dues:"
+msgstr "Lliure de quotes:"
+
+msgid "Be visible on public pages:"
+msgstr "Sigues visible a les pàgines públiques:"
+
+msgid "Due date:"
+msgstr "Data de venciment:"
+
+msgid "Language:"
+msgstr "Llengua:"
+
+msgid "Birthplace:"
+msgstr "Lloc de naixement:"
+
+msgid "Id GNUpg (GPG):"
+msgstr "Id GNUpg (GPG):"
+
+#, fuzzy
+msgid "fingerprint:"
+msgstr "empremta digital:"
+
+msgid "Parent:"
+msgstr "Pares:"
+
+msgid "Member number:"
+msgstr "Número de usuari:"
+
+msgid "Picture:"
+msgstr "Imatge:"
+
+msgid "Name"
+msgstr "Nom"
+
+#, fuzzy
+msgid "State of dues"
+msgstr "Estat dels drets"
+
+#, fuzzy
+msgid "[{ASSO_NAME}] Your identifiers"
+msgstr "[{ASSONAME}] Els vostres identificadors"
+
+#, fuzzy
+msgid ""
+"Hello,{NEWLINE}You've just been registered on the members management system "
+"of {ASSO_NAME}.{NEWLINE}It is now possible to follow in real time the state "
+"of your membership and to update your preferences from the web interface."
+"{NEWLINE}Please login at this address to set your new password :{BR}"
+"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
+"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Hola{NEWLINE}Acabeu de subscriure't al sistema de gestió de membres de "
+"{ASSONAME}.{NEWLINE}Ara és possible seguir en temps real l'estat de la "
+"vostra subscripció i actualitzar les vostres preferències des de la "
+"interfície web.{NEWLINE} Inicieu sessió en aquesta adreça per establir la "
+"vostra nova contrasenya {BR}{CHGPWDURI}{NEWLINE}Nom d'usuari {LOGIN}{BR}"
+"L'enllaç anterior serà vàlid fins {LINKVALIDITY}.{NEWLINE}Vegeu-vos aviat!"
+"{NEWLINE}(aquest correu electrònic s'ha enviat automàticament)"
+
+#, fuzzy
+msgid "New user registration"
+msgstr "Registre d'usuari nou"
+
+#, fuzzy
+msgid ""
+"Hello,{NEWLINE}Someone (probably you) asked to recover your password."
+"{NEWLINE}Please login at this address to set your new password :{BR}"
+"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
+"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Hello{NEWLINE}Someone (probablement vós) us ha demanat recuperar la vostra "
+"contrasenya.{NEWLINE}Accediu a aquesta adreça per establir la vostra nova "
+"contrasenya {BR}{CHGPWDURI}{NEWLINE}Nom d'usuari {LOGIN}{BR}L'enllaç "
+"anterior serà vàlid fins {LINKVALIDITY}.{NEWLINE}Vegeu-vos aviat!{NEWLINE}"
+"(aquest correu electrònic s'ha enviat automàticament)"
+
+#, fuzzy
+msgid "Lost password email"
+msgstr "S'ha perdut el correu electrònic de contrasenya"
+
+#, fuzzy
+msgid "[{ASSO_NAME}] Your contribution"
+msgstr "[{ASSONAME}] La vostra contribució"
+
+#, fuzzy
+msgid ""
+"Hello,{NEWLINE}Your contribution has successfully been taken into account by "
+"{ASSO_NAME}.{NEWLINE}It is valid until {DEADLINE}.{NEWLINE}You can now login "
+"and browse or modify your personal data using your galette identifiers at "
+"this address:{BR}{LOGIN_URI}.{NEWLINE}{CONTRIB_INFO}{NEWLINE}See you soon!"
+"{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Hello{NEWLINE}La vostra contribució ha estat tinguda en compte amb èxit per "
+"{ASSONAME}.{NEWLINE}És vàlida fins {DEADLINE}.{NEWLINE}Ara podeu iniciar la "
+"sessió i navegar o modificar les vostres dades personals utilitzant els "
+"identificadors de galette en aquesta adreça {BR}{LOGINURI}.{NEWLINE}"
+"{CONTRIBINFO}{NEWLINE}Vegeu-vos aviat!{NEWLINE}(aquest correu electrònic "
+"s'ha enviat automàticament)"
+
+#, fuzzy
+msgid "Receipt send for new contribution"
+msgstr "Envia un rebut per una nova contribució"
+
+#, fuzzy
+msgid "[{ASSO_NAME}] New registration from {NAME_ADH}"
+msgstr "[{ASSONAME}] Registre nou des de {NAMEADH}"
+
+#, fuzzy
+msgid ""
+"Hello dear Administrator,{NEWLINE}A new member has been registered with the "
+"following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}* E-"
+"mail: {MAIL_ADH}{NEWLINE}Yours sincerely,{BR}Galette"
+msgstr ""
+"Hola administrador {NEWLINE}S'ha registrat un nou membre amb la següent "
+"informació {BR}* Nom {NAMEADH}{BR}* Inici de sessió {LOGIN}{BR}* E-mail "
+"{MAILADH}{NEWLINE}Peu des de {BR}Galette"
+
+#, fuzzy
+msgid "New user registration (sent to admin)"
+msgstr "Registre d'usuari nou (enviat a l'administrador)"
+
+#, fuzzy
+msgid "[{ASSO_NAME}] New contribution for {NAME_ADH}"
+msgstr "[{ASSONAME}] Nova contribució per {NAMEADH}"
+
+#, fuzzy
+msgid ""
+"Hello dear Administrator,{NEWLINE}A contribution from {NAME_ADH} has been "
+"registered (new deadline: {DEADLINE}){BR}{CONTRIB_INFO}{NEWLINE}Yours "
+"sincerly,{BR}Galette"
+msgstr ""
+"Hola estimada administrador{NEWLINE}S'ha registrat una contribució de "
+"{NAMEADH} (nova data límit {DEADLINE}){BR}{CONTRIBINFO}{NEWLINE}Pàgina {BR}"
+"Galette"
+
+#, fuzzy
+msgid "New contribution (sent to admin)"
+msgstr "Nova contribució (enviat a l'administrador)"
+
+#, fuzzy
+msgid "[{ASSO_NAME}] New self registration from {NAME_ADH}"
+msgstr "[{ASSONAME}] Registre automàtic nou des de {NAMEADH}"
+
+#, fuzzy
+msgid ""
+"Hello dear Administrator,{NEWLINE}A new member has self registered on line "
+"with the following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}"
+"* E-mail: {MAIL_ADH}{NEWLINE}Yours sincerly,{BR}Galette"
+msgstr ""
+"Hola administrador {NEWLINE}Un nou membre s'ha autoregistit en línia amb la "
+"següent informació {BR}* Nom {NAMEADH}{BR}* Inici de sessió {LOGIN}{BR}* E-"
+"mail {MAILADH}{NEWLINE}Juvers des de fa {BR}Galette"
+
+#, fuzzy
+msgid "New self registration (sent to admin)"
+msgstr "Registre automàtic nou (enviat a l'administrador)"
+
+#, fuzzy
+msgid "[{ASSO_NAME}] Your account has been modified"
+msgstr "[{ASSONAME}] S'ha modificat el vostre compte"
+
+#, fuzzy
+msgid ""
+"Hello!{NEWLINE}Your account on {ASSO_NAME} (with the login '{LOGIN}') has "
+"been modified by an administrator or a staff member.{NEWLINE}You can log "
+"into {LOGIN_URI} to review modifications and/or change it.{NEWLINE}See you "
+"soon!{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Hola!{NEWLINE}El vostre compte a {ASSONAME} (amb l'inici de sessió "
+"'{LOGIN}') ha estat modificat per un administrador o un membre del personal."
+"{NEWLINE}Podeu iniciar sessió a {LOGINURI} per revisar les modificacions i/o "
+"canviar-les.{NEWLINE}Vegeu-ho aviat!{NEWLINE}(aquest correu s'ha enviat "
+"automàticament)"
+
+#, fuzzy
+msgid "Informs user that his account has been modified"
+msgstr "Informa l'usuari que el seu compte ha estat modificat"
+
+#, fuzzy
+msgid "[{ASSO_NAME}] Your membership is about to expire"
+msgstr "[{ASSONAME}] La vostra pertinença està a punt de caducar"
+
+#, fuzzy
+msgid ""
+"Hello,{NEWLINE}Your {ASSO_NAME} membership is about to expire in "
+"{DAYS_REMAINING} days.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Hola{NEWLINE}La vostra pertinença {ASSONAME} està a punt de caducar en "
+"{DAYSREMAINING} dies.{NEWLINE}Vegeu-vos aviat!{NEWLINE}(aquest correu s'ha "
+"enviat automàticament)"
+
+#, fuzzy
+msgid "Impending due date"
+msgstr "Data de venciment d'implantació"
+
+#, fuzzy
+msgid "[{ASSO_NAME}] Your membership has expired"
+msgstr "[{ASSONAME}] La vostra pertinença ha caducat"
+
+#, fuzzy
+msgid ""
+"Hello,{NEWLINE}Your {ASSO_NAME} membership has expired for {DAYS_EXPIRED} "
+"days.{NEWLINE}See you soon!{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Hola{NEWLINE}La vostra pertinença {ASSONAME} ha caducat per {DAYSEXPIRED} "
+"dies. {NEWLINE}Vegeu-vos aviat! {NEWLINE}(aquest correu s'ha enviat "
+"automàticament)"
+
+#, fuzzy
+msgid "Late due date"
+msgstr "Data de venciment tardana"
+
+#, fuzzy
+msgid "[{ASSO_NAME}] Your donation"
+msgstr "[{ASSONAME}] La vostra donació"
+
+#, fuzzy
+msgid ""
+"Hello,{NEWLINE}Your donation to {ASSO_NAME} has successfully been stored."
+"{NEWLINE}{CONTRIB_INFO}{NEWLINE}Thank you!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Hola {NEWLINE}La vostra donació a {ASSONAME} s'ha desat correctament. "
+"{NEWLINE}{CONTRIBINFO}{NEWLINE}Gràcies!{NEWLINE}(aquest correu electrònic "
+"s'ha enviat automàticament)"
+
+#, fuzzy
+msgid "Receipt send for new donations"
+msgstr "Envia un rebut per donacions noves"
+
+#, fuzzy
+msgid "[{ASSO_NAME}] New donation for {NAME_ADH}"
+msgstr "[{ASSONAME}] Donació nova per {NAMEADH}"
+
+#, fuzzy
+msgid ""
+"Hello dear Administrator,{NEWLINE}A donation from {NAME_ADH} has been "
+"registered{BR}{CONTRIB_INFO}{NEWLINE}Yours sincerly,{BR}Galette"
+msgstr ""
+"Hola estimat administrador{NEWLINE}S'ha registrat un donatiu de {NAMEADH} "
+"{BR}{CONTRIBINFO}{NEWLINE}Viors des de {BR}Galette"
+
+#, fuzzy
+msgid "New donation (sent to admin)"
+msgstr "Donació nova (enviat a l'administrador)"
+
+#, fuzzy
+msgid "[{ASSO_NAME}] Account {NAME_ADH} has been modified"
+msgstr "[{ASSONAME}] S'ha modificat el compte {NAMEADH}"
+
+#, fuzzy
+msgid ""
+"Hello!{NEWLINE}{NAME_ADH} has modified his/her account.{NEWLINE}See you soon!"
+"{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Hola!{NEWLINE}{NAMEADH} ha modificat el seu compte.{NEWLINE}Vegeu-vos aviat!"
+"{NEWLINE}(aquest correu electrònic s'ha enviat automàticament)"
+
+#, fuzzy
+msgid "Informs admin a member edit his information"
+msgstr "Informa l'administrador d'un membre que editi la seva informació"
+
+#, fuzzy
+msgid "[{ASSO_NAME}] Account {NAME_ADH} is inactive"
+msgstr "[{ASSONAME}] S'ha modificat el compte {NAMEADH}"
+
+#, fuzzy
+msgid ""
+"Hello!{NEWLINE}A password recovery request has been made on your account on "
+"{ASSO_NAME}, but it is currently inactive and therefore cannot be processed."
+"{NEWLINE}Please contact an administrator or a staff member if you think this "
+"is a mistake.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Hola!{NEWLINE}El vostre compte a {ASSONAME} (amb l'inici de sessió "
+"'{LOGIN}') ha estat modificat per un administrador o un membre del personal."
+"{NEWLINE}Podeu iniciar sessió a {LOGINURI} per revisar les modificacions i/o "
+"canviar-les.{NEWLINE}Vegeu-ho aviat!{NEWLINE}(aquest correu s'ha enviat "
+"automàticament)"
+
+#, fuzzy
+msgid "Lost password email (disabled)"
+msgstr "S'ha perdut el correu electrònic de contrasenya"
 
 #, fuzzy
 msgid "Missing required field name!"
@@ -2605,9 +3096,6 @@ msgstr "%1$s no ha de quedar buit!"
 msgid "Unknown type %1$s!"
 msgstr "Tipus desconegut %1$s!"
 
-msgid "Name"
-msgstr "Nom"
-
 #, fuzzy
 msgid "Title"
 msgstr "Títol"
@@ -2816,6 +3304,27 @@ msgstr "No s'ha pogut afegir una operació nova."
 msgid "Transaction updated"
 msgstr "Transacció actualitzada"
 
+#, fuzzy
+msgid "Name is mandatory."
+msgstr "La forma és obligatòria!"
+
+#. TRANS: %1$d is the maximum number of characters
+#, fuzzy, php-format
+msgid "Name must not exceed %1$d characters."
+msgstr "(almenys caràcters de percentatge)"
+
+msgid "URL must be a valid http or https address, without credentials."
+msgstr ""
+
+#, fuzzy
+msgid "Select at least one event."
+msgstr "Seleccioneu una acció"
+
+#, fuzzy
+#| msgid "Inaccessible"
+msgid "Invalid access level."
+msgstr "Inaccessible"
+
 msgid "Weak"
 msgstr "Feble"
 
@@ -2946,6 +3455,14 @@ msgstr ""
 #, fuzzy, php-format
 msgid "Missing required field %1$s"
 msgstr "Falta el camp obligatori %1$s"
+
+#, fuzzy, php-format
+msgid "File extension is not allowed, only %s files are."
+msgstr "L'extensió del fitxer no està permesa només n'hi ha un 1%."
+
+#, fuzzy
+msgid "File does not comply with requirements."
+msgstr "El fitxer no compleix els requisits."
 
 #. TRANS: parameter is the maximum allowed size, units included
 #, fuzzy, php-format
@@ -3322,6 +3839,11 @@ msgstr "Empreses"
 msgid "File %1$s cannot be open!"
 msgstr "El fitxer %1$s no es pot obrir!"
 
+msgid ""
+"Import model cannot contain the member identifier, existing members cannot "
+"be updated by an import."
+msgstr ""
+
 #, php-format
 msgid ""
 "Fields count mismatch... There should be %1$s fields and there are %2$s (row "
@@ -3398,10 +3920,6 @@ msgstr ""
 "El nom del fitxer no és vàlid no hauria de contenir cap caràcter o espai "
 "especial."
 
-#, fuzzy, php-format
-msgid "File extension is not allowed, only %s files are."
-msgstr "L'extensió del fitxer no està permesa només n'hi ha un 1%."
-
 #, php-format
 msgid "Image is too small. The minimum image side size allowed is %1$spx"
 msgstr ""
@@ -3413,10 +3931,6 @@ msgstr "Tipus MIME no permès"
 #, fuzzy
 msgid "A file with that name already exists!"
 msgstr "Ja existeix un fitxer amb aquest nom!"
-
-#, fuzzy
-msgid "File does not comply with requirements."
-msgstr "El fitxer no compleix els requisits."
 
 #, fuzzy
 msgid "Unable to write file or temporary file"
@@ -3791,6 +4305,9 @@ msgstr "Visualitza els registres de l'aplicació"
 msgid "Display members positions on maps, and choose the background map"
 msgstr ""
 
+msgid "Notify external services when data changes"
+msgstr ""
+
 #, fuzzy
 msgid "Customize lists fields and order"
 msgstr "Personalitza les llistes els camps i l'ordre"
@@ -3984,6 +4501,25 @@ msgstr "Cerca esborrada (%1$s)"
 msgid "YYYY-MM-DD"
 msgstr "YYYY-MM-DD"
 
+#. TRANS: %1$s is the picture identifier, %2$s its format
+#, php-format
+msgid "Picture %1$s has an unknown format (%2$s), it has not been restored."
+msgstr ""
+
+#. TRANS: %1$s is the picture file path
+#, fuzzy, php-format
+#| msgid "Unable to create datadir in %1$s!"
+msgid "Unable to write picture %1$s."
+msgstr "No s'ha pogut crear el directori de dades en %1$s!"
+
+#. TRANS: %1$d is a number of files, %2$s a directory
+#, fuzzy, php-format
+#| msgid "An email has been sent to %1$s"
+msgid "%1$d picture has been written to %2$s."
+msgid_plural "%1$d pictures have been written to %2$s."
+msgstr[0] "S'ha enviat un correu electrònic a %1$s"
+msgstr[1] "S'ha enviat un correu electrònic a %1$s"
+
 #, php-format
 msgid "Table %1$s has been converted to InnoDB/utf8mb4."
 msgstr ""
@@ -4145,6 +4681,46 @@ msgid "years"
 msgstr ""
 
 #, fuzzy
+msgid "Member created"
+msgstr "Targeta de soci actualitzada"
+
+#, fuzzy
+msgid "Member updated"
+msgstr "Targeta de soci actualitzada"
+
+#, fuzzy
+msgid "Member deleted"
+msgstr "Imatge de membre eliminada"
+
+#, fuzzy
+msgid "Contribution created"
+msgstr "Contribució actualitzada"
+
+#, fuzzy
+msgid "Contribution deleted"
+msgstr "Contribució actualitzada"
+
+#, fuzzy
+msgid "Transaction created"
+msgstr "Transacció relacionada"
+
+#, fuzzy
+msgid "Transaction deleted"
+msgstr "Transacció relacionada"
+
+#, fuzzy
+msgid "Group created"
+msgstr "Grup actualitzat"
+
+#, fuzzy
+msgid "Group deleted"
+msgstr "Grup actualitzat"
+
+#, fuzzy
+msgid "Test event"
+msgstr "Prova el missatge"
+
+#, fuzzy
 msgid "No host"
 msgstr "Sense amfitrió"
 
@@ -4217,368 +4793,6 @@ msgstr "Instal·lació de la base de dades"
 
 msgid "Documentation"
 msgstr ""
-
-msgid "Member id:"
-msgstr "ID de usuari:"
-
-msgid "Status:"
-msgstr "Estat:"
-
-msgid "Name:"
-msgstr "Nom:"
-
-msgid "First name:"
-msgstr "Nom:"
-
-msgid "Company:"
-msgstr "Companyia:"
-
-msgid "Nickname:"
-msgstr "Àlies:"
-
-msgid "Title:"
-msgstr "Títol:"
-
-msgid "Birth date:"
-msgstr "Data de naixement:"
-
-msgid "Gender:"
-msgstr "Gènere:"
-
-msgid "Address:"
-msgstr "Adreça:"
-
-msgid "Zip Code:"
-msgstr "Codi postal:"
-
-msgid "City:"
-msgstr "Ciutat:"
-
-msgid "Region:"
-msgstr "Regió:"
-
-msgid "Country:"
-msgstr "País:"
-
-msgid "Phone:"
-msgstr "Telèfon:"
-
-msgid "Mobile phone:"
-msgstr "Telèfon mòbil:"
-
-msgid "E-Mail:"
-msgstr "Correu electrònic:"
-
-msgid "Other information (admin):"
-msgstr "Altres informacions (admin):"
-
-msgid "Other information:"
-msgstr "Altres informacions:"
-
-msgid "Profession:"
-msgstr "Professió:"
-
-msgid "Username:"
-msgstr "Nom d'usuari:"
-
-msgid "Password:"
-msgstr "Contrasenya:"
-
-msgid "Creation date:"
-msgstr "Data de creació:"
-
-msgid "Modification date:"
-msgstr "Data de modificació:"
-
-msgid "Account:"
-msgstr "Compte:"
-
-msgid "Galette Admin:"
-msgstr "Administrador Galette:"
-
-msgid "Freed of dues:"
-msgstr "Lliure de quotes:"
-
-msgid "Be visible on public pages:"
-msgstr "Sigues visible a les pàgines públiques:"
-
-msgid "Due date:"
-msgstr "Data de venciment:"
-
-msgid "Language:"
-msgstr "Llengua:"
-
-msgid "Birthplace:"
-msgstr "Lloc de naixement:"
-
-msgid "Id GNUpg (GPG):"
-msgstr "Id GNUpg (GPG):"
-
-#, fuzzy
-msgid "fingerprint:"
-msgstr "empremta digital:"
-
-msgid "Parent:"
-msgstr "Pares:"
-
-msgid "Member number:"
-msgstr "Número de usuari:"
-
-msgid "Picture:"
-msgstr "Imatge:"
-
-#, fuzzy
-msgid "State of dues"
-msgstr "Estat dels drets"
-
-#, fuzzy
-msgid "[{ASSO_NAME}] Your identifiers"
-msgstr "[{ASSONAME}] Els vostres identificadors"
-
-#, fuzzy
-msgid ""
-"Hello,{NEWLINE}You've just been registered on the members management system "
-"of {ASSO_NAME}.{NEWLINE}It is now possible to follow in real time the state "
-"of your membership and to update your preferences from the web interface."
-"{NEWLINE}Please login at this address to set your new password :{BR}"
-"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
-"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Hola{NEWLINE}Acabeu de subscriure't al sistema de gestió de membres de "
-"{ASSONAME}.{NEWLINE}Ara és possible seguir en temps real l'estat de la "
-"vostra subscripció i actualitzar les vostres preferències des de la "
-"interfície web.{NEWLINE} Inicieu sessió en aquesta adreça per establir la "
-"vostra nova contrasenya {BR}{CHGPWDURI}{NEWLINE}Nom d'usuari {LOGIN}{BR}"
-"L'enllaç anterior serà vàlid fins {LINKVALIDITY}.{NEWLINE}Vegeu-vos aviat!"
-"{NEWLINE}(aquest correu electrònic s'ha enviat automàticament)"
-
-#, fuzzy
-msgid "New user registration"
-msgstr "Registre d'usuari nou"
-
-#, fuzzy
-msgid ""
-"Hello,{NEWLINE}Someone (probably you) asked to recover your password."
-"{NEWLINE}Please login at this address to set your new password :{BR}"
-"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
-"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Hello{NEWLINE}Someone (probablement vós) us ha demanat recuperar la vostra "
-"contrasenya.{NEWLINE}Accediu a aquesta adreça per establir la vostra nova "
-"contrasenya {BR}{CHGPWDURI}{NEWLINE}Nom d'usuari {LOGIN}{BR}L'enllaç "
-"anterior serà vàlid fins {LINKVALIDITY}.{NEWLINE}Vegeu-vos aviat!{NEWLINE}"
-"(aquest correu electrònic s'ha enviat automàticament)"
-
-#, fuzzy
-msgid "Lost password email"
-msgstr "S'ha perdut el correu electrònic de contrasenya"
-
-#, fuzzy
-msgid "[{ASSO_NAME}] Your contribution"
-msgstr "[{ASSONAME}] La vostra contribució"
-
-#, fuzzy
-msgid ""
-"Hello,{NEWLINE}Your contribution has successfully been taken into account by "
-"{ASSO_NAME}.{NEWLINE}It is valid until {DEADLINE}.{NEWLINE}You can now login "
-"and browse or modify your personal data using your galette identifiers at "
-"this address:{BR}{LOGIN_URI}.{NEWLINE}{CONTRIB_INFO}{NEWLINE}See you soon!"
-"{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"Hello{NEWLINE}La vostra contribució ha estat tinguda en compte amb èxit per "
-"{ASSONAME}.{NEWLINE}És vàlida fins {DEADLINE}.{NEWLINE}Ara podeu iniciar la "
-"sessió i navegar o modificar les vostres dades personals utilitzant els "
-"identificadors de galette en aquesta adreça {BR}{LOGINURI}.{NEWLINE}"
-"{CONTRIBINFO}{NEWLINE}Vegeu-vos aviat!{NEWLINE}(aquest correu electrònic "
-"s'ha enviat automàticament)"
-
-#, fuzzy
-msgid "Receipt send for new contribution"
-msgstr "Envia un rebut per una nova contribució"
-
-#, fuzzy
-msgid "[{ASSO_NAME}] New registration from {NAME_ADH}"
-msgstr "[{ASSONAME}] Registre nou des de {NAMEADH}"
-
-#, fuzzy
-msgid ""
-"Hello dear Administrator,{NEWLINE}A new member has been registered with the "
-"following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}* E-"
-"mail: {MAIL_ADH}{NEWLINE}Yours sincerely,{BR}Galette"
-msgstr ""
-"Hola administrador {NEWLINE}S'ha registrat un nou membre amb la següent "
-"informació {BR}* Nom {NAMEADH}{BR}* Inici de sessió {LOGIN}{BR}* E-mail "
-"{MAILADH}{NEWLINE}Peu des de {BR}Galette"
-
-#, fuzzy
-msgid "New user registration (sent to admin)"
-msgstr "Registre d'usuari nou (enviat a l'administrador)"
-
-#, fuzzy
-msgid "[{ASSO_NAME}] New contribution for {NAME_ADH}"
-msgstr "[{ASSONAME}] Nova contribució per {NAMEADH}"
-
-#, fuzzy
-msgid ""
-"Hello dear Administrator,{NEWLINE}A contribution from {NAME_ADH} has been "
-"registered (new deadline: {DEADLINE}){BR}{CONTRIB_INFO}{NEWLINE}Yours "
-"sincerly,{BR}Galette"
-msgstr ""
-"Hola estimada administrador{NEWLINE}S'ha registrat una contribució de "
-"{NAMEADH} (nova data límit {DEADLINE}){BR}{CONTRIBINFO}{NEWLINE}Pàgina {BR}"
-"Galette"
-
-#, fuzzy
-msgid "New contribution (sent to admin)"
-msgstr "Nova contribució (enviat a l'administrador)"
-
-#, fuzzy
-msgid "[{ASSO_NAME}] New self registration from {NAME_ADH}"
-msgstr "[{ASSONAME}] Registre automàtic nou des de {NAMEADH}"
-
-#, fuzzy
-msgid ""
-"Hello dear Administrator,{NEWLINE}A new member has self registered on line "
-"with the following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}"
-"* E-mail: {MAIL_ADH}{NEWLINE}Yours sincerly,{BR}Galette"
-msgstr ""
-"Hola administrador {NEWLINE}Un nou membre s'ha autoregistit en línia amb la "
-"següent informació {BR}* Nom {NAMEADH}{BR}* Inici de sessió {LOGIN}{BR}* E-"
-"mail {MAILADH}{NEWLINE}Juvers des de fa {BR}Galette"
-
-#, fuzzy
-msgid "New self registration (sent to admin)"
-msgstr "Registre automàtic nou (enviat a l'administrador)"
-
-#, fuzzy
-msgid "[{ASSO_NAME}] Your account has been modified"
-msgstr "[{ASSONAME}] S'ha modificat el vostre compte"
-
-#, fuzzy
-msgid ""
-"Hello!{NEWLINE}Your account on {ASSO_NAME} (with the login '{LOGIN}') has "
-"been modified by an administrator or a staff member.{NEWLINE}You can log "
-"into {LOGIN_URI} to review modifications and/or change it.{NEWLINE}See you "
-"soon!{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"Hola!{NEWLINE}El vostre compte a {ASSONAME} (amb l'inici de sessió "
-"'{LOGIN}') ha estat modificat per un administrador o un membre del personal."
-"{NEWLINE}Podeu iniciar sessió a {LOGINURI} per revisar les modificacions i/o "
-"canviar-les.{NEWLINE}Vegeu-ho aviat!{NEWLINE}(aquest correu s'ha enviat "
-"automàticament)"
-
-#, fuzzy
-msgid "Informs user that his account has been modified"
-msgstr "Informa l'usuari que el seu compte ha estat modificat"
-
-#, fuzzy
-msgid "[{ASSO_NAME}] Your membership is about to expire"
-msgstr "[{ASSONAME}] La vostra pertinença està a punt de caducar"
-
-#, fuzzy
-msgid ""
-"Hello,{NEWLINE}Your {ASSO_NAME} membership is about to expire in "
-"{DAYS_REMAINING} days.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Hola{NEWLINE}La vostra pertinença {ASSONAME} està a punt de caducar en "
-"{DAYSREMAINING} dies.{NEWLINE}Vegeu-vos aviat!{NEWLINE}(aquest correu s'ha "
-"enviat automàticament)"
-
-#, fuzzy
-msgid "Impending due date"
-msgstr "Data de venciment d'implantació"
-
-#, fuzzy
-msgid "[{ASSO_NAME}] Your membership has expired"
-msgstr "[{ASSONAME}] La vostra pertinença ha caducat"
-
-#, fuzzy
-msgid ""
-"Hello,{NEWLINE}Your {ASSO_NAME} membership has expired for {DAYS_EXPIRED} "
-"days.{NEWLINE}See you soon!{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"Hola{NEWLINE}La vostra pertinença {ASSONAME} ha caducat per {DAYSEXPIRED} "
-"dies. {NEWLINE}Vegeu-vos aviat! {NEWLINE}(aquest correu s'ha enviat "
-"automàticament)"
-
-#, fuzzy
-msgid "Late due date"
-msgstr "Data de venciment tardana"
-
-#, fuzzy
-msgid "[{ASSO_NAME}] Your donation"
-msgstr "[{ASSONAME}] La vostra donació"
-
-#, fuzzy
-msgid ""
-"Hello,{NEWLINE}Your donation to {ASSO_NAME} has successfully been stored."
-"{NEWLINE}{CONTRIB_INFO}{NEWLINE}Thank you!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Hola {NEWLINE}La vostra donació a {ASSONAME} s'ha desat correctament. "
-"{NEWLINE}{CONTRIBINFO}{NEWLINE}Gràcies!{NEWLINE}(aquest correu electrònic "
-"s'ha enviat automàticament)"
-
-#, fuzzy
-msgid "Receipt send for new donations"
-msgstr "Envia un rebut per donacions noves"
-
-#, fuzzy
-msgid "[{ASSO_NAME}] New donation for {NAME_ADH}"
-msgstr "[{ASSONAME}] Donació nova per {NAMEADH}"
-
-#, fuzzy
-msgid ""
-"Hello dear Administrator,{NEWLINE}A donation from {NAME_ADH} has been "
-"registered{BR}{CONTRIB_INFO}{NEWLINE}Yours sincerly,{BR}Galette"
-msgstr ""
-"Hola estimat administrador{NEWLINE}S'ha registrat un donatiu de {NAMEADH} "
-"{BR}{CONTRIBINFO}{NEWLINE}Viors des de {BR}Galette"
-
-#, fuzzy
-msgid "New donation (sent to admin)"
-msgstr "Donació nova (enviat a l'administrador)"
-
-#, fuzzy
-msgid "[{ASSO_NAME}] Account {NAME_ADH} has been modified"
-msgstr "[{ASSONAME}] S'ha modificat el compte {NAMEADH}"
-
-#, fuzzy
-msgid ""
-"Hello!{NEWLINE}{NAME_ADH} has modified his/her account.{NEWLINE}See you soon!"
-"{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"Hola!{NEWLINE}{NAMEADH} ha modificat el seu compte.{NEWLINE}Vegeu-vos aviat!"
-"{NEWLINE}(aquest correu electrònic s'ha enviat automàticament)"
-
-#, fuzzy
-msgid "Informs admin a member edit his information"
-msgstr "Informa l'administrador d'un membre que editi la seva informació"
-
-#, fuzzy
-msgid "[{ASSO_NAME}] Account {NAME_ADH} is inactive"
-msgstr "[{ASSONAME}] S'ha modificat el compte {NAMEADH}"
-
-#, fuzzy
-msgid ""
-"Hello!{NEWLINE}A password recovery request has been made on your account on "
-"{ASSO_NAME}, but it is currently inactive and therefore cannot be processed."
-"{NEWLINE}Please contact an administrator or a staff member if you think this "
-"is a mistake.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Hola!{NEWLINE}El vostre compte a {ASSONAME} (amb l'inici de sessió "
-"'{LOGIN}') ha estat modificat per un administrador o un membre del personal."
-"{NEWLINE}Podeu iniciar sessió a {LOGINURI} per revisar les modificacions i/o "
-"canviar-les.{NEWLINE}Vegeu-ho aviat!{NEWLINE}(aquest correu s'ha enviat "
-"automàticament)"
-
-#, fuzzy
-msgid "Lost password email (disabled)"
-msgstr "S'ha perdut el correu electrònic de contrasenya"
 
 msgid "Realization:"
 msgstr "Realització:"
@@ -5477,6 +5691,11 @@ msgstr "Seleccioneu un grup per eliminar-ne els membres seleccionats"
 msgid "Maximum allowed size is %1$s"
 msgstr "El fitxer és massa gran. La mida màxima permesa és de %1$s"
 
+#, fuzzy, php-format
+#| msgid "Remove transaction #%1$s"
+msgid "Allowed extensions: %1$s"
+msgstr "Elimina la transacció #%1$s"
+
 msgid "Load previous members..."
 msgstr "Carrega els membres anteriors..."
 
@@ -6178,6 +6397,17 @@ msgstr "Demostració"
 msgid "Maintenance"
 msgstr "Principal"
 
+#, php-format
+msgid ""
+"Two-factor authentication is suspended until %1$s: members log in with their "
+"password alone. It resumes on its own, or with galette:twofactor:suspend --"
+"resume."
+msgstr ""
+
+#, fuzzy
+msgid "Two-factor suspended"
+msgstr "Ha fallat l'autenticació"
+
 #, fuzzy
 msgid "Pagination"
 msgstr "Navegació"
@@ -6243,6 +6473,19 @@ msgid ""
 msgstr ""
 
 msgid "If this label is changed, keep its translations in other languages"
+msgstr ""
+
+msgid "Delivered"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+#, fuzzy
+msgid "Sending"
+msgstr "Envia"
+
+msgid "Pending"
 msgstr ""
 
 msgid "For the selection:"
@@ -6441,6 +6684,10 @@ msgstr "Les dades de telemetria tenen més d'un any."
 #, fuzzy
 msgid "Do you want to send it again?"
 msgstr "Vols tornar-ho a enviar?"
+
+#, fuzzy
+msgid "Update your information"
+msgstr "Actualitza la informació"
 
 #, fuzzy
 #| msgid "Language:"
@@ -6691,6 +6938,61 @@ msgstr ""
 
 #, php-format
 msgid "Go to %s"
+msgstr ""
+
+#, fuzzy
+msgid "Galette cache"
+msgstr "Administració de Galette"
+
+#, fuzzy, php-format
+#| msgid "%s field"
+msgid "%1$s file"
+msgid_plural "%1$s files"
+msgstr[0] "camp %s"
+msgstr[1] "camp %s"
+
+#, fuzzy
+msgid "Clear cache"
+msgstr "Memòria cau"
+
+#, fuzzy
+#| msgid "Previous version selection"
+msgid "Previous versions"
+msgstr "Selecció de versió anterior"
+
+#, fuzzy, php-format
+#| msgid "%1$s entry"
+#| msgid_plural "%1$s entries"
+msgid "%1$s directory"
+msgid_plural "%1$s directories"
+msgstr[0] "%1$s entrada"
+msgstr[1] "%1$s entrades"
+
+#, fuzzy
+#| msgid "Previous version selection"
+msgid "Delete previous versions"
+msgstr "Selecció de versió anterior"
+
+#, fuzzy
+msgid "OPcache used"
+msgstr "apacheuser"
+
+#, fuzzy, php-format
+msgid "%1$s of %2$s"
+msgstr "Quant és el %1$s més el %2$s?"
+
+msgid "Reset OPcache"
+msgstr ""
+
+msgid ""
+"Clearing the cache loses no data: the next pages may only be slower to "
+"display."
+msgstr ""
+
+msgid "Resetting OPcache applies to every application of the same PHP pool."
+msgstr ""
+
+msgid "To clear one cache only, as the web server user:"
 msgstr ""
 
 #, fuzzy
@@ -7828,9 +8130,6 @@ msgstr "Enviat"
 msgid "Remaining"
 msgstr "Advertència"
 
-msgid "Failed"
-msgstr ""
-
 #, php-format
 msgid "Sent in the last hour: %1$s of %2$s"
 msgstr ""
@@ -8513,10 +8812,6 @@ msgid "Date on which you registered your Galette instance."
 msgstr "Data en què heu registrat la vostra instància de Galette."
 
 #, fuzzy
-msgid "Update your information"
-msgstr "Actualitza la informació"
-
-#, fuzzy
 msgid "Not registered"
 msgstr "No registrat"
 
@@ -9006,18 +9301,14 @@ msgstr "Camp dinàmic nou"
 
 msgid ""
 "Asks for a code from an application on the member's phone in addition to "
-"their password, so that a stolen password is not enough on its own. Members "
-"who have to hold one are sent to enrolment at their next login; switching "
-"back to disabled lets everyone in again without a code."
+"their password, so that a stolen password is not enough on its own. Every "
+"member can turn it on from their account; members who have to hold one are "
+"sent to enrolment at their next login."
 msgstr ""
 
 #, fuzzy
 msgid "Two-factor authentication:"
 msgstr "Voleu utilitzar l'autenticació SMTP?"
-
-#, fuzzy
-msgid "Disabled (default)"
-msgstr "Cap (per defecte)"
 
 msgid "Optional, each member decides"
 msgstr ""
@@ -9617,8 +9908,175 @@ msgid ""
 msgstr ""
 
 #, fuzzy
+msgid "Send a test event"
+msgstr "Envia un correu electrònic"
+
+#, fuzzy
+msgid "Edit webhook"
+msgstr "Edita el membre"
+
+msgid ""
+"This webhook is disabled: pending deliveries wait until it is enabled again. "
+"A test event is sent anyway."
+msgstr ""
+
+msgid "No delivery yet"
+msgstr ""
+
+msgid ""
+"Deliveries are listed here once a subscribed event occurs. Finished ones are "
+"kept 30 days."
+msgstr ""
+
+msgid "Latest deliveries"
+msgstr ""
+
+msgid "Event"
+msgstr ""
+
+msgid "Attempts"
+msgstr ""
+
+#, fuzzy, php-format
+#| msgid "Remove transaction #%1$s"
+msgid "Delivered on %1$s"
+msgstr "Elimina la transacció #%1$s"
+
+#, fuzzy, php-format
+#| msgid "Next page (%1$s)"
+msgid "Next attempt on %1$s"
+msgstr "Pàgina següent (%1$s)"
+
+#, fuzzy
+msgid "Payload"
+msgstr "Torna a carregar"
+
+#, fuzzy
+msgid "Send again"
+msgstr "Envia un correu electrònic"
+
+msgid "URL"
+msgstr ""
+
+msgid ""
+"Address requests are sent to, with POST. Prefer https: data is sent "
+"unencrypted otherwise."
+msgstr ""
+
+msgid "Data access level"
+msgstr ""
+
+msgid ""
+"Members fields are sent as a user with this role would see them, according "
+"to the core fields configuration. Passwords are never sent."
+msgstr ""
+
+msgid "It cannot be higher than your own access level."
+msgstr ""
+
+msgid "Events"
+msgstr ""
+
+msgid "Deliveries and test event"
+msgstr ""
+
+#, fuzzy
+msgid "Signing secret"
+msgstr "Secretari"
+
+msgid ""
+"Requests are signed following the Standard Webhooks specification: the "
+"receiver checks the webhook-signature header with this secret. Libraries "
+"doing so exist for most languages."
+msgstr ""
+
+#, fuzzy
+msgid "Secret"
+msgstr "Secretari"
+
+#, fuzzy
+#| msgid "For the selection:"
+msgid "Copy the secret"
+msgstr "Per a la selecció:"
+
+#, fuzzy
+msgid "Generate a new secret"
+msgstr "Genera etiquetes"
+
+msgid "The receiver will refuse requests until it is given the new secret."
+msgstr ""
+
+msgid ""
+"Webhooks notify external services, such as an automation tool or a website, "
+"when members, contributions, transactions or groups change. Each "
+"notification is a signed JSON request, sent in the background and retried "
+"for a while if the service does not answer."
+msgstr ""
+
+#, fuzzy
+msgid "Add a webhook"
+msgstr "Afegeix un membre"
+
+#, php-format
+msgid "%1$s notification is overdue"
+msgid_plural "%1$s notifications are overdue"
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgid ""
+"They should have been sent more than %1$s minutes ago. Unless PHP runs with "
+"PHP-FPM, failed notifications are only sent again by a cron task: schedule "
+"it, as explained in the documentation."
+msgstr ""
+
+msgid "No webhook yet"
+msgstr ""
+
+msgid "Nothing is sent to any external service."
+msgstr ""
+
+#, fuzzy
+msgid "No webhook available"
+msgstr "Globalment disponible"
+
+msgid "Webhooks with an access level higher than yours are not listed."
+msgstr ""
+
+#, fuzzy
+msgid "Last delivery"
+msgstr "Últim dia!"
+
+msgid "Data is sent unencrypted"
+msgstr ""
+
+#, fuzzy, php-format
+#| msgid "%1$s entry"
+#| msgid_plural "%1$s entries"
+msgid "%1$s pending"
+msgid_plural "%1$s pending"
+msgstr[0] "%1$s entrada"
+msgstr[1] "%1$s entrades"
+
+#, fuzzy, php-format
+#| msgid "%1$s entry"
+#| msgid_plural "%1$s entries"
+msgid "%1$s failed"
+msgid_plural "%1$s failed"
+msgstr[0] "%1$s entrada"
+msgstr[1] "%1$s entrades"
+
+#, fuzzy
 msgid "Public page content"
 msgstr "Contingut de la pàgina pública"
+
+#, fuzzy
+#~ msgid "An SQL error has occurred."
+#~ msgstr "Hi ha hagut un error SQL."
+
+#, fuzzy
+#~ msgid "Disabled (default)"
+#~ msgstr "Cap (per defecte)"
 
 #, fuzzy, php-format
 #~| msgid "Remove group %1$s"
@@ -9696,10 +10154,6 @@ msgstr "Contingut de la pàgina pública"
 #, fuzzy
 #~ msgid "Manage managers"
 #~ msgstr "Gestiona els gestors"
-
-#, fuzzy
-#~ msgid "Manage members"
-#~ msgstr "Gestiona els membres"
 
 #, fuzzy
 #~ msgid "No manager attached"
@@ -10057,10 +10511,6 @@ msgstr "Contingut de la pàgina pública"
 #~ msgid "%s title"
 #~ msgstr "Títol del percentatge"
 
-#, php-format
-#~ msgid "%s field"
-#~ msgstr "camp %s"
-
 #, fuzzy, php-format
 #~ msgid "%s payment type"
 #~ msgstr "tipus de pagament del percentatge"
@@ -10157,10 +10607,6 @@ msgstr "Contingut de la pàgina pública"
 
 #~ msgid "Status label"
 #~ msgstr "Etiqueta d'estat"
-
-#, fuzzy
-#~ msgid "Reload"
-#~ msgstr "Torna a carregar"
 
 #, fuzzy
 #~ msgid ""
@@ -10385,10 +10831,6 @@ msgstr "Contingut de la pàgina pública"
 #~ msgstr "Genera la targeta dels membres"
 
 #, fuzzy
-#~ msgid "Edit member"
-#~ msgstr "Edita el membre"
-
-#, fuzzy
 #~ msgid "View member's contributions"
 #~ msgstr "Mostra les contribucions dels membres"
 
@@ -10462,10 +10904,6 @@ msgstr "Contingut de la pàgina pública"
 #, fuzzy
 #~ msgid "- Empty transaction description!"
 #~ msgstr "- Descripció de transacció buida!"
-
-#, fuzzy
-#~ msgid "Globally available"
-#~ msgstr "Globalment disponible"
 
 #, fuzzy
 #~ msgid "Available with reservations"

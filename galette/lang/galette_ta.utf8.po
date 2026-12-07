@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-11-16 07:05+0100\n"
+"POT-Creation-Date: 2026-12-06 23:29+0100\n"
 "PO-Revision-Date: 2026-10-18 05:50+0000\n"
 "Last-Translator: Johan Cwiklinski "
 "<trasher@users.noreply.hosted.weblate.org>\n"
@@ -61,6 +61,9 @@ msgid "Plugins"
 msgstr "செருகுநிரல்கள்"
 
 msgid "Roles"
+msgstr ""
+
+msgid "Webhooks"
 msgstr ""
 
 msgid "Create members"
@@ -192,6 +195,11 @@ msgstr ""
 msgid "Manage plugins"
 msgstr ""
 
+#, fuzzy
+#| msgid "Manage members"
+msgid "Manage webhooks"
+msgstr "உறுப்பினர்களை நிர்வகிக்கவும்"
+
 msgid "Manage roles and their permissions"
 msgstr ""
 
@@ -229,6 +237,17 @@ msgstr ""
 #, php-format
 msgid "Two-factor authentication reset for %1$s"
 msgstr ""
+
+#, fuzzy
+#| msgid "Authentication failed"
+msgid "Two-factor authentication resumed"
+msgstr "ஏற்பு தோல்வியடைந்தது"
+
+#. TRANS: %1$s is a date and time
+#, fuzzy, php-format
+#| msgid "Authentication failed"
+msgid "Two-factor authentication suspended until %1$s"
+msgstr "ஏற்பு தோல்வியடைந்தது"
 
 #, fuzzy
 #| msgid "Authentication failed"
@@ -322,6 +341,29 @@ msgid "Feature turned off: %1$s."
 msgid_plural "Features turned off: %1$s."
 msgstr[0] ""
 msgstr[1] ""
+
+#, fuzzy
+#| msgid "Search has been saved."
+msgid "OPcache has been reset."
+msgstr "தேடல் சேமிக்கப்பட்டுள்ளது."
+
+msgid "OPcache could not be reset."
+msgstr ""
+
+#, fuzzy
+#| msgid "Unknown"
+msgid "Unknown cache."
+msgstr "தெரியவில்லை"
+
+#, fuzzy
+#| msgid "Search has been saved."
+msgid "Cache has been cleared."
+msgstr "தேடல் சேமிக்கப்பட்டுள்ளது."
+
+#, fuzzy
+#| msgid "Previous version selection"
+msgid "Previous versions caches have been deleted."
+msgstr "முந்தைய பதிப்பு தேர்வு"
 
 msgid "- ERROR -"
 msgstr "- பிழை -"
@@ -742,6 +784,11 @@ msgstr "செய்திக்கு ஒரு பொருளைத் தட
 msgid "Please enter a message."
 msgstr "தயவுசெய்து ஒரு செய்தியை உள்ளிடவும்."
 
+msgid ""
+"Application runs under demo mode. This functionnality is not enabled, sorry."
+msgstr ""
+"பயன்பாடு டெமோ பயன்முறையின் கீழ் இயங்குகிறது. இந்த செயல்பாடு இயக்கப்படவில்லை, மன்னிக்கவும்."
+
 msgid "The mailing could not be queued, nothing has been sent."
 msgstr ""
 
@@ -1154,6 +1201,77 @@ msgstr "தற்போதைய பரிவர்த்தனையிலி�
 msgid "Unable to detach contribution from transaction"
 msgstr "பரிவர்த்தனையிலிருந்து பங்களிப்பைப் பிரிக்க முடியவில்லை"
 
+msgid "New webhook"
+msgstr ""
+
+msgid "Your access level does not allow to create webhooks."
+msgstr ""
+
+#. TRANS: %1$s is the webhook name
+#, fuzzy, php-format
+#| msgid "Edit field %1$s"
+msgid "Edit webhook %1$s"
+msgstr "புலம் %1$s திருத்து"
+
+msgid "A new secret has been generated, update it on the receiver side."
+msgstr ""
+
+#, fuzzy
+#| msgid "An error occurred displaying preview :("
+msgid "An error occurred generating a new secret."
+msgstr "முன்னோட்டத்தைக் காண்பிக்கும் பிழை ஏற்பட்டது :("
+
+#. TRANS: %1$s is the webhook name
+#, php-format
+msgid "Deliveries of webhook %1$s"
+msgstr ""
+
+msgid "This delivery is being sent already."
+msgstr ""
+
+#. TRANS: %1$d is the HTTP status code
+#, php-format
+msgid "Delivery succeeded, the receiver answered %1$d."
+msgstr ""
+
+#. TRANS: %1$s is the error message
+#, fuzzy, php-format
+#| msgid "Edit field %1$s"
+msgid "Delivery failed: %1$s"
+msgstr "புலம் %1$s திருத்து"
+
+msgid "This webhook does not use https: data will be sent unencrypted."
+msgstr ""
+
+#. TRANS: %1$s is the webhook name
+#, fuzzy, php-format
+#| msgid "Preferences has been saved."
+msgid "Webhook %1$s has been stored."
+msgstr "விருப்பத்தேர்வுகள் சேமிக்கப்பட்டுள்ளன."
+
+msgid "A webhook access level cannot be higher than yours."
+msgstr ""
+
+msgid ""
+"URL must target a public address: local and private networks are not allowed."
+msgstr ""
+
+#, fuzzy
+#| msgid "An error occurred storing the field."
+msgid "An error occurred storing the webhook :("
+msgstr "புலத்தை சேமிப்பதில் பிழை ஏற்பட்டது."
+
+#, fuzzy
+#| msgid "Title %1$s does not exists!"
+msgid "This webhook does not exist."
+msgstr "தலைப்பு %1$s இல்லை!"
+
+#. TRANS: %1$s is the webhook name
+#, fuzzy, php-format
+#| msgid "Remove member %1$s"
+msgid "Remove webhook %1$s"
+msgstr "உறுப்பினர் %1$s ஐ அகற்று"
+
 msgid "Removal has not been confirmed!"
 msgstr "அகற்றுதல் உறுதிப்படுத்தப்படவில்லை!"
 
@@ -1272,6 +1390,11 @@ msgid ""
 "it back on from the advanced configuration as soon as the cause is fixed."
 msgstr ""
 
+msgid ""
+"Script protection is turned off: a script injected in a page would run. Only "
+"the super administrator can turn it back on."
+msgstr ""
+
 msgid "Settings"
 msgstr "அமைப்புகள்"
 
@@ -1365,6 +1488,11 @@ msgstr "பட்டியல் உள்ளமைவை சேமிக்க�
 
 msgid "No reminder to send for now."
 msgstr "இப்போது அனுப்ப நினைவூட்டல் இல்லை."
+
+#, fuzzy
+#| msgid "Email sent is disabled in the preferences. Ask galette admin"
+msgid "Emailing has been disabled in the preferences."
+msgstr "அனுப்பப்பட்ட மின்னஞ்சல் விருப்பங்களில் முடக்கப்பட்டுள்ளது. கேலட் நிர்வாகியைக் கேளுங்கள்"
 
 msgid "Reminder has not been sent:"
 msgstr "நினைவூட்டல் அனுப்பப்படவில்லை:"
@@ -1559,9 +1687,6 @@ msgstr ""
 msgid "Two-factor authentication has been reset for this member."
 msgstr "உறுப்பினருக்கு ஒரு மின்னஞ்சல் அனுப்பப்பட்டுள்ளது."
 
-msgid "Two-factor authentication is not enabled on this instance."
-msgstr ""
-
 msgid "Two-factor authentication is not enabled."
 msgstr ""
 
@@ -1615,6 +1740,16 @@ msgstr "ஆம்"
 msgid "No"
 msgstr "இல்லை"
 
+#. TRANS: parameter is a path on the server
+#, php-format
+msgid "Unable to remove %1$s, check the files permissions."
+msgstr ""
+
+#. TRANS: parameter is a path on the server
+#, php-format
+msgid "%1$s is not in the cache directory."
+msgstr ""
+
 #, php-format
 msgid "'%s' module"
 msgstr "'%s' தொகுதி"
@@ -1631,11 +1766,6 @@ msgstr "சரி"
 #, php-format
 msgid "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
 msgstr "%1$s எஞ்சினுக்கான குறைந்தபட்ச பதிப்பு %2$s, %1$s %3$s என்பது காணப்படுகிறது!"
-
-#, fuzzy
-#| msgid "Email sent is disabled in the preferences. Ask galette admin"
-msgid "Emailing has been disabled in the preferences."
-msgstr "அனுப்பப்பட்ட மின்னஞ்சல் விருப்பங்களில் முடக்கப்பட்டுள்ளது. கேலட் நிர்வாகியைக் கேளுங்கள்"
 
 #, fuzzy, php-format
 #| msgid "Emailing method:"
@@ -1820,9 +1950,6 @@ msgstr "கடைசி பக்கம் (%1$s)"
 msgid "All"
 msgstr "அனைத்தும்"
 
-msgid "An SQL error has occurred."
-msgstr "ஒரு கவிமொ பிழை ஏற்பட்டது."
-
 #, fuzzy
 #| msgid "Default"
 msgid "Default data"
@@ -1863,11 +1990,6 @@ msgstr ""
 #, php-format
 msgid "Preference '%1$s' holds a secret and cannot be reset to its default!"
 msgstr ""
-
-msgid ""
-"Application runs under demo mode. This functionnality is not enabled, sorry."
-msgstr ""
-"பயன்பாடு டெமோ பயன்முறையின் கீழ் இயங்குகிறது. இந்த செயல்பாடு இயக்கப்படவில்லை, மன்னிக்கவும்."
 
 msgid "Y-m-d H:i:s"
 msgstr "Y-m-d H:i:s"
@@ -2010,6 +2132,345 @@ msgstr ""
 msgid ""
 "- Value for '%1$s' must be web addresses such as %2$s separated by spaces!"
 msgstr ""
+
+#. TRANS: parameter is the setting name; pdf and odt must not be translated
+#, php-format
+msgid ""
+"- Value for '%1$s' must be file extensions such as pdf or odt separated by "
+"spaces!"
+msgstr ""
+
+#. TRANS: first parameter is the setting name, second a list of file extensions
+#, php-format
+msgid "- '%1$s' cannot allow %2$s: a web server could run such files."
+msgstr ""
+
+msgid "Member id:"
+msgstr "உறுப்பினர் ஐடி:"
+
+msgid "Status:"
+msgstr "நிலை:"
+
+msgid "Name:"
+msgstr "பெயர்:"
+
+msgid "First name:"
+msgstr "முதல் பெயர்:"
+
+msgid "Company:"
+msgstr "நிறுவனம்:"
+
+msgid "Nickname:"
+msgstr "புனைப்பெயர்:"
+
+msgid "Title:"
+msgstr "தலைப்பு:"
+
+msgid "Birth date:"
+msgstr "பிறந்த தேதி:"
+
+msgid "Gender:"
+msgstr "பாலினம்:"
+
+msgid "Address:"
+msgstr "முகவரி:"
+
+msgid "Zip Code:"
+msgstr "சிப் குறியீடு:"
+
+msgid "City:"
+msgstr "நகரம்:"
+
+msgid "Region:"
+msgstr "பகுதி:"
+
+msgid "Country:"
+msgstr "நாடு:"
+
+msgid "Phone:"
+msgstr "தொலைபேசி:"
+
+msgid "Mobile phone:"
+msgstr "மொபைல் போன்:"
+
+msgid "E-Mail:"
+msgstr "மின்னஞ்சல்:"
+
+msgid "Other information (admin):"
+msgstr "பிற தகவல்கள் (நிர்வாகி):"
+
+msgid "Other information:"
+msgstr "பிற தகவல்கள்:"
+
+msgid "Profession:"
+msgstr "தொழில்:"
+
+msgid "Username:"
+msgstr "பயனர்பெயர்:"
+
+msgid "Password:"
+msgstr "கடவுச்சொல்:"
+
+msgid "Creation date:"
+msgstr "உருவாக்கும் தேதி:"
+
+msgid "Modification date:"
+msgstr "மாற்றும் தேதி:"
+
+msgid "Account:"
+msgstr "கணக்கு:"
+
+msgid "Galette Admin:"
+msgstr "கேலட் நிர்வாகி:"
+
+msgid "Freed of dues:"
+msgstr "நிலுவைத் தொகையை விடுவித்தல்:"
+
+msgid "Be visible on public pages:"
+msgstr "பொதுப் பக்கங்களில் தெரியும்:"
+
+msgid "Due date:"
+msgstr "இரண்டு தேதிகள்:"
+
+msgid "Language:"
+msgstr "மொழி:"
+
+msgid "Birthplace:"
+msgstr "பிறப்பிடம்:"
+
+msgid "Id GNUpg (GPG):"
+msgstr "ஐடி gnupg (gpg):"
+
+msgid "fingerprint:"
+msgstr "கைரேகை:"
+
+msgid "Parent:"
+msgstr "பெற்றோர்:"
+
+msgid "Member number:"
+msgstr "உறுப்பினர் எண்:"
+
+msgid "Picture:"
+msgstr "படம்:"
+
+msgid "Name"
+msgstr "பெயர்"
+
+msgid "State of dues"
+msgstr "நிலுவைத் தொகை"
+
+msgid "[{ASSO_NAME}] Your identifiers"
+msgstr "[{ASSO_NAME}] உங்கள் அடையாளங்காட்டிகள்"
+
+#, fuzzy
+msgid ""
+"Hello,{NEWLINE}You've just been registered on the members management system "
+"of {ASSO_NAME}.{NEWLINE}It is now possible to follow in real time the state "
+"of your membership and to update your preferences from the web interface."
+"{NEWLINE}Please login at this address to set your new password :{BR}"
+"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
+"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"வணக்கம், {NEWLINE} நீங்கள் {ASSO_NAME} இன் உறுப்பினர் மேலாண்மை அமைப்பில் சந்தா "
+"செலுத்தியுள்ளீர்கள். {NEWLINE} இப்போது உங்கள் சந்தாவின் நிலையை நிகழ்நேரத்தில் பின்பற்றவும், "
+"உங்கள் விருப்பங்களை வலை இடைமுகத்திலிருந்து புதுப்பிக்கவும் முடியும். {NEWLINE} உங்கள் "
+"புதிய கடவுச்சொல்லை அமைக்க இந்த முகவரியில் உள்நுழைக:{BR} {CHG_PWD_URI} {NEWLINE} "
+"பயனர்பெயர்:{LOGIN}{BR} மேலே உள்ள இணைப்பு {LINK_VALIDITY} வரை செல்லுபடியாகும்."
+"{NEWLINE} (இந்த மின்னஞ்சல் தானாக அனுப்பப்பட்டது)"
+
+msgid "New user registration"
+msgstr "புதிய பயனர் பதிவு"
+
+msgid ""
+"Hello,{NEWLINE}Someone (probably you) asked to recover your password."
+"{NEWLINE}Please login at this address to set your new password :{BR}"
+"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
+"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"வணக்கம், {NEWLINE} யாரோ (அநேகமாக நீங்கள்) உங்கள் கடவுச்சொல்லை மீட்டெடுக்க கேட்டார்கள். "
+"{NEWLINE} உங்கள் புதிய கடவுச்சொல்லை அமைக்க, இந்த முகவரியில் உள்நுழையவும்: {BR}"
+"{CHG_PWD_URI}{NEWLINE}பயனர் பெயர்: {LOGIN}{BR}மேலே உள்ள இணைப்பு {LINK_VALIDITY} "
+"வரை செல்லுபடியாகும்.{NEWLINE}விரைவில் சந்திப்போம்!{NEWLINE}(இந்த மின்னஞ்சல் தானாகவே "
+"அனுப்பப்பட்டது)"
+
+msgid "Lost password email"
+msgstr "கடவுச்சொல் மின்னஞ்சல் இழந்தது"
+
+msgid "[{ASSO_NAME}] Your contribution"
+msgstr "[{ASSO_NAME}] உங்கள் பங்களிப்பு"
+
+#, fuzzy
+msgid ""
+"Hello,{NEWLINE}Your contribution has successfully been taken into account by "
+"{ASSO_NAME}.{NEWLINE}It is valid until {DEADLINE}.{NEWLINE}You can now login "
+"and browse or modify your personal data using your galette identifiers at "
+"this address:{BR}{LOGIN_URI}.{NEWLINE}{CONTRIB_INFO}{NEWLINE}See you soon!"
+"{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"அலோ, {NEWLINE} உங்கள் பங்களிப்பு வெற்றிகரமாக {asso_name by ஆல் கணக்கில் "
+"எடுத்துக்கொள்ளப்பட்டது. {புதிய வரியில் இது செல்லுபடியாகும் : {ASSO_NAME} {NEWLINE}."
+
+msgid "Receipt send for new contribution"
+msgstr "புதிய பங்களிப்புக்கு ரசீது அனுப்பவும்"
+
+#, fuzzy
+msgid "[{ASSO_NAME}] New registration from {NAME_ADH}"
+msgstr "[{ASSO_NAME}] {name_adh இருந்து இலிருந்து புதிய பதிவு"
+
+msgid ""
+"Hello dear Administrator,{NEWLINE}A new member has been registered with the "
+"following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}* E-"
+"mail: {MAIL_ADH}{NEWLINE}Yours sincerely,{BR}Galette"
+msgstr ""
+"வணக்கம் அன்புள்ள நிர்வாகி, {NEWLINE} ஒரு புதிய உறுப்பினர் பின்வரும் தகவலுடன் பதிவு "
+"செய்யப்பட்டுள்ளார்: {BR}* பெயர்: {NAME_ADH} {BR}* உள்நுழைவு: {LOGIN} {BR}* மின்னஞ்சல்: "
+"{MAIL_ADH} {NEWLINE} உங்களுடையது உண்மையுள்ள, {BR} கேலட்"
+
+msgid "New user registration (sent to admin)"
+msgstr "புதிய பயனர் பதிவு (நிர்வாகிக்கு அனுப்பப்பட்டது)"
+
+msgid "[{ASSO_NAME}] New contribution for {NAME_ADH}"
+msgstr "[{ASSO_NAME}] {NAME_ADH}"
+
+#, fuzzy
+msgid ""
+"Hello dear Administrator,{NEWLINE}A contribution from {NAME_ADH} has been "
+"registered (new deadline: {DEADLINE}){BR}{CONTRIB_INFO}{NEWLINE}Yours "
+"sincerly,{BR}Galette"
+msgstr ""
+"வணக்கம் அன்புள்ள நிர்வாகி, {NEWLINE} {name_adh இருந்து இலிருந்து ஒரு பங்களிப்பு பதிவு "
+"செய்யப்பட்டுள்ளது (புதிய காலக்கெடு: {NAME_ADH}) {DEADLINE} {BR} {CONTRIB_INFO} "
+"உங்கள் நேர்மையாக, {NEWLINE} கேலட்"
+
+msgid "New contribution (sent to admin)"
+msgstr "புதிய பங்களிப்பு (நிர்வாகிக்கு அனுப்பப்பட்டது)"
+
+#, fuzzy
+msgid "[{ASSO_NAME}] New self registration from {NAME_ADH}"
+msgstr "[{ASSO_NAME}] {name_adh இருந்து இலிருந்து புதிய தன்வய பதிவு"
+
+msgid ""
+"Hello dear Administrator,{NEWLINE}A new member has self registered on line "
+"with the following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}"
+"* E-mail: {MAIL_ADH}{NEWLINE}Yours sincerly,{BR}Galette"
+msgstr ""
+"வணக்கம் அன்புள்ள நிர்வாகி, {NEWLINE} ஒரு புதிய உறுப்பினர் பின்வரும் தகவலுடன் சுயமாக "
+"பதிவு செய்யப்பட்டுள்ளார்: {BR}* பெயர்: {NAME_ADH} {BR}* உள்நுழைவு: {LOGIN} {BR}* "
+"மின்னஞ்சல்: {MAIL_ADH} {NEWLINE} உங்களுடையது நேர்மையாக, {BR} கேலட்"
+
+msgid "New self registration (sent to admin)"
+msgstr "புதிய தன்வய பதிவு (நிர்வாகிக்கு அனுப்பப்பட்டது)"
+
+msgid "[{ASSO_NAME}] Your account has been modified"
+msgstr "[{ASSO_NAME}] உங்கள் கணக்கு மாற்றியமைக்கப்பட்டுள்ளது"
+
+#, fuzzy
+msgid ""
+"Hello!{NEWLINE}Your account on {ASSO_NAME} (with the login '{LOGIN}') has "
+"been modified by an administrator or a staff member.{NEWLINE}You can log "
+"into {LOGIN_URI} to review modifications and/or change it.{NEWLINE}See you "
+"soon!{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"அலோ! {NEWLINE} உங்கள் கணக்கு {ASSO_NAME} (உள்நுழைவுடன் '{LOGIN}' உடன்) ஒரு நிர்வாகி "
+"அல்லது பணியாளர் உறுப்பினரால் மாற்றியமைக்கப்பட்டுள்ளது. . {நியூலைன் விரைவில் சந்திப்போம்! "
+"{NEWLINE} (இந்த மின்னஞ்சல் தானாக அனுப்பப்பட்டது)"
+
+msgid "Informs user that his account has been modified"
+msgstr "தனது கணக்கு மாற்றியமைக்கப்பட்டுள்ளதாக பயனருக்கு தெரிவிக்கிறது"
+
+msgid "[{ASSO_NAME}] Your membership is about to expire"
+msgstr "[{ASSO_NAME}] உங்கள் உறுப்பினர் காலாவதியாகிறது"
+
+#, fuzzy
+msgid ""
+"Hello,{NEWLINE}Your {ASSO_NAME} membership is about to expire in "
+"{DAYS_REMAINING} days.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"அலோ, {NEWLINE} உங்கள் {ASSO_NAME} உறுப்பினர் {DAYS_REMAINING} நாட்களில் "
+"காலாவதியாகப்போகிறார். {நியூலைன் விரைவில் சந்திப்போம்! {NEWLINE} (இந்த மின்னஞ்சல் தானாக "
+"அனுப்பப்பட்டது)"
+
+msgid "Impending due date"
+msgstr "வரவிருக்கும் தேதி"
+
+msgid "[{ASSO_NAME}] Your membership has expired"
+msgstr "[{ASSO_NAME}] உங்கள் உறுப்பினர் காலாவதியானது"
+
+#, fuzzy
+msgid ""
+"Hello,{NEWLINE}Your {ASSO_NAME} membership has expired for {DAYS_EXPIRED} "
+"days.{NEWLINE}See you soon!{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"அலோ, {NEWLINE} உங்கள் {ASSO_NAME} உறுப்பினர் {DAYS_EXPIRED} நாட்களுக்கு "
+"காலாவதியானது. {நியூலைன் விரைவில் சந்திப்போம்! {NEWLINE} (இந்த மின்னஞ்சல் தானாக "
+"அனுப்பப்பட்டது)"
+
+msgid "Late due date"
+msgstr "தாமதமான தேதி"
+
+msgid "[{ASSO_NAME}] Your donation"
+msgstr "[{ASSO_NAME}] உங்கள் நன்கொடை"
+
+#, fuzzy
+msgid ""
+"Hello,{NEWLINE}Your donation to {ASSO_NAME} has successfully been stored."
+"{NEWLINE}{CONTRIB_INFO}{NEWLINE}Thank you!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr "அலோ, {NEWLINE} உங்கள் நன்கொடை {ASSO_NAME} வெற்றிகரமாக சேமிக்கப்பட்டுள்ளது."
+
+msgid "Receipt send for new donations"
+msgstr "புதிய நன்கொடைகளுக்கு ரசீது அனுப்பவும்"
+
+#, fuzzy
+msgid "[{ASSO_NAME}] New donation for {NAME_ADH}"
+msgstr "[{ASSO_NAME}] {name_adh க்கு க்கான புதிய நன்கொடை"
+
+#, fuzzy
+msgid ""
+"Hello dear Administrator,{NEWLINE}A donation from {NAME_ADH} has been "
+"registered{BR}{CONTRIB_INFO}{NEWLINE}Yours sincerly,{BR}Galette"
+msgstr ""
+"வணக்கம் அன்புள்ள நிர்வாகி, {NEWLINE} {name_adh இருந்து இலிருந்து ஒரு நன்கொடை பதிவு "
+"செய்யப்பட்டுள்ளது {NAME_ADH} {BR} {CONTRIB_INFO} உங்களுடையது நேர்மையாக, {NEWLINE} "
+"calette"
+
+msgid "New donation (sent to admin)"
+msgstr "புதிய நன்கொடை (நிர்வாகிக்கு அனுப்பப்பட்டது)"
+
+msgid "[{ASSO_NAME}] Account {NAME_ADH} has been modified"
+msgstr "[{ASSO_NAME}] கணக்கு {NAME_ADH} மாற்றியமைக்கப்பட்டுள்ளது"
+
+#, fuzzy
+msgid ""
+"Hello!{NEWLINE}{NAME_ADH} has modified his/her account.{NEWLINE}See you soon!"
+"{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"அலோ! {NEWLINE} {NAME_ADH} அவரது/அவள் கணக்கை மாற்றியமைத்துள்ளது. {நியூலைன் விரைவில் "
+"சந்திப்போம்! {NEWLINE} (இந்த மின்னஞ்சல் தானாக அனுப்பப்பட்டது)"
+
+msgid "Informs admin a member edit his information"
+msgstr "நிர்வாகி ஒரு உறுப்பினர் தனது தகவல்களைத் திருத்துகிறார்"
+
+msgid "[{ASSO_NAME}] Account {NAME_ADH} is inactive"
+msgstr "[{ASSO_NAME}] கணக்கு {NAME_ADH} செயலற்றது"
+
+#, fuzzy
+msgid ""
+"Hello!{NEWLINE}A password recovery request has been made on your account on "
+"{ASSO_NAME}, but it is currently inactive and therefore cannot be processed."
+"{NEWLINE}Please contact an administrator or a staff member if you think this "
+"is a mistake.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"அலோ! {நியூலைன் your உங்கள் கணக்கில் {asso_name at இல் கடவுச்சொல் மீட்பு கோரிக்கை "
+"செய்யப்பட்டுள்ளது, ஆனால் இது தற்போது செயலற்ற நிலையில் உள்ளது, எனவே செயலாக்க முடியாது. "
+"{நியூலைன் விரைவில் சந்திப்போம்! {NEWLINE} (இந்த மின்னஞ்சல் தானாக அனுப்பப்பட்டது)"
+
+msgid "Lost password email (disabled)"
+msgstr "இழந்த கடவுச்சொல் மின்னஞ்சல் (முடக்கப்பட்டது)"
 
 msgid "Missing required field name!"
 msgstr "தேவையான புல பெயரைக் காணவில்லை!"
@@ -2352,9 +2813,6 @@ msgstr "%1$s காலியாக இருக்கக்கூடாது!"
 msgid "Unknown type %1$s!"
 msgstr "தெரியாத வகை %1$s!"
 
-msgid "Name"
-msgstr "பெயர்"
-
 msgid "Title"
 msgstr "தலைப்பு"
 
@@ -2522,6 +2980,30 @@ msgstr "புதிய பரிவர்த்தனையைச் சேர�
 msgid "Transaction updated"
 msgstr "பரிவர்த்தனை புதுப்பிக்கப்பட்டது"
 
+#, fuzzy
+#| msgid "Form is mandatory!"
+msgid "Name is mandatory."
+msgstr "படிவம் கட்டாயமாகும்!"
+
+#. TRANS: %1$d is the maximum number of characters
+#, fuzzy, php-format
+#| msgid "(at least %1$s characters)"
+msgid "Name must not exceed %1$d characters."
+msgstr "(குறைந்தது %1$s எழுத்துக்கள்)"
+
+msgid "URL must be a valid http or https address, without credentials."
+msgstr ""
+
+#, fuzzy
+#| msgid "Select an action"
+msgid "Select at least one event."
+msgstr "ஒரு செயலைத் தேர்ந்தெடுக்கவும்"
+
+#, fuzzy
+#| msgid "Inaccessible"
+msgid "Invalid access level."
+msgstr "அணுக முடியாத"
+
 msgid "Weak"
 msgstr "மென்"
 
@@ -2627,6 +3109,13 @@ msgstr "நிர்வாகிக்கு கணக்கு மின்ன�
 #, php-format
 msgid "Missing required field %1$s"
 msgstr "தேவையான புலம் %1$s இல்லை"
+
+#, php-format
+msgid "File extension is not allowed, only %s files are."
+msgstr "கோப்பு நீட்டிப்பு அனுமதிக்கப்படவில்லை, %s கோப்புகள் மட்டுமே."
+
+msgid "File does not comply with requirements."
+msgstr "கோப்பு தேவைகளுக்கு இணங்காது."
 
 #. TRANS: parameter is the maximum allowed size, units included
 #, php-format
@@ -2946,6 +3435,11 @@ msgstr "நிறுவனங்கள்"
 msgid "File %1$s cannot be open!"
 msgstr "கோப்பு %1$s திறந்திருக்க முடியாது!"
 
+msgid ""
+"Import model cannot contain the member identifier, existing members cannot "
+"be updated by an import."
+msgstr ""
+
 #, php-format
 msgid ""
 "Fields count mismatch... There should be %1$s fields and there are %2$s (row "
@@ -3017,10 +3511,6 @@ msgid ""
 msgstr "கோப்பு பெயர் தவறானது, அதில் எந்த சிறப்பு எழுத்து அல்லது இடமும் இருக்கக்கூடாது."
 
 #, php-format
-msgid "File extension is not allowed, only %s files are."
-msgstr "கோப்பு நீட்டிப்பு அனுமதிக்கப்படவில்லை, %s கோப்புகள் மட்டுமே."
-
-#, php-format
 msgid "Image is too small. The minimum image side size allowed is %1$spx"
 msgstr "படம் மிகவும் சிறியது. அனுமதிக்கப்பட்ட குறைந்தபட்ச பட பக்க அளவு %1$sபுள்ளி ஆகும்"
 
@@ -3029,9 +3519,6 @@ msgstr "மைம்-வகை அனுமதிக்கப்படவில�
 
 msgid "A file with that name already exists!"
 msgstr "அந்த பெயருடன் ஒரு கோப்பு ஏற்கனவே உள்ளது!"
-
-msgid "File does not comply with requirements."
-msgstr "கோப்பு தேவைகளுக்கு இணங்காது."
 
 msgid "Unable to write file or temporary file"
 msgstr "கோப்பு அல்லது தற்காலிக கோப்பை எழுத முடியவில்லை"
@@ -3346,6 +3833,9 @@ msgstr "பயன்பாட்டின் பதிவுகளைக் க�
 msgid "Display members positions on maps, and choose the background map"
 msgstr ""
 
+msgid "Notify external services when data changes"
+msgstr ""
+
 msgid "Customize lists fields and order"
 msgstr "பட்டியல்கள் புலங்கள் மற்றும் ஆர்டர் தனிப்பயனாக்கவும்"
 
@@ -3508,6 +3998,25 @@ msgstr "திட்டமிடப்பட்ட கொடுப்பனவ�
 #. TRANS: see https://fomantic-ui.com/modules/calendar.html#custom-format - must be the same as Y-m-d for PHP https://www.php.net/manual/datetime.format.php
 msgid "YYYY-MM-DD"
 msgstr "YYYY-MM-DD"
+
+#. TRANS: %1$s is the picture identifier, %2$s its format
+#, php-format
+msgid "Picture %1$s has an unknown format (%2$s), it has not been restored."
+msgstr ""
+
+#. TRANS: %1$s is the picture file path
+#, fuzzy, php-format
+#| msgid "Unable to create datadir in %1$s!"
+msgid "Unable to write picture %1$s."
+msgstr "%1$s இல் டேட்டாடரை உருவாக்க முடியவில்லை!"
+
+#. TRANS: %1$d is a number of files, %2$s a directory
+#, fuzzy, php-format
+#| msgid "An email has been sent to %1$s"
+msgid "%1$d picture has been written to %2$s."
+msgid_plural "%1$d pictures have been written to %2$s."
+msgstr[0] "ஒரு மின்னஞ்சல் %1$s அனுப்பப்பட்டுள்ளது"
+msgstr[1] "ஒரு மின்னஞ்சல் %1$s அனுப்பப்பட்டுள்ளது"
 
 #, php-format
 msgid "Table %1$s has been converted to InnoDB/utf8mb4."
@@ -3672,6 +4181,56 @@ msgstr "மாதங்கள்"
 msgid "years"
 msgstr ""
 
+#, fuzzy
+#| msgid "Member card updated"
+msgid "Member created"
+msgstr "உறுப்பினர் அட்டை புதுப்பிக்கப்பட்டது"
+
+#, fuzzy
+#| msgid "Member card updated"
+msgid "Member updated"
+msgstr "உறுப்பினர் அட்டை புதுப்பிக்கப்பட்டது"
+
+#, fuzzy
+#| msgid "Member Picture deleted"
+msgid "Member deleted"
+msgstr "உறுப்பினர் படம் நீக்கப்பட்டது"
+
+#, fuzzy
+#| msgid "Contribution updated"
+msgid "Contribution created"
+msgstr "பங்களிப்பு புதுப்பிக்கப்பட்டது"
+
+#, fuzzy
+#| msgid "Contribution updated"
+msgid "Contribution deleted"
+msgstr "பங்களிப்பு புதுப்பிக்கப்பட்டது"
+
+#, fuzzy
+#| msgid "Transaction related"
+msgid "Transaction created"
+msgstr "பரிவர்த்தனை தொடர்பான"
+
+#, fuzzy
+#| msgid "Transaction related"
+msgid "Transaction deleted"
+msgstr "பரிவர்த்தனை தொடர்பான"
+
+#, fuzzy
+#| msgid "Group updated"
+msgid "Group created"
+msgstr "குழு புதுப்பிக்கப்பட்டது"
+
+#, fuzzy
+#| msgid "Group updated"
+msgid "Group deleted"
+msgstr "குழு புதுப்பிக்கப்பட்டது"
+
+#, fuzzy
+#| msgid "Test message"
+msgid "Test event"
+msgstr "சோதனை செய்தி"
+
 msgid "No host"
 msgstr "புரவலன் இல்லை"
 
@@ -3734,330 +4293,6 @@ msgstr "தரவுத்தள நிறுவல்"
 
 msgid "Documentation"
 msgstr "ஆவணமாக்கல்"
-
-msgid "Member id:"
-msgstr "உறுப்பினர் ஐடி:"
-
-msgid "Status:"
-msgstr "நிலை:"
-
-msgid "Name:"
-msgstr "பெயர்:"
-
-msgid "First name:"
-msgstr "முதல் பெயர்:"
-
-msgid "Company:"
-msgstr "நிறுவனம்:"
-
-msgid "Nickname:"
-msgstr "புனைப்பெயர்:"
-
-msgid "Title:"
-msgstr "தலைப்பு:"
-
-msgid "Birth date:"
-msgstr "பிறந்த தேதி:"
-
-msgid "Gender:"
-msgstr "பாலினம்:"
-
-msgid "Address:"
-msgstr "முகவரி:"
-
-msgid "Zip Code:"
-msgstr "சிப் குறியீடு:"
-
-msgid "City:"
-msgstr "நகரம்:"
-
-msgid "Region:"
-msgstr "பகுதி:"
-
-msgid "Country:"
-msgstr "நாடு:"
-
-msgid "Phone:"
-msgstr "தொலைபேசி:"
-
-msgid "Mobile phone:"
-msgstr "மொபைல் போன்:"
-
-msgid "E-Mail:"
-msgstr "மின்னஞ்சல்:"
-
-msgid "Other information (admin):"
-msgstr "பிற தகவல்கள் (நிர்வாகி):"
-
-msgid "Other information:"
-msgstr "பிற தகவல்கள்:"
-
-msgid "Profession:"
-msgstr "தொழில்:"
-
-msgid "Username:"
-msgstr "பயனர்பெயர்:"
-
-msgid "Password:"
-msgstr "கடவுச்சொல்:"
-
-msgid "Creation date:"
-msgstr "உருவாக்கும் தேதி:"
-
-msgid "Modification date:"
-msgstr "மாற்றும் தேதி:"
-
-msgid "Account:"
-msgstr "கணக்கு:"
-
-msgid "Galette Admin:"
-msgstr "கேலட் நிர்வாகி:"
-
-msgid "Freed of dues:"
-msgstr "நிலுவைத் தொகையை விடுவித்தல்:"
-
-msgid "Be visible on public pages:"
-msgstr "பொதுப் பக்கங்களில் தெரியும்:"
-
-msgid "Due date:"
-msgstr "இரண்டு தேதிகள்:"
-
-msgid "Language:"
-msgstr "மொழி:"
-
-msgid "Birthplace:"
-msgstr "பிறப்பிடம்:"
-
-msgid "Id GNUpg (GPG):"
-msgstr "ஐடி gnupg (gpg):"
-
-msgid "fingerprint:"
-msgstr "கைரேகை:"
-
-msgid "Parent:"
-msgstr "பெற்றோர்:"
-
-msgid "Member number:"
-msgstr "உறுப்பினர் எண்:"
-
-msgid "Picture:"
-msgstr "படம்:"
-
-msgid "State of dues"
-msgstr "நிலுவைத் தொகை"
-
-msgid "[{ASSO_NAME}] Your identifiers"
-msgstr "[{ASSO_NAME}] உங்கள் அடையாளங்காட்டிகள்"
-
-#, fuzzy
-msgid ""
-"Hello,{NEWLINE}You've just been registered on the members management system "
-"of {ASSO_NAME}.{NEWLINE}It is now possible to follow in real time the state "
-"of your membership and to update your preferences from the web interface."
-"{NEWLINE}Please login at this address to set your new password :{BR}"
-"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
-"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"வணக்கம், {NEWLINE} நீங்கள் {ASSO_NAME} இன் உறுப்பினர் மேலாண்மை அமைப்பில் சந்தா "
-"செலுத்தியுள்ளீர்கள். {NEWLINE} இப்போது உங்கள் சந்தாவின் நிலையை நிகழ்நேரத்தில் பின்பற்றவும், "
-"உங்கள் விருப்பங்களை வலை இடைமுகத்திலிருந்து புதுப்பிக்கவும் முடியும். {NEWLINE} உங்கள் "
-"புதிய கடவுச்சொல்லை அமைக்க இந்த முகவரியில் உள்நுழைக:{BR} {CHG_PWD_URI} {NEWLINE} "
-"பயனர்பெயர்:{LOGIN}{BR} மேலே உள்ள இணைப்பு {LINK_VALIDITY} வரை செல்லுபடியாகும்."
-"{NEWLINE} (இந்த மின்னஞ்சல் தானாக அனுப்பப்பட்டது)"
-
-msgid "New user registration"
-msgstr "புதிய பயனர் பதிவு"
-
-msgid ""
-"Hello,{NEWLINE}Someone (probably you) asked to recover your password."
-"{NEWLINE}Please login at this address to set your new password :{BR}"
-"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
-"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"வணக்கம், {NEWLINE} யாரோ (அநேகமாக நீங்கள்) உங்கள் கடவுச்சொல்லை மீட்டெடுக்க கேட்டார்கள். "
-"{NEWLINE} உங்கள் புதிய கடவுச்சொல்லை அமைக்க, இந்த முகவரியில் உள்நுழையவும்: {BR}"
-"{CHG_PWD_URI}{NEWLINE}பயனர் பெயர்: {LOGIN}{BR}மேலே உள்ள இணைப்பு {LINK_VALIDITY} "
-"வரை செல்லுபடியாகும்.{NEWLINE}விரைவில் சந்திப்போம்!{NEWLINE}(இந்த மின்னஞ்சல் தானாகவே "
-"அனுப்பப்பட்டது)"
-
-msgid "Lost password email"
-msgstr "கடவுச்சொல் மின்னஞ்சல் இழந்தது"
-
-msgid "[{ASSO_NAME}] Your contribution"
-msgstr "[{ASSO_NAME}] உங்கள் பங்களிப்பு"
-
-#, fuzzy
-msgid ""
-"Hello,{NEWLINE}Your contribution has successfully been taken into account by "
-"{ASSO_NAME}.{NEWLINE}It is valid until {DEADLINE}.{NEWLINE}You can now login "
-"and browse or modify your personal data using your galette identifiers at "
-"this address:{BR}{LOGIN_URI}.{NEWLINE}{CONTRIB_INFO}{NEWLINE}See you soon!"
-"{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"அலோ, {NEWLINE} உங்கள் பங்களிப்பு வெற்றிகரமாக {asso_name by ஆல் கணக்கில் "
-"எடுத்துக்கொள்ளப்பட்டது. {புதிய வரியில் இது செல்லுபடியாகும் : {ASSO_NAME} {NEWLINE}."
-
-msgid "Receipt send for new contribution"
-msgstr "புதிய பங்களிப்புக்கு ரசீது அனுப்பவும்"
-
-#, fuzzy
-msgid "[{ASSO_NAME}] New registration from {NAME_ADH}"
-msgstr "[{ASSO_NAME}] {name_adh இருந்து இலிருந்து புதிய பதிவு"
-
-msgid ""
-"Hello dear Administrator,{NEWLINE}A new member has been registered with the "
-"following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}* E-"
-"mail: {MAIL_ADH}{NEWLINE}Yours sincerely,{BR}Galette"
-msgstr ""
-"வணக்கம் அன்புள்ள நிர்வாகி, {NEWLINE} ஒரு புதிய உறுப்பினர் பின்வரும் தகவலுடன் பதிவு "
-"செய்யப்பட்டுள்ளார்: {BR}* பெயர்: {NAME_ADH} {BR}* உள்நுழைவு: {LOGIN} {BR}* மின்னஞ்சல்: "
-"{MAIL_ADH} {NEWLINE} உங்களுடையது உண்மையுள்ள, {BR} கேலட்"
-
-msgid "New user registration (sent to admin)"
-msgstr "புதிய பயனர் பதிவு (நிர்வாகிக்கு அனுப்பப்பட்டது)"
-
-msgid "[{ASSO_NAME}] New contribution for {NAME_ADH}"
-msgstr "[{ASSO_NAME}] {NAME_ADH}"
-
-#, fuzzy
-msgid ""
-"Hello dear Administrator,{NEWLINE}A contribution from {NAME_ADH} has been "
-"registered (new deadline: {DEADLINE}){BR}{CONTRIB_INFO}{NEWLINE}Yours "
-"sincerly,{BR}Galette"
-msgstr ""
-"வணக்கம் அன்புள்ள நிர்வாகி, {NEWLINE} {name_adh இருந்து இலிருந்து ஒரு பங்களிப்பு பதிவு "
-"செய்யப்பட்டுள்ளது (புதிய காலக்கெடு: {NAME_ADH}) {DEADLINE} {BR} {CONTRIB_INFO} "
-"உங்கள் நேர்மையாக, {NEWLINE} கேலட்"
-
-msgid "New contribution (sent to admin)"
-msgstr "புதிய பங்களிப்பு (நிர்வாகிக்கு அனுப்பப்பட்டது)"
-
-#, fuzzy
-msgid "[{ASSO_NAME}] New self registration from {NAME_ADH}"
-msgstr "[{ASSO_NAME}] {name_adh இருந்து இலிருந்து புதிய தன்வய பதிவு"
-
-msgid ""
-"Hello dear Administrator,{NEWLINE}A new member has self registered on line "
-"with the following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}"
-"* E-mail: {MAIL_ADH}{NEWLINE}Yours sincerly,{BR}Galette"
-msgstr ""
-"வணக்கம் அன்புள்ள நிர்வாகி, {NEWLINE} ஒரு புதிய உறுப்பினர் பின்வரும் தகவலுடன் சுயமாக "
-"பதிவு செய்யப்பட்டுள்ளார்: {BR}* பெயர்: {NAME_ADH} {BR}* உள்நுழைவு: {LOGIN} {BR}* "
-"மின்னஞ்சல்: {MAIL_ADH} {NEWLINE} உங்களுடையது நேர்மையாக, {BR} கேலட்"
-
-msgid "New self registration (sent to admin)"
-msgstr "புதிய தன்வய பதிவு (நிர்வாகிக்கு அனுப்பப்பட்டது)"
-
-msgid "[{ASSO_NAME}] Your account has been modified"
-msgstr "[{ASSO_NAME}] உங்கள் கணக்கு மாற்றியமைக்கப்பட்டுள்ளது"
-
-#, fuzzy
-msgid ""
-"Hello!{NEWLINE}Your account on {ASSO_NAME} (with the login '{LOGIN}') has "
-"been modified by an administrator or a staff member.{NEWLINE}You can log "
-"into {LOGIN_URI} to review modifications and/or change it.{NEWLINE}See you "
-"soon!{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"அலோ! {NEWLINE} உங்கள் கணக்கு {ASSO_NAME} (உள்நுழைவுடன் '{LOGIN}' உடன்) ஒரு நிர்வாகி "
-"அல்லது பணியாளர் உறுப்பினரால் மாற்றியமைக்கப்பட்டுள்ளது. . {நியூலைன் விரைவில் சந்திப்போம்! "
-"{NEWLINE} (இந்த மின்னஞ்சல் தானாக அனுப்பப்பட்டது)"
-
-msgid "Informs user that his account has been modified"
-msgstr "தனது கணக்கு மாற்றியமைக்கப்பட்டுள்ளதாக பயனருக்கு தெரிவிக்கிறது"
-
-msgid "[{ASSO_NAME}] Your membership is about to expire"
-msgstr "[{ASSO_NAME}] உங்கள் உறுப்பினர் காலாவதியாகிறது"
-
-#, fuzzy
-msgid ""
-"Hello,{NEWLINE}Your {ASSO_NAME} membership is about to expire in "
-"{DAYS_REMAINING} days.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"அலோ, {NEWLINE} உங்கள் {ASSO_NAME} உறுப்பினர் {DAYS_REMAINING} நாட்களில் "
-"காலாவதியாகப்போகிறார். {நியூலைன் விரைவில் சந்திப்போம்! {NEWLINE} (இந்த மின்னஞ்சல் தானாக "
-"அனுப்பப்பட்டது)"
-
-msgid "Impending due date"
-msgstr "வரவிருக்கும் தேதி"
-
-msgid "[{ASSO_NAME}] Your membership has expired"
-msgstr "[{ASSO_NAME}] உங்கள் உறுப்பினர் காலாவதியானது"
-
-#, fuzzy
-msgid ""
-"Hello,{NEWLINE}Your {ASSO_NAME} membership has expired for {DAYS_EXPIRED} "
-"days.{NEWLINE}See you soon!{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"அலோ, {NEWLINE} உங்கள் {ASSO_NAME} உறுப்பினர் {DAYS_EXPIRED} நாட்களுக்கு "
-"காலாவதியானது. {நியூலைன் விரைவில் சந்திப்போம்! {NEWLINE} (இந்த மின்னஞ்சல் தானாக "
-"அனுப்பப்பட்டது)"
-
-msgid "Late due date"
-msgstr "தாமதமான தேதி"
-
-msgid "[{ASSO_NAME}] Your donation"
-msgstr "[{ASSO_NAME}] உங்கள் நன்கொடை"
-
-#, fuzzy
-msgid ""
-"Hello,{NEWLINE}Your donation to {ASSO_NAME} has successfully been stored."
-"{NEWLINE}{CONTRIB_INFO}{NEWLINE}Thank you!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr "அலோ, {NEWLINE} உங்கள் நன்கொடை {ASSO_NAME} வெற்றிகரமாக சேமிக்கப்பட்டுள்ளது."
-
-msgid "Receipt send for new donations"
-msgstr "புதிய நன்கொடைகளுக்கு ரசீது அனுப்பவும்"
-
-#, fuzzy
-msgid "[{ASSO_NAME}] New donation for {NAME_ADH}"
-msgstr "[{ASSO_NAME}] {name_adh க்கு க்கான புதிய நன்கொடை"
-
-#, fuzzy
-msgid ""
-"Hello dear Administrator,{NEWLINE}A donation from {NAME_ADH} has been "
-"registered{BR}{CONTRIB_INFO}{NEWLINE}Yours sincerly,{BR}Galette"
-msgstr ""
-"வணக்கம் அன்புள்ள நிர்வாகி, {NEWLINE} {name_adh இருந்து இலிருந்து ஒரு நன்கொடை பதிவு "
-"செய்யப்பட்டுள்ளது {NAME_ADH} {BR} {CONTRIB_INFO} உங்களுடையது நேர்மையாக, {NEWLINE} "
-"calette"
-
-msgid "New donation (sent to admin)"
-msgstr "புதிய நன்கொடை (நிர்வாகிக்கு அனுப்பப்பட்டது)"
-
-msgid "[{ASSO_NAME}] Account {NAME_ADH} has been modified"
-msgstr "[{ASSO_NAME}] கணக்கு {NAME_ADH} மாற்றியமைக்கப்பட்டுள்ளது"
-
-#, fuzzy
-msgid ""
-"Hello!{NEWLINE}{NAME_ADH} has modified his/her account.{NEWLINE}See you soon!"
-"{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"அலோ! {NEWLINE} {NAME_ADH} அவரது/அவள் கணக்கை மாற்றியமைத்துள்ளது. {நியூலைன் விரைவில் "
-"சந்திப்போம்! {NEWLINE} (இந்த மின்னஞ்சல் தானாக அனுப்பப்பட்டது)"
-
-msgid "Informs admin a member edit his information"
-msgstr "நிர்வாகி ஒரு உறுப்பினர் தனது தகவல்களைத் திருத்துகிறார்"
-
-msgid "[{ASSO_NAME}] Account {NAME_ADH} is inactive"
-msgstr "[{ASSO_NAME}] கணக்கு {NAME_ADH} செயலற்றது"
-
-#, fuzzy
-msgid ""
-"Hello!{NEWLINE}A password recovery request has been made on your account on "
-"{ASSO_NAME}, but it is currently inactive and therefore cannot be processed."
-"{NEWLINE}Please contact an administrator or a staff member if you think this "
-"is a mistake.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"அலோ! {நியூலைன் your உங்கள் கணக்கில் {asso_name at இல் கடவுச்சொல் மீட்பு கோரிக்கை "
-"செய்யப்பட்டுள்ளது, ஆனால் இது தற்போது செயலற்ற நிலையில் உள்ளது, எனவே செயலாக்க முடியாது. "
-"{நியூலைன் விரைவில் சந்திப்போம்! {NEWLINE} (இந்த மின்னஞ்சல் தானாக அனுப்பப்பட்டது)"
-
-msgid "Lost password email (disabled)"
-msgstr "இழந்த கடவுச்சொல் மின்னஞ்சல் (முடக்கப்பட்டது)"
 
 msgid "Realization:"
 msgstr "உணர்தல்:"
@@ -4818,6 +5053,11 @@ msgstr "தேர்ந்தெடுக்கப்பட்ட உறுப�
 msgid "Maximum allowed size is %1$s"
 msgstr "கோப்பு மிகப் பெரியது. அதிகபட்சமாக அனுமதிக்கப்பட்ட அளவு %1$s ஆகும்"
 
+#, fuzzy, php-format
+#| msgid "Remove transaction #%1$s"
+msgid "Allowed extensions: %1$s"
+msgstr "பரிவர்த்தனை #%1$sயை அகற்று"
+
 msgid "Load previous members..."
 msgstr "முந்தைய உறுப்பினர்களை ஏற்றவும் ..."
 
@@ -5464,6 +5704,18 @@ msgstr "ஆர்ப்பாட்டம்"
 msgid "Maintenance"
 msgstr "பராமரிப்பு"
 
+#, php-format
+msgid ""
+"Two-factor authentication is suspended until %1$s: members log in with their "
+"password alone. It resumes on its own, or with galette:twofactor:suspend --"
+"resume."
+msgstr ""
+
+#, fuzzy
+#| msgid "Authentication failed"
+msgid "Two-factor suspended"
+msgstr "ஏற்பு தோல்வியடைந்தது"
+
 msgid "Pagination"
 msgstr "பேசினேசன்"
 
@@ -5521,6 +5773,20 @@ msgid ""
 msgstr ""
 
 msgid "If this label is changed, keep its translations in other languages"
+msgstr ""
+
+msgid "Delivered"
+msgstr ""
+
+msgid "Failed"
+msgstr ""
+
+#, fuzzy
+#| msgid "Send"
+msgid "Sending"
+msgstr "அனுப்பு"
+
+msgid "Pending"
 msgstr ""
 
 msgid "For the selection:"
@@ -5679,6 +5945,9 @@ msgstr "உங்கள் டெலிமெட்ரி தரவு ஒரு
 
 msgid "Do you want to send it again?"
 msgstr "அதை மீண்டும் அனுப்ப விரும்புகிறீர்களா?"
+
+msgid "Update your information"
+msgstr "உங்கள் தகவலைப் புதுப்பிக்கவும்"
 
 msgid "Language menu"
 msgstr "மொழி பட்டியல்"
@@ -5918,6 +6187,66 @@ msgstr ""
 
 #, php-format
 msgid "Go to %s"
+msgstr ""
+
+#, fuzzy
+#| msgid "Galette news"
+msgid "Galette cache"
+msgstr "கேலட் செய்தி"
+
+#, fuzzy, php-format
+#| msgid "%1$s member"
+#| msgid_plural "%1$s members"
+msgid "%1$s file"
+msgid_plural "%1$s files"
+msgstr[0] "%1$s உறுப்பினர்"
+msgstr[1] "%1$s உறுப்பினர்கள்"
+
+#, fuzzy
+#| msgid "Cache"
+msgid "Clear cache"
+msgstr "கேச்"
+
+#, fuzzy
+#| msgid "Previous version selection"
+msgid "Previous versions"
+msgstr "முந்தைய பதிப்பு தேர்வு"
+
+#, fuzzy, php-format
+#| msgid "%1$s entry"
+#| msgid_plural "%1$s entries"
+msgid "%1$s directory"
+msgid_plural "%1$s directories"
+msgstr[0] "%1$s நுழைவு"
+msgstr[1] "%1$s உள்ளீடுகள்"
+
+#, fuzzy
+#| msgid "Previous version selection"
+msgid "Delete previous versions"
+msgstr "முந்தைய பதிப்பு தேர்வு"
+
+#, fuzzy
+#| msgid "apache_user"
+msgid "OPcache used"
+msgstr "அப்பாச்சி_பயனர்"
+
+#, fuzzy, php-format
+#| msgid "How much is %1$s plus %2$s?"
+msgid "%1$s of %2$s"
+msgstr "%1$s பிளச் %2$s எவ்வளவு?"
+
+msgid "Reset OPcache"
+msgstr ""
+
+msgid ""
+"Clearing the cache loses no data: the next pages may only be slower to "
+"display."
+msgstr ""
+
+msgid "Resetting OPcache applies to every application of the same PHP pool."
+msgstr ""
+
+msgid "To clear one cache only, as the web server user:"
 msgstr ""
 
 #, fuzzy
@@ -6883,9 +7212,6 @@ msgstr "அனுப்பப்பட்டது"
 msgid "Remaining"
 msgstr "எச்சரிக்கை"
 
-msgid "Failed"
-msgstr ""
-
 #, php-format
 msgid "Sent in the last hour: %1$s of %2$s"
 msgstr ""
@@ -7469,9 +7795,6 @@ msgstr "பதிவு தேதி:"
 msgid "Date on which you registered your Galette instance."
 msgstr "உங்கள் கேலட் நிகழ்வை நீங்கள் பதிவு செய்த தேதி."
 
-msgid "Update your information"
-msgstr "உங்கள் தகவலைப் புதுப்பிக்கவும்"
-
 msgid "Not registered"
 msgstr "பதிவு செய்யப்படவில்லை"
 
@@ -7891,20 +8214,15 @@ msgstr "புதிய மாறும் புலம்"
 
 msgid ""
 "Asks for a code from an application on the member's phone in addition to "
-"their password, so that a stolen password is not enough on its own. Members "
-"who have to hold one are sent to enrolment at their next login; switching "
-"back to disabled lets everyone in again without a code."
+"their password, so that a stolen password is not enough on its own. Every "
+"member can turn it on from their account; members who have to hold one are "
+"sent to enrolment at their next login."
 msgstr ""
 
 #, fuzzy
 #| msgid "Use SMTP authentication?"
 msgid "Two-factor authentication:"
 msgstr "SMTP அங்கீகாரத்தைப் பயன்படுத்தவா?"
-
-#, fuzzy
-#| msgid "None (default)"
-msgid "Disabled (default)"
-msgstr "எதுவுமில்லை (இயல்புநிலை)"
 
 msgid "Optional, each member decides"
 msgstr ""
@@ -8436,8 +8754,179 @@ msgid ""
 "useless on its own."
 msgstr ""
 
+#, fuzzy
+#| msgid "Send an email"
+msgid "Send a test event"
+msgstr "மின்னஞ்சல் அனுப்புங்கள்"
+
+msgid "Edit webhook"
+msgstr ""
+
+msgid ""
+"This webhook is disabled: pending deliveries wait until it is enabled again. "
+"A test event is sent anyway."
+msgstr ""
+
+msgid "No delivery yet"
+msgstr ""
+
+msgid ""
+"Deliveries are listed here once a subscribed event occurs. Finished ones are "
+"kept 30 days."
+msgstr ""
+
+msgid "Latest deliveries"
+msgstr ""
+
+msgid "Event"
+msgstr ""
+
+msgid "Attempts"
+msgstr ""
+
+#, fuzzy, php-format
+#| msgid "Model parameted on %1$s"
+msgid "Delivered on %1$s"
+msgstr "%1$s இல் மாதிரி அளவுருக்கள்"
+
+#, fuzzy, php-format
+#| msgid "Next page (%1$s)"
+msgid "Next attempt on %1$s"
+msgstr "அடுத்த பக்கம் (%1$s)"
+
+msgid "Payload"
+msgstr ""
+
+#, fuzzy
+#| msgid "Send an email"
+msgid "Send again"
+msgstr "மின்னஞ்சல் அனுப்புங்கள்"
+
+msgid "URL"
+msgstr ""
+
+msgid ""
+"Address requests are sent to, with POST. Prefer https: data is sent "
+"unencrypted otherwise."
+msgstr ""
+
+msgid "Data access level"
+msgstr ""
+
+msgid ""
+"Members fields are sent as a user with this role would see them, according "
+"to the core fields configuration. Passwords are never sent."
+msgstr ""
+
+msgid "It cannot be higher than your own access level."
+msgstr ""
+
+msgid "Events"
+msgstr ""
+
+msgid "Deliveries and test event"
+msgstr ""
+
+#, fuzzy
+#| msgid "Secretary"
+msgid "Signing secret"
+msgstr "செயலாளர்"
+
+msgid ""
+"Requests are signed following the Standard Webhooks specification: the "
+"receiver checks the webhook-signature header with this secret. Libraries "
+"doing so exist for most languages."
+msgstr ""
+
+#, fuzzy
+#| msgid "Secretary"
+msgid "Secret"
+msgstr "செயலாளர்"
+
+#, fuzzy
+#| msgid "For the selection:"
+msgid "Copy the secret"
+msgstr "தேர்வுக்கு:"
+
+#, fuzzy
+#| msgid "Generate labels"
+msgid "Generate a new secret"
+msgstr "லேபிள்களை உருவாக்குங்கள்"
+
+msgid "The receiver will refuse requests until it is given the new secret."
+msgstr ""
+
+msgid ""
+"Webhooks notify external services, such as an automation tool or a website, "
+"when members, contributions, transactions or groups change. Each "
+"notification is a signed JSON request, sent in the background and retried "
+"for a while if the service does not answer."
+msgstr ""
+
+#, fuzzy
+#| msgid "Add a member"
+msgid "Add a webhook"
+msgstr "ஒரு உறுப்பினரைச் சேர்க்கவும்"
+
+#, php-format
+msgid "%1$s notification is overdue"
+msgid_plural "%1$s notifications are overdue"
+msgstr[0] ""
+msgstr[1] ""
+
+#, php-format
+msgid ""
+"They should have been sent more than %1$s minutes ago. Unless PHP runs with "
+"PHP-FPM, failed notifications are only sent again by a cron task: schedule "
+"it, as explained in the documentation."
+msgstr ""
+
+msgid "No webhook yet"
+msgstr ""
+
+msgid "Nothing is sent to any external service."
+msgstr ""
+
+msgid "No webhook available"
+msgstr ""
+
+msgid "Webhooks with an access level higher than yours are not listed."
+msgstr ""
+
+#, fuzzy
+#| msgid "Last day!"
+msgid "Last delivery"
+msgstr "கடைசி நாள்!"
+
+msgid "Data is sent unencrypted"
+msgstr ""
+
+#, fuzzy, php-format
+#| msgid "%1$s entry"
+#| msgid_plural "%1$s entries"
+msgid "%1$s pending"
+msgid_plural "%1$s pending"
+msgstr[0] "%1$s நுழைவு"
+msgstr[1] "%1$s உள்ளீடுகள்"
+
+#, fuzzy, php-format
+#| msgid "%1$s entry"
+#| msgid_plural "%1$s entries"
+msgid "%1$s failed"
+msgid_plural "%1$s failed"
+msgstr[0] "%1$s நுழைவு"
+msgstr[1] "%1$s உள்ளீடுகள்"
+
 msgid "Public page content"
 msgstr "பொது பக்க உள்ளடக்கம்"
+
+#~ msgid "An SQL error has occurred."
+#~ msgstr "ஒரு கவிமொ பிழை ஏற்பட்டது."
+
+#, fuzzy
+#~| msgid "None (default)"
+#~ msgid "Disabled (default)"
+#~ msgstr "எதுவுமில்லை (இயல்புநிலை)"
 
 #, fuzzy, php-format
 #~| msgid "Remove group %1$s"
@@ -8503,9 +8992,6 @@ msgstr "பொது பக்க உள்ளடக்கம்"
 
 #~ msgid "Manage managers"
 #~ msgstr "மேலாளர்களை நிர்வகிக்கவும்"
-
-#~ msgid "Manage members"
-#~ msgstr "உறுப்பினர்களை நிர்வகிக்கவும்"
 
 #~ msgid "No manager attached"
 #~ msgstr "மேலாளர் இணைக்கப்படவில்லை"
