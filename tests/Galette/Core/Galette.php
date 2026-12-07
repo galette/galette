@@ -80,7 +80,7 @@ class Galette extends GaletteTestCase
         $this->session->member_test = $member;
         $this->assertInstanceOf(\Galette\Entity\Adherent::class, $this->session->member_test);
 
-        $transaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+        $transaction = $this->container->make(\Galette\Entity\Transaction::class);
         $this->session->transaction_test = $transaction;
         $this->assertInstanceOf(\Galette\Entity\Transaction::class, $this->session->transaction_test);
 

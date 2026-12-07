@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Entity;
 
 use ArrayObject;
+use Galette\Access\AccessControl;
 use Galette\Access\MembersScope;
 use Galette\Events\GaletteEvent;
 use Galette\Interfaces\AccessManagementInterface;
@@ -24,9 +25,11 @@ use Galette\Repository\Contributions;
 use Galette\Core\Db;
 use Galette\Core\History;
 use Galette\Core\Login;
+use Galette\Core\Preferences;
 use Galette\Features\AccessControlled;
 use Galette\Features\Dynamics;
 use Galette\Helpers\EntityHelper;
+use League\Event\EventDispatcher;
 
 /**
  * Transaction class for galette
@@ -67,16 +70,22 @@ class Transaction implements AccessManagementInterface
     /**
      * Default constructor
      *
-     * @param Db                                       $zdb   Database instance
-     * @param Login                                    $login Login instance
-     * @param null|int|ArrayObject<string, int|string> $args  Either a ResultSet row or its id for to load
-     *                                                        a specific transaction, or null to just
-     *                                                        instantiate object
-     * @param bool                                     $quiet See load()
+     * @param Db                                       $zdb           Database instance
+     * @param Login                                    $login         Login instance
+     * @param Preferences                              $preferences   Preferences instance
+     * @param EventDispatcher                          $emitter       Event dispatcher
+     * @param AccessControl                            $accessControl Access control
+     * @param null|int|ArrayObject<string, int|string> $args          Either a ResultSet row or its id for to load
+     *                                                                a specific transaction, or null to just
+     *                                                                instantiate object
+     * @param bool                                     $quiet         See load()
      */
     public function __construct(
-        private Db $zdb,
-        private Login $login,
+        private readonly Db $zdb,
+        private readonly Login $login,
+        private readonly Preferences $preferences,
+        private readonly EventDispatcher $emitter,
+        private readonly AccessControl $accessControl,
         ArrayObject|int|null $args = null,
         bool $quiet = false
     ) {
@@ -231,8 +240,6 @@ class Transaction implements AccessManagementInterface
      */
     public function remove(History $hist, bool $transaction = true): bool
     {
-        global $emitter;
-
         try {
             if ($transaction) {
                 $this->zdb->beginTransaction();
@@ -268,7 +275,7 @@ class Transaction implements AccessManagementInterface
                 $this->zdb->commit();
             }
 
-            $emitter->dispatch(new GaletteEvent('transaction.remove', $this));
+            $this->emitter->dispatch(new GaletteEvent('transaction.remove', $this));
             return true;
         } catch (Throwable $e) {
             if ($transaction) {
@@ -318,7 +325,6 @@ class Transaction implements AccessManagementInterface
      */
     public function check(array $values, array $required, array $disabled, ?array $files = null): bool|array
     {
-        global $preferences;
         $this->errors = [];
 
         $fields = array_keys($this->fields);
@@ -381,7 +387,7 @@ class Transaction implements AccessManagementInterface
                         }
                         $ptypes = new PaymentTypes(
                             $this->zdb,
-                            $preferences,
+                            $this->preferences,
                             $this->login
                         );
                         $ptlist = $ptypes->getList();
@@ -442,8 +448,6 @@ class Transaction implements AccessManagementInterface
      */
     public function store(History $hist): bool
     {
-        global $emitter;
-
         try {
             $this->zdb->beginTransaction();
             $values = [];
@@ -498,7 +502,7 @@ class Transaction implements AccessManagementInterface
             $this->zdb->commit();
 
             //send event at the end of process, once all has been stored
-            $emitter->dispatch(new GaletteEvent($event, $this));
+            $this->emitter->dispatch(new GaletteEvent($event, $this));
 
             return true;
         } catch (Throwable $e) {
@@ -757,5 +761,21 @@ class Transaction implements AccessManagementInterface
     public function canDelete(Login $login): bool
     {
         return $this->isGranted('transaction:delete', $login);
+    }
+
+    /**
+     * Get login dynamic fields are checked against
+     */
+    private function getDynamicsLogin(): Login
+    {
+        return $this->login;
+    }
+
+    /**
+     * Get access control service
+     */
+    protected function getAccessControl(): AccessControl
+    {
+        return $this->accessControl;
     }
 }

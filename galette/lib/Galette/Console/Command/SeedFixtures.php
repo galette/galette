@@ -1074,7 +1074,7 @@ class SeedFixtures extends AbstractCommand
 
             $trans_data['id_adh'] = $this->members[$member_login]->id;
 
-            $transaction = new Transaction($this->zdb, $this->login);
+            $transaction = $this->factory->make(Transaction::class);
             $check = $transaction->check($trans_data, [], []);
             if ($check !== true) {
                 $io->error(sprintf('Transaction validation failed for "%s": %s', $trans_data['trans_desc'], implode(', ', $check)));

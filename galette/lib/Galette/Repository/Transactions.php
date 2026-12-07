@@ -21,11 +21,13 @@ use Galette\Core\Logs;
 use Laminas\Db\Sql\Expression;
 use Galette\Entity\Transaction;
 use Galette\Entity\Contribution;
+use Galette\Access\AccessControl;
 use Galette\Access\MembersScope;
 use Galette\Features\AccessControlled;
 use Galette\Entity\Adherent;
 use Galette\Core\Db;
 use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
 use Galette\Core\History;
 use Galette\Filters\TransactionsList;
 use Safe\DateTime;
@@ -47,13 +49,17 @@ class Transactions
     /**
      * Default constructor
      *
-     * @param Db                $zdb     Database
-     * @param Login             $login   Login
-     * @param ?TransactionsList $filters Filtering
+     * @param Db                $zdb           Database
+     * @param Login             $login         Login
+     * @param AccessControl     $accessControl Access control
+     * @param ObjectFactory     $factory       Objects factory
+     * @param ?TransactionsList $filters       Filtering
      */
     public function __construct(
         private readonly Db $zdb,
         private readonly Login $login,
+        private readonly AccessControl $accessControl,
+        private readonly ObjectFactory $factory,
         private readonly ?TransactionsList $filters = new TransactionsList()
     ) {
     }
@@ -79,7 +85,7 @@ class Transactions
             if ($as_trans) {
                 foreach ($results as $row) {
                     /** @var ArrayObject<string, int|string> $row */
-                    $transactions[] = new Transaction($this->zdb, $this->login, $row);
+                    $transactions[] = $this->factory->make(Transaction::class, ['login' => $this->login, 'args' => $row]);
                 }
                 $this->setListData($transactions);
             } else {
@@ -351,7 +357,10 @@ class Transactions
             $results = $this->zdb->execute($select);
             foreach ($results as $transaction) {
                 /** @var ArrayObject<string, int|string> $transaction */
-                $c = new Transaction($this->zdb, $this->login, $transaction);
+                $c = $this->factory->make(
+                    Transaction::class,
+                    ['login' => $this->login, 'args' => $transaction]
+                );
                 $res = $c->remove($hist, transaction: false);
                 if ($res === false) {
                     throw new Exception();
@@ -367,5 +376,13 @@ class Transactions
             Logs::exception($e, 'An error occurred trying to remove transactions', Analog::ERROR);
             return false;
         }
+    }
+
+    /**
+     * Get access control service
+     */
+    protected function getAccessControl(): AccessControl
+    {
+        return $this->accessControl;
     }
 }

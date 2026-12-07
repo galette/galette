@@ -490,7 +490,7 @@ class RoleResolverTest extends GaletteTestCase
         $group->setName('Treasurers group');
         $this->assertTrue($group->store());
         $this->assertTrue($group->setMembers([$member_two]));
-        $transaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+        $transaction = $this->container->make(\Galette\Entity\Transaction::class);
         $this->assertTrue($transaction->check(
             [
                 'id_adh' => $payer->id,
@@ -503,7 +503,7 @@ class RoleResolverTest extends GaletteTestCase
             []
         ));
         $this->assertTrue($transaction->store($this->history));
-        $group_transaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+        $group_transaction = $this->container->make(\Galette\Entity\Transaction::class);
         $this->assertTrue($group_transaction->check(
             [
                 'id_adh' => $member_two->id,
