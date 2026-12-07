@@ -82,7 +82,7 @@ class Webhooks
     {
         $webhooks = [];
         foreach ($results as $row) {
-            $webhook = new Webhook($row);
+            $webhook = new Webhook($this->zdb, $row);
             $webhooks[$webhook->getId()] = $webhook;
         }
         return $webhooks;

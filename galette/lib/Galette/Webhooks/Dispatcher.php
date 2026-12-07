@@ -201,7 +201,7 @@ class Dispatcher
         }
 
         try {
-            $webhook = new Webhook((int)$row->{Webhook::PK});
+            $webhook = new Webhook($this->zdb, (int)$row->{Webhook::PK});
         } catch (Throwable $e) {
             // no log: already logged by AbstractEntity::load(), and stored on the delivery
             return $this->markFailed(

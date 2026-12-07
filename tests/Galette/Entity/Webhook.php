@@ -28,7 +28,7 @@ class Webhook extends GaletteTestCase
      */
     private function getWebhook(): \Galette\Entity\Webhook
     {
-        $webhook = new \Galette\Entity\Webhook();
+        $webhook = $this->container->make(\Galette\Entity\Webhook::class);
         return $webhook
             ->setName('  My <b>receiver</b> ')
             ->setUrl(' https://example.com/hooks/galette ')
@@ -51,7 +51,7 @@ class Webhook extends GaletteTestCase
         $this->assertStringStartsWith(Signer::SECRET_PREFIX, $secret);
         $this->assertNotNull($webhook->getCreationDate());
 
-        $loaded = new \Galette\Entity\Webhook($id);
+        $loaded = $this->container->make(\Galette\Entity\Webhook::class, ['args' => $id]);
         $this->assertSame('My receiver', $loaded->getName());
         $this->assertSame($secret, $loaded->getSecret());
         $this->assertSame([WebhookEvent::MemberCreated, WebhookEvent::GroupDeleted], $loaded->getEvents());
@@ -68,7 +68,7 @@ class Webhook extends GaletteTestCase
             ->setUrl('http://localhost:5678/webhook');
         $this->assertTrue($loaded->save());
 
-        $reloaded = new \Galette\Entity\Webhook($id);
+        $reloaded = $this->container->make(\Galette\Entity\Webhook::class, ['args' => $id]);
         $this->assertFalse($reloaded->isActive());
         $this->assertSame(Authentication::ACCESS_ADMIN, $reloaded->getAccessLevel());
         $this->assertTrue($reloaded->isInsecure());
@@ -76,17 +76,17 @@ class Webhook extends GaletteTestCase
         $this->assertSame($webhook->getCreationDate(), $reloaded->getCreationDate());
 
         //regenerated secret is stored
-        $stale = new \Galette\Entity\Webhook($id);
+        $stale = $this->container->make(\Galette\Entity\Webhook::class, ['args' => $id]);
         $this->assertTrue($reloaded->regenerateSecret());
         $this->assertNotSame($secret, $reloaded->getSecret());
-        $this->assertSame($reloaded->getSecret(), (new \Galette\Entity\Webhook($id))->getSecret());
+        $this->assertSame($reloaded->getSecret(), $this->container->make(\Galette\Entity\Webhook::class, ['args' => $id])->getSecret());
 
         //an edit loaded before the rotation does not restore the revoked secret
         $this->assertTrue($stale->setName('Renamed')->save());
-        $this->assertSame($reloaded->getSecret(), (new \Galette\Entity\Webhook($id))->getSecret());
+        $this->assertSame($reloaded->getSecret(), $this->container->make(\Galette\Entity\Webhook::class, ['args' => $id])->getSecret());
         //nor does an edit loaded after it
         $this->assertTrue($reloaded->setActive(active: true)->save());
-        $this->assertSame($reloaded->getSecret(), (new \Galette\Entity\Webhook($id))->getSecret());
+        $this->assertSame($reloaded->getSecret(), $this->container->make(\Galette\Entity\Webhook::class, ['args' => $id])->getSecret());
 
         $this->assertTrue($reloaded->delete());
         $this->assertSame([], (new \Galette\Repository\Webhooks($this->zdb))->getList());
@@ -97,7 +97,7 @@ class Webhook extends GaletteTestCase
      */
     public function testValidate(): void
     {
-        $webhook = new \Galette\Entity\Webhook();
+        $webhook = $this->container->make(\Galette\Entity\Webhook::class);
         $this->assertSame(
             [
                 'Name is mandatory.',
