@@ -187,7 +187,7 @@ class Payload extends GaletteTestCase
     {
         $this->logSuperAdmin();
         $member = $this->getMemberOne();
-        $transaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+        $transaction = $this->container->make(\Galette\Entity\Transaction::class);
         $this->assertTrue($transaction->check(
             [
                 'id_adh' => $member->id,
@@ -212,7 +212,7 @@ class Payload extends GaletteTestCase
         $this->assertSame(150.01, $data['amount']);
         $this->assertSame(
             150.01,
-            (new \Galette\Entity\Transaction($this->zdb, $this->login, $transaction->id))->amount
+            ($this->container->make(\Galette\Entity\Transaction::class, ['args' => $transaction->id]))->amount
         );
         $this->assertSame(\Galette\Entity\PaymentType::CHECK, $data['payment_type']['id']);
         $this->assertSame('Desc ' . $this->seed, $data['description']);

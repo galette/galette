@@ -54,6 +54,8 @@ trait Dynamics
 
     /**
      * Get login dynamic fields are checked against
+     *
+     * Classes that receive it from their constructor override this method.
      */
     private function getDynamicsLogin(): Login
     {

@@ -1392,7 +1392,7 @@ class ContributionsController extends GaletteRoutingTestCase
         $member_two = $this->getMemberTwo();
         $this->assertTrue($group->setMembers([$member_two]));
         $this->createContribution();
-        $transaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+        $transaction = $this->container->make(\Galette\Entity\Transaction::class);
         $this->assertTrue(
             $transaction->check(
                 [
