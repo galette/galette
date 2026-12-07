@@ -110,6 +110,7 @@ controller; inject it wherever objects are built.
 | `Galette\Entity\ScheduledPayment` | `Login`, `Preferences` and `ObjectFactory` added after `Db` |
 | `Galette\Repository\ScheduledPayments` | `AccessControl` and `ObjectFactory` added after `Db` and `Login`, before `$filters` |
 | `Galette\IO\ScheduledPaymentsCsv` | `ObjectFactory` added after `Db` and `Login` |
+| `Galette\IO\ContributionsCsv` | `ObjectFactory` added after `Db` and `Login` |
 
 `Galette\Repository\Groups::exists()` checks a group exists without building it.
 
