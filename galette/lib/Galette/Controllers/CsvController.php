@@ -818,10 +818,7 @@ class CsvController extends AbstractController
             ContributionsList::class
         );
 
-        $csv = new ContributionsCsv(
-            $this->zdb,
-            $this->login
-        );
+        $csv = $this->factory->make(ContributionsCsv::class);
         $csv->exportContributions($filters);
 
         $filepath = $csv->getPath();
