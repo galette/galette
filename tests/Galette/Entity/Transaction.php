@@ -32,7 +32,7 @@ class Transaction extends GaletteTestCase
         parent::setUp();
 
         $this->contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
-        $this->transaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+        $this->transaction = $this->container->make(\Galette\Entity\Transaction::class);
 
         $this->adh = new \Galette\Entity\Adherent($this->zdb);
         $this->adh->setDependencies(
@@ -56,7 +56,7 @@ class Transaction extends GaletteTestCase
             'type_paiement_trans' => 6,
         ];
 
-        $this->transaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+        $this->transaction = $this->container->make(\Galette\Entity\Transaction::class, ['login' => $this->login]);
         $check = $this->transaction->check($data, [], []);
         if (is_array($check)) {
             var_dump($check);
@@ -172,7 +172,7 @@ class Transaction extends GaletteTestCase
         $store = $this->transaction->store($this->history);
         $this->assertTrue($store);
 
-        $transaction = new \Galette\Entity\Transaction($this->zdb, $this->login, $this->transaction->id);
+        $transaction = $this->container->make(\Galette\Entity\Transaction::class, ['args' => $this->transaction->id]);
         $this->assertSame(42.00, $transaction->amount);
     }
 
@@ -225,7 +225,7 @@ class Transaction extends GaletteTestCase
         $this->login->logOut();
 
         $id = $this->transaction->id;
-        $transaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+        $transaction = $this->container->make(\Galette\Entity\Transaction::class, ['login' => $this->login]);
 
         $this->assertTrue($transaction->load((int)$id));
         $this->assertFalse($transaction->load(1355522012));
@@ -250,7 +250,7 @@ class Transaction extends GaletteTestCase
         $this->assertSame(
             1,
             $this->countQueries(
-                fn() => new \Galette\Entity\Transaction($this->zdb, $this->login, $id),
+                fn() => $this->container->make(\Galette\Entity\Transaction::class, ['args' => $id]),
                 $field_types
             )
         );
@@ -262,7 +262,7 @@ class Transaction extends GaletteTestCase
         $this->assertSame(
             1,
             $this->countQueries(
-                fn() => new \Galette\Entity\Transaction($this->zdb, $this->login, $row),
+                fn() => $this->container->make(\Galette\Entity\Transaction::class, ['args' => $row]),
                 $field_types
             )
         );
@@ -378,7 +378,7 @@ class Transaction extends GaletteTestCase
             'trans_desc' => 'FAKER' . $this->seed
         ];
 
-        $ctransaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+        $ctransaction = $this->container->make(\Galette\Entity\Transaction::class);
         $check = $ctransaction->check($data, [], []);
         if (is_array($check)) {
             var_dump($check);
@@ -435,7 +435,7 @@ class Transaction extends GaletteTestCase
 
         //transaction member is not part of a managed group
         $this->assertFalse($transaction->canShow($this->login));
-        $mtransaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+        $mtransaction = $this->container->make(\Galette\Entity\Transaction::class);
         $this->assertFalse($mtransaction->load($transaction->id));
         $this->expectLogEntry(
             \Analog\Analog::ERROR,
@@ -649,13 +649,13 @@ class Transaction extends GaletteTestCase
                 'trans_desc' => 'FAKER' . $this->seed,
                 'type_paiement_trans' => 6,
             ];
-            $transaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+            $transaction = $this->container->make(\Galette\Entity\Transaction::class);
             $this->assertTrue($transaction->load($transaction_id));
             $this->assertTrue($transaction->canEdit($this->login));
             $this->assertTrue($transaction->check($data, [], []));
 
             //a new transaction still requires create permission
-            $transaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+            $transaction = $this->container->make(\Galette\Entity\Transaction::class);
             $check = $transaction->check($data, [], []);
             $this->assertIsArray($check);
             $this->assertContains('- Please select a member from a group you manage.', $check);
@@ -719,7 +719,7 @@ class Transaction extends GaletteTestCase
         $this->expectNoLogEntry();
 
         //still logged on a direct load
-        $transaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+        $transaction = $this->container->make(\Galette\Entity\Transaction::class);
         $this->assertFalse($transaction->load($tid));
         $this->expectLogEntry(
             \Analog\Analog::ERROR,
@@ -745,12 +745,7 @@ class Transaction extends GaletteTestCase
 
         //quiet load is not logged as an error when not logged in either
         $this->login->logOut();
-        $transaction = new \Galette\Entity\Transaction(
-            zdb: $this->zdb,
-            login: $this->login,
-            args: $tid,
-            quiet: true
-        );
+        $transaction = $this->container->make(\Galette\Entity\Transaction::class, ['args' => $tid, 'quiet' => true]);
         $this->assertNull($transaction->id);
         $this->expectLogEntry(
             \Analog\Analog::INFO,

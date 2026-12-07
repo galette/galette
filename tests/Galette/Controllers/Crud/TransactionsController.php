@@ -58,7 +58,7 @@ class TransactionsController extends GaletteRoutingTestCase
         );
         $data['trans_desc'] = 'FAKER' . $this->seed;
 
-        $this->transaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+        $this->transaction = $this->container->make(\Galette\Entity\Transaction::class);
         $check = $this->transaction->check($data, [], []);
         if (is_array($check)) {
             var_dump($check);
@@ -572,7 +572,7 @@ class TransactionsController extends GaletteRoutingTestCase
         $this->login->logout();
 
         //simulate error while saving, values are kept in session
-        $transaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+        $transaction = $this->container->make(\Galette\Entity\Transaction::class);
         $date = new DateTime();
         $tdata = [
             'id_adh' => $member_three->id, //member not part of "Group 1"

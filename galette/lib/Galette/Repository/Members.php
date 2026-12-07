@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Repository;
 
 use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
 use Galette\Features\AccessControlled;
 use Galette\Core\Preferences;
 use Galette\Entity\Social;
@@ -329,7 +330,7 @@ class Members
      */
     public function removeMembers(int|array $ids): bool
     {
-        global $zdb, $hist, $emitter, $login;
+        global $zdb, $hist, $emitter, $login, $container;
 
         $processed = [];
         $pictures = [];
@@ -380,8 +381,10 @@ class Members
             $select = $zdb->select(Transaction::TABLE);
             $select->where->in(self::PK, $list);
             $transactions = [];
+            /** @var ObjectFactory $factory */
+            $factory = $container->get(ObjectFactory::class);
             foreach ($zdb->execute($select) as $row) {
-                $transactions[] = new Transaction($zdb, $login, $row);
+                $transactions[] = $factory->make(Transaction::class, ['args' => $row]);
             }
 
             if ($transactions !== []) {

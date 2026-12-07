@@ -26,6 +26,7 @@ use Galette\Core\Logs;
 use Laminas\Db\Sql\Expression;
 use Galette\Core\Db;
 use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
 use Galette\IO\ExternalScript;
 use Galette\IO\PdfContribution;
 use Galette\Repository\PaymentTypes;
@@ -409,12 +410,7 @@ class Contribution implements AccessManagementInterface
         if ($r->$transpk != '') {
             $this->transaction_id = (int)$r->$transpk;
             //loading from constructor does not load dynamic fields twice
-            $transaction = new Transaction(
-                zdb: $this->zdb,
-                login: $this->login,
-                args: $this->transaction_id,
-                quiet: true
-            );
+            $transaction = $this->newTransaction($this->transaction_id, quiet: true);
             //a transaction current user cannot load is not shown, and is kept as is on store
             $this->transaction = $transaction->id !== null ? $transaction : null;
         } else {
@@ -424,6 +420,25 @@ class Contribution implements AccessManagementInterface
 
         $this->setContributionType((int)$r->id_type_cotis);
         $this->loadDynamicFields();
+    }
+
+    /**
+     * Build a transaction
+     *
+     * @param int  $id    Transaction identifier
+     * @param bool $quiet See Transaction::load()
+     */
+    private function newTransaction(int $id, bool $quiet = false): Transaction
+    {
+        //transitional, until contributions are built from the container
+        global $container;
+
+        /** @var ObjectFactory $factory */
+        $factory = $container->get(ObjectFactory::class);
+        return $factory->make(
+            Transaction::class,
+            ['zdb' => $this->zdb, 'login' => $this->login, 'args' => $id, 'quiet' => $quiet]
+        );
     }
 
     /**
@@ -443,7 +458,7 @@ class Contribution implements AccessManagementInterface
             $this->amount = $args['amount'];
         }
         if (isset($args['trans'])) {
-            $transaction = new Transaction($this->zdb, $this->login, (int)$args['trans']);
+            $transaction = $this->newTransaction((int)$args['trans']);
             //a transaction current user cannot load is not attached
             if ($transaction->id !== null) {
                 $this->transaction = $transaction;
@@ -627,7 +642,7 @@ class Contribution implements AccessManagementInterface
                                 $this->errors[] = _T("- You are not allowed to attach a contribution to this transaction!");
                                 break;
                             }
-                            $transaction = new Transaction($this->zdb, $this->login, (int)$value);
+                            $transaction = $this->newTransaction((int)$value);
                             //attaching to another transaction is granted on that transaction;
                             //a transaction that cannot be loaded is never attached
                             if (
@@ -1377,7 +1392,7 @@ class Contribution implements AccessManagementInterface
             switch ($name) {
                 case 'transaction':
                     if (is_int($value)) {
-                        $transaction = new Transaction($this->zdb, $this->login, $value);
+                        $transaction = $this->newTransaction($value);
                         //a transaction current user cannot load is not attached
                         if ($transaction->id !== null) {
                             $this->transaction = $transaction;

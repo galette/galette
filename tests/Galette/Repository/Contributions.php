@@ -189,7 +189,7 @@ class Contributions extends GaletteTestCase
             'trans_desc' => 'FAKER' . $this->seed
         ];
 
-        $transaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+        $transaction = $this->container->make(\Galette\Entity\Transaction::class);
         $check = $transaction->check($data, [], []);
         if (is_array($check)) {
             var_dump($check);
