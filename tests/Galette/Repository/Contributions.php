@@ -34,7 +34,7 @@ class Contributions extends GaletteTestCase
         $scheduled_contrib = $this->contrib;
         $scheduled_contrib->payment_type = \Galette\Entity\PaymentType::SCHEDULED;
         $this->assertTrue($scheduled_contrib->store());
-        $scheduled = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduled = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $this->assertTrue($scheduled->check([
             \Galette\Entity\Contribution::PK => $scheduled_contrib->id,
             'id_paymenttype' => \Galette\Entity\PaymentType::CASH,

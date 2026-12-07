@@ -13,6 +13,7 @@ namespace Galette\IO;
 use ArrayObject;
 use Galette\Core\Db;
 use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
 use Galette\Entity\Adherent;
 use Galette\Entity\ScheduledPayment;
 use Galette\Filters\ScheduledPaymentsList;
@@ -40,12 +41,14 @@ class ScheduledPaymentsCsv extends CsvOut
     /**
      * Default constructor
      *
-     * @param Db    $zdb   Db instance
-     * @param Login $login Login instance
+     * @param Db            $zdb     Db instance
+     * @param Login         $login   Login instance
+     * @param ObjectFactory $factory Objects factory
      */
     public function __construct(
         private readonly Db $zdb,
-        private readonly Login $login
+        private readonly Login $login,
+        private readonly ObjectFactory $factory
     ) {
         $this->filename = 'filtered_scheduledpaymentslist.csv';
         $this->path = self::DEFAULT_DIRECTORY . $this->filename;
@@ -59,7 +62,7 @@ class ScheduledPaymentsCsv extends CsvOut
      */
     public function exportScheduledPayments(ScheduledPaymentsList $filters): void
     {
-        $scheduled = new ScheduledPayment($this->zdb);
+        $scheduled = $this->factory->make(ScheduledPayment::class, ['login' => $this->login]);
         $fields = $scheduled->getFields();
         $labels = [];
 
@@ -68,7 +71,10 @@ class ScheduledPaymentsCsv extends CsvOut
             $labels[] = $label;
         }
 
-        $scheduleds = new ScheduledPayments($this->zdb, $this->login, $filters);
+        $scheduleds = $this->factory->make(
+            ScheduledPayments::class,
+            ['login' => $this->login, 'filters' => $filters]
+        );
         $scheduled_list = $scheduleds->getArrayList($filters->selected);
         $ptypes = PaymentTypes::getAll(schedulable: false);
 

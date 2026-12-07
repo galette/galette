@@ -423,6 +423,27 @@ class Contribution implements AccessManagementInterface
     }
 
     /**
+     * Get objects factory
+     */
+    private function getFactory(): ObjectFactory
+    {
+        //transitional, until contributions are built from the container
+        global $container;
+
+        /** @var ObjectFactory $factory */
+        $factory = $container->get(ObjectFactory::class);
+        return $factory;
+    }
+
+    /**
+     * Build a scheduled payment
+     */
+    private function newScheduledPayment(): ScheduledPayment
+    {
+        return $this->getFactory()->make(ScheduledPayment::class, ['login' => $this->login]);
+    }
+
+    /**
      * Build a transaction
      *
      * @param int  $id    Transaction identifier
@@ -430,12 +451,7 @@ class Contribution implements AccessManagementInterface
      */
     private function newTransaction(int $id, bool $quiet = false): Transaction
     {
-        //transitional, until contributions are built from the container
-        global $container;
-
-        /** @var ObjectFactory $factory */
-        $factory = $container->get(ObjectFactory::class);
-        return $factory->make(
+        return $this->getFactory()->make(
             Transaction::class,
             ['zdb' => $this->zdb, 'login' => $this->login, 'args' => $id, 'quiet' => $quiet]
         );
@@ -1584,7 +1600,7 @@ class Contribution implements AccessManagementInterface
     public function hasSchedule(): bool
     {
         //a schedule may be added later: only rely on what the list knew
-        return $this->has_schedule ?? (new ScheduledPayment($this->zdb))->isContributionHandled($this->id ?? 0);
+        return $this->has_schedule ?? $this->newScheduledPayment()->isContributionHandled($this->id ?? 0);
     }
 
     /**
@@ -1623,7 +1639,7 @@ class Contribution implements AccessManagementInterface
         if ($this->allocated !== null) {
             return $this->allocated >= $this->amount;
         }
-        $schedule = new ScheduledPayment($this->zdb);
+        $schedule = $this->newScheduledPayment();
         return $schedule->isFullyAllocated($this);
     }
 
@@ -1651,7 +1667,7 @@ class Contribution implements AccessManagementInterface
             if (
                 isset($this->id)
                 && $this->payment_type != $value
-                && (new ScheduledPayment($this->zdb))->isContributionHandled($this->id)
+                && $this->newScheduledPayment()->isContributionHandled($this->id)
             ) {
                 $this->errors[] = _T("Cannot change payment type if there is an attached scheduled payment");
             } else {

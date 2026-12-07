@@ -1767,7 +1767,7 @@ class ContributionsController extends GaletteRoutingTestCase
         $this->assertTrue($contrib->load($contrib_two->id));
         $contrib->payment_type = \Galette\Entity\PaymentType::SCHEDULED;
         $this->assertTrue($contrib->store());
-        $scheduled = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduled = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $this->assertTrue($scheduled->check([
             \Galette\Entity\Contribution::PK => $contrib_two->id,
             'id_paymenttype' => \Galette\Entity\PaymentType::CASH,

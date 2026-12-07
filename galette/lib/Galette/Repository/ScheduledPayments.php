@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Repository;
 
+use Galette\Access\AccessControl;
 use Galette\Access\MembersScope;
 use ArrayObject;
 use Galette\Entity\ScheduledPayment;
@@ -22,6 +23,7 @@ use Galette\Core\Logs;
 use Laminas\Db\Sql\Expression;
 use Galette\Core\Db;
 use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
 use Galette\Core\History;
 use Galette\Entity\Contribution;
 use Galette\Entity\Adherent;
@@ -49,13 +51,17 @@ class ScheduledPayments
     /**
      * Default constructor
      *
-     * @param Db                     $zdb     Database
-     * @param Login                  $login   Login
-     * @param ?ScheduledPaymentsList $filters Filtering
+     * @param Db                     $zdb           Database
+     * @param Login                  $login         Login
+     * @param AccessControl          $accessControl Access control
+     * @param ObjectFactory          $factory       Objects factory
+     * @param ?ScheduledPaymentsList $filters       Filtering
      */
     public function __construct(
         private readonly Db $zdb,
         private readonly Login $login,
+        private readonly AccessControl $accessControl,
+        private readonly ObjectFactory $factory,
         private readonly ?ScheduledPaymentsList $filters = new ScheduledPaymentsList()
     ) {
     }
@@ -109,10 +115,13 @@ class ScheduledPayments
                 $rows = iterator_to_array($results, preserve_keys: false);
                 $contributions = $this->getListContributions($rows);
                 foreach ($rows as $row) {
-                    $scheduleds[] = new ScheduledPayment(
-                        $this->zdb,
-                        $row,
-                        $contributions[(int)$row->{Contribution::PK}] ?? null
+                    $scheduleds[] = $this->factory->make(
+                        ScheduledPayment::class,
+                        [
+                            'login' => $this->login,
+                            'args' => $row,
+                            'contribution' => $contributions[(int)$row->{Contribution::PK}] ?? null,
+                        ]
                     );
                 }
             } else {
@@ -143,10 +152,10 @@ class ScheduledPayments
         $select->where([Contribution::PK => $ids]);
         $contributions = [];
         foreach ($this->zdb->execute($select) as $row) {
-            $contribution = new Contribution($this->zdb, $this->login, $row);
+            $contribution = $this->factory->make(Contribution::class, ['login' => $this->login, 'args' => $row]);
             $contributions[(int)$contribution->id] = $contribution;
         }
-        (new Contributions($this->zdb, $this->login))->setListData(array_values($contributions));
+        $this->factory->make(Contributions::class, ['login' => $this->login])->setListData(array_values($contributions));
         return $contributions;
     }
 
@@ -441,7 +450,7 @@ class ScheduledPayments
             $select->where->in(self::PK, $list);
             $scheduleds = $this->zdb->execute($select);
             foreach ($scheduleds as $scheduled) {
-                $c = new ScheduledPayment($this->zdb, $scheduled);
+                $c = $this->factory->make(ScheduledPayment::class, ['login' => $this->login, 'args' => $scheduled]);
                 $res = $c->remove();
                 if ($res === false) {
                     throw new \Exception();
@@ -465,5 +474,13 @@ class ScheduledPayments
             Logs::exception($e, 'An error occurred trying to remove scheduled payments', Analog::ERROR);
             throw $e;
         }
+    }
+
+    /**
+     * Get access control service
+     */
+    protected function getAccessControl(): AccessControl
+    {
+        return $this->accessControl;
     }
 }
