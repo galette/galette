@@ -9,9 +9,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-06 23:29+0100\n"
-"PO-Revision-Date: 2026-12-06 13:29+0000\n"
-"Last-Translator: Jože Felicijan "
-"<felicijan@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-09 12:19+0000\n"
+"Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
 "galette/sl/>\n"
 "Language: sl\n"
@@ -62,7 +62,7 @@ msgid "Roles"
 msgstr "Vloge"
 
 msgid "Webhooks"
-msgstr ""
+msgstr "Spletni kljuke"
 
 msgid "Create members"
 msgstr "Ustvari člane"
@@ -1182,10 +1182,10 @@ msgid "Unable to detach contribution from transaction"
 msgstr "Prispevka ni mogoče ločiti od transakcije"
 
 msgid "New webhook"
-msgstr ""
+msgstr "Nove spletne kljuke"
 
 msgid "Your access level does not allow to create webhooks."
-msgstr ""
+msgstr "Vaša raven dostopa ne omogoča ustvarjanja spletnih kljuk."
 
 #. TRANS: %1$s is the webhook name
 #, fuzzy, php-format
@@ -1194,7 +1194,7 @@ msgid "Edit webhook %1$s"
 msgstr "Urejanje polja %1$s"
 
 msgid "A new secret has been generated, update it on the receiver side."
-msgstr ""
+msgstr "Ustvarjena je bila nova skrivnost; posodobite jo na strani prejemnika."
 
 #, fuzzy
 #| msgid "An error occurred displaying news :("
@@ -1204,15 +1204,15 @@ msgstr "Pri prikazovanju novic je prišlo do napake :("
 #. TRANS: %1$s is the webhook name
 #, php-format
 msgid "Deliveries of webhook %1$s"
-msgstr ""
+msgstr "Dostave spletnega kavlja %1$s"
 
 msgid "This delivery is being sent already."
-msgstr ""
+msgstr "Ta pošiljka je že na poti."
 
 #. TRANS: %1$d is the HTTP status code
 #, php-format
 msgid "Delivery succeeded, the receiver answered %1$d."
-msgstr ""
+msgstr "Dostava je bila uspešna, prejemnik se je odzval s %1$d."
 
 #. TRANS: %1$s is the error message
 #, fuzzy, php-format
@@ -1222,6 +1222,8 @@ msgstr "Obdrži polje %1$s"
 
 msgid "This webhook does not use https: data will be sent unencrypted."
 msgstr ""
+"Ta spletni kavelj ne uporablja protokola https: podatki bodo poslani "
+"nešifrirani."
 
 #. TRANS: %1$s is the webhook name
 #, fuzzy, php-format
@@ -1230,11 +1232,12 @@ msgid "Webhook %1$s has been stored."
 msgstr "Nastavitev '%1$s' je bila shranjena."
 
 msgid "A webhook access level cannot be higher than yours."
-msgstr ""
+msgstr "Raven dostopa za webhook ne more biti višja od vaše."
 
 msgid ""
 "URL must target a public address: local and private networks are not allowed."
 msgstr ""
+"URL mora kazati na javni naslov: lokalna in zasebna omrežja niso dovoljena."
 
 #, fuzzy
 #| msgid "An error occurred storing the field."
@@ -1359,7 +1362,7 @@ msgstr "Oznako `%1$s` je prevedla Galette, tukaj je ni mogoče prevesti."
 #. TRANS: first parameter is the label, second parameter is the language ID
 #, php-format
 msgid "An error occurred saving label `%1$s` for language `%2$s`"
-msgstr "Pri shranjevanju oznake »%1$s« za jezik »%2$s« je prišlo do napake"
+msgstr "Pri shranjevanju etikete »%1$s« za jezik »%2$s« je prišlo do napake"
 
 msgid "Labels has been successfully translated!"
 msgstr "Oznake so bile uspešno prevedene!"
@@ -1742,7 +1745,7 @@ msgstr "Upravljajte vloge in njihova dovoljenja"
 #. TRANS: parameter is a path on the server
 #, php-format
 msgid "%1$s is not in the cache directory."
-msgstr ""
+msgstr "%1$s ni v imeniku predpomnilnika."
 
 #, php-format
 msgid "'%s' module"
@@ -2140,6 +2143,8 @@ msgstr ""
 #, php-format
 msgid "- '%1$s' cannot allow %2$s: a web server could run such files."
 msgstr ""
+"- »%1$s« ne more dovoliti %2$s: spletni strežnik bi lahko zagnal takšne "
+"datoteke."
 
 msgid "Member id:"
 msgstr "ID člana:"
@@ -2160,7 +2165,7 @@ msgid "Nickname:"
 msgstr "Vzdevek:"
 
 msgid "Title:"
-msgstr "Naslov:"
+msgstr "Naslavljanje:"
 
 msgid "Birth date:"
 msgstr "Datum rojstva:"
@@ -2988,7 +2993,7 @@ msgid "Name must not exceed %1$d characters."
 msgstr "(vsaj %1$s znakov)"
 
 msgid "URL must be a valid http or https address, without credentials."
-msgstr ""
+msgstr "URL mora biti veljaven naslov http ali https, brez poverilnic."
 
 #, fuzzy
 #| msgid "Select an action"
@@ -3422,6 +3427,8 @@ msgid ""
 "Import model cannot contain the member identifier, existing members cannot "
 "be updated by an import."
 msgstr ""
+"Model za uvoz ne sme vsebovati identifikatorja člana; obstoječih članov z "
+"uvozom ni mogoče posodobiti."
 
 #, php-format
 msgid ""
@@ -3585,10 +3592,10 @@ msgid "labels_print_filename"
 msgstr "ime_datoteke_za_tiskanje_nalepk"
 
 msgid "Member's Labels"
-msgstr "Oznake članov"
+msgstr "Etikete članov"
 
 msgid "Labels"
-msgstr "Oznake"
+msgstr "Etikete"
 
 msgid "About 100 km"
 msgstr "Približno 100 km"
@@ -3823,7 +3830,7 @@ msgid "Display members positions on maps, and choose the background map"
 msgstr "Prikažite položaje članov na zemljevidih in izberite zemljevid ozadja"
 
 msgid "Notify external services when data changes"
-msgstr ""
+msgstr "Obvesti zunanje storitve, ko se podatki spremenijo"
 
 msgid "Customize lists fields and order"
 msgstr "Prilagodite polja seznamov in vrstni red"
@@ -3911,7 +3918,7 @@ msgid "Mail"
 msgstr "Pošta"
 
 msgid "Generate labels"
-msgstr "Ustvari oznake"
+msgstr "Ustvari etikete"
 
 msgid "Generate Member Cards"
 msgstr "Ustvari članske izkaznice"
@@ -3993,7 +4000,7 @@ msgstr "DD.MM.YYYY"
 #. TRANS: %1$s is the picture identifier, %2$s its format
 #, php-format
 msgid "Picture %1$s has an unknown format (%2$s), it has not been restored."
-msgstr ""
+msgstr "Slika %1$s je neznanega formata (%2$s), zato ni bila obnovljena."
 
 #. TRANS: %1$s is the picture file path
 #, fuzzy, php-format
@@ -5648,6 +5655,9 @@ msgid ""
 "password alone. It resumes on its own, or with galette:twofactor:suspend --"
 "resume."
 msgstr ""
+"Dvofaktorska avtentikacija je začasno onemogočena do %1$s: člani se "
+"prijavljajo samo z geslom. Ponovno se samodejno aktivira ali pa z ukazom "
+"galette:twofactor:suspend --resume."
 
 #, fuzzy
 #| msgid "Two-factor authentication disabled"
@@ -5712,7 +5722,7 @@ msgid "If this label is changed, keep its translations in other languages"
 msgstr "Če se ta oznaka spremeni, ohranite njene prevode v drugih jezikih"
 
 msgid "Delivered"
-msgstr ""
+msgstr "Dostavljeno"
 
 msgid "Failed"
 msgstr "Ni uspelo"
@@ -5723,7 +5733,7 @@ msgid "Sending"
 msgstr "Pošlji"
 
 msgid "Pending"
-msgstr ""
+msgstr "V obravnavi"
 
 msgid "For the selection:"
 msgstr "Za izbor:"
@@ -6153,18 +6163,23 @@ msgid "%1$s of %2$s"
 msgstr "%1$s in %2$s"
 
 msgid "Reset OPcache"
-msgstr ""
+msgstr "Ponastavi OPcache"
 
 msgid ""
 "Clearing the cache loses no data: the next pages may only be slower to "
 "display."
 msgstr ""
+"Pri brisanju predpomnilnika se ne izgubijo nobeni podatki; morda se bodo "
+"naslednje strani le počasneje prikazale."
 
 msgid "Resetting OPcache applies to every application of the same PHP pool."
 msgstr ""
+"Ponastavitev predpomnilnika OPcache vpliva na vse aplikacije v istem naboru "
+"procesov PHP."
 
 msgid "To clear one cache only, as the web server user:"
 msgstr ""
+"Če želite počistiti le en predpomnilnik, kot uporabnik spletnega strežnika:"
 
 msgid "Statuses"
 msgstr "Statusi"
@@ -8268,7 +8283,7 @@ msgid "%s members without email address"
 msgstr "%s članov brez e-poštnega naslova"
 
 msgid "Generate labels for members without email address"
-msgstr "Ustvari oznake za člane brez e-poštnega naslova"
+msgstr "Ustvari etikete za člane brez e-poštnega naslova"
 
 msgid "No reminder selected"
 msgstr "Ni izbranega opomnika"
@@ -8719,15 +8734,17 @@ msgid "Send a test event"
 msgstr "Pošlji testno e-pošto"
 
 msgid "Edit webhook"
-msgstr ""
+msgstr "Uredi spletni kavelj"
 
 msgid ""
 "This webhook is disabled: pending deliveries wait until it is enabled again. "
 "A test event is sent anyway."
 msgstr ""
+"Ta spletni kavelj (webhook) je onemogočen: dostave na čakanju bodo počakale, "
+"dokler ne bo znova omogočen. Preizkusni dogodek se kljub temu pošlje."
 
 msgid "No delivery yet"
-msgstr ""
+msgstr "Dostave še ni"
 
 msgid ""
 "Deliveries are listed here once a subscribed event occurs. Finished ones are "
@@ -8807,10 +8824,8 @@ msgstr "skrivnost"
 msgid "Copy the secret"
 msgstr "Kopiraj kode"
 
-#, fuzzy
-#| msgid "Generate labels"
 msgid "Generate a new secret"
-msgstr "Ustvari oznake"
+msgstr "Ustvari novo geslo"
 
 msgid "The receiver will refuse requests until it is given the new secret."
 msgstr ""
