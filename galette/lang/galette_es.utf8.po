@@ -47,7 +47,7 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-06 23:29+0100\n"
-"PO-Revision-Date: 2026-12-09 12:37+0000\n"
+"PO-Revision-Date: 2026-12-09 16:38+0000\n"
 "Last-Translator: Brayan Rincon <brayan262@gmail.com>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/galette/galette/"
 "es/>\n"
@@ -97,7 +97,6 @@ msgstr "Complementos"
 msgid "Roles"
 msgstr "Roles"
 
-#, fuzzy
 msgid "Webhooks"
 msgstr "Webhooks"
 
@@ -368,7 +367,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "OPcache has been reset."
-msgstr "La búsqueda se ha guardado."
+msgstr "Se ha restablecido OPcache."
 
 msgid "OPcache could not be reset."
 msgstr ""
@@ -377,7 +376,7 @@ msgid "Unknown cache."
 msgstr "Desconocido"
 
 msgid "Cache has been cleared."
-msgstr "La búsqueda se ha guardado."
+msgstr "Se ha vaciado la caché."
 
 msgid "Previous versions caches have been deleted."
 msgstr "Selección de la versión anterior"
@@ -952,7 +951,7 @@ msgstr "¡Falta el nombre del tipo de pago obligatorio!"
 
 #, php-format
 msgid "Payment type '%1$s' has not been added!"
-msgstr "¡No se ha añadido el tipo de pago '%1$s'!"
+msgstr "¡No se ha agregado el tipo de pago '%1$s'!"
 
 #, php-format
 msgid "Payment type '%1$s' has not been modified!"
@@ -1039,7 +1038,7 @@ msgid "This search is already saved."
 msgstr "Esta búsqueda ya está guardada."
 
 msgid "Search has been saved."
-msgstr "La búsqueda se ha guardado."
+msgstr "Se ha guardado la búsqueda."
 
 msgid "Saved searches"
 msgstr "Búsquedas guardadas"
@@ -2959,7 +2958,7 @@ msgid "URL must be a valid http or https address, without credentials."
 msgstr ""
 
 msgid "Select at least one event."
-msgstr "Selecciona una acción"
+msgstr "Seleccione al menos un evento."
 
 msgid "Invalid access level."
 msgstr "No accesible"
@@ -3277,7 +3276,7 @@ msgstr "No se ha modificado el tipo de contribución n.º %1$s"
 #. TRANS: %1$s is the payment type identifier
 #, php-format
 msgid "payment type #%1$s no longer exists"
-msgstr "¡No se ha añadido el tipo de pago '%1$s'!"
+msgstr "el tipo de pago #%1$s ya no existe"
 
 #. TRANS: %1$s is the dynamic field identifier
 #, php-format
@@ -4127,10 +4126,10 @@ msgid "Contribution deleted"
 msgstr "La contribución se ha actualizado"
 
 msgid "Transaction created"
-msgstr "Transacción relacionada"
+msgstr "Transacción creada"
 
 msgid "Transaction deleted"
-msgstr "Transacción relacionada"
+msgstr "Transacción borrada"
 
 msgid "Group created"
 msgstr "Se ha actualizado el grupo"
@@ -4176,7 +4175,7 @@ msgstr "Elige tu idioma"
 
 #, php-format
 msgid "Current locale '%1$s'"
-msgstr "Página actual (%1$s)"
+msgstr "Traducción actual (%1$s)"
 
 #, php-format
 msgid "Switch locale to '%1$s'"
@@ -4221,7 +4220,7 @@ msgid "Vice-treasurer"
 msgstr "Vicetesorero"
 
 msgid "Secretary"
-msgstr "Secretario"
+msgstr "Secretaria"
 
 msgid "Vice-secretary"
 msgstr "Vicesecretario"
@@ -5058,7 +5057,7 @@ msgid "Choose a role"
 msgstr ""
 
 msgid "Not supplied"
-msgstr "No suministrado"
+msgstr "No proporcionado"
 
 #, php-format
 msgid "Open '%s' in a new window"
@@ -5958,7 +5957,7 @@ msgid ""
 msgstr ""
 
 msgid "secret"
-msgstr "Secretario"
+msgstr "Secreto"
 
 msgid "default"
 msgstr "Predeterminado"
@@ -5971,10 +5970,10 @@ msgid "Declared by the %s plugin, and only while it stays active."
 msgstr ""
 
 msgid "set"
-msgstr "ver"
+msgstr "establecido"
 
 msgid "not set"
-msgstr "No suministrado"
+msgstr "no establecido"
 
 msgid "Enabled"
 msgstr "Habilitar"
@@ -6842,7 +6841,7 @@ msgid "Select an user"
 msgstr "Selecciona un usuario"
 
 msgid "Select an action"
-msgstr "Selecciona una acción"
+msgstr "Seleccione una acción"
 
 msgid "Show associated query"
 msgstr "Mostrar consultas relacionadas"
@@ -7076,7 +7075,7 @@ msgid "In progress"
 msgstr ""
 
 msgid "Not sent"
-msgstr "No suministrado"
+msgstr "No enviado"
 
 #, php-format
 msgid "Display mailing '%1$s' details in preview window"
@@ -8576,7 +8575,7 @@ msgid "Latest deliveries"
 msgstr ""
 
 msgid "Event"
-msgstr ""
+msgstr "Evento"
 
 msgid "Attempts"
 msgstr ""
@@ -8621,7 +8620,7 @@ msgid "Deliveries and test event"
 msgstr ""
 
 msgid "Signing secret"
-msgstr "Secretario"
+msgstr "Secreto de firma"
 
 msgid ""
 "Requests are signed following the Standard Webhooks specification: the "
@@ -8630,7 +8629,7 @@ msgid ""
 msgstr ""
 
 msgid "Secret"
-msgstr "Secretario"
+msgstr "Clave secreta"
 
 msgid "Copy the secret"
 msgstr "De la selección:"
