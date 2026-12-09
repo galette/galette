@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-06 23:29+0100\n"
-"PO-Revision-Date: 2026-12-09 12:19+0000\n"
+"PO-Revision-Date: 2026-12-09 16:38+0000\n"
 "Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
 "\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
@@ -197,10 +197,8 @@ msgstr "Odpravite omejitve preverjanja pristnosti"
 msgid "Manage plugins"
 msgstr "Upravljaj vtičnike"
 
-#, fuzzy
-#| msgid "Manage members"
 msgid "Manage webhooks"
-msgstr "Upravljanje članov"
+msgstr "Upravljanje spletnih kljukic"
 
 msgid "Manage roles and their permissions"
 msgstr "Upravljajte vloge in njihova dovoljenja"
@@ -246,16 +244,13 @@ msgstr ""
 msgid "Two-factor authentication reset for %1$s"
 msgstr "Ponastavitev dvostopenjske avtentikacije za %1$s"
 
-#, fuzzy
-#| msgid "Two-factor authentication enabled"
 msgid "Two-factor authentication resumed"
-msgstr "Omogočena dvofaktorska avtentikacija"
+msgstr "Dvofaktorska avtentikacija je ponovno vzpostavljena"
 
 #. TRANS: %1$s is a date and time
-#, fuzzy, php-format
-#| msgid "Two-factor authentication reset for %1$s"
+#, php-format
 msgid "Two-factor authentication suspended until %1$s"
-msgstr "Ponastavitev dvostopenjske avtentikacije za %1$s"
+msgstr "Dvofaktorska avtentikacija začasno ustavljena do %1$s"
 
 msgid "Authentication throttled"
 msgstr "Preverjanje pristnosti zadušeno"
@@ -343,30 +338,20 @@ msgstr[1] "Funkciji izklopljeni: %1$s."
 msgstr[2] "Funkcije izklopljene: %1$s."
 msgstr[3] "Funkcij izklopljenih: %1$s."
 
-#, fuzzy
-#| msgid "Search has been saved."
 msgid "OPcache has been reset."
-msgstr "Iskanje je bilo shranjeno."
+msgstr "OPcache je bil ponastavljen."
 
-#, fuzzy
-#| msgid "The map could not be loaded."
 msgid "OPcache could not be reset."
-msgstr "Zemljevida ni bilo mogoče naložiti."
+msgstr "OPcachea ni bilo mogoče ponastaviti."
 
-#, fuzzy
-#| msgid "Unknown"
 msgid "Unknown cache."
-msgstr "Neznano"
+msgstr "Neznan predpomnilnik."
 
-#, fuzzy
-#| msgid "Search has been saved."
 msgid "Cache has been cleared."
-msgstr "Iskanje je bilo shranjeno."
+msgstr "Predpomnilnik je bil izbrisan."
 
-#, fuzzy
-#| msgid "Previous version selection"
 msgid "Previous versions caches have been deleted."
-msgstr "Izbira prejšnje različice"
+msgstr "Predpomnilniki prejšnjih različic so bili izbrisani."
 
 msgid "- ERROR -"
 msgstr "- NAPAKA -"
@@ -1188,18 +1173,15 @@ msgid "Your access level does not allow to create webhooks."
 msgstr "Vaša raven dostopa ne omogoča ustvarjanja spletnih kljuk."
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Edit field %1$s"
+#, php-format
 msgid "Edit webhook %1$s"
-msgstr "Urejanje polja %1$s"
+msgstr "Uredi spletni kavelj %1$s"
 
 msgid "A new secret has been generated, update it on the receiver side."
 msgstr "Ustvarjena je bila nova skrivnost; posodobite jo na strani prejemnika."
 
-#, fuzzy
-#| msgid "An error occurred displaying news :("
 msgid "An error occurred generating a new secret."
-msgstr "Pri prikazovanju novic je prišlo do napake :("
+msgstr "Pri ustvarjanju nove skrivnosti je prišlo do napake."
 
 #. TRANS: %1$s is the webhook name
 #, php-format
@@ -1215,10 +1197,9 @@ msgid "Delivery succeeded, the receiver answered %1$d."
 msgstr "Dostava je bila uspešna, prejemnik se je odzval s %1$d."
 
 #. TRANS: %1$s is the error message
-#, fuzzy, php-format
-#| msgid "Keep field %1$s"
+#, php-format
 msgid "Delivery failed: %1$s"
-msgstr "Obdrži polje %1$s"
+msgstr "Dostava ni uspela: %1$s"
 
 msgid "This webhook does not use https: data will be sent unencrypted."
 msgstr ""
@@ -1226,10 +1207,9 @@ msgstr ""
 "nešifrirani."
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Preference '%1$s' has been stored."
+#, php-format
 msgid "Webhook %1$s has been stored."
-msgstr "Nastavitev '%1$s' je bila shranjena."
+msgstr "Spletni kavelj %1$s je bil shranjen."
 
 msgid "A webhook access level cannot be higher than yours."
 msgstr "Raven dostopa za webhook ne more biti višja od vaše."
@@ -1239,21 +1219,16 @@ msgid ""
 msgstr ""
 "URL mora kazati na javni naslov: lokalna in zasebna omrežja niso dovoljena."
 
-#, fuzzy
-#| msgid "An error occurred storing the field."
 msgid "An error occurred storing the webhook :("
-msgstr "Pri shranjevanju polja je prišlo do napake."
+msgstr "Pri shranjevanju spletnega kavlja je prišlo do napake :("
 
-#, fuzzy
-#| msgid "%1$s does not exist"
 msgid "This webhook does not exist."
-msgstr "%1$s ne obstaja"
+msgstr "Ta spletni kavelj (webhook) ne obstaja."
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Remove member %1$s"
+#, php-format
 msgid "Remove webhook %1$s"
-msgstr "Odstrani člana %1$s"
+msgstr "Odstrani spletni kavelj %1$s"
 
 msgid "Removal has not been confirmed!"
 msgstr "Odstranitev ni bila potrjena!"
@@ -1377,17 +1352,12 @@ msgstr ""
 "Zaščita skripta je izklopljena: izvajal bi se skript, vstavljen v stran. "
 "Znova ga vklopite iz napredne konfiguracije, takoj ko je vzrok odpravljen."
 
-#, fuzzy
-#| msgid ""
-#| "Script protection is turned off: a script injected in a page would run. "
-#| "Turn it back on from the advanced configuration as soon as the cause is "
-#| "fixed."
 msgid ""
 "Script protection is turned off: a script injected in a page would run. Only "
 "the super administrator can turn it back on."
 msgstr ""
-"Zaščita skripta je izklopljena: izvajal bi se skript, vstavljen v stran. "
-"Znova ga vklopite iz napredne konfiguracije, takoj ko je vzrok odpravljen."
+"Zaščita pred skriptami je izklopljena: skripta, vstavljena na stran, bi se "
+"izvedla. Ponovno jo lahko vklopi le superadministrator."
 
 msgid "Settings"
 msgstr "Nastavitve"
@@ -1737,10 +1707,9 @@ msgid "No"
 msgstr "Ne"
 
 #. TRANS: parameter is a path on the server
-#, fuzzy, php-format
-#| msgid "Manage roles and their permissions"
+#, php-format
 msgid "Unable to remove %1$s, check the files permissions."
-msgstr "Upravljajte vloge in njihova dovoljenja"
+msgstr "Datoteke %1$s ni mogoče odstraniti; preverite dovoljenja za datoteke."
 
 #. TRANS: parameter is a path on the server
 #, php-format
@@ -2129,15 +2098,13 @@ msgstr ""
 "presledki!"
 
 #. TRANS: parameter is the setting name; pdf and odt must not be translated
-#, fuzzy, php-format
-#| msgid ""
-#| "- Value for '%1$s' must be web addresses such as %2$s separated by spaces!"
+#, php-format
 msgid ""
 "- Value for '%1$s' must be file extensions such as pdf or odt separated by "
 "spaces!"
 msgstr ""
-"- Vrednost za '%1$s' mora biti spletni naslov, kot je %2$s, ločen s "
-"presledki!"
+"- Vrednost za »%1$s« mora biti sestavljena iz končnic datotek, kot sta pdf "
+"ali odt, ločenih s presledki!"
 
 #. TRANS: first parameter is the setting name, second a list of file extensions
 #, php-format
@@ -2981,29 +2948,22 @@ msgstr "Dodajanje nove transakcije ni uspelo."
 msgid "Transaction updated"
 msgstr "Transakcija posodobljena"
 
-#, fuzzy
-#| msgid "Form is mandatory!"
 msgid "Name is mandatory."
-msgstr "Obrazec je obvezen!"
+msgstr "Ime je obvezno."
 
 #. TRANS: %1$d is the maximum number of characters
-#, fuzzy, php-format
-#| msgid "(at least %1$s characters)"
+#, php-format
 msgid "Name must not exceed %1$d characters."
-msgstr "(vsaj %1$s znakov)"
+msgstr "Ime ne sme presegati %1$d znakov."
 
 msgid "URL must be a valid http or https address, without credentials."
 msgstr "URL mora biti veljaven naslov http ali https, brez poverilnic."
 
-#, fuzzy
-#| msgid "Select an action"
 msgid "Select at least one event."
-msgstr "Izberite dejanje"
+msgstr "Izberite vsaj en dogodek."
 
-#, fuzzy
-#| msgid "Inaccessible"
 msgid "Invalid access level."
-msgstr "Nedostopno"
+msgstr "Neveljavna raven dostopa."
 
 msgid "Weak"
 msgstr "Šibko"
@@ -4003,20 +3963,18 @@ msgid "Picture %1$s has an unknown format (%2$s), it has not been restored."
 msgstr "Slika %1$s je neznanega formata (%2$s), zato ni bila obnovljena."
 
 #. TRANS: %1$s is the picture file path
-#, fuzzy, php-format
-#| msgid "Unable to create datadir in %1$s!"
+#, php-format
 msgid "Unable to write picture %1$s."
-msgstr "Ni mogoče ustvariti podatkovne mape v %1$s!"
+msgstr "Slike %1$s ni mogoče zapisati."
 
 #. TRANS: %1$d is a number of files, %2$s a directory
-#, fuzzy, php-format
-#| msgid "An email has been sent to %1$s"
+#, php-format
 msgid "%1$d picture has been written to %2$s."
 msgid_plural "%1$d pictures have been written to %2$s."
-msgstr[0] "E-poštno sporočilo je bilo poslano na %1$s"
-msgstr[1] "E-poštno sporočilo je bilo poslano na %1$s"
-msgstr[2] "E-poštno sporočilo je bilo poslano na %1$s"
-msgstr[3] "E-poštno sporočilo je bilo poslano na %1$s"
+msgstr[0] "Slika %1$d je bila zapisana v %2$s."
+msgstr[1] "%1$d sliki sta bili zapisani na %2$s."
+msgstr[2] "%1$d slike so bile zapisane na %2$s."
+msgstr[3] "%1$d slik je bilo zapisano na %2$s."
 
 #, php-format
 msgid "Table %1$s has been converted to InnoDB/utf8mb4."
@@ -4161,55 +4119,35 @@ msgstr "mesecev"
 msgid "years"
 msgstr "leta"
 
-#, fuzzy
-#| msgid "Member card updated"
 msgid "Member created"
-msgstr "Posodobljena članska izkaznica"
+msgstr "Ustvaril član"
 
-#, fuzzy
-#| msgid "Member card updated"
 msgid "Member updated"
-msgstr "Posodobljena članska izkaznica"
+msgstr "Član posodobljen"
 
-#, fuzzy
-#| msgid "Member Picture deleted"
 msgid "Member deleted"
-msgstr "Slika člana je izbrisana"
+msgstr "Član izbrisan"
 
-#, fuzzy
-#| msgid "Contribution updated"
 msgid "Contribution created"
-msgstr "Prispevek posodobljen"
+msgstr "Prispevek ustvarjen"
 
-#, fuzzy
-#| msgid "Contribution updated"
 msgid "Contribution deleted"
-msgstr "Prispevek posodobljen"
+msgstr "Prispevek izbrisan"
 
-#, fuzzy
-#| msgid "Transaction related"
 msgid "Transaction created"
-msgstr "Povezano s transakcijo"
+msgstr "Transakcija ustvarjena"
 
-#, fuzzy
-#| msgid "Transaction related"
 msgid "Transaction deleted"
-msgstr "Povezano s transakcijo"
+msgstr "Transakcija izbrisana"
 
-#, fuzzy
-#| msgid "Group updated"
 msgid "Group created"
-msgstr "Skupina posodobljena"
+msgstr "Skupina ustvarjena"
 
-#, fuzzy
-#| msgid "Group updated"
 msgid "Group deleted"
-msgstr "Skupina posodobljena"
+msgstr "Skupina izbrisana"
 
-#, fuzzy
-#| msgid "Test message"
 msgid "Test event"
-msgstr "Testno sporočilo"
+msgstr "Testni dogodek"
 
 msgid "No host"
 msgstr "Brez gostitelja"
@@ -5026,10 +4964,9 @@ msgstr "Izberite skupino, iz katere želite odstraniti izbrane člane"
 msgid "Maximum allowed size is %1$s"
 msgstr "Največja dovoljena velikost je %1$s"
 
-#, fuzzy, php-format
-#| msgid "New version: %1$s"
+#, php-format
 msgid "Allowed extensions: %1$s"
-msgstr "Nova različica: %1$s"
+msgstr "Dovoljene končnice: %1$s"
 
 msgid "Load previous members..."
 msgstr "Naloži prejšnje člane ..."
@@ -5659,10 +5596,8 @@ msgstr ""
 "prijavljajo samo z geslom. Ponovno se samodejno aktivira ali pa z ukazom "
 "galette:twofactor:suspend --resume."
 
-#, fuzzy
-#| msgid "Two-factor authentication disabled"
 msgid "Two-factor suspended"
-msgstr "Dvostopenjska avtentikacija je onemogočena"
+msgstr "Dvostopenjska avtentikacija je začasno ustavljena"
 
 msgid "Pagination"
 msgstr "Oštevilčenje strani"
@@ -5727,10 +5662,8 @@ msgstr "Dostavljeno"
 msgid "Failed"
 msgstr "Ni uspelo"
 
-#, fuzzy
-#| msgid "Send"
 msgid "Sending"
-msgstr "Pošlji"
+msgstr "Pošljanje"
 
 msgid "Pending"
 msgstr "V obravnavi"
@@ -6112,55 +6045,40 @@ msgstr "definiran"
 msgid "Go to %s"
 msgstr "Pojdi na %s"
 
-#, fuzzy
-#| msgid "Galette news"
 msgid "Galette cache"
-msgstr "Novice iz Galette"
+msgstr "Predpomnilnik Galette"
 
-#, fuzzy, php-format
-#| msgid "%1$s week"
-#| msgid_plural "%1$s weeks"
+#, php-format
 msgid "%1$s file"
 msgid_plural "%1$s files"
-msgstr[0] "%1$s teden"
-msgstr[1] "%1$s tedena"
-msgstr[2] "%1$s tedeni"
-msgstr[3] "%1$s tedenov"
+msgstr[0] "Datoteka %1$s"
+msgstr[1] "%1$s datoteki"
+msgstr[2] "%1$s datoteke"
+msgstr[3] "%1$s datotek"
 
-#, fuzzy
-#| msgid "Cache"
 msgid "Clear cache"
-msgstr "Predpomnilnik"
+msgstr "Počisti predpomnilnik"
 
-#, fuzzy
-#| msgid "Previous version selection"
 msgid "Previous versions"
-msgstr "Izbira prejšnje različice"
+msgstr "Prejšnje različice"
 
-#, fuzzy, php-format
-#| msgid "%1$s entry"
-#| msgid_plural "%1$s entries"
+#, php-format
 msgid "%1$s directory"
 msgid_plural "%1$s directories"
-msgstr[0] "Vnos %1$s"
-msgstr[1] "%1$s vnosa"
-msgstr[2] "%1$s vnosov"
-msgstr[3] "%1$s vnosov"
+msgstr[0] "imenik %1$s"
+msgstr[1] "%1$s imenika"
+msgstr[2] "%1$s imeniki"
+msgstr[3] "%1$s imenikov"
 
-#, fuzzy
-#| msgid "Previous version selection"
 msgid "Delete previous versions"
-msgstr "Izbira prejšnje različice"
+msgstr "Izbriši prejšnje različice"
 
-#, fuzzy
-#| msgid "apache_user"
 msgid "OPcache used"
-msgstr "apache_uporabnik"
+msgstr "Uporabljen OPcache"
 
-#, fuzzy, php-format
-#| msgid "%1$s plus %2$s"
+#, php-format
 msgid "%1$s of %2$s"
-msgstr "%1$s in %2$s"
+msgstr "%1$s od %2$s"
 
 msgid "Reset OPcache"
 msgstr "Ponastavi OPcache"
@@ -8149,22 +8067,16 @@ msgstr "Višina kartice od 40 do 55 mm:"
 msgid "Configure dynamic fields"
 msgstr "Konfigurirajte dinamična polja"
 
-#, fuzzy
-#| msgid ""
-#| "Asks for a code from an application on the member's phone in addition to "
-#| "their password, so that a stolen password is not enough on its own. "
-#| "Members who have to hold one are sent to enrolment at their next login; "
-#| "switching back to disabled lets everyone in again without a code."
 msgid ""
 "Asks for a code from an application on the member's phone in addition to "
 "their password, so that a stolen password is not enough on its own. Every "
 "member can turn it on from their account; members who have to hold one are "
 "sent to enrolment at their next login."
 msgstr ""
-"Poleg gesla zahteva še kodo iz aplikacije na telefonu člana, tako da "
-"ukradeno geslo samo po sebi ni dovolj. Člani, ki ga morajo imeti, so poslani "
-"na vpis ob naslednji prijavi; preklop nazaj na onemogočeno omogoči vsem spet "
-"vstop brez kode."
+"Poleg gesla zahteva še kodo iz aplikacije na telefonu člana, kar pomeni, da "
+"ukradeno geslo samo po sebi ne zadostuje. Vsak član lahko to možnost vklopi "
+"v svojem računu; tisti, za katere je uporaba obvezna, pa so ob naslednji "
+"prijavi usmerjeni v postopek aktivacije."
 
 msgid "Two-factor authentication:"
 msgstr "Dvostopenjska avtentikacija:"
@@ -8728,10 +8640,8 @@ msgstr ""
 "Če dodate kodo iz aplikacije v telefonu, postane ukradeno geslo samo po sebi "
 "neuporabno."
 
-#, fuzzy
-#| msgid "Send a test email"
 msgid "Send a test event"
-msgstr "Pošlji testno e-pošto"
+msgstr "Pošlji testni dogodek"
 
 msgid "Edit webhook"
 msgstr "Uredi spletni kavelj"
@@ -8750,85 +8660,84 @@ msgid ""
 "Deliveries are listed here once a subscribed event occurs. Finished ones are "
 "kept 30 days."
 msgstr ""
+"Dostave so tukaj navedene, ko nastopi naročeni dogodek. Zaključene dostave "
+"se hranijo 30 dni."
 
 msgid "Latest deliveries"
-msgstr ""
+msgstr "Najnovejše dobave"
 
 msgid "Event"
-msgstr ""
+msgstr "Dogodek"
 
 msgid "Attempts"
-msgstr ""
+msgstr "Poskusi"
 
-#, fuzzy, php-format
-#| msgid "Delete role '%1$s'"
+#, php-format
 msgid "Delivered on %1$s"
-msgstr "Izbriši vlogo '%1$s'"
+msgstr "Dostavljeno dne %1$s"
 
-#, fuzzy, php-format
-#| msgid "Next page (%1$s)"
+#, php-format
 msgid "Next attempt on %1$s"
-msgstr "Naslednja stran (%1$s)"
+msgstr "Naslednji poskus na %1$s"
 
 msgid "Payload"
-msgstr ""
+msgstr "Koristni tovor"
 
-#, fuzzy
-#| msgid "Send an email"
 msgid "Send again"
-msgstr "Pošlji e-pošto"
+msgstr "Pošlji znova"
 
 msgid "URL"
-msgstr ""
+msgstr "URL"
 
 msgid ""
 "Address requests are sent to, with POST. Prefer https: data is sent "
 "unencrypted otherwise."
 msgstr ""
+"Zahtevki se pošiljajo z metodo POST. Priporočljiva je uporaba protokola "
+"https; v nasprotnem primeru se podatki pošiljajo nešifrirano."
 
 msgid "Data access level"
-msgstr ""
+msgstr "Raven dostopa do podatkov"
 
 msgid ""
 "Members fields are sent as a user with this role would see them, according "
 "to the core fields configuration. Passwords are never sent."
 msgstr ""
+"Polja članov so poslana tako, kot bi jih videl uporabnik s to vlogo, skladno "
+"z nastavitvami osnovnih polj. Gesla niso nikoli poslana."
 
 msgid "It cannot be higher than your own access level."
-msgstr ""
+msgstr "Ne more biti višja od vaše lastne ravni dostopa."
 
 msgid "Events"
-msgstr ""
+msgstr "Dogodki"
 
 msgid "Deliveries and test event"
-msgstr ""
+msgstr "Dobave in testni dogodek"
 
-#, fuzzy
-#| msgid "secret"
 msgid "Signing secret"
-msgstr "skrivnost"
+msgstr "Skrivnost podpisovanja"
 
 msgid ""
 "Requests are signed following the Standard Webhooks specification: the "
 "receiver checks the webhook-signature header with this secret. Libraries "
 "doing so exist for most languages."
 msgstr ""
+"Zahteve so podpisane v skladu s specifikacijo Standard Webhooks: prejemnik "
+"preveri glavo webhook-signature s to skrivnostjo. Knjižnice, ki to počnejo, "
+"obstajajo za večino jezikov."
 
-#, fuzzy
-#| msgid "secret"
 msgid "Secret"
-msgstr "skrivnost"
+msgstr "Skrivnost"
 
-#, fuzzy
-#| msgid "Copy the codes"
 msgid "Copy the secret"
-msgstr "Kopiraj kode"
+msgstr "Kopiraj skrivnost"
 
 msgid "Generate a new secret"
 msgstr "Ustvari novo geslo"
 
 msgid "The receiver will refuse requests until it is given the new secret."
-msgstr ""
+msgstr "Sprejemnik bo zavračal zahteve, dokler ne prejme nove skrivnosti."
 
 msgid ""
 "Webhooks notify external services, such as an automation tool or a website, "
@@ -8836,19 +8745,21 @@ msgid ""
 "notification is a signed JSON request, sent in the background and retried "
 "for a while if the service does not answer."
 msgstr ""
+"Spletni kavlji obvestijo zunanje storitve, kot so orodje za avtomatizacijo "
+"ali spletno mesto, ko se spremenijo člani, prispevki, transakcije ali "
+"skupine. Vsako obvestilo je podpisana zahteva JSON, poslana v ozadju in se "
+"nekaj časa poskuša ponovno poslati, če storitev ne odgovori."
 
-#, fuzzy
-#| msgid "Add a member"
 msgid "Add a webhook"
-msgstr "Dodaj člana"
+msgstr "Dodaj spletni kavelj"
 
 #, php-format
 msgid "%1$s notification is overdue"
 msgid_plural "%1$s notifications are overdue"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "%1$s obvestila je zapadlo"
+msgstr[1] "(%1$s) obvestili sta zapadli"
+msgstr[2] "(%1$s) obvestila so zapadla"
+msgstr[3] "(%1$s) obvestil je zapadlo"
 
 #, php-format
 msgid ""
@@ -8856,46 +8767,45 @@ msgid ""
 "PHP-FPM, failed notifications are only sent again by a cron task: schedule "
 "it, as explained in the documentation."
 msgstr ""
+"Poslana bi morala biti pred več kot %1$s minutami. Če PHP ne deluje prek PHP-"
+"FPM, se neuspešna obvestila ponovno pošljejo le s pomočjo opravila cron; to "
+"opravilo načrtujte, kot je pojasnjeno v dokumentaciji."
 
 msgid "No webhook yet"
-msgstr ""
+msgstr "Še ni spletne kljuke"
 
 msgid "Nothing is sent to any external service."
-msgstr ""
+msgstr "Nič se ne pošilja nobeni zunanji storitvi."
 
 msgid "No webhook available"
-msgstr ""
+msgstr "Spletni kavelj ni na voljo"
 
 msgid "Webhooks with an access level higher than yours are not listed."
 msgstr ""
+"Spletni kljuki (webhooks) z višjo ravnjo dostopa, kot je vaša, niso "
+"prikazani."
 
-#, fuzzy
-#| msgid "Last day!"
 msgid "Last delivery"
-msgstr "Zadnji dan!"
+msgstr "Zadnja dostava"
 
 msgid "Data is sent unencrypted"
-msgstr ""
+msgstr "Podatki se pošiljajo nešifrirano"
 
-#, fuzzy, php-format
-#| msgid "%1$s entry"
-#| msgid_plural "%1$s entries"
+#, php-format
 msgid "%1$s pending"
 msgid_plural "%1$s pending"
-msgstr[0] "Vnos %1$s"
-msgstr[1] "%1$s vnosa"
-msgstr[2] "%1$s vnosov"
-msgstr[3] "%1$s vnosov"
+msgstr[0] "%1$s v čakanju"
+msgstr[1] "%1$s na čakanju"
+msgstr[2] "%1$s v čakanju"
+msgstr[3] "%1$s v čakanju"
 
-#, fuzzy, php-format
-#| msgid "%1$s day"
-#| msgid_plural "%1$s days"
+#, php-format
 msgid "%1$s failed"
 msgid_plural "%1$s failed"
-msgstr[0] "%1$s. dan"
-msgstr[1] "%1$s. dneva"
-msgstr[2] "%1$s dni"
-msgstr[3] "%1$s dni"
+msgstr[0] "%1$s ni uspel"
+msgstr[1] "%1$s nista uspela"
+msgstr[2] "%1$s niso uspeli"
+msgstr[3] "%1$s ni uspelo"
 
 msgid "Public page content"
 msgstr "Vsebina javne strani"
