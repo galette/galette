@@ -214,10 +214,8 @@ msgstr ""
 msgid "Manage plugins"
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage members"
 msgid "Manage webhooks"
-msgstr "Управление участниками"
+msgstr ""
 
 msgid "Manage roles and their permissions"
 msgstr ""
@@ -259,29 +257,22 @@ msgstr ""
 msgid "Two-factor authentication reset for %1$s"
 msgstr ""
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Two-factor authentication resumed"
-msgstr "Ошибка аутентификации"
+msgstr ""
 
 #. TRANS: %1$s is a date and time
-#, fuzzy, php-format
-#| msgid "Authentication failed"
+#, php-format
 msgid "Two-factor authentication suspended until %1$s"
-msgstr "Ошибка аутентификации"
+msgstr ""
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Authentication throttled"
-msgstr "Ошибка аутентификации"
+msgstr ""
 
 msgid "Too many failed attempts. Please try again later."
 msgstr ""
 
-#, fuzzy
-#| msgid "No password"
 msgid "Wrong password!"
-msgstr "Нету пароля"
+msgstr ""
 
 msgid "Administration tools"
 msgstr "Инструменты администратора"
@@ -318,27 +309,21 @@ msgstr "Динамические даты были исправлены."
 msgid "An error occurred fixing dynamic dates :("
 msgstr "Произошла ошибка при исправлении динамических дат :("
 
-#, fuzzy
-#| msgid "Attendance sheet configuration"
 msgid "Advanced configuration"
-msgstr "Конфигурация листа посещаемости"
+msgstr ""
 
-#, fuzzy
-#| msgid "Please confirm your email address:"
 msgid "Please confirm your password again."
-msgstr "Пожалуйста, подтвердите ваш адрес электронной почты:"
+msgstr ""
 
 #. TRANS: parameter is the preference name
-#, fuzzy, php-format
-#| msgid "Preferences has been saved."
+#, php-format
 msgid "Preference '%1$s' has been stored."
-msgstr "Предпочтения были сохранены."
+msgstr ""
 
 #. TRANS: parameter is the preference name
-#, fuzzy, php-format
-#| msgid "Preferences has been saved."
+#, php-format
 msgid "Preference '%1$s' has been reset to its default."
-msgstr "Предпочтения были сохранены."
+msgstr ""
 
 #, php-format
 msgid "Set by the %s constant in behavior.inc.php, which takes precedence."
@@ -348,13 +333,12 @@ msgid "An error occurred :("
 msgstr "Произошла ошибка :("
 
 #. TRANS: parameter is a comma separated list of feature names
-#, fuzzy, php-format
-#| msgid "Model parameted on %1$s"
+#, php-format
 msgid "Feature turned on: %1$s."
 msgid_plural "Features turned on: %1$s."
-msgstr[0] "Модель параметризована %1$s"
-msgstr[1] "Модель параметризована %1$s"
-msgstr[2] "Модель параметризована %1$s"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 #. TRANS: parameter is a comma separated list of feature names
 #, php-format
@@ -364,28 +348,20 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#, fuzzy
-#| msgid "Search has been saved."
 msgid "OPcache has been reset."
-msgstr "Поиск сохранен."
+msgstr ""
 
 msgid "OPcache could not be reset."
 msgstr ""
 
-#, fuzzy
-#| msgid "Unknown"
 msgid "Unknown cache."
-msgstr "Неизвестно"
+msgstr ""
 
-#, fuzzy
-#| msgid "Search has been saved."
 msgid "Cache has been cleared."
-msgstr "Поиск сохранен."
+msgstr ""
 
-#, fuzzy
-#| msgid "Previous version selection"
 msgid "Previous versions caches have been deleted."
-msgstr "Выбор предыдущей версии"
+msgstr ""
 
 msgid "- ERROR -"
 msgstr "- ОШИБКА -"
@@ -413,13 +389,12 @@ msgid "You currently use Galette %1$s, and %2$s is available."
 msgstr "Сейчас используется Galette %1$s. Доступно %2$s."
 
 #. TRANS: %1$d is the number of plugins that have a new release
-#, fuzzy, php-format
-#| msgid "A new Galette release is available."
+#, php-format
 msgid "%1$d plugin has a new release available"
 msgid_plural "%1$d plugins have a new release available"
-msgstr[0] "Доступен новый релиз Galette."
-msgstr[1] "Доступен новый релиз Galette."
-msgstr[2] "Доступен новый релиз Galette."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 msgid "Your password is too weak! Please consider updating it."
 msgstr "Ваш пароль слишком ненадежен! Пожалуйста, усложните его."
@@ -458,10 +433,8 @@ msgstr "Отправка эл.писем отключена в настройк�
 msgid "Too many requests. Please try again later."
 msgstr ""
 
-#, fuzzy
-#| msgid "Password recovery"
 msgid "Password recovery throttled"
-msgstr "Восстановление пароля"
+msgstr ""
 
 #, php-format
 msgid "Email sent to '%s' for password recovery."
@@ -493,16 +466,10 @@ msgstr "Почтовый адресс %s не существует"
 msgid "Login %s does not exist"
 msgstr "Логин %s не существует"
 
-#, fuzzy
-#| msgid ""
-#| "An email has been sent to your address.<br/>Please check your inbox and "
-#| "follow the instructions."
 msgid ""
 "If an account matches, an email has been sent to its address.<br/>Please "
 "check your inbox and follow the instructions."
 msgstr ""
-"Эл.письмо была отправлено в вашу эл.почту.<br/>Пожалуйста проверьте вкладку "
-"\"входящие\" и следуйте по инструкции."
 
 msgid ""
 "This link is no longer valid. You should ask to retrieve your password again."
@@ -529,23 +496,17 @@ msgstr "Пароль участника '%s' была обновлена."
 msgid "Your password has been changed!"
 msgstr "Ваш пароль был изменён!"
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Authentication attempts"
-msgstr "Ошибка аутентификации"
+msgstr ""
 
 msgid "All authentication counters have been lifted."
 msgstr ""
 
-#, fuzzy
-#| msgid "Member account has been modified."
 msgid "The counter has been lifted."
-msgstr "Учетная запись пользователя была изменена."
+msgstr ""
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Authentication counters lifted"
-msgstr "Ошибка аутентификации"
+msgstr ""
 
 msgid "Nothing to lift; it may have expired on its own."
 msgstr ""
@@ -612,37 +573,32 @@ msgid "Comments:"
 msgstr "Комментарии:"
 
 #. TRANS: %1$s is the number of selected contributions
-#, fuzzy, php-format
-#| msgid "Mass add contributions"
+#, php-format
 msgid "Mass change %1$s contributions"
-msgstr "Массовое добавление взносов"
+msgstr ""
 
 msgid "Mass changes has not been confirmed!"
 msgstr "Массовые изменения не подтверждены!"
 
 #. TRANS: %1$s is the number of selected contributions
-#, fuzzy, php-format
-#| msgid "Review mass change %1$s members"
+#, php-format
 msgid "Review mass change %1$s contributions"
-msgstr "Обзор массового изменения %1$s членов"
+msgstr ""
 
 msgid "Nothing to do!"
 msgstr "Нечего делать!"
 
 #. TRANS: %1$s is the contribution id, %2$s the error message
-#, fuzzy, php-format
-#| msgid "Contributions"
+#, php-format
 msgid "Contribution #%1$s: %2$s"
-msgstr "Взносы"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "%1$s member has been changed successfully!"
-#| msgid_plural "%1$s members has been changed successfully!"
+#, php-format
 msgid "%1$s contribution has been changed successfully!"
 msgid_plural "%1$s contributions have been changed successfully!"
-msgstr[0] "Участник %1$s был успешно изменен!"
-msgstr[1] "Участника %1$s были успешно изменены!"
-msgstr[2] "Участники %1$s были успешно изменены!"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 msgid "Something went wrong during mass edition!"
 msgstr "Что-то пошло не так во время массового выпуска!"
@@ -837,30 +793,20 @@ msgstr "Удалить рассылку #%1$s"
 msgid "Mailing preview"
 msgstr "Пред. просмотр рассылки"
 
-#, fuzzy
-#| msgid "Test email settings"
 msgid "No mailing in progress."
-msgstr "Проверить настройки почты"
+msgstr ""
 
-#, fuzzy
-#| msgid "Sent mailings:"
 msgid "Sending mailing"
-msgstr "Отправленные рассылки:"
+msgstr ""
 
-#, fuzzy
-#| msgid "Go back to members list"
 msgid "Back to members list"
-msgstr "Вернуться к списку участников"
+msgstr ""
 
-#, fuzzy
-#| msgid "Mailings"
 msgid "Mailings history"
-msgstr "Рассылки"
+msgstr ""
 
-#, fuzzy
-#| msgid "Sent reminders:"
 msgid "Sending reminders"
-msgstr "Отправлено напоминаний:"
+msgstr ""
 
 msgid "Reminders"
 msgstr "Напоминания"
@@ -868,10 +814,8 @@ msgstr "Напоминания"
 msgid "Registration"
 msgstr "Подписка"
 
-#, fuzzy
-#| msgid "Self subscription enabled?"
 msgid "Self registration throttled"
-msgstr "Самостоятельная подписка включена?"
+msgstr ""
 
 msgid "Profile"
 msgstr "Профиль"
@@ -1073,15 +1017,11 @@ msgstr "Поиск сохранен."
 msgid "Saved searches"
 msgstr "История поиска"
 
-#, fuzzy
-#| msgid "Label does not exist"
 msgid "Saved search does not exist."
-msgstr "Метка не существует"
+msgstr ""
 
-#, fuzzy
-#| msgid "Load saved search"
 msgid "Edit saved search"
-msgstr "Загрузить сохранённый поиск"
+msgstr ""
 
 msgid "Remove saved search"
 msgstr "Удалить историю поиска"
@@ -1231,18 +1171,15 @@ msgid "Your access level does not allow to create webhooks."
 msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Edit field %1$s"
+#, php-format
 msgid "Edit webhook %1$s"
-msgstr "Редактировать поле %1$s"
+msgstr ""
 
 msgid "A new secret has been generated, update it on the receiver side."
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred displaying preview :("
 msgid "An error occurred generating a new secret."
-msgstr "Произошла ошибка при отображении предпросмотра :("
+msgstr ""
 
 #. TRANS: %1$s is the webhook name
 #, php-format
@@ -1258,19 +1195,17 @@ msgid "Delivery succeeded, the receiver answered %1$d."
 msgstr ""
 
 #. TRANS: %1$s is the error message
-#, fuzzy, php-format
-#| msgid "Edit field %1$s"
+#, php-format
 msgid "Delivery failed: %1$s"
-msgstr "Редактировать поле %1$s"
+msgstr ""
 
 msgid "This webhook does not use https: data will be sent unencrypted."
 msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Preferences has been saved."
+#, php-format
 msgid "Webhook %1$s has been stored."
-msgstr "Предпочтения были сохранены."
+msgstr ""
 
 msgid "A webhook access level cannot be higher than yours."
 msgstr ""
@@ -1279,21 +1214,16 @@ msgid ""
 "URL must target a public address: local and private networks are not allowed."
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred storing the field."
 msgid "An error occurred storing the webhook :("
-msgstr "Произошла ошибка при сохранении поля."
+msgstr ""
 
-#, fuzzy
-#| msgid "Title %1$s does not exists!"
 msgid "This webhook does not exist."
-msgstr "Обращение %1$s не существует!"
+msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Remove member %1$s"
+#, php-format
 msgid "Remove webhook %1$s"
-msgstr "Удалить участника %1$s"
+msgstr ""
 
 msgid "Removal has not been confirmed!"
 msgstr "Удаление не подтверждено!"
@@ -1368,10 +1298,8 @@ msgstr "Не удалось удалить '%1$s' с диска :/"
 msgid "%1$s (occurrence %2$s)"
 msgstr ""
 
-#, fuzzy
-#| msgid "Not managed group"
 msgid "Managed groups"
-msgstr "Неуправляемая группа"
+msgstr ""
 
 msgid "CSV import model"
 msgstr "Импорт модель CSV"
@@ -1446,10 +1374,8 @@ msgstr "Моя информация"
 msgid "Passwords mismatch"
 msgstr "Пароли не совпадают"
 
-#, fuzzy
-#| msgid "Preferences has been saved."
 msgid "Your credentials have been saved."
-msgstr "Предпочтения были сохранены."
+msgstr ""
 
 msgid ""
 "You asked Galette to send a test email, but email has been disabled in the "
@@ -1478,15 +1404,11 @@ msgstr "Не отправлено письмо на %1$s"
 msgid "Invalid email adress!"
 msgstr "Неверный адрес эл. почты!"
 
-#, fuzzy
-#| msgid "Test email settings"
 msgid "Those emailing settings work."
-msgstr "Проверить настройки почты"
+msgstr ""
 
-#, fuzzy
-#| msgid "Test email settings"
 msgid "Those emailing settings do not work."
-msgstr "Проверить настройки почты"
+msgstr ""
 
 msgid "Charts"
 msgstr "Графики"
@@ -1512,10 +1434,8 @@ msgstr "Произошла ошибка при сохранении конфиг
 msgid "No reminder to send for now."
 msgstr "Пока что напоминание не нужно отправлять."
 
-#, fuzzy
-#| msgid "Email sent is disabled in the preferences. Ask galette admin"
 msgid "Emailing has been disabled in the preferences."
-msgstr "Отправка эл.писем отключена в настройках. Обратитесь к админу Galette"
+msgstr ""
 
 msgid "Reminder has not been sent:"
 msgstr "Напоминание не было отправлено:"
@@ -1644,15 +1564,11 @@ msgstr "Почта: '%1$s' не была изменена!"
 msgid "Email: '%1$s' has been successfully modified."
 msgstr "Емейл: '%1$s' был успешно изменен."
 
-#, fuzzy
-#| msgid "Use SMTP authentication?"
 msgid "Two-factor authentication"
-msgstr "Использовать аутентификацию SMTP?"
+msgstr ""
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Two-factor authentication failed."
-msgstr "Ошибка аутентификации"
+msgstr ""
 
 msgid "Second factor failed"
 msgstr ""
@@ -1662,27 +1578,21 @@ msgid ""
 "again."
 msgstr ""
 
-#, fuzzy
-#| msgid "Unable to load contribution"
 msgid "Enable two-factor authentication"
-msgstr "Не удалось загрузить взнос"
+msgstr ""
 
 msgid "That code does not match. Check your application clock, then try again."
 msgstr ""
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Two-factor authentication enabled"
-msgstr "Ошибка аутентификации"
+msgstr ""
 
 msgid ""
 "Two-factor authentication is now enabled for the super administrator account."
 msgstr ""
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Two-factor authentication disabled"
-msgstr "Ошибка аутентификации"
+msgstr ""
 
 msgid "Two-factor authentication has been disabled."
 msgstr ""
@@ -1705,18 +1615,14 @@ msgstr ""
 msgid "This member has no two-factor authentication to reset."
 msgstr ""
 
-#, fuzzy
-#| msgid "An email has been sent to the member."
 msgid "Two-factor authentication has been reset for this member."
-msgstr "Почта была отправлено участнику."
+msgstr ""
 
 msgid "Two-factor authentication is not enabled."
 msgstr ""
 
-#, fuzzy
-#| msgid "Recover password"
 msgid "Recovery codes"
-msgstr "Восстановить пароль"
+msgstr ""
 
 #. TRANS: parameter is the logged in user name
 #, php-format
@@ -1790,18 +1696,16 @@ msgstr "Хорошо"
 msgid "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
 msgstr "Минимальная версия для движка %1$s — %2$s, обнаружено %1$s %3$s!"
 
-#, fuzzy, php-format
-#| msgid "Emailing method:"
+#, php-format
 msgid "Unknown emailing method '%s'."
-msgstr "Метод отправки писем:"
+msgstr ""
 
 msgid "Unable to reach the SMTP server."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "The file does not exists or cannot be read :("
+#, php-format
 msgid "'%s' does not exist, or cannot be run."
-msgstr "Файл не существует или не может быть прочитан :("
+msgstr ""
 
 msgid "The PHP mail() function is not available on this server."
 msgstr ""
@@ -1906,10 +1810,8 @@ msgstr "Скрипт %1$s успешно выполнен :)"
 msgid "Unable to run %1$s update script :("
 msgstr "Не удалось выполнить скрипт обновления %1$s :("
 
-#, fuzzy
-#| msgid "Write configuration file"
 msgid "No configuration file found!"
-msgstr "Записать файл конфигурации"
+msgstr ""
 
 msgid "Existing configuration file is incomplete or unreadable!"
 msgstr ""
@@ -1969,10 +1871,8 @@ msgstr "Последняя страница (%1$s)"
 msgid "All"
 msgstr "Все"
 
-#, fuzzy
-#| msgid "Default"
 msgid "Default data"
-msgstr "По умолчанию"
+msgstr ""
 
 msgid "No such module."
 msgstr "Нет такого модуля."
@@ -1990,10 +1890,9 @@ msgid "File not found!"
 msgstr "Файл не найден!"
 
 #. TRANS: parameter is the preference name
-#, fuzzy, php-format
-#| msgid "Unknown type %1$s!"
+#, php-format
 msgid "Unknown preference '%1$s'!"
-msgstr "Неизвестный тип %1$s!"
+msgstr ""
 
 #. TRANS: parameter is the preference name
 #, php-format
@@ -2114,15 +2013,12 @@ msgid "- Invalid E-Mail address %1$s (%2$s)"
 msgstr "- Неверный адрес электронной почты %1$s (%2$s)"
 
 #. TRANS: parameter is the setting name
-#, fuzzy, php-format
-#| msgid "Amount must be a positive number"
+#, php-format
 msgid "- Value for '%1$s' must be a positive number!"
-msgstr "Сумма должна быть положительным числом"
+msgstr ""
 
-#, fuzzy
-#| msgid "- Unknown contribution type!"
 msgid "- Unknown two-factor authentication mode!"
-msgstr "- Неизвестный способ вклада!"
+msgstr ""
 
 #. TRANS: first parameter is the setting name, second the lowest value it takes
 #, php-format
@@ -2135,10 +2031,9 @@ msgid "- Value for '%1$s' must be %2$s seconds or more!"
 msgstr ""
 
 #. TRANS: parameter is the setting name
-#, fuzzy, php-format
-#| msgid "Unknown form %1$s!"
+#, php-format
 msgid "- Unknown visibility for '%1$s'!"
-msgstr "Неизвестная форма %1$s!"
+msgstr ""
 
 #. TRANS: first parameter is the setting name, second an example web address; 'self' and 'none' must not be translated
 #, php-format
@@ -2997,29 +2892,22 @@ msgstr "Не удалось добавить новую транзакцию."
 msgid "Transaction updated"
 msgstr "Транзакция обновлена"
 
-#, fuzzy
-#| msgid "Form is mandatory!"
 msgid "Name is mandatory."
-msgstr "Форма обязательна!"
+msgstr ""
 
 #. TRANS: %1$d is the maximum number of characters
-#, fuzzy, php-format
-#| msgid "(at least %1$s characters)"
+#, php-format
 msgid "Name must not exceed %1$d characters."
-msgstr "(не менее %1$s символов)"
+msgstr ""
 
 msgid "URL must be a valid http or https address, without credentials."
 msgstr ""
 
-#, fuzzy
-#| msgid "Select an action"
 msgid "Select at least one event."
-msgstr "Выберите действие"
+msgstr ""
 
-#, fuzzy
-#| msgid "Inaccessible"
 msgid "Invalid access level."
-msgstr "Недоступно"
+msgstr ""
 
 msgid "Weak"
 msgstr "Слабый"
@@ -3307,37 +3195,31 @@ msgid "Public documents page URI"
 msgstr ""
 
 #. TRANS: %1$s is the documents type name
-#, fuzzy, php-format
-#| msgid "%1$s document"
-#| msgid_plural "%1$s documents"
+#, php-format
 msgid "Links to \"%1$s\" documents"
-msgstr "%1$s документ"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Email sent to user %1$s (%2$s)"
+#, php-format
 msgid "Link to document \"%1$s\" (%2$s)"
-msgstr "Письмо отправлено пользователю %1$s (%2$s)"
+msgstr ""
 
 msgid "Member information"
 msgstr "Информация об участнике"
 
 #. TRANS: %1$s is the status identifier
-#, fuzzy, php-format
-#| msgid "Status %1$s does not exists!"
+#, php-format
 msgid "status #%1$s no longer exists"
-msgstr "Статус %1$s не существует!"
+msgstr ""
 
 #. TRANS: %1$s is the contribution type identifier
-#, fuzzy, php-format
-#| msgid "Contribution type #%1$s has not been updated"
+#, php-format
 msgid "contribution type #%1$s no longer exists"
-msgstr "Тип взноса #%1$s не был обновлен"
+msgstr ""
 
 #. TRANS: %1$s is the payment type identifier
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has not been added!"
+#, php-format
 msgid "payment type #%1$s no longer exists"
-msgstr "Тип платежа '%1$s' не был добавлен!"
+msgstr ""
 
 #. TRANS: %1$s is the dynamic field identifier
 #, php-format
@@ -3345,10 +3227,9 @@ msgid "dynamic field #%1$s no longer exists"
 msgstr ""
 
 #. TRANS: %1$s is the group identifier
-#, fuzzy, php-format
-#| msgid "Gender %1$s does not exists!"
+#, php-format
 msgid "group #%1$s no longer exists"
-msgstr "Пол %1$s не существует!"
+msgstr ""
 
 msgid "Creation date"
 msgstr "Дата создания"
@@ -3359,20 +3240,14 @@ msgstr "Дата изменения"
 msgid "Due date"
 msgstr "Срок уплаты"
 
-#, fuzzy
-#| msgid "Contribution information"
 msgid "Contribution creation date"
-msgstr "Информация о взносе"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contribution updated"
 msgid "Contribution begin date"
-msgstr "Взнос обновлён"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contribution updated"
 msgid "Contribution end date"
-msgstr "Взнос обновлён"
+msgstr ""
 
 #. TRANS: %1$s is the field label, %2$s the date
 #, php-format
@@ -3501,10 +3376,9 @@ msgid "File is empty!"
 msgstr "Файл пуст!"
 
 #. TRANS: first parameter is a group name, second the row in error
-#, fuzzy, php-format
-#| msgid "Gender %1$s does not exists!"
+#, php-format
 msgid "Group \"%1$s\" does not exist (row %2$s)"
-msgstr "Пол %1$s не существует!"
+msgstr ""
 
 #. TRANS: first parameter is a group name, second the row in error, third a list of groups full names
 #, php-format
@@ -3519,10 +3393,9 @@ msgid "An error occurred storing member at row %1$s (%2$s):"
 msgstr "Произошла ошибка при сохранении элемента в строке %1$s (%2$s):"
 
 #. TRANS: first parameter is row, second member name
-#, fuzzy, php-format
-#| msgid "An error occurred storing member at row %1$s (%2$s):"
+#, php-format
 msgid "An error occurred attaching member at row %1$s (%2$s) to its groups"
-msgstr "Произошла ошибка при сохранении элемента в строке %1$s (%2$s):"
+msgstr ""
 
 msgid "An error occurred while importing members"
 msgstr "Произошла ошибка при импорте участников"
@@ -3779,10 +3652,8 @@ msgstr "Мои запланированные платежи"
 msgid "View and filter all my scheduled payments"
 msgstr "Просмотр и фильтрация всех моих запланированных платежей"
 
-#, fuzzy
-#| msgid "Fill all empty login and passwords"
 msgid "Modify my login and password"
-msgstr "Заполнить все пустые логины и пароли"
+msgstr ""
 
 msgid "Add a child member"
 msgstr "Добавить дочернего участника"
@@ -4033,19 +3904,17 @@ msgid "Picture %1$s has an unknown format (%2$s), it has not been restored."
 msgstr ""
 
 #. TRANS: %1$s is the picture file path
-#, fuzzy, php-format
-#| msgid "Unable to create datadir in %1$s!"
+#, php-format
 msgid "Unable to write picture %1$s."
-msgstr "Не удалось создать каталог данных в %1$s!"
+msgstr ""
 
 #. TRANS: %1$d is a number of files, %2$s a directory
-#, fuzzy, php-format
-#| msgid "An email has been sent to %1$s"
+#, php-format
 msgid "%1$d picture has been written to %2$s."
 msgid_plural "%1$d pictures have been written to %2$s."
-msgstr[0] "На %1$s было отправлено письмо"
-msgstr[1] "На %1$s было отправлено письмо"
-msgstr[2] "На %1$s было отправлено письмо"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 #, php-format
 msgid "Table %1$s has been converted to InnoDB/utf8mb4."
@@ -4059,10 +3928,9 @@ msgstr ""
 msgid "%1$s orphaned rows (unknown %2$s) have been removed from %3$s."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Title '%1$s' has not been added!"
+#, php-format
 msgid "Foreign key on %1$s.%2$s has been added."
-msgstr "Название '%1$s' не было добавлено!"
+msgstr ""
 
 #, php-format
 msgid "Unable to add foreign key on %1$s.%2$s: %3$s"
@@ -4102,44 +3970,33 @@ msgstr "Не содержит специальных символов"
 msgid "Letters"
 msgstr ""
 
-#, fuzzy
-#| msgid "Does not contains uppercase letters"
 msgid "Lowercase and uppercase letters"
-msgstr "Не содержит заглавных букв"
+msgstr ""
 
-#, fuzzy
-#| msgid "Members"
 msgid "Numbers"
-msgstr "Пользователи"
+msgstr ""
 
-#, fuzzy
-#| msgid "Search parameters"
 msgid "Special characters"
-msgstr "Параметры поиска"
+msgstr ""
 
 #. TRANS: %1$s is the minimum number of characters
-#, fuzzy, php-format
-#| msgid "(at least %1$s characters)"
+#, php-format
 msgid "At least %1$s characters"
-msgstr "(не менее %1$s символов)"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "%1$s entry"
-#| msgid_plural "%1$s entries"
+#, php-format
 msgid "%1$s day"
 msgid_plural "%1$s days"
-msgstr[0] "%1$s заход"
-msgstr[1] "%1$s заходов"
-msgstr[2] "%1$s заходов"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
-#, fuzzy, php-format
-#| msgid "%1$s member"
-#| msgid_plural "%1$s members"
+#, php-format
 msgid "%1$s week"
 msgid_plural "%1$s weeks"
-msgstr[0] "%1$s участник"
-msgstr[1] "%1$s участники"
-msgstr[2] "%1$s участники"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 #, php-format
 msgid "%1$s month"
@@ -4148,59 +4005,43 @@ msgstr[0] "%1$s месяц"
 msgstr[1] "%1$s месяца"
 msgstr[2] "%1$s месяцев"
 
-#, fuzzy, php-format
-#| msgid "%1$s search"
-#| msgid_plural "%1$s searches"
+#, php-format
 msgid "%1$s year"
 msgid_plural "%1$s years"
-msgstr[0] "%1$s поиск"
-msgstr[1] "%1$s поисков"
-msgstr[2] "%1$s поисков"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 #. TRANS: %1$s is a reference date (today, start of month, ...), %2$s a duration (30 days, ...)
-#, fuzzy, php-format
-#| msgid "How much is %1$s plus %2$s?"
+#, php-format
 msgid "%1$s plus %2$s"
-msgstr "Сколько будет %1$s плюс %2$s?"
+msgstr ""
 
 #. TRANS: %1$s is a reference date (today, start of month, ...), %2$s a duration (30 days, ...)
-#, fuzzy, php-format
-#| msgid "How much is %1$s minus %2$s?"
+#, php-format
 msgid "%1$s minus %2$s"
-msgstr "Сколько будет %1$s минус %2$s?"
+msgstr ""
 
-#, fuzzy
-#| msgid "Today"
 msgid "today"
-msgstr "Сегодня"
+msgstr ""
 
-#, fuzzy
-#| msgid "Total contributions for the month"
 msgid "start of the month"
-msgstr "Общая сумма взносов за месяц"
+msgstr ""
 
 msgid "end of the month"
 msgstr ""
 
-#, fuzzy
-#| msgid "start date filter"
 msgid "start of the year"
-msgstr "фильтр по дате начала"
+msgstr ""
 
-#, fuzzy
-#| msgid "Send an email"
 msgid "end of the year"
-msgstr "Отправить письмо"
+msgstr ""
 
-#, fuzzy
-#| msgid "Start date of membership:"
 msgid "start of the membership period"
-msgstr "Дата начала членства:"
+msgstr ""
 
-#, fuzzy
-#| msgid "Details of membership fee"
 msgid "end of the membership period"
-msgstr "Детали членского взноса"
+msgstr ""
 
 msgid "days"
 msgstr ""
@@ -4214,55 +4055,35 @@ msgstr "месяцев"
 msgid "years"
 msgstr ""
 
-#, fuzzy
-#| msgid "Member card updated"
 msgid "Member created"
-msgstr "Карточка участника обновлена"
+msgstr ""
 
-#, fuzzy
-#| msgid "Member card updated"
 msgid "Member updated"
-msgstr "Карточка участника обновлена"
+msgstr ""
 
-#, fuzzy
-#| msgid "Member Picture deleted"
 msgid "Member deleted"
-msgstr "Фотография участника удалена"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contribution updated"
 msgid "Contribution created"
-msgstr "Взнос обновлён"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contribution updated"
 msgid "Contribution deleted"
-msgstr "Взнос обновлён"
+msgstr ""
 
-#, fuzzy
-#| msgid "Transaction related"
 msgid "Transaction created"
-msgstr "Связано с транзакцией"
+msgstr ""
 
-#, fuzzy
-#| msgid "Transaction related"
 msgid "Transaction deleted"
-msgstr "Связано с транзакцией"
+msgstr ""
 
-#, fuzzy
-#| msgid "Group updated"
 msgid "Group created"
-msgstr "Группа обновлена"
+msgstr ""
 
-#, fuzzy
-#| msgid "Group updated"
 msgid "Group deleted"
-msgstr "Группа обновлена"
+msgstr ""
 
-#, fuzzy
-#| msgid "Test message"
 msgid "Test event"
-msgstr "Тестовое сообщение"
+msgstr ""
 
 msgid "No host"
 msgstr "Нет хоста"
@@ -4276,10 +4097,8 @@ msgstr "Нет имени пользователя"
 msgid "No database name"
 msgstr "Нет имени базы данных"
 
-#, fuzzy
-#| msgid "Table prefix:"
 msgid "No table prefix"
-msgstr "Префикс таблиц:"
+msgstr ""
 
 msgid "The username cannot contain the @ character"
 msgstr "Имя пользователя не может содержать символ @"
@@ -4299,19 +4118,16 @@ msgstr "Прочитать руководство"
 msgid "Choose your language"
 msgstr "Выберите ваш язык"
 
-#, fuzzy, php-format
-#| msgid "Current page (%1$s)"
+#, php-format
 msgid "Current locale '%1$s'"
-msgstr "Текущая страница (%1$s)"
+msgstr ""
 
 #, php-format
 msgid "Switch locale to '%1$s'"
 msgstr "Переключить локаль на '%1$s'"
 
-#, fuzzy
-#| msgid "This feature requires javascript."
 msgid "Galette requires JavaScript"
-msgstr "Эта функция требует JavaScript."
+msgstr ""
 
 msgid ""
 "JavaScript is disabled in your browser, and Galette requires it to work "
@@ -4564,16 +4380,10 @@ msgstr "Пожалуйста, выберите параметры учётной
 msgid "(at least %1$s characters)"
 msgstr "(не менее %1$s символов)"
 
-#, fuzzy
-#| msgid ""
-#| "Rules include lower case characters, upper case characters, numbers, and "
-#| "special characters."
 msgid ""
 "For a stronger password, mix lowercase and uppercase letters, numbers and "
 "special characters."
 msgstr ""
-"Правила включают строчные буквы, заглавные буквы, цифры и специальные "
-"символы."
 
 msgid "Retype password:"
 msgstr "Повторите пароль:"
@@ -4648,10 +4458,9 @@ msgstr ""
 "выше."
 
 #. TRANS: %1$s is the directory path
-#, fuzzy, php-format
-#| msgid "Title %1$s does not exists!"
+#, php-format
 msgid "%1$s does not exist"
-msgstr "Обращение %1$s не существует!"
+msgstr ""
 
 #. TRANS: %1$s is the directory path
 #, php-format
@@ -4890,10 +4699,9 @@ msgid "Data initialized."
 msgstr "Данные инициализированы."
 
 #. TRANS: parameter is the file path
-#, fuzzy, php-format
-#| msgid "Unable to create configuration file (%1$s)"
+#, php-format
 msgid "Unable to remove installer enable file (%1$s)"
-msgstr "Не удалось создать файл конфигурации (%1$s)"
+msgstr ""
 
 msgid "Remember to remove it manually to re-secure the installer."
 msgstr ""
@@ -4957,10 +4765,9 @@ msgstr "Добавить"
 msgid "Delete the file and remove this occurrence of %1$s"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove title %1$s"
+#, php-format
 msgid "Remove this occurrence of %1$s"
-msgstr "Удалить название %1$s"
+msgstr ""
 
 msgid "Select an option"
 msgstr "Выберите опцию"
@@ -5026,43 +4833,32 @@ msgstr "Участник группы"
 msgid "Actions"
 msgstr "Действия"
 
-#, fuzzy
-#| msgid "Group added"
 msgctxt "member groups"
 msgid "added"
-msgstr "Группа добавлена"
+msgstr ""
 
-#, fuzzy
-#| msgid "Mass change"
 msgctxt "member groups"
 msgid "changed"
-msgstr "Массовое изменение"
+msgstr ""
 
-#, fuzzy
-#| msgid "Parent removed"
 msgctxt "member groups"
 msgid "will be removed"
-msgstr "Исходник удалён"
+msgstr ""
 
-#, fuzzy
-#| msgid "Group manager"
 msgid "Group you do not manage"
-msgstr "Менеджер группы"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Member of group"
+#, php-format
 msgid "Member of group %1$s"
-msgstr "Участник группы"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove group %1$s"
+#, php-format
 msgid "Manager of group %1$s"
-msgstr "Удалить группу %1$s"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove from group"
+#, php-format
 msgid "Remove from group %1$s"
-msgstr "Удалить из группы"
+msgstr ""
 
 #, php-format
 msgid "Cancel removal from group %1$s"
@@ -5078,10 +4874,9 @@ msgid ""
 "Items in this list have been modified. Don't forget to save your changes."
 msgstr "Элементы в этом списке были изменены. Не забудьте сохранить изменения."
 
-#, fuzzy, php-format
-#| msgid "Update"
+#, php-format
 msgid "Update %1$s"
-msgstr "Обновить"
+msgstr ""
 
 msgid "Groups:"
 msgstr "Группы:"
@@ -5092,15 +4887,13 @@ msgstr "Выберите группу, в которую добавить выб
 msgid "Select a group to remove selected members from"
 msgstr "Выберите группу, из которой удалить выбранных участников"
 
-#, fuzzy, php-format
-#| msgid "File is too big. Maximum allowed size is %1$s"
+#, php-format
 msgid "Maximum allowed size is %1$s"
-msgstr "Файл слишком большой. Максимальный допустимый размер — %1$s"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove transaction #%1$s"
+#, php-format
 msgid "Allowed extensions: %1$s"
-msgstr "Удалить транзакцию #%1$s"
+msgstr ""
 
 msgid "Load previous members..."
 msgstr "Загрузить предыдущих участников..."
@@ -5215,11 +5008,9 @@ msgstr "Требуется"
 msgid "Width in forms"
 msgstr "Ширина в формах"
 
-#, fuzzy
-#| msgid "Remove"
 msgctxt "member groups"
 msgid "moved"
-msgstr "Убрать"
+msgstr ""
 
 #, php-format
 msgid "Change '%1$s' permissions"
@@ -5321,27 +5112,21 @@ msgstr "Родительская группа:"
 msgid "Company"
 msgstr "Компания"
 
-#, fuzzy, php-format
-#| msgid "Member of group"
+#, php-format
 msgid "%1$s is member of the group"
-msgstr "Участник группы"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "%1$s managed group"
-#| msgid_plural "%1$s managed groups"
+#, php-format
 msgid "%1$s is manager of the group"
-msgstr "%1$s управляемая группа"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove from group"
+#, php-format
 msgid "Remove %1$s from the group"
-msgstr "Удалить из группы"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "%1$s managed group"
-#| msgid_plural "%1$s managed groups"
+#, php-format
 msgid "Keep %1$s in the group"
-msgstr "%1$s управляемая группа"
+msgstr ""
 
 msgid "Managers"
 msgstr "Менеджеры"
@@ -5458,15 +5243,11 @@ msgstr ""
 msgid "An error occurred checking password :("
 msgstr "Произошла ошибка при проверке пароля :("
 
-#, fuzzy
-#| msgid "Reference:"
 msgid "Reference date"
-msgstr "Ссылка:"
+msgstr ""
 
-#, fuzzy
-#| msgid "Duration"
 msgid "Direction"
-msgstr "Продолжительность"
+msgstr ""
 
 msgid "Unit"
 msgstr ""
@@ -5480,10 +5261,8 @@ msgstr ""
 msgid "Remove"
 msgstr "Убрать"
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Two-factor authentication is available"
-msgstr "Ошибка аутентификации"
+msgstr ""
 
 msgid ""
 "A code from an application on your telephone, on top of your password, means "
@@ -5533,33 +5312,24 @@ msgstr "Выйти из режима"
 msgid "User menu"
 msgstr "Меню пользователя"
 
-#, fuzzy
-#| msgid "Email address"
 msgid "No email address"
-msgstr "Адрес электронной почты"
+msgstr ""
 
-#, fuzzy
-#| msgid "Group added"
 msgctxt "mailing recipients"
 msgid "added"
-msgstr "Группа добавлена"
+msgstr ""
 
-#, fuzzy
-#| msgid "Parent removed"
 msgctxt "mailing recipients"
 msgid "will be removed"
-msgstr "Исходник удалён"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove '%1$s' from disk"
+#, php-format
 msgid "Remove %1$s from recipients"
-msgstr "Удалить «%1$s» с диска"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "%1$s managed group"
-#| msgid_plural "%1$s managed groups"
+#, php-format
 msgid "Keep %1$s in recipients"
-msgstr "%1$s управляемая группа"
+msgstr ""
 
 #, php-format
 msgid "Your message has been sent to <strong>%s members</strong>"
@@ -5591,16 +5361,11 @@ msgstr ""
 msgid "Manage selected members"
 msgstr "Управление выбранными участниками"
 
-#, fuzzy
-#| msgid "Add a document"
 msgid "Add a recipient"
-msgstr "Добавить документ"
+msgstr ""
 
-#, fuzzy
-#| msgid ""
-#| "Items in this list have been modified. Don't forget to save your changes."
 msgid "Recipients have been modified. Validate to apply your changes."
-msgstr "Элементы в этом списке были изменены. Не забудьте сохранить изменения."
+msgstr ""
 
 msgid "Recipients"
 msgstr "Получатели"
@@ -5678,10 +5443,8 @@ msgstr "Посмотреть профиль участника"
 msgid "Modification"
 msgstr "Изменение"
 
-#, fuzzy
-#| msgid "creation"
 msgid "More actions"
-msgstr "создание"
+msgstr ""
 
 msgid ""
 "Send member a link to generate a new password, as if had used the 'lost "
@@ -5698,10 +5461,8 @@ msgid ""
 "both their device and their recovery codes."
 msgstr ""
 
-#, fuzzy
-#| msgid "Use SMTP authentication?"
 msgid "Reset two-factor authentication"
-msgstr "Использовать аутентификацию SMTP?"
+msgstr ""
 
 msgid "Generate Member Card"
 msgstr "Создать карточку участника"
@@ -5753,10 +5514,8 @@ msgid ""
 "resume."
 msgstr ""
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Two-factor suspended"
-msgstr "Ошибка аутентификации"
+msgstr ""
 
 msgid "Pagination"
 msgstr "Нумерация страниц"
@@ -5785,10 +5544,8 @@ msgstr "Вернуться на главную страницу Galette"
 msgid "Menu"
 msgstr "Меню"
 
-#, fuzzy
-#| msgid "Public pages"
 msgid "Public pages menu"
-msgstr "Публичные страницы"
+msgstr ""
 
 msgctxt "self registration"
 msgid "Register"
@@ -5797,10 +5554,8 @@ msgstr "Подписаться"
 msgid "Generating dark theme..."
 msgstr ""
 
-#, fuzzy
-#| msgid "Enable dark mode"
 msgid "Unable to store dark theme."
-msgstr "Включить тёмную тему"
+msgstr ""
 
 msgid "Deactivate HTML editor"
 msgstr "Отключить HTML-редактор"
@@ -5823,10 +5578,8 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
-#, fuzzy
-#| msgid "Send"
 msgid "Sending"
-msgstr "Отправить"
+msgstr ""
 
 msgid "Pending"
 msgstr ""
@@ -5882,10 +5635,8 @@ msgstr "Будут обновлены только отмеченные поля
 msgid "No changes selected"
 msgstr "Не выбрано ни одного изменения"
 
-#, fuzzy
-#| msgid "You are about to proceed following changes for selected members:"
 msgid "You are about to proceed following changes for selected contributions:"
-msgstr "Вы собираетесь выполнить следующие изменения для выбранных участников:"
+msgstr ""
 
 msgid "You are about to proceed following changes for selected members:"
 msgstr "Вы собираетесь выполнить следующие изменения для выбранных участников:"
@@ -6005,10 +5756,8 @@ msgstr "Наверх"
 msgid "Page content"
 msgstr "Содержимое страницы"
 
-#, fuzzy
-#| msgid "You do not have permission for requested URL."
 msgid "You don’t have permission to access this resource."
-msgstr "У вас нет разрешения на использование запрашиваемого URL."
+msgstr ""
 
 msgid "Sorry, the page you are looking for could not be found."
 msgstr "Извините, страница, которую вы ищете, не найдена."
@@ -6040,10 +5789,8 @@ msgstr "Трассировка"
 msgid "Leave empty to keep the current one"
 msgstr ""
 
-#, fuzzy
-#| msgid "New password:"
 msgid "Current password:"
-msgstr "Новый пароль:"
+msgstr ""
 
 msgid ""
 "Make sure you've done a backup of the database before using any of the "
@@ -6095,18 +5842,14 @@ msgstr "Выполнить"
 msgid "This page can break your installation, be very careful."
 msgstr ""
 
-#, fuzzy
-#| msgid "Experimental"
 msgid "Experimental features"
-msgstr "Экспериментально"
+msgstr ""
 
 msgid "Constants"
 msgstr ""
 
-#, fuzzy
-#| msgid "Date settings"
 msgid "Filter settings"
-msgstr "Настройки даты"
+msgstr ""
 
 msgid "Search a setting..."
 msgstr ""
@@ -6119,10 +5862,8 @@ msgid ""
 "from a plugin."
 msgstr ""
 
-#, fuzzy
-#| msgid "Unknown"
 msgid "unknown"
-msgstr "Неизвестно"
+msgstr ""
 
 msgid "locked"
 msgstr ""
@@ -6130,63 +5871,45 @@ msgstr ""
 msgid "Galette maintains this value itself; it is shown for information only."
 msgstr ""
 
-#, fuzzy
-#| msgid "User, read only"
 msgid "read-only"
-msgstr "Пользователь, только чтение"
+msgstr ""
 
 msgid ""
 "Held as a secret: its value is never displayed, nor changed from this page."
 msgstr ""
 
-#, fuzzy
-#| msgid "Secretary"
 msgid "secret"
-msgstr "Секретарь"
+msgstr ""
 
-#, fuzzy
-#| msgid "Default"
 msgid "default"
-msgstr "По умолчанию"
+msgstr ""
 
-#, fuzzy
-#| msgid "Modified"
 msgid "modified"
-msgstr "Изменено"
+msgstr ""
 
 #, php-format
 msgid "Declared by the %s plugin, and only while it stays active."
 msgstr ""
 
-#, fuzzy
-#| msgid "see"
 msgid "set"
-msgstr "смотреть"
+msgstr ""
 
-#, fuzzy
-#| msgid "Not supplied"
 msgid "not set"
-msgstr "Не указано"
+msgstr ""
 
-#, fuzzy
-#| msgid "Enable"
 msgid "Enabled"
-msgstr "Включить"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Save"
+#, php-format
 msgid "Save '%s'"
-msgstr "Сохранить"
+msgstr ""
 
-#, fuzzy
-#| msgid "Reset all filters to defaults"
 msgid "Reset to default"
-msgstr "Сбросить все фильтры к значениям по умолчанию"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Reset all filters to defaults"
+#, php-format
 msgid "Reset '%s' to its default"
-msgstr "Сбросить все фильтры к значениям по умолчанию"
+msgstr ""
 
 msgid ""
 "These features are meant to be tested. Enable one to try it on this "
@@ -6196,18 +5919,14 @@ msgstr ""
 msgid "Description"
 msgstr "Описание"
 
-#, fuzzy
-#| msgid "Required"
 msgid "Requirements"
-msgstr "Требуется"
+msgstr ""
 
 msgid "Disable"
 msgstr ""
 
-#, fuzzy
-#| msgid "Enable"
 msgid "Enable"
-msgstr "Включить"
+msgstr ""
 
 msgid ""
 "Declared in behavior.inc.php or in the environment, which takes precedence."
@@ -6234,53 +5953,38 @@ msgstr ""
 msgid "Go to %s"
 msgstr ""
 
-#, fuzzy
-#| msgid "Galette news"
 msgid "Galette cache"
-msgstr "Новости Galette"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "%1$s member"
-#| msgid_plural "%1$s members"
+#, php-format
 msgid "%1$s file"
 msgid_plural "%1$s files"
-msgstr[0] "%1$s участник"
-msgstr[1] "%1$s участники"
-msgstr[2] "%1$s участники"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
-#, fuzzy
-#| msgid "Cache"
 msgid "Clear cache"
-msgstr "Кэш"
+msgstr ""
 
-#, fuzzy
-#| msgid "Previous version selection"
 msgid "Previous versions"
-msgstr "Выбор предыдущей версии"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "%1$s entry"
-#| msgid_plural "%1$s entries"
+#, php-format
 msgid "%1$s directory"
 msgid_plural "%1$s directories"
-msgstr[0] "%1$s заход"
-msgstr[1] "%1$s заходов"
-msgstr[2] "%1$s заходов"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
-#, fuzzy
-#| msgid "Previous version selection"
 msgid "Delete previous versions"
-msgstr "Выбор предыдущей версии"
+msgstr ""
 
-#, fuzzy
-#| msgid "apache_user"
 msgid "OPcache used"
-msgstr "пользователь_apache"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "How much is %1$s plus %2$s?"
+#, php-format
 msgid "%1$s of %2$s"
-msgstr "Сколько будет %1$s плюс %2$s?"
+msgstr ""
 
 msgid "Reset OPcache"
 msgstr ""
@@ -6296,10 +6000,8 @@ msgstr ""
 msgid "To clear one cache only, as the web server user:"
 msgstr ""
 
-#, fuzzy
-#| msgid "Status"
 msgid "Statuses"
-msgstr "Статус"
+msgstr ""
 
 msgid "Never changed: the value Galette ships with."
 msgstr ""
@@ -6328,10 +6030,8 @@ msgid ""
 "older version, or from a plugin that is no longer active."
 msgstr ""
 
-#, fuzzy
-#| msgid "Company name"
 msgid "plugin name"
-msgstr "Название компании"
+msgstr ""
 
 msgid ""
 "Declared by that plugin rather than by Galette. Deactivate the plugin and "
@@ -6342,10 +6042,8 @@ msgstr ""
 msgid "Confirm your super admin password"
 msgstr ""
 
-#, fuzzy
-#| msgid "Confirmation:"
 msgid "Confirm"
-msgstr "Подтверждение:"
+msgstr ""
 
 msgid "Simple search"
 msgstr "Простой поиск"
@@ -6365,10 +6063,8 @@ msgstr "Статус членства"
 msgid "Account activity"
 msgstr "Активность учётной записи"
 
-#, fuzzy
-#| msgid "Not managed group"
 msgid "Not in any group"
-msgstr "Неуправляемая группа"
+msgstr ""
 
 msgid "With email:"
 msgstr "С email:"
@@ -6430,15 +6126,11 @@ msgstr "равно"
 msgid "is not"
 msgstr "не равно"
 
-#, fuzzy
-#| msgid "File is empty!"
 msgid "is empty"
-msgstr "Файл пуст!"
+msgstr ""
 
-#, fuzzy
-#| msgid "is not"
 msgid "is not empty"
-msgstr "не равно"
+msgstr ""
 
 msgid "before"
 msgstr "до"
@@ -6484,15 +6176,11 @@ msgid ""
 "anyone are dropped on their own."
 msgstr ""
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Authentication attempts currently refused"
-msgstr "Ошибка аутентификации"
+msgstr ""
 
-#, fuzzy
-#| msgid "Emails content"
 msgid "What is counted"
-msgstr "Содержимое писем"
+msgstr ""
 
 msgid "Account"
 msgstr "Аккаунт"
@@ -6518,15 +6206,11 @@ msgstr ""
 msgid "Password recovery requests from one address"
 msgstr ""
 
-#, fuzzy
-#| msgid "Self subscription enabled?"
 msgid "Self registrations from one address"
-msgstr "Самостоятельная подписка включена?"
+msgstr ""
 
-#, fuzzy
-#| msgid "Self subscription enabled?"
 msgid "Security policy violation reports from one address"
-msgstr "Самостоятельная подписка включена?"
+msgstr ""
 
 msgid "Lift"
 msgstr ""
@@ -6561,10 +6245,8 @@ msgstr "Пожалуйста, исправьте указанные выше п�
 msgid "Warning"
 msgstr "Предупреждение"
 
-#, fuzzy
-#| msgid "Dynamic fields"
 msgid "Dynamic field"
-msgstr "Динамические поля"
+msgstr ""
 
 msgid "Field name"
 msgstr "Имя поля"
@@ -6572,10 +6254,9 @@ msgstr "Имя поля"
 msgid "Available fields"
 msgstr "Доступные поля"
 
-#, fuzzy, php-format
-#| msgid "Edit field %1$s"
+#, php-format
 msgid "Keep field %1$s"
-msgstr "Редактировать поле %1$s"
+msgstr ""
 
 msgid ""
 "Deleting the last field is not possible. There must be at least one field in "
@@ -6957,10 +6638,8 @@ msgstr "Активность"
 msgid "Show dashboard on login"
 msgstr "Показывать панель управления при входе"
 
-#, fuzzy
-#| msgid "An error occurred displaying preview :("
 msgid "An error occurred displaying news :("
-msgstr "Произошла ошибка при отображении предпросмотра :("
+msgstr ""
 
 msgid "Please confirm your email address:"
 msgstr "Пожалуйста, подтвердите ваш адрес электронной почты:"
@@ -7188,18 +6867,15 @@ msgstr ""
 msgid "Lost your password?"
 msgstr "Забыли пароль?"
 
-#, fuzzy
-#| msgid "Demonstration"
 msgid "Demonstration accounts"
-msgstr "Демонстрация"
+msgstr ""
 
 msgid "Log in with one of them to discover Galette."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Log in as %1$s"
+#, php-format
 msgid "Log in as %s"
-msgstr "Войти как %1$s"
+msgstr ""
 
 msgid "Mailing information"
 msgstr "Информация о рассылке"
@@ -7264,10 +6940,8 @@ msgstr ""
 msgid "Sent"
 msgstr "Отправлено"
 
-#, fuzzy
-#| msgid "Warning"
 msgid "Remaining"
-msgstr "Предупреждение"
+msgstr ""
 
 #, php-format
 msgid "Sent in the last hour: %1$s of %2$s"
@@ -7281,20 +6955,16 @@ msgstr ""
 msgid "Sending is over, but %1$s recipient(s) could not be reached."
 msgstr ""
 
-#, fuzzy
-#| msgid "Mailing has been successfully sent!"
 msgid "Sending has been successfully completed!"
-msgstr "Рассылка успешно отправлена!"
+msgstr ""
 
 msgid ""
 "Sending rate limit reached. Sending will resume later (reopen this page or "
 "drain the queue from a cron job)."
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred while saving the member."
 msgid "An error occurred while sending. You may retry."
-msgstr "При сохранении участника произошла ошибка."
+msgstr ""
 
 msgid "Sender"
 msgstr "Отправитель"
@@ -7324,28 +6994,24 @@ msgstr "Отправленные рассылки:"
 msgid "In progress"
 msgstr ""
 
-#, fuzzy
-#| msgid "Not supplied"
 msgid "Not sent"
-msgstr "Не указано"
+msgstr ""
 
 #, php-format
 msgid "Display mailing '%1$s' details in preview window"
 msgstr "Показать детали рассылки '%1$s' в окне предпросмотра"
 
-#, fuzzy, php-format
-#| msgid "Delete mailing '%1$s'"
+#, php-format
 msgid "Follow the sending of mailing '%1$s'"
-msgstr "Удалить рассылку '%1$s'"
+msgstr ""
 
 #, php-format
 msgid "Use mailing '%1$s' as a template for a new one"
 msgstr "Использовать рассылку '%1$s' в качестве шаблона для новой"
 
-#, fuzzy, php-format
-#| msgid "Delete mailing '%1$s'"
+#, php-format
 msgid "Edit mailing '%1$s'"
-msgstr "Удалить рассылку '%1$s'"
+msgstr ""
 
 #, php-format
 msgid "Delete mailing '%1$s'"
@@ -7354,18 +7020,14 @@ msgstr "Удалить рассылку '%1$s'"
 msgid "No sent mailing has been stored in the database yet."
 msgstr "В базе данных пока нет сохранённых отправленных рассылок."
 
-#, fuzzy
-#| msgid "Use mailing '%1$s' as a template for a new one"
 msgid "Use as a template for a new mailing"
-msgstr "Использовать рассылку '%1$s' в качестве шаблона для новой"
+msgstr ""
 
 msgid "No sent"
 msgstr ""
 
-#, fuzzy
-#| msgid "For the selection:"
 msgid "Follow the sending"
-msgstr "Для выделенного:"
+msgstr ""
 
 msgid "Display members positions on maps"
 msgstr ""
@@ -7658,10 +7320,9 @@ msgstr ""
 msgid "Check its compatibility with your Galette version before upgrading."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove transaction #%1$s"
+#, php-format
 msgid "New version: %1$s"
-msgstr "Удалить транзакцию #%1$s"
+msgstr ""
 
 #, php-format
 msgid "Unable to check for new releases: no release found in %1$s repository."
@@ -8164,15 +7825,11 @@ msgstr ""
 msgid "Tests run on the settings displayed above, even those not saved yet."
 msgstr ""
 
-#, fuzzy
-#| msgid "Version selection"
 msgid "Test connection"
-msgstr "Выбор версии"
+msgstr ""
 
-#, fuzzy
-#| msgid "Send an email"
 msgid "Send a test email"
-msgstr "Отправить письмо"
+msgstr ""
 
 msgid "Vertical margins:"
 msgstr "Вертикальные поля:"
@@ -8277,10 +7934,8 @@ msgstr "Ширина карточки от 70 до 95 мм:"
 msgid "Card height from 40 to 55mm:"
 msgstr "Высота карточки от 40 до 55 мм:"
 
-#, fuzzy
-#| msgid "New dynamic field"
 msgid "Configure dynamic fields"
-msgstr "Новое динамическое поле"
+msgstr ""
 
 msgid ""
 "Asks for a code from an application on the member's phone in addition to "
@@ -8289,10 +7944,8 @@ msgid ""
 "sent to enrolment at their next login."
 msgstr ""
 
-#, fuzzy
-#| msgid "Use SMTP authentication?"
 msgid "Two-factor authentication:"
-msgstr "Использовать аутентификацию SMTP?"
+msgstr ""
 
 msgid "Optional, each member decides"
 msgstr ""
@@ -8300,10 +7953,8 @@ msgstr ""
 msgid "Required for administrators and staff"
 msgstr ""
 
-#, fuzzy
-#| msgid "Required field!"
 msgid "Required for everyone"
-msgstr "Обязательное поле!"
+msgstr ""
 
 msgid "Password length:"
 msgstr "Длина пароля:"
@@ -8390,10 +8041,8 @@ msgstr "Введите адрес электронной почты"
 msgid "An error occurred sending test email :("
 msgstr "Произошла ошибка при отправке тестового письма :("
 
-#, fuzzy
-#| msgid "An error occurred while saving fields configuration :("
 msgid "An error occurred testing mail server connection :("
-msgstr "Произошла ошибка при сохранении конфигурации полей :("
+msgstr ""
 
 msgid "Manages:"
 msgstr "Управляет:"
@@ -8643,10 +8292,8 @@ msgstr "Приоритет"
 msgid "New status"
 msgstr "Новый статус"
 
-#, fuzzy
-#| msgid "System information"
 msgid "Copy system information"
-msgstr "Информация о системе"
+msgstr ""
 
 msgid "Transaction details"
 msgstr "Детали транзакции"
@@ -8724,10 +8371,8 @@ msgstr ""
 msgid "Lost your device? Enter one of your recovery codes above instead."
 msgstr ""
 
-#, fuzzy
-#| msgid "Cancel mailing"
 msgid "Cancel and log off"
-msgstr "Отменить рассылку"
+msgstr ""
 
 msgid "Write these codes down now"
 msgstr ""
@@ -8769,10 +8414,8 @@ msgstr ""
 msgid "Confirm and enable"
 msgstr ""
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Two-factor authentication is enabled"
-msgstr "Ошибка аутентификации"
+msgstr ""
 
 msgid ""
 "A code from your authentication application is asked for at every login."
@@ -8790,10 +8433,8 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#, fuzzy
-#| msgid "Current model"
 msgid "Current code:"
-msgstr "Текущая модель"
+msgstr ""
 
 msgid "Renew recovery codes"
 msgstr ""
@@ -8817,10 +8458,8 @@ msgid ""
 "your session."
 msgstr ""
 
-#, fuzzy
-#| msgid "Use SMTP authentication?"
 msgid "Disable two-factor authentication"
-msgstr "Использовать аутентификацию SMTP?"
+msgstr ""
 
 msgid "Two-factor authentication is not enabled"
 msgstr ""
@@ -8835,10 +8474,8 @@ msgid ""
 "useless on its own."
 msgstr ""
 
-#, fuzzy
-#| msgid "Send an email"
 msgid "Send a test event"
-msgstr "Отправить письмо"
+msgstr ""
 
 msgid "Edit webhook"
 msgstr ""
@@ -8865,23 +8502,19 @@ msgstr ""
 msgid "Attempts"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Model parameted on %1$s"
+#, php-format
 msgid "Delivered on %1$s"
-msgstr "Модель параметризована %1$s"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Next page (%1$s)"
+#, php-format
 msgid "Next attempt on %1$s"
-msgstr "Следующая страница (%1$s)"
+msgstr ""
 
 msgid "Payload"
 msgstr ""
 
-#, fuzzy
-#| msgid "Send an email"
 msgid "Send again"
-msgstr "Отправить письмо"
+msgstr ""
 
 msgid "URL"
 msgstr ""
@@ -8908,10 +8541,8 @@ msgstr ""
 msgid "Deliveries and test event"
 msgstr ""
 
-#, fuzzy
-#| msgid "Secretary"
 msgid "Signing secret"
-msgstr "Секретарь"
+msgstr ""
 
 msgid ""
 "Requests are signed following the Standard Webhooks specification: the "
@@ -8919,20 +8550,14 @@ msgid ""
 "doing so exist for most languages."
 msgstr ""
 
-#, fuzzy
-#| msgid "Secretary"
 msgid "Secret"
-msgstr "Секретарь"
+msgstr ""
 
-#, fuzzy
-#| msgid "For the selection:"
 msgid "Copy the secret"
-msgstr "Для выделенного:"
+msgstr ""
 
-#, fuzzy
-#| msgid "Generate labels"
 msgid "Generate a new secret"
-msgstr "Создать этикетки"
+msgstr ""
 
 msgid "The receiver will refuse requests until it is given the new secret."
 msgstr ""
@@ -8944,10 +8569,8 @@ msgid ""
 "for a while if the service does not answer."
 msgstr ""
 
-#, fuzzy
-#| msgid "Add a member"
 msgid "Add a webhook"
-msgstr "Добавить участника"
+msgstr ""
 
 #, php-format
 msgid "%1$s notification is overdue"
@@ -8975,31 +8598,25 @@ msgstr ""
 msgid "Webhooks with an access level higher than yours are not listed."
 msgstr ""
 
-#, fuzzy
-#| msgid "Last day!"
 msgid "Last delivery"
-msgstr "Последний день!"
+msgstr ""
 
 msgid "Data is sent unencrypted"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "%1$s entry"
-#| msgid_plural "%1$s entries"
+#, php-format
 msgid "%1$s pending"
 msgid_plural "%1$s pending"
-msgstr[0] "%1$s заход"
-msgstr[1] "%1$s заходов"
-msgstr[2] "%1$s заходов"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
-#, fuzzy, php-format
-#| msgid "%1$s entry"
-#| msgid_plural "%1$s entries"
+#, php-format
 msgid "%1$s failed"
 msgid_plural "%1$s failed"
-msgstr[0] "%1$s заход"
-msgstr[1] "%1$s заходов"
-msgstr[2] "%1$s заходов"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 msgid "Public page content"
 msgstr "Содержание публичной страницы"

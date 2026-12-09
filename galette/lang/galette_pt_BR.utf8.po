@@ -195,10 +195,8 @@ msgstr ""
 msgid "Manage plugins"
 msgstr ""
 
-#, fuzzy
-#| msgid "Managers:"
 msgid "Manage webhooks"
-msgstr "Gestores:"
+msgstr ""
 
 msgid "Manage roles and their permissions"
 msgstr ""
@@ -290,19 +288,16 @@ msgstr ""
 msgid "An error occurred fixing dynamic dates :("
 msgstr ""
 
-#, fuzzy
-#| msgid "Write configuration file"
 msgid "Advanced configuration"
-msgstr "Escrever arquivo de configuração"
+msgstr ""
 
 msgid "Please confirm your password again."
 msgstr ""
 
 #. TRANS: parameter is the preference name
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has not been modified!"
+#, php-format
 msgid "Preference '%1$s' has been stored."
-msgstr "O tipo de pagamento '%1$s' não foi modificado!"
+msgstr ""
 
 #. TRANS: parameter is the preference name
 #, php-format
@@ -330,10 +325,8 @@ msgid_plural "Features turned off: %1$s."
 msgstr[0] ""
 msgstr[1] ""
 
-#, fuzzy
-#| msgid "Dark mode CSS file has been reset."
 msgid "OPcache has been reset."
-msgstr "O arquivo CSS do modo escuro foi resetado."
+msgstr ""
 
 msgid "OPcache could not be reset."
 msgstr ""
@@ -344,10 +337,8 @@ msgstr ""
 msgid "Cache has been cleared."
 msgstr ""
 
-#, fuzzy
-#| msgid "Previous version selection"
 msgid "Previous versions caches have been deleted."
-msgstr "Seleção da versão anterior"
+msgstr ""
 
 msgid "- ERROR -"
 msgstr ""
@@ -505,10 +496,8 @@ msgstr "d-m-Y"
 msgid "New membership fee"
 msgstr ""
 
-#, fuzzy
-#| msgid "creation"
 msgid "New donation"
-msgstr "criação"
+msgstr ""
 
 msgid "No related contribution type available, please create a new one."
 msgstr ""
@@ -556,35 +545,31 @@ msgid "Comments:"
 msgstr "Comentários:"
 
 #. TRANS: %1$s is the number of selected contributions
-#, fuzzy, php-format
-#| msgid "My contributions"
+#, php-format
 msgid "Mass change %1$s contributions"
-msgstr "Minhas contribuições"
+msgstr ""
 
 msgid "Mass changes has not been confirmed!"
 msgstr ""
 
 #. TRANS: %1$s is the number of selected contributions
-#, fuzzy, php-format
-#| msgid "View and filter all my contributions"
+#, php-format
 msgid "Review mass change %1$s contributions"
-msgstr "Ver e filtrar todas as minhas contribuições"
+msgstr ""
 
 msgid "Nothing to do!"
 msgstr ""
 
 #. TRANS: %1$s is the contribution id, %2$s the error message
-#, fuzzy, php-format
-#| msgid "Contributions"
+#, php-format
 msgid "Contribution #%1$s: %2$s"
-msgstr "Contribuições"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "%1$s script has been successfully executed :)"
+#, php-format
 msgid "%1$s contribution has been changed successfully!"
 msgid_plural "%1$s contributions have been changed successfully!"
-msgstr[0] "O script %1$s foi executado com sucesso :)"
-msgstr[1] "O script %1$s foi executado com sucesso :)"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Something went wrong during mass edition!"
 msgstr ""
@@ -639,10 +624,8 @@ msgstr ""
 msgid "Remove contribution type '%1$s'"
 msgstr ""
 
-#, fuzzy
-#| msgid "Add a document"
 msgid "New document"
-msgstr "Adicionar um documento"
+msgstr ""
 
 msgid "The file does not exists or cannot be read :("
 msgstr ""
@@ -784,18 +767,14 @@ msgstr ""
 msgid "Sending mailing"
 msgstr ""
 
-#, fuzzy
-#| msgid "Members list"
 msgid "Back to members list"
-msgstr "Lista de membros"
+msgstr ""
 
 msgid "Mailings history"
 msgstr ""
 
-#, fuzzy
-#| msgid "Reminders"
 msgid "Sending reminders"
-msgstr "Lembretes"
+msgstr ""
 
 msgid "Reminders"
 msgstr "Lembretes"
@@ -803,10 +782,8 @@ msgstr "Lembretes"
 msgid "Registration"
 msgstr "Assinatura"
 
-#, fuzzy
-#| msgid "Subscription"
 msgid "Self registration throttled"
-msgstr "Assinatura"
+msgstr ""
 
 msgid "Profile"
 msgstr ""
@@ -832,10 +809,8 @@ msgstr ""
 msgid "Edit profile"
 msgstr ""
 
-#, fuzzy
-#| msgid "Member"
 msgid "New member"
-msgstr "Membro"
+msgstr ""
 
 #, php-format
 msgid "Mass change %1$s members"
@@ -1008,15 +983,11 @@ msgstr ""
 msgid "Saved searches"
 msgstr "Pesquisas salvas"
 
-#, fuzzy
-#| msgid "Status %1$s does not exists!"
 msgid "Saved search does not exist."
-msgstr "Status%1$s não existe!"
+msgstr ""
 
-#, fuzzy
-#| msgid "Saved searches"
 msgid "Edit saved search"
-msgstr "Pesquisas salvas"
+msgstr ""
 
 msgid "Remove saved search"
 msgstr ""
@@ -1137,10 +1108,8 @@ msgstr "Não foi possível carregar a transação #%1$s!"
 msgid "Transaction"
 msgstr "Transação"
 
-#, fuzzy
-#| msgid "Transaction"
 msgid "New transaction"
-msgstr "Transação"
+msgstr ""
 
 msgid "An error occurred while saving the transaction."
 msgstr "Um erro ocorreu ao armazenar a transação."
@@ -1174,10 +1143,8 @@ msgstr ""
 msgid "A new secret has been generated, update it on the receiver side."
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred while importing members"
 msgid "An error occurred generating a new secret."
-msgstr "Ocorreu um erro durante a importação dos membros"
+msgstr ""
 
 #. TRANS: %1$s is the webhook name
 #, php-format
@@ -1193,19 +1160,17 @@ msgid "Delivery succeeded, the receiver answered %1$d."
 msgstr ""
 
 #. TRANS: %1$s is the error message
-#, fuzzy, php-format
-#| msgid "Delete failed"
+#, php-format
 msgid "Delivery failed: %1$s"
-msgstr "Falha ao excluir"
+msgstr ""
 
 msgid "This webhook does not use https: data will be sent unencrypted."
 msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has not been modified!"
+#, php-format
 msgid "Webhook %1$s has been stored."
-msgstr "O tipo de pagamento '%1$s' não foi modificado!"
+msgstr ""
 
 msgid "A webhook access level cannot be higher than yours."
 msgstr ""
@@ -1214,21 +1179,16 @@ msgid ""
 "URL must target a public address: local and private networks are not allowed."
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred while importing members"
 msgid "An error occurred storing the webhook :("
-msgstr "Ocorreu um erro durante a importação dos membros"
+msgstr ""
 
-#, fuzzy
-#| msgid "Title %1$s does not exists!"
 msgid "This webhook does not exist."
-msgstr "O título %1$s não existe!"
+msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Remove payment type %1$s"
+#, php-format
 msgid "Remove webhook %1$s"
-msgstr "Remover pagamento tipo %1$s"
+msgstr ""
 
 msgid "Removal has not been confirmed!"
 msgstr ""
@@ -1301,10 +1261,8 @@ msgstr ""
 msgid "%1$s (occurrence %2$s)"
 msgstr ""
 
-#, fuzzy
-#| msgid "Managers:"
 msgid "Managed groups"
-msgstr "Gestores:"
+msgstr ""
 
 msgid "CSV import model"
 msgstr ""
@@ -1815,10 +1773,8 @@ msgstr "O script %1$s foi executado com sucesso :)"
 msgid "Unable to run %1$s update script :("
 msgstr "Incapaz de executar o script de atualização %1$s :("
 
-#, fuzzy
-#| msgid "Write configuration file"
 msgid "No configuration file found!"
-msgstr "Escrever arquivo de configuração"
+msgstr ""
 
 msgid "Existing configuration file is incomplete or unreadable!"
 msgstr ""
@@ -1897,10 +1853,9 @@ msgid "File not found!"
 msgstr "Arquivo não encontrado!"
 
 #. TRANS: parameter is the preference name
-#, fuzzy, php-format
-#| msgid "Unknown lang (%1$s)"
+#, php-format
 msgid "Unknown preference '%1$s'!"
-msgstr "Linguagem desconhecida (%1$s)"
+msgstr ""
 
 #. TRANS: parameter is the preference name
 #, php-format
@@ -2042,10 +1997,9 @@ msgid "- Value for '%1$s' must be %2$s seconds or more!"
 msgstr ""
 
 #. TRANS: parameter is the setting name
-#, fuzzy, php-format
-#| msgid "Unknown lang (%1$s)"
+#, php-format
 msgid "- Unknown visibility for '%1$s'!"
-msgstr "Linguagem desconhecida (%1$s)"
+msgstr ""
 
 #. TRANS: first parameter is the setting name, second an example web address; 'self' and 'none' must not be translated
 #, php-format
@@ -2654,9 +2608,8 @@ msgid "Credit card"
 msgstr ""
 
 #. TRANS: payment method, a bank cheque
-#, fuzzy
 msgid "Check"
-msgstr "Verificar"
+msgstr ""
 
 msgid "Transfer"
 msgstr ""
@@ -3162,10 +3115,9 @@ msgid "Member information"
 msgstr ""
 
 #. TRANS: %1$s is the status identifier
-#, fuzzy, php-format
-#| msgid "Status %1$s does not exists!"
+#, php-format
 msgid "status #%1$s no longer exists"
-msgstr "Status%1$s não existe!"
+msgstr ""
 
 #. TRANS: %1$s is the contribution type identifier
 #, php-format
@@ -3173,10 +3125,9 @@ msgid "contribution type #%1$s no longer exists"
 msgstr ""
 
 #. TRANS: %1$s is the payment type identifier
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has not been added!"
+#, php-format
 msgid "payment type #%1$s no longer exists"
-msgstr "Tipo de pagamento '%1$s' não foi adicionado!"
+msgstr ""
 
 #. TRANS: %1$s is the dynamic field identifier
 #, php-format
@@ -3184,10 +3135,9 @@ msgid "dynamic field #%1$s no longer exists"
 msgstr ""
 
 #. TRANS: %1$s is the group identifier
-#, fuzzy, php-format
-#| msgid "Status %1$s does not exists!"
+#, php-format
 msgid "group #%1$s no longer exists"
-msgstr "Status%1$s não existe!"
+msgstr ""
 
 msgid "Creation date"
 msgstr "Data de criação"
@@ -3198,20 +3148,14 @@ msgstr ""
 msgid "Due date"
 msgstr ""
 
-#, fuzzy
-#| msgid "Contribution type:"
 msgid "Contribution creation date"
-msgstr "Tipo de contribuição:"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contribution type:"
 msgid "Contribution begin date"
-msgstr "Tipo de contribuição:"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contribution type:"
 msgid "Contribution end date"
-msgstr "Tipo de contribuição:"
+msgstr ""
 
 #. TRANS: %1$s is the field label, %2$s the date
 #, php-format
@@ -3339,10 +3283,9 @@ msgid "File is empty!"
 msgstr "O arquivo está vazio!"
 
 #. TRANS: first parameter is a group name, second the row in error
-#, fuzzy, php-format
-#| msgid "Status %1$s does not exists!"
+#, php-format
 msgid "Group \"%1$s\" does not exist (row %2$s)"
-msgstr "Status%1$s não existe!"
+msgstr ""
 
 #. TRANS: first parameter is a group name, second the row in error, third a list of groups full names
 #, php-format
@@ -3357,10 +3300,9 @@ msgid "An error occurred storing member at row %1$s (%2$s):"
 msgstr "Um erro ocorreu ao salvar o membro na linha%1$s(%2$s):"
 
 #. TRANS: first parameter is row, second member name
-#, fuzzy, php-format
-#| msgid "An error occurred storing member at row %1$s (%2$s):"
+#, php-format
 msgid "An error occurred attaching member at row %1$s (%2$s) to its groups"
-msgstr "Um erro ocorreu ao salvar o membro na linha%1$s(%2$s):"
+msgstr ""
 
 msgid "An error occurred while importing members"
 msgstr "Ocorreu um erro durante a importação dos membros"
@@ -3861,10 +3803,9 @@ msgid "Picture %1$s has an unknown format (%2$s), it has not been restored."
 msgstr ""
 
 #. TRANS: %1$s is the picture file path
-#, fuzzy, php-format
-#| msgid "Unable to create configuration file (%1$s)"
+#, php-format
 msgid "Unable to write picture %1$s."
-msgstr "Não foi possível criar o arquivo de configuração (%1$s)"
+msgstr ""
 
 #. TRANS: %1$d is a number of files, %2$s a directory
 #, php-format
@@ -3885,10 +3826,9 @@ msgstr ""
 msgid "%1$s orphaned rows (unknown %2$s) have been removed from %3$s."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has not been added!"
+#, php-format
 msgid "Foreign key on %1$s.%2$s has been added."
-msgstr "Tipo de pagamento '%1$s' não foi adicionado!"
+msgstr ""
 
 #, php-format
 msgid "Unable to add foreign key on %1$s.%2$s: %3$s"
@@ -3931,10 +3871,8 @@ msgstr ""
 msgid "Lowercase and uppercase letters"
 msgstr ""
 
-#, fuzzy
-#| msgid "Member"
 msgid "Numbers"
-msgstr "Membro"
+msgstr ""
 
 msgid "Special characters"
 msgstr ""
@@ -3969,21 +3907,17 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. TRANS: %1$s is a reference date (today, start of month, ...), %2$s a duration (30 days, ...)
-#, fuzzy, php-format
-#| msgid "How much is %1$s plus %2$s?"
+#, php-format
 msgid "%1$s plus %2$s"
-msgstr "Quanto custa %1$s mais %2$s?"
+msgstr ""
 
 #. TRANS: %1$s is a reference date (today, start of month, ...), %2$s a duration (30 days, ...)
-#, fuzzy, php-format
-#| msgid "How much is %1$s minus %2$s?"
+#, php-format
 msgid "%1$s minus %2$s"
-msgstr "Quanto é %1$s menos %2$s?"
+msgstr ""
 
-#, fuzzy
-#| msgid "Today"
 msgid "today"
-msgstr "Hoje"
+msgstr ""
 
 msgid "start of the month"
 msgstr ""
@@ -4015,40 +3949,26 @@ msgstr ""
 msgid "years"
 msgstr ""
 
-#, fuzzy
-#| msgid "Member's Cards"
 msgid "Member created"
-msgstr "Cartões dos membros"
+msgstr ""
 
-#, fuzzy
-#| msgid "End date"
 msgid "Member updated"
-msgstr "Data de término"
+msgstr ""
 
-#, fuzzy
-#| msgid "Members selection"
 msgid "Member deleted"
-msgstr "Seleção de membros"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contribution type:"
 msgid "Contribution created"
-msgstr "Tipo de contribuição:"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contribution type:"
 msgid "Contribution deleted"
-msgstr "Tipo de contribuição:"
+msgstr ""
 
-#, fuzzy
-#| msgid "Transaction"
 msgid "Transaction created"
-msgstr "Transação"
+msgstr ""
 
-#, fuzzy
-#| msgid "Transaction"
 msgid "Transaction deleted"
-msgstr "Transação"
+msgstr ""
 
 msgid "Group created"
 msgstr ""
@@ -4092,10 +4012,9 @@ msgstr ""
 msgid "Choose your language"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Current page (%1$s)"
+#, php-format
 msgid "Current locale '%1$s'"
-msgstr "Página atual (%1$s)"
+msgstr ""
 
 #, php-format
 msgid "Switch locale to '%1$s'"
@@ -4419,10 +4338,9 @@ msgid ""
 msgstr ""
 
 #. TRANS: %1$s is the directory path
-#, fuzzy, php-format
-#| msgid "Title %1$s does not exists!"
+#, php-format
 msgid "%1$s does not exist"
-msgstr "O título %1$s não existe!"
+msgstr ""
 
 #. TRANS: %1$s is the directory path
 #, php-format
@@ -4648,10 +4566,9 @@ msgid "Data initialized."
 msgstr ""
 
 #. TRANS: parameter is the file path
-#, fuzzy, php-format
-#| msgid "Unable to create configuration file (%1$s)"
+#, php-format
 msgid "Unable to remove installer enable file (%1$s)"
-msgstr "Não foi possível criar o arquivo de configuração (%1$s)"
+msgstr ""
 
 msgid "Remember to remove it manually to re-secure the installer."
 msgstr ""
@@ -4784,19 +4701,17 @@ msgstr ""
 msgid "Group you do not manage"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Members by groups"
+#, php-format
 msgid "Member of group %1$s"
-msgstr "Membros por grupos"
+msgstr ""
 
 #, php-format
 msgid "Manager of group %1$s"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove payment type %1$s"
+#, php-format
 msgid "Remove from group %1$s"
-msgstr "Remover pagamento tipo %1$s"
+msgstr ""
 
 #, php-format
 msgid "Cancel removal from group %1$s"
@@ -4812,10 +4727,9 @@ msgid ""
 "Items in this list have been modified. Don't forget to save your changes."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Page %1$s"
+#, php-format
 msgid "Update %1$s"
-msgstr "Página %1$s"
+msgstr ""
 
 msgid "Groups:"
 msgstr ""
@@ -4826,10 +4740,9 @@ msgstr ""
 msgid "Select a group to remove selected members from"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "File is too big. Maximum allowed size is %1$s"
+#, php-format
 msgid "Maximum allowed size is %1$s"
-msgstr "O arquivo é muito grande, o tamanho máximo permitido é de %1$s"
+msgstr ""
 
 #, php-format
 msgid "Allowed extensions: %1$s"
@@ -5058,10 +4971,9 @@ msgstr ""
 msgid "%1$s is manager of the group"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove payment type %1$s"
+#, php-format
 msgid "Remove %1$s from the group"
-msgstr "Remover pagamento tipo %1$s"
+msgstr ""
 
 #, php-format
 msgid "Keep %1$s in the group"
@@ -5185,10 +5097,8 @@ msgstr ""
 msgid "Reference date"
 msgstr ""
 
-#, fuzzy
-#| msgid "Description"
 msgid "Direction"
-msgstr "Descrição"
+msgstr ""
 
 msgid "Unit"
 msgstr ""
@@ -5264,10 +5174,9 @@ msgctxt "mailing recipients"
 msgid "will be removed"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove payment type %1$s"
+#, php-format
 msgid "Remove %1$s from recipients"
-msgstr "Remover pagamento tipo %1$s"
+msgstr ""
 
 #, php-format
 msgid "Keep %1$s in recipients"
@@ -5301,10 +5210,8 @@ msgstr ""
 msgid "Manage selected members"
 msgstr ""
 
-#, fuzzy
-#| msgid "Add a document"
 msgid "Add a recipient"
-msgstr "Adicionar um documento"
+msgstr ""
 
 msgid "Recipients have been modified. Validate to apply your changes."
 msgstr ""
@@ -5385,10 +5292,8 @@ msgstr ""
 msgid "Modification"
 msgstr ""
 
-#, fuzzy
-#| msgid "Transactions"
 msgid "More actions"
-msgstr "Transações"
+msgstr ""
 
 msgid ""
 "Send member a link to generate a new password, as if had used the 'lost "
@@ -5456,10 +5361,8 @@ msgstr ""
 msgid "Two-factor suspended"
 msgstr ""
 
-#, fuzzy
-#| msgid "Transaction"
 msgid "Pagination"
-msgstr "Transação"
+msgstr ""
 
 msgid "Previous"
 msgstr ""
@@ -5721,10 +5624,8 @@ msgstr ""
 msgid "Leave empty to keep the current one"
 msgstr ""
 
-#, fuzzy
-#| msgid "Current page (%1$s)"
 msgid "Current password:"
-msgstr "Página atual (%1$s)"
+msgstr ""
 
 msgid ""
 "Make sure you've done a backup of the database before using any of the "
@@ -5778,10 +5679,8 @@ msgstr ""
 msgid "Constants"
 msgstr ""
 
-#, fuzzy
-#| msgid "Settings"
 msgid "Filter settings"
-msgstr "Configurações"
+msgstr ""
 
 msgid "Search a setting..."
 msgstr ""
@@ -5816,10 +5715,8 @@ msgstr ""
 msgid "default"
 msgstr ""
 
-#, fuzzy
-#| msgid "modification"
 msgid "modified"
-msgstr "modificação"
+msgstr ""
 
 #, php-format
 msgid "Declared by the %s plugin, and only while it stays active."
@@ -5853,10 +5750,8 @@ msgstr ""
 msgid "Description"
 msgstr "Descrição"
 
-#, fuzzy
-#| msgid "Required"
 msgid "Requirements"
-msgstr "Obrigatório"
+msgstr ""
 
 msgid "Disable"
 msgstr ""
@@ -5901,10 +5796,8 @@ msgstr[1] ""
 msgid "Clear cache"
 msgstr ""
 
-#, fuzzy
-#| msgid "Previous version selection"
 msgid "Previous versions"
-msgstr "Seleção da versão anterior"
+msgstr ""
 
 #, php-format
 msgid "%1$s directory"
@@ -5912,18 +5805,15 @@ msgid_plural "%1$s directories"
 msgstr[0] ""
 msgstr[1] ""
 
-#, fuzzy
-#| msgid "Previous version selection"
 msgid "Delete previous versions"
-msgstr "Seleção da versão anterior"
+msgstr ""
 
 msgid "OPcache used"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "How much is %1$s plus %2$s?"
+#, php-format
 msgid "%1$s of %2$s"
-msgstr "Quanto custa %1$s mais %2$s?"
+msgstr ""
 
 msgid "Reset OPcache"
 msgstr ""
@@ -5939,10 +5829,8 @@ msgstr ""
 msgid "To clear one cache only, as the web server user:"
 msgstr ""
 
-#, fuzzy
-#| msgid "Status"
 msgid "Statuses"
-msgstr "Status"
+msgstr ""
 
 msgid "Never changed: the value Galette ships with."
 msgstr ""
@@ -6067,15 +5955,11 @@ msgstr ""
 msgid "is not"
 msgstr ""
 
-#, fuzzy
-#| msgid "File is empty!"
 msgid "is empty"
-msgstr "O arquivo está vazio!"
+msgstr ""
 
-#, fuzzy
-#| msgid "File is empty!"
 msgid "is not empty"
-msgstr "O arquivo está vazio!"
+msgstr ""
 
 msgid "before"
 msgstr ""
@@ -6127,10 +6011,8 @@ msgstr ""
 msgid "What is counted"
 msgstr ""
 
-#, fuzzy
-#| msgid "My Account"
 msgid "Account"
-msgstr "Minha conta"
+msgstr ""
 
 msgid "Failures"
 msgstr ""
@@ -6192,10 +6074,8 @@ msgstr ""
 msgid "Warning"
 msgstr ""
 
-#, fuzzy
-#| msgid "Dynamic fields"
 msgid "Dynamic field"
-msgstr "Campos dinâmicos"
+msgstr ""
 
 msgid "Field name"
 msgstr ""
@@ -6568,10 +6448,8 @@ msgstr "Atividades"
 msgid "Show dashboard on login"
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred while importing members"
 msgid "An error occurred displaying news :("
-msgstr "Ocorreu um erro durante a importação dos membros"
+msgstr ""
 
 msgid "Please confirm your email address:"
 msgstr ""
@@ -6789,18 +6667,15 @@ msgstr ""
 msgid "Lost your password?"
 msgstr ""
 
-#, fuzzy
-#| msgid "Administration tools"
 msgid "Demonstration accounts"
-msgstr "Ferramentas de administração"
+msgstr ""
 
 msgid "Log in with one of them to discover Galette."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Logged in as:<br/>%1$s"
+#, php-format
 msgid "Log in as %s"
-msgstr "Conectado como:<br>%1$s"
+msgstr ""
 
 msgid "Mailing information"
 msgstr ""
@@ -6876,20 +6751,16 @@ msgstr ""
 msgid "Sending is over, but %1$s recipient(s) could not be reached."
 msgstr ""
 
-#, fuzzy
-#| msgid "Transaction has been successfully stored"
 msgid "Sending has been successfully completed!"
-msgstr "A transação foi armazenada com sucesso"
+msgstr ""
 
 msgid ""
 "Sending rate limit reached. Sending will resume later (reopen this page or "
 "drain the queue from a cron job)."
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred while importing members"
 msgid "An error occurred while sending. You may retry."
-msgstr "Ocorreu um erro durante a importação dos membros"
+msgstr ""
 
 msgid "Sender"
 msgstr ""
@@ -7287,10 +7158,8 @@ msgstr ""
 msgid "Plugin database initialization: %1$s"
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred while saving the transaction."
 msgid "An error occurred on plugin database initialization :("
-msgstr "Um erro ocorreu ao armazenar a transação."
+msgstr ""
 
 msgid "A required file is missing"
 msgstr ""
@@ -7307,10 +7176,8 @@ msgstr ""
 msgid "Not installed"
 msgstr ""
 
-#, fuzzy
-#| msgid "End date"
 msgid "Need update"
-msgstr "Data de término"
+msgstr ""
 
 msgid "Part of Galette now, can be removed"
 msgstr ""
@@ -7693,10 +7560,8 @@ msgstr ""
 msgid "Tests run on the settings displayed above, even those not saved yet."
 msgstr ""
 
-#, fuzzy
-#| msgid "Tables Creation"
 msgid "Test connection"
-msgstr "Criação de tabelas"
+msgstr ""
 
 msgid "Send a test email"
 msgstr ""
@@ -7800,10 +7665,8 @@ msgstr ""
 msgid "Card height from 40 to 55mm:"
 msgstr ""
 
-#, fuzzy
-#| msgid "Dynamic fields"
 msgid "Configure dynamic fields"
-msgstr "Campos dinâmicos"
+msgstr ""
 
 msgid ""
 "Asks for a code from an application on the member's phone in addition to "
@@ -7897,10 +7760,8 @@ msgstr ""
 msgid "An error occurred sending test email :("
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred while saving the transaction."
 msgid "An error occurred testing mail server connection :("
-msgstr "Um erro ocorreu ao armazenar a transação."
+msgstr ""
 
 msgid "Manages:"
 msgstr ""
@@ -8144,10 +8005,8 @@ msgstr ""
 msgid "New status"
 msgstr "Novo status"
 
-#, fuzzy
-#| msgid "%1$s: edit information"
 msgid "Copy system information"
-msgstr "%1$s: editar informações"
+msgstr ""
 
 msgid "Transaction details"
 msgstr ""
@@ -8356,10 +8215,9 @@ msgstr ""
 msgid "Delivered on %1$s"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Next page (%1$s)"
+#, php-format
 msgid "Next attempt on %1$s"
-msgstr "Próxima Página (%1$s)"
+msgstr ""
 
 msgid "Payload"
 msgstr ""

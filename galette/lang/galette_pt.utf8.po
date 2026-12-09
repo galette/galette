@@ -198,10 +198,8 @@ msgstr ""
 msgid "Manage plugins"
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage titles"
 msgid "Manage webhooks"
-msgstr "Gerenciar títulos"
+msgstr ""
 
 msgid "Manage roles and their permissions"
 msgstr ""
@@ -241,16 +239,13 @@ msgstr ""
 msgid "Two-factor authentication reset for %1$s"
 msgstr "Redefinição da autenticação de dois fatores para %1$s"
 
-#, fuzzy
-#| msgid "Two-factor authentication enabled"
 msgid "Two-factor authentication resumed"
-msgstr "Autenticação de dois fatores ativada"
+msgstr ""
 
 #. TRANS: %1$s is a date and time
-#, fuzzy, php-format
-#| msgid "Two-factor authentication reset for %1$s"
+#, php-format
 msgid "Two-factor authentication suspended until %1$s"
-msgstr "Redefinição da autenticação de dois fatores para %1$s"
+msgstr ""
 
 msgid "Authentication throttled"
 msgstr "Autenticação limitada"
@@ -333,10 +328,8 @@ msgid_plural "Features turned off: %1$s."
 msgstr[0] "Funcionalidade desativada: %1$s."
 msgstr[1] "Funcionalidades desativadas: %1$s."
 
-#, fuzzy
-#| msgid "Search has been saved."
 msgid "OPcache has been reset."
-msgstr "A pesquisa foi guardada."
+msgstr ""
 
 msgid "OPcache could not be reset."
 msgstr ""
@@ -344,15 +337,11 @@ msgstr ""
 msgid "Unknown cache."
 msgstr ""
 
-#, fuzzy
-#| msgid "Search has been saved."
 msgid "Cache has been cleared."
-msgstr "A pesquisa foi guardada."
+msgstr ""
 
-#, fuzzy
-#| msgid "Previous version selection"
 msgid "Previous versions caches have been deleted."
-msgstr "Seleção da versão anterior"
+msgstr ""
 
 msgid "- ERROR -"
 msgstr "- ERRO -"
@@ -1165,18 +1154,15 @@ msgid "Your access level does not allow to create webhooks."
 msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Edit donation %1$s"
+#, php-format
 msgid "Edit webhook %1$s"
-msgstr "Editar doação %1$s"
+msgstr ""
 
 msgid "A new secret has been generated, update it on the receiver side."
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred displaying news :("
 msgid "An error occurred generating a new secret."
-msgstr "Ocorreu um erro ao apresentar as notícias :("
+msgstr ""
 
 #. TRANS: %1$s is the webhook name
 #, php-format
@@ -1192,19 +1178,17 @@ msgid "Delivery succeeded, the receiver answered %1$d."
 msgstr ""
 
 #. TRANS: %1$s is the error message
-#, fuzzy, php-format
-#| msgid "Keep field %1$s"
+#, php-format
 msgid "Delivery failed: %1$s"
-msgstr "Manter o campo %1$s"
+msgstr ""
 
 msgid "This webhook does not use https: data will be sent unencrypted."
 msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Preference '%1$s' has been stored."
+#, php-format
 msgid "Webhook %1$s has been stored."
-msgstr "A preferência '%1$s' foi guardada."
+msgstr ""
 
 msgid "A webhook access level cannot be higher than yours."
 msgstr ""
@@ -1213,21 +1197,16 @@ msgid ""
 "URL must target a public address: local and private networks are not allowed."
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred importing the file :("
 msgid "An error occurred storing the webhook :("
-msgstr "Ocorreu um erro ao importar o arquivo :("
+msgstr ""
 
-#, fuzzy
-#| msgid "%1$s does not exist"
 msgid "This webhook does not exist."
-msgstr "O caminho da pasta %1$s não existe"
+msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Remove member %1$s"
+#, php-format
 msgid "Remove webhook %1$s"
-msgstr "Remover membro %1$s"
+msgstr ""
 
 msgid "Removal has not been confirmed!"
 msgstr "A remoção não foi confirmada!"
@@ -3863,18 +3842,16 @@ msgid "Picture %1$s has an unknown format (%2$s), it has not been restored."
 msgstr ""
 
 #. TRANS: %1$s is the picture file path
-#, fuzzy, php-format
-#| msgid "Unable to impersonate as %1$s"
+#, php-format
 msgid "Unable to write picture %1$s."
-msgstr "Não é possível logar como %1$s"
+msgstr ""
 
 #. TRANS: %1$d is a number of files, %2$s a directory
-#, fuzzy, php-format
-#| msgid "An email has been sent to %1$s"
+#, php-format
 msgid "%1$d picture has been written to %2$s."
 msgid_plural "%1$d pictures have been written to %2$s."
-msgstr[0] "Foi enviada uma mensagem para %1$s"
-msgstr[1] "Foi enviada uma mensagem para %1$s"
+msgstr[0] ""
+msgstr[1] ""
 
 #, php-format
 msgid "Table %1$s has been converted to InnoDB/utf8mb4."
@@ -4011,55 +3988,35 @@ msgstr ""
 msgid "years"
 msgstr ""
 
-#, fuzzy
-#| msgid "Membership fee"
 msgid "Member created"
-msgstr "Taxa de adesão"
+msgstr ""
 
-#, fuzzy
-#| msgid "Need update"
 msgid "Member updated"
-msgstr "Precisa de atualização"
+msgstr ""
 
-#, fuzzy
-#| msgid "Members selection"
 msgid "Member deleted"
-msgstr "Seleção de membros"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contribution end date"
 msgid "Contribution created"
-msgstr "Data de fim da contribuição"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contribution type"
 msgid "Contribution deleted"
-msgstr "Typo de contribuição"
+msgstr ""
 
-#, fuzzy
-#| msgid "Transaction"
 msgid "Transaction created"
-msgstr "Transação"
+msgstr ""
 
-#, fuzzy
-#| msgid "Transaction"
 msgid "Transaction deleted"
-msgstr "Transação"
+msgstr ""
 
-#, fuzzy
-#| msgid "Group added"
 msgid "Group created"
-msgstr "Grupo adicionado"
+msgstr ""
 
-#, fuzzy
-#| msgid "Group added"
 msgid "Group deleted"
-msgstr "Grupo adicionado"
+msgstr ""
 
-#, fuzzy
-#| msgid "Test message"
 msgid "Test event"
-msgstr "Mensagem de teste"
+msgstr ""
 
 msgid "No host"
 msgstr ""
@@ -4829,10 +4786,9 @@ msgstr "Selecione um grupo do qual deseja remover os membros selecionados"
 msgid "Maximum allowed size is %1$s"
 msgstr "O tamanho máximo permitido para um ficheiro é de %1$s"
 
-#, fuzzy, php-format
-#| msgid "New version: %1$s"
+#, php-format
 msgid "Allowed extensions: %1$s"
-msgstr "Nova versão: %1$s"
+msgstr ""
 
 msgid "Load previous members..."
 msgstr ""
@@ -5444,10 +5400,8 @@ msgid ""
 "resume."
 msgstr ""
 
-#, fuzzy
-#| msgid "Two-factor authentication disabled"
 msgid "Two-factor suspended"
-msgstr "Autenticação de dois fatores desativada"
+msgstr ""
 
 msgid "Pagination"
 msgstr "Paginação"
@@ -5510,10 +5464,8 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
-#, fuzzy
-#| msgid "Sending mailing"
 msgid "Sending"
-msgstr "Enviar correspondência"
+msgstr ""
 
 msgid "Pending"
 msgstr ""
@@ -5874,25 +5826,20 @@ msgstr ""
 msgid "Go to %s"
 msgstr ""
 
-#, fuzzy
-#| msgid "Galette news"
 msgid "Galette cache"
-msgstr "Notícias da Galette"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove %1$s file %2$s"
+#, php-format
 msgid "%1$s file"
 msgid_plural "%1$s files"
-msgstr[0] "Remover %1$s arquivo %2$s"
-msgstr[1] "Remover %1$s arquivo %2$s"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Clear cache"
 msgstr ""
 
-#, fuzzy
-#| msgid "Previous version selection"
 msgid "Previous versions"
-msgstr "Seleção da versão anterior"
+msgstr ""
 
 #, php-format
 msgid "%1$s directory"
@@ -5900,18 +5847,15 @@ msgid_plural "%1$s directories"
 msgstr[0] ""
 msgstr[1] ""
 
-#, fuzzy
-#| msgid "Previous version selection"
 msgid "Delete previous versions"
-msgstr "Seleção da versão anterior"
+msgstr ""
 
 msgid "OPcache used"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "%1$s plus %2$s"
+#, php-format
 msgid "%1$s of %2$s"
-msgstr "%1$s mais %2$s"
+msgstr ""
 
 msgid "Reset OPcache"
 msgstr ""
@@ -6767,18 +6711,15 @@ msgstr ""
 msgid "Lost your password?"
 msgstr ""
 
-#, fuzzy
-#| msgid "Inactive accounts"
 msgid "Demonstration accounts"
-msgstr "Contas inativas"
+msgstr ""
 
 msgid "Log in with one of them to discover Galette."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Log in as %1$s"
+#, php-format
 msgid "Log in as %s"
-msgstr "Faça login como %1$s"
+msgstr ""
 
 msgid "Mailing information"
 msgstr ""
@@ -8314,23 +8255,19 @@ msgstr ""
 msgid "Attempts"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "New version: %1$s"
+#, php-format
 msgid "Delivered on %1$s"
-msgstr "Nova versão: %1$s"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Next page (%1$s)"
+#, php-format
 msgid "Next attempt on %1$s"
-msgstr "Próxima página (%1$s)"
+msgstr ""
 
 msgid "Payload"
 msgstr ""
 
-#, fuzzy
-#| msgid "Sending mailing"
 msgid "Send again"
-msgstr "Enviar correspondência"
+msgstr ""
 
 msgid "URL"
 msgstr ""
@@ -8372,10 +8309,8 @@ msgstr ""
 msgid "Copy the secret"
 msgstr ""
 
-#, fuzzy
-#| msgid "Generate labels"
 msgid "Generate a new secret"
-msgstr "Gerar rótulos"
+msgstr ""
 
 msgid "The receiver will refuse requests until it is given the new secret."
 msgstr ""
@@ -8387,10 +8322,8 @@ msgid ""
 "for a while if the service does not answer."
 msgstr ""
 
-#, fuzzy
-#| msgid "Add a member"
 msgid "Add a webhook"
-msgstr "Adicionar um membro"
+msgstr ""
 
 #, php-format
 msgid "%1$s notification is overdue"

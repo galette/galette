@@ -233,9 +233,8 @@ msgstr ""
 msgid "Manage plugins"
 msgstr ""
 
-#, fuzzy
 msgid "Manage webhooks"
-msgstr "Gestionar miembros"
+msgstr ""
 
 msgid "Manage roles and their permissions"
 msgstr ""
@@ -275,18 +274,16 @@ msgstr ""
 msgid "Two-factor authentication reset for %1$s"
 msgstr ""
 
-#, fuzzy
 msgid "Two-factor authentication resumed"
-msgstr "La autenticación ha fallado"
+msgstr ""
 
 #. TRANS: %1$s is a date and time
-#, fuzzy, php-format
+#, php-format
 msgid "Two-factor authentication suspended until %1$s"
-msgstr "La autenticación ha fallado"
+msgstr ""
 
-#, fuzzy
 msgid "Authentication throttled"
-msgstr "La autenticación ha fallado"
+msgstr ""
 
 msgid "Too many failed attempts. Please try again later."
 msgstr ""
@@ -334,23 +331,21 @@ msgstr "Se han corregido las fechas dinámicas."
 msgid "An error occurred fixing dynamic dates :("
 msgstr "Se ha producido un error al corregir las fechas dinámicas :("
 
-#, fuzzy
 msgid "Advanced configuration"
-msgstr "Configuración de la lista de asistencia"
+msgstr ""
 
-#, fuzzy
 msgid "Please confirm your password again."
-msgstr "Confirme su dirección de correo electrónico:"
+msgstr ""
 
 #. TRANS: parameter is the preference name
-#, fuzzy, php-format
+#, php-format
 msgid "Preference '%1$s' has been stored."
-msgstr "Las preferencias han sido guardadas."
+msgstr ""
 
 #. TRANS: parameter is the preference name
-#, fuzzy, php-format
+#, php-format
 msgid "Preference '%1$s' has been reset to its default."
-msgstr "Las preferencias han sido guardadas."
+msgstr ""
 
 #, php-format
 msgid "Set by the %s constant in behavior.inc.php, which takes precedence."
@@ -360,11 +355,11 @@ msgid "An error occurred :("
 msgstr "Se ha producido un error :("
 
 #. TRANS: parameter is a comma separated list of feature names
-#, fuzzy, php-format
+#, php-format
 msgid "Feature turned on: %1$s."
 msgid_plural "Features turned on: %1$s."
-msgstr[0] "Modelo configurado en %1$s"
-msgstr[1] "Modelo configurado en %1$s"
+msgstr[0] ""
+msgstr[1] ""
 
 #. TRANS: parameter is a comma separated list of feature names
 #, php-format
@@ -379,16 +374,14 @@ msgstr "Se ha restablecido OPcache."
 msgid "OPcache could not be reset."
 msgstr ""
 
-#, fuzzy
 msgid "Unknown cache."
-msgstr "Desconocido"
+msgstr ""
 
 msgid "Cache has been cleared."
 msgstr "Se ha vaciado la caché."
 
-#, fuzzy
 msgid "Previous versions caches have been deleted."
-msgstr "Selección de la versión anterior"
+msgstr ""
 
 msgid "- ERROR -"
 msgstr "- ERROR -"
@@ -416,11 +409,11 @@ msgid "You currently use Galette %1$s, and %2$s is available."
 msgstr "Estás usando Galette %1$s, y %2$s está disponible."
 
 #. TRANS: %1$d is the number of plugins that have a new release
-#, fuzzy, php-format
+#, php-format
 msgid "%1$d plugin has a new release available"
 msgid_plural "%1$d plugins have a new release available"
-msgstr[0] "Está disponible una nueva versión de Galette."
-msgstr[1] "Está disponible una nueva versión de Galette."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Your password is too weak! Please consider updating it."
 msgstr "¡Tu contraseña es muy débil! Por favor considera actualizarla."
@@ -461,9 +454,8 @@ msgstr ""
 msgid "Too many requests. Please try again later."
 msgstr ""
 
-#, fuzzy
 msgid "Password recovery throttled"
-msgstr "Contraseña recuperada"
+msgstr ""
 
 #, php-format
 msgid "Email sent to '%s' for password recovery."
@@ -495,13 +487,10 @@ msgstr "La dirección de correo %s no existe"
 msgid "Login %s does not exist"
 msgstr "El acceso %s no existe"
 
-#, fuzzy
 msgid ""
 "If an account matches, an email has been sent to its address.<br/>Please "
 "check your inbox and follow the instructions."
 msgstr ""
-"Se ha enviado un correo a tu dirección.<br>Por favor revisa tu bandeja de "
-"entrada y sigue las instrucciones."
 
 msgid ""
 "This link is no longer valid. You should ask to retrieve your password again."
@@ -528,20 +517,17 @@ msgstr "La contraseña cambió para el usuario '%s'."
 msgid "Your password has been changed!"
 msgstr "¡Tu contraseña ha sido cambiada!"
 
-#, fuzzy
 msgid "Authentication attempts"
-msgstr "La autenticación ha fallado"
+msgstr ""
 
 msgid "All authentication counters have been lifted."
 msgstr ""
 
-#, fuzzy
 msgid "The counter has been lifted."
-msgstr "Se ha modificado el miembro de la cuenta."
+msgstr ""
 
-#, fuzzy
 msgid "Authentication counters lifted"
-msgstr "La autenticación ha fallado"
+msgstr ""
 
 msgid "Nothing to lift; it may have expired on its own."
 msgstr ""
@@ -611,31 +597,31 @@ msgid "Comments:"
 msgstr "Comentarios:"
 
 #. TRANS: %1$s is the number of selected contributions
-#, fuzzy, php-format
+#, php-format
 msgid "Mass change %1$s contributions"
-msgstr "Añadir contribuciones en masa"
+msgstr ""
 
 msgid "Mass changes has not been confirmed!"
 msgstr "¡No se han confirmado los cambios masivos!"
 
 #. TRANS: %1$s is the number of selected contributions
-#, fuzzy, php-format
+#, php-format
 msgid "Review mass change %1$s contributions"
-msgstr "Revisar cambio masivo %1$s de miembros"
+msgstr ""
 
 msgid "Nothing to do!"
 msgstr "¡No queda nada que hacer!"
 
 #. TRANS: %1$s is the contribution id, %2$s the error message
-#, fuzzy, php-format
+#, php-format
 msgid "Contribution #%1$s: %2$s"
-msgstr "Contribuciones"
+msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s contribution has been changed successfully!"
 msgid_plural "%1$s contributions have been changed successfully!"
-msgstr[0] "¡Se ha modificado con éxito %1$s miembro!"
-msgstr[1] "¡Se han modificado con éxito %1$s miembros!"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Something went wrong during mass edition!"
 msgstr "Ocurrió un error durante la edición masiva!"
@@ -832,25 +818,20 @@ msgstr "Eliminar correspondencia n.º %1$s"
 msgid "Mailing preview"
 msgstr "Previsualización de correspondencia"
 
-#, fuzzy
 msgid "No mailing in progress."
-msgstr "Prueba de la configuración del correo electrónico"
+msgstr ""
 
-#, fuzzy
 msgid "Sending mailing"
-msgstr "Correspondencia enviada:"
+msgstr ""
 
-#, fuzzy
 msgid "Back to members list"
-msgstr "Volver a la lista de miembros"
+msgstr ""
 
-#, fuzzy
 msgid "Mailings history"
-msgstr "Correspondencia"
+msgstr ""
 
-#, fuzzy
 msgid "Sending reminders"
-msgstr "Recordatorios enviados:"
+msgstr ""
 
 msgid "Reminders"
 msgstr "Recordatorios"
@@ -858,9 +839,8 @@ msgstr "Recordatorios"
 msgid "Registration"
 msgstr "Suscripción"
 
-#, fuzzy
 msgid "Self registration throttled"
-msgstr "¿Activar suscripción propia?"
+msgstr ""
 
 msgid "Profile"
 msgstr "Perfil"
@@ -1063,13 +1043,11 @@ msgstr "Se ha guardado la búsqueda."
 msgid "Saved searches"
 msgstr "Búsquedas guardadas"
 
-#, fuzzy
 msgid "Saved search does not exist."
-msgstr "La etiqueta no existe"
+msgstr ""
 
-#, fuzzy
 msgid "Edit saved search"
-msgstr "Cargar búsquedas guardadas"
+msgstr ""
 
 msgid "Remove saved search"
 msgstr "Borrar búsquedas guardadas"
@@ -1219,16 +1197,15 @@ msgid "Your access level does not allow to create webhooks."
 msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
+#, php-format
 msgid "Edit webhook %1$s"
-msgstr "Editar campo %1$s"
+msgstr ""
 
 msgid "A new secret has been generated, update it on the receiver side."
 msgstr ""
 
-#, fuzzy
 msgid "An error occurred generating a new secret."
-msgstr "Se ha producido un error al mostrar la vista previa :("
+msgstr ""
 
 #. TRANS: %1$s is the webhook name
 #, php-format
@@ -1244,17 +1221,17 @@ msgid "Delivery succeeded, the receiver answered %1$d."
 msgstr ""
 
 #. TRANS: %1$s is the error message
-#, fuzzy, php-format
+#, php-format
 msgid "Delivery failed: %1$s"
-msgstr "Editar campo %1$s"
+msgstr ""
 
 msgid "This webhook does not use https: data will be sent unencrypted."
 msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
+#, php-format
 msgid "Webhook %1$s has been stored."
-msgstr "Las preferencias han sido guardadas."
+msgstr ""
 
 msgid "A webhook access level cannot be higher than yours."
 msgstr ""
@@ -1263,18 +1240,16 @@ msgid ""
 "URL must target a public address: local and private networks are not allowed."
 msgstr ""
 
-#, fuzzy
 msgid "An error occurred storing the webhook :("
-msgstr "Se ha producido un error al guardar el campo."
+msgstr ""
 
-#, fuzzy
 msgid "This webhook does not exist."
-msgstr "¡El webhoo %1$s no existe!"
+msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
+#, php-format
 msgid "Remove webhook %1$s"
-msgstr "Remover miembro %1$s"
+msgstr ""
 
 msgid "Removal has not been confirmed!"
 msgstr "¡La eliminación no ha sido confirmada!"
@@ -1347,13 +1322,12 @@ msgid "Cannot remove '%1$s' from disk :/"
 msgstr "No se puede eliminar «%1$s» del disco :/"
 
 #. TRANS: %1$s is a dynamic field name, %2$s the occurrence number
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s (occurrence %2$s)"
-msgstr "Ocurrencia nueva"
+msgstr ""
 
-#, fuzzy
 msgid "Managed groups"
-msgstr "Grupo no administrado"
+msgstr ""
 
 msgid "CSV import model"
 msgstr "Importación de modelo CSV"
@@ -1430,9 +1404,8 @@ msgstr "Mi información"
 msgid "Passwords mismatch"
 msgstr "Las contraseñas no coinciden"
 
-#, fuzzy
 msgid "Your credentials have been saved."
-msgstr "Las preferencias han sido guardadas."
+msgstr ""
 
 msgid ""
 "You asked Galette to send a test email, but email has been disabled in the "
@@ -1461,13 +1434,11 @@ msgstr "Ningún correo enviado a %1$s"
 msgid "Invalid email adress!"
 msgstr "Correo electrónico invalido!"
 
-#, fuzzy
 msgid "Those emailing settings work."
-msgstr "Prueba de la configuración del correo electrónico"
+msgstr ""
 
-#, fuzzy
 msgid "Those emailing settings do not work."
-msgstr "Prueba de la configuración del correo electrónico"
+msgstr ""
 
 msgid "Charts"
 msgstr "Gráficos"
@@ -1496,11 +1467,8 @@ msgstr "Se ha producido un error al almacenar la configuración de la lista :("
 msgid "No reminder to send for now."
 msgstr "Ningún recordatorio ha sido enviado de momento."
 
-#, fuzzy
 msgid "Emailing has been disabled in the preferences."
 msgstr ""
-"El envío de correo electrónico está desactivado en las preferencias. "
-"Pregunte al administrador de la sección"
 
 msgid "Reminder has not been sent:"
 msgstr "Recordatorio no ha sido enviado:"
@@ -1630,13 +1598,11 @@ msgstr "Correo: '%1$s' ¡no ha sido modificado!"
 msgid "Email: '%1$s' has been successfully modified."
 msgstr "Correo: '%1$s' ha sido modificado con éxito."
 
-#, fuzzy
 msgid "Two-factor authentication"
-msgstr "¿Quiere utilizar la autenticación SMTP?"
+msgstr ""
 
-#, fuzzy
 msgid "Two-factor authentication failed."
-msgstr "La autenticación ha fallado"
+msgstr ""
 
 msgid "Second factor failed"
 msgstr ""
@@ -1646,24 +1612,21 @@ msgid ""
 "again."
 msgstr ""
 
-#, fuzzy
 msgid "Enable two-factor authentication"
-msgstr "No se pudo cargar la contribución"
+msgstr ""
 
 msgid "That code does not match. Check your application clock, then try again."
 msgstr ""
 
-#, fuzzy
 msgid "Two-factor authentication enabled"
-msgstr "La autenticación ha fallado"
+msgstr ""
 
 msgid ""
 "Two-factor authentication is now enabled for the super administrator account."
 msgstr ""
 
-#, fuzzy
 msgid "Two-factor authentication disabled"
-msgstr "La autenticación ha fallado"
+msgstr ""
 
 msgid "Two-factor authentication has been disabled."
 msgstr ""
@@ -1686,16 +1649,14 @@ msgstr ""
 msgid "This member has no two-factor authentication to reset."
 msgstr ""
 
-#, fuzzy
 msgid "Two-factor authentication has been reset for this member."
-msgstr "Un correo ha sido enviado al usuario."
+msgstr ""
 
 msgid "Two-factor authentication is not enabled."
 msgstr ""
 
-#, fuzzy
 msgid "Recovery codes"
-msgstr "Recuperar contraseña"
+msgstr ""
 
 #. TRANS: parameter is the logged in user name
 #, php-format
@@ -1769,16 +1730,16 @@ msgstr "Bien"
 msgid "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
 msgstr "Versión mínima para el motor %1$s es %2$s, ¡se encontró %1$s %3$s!"
 
-#, fuzzy, php-format
+#, php-format
 msgid "Unknown emailing method '%s'."
-msgstr "Forma del envío por correo electrónico:"
+msgstr ""
 
 msgid "Unable to reach the SMTP server."
 msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "'%s' does not exist, or cannot be run."
-msgstr "El archivo no existe o no puede ser leído :("
+msgstr ""
 
 msgid "The PHP mail() function is not available on this server."
 msgstr ""
@@ -1884,9 +1845,8 @@ msgstr "El script %1$s ha sido ejecutado con éxito :)"
 msgid "Unable to run %1$s update script :("
 msgstr "No se puede ejecutar el script de actualización de %1$s :("
 
-#, fuzzy
 msgid "No configuration file found!"
-msgstr "Escribir archivo de configuración"
+msgstr ""
 
 msgid "Existing configuration file is incomplete or unreadable!"
 msgstr ""
@@ -1946,9 +1906,8 @@ msgstr "Última página (%1$s)"
 msgid "All"
 msgstr "Todo"
 
-#, fuzzy
 msgid "Default data"
-msgstr "Predeterminado"
+msgstr ""
 
 msgid "No such module."
 msgstr "No existe dicho módulo."
@@ -1966,9 +1925,9 @@ msgid "File not found!"
 msgstr "¡No se encontró el archivo!"
 
 #. TRANS: parameter is the preference name
-#, fuzzy, php-format
+#, php-format
 msgid "Unknown preference '%1$s'!"
-msgstr "¡Tipo %1$s desconocido!"
+msgstr ""
 
 #. TRANS: parameter is the preference name
 #, php-format
@@ -2093,13 +2052,12 @@ msgid "- Invalid E-Mail address %1$s (%2$s)"
 msgstr "- Dirección de correo electrónico inválida %1$s (%2$s)"
 
 #. TRANS: parameter is the setting name
-#, fuzzy, php-format
+#, php-format
 msgid "- Value for '%1$s' must be a positive number!"
-msgstr "La cantidad debe ser un número entero positivo"
+msgstr ""
 
-#, fuzzy
 msgid "- Unknown two-factor authentication mode!"
-msgstr "¡tipo de contribución desconocido!"
+msgstr ""
 
 #. TRANS: first parameter is the setting name, second the lowest value it takes
 #, php-format
@@ -2112,9 +2070,9 @@ msgid "- Value for '%1$s' must be %2$s seconds or more!"
 msgstr ""
 
 #. TRANS: parameter is the setting name
-#, fuzzy, php-format
+#, php-format
 msgid "- Unknown visibility for '%1$s'!"
-msgstr "¡Formulario %1$s desconocido!"
+msgstr ""
 
 #. TRANS: first parameter is the setting name, second an example web address; 'self' and 'none' must not be translated
 #, php-format
@@ -2986,14 +2944,13 @@ msgstr "Error al añadir una nueva transacción."
 msgid "Transaction updated"
 msgstr "Transacción actualizada"
 
-#, fuzzy
 msgid "Name is mandatory."
-msgstr "¡El formulario es obligatorio!"
+msgstr ""
 
 #. TRANS: %1$d is the maximum number of characters
-#, fuzzy, php-format
+#, php-format
 msgid "Name must not exceed %1$d characters."
-msgstr "(al menos %1$s caracteres)"
+msgstr ""
 
 msgid "URL must be a valid http or https address, without credentials."
 msgstr ""
@@ -3001,9 +2958,8 @@ msgstr ""
 msgid "Select at least one event."
 msgstr "Seleccione al menos un evento."
 
-#, fuzzy
 msgid "Invalid access level."
-msgstr "No accesible"
+msgstr ""
 
 msgid "Weak"
 msgstr "Débil"
@@ -3294,26 +3250,26 @@ msgid "Public documents page URI"
 msgstr ""
 
 #. TRANS: %1$s is the documents type name
-#, fuzzy, php-format
+#, php-format
 msgid "Links to \"%1$s\" documents"
-msgstr "%1$s documento"
+msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "Link to document \"%1$s\" (%2$s)"
-msgstr "Correo-e enviado al usuario %1$s (%2$s)"
+msgstr ""
 
 msgid "Member information"
 msgstr "Información del miembro"
 
 #. TRANS: %1$s is the status identifier
-#, fuzzy, php-format
+#, php-format
 msgid "status #%1$s no longer exists"
-msgstr "¡El estado %1$s no existe!"
+msgstr ""
 
 #. TRANS: %1$s is the contribution type identifier
-#, fuzzy, php-format
+#, php-format
 msgid "contribution type #%1$s no longer exists"
-msgstr "No se ha modificado el tipo de contribución n.º %1$s"
+msgstr ""
 
 #. TRANS: %1$s is the payment type identifier
 #, php-format
@@ -3326,9 +3282,9 @@ msgid "dynamic field #%1$s no longer exists"
 msgstr ""
 
 #. TRANS: %1$s is the group identifier
-#, fuzzy, php-format
+#, php-format
 msgid "group #%1$s no longer exists"
-msgstr "¡El género %1$s no existe!"
+msgstr ""
 
 msgid "Creation date"
 msgstr "Fecha de creación"
@@ -3339,17 +3295,14 @@ msgstr "Fecha de modificación"
 msgid "Due date"
 msgstr "Fecha de vencimiento"
 
-#, fuzzy
 msgid "Contribution creation date"
-msgstr "Información sobre la contribución"
+msgstr ""
 
-#, fuzzy
 msgid "Contribution begin date"
-msgstr "La contribución se ha actualizado"
+msgstr ""
 
-#, fuzzy
 msgid "Contribution end date"
-msgstr "La contribución se ha actualizado"
+msgstr ""
 
 #. TRANS: %1$s is the field label, %2$s the date
 #, php-format
@@ -3478,9 +3431,9 @@ msgid "File is empty!"
 msgstr "¡El archivo está vacío!"
 
 #. TRANS: first parameter is a group name, second the row in error
-#, fuzzy, php-format
+#, php-format
 msgid "Group \"%1$s\" does not exist (row %2$s)"
-msgstr "¡El género %1$s no existe!"
+msgstr ""
 
 #. TRANS: first parameter is a group name, second the row in error, third a list of groups full names
 #, php-format
@@ -3495,9 +3448,9 @@ msgid "An error occurred storing member at row %1$s (%2$s):"
 msgstr "Se ha producido un error al guardar el miembro en la fila %1$s (%2$s):"
 
 #. TRANS: first parameter is row, second member name
-#, fuzzy, php-format
+#, php-format
 msgid "An error occurred attaching member at row %1$s (%2$s) to its groups"
-msgstr "Se ha producido un error al guardar el miembro en la fila %1$s (%2$s):"
+msgstr ""
 
 msgid "An error occurred while importing members"
 msgstr "Se ha producido un error al importar los miembros"
@@ -3756,9 +3709,8 @@ msgstr "Mis pagos planificados"
 msgid "View and filter all my scheduled payments"
 msgstr "Ver y filtrar todos mis pagos planificados"
 
-#, fuzzy
 msgid "Modify my login and password"
-msgstr "Rellenar todos los datos de acceso y contraseñas vacíos"
+msgstr ""
 
 msgid "Add a child member"
 msgstr "Añadir un miembro secundario"
@@ -4010,16 +3962,16 @@ msgid "Picture %1$s has an unknown format (%2$s), it has not been restored."
 msgstr ""
 
 #. TRANS: %1$s is the picture file path
-#, fuzzy, php-format
+#, php-format
 msgid "Unable to write picture %1$s."
-msgstr "¡Imposible crear datadir en %1$s!"
+msgstr ""
 
 #. TRANS: %1$d is a number of files, %2$s a directory
-#, fuzzy, php-format
+#, php-format
 msgid "%1$d picture has been written to %2$s."
 msgid_plural "%1$d pictures have been written to %2$s."
-msgstr[0] "Un correo ha sido enviado a %1$s"
-msgstr[1] "Un correo ha sido enviado a %1$s"
+msgstr[0] ""
+msgstr[1] ""
 
 #, php-format
 msgid "Table %1$s has been converted to InnoDB/utf8mb4."
@@ -4033,9 +3985,9 @@ msgstr ""
 msgid "%1$s orphaned rows (unknown %2$s) have been removed from %3$s."
 msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "Foreign key on %1$s.%2$s has been added."
-msgstr "¡No se ha añadido el título '%1$s'!"
+msgstr ""
 
 #, php-format
 msgid "Unable to add foreign key on %1$s.%2$s: %3$s"
@@ -4075,34 +4027,31 @@ msgstr "No contiene carácteres especiales"
 msgid "Letters"
 msgstr ""
 
-#, fuzzy
 msgid "Lowercase and uppercase letters"
-msgstr "No contiene letras mayúsculas"
+msgstr ""
 
-#, fuzzy
 msgid "Numbers"
-msgstr "Miembros"
+msgstr ""
 
-#, fuzzy
 msgid "Special characters"
-msgstr "Parámetros de búsqueda"
+msgstr ""
 
 #. TRANS: %1$s is the minimum number of characters
-#, fuzzy, php-format
+#, php-format
 msgid "At least %1$s characters"
-msgstr "(al menos %1$s caracteres)"
+msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s day"
 msgid_plural "%1$s days"
-msgstr[0] "%1$s entrada"
-msgstr[1] "%1$s entradas"
+msgstr[0] ""
+msgstr[1] ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s week"
 msgid_plural "%1$s weeks"
-msgstr[0] "%1$s miembro"
-msgstr[1] "%1$s miembros"
+msgstr[0] ""
+msgstr[1] ""
 
 #, php-format
 msgid "%1$s month"
@@ -4110,48 +4059,42 @@ msgid_plural "%1$s months"
 msgstr[0] "%1$s mes"
 msgstr[1] "%1$s meses"
 
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s year"
 msgid_plural "%1$s years"
-msgstr[0] "%1$s búsqueda"
-msgstr[1] "%1$s búsquedas"
+msgstr[0] ""
+msgstr[1] ""
 
 #. TRANS: %1$s is a reference date (today, start of month, ...), %2$s a duration (30 days, ...)
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s plus %2$s"
-msgstr "¿Cuánto cuesta %1$s más %2$s?"
+msgstr ""
 
 #. TRANS: %1$s is a reference date (today, start of month, ...), %2$s a duration (30 days, ...)
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s minus %2$s"
-msgstr "¿Cuánto es %1$s menos %2$s?"
+msgstr ""
 
-#, fuzzy
 msgid "today"
-msgstr "Hoy"
+msgstr ""
 
-#, fuzzy
 msgid "start of the month"
-msgstr "Aportes totales del mes"
+msgstr ""
 
 msgid "end of the month"
 msgstr ""
 
-#, fuzzy
 msgid "start of the year"
-msgstr "filtro de fecha de inicio"
+msgstr ""
 
-#, fuzzy
 msgid "end of the year"
-msgstr "Enviar un correo electrónico"
+msgstr ""
 
-#, fuzzy
 msgid "start of the membership period"
-msgstr "Fecha inicio de membresía:"
+msgstr ""
 
-#, fuzzy
 msgid "end of the membership period"
-msgstr "Detalles de la tarifa de membresía"
+msgstr ""
 
 msgid "days"
 msgstr ""
@@ -4165,25 +4108,20 @@ msgstr "meses"
 msgid "years"
 msgstr ""
 
-#, fuzzy
 msgid "Member created"
-msgstr "Tarjeta de miembro actualizada"
+msgstr ""
 
-#, fuzzy
 msgid "Member updated"
-msgstr "Tarjeta de miembro actualizada"
+msgstr ""
 
-#, fuzzy
 msgid "Member deleted"
-msgstr "Pintura del Miembro eliminado"
+msgstr ""
 
-#, fuzzy
 msgid "Contribution created"
-msgstr "La contribución se ha actualizado"
+msgstr ""
 
-#, fuzzy
 msgid "Contribution deleted"
-msgstr "La contribución se ha actualizado"
+msgstr ""
 
 msgid "Transaction created"
 msgstr "Transacción creada"
@@ -4191,17 +4129,14 @@ msgstr "Transacción creada"
 msgid "Transaction deleted"
 msgstr "Transacción borrada"
 
-#, fuzzy
 msgid "Group created"
-msgstr "Se ha actualizado el grupo"
+msgstr ""
 
-#, fuzzy
 msgid "Group deleted"
-msgstr "Se ha actualizado el grupo"
+msgstr ""
 
-#, fuzzy
 msgid "Test event"
-msgstr "Mensaje de prueba"
+msgstr ""
 
 msgid "No host"
 msgstr "Sin hospedaje"
@@ -4215,9 +4150,8 @@ msgstr "Sin nombre de usuario"
 msgid "No database name"
 msgstr "Sin nombre de BdD"
 
-#, fuzzy
 msgid "No table prefix"
-msgstr "Prefijo de tabla:"
+msgstr ""
 
 msgid "The username cannot contain the @ character"
 msgstr "El nombre del usuario no puede contener el carácter @"
@@ -4245,9 +4179,8 @@ msgstr "Traducción actual (%1$s)"
 msgid "Switch locale to '%1$s'"
 msgstr "Cambiar localización a '%1$s'"
 
-#, fuzzy
 msgid "Galette requires JavaScript"
-msgstr "Esta función necesita javascript."
+msgstr ""
 
 msgid ""
 "JavaScript is disabled in your browser, and Galette requires it to work "
@@ -4503,13 +4436,10 @@ msgstr "Elija los parámetros de la cuenta admin en Galette"
 msgid "(at least %1$s characters)"
 msgstr "(al menos %1$s caracteres)"
 
-#, fuzzy
 msgid ""
 "For a stronger password, mix lowercase and uppercase letters, numbers and "
 "special characters."
 msgstr ""
-"Las reglas incluyen caracteres en minúscula, en mayúscula, números y "
-"caracteres especiales."
 
 msgid "Retype password:"
 msgstr "Reteclee contraseña:"
@@ -4584,9 +4514,9 @@ msgstr ""
 "en la lista anterior."
 
 #. TRANS: %1$s is the directory path
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s does not exist"
-msgstr "¡El título %1$s no existe!"
+msgstr ""
 
 #. TRANS: %1$s is the directory path
 #, php-format
@@ -4827,9 +4757,9 @@ msgid "Data initialized."
 msgstr "Datos inicializados."
 
 #. TRANS: parameter is the file path
-#, fuzzy, php-format
+#, php-format
 msgid "Unable to remove installer enable file (%1$s)"
-msgstr "No se ha podido crear el archivo de configuración (%1$s)"
+msgstr ""
 
 msgid "Remember to remove it manually to re-secure the installer."
 msgstr ""
@@ -4893,9 +4823,9 @@ msgstr "Añadir"
 msgid "Delete the file and remove this occurrence of %1$s"
 msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "Remove this occurrence of %1$s"
-msgstr "Eliminar título %1$s"
+msgstr ""
 
 msgid "Select an option"
 msgstr "Seleccione una opción"
@@ -4962,36 +4892,32 @@ msgstr "Miebro del grupo"
 msgid "Actions"
 msgstr "Acciones"
 
-#, fuzzy
 msgctxt "member groups"
 msgid "added"
-msgstr "Se ha añadido el grupo"
+msgstr ""
 
-#, fuzzy
 msgctxt "member groups"
 msgid "changed"
-msgstr "Cambio masivo"
+msgstr ""
 
-#, fuzzy
 msgctxt "member groups"
 msgid "will be removed"
-msgstr "Antecesor retirado"
+msgstr ""
 
-#, fuzzy
 msgid "Group you do not manage"
-msgstr "Gerente de grupo"
+msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "Member of group %1$s"
-msgstr "Miebro del grupo"
+msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "Manager of group %1$s"
-msgstr "Gestionar grupos"
+msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "Remove from group %1$s"
-msgstr "Eliminar de grupo"
+msgstr ""
 
 #, php-format
 msgid "Cancel removal from group %1$s"
@@ -5008,9 +4934,9 @@ msgid ""
 msgstr ""
 "Se han modificado los objetos de esta lista. No olvides guardar tus cambios."
 
-#, fuzzy, php-format
+#, php-format
 msgid "Update %1$s"
-msgstr "Actualizar"
+msgstr ""
 
 msgid "Groups:"
 msgstr "Grupos:"
@@ -5021,13 +4947,13 @@ msgstr "Seleccione un grupo para añadir miembros seleccionados"
 msgid "Select a group to remove selected members from"
 msgstr "Seleccione un grupo para retirar miembros seleccionados de origen"
 
-#, fuzzy, php-format
+#, php-format
 msgid "Maximum allowed size is %1$s"
-msgstr "El archivo es demasiado grande. El tamaño máximo permitido es de %1$s"
+msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "Allowed extensions: %1$s"
-msgstr "Eliminar transacción #%1$s"
+msgstr ""
 
 msgid "Load previous members..."
 msgstr "Cargar miembros anteriores..."
@@ -5142,10 +5068,9 @@ msgstr "Requerido"
 msgid "Width in forms"
 msgstr "Ancho en formularios"
 
-#, fuzzy
 msgctxt "member groups"
 msgid "moved"
-msgstr "Eliminar"
+msgstr ""
 
 #, php-format
 msgid "Change '%1$s' permissions"
@@ -5247,21 +5172,21 @@ msgstr "Grupo primario:"
 msgid "Company"
 msgstr "Empresa"
 
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s is member of the group"
-msgstr "Miebro del grupo"
+msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s is manager of the group"
-msgstr "%1$s grupo gestionado"
+msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "Remove %1$s from the group"
-msgstr "Eliminar de grupo"
+msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "Keep %1$s in the group"
-msgstr "%1$s grupo gestionado"
+msgstr ""
 
 msgid "Managers"
 msgstr "Administradores"
@@ -5378,13 +5303,11 @@ msgstr ""
 msgid "An error occurred checking password :("
 msgstr "Se ha producido un error al verificar la contraseña :("
 
-#, fuzzy
 msgid "Reference date"
-msgstr "Referencia:"
+msgstr ""
 
-#, fuzzy
 msgid "Direction"
-msgstr "Duración"
+msgstr ""
 
 msgid "Unit"
 msgstr ""
@@ -5398,9 +5321,8 @@ msgstr ""
 msgid "Remove"
 msgstr "Eliminar"
 
-#, fuzzy
 msgid "Two-factor authentication is available"
-msgstr "La autenticación ha fallado"
+msgstr ""
 
 msgid ""
 "A code from an application on your telephone, on top of your password, means "
@@ -5450,27 +5372,24 @@ msgstr "No suplantar identidad"
 msgid "User menu"
 msgstr "Menú de usuario"
 
-#, fuzzy
 msgid "No email address"
-msgstr "Dirección de correo"
+msgstr ""
 
-#, fuzzy
 msgctxt "mailing recipients"
 msgid "added"
-msgstr "Se ha añadido el grupo"
+msgstr ""
 
-#, fuzzy
 msgctxt "mailing recipients"
 msgid "will be removed"
-msgstr "Antecesor retirado"
+msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "Remove %1$s from recipients"
-msgstr "Eliminar '%1$s' del disco"
+msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "Keep %1$s in recipients"
-msgstr "%1$s grupo gestionado"
+msgstr ""
 
 #, php-format
 msgid "Your message has been sent to <strong>%s members</strong>"
@@ -5506,14 +5425,11 @@ msgstr ""
 msgid "Manage selected members"
 msgstr "Gestionar miembros seleccionados"
 
-#, fuzzy
 msgid "Add a recipient"
-msgstr "Añadir un documento"
+msgstr ""
 
-#, fuzzy
 msgid "Recipients have been modified. Validate to apply your changes."
 msgstr ""
-"Se han modificado los objetos de esta lista. No olvides guardar tus cambios."
 
 msgid "Recipients"
 msgstr "Destinatarios"
@@ -5591,9 +5507,8 @@ msgstr "Ver perfil de miembro"
 msgid "Modification"
 msgstr "Modificación"
 
-#, fuzzy
 msgid "More actions"
-msgstr "creación"
+msgstr ""
 
 msgid ""
 "Send member a link to generate a new password, as if had used the 'lost "
@@ -5610,9 +5525,8 @@ msgid ""
 "both their device and their recovery codes."
 msgstr ""
 
-#, fuzzy
 msgid "Reset two-factor authentication"
-msgstr "¿Quiere utilizar la autenticación SMTP?"
+msgstr ""
 
 msgid "Generate Member Card"
 msgstr "Generar tarjeta de miembro"
@@ -5665,9 +5579,8 @@ msgid ""
 "resume."
 msgstr ""
 
-#, fuzzy
 msgid "Two-factor suspended"
-msgstr "La autenticación ha fallado"
+msgstr ""
 
 msgid "Pagination"
 msgstr "Paginación"
@@ -5696,9 +5609,8 @@ msgstr "Volver a la página de inicio de Galette"
 msgid "Menu"
 msgstr "Menú"
 
-#, fuzzy
 msgid "Public pages menu"
-msgstr "Páginas públicas"
+msgstr ""
 
 msgctxt "self registration"
 msgid "Register"
@@ -5707,9 +5619,8 @@ msgstr "Suscribir"
 msgid "Generating dark theme..."
 msgstr ""
 
-#, fuzzy
 msgid "Unable to store dark theme."
-msgstr "Activar modo oscuro"
+msgstr ""
 
 msgid "Deactivate HTML editor"
 msgstr "Desactivar el editor HTML"
@@ -5732,9 +5643,8 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
-#, fuzzy
 msgid "Sending"
-msgstr "Enviar"
+msgstr ""
 
 msgid "Pending"
 msgstr ""
@@ -5790,11 +5700,8 @@ msgstr "Solo se actualizarán los campos marcados."
 msgid "No changes selected"
 msgstr "Ningún cambio seleccionado"
 
-#, fuzzy
 msgid "You are about to proceed following changes for selected contributions:"
 msgstr ""
-"Estás a punto de proceder a los siguientes cambios para los miembros "
-"seleccionados:"
 
 msgid "You are about to proceed following changes for selected members:"
 msgstr ""
@@ -5918,9 +5825,8 @@ msgstr "Volver arriba"
 msgid "Page content"
 msgstr "Contenido de página"
 
-#, fuzzy
 msgid "You don’t have permission to access this resource."
-msgstr "No tienes permiso para la URL solicitada."
+msgstr ""
 
 msgid "Sorry, the page you are looking for could not be found."
 msgstr "No se pudo encontrar la página que buscaba."
@@ -5952,9 +5858,8 @@ msgstr "Rastro"
 msgid "Leave empty to keep the current one"
 msgstr ""
 
-#, fuzzy
 msgid "Current password:"
-msgstr "Contraseña nueva:"
+msgstr ""
 
 msgid ""
 "Make sure you've done a backup of the database before using any of the "
@@ -6008,16 +5913,14 @@ msgstr "Ir"
 msgid "This page can break your installation, be very careful."
 msgstr ""
 
-#, fuzzy
 msgid "Experimental features"
-msgstr "Experimental"
+msgstr ""
 
 msgid "Constants"
 msgstr ""
 
-#, fuzzy
 msgid "Filter settings"
-msgstr "Ajustes de fecha"
+msgstr ""
 
 msgid "Search a setting..."
 msgstr ""
@@ -6030,9 +5933,8 @@ msgid ""
 "from a plugin."
 msgstr ""
 
-#, fuzzy
 msgid "unknown"
-msgstr "Desconocido"
+msgstr ""
 
 msgid "locked"
 msgstr ""
@@ -6040,9 +5942,8 @@ msgstr ""
 msgid "Galette maintains this value itself; it is shown for information only."
 msgstr ""
 
-#, fuzzy
 msgid "read-only"
-msgstr "Solo lectura"
+msgstr ""
 
 msgid ""
 "Held as a secret: its value is never displayed, nor changed from this page."
@@ -6051,13 +5952,11 @@ msgstr ""
 msgid "secret"
 msgstr "Secreto"
 
-#, fuzzy
 msgid "default"
-msgstr "Predeterminado"
+msgstr ""
 
-#, fuzzy
 msgid "modified"
-msgstr "Modificado"
+msgstr ""
 
 #, php-format
 msgid "Declared by the %s plugin, and only while it stays active."
@@ -6069,21 +5968,19 @@ msgstr "establecido"
 msgid "not set"
 msgstr "no establecido"
 
-#, fuzzy
 msgid "Enabled"
-msgstr "Habilitar"
+msgstr ""
 
 #, php-format
 msgid "Save '%s'"
 msgstr "Guardar '%s'"
 
-#, fuzzy
 msgid "Reset to default"
-msgstr "Restablecer todos los filtros a valores predeterminados"
+msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "Reset '%s' to its default"
-msgstr "Restablecer todos los filtros a valores predeterminados"
+msgstr ""
 
 msgid ""
 "These features are meant to be tested. Enable one to try it on this "
@@ -6093,17 +5990,14 @@ msgstr ""
 msgid "Description"
 msgstr "Descripción"
 
-#, fuzzy
 msgid "Requirements"
-msgstr "Requerido"
+msgstr ""
 
-#, fuzzy
 msgid "Disable"
-msgstr "Desactivado"
+msgstr ""
 
-#, fuzzy
 msgid "Enable"
-msgstr "Habilitar"
+msgstr ""
 
 msgid ""
 "Declared in behavior.inc.php or in the environment, which takes precedence."
@@ -6130,41 +6024,36 @@ msgstr ""
 msgid "Go to %s"
 msgstr ""
 
-#, fuzzy
 msgid "Galette cache"
-msgstr "Noticias de Galette"
+msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s file"
 msgid_plural "%1$s files"
-msgstr[0] "%1$s miembro"
-msgstr[1] "%1$s miembros"
+msgstr[0] ""
+msgstr[1] ""
 
-#, fuzzy
 msgid "Clear cache"
-msgstr "Tampón"
+msgstr ""
 
-#, fuzzy
 msgid "Previous versions"
-msgstr "Selección de la versión anterior"
+msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s directory"
 msgid_plural "%1$s directories"
-msgstr[0] "%1$s entrada"
-msgstr[1] "%1$s entradas"
+msgstr[0] ""
+msgstr[1] ""
 
-#, fuzzy
 msgid "Delete previous versions"
-msgstr "Selección de la versión anterior"
+msgstr ""
 
-#, fuzzy
 msgid "OPcache used"
-msgstr "apache_user"
+msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s of %2$s"
-msgstr "¿Cuánto cuesta %1$s más %2$s?"
+msgstr ""
 
 msgid "Reset OPcache"
 msgstr ""
@@ -6180,9 +6069,8 @@ msgstr ""
 msgid "To clear one cache only, as the web server user:"
 msgstr ""
 
-#, fuzzy
 msgid "Statuses"
-msgstr "Estado"
+msgstr ""
 
 msgid "Never changed: the value Galette ships with."
 msgstr ""
@@ -6211,9 +6099,8 @@ msgid ""
 "older version, or from a plugin that is no longer active."
 msgstr ""
 
-#, fuzzy
 msgid "plugin name"
-msgstr "Nombre de la compañía"
+msgstr ""
 
 msgid ""
 "Declared by that plugin rather than by Galette. Deactivate the plugin and "
@@ -6224,9 +6111,8 @@ msgstr ""
 msgid "Confirm your super admin password"
 msgstr ""
 
-#, fuzzy
 msgid "Confirm"
-msgstr "Confirmación:"
+msgstr ""
 
 msgid "Simple search"
 msgstr "Búsqueda simple"
@@ -6246,9 +6132,8 @@ msgstr "Condición de miembro"
 msgid "Account activity"
 msgstr "Actividad de cuenta"
 
-#, fuzzy
 msgid "Not in any group"
-msgstr "Grupo no administrado"
+msgstr ""
 
 msgid "With email:"
 msgstr "Con correo electrónico:"
@@ -6310,13 +6195,11 @@ msgstr "es"
 msgid "is not"
 msgstr "no es"
 
-#, fuzzy
 msgid "is empty"
-msgstr "¡El archivo está vacío!"
+msgstr ""
 
-#, fuzzy
 msgid "is not empty"
-msgstr "no es"
+msgstr ""
 
 msgid "before"
 msgstr "antes"
@@ -6362,17 +6245,14 @@ msgid ""
 "anyone are dropped on their own."
 msgstr ""
 
-#, fuzzy
 msgid "Authentication attempts currently refused"
-msgstr "La autenticación ha fallado"
+msgstr ""
 
-#, fuzzy
 msgid "What is counted"
-msgstr "Contenido de los correos electrónicos"
+msgstr ""
 
-#, fuzzy
 msgid "Account"
-msgstr "Cuenta:"
+msgstr ""
 
 msgid "Failures"
 msgstr ""
@@ -6395,13 +6275,11 @@ msgstr ""
 msgid "Password recovery requests from one address"
 msgstr ""
 
-#, fuzzy
 msgid "Self registrations from one address"
-msgstr "¿Activar suscripción propia?"
+msgstr ""
 
-#, fuzzy
 msgid "Security policy violation reports from one address"
-msgstr "¿Activar suscripción propia?"
+msgstr ""
 
 msgid "Lift"
 msgstr ""
@@ -6436,9 +6314,8 @@ msgstr "Por favor, corrige las advertencias anteriores para continuar."
 msgid "Warning"
 msgstr "Advertencia"
 
-#, fuzzy
 msgid "Dynamic field"
-msgstr "Campos dinámicos"
+msgstr ""
 
 msgid "Field name"
 msgstr "Nombre del campo"
@@ -6446,9 +6323,9 @@ msgstr "Nombre del campo"
 msgid "Available fields"
 msgstr "Campos disponibles"
 
-#, fuzzy, php-format
+#, php-format
 msgid "Keep field %1$s"
-msgstr "Editar campo %1$s"
+msgstr ""
 
 msgid ""
 "Deleting the last field is not possible. There must be at least one field in "
@@ -6831,9 +6708,8 @@ msgstr "Actividades"
 msgid "Show dashboard on login"
 msgstr "Mostrar panel de control al iniciar sesión"
 
-#, fuzzy
 msgid "An error occurred displaying news :("
-msgstr "Se ha producido un error al mostrar la vista previa :("
+msgstr ""
 
 msgid "Please confirm your email address:"
 msgstr "Confirme su dirección de correo electrónico:"
@@ -7063,16 +6939,15 @@ msgstr ""
 msgid "Lost your password?"
 msgstr "¿Olvidó la contraseña?"
 
-#, fuzzy
 msgid "Demonstration accounts"
-msgstr "Demostración"
+msgstr ""
 
 msgid "Log in with one of them to discover Galette."
 msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "Log in as %s"
-msgstr "Acceder como %1$s"
+msgstr ""
 
 msgid "Mailing information"
 msgstr "Información de correspondencia"
@@ -7138,9 +7013,8 @@ msgstr ""
 msgid "Sent"
 msgstr "Enviado"
 
-#, fuzzy
 msgid "Remaining"
-msgstr "Advertencia"
+msgstr ""
 
 #, php-format
 msgid "Sent in the last hour: %1$s of %2$s"
@@ -7154,18 +7028,16 @@ msgstr ""
 msgid "Sending is over, but %1$s recipient(s) could not be reached."
 msgstr ""
 
-#, fuzzy
 msgid "Sending has been successfully completed!"
-msgstr "¡La correspondencia se ha enviado con éxito!"
+msgstr ""
 
 msgid ""
 "Sending rate limit reached. Sending will resume later (reopen this page or "
 "drain the queue from a cron job)."
 msgstr ""
 
-#, fuzzy
 msgid "An error occurred while sending. You may retry."
-msgstr "Se ha producido un error al almacenar al miembro."
+msgstr ""
 
 msgid "Sender"
 msgstr "Emisor"
@@ -7203,17 +7075,17 @@ msgid "Display mailing '%1$s' details in preview window"
 msgstr ""
 "Mostrar detalles de correspondencia '%1$s' en la ventana de vista previa"
 
-#, fuzzy, php-format
+#, php-format
 msgid "Follow the sending of mailing '%1$s'"
-msgstr "Eliminar la correspondencia '%1$s'"
+msgstr ""
 
 #, php-format
 msgid "Use mailing '%1$s' as a template for a new one"
 msgstr "Utilizar la correspondencia '%1$s' como plantilla para uno nuevo"
 
-#, fuzzy, php-format
+#, php-format
 msgid "Edit mailing '%1$s'"
-msgstr "Eliminar la correspondencia '%1$s'"
+msgstr ""
 
 #, php-format
 msgid "Delete mailing '%1$s'"
@@ -7223,16 +7095,14 @@ msgid "No sent mailing has been stored in the database yet."
 msgstr ""
 "Todavía no se ha almacenado ninguna correspondencia en la base de datos."
 
-#, fuzzy
 msgid "Use as a template for a new mailing"
-msgstr "Utilizar la correspondencia '%1$s' como plantilla para uno nuevo"
+msgstr ""
 
 msgid "No sent"
 msgstr ""
 
-#, fuzzy
 msgid "Follow the sending"
-msgstr "De la selección:"
+msgstr ""
 
 msgid "Display members positions on maps"
 msgstr ""
@@ -7525,9 +7395,9 @@ msgstr ""
 msgid "Check its compatibility with your Galette version before upgrading."
 msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "New version: %1$s"
-msgstr "Eliminar transacción #%1$s"
+msgstr ""
 
 #, php-format
 msgid "Unable to check for new releases: no release found in %1$s repository."
@@ -8031,13 +7901,11 @@ msgstr ""
 msgid "Tests run on the settings displayed above, even those not saved yet."
 msgstr ""
 
-#, fuzzy
 msgid "Test connection"
-msgstr "Selección de versión"
+msgstr ""
 
-#, fuzzy
 msgid "Send a test email"
-msgstr "Enviar un correo electrónico"
+msgstr ""
 
 msgid "Vertical margins:"
 msgstr "Márgenes verticales:"
@@ -8141,9 +8009,8 @@ msgstr "Ancho de tarjeta de 70 a 95mm:"
 msgid "Card height from 40 to 55mm:"
 msgstr "Altura de tarjeta de 40 a 55mm:"
 
-#, fuzzy
 msgid "Configure dynamic fields"
-msgstr "Nuevo campo dinámico"
+msgstr ""
 
 msgid ""
 "Asks for a code from an application on the member's phone in addition to "
@@ -8152,9 +8019,8 @@ msgid ""
 "sent to enrolment at their next login."
 msgstr ""
 
-#, fuzzy
 msgid "Two-factor authentication:"
-msgstr "¿Quiere utilizar la autenticación SMTP?"
+msgstr ""
 
 msgid "Optional, each member decides"
 msgstr ""
@@ -8162,9 +8028,8 @@ msgstr ""
 msgid "Required for administrators and staff"
 msgstr ""
 
-#, fuzzy
 msgid "Required for everyone"
-msgstr "¡Campo obligatorio!"
+msgstr ""
 
 msgid "Password length:"
 msgstr "Longitud de la contraseña:"
@@ -8249,9 +8114,8 @@ msgstr "Introduce la dirección de correo electrónico"
 msgid "An error occurred sending test email :("
 msgstr "Se ha producido un error al enviar un correo electrónico de prueba :("
 
-#, fuzzy
 msgid "An error occurred testing mail server connection :("
-msgstr "Se ha producido un error al almacenar la configuración de los campos :("
+msgstr ""
 
 msgid "Manages:"
 msgstr "Gestiones:"
@@ -8500,9 +8364,8 @@ msgstr "Prioridad"
 msgid "New status"
 msgstr "Nuevo estado"
 
-#, fuzzy
 msgid "Copy system information"
-msgstr "Información del sistema"
+msgstr ""
 
 msgid "Transaction details"
 msgstr "Detalles de transacción"
@@ -8580,9 +8443,8 @@ msgstr ""
 msgid "Lost your device? Enter one of your recovery codes above instead."
 msgstr ""
 
-#, fuzzy
 msgid "Cancel and log off"
-msgstr "Cancelar correspondencia"
+msgstr ""
 
 msgid "Write these codes down now"
 msgstr ""
@@ -8624,9 +8486,8 @@ msgstr ""
 msgid "Confirm and enable"
 msgstr ""
 
-#, fuzzy
 msgid "Two-factor authentication is enabled"
-msgstr "La autenticación ha fallado"
+msgstr ""
 
 msgid ""
 "A code from your authentication application is asked for at every login."
@@ -8643,9 +8504,8 @@ msgid_plural "You have %1$s recovery codes left."
 msgstr[0] ""
 msgstr[1] ""
 
-#, fuzzy
 msgid "Current code:"
-msgstr "Modelo actual"
+msgstr ""
 
 msgid "Renew recovery codes"
 msgstr ""
@@ -8669,9 +8529,8 @@ msgid ""
 "your session."
 msgstr ""
 
-#, fuzzy
 msgid "Disable two-factor authentication"
-msgstr "¿Quiere utilizar la autenticación SMTP?"
+msgstr ""
 
 msgid "Two-factor authentication is not enabled"
 msgstr ""
@@ -8686,13 +8545,11 @@ msgid ""
 "useless on its own."
 msgstr ""
 
-#, fuzzy
 msgid "Send a test event"
-msgstr "Enviar un correo electrónico"
+msgstr ""
 
-#, fuzzy
 msgid "Edit webhook"
-msgstr "Editar miembro"
+msgstr ""
 
 msgid ""
 "This webhook is disabled: pending deliveries wait until it is enabled again. "
@@ -8716,20 +8573,19 @@ msgstr "Evento"
 msgid "Attempts"
 msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "Delivered on %1$s"
-msgstr "Modelo configurado en %1$s"
+msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "Next attempt on %1$s"
-msgstr "Página siguiente (%1$s)"
+msgstr ""
 
 msgid "Payload"
 msgstr ""
 
-#, fuzzy
 msgid "Send again"
-msgstr "Enviar un correo electrónico"
+msgstr ""
 
 msgid "URL"
 msgstr ""
@@ -8768,13 +8624,11 @@ msgstr ""
 msgid "Secret"
 msgstr "Clave secreta"
 
-#, fuzzy
 msgid "Copy the secret"
-msgstr "De la selección:"
+msgstr ""
 
-#, fuzzy
 msgid "Generate a new secret"
-msgstr "Generar etiquetas"
+msgstr ""
 
 msgid "The receiver will refuse requests until it is given the new secret."
 msgstr ""
@@ -8786,9 +8640,8 @@ msgid ""
 "for a while if the service does not answer."
 msgstr ""
 
-#, fuzzy
 msgid "Add a webhook"
-msgstr "Añadir miembro"
+msgstr ""
 
 #, php-format
 msgid "%1$s notification is overdue"
@@ -8815,24 +8668,23 @@ msgstr ""
 msgid "Webhooks with an access level higher than yours are not listed."
 msgstr ""
 
-#, fuzzy
 msgid "Last delivery"
-msgstr "¡Último día!"
+msgstr ""
 
 msgid "Data is sent unencrypted"
 msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s pending"
 msgid_plural "%1$s pending"
-msgstr[0] "%1$s entrada"
-msgstr[1] "%1$s entradas"
+msgstr[0] ""
+msgstr[1] ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "%1$s failed"
 msgid_plural "%1$s failed"
-msgstr[0] "%1$s entrada"
-msgstr[1] "%1$s entradas"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Public page content"
 msgstr "Contenido de página pública"

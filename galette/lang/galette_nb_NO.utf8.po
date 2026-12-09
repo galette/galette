@@ -189,10 +189,8 @@ msgstr ""
 msgid "Manage plugins"
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage members"
 msgid "Manage webhooks"
-msgstr "Håndter medlemmer"
+msgstr ""
 
 msgid "Manage roles and their permissions"
 msgstr ""
@@ -232,16 +230,13 @@ msgstr ""
 msgid "Two-factor authentication reset for %1$s"
 msgstr ""
 
-#, fuzzy
-#| msgid "List of contributions"
 msgid "Two-factor authentication resumed"
-msgstr "Liste over bidrag"
+msgstr ""
 
 #. TRANS: %1$s is a date and time
-#, fuzzy, php-format
-#| msgid "Edit contribution type"
+#, php-format
 msgid "Two-factor authentication suspended until %1$s"
-msgstr "Rediger bidragstype"
+msgstr ""
 
 msgid "Authentication throttled"
 msgstr ""
@@ -249,10 +244,8 @@ msgstr ""
 msgid "Too many failed attempts. Please try again later."
 msgstr ""
 
-#, fuzzy
-#| msgid "New password"
 msgid "Wrong password!"
-msgstr "Nytt passord"
+msgstr ""
 
 msgid "Administration tools"
 msgstr ""
@@ -289,19 +282,16 @@ msgstr ""
 msgid "An error occurred fixing dynamic dates :("
 msgstr ""
 
-#, fuzzy
-#| msgid "List of contributions"
 msgid "Advanced configuration"
-msgstr "Liste over bidrag"
+msgstr ""
 
 msgid "Please confirm your password again."
 msgstr ""
 
 #. TRANS: parameter is the preference name
-#, fuzzy, php-format
-#| msgid "Edit contribution type"
+#, php-format
 msgid "Preference '%1$s' has been stored."
-msgstr "Rediger bidragstype"
+msgstr ""
 
 #. TRANS: parameter is the preference name
 #, php-format
@@ -497,15 +487,11 @@ msgstr ""
 msgid "Y-m-d"
 msgstr "d.m.Y"
 
-#, fuzzy
-#| msgid "Membership"
 msgid "New membership fee"
-msgstr "Medlemskap"
+msgstr ""
 
-#, fuzzy
-#| msgid "List of contributions"
 msgid "New donation"
-msgstr "Liste over bidrag"
+msgstr ""
 
 msgid "No related contribution type available, please create a new one."
 msgstr ""
@@ -523,10 +509,8 @@ msgstr ""
 msgid "- Unknown payment type!"
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit contribution type"
 msgid "- Unknown contribution type!"
-msgstr "Rediger bidragstype"
+msgstr ""
 
 msgid "You do not have permission for requested URL."
 msgstr ""
@@ -555,28 +539,25 @@ msgid "Comments:"
 msgstr ""
 
 #. TRANS: %1$s is the number of selected contributions
-#, fuzzy, php-format
-#| msgid "List of contributions"
+#, php-format
 msgid "Mass change %1$s contributions"
-msgstr "Liste over bidrag"
+msgstr ""
 
 msgid "Mass changes has not been confirmed!"
 msgstr ""
 
 #. TRANS: %1$s is the number of selected contributions
-#, fuzzy, php-format
-#| msgid "List of contributions"
+#, php-format
 msgid "Review mass change %1$s contributions"
-msgstr "Liste over bidrag"
+msgstr ""
 
 msgid "Nothing to do!"
 msgstr ""
 
 #. TRANS: %1$s is the contribution id, %2$s the error message
-#, fuzzy, php-format
-#| msgid "Edit contribution type"
+#, php-format
 msgid "Contribution #%1$s: %2$s"
-msgstr "Rediger bidragstype"
+msgstr ""
 
 #, php-format
 msgid "%1$s contribution has been changed successfully!"
@@ -610,20 +591,14 @@ msgstr ""
 msgid "Contributions types"
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit contribution type"
 msgid "Contribution type"
-msgstr "Rediger bidragstype"
+msgstr ""
 
-#, fuzzy
-#| msgid "Edit contribution type"
 msgid "Missing required contribution type name!"
-msgstr "Rediger bidragstype"
+msgstr ""
 
-#, fuzzy
-#| msgid "Edit contribution type"
 msgid "Contribution type has not been added :("
-msgstr "Rediger bidragstype"
+msgstr ""
 
 #. TRANS: parameter is the contribution type identifier
 #, php-format
@@ -639,23 +614,18 @@ msgid "Contribution type #%1$s has been successfully updated!"
 msgstr ""
 
 #. TRANS: parameter is the contribution type label
-#, fuzzy, php-format
-#| msgid "Edit contribution type"
+#, php-format
 msgid "Remove contribution type '%1$s'"
-msgstr "Rediger bidragstype"
+msgstr ""
 
-#, fuzzy
-#| msgid "Edit payment type"
 msgid "New document"
-msgstr "Rediger betalingstype"
+msgstr ""
 
 msgid "The file does not exists or cannot be read :("
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit payment type"
 msgid "Edit document"
-msgstr "Rediger betalingstype"
+msgstr ""
 
 msgid "An error occurred adding document :("
 msgstr ""
@@ -703,10 +673,8 @@ msgstr ""
 msgid "Group name is missing!"
 msgstr "Gruppenavn mangler!"
 
-#, fuzzy
-#| msgid "Group name is missing!"
 msgid "Group name already exists!"
-msgstr "Gruppenavn mangler!"
+msgstr ""
 
 msgid "Group added"
 msgstr ""
@@ -715,20 +683,16 @@ msgstr ""
 msgid "New parent is %1$s"
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage members"
 msgid "Parent removed"
-msgstr "Håndter medlemmer"
+msgstr ""
 
 #, php-format
 msgid ""
 "The parent of the following groups has been successfully modified : %1$s"
 msgstr ""
 
-#, fuzzy
-#| msgid "Groups"
 msgid "Group"
-msgstr "Grupper"
+msgstr ""
 
 #, php-format
 msgid "Group `%1$s` cannot be set as parent!"
@@ -797,10 +761,8 @@ msgstr ""
 msgid "Sending mailing"
 msgstr ""
 
-#, fuzzy
-#| msgid "Membership"
 msgid "Back to members list"
-msgstr "Medlemskap"
+msgstr ""
 
 msgid "Mailings history"
 msgstr ""
@@ -817,10 +779,8 @@ msgstr ""
 msgid "Self registration throttled"
 msgstr ""
 
-#, fuzzy
-#| msgid "Member Profile"
 msgid "Profile"
-msgstr "Medlemsprofil"
+msgstr ""
 
 msgid "Gallery"
 msgstr ""
@@ -840,24 +800,18 @@ msgstr ""
 msgid "No member was selected, please check at least one name."
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit field"
 msgid "Edit profile"
-msgstr "Rediger felt"
+msgstr ""
 
-#, fuzzy
-#| msgid "Manage members"
 msgid "New member"
-msgstr "Håndter medlemmer"
+msgstr ""
 
 #, php-format
 msgid "Mass change %1$s members"
 msgstr ""
 
-#, fuzzy
-#| msgid "Groups"
 msgid "Add to group"
-msgstr "Grupper"
+msgstr ""
 
 msgid "Remove from group"
 msgstr ""
@@ -1049,10 +1003,8 @@ msgstr ""
 msgid "Saved search loaded"
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit contribution type"
 msgid "Contribution is fully scheduled!"
-msgstr "Rediger bidragstype"
+msgstr ""
 
 msgid "Add scheduled payment"
 msgstr ""
@@ -1063,15 +1015,11 @@ msgstr ""
 msgid "No scheduled payment was selected, please check at least one."
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit payment type"
 msgid "Edit scheduled payment"
-msgstr "Rediger betalingstype"
+msgstr ""
 
-#, fuzzy
-#| msgid "Edit contribution type"
 msgid "Scheduled payment has not been added!"
-msgstr "Rediger bidragstype"
+msgstr ""
 
 msgid "Scheduled payment has not been modified!"
 msgstr ""
@@ -1126,10 +1074,9 @@ msgstr ""
 msgid "Missing required title's short or long form!"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Edit contribution type"
+#, php-format
 msgid "Title '%1$s' has not been added!"
-msgstr "Rediger bidragstype"
+msgstr ""
 
 #, php-format
 msgid "Title '%1$s' has not been modified!"
@@ -1143,23 +1090,20 @@ msgstr ""
 msgid "Title '%1$s' has been successfully modified."
 msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "Remove title %1$s"
-msgstr "Fjern tittel %1$s"
+msgstr ""
 
 #. TRANS: parameter is the transaction identifier
-#, fuzzy, php-format
-#| msgid "List of contributions"
+#, php-format
 msgid "Unable to load transaction #%1$s!"
-msgstr "Liste over bidrag"
+msgstr ""
 
 msgid "Transaction"
 msgstr ""
 
-#, fuzzy
-#| msgid "List of contributions"
 msgid "New transaction"
-msgstr "Liste over bidrag"
+msgstr ""
 
 msgid "An error occurred while saving the transaction."
 msgstr ""
@@ -1186,10 +1130,9 @@ msgid "Your access level does not allow to create webhooks."
 msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Edit contribution type"
+#, php-format
 msgid "Edit webhook %1$s"
-msgstr "Rediger bidragstype"
+msgstr ""
 
 msgid "A new secret has been generated, update it on the receiver side."
 msgstr ""
@@ -1211,18 +1154,17 @@ msgid "Delivery succeeded, the receiver answered %1$d."
 msgstr ""
 
 #. TRANS: %1$s is the error message
-#, fuzzy, php-format
+#, php-format
 msgid "Delivery failed: %1$s"
-msgstr "Fjern tittel %1$s"
+msgstr ""
 
 msgid "This webhook does not use https: data will be sent unencrypted."
 msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Edit contribution type"
+#, php-format
 msgid "Webhook %1$s has been stored."
-msgstr "Rediger bidragstype"
+msgstr ""
 
 msgid "A webhook access level cannot be higher than yours."
 msgstr ""
@@ -1238,10 +1180,9 @@ msgid "This webhook does not exist."
 msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Remove %1$s"
+#, php-format
 msgid "Remove webhook %1$s"
-msgstr "Fjern %1$s"
+msgstr ""
 
 msgid "Removal has not been confirmed!"
 msgstr ""
@@ -1314,10 +1255,8 @@ msgstr ""
 msgid "%1$s (occurrence %2$s)"
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage members"
 msgid "Managed groups"
-msgstr "Håndter medlemmer"
+msgstr ""
 
 msgid "CSV import model"
 msgstr ""
@@ -1592,10 +1531,8 @@ msgid ""
 "again."
 msgstr ""
 
-#, fuzzy
-#| msgid "List of contributions"
 msgid "Enable two-factor authentication"
-msgstr "Liste over bidrag"
+msgstr ""
 
 msgid "That code does not match. Check your application clock, then try again."
 msgstr ""
@@ -1887,10 +1824,8 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit payment type"
 msgid "Default data"
-msgstr "Rediger betalingstype"
+msgstr ""
 
 msgid "No such module."
 msgstr ""
@@ -2032,10 +1967,8 @@ msgstr ""
 msgid "- Value for '%1$s' must be a positive number!"
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit contribution type"
 msgid "- Unknown two-factor authentication mode!"
-msgstr "Rediger bidragstype"
+msgstr ""
 
 #. TRANS: first parameter is the setting name, second the lowest value it takes
 #, php-format
@@ -2077,10 +2010,8 @@ msgstr ""
 msgid "- '%1$s' cannot allow %2$s: a web server could run such files."
 msgstr ""
 
-#, fuzzy
-#| msgid "Membership"
 msgid "Member id:"
-msgstr "Medlemskap"
+msgstr ""
 
 msgid "Status:"
 msgstr ""
@@ -2441,10 +2372,8 @@ msgstr ""
 msgid "Late of %1$s days (since %2$s)"
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage members"
 msgid "No longer member"
-msgstr "Håndter medlemmer"
+msgstr ""
 
 msgid "You have to select a group you own!"
 msgstr ""
@@ -2623,10 +2552,8 @@ msgstr ""
 msgid "Cannot delete this label: it's still used"
 msgstr ""
 
-#, fuzzy
-#| msgid "Payment type"
 msgid "Document type"
-msgstr "Betalingstype"
+msgstr ""
 
 msgid "No file was uploaded"
 msgstr ""
@@ -2680,10 +2607,8 @@ msgstr ""
 msgid "HelloAsso"
 msgstr ""
 
-#, fuzzy
-#| msgid "Payment type"
 msgid "Payment schedule"
-msgstr "Betalingstype"
+msgstr ""
 
 #. TRANS: first parameter is a field name, second its maximum length
 #, php-format
@@ -2750,15 +2675,11 @@ msgstr ""
 msgid "Name cannot be empty!"
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit contribution type"
 msgid "Contribution is required"
-msgstr "Rediger bidragstype"
+msgstr ""
 
-#, fuzzy
-#| msgid "List of contributions"
 msgid "Unable to load contribution"
-msgstr "Liste over bidrag"
+msgstr ""
 
 msgid "Amount must be a positive number"
 msgstr ""
@@ -2769,10 +2690,8 @@ msgstr ""
 msgid "Payment type for contribution must be set to scheduled"
 msgstr ""
 
-#, fuzzy
-#| msgid "Payment types management"
 msgid "Payment type is required"
-msgstr "Håndtering av betalingstyper"
+msgstr ""
 
 msgid "Cannot schedule a scheduled payment!"
 msgstr ""
@@ -2780,18 +2699,14 @@ msgstr ""
 msgid "Scheduled date is required"
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit payment type"
 msgid "Unable to load payment type"
-msgstr "Rediger betalingstype"
+msgstr ""
 
 msgid "Scheduled payment ID"
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit contribution type"
 msgid "Contribution ID"
-msgstr "Rediger bidragstype"
+msgstr ""
 
 msgid "Scheduled date:"
 msgstr ""
@@ -3036,15 +2951,13 @@ msgstr ""
 msgid "Label for dynamic field \"%s\""
 msgstr "Etikett for dynamisk felt \"%s\""
 
-#, fuzzy, php-format
-#| msgid "Input for dynamic field \"%s\""
+#, php-format
 msgid "Form entry for dynamic field \"%s\""
-msgstr "Inndata for dynamisk felt \"%s\""
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Label for dynamic field \"%s\""
+#, php-format
 msgid "Value for dynamic field \"%s\""
-msgstr "Etikett for dynamisk felt \"%s\""
+msgstr ""
 
 msgid "Your organisation name"
 msgstr ""
@@ -3191,16 +3104,14 @@ msgid "status #%1$s no longer exists"
 msgstr ""
 
 #. TRANS: %1$s is the contribution type identifier
-#, fuzzy, php-format
-#| msgid "Edit contribution type"
+#, php-format
 msgid "contribution type #%1$s no longer exists"
-msgstr "Rediger bidragstype"
+msgstr ""
 
 #. TRANS: %1$s is the payment type identifier
-#, fuzzy, php-format
-#| msgid "Payment types management"
+#, php-format
 msgid "payment type #%1$s no longer exists"
-msgstr "Håndtering av betalingstyper"
+msgstr ""
 
 #. TRANS: %1$s is the dynamic field identifier
 #, php-format
@@ -3221,20 +3132,14 @@ msgstr ""
 msgid "Due date"
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit contribution type"
 msgid "Contribution creation date"
-msgstr "Rediger bidragstype"
+msgstr ""
 
-#, fuzzy
-#| msgid "Edit contribution type"
 msgid "Contribution begin date"
-msgstr "Rediger bidragstype"
+msgstr ""
 
-#, fuzzy
-#| msgid "Edit contribution type"
 msgid "Contribution end date"
-msgstr "Rediger bidragstype"
+msgstr ""
 
 #. TRANS: %1$s is the field label, %2$s the date
 #, php-format
@@ -3255,10 +3160,8 @@ msgstr ""
 msgid "Infos"
 msgstr ""
 
-#, fuzzy
-#| msgid "Membership"
 msgid "Member ID"
-msgstr "Medlemskap"
+msgstr ""
 
 msgid "All members"
 msgstr ""
@@ -3632,10 +3535,8 @@ msgstr ""
 msgid "Modify my login and password"
 msgstr ""
 
-#, fuzzy
-#| msgid "End date of membership:"
 msgid "Add a child member"
-msgstr "Sluttdato for medlemskap:"
+msgstr ""
 
 msgid "Add new child member in database"
 msgstr ""
@@ -3682,10 +3583,8 @@ msgstr ""
 msgid "Add new transaction in database"
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage members"
 msgid "Management"
-msgstr "Håndter medlemmer"
+msgstr ""
 
 msgid ""
 "Add documents to share related to your association (status, rules of "
@@ -3786,10 +3685,8 @@ msgstr ""
 msgid "Mass change"
 msgstr ""
 
-#, fuzzy
-#| msgid "List of contributions"
 msgid "Mass add contributions"
-msgstr "Liste over bidrag"
+msgstr ""
 
 msgid "Delete"
 msgstr ""
@@ -3806,10 +3703,8 @@ msgstr ""
 msgid "Export as CSV"
 msgstr ""
 
-#, fuzzy
-#| msgid "Galette error"
 msgid "Galette news"
-msgstr "Galette-feil"
+msgstr ""
 
 msgid "Association news"
 msgstr ""
@@ -3907,10 +3802,9 @@ msgstr ""
 msgid "%1$s orphaned rows (unknown %2$s) have been removed from %3$s."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Edit contribution type"
+#, php-format
 msgid "Foreign key on %1$s.%2$s has been added."
-msgstr "Rediger bidragstype"
+msgstr ""
 
 #, php-format
 msgid "Unable to add foreign key on %1$s.%2$s: %3$s"
@@ -3953,10 +3847,8 @@ msgstr ""
 msgid "Lowercase and uppercase letters"
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage members"
 msgid "Numbers"
-msgstr "Håndter medlemmer"
+msgstr ""
 
 msgid "Special characters"
 msgstr ""
@@ -3991,10 +3883,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. TRANS: %1$s is a reference date (today, start of month, ...), %2$s a duration (30 days, ...)
-#, fuzzy, php-format
-#| msgid "Remove %1$s %2$s"
+#, php-format
 msgid "%1$s plus %2$s"
-msgstr "Fjern tittel %1$s %2$s"
+msgstr ""
 
 #. TRANS: %1$s is a reference date (today, start of month, ...), %2$s a duration (30 days, ...)
 #, php-format
@@ -4004,10 +3895,8 @@ msgstr ""
 msgid "today"
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit contribution type"
 msgid "start of the month"
-msgstr "Rediger bidragstype"
+msgstr ""
 
 msgid "end of the month"
 msgstr ""
@@ -4018,15 +3907,11 @@ msgstr ""
 msgid "end of the year"
 msgstr ""
 
-#, fuzzy
-#| msgid "End date of membership:"
 msgid "start of the membership period"
-msgstr "Sluttdato for medlemskap:"
+msgstr ""
 
-#, fuzzy
-#| msgid "End date of membership:"
 msgid "end of the membership period"
-msgstr "Sluttdato for medlemskap:"
+msgstr ""
 
 msgid "days"
 msgstr ""
@@ -4040,30 +3925,20 @@ msgstr ""
 msgid "years"
 msgstr ""
 
-#, fuzzy
-#| msgid "Membership"
 msgid "Member created"
-msgstr "Medlemskap"
+msgstr ""
 
-#, fuzzy
-#| msgid "Membership"
 msgid "Member updated"
-msgstr "Medlemskap"
+msgstr ""
 
-#, fuzzy
-#| msgid "Membership"
 msgid "Member deleted"
-msgstr "Medlemskap"
+msgstr ""
 
-#, fuzzy
-#| msgid "Edit contribution type"
 msgid "Contribution created"
-msgstr "Rediger bidragstype"
+msgstr ""
 
-#, fuzzy
-#| msgid "Edit contribution type"
 msgid "Contribution deleted"
-msgstr "Rediger bidragstype"
+msgstr ""
 
 msgid "Transaction created"
 msgstr ""
@@ -4729,9 +4604,9 @@ msgstr ""
 msgid "Delete the file and remove this occurrence of %1$s"
 msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "Remove this occurrence of %1$s"
-msgstr "Fjern tittel %1$s"
+msgstr ""
 
 msgid "Select an option"
 msgstr ""
@@ -4795,11 +4670,9 @@ msgctxt "member groups"
 msgid "changed"
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage members"
 msgctxt "member groups"
 msgid "will be removed"
-msgstr "Håndter medlemmer"
+msgstr ""
 
 msgid "Group you do not manage"
 msgstr ""
@@ -4812,10 +4685,9 @@ msgstr ""
 msgid "Manager of group %1$s"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove %1$s"
+#, php-format
 msgid "Remove from group %1$s"
-msgstr "Fjern %1$s"
+msgstr ""
 
 #, php-format
 msgid "Cancel removal from group %1$s"
@@ -4855,10 +4727,8 @@ msgstr ""
 msgid "Load previous members..."
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage members"
 msgid "Load following members..."
-msgstr "Håndter medlemmer"
+msgstr ""
 
 msgid "Search for name or ID and pick member"
 msgstr ""
@@ -4899,10 +4769,8 @@ msgstr ""
 msgid "Left"
 msgstr ""
 
-#, fuzzy
-#| msgid "Height:"
 msgid "Right"
-msgstr "Høyde:"
+msgstr ""
 
 msgid "Role"
 msgstr ""
@@ -4926,10 +4794,8 @@ msgstr ""
 msgid "Computed from member's information"
 msgstr ""
 
-#, fuzzy
-#| msgid "Groups"
 msgid "All groups"
-msgstr "Grupper"
+msgstr ""
 
 msgctxt "member roles"
 msgid "will be removed"
@@ -5081,10 +4947,9 @@ msgstr ""
 msgid "%1$s is manager of the group"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove %1$s"
+#, php-format
 msgid "Remove %1$s from the group"
-msgstr "Fjern %1$s"
+msgstr ""
 
 #, php-format
 msgid "Keep %1$s in the group"
@@ -5123,10 +4988,8 @@ msgstr ""
 msgid "August"
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage members"
 msgid "September"
-msgstr "Håndter medlemmer"
+msgstr ""
 
 msgid "October"
 msgstr ""
@@ -5283,16 +5146,13 @@ msgctxt "mailing recipients"
 msgid "added"
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage members"
 msgctxt "mailing recipients"
 msgid "will be removed"
-msgstr "Håndter medlemmer"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove %1$s"
+#, php-format
 msgid "Remove %1$s from recipients"
-msgstr "Fjern %1$s"
+msgstr ""
 
 #, php-format
 msgid "Keep %1$s in recipients"
@@ -5504,10 +5364,8 @@ msgstr ""
 msgid "Menu"
 msgstr ""
 
-#, fuzzy
-#| msgid "Language:"
 msgid "Public pages menu"
-msgstr "Språk:"
+msgstr ""
 
 msgctxt "self registration"
 msgid "Register"
@@ -5639,9 +5497,9 @@ msgstr ""
 msgid "Warning: Don't forget to backup your current database."
 msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "You current %1$s version is..."
-msgstr "Din nåværende %1$s versjon er…"
+msgstr ""
 
 msgid "(Errors on DROP and RENAME operations can be ignored)"
 msgstr ""
@@ -5700,10 +5558,8 @@ msgstr ""
 msgid "Update your information"
 msgstr ""
 
-#, fuzzy
-#| msgid "Language:"
 msgid "Language menu"
-msgstr "Språk:"
+msgstr ""
 
 msgid "Back to top"
 msgstr ""
@@ -5744,10 +5600,8 @@ msgstr ""
 msgid "Leave empty to keep the current one"
 msgstr ""
 
-#, fuzzy
-#| msgid "New password"
 msgid "Current password:"
-msgstr "Nytt passord"
+msgstr ""
 
 msgid ""
 "Make sure you've done a backup of the database before using any of the "
@@ -5837,9 +5691,8 @@ msgstr ""
 msgid "default"
 msgstr ""
 
-#, fuzzy
 msgid "modified"
-msgstr "modification"
+msgstr ""
 
 #, php-format
 msgid "Declared by the %s plugin, and only while it stays active."
@@ -5873,10 +5726,8 @@ msgstr ""
 msgid "Description"
 msgstr ""
 
-#, fuzzy
-#| msgid "Required membership:"
 msgid "Requirements"
-msgstr "Påkrevd medlemskap:"
+msgstr ""
 
 msgid "Disable"
 msgstr ""
@@ -5909,10 +5760,8 @@ msgstr ""
 msgid "Go to %s"
 msgstr ""
 
-#, fuzzy
-#| msgid "Galette error"
 msgid "Galette cache"
-msgstr "Galette-feil"
+msgstr ""
 
 #, php-format
 msgid "%1$s file"
@@ -5923,10 +5772,8 @@ msgstr[1] ""
 msgid "Clear cache"
 msgstr ""
 
-#, fuzzy
-#| msgid "Permissions:"
 msgid "Previous versions"
-msgstr "Tilganger:"
+msgstr ""
 
 #, php-format
 msgid "%1$s directory"
@@ -5940,10 +5787,9 @@ msgstr ""
 msgid "OPcache used"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove %1$s %2$s"
+#, php-format
 msgid "%1$s of %2$s"
-msgstr "Fjern tittel %1$s %2$s"
+msgstr ""
 
 msgid "Reset OPcache"
 msgstr ""
@@ -6192,10 +6038,8 @@ msgstr ""
 msgid "Contributions over time"
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit contribution type"
 msgid "Total contributions for the month"
-msgstr "Rediger bidragstype"
+msgstr ""
 
 msgid "Some warnings has been thrown:"
 msgstr ""
@@ -6206,10 +6050,8 @@ msgstr ""
 msgid "Warning"
 msgstr ""
 
-#, fuzzy
-#| msgid "Dynamic fields"
 msgid "Dynamic field"
-msgstr "Dynamiske felter"
+msgstr ""
 
 msgid "Field name"
 msgstr ""
@@ -6217,9 +6059,9 @@ msgstr ""
 msgid "Available fields"
 msgstr ""
 
-#, fuzzy, php-format
+#, php-format
 msgid "Keep field %1$s"
-msgstr "Fjern tittel %1$s"
+msgstr ""
 
 msgid ""
 "Deleting the last field is not possible. There must be at least one field in "
@@ -6269,10 +6111,8 @@ msgstr ""
 msgid "Choice list (one entry per line)."
 msgstr ""
 
-#, fuzzy
-#| msgid "System information"
 msgid "Information:"
-msgstr "Systeminfo"
+msgstr ""
 
 msgid "Extra information displayed along with dynamic field."
 msgstr ""
@@ -6454,10 +6294,8 @@ msgstr ""
 msgid "An error occurred displaying scheduled payments :("
 msgstr ""
 
-#, fuzzy
-#| msgid "Membership"
 msgid "Membership extension"
-msgstr "Medlemskap"
+msgstr ""
 
 msgid "No contribution selected"
 msgstr ""
@@ -6494,10 +6332,8 @@ msgstr ""
 msgid "Reset all filters to defaults"
 msgstr ""
 
-#, fuzzy
-#| msgid "List of contributions"
 msgid "Show all your contributions"
-msgstr "Liste over bidrag"
+msgstr ""
 
 msgid "Show all members contributions"
 msgstr ""
@@ -6519,10 +6355,8 @@ msgstr ""
 msgid "Amount is not fully dispatched"
 msgstr ""
 
-#, fuzzy
-#| msgid "List of contributions"
 msgid "Is part of a transaction"
-msgstr "Liste over bidrag"
+msgstr ""
 
 #, php-format
 msgid "Show only '%1$s' contributions"
@@ -6556,10 +6390,8 @@ msgstr ""
 msgid "Deletion"
 msgstr ""
 
-#, fuzzy
-#| msgid "User status/interactions"
 msgid "Statuses and interactions"
-msgstr "Brukerstatus/interaksjoner"
+msgstr ""
 
 msgid "Filter on corresponding member"
 msgstr ""
@@ -6939,19 +6771,17 @@ msgstr ""
 msgid "Display mailing '%1$s' details in preview window"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Edit contribution type"
+#, php-format
 msgid "Follow the sending of mailing '%1$s'"
-msgstr "Rediger bidragstype"
+msgstr ""
 
 #, php-format
 msgid "Use mailing '%1$s' as a template for a new one"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Edit contribution type"
+#, php-format
 msgid "Edit mailing '%1$s'"
-msgstr "Rediger bidragstype"
+msgstr ""
 
 #, php-format
 msgid "Delete mailing '%1$s'"
@@ -7048,10 +6878,8 @@ msgstr ""
 msgid "Attach member"
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage members"
 msgid "Parent member"
-msgstr "Håndter medlemmer"
+msgstr ""
 
 msgid "Parent of:"
 msgstr ""
@@ -7191,10 +7019,8 @@ msgstr ""
 msgid "Is a sponsor"
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage members"
 msgid "No member"
-msgstr "Håndter medlemmer"
+msgstr ""
 
 msgid "Search title"
 msgstr ""
@@ -7323,10 +7149,8 @@ msgstr ""
 msgid "Database version missing"
 msgstr ""
 
-#, fuzzy
-#| msgid "Not registered"
 msgid "Not installed"
-msgstr "Ikke registrert"
+msgstr ""
 
 msgid "Need update"
 msgstr ""
@@ -7358,10 +7182,8 @@ msgstr ""
 msgid "Parameters"
 msgstr ""
 
-#, fuzzy
-#| msgid "Height:"
 msgid "Rights"
-msgstr "Høyde:"
+msgstr ""
 
 msgid "E-Mail"
 msgstr ""
@@ -7452,10 +7274,8 @@ msgstr "Ikke registrert"
 msgid "Default language:"
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit payment type"
 msgid "Default payment type:"
-msgstr "Rediger betalingstype"
+msgstr ""
 
 msgid "Default account filter:"
 msgstr ""
@@ -7520,15 +7340,11 @@ msgid ""
 "ones."
 msgstr ""
 
-#, fuzzy
-#| msgid "Membership"
 msgid "Members list"
-msgstr "Medlemskap"
+msgstr ""
 
-#, fuzzy
-#| msgid "Member Profile"
 msgid "Members gallery"
-msgstr "Medlemsprofil"
+msgstr ""
 
 msgid "Staff list"
 msgstr ""
@@ -7648,10 +7464,8 @@ msgid ""
 "affected by a change."
 msgstr ""
 
-#, fuzzy
-#| msgid "End date of membership:"
 msgid "Send email to members?"
-msgstr "Sluttdato for medlemskap:"
+msgstr ""
 
 msgid ""
 "Sends an email each time a member card or a contribution has been added or "
@@ -7827,10 +7641,8 @@ msgstr ""
 msgid "Card height from 40 to 55mm:"
 msgstr ""
 
-#, fuzzy
-#| msgid "Dynamic fields"
 msgid "Configure dynamic fields"
-msgstr "Dynamiske felter"
+msgstr ""
 
 msgid ""
 "Asks for a code from an application on the member's phone in addition to "
@@ -7927,10 +7739,8 @@ msgstr ""
 msgid "An error occurred testing mail server connection :("
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage members"
 msgid "Manages:"
-msgstr "Håndter medlemmer"
+msgstr ""
 
 #, php-format
 msgid "\"%1$s\" group managers"
@@ -8095,15 +7905,11 @@ msgstr ""
 msgid "Scheduled payment"
 msgstr ""
 
-#, fuzzy
-#| msgid "List of contributions"
 msgid "View contribution"
-msgstr "Liste over bidrag"
+msgstr ""
 
-#, fuzzy
-#| msgid "Edit contribution type"
 msgid "Related contribution information"
-msgstr "Rediger bidragstype"
+msgstr ""
 
 msgid "No entry selected"
 msgstr ""
@@ -8116,28 +7922,20 @@ msgstr ""
 msgid "Scheduled date"
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit payment type"
 msgid "Show payments by"
-msgstr "Rediger betalingstype"
+msgstr ""
 
-#, fuzzy
-#| msgid "Edit payment type"
 msgid "Paid scheduled payments:"
-msgstr "Rediger betalingstype"
+msgstr ""
 
 msgid "Not paid"
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit payment type"
 msgid "Show all your scheduled payments"
-msgstr "Rediger betalingstype"
+msgstr ""
 
-#, fuzzy
-#| msgid "Edit payment type"
 msgid "Show all members scheduled payments"
-msgstr "Rediger betalingstype"
+msgstr ""
 
 #, php-format
 msgid "%1$s scheduled payment"
@@ -8153,15 +7951,13 @@ msgstr ""
 msgid "Edit membership fee %1$s"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Edit contribution type"
+#, php-format
 msgid "Edit donation %1$s"
-msgstr "Rediger bidragstype"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Edit payment type"
+#, php-format
 msgid "Show only '%1$s' scheduled payments"
-msgstr "Rediger betalingstype"
+msgstr ""
 
 msgid "Not paid and due"
 msgstr ""
@@ -8185,10 +7981,8 @@ msgstr ""
 msgid "New status"
 msgstr ""
 
-#, fuzzy
-#| msgid "System information"
 msgid "Copy system information"
-msgstr "Systeminfo"
+msgstr ""
 
 msgid "Transaction details"
 msgstr ""
@@ -8225,10 +8019,8 @@ msgstr ""
 msgid "Show transactions since"
 msgstr ""
 
-#, fuzzy
-#| msgid "List of contributions"
 msgid "Show all your transactions"
-msgstr "Liste over bidrag"
+msgstr ""
 
 msgid "Show all members transactions"
 msgstr ""
@@ -8239,10 +8031,9 @@ msgid_plural "%1$s transactions"
 msgstr[0] ""
 msgstr[1] ""
 
-#, fuzzy, php-format
-#| msgid "List of contributions"
+#, php-format
 msgid "Show only '%1$s' transactions"
-msgstr "Liste over bidrag"
+msgstr ""
 
 #, php-format
 msgid "Remove transaction #%1$s"
@@ -8257,10 +8048,8 @@ msgstr ""
 msgid "Uncomplete dispatched transaction"
 msgstr ""
 
-#, fuzzy
-#| msgid "List of contributions"
 msgid "View corresponding contributions"
-msgstr "Liste over bidrag"
+msgstr ""
 
 msgid "Enter the code shown by your authentication application."
 msgstr ""

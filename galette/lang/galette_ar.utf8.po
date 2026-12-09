@@ -45,10 +45,8 @@ msgstr "الفِرَق"
 msgid "Mailings"
 msgstr "الرسائل"
 
-#, fuzzy
-#| msgid "Documentation"
 msgid "Documents"
-msgstr "الدليل"
+msgstr ""
 
 msgid "Configuration"
 msgstr "ضبط الإعدادات"
@@ -203,10 +201,8 @@ msgstr ""
 msgid "Manage plugins"
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage members"
 msgid "Manage webhooks"
-msgstr "إدارة الأعضاء"
+msgstr ""
 
 msgid "Manage roles and their permissions"
 msgstr ""
@@ -254,16 +250,13 @@ msgstr ""
 msgid "Two-factor authentication reset for %1$s"
 msgstr ""
 
-#, fuzzy
-#| msgid "Unable to load contribution #%id!"
 msgid "Two-factor authentication resumed"
-msgstr "تعذر تحميل المساهمة #%id!"
+msgstr ""
 
 #. TRANS: %1$s is a date and time
-#, fuzzy, php-format
-#| msgid "New contribution type"
+#, php-format
 msgid "Two-factor authentication suspended until %1$s"
-msgstr "نوع مساهمة جديد"
+msgstr ""
 
 msgid "Authentication throttled"
 msgstr ""
@@ -271,10 +264,8 @@ msgstr ""
 msgid "Too many failed attempts. Please try again later."
 msgstr ""
 
-#, fuzzy
-#| msgid "New password"
 msgid "Wrong password!"
-msgstr "كلمة السر الجديدة"
+msgstr ""
 
 msgid "Administration tools"
 msgstr "الأدوات الإدارية"
@@ -305,29 +296,22 @@ msgstr ""
 msgid "An error occurred filling empty logins and passwords :("
 msgstr ""
 
-#, fuzzy
-#| msgid "Member account has been modified."
 msgid "Dynamic dates has been fixed."
-msgstr "تم تعديل حساب العضو."
+msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred editing dynamic field :("
 msgid "An error occurred fixing dynamic dates :("
-msgstr "وقع هناك خطأ أثناء تعديل الحقل الديناميكي :("
+msgstr ""
 
-#, fuzzy
-#| msgid "Fields configuration"
 msgid "Advanced configuration"
-msgstr "ضبط الحقول"
+msgstr ""
 
 msgid "Please confirm your password again."
 msgstr ""
 
 #. TRANS: parameter is the preference name
-#, fuzzy, php-format
-#| msgid "Payment type '%s' has not been modified!"
+#, php-format
 msgid "Preference '%1$s' has been stored."
-msgstr "وسيلة الدفع '%s' لم تعدل بعد!"
+msgstr ""
 
 #. TRANS: parameter is the preference name
 #, php-format
@@ -363,10 +347,8 @@ msgstr[3] ""
 msgstr[4] ""
 msgstr[5] ""
 
-#, fuzzy
-#| msgid "Search has been saved."
 msgid "OPcache has been reset."
-msgstr "تم حفظ البحث."
+msgstr ""
 
 msgid "OPcache could not be reset."
 msgstr ""
@@ -374,10 +356,8 @@ msgstr ""
 msgid "Unknown cache."
 msgstr ""
 
-#, fuzzy
-#| msgid "Search has been saved."
 msgid "Cache has been cleared."
-msgstr "تم حفظ البحث."
+msgstr ""
 
 msgid "Previous versions caches have been deleted."
 msgstr ""
@@ -455,10 +435,8 @@ msgstr ""
 msgid "Too many requests. Please try again later."
 msgstr ""
 
-#, fuzzy
-#| msgid "Password recovery"
 msgid "Password recovery throttled"
-msgstr "استعادة كلمة السر"
+msgstr ""
 
 #, php-format
 msgid "Email sent to '%s' for password recovery."
@@ -522,10 +500,8 @@ msgstr ""
 msgid "All authentication counters have been lifted."
 msgstr ""
 
-#, fuzzy
-#| msgid "Member account has been modified."
 msgid "The counter has been lifted."
-msgstr "تم تعديل حساب العضو."
+msgstr ""
 
 msgid "Authentication counters lifted"
 msgstr ""
@@ -543,25 +519,18 @@ msgstr "تبرع"
 msgid "Y-m-d"
 msgstr ""
 
-#, fuzzy
-#| msgid "Membership fee"
 msgid "New membership fee"
-msgstr "مستحقات العضوية"
+msgstr ""
 
-#, fuzzy
-#| msgid "Donation"
 msgid "New donation"
-msgstr "تبرع"
+msgstr ""
 
-#, fuzzy
-#| msgid "No contribution was selected, please check at least one."
 msgid "No related contribution type available, please create a new one."
-msgstr "لم يتم تحديد أي مساهمة ، يرجى تحديد واحدة على الأقل."
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Mass add contribution on %count members"
+#, php-format
 msgid "Mass add contribution on %1$s members"
-msgstr "إضافة مساهمة بالجملة لـ %count أعضاء"
+msgstr ""
 
 msgid "List of contributions"
 msgstr "قائمة المتبرّعين"
@@ -572,10 +541,8 @@ msgstr "قائمة المعاملات"
 msgid "- Unknown payment type!"
 msgstr "- نوع الدفع غير معروف!"
 
-#, fuzzy
-#| msgid "New contribution type"
 msgid "- Unknown contribution type!"
-msgstr "نوع مساهمة جديد"
+msgstr ""
 
 msgid "You do not have permission for requested URL."
 msgstr "ليس لديك الاذن لعنوان URLالمطلوب"
@@ -604,39 +571,35 @@ msgid "Comments:"
 msgstr "تعليقات:"
 
 #. TRANS: %1$s is the number of selected contributions
-#, fuzzy, php-format
-#| msgid "My contributions"
+#, php-format
 msgid "Mass change %1$s contributions"
-msgstr "اشتراكاتي"
+msgstr ""
 
 msgid "Mass changes has not been confirmed!"
 msgstr "لم يتم تأكيد التغييرات الجماعية!"
 
 #. TRANS: %1$s is the number of selected contributions
-#, fuzzy, php-format
-#| msgid "Review mass change %count members"
+#, php-format
 msgid "Review mass change %1$s contributions"
-msgstr "مراجعة التغيرات %count الاعضاء"
+msgstr ""
 
 msgid "Nothing to do!"
 msgstr "لاشي لتفعلة!"
 
 #. TRANS: %1$s is the contribution id, %2$s the error message
-#, fuzzy, php-format
-#| msgid "Contributions"
+#, php-format
 msgid "Contribution #%1$s: %2$s"
-msgstr "الإشتراكات"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "%count members has been changed successfully!"
+#, php-format
 msgid "%1$s contribution has been changed successfully!"
 msgid_plural "%1$s contributions have been changed successfully!"
-msgstr[0] "%count من الاعضاء قد تم تغييرهم بنجاح!"
-msgstr[1] "%count من الاعضاء قد تم تغييرهم بنجاح!"
-msgstr[2] "%count من الاعضاء قد تم تغييرهم بنجاح!"
-msgstr[3] "%count من الاعضاء قد تم تغييرهم بنجاح!"
-msgstr[4] "%count من الاعضاء قد تم تغييرهم بنجاح!"
-msgstr[5] "%count من الاعضاء قد تم تغييرهم بنجاح!"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
 
 msgid "Something went wrong during mass edition!"
 msgstr ""
@@ -667,66 +630,47 @@ msgstr "نوع المساهمات"
 msgid "Contribution type"
 msgstr "نوع المساهمة"
 
-#, fuzzy
-#| msgid "Missing required payment type's name!"
 msgid "Missing required contribution type name!"
-msgstr "مفقود يتطلب اسم نوع الدفع!"
+msgstr ""
 
-#, fuzzy
-#| msgid "%type has not been added :("
 msgid "Contribution type has not been added :("
-msgstr "%type لم تتم إضافة :("
+msgstr ""
 
 #. TRANS: parameter is the contribution type identifier
-#, fuzzy, php-format
-#| msgid "%type #%id has not been updated"
+#, php-format
 msgid "Contribution type #%1$s has not been updated"
-msgstr "%type #%1$s لم يتم تحديثه"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contribution has been successfully stored"
 msgid "Contribution type has been successfully added!"
-msgstr "تم تخزين المساهمة بنجاح"
+msgstr ""
 
 #. TRANS: parameter is the contribution type identifier
-#, fuzzy, php-format
-#| msgid "%type #%id has been successfully updated!"
+#, php-format
 msgid "Contribution type #%1$s has been successfully updated!"
-msgstr "%type #%1$s تم تحديثة بنجاح!"
+msgstr ""
 
 #. TRANS: parameter is the contribution type label
-#, fuzzy, php-format
-#| msgid "Remove %type '%label'"
+#, php-format
 msgid "Remove contribution type '%1$s'"
-msgstr "حذف %type '%1$s'"
+msgstr ""
 
-#, fuzzy
-#| msgid "Add a donation"
 msgid "New document"
-msgstr "إضافة تبرع"
+msgstr ""
 
 msgid "The file does not exists or cannot be read :("
 msgstr "الملف غير موجود او لايمكن قرائته"
 
-#, fuzzy
-#| msgid "Edit payment type"
 msgid "Edit document"
-msgstr "تعديل نوع الدفع"
+msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred adding dynamic field :("
 msgid "An error occurred adding document :("
-msgstr "حدث خطأ اثناء اضافة الحقل"
+msgstr ""
 
-#, fuzzy
-#| msgid "Dynamic field has been successfully stored!"
 msgid "Document has been successfully stored!"
-msgstr "تم تخزين الحقل بنجاح !"
+msgstr ""
 
-#, fuzzy
-#| msgid "Delete image"
 msgid "Delete document"
-msgstr "حذف الصورة"
+msgstr ""
 
 msgid "Add field"
 msgstr "إضافة حقل"
@@ -765,43 +709,34 @@ msgstr "حدث خطأ أثناء نقل الحقل :("
 msgid "Group name is missing!"
 msgstr "اسم المجموعة مفقود!"
 
-#, fuzzy
-#| msgid "Group name is missing!"
 msgid "Group name already exists!"
-msgstr "اسم المجموعة مفقود!"
+msgstr ""
 
 msgid "Group added"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove payment type %1$s"
+#, php-format
 msgid "New parent is %1$s"
-msgstr "إزالة نوع الدفع %1$s"
+msgstr ""
 
-#, fuzzy
-#| msgid "Benefactor member"
 msgid "Parent removed"
-msgstr "عضو مُحسِن"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Payment type '%s' has been successfully modified."
+#, php-format
 msgid ""
 "The parent of the following groups has been successfully modified : %1$s"
-msgstr "تم تعديل وسيلة الدفع \"%s\" بنجاح."
+msgstr ""
 
-#, fuzzy
-#| msgid "Groups"
 msgid "Group"
-msgstr "الفِرَق"
+msgstr ""
 
 #, php-format
 msgid "Group `%1$s` cannot be set as parent!"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Group `%groupname` has been successfully saved."
+#, php-format
 msgid "Group `%1$s` has been successfully saved."
-msgstr "تم حفظ مجموعة 'اسم المجموعة٪' بنجاح"
+msgstr ""
 
 msgid "An error occurred while saving the group."
 msgstr "حدث خطأ أثناء تخزين الفريق."
@@ -857,30 +792,20 @@ msgstr "تم ازالة البريد #%1$s"
 msgid "Mailing preview"
 msgstr "معاينة البريد"
 
-#, fuzzy
-#| msgid "Test email settings"
 msgid "No mailing in progress."
-msgstr "اختبار إعدادات البريد الإلكتروني"
+msgstr ""
 
-#, fuzzy
-#| msgid "Manage mailings"
 msgid "Sending mailing"
-msgstr "إدارة البريد الإلكتروني"
+msgstr ""
 
-#, fuzzy
-#| msgid "Go back to members list"
 msgid "Back to members list"
-msgstr "العودة إلى قائمة الأعضاء"
+msgstr ""
 
-#, fuzzy
-#| msgid "Mailings"
 msgid "Mailings history"
-msgstr "الرسائل"
+msgstr ""
 
-#, fuzzy
-#| msgid "Reminders"
 msgid "Sending reminders"
-msgstr "المفكرات"
+msgstr ""
 
 msgid "Reminders"
 msgstr "المفكرات"
@@ -888,15 +813,11 @@ msgstr "المفكرات"
 msgid "Registration"
 msgstr "الاشتراك"
 
-#, fuzzy
-#| msgid "Subscription"
 msgid "Self registration throttled"
-msgstr "الاشتراك"
+msgstr ""
 
-#, fuzzy
-#| msgid "Member Profile"
 msgid "Profile"
-msgstr "ملف العضو"
+msgstr ""
 
 msgid "Gallery"
 msgstr "منظار الترومبين"
@@ -904,10 +825,8 @@ msgstr "منظار الترومبين"
 msgid "Staff"
 msgstr ""
 
-#, fuzzy
-#| msgid "Staff member"
 msgid "Staff gallery"
-msgstr "عضو في المكتب"
+msgstr ""
 
 msgid "List of members"
 msgstr "قائمة الأعضاء"
@@ -918,35 +837,25 @@ msgstr "البحث المتقدم"
 msgid "No member was selected, please check at least one name."
 msgstr "لم يتم اختيار أي عضو ، يرجى تحديد اسم واحد على الأقل."
 
-#, fuzzy
-#| msgid "Edit field"
 msgid "Edit profile"
-msgstr "حقل التحرير"
+msgstr ""
 
-#, fuzzy
-#| msgid "Non-member"
 msgid "New member"
-msgstr "غير عضو"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Mass change %count members"
+#, php-format
 msgid "Mass change %1$s members"
-msgstr "تغيير جماعي لـ %count من الأعضاء"
+msgstr ""
 
-#, fuzzy
-#| msgid "Add a new group"
 msgid "Add to group"
-msgstr "إضافة فريق جديد"
+msgstr ""
 
-#, fuzzy
-#| msgid "Remove group %1$s"
 msgid "Remove from group"
-msgstr "حذف الفريق %1$s"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Review mass change %count members"
+#, php-format
 msgid "Review mass change %1$s members"
-msgstr "مراجعة التغيرات %count الاعضاء"
+msgstr ""
 
 msgid "An error occurred while saving the member."
 msgstr "حدث خطأ أثناء تسجيل العضو."
@@ -954,16 +863,15 @@ msgstr "حدث خطأ أثناء تسجيل العضو."
 msgid "An error occurred adding member to its groups."
 msgstr "حدث خطأ أثناء إضافة عضو إلى مجموعاته."
 
-#, fuzzy, php-format
-#| msgid "%count members has been changed successfully!"
+#, php-format
 msgid "%1$s member has been changed successfully!"
 msgid_plural "%1$s members has been changed successfully!"
-msgstr[0] "%count من الاعضاء قد تم تغييرهم بنجاح!"
-msgstr[1] "%count من الاعضاء قد تم تغييرهم بنجاح!"
-msgstr[2] "%count من الاعضاء قد تم تغييرهم بنجاح!"
-msgstr[3] "%count من الاعضاء قد تم تغييرهم بنجاح!"
-msgstr[4] "%count من الاعضاء قد تم تغييرهم بنجاح!"
-msgstr[5] "%count من الاعضاء قد تم تغييرهم بنجاح!"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
 
 msgid "Login required"
 msgstr ""
@@ -998,10 +906,9 @@ msgstr "فشل الحذف"
 msgid "Remove member %1$s"
 msgstr "إزالة العضو %1$s"
 
-#, fuzzy, php-format
-#| msgid "You are about to remove %count members."
+#, php-format
 msgid "You are about to remove %1$s members."
-msgstr "سوف تحذف %c من الاعضاء."
+msgstr ""
 
 #. TRANS: parameter is the member identifier
 #, php-format
@@ -1017,25 +924,21 @@ msgstr "نوع السّداد"
 msgid "Missing required payment type's name!"
 msgstr "مفقود يتطلب اسم نوع الدفع!"
 
-#, fuzzy, php-format
-#| msgid "Payment type '%s' has not been added!"
+#, php-format
 msgid "Payment type '%1$s' has not been added!"
-msgstr "لم يتم إضافة وسيلة الدفع \"%s\"!"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Payment type '%s' has not been modified!"
+#, php-format
 msgid "Payment type '%1$s' has not been modified!"
-msgstr "وسيلة الدفع '%s' لم تعدل بعد!"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Payment type '%s' has been successfully added."
+#, php-format
 msgid "Payment type '%1$s' has been successfully added."
-msgstr "تمت إضافة وسيلة الدفع \"%s\" بنجاح."
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Payment type '%s' has been successfully modified."
+#, php-format
 msgid "Payment type '%1$s' has been successfully modified."
-msgstr "تم تعديل وسيلة الدفع \"%s\" بنجاح."
+msgstr ""
 
 #, php-format
 msgid "Remove payment type %1$s"
@@ -1115,15 +1018,11 @@ msgstr "تم حفظ البحث."
 msgid "Saved searches"
 msgstr "عمليات البحث المحفوظة"
 
-#, fuzzy
-#| msgid "Saved searches"
 msgid "Saved search does not exist."
-msgstr "عمليات البحث المحفوظة"
+msgstr ""
 
-#, fuzzy
-#| msgid "Delete saved search"
 msgid "Edit saved search"
-msgstr "حذف البحث المحفوظ"
+msgstr ""
 
 msgid "Remove saved search"
 msgstr "إزالة البحث المحفوظ"
@@ -1145,48 +1044,32 @@ msgstr ""
 msgid "Saved search loaded"
 msgstr "تم تحميل البحث المحفوظ"
 
-#, fuzzy
-#| msgid "Contribution has been successfully stored"
 msgid "Contribution is fully scheduled!"
-msgstr "تم تخزين المساهمة بنجاح"
+msgstr ""
 
-#, fuzzy
-#| msgid "Add a donation"
 msgid "Add scheduled payment"
-msgstr "إضافة تبرع"
+msgstr ""
 
 msgid "List of scheduled payments"
 msgstr ""
 
-#, fuzzy
-#| msgid "No member was selected, please check at least one name."
 msgid "No scheduled payment was selected, please check at least one."
-msgstr "لم يتم اختيار أي عضو ، يرجى تحديد اسم واحد على الأقل."
+msgstr ""
 
-#, fuzzy
-#| msgid "Edit '%s' payment type"
 msgid "Edit scheduled payment"
-msgstr "تعديل نوع السداد '%s'"
+msgstr ""
 
-#, fuzzy
-#| msgid "Payment type '%s' has not been added!"
 msgid "Scheduled payment has not been added!"
-msgstr "لم يتم إضافة وسيلة الدفع \"%s\"!"
+msgstr ""
 
-#, fuzzy
-#| msgid "Payment type '%s' has not been modified!"
 msgid "Scheduled payment has not been modified!"
-msgstr "وسيلة الدفع '%s' لم تعدل بعد!"
+msgstr ""
 
-#, fuzzy
-#| msgid "New member has been successfully added."
 msgid "Scheduled payment has been successfully added."
-msgstr "تمت إضافة عضو جديد بنجاح."
+msgstr ""
 
-#, fuzzy
-#| msgid "Payment type '%s' has been successfully modified."
 msgid "Scheduled payment has been successfully modified."
-msgstr "تم تعديل وسيلة الدفع \"%s\" بنجاح."
+msgstr ""
 
 msgid "Remove scheduled payment"
 msgid_plural "Remove scheduled payments"
@@ -1203,38 +1086,29 @@ msgstr "حالات المستخدمين"
 msgid "Edit status"
 msgstr "تعديل الصفة"
 
-#, fuzzy
-#| msgid "Missing required payment type's name!"
 msgid "Missing required status name!"
-msgstr "مفقود يتطلب اسم نوع الدفع!"
+msgstr ""
 
-#, fuzzy
-#| msgid "%type has not been added :("
 msgid "Status has not been added :("
-msgstr "%type لم تتم إضافة :("
+msgstr ""
 
 #. TRANS: parameter is the status identifier
-#, fuzzy, php-format
-#| msgid "%type #%id has not been updated"
+#, php-format
 msgid "Status #%1$s has not been updated"
-msgstr "%type #%1$s لم يتم تحديثه"
+msgstr ""
 
-#, fuzzy
-#| msgid "%type has been successfully added!"
 msgid "Status has been successfully added!"
-msgstr "%type تمت اضافته بنجاح!"
+msgstr ""
 
 #. TRANS: parameter is the status identifier
-#, fuzzy, php-format
-#| msgid "%type #%id has been successfully updated!"
+#, php-format
 msgid "Status #%1$s has been successfully updated!"
-msgstr "%type #%1$s تم تحديثة بنجاح!"
+msgstr ""
 
 #. TRANS: parameter is the status label
-#, fuzzy, php-format
-#| msgid "Remove %type '%label'"
+#, php-format
 msgid "Remove status '%1$s'"
-msgstr "حذف %type '%1$s'"
+msgstr ""
 
 msgid "Titles"
 msgstr ""
@@ -1245,43 +1119,36 @@ msgstr "تعديل العنوان"
 msgid "Missing required title's short or long form!"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Title '%s' has not been added!"
+#, php-format
 msgid "Title '%1$s' has not been added!"
-msgstr "لم يتم اضافة العنوان '%s'!"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Title '%s' has not been modified!"
+#, php-format
 msgid "Title '%1$s' has not been modified!"
-msgstr "لم يتم تعديل العنوان '%s'!"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Title '%s' has been successfully added."
+#, php-format
 msgid "Title '%1$s' has been successfully added."
-msgstr "لقد تم اضافة العنوان '%s'."
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Title '%s' has been successfully modified."
+#, php-format
 msgid "Title '%1$s' has been successfully modified."
-msgstr "تم تعديل العنوان '%s' بنجاح."
+msgstr ""
 
 #, php-format
 msgid "Remove title %1$s"
 msgstr "إزالة العنوان %1$s"
 
 #. TRANS: parameter is the transaction identifier
-#, fuzzy, php-format
-#| msgid "Unable to load contribution #%id!"
+#, php-format
 msgid "Unable to load transaction #%1$s!"
-msgstr "تعذر تحميل المساهمة #%1$s!"
+msgstr ""
 
 msgid "Transaction"
 msgstr "عملية التحويل"
 
-#, fuzzy
-#| msgid "transaction"
 msgid "New transaction"
-msgstr "معاملة"
+msgstr ""
 
 msgid "An error occurred while saving the transaction."
 msgstr "حدث خطأ أثناء حفظ عملية التحويل."
@@ -1308,18 +1175,15 @@ msgid "Your access level does not allow to create webhooks."
 msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Add a donation"
+#, php-format
 msgid "Edit webhook %1$s"
-msgstr "إضافة تبرع"
+msgstr ""
 
 msgid "A new secret has been generated, update it on the receiver side."
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred adding dynamic field :("
 msgid "An error occurred generating a new secret."
-msgstr "حدث خطأ اثناء اضافة الحقل"
+msgstr ""
 
 #. TRANS: %1$s is the webhook name
 #, php-format
@@ -1335,19 +1199,17 @@ msgid "Delivery succeeded, the receiver answered %1$d."
 msgstr ""
 
 #. TRANS: %1$s is the error message
-#, fuzzy, php-format
-#| msgid "Remove group %1$s"
+#, php-format
 msgid "Delivery failed: %1$s"
-msgstr "حذف الفريق %1$s"
+msgstr ""
 
 msgid "This webhook does not use https: data will be sent unencrypted."
 msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Payment type '%s' has not been modified!"
+#, php-format
 msgid "Webhook %1$s has been stored."
-msgstr "وسيلة الدفع '%s' لم تعدل بعد!"
+msgstr ""
 
 msgid "A webhook access level cannot be higher than yours."
 msgstr ""
@@ -1356,21 +1218,16 @@ msgid ""
 "URL must target a public address: local and private networks are not allowed."
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred trying to delete :("
 msgid "An error occurred storing the webhook :("
-msgstr "حدث خطأ أثناء محاولة الحذف :("
+msgstr ""
 
-#, fuzzy
-#| msgid "Saved searches"
 msgid "This webhook does not exist."
-msgstr "عمليات البحث المحفوظة"
+msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Remove member %1$s"
+#, php-format
 msgid "Remove webhook %1$s"
-msgstr "إزالة العضو %1$s"
+msgstr ""
 
 msgid "Removal has not been confirmed!"
 msgstr ""
@@ -1443,10 +1300,8 @@ msgstr ""
 msgid "%1$s (occurrence %2$s)"
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage user's groups"
 msgid "Managed groups"
-msgstr "إدارة فِرق المستخدِمين"
+msgstr ""
 
 msgid "CSV import model"
 msgstr ""
@@ -1460,10 +1315,8 @@ msgstr ""
 msgid "Import model has not been stored :("
 msgstr ""
 
-#, fuzzy
-#| msgid "transaction"
 msgid "Labels translation"
-msgstr "معاملة"
+msgstr ""
 
 #, php-format
 msgid "Translate '%s'"
@@ -1521,10 +1374,8 @@ msgstr "معلوماتي"
 msgid "Passwords mismatch"
 msgstr "الكلمات السرية غير متطابِقة"
 
-#, fuzzy
-#| msgid "Your account has been created!"
 msgid "Your credentials have been saved."
-msgstr "تم انشاء حسابك!"
+msgstr ""
 
 msgid ""
 "You asked Galette to send a test email, but email has been disabled in the "
@@ -1551,15 +1402,11 @@ msgstr ""
 msgid "Invalid email adress!"
 msgstr ""
 
-#, fuzzy
-#| msgid "Test email settings"
 msgid "Those emailing settings work."
-msgstr "اختبار إعدادات البريد الإلكتروني"
+msgstr ""
 
-#, fuzzy
-#| msgid "Test email settings"
 msgid "Those emailing settings do not work."
-msgstr "اختبار إعدادات البريد الإلكتروني"
+msgstr ""
 
 msgid "Charts"
 msgstr "الرسوم البيانية"
@@ -1585,10 +1432,8 @@ msgstr "حدث خطأ أثناء حفظ إعدادات القائمة :("
 msgid "No reminder to send for now."
 msgstr ""
 
-#, fuzzy
-#| msgid "Trying to load mailing while email is disabled in preferences."
 msgid "Emailing has been disabled in the preferences."
-msgstr "حاول اعادة تحميل البريد عندما لا يعمل البريد بكفائة"
+msgstr ""
 
 msgid "Reminder has not been sent:"
 msgstr ""
@@ -1709,15 +1554,13 @@ msgstr ""
 msgid "Emails content"
 msgstr "محتوى رسائل البريد الإلكتروني"
 
-#, fuzzy, php-format
-#| msgid "Title '%s' has not been modified!"
+#, php-format
 msgid "Email: '%1$s' has not been modified!"
-msgstr "لم يتم تعديل العنوان '%s'!"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Title '%s' has been successfully modified."
+#, php-format
 msgid "Email: '%1$s' has been successfully modified."
-msgstr "تم تعديل العنوان '%s' بنجاح."
+msgstr ""
 
 msgid "Two-factor authentication"
 msgstr ""
@@ -1733,10 +1576,8 @@ msgid ""
 "again."
 msgstr ""
 
-#, fuzzy
-#| msgid "Unable to load contribution #%id!"
 msgid "Enable two-factor authentication"
-msgstr "تعذر تحميل المساهمة #%id!"
+msgstr ""
 
 msgid "That code does not match. Check your application clock, then try again."
 msgstr ""
@@ -1778,10 +1619,8 @@ msgstr ""
 msgid "Two-factor authentication is not enabled."
 msgstr ""
 
-#, fuzzy
-#| msgid "Records per page:"
 msgid "Recovery codes"
-msgstr "التسجيلات لكل صفحة:"
+msgstr ""
 
 #. TRANS: parameter is the logged in user name
 #, php-format
@@ -1862,10 +1701,9 @@ msgstr ""
 msgid "Unable to reach the SMTP server."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "The file does not exists or cannot be read :("
+#, php-format
 msgid "'%s' does not exist, or cannot be run."
-msgstr "الملف غير موجود او لايمكن قرائته"
+msgstr ""
 
 msgid "The PHP mail() function is not available on this server."
 msgstr ""
@@ -1970,10 +1808,8 @@ msgstr ""
 msgid "Unable to run %1$s update script :("
 msgstr ""
 
-#, fuzzy
-#| msgid "No contribution selected"
 msgid "No configuration file found!"
-msgstr "–"
+msgstr ""
 
 msgid "Existing configuration file is incomplete or unreadable!"
 msgstr ""
@@ -2010,19 +1846,17 @@ msgstr ""
 msgid "First page"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Previous page (%i)"
+#, php-format
 msgid "Previous page (%1$s)"
-msgstr "الصفحة السابقة (٪ ط)"
+msgstr ""
 
 #, php-format
 msgid "Current page (%1$s)"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Pages:"
+#, php-format
 msgid "Page %1$s"
-msgstr "الصفحات:"
+msgstr ""
 
 #, php-format
 msgid "Next page (%1$s)"
@@ -2035,10 +1869,8 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-#, fuzzy
-#| msgid "Default language:"
 msgid "Default data"
-msgstr "اللغة الافتراضية:"
+msgstr ""
 
 msgid "No such module."
 msgstr ""
@@ -2056,10 +1888,9 @@ msgid "File not found!"
 msgstr ""
 
 #. TRANS: parameter is the preference name
-#, fuzzy, php-format
-#| msgid "from preferences"
+#, php-format
 msgid "Unknown preference '%1$s'!"
-msgstr "من الأفضليات"
+msgstr ""
 
 #. TRANS: parameter is the preference name
 #, php-format
@@ -2092,10 +1923,9 @@ msgid "Dark mode CSS file has been reset."
 msgstr ""
 
 #. TRANS: first parameter is name, second is status
-#, fuzzy, php-format
-#| msgid "Association %s"
+#, php-format
 msgid "%1$s association's %2$s"
-msgstr "الجمعية %s"
+msgstr ""
 
 msgid "You have to select a staff member to retrieve its address"
 msgstr ""
@@ -2184,10 +2014,8 @@ msgstr ""
 msgid "- Value for '%1$s' must be a positive number!"
 msgstr ""
 
-#, fuzzy
-#| msgid "New contribution type"
 msgid "- Unknown two-factor authentication mode!"
-msgstr "نوع مساهمة جديد"
+msgstr ""
 
 #. TRANS: first parameter is the setting name, second the lowest value it takes
 #, php-format
@@ -2200,10 +2028,9 @@ msgid "- Value for '%1$s' must be %2$s seconds or more!"
 msgstr ""
 
 #. TRANS: parameter is the setting name
-#, fuzzy, php-format
-#| msgid "from preferences"
+#, php-format
 msgid "- Unknown visibility for '%1$s'!"
-msgstr "من الأفضليات"
+msgstr ""
 
 #. TRANS: first parameter is the setting name, second an example web address; 'self' and 'none' must not be translated
 #, php-format
@@ -2266,10 +2093,8 @@ msgstr "الرمز البريدي:"
 msgid "City:"
 msgstr "المدينة:"
 
-#, fuzzy
-#| msgid "Version:"
 msgid "Region:"
-msgstr "الإصدار:"
+msgstr ""
 
 msgid "Country:"
 msgstr "البلد:"
@@ -2712,10 +2537,8 @@ msgstr "تاريخ بداية العضوية:"
 msgid "End date of membership:"
 msgstr "تاريخ نهاية العضوية:"
 
-#, fuzzy
-#| msgid "Transaction"
 msgid "Transaction ID"
-msgstr "عملية التحويل"
+msgstr ""
 
 msgid "Membership extension:"
 msgstr ""
@@ -2776,10 +2599,8 @@ msgstr ""
 msgid "Cannot delete this label: it's still used"
 msgstr ""
 
-#, fuzzy
-#| msgid "Payment type"
 msgid "Document type"
-msgstr "نوع السّداد"
+msgstr ""
 
 msgid "No file was uploaded"
 msgstr ""
@@ -2833,10 +2654,8 @@ msgstr ""
 msgid "HelloAsso"
 msgstr ""
 
-#, fuzzy
-#| msgid "Payment type"
 msgid "Payment schedule"
-msgstr "نوع السّداد"
+msgstr ""
 
 #. TRANS: first parameter is a field name, second its maximum length
 #, php-format
@@ -2903,15 +2722,11 @@ msgstr ""
 msgid "Name cannot be empty!"
 msgstr ""
 
-#, fuzzy
-#| msgid "Contributions"
 msgid "Contribution is required"
-msgstr "الإشتراكات"
+msgstr ""
 
-#, fuzzy
-#| msgid "Unable to load contribution #%id!"
 msgid "Unable to load contribution"
-msgstr "تعذر تحميل المساهمة #%id!"
+msgstr ""
 
 msgid "Amount must be a positive number"
 msgstr ""
@@ -2922,10 +2737,8 @@ msgstr ""
 msgid "Payment type for contribution must be set to scheduled"
 msgstr ""
 
-#, fuzzy
-#| msgid "Payment types"
 msgid "Payment type is required"
-msgstr "أنواع السداد"
+msgstr ""
 
 msgid "Cannot schedule a scheduled payment!"
 msgstr ""
@@ -2933,25 +2746,17 @@ msgstr ""
 msgid "Scheduled date is required"
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage payment types"
 msgid "Unable to load payment type"
-msgstr "إدارة أنواع السداد"
+msgstr ""
 
-#, fuzzy
-#| msgid "Add payment type"
 msgid "Scheduled payment ID"
-msgstr "إضافة نوع سداد"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contributions"
 msgid "Contribution ID"
-msgstr "الإشتراكات"
+msgstr ""
 
-#, fuzzy
-#| msgid "Release date"
 msgid "Scheduled date:"
-msgstr "تاريخ النشر"
+msgstr ""
 
 msgid "Paid"
 msgstr ""
@@ -3045,10 +2850,8 @@ msgstr ""
 msgid "URL must be a valid http or https address, without credentials."
 msgstr ""
 
-#, fuzzy
-#| msgid "Select a date"
 msgid "Select at least one event."
-msgstr "اختر التاريخ"
+msgstr ""
 
 msgid "Invalid access level."
 msgstr ""
@@ -3215,15 +3018,11 @@ msgstr "عنوان جمعيتكم"
 msgid "with break lines"
 msgstr ""
 
-#, fuzzy
-#| msgid "Your organisation name"
 msgid "Your organisation phone number"
-msgstr "اسم جمعيتكم"
+msgstr ""
 
-#, fuzzy
-#| msgid "Your organisation address"
 msgid "Your organisation email address"
-msgstr "عنوان جمعيتكم"
+msgstr ""
 
 msgid "Your organisation website"
 msgstr "موقع ويب جمعيتكم"
@@ -3231,10 +3030,8 @@ msgstr "موقع ويب جمعيتكم"
 msgid "Your organisation logo"
 msgstr "شعار جمعيتكم"
 
-#, fuzzy
-#| msgid "Your organisation logo"
 msgid "Your organisation logo (print specific)"
-msgstr "شعار جمعيتكم"
+msgstr ""
 
 #. TRANS: see https://www.php.net/manual/datetime.format.php
 msgid "Current date (Y-m-d)"
@@ -3300,10 +3097,8 @@ msgstr ""
 msgid "Member's groups (as list)"
 msgstr ""
 
-#, fuzzy
-#| msgid "State of dues"
 msgid "Member state of dues"
-msgstr "حالة المُستحقات"
+msgstr ""
 
 msgid "Membership remaining days"
 msgstr ""
@@ -3356,16 +3151,14 @@ msgid "status #%1$s no longer exists"
 msgstr ""
 
 #. TRANS: %1$s is the contribution type identifier
-#, fuzzy, php-format
-#| msgid "%type #%id has not been updated"
+#, php-format
 msgid "contribution type #%1$s no longer exists"
-msgstr "%type #%1$s لم يتم تحديثه"
+msgstr ""
 
 #. TRANS: %1$s is the payment type identifier
-#, fuzzy, php-format
-#| msgid "Payment type '%s' has not been added!"
+#, php-format
 msgid "payment type #%1$s no longer exists"
-msgstr "لم يتم إضافة وسيلة الدفع \"%s\"!"
+msgstr ""
 
 #. TRANS: %1$s is the dynamic field identifier
 #, php-format
@@ -3386,20 +3179,14 @@ msgstr "تاريخ التعديل"
 msgid "Due date"
 msgstr ""
 
-#, fuzzy
-#| msgid "Contribution information"
 msgid "Contribution creation date"
-msgstr "معلومات عن المساهمة"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contribution type"
 msgid "Contribution begin date"
-msgstr "نوع المساهمة"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contribution type"
 msgid "Contribution end date"
-msgstr "نوع المساهمة"
+msgstr ""
 
 #. TRANS: %1$s is the field label, %2$s the date
 #, php-format
@@ -3420,10 +3207,8 @@ msgstr ""
 msgid "Infos"
 msgstr ""
 
-#, fuzzy
-#| msgid "Members"
 msgid "Member ID"
-msgstr "الأعضاء"
+msgstr ""
 
 msgid "All members"
 msgstr "كافة الأعضاء"
@@ -3540,16 +3325,14 @@ msgid ""
 msgstr ""
 
 #. TRANS: first parameter is row, second member name
-#, fuzzy, php-format
-#| msgid "An error occurred."
+#, php-format
 msgid "An error occurred storing member at row %1$s (%2$s):"
-msgstr "وقع هناك خطأ."
+msgstr ""
 
 #. TRANS: first parameter is row, second member name
-#, fuzzy, php-format
-#| msgid "An error occurred."
+#, php-format
 msgid "An error occurred attaching member at row %1$s (%2$s) to its groups"
-msgstr "وقع هناك خطأ."
+msgstr ""
 
 msgid "An error occurred while importing members"
 msgstr ""
@@ -3594,10 +3377,8 @@ msgstr ""
 msgid "Unknown upload error"
 msgstr ""
 
-#, fuzzy
-#| msgid "Members list"
 msgid "filtered_memberslist"
-msgstr "قائمة الأعضاء"
+msgstr ""
 
 #, php-format
 msgid "Association %s"
@@ -3795,18 +3576,14 @@ msgstr ""
 msgid "My scheduled payments"
 msgstr ""
 
-#, fuzzy
-#| msgid "View and filter all my contributions"
 msgid "View and filter all my scheduled payments"
-msgstr "عرض وتصفية جميع المساهمات بلدي"
+msgstr ""
 
 msgid "Modify my login and password"
 msgstr ""
 
-#, fuzzy
-#| msgid "Add a member"
 msgid "Add a child member"
-msgstr "إضافة عضو"
+msgstr ""
 
 msgid "Add new child member in database"
 msgstr ""
@@ -3814,10 +3591,8 @@ msgstr ""
 msgid "Manage my two-factor authentication"
 msgstr ""
 
-#, fuzzy
-#| msgid "Account:"
 msgid "My Account"
-msgstr "الحساب:"
+msgstr ""
 
 msgid "Perform advanced search into members list"
 msgstr ""
@@ -3834,10 +3609,8 @@ msgstr "استمارة انخراط فارغة"
 msgid "Download empty adhesion form"
 msgstr "تنزيل استمارة انخراط فارغة"
 
-#, fuzzy
-#| msgid "View and filter all my contributions"
 msgid "View and filter scheduled payments"
-msgstr "عرض وتصفية جميع المساهمات بلدي"
+msgstr ""
 
 msgid "Add a membership fee"
 msgstr "إضافة مستحقات العضوية"
@@ -3911,10 +3684,8 @@ msgstr "إدارة نماذج PDF"
 msgid "Manage emails texts and subjects"
 msgstr ""
 
-#, fuzzy
-#| msgid "Translate labels"
 msgid "Manage translatable labels"
-msgstr "ترجمة الملصقات"
+msgstr ""
 
 msgid "Various administrative tools"
 msgstr "مختلف الأدوات الإدارية"
@@ -3961,10 +3732,8 @@ msgstr ""
 msgid "Mass change"
 msgstr ""
 
-#, fuzzy
-#| msgid "My contributions"
 msgid "Mass add contributions"
-msgstr "اشتراكاتي"
+msgstr ""
 
 msgid "Delete"
 msgstr "حذف"
@@ -3981,23 +3750,17 @@ msgstr "توليد بطاقات العضوية"
 msgid "Export as CSV"
 msgstr ""
 
-#, fuzzy
-#| msgid "Galette admin"
 msgid "Galette news"
-msgstr "مدير Galette"
+msgstr ""
 
-#, fuzzy
-#| msgid "Association %s"
 msgid "Association news"
-msgstr "الجمعية %s"
+msgstr ""
 
 msgid "Directories"
 msgstr ""
 
-#, fuzzy
-#| msgid "Gallery"
 msgid "Galleries"
-msgstr "منظار الترومبين"
+msgstr ""
 
 msgid "See where members live"
 msgstr ""
@@ -4019,10 +3782,8 @@ msgstr ""
 msgid "Contributions deleted (%1$s)"
 msgstr ""
 
-#, fuzzy
-#| msgid "Association %s"
 msgid "Association status"
-msgstr "الجمعية %s"
+msgstr ""
 
 msgid "Rules of procedure"
 msgstr ""
@@ -4065,10 +3826,9 @@ msgid "Picture %1$s has an unknown format (%2$s), it has not been restored."
 msgstr ""
 
 #. TRANS: %1$s is the picture file path
-#, fuzzy, php-format
-#| msgid "Unable to load contribution #%1$s!"
+#, php-format
 msgid "Unable to write picture %1$s."
-msgstr "تعذر تحميل المساهمة #%1$s!"
+msgstr ""
 
 #. TRANS: %1$d is a number of files, %2$s a directory
 #, php-format
@@ -4093,10 +3853,9 @@ msgstr ""
 msgid "%1$s orphaned rows (unknown %2$s) have been removed from %3$s."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Title '%s' has not been added!"
+#, php-format
 msgid "Foreign key on %1$s.%2$s has been added."
-msgstr "لم يتم اضافة العنوان '%s'!"
+msgstr ""
 
 #, php-format
 msgid "Unable to add foreign key on %1$s.%2$s: %3$s"
@@ -4139,15 +3898,11 @@ msgstr ""
 msgid "Lowercase and uppercase letters"
 msgstr ""
 
-#, fuzzy
-#| msgid "Members"
 msgid "Numbers"
-msgstr "الأعضاء"
+msgstr ""
 
-#, fuzzy
-#| msgid "Security parameters"
 msgid "Special characters"
-msgstr "إعدادات الحماية"
+msgstr ""
 
 #. TRANS: %1$s is the minimum number of characters
 #, php-format
@@ -4174,16 +3929,15 @@ msgstr[3] ""
 msgstr[4] ""
 msgstr[5] ""
 
-#, fuzzy, php-format
-#| msgid "months"
+#, php-format
 msgid "%1$s month"
 msgid_plural "%1$s months"
-msgstr[0] "أشهر"
-msgstr[1] "أشهر"
-msgstr[2] "أشهر"
-msgstr[3] "أشهر"
-msgstr[4] "أشهر"
-msgstr[5] "أشهر"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
 
 #, php-format
 msgid "%1$s year"
@@ -4196,26 +3950,20 @@ msgstr[4] ""
 msgstr[5] ""
 
 #. TRANS: %1$s is a reference date (today, start of month, ...), %2$s a duration (30 days, ...)
-#, fuzzy, php-format
-#| msgid "How much is %1$s plus %2$s?"
+#, php-format
 msgid "%1$s plus %2$s"
-msgstr "كم يساوي %1$s زائد %2$s؟"
+msgstr ""
 
 #. TRANS: %1$s is a reference date (today, start of month, ...), %2$s a duration (30 days, ...)
-#, fuzzy, php-format
-#| msgid "How much is %1$s minus %2$s?"
+#, php-format
 msgid "%1$s minus %2$s"
-msgstr "كم يساوي %1$s ناقص %2$s؟"
+msgstr ""
 
-#, fuzzy
-#| msgid "Today"
 msgid "today"
-msgstr "اليوم"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contribution information"
 msgid "start of the month"
-msgstr "معلومات عن المساهمة"
+msgstr ""
 
 msgid "end of the month"
 msgstr ""
@@ -4226,15 +3974,11 @@ msgstr ""
 msgid "end of the year"
 msgstr ""
 
-#, fuzzy
-#| msgid "Start date of membership:"
 msgid "start of the membership period"
-msgstr "تاريخ بداية العضوية:"
+msgstr ""
 
-#, fuzzy
-#| msgid "Details of membership fee"
 msgid "end of the membership period"
-msgstr "تفاصيل مستحقات العضوية"
+msgstr ""
 
 msgid "days"
 msgstr ""
@@ -4248,55 +3992,35 @@ msgstr "أشهر"
 msgid "years"
 msgstr ""
 
-#, fuzzy
-#| msgid "Member id:"
 msgid "Member created"
-msgstr "مُعرّف العضو ID:"
+msgstr ""
 
-#, fuzzy
-#| msgid "Release date"
 msgid "Member updated"
-msgstr "تاريخ النشر"
+msgstr ""
 
-#, fuzzy
-#| msgid "Member's deadline"
 msgid "Member deleted"
-msgstr "تاريخ انتهاء العضوية"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contribution type"
 msgid "Contribution created"
-msgstr "نوع المساهمة"
+msgstr ""
 
-#, fuzzy
-#| msgid "No contribution selected"
 msgid "Contribution deleted"
-msgstr "–"
+msgstr ""
 
-#, fuzzy
-#| msgid "Transaction updated"
 msgid "Transaction created"
-msgstr "تحديث الصفقة"
+msgstr ""
 
-#, fuzzy
-#| msgid "Transaction updated"
 msgid "Transaction deleted"
-msgstr "تحديث الصفقة"
+msgstr ""
 
-#, fuzzy
-#| msgid "Group updated"
 msgid "Group created"
-msgstr "تم تحديث الفريق"
+msgstr ""
 
-#, fuzzy
-#| msgid "Group updated"
 msgid "Group deleted"
-msgstr "تم تحديث الفريق"
+msgstr ""
 
-#, fuzzy
-#| msgid "Test message"
 msgid "Test event"
-msgstr "رسالة تجريبية"
+msgstr ""
 
 msgid "No host"
 msgstr ""
@@ -4319,10 +4043,8 @@ msgstr ""
 msgid "Galette Installation"
 msgstr "تثبيت Galette"
 
-#, fuzzy
-#| msgid "Emails content"
 msgid "Skip to content"
-msgstr "محتوى رسائل البريد الإلكتروني"
+msgstr ""
 
 msgid "Galette installation"
 msgstr "تثبيت Galette"
@@ -4379,9 +4101,8 @@ msgstr "الأمين"
 msgid "Vice-treasurer"
 msgstr "نائب الأمين"
 
-#, fuzzy
 msgid "Secretary"
-msgstr "سكرتير"
+msgstr ""
 
 msgid "Vice-secretary"
 msgstr ""
@@ -4661,10 +4382,9 @@ msgid ""
 msgstr ""
 
 #. TRANS: %1$s is the directory path
-#, fuzzy, php-format
-#| msgid "Saved searches"
+#, php-format
 msgid "%1$s does not exist"
-msgstr "عمليات البحث المحفوظة"
+msgstr ""
 
 #. TRANS: %1$s is the directory path
 #, php-format
@@ -4952,10 +4672,9 @@ msgstr ""
 msgid "Delete the file and remove this occurrence of %1$s"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove title %1$s"
+#, php-format
 msgid "Remove this occurrence of %1$s"
-msgstr "إزالة العنوان %1$s"
+msgstr ""
 
 msgid "Select an option"
 msgstr ""
@@ -5019,29 +4738,24 @@ msgctxt "member groups"
 msgid "changed"
 msgstr ""
 
-#, fuzzy
-#| msgid "Benefactor member"
 msgctxt "member groups"
 msgid "will be removed"
-msgstr "عضو مُحسِن"
+msgstr ""
 
 msgid "Group you do not manage"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Member of group"
+#, php-format
 msgid "Member of group %1$s"
-msgstr "عضو في فريق"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove group %1$s"
+#, php-format
 msgid "Manager of group %1$s"
-msgstr "حذف الفريق %1$s"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove group %1$s"
+#, php-format
 msgid "Remove from group %1$s"
-msgstr "حذف الفريق %1$s"
+msgstr ""
 
 #, php-format
 msgid "Cancel removal from group %1$s"
@@ -5057,10 +4771,9 @@ msgid ""
 "Items in this list have been modified. Don't forget to save your changes."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Pages:"
+#, php-format
 msgid "Update %1$s"
-msgstr "الصفحات:"
+msgstr ""
 
 msgid "Groups:"
 msgstr "الفِرَق:"
@@ -5068,19 +4781,16 @@ msgstr "الفِرَق:"
 msgid "Select a group to add selected members to"
 msgstr ""
 
-#, fuzzy
-#| msgid "You are about to remove %count members."
 msgid "Select a group to remove selected members from"
-msgstr "سوف تحذف %c من الاعضاء."
+msgstr ""
 
 #, php-format
 msgid "Maximum allowed size is %1$s"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove payment type %1$s"
+#, php-format
 msgid "Allowed extensions: %1$s"
-msgstr "إزالة نوع الدفع %1$s"
+msgstr ""
 
 msgid "Load previous members..."
 msgstr ""
@@ -5118,10 +4828,8 @@ msgstr ""
 msgid "Center"
 msgstr ""
 
-#, fuzzy
-#| msgid "To:"
 msgid "Top"
-msgstr "إلى:"
+msgstr ""
 
 msgid "Bottom"
 msgstr ""
@@ -5154,10 +4862,8 @@ msgstr ""
 msgid "Computed from member's information"
 msgstr ""
 
-#, fuzzy
-#| msgid "All accounts"
 msgid "All groups"
-msgstr "جميع الحسابات"
+msgstr ""
 
 msgctxt "member roles"
 msgid "will be removed"
@@ -5194,10 +4900,8 @@ msgstr ""
 msgid "Required"
 msgstr "مطلوب"
 
-#, fuzzy
-#| msgid "Adhesion form"
 msgid "Width in forms"
-msgstr "استمارة الإنخراط"
+msgstr ""
 
 msgctxt "member groups"
 msgid "moved"
@@ -5281,10 +4985,9 @@ msgstr "حفظ"
 msgid "Disable social networks on member form"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove payment type %1$s"
+#, php-format
 msgid "Remove %1$s"
-msgstr "إزالة نوع الدفع %1$s"
+msgstr ""
 
 msgid "Add new social network"
 msgstr "إضافة شبكة إجتماعية جديدة"
@@ -5292,43 +4995,33 @@ msgstr "إضافة شبكة إجتماعية جديدة"
 msgid "Choose or enter your own..."
 msgstr ""
 
-#, fuzzy
-#| msgid "Social networks"
 msgid "Social network"
-msgstr "الشبكات الاجتماعية"
+msgstr ""
 
-#, fuzzy
-#| msgid "System information"
 msgid "Information"
-msgstr "معلومات عن النظام"
+msgstr ""
 
 msgid "Parent group:"
 msgstr ""
 
-#, fuzzy
-#| msgid "Company:"
 msgid "Company"
-msgstr "الشخص المعنوي:"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Member of group"
+#, php-format
 msgid "%1$s is member of the group"
-msgstr "عضو في فريق"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Manage groups"
+#, php-format
 msgid "%1$s is manager of the group"
-msgstr "إدارة الفِرَق"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove group %1$s"
+#, php-format
 msgid "Remove %1$s from the group"
-msgstr "حذف الفريق %1$s"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Manage groups"
+#, php-format
 msgid "Keep %1$s in the group"
-msgstr "إدارة الفِرَق"
+msgstr ""
 
 msgid "Managers"
 msgstr ""
@@ -5345,18 +5038,14 @@ msgstr "جانفي"
 msgid "February"
 msgstr "فيفري"
 
-#, fuzzy
-#| msgid "Search:"
 msgid "March"
-msgstr "بحث:"
+msgstr ""
 
 msgid "April"
 msgstr "أفريل"
 
-#, fuzzy
-#| msgid "Man"
 msgid "May"
-msgstr "رجل"
+msgstr ""
 
 msgid "June"
 msgstr "جوان"
@@ -5367,36 +5056,26 @@ msgstr "جويلية"
 msgid "August"
 msgstr "أوت"
 
-#, fuzzy
-#| msgid "Members"
 msgid "September"
-msgstr "الأعضاء"
+msgstr ""
 
 msgid "October"
 msgstr "أكتوبر"
 
-#, fuzzy
-#| msgid "Members"
 msgid "November"
-msgstr "الأعضاء"
+msgstr ""
 
-#, fuzzy
-#| msgid "Members"
 msgid "December"
-msgstr "الأعضاء"
+msgstr ""
 
-#, fuzzy
-#| msgid "Man"
 msgid "Jan"
-msgstr "رجل"
+msgstr ""
 
 msgid "Feb"
 msgstr ""
 
-#, fuzzy
-#| msgid "Man"
 msgid "Mar"
-msgstr "رجل"
+msgstr ""
 
 msgid "Apr"
 msgstr ""
@@ -5416,10 +5095,8 @@ msgstr ""
 msgid "Oct"
 msgstr ""
 
-#, fuzzy
-#| msgid "No"
 msgid "Nov"
-msgstr "لا"
+msgstr ""
 
 msgid "Dec"
 msgstr ""
@@ -5427,15 +5104,11 @@ msgstr ""
 msgid "Today"
 msgstr "اليوم"
 
-#, fuzzy
-#| msgid "No"
 msgid "Now"
-msgstr "لا"
+msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred."
 msgid "An error occurred retrieving members :("
-msgstr "وقع هناك خطأ."
+msgstr ""
 
 msgid "Close"
 msgstr ""
@@ -5465,15 +5138,11 @@ msgstr ""
 msgid "An error occurred checking password :("
 msgstr "حدث خطأ أثناء التحقق من كلمة المرور :("
 
-#, fuzzy
-#| msgid "Release date"
 msgid "Reference date"
-msgstr "تاريخ النشر"
+msgstr ""
 
-#, fuzzy
-#| msgid "creation"
 msgid "Direction"
-msgstr "إنشاء"
+msgstr ""
 
 msgid "Unit"
 msgstr ""
@@ -5523,10 +5192,8 @@ msgstr "اعكس الإختيار"
 msgid "Disable dark mode"
 msgstr ""
 
-#, fuzzy
-#| msgid "Table name"
 msgid "Enable dark mode"
-msgstr "اسم الجدول"
+msgstr ""
 
 msgid "Disable debug bar"
 msgstr ""
@@ -5537,35 +5204,27 @@ msgstr ""
 msgid "Unimpersonate"
 msgstr ""
 
-#, fuzzy
-#| msgid "Username"
 msgid "User menu"
-msgstr "اسم المستخدِم"
+msgstr ""
 
-#, fuzzy
-#| msgid "Email address"
 msgid "No email address"
-msgstr "عنوان البريد الإلكتروني"
+msgstr ""
 
 msgctxt "mailing recipients"
 msgid "added"
 msgstr ""
 
-#, fuzzy
-#| msgid "Benefactor member"
 msgctxt "mailing recipients"
 msgid "will be removed"
-msgstr "عضو مُحسِن"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove group %1$s"
+#, php-format
 msgid "Remove %1$s from recipients"
-msgstr "حذف الفريق %1$s"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Manage groups"
+#, php-format
 msgid "Keep %1$s in recipients"
-msgstr "إدارة الفِرَق"
+msgstr ""
 
 #, php-format
 msgid "Your message has been sent to <strong>%s members</strong>"
@@ -5595,10 +5254,8 @@ msgstr ""
 msgid "Manage selected members"
 msgstr "إدارة الأعضاء الذين تم اختيارهم"
 
-#, fuzzy
-#| msgid "Add a donation"
 msgid "Add a recipient"
-msgstr "إضافة تبرع"
+msgstr ""
 
 msgid "Recipients have been modified. Validate to apply your changes."
 msgstr ""
@@ -5679,10 +5336,8 @@ msgstr ""
 msgid "Modification"
 msgstr "تعديل"
 
-#, fuzzy
-#| msgid "transactions"
 msgid "More actions"
-msgstr "معاملات"
+msgstr ""
 
 msgid ""
 "Send member a link to generate a new password, as if had used the 'lost "
@@ -5719,10 +5374,8 @@ msgstr ""
 msgid "Download VCard"
 msgstr ""
 
-#, fuzzy
-#| msgid "Zip Code"
 msgid "Display QR Code"
-msgstr "الرمز البريدي"
+msgstr ""
 
 msgid ""
 "You are actually logged-in as superadmin. Some functionnalities may not be "
@@ -5752,10 +5405,8 @@ msgstr ""
 msgid "Two-factor suspended"
 msgstr ""
 
-#, fuzzy
-#| msgid "Navigation"
 msgid "Pagination"
-msgstr "التنقل"
+msgstr ""
 
 msgid "Previous"
 msgstr "السابق"
@@ -5766,31 +5417,23 @@ msgstr ""
 msgid "Main menu"
 msgstr ""
 
-#, fuzzy
-#| msgid "Company name"
 msgid "Compact menu"
-msgstr "اسم الشركة"
+msgstr ""
 
 msgid "Go to Galette's dashboard"
 msgstr "انتقل إلى لوح قيادة Galette"
 
-#, fuzzy
-#| msgid "Mobile phone:"
 msgid "Mobile main menu"
-msgstr "الهاتف المحمول:"
+msgstr ""
 
-#, fuzzy
-#| msgid "Go to Galette's dashboard"
 msgid "Go back to Galette homepage"
-msgstr "انتقل إلى لوح قيادة Galette"
+msgstr ""
 
 msgid "Menu"
 msgstr ""
 
-#, fuzzy
-#| msgid "Public pages"
 msgid "Public pages menu"
-msgstr "الصفحات العامة"
+msgstr ""
 
 msgctxt "self registration"
 msgid "Register"
@@ -5799,10 +5442,8 @@ msgstr ""
 msgid "Generating dark theme..."
 msgstr ""
 
-#, fuzzy
-#| msgid "Table name"
 msgid "Unable to store dark theme."
-msgstr "اسم الجدول"
+msgstr ""
 
 msgid "Deactivate HTML editor"
 msgstr ""
@@ -5825,10 +5466,8 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage mailings"
 msgid "Sending"
-msgstr "إدارة البريد الإلكتروني"
+msgstr ""
 
 msgid "Pending"
 msgstr ""
@@ -5881,10 +5520,8 @@ msgstr ""
 msgid "Only checked fields will be updated."
 msgstr ""
 
-#, fuzzy
-#| msgid "No field selected"
 msgid "No changes selected"
-msgstr "لم يتم تحديد أي حقل"
+msgstr ""
 
 msgid "You are about to proceed following changes for selected contributions:"
 msgstr ""
@@ -5945,15 +5582,13 @@ msgstr ""
 msgid "Your database is maybe not usable, try to restore the older version."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Plugin '%name' has been successfully updated!"
+#, php-format
 msgid "Plugin '%1$s' has been successfully installed!"
-msgstr "تم تحديث الإضافة '%name' بنجاح!"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Plugin '%name' has been successfully updated!"
+#, php-format
 msgid "Plugin '%1$s' has been successfully updated!"
-msgstr "تم تحديث الإضافة '%name' بنجاح!"
+msgstr ""
 
 msgid "Back to plugins management page"
 msgstr "العودة إلى صفحة إدارة الإضافات"
@@ -5991,10 +5626,8 @@ msgstr ""
 msgid "Update your information"
 msgstr "تحديث معلوماتك"
 
-#, fuzzy
-#| msgid "Language:"
 msgid "Language menu"
-msgstr "اللغة:"
+msgstr ""
 
 msgid "Back to top"
 msgstr "عودة إلى الأعلى"
@@ -6002,10 +5635,8 @@ msgstr "عودة إلى الأعلى"
 msgid "Page content"
 msgstr "محتوى الصفحة"
 
-#, fuzzy
-#| msgid "You do not have permission for requested URL."
 msgid "You don’t have permission to access this resource."
-msgstr "ليس لديك الاذن لعنوان URLالمطلوب"
+msgstr ""
 
 msgid "Sorry, the page you are looking for could not be found."
 msgstr ""
@@ -6037,10 +5668,8 @@ msgstr ""
 msgid "Leave empty to keep the current one"
 msgstr ""
 
-#, fuzzy
-#| msgid "Retype password:"
 msgid "Current password:"
-msgstr "تأكيد الكلمة السرية:"
+msgstr ""
 
 msgid ""
 "Make sure you've done a backup of the database before using any of the "
@@ -6079,10 +5708,8 @@ msgstr ""
 msgid "Generate empty logins and passwords"
 msgstr ""
 
-#, fuzzy
-#| msgid "Dynamic fields configuration"
 msgid "Fix dynamic fields dates format"
-msgstr "ضبط الحقول الديناميكية"
+msgstr ""
 
 msgid "Go"
 msgstr ""
@@ -6096,10 +5723,8 @@ msgstr ""
 msgid "Constants"
 msgstr ""
 
-#, fuzzy
-#| msgid "Mail settings"
 msgid "Filter settings"
-msgstr "إعدادات البريد الإلكتروني"
+msgstr ""
 
 msgid "Search a setting..."
 msgstr ""
@@ -6128,17 +5753,14 @@ msgid ""
 "Held as a secret: its value is never displayed, nor changed from this page."
 msgstr ""
 
-#, fuzzy
 msgid "secret"
-msgstr "سكرتير"
+msgstr ""
 
 msgid "default"
 msgstr ""
 
-#, fuzzy
-#| msgid "Modified"
 msgid "modified"
-msgstr "تم تغييره"
+msgstr ""
 
 #, php-format
 msgid "Declared by the %s plugin, and only while it stays active."
@@ -6150,15 +5772,12 @@ msgstr ""
 msgid "not set"
 msgstr ""
 
-#, fuzzy
-#| msgid "Table name"
 msgid "Enabled"
-msgstr "اسم الجدول"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Save"
+#, php-format
 msgid "Save '%s'"
-msgstr "حفظ"
+msgstr ""
 
 msgid "Reset to default"
 msgstr ""
@@ -6175,18 +5794,14 @@ msgstr ""
 msgid "Description"
 msgstr "الوصف"
 
-#, fuzzy
-#| msgid "Required"
 msgid "Requirements"
-msgstr "مطلوب"
+msgstr ""
 
 msgid "Disable"
 msgstr ""
 
-#, fuzzy
-#| msgid "Table name"
 msgid "Enable"
-msgstr "اسم الجدول"
+msgstr ""
 
 msgid ""
 "Declared in behavior.inc.php or in the environment, which takes precedence."
@@ -6213,10 +5828,8 @@ msgstr ""
 msgid "Go to %s"
 msgstr ""
 
-#, fuzzy
-#| msgid "Galette admin"
 msgid "Galette cache"
-msgstr "مدير Galette"
+msgstr ""
 
 #, php-format
 msgid "%1$s file"
@@ -6231,10 +5844,8 @@ msgstr[5] ""
 msgid "Clear cache"
 msgstr ""
 
-#, fuzzy
-#| msgid "Previous"
 msgid "Previous versions"
-msgstr "السابق"
+msgstr ""
 
 #, php-format
 msgid "%1$s directory"
@@ -6252,10 +5863,9 @@ msgstr ""
 msgid "OPcache used"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "How much is %1$s plus %2$s?"
+#, php-format
 msgid "%1$s of %2$s"
-msgstr "كم يساوي %1$s زائد %2$s؟"
+msgstr ""
 
 msgid "Reset OPcache"
 msgstr ""
@@ -6271,10 +5881,8 @@ msgstr ""
 msgid "To clear one cache only, as the web server user:"
 msgstr ""
 
-#, fuzzy
-#| msgid "Status"
 msgid "Statuses"
-msgstr "الصفة"
+msgstr ""
 
 msgid "Never changed: the value Galette ships with."
 msgstr ""
@@ -6303,10 +5911,8 @@ msgid ""
 "older version, or from a plugin that is no longer active."
 msgstr ""
 
-#, fuzzy
-#| msgid "Company name"
 msgid "plugin name"
-msgstr "اسم الشركة"
+msgstr ""
 
 msgid ""
 "Declared by that plugin rather than by Galette. Deactivate the plugin and "
@@ -6317,10 +5923,8 @@ msgstr ""
 msgid "Confirm your super admin password"
 msgstr ""
 
-#, fuzzy
-#| msgid "Configuration"
 msgid "Confirm"
-msgstr "ضبط الإعدادات"
+msgstr ""
 
 msgid "Simple search"
 msgstr ""
@@ -6340,10 +5944,8 @@ msgstr ""
 msgid "Account activity"
 msgstr "نشاط الحساب"
 
-#, fuzzy
-#| msgid "Select a group"
 msgid "Not in any group"
-msgstr "اختر فريقا"
+msgstr ""
 
 msgid "With email:"
 msgstr ""
@@ -6384,10 +5986,8 @@ msgstr ""
 msgid "Within contributions"
 msgstr ""
 
-#, fuzzy
-#| msgid "Saved searches"
 msgid "Free search"
-msgstr "عمليات البحث المحفوظة"
+msgstr ""
 
 msgid "Add new free search criteria"
 msgstr ""
@@ -6395,10 +5995,8 @@ msgstr ""
 msgid "or"
 msgstr ""
 
-#, fuzzy
-#| msgid "Select a sender"
 msgid "Select a field"
-msgstr "اختر المُرسِل"
+msgstr ""
 
 msgid "Query operator"
 msgstr ""
@@ -6412,10 +6010,8 @@ msgstr "ليس"
 msgid "is empty"
 msgstr ""
 
-#, fuzzy
-#| msgid "is not"
 msgid "is not empty"
-msgstr "ليس"
+msgstr ""
 
 msgid "before"
 msgstr ""
@@ -6441,10 +6037,8 @@ msgstr ""
 msgid "Clear filter"
 msgstr ""
 
-#, fuzzy
-#| msgid "invoice"
 msgid "Choice"
-msgstr "فاتورة"
+msgstr ""
 
 msgid ""
 "Repeated failures get further attempts refused for a while. What is refused "
@@ -6466,15 +6060,11 @@ msgstr ""
 msgid "Authentication attempts currently refused"
 msgstr ""
 
-#, fuzzy
-#| msgid "Emails content"
 msgid "What is counted"
-msgstr "محتوى رسائل البريد الإلكتروني"
+msgstr ""
 
-#, fuzzy
-#| msgid "Account:"
 msgid "Account"
-msgstr "الحساب:"
+msgstr ""
 
 msgid "Failures"
 msgstr ""
@@ -6524,10 +6114,8 @@ msgstr ""
 msgid "Contributions over time"
 msgstr ""
 
-#, fuzzy
-#| msgid "Contribution information"
 msgid "Total contributions for the month"
-msgstr "معلومات عن المساهمة"
+msgstr ""
 
 msgid "Some warnings has been thrown:"
 msgstr ""
@@ -6538,10 +6126,8 @@ msgstr ""
 msgid "Warning"
 msgstr ""
 
-#, fuzzy
-#| msgid "Dynamic fields"
 msgid "Dynamic field"
-msgstr "حقول ديناميكية"
+msgstr ""
 
 msgid "Field name"
 msgstr "اسم الحقل"
@@ -6549,10 +6135,9 @@ msgstr "اسم الحقل"
 msgid "Available fields"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove group %1$s"
+#, php-format
 msgid "Keep field %1$s"
-msgstr "حذف الفريق %1$s"
+msgstr ""
 
 msgid ""
 "Deleting the last field is not possible. There must be at least one field in "
@@ -6602,10 +6187,8 @@ msgstr ""
 msgid "Choice list (one entry per line)."
 msgstr ""
 
-#, fuzzy
-#| msgid "System information"
 msgid "Information:"
-msgstr "معلومات عن النظام"
+msgstr ""
 
 msgid "Extra information displayed along with dynamic field."
 msgstr ""
@@ -6718,10 +6301,8 @@ msgstr ""
 msgid "Switch to fee"
 msgstr ""
 
-#, fuzzy
-#| msgid "Add a donation"
 msgid "Switch to donation"
-msgstr "إضافة تبرع"
+msgstr ""
 
 msgid "View transaction"
 msgstr ""
@@ -6782,20 +6363,15 @@ msgstr ""
 msgid "please create a member"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Contribution amount should be greater than %max"
+#, php-format
 msgid "Contribution amount should not be greater than %1$s"
-msgstr "لا يجب أن يكون مبلغ المساهمة أكبر من %1$s"
+msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred adding dynamic field :("
 msgid "An error occurred displaying scheduled payments :("
-msgstr "حدث خطأ اثناء اضافة الحقل"
+msgstr ""
 
-#, fuzzy
-#| msgid "Membership fee"
 msgid "Membership extension"
-msgstr "مستحقات العضوية"
+msgstr ""
 
 msgid "No contribution selected"
 msgstr "–"
@@ -6832,10 +6408,8 @@ msgstr ""
 msgid "Reset all filters to defaults"
 msgstr ""
 
-#, fuzzy
-#| msgid "Show all members contributions"
 msgid "Show all your contributions"
-msgstr "اظهار كافة تبرعات الأعضاء"
+msgstr ""
 
 msgid "Show all members contributions"
 msgstr "اظهار كافة تبرعات الأعضاء"
@@ -6861,15 +6435,12 @@ msgstr ""
 msgid "Amount is not fully dispatched"
 msgstr ""
 
-#, fuzzy
-#| msgid "List of transactions"
 msgid "Is part of a transaction"
-msgstr "قائمة المعاملات"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Show all members contributions"
+#, php-format
 msgid "Show only '%1$s' contributions"
-msgstr "اظهار كافة تبرعات الأعضاء"
+msgstr ""
 
 #, php-format
 msgid "Show '%1$s' card"
@@ -6899,10 +6470,8 @@ msgstr "هدية"
 msgid "Deletion"
 msgstr ""
 
-#, fuzzy
-#| msgid "My contributions"
 msgid "Statuses and interactions"
-msgstr "اشتراكاتي"
+msgstr ""
 
 msgid "Filter on corresponding member"
 msgstr ""
@@ -6926,10 +6495,8 @@ msgstr ""
 msgid "Hide this panel"
 msgstr "اخفاء هذه اللوحة"
 
-#, fuzzy
-#| msgid "Activities"
 msgid "My activities"
-msgstr "النشاطات"
+msgstr ""
 
 msgid "Activities"
 msgstr "النشاطات"
@@ -6937,10 +6504,8 @@ msgstr "النشاطات"
 msgid "Show dashboard on login"
 msgstr "عرض لوح القيادة عند تسجيل الدخول"
 
-#, fuzzy
-#| msgid "An error occurred adding dynamic field :("
 msgid "An error occurred displaying news :("
-msgstr "حدث خطأ اثناء اضافة الحقل"
+msgstr ""
 
 msgid "Please confirm your email address:"
 msgstr ""
@@ -6951,10 +6516,8 @@ msgstr ""
 msgid "Extra information displayed along with document."
 msgstr ""
 
-#, fuzzy
-#| msgid "Field name"
 msgid "Filename"
-msgstr "اسم الحقل"
+msgstr ""
 
 #, php-format
 msgid "%1$s document"
@@ -6966,10 +6529,8 @@ msgstr[3] ""
 msgstr[4] ""
 msgstr[5] ""
 
-#, fuzzy
-#| msgid "Add a donation"
 msgid "Add a document"
-msgstr "إضافة تبرع"
+msgstr ""
 
 msgid "No document"
 msgstr ""
@@ -7001,10 +6562,8 @@ msgstr ""
 msgid "Which parameted export(s) do you want to run?"
 msgstr ""
 
-#, fuzzy
-#| msgid "Select"
 msgid "Selection"
-msgstr "اختر"
+msgstr ""
 
 msgid "No parameted exports are available."
 msgstr ""
@@ -7028,16 +6587,15 @@ msgstr[3] ""
 msgstr[4] ""
 msgstr[5] ""
 
-#, fuzzy, php-format
-#| msgid "Manage groups"
+#, php-format
 msgid "%1$s managed group"
 msgid_plural "%1$s managed groups"
-msgstr[0] "إدارة الفِرَق"
-msgstr[1] "إدارة الفِرَق"
-msgstr[2] "إدارة الفِرَق"
-msgstr[3] "إدارة الفِرَق"
-msgstr[4] "إدارة الفِرَق"
-msgstr[5] "إدارة الفِرَق"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
 
 msgid "Export all groups and their members as PDF"
 msgstr ""
@@ -7060,10 +6618,8 @@ msgstr ""
 msgid "Create"
 msgstr "إنشاء"
 
-#, fuzzy
-#| msgid "Exports"
 msgid "Export as PDF"
-msgstr "التصديرات"
+msgstr ""
 
 msgid "Display"
 msgstr ""
@@ -7179,10 +6735,8 @@ msgstr ""
 msgid "Lost your password?"
 msgstr "هل فقدت كلمتك السرية؟"
 
-#, fuzzy
-#| msgid "Inactive accounts"
 msgid "Demonstration accounts"
-msgstr "الحسابات غير النشطة"
+msgstr ""
 
 msgid "Log in with one of them to discover Galette."
 msgstr ""
@@ -7265,20 +6819,16 @@ msgstr ""
 msgid "Sending is over, but %1$s recipient(s) could not be reached."
 msgstr ""
 
-#, fuzzy
-#| msgid "Mailing has been successfully sent!"
 msgid "Sending has been successfully completed!"
-msgstr "تم ارسال البريد بنجاح !"
+msgstr ""
 
 msgid ""
 "Sending rate limit reached. Sending will resume later (reopen this page or "
 "drain the queue from a cron job)."
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred while saving the member."
 msgid "An error occurred while sending. You may retry."
-msgstr "حدث خطأ أثناء تسجيل العضو."
+msgstr ""
 
 msgid "Sender"
 msgstr ""
@@ -7313,19 +6863,17 @@ msgstr ""
 msgid "Display mailing '%1$s' details in preview window"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Add a donation"
+#, php-format
 msgid "Follow the sending of mailing '%1$s'"
-msgstr "إضافة تبرع"
+msgstr ""
 
 #, php-format
 msgid "Use mailing '%1$s' as a template for a new one"
 msgstr "استخدم '%1$s' البريد كقالب لإنشاء واحد جديد"
 
-#, fuzzy, php-format
-#| msgid "Add a donation"
+#, php-format
 msgid "Edit mailing '%1$s'"
-msgstr "إضافة تبرع"
+msgstr ""
 
 #, php-format
 msgid "Delete mailing '%1$s'"
@@ -7334,10 +6882,8 @@ msgstr ""
 msgid "No sent mailing has been stored in the database yet."
 msgstr ""
 
-#, fuzzy
-#| msgid "Use mailing '%1$s' as a template for a new one"
 msgid "Use as a template for a new mailing"
-msgstr "استخدم '%1$s' البريد كقالب لإنشاء واحد جديد"
+msgstr ""
 
 msgid "No sent"
 msgstr ""
@@ -7424,10 +6970,8 @@ msgstr ""
 msgid "Attach member"
 msgstr ""
 
-#, fuzzy
-#| msgid "Benefactor member"
 msgid "Parent member"
-msgstr "عضو مُحسِن"
+msgstr ""
 
 msgid "Parent of:"
 msgstr ""
@@ -7568,15 +7112,11 @@ msgstr "هي امرأة"
 msgid "Admin"
 msgstr ""
 
-#, fuzzy
-#| msgid "Is a woman"
 msgid "Is a sponsor"
-msgstr "هي امرأة"
+msgstr ""
 
-#, fuzzy
-#| msgid "Non-member"
 msgid "No member"
-msgstr "غير عضو"
+msgstr ""
 
 msgid "Search title"
 msgstr ""
@@ -7595,10 +7135,8 @@ msgstr ""
 msgid "An error occurred displaying attendance sheet details interface :("
 msgstr ""
 
-#, fuzzy
-#| msgid "Required"
 msgid "Required field!"
-msgstr "مطلوب"
+msgstr ""
 
 msgid "Username or email:"
 msgstr "اسم المستخدم أو البريد الإلكتروني:"
@@ -7615,10 +7153,9 @@ msgstr ""
 msgid "Change my password"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Pages:"
+#, php-format
 msgid "By %1$s"
-msgstr "الصفحات:"
+msgstr ""
 
 msgid "Version:"
 msgstr "الإصدار:"
@@ -7638,10 +7175,9 @@ msgstr ""
 msgid "Check its compatibility with your Galette version before upgrading."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove payment type %1$s"
+#, php-format
 msgid "New version: %1$s"
-msgstr "إزالة نوع الدفع %1$s"
+msgstr ""
 
 #, php-format
 msgid "Unable to check for new releases: no release found in %1$s repository."
@@ -7694,10 +7230,8 @@ msgstr ""
 msgid "Plugin database initialization: %1$s"
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred while saving list configuration :("
 msgid "An error occurred on plugin database initialization :("
-msgstr "حدث خطأ أثناء حفظ إعدادات القائمة :("
+msgstr ""
 
 msgid "A required file is missing"
 msgstr "ملف مطلوب مفقود"
@@ -7714,10 +7248,8 @@ msgstr ""
 msgid "Not installed"
 msgstr ""
 
-#, fuzzy
-#| msgid "Release date"
 msgid "Need update"
-msgstr "تاريخ النشر"
+msgstr ""
 
 msgid "Part of Galette now, can be removed"
 msgstr ""
@@ -7862,10 +7394,8 @@ msgid ""
 "selected below."
 msgstr ""
 
-#, fuzzy
-#| msgid "Select a date"
 msgid "Select a ratio"
-msgstr "اختر التاريخ"
+msgstr ""
 
 msgid "Default membership extension:"
 msgstr ""
@@ -7896,14 +7426,11 @@ msgstr ""
 msgid "Self registration enabled?"
 msgstr ""
 
-#, fuzzy
-#| msgid "Download empty adhesion form"
 msgid "Display the link to download the empty adhesion form"
-msgstr "تنزيل استمارة انخراط فارغة"
+msgstr ""
 
-#, fuzzy
 msgid "Public pages enabled?"
-msgstr "تمكين الصفحات العامة؟"
+msgstr ""
 
 msgid ""
 "Will apply for all public pages that are not listed here, including plugin "
@@ -7913,15 +7440,11 @@ msgstr ""
 msgid "Members list"
 msgstr "قائمة الأعضاء"
 
-#, fuzzy
-#| msgid "Member's name"
 msgid "Members gallery"
-msgstr "اسم العضو"
+msgstr ""
 
-#, fuzzy
-#| msgid "Staff members"
 msgid "Staff list"
-msgstr "أعضاء المكتب"
+msgstr ""
 
 msgid "Include groups managers with staff?"
 msgstr ""
@@ -7962,10 +7485,8 @@ msgstr ""
 msgid "Color applied to text displayed over the Secondary color."
 msgstr ""
 
-#, fuzzy
-#| msgid "Advanced search mode"
 msgid "Advanced parameters"
-msgstr "وضع البحث المتقدم"
+msgstr ""
 
 msgid "Galette base URL"
 msgstr ""
@@ -8113,10 +7634,8 @@ msgstr ""
 msgid "Tests run on the settings displayed above, even those not saved yet."
 msgstr ""
 
-#, fuzzy
-#| msgid "Tables Creation"
 msgid "Test connection"
-msgstr "إنشاء الجداول"
+msgstr ""
 
 msgid "Send a test email"
 msgstr ""
@@ -8220,10 +7739,8 @@ msgstr ""
 msgid "Card height from 40 to 55mm:"
 msgstr ""
 
-#, fuzzy
-#| msgid "Remove dynamic field %1$s"
 msgid "Configure dynamic fields"
-msgstr "تم حذف الحقل الديناميكي %1$s"
+msgstr ""
 
 msgid ""
 "Asks for a code from an application on the member's phone in addition to "
@@ -8241,10 +7758,8 @@ msgstr ""
 msgid "Required for administrators and staff"
 msgstr ""
 
-#, fuzzy
-#| msgid "Required"
 msgid "Required for everyone"
-msgstr "مطلوب"
+msgstr ""
 
 msgid "Password length:"
 msgstr "طول كلمة المرور:"
@@ -8319,15 +7834,11 @@ msgstr ""
 msgid "An error occurred sending test email :("
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred while saving list configuration :("
 msgid "An error occurred testing mail server connection :("
-msgstr "حدث خطأ أثناء حفظ إعدادات القائمة :("
+msgstr ""
 
-#, fuzzy
-#| msgid "Managers:"
 msgid "Manages:"
-msgstr "المسؤولون:"
+msgstr ""
 
 #, php-format
 msgid "\"%1$s\" group managers"
@@ -8497,58 +8008,40 @@ msgstr ""
 msgid "no search"
 msgstr ""
 
-#, fuzzy
-#| msgid "Add payment type"
 msgid "Scheduled payment"
-msgstr "إضافة نوع سداد"
+msgstr ""
 
-#, fuzzy
-#| msgid "View contributions"
 msgid "View contribution"
-msgstr "عرض الإشتراكات"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contribution information"
 msgid "Related contribution information"
-msgstr "معلومات عن المساهمة"
+msgstr ""
 
-#, fuzzy
-#| msgid "No field selected"
 msgid "No entry selected"
-msgstr "لم يتم تحديد أي حقل"
+msgstr ""
 
 msgid ""
 "Please make sure to select at least one entry from the list to perform this "
 "action."
 msgstr ""
 
-#, fuzzy
-#| msgid "Release date"
 msgid "Scheduled date"
-msgstr "تاريخ النشر"
+msgstr ""
 
-#, fuzzy
-#| msgid "Show parameters"
 msgid "Show payments by"
-msgstr "اظهر الخيارات"
+msgstr ""
 
-#, fuzzy
-#| msgid "Add a donation"
 msgid "Paid scheduled payments:"
-msgstr "إضافة تبرع"
+msgstr ""
 
 msgid "Not paid"
 msgstr ""
 
-#, fuzzy
-#| msgid "View and filter all my contributions"
 msgid "Show all your scheduled payments"
-msgstr "عرض وتصفية جميع المساهمات بلدي"
+msgstr ""
 
-#, fuzzy
-#| msgid "View and filter all my contributions"
 msgid "Show all members scheduled payments"
-msgstr "عرض وتصفية جميع المساهمات بلدي"
+msgstr ""
 
 #, php-format
 msgid "%1$s scheduled payment"
@@ -8564,28 +8057,23 @@ msgstr[5] ""
 msgid "Found total scheduled %f"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Add a membership fee"
+#, php-format
 msgid "Edit membership fee %1$s"
-msgstr "إضافة مستحقات العضوية"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Add a donation"
+#, php-format
 msgid "Edit donation %1$s"
-msgstr "إضافة تبرع"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "View and filter all my contributions"
+#, php-format
 msgid "Show only '%1$s' scheduled payments"
-msgstr "عرض وتصفية جميع المساهمات بلدي"
+msgstr ""
 
 msgid "Not paid and due"
 msgstr ""
 
-#, fuzzy
-#| msgid "Delete '%s' payment type"
 msgid "Delete scheduled payment"
-msgstr "حذف نوع السداد '%s'"
+msgstr ""
 
 msgid "No scheduled payment"
 msgstr ""
@@ -8603,10 +8091,8 @@ msgstr "الأولوية"
 msgid "New status"
 msgstr "حالة جديدة"
 
-#, fuzzy
-#| msgid "System information"
 msgid "Copy system information"
-msgstr "معلومات عن النظام"
+msgstr ""
 
 msgid "Transaction details"
 msgstr ""
@@ -8643,10 +8129,8 @@ msgstr ""
 msgid "Show transactions since"
 msgstr ""
 
-#, fuzzy
-#| msgid "Show all members contributions"
 msgid "Show all your transactions"
-msgstr "اظهار كافة تبرعات الأعضاء"
+msgstr ""
 
 msgid "Show all members transactions"
 msgstr ""
@@ -8661,10 +8145,9 @@ msgstr[3] ""
 msgstr[4] ""
 msgstr[5] ""
 
-#, fuzzy, php-format
-#| msgid "Show all members contributions"
+#, php-format
 msgid "Show only '%1$s' transactions"
-msgstr "اظهار كافة تبرعات الأعضاء"
+msgstr ""
 
 #, php-format
 msgid "Remove transaction #%1$s"
@@ -8679,10 +8162,8 @@ msgstr ""
 msgid "Uncomplete dispatched transaction"
 msgstr ""
 
-#, fuzzy
-#| msgid "View contributions"
 msgid "View corresponding contributions"
-msgstr "عرض الإشتراكات"
+msgstr ""
 
 msgid "Enter the code shown by your authentication application."
 msgstr ""
@@ -8824,23 +8305,19 @@ msgstr ""
 msgid "Attempts"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove payment type %1$s"
+#, php-format
 msgid "Delivered on %1$s"
-msgstr "إزالة نوع الدفع %1$s"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove payment type %1$s"
+#, php-format
 msgid "Next attempt on %1$s"
-msgstr "إزالة نوع الدفع %1$s"
+msgstr ""
 
 msgid "Payload"
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage mailings"
 msgid "Send again"
-msgstr "إدارة البريد الإلكتروني"
+msgstr ""
 
 msgid "URL"
 msgstr ""
@@ -8867,9 +8344,8 @@ msgstr ""
 msgid "Deliveries and test event"
 msgstr ""
 
-#, fuzzy
 msgid "Signing secret"
-msgstr "سكرتير"
+msgstr ""
 
 msgid ""
 "Requests are signed following the Standard Webhooks specification: the "
@@ -8877,17 +8353,14 @@ msgid ""
 "doing so exist for most languages."
 msgstr ""
 
-#, fuzzy
 msgid "Secret"
-msgstr "سكرتير"
+msgstr ""
 
 msgid "Copy the secret"
 msgstr ""
 
-#, fuzzy
-#| msgid "Generate labels"
 msgid "Generate a new secret"
-msgstr "توليد الملصقات"
+msgstr ""
 
 msgid "The receiver will refuse requests until it is given the new secret."
 msgstr ""
@@ -8899,10 +8372,8 @@ msgid ""
 "for a while if the service does not answer."
 msgstr ""
 
-#, fuzzy
-#| msgid "Add a member"
 msgid "Add a webhook"
-msgstr "إضافة عضو"
+msgstr ""
 
 #, php-format
 msgid "%1$s notification is overdue"

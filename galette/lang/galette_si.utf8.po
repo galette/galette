@@ -233,16 +233,13 @@ msgstr ""
 msgid "Two-factor authentication reset for %1$s"
 msgstr ""
 
-#, fuzzy
-#| msgid "Unable to attach contribution to transaction"
 msgid "Two-factor authentication resumed"
-msgstr "ගනුදෙනුවට දායකත්වයක් සම්බන්ධ කළ නොහැක"
+msgstr ""
 
 #. TRANS: %1$s is a date and time
-#, fuzzy, php-format
-#| msgid "Unable to attach contribution to transaction"
+#, php-format
 msgid "Two-factor authentication suspended until %1$s"
-msgstr "ගනුදෙනුවට දායකත්වයක් සම්බන්ධ කළ නොහැක"
+msgstr ""
 
 msgid "Authentication throttled"
 msgstr ""
@@ -285,24 +282,19 @@ msgstr ""
 msgid "Dynamic dates has been fixed."
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred checking overlapping fees :("
 msgid "An error occurred fixing dynamic dates :("
-msgstr "ගණුදෙනුව සටහන් කර ගැනීමේදී දෝෂයක් මතු විය."
+msgstr ""
 
-#, fuzzy
-#| msgid "Unable to attach contribution to transaction"
 msgid "Advanced configuration"
-msgstr "ගනුදෙනුවට දායකත්වයක් සම්බන්ධ කළ නොහැක"
+msgstr ""
 
 msgid "Please confirm your password again."
 msgstr ""
 
 #. TRANS: parameter is the preference name
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has not been modified!"
+#, php-format
 msgid "Preference '%1$s' has been stored."
-msgstr "'%1$s' ගෙවීමේ ක්‍රමවේදය වෙනස් කර නොමැත!"
+msgstr ""
 
 #. TRANS: parameter is the preference name
 #, php-format
@@ -501,10 +493,8 @@ msgstr "Y-m-d"
 msgid "New membership fee"
 msgstr ""
 
-#, fuzzy
-#| msgid "creation"
 msgid "New donation"
-msgstr "නිර්මාණය"
+msgstr ""
 
 msgid "No related contribution type available, please create a new one."
 msgstr ""
@@ -552,35 +542,31 @@ msgid "Comments:"
 msgstr ""
 
 #. TRANS: %1$s is the number of selected contributions
-#, fuzzy, php-format
-#| msgid "Unable to attach contribution to transaction"
+#, php-format
 msgid "Mass change %1$s contributions"
-msgstr "ගනුදෙනුවට දායකත්වයක් සම්බන්ධ කළ නොහැක"
+msgstr ""
 
 msgid "Mass changes has not been confirmed!"
 msgstr ""
 
 #. TRANS: %1$s is the number of selected contributions
-#, fuzzy, php-format
-#| msgid "Unable to attach contribution to transaction"
+#, php-format
 msgid "Review mass change %1$s contributions"
-msgstr "ගනුදෙනුවට දායකත්වයක් සම්බන්ධ කළ නොහැක"
+msgstr ""
 
 msgid "Nothing to do!"
 msgstr ""
 
 #. TRANS: %1$s is the contribution id, %2$s the error message
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has not been added!"
+#, php-format
 msgid "Contribution #%1$s: %2$s"
-msgstr "'%1$s' ගෙවීමේ ක්‍රමය ඇතුලත් ව නොමැත!"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has been successfully added."
+#, php-format
 msgid "%1$s contribution has been changed successfully!"
 msgid_plural "%1$s contributions have been changed successfully!"
-msgstr[0] "'%s' ගෙවීමේ ක්‍රමය සාර්ථක ව ඇතුලත් වී ඇත."
-msgstr[1] "'%s' ගෙවීමේ ක්‍රමය සාර්ථක ව ඇතුලත් වී ඇත."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Something went wrong during mass edition!"
 msgstr ""
@@ -614,55 +600,41 @@ msgstr ""
 msgid "Missing required contribution type name!"
 msgstr ""
 
-#, fuzzy
-#| msgid "Payment type '%1$s' has not been added!"
 msgid "Contribution type has not been added :("
-msgstr "'%s' ගෙවීමේ ක්‍රමය ඇතුලත් ව නොමැත!"
+msgstr ""
 
 #. TRANS: parameter is the contribution type identifier
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has not been added!"
+#, php-format
 msgid "Contribution type #%1$s has not been updated"
-msgstr "'%1$s' ගෙවීමේ ක්‍රමය ඇතුලත් ව නොමැත!"
+msgstr ""
 
-#, fuzzy
-#| msgid "Payment type '%1$s' has been successfully added."
 msgid "Contribution type has been successfully added!"
-msgstr "'%s' ගෙවීමේ ක්‍රමය සාර්ථක ව ඇතුලත් වී ඇත."
+msgstr ""
 
 #. TRANS: parameter is the contribution type identifier
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has been successfully added."
+#, php-format
 msgid "Contribution type #%1$s has been successfully updated!"
-msgstr "'%1$s' ගෙවීමේ ක්‍රමය සාර්ථක ව ඇතුලත් වී ඇත."
+msgstr ""
 
 #. TRANS: parameter is the contribution type label
 #, php-format
 msgid "Remove contribution type '%1$s'"
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit payment type"
 msgid "New document"
-msgstr "ගෙවීමේ ක්‍රමවේදය වෙනස් කරන්න"
+msgstr ""
 
 msgid "The file does not exists or cannot be read :("
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit payment type"
 msgid "Edit document"
-msgstr "ගෙවීමේ ක්‍රමවේදය වෙනස් කරන්න"
+msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred checking overlapping fees :("
 msgid "An error occurred adding document :("
-msgstr "ගණුදෙනුව සටහන් කර ගැනීමේදී දෝෂයක් මතු විය."
+msgstr ""
 
-#, fuzzy
-#| msgid "Transaction has been successfully stored"
 msgid "Document has been successfully stored!"
-msgstr "ගණුදෙනුව සාර්ථකව සටහන් කර ගත හැකි විය"
+msgstr ""
 
 msgid "Delete document"
 msgstr ""
@@ -704,32 +676,26 @@ msgstr ""
 msgid "Group name is missing!"
 msgstr "කණ්ඩායම් නාමය අතුරුදහන් වී ඇත!"
 
-#, fuzzy
-#| msgid "Group name is missing!"
 msgid "Group name already exists!"
-msgstr "කණ්ඩායම් නාමය අතුරුදහන් වී ඇත!"
+msgstr ""
 
 msgid "Group added"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove payment type %1$s"
+#, php-format
 msgid "New parent is %1$s"
-msgstr "%1$s ගෙවීමේ ක්‍රමය ඉවත් කරන්න"
+msgstr ""
 
 msgid "Parent removed"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has been successfully modified."
+#, php-format
 msgid ""
 "The parent of the following groups has been successfully modified : %1$s"
-msgstr "'%1$s' ගෙවීමේ ක්‍රමය සාර්ථක ව වෙනස් කර ඇත."
+msgstr ""
 
-#, fuzzy
-#| msgid "Groups"
 msgid "Group"
-msgstr "කණ්ඩාය"
+msgstr ""
 
 #, php-format
 msgid "Group `%1$s` cannot be set as parent!"
@@ -847,10 +813,8 @@ msgstr ""
 msgid "Mass change %1$s members"
 msgstr ""
 
-#, fuzzy
-#| msgid "Groups"
 msgid "Add to group"
-msgstr "කණ්ඩාය"
+msgstr ""
 
 msgid "Remove from group"
 msgstr ""
@@ -865,12 +829,11 @@ msgstr ""
 msgid "An error occurred adding member to its groups."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has been successfully added."
+#, php-format
 msgid "%1$s member has been changed successfully!"
 msgid_plural "%1$s members has been changed successfully!"
-msgstr[0] "'%s' ගෙවීමේ ක්‍රමය සාර්ථක ව ඇතුලත් වී ඇත."
-msgstr[1] "'%s' ගෙවීමේ ක්‍රමය සාර්ථක ව ඇතුලත් වී ඇත."
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Login required"
 msgstr ""
@@ -1043,10 +1006,8 @@ msgstr ""
 msgid "Saved search loaded"
 msgstr ""
 
-#, fuzzy
-#| msgid "Payment type '%1$s' has been successfully added."
 msgid "Contribution is fully scheduled!"
-msgstr "'%s' ගෙවීමේ ක්‍රමය සාර්ථක ව ඇතුලත් වී ඇත."
+msgstr ""
 
 msgid "Add scheduled payment"
 msgstr ""
@@ -1057,30 +1018,20 @@ msgstr ""
 msgid "No scheduled payment was selected, please check at least one."
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit payment type"
 msgid "Edit scheduled payment"
-msgstr "ගෙවීමේ ක්‍රමවේදය වෙනස් කරන්න"
+msgstr ""
 
-#, fuzzy
-#| msgid "Payment type '%1$s' has not been added!"
 msgid "Scheduled payment has not been added!"
-msgstr "'%s' ගෙවීමේ ක්‍රමය ඇතුලත් ව නොමැත!"
+msgstr ""
 
-#, fuzzy
-#| msgid "Payment type '%1$s' has not been modified!"
 msgid "Scheduled payment has not been modified!"
-msgstr "'%s' ගෙවීමේ ක්‍රමවේදය වෙනස් කර නොමැත!"
+msgstr ""
 
-#, fuzzy
-#| msgid "Payment type '%1$s' has been successfully added."
 msgid "Scheduled payment has been successfully added."
-msgstr "'%s' ගෙවීමේ ක්‍රමය සාර්ථක ව ඇතුලත් වී ඇත."
+msgstr ""
 
-#, fuzzy
-#| msgid "Payment type '%1$s' has been successfully modified."
 msgid "Scheduled payment has been successfully modified."
-msgstr "'%s' ගෙවීමේ ක්‍රමය සාර්ථක ව වෙනස් කර ඇත."
+msgstr ""
 
 msgid "Remove scheduled payment"
 msgid_plural "Remove scheduled payments"
@@ -1096,27 +1047,21 @@ msgstr ""
 msgid "Missing required status name!"
 msgstr ""
 
-#, fuzzy
-#| msgid "Payment type '%1$s' has not been added!"
 msgid "Status has not been added :("
-msgstr "'%s' ගෙවීමේ ක්‍රමය ඇතුලත් ව නොමැත!"
+msgstr ""
 
 #. TRANS: parameter is the status identifier
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has not been added!"
+#, php-format
 msgid "Status #%1$s has not been updated"
-msgstr "'%1$s' ගෙවීමේ ක්‍රමය ඇතුලත් ව නොමැත!"
+msgstr ""
 
-#, fuzzy
-#| msgid "Payment type '%1$s' has been successfully added."
 msgid "Status has been successfully added!"
-msgstr "'%s' ගෙවීමේ ක්‍රමය සාර්ථක ව ඇතුලත් වී ඇත."
+msgstr ""
 
 #. TRANS: parameter is the status identifier
-#, fuzzy, php-format
-#| msgid "Transaction has been successfully stored"
+#, php-format
 msgid "Status #%1$s has been successfully updated!"
-msgstr "ගණුදෙනුව සාර්ථකව සටහන් කර ගත හැකි විය"
+msgstr ""
 
 #. TRANS: parameter is the status label
 #, php-format
@@ -1132,43 +1077,36 @@ msgstr ""
 msgid "Missing required title's short or long form!"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has not been added!"
+#, php-format
 msgid "Title '%1$s' has not been added!"
-msgstr "'%1$s' ගෙවීමේ ක්‍රමය ඇතුලත් ව නොමැත!"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has not been modified!"
+#, php-format
 msgid "Title '%1$s' has not been modified!"
-msgstr "'%1$s' ගෙවීමේ ක්‍රමවේදය වෙනස් කර නොමැත!"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has been successfully added."
+#, php-format
 msgid "Title '%1$s' has been successfully added."
-msgstr "'%1$s' ගෙවීමේ ක්‍රමය සාර්ථක ව ඇතුලත් වී ඇත."
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has been successfully modified."
+#, php-format
 msgid "Title '%1$s' has been successfully modified."
-msgstr "'%1$s' ගෙවීමේ ක්‍රමය සාර්ථක ව වෙනස් කර ඇත."
+msgstr ""
 
 #, php-format
 msgid "Remove title %1$s"
 msgstr ""
 
 #. TRANS: parameter is the transaction identifier
-#, fuzzy, php-format
-#| msgid "Unable to attach contribution to transaction"
+#, php-format
 msgid "Unable to load transaction #%1$s!"
-msgstr "ගනුදෙනුවට දායකත්වයක් සම්බන්ධ කළ නොහැක"
+msgstr ""
 
 msgid "Transaction"
 msgstr "ගණුදෙනුව"
 
-#, fuzzy
-#| msgid "Transaction"
 msgid "New transaction"
-msgstr "ගණුදෙනුව"
+msgstr ""
 
 msgid "An error occurred while saving the transaction."
 msgstr "ගණුදෙනුව සටහන් කර ගැනීමේදී දෝෂයක් මතු විය."
@@ -1202,10 +1140,8 @@ msgstr ""
 msgid "A new secret has been generated, update it on the receiver side."
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred checking overlapping fees :("
 msgid "An error occurred generating a new secret."
-msgstr "ගණුදෙනුව සටහන් කර ගැනීමේදී දෝෂයක් මතු විය."
+msgstr ""
 
 #. TRANS: %1$s is the webhook name
 #, php-format
@@ -1229,10 +1165,9 @@ msgid "This webhook does not use https: data will be sent unencrypted."
 msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has not been modified!"
+#, php-format
 msgid "Webhook %1$s has been stored."
-msgstr "'%1$s' ගෙවීමේ ක්‍රමවේදය වෙනස් කර නොමැත!"
+msgstr ""
 
 msgid "A webhook access level cannot be higher than yours."
 msgstr ""
@@ -1241,19 +1176,16 @@ msgid ""
 "URL must target a public address: local and private networks are not allowed."
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred checking overlapping fees :("
 msgid "An error occurred storing the webhook :("
-msgstr "ගණුදෙනුව සටහන් කර ගැනීමේදී දෝෂයක් මතු විය."
+msgstr ""
 
 msgid "This webhook does not exist."
 msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Remove payment type %1$s"
+#, php-format
 msgid "Remove webhook %1$s"
-msgstr "%1$s ගෙවීමේ ක්‍රමය ඉවත් කරන්න"
+msgstr ""
 
 msgid "Removal has not been confirmed!"
 msgstr ""
@@ -1341,10 +1273,8 @@ msgstr ""
 msgid "Import model has not been stored :("
 msgstr ""
 
-#, fuzzy
-#| msgid "Transaction"
 msgid "Labels translation"
-msgstr "ගණුදෙනුව"
+msgstr ""
 
 #, php-format
 msgid "Translate '%s'"
@@ -1582,15 +1512,13 @@ msgstr ""
 msgid "Emails content"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has not been modified!"
+#, php-format
 msgid "Email: '%1$s' has not been modified!"
-msgstr "'%1$s' ගෙවීමේ ක්‍රමවේදය වෙනස් කර නොමැත!"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has been successfully modified."
+#, php-format
 msgid "Email: '%1$s' has been successfully modified."
-msgstr "'%1$s' ගෙවීමේ ක්‍රමය සාර්ථක ව වෙනස් කර ඇත."
+msgstr ""
 
 msgid "Two-factor authentication"
 msgstr ""
@@ -1606,10 +1534,8 @@ msgid ""
 "again."
 msgstr ""
 
-#, fuzzy
-#| msgid "Unable to attach contribution to transaction"
 msgid "Enable two-factor authentication"
-msgstr "ගනුදෙනුවට දායකත්වයක් සම්බන්ධ කළ නොහැක"
+msgstr ""
 
 msgid "That code does not match. Check your application clock, then try again."
 msgstr ""
@@ -2567,10 +2493,8 @@ msgstr ""
 msgid "End date of membership:"
 msgstr ""
 
-#, fuzzy
-#| msgid "Transaction"
 msgid "Transaction ID"
-msgstr "ගණුදෙනුව"
+msgstr ""
 
 msgid "Membership extension:"
 msgstr ""
@@ -2631,10 +2555,8 @@ msgstr ""
 msgid "Cannot delete this label: it's still used"
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit payment type"
 msgid "Document type"
-msgstr "ගෙවීමේ ක්‍රමවේදය වෙනස් කරන්න"
+msgstr ""
 
 msgid "No file was uploaded"
 msgstr ""
@@ -2759,10 +2681,8 @@ msgstr ""
 msgid "Contribution is required"
 msgstr ""
 
-#, fuzzy
-#| msgid "Unable to attach contribution to transaction"
 msgid "Unable to load contribution"
-msgstr "ගනුදෙනුවට දායකත්වයක් සම්බන්ධ කළ නොහැක"
+msgstr ""
 
 msgid "Amount must be a positive number"
 msgstr ""
@@ -2773,10 +2693,8 @@ msgstr ""
 msgid "Payment type for contribution must be set to scheduled"
 msgstr ""
 
-#, fuzzy
-#| msgid "Payment types management"
 msgid "Payment type is required"
-msgstr "ගෙවීමේ ක්‍රම කළමනාකරණය"
+msgstr ""
 
 msgid "Cannot schedule a scheduled payment!"
 msgstr ""
@@ -2784,10 +2702,8 @@ msgstr ""
 msgid "Scheduled date is required"
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit payment type"
 msgid "Unable to load payment type"
-msgstr "ගෙවීමේ ක්‍රමවේදය වෙනස් කරන්න"
+msgstr ""
 
 msgid "Scheduled payment ID"
 msgstr ""
@@ -3191,16 +3107,14 @@ msgid "status #%1$s no longer exists"
 msgstr ""
 
 #. TRANS: %1$s is the contribution type identifier
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has not been added!"
+#, php-format
 msgid "contribution type #%1$s no longer exists"
-msgstr "'%1$s' ගෙවීමේ ක්‍රමය ඇතුලත් ව නොමැත!"
+msgstr ""
 
 #. TRANS: %1$s is the payment type identifier
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has not been added!"
+#, php-format
 msgid "payment type #%1$s no longer exists"
-msgstr "'%1$s' ගෙවීමේ ක්‍රමය ඇතුලත් ව නොමැත!"
+msgstr ""
 
 #. TRANS: %1$s is the dynamic field identifier
 #, php-format
@@ -3221,20 +3135,14 @@ msgstr ""
 msgid "Due date"
 msgstr ""
 
-#, fuzzy
-#| msgid "Payment type '%1$s' has not been added!"
 msgid "Contribution creation date"
-msgstr "'%1$s' ගෙවීමේ ක්‍රමය ඇතුලත් ව නොමැත!"
+msgstr ""
 
-#, fuzzy
-#| msgid "Payment type '%1$s' has not been added!"
 msgid "Contribution begin date"
-msgstr "'%1$s' ගෙවීමේ ක්‍රමය ඇතුලත් ව නොමැත!"
+msgstr ""
 
-#, fuzzy
-#| msgid "Payment type '%1$s' has not been added!"
 msgid "Contribution end date"
-msgstr "'%1$s' ගෙවීමේ ක්‍රමය ඇතුලත් ව නොමැත!"
+msgstr ""
 
 #. TRANS: %1$s is the field label, %2$s the date
 #, php-format
@@ -3373,16 +3281,14 @@ msgid ""
 msgstr ""
 
 #. TRANS: first parameter is row, second member name
-#, fuzzy, php-format
-#| msgid "An error occurred checking overlapping fees :("
+#, php-format
 msgid "An error occurred storing member at row %1$s (%2$s):"
-msgstr "ගණුදෙනුව සටහන් කර ගැනීමේදී දෝෂයක් මතු විය."
+msgstr ""
 
 #. TRANS: first parameter is row, second member name
-#, fuzzy, php-format
-#| msgid "An error occurred checking overlapping fees :("
+#, php-format
 msgid "An error occurred attaching member at row %1$s (%2$s) to its groups"
-msgstr "ගණුදෙනුව සටහන් කර ගැනීමේදී දෝෂයක් මතු විය."
+msgstr ""
 
 msgid "An error occurred while importing members"
 msgstr ""
@@ -3800,10 +3706,8 @@ msgstr ""
 msgid "Export as CSV"
 msgstr ""
 
-#, fuzzy
-#| msgid "Galette error"
 msgid "Galette news"
-msgstr "Galette හි දෝෂයක්"
+msgstr ""
 
 msgid "Association news"
 msgstr ""
@@ -3901,10 +3805,9 @@ msgstr ""
 msgid "%1$s orphaned rows (unknown %2$s) have been removed from %3$s."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has not been added!"
+#, php-format
 msgid "Foreign key on %1$s.%2$s has been added."
-msgstr "'%1$s' ගෙවීමේ ක්‍රමය ඇතුලත් ව නොමැත!"
+msgstr ""
 
 #, php-format
 msgid "Unable to add foreign key on %1$s.%2$s: %3$s"
@@ -4034,25 +3937,17 @@ msgstr ""
 msgid "Member deleted"
 msgstr ""
 
-#, fuzzy
-#| msgid "Payment type '%1$s' has not been added!"
 msgid "Contribution created"
-msgstr "'%1$s' ගෙවීමේ ක්‍රමය ඇතුලත් ව නොමැත!"
+msgstr ""
 
-#, fuzzy
-#| msgid "Payment type '%1$s' has not been added!"
 msgid "Contribution deleted"
-msgstr "'%1$s' ගෙවීමේ ක්‍රමය ඇතුලත් ව නොමැත!"
+msgstr ""
 
-#, fuzzy
-#| msgid "Transaction"
 msgid "Transaction created"
-msgstr "ගණුදෙනුව"
+msgstr ""
 
-#, fuzzy
-#| msgid "Transaction"
 msgid "Transaction deleted"
-msgstr "ගණුදෙනුව"
+msgstr ""
 
 msgid "Group created"
 msgstr ""
@@ -4118,9 +4013,8 @@ msgstr ""
 msgid "Database installation"
 msgstr ""
 
-#, fuzzy
 msgid "Documentation"
-msgstr "ஆவணமாக்கல்"
+msgstr ""
 
 msgid "Realization:"
 msgstr ""
@@ -4794,10 +4688,9 @@ msgstr ""
 msgid "Manager of group %1$s"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove payment type %1$s"
+#, php-format
 msgid "Remove from group %1$s"
-msgstr "%1$s ගෙවීමේ ක්‍රමය ඉවත් කරන්න"
+msgstr ""
 
 #, php-format
 msgid "Cancel removal from group %1$s"
@@ -4830,10 +4723,9 @@ msgstr ""
 msgid "Maximum allowed size is %1$s"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove payment type %1$s"
+#, php-format
 msgid "Allowed extensions: %1$s"
-msgstr "%1$s ගෙවීමේ ක්‍රමය ඉවත් කරන්න"
+msgstr ""
 
 msgid "Load previous members..."
 msgstr ""
@@ -4905,10 +4797,8 @@ msgstr ""
 msgid "Computed from member's information"
 msgstr ""
 
-#, fuzzy
-#| msgid "Groups"
 msgid "All groups"
-msgstr "කණ්ඩාය"
+msgstr ""
 
 msgctxt "member roles"
 msgid "will be removed"
@@ -5043,10 +4933,8 @@ msgstr ""
 msgid "Social network"
 msgstr ""
 
-#, fuzzy
-#| msgid "creation"
 msgid "Information"
-msgstr "නිර්මාණය"
+msgstr ""
 
 msgid "Parent group:"
 msgstr ""
@@ -5062,10 +4950,9 @@ msgstr ""
 msgid "%1$s is manager of the group"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove payment type %1$s"
+#, php-format
 msgid "Remove %1$s from the group"
-msgstr "%1$s ගෙවීමේ ක්‍රමය ඉවත් කරන්න"
+msgstr ""
 
 #, php-format
 msgid "Keep %1$s in the group"
@@ -5155,10 +5042,8 @@ msgstr ""
 msgid "Now"
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred checking overlapping fees :("
 msgid "An error occurred retrieving members :("
-msgstr "ගණුදෙනුව සටහන් කර ගැනීමේදී දෝෂයක් මතු විය."
+msgstr ""
 
 msgid "Close"
 msgstr ""
@@ -5191,10 +5076,8 @@ msgstr ""
 msgid "Reference date"
 msgstr ""
 
-#, fuzzy
-#| msgid "Transaction"
 msgid "Direction"
-msgstr "ගණුදෙනුව"
+msgstr ""
 
 msgid "Unit"
 msgstr ""
@@ -5270,10 +5153,9 @@ msgctxt "mailing recipients"
 msgid "will be removed"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove payment type %1$s"
+#, php-format
 msgid "Remove %1$s from recipients"
-msgstr "%1$s ගෙවීමේ ක්‍රමය ඉවත් කරන්න"
+msgstr ""
 
 #, php-format
 msgid "Keep %1$s in recipients"
@@ -5389,10 +5271,8 @@ msgstr ""
 msgid "Modification"
 msgstr ""
 
-#, fuzzy
-#| msgid "Transaction"
 msgid "More actions"
-msgstr "ගණුදෙනුව"
+msgstr ""
 
 msgid ""
 "Send member a link to generate a new password, as if had used the 'lost "
@@ -5460,10 +5340,8 @@ msgstr ""
 msgid "Two-factor suspended"
 msgstr ""
 
-#, fuzzy
-#| msgid "Transaction"
 msgid "Pagination"
-msgstr "ගණුදෙනුව"
+msgstr ""
 
 msgid "Previous"
 msgstr ""
@@ -5816,10 +5694,8 @@ msgstr ""
 msgid "default"
 msgstr ""
 
-#, fuzzy
-#| msgid "modification"
 msgid "modified"
-msgstr "වෙනස් කිරීම"
+msgstr ""
 
 #, php-format
 msgid "Declared by the %s plugin, and only while it stays active."
@@ -5887,10 +5763,8 @@ msgstr ""
 msgid "Go to %s"
 msgstr ""
 
-#, fuzzy
-#| msgid "Galette error"
 msgid "Galette cache"
-msgstr "Galette හි දෝෂයක්"
+msgstr ""
 
 #, php-format
 msgid "%1$s file"
@@ -6240,10 +6114,8 @@ msgstr ""
 msgid "Choice list (one entry per line)."
 msgstr ""
 
-#, fuzzy
-#| msgid "creation"
 msgid "Information:"
-msgstr "නිර්මාණය"
+msgstr ""
 
 msgid "Extra information displayed along with dynamic field."
 msgstr ""
@@ -6422,10 +6294,8 @@ msgstr ""
 msgid "Contribution amount should not be greater than %1$s"
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred checking overlapping fees :("
 msgid "An error occurred displaying scheduled payments :("
-msgstr "ගණුදෙනුව සටහන් කර ගැනීමේදී දෝෂයක් මතු විය."
+msgstr ""
 
 msgid "Membership extension"
 msgstr ""
@@ -6557,10 +6427,8 @@ msgstr ""
 msgid "Show dashboard on login"
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred checking overlapping fees :("
 msgid "An error occurred displaying news :("
-msgstr "ගණුදෙනුව සටහන් කර ගැනීමේදී දෝෂයක් මතු විය."
+msgstr ""
 
 msgid "Please confirm your email address:"
 msgstr ""
@@ -6862,20 +6730,16 @@ msgstr ""
 msgid "Sending is over, but %1$s recipient(s) could not be reached."
 msgstr ""
 
-#, fuzzy
-#| msgid "Transaction has been successfully stored"
 msgid "Sending has been successfully completed!"
-msgstr "ගණුදෙනුව සාර්ථකව සටහන් කර ගත හැකි විය"
+msgstr ""
 
 msgid ""
 "Sending rate limit reached. Sending will resume later (reopen this page or "
 "drain the queue from a cron job)."
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred while saving the transaction."
 msgid "An error occurred while sending. You may retry."
-msgstr "ගණුදෙනුව සටහන් කර ගැනීමේදී දෝෂයක් මතු විය."
+msgstr ""
 
 msgid "Sender"
 msgstr ""
@@ -7218,10 +7082,9 @@ msgstr ""
 msgid "Check its compatibility with your Galette version before upgrading."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove payment type %1$s"
+#, php-format
 msgid "New version: %1$s"
-msgstr "%1$s ගෙවීමේ ක්‍රමය ඉවත් කරන්න"
+msgstr ""
 
 #, php-format
 msgid "Unable to check for new releases: no release found in %1$s repository."
@@ -7274,10 +7137,8 @@ msgstr ""
 msgid "Plugin database initialization: %1$s"
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred checking overlapping fees :("
 msgid "An error occurred on plugin database initialization :("
-msgstr "ගණුදෙනුව සටහන් කර ගැනීමේදී දෝෂයක් මතු විය."
+msgstr ""
 
 msgid "A required file is missing"
 msgstr ""
@@ -7878,10 +7739,8 @@ msgstr ""
 msgid "An error occurred sending test email :("
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred checking overlapping fees :("
 msgid "An error occurred testing mail server connection :("
-msgstr "ගණුදෙනුව සටහන් කර ගැනීමේදී දෝෂයක් මතු විය."
+msgstr ""
 
 msgid "Manages:"
 msgstr ""
@@ -8052,10 +7911,8 @@ msgstr ""
 msgid "View contribution"
 msgstr ""
 
-#, fuzzy
-#| msgid "Unable to detach contribution from transaction"
 msgid "Related contribution information"
-msgstr "ගනුදෙනුවෙන් දායකත්වය වෙන් කිරීම කළ නොහැක"
+msgstr ""
 
 msgid "No entry selected"
 msgstr ""
@@ -8068,28 +7925,20 @@ msgstr ""
 msgid "Scheduled date"
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit payment type"
 msgid "Show payments by"
-msgstr "ගෙවීමේ ක්‍රමවේදය වෙනස් කරන්න"
+msgstr ""
 
-#, fuzzy
-#| msgid "Edit payment type"
 msgid "Paid scheduled payments:"
-msgstr "ගෙවීමේ ක්‍රමවේදය වෙනස් කරන්න"
+msgstr ""
 
 msgid "Not paid"
 msgstr ""
 
-#, fuzzy
-#| msgid "Edit payment type"
 msgid "Show all your scheduled payments"
-msgstr "ගෙවීමේ ක්‍රමවේදය වෙනස් කරන්න"
+msgstr ""
 
-#, fuzzy
-#| msgid "Edit payment type"
 msgid "Show all members scheduled payments"
-msgstr "ගෙවීමේ ක්‍රමවේදය වෙනස් කරන්න"
+msgstr ""
 
 #, php-format
 msgid "%1$s scheduled payment"
@@ -8109,10 +7958,9 @@ msgstr ""
 msgid "Edit donation %1$s"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Edit payment type"
+#, php-format
 msgid "Show only '%1$s' scheduled payments"
-msgstr "ගෙවීමේ ක්‍රමවේදය වෙනස් කරන්න"
+msgstr ""
 
 msgid "Not paid and due"
 msgstr ""
@@ -8203,10 +8051,8 @@ msgstr ""
 msgid "Uncomplete dispatched transaction"
 msgstr ""
 
-#, fuzzy
-#| msgid "Unable to attach contribution to transaction"
 msgid "View corresponding contributions"
-msgstr "ගනුදෙනුවට දායකත්වයක් සම්බන්ධ කළ නොහැක"
+msgstr ""
 
 msgid "Enter the code shown by your authentication application."
 msgstr ""
@@ -8344,15 +8190,13 @@ msgstr ""
 msgid "Attempts"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove payment type %1$s"
+#, php-format
 msgid "Delivered on %1$s"
-msgstr "%1$s ගෙවීමේ ක්‍රමය ඉවත් කරන්න"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove payment type %1$s"
+#, php-format
 msgid "Next attempt on %1$s"
-msgstr "%1$s ගෙවීමේ ක්‍රමය ඉවත් කරන්න"
+msgstr ""
 
 msgid "Payload"
 msgstr ""

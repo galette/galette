@@ -202,10 +202,8 @@ msgstr ""
 msgid "Manage plugins"
 msgstr ""
 
-#, fuzzy
-#| msgid "Manage members"
 msgid "Manage webhooks"
-msgstr "Управління членами"
+msgstr ""
 
 msgid "Manage roles and their permissions"
 msgstr ""
@@ -247,29 +245,22 @@ msgstr ""
 msgid "Two-factor authentication reset for %1$s"
 msgstr ""
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Two-factor authentication resumed"
-msgstr "Автентифікація не вдалася"
+msgstr ""
 
 #. TRANS: %1$s is a date and time
-#, fuzzy, php-format
-#| msgid "Authentication failed"
+#, php-format
 msgid "Two-factor authentication suspended until %1$s"
-msgstr "Автентифікація не вдалася"
+msgstr ""
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Authentication throttled"
-msgstr "Автентифікація не вдалася"
+msgstr ""
 
 msgid "Too many failed attempts. Please try again later."
 msgstr ""
 
-#, fuzzy
-#| msgid "No password"
 msgid "Wrong password!"
-msgstr "Немає пароля"
+msgstr ""
 
 msgid "Administration tools"
 msgstr "Засоби адміністрування"
@@ -306,27 +297,21 @@ msgstr "Виправлено динамічні дати."
 msgid "An error occurred fixing dynamic dates :("
 msgstr "Під час виправлення динамічних дат сталася помилка :("
 
-#, fuzzy
-#| msgid "Attendance sheet configuration"
 msgid "Advanced configuration"
-msgstr "Конфігурація листа відвідуваності"
+msgstr ""
 
-#, fuzzy
-#| msgid "Please confirm your email address:"
 msgid "Please confirm your password again."
-msgstr "Будь ласка, підтвердіть Вашу е-пошту:"
+msgstr ""
 
 #. TRANS: parameter is the preference name
-#, fuzzy, php-format
-#| msgid "Preferences has been saved."
+#, php-format
 msgid "Preference '%1$s' has been stored."
-msgstr "Налаштування збережено."
+msgstr ""
 
 #. TRANS: parameter is the preference name
-#, fuzzy, php-format
-#| msgid "Preferences has been saved."
+#, php-format
 msgid "Preference '%1$s' has been reset to its default."
-msgstr "Налаштування збережено."
+msgstr ""
 
 #, php-format
 msgid "Set by the %s constant in behavior.inc.php, which takes precedence."
@@ -336,13 +321,12 @@ msgid "An error occurred :("
 msgstr "Сталася помилка :("
 
 #. TRANS: parameter is a comma separated list of feature names
-#, fuzzy, php-format
-#| msgid "Model parameted on %1$s"
+#, php-format
 msgid "Feature turned on: %1$s."
 msgid_plural "Features turned on: %1$s."
-msgstr[0] "Модель з параметром %1$s"
-msgstr[1] "Модель з параметром %1$s"
-msgstr[2] "Модель з параметром %1$s"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 #. TRANS: parameter is a comma separated list of feature names
 #, php-format
@@ -352,28 +336,20 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#, fuzzy
-#| msgid "Search has been saved."
 msgid "OPcache has been reset."
-msgstr "Пошук збережено."
+msgstr ""
 
 msgid "OPcache could not be reset."
 msgstr ""
 
-#, fuzzy
-#| msgid "Unknown"
 msgid "Unknown cache."
-msgstr "Невідомо"
+msgstr ""
 
-#, fuzzy
-#| msgid "Search has been saved."
 msgid "Cache has been cleared."
-msgstr "Пошук збережено."
+msgstr ""
 
-#, fuzzy
-#| msgid "Previous version selection"
 msgid "Previous versions caches have been deleted."
-msgstr "Вибір попередньої версії"
+msgstr ""
 
 msgid "- ERROR -"
 msgstr "- ПОМИЛКА -"
@@ -401,13 +377,12 @@ msgid "You currently use Galette %1$s, and %2$s is available."
 msgstr "Зараз ви використовуєте Galette %1$s, і %2$s доступний."
 
 #. TRANS: %1$d is the number of plugins that have a new release
-#, fuzzy, php-format
-#| msgid "A new Galette release is available."
+#, php-format
 msgid "%1$d plugin has a new release available"
 msgid_plural "%1$d plugins have a new release available"
-msgstr[0] "Доступний новий випуск Galette."
-msgstr[1] "Доступний новий випуск Galette."
-msgstr[2] "Доступний новий випуск Galette."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 msgid "Your password is too weak! Please consider updating it."
 msgstr "Ваш пароль є занадто слабким! Будь ласка, перепридумайте його."
@@ -448,10 +423,8 @@ msgstr ""
 msgid "Too many requests. Please try again later."
 msgstr ""
 
-#, fuzzy
-#| msgid "Password recovery"
 msgid "Password recovery throttled"
-msgstr "Відновлення пароля"
+msgstr ""
 
 #, php-format
 msgid "Email sent to '%s' for password recovery."
@@ -484,16 +457,10 @@ msgstr "Адреси е-пошти %s не існує"
 msgid "Login %s does not exist"
 msgstr "Логін %s не існує"
 
-#, fuzzy
-#| msgid ""
-#| "An email has been sent to your address.<br/>Please check your inbox and "
-#| "follow the instructions."
 msgid ""
 "If an account matches, an email has been sent to its address.<br/>Please "
 "check your inbox and follow the instructions."
 msgstr ""
-"На вашу е-пошту надіслано лист.<br>Перевірте свої вхідні та дотримуйтесь "
-"указівок."
 
 msgid ""
 "This link is no longer valid. You should ask to retrieve your password again."
@@ -519,23 +486,17 @@ msgstr "Пароль для члена \"%s\" змінено."
 msgid "Your password has been changed!"
 msgstr "Ваш пароль було змінено!"
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Authentication attempts"
-msgstr "Автентифікація не вдалася"
+msgstr ""
 
 msgid "All authentication counters have been lifted."
 msgstr ""
 
-#, fuzzy
-#| msgid "Member account has been modified."
 msgid "The counter has been lifted."
-msgstr "Обліковий запис члена змінено."
+msgstr ""
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Authentication counters lifted"
-msgstr "Автентифікація не вдалася"
+msgstr ""
 
 msgid "Nothing to lift; it may have expired on its own."
 msgstr ""
@@ -550,15 +511,11 @@ msgstr "Пожертва"
 msgid "Y-m-d"
 msgstr "d.m.Y"
 
-#, fuzzy
-#| msgid "Membership fee"
 msgid "New membership fee"
-msgstr "Членський внесок"
+msgstr ""
 
-#, fuzzy
-#| msgid "New installation"
 msgid "New donation"
-msgstr "Нове встановлення"
+msgstr ""
 
 msgid "No related contribution type available, please create a new one."
 msgstr "Немає пов’язаних типів внесків, створіть новий."
@@ -606,37 +563,32 @@ msgid "Comments:"
 msgstr "Коментарі:"
 
 #. TRANS: %1$s is the number of selected contributions
-#, fuzzy, php-format
-#| msgid "Mass add contributions"
+#, php-format
 msgid "Mass change %1$s contributions"
-msgstr "Масове додавання внесків"
+msgstr ""
 
 msgid "Mass changes has not been confirmed!"
 msgstr "Масові зміни не підтверджено!"
 
 #. TRANS: %1$s is the number of selected contributions
-#, fuzzy, php-format
-#| msgid "Review mass change %1$s members"
+#, php-format
 msgid "Review mass change %1$s contributions"
-msgstr "Перегляньте масові зміни %1$s членів"
+msgstr ""
 
 msgid "Nothing to do!"
 msgstr "Нічого немає!"
 
 #. TRANS: %1$s is the contribution id, %2$s the error message
-#, fuzzy, php-format
-#| msgid "Contributions"
+#, php-format
 msgid "Contribution #%1$s: %2$s"
-msgstr "Внески"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "%1$s member has been changed successfully!"
-#| msgid_plural "%1$s members has been changed successfully!"
+#, php-format
 msgid "%1$s contribution has been changed successfully!"
 msgid_plural "%1$s contributions have been changed successfully!"
-msgstr[0] "Учасника %1$s успішно змінено!"
-msgstr[1] "Учасників %1$s успішно змінено!"
-msgstr[2] "Учасників %1$s успішно змінено!"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 msgid "Something went wrong during mass edition!"
 msgstr "Щось пішло не так під час масової правки!"
@@ -691,10 +643,8 @@ msgstr "Тип внеску #%1$s успішно оновлено!"
 msgid "Remove contribution type '%1$s'"
 msgstr "Видалити тип внеску \"%1$s\""
 
-#, fuzzy
-#| msgid "No document"
 msgid "New document"
-msgstr "Жодного документа"
+msgstr ""
 
 msgid "The file does not exists or cannot be read :("
 msgstr "Файл не існує або його неможливо прочитати :("
@@ -748,10 +698,8 @@ msgstr "Сталася помилка переміщення поля :("
 msgid "Group name is missing!"
 msgstr "Назва групи відсутня!"
 
-#, fuzzy
-#| msgid "A file with that name already exists!"
 msgid "Group name already exists!"
-msgstr "Файл із такою назвою вже існує!"
+msgstr ""
 
 msgid "Group added"
 msgstr "Групу додано"
@@ -768,10 +716,8 @@ msgid ""
 "The parent of the following groups has been successfully modified : %1$s"
 msgstr "Батьківський елемент наступних груп успішно змінено: %1$s"
 
-#, fuzzy
-#| msgid "Groups"
 msgid "Group"
-msgstr "Групи"
+msgstr ""
 
 #, php-format
 msgid "Group `%1$s` cannot be set as parent!"
@@ -838,30 +784,20 @@ msgstr "Видалити поштову розсилку #%1$s"
 msgid "Mailing preview"
 msgstr "Попередній перегляд розсилки"
 
-#, fuzzy
-#| msgid "Test email settings"
 msgid "No mailing in progress."
-msgstr "Перевірка налаштувань е-пошти"
+msgstr ""
 
-#, fuzzy
-#| msgid "Sent mailings:"
 msgid "Sending mailing"
-msgstr "Надіслані розсилання:"
+msgstr ""
 
-#, fuzzy
-#| msgid "Go back to members list"
 msgid "Back to members list"
-msgstr "Повернутися до списку членів"
+msgstr ""
 
-#, fuzzy
-#| msgid "Mailings"
 msgid "Mailings history"
-msgstr "Розсилки"
+msgstr ""
 
-#, fuzzy
-#| msgid "Sent reminders:"
 msgid "Sending reminders"
-msgstr "Надіслані нагадування:"
+msgstr ""
 
 msgid "Reminders"
 msgstr "Нагадування"
@@ -869,15 +805,11 @@ msgstr "Нагадування"
 msgid "Registration"
 msgstr "Підписки"
 
-#, fuzzy
-#| msgid "Self subscription enabled?"
 msgid "Self registration throttled"
-msgstr "Увімкнено самопідписку?"
+msgstr ""
 
-#, fuzzy
-#| msgid "file"
 msgid "Profile"
-msgstr "файл"
+msgstr ""
 
 msgid "Gallery"
 msgstr "Дошка членів"
@@ -897,15 +829,11 @@ msgstr "Розширений пошук"
 msgid "No member was selected, please check at least one name."
 msgstr "Жодного члена не вибрано. Будь ласка, перевірте принаймні одне ім’я."
 
-#, fuzzy
-#| msgid "Edit field"
 msgid "Edit profile"
-msgstr "Правити поле"
+msgstr ""
 
-#, fuzzy
-#| msgid "No member"
 msgid "New member"
-msgstr "Немає учасників"
+msgstr ""
 
 #, php-format
 msgid "Mass change %1$s members"
@@ -1079,15 +1007,11 @@ msgstr "Пошук збережено."
 msgid "Saved searches"
 msgstr "Збережені пошукові запити"
 
-#, fuzzy
-#| msgid "Label does not exist"
 msgid "Saved search does not exist."
-msgstr "Мітки не існує"
+msgstr ""
 
-#, fuzzy
-#| msgid "Load saved search"
 msgid "Edit saved search"
-msgstr "Завантажити збережений пошук"
+msgstr ""
 
 msgid "Remove saved search"
 msgstr "Видалити збережений пошук"
@@ -1209,10 +1133,8 @@ msgstr "Не вдалося завантажити транзакцію #%1$s!"
 msgid "Transaction"
 msgstr "Переказ"
 
-#, fuzzy
-#| msgid "View transaction"
 msgid "New transaction"
-msgstr "Переглянути переказ"
+msgstr ""
 
 msgid "An error occurred while saving the transaction."
 msgstr "Під час зберігання транзакції сталася помилка."
@@ -1239,18 +1161,15 @@ msgid "Your access level does not allow to create webhooks."
 msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Edit field %1$s"
+#, php-format
 msgid "Edit webhook %1$s"
-msgstr "Редагування поля %1$s"
+msgstr ""
 
 msgid "A new secret has been generated, update it on the receiver side."
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred displaying preview :("
 msgid "An error occurred generating a new secret."
-msgstr "Під час відображення попереднього перегляду сталася помилка :("
+msgstr ""
 
 #. TRANS: %1$s is the webhook name
 #, php-format
@@ -1266,19 +1185,17 @@ msgid "Delivery succeeded, the receiver answered %1$d."
 msgstr ""
 
 #. TRANS: %1$s is the error message
-#, fuzzy, php-format
-#| msgid "Edit field %1$s"
+#, php-format
 msgid "Delivery failed: %1$s"
-msgstr "Редагування поля %1$s"
+msgstr ""
 
 msgid "This webhook does not use https: data will be sent unencrypted."
 msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Preferences has been saved."
+#, php-format
 msgid "Webhook %1$s has been stored."
-msgstr "Налаштування збережено."
+msgstr ""
 
 msgid "A webhook access level cannot be higher than yours."
 msgstr ""
@@ -1287,21 +1204,16 @@ msgid ""
 "URL must target a public address: local and private networks are not allowed."
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred storing the field."
 msgid "An error occurred storing the webhook :("
-msgstr "Під час зберігання поля сталася помилка."
+msgstr ""
 
-#, fuzzy
-#| msgid "Title %1$s does not exists!"
 msgid "This webhook does not exist."
-msgstr "Заголовка %1$s не існує!"
+msgstr ""
 
 #. TRANS: %1$s is the webhook name
-#, fuzzy, php-format
-#| msgid "Remove member %1$s"
+#, php-format
 msgid "Remove webhook %1$s"
-msgstr "Видалити члена %1$s"
+msgstr ""
 
 msgid "Removal has not been confirmed!"
 msgstr "Видалення не підтверджено!"
@@ -1372,15 +1284,12 @@ msgid "Cannot remove '%1$s' from disk :/"
 msgstr "Не вдається видалити '%1$s' з диска :/"
 
 #. TRANS: %1$s is a dynamic field name, %2$s the occurrence number
-#, fuzzy, php-format
-#| msgid "New occurrence"
+#, php-format
 msgid "%1$s (occurrence %2$s)"
-msgstr "Новий випадок"
+msgstr ""
 
-#, fuzzy
-#| msgid "Not managed group"
 msgid "Managed groups"
-msgstr "Група, що не управляється"
+msgstr ""
 
 msgid "CSV import model"
 msgstr "Модель імпорту CSV"
@@ -1455,10 +1364,8 @@ msgstr "Мої відомості"
 msgid "Passwords mismatch"
 msgstr "Невідповідність паролів"
 
-#, fuzzy
-#| msgid "Preferences has been saved."
 msgid "Your credentials have been saved."
-msgstr "Налаштування збережено."
+msgstr ""
 
 msgid ""
 "You asked Galette to send a test email, but email has been disabled in the "
@@ -1487,15 +1394,11 @@ msgstr "На %1$s повідомлення не надіслано"
 msgid "Invalid email adress!"
 msgstr "Недійсна е-пошта!"
 
-#, fuzzy
-#| msgid "Test email settings"
 msgid "Those emailing settings work."
-msgstr "Перевірка налаштувань е-пошти"
+msgstr ""
 
-#, fuzzy
-#| msgid "Test email settings"
 msgid "Those emailing settings do not work."
-msgstr "Перевірка налаштувань е-пошти"
+msgstr ""
 
 msgid "Charts"
 msgstr "Діаграми"
@@ -1521,12 +1424,8 @@ msgstr "Під час зберігання конфігурації спискі
 msgid "No reminder to send for now."
 msgstr "Нагадувань про надсилання поки що немає."
 
-#, fuzzy
-#| msgid "Email sent is disabled in the preferences. Ask galette admin"
 msgid "Emailing has been disabled in the preferences."
 msgstr ""
-"Надісланий електронний лист у налаштуваннях вимкнено. Запитайте "
-"адміністратора Galette"
 
 msgid "Reminder has not been sent:"
 msgstr "Нагадування не надіслано:"
@@ -1655,15 +1554,11 @@ msgstr "Е-пошта: \"%1$s\" не було змінено!"
 msgid "Email: '%1$s' has been successfully modified."
 msgstr "Е-пошта: \"%1$s\" успішно змінено."
 
-#, fuzzy
-#| msgid "Use SMTP authentication?"
 msgid "Two-factor authentication"
-msgstr "Використовувати автентифікацію SMTP?"
+msgstr ""
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Two-factor authentication failed."
-msgstr "Автентифікація не вдалася"
+msgstr ""
 
 msgid "Second factor failed"
 msgstr ""
@@ -1673,27 +1568,21 @@ msgid ""
 "again."
 msgstr ""
 
-#, fuzzy
-#| msgid "Unable to load contribution"
 msgid "Enable two-factor authentication"
-msgstr "Не вдалося завантажити внесок"
+msgstr ""
 
 msgid "That code does not match. Check your application clock, then try again."
 msgstr ""
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Two-factor authentication enabled"
-msgstr "Автентифікація не вдалася"
+msgstr ""
 
 msgid ""
 "Two-factor authentication is now enabled for the super administrator account."
 msgstr ""
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Two-factor authentication disabled"
-msgstr "Автентифікація не вдалася"
+msgstr ""
 
 msgid "Two-factor authentication has been disabled."
 msgstr ""
@@ -1716,18 +1605,14 @@ msgstr ""
 msgid "This member has no two-factor authentication to reset."
 msgstr ""
 
-#, fuzzy
-#| msgid "An email has been sent to the member."
 msgid "Two-factor authentication has been reset for this member."
-msgstr "Членові надіслано повідомлення на е-пошту."
+msgstr ""
 
 msgid "Two-factor authentication is not enabled."
 msgstr ""
 
-#, fuzzy
-#| msgid "Recover password"
 msgid "Recovery codes"
-msgstr "Відновити пароль"
+msgstr ""
 
 #. TRANS: parameter is the logged in user name
 #, php-format
@@ -1801,18 +1686,16 @@ msgstr "Гаразд"
 msgid "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
 msgstr "Мінімальна версія для двигуна %1$s – %2$s, знайдено %1$s %3$s!"
 
-#, fuzzy, php-format
-#| msgid "Emailing method:"
+#, php-format
 msgid "Unknown emailing method '%s'."
-msgstr "Спосіб розсилання е-поштлю:"
+msgstr ""
 
 msgid "Unable to reach the SMTP server."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "The file does not exists or cannot be read :("
+#, php-format
 msgid "'%s' does not exist, or cannot be run."
-msgstr "Файл не існує або його неможливо прочитати :("
+msgstr ""
 
 msgid "The PHP mail() function is not available on this server."
 msgstr ""
@@ -1918,10 +1801,8 @@ msgstr "Скрипт %1$s успішно виконано :)"
 msgid "Unable to run %1$s update script :("
 msgstr "Неможливо запустити скрипт оновлення %1$s :("
 
-#, fuzzy
-#| msgid "Write configuration file"
 msgid "No configuration file found!"
-msgstr "Записати файл конфігурації"
+msgstr ""
 
 msgid "Existing configuration file is incomplete or unreadable!"
 msgstr ""
@@ -1981,10 +1862,8 @@ msgstr "Остання сторінка (%1$s)"
 msgid "All"
 msgstr "Усе"
 
-#, fuzzy
-#| msgid "Default"
 msgid "Default data"
-msgstr "За замовчуванням"
+msgstr ""
 
 msgid "No such module."
 msgstr "Такого модуля немає."
@@ -2002,10 +1881,9 @@ msgid "File not found!"
 msgstr "Файл не знайдено!"
 
 #. TRANS: parameter is the preference name
-#, fuzzy, php-format
-#| msgid "Unknown type %1$s!"
+#, php-format
 msgid "Unknown preference '%1$s'!"
-msgstr "Невідомий тип %1$s!"
+msgstr ""
 
 #. TRANS: parameter is the preference name
 #, php-format
@@ -2125,15 +2003,12 @@ msgid "- Invalid E-Mail address %1$s (%2$s)"
 msgstr "- Неприпустима адреса е-пошти %1$s (%2$s)"
 
 #. TRANS: parameter is the setting name
-#, fuzzy, php-format
-#| msgid "Amount must be a positive number"
+#, php-format
 msgid "- Value for '%1$s' must be a positive number!"
-msgstr "Сума має бути додатним числом"
+msgstr ""
 
-#, fuzzy
-#| msgid "- Unknown contribution type!"
 msgid "- Unknown two-factor authentication mode!"
-msgstr "- Невідомий тип внеску!"
+msgstr ""
 
 #. TRANS: first parameter is the setting name, second the lowest value it takes
 #, php-format
@@ -2146,10 +2021,9 @@ msgid "- Value for '%1$s' must be %2$s seconds or more!"
 msgstr ""
 
 #. TRANS: parameter is the setting name
-#, fuzzy, php-format
-#| msgid "Unknown form %1$s!"
+#, php-format
 msgid "- Unknown visibility for '%1$s'!"
-msgstr "Невідома форма %1$s!"
+msgstr ""
 
 #. TRANS: first parameter is the setting name, second an example web address; 'self' and 'none' must not be translated
 #, php-format
@@ -3010,29 +2884,22 @@ msgstr "Не вдалося додати новий переказ."
 msgid "Transaction updated"
 msgstr "Переказ оновлено"
 
-#, fuzzy
-#| msgid "Form is mandatory!"
 msgid "Name is mandatory."
-msgstr "Форма обов'язкова!"
+msgstr ""
 
 #. TRANS: %1$d is the maximum number of characters
-#, fuzzy, php-format
-#| msgid "(at least %1$s characters)"
+#, php-format
 msgid "Name must not exceed %1$d characters."
-msgstr "(принаймні %1$s знаків)"
+msgstr ""
 
 msgid "URL must be a valid http or https address, without credentials."
 msgstr ""
 
-#, fuzzy
-#| msgid "Select an action"
 msgid "Select at least one event."
-msgstr "Виберіть дію"
+msgstr ""
 
-#, fuzzy
-#| msgid "Inaccessible"
 msgid "Invalid access level."
-msgstr "Недоступно"
+msgstr ""
 
 msgid "Weak"
 msgstr "Слабкий"
@@ -3329,37 +3196,31 @@ msgid "Public documents page URI"
 msgstr ""
 
 #. TRANS: %1$s is the documents type name
-#, fuzzy, php-format
-#| msgid "%1$s document"
-#| msgid_plural "%1$s documents"
+#, php-format
 msgid "Links to \"%1$s\" documents"
-msgstr "%1$s документа"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Email sent to user %1$s (%2$s)"
+#, php-format
 msgid "Link to document \"%1$s\" (%2$s)"
-msgstr "Повідомлення е-пошти надіслано користувачу %1$s (%2$s)"
+msgstr ""
 
 msgid "Member information"
 msgstr "Відомості про члена"
 
 #. TRANS: %1$s is the status identifier
-#, fuzzy, php-format
-#| msgid "Status %1$s does not exists!"
+#, php-format
 msgid "status #%1$s no longer exists"
-msgstr "Стану %1$s не існує!"
+msgstr ""
 
 #. TRANS: %1$s is the contribution type identifier
-#, fuzzy, php-format
-#| msgid "Contribution type #%1$s has not been updated"
+#, php-format
 msgid "contribution type #%1$s no longer exists"
-msgstr "Тип внеску #%1$s не оновлено"
+msgstr ""
 
 #. TRANS: %1$s is the payment type identifier
-#, fuzzy, php-format
-#| msgid "Payment type '%1$s' has not been added!"
+#, php-format
 msgid "payment type #%1$s no longer exists"
-msgstr "Вид оплати \"%1$s\" не додано!"
+msgstr ""
 
 #. TRANS: %1$s is the dynamic field identifier
 #, php-format
@@ -3367,10 +3228,9 @@ msgid "dynamic field #%1$s no longer exists"
 msgstr ""
 
 #. TRANS: %1$s is the group identifier
-#, fuzzy, php-format
-#| msgid "Gender %1$s does not exists!"
+#, php-format
 msgid "group #%1$s no longer exists"
-msgstr "Статі %1$s не існує!"
+msgstr ""
 
 msgid "Creation date"
 msgstr "Дата створення"
@@ -3381,20 +3241,14 @@ msgstr "Дата змінення"
 msgid "Due date"
 msgstr "Кінцева дата"
 
-#, fuzzy
-#| msgid "Contribution information"
 msgid "Contribution creation date"
-msgstr "Відомості про внесок"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contribution updated"
 msgid "Contribution begin date"
-msgstr "Внесок оновлено"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contribution updated"
 msgid "Contribution end date"
-msgstr "Внесок оновлено"
+msgstr ""
 
 #. TRANS: %1$s is the field label, %2$s the date
 #, php-format
@@ -3521,10 +3375,9 @@ msgid "File is empty!"
 msgstr "Файл порожній!"
 
 #. TRANS: first parameter is a group name, second the row in error
-#, fuzzy, php-format
-#| msgid "Gender %1$s does not exists!"
+#, php-format
 msgid "Group \"%1$s\" does not exist (row %2$s)"
-msgstr "Статі %1$s не існує!"
+msgstr ""
 
 #. TRANS: first parameter is a group name, second the row in error, third a list of groups full names
 #, php-format
@@ -3539,10 +3392,9 @@ msgid "An error occurred storing member at row %1$s (%2$s):"
 msgstr "Сталася помилка під час зберігання члена в рядку %1$s (%2$s):"
 
 #. TRANS: first parameter is row, second member name
-#, fuzzy, php-format
-#| msgid "An error occurred storing member at row %1$s (%2$s):"
+#, php-format
 msgid "An error occurred attaching member at row %1$s (%2$s) to its groups"
-msgstr "Сталася помилка під час зберігання члена в рядку %1$s (%2$s):"
+msgstr ""
 
 msgid "An error occurred while importing members"
 msgstr "Під час імпортування членів сталася помилка"
@@ -3798,10 +3650,8 @@ msgstr "Мої заплановані платежі"
 msgid "View and filter all my scheduled payments"
 msgstr "Переглянути та відфільтрувати всі мої заплановані платежі"
 
-#, fuzzy
-#| msgid "Fill all empty login and passwords"
 msgid "Modify my login and password"
-msgstr "Заповніть всі порожні логіни та паролі"
+msgstr ""
 
 msgid "Add a child member"
 msgstr "Додати дочірнього члена"
@@ -4050,19 +3900,17 @@ msgid "Picture %1$s has an unknown format (%2$s), it has not been restored."
 msgstr ""
 
 #. TRANS: %1$s is the picture file path
-#, fuzzy, php-format
-#| msgid "Unable to create datadir in %1$s!"
+#, php-format
 msgid "Unable to write picture %1$s."
-msgstr "Не вдалося створити каталог даних у %1$s!"
+msgstr ""
 
 #. TRANS: %1$d is a number of files, %2$s a directory
-#, fuzzy, php-format
-#| msgid "An email has been sent to %1$s"
+#, php-format
 msgid "%1$d picture has been written to %2$s."
 msgid_plural "%1$d pictures have been written to %2$s."
-msgstr[0] "Електронний лист надіслано на %1$s"
-msgstr[1] "Електронний лист надіслано на %1$s"
-msgstr[2] "Електронний лист надіслано на %1$s"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 #, php-format
 msgid "Table %1$s has been converted to InnoDB/utf8mb4."
@@ -4076,10 +3924,9 @@ msgstr ""
 msgid "%1$s orphaned rows (unknown %2$s) have been removed from %3$s."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Title '%1$s' has not been added!"
+#, php-format
 msgid "Foreign key on %1$s.%2$s has been added."
-msgstr "Заголовок \"%1$s\" не додано!"
+msgstr ""
 
 #, php-format
 msgid "Unable to add foreign key on %1$s.%2$s: %3$s"
@@ -4119,44 +3966,33 @@ msgstr "Не містить спеціальних знаків"
 msgid "Letters"
 msgstr ""
 
-#, fuzzy
-#| msgid "Does not contains uppercase letters"
 msgid "Lowercase and uppercase letters"
-msgstr "Не містить великих букв"
+msgstr ""
 
-#, fuzzy
-#| msgid "Members"
 msgid "Numbers"
-msgstr "Членів"
+msgstr ""
 
-#, fuzzy
-#| msgid "Search parameters"
 msgid "Special characters"
-msgstr "Параметри пошуку"
+msgstr ""
 
 #. TRANS: %1$s is the minimum number of characters
-#, fuzzy, php-format
-#| msgid "(at least %1$s characters)"
+#, php-format
 msgid "At least %1$s characters"
-msgstr "(принаймні %1$s знаків)"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "%1$s entry"
-#| msgid_plural "%1$s entries"
+#, php-format
 msgid "%1$s day"
 msgid_plural "%1$s days"
-msgstr[0] "%1$s запис"
-msgstr[1] "%1$s записи"
-msgstr[2] "%1$s записів"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
-#, fuzzy, php-format
-#| msgid "%1$s member"
-#| msgid_plural "%1$s members"
+#, php-format
 msgid "%1$s week"
 msgid_plural "%1$s weeks"
-msgstr[0] "%1$s член"
-msgstr[1] "%1$s члени"
-msgstr[2] "%1$s членів"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 #, php-format
 msgid "%1$s month"
@@ -4165,59 +4001,43 @@ msgstr[0] "%1$s місяць"
 msgstr[1] "%1$s місяців"
 msgstr[2] "%1$s місяців"
 
-#, fuzzy, php-format
-#| msgid "%1$s search"
-#| msgid_plural "%1$s searches"
+#, php-format
 msgid "%1$s year"
 msgid_plural "%1$s years"
-msgstr[0] "%1$s пошук"
-msgstr[1] "%1$s пошуки"
-msgstr[2] "%1$s пошуків"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 #. TRANS: %1$s is a reference date (today, start of month, ...), %2$s a duration (30 days, ...)
-#, fuzzy, php-format
-#| msgid "How much is %1$s plus %2$s?"
+#, php-format
 msgid "%1$s plus %2$s"
-msgstr "Скільки дорівнюватиме %1$s дoдaти %2$s?"
+msgstr ""
 
 #. TRANS: %1$s is a reference date (today, start of month, ...), %2$s a duration (30 days, ...)
-#, fuzzy, php-format
-#| msgid "How much is %1$s minus %2$s?"
+#, php-format
 msgid "%1$s minus %2$s"
-msgstr "Скільки дорівнюватиме %1$s вiдняти %2$s?"
+msgstr ""
 
-#, fuzzy
-#| msgid "Today"
 msgid "today"
-msgstr "Сьогодні"
+msgstr ""
 
-#, fuzzy
-#| msgid "Total contributions for the month"
 msgid "start of the month"
-msgstr "Всього внесків за місяць"
+msgstr ""
 
 msgid "end of the month"
 msgstr ""
 
-#, fuzzy
-#| msgid "start date filter"
 msgid "start of the year"
-msgstr "добірка дати початку"
+msgstr ""
 
-#, fuzzy
-#| msgid "Send an email"
 msgid "end of the year"
-msgstr "Надіслати повідомлення на е-пошту"
+msgstr ""
 
-#, fuzzy
-#| msgid "Start date of membership:"
 msgid "start of the membership period"
-msgstr "Дата початку членства:"
+msgstr ""
 
-#, fuzzy
-#| msgid "Details of membership fee"
 msgid "end of the membership period"
-msgstr "Подробиці членського внеску"
+msgstr ""
 
 msgid "days"
 msgstr ""
@@ -4231,55 +4051,35 @@ msgstr "місяців"
 msgid "years"
 msgstr ""
 
-#, fuzzy
-#| msgid "Member card updated"
 msgid "Member created"
-msgstr "Картку члена оновлено"
+msgstr ""
 
-#, fuzzy
-#| msgid "Member card updated"
 msgid "Member updated"
-msgstr "Картку члена оновлено"
+msgstr ""
 
-#, fuzzy
-#| msgid "Member Picture deleted"
 msgid "Member deleted"
-msgstr "Зображення члена видалено"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contribution updated"
 msgid "Contribution created"
-msgstr "Внесок оновлено"
+msgstr ""
 
-#, fuzzy
-#| msgid "Contribution updated"
 msgid "Contribution deleted"
-msgstr "Внесок оновлено"
+msgstr ""
 
-#, fuzzy
-#| msgid "Transaction related"
 msgid "Transaction created"
-msgstr "Пов’язано з переказом"
+msgstr ""
 
-#, fuzzy
-#| msgid "Transaction related"
 msgid "Transaction deleted"
-msgstr "Пов’язано з переказом"
+msgstr ""
 
-#, fuzzy
-#| msgid "Group updated"
 msgid "Group created"
-msgstr "Групу оновлено"
+msgstr ""
 
-#, fuzzy
-#| msgid "Group updated"
 msgid "Group deleted"
-msgstr "Групу оновлено"
+msgstr ""
 
-#, fuzzy
-#| msgid "Test message"
 msgid "Test event"
-msgstr "Перевірочне повідомлення"
+msgstr ""
 
 msgid "No host"
 msgstr "Немає хосту"
@@ -4293,10 +4093,8 @@ msgstr "Немає імені користувача"
 msgid "No database name"
 msgstr "Немає назви бази даних"
 
-#, fuzzy
-#| msgid "Table prefix:"
 msgid "No table prefix"
-msgstr "Префікс таблиці:"
+msgstr ""
 
 msgid "The username cannot contain the @ character"
 msgstr "Ім'я користувача не може містити знак @"
@@ -4316,19 +4114,16 @@ msgstr "Прочитайте посібник"
 msgid "Choose your language"
 msgstr "Виберіть свою мову"
 
-#, fuzzy, php-format
-#| msgid "Current page (%1$s)"
+#, php-format
 msgid "Current locale '%1$s'"
-msgstr "Поточна сторінка (%1$s)"
+msgstr ""
 
 #, php-format
 msgid "Switch locale to '%1$s'"
 msgstr "Змінити мову на \"%1$s\""
 
-#, fuzzy
-#| msgid "This feature requires javascript."
 msgid "Galette requires JavaScript"
-msgstr "Для цієї функції потрібен javascript."
+msgstr ""
 
 msgid ""
 "JavaScript is disabled in your browser, and Galette requires it to work "
@@ -4581,16 +4376,10 @@ msgstr ""
 msgid "(at least %1$s characters)"
 msgstr "(принаймні %1$s знаків)"
 
-#, fuzzy
-#| msgid ""
-#| "Rules include lower case characters, upper case characters, numbers, and "
-#| "special characters."
 msgid ""
 "For a stronger password, mix lowercase and uppercase letters, numbers and "
 "special characters."
 msgstr ""
-"Правила включають знаки нижнього регістру, великого регістру, цифр та "
-"спеціальних символів."
 
 msgid "Retype password:"
 msgstr "Введіть пароль ще раз:"
@@ -4663,10 +4452,9 @@ msgstr ""
 "Для оновлення Galette потрібен дозвіл на запис до файлів, перелічених вище."
 
 #. TRANS: %1$s is the directory path
-#, fuzzy, php-format
-#| msgid "Title %1$s does not exists!"
+#, php-format
 msgid "%1$s does not exist"
-msgstr "Заголовка %1$s не існує!"
+msgstr ""
 
 #. TRANS: %1$s is the directory path
 #, php-format
@@ -4905,10 +4693,9 @@ msgid "Data initialized."
 msgstr "Дані започатковано."
 
 #. TRANS: parameter is the file path
-#, fuzzy, php-format
-#| msgid "Unable to create configuration file (%1$s)"
+#, php-format
 msgid "Unable to remove installer enable file (%1$s)"
-msgstr "Неможливо створити файл конфігурації (%1$s)"
+msgstr ""
 
 msgid "Remember to remove it manually to re-secure the installer."
 msgstr ""
@@ -4972,10 +4759,9 @@ msgstr "Додати"
 msgid "Delete the file and remove this occurrence of %1$s"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove title %1$s"
+#, php-format
 msgid "Remove this occurrence of %1$s"
-msgstr "Вилучити заголовок %1$s"
+msgstr ""
 
 msgid "Select an option"
 msgstr "Виберіть опцію"
@@ -5040,43 +4826,32 @@ msgstr "Член групи"
 msgid "Actions"
 msgstr "Дії"
 
-#, fuzzy
-#| msgid "Group added"
 msgctxt "member groups"
 msgid "added"
-msgstr "Групу додано"
+msgstr ""
 
-#, fuzzy
-#| msgid "Change"
 msgctxt "member groups"
 msgid "changed"
-msgstr "Змінити"
+msgstr ""
 
-#, fuzzy
-#| msgid "Parent removed"
 msgctxt "member groups"
 msgid "will be removed"
-msgstr "Батьківський обліковий запис вилучено"
+msgstr ""
 
-#, fuzzy
-#| msgid "Group manager"
 msgid "Group you do not manage"
-msgstr "Менеджер групи"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Member of group"
+#, php-format
 msgid "Member of group %1$s"
-msgstr "Член групи"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Manage groups"
+#, php-format
 msgid "Manager of group %1$s"
-msgstr "Управління групами"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove from group"
+#, php-format
 msgid "Remove from group %1$s"
-msgstr "Видалити з групи"
+msgstr ""
 
 #, php-format
 msgid "Cancel removal from group %1$s"
@@ -5092,10 +4867,9 @@ msgid ""
 "Items in this list have been modified. Don't forget to save your changes."
 msgstr "Елементи цього списку було змінено. Не забудьте зберегти зміни."
 
-#, fuzzy, php-format
-#| msgid "Update"
+#, php-format
 msgid "Update %1$s"
-msgstr "Оновлення"
+msgstr ""
 
 msgid "Groups:"
 msgstr "Групи:"
@@ -5106,15 +4880,13 @@ msgstr "Виберіть групу, до якої потрібно додати
 msgid "Select a group to remove selected members from"
 msgstr "Виберіть групу, з якої потрібно видалити вибраних учасників"
 
-#, fuzzy, php-format
-#| msgid "File is too big. Maximum allowed size is %1$s"
+#, php-format
 msgid "Maximum allowed size is %1$s"
-msgstr "Файл завеликий. Найбільш допустимий розмір - %1$s"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove transaction #%1$s"
+#, php-format
 msgid "Allowed extensions: %1$s"
-msgstr "Видалити переказ #%1$s"
+msgstr ""
 
 msgid "Load previous members..."
 msgstr "Завантажити попередніх членів..."
@@ -5229,11 +5001,9 @@ msgstr "Потрібно"
 msgid "Width in forms"
 msgstr "Ширина у формах"
 
-#, fuzzy
-#| msgid "Remove"
 msgctxt "member groups"
 msgid "moved"
-msgstr "Вилучити"
+msgstr ""
 
 #, php-format
 msgid "Change '%1$s' permissions"
@@ -5323,10 +5093,8 @@ msgstr "Додати нову соцмережу"
 msgid "Choose or enter your own..."
 msgstr "Виберіть або введіть свій..."
 
-#, fuzzy
-#| msgid "Social networks"
 msgid "Social network"
-msgstr "Соціальні мережі"
+msgstr ""
 
 msgid "Information"
 msgstr "Відомості"
@@ -5337,27 +5105,21 @@ msgstr "Батьківська група:"
 msgid "Company"
 msgstr "Компанія"
 
-#, fuzzy, php-format
-#| msgid "Member of group"
+#, php-format
 msgid "%1$s is member of the group"
-msgstr "Член групи"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "%1$s managed group"
-#| msgid_plural "%1$s managed groups"
+#, php-format
 msgid "%1$s is manager of the group"
-msgstr "Керована група %1$s"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove from group"
+#, php-format
 msgid "Remove %1$s from the group"
-msgstr "Видалити з групи"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "%1$s managed group"
-#| msgid_plural "%1$s managed groups"
+#, php-format
 msgid "Keep %1$s in the group"
-msgstr "Керована група %1$s"
+msgstr ""
 
 msgid "Managers"
 msgstr "Менеджери"
@@ -5474,23 +5236,17 @@ msgstr ""
 msgid "An error occurred checking password :("
 msgstr "Під час перевірки пароля сталася помилка :("
 
-#, fuzzy
-#| msgid "Reference:"
 msgid "Reference date"
-msgstr "Посилання:"
+msgstr ""
 
-#, fuzzy
-#| msgid "Duration"
 msgid "Direction"
-msgstr "Тривалість"
+msgstr ""
 
 msgid "Unit"
 msgstr ""
 
-#, fuzzy
-#| msgid "Use paid flag"
 msgid "Use a fixed date"
-msgstr "Використовувати платний прапор"
+msgstr ""
 
 msgid "Use a date relative to the search day"
 msgstr ""
@@ -5498,10 +5254,8 @@ msgstr ""
 msgid "Remove"
 msgstr "Вилучити"
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Two-factor authentication is available"
-msgstr "Автентифікація не вдалася"
+msgstr ""
 
 msgid ""
 "A code from an application on your telephone, on top of your password, means "
@@ -5551,33 +5305,24 @@ msgstr "Безособовий"
 msgid "User menu"
 msgstr "Меню користувача"
 
-#, fuzzy
-#| msgid "Email address"
 msgid "No email address"
-msgstr "Адреса е-пошти"
+msgstr ""
 
-#, fuzzy
-#| msgid "Group added"
 msgctxt "mailing recipients"
 msgid "added"
-msgstr "Групу додано"
+msgstr ""
 
-#, fuzzy
-#| msgid "Parent removed"
 msgctxt "mailing recipients"
 msgid "will be removed"
-msgstr "Батьківський обліковий запис вилучено"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove '%1$s' from disk"
+#, php-format
 msgid "Remove %1$s from recipients"
-msgstr "Видалити \"%1$s\" з диска"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "%1$s managed group"
-#| msgid_plural "%1$s managed groups"
+#, php-format
 msgid "Keep %1$s in recipients"
-msgstr "Керована група %1$s"
+msgstr ""
 
 #, php-format
 msgid "Your message has been sent to <strong>%s members</strong>"
@@ -5609,16 +5354,11 @@ msgstr ""
 msgid "Manage selected members"
 msgstr "Управляти вибраними членами"
 
-#, fuzzy
-#| msgid "Add a document"
 msgid "Add a recipient"
-msgstr "Додайте документ"
+msgstr ""
 
-#, fuzzy
-#| msgid ""
-#| "Items in this list have been modified. Don't forget to save your changes."
 msgid "Recipients have been modified. Validate to apply your changes."
-msgstr "Елементи цього списку було змінено. Не забудьте зберегти зміни."
+msgstr ""
 
 msgid "Recipients"
 msgstr "Одержувачі"
@@ -5696,10 +5436,8 @@ msgstr "Див. профіль члена"
 msgid "Modification"
 msgstr "Змінення"
 
-#, fuzzy
-#| msgid "creation"
 msgid "More actions"
-msgstr "створення"
+msgstr ""
 
 msgid ""
 "Send member a link to generate a new password, as if had used the 'lost "
@@ -5716,10 +5454,8 @@ msgid ""
 "both their device and their recovery codes."
 msgstr ""
 
-#, fuzzy
-#| msgid "Use SMTP authentication?"
 msgid "Reset two-factor authentication"
-msgstr "Використовувати автентифікацію SMTP?"
+msgstr ""
 
 msgid "Generate Member Card"
 msgstr "Створення членської картки"
@@ -5761,10 +5497,8 @@ msgstr ""
 msgid "Demonstration"
 msgstr "Показ"
 
-#, fuzzy
-#| msgid "Main menu"
 msgid "Maintenance"
-msgstr "Головне меню"
+msgstr ""
 
 #, php-format
 msgid ""
@@ -5773,15 +5507,11 @@ msgid ""
 "resume."
 msgstr ""
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Two-factor suspended"
-msgstr "Автентифікація не вдалася"
+msgstr ""
 
-#, fuzzy
-#| msgid "Navigation"
 msgid "Pagination"
-msgstr "Навігація"
+msgstr ""
 
 msgid "Previous"
 msgstr "Назад"
@@ -5798,10 +5528,8 @@ msgstr "Компактне меню"
 msgid "Go to Galette's dashboard"
 msgstr "Перейти до дошки даних Galette"
 
-#, fuzzy
-#| msgid "Main menu"
 msgid "Mobile main menu"
-msgstr "Головне меню"
+msgstr ""
 
 msgid "Go back to Galette homepage"
 msgstr "Поверніться на домашню сторінку Galette"
@@ -5809,10 +5537,8 @@ msgstr "Поверніться на домашню сторінку Galette"
 msgid "Menu"
 msgstr "Меню"
 
-#, fuzzy
-#| msgid "Public pages"
 msgid "Public pages menu"
-msgstr "Загальнодоступні сторінки"
+msgstr ""
 
 msgctxt "self registration"
 msgid "Register"
@@ -5821,10 +5547,8 @@ msgstr "Підписатися"
 msgid "Generating dark theme..."
 msgstr ""
 
-#, fuzzy
-#| msgid "Enable dark mode"
 msgid "Unable to store dark theme."
-msgstr "Увімкніть темний режим"
+msgstr ""
 
 msgid "Deactivate HTML editor"
 msgstr "Знедіяти редактор HTML"
@@ -5847,10 +5571,8 @@ msgstr ""
 msgid "Failed"
 msgstr ""
 
-#, fuzzy
-#| msgid "Send"
 msgid "Sending"
-msgstr "Надіслати"
+msgstr ""
 
 msgid "Pending"
 msgstr ""
@@ -5906,10 +5628,8 @@ msgstr "Будуть оновлені лише позначені поля."
 msgid "No changes selected"
 msgstr "Зміни не вибрано"
 
-#, fuzzy
-#| msgid "You are about to proceed following changes for selected members:"
 msgid "You are about to proceed following changes for selected contributions:"
-msgstr "Ви збираєтесь виконати наступні зміни для вибраних членів:"
+msgstr ""
 
 msgid "You are about to proceed following changes for selected members:"
 msgstr "Ви збираєтесь виконати наступні зміни для вибраних членів:"
@@ -6026,10 +5746,8 @@ msgstr "На початок"
 msgid "Page content"
 msgstr "Вміст сторінки"
 
-#, fuzzy
-#| msgid "You do not have permission for requested URL."
 msgid "You don’t have permission to access this resource."
-msgstr "У Вас нема дозволу на запитувану URL-адресу."
+msgstr ""
 
 msgid "Sorry, the page you are looking for could not be found."
 msgstr "Вибачте, сторінку, яку ви шукали, не вдалося знайти."
@@ -6061,10 +5779,8 @@ msgstr "Слід"
 msgid "Leave empty to keep the current one"
 msgstr ""
 
-#, fuzzy
-#| msgid "New password:"
 msgid "Current password:"
-msgstr "Новий пароль:"
+msgstr ""
 
 msgid ""
 "Make sure you've done a backup of the database before using any of the "
@@ -6116,36 +5832,28 @@ msgstr "Перейти"
 msgid "This page can break your installation, be very careful."
 msgstr ""
 
-#, fuzzy
-#| msgid "Experimental"
 msgid "Experimental features"
-msgstr "Експериментальне"
+msgstr ""
 
 msgid "Constants"
 msgstr ""
 
-#, fuzzy
-#| msgid "Date settings"
 msgid "Filter settings"
-msgstr "Налаштування дати"
+msgstr ""
 
 msgid "Search a setting..."
 msgstr ""
 
-#, fuzzy
-#| msgid "Values:"
 msgid "Value"
-msgstr "Значення:"
+msgstr ""
 
 msgid ""
 "This setting is not known by Galette. It may come from an older version or "
 "from a plugin."
 msgstr ""
 
-#, fuzzy
-#| msgid "Unknown"
 msgid "unknown"
-msgstr "Невідомо"
+msgstr ""
 
 msgid "locked"
 msgstr ""
@@ -6153,63 +5861,45 @@ msgstr ""
 msgid "Galette maintains this value itself; it is shown for information only."
 msgstr ""
 
-#, fuzzy
-#| msgid "Read only"
 msgid "read-only"
-msgstr "Лише читання"
+msgstr ""
 
 msgid ""
 "Held as a secret: its value is never displayed, nor changed from this page."
 msgstr ""
 
-#, fuzzy
-#| msgid "Secretary"
 msgid "secret"
-msgstr "Секретар"
+msgstr ""
 
-#, fuzzy
-#| msgid "Default"
 msgid "default"
-msgstr "За замовчуванням"
+msgstr ""
 
-#, fuzzy
-#| msgid "Modified"
 msgid "modified"
-msgstr "Змінено"
+msgstr ""
 
 #, php-format
 msgid "Declared by the %s plugin, and only while it stays active."
 msgstr ""
 
-#, fuzzy
-#| msgid "Reset"
 msgid "set"
-msgstr "Скинути"
+msgstr ""
 
-#, fuzzy
-#| msgid "Not supplied"
 msgid "not set"
-msgstr "Не вказано"
+msgstr ""
 
-#, fuzzy
-#| msgid "Enabled"
 msgid "Enabled"
-msgstr "Увімкнено"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Save"
+#, php-format
 msgid "Save '%s'"
-msgstr "Зберегти"
+msgstr ""
 
-#, fuzzy
-#| msgid "Reset all filters to defaults"
 msgid "Reset to default"
-msgstr "Скинути всі добірки до типових"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Reset all filters to defaults"
+#, php-format
 msgid "Reset '%s' to its default"
-msgstr "Скинути всі добірки до типових"
+msgstr ""
 
 msgid ""
 "These features are meant to be tested. Enable one to try it on this "
@@ -6219,20 +5909,14 @@ msgstr ""
 msgid "Description"
 msgstr "Опис"
 
-#, fuzzy
-#| msgid "Required"
 msgid "Requirements"
-msgstr "Потрібно"
+msgstr ""
 
-#, fuzzy
-#| msgid "Disabled"
 msgid "Disable"
-msgstr "Вимкнено"
+msgstr ""
 
-#, fuzzy
-#| msgid "Enabled"
 msgid "Enable"
-msgstr "Увімкнено"
+msgstr ""
 
 msgid ""
 "Declared in behavior.inc.php or in the environment, which takes precedence."
@@ -6259,52 +5943,38 @@ msgstr ""
 msgid "Go to %s"
 msgstr ""
 
-#, fuzzy
-#| msgid "Galette news"
 msgid "Galette cache"
-msgstr "Новини Галетти"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "%s field"
+#, php-format
 msgid "%1$s file"
 msgid_plural "%1$s files"
-msgstr[0] "Поле %s"
-msgstr[1] "Поле %s"
-msgstr[2] "Поле %s"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
-#, fuzzy
-#| msgid "Cache"
 msgid "Clear cache"
-msgstr "Кеш"
+msgstr ""
 
-#, fuzzy
-#| msgid "Previous version selection"
 msgid "Previous versions"
-msgstr "Вибір попередньої версії"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "%1$s entry"
-#| msgid_plural "%1$s entries"
+#, php-format
 msgid "%1$s directory"
 msgid_plural "%1$s directories"
-msgstr[0] "%1$s запис"
-msgstr[1] "%1$s записи"
-msgstr[2] "%1$s записів"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
-#, fuzzy
-#| msgid "Previous version selection"
 msgid "Delete previous versions"
-msgstr "Вибір попередньої версії"
+msgstr ""
 
-#, fuzzy
-#| msgid "apache_user"
 msgid "OPcache used"
-msgstr "apache_user"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "How much is %1$s plus %2$s?"
+#, php-format
 msgid "%1$s of %2$s"
-msgstr "Скільки дорівнюватиме %1$s дoдaти %2$s?"
+msgstr ""
 
 msgid "Reset OPcache"
 msgstr ""
@@ -6320,10 +5990,8 @@ msgstr ""
 msgid "To clear one cache only, as the web server user:"
 msgstr ""
 
-#, fuzzy
-#| msgid "Status"
 msgid "Statuses"
-msgstr "Стан"
+msgstr ""
 
 msgid "Never changed: the value Galette ships with."
 msgstr ""
@@ -6352,10 +6020,8 @@ msgid ""
 "older version, or from a plugin that is no longer active."
 msgstr ""
 
-#, fuzzy
-#| msgid "Company name"
 msgid "plugin name"
-msgstr "Назва компанії"
+msgstr ""
 
 msgid ""
 "Declared by that plugin rather than by Galette. Deactivate the plugin and "
@@ -6366,10 +6032,8 @@ msgstr ""
 msgid "Confirm your super admin password"
 msgstr ""
 
-#, fuzzy
-#| msgid "Confirmation:"
 msgid "Confirm"
-msgstr "Підтвердження:"
+msgstr ""
 
 msgid "Simple search"
 msgstr "Простий пошук"
@@ -6389,10 +6053,8 @@ msgstr "Стан членства"
 msgid "Account activity"
 msgstr "Діяльність облікового запису"
 
-#, fuzzy
-#| msgid "Not managed group"
 msgid "Not in any group"
-msgstr "Група, що не управляється"
+msgstr ""
 
 msgid "With email:"
 msgstr "З е-поштою:"
@@ -6445,10 +6107,8 @@ msgstr "або"
 msgid "Select a field"
 msgstr "Вибрати поле"
 
-#, fuzzy
-#| msgid "separator"
 msgid "Query operator"
-msgstr "роздільник"
+msgstr ""
 
 msgid "is"
 msgstr "є"
@@ -6456,15 +6116,11 @@ msgstr "є"
 msgid "is not"
 msgstr "не"
 
-#, fuzzy
-#| msgid "File is empty!"
 msgid "is empty"
-msgstr "Файл порожній!"
+msgstr ""
 
-#, fuzzy
-#| msgid "is not"
 msgid "is not empty"
-msgstr "не"
+msgstr ""
 
 msgid "before"
 msgstr "перед"
@@ -6490,10 +6146,8 @@ msgstr "Фільтр"
 msgid "Clear filter"
 msgstr "Очистити добірку"
 
-#, fuzzy
-#| msgid "choice"
 msgid "Choice"
-msgstr "вибір"
+msgstr ""
 
 msgid ""
 "Repeated failures get further attempts refused for a while. What is refused "
@@ -6512,15 +6166,11 @@ msgid ""
 "anyone are dropped on their own."
 msgstr ""
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Authentication attempts currently refused"
-msgstr "Автентифікація не вдалася"
+msgstr ""
 
-#, fuzzy
-#| msgid "Emails content"
 msgid "What is counted"
-msgstr "Вміст е-пошти"
+msgstr ""
 
 msgid "Account"
 msgstr "Обліковий запис"
@@ -6546,15 +6196,11 @@ msgstr ""
 msgid "Password recovery requests from one address"
 msgstr ""
 
-#, fuzzy
-#| msgid "Self subscription enabled?"
 msgid "Self registrations from one address"
-msgstr "Увімкнено самопідписку?"
+msgstr ""
 
-#, fuzzy
-#| msgid "Self subscription enabled?"
 msgid "Security policy violation reports from one address"
-msgstr "Увімкнено самопідписку?"
+msgstr ""
 
 msgid "Lift"
 msgstr ""
@@ -6589,10 +6235,8 @@ msgstr "Виправте наведені попередження, щоб пр�
 msgid "Warning"
 msgstr "Увага"
 
-#, fuzzy
-#| msgid "Dynamic fields"
 msgid "Dynamic field"
-msgstr "Динамічні поля"
+msgstr ""
 
 msgid "Field name"
 msgstr "Назва поля"
@@ -6600,10 +6244,9 @@ msgstr "Назва поля"
 msgid "Available fields"
 msgstr "Доступні поля"
 
-#, fuzzy, php-format
-#| msgid "Edit field %1$s"
+#, php-format
 msgid "Keep field %1$s"
-msgstr "Редагування поля %1$s"
+msgstr ""
 
 msgid ""
 "Deleting the last field is not possible. There must be at least one field in "
@@ -6981,10 +6624,8 @@ msgstr "Діяльності"
 msgid "Show dashboard on login"
 msgstr "Показувати дошку даних під час входу"
 
-#, fuzzy
-#| msgid "An error occurred displaying preview :("
 msgid "An error occurred displaying news :("
-msgstr "Під час відображення попереднього перегляду сталася помилка :("
+msgstr ""
 
 msgid "Please confirm your email address:"
 msgstr "Будь ласка, підтвердіть Вашу е-пошту:"
@@ -7039,10 +6680,8 @@ msgstr "Параметрований експорт"
 msgid "Which parameted export(s) do you want to run?"
 msgstr "Який параметрований експорт(и) ви хочете запустити?"
 
-#, fuzzy
-#| msgid "Deletion"
 msgid "Selection"
-msgstr "Видалення"
+msgstr ""
 
 msgid "No parameted exports are available."
 msgstr "Немає доступних параметрованих експортів."
@@ -7215,18 +6854,15 @@ msgstr ""
 msgid "Lost your password?"
 msgstr "Забули пароль?"
 
-#, fuzzy
-#| msgid "Demonstration"
 msgid "Demonstration accounts"
-msgstr "Показ"
+msgstr ""
 
 msgid "Log in with one of them to discover Galette."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Log in as %1$s"
+#, php-format
 msgid "Log in as %s"
-msgstr "Увійти як %1$s"
+msgstr ""
 
 msgid "Mailing information"
 msgstr "Відомості про розсилання"
@@ -7290,10 +6926,8 @@ msgstr ""
 msgid "Sent"
 msgstr "Надіслано"
 
-#, fuzzy
-#| msgid "Warning"
 msgid "Remaining"
-msgstr "Увага"
+msgstr ""
 
 #, php-format
 msgid "Sent in the last hour: %1$s of %2$s"
@@ -7307,20 +6941,16 @@ msgstr ""
 msgid "Sending is over, but %1$s recipient(s) could not be reached."
 msgstr ""
 
-#, fuzzy
-#| msgid "Mailing has been successfully sent!"
 msgid "Sending has been successfully completed!"
-msgstr "Пошта успішно надіслана!"
+msgstr ""
 
 msgid ""
 "Sending rate limit reached. Sending will resume later (reopen this page or "
 "drain the queue from a cron job)."
 msgstr ""
 
-#, fuzzy
-#| msgid "An error occurred while saving the member."
 msgid "An error occurred while sending. You may retry."
-msgstr "Під час зберігання члена сталася помилка."
+msgstr ""
 
 msgid "Sender"
 msgstr "Відправник"
@@ -7350,10 +6980,8 @@ msgstr "Надіслані розсилання:"
 msgid "In progress"
 msgstr ""
 
-#, fuzzy
-#| msgid "Not supplied"
 msgid "Not sent"
-msgstr "Не вказано"
+msgstr ""
 
 #, php-format
 msgid "Display mailing '%1$s' details in preview window"
@@ -7361,19 +6989,17 @@ msgstr ""
 "Відображувати відомості про поштове розсилання \"%1$s\" у вікні попереднього "
 "перегляду"
 
-#, fuzzy, php-format
-#| msgid "Delete mailing '%1$s'"
+#, php-format
 msgid "Follow the sending of mailing '%1$s'"
-msgstr "Видалити розсилання '%1$s'"
+msgstr ""
 
 #, php-format
 msgid "Use mailing '%1$s' as a template for a new one"
 msgstr "Використовувати поштове розсилання '%1$s' як шаблон для нового"
 
-#, fuzzy, php-format
-#| msgid "Delete mailing '%1$s'"
+#, php-format
 msgid "Edit mailing '%1$s'"
-msgstr "Видалити розсилання '%1$s'"
+msgstr ""
 
 #, php-format
 msgid "Delete mailing '%1$s'"
@@ -7382,18 +7008,14 @@ msgstr "Видалити розсилання '%1$s'"
 msgid "No sent mailing has been stored in the database yet."
 msgstr "Жодна надіслана розсилка ще не зберігалася в базі даних."
 
-#, fuzzy
-#| msgid "Use mailing '%1$s' as a template for a new one"
 msgid "Use as a template for a new mailing"
-msgstr "Використовувати поштове розсилання '%1$s' як шаблон для нового"
+msgstr ""
 
 msgid "No sent"
 msgstr ""
 
-#, fuzzy
-#| msgid "For the selection:"
 msgid "Follow the sending"
-msgstr "Для вибору:"
+msgstr ""
 
 msgid "Display members positions on maps"
 msgstr ""
@@ -7683,10 +7305,9 @@ msgstr ""
 msgid "Check its compatibility with your Galette version before upgrading."
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Remove transaction #%1$s"
+#, php-format
 msgid "New version: %1$s"
-msgstr "Видалити переказ #%1$s"
+msgstr ""
 
 #, php-format
 msgid "Unable to check for new releases: no release found in %1$s repository."
@@ -7740,12 +7361,8 @@ msgstr ""
 msgid "Plugin database initialization: %1$s"
 msgstr "Ініціалізація бази даних розширення: %1$s"
 
-#, fuzzy
-#| msgid ""
-#| "An error occurred displaying plugin database initialization interface :("
 msgid "An error occurred on plugin database initialization :("
 msgstr ""
-"Сталася помилка під час відображення інтерфейсу ініціалізації бази даних :("
 
 msgid "A required file is missing"
 msgstr "Необхідний файл відсутній"
@@ -7756,20 +7373,14 @@ msgstr "Несумісно з поточною версією"
 msgid "Invalid plugin definition"
 msgstr ""
 
-#, fuzzy
-#| msgid "Database access and permissions"
 msgid "Database version missing"
-msgstr "Доступ до бази даних і дозволи"
+msgstr ""
 
-#, fuzzy
-#| msgid "Not registered"
 msgid "Not installed"
-msgstr "Не зареєстровано"
+msgstr ""
 
-#, fuzzy
-#| msgid "Member card updated"
 msgid "Need update"
-msgstr "Картку члена оновлено"
+msgstr ""
 
 msgid "Part of Galette now, can be removed"
 msgstr ""
@@ -8200,15 +7811,11 @@ msgstr ""
 msgid "Tests run on the settings displayed above, even those not saved yet."
 msgstr ""
 
-#, fuzzy
-#| msgid "Version selection"
 msgid "Test connection"
-msgstr "Вибір версії"
+msgstr ""
 
-#, fuzzy
-#| msgid "Send an email"
 msgid "Send a test email"
-msgstr "Надіслати повідомлення на е-пошту"
+msgstr ""
 
 msgid "Vertical margins:"
 msgstr "Вертикальні поля:"
@@ -8311,10 +7918,8 @@ msgstr "Ширина карти від 70 до 95 мм:"
 msgid "Card height from 40 to 55mm:"
 msgstr "Висота картки від 40 до 55 мм:"
 
-#, fuzzy
-#| msgid "New dynamic field"
 msgid "Configure dynamic fields"
-msgstr "Нове динамічне поле"
+msgstr ""
 
 msgid ""
 "Asks for a code from an application on the member's phone in addition to "
@@ -8323,10 +7928,8 @@ msgid ""
 "sent to enrolment at their next login."
 msgstr ""
 
-#, fuzzy
-#| msgid "Use SMTP authentication?"
 msgid "Two-factor authentication:"
-msgstr "Використовувати автентифікацію SMTP?"
+msgstr ""
 
 msgid "Optional, each member decides"
 msgstr ""
@@ -8334,10 +7937,8 @@ msgstr ""
 msgid "Required for administrators and staff"
 msgstr ""
 
-#, fuzzy
-#| msgid "Required field!"
 msgid "Required for everyone"
-msgstr "Обов'язкове поле!"
+msgstr ""
 
 msgid "Password length:"
 msgstr "Довжина пароля:"
@@ -8423,10 +8024,8 @@ msgid "An error occurred sending test email :("
 msgstr ""
 "Сталася помилка під час надсилання перевіркового повідомлення е-пошти :("
 
-#, fuzzy
-#| msgid "An error occurred while saving fields configuration :("
 msgid "An error occurred testing mail server connection :("
-msgstr "Під час зберігання конфігурації полів сталася помилка :("
+msgstr ""
 
 msgid "Manages:"
 msgstr "Керує:"
@@ -8676,10 +8275,8 @@ msgstr "Пріоритет"
 msgid "New status"
 msgstr "Новий стан"
 
-#, fuzzy
-#| msgid "System information"
 msgid "Copy system information"
-msgstr "Системи відомостей"
+msgstr ""
 
 msgid "Transaction details"
 msgstr "Подробиці переказу"
@@ -8756,10 +8353,8 @@ msgstr ""
 msgid "Lost your device? Enter one of your recovery codes above instead."
 msgstr ""
 
-#, fuzzy
-#| msgid "Cancel mailing"
 msgid "Cancel and log off"
-msgstr "Скасувати розсилання"
+msgstr ""
 
 msgid "Write these codes down now"
 msgstr ""
@@ -8801,10 +8396,8 @@ msgstr ""
 msgid "Confirm and enable"
 msgstr ""
 
-#, fuzzy
-#| msgid "Authentication failed"
 msgid "Two-factor authentication is enabled"
-msgstr "Автентифікація не вдалася"
+msgstr ""
 
 msgid ""
 "A code from your authentication application is asked for at every login."
@@ -8822,10 +8415,8 @@ msgstr[0] ""
 msgstr[1] ""
 msgstr[2] ""
 
-#, fuzzy
-#| msgid "Current model"
 msgid "Current code:"
-msgstr "Поточна модель"
+msgstr ""
 
 msgid "Renew recovery codes"
 msgstr ""
@@ -8849,10 +8440,8 @@ msgid ""
 "your session."
 msgstr ""
 
-#, fuzzy
-#| msgid "Use SMTP authentication?"
 msgid "Disable two-factor authentication"
-msgstr "Використовувати автентифікацію SMTP?"
+msgstr ""
 
 msgid "Two-factor authentication is not enabled"
 msgstr ""
@@ -8867,15 +8456,11 @@ msgid ""
 "useless on its own."
 msgstr ""
 
-#, fuzzy
-#| msgid "Send an email"
 msgid "Send a test event"
-msgstr "Надіслати повідомлення на е-пошту"
+msgstr ""
 
-#, fuzzy
-#| msgid "Edit member"
 msgid "Edit webhook"
-msgstr "Редагувати члена"
+msgstr ""
 
 msgid ""
 "This webhook is disabled: pending deliveries wait until it is enabled again. "
@@ -8899,25 +8484,19 @@ msgstr ""
 msgid "Attempts"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Model parameted on %1$s"
+#, php-format
 msgid "Delivered on %1$s"
-msgstr "Модель з параметром %1$s"
+msgstr ""
 
-#, fuzzy, php-format
-#| msgid "Next page (%1$s)"
+#, php-format
 msgid "Next attempt on %1$s"
-msgstr "Наступна сторінка (%1$s)"
+msgstr ""
 
-#, fuzzy
-#| msgid "Reload"
 msgid "Payload"
-msgstr "Перезавантажити"
+msgstr ""
 
-#, fuzzy
-#| msgid "Send an email"
 msgid "Send again"
-msgstr "Надіслати повідомлення на е-пошту"
+msgstr ""
 
 msgid "URL"
 msgstr ""
@@ -8944,10 +8523,8 @@ msgstr ""
 msgid "Deliveries and test event"
 msgstr ""
 
-#, fuzzy
-#| msgid "Secretary"
 msgid "Signing secret"
-msgstr "Секретар"
+msgstr ""
 
 msgid ""
 "Requests are signed following the Standard Webhooks specification: the "
@@ -8955,20 +8532,14 @@ msgid ""
 "doing so exist for most languages."
 msgstr ""
 
-#, fuzzy
-#| msgid "Secretary"
 msgid "Secret"
-msgstr "Секретар"
+msgstr ""
 
-#, fuzzy
-#| msgid "For the selection:"
 msgid "Copy the secret"
-msgstr "Для вибору:"
+msgstr ""
 
-#, fuzzy
-#| msgid "Generate labels"
 msgid "Generate a new secret"
-msgstr "Утворити мітки"
+msgstr ""
 
 msgid "The receiver will refuse requests until it is given the new secret."
 msgstr ""
@@ -8980,10 +8551,8 @@ msgid ""
 "for a while if the service does not answer."
 msgstr ""
 
-#, fuzzy
-#| msgid "Add a member"
 msgid "Add a webhook"
-msgstr "Додати члена"
+msgstr ""
 
 #, php-format
 msgid "%1$s notification is overdue"
@@ -9011,31 +8580,25 @@ msgstr ""
 msgid "Webhooks with an access level higher than yours are not listed."
 msgstr ""
 
-#, fuzzy
-#| msgid "Last day!"
 msgid "Last delivery"
-msgstr "Останній день!"
+msgstr ""
 
 msgid "Data is sent unencrypted"
 msgstr ""
 
-#, fuzzy, php-format
-#| msgid "%1$s entry"
-#| msgid_plural "%1$s entries"
+#, php-format
 msgid "%1$s pending"
 msgid_plural "%1$s pending"
-msgstr[0] "%1$s запис"
-msgstr[1] "%1$s записи"
-msgstr[2] "%1$s записів"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
-#, fuzzy, php-format
-#| msgid "%1$s entry"
-#| msgid_plural "%1$s entries"
+#, php-format
 msgid "%1$s failed"
 msgid_plural "%1$s failed"
-msgstr[0] "%1$s запис"
-msgstr[1] "%1$s записи"
-msgstr[2] "%1$s записів"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 msgid "Public page content"
 msgstr "Зміст загальнодоступної сторінки"
