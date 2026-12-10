@@ -361,6 +361,43 @@ class ScheduledPaymentController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test only values of a submission that could not be stored are kept in session
+     */
+    public function testKeepSubmittedValues(): void
+    {
+        $this->logSuperAdmin();
+        $contrib_data = $this->getContribData();
+        $contrib_data['type_paiement_cotis'] = \Galette\Entity\PaymentType::SCHEDULED;
+        $contrib_data[\Galette\Entity\Adherent::PK] = $this->getMemberOne()->id;
+        $contrib = $this->createContrib($contrib_data);
+        $route_arguments = [\Galette\Entity\Contribution::PK => (string)$contrib->id];
+
+        $values = [
+            \Galette\Entity\Contribution::PK => (string)$contrib->id,
+            'id_paymenttype' => (string)\Galette\Entity\PaymentType::CASH,
+            'scheduled_date' => (new \Safe\DateTime())->format('Y-m-d'),
+            'amount' => '999999'
+        ];
+        $request = $this->createRequest('doAddScheduledPayment', $route_arguments, 'POST');
+        $test_response = $this->app->handle($request->withParsedBody($values));
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('addScheduledPayment', $route_arguments)]],
+            $test_response->getHeaders()
+        );
+        $this->expectFlashData(['error_detected' => ['Amount cannot be greater than non allocated amount']]);
+
+        //only values are kept, the session can be stored
+        $this->assertSame($values, $this->session->form_values_scheduled_payment_new);
+        $this->assertIsArray(unserialize(serialize($_SESSION)));
+
+        $test_response = $this->app->handle($this->createRequest('addScheduledPayment', $route_arguments));
+        $this->expectOK($test_response);
+        $this->assertNull($this->session->form_values_scheduled_payment_new ?? null);
+
+        $this->login->logout();
+    }
+
+    /**
      * Test scheduled payments are managed only for contributions permission is granted on
      */
     public function testScheduleGroupScope(): void
