@@ -719,6 +719,10 @@ class DynamicFieldsController extends GaletteRoutingTestCase
             form_name: 'contrib',
             perm: \Galette\Entity\FieldsConfig::USER_READ
         );
+        $line_field_id = $this->createDynamicField(
+            name: 'Member line',
+            perm: \Galette\Entity\FieldsConfig::USER_READ
+        );
 
         $files = [
             sprintf('member_%1$s_field_%2$s_value_1', $member_one->id, $adh_field_id),
@@ -789,6 +793,22 @@ class DynamicFieldsController extends GaletteRoutingTestCase
                     'form_name' => 'adh',
                     'id' => (string)$member_one->id,
                     'fid' => (string)($contrib_field_id + 1000),
+                    'pos' => '1',
+                    'name' => 'galette_pro.png'
+                ]
+            );
+            $test_response = $this->app->handle($request);
+            $this->assertSame(['Location' => [$this->routeparser->urlFor('member', ['id' => (string)$member_one->id])]], $test_response->getHeaders());
+            $this->assertSame(301, $test_response->getStatusCode());
+            $this->expectFlashData(['error_detected' => ['You do not have permission for requested URL.']]);
+
+            //a field that is not a file
+            $request = $this->createRequest(
+                'getDynamicFile',
+                [
+                    'form_name' => 'adh',
+                    'id' => (string)$member_one->id,
+                    'fid' => (string)$line_field_id,
                     'pos' => '1',
                     'name' => 'galette_pro.png'
                 ]
