@@ -182,9 +182,11 @@ class ContributionsController extends CrudController
     )]
     public function add(Request $request, Response $response, ?string $type = null): Response
     {
-        if ($this->session->contribution !== null) {
-            $contrib = $this->session->contribution;
-            $this->session->contribution = null;
+        //values of a submission that could not be stored
+        $kept = $this->pullFormValues('contribution_new');
+        if ($kept !== null) {
+            $contrib = $this->newFromValues($kept);
+            $contrib->check(values: $kept, required: $contrib->getRequired(), disabled: [], quiet: true);
         } else {
             $get = $request->getQueryParams();
 
@@ -252,12 +254,7 @@ class ContributionsController extends CrudController
     )]
     public function doAdd(Request $request, Response $response, ?string $type = null): Response
     {
-        $post = $request->getParsedBody();
-        $args = [
-            'type' => $post[ContributionsTypes::PK],
-            'adh' => $post[Adherent::PK]
-        ];
-        $contrib = $this->factory->make(Contribution::class, ['args' => $args]);
+        $contrib = $this->newFromValues($request->getParsedBody());
 
         //the member is checked with posted data, where groups managers are told to select one they manage
         if (!$this->accessControl->can('contribution:create')) {
@@ -274,6 +271,24 @@ class ContributionsController extends CrudController
         }
 
         return $this->store(request: $request, response: $response, action: 'add', type: $type, contrib: $contrib);
+    }
+
+    /**
+     * Build a new contribution for submitted values
+     *
+     * @param array<string,mixed> $values Submitted values
+     */
+    private function newFromValues(array $values): Contribution
+    {
+        return $this->factory->make(
+            Contribution::class,
+            [
+                'args' => [
+                    'type' => $values[ContributionsTypes::PK],
+                    'adh' => $values[Adherent::PK]
+                ]
+            ]
+        );
     }
 
     /**
@@ -804,25 +819,20 @@ class ContributionsController extends CrudController
     )]
     public function edit(Request $request, Response $response, ?int $id, ?string $type = null): Response
     {
-        if ($this->session->contribution !== null) {
-            $contrib = $this->session->contribution;
-            $this->session->contribution = null;
-        } else {
-            $contrib = $this->factory->make(Contribution::class);
-            if (!$contrib->load($id)) {
-                //not possible to load contribution, exit
-                return $this->redirectWithErrors(
-                    response: $response,
-                    errors: [
-                        sprintf(
-                            //TRANS: parameter is the contribution identifier
-                            _T('Unable to load contribution #%1$s!'),
-                            $id
-                        )
-                    ],
-                    redirect_url: $this->routeparser->urlFor('contributions', ['type' => 'contributions'])
-                );
-            }
+        $contrib = $this->factory->make(Contribution::class);
+        if (!$contrib->load($id)) {
+            //not possible to load contribution, exit
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [
+                    sprintf(
+                        //TRANS: parameter is the contribution identifier
+                        _T('Unable to load contribution #%1$s!'),
+                        $id
+                    )
+                ],
+                redirect_url: $this->routeparser->urlFor('contributions', ['type' => 'contributions'])
+            );
         }
 
         if (!$contrib->canEdit($this->login)) {
@@ -834,6 +844,12 @@ class ContributionsController extends CrudController
                 response: $response,
                 redirect_url: $this->routeparser->urlFor('slash')
             );
+        }
+
+        //values of a submission that could not be stored
+        $kept = $this->pullFormValues('contribution_' . $id);
+        if ($kept !== null) {
+            $contrib->check(values: $kept, required: $contrib->getRequired(), disabled: [], quiet: true);
         }
 
         return $this->addEditPage(request: $request, response: $response, type: $type, contrib: $contrib);
@@ -902,11 +918,10 @@ class ContributionsController extends CrudController
             disabled: $disabled,
             files: $request->getUploadedFiles()
         );
-        //store entity in session
-        $this->session->contribution = $contrib;
         $redirect_url = $this->routeparser->urlFor($action . 'Contribution', $url_args);
 
         if ($valid !== true) {
+            $this->keepFormValues('contribution_' . ($id ?? 'new'), $post);
             return $this->redirectWithErrors(
                 $response,
                 $valid,
@@ -923,6 +938,7 @@ class ContributionsController extends CrudController
         $store = $contrib->store();
         if (!$store) {
             //something went wrong :'(
+            $this->keepFormValues('contribution_' . ($id ?? 'new'), $post);
             return $this->redirectWithErrors(
                 $response,
                 [_T("An error occurred while saving the contribution.")],
@@ -930,7 +946,6 @@ class ContributionsController extends CrudController
             );
         }
 
-        $this->session->contribution = null;
         $success_detected = [_T('Contribution has been successfully stored')];
         $error_detected = [];
         $files_res = $contrib->handleFiles($request->getUploadedFiles());
