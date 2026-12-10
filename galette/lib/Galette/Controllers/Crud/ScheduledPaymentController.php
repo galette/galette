@@ -64,11 +64,11 @@ class ScheduledPaymentController extends CrudController
     )]
     public function add(Request $request, Response $response, int $id_cotis = 0): Response
     {
-        if (isset($this->session->scheduled_payment)) {
-            $scheduled = $this->session->scheduled_payment;
-            unset($this->session->scheduled_payment);
-        } else {
-            $scheduled = $this->factory->make(ScheduledPayment::class);
+        $scheduled = $this->factory->make(ScheduledPayment::class);
+        //values of a submission that could not be stored
+        $kept = $this->pullFormValues('scheduled_payment_new');
+        if ($kept !== null) {
+            $scheduled->check($kept);
         }
         $contribution = $this->factory->make(Contribution::class);
         if (!$contribution->load($id_cotis) || !$contribution->canSchedule($this->login)) {
@@ -384,14 +384,14 @@ class ScheduledPaymentController extends CrudController
     )]
     public function edit(Request $request, Response $response, int $id): Response
     {
-        if (isset($this->session->scheduled_payment)) {
-            $scheduled = $this->session->scheduled_payment;
-            unset($this->session->scheduled_payment);
-        } else {
-            $scheduled = $this->factory->make(ScheduledPayment::class, ['args' => $id]);
-        }
+        $scheduled = $this->factory->make(ScheduledPayment::class, ['args' => $id]);
         if (!$this->canSchedule($scheduled)) {
             return $this->refuseSchedule($response, 'scheduled payment #' . $id);
+        }
+        //values of a submission that could not be stored
+        $kept = $this->pullFormValues('scheduled_payment_' . $id);
+        if ($kept !== null) {
+            $scheduled->check($kept);
         }
         $mode = $this->isAjax($request) ? 'ajax' : '';
 
@@ -449,7 +449,7 @@ class ScheduledPaymentController extends CrudController
         }
 
         if (!$scheduled->check($post)) {
-            $this->session->scheduled_payment = $scheduled;
+            $this->keepFormValues('scheduled_payment_' . ($id ?? 'new'), $post);
             if ($id === null) {
                 $redirect_uri = $this->routeparser->urlFor(
                     'addScheduledPayment',
@@ -469,7 +469,7 @@ class ScheduledPaymentController extends CrudController
         } else {
             $res = $scheduled->store();
             if (!$res) {
-                $this->session->scheduled_payment = $scheduled;
+                $this->keepFormValues('scheduled_payment_' . ($id ?? 'new'), $post);
                 if ($id === null) {
                     $error_detected[] = _T("Scheduled payment has not been added!");
                 } else {
