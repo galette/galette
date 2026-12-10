@@ -110,6 +110,27 @@ controller; inject it wherever objects are built.
 
 `Galette\Repository\Groups::exists()` checks a group exists without building it.
 
+Such entities cannot be serialized, as the services they receive hold
+closures: do not store them in session. To display a form again after a
+failed submission, controllers keep the submitted values with
+`keepFormValues()`; the form page builds the entity, then checks the values
+returned by `pullFormValues()` again:
+
+```php
+// on failure, in the store action
+$this->keepFormValues('transaction_' . ($id ?? 'new'), $post);
+
+// in the form page
+$kept = $this->pullFormValues('transaction_' . ($id ?? 'new'));
+if ($kept !== null) {
+    $transaction->check(values: $kept, required: $required, disabled: [], quiet: true);
+}
+```
+
+The session no longer holds a `transaction` entry.
+`Galette\Entity\Transaction::check()` gets a `$quiet` parameter, which logs
+errors of values checked again as information.
+
 ## Dynamic fields
 
 Since Galette 1.3.3, `DynamicField::check()` requires a non blank

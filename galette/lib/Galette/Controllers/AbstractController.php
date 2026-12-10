@@ -277,6 +277,35 @@ abstract class AbstractController
     }
 
     /**
+     * Keep the values of a form that could not be stored, to display them again
+     *
+     * Only values are kept: entities receive services that cannot be serialized,
+     * the form page builds the entity again and checks these values.
+     *
+     * @param string               $form   Form name, with the identifier of the edited object
+     * @param array<string, mixed> $values Submitted values
+     */
+    protected function keepFormValues(string $form, array $values): void
+    {
+        $this->session->{'form_values_' . $form} = $values;
+    }
+
+    /**
+     * Get the values kept for a form, which are then forgotten
+     *
+     * @param string $form Form name, with the identifier of the edited object
+     *
+     * @return ?array<string, mixed>
+     */
+    protected function pullFormValues(string $form): ?array
+    {
+        $key = 'form_values_' . $form;
+        $values = $this->session->{$key} ?? null;
+        unset($this->session->{$key});
+        return is_array($values) ? $values : null;
+    }
+
+    /**
      * Redirect with errors
      *
      * @param Response $response     PSR Response
