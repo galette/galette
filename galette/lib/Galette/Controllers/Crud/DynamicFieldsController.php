@@ -265,7 +265,7 @@ class DynamicFieldsController extends CrudController
             if ($object_class === \Galette\Entity\Adherent::class) {
                 $object = new $object_class($this->zdb);
             } else {
-                $object = new $object_class($this->zdb, $this->login);
+                $object = $this->factory->make($object_class);
             }
 
             //objects the current user cannot reach are not loaded

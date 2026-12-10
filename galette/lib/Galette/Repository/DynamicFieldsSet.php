@@ -41,7 +41,7 @@ class DynamicFieldsSet
     /**
      * Get form names and associated classes
      *
-     * @return array<string, string>
+     * @return array<string, class-string<\Galette\Entity\Adherent|\Galette\Entity\Contribution|\Galette\Entity\Transaction|\Galette\Core\Preferences>>
      */
     public static function getClasses(): array
     {
