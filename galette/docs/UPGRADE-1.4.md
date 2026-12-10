@@ -133,8 +133,9 @@ if ($kept !== null) {
 }
 ```
 
-The session no longer holds a `transaction` entry.
-`Galette\Entity\Transaction::check()` gets a `$quiet` parameter, which logs
+The session no longer holds `transaction`, `contribution` and
+`scheduled_payment` entries. `Galette\Entity\Transaction::check()` and
+`Galette\Entity\Contribution::check()` get a `$quiet` parameter, which logs
 errors of values checked again as information.
 
 ## Dynamic fields
