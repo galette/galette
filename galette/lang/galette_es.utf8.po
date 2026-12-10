@@ -48,9 +48,8 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-06 23:29+0100\n"
-"PO-Revision-Date: 2026-12-09 17:34+0000\n"
-"Last-Translator: Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>"
-"\n"
+"PO-Revision-Date: 2026-12-10 04:33+0000\n"
+"Last-Translator: Brayan Rincon <brayan262@gmail.com>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/galette/galette/"
 "es/>\n"
 "Language: es\n"
@@ -128,122 +127,126 @@ msgid "Grant administrator rights to members"
 msgstr "Conceder derechos de administrador a los miembros"
 
 msgid "Change or delete members in mass"
-msgstr ""
+msgstr "Cambia o borra a los miembros en masa"
 
 msgid "Send members new password links, reset their two-factor authentication"
 msgstr ""
+"Enviar a socios enlaces para recuperar su contraseña, reiniciar su "
+"autenticación de dos factores"
 
 msgid "Import members"
-msgstr ""
+msgstr "Importar socios"
 
 msgid "Export members as CSV"
-msgstr ""
+msgstr "Exportar socios como CSV"
 
 msgid "Print members cards, labels and attendance sheets"
-msgstr ""
+msgstr "Imprimir tarjetas, etiquetas y listados de asistencia de socios"
 
 msgid "Create contributions"
-msgstr ""
+msgstr "Crear cotizaciones"
 
 msgid "Display contributions"
-msgstr ""
+msgstr "Mostrar cotizaciones"
 
 msgid "Add contributions in mass"
-msgstr ""
+msgstr "Añadir cotizaciones en masa"
 
 msgid "Edit contributions"
-msgstr ""
+msgstr "Editar cotizaciones"
 
 msgid "Delete contributions"
-msgstr ""
+msgstr "Borrar cotizaciones"
 
 msgid "Export contributions as CSV"
-msgstr ""
+msgstr "Exportar cotizaciones como CSV"
 
 msgid "Manage scheduled payments"
-msgstr ""
+msgstr "Administrar pagos programados"
 
 msgid "Send reminders to late members"
 msgstr "Enviar recordatorios a los miembros antiguos"
 
 msgid "Create transactions"
-msgstr ""
+msgstr "Crear transacciones"
 
 msgid "Display transactions"
-msgstr ""
+msgstr "Mostrar transacciones"
 
 msgid "Edit transactions"
-msgstr ""
+msgstr "Editar transacciones"
 
 msgid "Delete transactions"
-msgstr ""
+msgstr "Eliminar transacciones"
 
 msgid "Attach contributions to transactions"
-msgstr ""
+msgstr "Asociar cotizaciones a transacciones"
 
 msgid "Display groups"
-msgstr ""
+msgstr "Mostrar grupos"
 
 msgid "Create groups"
-msgstr ""
+msgstr "Crear grupos"
 
 msgid "Delete groups"
-msgstr ""
+msgstr "Eliminar grupos"
 
 msgid "Edit groups"
-msgstr ""
+msgstr "Editar grupos"
 
 msgid "Export groups as PDF"
-msgstr ""
+msgstr "Exportar grupos como PDF"
 
 msgid "Send mailings"
-msgstr ""
+msgstr "Enviar envíos de correo"
 
 msgid "Browse and delete sent mailings"
-msgstr ""
+msgstr "Navegar y eliminar envíos de correo enviados"
 
 msgid "Manage documents"
-msgstr ""
+msgstr "Gestionar documentos"
 
 msgid ""
 "Manage statuses, titles, contributions and payment types, labels translations"
 msgstr ""
+"Gestionar estados, títulos, cotizaciones y tipos de pago, traducciones de "
+"etiquetas"
 
 msgid "Manage emails contents and PDF models"
-msgstr ""
+msgstr "Gestionar contenidos de correo electrónico y modelos PDF"
 
 msgid "Change settings"
-msgstr ""
+msgstr "Cambiar configuraciones"
 
 msgid "Configure core and dynamic fields, and lists"
-msgstr ""
+msgstr "Configurar campos core y dinámicos, y listas"
 
 msgid "Export data"
-msgstr ""
+msgstr "Exportar datos"
 
 msgid "Browse and flush logs"
-msgstr ""
+msgstr "Navegar y vaciar registros"
 
 msgid "Display system information and charts"
-msgstr ""
+msgstr "Mostrar información del sistema y gráficos"
 
 msgid "Lift authentication restrictions"
-msgstr ""
+msgstr "Aliviar restricciones de autenticación"
 
 msgid "Manage plugins"
-msgstr ""
+msgstr "Administrar complementos"
 
 msgid "Manage webhooks"
-msgstr ""
+msgstr "Administra los webhooks"
 
 msgid "Manage roles and their permissions"
-msgstr ""
+msgstr "Administrar roles y sus permisos"
 
 msgid "Member"
 msgstr "Miembro"
 
 msgid "Up to date member"
-msgstr ""
+msgstr "Miembro actualizado"
 
 msgid "Group manager"
 msgstr "Gerente de grupo"
@@ -268,25 +271,29 @@ msgid ""
 "Please set your instance URL from the advanced configuration, or define the "
 "\"GALETTE_URI\" constant."
 msgstr ""
+"Por favor, establece la URL de tu instancia en la configuración avanzada, o "
+"define la constante \"GALETTE_URI\"."
 
 #. TRANS: %1$s is the member name
 #, php-format
 msgid "Two-factor authentication reset for %1$s"
-msgstr ""
+msgstr "La autenticación en dos pasos se ha reiniciado para %1$s"
 
 msgid "Two-factor authentication resumed"
-msgstr ""
+msgstr "La autenticación de dos factores se ha reanudado"
 
 #. TRANS: %1$s is a date and time
 #, php-format
 msgid "Two-factor authentication suspended until %1$s"
-msgstr ""
+msgstr "La autenticación de dos factores se ha pausado hasta %1$s"
 
 msgid "Authentication throttled"
-msgstr ""
+msgstr "Limitación de autenticación"
 
 msgid "Too many failed attempts. Please try again later."
 msgstr ""
+"Se han producido demasiados intentos fallidos. Por favor, inténtelo de nuevo "
+"más tarde."
 
 msgid "Wrong password!"
 msgstr "¡Contraseña incorrecta!"
@@ -332,20 +339,20 @@ msgid "An error occurred fixing dynamic dates :("
 msgstr "Se ha producido un error al corregir las fechas dinámicas :("
 
 msgid "Advanced configuration"
-msgstr ""
+msgstr "Configuración avanzada"
 
 msgid "Please confirm your password again."
-msgstr ""
+msgstr "Confirma de nuevo tu contraseña, por favor."
 
 #. TRANS: parameter is the preference name
 #, php-format
 msgid "Preference '%1$s' has been stored."
-msgstr ""
+msgstr "La preferencia '%1$s' ha sido guardada."
 
 #. TRANS: parameter is the preference name
 #, php-format
 msgid "Preference '%1$s' has been reset to its default."
-msgstr ""
+msgstr "La preferencia '%1$s' ha sido restablecida a su valor predeterminado."
 
 #, php-format
 msgid "Set by the %s constant in behavior.inc.php, which takes precedence."
@@ -372,16 +379,16 @@ msgid "OPcache has been reset."
 msgstr "Se ha restablecido OPcache."
 
 msgid "OPcache could not be reset."
-msgstr ""
+msgstr "No se pudo reiniciar el OPcache."
 
 msgid "Unknown cache."
-msgstr ""
+msgstr "Cache desconocido."
 
 msgid "Cache has been cleared."
 msgstr "Se ha vaciado la caché."
 
 msgid "Previous versions caches have been deleted."
-msgstr ""
+msgstr "Se han eliminado las cachés de versiones anteriores."
 
 msgid "- ERROR -"
 msgstr "- ERROR -"
@@ -438,7 +445,7 @@ msgid "Unable to impersonate as %1$s"
 msgstr "No se puede suplantar como %1$s"
 
 msgid "Attempt to unimpersonate from a non impersonated session"
-msgstr ""
+msgstr "Intento de desimpersonación desde una sesión no impersonada"
 
 msgid "Impersonating ended"
 msgstr "La suplantación terminó"
@@ -453,9 +460,11 @@ msgstr ""
 
 msgid "Too many requests. Please try again later."
 msgstr ""
+"Se han producido demasiadas solicitudes. Por favor, inténtelo de nuevo más "
+"tarde."
 
 msgid "Password recovery throttled"
-msgstr ""
+msgstr "Limitación de recuperación de contraseña"
 
 #, php-format
 msgid "Email sent to '%s' for password recovery."
@@ -491,6 +500,9 @@ msgid ""
 "If an account matches, an email has been sent to its address.<br/>Please "
 "check your inbox and follow the instructions."
 msgstr ""
+"Si coincide una cuenta, se le ha enviado un correo electrónico a su "
+"dirección.<br>Por favor, compruebe su bandeja de entrada y siga las "
+"instrucciones."
 
 msgid ""
 "This link is no longer valid. You should ask to retrieve your password again."
@@ -518,19 +530,19 @@ msgid "Your password has been changed!"
 msgstr "¡Tu contraseña ha sido cambiada!"
 
 msgid "Authentication attempts"
-msgstr ""
+msgstr "Intentos de autenticación"
 
 msgid "All authentication counters have been lifted."
-msgstr ""
+msgstr "Todos los contadores de autenticación han sido eliminados."
 
 msgid "The counter has been lifted."
-msgstr ""
+msgstr "El contador ha sido eliminado."
 
 msgid "Authentication counters lifted"
-msgstr ""
+msgstr "Contadores de autenticación incrementados"
 
 msgid "Nothing to lift; it may have expired on its own."
-msgstr ""
+msgstr "No hay nada que incrementar; puede que haya expirado por sí mismo."
 
 msgid "Membership fee"
 msgstr "Cuota de afiliación"
@@ -599,7 +611,7 @@ msgstr "Comentarios:"
 #. TRANS: %1$s is the number of selected contributions
 #, php-format
 msgid "Mass change %1$s contributions"
-msgstr ""
+msgstr "Cambio masivo de %1$s cotizaciones"
 
 msgid "Mass changes has not been confirmed!"
 msgstr "¡No se han confirmado los cambios masivos!"
@@ -607,7 +619,7 @@ msgstr "¡No se han confirmado los cambios masivos!"
 #. TRANS: %1$s is the number of selected contributions
 #, php-format
 msgid "Review mass change %1$s contributions"
-msgstr ""
+msgstr "Revisar cambio masivo de %1$s cotizaciones"
 
 msgid "Nothing to do!"
 msgstr "¡No queda nada que hacer!"
@@ -615,7 +627,7 @@ msgstr "¡No queda nada que hacer!"
 #. TRANS: %1$s is the contribution id, %2$s the error message
 #, php-format
 msgid "Contribution #%1$s: %2$s"
-msgstr ""
+msgstr "Cotización #%1$s: %2$s"
 
 #, php-format
 msgid "%1$s contribution has been changed successfully!"
@@ -795,7 +807,7 @@ msgstr ""
 "lo sentimos."
 
 msgid "The mailing could not be queued, nothing has been sent."
-msgstr ""
+msgstr "No se ha podido colocar el envío en la cola, nada ha sido enviado."
 
 #. TRANS: first parameter is the number of recipients reached, second the total
 #, php-format
@@ -804,6 +816,9 @@ msgid ""
 "stored, unsent, so you can check what has been delivered before sending it "
 "again."
 msgstr ""
+"Se ha enviado el envío solo a %1$s destinatario(s) de un total de %2$s. Se "
+"ha guardado, no enviado, por lo que puede comprobar lo que se ha entregado "
+"antes de enviarlo de nuevo."
 
 msgid "Mailing has been successfully sent!"
 msgstr "¡La correspondencia se ha enviado con éxito!"
@@ -819,19 +834,19 @@ msgid "Mailing preview"
 msgstr "Previsualización de correspondencia"
 
 msgid "No mailing in progress."
-msgstr ""
+msgstr "No hay envío de correo en progreso."
 
 msgid "Sending mailing"
-msgstr ""
+msgstr "Enviando envío"
 
 msgid "Back to members list"
-msgstr ""
+msgstr "Volver a la lista de socios"
 
 msgid "Mailings history"
-msgstr ""
+msgstr "Historial de envíos"
 
 msgid "Sending reminders"
-msgstr ""
+msgstr "Enviando recordatorios"
 
 msgid "Reminders"
 msgstr "Recordatorios"
@@ -973,26 +988,28 @@ msgstr "Quitar tipo de pago %1$s"
 #, php-format
 msgid "Role '%1$s' has not been added; is its name missing or already used?"
 msgstr ""
+"El rol '%1$s' no se ha añadido; ¿su nombre está vacío o ya se está "
+"utilizando?"
 
 #. TRANS: %1$s is the role name
 #, php-format
 msgid "Role '%1$s' has been added; choose its permissions."
-msgstr ""
+msgstr "El rol '%1$s' se ha añadido; elija sus permisos."
 
 #. TRANS: %1$s is the role name
 #, php-format
 msgid "Role '%1$s'"
-msgstr ""
+msgstr "El rol '%1$s'"
 
 #. TRANS: %1$s is the role name
 #, php-format
 msgid "Role '%1$s' has not been modified!"
-msgstr ""
+msgstr "El rol '%1$s' no ha sido modificado!"
 
 #. TRANS: %1$s is the role name
 #, php-format
 msgid "Role '%1$s' modified"
-msgstr ""
+msgstr "El rol '%1$s' ha sido modificado"
 
 #. TRANS: %1$s is the role name
 #, php-format
@@ -1014,7 +1031,7 @@ msgstr ""
 #. TRANS: %1$s is the role name, %2$d the member identifier
 #, php-format
 msgid "Role '%1$s' given to member #%2$d"
-msgstr ""
+msgstr "Se ha otorgado el rol '%1$s' al socio #%2$d"
 
 #. TRANS: %1$s is the role name
 #, php-format
@@ -1032,7 +1049,7 @@ msgstr ""
 #. TRANS: %1$s is the role name
 #, php-format
 msgid "Remove role %1$s"
-msgstr ""
+msgstr "Quita el rol %1$s"
 
 msgid "This search is already saved."
 msgstr "Esta búsqueda ya está guardada."
@@ -1044,10 +1061,10 @@ msgid "Saved searches"
 msgstr "Búsquedas guardadas"
 
 msgid "Saved search does not exist."
-msgstr ""
+msgstr "La búsqueda guardada no existe."
 
 msgid "Edit saved search"
-msgstr ""
+msgstr "Editar búsqueda guardada"
 
 msgid "Remove saved search"
 msgstr "Borrar búsquedas guardadas"
@@ -1059,12 +1076,14 @@ msgstr "Estás a punto de eliminar %1$s búsquedas."
 #. TRANS: %1$s is the search criteria name, %2$s its value
 #, php-format
 msgid "%1$s: invalid value \"%2$s\""
-msgstr ""
+msgstr "%1$s: valor no válido \"%2$s\""
 
 #. TRANS: %1$s is the list of ignored criteria
 #, php-format
 msgid "Saved search loaded, but some of its criteria have been ignored: %1$s"
 msgstr ""
+"Se ha cargado la búsqueda guardada, pero algunos de sus criterios han sido "
+"ignorados: %1$s"
 
 msgid "Saved search loaded"
 msgstr "Búsqueda guardada cargada"
@@ -1191,60 +1210,62 @@ msgid "Unable to detach contribution from transaction"
 msgstr "No se ha podido separar la contribución de la transacción"
 
 msgid "New webhook"
-msgstr ""
+msgstr "Webhook nuevo"
 
 msgid "Your access level does not allow to create webhooks."
-msgstr ""
+msgstr "Tu nivel de acceso no te permite crear webhooks."
 
 #. TRANS: %1$s is the webhook name
 #, php-format
 msgid "Edit webhook %1$s"
-msgstr ""
+msgstr "Editar webhook %1$s"
 
 msgid "A new secret has been generated, update it on the receiver side."
-msgstr ""
+msgstr "Se ha generado un nuevo secreto, actualízalo en el lado receptor."
 
 msgid "An error occurred generating a new secret."
-msgstr ""
+msgstr "Se produjo un error generando un nuevo secreto."
 
 #. TRANS: %1$s is the webhook name
 #, php-format
 msgid "Deliveries of webhook %1$s"
-msgstr ""
+msgstr "Entregas de webhook %1$s"
 
 msgid "This delivery is being sent already."
-msgstr ""
+msgstr "Esta entrega se está enviando actualmente."
 
 #. TRANS: %1$d is the HTTP status code
 #, php-format
 msgid "Delivery succeeded, the receiver answered %1$d."
-msgstr ""
+msgstr "La entrega ha tenido éxito, el receptor ha respondido %1$d."
 
 #. TRANS: %1$s is the error message
 #, php-format
 msgid "Delivery failed: %1$s"
-msgstr ""
+msgstr "La entrega ha fallado: %1$s"
 
 msgid "This webhook does not use https: data will be sent unencrypted."
-msgstr ""
+msgstr "Este webhook no utiliza https: los datos se enviarán sin encriptar."
 
 #. TRANS: %1$s is the webhook name
 #, php-format
 msgid "Webhook %1$s has been stored."
-msgstr ""
+msgstr "Se ha almacenado el webhook %1$s."
 
 msgid "A webhook access level cannot be higher than yours."
-msgstr ""
+msgstr "Un nivel de acceso a webhook no puede ser superior al tuyo."
 
 msgid ""
 "URL must target a public address: local and private networks are not allowed."
 msgstr ""
+"La URL debe apuntar a una dirección pública: no se permiten redes locales y "
+"privadas."
 
 msgid "An error occurred storing the webhook :("
-msgstr ""
+msgstr "Ha ocurrido un error al almacenar el webhook :("
 
 msgid "This webhook does not exist."
-msgstr ""
+msgstr "Este webhook no existe."
 
 #. TRANS: %1$s is the webhook name
 #, php-format
@@ -1288,6 +1309,8 @@ msgid ""
 "You are not allowed to import groups managers; remove that column from the "
 "import model."
 msgstr ""
+"No estás autorizado/a a importar gestores de grupos; quita esa columna del "
+"modelo de importación."
 
 msgid "An error occurred importing the file :("
 msgstr "Se ha producido un error al importar el archivo :("
@@ -1296,6 +1319,7 @@ msgstr "Se ha producido un error al importar el archivo :("
 #, php-format
 msgid "File '%1$s' can be imported, nothing has been stored (dry run)."
 msgstr ""
+"El archivo '%1$s' puede ser importado, nada ha sido almacenado (prueba seca)."
 
 #, php-format
 msgid "File '%1$s' has been successfully imported :)"
@@ -1324,10 +1348,10 @@ msgstr "No se puede eliminar «%1$s» del disco :/"
 #. TRANS: %1$s is a dynamic field name, %2$s the occurrence number
 #, php-format
 msgid "%1$s (occurrence %2$s)"
-msgstr ""
+msgstr "%1$s (ocurrencia %2$s)"
 
 msgid "Managed groups"
-msgstr ""
+msgstr "Grupos administrados"
 
 msgid "CSV import model"
 msgstr "Importación de modelo CSV"
@@ -1351,7 +1375,7 @@ msgstr "Traducir '%s'"
 #. TRANS: parameter is the label
 #, php-format
 msgid "Label `%1$s` is translated by Galette, it cannot be translated here."
-msgstr ""
+msgstr "Etiqueta `%1$s` se traduce por Galette, no se puede traducir aquí."
 
 #. TRANS: first parameter is the label, second parameter is the language ID
 #, php-format
@@ -1369,11 +1393,16 @@ msgid ""
 "Script protection is turned off: a script injected in a page would run. Turn "
 "it back on from the advanced configuration as soon as the cause is fixed."
 msgstr ""
+"La protección del script está desactivada: un script inyectado en una página "
+"ejecutaría. Reactivarla de inmediato desde la configuración avanzada una vez "
+"resuelto el motivo."
 
 msgid ""
 "Script protection is turned off: a script injected in a page would run. Only "
 "the super administrator can turn it back on."
 msgstr ""
+"La protección del script está desactivada: un script inyectado en una página "
+"se ejecutaría. Solo el superadministrador puede reactivarla."
 
 msgid "Settings"
 msgstr "Ajustes"
@@ -1405,7 +1434,7 @@ msgid "Passwords mismatch"
 msgstr "Las contraseñas no coinciden"
 
 msgid "Your credentials have been saved."
-msgstr ""
+msgstr "Se han guardado tus credenciales."
 
 msgid ""
 "You asked Galette to send a test email, but email has been disabled in the "
@@ -1435,10 +1464,10 @@ msgid "Invalid email adress!"
 msgstr "Correo electrónico invalido!"
 
 msgid "Those emailing settings work."
-msgstr ""
+msgstr "Estos ajustes de envío funcionan."
 
 msgid "Those emailing settings do not work."
-msgstr ""
+msgstr "Estos ajustes de envío no funcionan."
 
 msgid "Charts"
 msgstr "Gráficos"
@@ -1489,13 +1518,13 @@ msgid "Flush the logs"
 msgstr "Limpiar los registros"
 
 msgid "Maps are not enabled."
-msgstr ""
+msgstr "Las mapas no están habilitados."
 
 msgid "Maps"
 msgstr "Mapas"
 
 msgid "Coordinates have not been loaded."
-msgstr ""
+msgstr "No se han cargado las coordenadas."
 
 msgid "Superadmin cannot be localized."
 msgstr "No se puede localizar Superadmin."
@@ -1504,6 +1533,8 @@ msgid ""
 "Town search is not available for now, you can still search or click on the "
 "map."
 msgstr ""
+"La búsqueda de localidades no está disponible por ahora, aún puedes buscar o "
+"hacer clic en el mapa."
 
 #. TRANS: parameter is the member name
 #, php-format
@@ -1511,24 +1542,28 @@ msgid "%1$s geographic position"
 msgstr "Posición geográfica de %1$s"
 
 msgid "Maps settings"
-msgstr ""
+msgstr "Configuración de mapas"
 
 msgid "Unknown position precision."
-msgstr ""
+msgstr "Precisión desconocida."
 
 msgid ""
 "Maps center needs both a latitude, between -90 and 90, and a longitude, "
 "between -180 and 180."
 msgstr ""
+"El centro del mapa necesita tanto una latitud, entre -90 y 90, como una "
+"longitud, entre -180 y 180."
 
 msgid "An address is required to use your own background map."
-msgstr ""
+msgstr "Se requiere una dirección para usar tu propia mapa de fondo."
 
 msgid "Maps settings have been saved."
-msgstr ""
+msgstr "Las configuraciones de mapas han sido guardadas."
 
 msgid "Town search is not available for now, you can still enter coordinates."
 msgstr ""
+"La búsqueda de localidades no está disponible por ahora, aún puedes "
+"introducir coordenadas."
 
 msgid "Coordinates have been removed!"
 msgstr "¡Se han eliminado las coordenadas!"
@@ -1537,7 +1572,7 @@ msgid "Coordinates have not been removed :("
 msgstr "No se ha eliminado Coordenadas :("
 
 msgid "Invalid coordinates."
-msgstr ""
+msgstr "Coordenadas no válidas."
 
 msgid "New coordinates have been stored!"
 msgstr "¡Se han almacenado las nuevas coordenadas!"
@@ -1546,7 +1581,7 @@ msgid "Coordinates have not been stored :("
 msgstr "No se han almacenado las coordenadas :("
 
 msgid "Unable to generate PDF file."
-msgstr ""
+msgstr "No se puede generar el archivo PDF."
 
 msgid "Unable to get members list."
 msgstr "No se puede obtener la lista de elementos."
@@ -1599,64 +1634,75 @@ msgid "Email: '%1$s' has been successfully modified."
 msgstr "Correo: '%1$s' ha sido modificado con éxito."
 
 msgid "Two-factor authentication"
-msgstr ""
+msgstr "Autenticación de dos factores"
 
 msgid "Two-factor authentication failed."
-msgstr ""
+msgstr "La autenticación en dos pasos ha fallado."
 
 msgid "Second factor failed"
-msgstr ""
+msgstr "El segundo factor ha fallado"
 
 msgid ""
 "Two-factor authentication is already enabled. Disable it first to enrol "
 "again."
 msgstr ""
+"La autenticación en dos pasos ya está habilitada. Desactivela primero para "
+"inscribirse de nuevo."
 
 msgid "Enable two-factor authentication"
-msgstr ""
+msgstr "Habilitar la autenticación en dos pasos"
 
 msgid "That code does not match. Check your application clock, then try again."
 msgstr ""
+"Ese código no coincide. Compruebe la hora de su aplicación y vuelva a "
+"intentarlo."
 
 msgid "Two-factor authentication enabled"
-msgstr ""
+msgstr "La autenticación en dos pasos habilitada"
 
 msgid ""
 "Two-factor authentication is now enabled for the super administrator account."
 msgstr ""
+"La autenticación en dos pasos está habilitada ahora para la cuenta "
+"superadministradora."
 
 msgid "Two-factor authentication disabled"
 msgstr ""
 
 msgid "Two-factor authentication has been disabled."
-msgstr ""
+msgstr "La autenticación en dos pasos ha sido deshabilitada."
 
 msgid "Two-factor recovery codes renewed"
-msgstr ""
+msgstr "Los códigos de recuperación se han renovado"
 
 msgid "Use your own two-factor authentication page to disable it."
 msgstr ""
+"Use tu propia página de autenticación de dos factores para desactivarla."
 
 msgid ""
 "Only the super administrator may reset an administrator's two-factor "
 "authentication."
 msgstr ""
+"Solo el administrador superior puede restablecer la autenticación de dos "
+"factores de un administrador."
 
 msgid ""
 "Only an administrator may reset a staff member's two-factor authentication."
 msgstr ""
+"Solo un administrador puede restablecer la autenticación de dos factores de "
+"un miembro del personal."
 
 msgid "This member has no two-factor authentication to reset."
-msgstr ""
+msgstr "Este socio no tiene autenticación de dos factores que restablecer."
 
 msgid "Two-factor authentication has been reset for this member."
-msgstr ""
+msgstr "La autenticación de dos factores ha sido restablecida para este socio."
 
 msgid "Two-factor authentication is not enabled."
-msgstr ""
+msgstr "La autenticación de dos factores no está habilitada."
 
 msgid "Recovery codes"
-msgstr ""
+msgstr "Códigos de recuperación"
 
 #. TRANS: parameter is the logged in user name
 #, php-format
@@ -1691,11 +1737,16 @@ msgid ""
 "Features to activate, among those declared in the feature flags registry. "
 "Takes precedence over the features turned on from this page."
 msgstr ""
+"Funciones a activar, entre las declaradas en el registro de banderas de "
+"funcionalidades. Toma precedencia sobre las funciones activadas desde esta "
+"página."
 
 msgid ""
 "Accounts offered on the login page in DEMO mode, each with its login, "
 "password and label."
 msgstr ""
+"Cuentas ofrecidas en la página de inicio de sesión en modo DEMO, cada una "
+"con su nombre de usuario, contraseña y etiqueta."
 
 msgid "Yes"
 msgstr "Si"
@@ -1706,12 +1757,12 @@ msgstr "No"
 #. TRANS: parameter is a path on the server
 #, php-format
 msgid "Unable to remove %1$s, check the files permissions."
-msgstr ""
+msgstr "No se ha podido eliminar %1$s, comprueba los permisos de los archivos."
 
 #. TRANS: parameter is a path on the server
 #, php-format
 msgid "%1$s is not in the cache directory."
-msgstr ""
+msgstr "%1$s no se encuentra en el directorio de caché."
 
 #, php-format
 msgid "'%s' module"
@@ -1739,18 +1790,20 @@ msgstr ""
 
 #, php-format
 msgid "'%s' does not exist, or cannot be run."
-msgstr ""
+msgstr "'%s' no existe, o no se puede ejecutar."
 
 msgid "The PHP mail() function is not available on this server."
-msgstr ""
+msgstr "La función PHP 'mail()' no está disponible en este servidor."
 
 msgid ""
 "PHP 'sendmail_path' directive is empty; mail() has nothing to hand messages "
 "to."
 msgstr ""
+"La directiva PHP 'sendmail_path' está vacía; 'mail()' no tiene a quién "
+"entregar los mensajes."
 
 msgid "Sending quota has been reached, message has not been sent."
-msgstr ""
+msgstr "Se ha alcanzado el límite de envíos, el mensaje no ha sido enviado."
 
 #, php-format
 msgid "How much is %1$s plus %2$s?"
@@ -1792,6 +1845,8 @@ msgid ""
 "Translation file %1$s is missing or outdated; run bin/console "
 "galette:compile-locales."
 msgstr ""
+"El archivo de traducción %1$s está missing o obsoleto; ejecuta bin/console "
+"galette:compile-locales."
 
 #, php-format
 msgid "Unknown lang (%1$s)"
@@ -1846,10 +1901,10 @@ msgid "Unable to run %1$s update script :("
 msgstr "No se puede ejecutar el script de actualización de %1$s :("
 
 msgid "No configuration file found!"
-msgstr ""
+msgstr "No se ha encontrado ningún archivo de configuración!"
 
 msgid "Existing configuration file is incomplete or unreadable!"
-msgstr ""
+msgstr "El archivo de configuración existente es incompleto o no es legible!"
 
 msgid "Write configuration file"
 msgstr "Escribir archivo de configuración"
@@ -1907,7 +1962,7 @@ msgid "All"
 msgstr "Todo"
 
 msgid "Default data"
-msgstr ""
+msgstr "Datos por defecto"
 
 msgid "No such module."
 msgstr "No existe dicho módulo."
@@ -1917,6 +1972,8 @@ msgstr "No se puede desactivar el plugin."
 
 msgid "Plugin features are part of Galette now, it cannot be enabled."
 msgstr ""
+"Las características de los complementos son parte de Galette ahora, no se "
+"puede habilitar."
 
 msgid "Cannot activate plugin."
 msgstr "No se puede activar el plugin."
@@ -1927,22 +1984,25 @@ msgstr "¡No se encontró el archivo!"
 #. TRANS: parameter is the preference name
 #, php-format
 msgid "Unknown preference '%1$s'!"
-msgstr ""
+msgstr "La preferencia '%1$s' es desconocida!"
 
 #. TRANS: parameter is the preference name
 #, php-format
 msgid "Preference '%1$s' is maintained by Galette and cannot be changed!"
 msgstr ""
+"La preferencia '%1$s' se mantiene por Galette y no puede ser modificada!"
 
 #. TRANS: parameter is the preference name
 #, php-format
 msgid "You are not allowed to change preference '%1$s'!"
-msgstr ""
+msgstr "No tienes permiso para modificar la preferencia '%1$s'!"
 
 #. TRANS: parameter is the preference name
 #, php-format
 msgid "Preference '%1$s' holds a secret and cannot be reset to its default!"
 msgstr ""
+"La preferencia '%1$s' alberga un secreto y no puede ser restablecida a su "
+"valor predeterminado!"
 
 msgid "Y-m-d H:i:s"
 msgstr "Y-m-d H:i:s"
@@ -2054,25 +2114,25 @@ msgstr "- Dirección de correo electrónico inválida %1$s (%2$s)"
 #. TRANS: parameter is the setting name
 #, php-format
 msgid "- Value for '%1$s' must be a positive number!"
-msgstr ""
+msgstr "- El valor para '%1$s' debe ser un número positivo!"
 
 msgid "- Unknown two-factor authentication mode!"
-msgstr ""
+msgstr "- Modo de autenticación de dos factores desconocido!"
 
 #. TRANS: first parameter is the setting name, second the lowest value it takes
 #, php-format
 msgid "- Value for '%1$s' must be %2$s attempts or more!"
-msgstr ""
+msgstr "- El valor para '%1$s' debe ser %2$s intentos o más!"
 
 #. TRANS: first parameter is the setting name, second the lowest value it takes
 #, php-format
 msgid "- Value for '%1$s' must be %2$s seconds or more!"
-msgstr ""
+msgstr "- El valor para '%1$s' debe ser %2$s segundos o más!"
 
 #. TRANS: parameter is the setting name
 #, php-format
 msgid "- Unknown visibility for '%1$s'!"
-msgstr ""
+msgstr "- Visibilidad desconocida para '%1$s'!"
 
 #. TRANS: first parameter is the setting name, second an example web address; 'self' and 'none' must not be translated
 #, php-format
@@ -2080,12 +2140,16 @@ msgid ""
 "- Value for '%1$s' must be 'self', 'none', or web addresses such as %2$s "
 "separated by spaces!"
 msgstr ""
+"- El valor de '%1$s' debe ser 'self', 'none' o direcciones web como %2$s "
+"separadas por espacios!"
 
 #. TRANS: first parameter is the setting name, second an example web address
 #, php-format
 msgid ""
 "- Value for '%1$s' must be web addresses such as %2$s separated by spaces!"
 msgstr ""
+"- El valor de '%1$s' debe ser direcciones web como %2$s separadas por "
+"espacios!"
 
 #. TRANS: parameter is the setting name; pdf and odt must not be translated
 #, php-format
@@ -2093,6 +2157,8 @@ msgid ""
 "- Value for '%1$s' must be file extensions such as pdf or odt separated by "
 "spaces!"
 msgstr ""
+"- El valor para '%1$s' debe ser extensiones de archivo como pdf o odt "
+"separadas por espacios!"
 
 #. TRANS: first parameter is the setting name, second a list of file extensions
 #, php-format
@@ -2643,7 +2709,7 @@ msgid "- The amount must be an integer!"
 msgstr "- ¡El monto debe ser un número entero!"
 
 msgid "- You are not allowed to attach a contribution to this transaction!"
-msgstr ""
+msgstr "- No estás autorizado/a a adjuntar una cotización a esta transacción!"
 
 msgid "- The duration must be a positive integer!"
 msgstr "- ¡el duracion nesesitan ser un integro positivo!"
@@ -2655,6 +2721,8 @@ msgid ""
 "- You are not allowed to change the amount of a contribution attached to a "
 "transaction you cannot access!"
 msgstr ""
+"- No estás autorizado/a a cambiar la cantidad de una cotización adjunta a "
+"una transacción a la que no tienes acceso!"
 
 msgid "- Sum of all contributions exceed corresponding transaction amount."
 msgstr ""
@@ -3247,16 +3315,16 @@ msgid "End date"
 msgstr "Fecha de finalización"
 
 msgid "Public documents page URI"
-msgstr ""
+msgstr "URI de la página de documentos públicos"
 
 #. TRANS: %1$s is the documents type name
 #, php-format
 msgid "Links to \"%1$s\" documents"
-msgstr ""
+msgstr "Enlaza a los documentos \"%1$s\""
 
 #, php-format
 msgid "Link to document \"%1$s\" (%2$s)"
-msgstr ""
+msgstr "Enlace al documento \"%1$s\" (%2$s)"
 
 msgid "Member information"
 msgstr "Información del miembro"
@@ -3264,12 +3332,12 @@ msgstr "Información del miembro"
 #. TRANS: %1$s is the status identifier
 #, php-format
 msgid "status #%1$s no longer exists"
-msgstr ""
+msgstr "el estado #%1$s ya no existe"
 
 #. TRANS: %1$s is the contribution type identifier
 #, php-format
 msgid "contribution type #%1$s no longer exists"
-msgstr ""
+msgstr "el tipo de cotización #%1$s ya no existe"
 
 #. TRANS: %1$s is the payment type identifier
 #, php-format
@@ -3279,12 +3347,12 @@ msgstr "el tipo de pago #%1$s ya no existe"
 #. TRANS: %1$s is the dynamic field identifier
 #, php-format
 msgid "dynamic field #%1$s no longer exists"
-msgstr ""
+msgstr "el campo dinámico #%1$s ya no existe"
 
 #. TRANS: %1$s is the group identifier
 #, php-format
 msgid "group #%1$s no longer exists"
-msgstr ""
+msgstr "el grupo #%1$s ya no existe"
 
 msgid "Creation date"
 msgstr "Fecha de creación"
@@ -3296,23 +3364,23 @@ msgid "Due date"
 msgstr "Fecha de vencimiento"
 
 msgid "Contribution creation date"
-msgstr ""
+msgstr "Fecha de creación de la cotización"
 
 msgid "Contribution begin date"
-msgstr ""
+msgstr "Fecha de inicio de la cotización"
 
 msgid "Contribution end date"
-msgstr ""
+msgstr "Fecha de fin de la cotización"
 
 #. TRANS: %1$s is the field label, %2$s the date
 #, php-format
 msgid "%1$s: invalid date \"%2$s\""
-msgstr ""
+msgstr "%1$s: fecha \"%2$s\" no válida"
 
 #. TRANS: %1$s is the field label, %2$s the relative date (start of the membership period, ...)
 #, php-format
 msgid "%1$s: \"%2$s\" is not available"
-msgstr ""
+msgstr "%1$s: \"%2$s\" no está disponible"
 
 msgid "Email,URL,IM"
 msgstr "Corre-e,URL,IM"
@@ -3433,7 +3501,7 @@ msgstr "¡El archivo está vacío!"
 #. TRANS: first parameter is a group name, second the row in error
 #, php-format
 msgid "Group \"%1$s\" does not exist (row %2$s)"
-msgstr ""
+msgstr "El grupo \"%1$s\" no existe (fila %2$s)"
 
 #. TRANS: first parameter is a group name, second the row in error, third a list of groups full names
 #, php-format
@@ -3441,6 +3509,8 @@ msgid ""
 "Several groups are named \"%1$s\" (row %2$s), use the full name of one of "
 "them: %3$s"
 msgstr ""
+"Varios grupos se denominan \"%1$s\" (fila %2$s), utilice el nombre completo "
+"de uno de ellos: %3$s"
 
 #. TRANS: first parameter is row, second member name
 #, php-format
@@ -3451,6 +3521,7 @@ msgstr "Se ha producido un error al guardar el miembro en la fila %1$s (%2$s):"
 #, php-format
 msgid "An error occurred attaching member at row %1$s (%2$s) to its groups"
 msgstr ""
+"Se produjo un error al adjuntar el socio en la fila %1$s (%2$s) a sus grupos"
 
 msgid "An error occurred while importing members"
 msgstr "Se ha producido un error al importar los miembros"
@@ -3557,66 +3628,68 @@ msgid "Labels"
 msgstr "Etiquetas"
 
 msgid "About 100 km"
-msgstr ""
+msgstr "Aproximadamente 100 km"
 
 msgid "About 50 km"
-msgstr ""
+msgstr "Aproximadamente 50 km"
 
 msgid "About 5 km"
-msgstr ""
+msgstr "Aproximadamente 5 km"
 
 msgid "About 500 m"
-msgstr ""
+msgstr "Aproximadamente 500 m"
 
 msgid "About 50 m"
-msgstr ""
+msgstr "Aproximadamente 50 m"
 
 msgid "Exact position"
-msgstr ""
+msgstr "Posición exacta"
 
 msgid "OpenFreeMap, light grey"
-msgstr ""
+msgstr "OpenFreeMap, gris claro"
 
 msgid "OpenFreeMap, colours"
-msgstr ""
+msgstr "OpenFreeMap, colores"
 
 msgid "VersaTiles, colours"
-msgstr ""
+msgstr "VersaTiles, colores"
 
 msgid "VersaTiles, grey"
-msgstr ""
+msgstr "VersaTiles, gris"
 
 msgid "Plan IGN, France only"
-msgstr ""
+msgstr "Plan IGN, solo Francia"
 
 msgid "OpenStreetMap"
-msgstr ""
+msgstr "OpenStreetMap"
 
 msgid "OpenStreetMap France"
-msgstr ""
+msgstr "OpenStreetMap Francia"
 
 msgid "Humanitarian OSM Team"
-msgstr ""
+msgstr "Equipo Humanitario de OSM"
 
 msgid "OpenStreetMap Germany"
-msgstr ""
+msgstr "OpenStreetMap Alemania"
 
 msgid "CyclOSM, for cycling"
-msgstr ""
+msgstr "CyclOSM, para ciclismo"
 
 msgid "OpenTopoMap, topographic"
-msgstr ""
+msgstr "OpenTopoMap, topográfico"
 
 msgid "Esri, light grey"
-msgstr ""
+msgstr "Esri, gris claro"
 
 msgid "Your own values"
-msgstr ""
+msgstr "Tus propios valores"
 
 msgid ""
 "Two-factor authentication is required. Please enable it to keep using your "
 "account."
 msgstr ""
+"Se requiere autenticación de dos factores. Por favor, habilita la "
+"autenticación para seguir utilizando tu cuenta."
 
 #. TRANS: parameter is the ACL rule name
 #, php-format
@@ -3673,7 +3746,7 @@ msgid "My localization"
 msgstr "Mi localización"
 
 msgid "Set my position on the members map"
-msgstr ""
+msgstr "Establecer mi posición en el mapa de socios"
 
 msgid "View, search into and filter member's list"
 msgstr "Ver, buscar en y filtrar la lista de miembros"
@@ -3710,7 +3783,7 @@ msgid "View and filter all my scheduled payments"
 msgstr "Ver y filtrar todos mis pagos planificados"
 
 msgid "Modify my login and password"
-msgstr ""
+msgstr "Modificar mi inicio de sesión y contraseña"
 
 msgid "Add a child member"
 msgstr "Añadir un miembro secundario"
@@ -3719,7 +3792,7 @@ msgid "Add new child member in database"
 msgstr "Añadir un miembro secundario en la base de datos"
 
 msgid "Manage my two-factor authentication"
-msgstr ""
+msgstr "Administrar mi autenticación de dos factores"
 
 msgid "My Account"
 msgstr "Mi cuenta"
@@ -3781,12 +3854,14 @@ msgstr "Importar miembros desde archivos CSV"
 
 msgid "See what is being refused after repeated failures, and lift it"
 msgstr ""
+"Consulta qué se está rechazando tras varios fallos repetidos, y revísalo"
 
 msgid "View application's logs"
 msgstr "Ver registros de la aplicación"
 
 msgid "Display members positions on maps, and choose the background map"
 msgstr ""
+"Mostrar las posiciones de los socios en los mapas y elige el mapa de fondo"
 
 msgid "Notify external services when data changes"
 msgstr ""
@@ -3826,6 +3901,8 @@ msgstr "Diversas herramientas administrativas"
 
 msgid "Edit every setting, including those the settings form does not show"
 msgstr ""
+"Edita cada configuración, incluyendo las que el formulario de configuración "
+"no muestra"
 
 #. TRANS: parameter is the member name
 #, php-format
@@ -3856,12 +3933,12 @@ msgid "Geolocalize %1$s"
 msgstr "Geolocalizar %1$s"
 
 msgid "Show on map"
-msgstr ""
+msgstr "Mostrar en el mapa"
 
 #. TRANS: parameter is the member name
 #, php-format
 msgid "Show %1$s on map"
-msgstr ""
+msgstr "Mostrar %1$s en el mapa"
 
 msgid "Mass change"
 msgstr "Cambio masivo"
@@ -3897,7 +3974,7 @@ msgid "Galleries"
 msgstr "Galerías"
 
 msgid "See where members live"
-msgstr ""
+msgstr "Ver dónde viven los socios"
 
 msgid "Public pages"
 msgstr "Páginas públicas"
@@ -3909,7 +3986,7 @@ msgid "Page not found"
 msgstr "No se encontró la página"
 
 msgid "Access denied"
-msgstr ""
+msgstr "Acceso denegado"
 
 #. TRANS: parameter is the list of deleted contributions
 #, php-format
@@ -3975,23 +4052,23 @@ msgstr[1] ""
 
 #, php-format
 msgid "Table %1$s has been converted to InnoDB/utf8mb4."
-msgstr ""
+msgstr "La tabla %1$s ha sido convertida a InnoDB/utf8mb4."
 
 #, php-format
 msgid "Unable to convert table %1$s to InnoDB/utf8mb4: %2$s"
-msgstr ""
+msgstr "No se ha podido convertir la tabla %1$s a InnoDB/utf8mb4: %2$s"
 
 #, php-format
 msgid "%1$s orphaned rows (unknown %2$s) have been removed from %3$s."
-msgstr ""
+msgstr "Se han eliminado %1$s filas huérfanas (desconocido %2$s) de %3$s."
 
 #, php-format
 msgid "Foreign key on %1$s.%2$s has been added."
-msgstr ""
+msgstr "Se ha añadido una clave foránea en %1$s.%2$s."
 
 #, php-format
 msgid "Unable to add foreign key on %1$s.%2$s: %3$s"
-msgstr ""
+msgstr "No se ha podido añadir una clave foránea en %1$s.%2$s: %3$s"
 
 msgid "Photo has not been stored!"
 msgstr "¡No se almacenó la fotografía!"
@@ -4025,21 +4102,21 @@ msgid "Does not contains special characters"
 msgstr "No contiene carácteres especiales"
 
 msgid "Letters"
-msgstr ""
+msgstr "Letras"
 
 msgid "Lowercase and uppercase letters"
-msgstr ""
+msgstr "Mayúsculas y minúsculas"
 
 msgid "Numbers"
-msgstr ""
+msgstr "Números"
 
 msgid "Special characters"
-msgstr ""
+msgstr "Caracteres especiales"
 
 #. TRANS: %1$s is the minimum number of characters
 #, php-format
 msgid "At least %1$s characters"
-msgstr ""
+msgstr "Al menos %1$s caracteres"
 
 #, php-format
 msgid "%1$s day"
@@ -4068,60 +4145,60 @@ msgstr[1] ""
 #. TRANS: %1$s is a reference date (today, start of month, ...), %2$s a duration (30 days, ...)
 #, php-format
 msgid "%1$s plus %2$s"
-msgstr ""
+msgstr "%1$s más %2$s"
 
 #. TRANS: %1$s is a reference date (today, start of month, ...), %2$s a duration (30 days, ...)
 #, php-format
 msgid "%1$s minus %2$s"
-msgstr ""
+msgstr "%1$s menos %2$s"
 
 msgid "today"
-msgstr ""
+msgstr "hoy"
 
 msgid "start of the month"
-msgstr ""
+msgstr "principio del mes"
 
 msgid "end of the month"
-msgstr ""
+msgstr "final del mes"
 
 msgid "start of the year"
-msgstr ""
+msgstr "principio del año"
 
 msgid "end of the year"
-msgstr ""
+msgstr "final del año"
 
 msgid "start of the membership period"
-msgstr ""
+msgstr "inicio del periodo de membresía"
 
 msgid "end of the membership period"
-msgstr ""
+msgstr "final del periodo de membresía"
 
 msgid "days"
-msgstr ""
+msgstr "días"
 
 msgid "weeks"
-msgstr ""
+msgstr "semanas"
 
 msgid "months"
 msgstr "meses"
 
 msgid "years"
-msgstr ""
+msgstr "años"
 
 msgid "Member created"
-msgstr ""
+msgstr "Socio creado"
 
 msgid "Member updated"
-msgstr ""
+msgstr "Socio actualizado"
 
 msgid "Member deleted"
-msgstr ""
+msgstr "Socio eliminado"
 
 msgid "Contribution created"
-msgstr ""
+msgstr "Cotización creada"
 
 msgid "Contribution deleted"
-msgstr ""
+msgstr "Cotización eliminada"
 
 msgid "Transaction created"
 msgstr "Transacción creada"
@@ -4130,13 +4207,13 @@ msgid "Transaction deleted"
 msgstr "Transacción borrada"
 
 msgid "Group created"
-msgstr ""
+msgstr "Grupo creado"
 
 msgid "Group deleted"
-msgstr ""
+msgstr "Grupo eliminado"
 
 msgid "Test event"
-msgstr ""
+msgstr "Evento de prueba"
 
 msgid "No host"
 msgstr "Sin hospedaje"
@@ -4151,7 +4228,7 @@ msgid "No database name"
 msgstr "Sin nombre de BdD"
 
 msgid "No table prefix"
-msgstr ""
+msgstr "Sin prefijo de tabla"
 
 msgid "The username cannot contain the @ character"
 msgstr "El nombre del usuario no puede contener el carácter @"
@@ -4180,12 +4257,14 @@ msgid "Switch locale to '%1$s'"
 msgstr "Cambiar localización a '%1$s'"
 
 msgid "Galette requires JavaScript"
-msgstr ""
+msgstr "Galette requiere JavaScript"
 
 msgid ""
 "JavaScript is disabled in your browser, and Galette requires it to work "
 "correctly."
 msgstr ""
+"JavaScript está deshabilitado en tu navegador y Galette requiere su uso para "
+"funcionar correctamente."
 
 msgid "Version selection"
 msgstr "Selección de versión"
@@ -4422,12 +4501,14 @@ msgid "Unable to migrate choices for field %d: %s"
 msgstr "No es capaz de migrar elecciones para el campo %d: %s"
 
 msgid "System roles have been created."
-msgstr ""
+msgstr "Se han creado los roles del sistema."
 
 msgid ""
 "Members positions from the maps plugin have been taken over, the plugin can "
 "be removed."
 msgstr ""
+"Las posiciones de los socios del plugin Mapas se han adoptado, el plugin "
+"puede ser eliminado."
 
 msgid "Please chose the parameters of the admin account on Galette"
 msgstr "Elija los parámetros de la cuenta admin en Galette"
@@ -4440,6 +4521,8 @@ msgid ""
 "For a stronger password, mix lowercase and uppercase letters, numbers and "
 "special characters."
 msgstr ""
+"Para una contraseña más segura, mezcle letras mayúsculas y minúsculas, "
+"números y caracteres especiales."
 
 msgid "Retype password:"
 msgstr "Reteclee contraseña:"
@@ -4516,12 +4599,12 @@ msgstr ""
 #. TRANS: %1$s is the directory path
 #, php-format
 msgid "%1$s does not exist"
-msgstr ""
+msgstr "%1$s no existe"
 
 #. TRANS: %1$s is the directory path
 #, php-format
 msgid "%1$s is not writable"
-msgstr ""
+msgstr "%1$s no es writable"
 
 msgid "Under UNIX/Linux, you can give the permissions using those commands"
 msgstr "En UNIX/Linux, puedes dar los permisos usando esos comandos"
@@ -4727,19 +4810,23 @@ msgid "Cancel"
 msgstr "Cancelar"
 
 msgid "The installer is disabled."
-msgstr ""
+msgstr "El instalador está deshabilitado."
 
 msgid "For security reasons, Galette installer is disabled by default."
 msgstr ""
+"Por razones de seguridad, el instalador de Galette está deshabilitado por "
+"defecto."
 
 #, php-format
 msgid ""
 "To enable installer, create the empty %1$s file in Galette data directory, "
 "then reload this page:"
 msgstr ""
+"Para habilitar el instalador, crea el archivo vacío %1$s en el directorio de "
+"datos de Galette, luego recarga esta página:"
 
 msgid "I have created the file, reload"
-msgstr ""
+msgstr "He creado el archivo, recarga"
 
 msgid "Homepage"
 msgstr "Inicio"
@@ -4759,10 +4846,10 @@ msgstr "Datos inicializados."
 #. TRANS: parameter is the file path
 #, php-format
 msgid "Unable to remove installer enable file (%1$s)"
-msgstr ""
+msgstr "No se puede eliminar el archivo de habilitación del instalador (%1$s)"
 
 msgid "Remember to remove it manually to re-secure the installer."
-msgstr ""
+msgstr "Recuerda eliminarlo manualmente para re-asegurar el instalador."
 
 msgid "Send anonymous and imprecise data about your Galette instance"
 msgstr "Enviar datos anónimos y no precisos sobre su instancia de Galette"
@@ -4794,10 +4881,10 @@ msgid "Ajax page content"
 msgstr "Contenido de página Ajax"
 
 msgid "Copied to clipboard."
-msgstr ""
+msgstr "Copiado al portapapeles."
 
 msgid "Unable to copy, please select the text and copy it by hand."
-msgstr ""
+msgstr "No se puede copiar, seleccione el texto y cópielo a mano."
 
 msgid "Additional fields:"
 msgstr "Campos adicionales:"
@@ -4807,7 +4894,7 @@ msgstr "Introduce tantas ocurrencias como quieras."
 
 #, php-format
 msgid "Add an occurrence of %1$s"
-msgstr ""
+msgstr "Añade una ocurrencia de %1$s"
 
 #, php-format
 msgid "Enter up to %1$s more occurrences."
@@ -4821,11 +4908,11 @@ msgstr "Añadir"
 
 #, php-format
 msgid "Delete the file and remove this occurrence of %1$s"
-msgstr ""
+msgstr "Elimina el archivo y quita esta ocurrencia de %1$s"
 
 #, php-format
 msgid "Remove this occurrence of %1$s"
-msgstr ""
+msgstr "Quita esta ocurrencia de %1$s"
 
 msgid "Select an option"
 msgstr "Seleccione una opción"
@@ -4894,34 +4981,34 @@ msgstr "Acciones"
 
 msgctxt "member groups"
 msgid "added"
-msgstr ""
+msgstr "añadido"
 
 msgctxt "member groups"
 msgid "changed"
-msgstr ""
+msgstr "cambiado"
 
 msgctxt "member groups"
 msgid "will be removed"
-msgstr ""
+msgstr "se eliminará"
 
 msgid "Group you do not manage"
-msgstr ""
+msgstr "Grupo que no administra"
 
 #, php-format
 msgid "Member of group %1$s"
-msgstr ""
+msgstr "Miembro del grupo %1$s"
 
 #, php-format
 msgid "Manager of group %1$s"
-msgstr ""
+msgstr "Administrador del grupo %1$s"
 
 #, php-format
 msgid "Remove from group %1$s"
-msgstr ""
+msgstr "Quitar del grupo %1$s"
 
 #, php-format
 msgid "Cancel removal from group %1$s"
-msgstr ""
+msgstr "Anular eliminación del grupo %1$s"
 
 msgid "no group"
 msgstr "sin grupos"
@@ -4936,7 +5023,7 @@ msgstr ""
 
 #, php-format
 msgid "Update %1$s"
-msgstr ""
+msgstr "Actualizar %1$s"
 
 msgid "Groups:"
 msgstr "Grupos:"
@@ -4949,11 +5036,11 @@ msgstr "Seleccione un grupo para retirar miembros seleccionados de origen"
 
 #, php-format
 msgid "Maximum allowed size is %1$s"
-msgstr ""
+msgstr "El tamaño máximo permitido es %1$s"
 
 #, php-format
 msgid "Allowed extensions: %1$s"
-msgstr ""
+msgstr "Extensiones permitidas: %1$s"
 
 msgid "Load previous members..."
 msgstr "Cargar miembros anteriores..."
@@ -5006,51 +5093,51 @@ msgid "Right"
 msgstr "Derecha"
 
 msgid "Role"
-msgstr ""
+msgstr "Rol"
 
 msgid "Every logged in member"
-msgstr ""
+msgstr "Cada socio registrado"
 
 msgid "Active account, up to date membership"
-msgstr ""
+msgstr "Cuenta activa, membresía actualizada"
 
 #, php-format
 msgid "From their status: %1$s"
-msgstr ""
+msgstr "Según su estado: %1$s"
 
 msgid "Marked as administrator"
-msgstr ""
+msgstr "Marcado como administrador"
 
 msgid "Manager of the group, see groups above"
-msgstr ""
+msgstr "Gerente del grupo, ver grupos superiormente"
 
 msgid "Computed from member's information"
-msgstr ""
+msgstr "Computado a partir de la información del socio"
 
 msgid "All groups"
 msgstr "Todos los grupos"
 
 msgctxt "member roles"
 msgid "will be removed"
-msgstr ""
+msgstr "serán eliminados"
 
 #, php-format
 msgid "Take role %1$s back"
-msgstr ""
+msgstr "Retirar el rol %1$s"
 
 #, php-format
 msgid "Cancel removal of role %1$s"
-msgstr ""
+msgstr "Cancelar la retirada del rol %1$s"
 
 msgctxt "member roles"
 msgid "added"
-msgstr ""
+msgstr "se ha añadido"
 
 msgid "Give role"
-msgstr ""
+msgstr "Asignar el rol"
 
 msgid "Choose a role"
-msgstr ""
+msgstr "Elegir un rol"
 
 msgid "Not supplied"
 msgstr "No proporcionado"
@@ -5070,7 +5157,7 @@ msgstr "Ancho en formularios"
 
 msgctxt "member groups"
 msgid "moved"
-msgstr ""
+msgstr "mover"
 
 #, php-format
 msgid "Change '%1$s' permissions"
@@ -5174,19 +5261,19 @@ msgstr "Empresa"
 
 #, php-format
 msgid "%1$s is member of the group"
-msgstr ""
+msgstr "%1$s es miembro del grupo"
 
 #, php-format
 msgid "%1$s is manager of the group"
-msgstr ""
+msgstr "%1$s es administrador del grupo"
 
 #, php-format
 msgid "Remove %1$s from the group"
-msgstr ""
+msgstr "Quitar %1$s del grupo"
 
 #, php-format
 msgid "Keep %1$s in the group"
-msgstr ""
+msgstr "Mantener %1$s en el grupo"
 
 msgid "Managers"
 msgstr "Administradores"
@@ -5298,37 +5385,40 @@ msgstr "¡La contraseña no es válida!"
 
 #, php-format
 msgid "At least %1$s of the following rules:"
-msgstr ""
+msgstr "Al menos %1$s de las siguientes reglas:"
 
 msgid "An error occurred checking password :("
 msgstr "Se ha producido un error al verificar la contraseña :("
 
 msgid "Reference date"
-msgstr ""
+msgstr "fecha de referencia"
 
 msgid "Direction"
-msgstr ""
+msgstr "dirección"
 
 msgid "Unit"
-msgstr ""
+msgstr "unidad"
 
 msgid "Use a fixed date"
-msgstr ""
+msgstr "utilizar una fecha fija"
 
 msgid "Use a date relative to the search day"
-msgstr ""
+msgstr "utilizar una fecha relativa al día de búsqueda"
 
 msgid "Remove"
 msgstr "Eliminar"
 
 msgid "Two-factor authentication is available"
-msgstr ""
+msgstr "La autenticación en dos pasos está disponible"
 
 msgid ""
 "A code from an application on your telephone, on top of your password, means "
 "a stolen password is not enough on its own to reach your account. Do you "
 "want to set it up?"
 msgstr ""
+"Un código de una aplicación en tu teléfono, además de tu contraseña, "
+"significa que una contraseña robada no es suficiente por sí sola para "
+"acceder a tu cuenta. ¿Quieres configurarlo?"
 
 msgid "Later"
 msgstr "Más tarde"
@@ -5341,9 +5431,10 @@ msgstr "Registros por página:"
 
 msgid "Selecting an item from the list will automatically reload the page"
 msgstr ""
+"Seleccionar un elemento de la lista reactualizará automáticamente la página"
 
 msgid "Selecting an item from the list will automatically reload the table"
-msgstr ""
+msgstr "Seleccionar un elemento de la lista recargará automáticamente la tabla"
 
 msgid "Show legend"
 msgstr "Mostrar leyenda"
@@ -5361,10 +5452,10 @@ msgid "Enable dark mode"
 msgstr "Activar modo oscuro"
 
 msgid "Disable debug bar"
-msgstr ""
+msgstr "Desactivar la barra de depuración"
 
 msgid "Enable debug bar"
-msgstr ""
+msgstr "Activar la barra de depuración"
 
 msgid "Unimpersonate"
 msgstr "No suplantar identidad"
@@ -5373,23 +5464,23 @@ msgid "User menu"
 msgstr "Menú de usuario"
 
 msgid "No email address"
-msgstr ""
+msgstr "No hay dirección de correo electrónico"
 
 msgctxt "mailing recipients"
 msgid "added"
-msgstr ""
+msgstr "añadido"
 
 msgctxt "mailing recipients"
 msgid "will be removed"
-msgstr ""
+msgstr "será eliminado"
 
 #, php-format
 msgid "Remove %1$s from recipients"
-msgstr ""
+msgstr "Quita %1$s de los destinatarios"
 
 #, php-format
 msgid "Keep %1$s in recipients"
-msgstr ""
+msgstr "Mantén %1$s entre los destinatarios"
 
 #, php-format
 msgid "Your message has been sent to <strong>%s members</strong>"
@@ -5426,10 +5517,11 @@ msgid "Manage selected members"
 msgstr "Gestionar miembros seleccionados"
 
 msgid "Add a recipient"
-msgstr ""
+msgstr "Añade un destinatario"
 
 msgid "Recipients have been modified. Validate to apply your changes."
 msgstr ""
+"Los destinatarios han sido modificados. Valide para aplicar los cambios."
 
 msgid "Recipients"
 msgstr "Destinatarios"
@@ -5496,10 +5588,10 @@ msgid "Search result"
 msgstr "Resultado de la búsqueda"
 
 msgid "The map could not be loaded."
-msgstr ""
+msgstr "No se pudo cargar el mapa."
 
 msgid "No geographic position yet."
-msgstr ""
+msgstr "Aún no se ha establecido una posición geográfica."
 
 msgid "See member profile"
 msgstr "Ver perfil de miembro"
@@ -5508,7 +5600,7 @@ msgid "Modification"
 msgstr "Modificación"
 
 msgid "More actions"
-msgstr ""
+msgstr "Más acciones"
 
 msgid ""
 "Send member a link to generate a new password, as if had used the 'lost "
@@ -5524,9 +5616,11 @@ msgid ""
 "Clear this member's two-factor authentication, for instance after they lost "
 "both their device and their recovery codes."
 msgstr ""
+"Borrar la autenticación de dos factores de este socio, por ejemplo después "
+"de que perdieras tanto tu dispositivo como tus códigos de recuperación."
 
 msgid "Reset two-factor authentication"
-msgstr ""
+msgstr "Reiniciar la autenticación de dos factores"
 
 msgid "Generate Member Card"
 msgstr "Generar tarjeta de miembro"
@@ -5578,9 +5672,12 @@ msgid ""
 "password alone. It resumes on its own, or with galette:twofactor:suspend --"
 "resume."
 msgstr ""
+"La autenticación de dos factores está suspendida hasta %1$s: los socios se "
+"identificarán con su contraseña sola. Se reanuda automáticamente o con "
+"galette:twofactor:suspend --resume."
 
 msgid "Two-factor suspended"
-msgstr ""
+msgstr "Suspensión de autenticación de dos factores"
 
 msgid "Pagination"
 msgstr "Paginación"
@@ -5610,17 +5707,17 @@ msgid "Menu"
 msgstr "Menú"
 
 msgid "Public pages menu"
-msgstr ""
+msgstr "Menú de páginas públicas"
 
 msgctxt "self registration"
 msgid "Register"
 msgstr "Suscribir"
 
 msgid "Generating dark theme..."
-msgstr ""
+msgstr "Generando tema oscuro..."
 
 msgid "Unable to store dark theme."
-msgstr ""
+msgstr "No se puede almacenar el tema oscuro."
 
 msgid "Deactivate HTML editor"
 msgstr "Desactivar el editor HTML"
@@ -5633,27 +5730,29 @@ msgid ""
 "This label is provided by Galette and displayed as \"%1$s\" in your "
 "language. Changing it will replace its automatic translations."
 msgstr ""
+"Este etiqueta se proporciona por Galette y se muestra como \"%1$s\" en tu "
+"idioma. Cambiándola, reemplazará sus traducciones automáticas."
 
 msgid "If this label is changed, keep its translations in other languages"
 msgstr ""
 
 msgid "Delivered"
-msgstr ""
+msgstr "Entregado"
 
 msgid "Failed"
-msgstr ""
+msgstr "Fallido"
 
 msgid "Sending"
-msgstr ""
+msgstr "Enviando"
 
 msgid "Pending"
-msgstr ""
+msgstr "Pendiente"
 
 msgid "For the selection:"
 msgstr "De la selección:"
 
 msgid "Experimental feature. Be careful using it."
-msgstr ""
+msgstr "Característica experimental. Úsala con cuidado."
 
 msgid "Experimental"
 msgstr "Experimental"
@@ -5702,6 +5801,8 @@ msgstr "Ningún cambio seleccionado"
 
 msgid "You are about to proceed following changes for selected contributions:"
 msgstr ""
+"Estás a punto de proceder con los siguientes cambios para las cotizaciones "
+"seleccionadas:"
 
 msgid "You are about to proceed following changes for selected members:"
 msgstr ""
@@ -5826,7 +5927,7 @@ msgid "Page content"
 msgstr "Contenido de página"
 
 msgid "You don’t have permission to access this resource."
-msgstr ""
+msgstr "No tienes permiso para acceder a este recurso."
 
 msgid "Sorry, the page you are looking for could not be found."
 msgstr "No se pudo encontrar la página que buscaba."
@@ -5856,10 +5957,10 @@ msgid "Trace"
 msgstr "Rastro"
 
 msgid "Leave empty to keep the current one"
-msgstr ""
+msgstr "Dejar vacío para mantener el actual"
 
 msgid "Current password:"
-msgstr ""
+msgstr "Contraseña actual:"
 
 msgid ""
 "Make sure you've done a backup of the database before using any of the "
@@ -5911,13 +6012,13 @@ msgid "Go"
 msgstr "Ir"
 
 msgid "This page can break your installation, be very careful."
-msgstr ""
+msgstr "Esta página puede dañar su instalación, sea muy cuidadoso."
 
 msgid "Experimental features"
-msgstr ""
+msgstr "Funciones experimentales"
 
 msgid "Constants"
-msgstr ""
+msgstr "Constantes"
 
 msgid "Filter settings"
 msgstr ""
@@ -5941,26 +6042,29 @@ msgstr ""
 
 msgid "Galette maintains this value itself; it is shown for information only."
 msgstr ""
+"Galette mantiene este valor por sí misma; se muestra solo como información."
 
 msgid "read-only"
-msgstr ""
+msgstr "solo lectura"
 
 msgid ""
 "Held as a secret: its value is never displayed, nor changed from this page."
 msgstr ""
+"Se mantiene en secreto: su valor nunca se muestra ni se cambia desde esta "
+"página."
 
 msgid "secret"
 msgstr "Secreto"
 
 msgid "default"
-msgstr ""
+msgstr "predeterminado"
 
 msgid "modified"
-msgstr ""
+msgstr "modificado"
 
 #, php-format
 msgid "Declared by the %s plugin, and only while it stays active."
-msgstr ""
+msgstr "Declarado por el plugin %s, y solo mientras permanezca activo."
 
 msgid "set"
 msgstr "establecido"
@@ -5969,39 +6073,42 @@ msgid "not set"
 msgstr "no establecido"
 
 msgid "Enabled"
-msgstr ""
+msgstr "habilitado"
 
 #, php-format
 msgid "Save '%s'"
 msgstr "Guardar '%s'"
 
 msgid "Reset to default"
-msgstr ""
+msgstr "restablecer a predeterminado"
 
 #, php-format
 msgid "Reset '%s' to its default"
-msgstr ""
+msgstr "restablecer '%s' a su valor predeterminado"
 
 msgid ""
 "These features are meant to be tested. Enable one to try it on this "
 "instance, and tell us how it goes; disable it again at any time."
 msgstr ""
+"Estas funcionalidades están destinadas a probarse. Actívela para probarla en "
+"esta instancia y contanos cómo te va; desactívela en cualquier momento."
 
 msgid "Description"
 msgstr "Descripción"
 
 msgid "Requirements"
-msgstr ""
+msgstr "Requisitos"
 
 msgid "Disable"
-msgstr ""
+msgstr "Desactivar"
 
 msgid "Enable"
-msgstr ""
+msgstr "Actívela"
 
 msgid ""
 "Declared in behavior.inc.php or in the environment, which takes precedence."
 msgstr ""
+"Declaradas en behavior.inc.php o en el entorno, lo cual tiene precedencia."
 
 #, php-format
 msgid ""
@@ -6009,23 +6116,26 @@ msgid ""
 "deprecated is still declared there although a setting above replaces it, and "
 "overrides that setting until you remove it."
 msgstr ""
+"Galette lee estos valores desde %s, por lo que no pueden ser editados desde "
+"aquí. Un valor marcado como obsoleto sigue siendo declarado allí a pesar de "
+"que un ajuste superior lo reemplaza, y lo sobresale hasta que lo elimines."
 
 #, php-format
 msgid "Replaced by the \"%s\" setting."
-msgstr ""
+msgstr "Reemplazado por el ajuste \"%s\"."
 
 msgid "deprecated"
-msgstr ""
+msgstr "obsoleto"
 
 msgid "defined"
-msgstr ""
+msgstr "definido"
 
 #, php-format
 msgid "Go to %s"
-msgstr ""
+msgstr "Ir a %s"
 
 msgid "Galette cache"
-msgstr ""
+msgstr "Cache de Galette"
 
 #, php-format
 msgid "%1$s file"
@@ -6034,10 +6144,10 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Clear cache"
-msgstr ""
+msgstr "Borrar cache"
 
 msgid "Previous versions"
-msgstr ""
+msgstr "Versiones anteriores"
 
 #, php-format
 msgid "%1$s directory"
@@ -6046,73 +6156,89 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Delete previous versions"
-msgstr ""
+msgstr "Borrar versiones anteriores"
 
 msgid "OPcache used"
-msgstr ""
+msgstr "OPcache utilizado"
 
 #, php-format
 msgid "%1$s of %2$s"
-msgstr ""
+msgstr "%1$s de %2$s"
 
 msgid "Reset OPcache"
-msgstr ""
+msgstr "Reiniciar OPcache"
 
 msgid ""
 "Clearing the cache loses no data: the next pages may only be slower to "
 "display."
 msgstr ""
+"Borrar la caché no pierde datos: las siguientes páginas solo pueden "
+"mostrarse un poco más lentas."
 
 msgid "Resetting OPcache applies to every application of the same PHP pool."
-msgstr ""
+msgstr "Reiniciar OPcache se aplica a toda la aplicación del mismo grupo PHP."
 
 msgid "To clear one cache only, as the web server user:"
-msgstr ""
+msgstr "Para borrar solo una caché, como usuario del servidor web:"
 
 msgid "Statuses"
-msgstr ""
+msgstr "Estados"
 
 msgid "Never changed: the value Galette ships with."
-msgstr ""
+msgstr "Nunca modificado: el valor que viene con Galette."
 
 msgid ""
 "Changed from the default, here or from the settings form. It can be reset."
 msgstr ""
+"Cambiado desde el valor predeterminado, aquí o desde el formulario de "
+"configuración. Puede restaurarse."
 
 msgid ""
 "Galette maintains this value itself, such as a generated identifier or a "
 "date it records. It is shown for information only."
 msgstr ""
+"Galette mantiene este valor por sí misma, como un identificador generado o "
+"una fecha que registra. Se muestra solo para información."
 
 msgid ""
 "A password or a token. Its value is never displayed, only whether one is "
 "set, and it is not changed from this page."
 msgstr ""
+"Una contraseña o un token. Su valor nunca se muestra, solo se indica si está "
+"establecida, y no se cambia desde esta página."
 
 msgid ""
 "A constant defined in behavior.inc.php takes precedence over the stored "
 "value. Remove it from that file to manage the setting from here."
 msgstr ""
+"Una constante definida en behavior.inc.php tiene prioridad sobre el valor "
+"almacenado. Quite esta constante de ese archivo para gestionar la "
+"configuración desde aquí."
 
 msgid ""
 "A row found in database that Galette does not describe. It may come from an "
 "older version, or from a plugin that is no longer active."
 msgstr ""
+"Fila encontrada en la base de datos que Galette no describe. Podría provenir "
+"de una versión anterior o de un plugin que ya no esté activo."
 
 msgid "plugin name"
-msgstr ""
+msgstr "nombre del plugin"
 
 msgid ""
 "Declared by that plugin rather than by Galette. Deactivate the plugin and "
 "the setting becomes unknown again, keeping its value until the plugin comes "
 "back."
 msgstr ""
+"Declarado por ese plugin en lugar de por Galette. Desactiva el plugin y el "
+"ajuste vuelve a la incertidumbre, manteniendo su valor hasta que el plugin "
+"regrese."
 
 msgid "Confirm your super admin password"
-msgstr ""
+msgstr "Confirme la contraseña de super administrador"
 
 msgid "Confirm"
-msgstr ""
+msgstr "Confirmar"
 
 msgid "Simple search"
 msgstr "Búsqueda simple"
@@ -6133,7 +6259,7 @@ msgid "Account activity"
 msgstr "Actividad de cuenta"
 
 msgid "Not in any group"
-msgstr ""
+msgstr "No pertenece a ningún grupo"
 
 msgid "With email:"
 msgstr "Con correo electrónico:"
@@ -6196,10 +6322,10 @@ msgid "is not"
 msgstr "no es"
 
 msgid "is empty"
-msgstr ""
+msgstr "está vacío"
 
 msgid "is not empty"
-msgstr ""
+msgstr "no está vacío"
 
 msgid "before"
 msgstr "antes"
@@ -6233,9 +6359,12 @@ msgid ""
 "right now is listed below; lifting a line lets whoever it stands for try "
 "again at once."
 msgstr ""
+"Los fallos repetidos se niegan a nuevas tentativas durante un tiempo. Lo que "
+"se niega ahora se lista a continuación; borrar una línea permite a quien "
+"represente intentarlo de nuevo inmediatamente."
 
 msgid "Thresholds and durations are in the advanced configuration."
-msgstr ""
+msgstr "Los umbrales y duraciones se encuentran en la configuración avanzada."
 
 msgid "Nothing is being refused"
 msgstr ""
@@ -6244,48 +6373,50 @@ msgid ""
 "No account and no address is waiting; counters that can no longer refuse "
 "anyone are dropped on their own."
 msgstr ""
+"No hay ninguna cuenta ni dirección pendientes; los contadores que ya no "
+"pueden negar a nadie se eliminan por sí mismos."
 
 msgid "Authentication attempts currently refused"
-msgstr ""
+msgstr "Tentativas de autenticación actualmente negadas"
 
 msgid "What is counted"
-msgstr ""
+msgstr "Lo que se cuenta"
 
 msgid "Account"
-msgstr ""
+msgstr "Cuenta"
 
 msgid "Failures"
-msgstr ""
+msgstr "Fallos"
 
 msgid "Refused until"
-msgstr ""
+msgstr "Negados hasta"
 
 msgid "Failed attempts on one account, from one address"
-msgstr ""
+msgstr "Fallos en una cuenta, desde una dirección"
 
 msgid "Failed attempts from one address, on any account"
-msgstr ""
+msgstr "Intentos fallidos desde una dirección, en cualquier cuenta"
 
 msgid "Failed attempts on one account, from anywhere"
-msgstr ""
+msgstr "Intentos fallidos en una cuenta, desde cualquier lugar"
 
 msgid "Password recovery requests for one account"
-msgstr ""
+msgstr "Solicitudes de recuperación de contraseña para una cuenta"
 
 msgid "Password recovery requests from one address"
-msgstr ""
+msgstr "Solicitudes de recuperación de contraseña desde una dirección"
 
 msgid "Self registrations from one address"
 msgstr ""
 
 msgid "Security policy violation reports from one address"
-msgstr ""
+msgstr "Informes de violación de la política de seguridad desde una dirección"
 
 msgid "Lift"
-msgstr ""
+msgstr "Sube"
 
 msgid "Lift them all"
-msgstr ""
+msgstr "Sube todos"
 
 msgid "Members by status"
 msgstr "Miembros por estado"
@@ -6315,7 +6446,7 @@ msgid "Warning"
 msgstr "Advertencia"
 
 msgid "Dynamic field"
-msgstr ""
+msgstr "Campo dinámico"
 
 msgid "Field name"
 msgstr "Nombre del campo"
@@ -6325,7 +6456,7 @@ msgstr "Campos disponibles"
 
 #, php-format
 msgid "Keep field %1$s"
-msgstr ""
+msgstr "Manten el campo %1$s"
 
 msgid ""
 "Deleting the last field is not possible. There must be at least one field in "
@@ -6399,6 +6530,8 @@ msgid ""
 "This label is provided by Galette, its translations come with the software "
 "and cannot be changed here. You can help improve them on Weblate."
 msgstr ""
+"Esta etiqueta se proporciona por Galette, sus traducciones vienen con el "
+"software y no pueden cambiarse aquí. Puedes ayudar a mejorarlas en Weblate."
 
 #, php-format
 msgid ""
@@ -6409,7 +6542,7 @@ msgstr ""
 "arriba para crearlo."
 
 msgid "When a translation is empty, the original text is displayed."
-msgstr ""
+msgstr "Cuando una traducción esté vacía, se muestra el texto original."
 
 msgid "Original text:"
 msgstr "Texto original:"
@@ -6709,7 +6842,7 @@ msgid "Show dashboard on login"
 msgstr "Mostrar panel de control al iniciar sesión"
 
 msgid "An error occurred displaying news :("
-msgstr ""
+msgstr "Ha ocurrido un error al mostrar las noticias :("
 
 msgid "Please confirm your email address:"
 msgstr "Confirme su dirección de correo electrónico:"
@@ -6940,14 +7073,14 @@ msgid "Lost your password?"
 msgstr "¿Olvidó la contraseña?"
 
 msgid "Demonstration accounts"
-msgstr ""
+msgstr "Cuentas de demostración"
 
 msgid "Log in with one of them to discover Galette."
-msgstr ""
+msgstr "Inicia sesión con uno de ellos para descubrir Galette."
 
 #, php-format
 msgid "Log in as %s"
-msgstr ""
+msgstr "Inicia sesión como %s"
 
 msgid "Mailing information"
 msgstr "Información de correspondencia"
@@ -7008,36 +7141,39 @@ msgstr ""
 "deshacerse."
 
 msgid "Sending in progress…"
-msgstr ""
+msgstr "Enviando en progreso…"
 
 msgid "Sent"
 msgstr "Enviado"
 
 msgid "Remaining"
-msgstr ""
+msgstr "Quedan"
 
 #, php-format
 msgid "Sent in the last hour: %1$s of %2$s"
-msgstr ""
+msgstr "Enviados en las últimas horas: %1$s de %2$s"
 
 #, php-format
 msgid "Sent in the last day: %1$s of %2$s"
-msgstr ""
+msgstr "Enviados en el último día: %1$s de %2$s"
 
 #, php-format
 msgid "Sending is over, but %1$s recipient(s) could not be reached."
 msgstr ""
+"El envío ha terminado, pero %1$s destinatario(s) no pudieron ser contactados."
 
 msgid "Sending has been successfully completed!"
-msgstr ""
+msgstr "El envío se ha completado con éxito!"
 
 msgid ""
 "Sending rate limit reached. Sending will resume later (reopen this page or "
 "drain the queue from a cron job)."
 msgstr ""
+"Se ha alcanzado el límite de tasa de envío. El envío se reanudará más tarde "
+"(vuelva a abrir esta página o vacíe la cola desde un trabajo de cron)."
 
 msgid "An error occurred while sending. You may retry."
-msgstr ""
+msgstr "Ocurrió un error durante el envío. Puede intentarlo de nuevo."
 
 msgid "Sender"
 msgstr "Emisor"
@@ -7065,7 +7201,7 @@ msgid "Sent mailings:"
 msgstr "Correspondencia enviada:"
 
 msgid "In progress"
-msgstr ""
+msgstr "En progreso"
 
 msgid "Not sent"
 msgstr "No enviado"
@@ -7077,7 +7213,7 @@ msgstr ""
 
 #, php-format
 msgid "Follow the sending of mailing '%1$s'"
-msgstr ""
+msgstr "Sigue el envío del envío de correo '%1$s'"
 
 #, php-format
 msgid "Use mailing '%1$s' as a template for a new one"
@@ -7085,7 +7221,7 @@ msgstr "Utilizar la correspondencia '%1$s' como plantilla para uno nuevo"
 
 #, php-format
 msgid "Edit mailing '%1$s'"
-msgstr ""
+msgstr "Editar envío de correo '%1$s'"
 
 #, php-format
 msgid "Delete mailing '%1$s'"
@@ -7102,74 +7238,92 @@ msgid "No sent"
 msgstr ""
 
 msgid "Follow the sending"
-msgstr ""
+msgstr "Sigue el envío"
 
 msgid "Display members positions on maps"
-msgstr ""
+msgstr "Mostrar las posiciones de los socios en los mapas"
 
 msgid ""
 "Members can then set their position, and a map is added to public pages."
 msgstr ""
+"Los socios pueden establecer su posición, y se añade un mapa a las páginas "
+"públicas."
 
 msgid "Members positions precision"
-msgstr ""
+msgstr "Precisión de las posiciones de los socios"
 
 msgid ""
 "How far from their stored position members may appear on the map. Staff, "
 "administrators and members themselves always see the exact position."
 msgstr ""
+"A qué distancia de su posición almacenada pueden aparecer los socios en el "
+"mapa. El personal, los administradores y los socios mismos siempre ven la "
+"posición exacta."
 
 msgid "Background map provider"
-msgstr ""
+msgstr "Proveedor de fondo del mapa"
 
 msgid "Vector tiles"
-msgstr ""
+msgstr "Vértices de mapa"
 
 msgid "Tick for a MapLibre style, leave unticked for classic raster tiles."
 msgstr ""
+"Marque para un estilo MapLibre, deje desmarcado para las típicas fichas "
+"raster."
 
 msgid "Style address for vector tiles, tiles address for raster ones, such as:"
 msgstr ""
+"Dirección de estilo para las fichas de vértices, dirección de las fichas "
+"para las raster, como:"
 
 msgid "Attribution"
-msgstr ""
+msgstr "Atribución"
 
 msgid ""
 "Credit the provider requires, HTML allowed. Data licences make it mandatory."
 msgstr ""
+"Créditos que requiere el proveedor, HTML permitido. Las licencias de datos "
+"lo hacen obligatorio."
 
 msgid "Maximum zoom"
-msgstr ""
+msgstr "Aumento máximo de zoom"
 
 msgid "Subdomains"
-msgstr ""
+msgstr "Subdominios"
 
 msgid ""
 "Letters the {s} token in the address is replaced with, such as abc. Raster "
 "tiles only."
 msgstr ""
+"Letras que el {s} token en la dirección reemplaza, como abc. Solamente tiles "
+"raster."
 
 msgid "Maps center"
-msgstr ""
+msgstr "Centro de las mapas"
 
 msgid ""
 "Where maps open when they have nothing else to show, such as the association "
 "town. Left empty, maps show the whole of France."
 msgstr ""
+"Ubicación en la que se abren los mapas cuando no tienen nada más que "
+"mostrar, como la ciudad de la asociación. Dejar en blanco para mostrar toda "
+"la Francia."
 
 msgid "Search coordinates"
-msgstr ""
+msgstr "Coordenadas de búsqueda"
 
 msgid "Latitude"
-msgstr ""
+msgstr "Latitud"
 
 msgid "Longitude"
-msgstr ""
+msgstr "Longitud"
 
 msgid ""
 "Public map as the form sets it, with sample positions: where they are "
 "stored, and where visitors see them."
 msgstr ""
+"Mapa público como se establece en el formulario, con posiciones de muestra: "
+"dónde se almacenan y dónde se ven los visitantes."
 
 msgid "No town found."
 msgstr ""
@@ -7251,7 +7405,7 @@ msgid "Family"
 msgstr "Familia"
 
 msgid "Roles:"
-msgstr ""
+msgstr "Roles:"
 
 msgid "Not managed group"
 msgstr "Grupo no administrado"
@@ -7390,18 +7544,21 @@ msgid "Main route:"
 msgstr "Ruta principal:"
 
 msgid "Releases repository:"
-msgstr ""
+msgstr "Repositorio de lanzamientos:"
 
 msgid "Check its compatibility with your Galette version before upgrading."
 msgstr ""
+"Comprueba su compatibilidad con tu versión de Galette antes de actualizar."
 
 #, php-format
 msgid "New version: %1$s"
-msgstr ""
+msgstr "Nueva versión: %1$s"
 
 #, php-format
 msgid "Unable to check for new releases: no release found in %1$s repository."
 msgstr ""
+"No se pudo comprobar si hay nuevas versiones: no se encontraron lanzamientos "
+"en el repositorio %1$s."
 
 msgid "Website:"
 msgstr "Sitio web:"
@@ -7464,7 +7621,7 @@ msgid "Incompatible with current version"
 msgstr "Incompatible con la versión actual"
 
 msgid "Invalid plugin definition"
-msgstr ""
+msgstr "Definición de plugin no válida"
 
 msgid "Database version missing"
 msgstr "Versión de base de datos ausente"
@@ -7476,7 +7633,7 @@ msgid "Need update"
 msgstr "Requiere actualizar"
 
 msgid "Part of Galette now, can be removed"
-msgstr ""
+msgstr "Parte de Galette, puede ser eliminada"
 
 msgid "Explicitly disabled"
 msgstr "Desactivado explícitamente"
@@ -7770,10 +7927,10 @@ msgstr ""
 "Galette."
 
 msgid "Rights are managed with roles."
-msgstr ""
+msgstr "Los derechos se gestionan con roles."
 
 msgid "Manage roles"
-msgstr ""
+msgstr "Gestionar roles"
 
 msgid "Sender name:"
 msgstr "Nombre de emisor:"
@@ -7902,7 +8059,7 @@ msgid "Tests run on the settings displayed above, even those not saved yet."
 msgstr ""
 
 msgid "Test connection"
-msgstr ""
+msgstr "Prueba la conexión"
 
 msgid "Send a test email"
 msgstr ""
@@ -8010,7 +8167,7 @@ msgid "Card height from 40 to 55mm:"
 msgstr "Altura de tarjeta de 40 a 55mm:"
 
 msgid "Configure dynamic fields"
-msgstr ""
+msgstr "Configurar campos dinámicos"
 
 msgid ""
 "Asks for a code from an application on the member's phone in addition to "
@@ -8018,18 +8175,22 @@ msgid ""
 "member can turn it on from their account; members who have to hold one are "
 "sent to enrolment at their next login."
 msgstr ""
+"Solicita un código de la aplicación en el teléfono del socio además de la "
+"contraseña, de manera que una contraseña robada no sea suficiente por sí "
+"sola. Cada socio puede activarlo desde su cuenta; los socios que tengan que "
+"mantenerlo activado son redirigidos a la inscripción en su próxima conexión."
 
 msgid "Two-factor authentication:"
-msgstr ""
+msgstr "Autenticación de dos factores:"
 
 msgid "Optional, each member decides"
-msgstr ""
+msgstr "Opcional, cada socio lo decide"
 
 msgid "Required for administrators and staff"
-msgstr ""
+msgstr "Requerido para administradores y personal"
 
 msgid "Required for everyone"
-msgstr ""
+msgstr "Requerido para todos"
 
 msgid "Password length:"
 msgstr "Longitud de la contraseña:"
@@ -8149,76 +8310,86 @@ msgid "Please make sure to select at least one reminder."
 msgstr "Asegúrate de seleccionar al menos un recordatorio."
 
 msgid "Given to every logged in member."
-msgstr ""
+msgstr "Dado a todos los socios registrados."
 
 msgid ""
 "Given to members whose account is active and whose membership is up to date."
-msgstr ""
+msgstr "Dado a los socios cuenta activa y membresía actualizada."
 
 msgid ""
 "Given to members with a staff status; change their status to give or take it "
 "back."
 msgstr ""
+"Dado a los socios con un estado de personal; cambia su estado para dárselo o "
+"quitárselo."
 
 msgid ""
 "Given to members marked as administrators; change it with the Galette Admin "
 "field, when editing them."
 msgstr ""
+"Dado a los socios marcados como administradores; cambia con el campo Galette "
+"Admin al editarlos."
 
 msgid ""
 "Given to managers of a group, on that group only; choose managers from the "
 "group page."
 msgstr ""
+"Dado a los administradores de un grupo, solo en ese grupo; elige "
+"administradores desde la página del grupo."
 
 msgid "Only its permissions can be changed."
-msgstr ""
+msgstr "Solo sus permisos pueden ser modificados."
 
 msgid "System"
-msgstr ""
+msgstr "Sistema"
 
 #, php-format
 msgid "%1$s / %2$s permissions"
-msgstr ""
+msgstr "%1$s / %2$s permisos"
 
 msgid "Rename role"
-msgstr ""
+msgstr "Renombrar rol"
 
 msgid "Change parent role"
-msgstr ""
+msgstr "Cambiar rol padre"
 
 msgid "Inherits from"
-msgstr ""
+msgstr "Hereda de"
 
 msgid "permissions granted"
-msgstr ""
+msgstr "permisos concedidos"
 
 msgid "Granted"
-msgstr ""
+msgstr "Concedidos"
 
 msgid "Permission"
-msgstr ""
+msgstr "Permiso"
 
 #, php-format
 msgid "Inherited from %1$s"
-msgstr ""
+msgstr "Herado de %1$s"
 
 msgid ""
 "Members are always granted on what they own, and what their children own."
 msgstr ""
+"Los socios siempre tienen derecho a lo que poseen, y a lo que sus hijos "
+"posean."
 
 msgid "Always on own"
-msgstr ""
+msgstr "Siempre sobre lo propio"
 
 msgid ""
 "This permission does not apply to members: it is not granted when the role "
 "is given for a group."
 msgstr ""
+"Esta autorización no se aplica a los socios: no se concede cuando el rol se "
+"otorga a un grupo."
 
 msgid "Not on a group"
-msgstr ""
+msgstr "No sobre un grupo"
 
 msgid "No member has this role."
-msgstr ""
+msgstr "Ningún socio tiene este rol."
 
 #, php-format
 msgid "%1$s member has this role."
@@ -8227,41 +8398,45 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Nearly every member has it, they are not listed."
-msgstr ""
+msgstr "Casi todos los socios tienen este rol, pero no están listados."
 
 msgid "Take role back"
-msgstr ""
+msgstr "Retirar rol"
 
 #, php-format
 msgid "Take role back from %1$s"
-msgstr ""
+msgstr "Retirar rol de %1$s"
 
 msgid "This role has not been given to anyone yet."
-msgstr ""
+msgstr "Este rol aún no ha sido otorgado a nadie."
 
 #, php-format
 msgid "%1$s / %2$s from %3$s"
-msgstr ""
+msgstr "%1$s / %2$s de %3$s"
 
 msgid "No parent role"
-msgstr ""
+msgstr "No rol superior"
 
 msgid ""
 "System roles are given from members data: any logged-in member, members up "
 "to date, groups managers (on the groups they manage), staff members and "
 "administrators. Other roles are given explicitly, for all groups or for one."
 msgstr ""
+"Los roles del sistema se otorgan a partir de los datos de los socios: "
+"cualquier socio conectado, socios actualizados, gestores de grupos (sobre "
+"los grupos que gestionan), empleados y administradores. Otros roles se "
+"otorgan explícitamente, para todos los grupos o para uno."
 
 #, php-format
 msgid "Edit role '%1$s'"
-msgstr ""
+msgstr "Editar rol '%1$s'"
 
 #, php-format
 msgid "Delete role '%1$s'"
-msgstr ""
+msgstr "Borrar rol '%1$s'"
 
 msgid "Replace parameters with the current advanced search"
-msgstr ""
+msgstr "Reemplaza los parámetros con la búsqueda avanzada actual"
 
 msgid "Show parameters"
 msgstr "Mostrar parámetros"
@@ -8365,7 +8540,7 @@ msgid "New status"
 msgstr "Nuevo estado"
 
 msgid "Copy system information"
-msgstr ""
+msgstr "Copiar información del sistema"
 
 msgid "Transaction details"
 msgstr "Detalles de transacción"
@@ -8438,65 +8613,76 @@ msgid "View corresponding contributions"
 msgstr "Ver contribuciones correspondientes"
 
 msgid "Enter the code shown by your authentication application."
-msgstr ""
+msgstr "Introduce el código mostrado por tu aplicación de autenticación."
 
 msgid "Lost your device? Enter one of your recovery codes above instead."
 msgstr ""
+"Perdiste tu dispositivo? Introduce uno de tus códigos de recuperación en "
+"lugar de ello."
 
 msgid "Cancel and log off"
-msgstr ""
+msgstr "Cancelar y cerrar sesión"
 
 msgid "Write these codes down now"
-msgstr ""
+msgstr "Escribe estos códigos ahora"
 
 msgid ""
 "They are shown this once and cannot be displayed again. Each one works a "
 "single time, and lets you log in when you no longer have your device."
 msgstr ""
+"Se muestran una vez y no pueden mostrarse de nuevo. Cada uno funciona una "
+"sola vez y te permite iniciar sesión cuando ya no tienes tu dispositivo."
 
 msgid "Copy the codes"
-msgstr ""
+msgstr "Copiar códigos"
 
 msgid "I have written them down"
-msgstr ""
+msgstr "Los he escrito ahora"
 
 msgid ""
 "Install an authentication application, for instance FreeOTP, Aegis or "
 "KeePassXC."
 msgstr ""
+"Instalar una aplicación de autenticación, por ejemplo FreeOTP, Aegis o "
+"KeePassXC."
 
 msgid "Scan the code below with it, or type the key in by hand."
 msgstr ""
+"Escanear el código QR a continuación con ella, o introducir la clave a mano."
 
 msgid "Enter the code it then shows, to confirm it works."
-msgstr ""
+msgstr "Introducir el código que luego muestra para confirmar que funciona."
 
 msgid "QR code to register the key in an authentication application"
-msgstr ""
+msgstr "Código QR para registrar la clave en una aplicación de autenticación"
 
 msgid "Key, to type in by hand:"
-msgstr ""
+msgstr "Clave, para introducir a mano:"
 
 msgid "Copy the key"
-msgstr ""
+msgstr "Copiar clave"
 
 msgid "Code shown by the application:"
-msgstr ""
+msgstr "Código mostrado por la aplicación:"
 
 msgid "Confirm and enable"
-msgstr ""
+msgstr "Confirmar y habilitar"
 
 msgid "Two-factor authentication is enabled"
-msgstr ""
+msgstr "La autenticación de dos factores está habilitada"
 
 msgid ""
 "A code from your authentication application is asked for at every login."
 msgstr ""
+"Se te solicita un código de tu aplicación de autenticación en cada inicio de "
+"sesión."
 
 msgid ""
 "Recovery codes let you log in when you no longer have your device. Each one "
 "works once."
 msgstr ""
+"Códigos de recuperación te permiten iniciar sesión cuando ya no tienes tu "
+"dispositivo. Cada uno funciona una sola vez."
 
 #, php-format
 msgid "You have %1$s recovery code left."
@@ -8505,112 +8691,132 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Current code:"
-msgstr ""
+msgstr "Código actual:"
 
 msgid "Renew recovery codes"
-msgstr ""
+msgstr "Renovar códigos de recuperación"
 
 msgid "No recovery codes for this account"
-msgstr ""
+msgstr "No hay códigos de recuperación para esta cuenta"
 
 msgid ""
 "The super administrator is not a member: its second factor lives in the "
 "preferences, which is also where it is cleared from should you lose your "
 "device. Keep an access to the database at hand."
 msgstr ""
+"El superadministrador no es un socio: su segundo factor reside en las "
+"preferencias, donde también se elimina si pierdes tu dispositivo. Mantén un "
+"acceso a la base de datos a mano."
 
 msgid ""
 "Two-factor authentication is required on this instance: disabling it will be "
 "asked for again at your next login."
 msgstr ""
+"Se requiere autenticación de dos factores en esta instancia: se pedirá "
+"desactivarlo de nuevo en tu próximo inicio de sesión."
 
 msgid ""
 "A code is required to disable it, so that nobody else can turn it off from "
 "your session."
 msgstr ""
+"Se requiere un código para desactivarlo, para que nadie más pueda apagarlo "
+"en tu sesión."
 
 msgid "Disable two-factor authentication"
-msgstr ""
+msgstr "Desactivar autenticación de dos factores"
 
 msgid "Two-factor authentication is not enabled"
-msgstr ""
+msgstr "La autenticación de dos factores no está habilitada"
 
 msgid ""
 "It is required on this instance: you will be asked to enable it to keep "
 "using your account."
 msgstr ""
+"Se requiere en esta instancia: se te pedirá habilitarlo para poder seguir "
+"usando tu cuenta."
 
 msgid ""
 "Adding a code from an application on your phone makes a stolen password "
 "useless on its own."
 msgstr ""
+"Añade un código de una aplicación en tu teléfono hace que una contraseña "
+"robada sea inútil por sí misma."
 
 msgid "Send a test event"
-msgstr ""
+msgstr "Enviar un evento de prueba"
 
 msgid "Edit webhook"
-msgstr ""
+msgstr "Editar webhook"
 
 msgid ""
 "This webhook is disabled: pending deliveries wait until it is enabled again. "
 "A test event is sent anyway."
 msgstr ""
+"Este webhook está deshabilitado: las entregas pendientes esperarán hasta que "
+"se habilite de nuevo. Se envía un evento de prueba de todos modos."
 
 msgid "No delivery yet"
-msgstr ""
+msgstr "No se han realizado entregas aún"
 
 msgid ""
 "Deliveries are listed here once a subscribed event occurs. Finished ones are "
 "kept 30 days."
 msgstr ""
+"Se listarán las entregas una vez que ocurra un evento suscrito. Las entregas "
+"finalizadas se conservarán durante 30 días."
 
 msgid "Latest deliveries"
-msgstr ""
+msgstr "Últimas entregas"
 
 msgid "Event"
 msgstr "Evento"
 
 msgid "Attempts"
-msgstr ""
+msgstr "Intentos"
 
 #, php-format
 msgid "Delivered on %1$s"
-msgstr ""
+msgstr "Se entregó el %1$s"
 
 #, php-format
 msgid "Next attempt on %1$s"
-msgstr ""
+msgstr "Próximo intento el %1$s"
 
 msgid "Payload"
-msgstr ""
+msgstr "Carga"
 
 msgid "Send again"
-msgstr ""
+msgstr "Reenviar"
 
 msgid "URL"
-msgstr ""
+msgstr "URL"
 
 msgid ""
 "Address requests are sent to, with POST. Prefer https: data is sent "
 "unencrypted otherwise."
 msgstr ""
+"Las solicitudes de dirección se envían mediante POST. Se prefiere https: el "
+"dato se envía encriptado en caso contrario."
 
 msgid "Data access level"
-msgstr ""
+msgstr "Nivel de acceso a los datos"
 
 msgid ""
 "Members fields are sent as a user with this role would see them, according "
 "to the core fields configuration. Passwords are never sent."
 msgstr ""
+"Los campos de los socios se envían como si un usuario con este rol pudiera "
+"verlos, según la configuración de los campos principales. Las contraseñas "
+"nunca se envían."
 
 msgid "It cannot be higher than your own access level."
-msgstr ""
+msgstr "No puede ser superior al nivel de acceso propio."
 
 msgid "Events"
-msgstr ""
+msgstr "Eventos"
 
 msgid "Deliveries and test event"
-msgstr ""
+msgstr "Entregas y eventos de prueba"
 
 msgid "Signing secret"
 msgstr "Secreto de firma"
@@ -8620,18 +8826,23 @@ msgid ""
 "receiver checks the webhook-signature header with this secret. Libraries "
 "doing so exist for most languages."
 msgstr ""
+"Las solicitudes se firman siguiendo la especificación estándar de Webhooks: "
+"el receptor verifica el encabezado webhook-signature con este secreto. "
+"Existen bibliotecas que lo hacen para la mayoría de las lenguajes."
 
 msgid "Secret"
 msgstr "Clave secreta"
 
 msgid "Copy the secret"
-msgstr ""
+msgstr "Copia el secreto"
 
 msgid "Generate a new secret"
-msgstr ""
+msgstr "Genera un nuevo secreto"
 
 msgid "The receiver will refuse requests until it is given the new secret."
 msgstr ""
+"El receptor rechazará las solicitudes hasta que se le proporcione el nuevo "
+"secreto."
 
 msgid ""
 "Webhooks notify external services, such as an automation tool or a website, "
@@ -8639,9 +8850,14 @@ msgid ""
 "notification is a signed JSON request, sent in the background and retried "
 "for a while if the service does not answer."
 msgstr ""
+"Los Webhooks notifican servicios externos, como una herramienta de "
+"automatización o un sitio web, cuando cambien los socios, las cotizaciones, "
+"las transacciones o los grupos. Cada notificación es una solicitud firmada "
+"en formato JSON, enviada en segundo plano y reintentada durante un tiempo si "
+"el servicio no responde."
 
 msgid "Add a webhook"
-msgstr ""
+msgstr "Añade un webhook"
 
 #, php-format
 msgid "%1$s notification is overdue"
@@ -8655,24 +8871,27 @@ msgid ""
 "PHP-FPM, failed notifications are only sent again by a cron task: schedule "
 "it, as explained in the documentation."
 msgstr ""
+"Se deberían haber enviado hace más de %1$s minutos. A menos que PHP se "
+"ejecute con PHP-FPM, las notificaciones fallidas solo se reenviarán mediante "
+"una tarea de cron: configúrala, como se explica en la documentación."
 
 msgid "No webhook yet"
-msgstr ""
+msgstr "Aún no hay webhooks"
 
 msgid "Nothing is sent to any external service."
-msgstr ""
+msgstr "No se envía nada a ningún servicio externo."
 
 msgid "No webhook available"
-msgstr ""
+msgstr "No hay webhooks disponibles"
 
 msgid "Webhooks with an access level higher than yours are not listed."
-msgstr ""
+msgstr "Los webhooks con un nivel de acceso superior al tuyo no se muestran."
 
 msgid "Last delivery"
-msgstr ""
+msgstr "Última entrega"
 
 msgid "Data is sent unencrypted"
-msgstr ""
+msgstr "Los datos se envían sin cifrado"
 
 #, php-format
 msgid "%1$s pending"
