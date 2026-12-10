@@ -80,10 +80,6 @@ class Galette extends GaletteTestCase
         $this->session->member_test = $member;
         $this->assertInstanceOf(\Galette\Entity\Adherent::class, $this->session->member_test);
 
-        $transaction = $this->container->make(\Galette\Entity\Transaction::class);
-        $this->session->transaction_test = $transaction;
-        $this->assertInstanceOf(\Galette\Entity\Transaction::class, $this->session->transaction_test);
-
         //filters
         $contribution_filter = new \Galette\Filters\ContributionsList();
         $this->session->contribution_filter_test = $contribution_filter;
@@ -112,6 +108,9 @@ class Galette extends GaletteTestCase
         $transaction_filter = new \Galette\Filters\TransactionsList();
         $this->session->transaction_filter_test = $transaction_filter;
         $this->assertInstanceOf(\Galette\Filters\TransactionsList::class, $this->session->transaction_filter_test);
+
+        //session is stored serialized: entities receiving services cannot be part of it
+        $this->assertIsArray(unserialize(serialize($_SESSION)));
     }
 
     /**
