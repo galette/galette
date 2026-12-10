@@ -101,13 +101,12 @@ class FieldsConfig
 
     /**
      * Fields always shown on self subscription, whatever their visibility;
-     * password field holds the captcha.
+     * password field holds the captcha. A hidden login is generated.
      *
      * @var array<string>
      */
     private array $self_shown_fields = [
         'email_adh',
-        'login_adh',
         'mdp_adh'
     ];
 

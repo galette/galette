@@ -2364,8 +2364,8 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
-     * Email, login and captcha are on the self subscription form
-     * whatever their visibility
+     * Email and captcha are on the self subscription form
+     * whatever their visibility; a hidden login is generated
      */
     public function testSelfSubscriptionWithRestrictedFields(): void
     {
@@ -2389,7 +2389,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->expectOK($test_response);
         $body = (string)$test_response->getBody();
         $this->assertStringContainsString('name="gaptcha"', $body);
-        $this->assertStringContainsString('name="login_adh"', $body);
+        $this->assertStringNotContainsString('name="login_adh"', $body);
         $this->assertStringContainsString('name="email_adh"', $body);
 
         $member_data = $this->dataAdherentOne();
@@ -2407,7 +2407,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->flash_data = [];
         $this->assertCount(0, $this->zdb->execute($this->zdb->select(\Galette\Entity\Adherent::TABLE)));
 
-        //login is stored, not replaced with a random one
+        //posted login is ignored, a random one is generated
         $gaptcha = new \Galette\Core\Gaptcha(new \Galette\Core\I18n());
         $rgaptcha = new \ReflectionClass($gaptcha);
         $rgaptcha->getProperty('gaptcha')->setValue($gaptcha, 8);
@@ -2428,7 +2428,8 @@ class MembersController extends GaletteRoutingTestCase
         $result = $this->zdb->execute($this->zdb->select(\Galette\Entity\Adherent::TABLE));
         $this->assertCount(1, $result);
         $stored = $result->current();
-        $this->assertSame($member_data['login_adh'], $stored['login_adh']);
+        $this->assertNotEmpty($stored['login_adh']);
+        $this->assertNotSame($member_data['login_adh'], $stored['login_adh']);
         $this->assertSame($member_data['email_adh'], $stored['email_adh']);
     }
 
