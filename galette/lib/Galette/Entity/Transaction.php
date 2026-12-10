@@ -320,11 +320,18 @@ class Transaction implements AccessManagementInterface
      * @param array<string,int>                    $required Array of required fields
      * @param array<string>                        $disabled Array of disabled fields
      * @param ?array<string,UploadedFileInterface> $files    Uploaded files, to check required files
+     * @param bool                                 $quiet    Do not log errors as such, when values
+     *                                                       already checked are checked again
      *
      * @return true|array<string>
      */
-    public function check(array $values, array $required, array $disabled, ?array $files = null): bool|array
-    {
+    public function check(
+        array $values,
+        array $required,
+        array $disabled,
+        ?array $files = null,
+        bool $quiet = false
+    ): bool|array {
         $this->errors = [];
 
         $fields = array_keys($this->fields);
@@ -429,7 +436,7 @@ class Transaction implements AccessManagementInterface
             Analog::log(
                 'Some errors has been thew attempting to edit/store a transaction'
                 . print_r($this->errors, return: true),
-                Analog::ERROR
+                $quiet ? Analog::INFO : Analog::ERROR
             );
             return $this->errors;
         } else {
