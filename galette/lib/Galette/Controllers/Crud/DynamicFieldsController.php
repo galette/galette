@@ -20,6 +20,7 @@ use Galette\Controllers\CrudController;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 use Galette\DynamicFields\DynamicField;
+use Galette\DynamicFields\File as FileField;
 use Analog\Analog;
 use Galette\Core\Logs;
 
@@ -276,8 +277,8 @@ class DynamicFieldsController extends CrudController
         $fields = $object->getDynamicFields()->getFields();
         $field = $fields[$fid] ?? null;
 
-        //field does not exist or access is forbidden
-        $denied = $field === null || !$loaded;
+        //field does not exist, is not a file, or access is forbidden
+        $denied = !$field instanceof FileField || !$loaded;
         if (!$denied && !$object instanceof Preferences) {
             //a settings file goes to whoever can see its field; other files also require access to their object
             $denied = !$object->canShow($this->login);
