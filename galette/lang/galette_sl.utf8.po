@@ -9,7 +9,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-06 23:29+0100\n"
-"PO-Revision-Date: 2026-12-09 16:38+0000\n"
+"PO-Revision-Date: 2026-12-11 12:34+0000\n"
 "Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
 "\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
@@ -89,7 +89,7 @@ msgid "Grant administrator rights to members"
 msgstr "Podelite skrbniške pravice članom"
 
 msgid "Change or delete members in mass"
-msgstr "Spreminjanje ali brisanje članov v masi"
+msgstr "Spreminjanje ali brisanje članov v skupini"
 
 msgid "Send members new password links, reset their two-factor authentication"
 msgstr ""
@@ -112,7 +112,7 @@ msgid "Display contributions"
 msgstr "Prikaži prispevke"
 
 msgid "Add contributions in mass"
-msgstr "Dodaj prispevke v velikem obsegu"
+msgstr "Dodaj prispevke skupinsko"
 
 msgid "Edit contributions"
 msgstr "Uredi prispevke"
@@ -524,7 +524,7 @@ msgstr "Ni sorodne vrste prispevka, ustvarite novega."
 
 #, php-format
 msgid "Mass add contribution on %1$s members"
-msgstr "Množično dodajanje prispevkov za %1$s članov"
+msgstr "Skupinsko dodajanje prispevkov za %1$s članov"
 
 msgid "List of contributions"
 msgstr "Seznam prispevkov"
@@ -570,12 +570,12 @@ msgid "Mass change %1$s contributions"
 msgstr "Skupinska sprememba %1$s prispevkov"
 
 msgid "Mass changes has not been confirmed!"
-msgstr "Masovne spremembe niso bile potrjene!"
+msgstr "Skupinske spremembe niso bile potrjene!"
 
 #. TRANS: %1$s is the number of selected contributions
 #, php-format
 msgid "Review mass change %1$s contributions"
-msgstr "Preglejte množične spremembe prispevkov %1$s"
+msgstr "Preglejte skupinske spremembe prispevkov %1$s"
 
 msgid "Nothing to do!"
 msgstr "Nič za početi!"
@@ -594,7 +594,7 @@ msgstr[2] "Prispevki %1$s so bili uspešno spremenjeni!"
 msgstr[3] "Prispevki %1$s so bili uspešno spremenjeni!"
 
 msgid "Something went wrong during mass edition!"
-msgstr "Med množično izdajo je šlo nekaj narobe!"
+msgstr "Med skupinsko izdajo je šlo nekaj narobe!"
 
 #, php-format
 msgid "Remove %1$s %2$s"
@@ -843,7 +843,7 @@ msgstr "Nov član"
 
 #, php-format
 msgid "Mass change %1$s members"
-msgstr "Masovna sprememba %1$s članov"
+msgstr "Skupinska sprememba %1$s članov"
 
 msgid "Add to group"
 msgstr "Dodaj v skupino"
@@ -853,7 +853,7 @@ msgstr "Odstrani iz skupine"
 
 #, php-format
 msgid "Review mass change %1$s members"
-msgstr "Množična sprememba pregleda %1$s članov"
+msgstr "Skupinska sprememba pregleda %1$s članov"
 
 msgid "An error occurred while saving the member."
 msgstr "Pri shranjevanju člana je prišlo do napake."
@@ -3866,10 +3866,10 @@ msgid "Show %1$s on map"
 msgstr "Prikaži %1$s na zemljevidu"
 
 msgid "Mass change"
-msgstr "Sprememba mase"
+msgstr "Skupinske spremembe"
 
 msgid "Mass add contributions"
-msgstr "Prispevki za množično dodajanje"
+msgstr "Prispevki, skupinsko dodajanje"
 
 msgid "Delete"
 msgstr "Izbriši"
