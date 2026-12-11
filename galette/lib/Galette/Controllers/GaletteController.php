@@ -474,7 +474,7 @@ class GaletteController extends AbstractController
             $post = (array)$request->getParsedBody();
             $dest = ($post['adress'] ?? $prefs->pref_email_newadh);
             if (GaletteMail::isValidEmail($dest)) {
-                $mail = new GaletteMail($prefs);
+                $mail = $this->factory->make(GaletteMail::class, ['preferences' => $prefs]);
                 $mail->setSubject(_T('Test message'));
                 $mail->setRecipients(
                     [
@@ -545,7 +545,7 @@ class GaletteController extends AbstractController
                 $this->flash->addMessage('error_detected', $error);
             }
         } else {
-            $mail = new GaletteMail($prefs);
+            $mail = $this->factory->make(GaletteMail::class, ['preferences' => $prefs]);
             $connected = $mail->testConnection();
 
             if ($connected) {

@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Tests\Fixtures;
 
 use Galette\Core\GaletteMail;
+use Galette\Core\ObjectFactory;
 use Galette\Core\Preferences;
 
 /**
@@ -26,13 +27,14 @@ trait RecordsListenerMails
     public bool $fail = false;
 
     private Preferences $mail_preferences;
+    private ObjectFactory $mail_factory;
 
     /**
      * Create a recording mail.
      */
     protected function createMail(): GaletteMail
     {
-        $mail = new RecordingGaletteMail($this->mail_preferences);
+        $mail = $this->mail_factory->make(RecordingGaletteMail::class, ['preferences' => $this->mail_preferences]);
         if ($this->fail) {
             $mail->fail_on = [1];
         }

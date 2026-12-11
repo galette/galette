@@ -51,9 +51,9 @@ class Galette extends GaletteTestCase
         $this->session->login_test = $login;
         $this->assertInstanceOf(\Galette\Core\Login::class, $this->session->login_test);
 
-        $mailing = new \Galette\Core\Mailing($this->preferences);
-        $this->session->mailing_test = $mailing;
-        $this->assertInstanceOf(\Galette\Core\Mailing::class, $this->session->mailing_test);
+        $mailing = $this->container->make(\Galette\Core\Mailing::class);
+        $this->session->mailing_test = $mailing->toDraft();
+        $this->assertIsArray($this->session->mailing_test);
 
         $gaptcha = new \Galette\Core\Gaptcha($this->i18n);
         $this->session->gaptcha_test = $gaptcha;

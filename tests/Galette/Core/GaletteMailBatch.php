@@ -68,7 +68,7 @@ class GaletteMailBatch extends GaletteTestCase
         $this->preferences->pref_mail_batch_size = 2;
         $this->preferences->pref_mail_batch_delay = 0;
 
-        $mail = new RecordingGaletteMail($this->preferences);
+        $mail = $this->container->make(RecordingGaletteMail::class);
         $mail->setSubject('Batch subject');
         $mail->setMessage('Batch body');
         $mail->setRecipients($this->makeRecipients(5));
@@ -97,7 +97,7 @@ class GaletteMailBatch extends GaletteTestCase
         $this->preferences->pref_mail_batch_size = 2;
         $this->preferences->pref_mail_batch_delay = 0;
 
-        $mail = new RecordingGaletteMail($this->preferences);
+        $mail = $this->container->make(RecordingGaletteMail::class);
         $mail->setSubject('Partial subject');
         $mail->setMessage('Partial body');
         $mail->setRecipients($this->makeRecipients(5));
@@ -118,7 +118,7 @@ class GaletteMailBatch extends GaletteTestCase
         );
 
         //when nothing leaves at all, it is a plain error
-        $mail = new RecordingGaletteMail($this->preferences);
+        $mail = $this->container->make(RecordingGaletteMail::class);
         $mail->setSubject('Failed subject');
         $mail->setMessage('Failed body');
         $mail->setRecipients($this->makeRecipients(3));
@@ -137,7 +137,7 @@ class GaletteMailBatch extends GaletteTestCase
     {
         $this->preferences->pref_mail_batch_size = 0;
 
-        $mail = new RecordingGaletteMail($this->preferences);
+        $mail = $this->container->make(RecordingGaletteMail::class);
         $mail->setSubject('Single subject');
         $mail->setMessage('Single body');
         $mail->setRecipients($this->makeRecipients(5));
@@ -160,7 +160,7 @@ class GaletteMailBatch extends GaletteTestCase
     {
         $this->preferences->pref_mail_batch_size = 10;
 
-        $mail = new RecordingGaletteMail($this->preferences);
+        $mail = $this->container->make(RecordingGaletteMail::class);
         $mail->setSubject('Subject');
         $mail->setMessage('Body');
         $mail->setRecipients($this->makeRecipients(3));
@@ -189,7 +189,7 @@ class GaletteMailBatch extends GaletteTestCase
         foreach ([0, 2] as $batch_size) {
             $this->preferences->pref_mail_batch_size = $batch_size;
 
-            $mail = new RecordingGaletteMail($this->preferences);
+            $mail = $this->container->make(RecordingGaletteMail::class);
             $mail->setSubject('Disabled subject');
             $mail->setMessage('Disabled body');
             $mail->setRecipients($this->makeRecipients(5));

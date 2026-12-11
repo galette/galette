@@ -129,6 +129,9 @@ controller; inject it wherever objects are built.
 | `Galette\IO\PdfMembersCards` | `I18n`, `Logo` and `Db` added after `Preferences` |
 | `Galette\IO\PdfMembersLabels` | `I18n` and `Logo` added after `Preferences` |
 | `Galette\Core\Preferences\Identity` | no more parameter |
+| `Galette\Core\GaletteMail` | `I18n`, `RouteParser` and `Db` added after `Preferences` |
+| `Galette\Core\Mailing` | `I18n`, `RouteParser` and `Db` added after `Preferences`, before `$members` |
+| `Galette\Events\MemberListener` | `ObjectFactory` added after `Db` |
 
 `Galette\Repository\Groups::exists()` checks a group exists without building it.
 
@@ -145,6 +148,7 @@ Some methods lose the services they were given, now injected:
 | `MailingHistory::loadFrom($zdb, $id, $mailing, $new)` | `Members` added after `$mailing`, to load recipients |
 | `Mailing::loadFromHistory($rs, $new)` | `Members` added after `$rs` |
 | `MailingHistory::canAccess($zdb, $id, $login)` | `AccessControl` added after `$zdb` |
+| `Preferences::getMailSignature($mail, $as_text)` | `RouteParser` added after `$mail` |
 | `Adherent::setDependencies()` | removed, services come from the constructor |
 | `Adherent::getFields()` | no longer public nor static |
 | `Adherent::getSponsors($zdb, $ids)` | `Preferences` added after `$zdb` |

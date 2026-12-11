@@ -342,6 +342,6 @@ class ContribListener implements ListenerSubscriber
      */
     protected function createMail(): GaletteMail
     {
-        return new GaletteMail($this->preferences);
+        return $this->factory->make(GaletteMail::class);
     }
 }

@@ -475,8 +475,7 @@ class MailingHistory extends History
 
         try {
             foreach ($list as $id) {
-                $mailing = new Mailing($this->preferences, [], $id);
-                $mailing->removeAttachments();
+                Mailing::removeStoredAttachments((int)$id);
             }
 
             $this->zdb->beginTransaction();

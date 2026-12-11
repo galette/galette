@@ -143,7 +143,7 @@ class UploadExtensionsTest extends GaletteTestCase
 
         $this->assertSame('pdf', (new Document($this->zdb))->getAllowedExts());
 
-        $mailing = new Mailing($this->preferences);
+        $mailing = $this->container->make(Mailing::class);
         $tmp = tempnam(sys_get_temp_dir(), 'galette');
         file_put_contents($tmp, 'content');
         try {
