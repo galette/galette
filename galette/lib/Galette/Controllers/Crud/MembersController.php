@@ -1463,12 +1463,7 @@ class MembersController extends CrudController
             //handle dynamic fields
             $member = $this->factory->make(Adherent::class);
             $member
-                ->enableAllDeps()
-                ->setDependencies(
-                    $this->preferences,
-                    $this->members_fields,
-                    $this->history
-                );
+                ->enableAllDeps();
             $dynamic_fields = $member->getDynamicFields()->getFields();
             foreach ($dynamic_fields as $field) {
                 $mass_id = 'mass_info_field_' . $field->getId();
@@ -1570,12 +1565,7 @@ class MembersController extends CrudController
                         //handle dynamic fields
                         $member = $this->factory->make(Adherent::class);
                         $member
-                            ->enableAllDeps()
-                            ->setDependencies(
-                                $this->preferences,
-                                $this->members_fields,
-                                $this->history
-                            );
+                            ->enableAllDeps();
                         $dynamic_fields = $member->getDynamicFields()->getFields();
                     }
                     foreach ($dynamic_fields as $field) {
@@ -1602,12 +1592,7 @@ class MembersController extends CrudController
             if ($dynamic_fields === null) {
                 $member = $this->factory->make(Adherent::class);
                 $member
-                    ->enableAllDeps()
-                    ->setDependencies(
-                        $this->preferences,
-                        $this->members_fields,
-                        $this->history
-                    );
+                    ->enableAllDeps();
                 $dynamic_fields = $member->getDynamicFields()->getFields();
             }
             foreach ($dynamic_fields as $field) {
@@ -1631,11 +1616,6 @@ class MembersController extends CrudController
                         $member->enableDep('groups');
                     }
                     $member->load((int)$id);
-                    $member->setDependencies(
-                        $this->preferences,
-                        $this->members_fields,
-                        $this->history
-                    );
                     if (!$member->canEdit($this->login)) {
                         continue;
                     }
@@ -1747,12 +1727,7 @@ class MembersController extends CrudController
         $post = $request->getParsedBody();
         $member = $this->factory->make(Adherent::class);
         $member
-            ->enableAllDeps()
-            ->setDependencies(
-                $this->preferences,
-                $this->members_fields,
-                $this->history
-            );
+            ->enableAllDeps();
 
         $success_detected = [];
         $error_detected = [];
@@ -2210,11 +2185,6 @@ class MembersController extends CrudController
             return;
         }
 
-        $member->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
         $member->check(values: $kept, required: [], disabled: [], quiet: true);
     }
 

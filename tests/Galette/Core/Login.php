@@ -256,11 +256,6 @@ class Login extends GaletteTestCase
             ];
 
             $this->adh = $this->container->make(\Galette\Entity\Adherent::class);
-            $this->adh->setDependencies(
-                $this->preferences,
-                $this->members_fields,
-                $this->history
-            );
 
             $check = $this->adh->check($data, [], []);
             if (is_array($check)) {

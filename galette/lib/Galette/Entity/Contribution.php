@@ -618,7 +618,7 @@ class Contribution implements AccessManagementInterface
                         break;
                     case Adherent::PK:
                         if ($value != '') {
-                            $member = $this->factory->make(Adherent::class, ['args' => (int)$value, 'deps' => false]);
+                            $member = $this->factory->make(Adherent::class, ['current_login' => $this->login, 'args' => (int)$value, 'deps' => false]);
                             if (
                                 $this->checklogin
                                 && !$this->isGrantedOnMemberGroups(
@@ -1243,7 +1243,7 @@ class Contribution implements AccessManagementInterface
         ];
 
         if ($this->member !== null) {
-            $m = $this->factory->make(Adherent::class, ['args' => (int)$this->member]);
+            $m = $this->factory->make(Adherent::class, ['current_login' => $this->login, 'args' => (int)$this->member]);
             $member = [
                 'id'            => (int)$this->member,
                 'name'          => $m->sfullname,

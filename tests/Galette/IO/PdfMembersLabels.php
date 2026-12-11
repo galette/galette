@@ -29,11 +29,6 @@ class PdfMembersLabels extends GaletteTestCase
         parent::setUp();
 
         $this->adh = $this->container->make(\Galette\Entity\Adherent::class);
-        $this->adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
     }
 
     /**

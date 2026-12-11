@@ -91,11 +91,6 @@ class DynamicFieldsHandle extends GaletteTestCase
     private function getMemberWithDynamics(): \Galette\Entity\Adherent
     {
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['dynamics' => true] + $this->adh->deps]);
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
 
         return $adh;
     }

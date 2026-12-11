@@ -33,11 +33,6 @@ class Mailing extends GaletteTestCase
         $this->expectNoLogEntry();
 
         $member = $this->container->make(\Galette\Entity\Adherent::class);
-        $member->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
         $this->assertTrue($member->check(['email_adh' => 'contact@galette.eu'], [], []));
         $mailing->setRecipients([$member]); //just a valid email
         $this->assertSame([], $mailing->unreachables);
@@ -60,11 +55,6 @@ class Mailing extends GaletteTestCase
     public function testRecipientFromMember(): void
     {
         $member = $this->container->make(\Galette\Entity\Adherent::class);
-        $member->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
         $this->assertTrue($member->check(
             ['nom_adh' => 'Doe', 'prenom_adh' => 'John', 'email_adh' => 'john@galette.eu'],
             [],
