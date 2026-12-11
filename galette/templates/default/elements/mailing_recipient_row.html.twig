@@ -18,7 +18,7 @@
                                 {% else %}
                                     <i class="ui dont red icon" aria-hidden="true"></i>
                                 {% endif %}
-                                    {{ person.sfullname }}
+                                    {{ person.fullname }}
                                 {% if not reachable %}
                                     <span class="ui mini red basic label">{{ _T("No email address") }}</span>
                                 {% endif %}
@@ -26,10 +26,10 @@
                                     <span class="ui mini orange basic label recipient-state displaynone" data-state="removed">{{ _Tx("mailing recipients", "will be removed") }}</span>
                                 </td>
                                 <td class="right aligned collapsing actions_row">
-                                    <button type="button" class="ui mini basic icon button recipient-remove" aria-label="{{ _T("Remove %1$s from recipients")|format(person.sname) }}">
+                                    <button type="button" class="ui mini basic icon button recipient-remove" aria-label="{{ _T("Remove %1$s from recipients")|format(person.name) }}">
                                         <i class="times icon" aria-hidden="true"></i>
                                     </button>
-                                    <button type="button" class="ui mini basic labeled icon button recipient-undo displaynone" aria-label="{{ _T("Keep %1$s in recipients")|format(person.sname) }}">
+                                    <button type="button" class="ui mini basic labeled icon button recipient-undo displaynone" aria-label="{{ _T("Keep %1$s in recipients")|format(person.name) }}">
                                         <i class="undo icon" aria-hidden="true"></i>
                                         {{ _T("Cancel") }}
                                     </button>

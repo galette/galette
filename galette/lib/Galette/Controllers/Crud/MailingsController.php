@@ -16,7 +16,7 @@ use Galette\Core\Galette;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 use Galette\Core\Mailing;
-use Galette\Entity\Adherent;
+use Galette\Core\MailingRecipient;
 use Galette\Core\MailingHistory;
 use Galette\Core\MailingQueue;
 use Galette\Filters\MailingsList;
@@ -182,9 +182,6 @@ class MailingsController extends CrudController
             if ($mailing->current_step !== Mailing::STEP_SENT) {
                 $this->session->mailing = $mailing;
             }
-
-            /** TODO: replace that... */
-            $this->session->labels = $mailing->unreachables;
 
             $params = array_merge(
                 $params,
@@ -484,9 +481,6 @@ class MailingsController extends CrudController
             if ($mailing->current_step !== Mailing::STEP_SENT) {
                 $this->session->mailing = $mailing;
             }
-
-            /** TODO: replace that... */
-            $this->session->labels = $mailing->unreachables;
 
             if (
                 !isset($post['html_editor_active'])
@@ -876,7 +870,7 @@ class MailingsController extends CrudController
 
         $m = $this->factory->make(Members::class);
         $members = $m->getArrayList(
-            ids: array_map(fn(Adherent $member): int => (int)$member->id, $recipients),
+            ids: array_map(fn(MailingRecipient $recipient): int => $recipient->id, $recipients),
             dues: false,
             parent: true,
             permission: 'mailing:send'
@@ -932,7 +926,6 @@ class MailingsController extends CrudController
         $mailing->setRecipients($members !== false ? $members : []);
 
         $this->session->mailing = $mailing;
-        $this->session->labels = $mailing->unreachables;
 
         // display page
         $this->view->render(
@@ -979,16 +972,15 @@ class MailingsController extends CrudController
             return $response->withStatus(404);
         }
 
-        $member = reset($members);
-        $email = $member->getEmail();
+        $recipient = MailingRecipient::fromMember(reset($members));
 
         // display page
         $this->view->render(
             $response,
             'elements/mailing_recipient_row.html.twig',
             [
-                'person'    => $member,
-                'reachable' => trim($email) !== '' && Mailing::isValidEmail($email),
+                'person'    => $recipient,
+                'reachable' => $recipient->isReachable(),
                 'linked'    => false
             ]
         );
