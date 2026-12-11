@@ -299,6 +299,47 @@ class GaletteController extends GaletteRoutingTestCase
     }
 
     /**
+     * The post contribution script is deprecated: it is only offered when one
+     * is already set, with a notice pointing to webhooks
+     */
+    public function testPreferencesPostContributionScriptDeprecated(): void
+    {
+        global $preferences;
+
+        $request = $this->createRequest('preferences');
+        $this->logSuperAdmin();
+
+        $original = $preferences->pref_new_contrib_script;
+        try {
+            //none set: no new one can be configured
+            $preferences->pref_new_contrib_script = '';
+            $body = (string)$this->app->handle($request)->getBody();
+            $this->assertStringNotContainsString('name="pref_new_contrib_script"', $body);
+            $this->assertStringNotContainsString('pref_new_contrib_script-deprecated', $body);
+
+            //an existing one can still be changed, and is flagged as deprecated
+            $preferences->pref_new_contrib_script = 'posts://example.org/post-contribution';
+            $body = (string)$this->app->handle($request)->getBody();
+            $this->assertStringContainsString(
+                'name="pref_new_contrib_script" id="pref_new_contrib_script" '
+                . 'aria-describedby="pref_new_contrib_script-tip pref_new_contrib_script-deprecated" '
+                . 'value="posts://example.org/post-contribution"',
+                $body
+            );
+            $this->assertStringContainsString(
+                'The post contribution script is deprecated and will be removed in Galette 1.5: use webhooks instead.',
+                $body
+            );
+            $this->assertStringContainsString(
+                '<a href="' . $this->routeparser->urlFor('webhooks') . '" class="ui small labeled icon button">',
+                $body
+            );
+        } finally {
+            $preferences->pref_new_contrib_script = $original;
+        }
+    }
+
+    /**
      * The registration link always carries a UUID, the registration check
      * looks the reference up with it
      */

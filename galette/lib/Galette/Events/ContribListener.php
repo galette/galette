@@ -270,11 +270,17 @@ class ContribListener implements ListenerSubscriber
      * Call post contribution script from Preferences
      *
      * @param Contribution $contrib Added contribution
+     *
+     * @deprecated 1.4.0 Webhooks replace the post contribution script, removed in 1.5
      */
     private function callPostContributionScript(Contribution $contrib): void
     {
         //if an external script has been configured, we call it
         if ($this->preferences->pref_new_contrib_script) {
+            Analog::log(
+                'The post contribution script is deprecated and will be removed in Galette 1.5, use webhooks instead.',
+                Analog::WARNING
+            );
             $es = new \Galette\IO\ExternalScript($this->preferences);
             $res = $contrib->executePostScript($es);
 

@@ -579,6 +579,8 @@
                             <input type="text" name="pref_galette_url" id="pref_galette_url" aria-describedby="pref_galette_url-tip" placeholder="{{ preferences.getDefaultURL() }}" value="{{ pref.pref_galette_url }}"/>
                         </div>
                     </div>
+                    {# deprecated, removed in 1.5: no new script can be set, an existing one can still be changed or removed #}
+                    {% if pref.pref_new_contrib_script is not empty %}
                     <div class="field">
                         <label for="pref_new_contrib_script">{{ _T("Post new contribution script URI") }}</label>
                         <div class="ui right corner labeled input">
@@ -590,9 +592,16 @@
                                     small: false
                                 } only %}
                             </div>
-                            <input type="text" name="pref_new_contrib_script" id="pref_new_contrib_script" aria-describedby="pref_new_contrib_script-tip" value="{{ pref.pref_new_contrib_script }}"/>
+                            <input type="text" name="pref_new_contrib_script" id="pref_new_contrib_script" aria-describedby="pref_new_contrib_script-tip pref_new_contrib_script-deprecated" value="{{ pref.pref_new_contrib_script }}"/>
+                        </div>
+                        <div id="pref_new_contrib_script-deprecated" class="ui small yellow message">
+                            <p>{{ _T("The post contribution script is deprecated and will be removed in Galette 1.5: use webhooks instead.") }}</p>
+                            {% if can('webhook:manage') %}
+                            <a href="{{ url_for('webhooks') }}" class="ui small labeled icon button"><i class="plug icon" aria-hidden="true"></i> {{ _T("Manage webhooks") }}</a>
+                            {% endif %}
                         </div>
                     </div>
+                    {% endif %}
                 </div>{# /column #}
                 <div class="column">
                     <div class="field">

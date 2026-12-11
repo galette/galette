@@ -29,6 +29,8 @@ use function Safe\stream_get_contents;
  * External script call
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
+ *
+ * @deprecated 1.4.0 Webhooks replace the post contribution script, removed in 1.5
  */
 class ExternalScript
 {

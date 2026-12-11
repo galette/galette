@@ -321,6 +321,7 @@ class ContribListenerTest extends GaletteTestCase
         $this->setFailingScript();
 
         $listener->contributionAdded($contrib);
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'The post contribution script is deprecated');
         $this->expectLogEntry(\Analog\Analog::ERROR, 'An error occurred calling post contribution script');
 
         $sent = $listener->getSentMessages();
@@ -343,6 +344,7 @@ class ContribListenerTest extends GaletteTestCase
         $this->setFailingScript();
 
         $listener->contributionAdded($contrib);
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'The post contribution script is deprecated');
         $this->expectLogEntry(\Analog\Analog::ERROR, 'An error occurred calling post contribution script');
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Email to admin has not been sent');
 
@@ -365,6 +367,7 @@ class ContribListenerTest extends GaletteTestCase
         $this->setFailingScript();
 
         $listener->contributionAdded($contrib);
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'The post contribution script is deprecated');
         $this->expectLogEntry(\Analog\Analog::ERROR, 'An error occurred calling post contribution script');
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Post contribution script has failed. Here was the data');
 
