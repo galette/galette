@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\IO;
 
+use Galette\Core\ObjectFactory;
 use Galette\Core\Db;
 use Galette\Core\Preferences;
 use Galette\Entity\Contribution;
@@ -33,19 +34,27 @@ class PdfContribution extends Pdf
     /**
      * Main constructor
      *
-     * @param Contribution $contrib Contribution
-     * @param Db           $zdb     Database instance
-     * @param Preferences  $prefs   Preferences instance
+     * @param Contribution  $contrib Contribution
+     * @param Db            $zdb     Database instance
+     * @param Preferences   $prefs   Preferences instance
+     * @param ObjectFactory $factory Objects factory
      */
     public function __construct(
         private readonly Contribution $contrib,
         Db $zdb,
-        Preferences $prefs
+        Preferences $prefs,
+        ObjectFactory $factory
     ) {
         $class = PdfModel::getTypeClass($this->contrib->model);
         $this->model = new $class($zdb, $prefs);
 
-        $member = new Adherent($zdb, $this->contrib->member, ['dynamics' => true]);
+        $member = $factory->make(
+            Adherent::class,
+            [
+                'args' => $this->contrib->member,
+                'deps' => ['dynamics' => true]
+            ]
+        );
 
         $this->model->setMember($member);
         $this->model->setContribution($this->contrib);

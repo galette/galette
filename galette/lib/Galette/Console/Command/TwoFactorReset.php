@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Console\Command;
 
+use Galette\Core\ObjectFactory;
 use Analog\Analog;
 use DI\Attribute\Inject;
 use Galette\Core\AuthThrottle;
@@ -56,6 +57,8 @@ class TwoFactorReset extends AbstractCommand
     protected Db $zdb;
     #[Inject]
     protected History $history;
+    #[Inject]
+    protected ObjectFactory $factory;
 
     /**
      * Configure command
@@ -110,7 +113,7 @@ class TwoFactorReset extends AbstractCommand
                 $this->io->error(sprintf('No member with login "%s".', $member_login));
                 return Command::FAILURE;
             }
-            $member = new Adherent($zdb, (int)$results->current()->{Adherent::PK});
+            $member = $this->factory->make(Adherent::class, ['args' => (int)$results->current()->{Adherent::PK}]);
             $store = new TwoFactorSecret($zdb);
             $store->load($member->id);
             $owner = $member->sname;

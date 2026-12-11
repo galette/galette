@@ -62,7 +62,8 @@ class ContribListenerTest extends GaletteTestCase
             history: $this->history,
             flash: $this->flash,
             login: $this->login,
-            zdb: $this->zdb
+            zdb: $this->zdb,
+            factory: $this->container->get(\Galette\Core\ObjectFactory::class)
         );
     }
 

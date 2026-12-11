@@ -618,7 +618,7 @@ class Contribution implements AccessManagementInterface
                         break;
                     case Adherent::PK:
                         if ($value != '') {
-                            $member = new Adherent($this->zdb, (int)$value, deps: false);
+                            $member = $this->factory->make(Adherent::class, ['args' => (int)$value, 'deps' => false]);
                             if (
                                 $this->checklogin
                                 && !$this->isGrantedOnMemberGroups(
@@ -1219,7 +1219,12 @@ class Contribution implements AccessManagementInterface
 
         $voucher_path = null;
         if (isset($this->id)) {
-            $voucher = new PdfContribution($this, $this->zdb, $this->preferences);
+            $voucher = new PdfContribution(
+                contrib: $this,
+                zdb: $this->zdb,
+                prefs: $this->preferences,
+                factory: $this->factory
+            );
             $voucher->store(GALETTE_CACHE_DIR . '/pdf_contribs');
             $voucher_path = $voucher->getPath();
         }
@@ -1238,7 +1243,7 @@ class Contribution implements AccessManagementInterface
         ];
 
         if ($this->member !== null) {
-            $m = new Adherent($this->zdb, (int)$this->member);
+            $m = $this->factory->make(Adherent::class, ['args' => (int)$this->member]);
             $member = [
                 'id'            => (int)$this->member,
                 'name'          => $m->sfullname,

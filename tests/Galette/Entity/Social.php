@@ -89,7 +89,7 @@ class Social extends GaletteTestCase
         $this->assertSame('mastodon URL', $social->url);
 
         //Same, from Adherent object
-        $adh = new \Galette\Entity\Adherent($this->zdb, $this->adh->id, ['socials' => true]);
+        $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['socials' => true]]);
         $socials = $adh->socials;
         $this->assertCount(1, $socials);
         $social = array_pop($socials);

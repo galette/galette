@@ -189,7 +189,7 @@ class RolesTest extends GaletteTestCase
         $this->assertTrue($roles->give($member->id, $role->getId(), $group->getId()));
         $this->assertTrue($roles->give($member->id, $role->getId()));
 
-        $member = new \Galette\Entity\Adherent($this->zdb, $member->id);
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member->id]);
         $list = array_map(
             fn(array $entry): array => [$entry['role']->getLabel(), $entry['group'], $entry['given']],
             $roles->getRolesOf($member)

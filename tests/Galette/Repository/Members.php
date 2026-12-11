@@ -68,7 +68,7 @@ class Members extends GaletteTestCase
         $this->logSuperAdmin();
         foreach ($tests_members as $test_member) {
             $test_member = (array)$test_member;
-            $member = new \Galette\Entity\Adherent($this->zdb);
+            $member = $this->container->make(\Galette\Entity\Adherent::class);
             $member->setDependencies(
                 $this->preferences,
                 $this->members_fields,
@@ -155,13 +155,13 @@ class Members extends GaletteTestCase
         $ids = [(int)$manager->id, (int)$sponsor->id];
         $expected = [];
         foreach ($ids as $id) {
-            $member = new \Galette\Entity\Adherent($this->zdb, $id);
+            $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $id]);
             $expected[$id] = [$member->isSponsor(), $member->managesGroups()];
         }
         $this->assertSame([false, true], $expected[$manager->id]);
         $this->assertTrue($expected[$sponsor->id][0]);
 
-        $members = array_map(fn(int $id) => new \Galette\Entity\Adherent($this->zdb, $id), $ids);
+        $members = array_map(fn(int $id) => $this->container->make(\Galette\Entity\Adherent::class, ['args' => $id]), $ids);
         ($this->container->make(\Galette\Repository\Members::class))->setListData($members);
         $listed = [];
         $this->assertSame(
@@ -784,7 +784,7 @@ class Members extends GaletteTestCase
     {
         $this->logSuperAdmin();
 
-        $member = new \Galette\Entity\Adherent($this->zdb);
+        $member = $this->container->make(\Galette\Entity\Adherent::class);
         $member->setDependencies($this->preferences, $this->members_fields, $this->history);
         $data = array_merge(
             $this->dataAdherentOne(),
@@ -815,7 +815,7 @@ class Members extends GaletteTestCase
     {
         $this->logSuperAdmin();
 
-        $member = new \Galette\Entity\Adherent($this->zdb);
+        $member = $this->container->make(\Galette\Entity\Adherent::class);
         $member->setDependencies($this->preferences, $this->members_fields, $this->history);
         $data = array_merge(
             $this->dataAdherentOne(),
@@ -1334,7 +1334,7 @@ class Members extends GaletteTestCase
         //staff field cannot be used by others
         $group = $this->logGroupManager();
         $this->assertTrue($group->setMembers(array_map(
-            fn(int $id) => new \Galette\Entity\Adherent($this->zdb, $id),
+            fn(int $id) => $this->container->make(\Galette\Entity\Adherent::class, ['args' => $id]),
             array_slice($this->mids, 0, 3)
         )));
         $managed_default = $this->getOrderedIds(new \Galette\Filters\MembersList(), managed: true);
@@ -1702,7 +1702,7 @@ class Members extends GaletteTestCase
 
         //member without email
         $this->logSuperAdmin();
-        $nomail = new \Galette\Entity\Adherent($this->zdb);
+        $nomail = $this->container->make(\Galette\Entity\Adherent::class);
         $nomail->setDependencies(
             $this->preferences,
             $this->members_fields,
@@ -1854,11 +1854,11 @@ class Members extends GaletteTestCase
         $this->assertTrue($group->store());
         $gid = $group->getId();
         $this->assertTrue($group->setMembers([
-            new \Galette\Entity\Adherent($this->zdb, $this->mids[0]),
-            new \Galette\Entity\Adherent($this->zdb, $this->mids[1])
+            $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->mids[0]]),
+            $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->mids[1]])
         ]));
         $this->assertTrue($group->setManagers([
-            new \Galette\Entity\Adherent($this->zdb, $this->mids[2])
+            $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->mids[2]])
         ]));
 
         //mids[5] is a child of mids[4]
@@ -1947,7 +1947,7 @@ class Members extends GaletteTestCase
         $this->assertSame(1, $list->count());
 
         $member_data = $list->current();
-        $member = new \Galette\Entity\Adherent($this->zdb, (int)$member_data[\Galette\Entity\Adherent::PK]);
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$member_data[\Galette\Entity\Adherent::PK]]);
 
         //add member as sender for a mailing
         $values = [
@@ -2000,7 +2000,7 @@ class Members extends GaletteTestCase
         $this->assertSame(1, $list->count());
 
         $member_data = $list->current();
-        $member = new \Galette\Entity\Adherent($this->zdb, (int)$member_data[\Galette\Entity\Adherent::PK]);
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$member_data[\Galette\Entity\Adherent::PK]]);
 
         //add member as sender for a mailing
         $mailhist = new \Galette\Core\MailingHistory($this->zdb, $this->login, $this->preferences);

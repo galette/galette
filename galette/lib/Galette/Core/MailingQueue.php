@@ -685,7 +685,7 @@ class MailingQueue
                 continue;
             }
 
-            $member = new Adherent($this->zdb, (int)$row->recipient_id, deps: false);
+            $member = $this->getFactory()->make(Adherent::class, ['args' => (int)$row->recipient_id, 'deps' => false]);
             if ($member->id === null) {
                 $this->markRow($qid, self::STATUS_FAILED, 'Recipient does not exist anymore');
                 $failed++;
@@ -800,7 +800,7 @@ class MailingQueue
             }
 
             try {
-                $member = new Adherent($this->zdb, (int)$row->recipient_id);
+                $member = $this->getFactory()->make(Adherent::class, ['args' => (int)$row->recipient_id]);
                 $reminder = new Reminder();
                 $reminder->type = (int)$row->reminder_type;
                 $reminder->dest = $member;
@@ -1279,5 +1279,18 @@ class MailingQueue
             'done'         => ($pending === 0),
             'rate_limited' => $rate_limited
         ];
+    }
+
+    /**
+     * Get objects factory
+     */
+    private function getFactory(): ObjectFactory
+    {
+        //transitional, until this class is built from the container
+        global $container;
+
+        /** @var ObjectFactory $factory */
+        $factory = $container->get(ObjectFactory::class);
+        return $factory;
     }
 }

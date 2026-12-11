@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Core\Preferences;
 
-use Galette\Core\Db;
+use Galette\Core\ObjectFactory;
 use Galette\Entity\Adherent;
 use Galette\Enums\ContactSource;
 
@@ -28,15 +28,6 @@ use function Safe\preg_replace;
  */
 final readonly class Identity
 {
-    /**
-     * Constructor
-     *
-     * @param Db $zdb Db instance
-     */
-    public function __construct(private Db $zdb)
-    {
-    }
-
     /**
      * Get the association postal address
      *
@@ -73,7 +64,7 @@ final readonly class Identity
             ];
         } else {
             //get selected staff member address
-            $adh = new Adherent($this->zdb, (int)$prefs['pref_postal_staff_member']);
+            $adh = $this->getFactory()->make(Adherent::class, ['args' => (int)$prefs['pref_postal_staff_member']]);
             $_complement = sprintf(
                 //TRANS: first parameter is name, second is status
                 _T('%1$s association\'s %2$s'),
@@ -114,8 +105,21 @@ final readonly class Identity
         }
 
         //get selected staff phone number
-        $adh = new Adherent($this->zdb, (int)$prefs['pref_org_phone_staff_member']);
+        $adh = $this->getFactory()->make(Adherent::class, ['args' => (int)$prefs['pref_org_phone_staff_member']]);
 
         return ($source === ContactSource::StaffMemberMobile ? $adh->gsm : $adh->phone) ?? '';
+    }
+
+    /**
+     * Get objects factory
+     */
+    private function getFactory(): ObjectFactory
+    {
+        //transitional, until this class is built from the container
+        global $container;
+
+        /** @var ObjectFactory $factory */
+        $factory = $container->get(ObjectFactory::class);
+        return $factory;
     }
 }

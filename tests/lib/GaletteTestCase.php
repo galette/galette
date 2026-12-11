@@ -81,7 +81,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
      */
     protected function loadAdherent(int $id): void
     {
-        $this->adh = new \Galette\Entity\Adherent($this->zdb, (int)$id);
+        $this->adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$id]);
         $this->adh->setDependencies(
             $this->preferences,
             $this->members_fields,
@@ -194,7 +194,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
             $this->logSuperAdmin();
         }
 
-        $this->adh = new \Galette\Entity\Adherent($this->zdb);
+        $this->adh = $this->container->make(\Galette\Entity\Adherent::class);
         $this->adh->setDependencies(
             $this->preferences,
             $this->members_fields,
@@ -574,7 +574,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
         $this->assertSame($expecteds['date_fin_cotis'], $contrib->raw_end_date->format('Y-m-d'));
 
         //load member from db
-        $this->adh = new \Galette\Entity\Adherent($this->zdb, $this->adh->id);
+        $this->adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id]);
         $this->assertSame($expecteds['row_class'], $this->adh->getRowClass());
         unset($expecteds['row_class']);
         if ($expecteds['type'] === \Galette\Entity\Contribution::TYPE_FEE) {
@@ -919,7 +919,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
             'info_field_' . $ids['choice'] . '_1' => '0'
         ] + $this->dataAdherentOne());
         //reload, so dynamic fields values are read as on any later use
-        $this->adh = new \Galette\Entity\Adherent($this->zdb, (int)$this->adh->id);
+        $this->adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$this->adh->id]);
 
         return $ids;
     }

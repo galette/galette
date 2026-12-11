@@ -261,7 +261,7 @@ class Password extends GaletteTestCase
         $login = new \Galette\Core\Login($this->zdb, $i18n);
         $history = new \Galette\Core\History($this->zdb, $login, $this->preferences);
 
-        $adh = new \Galette\Entity\Adherent($this->zdb);
+        $adh = $this->container->make(\Galette\Entity\Adherent::class);
         $adh->setDependencies(
             $this->preferences,
             $this->members_fields,

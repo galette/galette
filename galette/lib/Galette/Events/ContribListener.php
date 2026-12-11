@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Events;
 
+use Galette\Core\ObjectFactory;
 use Galette\Core\Db;
 use Galette\Core\GaletteMail;
 use Galette\Core\History;
@@ -35,12 +36,13 @@ class ContribListener implements ListenerSubscriber
     /**
      * Constructor
      *
-     * @param Preferences $preferences Preferences instance
-     * @param RouteParser $routeparser RouteParser instance
-     * @param History     $history     History instance
-     * @param Messages    $flash       Messages instance
-     * @param Login       $login       Login instance
-     * @param Db          $zdb         Db instance
+     * @param Preferences   $preferences Preferences instance
+     * @param RouteParser   $routeparser RouteParser instance
+     * @param History       $history     History instance
+     * @param Messages      $flash       Messages instance
+     * @param Login         $login       Login instance
+     * @param Db            $zdb         Db instance
+     * @param ObjectFactory $factory     Objects factory
      */
     public function __construct(
         private readonly Preferences $preferences,
@@ -48,7 +50,8 @@ class ContribListener implements ListenerSubscriber
         private readonly History $history,
         private readonly Messages $flash,
         private readonly Login $login,
-        private readonly Db $zdb
+        private readonly Db $zdb,
+        private readonly ObjectFactory $factory
     ) {
     }
 
@@ -107,7 +110,7 @@ class ContribListener implements ListenerSubscriber
         }
 
         // Get member information
-        $member = new Adherent($this->zdb);
+        $member = $this->factory->make(Adherent::class);
         $member->load($contrib->member);
 
         if ($member->getEmail() == '' && !$member->self_adh) {
@@ -209,7 +212,7 @@ class ContribListener implements ListenerSubscriber
         }
 
         // Get member information
-        $member = new Adherent($this->zdb);
+        $member = $this->factory->make(Adherent::class);
         $member->load($contrib->member);
 
         $texts = new Texts(

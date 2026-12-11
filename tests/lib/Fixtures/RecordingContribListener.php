@@ -13,6 +13,7 @@ namespace Galette\Tests\Fixtures;
 use Galette\Core\Db;
 use Galette\Core\History;
 use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
 use Galette\Core\Preferences;
 use Galette\Events\ContribListener;
 use Slim\Flash\Messages;
@@ -30,12 +31,13 @@ class RecordingContribListener extends ContribListener
     /**
      * Constructor
      *
-     * @param Preferences $preferences Preferences instance
-     * @param RouteParser $routeparser RouteParser instance
-     * @param History     $history     History instance
-     * @param Messages    $flash       Messages instance
-     * @param Login       $login       Login instance
-     * @param Db          $zdb         Db instance
+     * @param Preferences   $preferences Preferences instance
+     * @param RouteParser   $routeparser RouteParser instance
+     * @param History       $history     History instance
+     * @param Messages      $flash       Messages instance
+     * @param Login         $login       Login instance
+     * @param Db            $zdb         Db instance
+     * @param ObjectFactory $factory     Objects factory
      */
     public function __construct(
         Preferences $preferences,
@@ -43,7 +45,8 @@ class RecordingContribListener extends ContribListener
         History $history,
         Messages $flash,
         Login $login,
-        Db $zdb
+        Db $zdb,
+        ObjectFactory $factory
     ) {
         $this->mail_preferences = $preferences;
         parent::__construct(
@@ -52,7 +55,8 @@ class RecordingContribListener extends ContribListener
             history: $history,
             flash: $flash,
             login: $login,
-            zdb: $zdb
+            zdb: $zdb,
+            factory: $factory
         );
     }
 }
