@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Core;
 
 use Galette\Debug\DebugBar;
+use Slim\Routing\RouteParser;
 use Galette\IO\File;
 use Galette\Util\Html;
 use PHPMailer\PHPMailer\SMTP;
@@ -84,9 +85,16 @@ class GaletteMail
      * Constructor
      *
      * @param Preferences $preferences Preferences instance
+     * @param I18n        $i18n        I18n instance
+     * @param RouteParser $routeparser Route parser, for links in the signature
+     * @param Db          $zdb         Database instance
      */
-    public function __construct(protected readonly Preferences $preferences)
-    {
+    public function __construct(
+        protected readonly Preferences $preferences,
+        protected readonly I18n $i18n,
+        protected readonly RouteParser $routeparser,
+        protected readonly Db $zdb
+    ) {
         $this->sender_name = $preferences->pref_email_nom;
         $this->sender_address = $preferences->pref_email;
         if (!$this->preferences->pref_bool_wrap_mails) {
@@ -124,8 +132,6 @@ class GaletteMail
      */
     private function initMailer(): void
     {
-        global $i18n;
-
         $this->mail = $this->createMailer();
         $this->mail->Timeout = $this->timeout;
 
@@ -194,7 +200,7 @@ class GaletteMail
         }
 
         $this->mail->CharSet = 'UTF-8';
-        $this->mail->SetLanguage($i18n->getAbbrev());
+        $this->mail->SetLanguage($this->i18n->getAbbrev());
 
         if ($this->word_wrap > 0) {
             $this->mail->WordWrap = $this->word_wrap;
@@ -532,19 +538,19 @@ class GaletteMail
         $this->mail->Subject = $this->subject;
         $this->mail->Body = $this->message;
 
-        $signature = $this->preferences->getMailSignature($this->mail);
+        $signature = $this->preferences->getMailSignature($this->mail, $this->routeparser);
         if ($signature != '') {
             if ($this->html) {
                 //we are sending HTML message
                 //apply email sign to text version
-                $this->mail->AltBody .= $this->preferences->getMailSignature($this->mail, as_text: true);
+                $this->mail->AltBody .= $this->preferences->getMailSignature($this->mail, $this->routeparser, as_text: true);
                 //then apply email sign to HTML version
                 $sign_style = 'color:grey;border-top:1px solid #ccc;margin-top:2em';
                 $hsign = '<div style="' . $sign_style . '">'
                     . nl2br($signature) . '</div>';
                 $this->mail->Body .= $hsign;
             } else {
-                $this->mail->Body .= $this->preferences->getMailSignature($this->mail, as_text: true);
+                $this->mail->Body .= $this->preferences->getMailSignature($this->mail, $this->routeparser, as_text: true);
             }
         }
 
@@ -681,12 +687,7 @@ class GaletteMail
             return null;
         }
 
-        global $zdb;
-        if (!$zdb instanceof Db) {
-            return null;
-        }
-
-        $queue = new MailingQueue($zdb, $this->preferences);
+        $queue = new MailingQueue($this->zdb, $this->preferences);
         return $queue->mustQueue() ? $queue : null;
     }
 

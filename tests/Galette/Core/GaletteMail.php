@@ -107,7 +107,7 @@ class GaletteMail extends GaletteTestCase
      */
     public function testSetRecipients(): void
     {
-        $mail = new \Galette\Core\GaletteMail($this->preferences);
+        $mail = $this->container->make(\Galette\Core\GaletteMail::class);
         $mail->setRecipients([]);
         $this->expectNoLogEntry();
 
@@ -123,7 +123,7 @@ class GaletteMail extends GaletteTestCase
      */
     public function testGetSender(): void
     {
-        $mail = new \Galette\Core\GaletteMail($this->preferences);
+        $mail = $this->container->make(\Galette\Core\GaletteMail::class);
         $this->assertSame($this->preferences->getDefaults()['pref_email_nom'], $mail->getSenderName());
         $this->assertSame($this->preferences->getDefaults()['pref_email'], $mail->getSenderAddress());
 
@@ -148,7 +148,7 @@ class GaletteMail extends GaletteTestCase
      */
     public function testSubject(): void
     {
-        $mail = new \Galette\Core\GaletteMail($this->preferences);
+        $mail = $this->container->make(\Galette\Core\GaletteMail::class);
         $this->assertSame('', $mail->getSubject());
         $mail->setSubject('My subject');
         $this->assertSame('My subject', $mail->getSubject());
@@ -159,7 +159,7 @@ class GaletteMail extends GaletteTestCase
      */
     public function testMessage(): void
     {
-        $mail = new \Galette\Core\GaletteMail($this->preferences);
+        $mail = $this->container->make(\Galette\Core\GaletteMail::class);
         $this->assertSame('', $mail->getMessage());
         $message = 'Galette is a membership management web application towards non profit organizations.';
         $mail->setMessage($message);
@@ -170,7 +170,7 @@ class GaletteMail extends GaletteTestCase
         );
 
         $this->preferences->pref_bool_wrap_mails = false; //disable word wrapping
-        $mail = new \Galette\Core\GaletteMail($this->preferences);
+        $mail = $this->container->make(\Galette\Core\GaletteMail::class);
         $message = 'Galette is a membership management web application towards non profit organizations.';
         $mail->setMessage($message);
         $this->assertSame($message, $mail->getWrappedMessage());
@@ -181,7 +181,7 @@ class GaletteMail extends GaletteTestCase
      */
     public function testIsHtml(): void
     {
-        $mail = new \Galette\Core\GaletteMail($this->preferences);
+        $mail = $this->container->make(\Galette\Core\GaletteMail::class);
         $this->assertFalse($mail->isHtml());
         $this->assertTrue($mail->isHTML(set: true));
         $this->assertTrue($mail->isHTML());
@@ -194,7 +194,7 @@ class GaletteMail extends GaletteTestCase
      */
     public function testGettersSetters(): void
     {
-        $mail = new \Galette\Core\GaletteMail($this->preferences);
+        $mail = $this->container->make(\Galette\Core\GaletteMail::class);
         $this->assertInstanceOf($mail::class, $mail->setTimeout(20)); //nothing testable
         $this->assertSame([], $mail->getErrors());
     }
@@ -205,7 +205,7 @@ class GaletteMail extends GaletteTestCase
     public function testConnectionDisabled(): void
     {
         $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
-        $mail = new \Galette\Core\GaletteMail($this->preferences);
+        $mail = $this->container->make(\Galette\Core\GaletteMail::class);
 
         $this->assertFalse($mail->testConnection());
         $this->assertSame(['Emailing has been disabled in the preferences.'], $mail->getErrors());
@@ -217,7 +217,7 @@ class GaletteMail extends GaletteTestCase
     public function testConnectionPhpMail(): void
     {
         $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_PHPMAIL;
-        $mail = new \Galette\Core\GaletteMail($this->preferences);
+        $mail = $this->container->make(\Galette\Core\GaletteMail::class);
 
         $this->assertTrue($mail->testConnection());
         $this->assertSame([], $mail->getErrors());
@@ -234,7 +234,7 @@ class GaletteMail extends GaletteTestCase
         $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_SMTP;
         $this->preferences->pref_mail_smtp_host = '127.0.0.1';
         $this->preferences->pref_mail_smtp_port = 1;
-        $mail = new \Galette\Core\GaletteMail($this->preferences);
+        $mail = $this->container->make(\Galette\Core\GaletteMail::class);
 
         $this->assertFalse($mail->testConnection());
         $errors = $mail->getErrors();

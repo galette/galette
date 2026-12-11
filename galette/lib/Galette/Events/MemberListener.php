@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Events;
 
 use Galette\Core\Db;
+use Galette\Core\ObjectFactory;
 use Galette\Core\GaletteMail;
 use Galette\Core\History;
 use Galette\Core\Login;
@@ -34,12 +35,13 @@ class MemberListener implements ListenerSubscriber
     /**
      * Constructor
      *
-     * @param Preferences $preferences Preferences instance
-     * @param RouteParser $routeparser RouteParser instance
-     * @param History     $history     History instance
-     * @param Messages    $flash       Messages instance
-     * @param Login       $login       Login instance
-     * @param Db          $zdb         Db instance
+     * @param Preferences   $preferences Preferences instance
+     * @param RouteParser   $routeparser RouteParser instance
+     * @param History       $history     History instance
+     * @param Messages      $flash       Messages instance
+     * @param Login         $login       Login instance
+     * @param Db            $zdb         Db instance
+     * @param ObjectFactory $factory     Objects factory
      */
     public function __construct(
         private readonly Preferences $preferences,
@@ -47,7 +49,8 @@ class MemberListener implements ListenerSubscriber
         private readonly History $history,
         private readonly Messages $flash,
         private readonly Login $login,
-        private readonly Db $zdb
+        private readonly Db $zdb,
+        private readonly ObjectFactory $factory
     ) {
     }
 
@@ -290,6 +293,6 @@ class MemberListener implements ListenerSubscriber
      */
     protected function createMail(): GaletteMail
     {
-        return new GaletteMail($this->preferences);
+        return $this->factory->make(GaletteMail::class);
     }
 }

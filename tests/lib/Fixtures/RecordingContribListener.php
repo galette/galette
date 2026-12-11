@@ -49,6 +49,7 @@ class RecordingContribListener extends ContribListener
         ObjectFactory $factory
     ) {
         $this->mail_preferences = $preferences;
+        $this->mail_factory = $factory;
         parent::__construct(
             preferences: $preferences,
             routeparser: $routeparser,
