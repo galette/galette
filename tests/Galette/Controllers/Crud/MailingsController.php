@@ -416,7 +416,8 @@ class MailingsController extends GaletteRoutingTestCase
         $mailing = $this->session->mailing;
         $this->assertSame([$member_one->id], array_map(fn($member) => $member->id, $mailing->recipients));
         $this->assertSame([$member_two->id], array_map(fn($member) => $member->id, $mailing->unreachables));
-        $this->assertSame([$member_two->id], array_map(fn($member) => $member->id, $this->session->labels));
+        //the mailing in progress is kept in session: it must be serializable
+        $this->assertInstanceOf(\Galette\Core\Mailing::class, unserialize(serialize($mailing)));
 
         //every recipient removed
         $request = $this->createRequest('mailingRecipients', [], 'POST')

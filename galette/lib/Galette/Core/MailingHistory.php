@@ -44,7 +44,7 @@ class MailingHistory extends History
     private string $date;
     private string $subject;
     private string $message;
-    /** @var array<int, mixed> */
+    /** @var array<int, MailingRecipient> */
     private array $recipients;
     private int $sender;
     private ?string $sender_name = null;
@@ -409,7 +409,7 @@ class MailingHistory extends History
         $_recipients = [];
         if ($this->recipients != null) {
             foreach ($this->recipients as $_r) {
-                $_recipients[$_r->id] = $_r->sname . ' <' . $_r->email . '>';
+                $_recipients[$_r->id] = $_r->name . ' <' . $_r->email . '>';
             }
         }
 

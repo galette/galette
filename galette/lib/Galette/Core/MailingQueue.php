@@ -109,8 +109,8 @@ class MailingQueue
     /**
      * Add the recipients of a stored mailing to the sending queue.
      *
-     * @param int                  $mailing_id Mailing history id
-     * @param array<int, Adherent> $recipients Reachable recipients (Adherent objects)
+     * @param int                          $mailing_id Mailing history id
+     * @param array<int, MailingRecipient> $recipients Reachable recipients
      *
      * @return int Number of queued recipients
      */
@@ -119,9 +119,8 @@ class MailingQueue
         $count = 0;
         $now = date('Y-m-d H:i:s');
         try {
-            foreach ($recipients as $member) {
-                $email = $member->getEmail();
-                if (trim($email) === '') {
+            foreach ($recipients as $recipient) {
+                if (trim($recipient->email) === '') {
                     continue;
                 }
                 $insert = $this->zdb->insert(self::TABLE);
@@ -129,9 +128,9 @@ class MailingQueue
                     [
                         'kind'            => self::KIND_MAILING,
                         'mailing_id'      => $mailing_id,
-                        'recipient_id'    => $member->id,
-                        'recipient_email' => $email,
-                        'recipient_name'  => $member->sname,
+                        'recipient_id'    => $recipient->id,
+                        'recipient_email' => $recipient->email,
+                        'recipient_name'  => $recipient->name,
                         'status'          => self::STATUS_PENDING,
                         'attempts'        => 0,
                         'scheduled_at'    => $now
@@ -692,7 +691,7 @@ class MailingQueue
                 $failed++;
                 continue;
             }
-            $members[$qid] = $member;
+            $members[$qid] = MailingRecipient::fromMember($member);
         }
 
         if (count($members) === 0) {
@@ -704,14 +703,14 @@ class MailingQueue
         $mailing->setQuotaManaged();
 
         $unreachable_ids = array_map(
-            fn(Adherent $m): int => (int)$m->id,
+            fn(MailingRecipient $recipient): int => $recipient->id,
             $mailing->unreachables
         );
 
         //members without a usable address are not part of the message
         $recipients = [];
         foreach ($members as $qid => $member) {
-            if (in_array((int)$member->id, $unreachable_ids, strict: true)) {
+            if (in_array($member->id, $unreachable_ids, strict: true)) {
                 //no usable email address, do not retry
                 $this->markRow($qid, self::STATUS_FAILED, 'No valid email address');
                 $failed++;
@@ -737,7 +736,7 @@ class MailingQueue
                 //already handled above
                 continue;
             }
-            if (isset($delivered[$recipients[$qid]->getEmail()])) {
+            if (isset($delivered[$recipients[$qid]->email])) {
                 $this->markRow($qid, self::STATUS_SENT, error: null);
                 $sent++;
             } else {

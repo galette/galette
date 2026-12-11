@@ -128,6 +128,13 @@ Some methods lose the services they were given, now injected:
 | `MailingHistory::loadFrom($zdb, $id, $mailing, $new)` | `Members` added after `$mailing`, to load recipients |
 | `Mailing::loadFromHistory($rs, $new)` | `Members` added after `$rs` |
 
+A mailing keeps its recipients as `Galette\Core\MailingRecipient`, not as
+members: `Mailing::$recipients` and `Mailing::$unreachables` hold objects with
+`id`, `name`, `fullname` and `email` properties, the email being the parent's
+one for a child without address. `Mailing::setRecipients()` still accepts
+members, and `MailingQueue::enqueue()` takes recipients. The session no longer
+holds a `labels` entry.
+
 Such entities cannot be serialized, as the services they receive hold
 closures: do not store them in session. To display a form again after a
 failed submission, controllers keep the submitted values with
