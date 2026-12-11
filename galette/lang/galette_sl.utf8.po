@@ -9,9 +9,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-11 13:11+0100\n"
-"PO-Revision-Date: 2026-12-11 12:34+0000\n"
-"Last-Translator: Jože Felicijan "
-"<felicijan@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-11 23:10+0000\n"
+"Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
 "galette/sl/>\n"
 "Language: sl\n"
@@ -20,7 +20,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=4; plural=n%100==1 ? 0 : n%100==2 ? 1 : n%100==3 || "
 "n%100==4 ? 2 : 3;\n"
-"X-Generator: Weblate 2026.12.2.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 msgid "Members"
 msgstr "Člani"
@@ -180,7 +180,7 @@ msgid "Change settings"
 msgstr "Spremeni nastavitve"
 
 msgid "Configure core and dynamic fields, and lists"
-msgstr "Konfigurirajte osnovna in dinamična polja ter sezname"
+msgstr "Konfigurirajte osnovna in dodatna polja ter sezname"
 
 msgid "Export data"
 msgstr "Izvoz podatkov"
@@ -292,10 +292,10 @@ msgstr ""
 "Pri izpolnjevanju praznih prijavnih podatkov in gesel je prišlo do napake :("
 
 msgid "Dynamic dates has been fixed."
-msgstr "Dinamični datumi so bili popravljeni."
+msgstr "Dodatni datumi so bili popravljeni."
 
 msgid "An error occurred fixing dynamic dates :("
-msgstr "Pri popravljanju dinamičnih datumov je prišlo do napake :("
+msgstr "Pri popravljanju dodatnih datumov je prišlo do napake :("
 
 msgid "Advanced configuration"
 msgstr "Napredna konfiguracija"
@@ -668,13 +668,13 @@ msgid "Add field"
 msgstr "Dodaj polje"
 
 msgid "An error occurred adding dynamic field :("
-msgstr "Pri dodajanju dinamičnega polja je prišlo do napake :("
+msgstr "Pri dodajanju dodatnega polja je prišlo do napake :("
 
 msgid "Dynamic field has been successfully stored!"
-msgstr "Dinamično polje je bilo uspešno shranjeno!"
+msgstr "Dodatno polje je bilo uspešno shranjeno!"
 
 msgid "Dynamic fields"
-msgstr "Dinamična polja"
+msgstr "Dodatna polja"
 
 msgid "Unable to retrieve field information."
 msgstr "Podatkov o polju ni mogoče pridobiti."
@@ -683,14 +683,14 @@ msgid "Edit field"
 msgstr "Uredi polje"
 
 msgid "An error occurred editing dynamic field :("
-msgstr "Pri urejanju dinamičnega polja je prišlo do napake :("
+msgstr "Pri urejanju dodatnega polja je prišlo do napake :("
 
 msgid "Requested field does not exists!"
 msgstr "Zahtevano polje ne obstaja!"
 
 #, php-format
 msgid "Remove dynamic field %1$s"
-msgstr "Odstrani dinamično polje %1$s"
+msgstr "Odstrani dodatno polje %1$s"
 
 msgid "Field has been successfully moved"
 msgstr "Polje je bilo uspešno premaknjeno"
@@ -3086,12 +3086,12 @@ msgstr "Datoteka je prevelika. Največja dovoljena velikost je %1$s"
 #. TRANS: paramter is a field name
 #, php-format
 msgid "Unable to add dynamic translation for %1$s :("
-msgstr "Dinamičnega prevajanja za %1$s ni mogoče dodati :("
+msgstr "Dodatnega prevajanja za %1$s ni mogoče dodati :("
 
 #. TRANS: parameter is a field name
 #, php-format
 msgid "Unable to update dynamic translation for %1$s :("
-msgstr "Dinamičnega prevajanja za %1$s ni mogoče posodobiti :("
+msgstr "Dodatnega prevajanja za %1$s ni mogoče posodobiti :("
 
 #. TRANS: paramter is a field name
 #, php-format
@@ -3109,15 +3109,15 @@ msgstr "Uporabnik, branje/pisanje"
 
 #, php-format
 msgid "Label for dynamic field \"%s\""
-msgstr "Oznaka za dinamično polje »%s«"
+msgstr "Oznaka za dodatno polje »%s«"
 
 #, php-format
 msgid "Form entry for dynamic field \"%s\""
-msgstr "Vnos obrazca za dinamično polje »%s«"
+msgstr "Vnos obrazca za dodatno polje »%s«"
 
 #, php-format
 msgid "Value for dynamic field \"%s\""
-msgstr "Vrednost za dinamično polje »%s«"
+msgstr "Vrednost za dodatno polje »%s«"
 
 msgid "Your organisation name"
 msgstr "Ime vaše organizacije"
@@ -3276,7 +3276,7 @@ msgstr "vrsta plačila #%1$s ne obstaja več"
 #. TRANS: %1$s is the dynamic field identifier
 #, php-format
 msgid "dynamic field #%1$s no longer exists"
-msgstr "dinamično polje #%1$s ne obstaja več"
+msgstr "dodatno polje #%1$s ne obstaja več"
 
 #. TRANS: %1$s is the group identifier
 #, php-format
@@ -3925,7 +3925,7 @@ msgid "Rules of procedure"
 msgstr "Poslovnik"
 
 msgid "Adhesion form"
-msgstr "Oblikovanje vpisnice"
+msgstr "Pdf vpisnice"
 
 msgid "Meeting minutes"
 msgstr "Zapisnik sestanka"
@@ -5134,7 +5134,7 @@ msgstr "Premakni polje '%s' navzdol"
 
 #, php-format
 msgid "There is not yet any dynamic field configured for '%1$s'"
-msgstr "Za '%1$s' še ni konfigurirano nobeno dinamično polje"
+msgstr "Za '%1$s' še ni konfigurirano nobeno dodatno polje"
 
 msgid "Header"
 msgstr "Glava"
@@ -5917,7 +5917,7 @@ msgid "Generate empty logins and passwords"
 msgstr "Ustvari prazne prijave in gesla"
 
 msgid "Fix dynamic fields dates format"
-msgstr "Popravi obliko datumov dinamičnih polj"
+msgstr "Popravi obliko datumov dodatnih polj"
 
 msgid "Go"
 msgstr "Pojdi"
@@ -6363,7 +6363,7 @@ msgid "Warning"
 msgstr "Opozorilo"
 
 msgid "Dynamic field"
-msgstr "Dinamično polje"
+msgstr "Dodatno polje"
 
 msgid "Field name"
 msgstr "Ime polja"
@@ -6428,13 +6428,13 @@ msgid "Information:"
 msgstr "Informacije:"
 
 msgid "Extra information displayed along with dynamic field."
-msgstr "Dodatne informacije so prikazane skupaj z dinamičnim poljem."
+msgstr "Dodatne informacije so prikazane skupaj z dodatnim poljem."
 
 msgid "Display information above input"
 msgstr "Prikaži informacije nad vnosom"
 
 msgid "New dynamic field"
-msgstr "Novo dinamično polje"
+msgstr "Novo dodatno polje"
 
 msgid "Visibility"
 msgstr "Vidljivost"
@@ -8070,7 +8070,7 @@ msgid "Card height from 40 to 55mm:"
 msgstr "Višina kartice od 40 do 55 mm:"
 
 msgid "Configure dynamic fields"
-msgstr "Konfigurirajte dinamična polja"
+msgstr "Konfigurirajte dodatna polja"
 
 msgid ""
 "Asks for a code from an application on the member's phone in addition to "
