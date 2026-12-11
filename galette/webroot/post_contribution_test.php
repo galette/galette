@@ -13,6 +13,8 @@ declare(strict_types=1);
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  * @author Guillaume AGNIERAY <dev@agnieray.net>
+ *
+ * @deprecated 1.4.0 Webhooks replace the post contribution script, removed in 1.5
  */
 
 //use the SCRIPT_AUTH_TOKEN constant defined in your config.inc.php file
