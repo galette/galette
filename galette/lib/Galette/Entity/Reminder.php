@@ -193,7 +193,7 @@ class Reminder
                 $this->dest->language
             );
 
-            $mail = new GaletteMail($preferences);
+            $mail = $this->getFactory()->make(GaletteMail::class, ['preferences' => $preferences]);
             $mail->setQuotaManaged($this->quota_managed);
             $mail->setSubject($texts->getSubject());
             $mail->setRecipients(

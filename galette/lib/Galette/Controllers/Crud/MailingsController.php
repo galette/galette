@@ -139,7 +139,7 @@ class MailingsController extends CrudController
                         redirect_url: $this->routeparser->urlFor('slash')
                     );
                 }
-                $mailing = new Mailing($this->preferences, [], (int)$get['from']);
+                $mailing = $this->factory->make(Mailing::class, ['id' => (int)$get['from']]);
                 MailingHistory::loadFrom(
                     zdb: $this->zdb,
                     id: (int)$get['from'],
@@ -154,7 +154,7 @@ class MailingsController extends CrudController
                 $m = $this->factory->make(Members::class, ['filters' => $filters]);
                 //remind only members current user can display and send mailings to
                 $members = $m->getVisibleMembersList(as_members: true, count: false, permission: 'mailing:send');
-                $mailing = new Mailing($this->preferences, $members);
+                $mailing = $this->factory->make(Mailing::class, ['members' => $members]);
             } else {
                 if (
                     count($filters->selected) == 0
@@ -175,7 +175,7 @@ class MailingsController extends CrudController
                 }
                 $m = $this->factory->make(Members::class);
                 $members = $m->getArrayList($filters->selected, permission: 'mailing:send');
-                $mailing = new Mailing($this->preferences, ($members !== false) ? $members : []);
+                $mailing = $this->factory->make(Mailing::class, ['members' => ($members !== false) ? $members : []]);
             }
 
             if (isset($get['remove_attachment'])) {
@@ -297,7 +297,7 @@ class MailingsController extends CrudController
                 }
                 $m = $this->factory->make(Members::class);
                 $members = $m->getArrayList($filters->selected, permission: 'mailing:send');
-                $mailing = new Mailing($this->preferences, ($members !== false) ? $members : []);
+                $mailing = $this->factory->make(Mailing::class, ['members' => ($members !== false) ? $members : []]);
             }
 
             if (
@@ -765,7 +765,7 @@ class MailingsController extends CrudController
                     redirect_url: $this->routeparser->urlFor('slash')
                 );
             }
-            $mailing = new Mailing($this->preferences);
+            $mailing = $this->factory->make(Mailing::class);
             MailingHistory::loadFrom(
                 zdb: $this->zdb,
                 id: $id,
@@ -834,7 +834,7 @@ class MailingsController extends CrudController
                 redirect_url: $this->routeparser->urlFor('slash')
             );
         }
-        $mailing = new Mailing($this->preferences);
+        $mailing = $this->factory->make(Mailing::class);
         MailingHistory::loadFrom(
             zdb: $this->zdb,
             id: $id,

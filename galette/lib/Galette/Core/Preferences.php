@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Core;
 
 use Galette\Features\Dynamics;
+use Slim\Routing\RouteParser;
 use Safe\DateTime;
 use Galette\Entity\Social;
 use Galette\Features\Replacements;
@@ -1292,13 +1293,12 @@ class Preferences
     /**
      * Get email signature
      *
-     * @param PHPMailer $mail    PHPMailer instance
-     * @param bool      $as_text Whether to return signature as text or HTML (default)
+     * @param PHPMailer   $mail        PHPMailer instance
+     * @param RouteParser $routeparser Route parser, for links
+     * @param bool        $as_text     Whether to return signature as text or HTML (default)
      */
-    public function getMailSignature(PHPMailer $mail, bool $as_text = false): string
+    public function getMailSignature(PHPMailer $mail, RouteParser $routeparser, bool $as_text = false): string
     {
-        global $routeparser;
-
         $signature = $this->pref_mail_sign;
 
         if (trim($signature) == '') {

@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Core;
 
 use Analog\Analog;
+use Slim\Routing\RouteParser;
 use ArrayObject;
 use Galette\Entity\Adherent;
 use Galette\IO\File;
@@ -81,12 +82,21 @@ class Mailing extends GaletteMail
      * Default constructor
      *
      * @param Preferences                           $preferences Preferences instance
+     * @param I18n                                  $i18n        I18n instance
+     * @param RouteParser                           $routeparser Route parser
+     * @param Db                                    $zdb         Database instance
      * @param array<int, Adherent|MailingRecipient> $members     Members or recipients
      * @param ?int                                  $id          Identifier, defaults to null
      */
-    public function __construct(Preferences $preferences, array $members = [], ?int $id = null)
-    {
-        parent::__construct($preferences);
+    public function __construct(
+        Preferences $preferences,
+        I18n $i18n,
+        RouteParser $routeparser,
+        Db $zdb,
+        array $members = [],
+        ?int $id = null
+    ) {
+        parent::__construct(preferences: $preferences, i18n: $i18n, routeparser: $routeparser, zdb: $zdb);
         //attachments are stored by File instances, but the errors they return
         //are worded here: both need to know the limits
         $this->init(
@@ -492,24 +502,47 @@ class Mailing extends GaletteMail
         }
 
         if ($to_remove !== null) {
-            $rdi = new \RecursiveDirectoryIterator(
-                $to_remove,
-                \FilesystemIterator::SKIP_DOTS
-            );
-            $contents = new \RecursiveIteratorIterator(
-                $rdi,
-                \RecursiveIteratorIterator::CHILD_FIRST
-            );
-            foreach ($contents as $path) {
-                if ($path->isFile()) {
-                    unlink($path->getPathname());
-                } else {
-                    rmdir($path->getPathname());
-                }
-            }
-            rmdir($to_remove);
+            self::removeDirectory($to_remove);
         }
         return true;
+    }
+
+    /**
+     * Remove attachments of a mailing stored in history
+     *
+     * @param int $id Mailing history identifier
+     */
+    public static function removeStoredAttachments(int $id): void
+    {
+        $dir = GALETTE_ATTACHMENTS_PATH . $id;
+        if (file_exists($dir)) {
+            self::removeDirectory($dir);
+        }
+    }
+
+    /**
+     * Remove a directory and its contents
+     *
+     * @param string $dir Directory to remove
+     */
+    private static function removeDirectory(string $dir): void
+    {
+        $rdi = new \RecursiveDirectoryIterator(
+            $dir,
+            \FilesystemIterator::SKIP_DOTS
+        );
+        $contents = new \RecursiveIteratorIterator(
+            $rdi,
+            \RecursiveIteratorIterator::CHILD_FIRST
+        );
+        foreach ($contents as $path) {
+            if ($path->isFile()) {
+                unlink($path->getPathname());
+            } else {
+                rmdir($path->getPathname());
+            }
+        }
+        rmdir($dir);
     }
 
     /**

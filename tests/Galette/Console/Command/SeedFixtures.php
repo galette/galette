@@ -334,7 +334,7 @@ class SeedFixtures extends GaletteTestCase
 
         $this->assertGreaterThan(0, count($list));
 
-        $mailing = new \Galette\Core\Mailing($this->preferences, []);
+        $mailing = $this->container->make(\Galette\Core\Mailing::class);
         $this->assertTrue(
             MailingHistory::loadFrom(
                 zdb: $this->zdb,
