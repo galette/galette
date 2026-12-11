@@ -131,6 +131,7 @@ class PdfAttendanceSheet extends Pdf
         $this->PageHeader($this->doc_title);
 
         if ($this->sheet_date) {
+            //TRANS: ICU date pattern, keep Latin letters: MMMM month name, MM month number, mm minutes, EEEE day name, d day, y year; quote literal text ('de'). See https://unicode-org.github.io/icu/userguide/format_parse/datetime/
             $format = __("MMMM, EEEE d y");
             $formatter = new \IntlDateFormatter(
                 locale: $this->i18n->getLongID(),
