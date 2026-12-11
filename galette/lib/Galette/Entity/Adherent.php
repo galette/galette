@@ -1109,11 +1109,17 @@ class Adherent implements AccessManagementInterface
      * @param array<string,bool>                   $required Array of required fields
      * @param array<string>                        $disabled Array of disabled fields
      * @param ?array<string,UploadedFileInterface> $files    Uploaded files, to check required files
+     * @param bool                                 $quiet    Log errors as information, for values checked again
      *
      * @return true|array<string>
      */
-    public function check(array $values, array $required, array $disabled, ?array $files = null): bool|array
-    {
+    public function check(
+        array $values,
+        array $required,
+        array $disabled,
+        ?array $files = null,
+        bool $quiet = false
+    ): bool|array {
         global $login;
 
         $this->errors = [];
@@ -1276,7 +1282,7 @@ class Adherent implements AccessManagementInterface
             Analog::log(
                 'Some errors has been thew attempting to edit/store a member' . "\n"
                 . print_r($this->errors, return: true),
-                Analog::ERROR
+                $quiet ? Analog::INFO : Analog::ERROR
             );
             return $this->errors;
         } else {

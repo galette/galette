@@ -144,16 +144,13 @@ class MembersController extends CrudController
                 ->withHeader('Location', $this->routeparser->urlFor('slash'));
         }
 
-        if ($this->session->member !== null) {
-            $member = $this->session->member;
-            $this->session->member = null;
-        } else {
-            $member = new Adherent($this->zdb);
-            $member->enableDep('dynamics');
-        }
+        $member = new Adherent($this->zdb);
+        $member->enableDep('dynamics');
 
         //mark as self membership
         $member->setSelfMembership();
+
+        $this->replayFormValues($member, 'member_subscribe');
 
         // flagging required fields
         $fc = $this->fields_config;
@@ -308,10 +305,8 @@ class MembersController extends CrudController
             );
         }
 
-        $adh->setDuplicate();
-
-        //store entity in session
-        $this->session->member = $adh;
+        //the form page duplicates it
+        $this->session->duplicate_member = (int)$adh->id;
 
         return $response
             ->withStatus(301)
@@ -1186,15 +1181,11 @@ class MembersController extends CrudController
         string $action = 'edit'
     ): Response {
         //instantiate member object
-        $member = new Adherent($this->zdb);
+        $member = (new Adherent($this->zdb))->enableAllDeps();
 
-        if ($this->session->member !== null) {
-            //retrieve from session, in add or edit
-            $member = $this->session->member;
-            $this->session->member = null;
-            $id = $member->id;
-        }
-        $member->enableAllDeps();
+        //member to duplicate, from duplicate action
+        $duplicate = $this->session->duplicate_member ?? null;
+        unset($this->session->duplicate_member);
 
         if ($id !== null) {
             //load requested member
@@ -1203,6 +1194,12 @@ class MembersController extends CrudController
                 return $this->redirectNoMember($response, $id);
             }
             $can = $member->canEdit($this->login);
+        } elseif ($duplicate !== null) {
+            //the copy carries administrative information: the source must be managed
+            $can = $member->load((int)$duplicate)
+                && $this->canCreate($member)
+                && $this->accessControl->can('member:manage', $member);
+            $member->setDuplicate();
         } else {
             $can = $this->canCreate($member);
         }
@@ -1219,6 +1216,8 @@ class MembersController extends CrudController
         if ($this->isAddChild()) {
             $member->setParent((int)$this->login->id);
         }
+
+        $this->replayFormValues($member, 'member_' . ($id ?? 'new'));
 
         // flagging required fields
         $fc = $this->fields_config;
@@ -2029,8 +2028,12 @@ class MembersController extends CrudController
                 $redirect_url = $this->routeparser->urlFor('member', ['id' => (string)$member->id]);
             }
         } else {
-            //store entity in session
-            $this->session->member = $member;
+            //keep submitted values, passwords aside, to display the form again
+            unset($post['mdp_adh'], $post['mdp_adh2']);
+            $this->keepFormValues(
+                $this->isSelfMembership() ? 'member_subscribe' : 'member_' . ($member->id ?? 'new'),
+                $post
+            );
 
             if ($this->isSelfMembership()) {
                 $redirect_url = $this->routeparser->urlFor('subscribe');
@@ -2186,6 +2189,27 @@ class MembersController extends CrudController
         return $this->isAddChild()
             ? $this->accessControl->can('member:create-child')
             : $member->canCreate($this->login);
+    }
+
+    /**
+     * Check values kept from a failed submission again, to display them in the form
+     *
+     * @param Adherent $member Member
+     * @param string   $form   Form name, as given to keepFormValues()
+     */
+    private function replayFormValues(Adherent $member, string $form): void
+    {
+        $kept = $this->pullFormValues($form);
+        if ($kept === null) {
+            return;
+        }
+
+        $member->setDependencies(
+            $this->preferences,
+            $this->members_fields,
+            $this->history
+        );
+        $member->check(values: $kept, required: [], disabled: [], quiet: true);
     }
 
     /**
