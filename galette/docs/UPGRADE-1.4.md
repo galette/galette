@@ -176,8 +176,10 @@ if ($kept !== null) {
 ```
 
 The session no longer holds `transaction`, `contribution`,
-`scheduled_payment` and `member` entries; a member to duplicate is kept by its
-identifier only. `Galette\Entity\Transaction::check()`,
+`scheduled_payment`, `member` and `mailing` entries; a member to duplicate is
+kept by its identifier only. The mailing being composed is kept as data with
+`keepMailing()`, and `getKeptMailing()` builds it again from
+`Mailing::toDraft()` data. `Galette\Entity\Transaction::check()`,
 `Galette\Entity\Contribution::check()` and `Galette\Entity\Adherent::check()`
 get a `$quiet` parameter, which logs errors of values checked again as
 information.

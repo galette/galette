@@ -934,6 +934,16 @@ class GaletteMail
     }
 
     /**
+     * Get sender stored along with a mailing, if any
+     *
+     * @return array{name: ?string, address: ?string}
+     */
+    public function getStoredSender(): array
+    {
+        return ['name' => $this->db_sender_name, 'address' => $this->db_sender_address];
+    }
+
+    /**
      * Set timeout on SMTP connexion
      *
      * @param int $timeout SMTP timeout

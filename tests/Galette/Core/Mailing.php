@@ -74,6 +74,47 @@ class Mailing extends GaletteTestCase
     }
 
     /**
+     * Test the mailing being composed is kept as data and restored
+     */
+    public function testDraft(): void
+    {
+        $reachable = new \Galette\Core\MailingRecipient(
+            id: 1,
+            name: 'DOE John',
+            fullname: 'John Doe',
+            email: 'john@galette.eu'
+        );
+        $unreachable = new \Galette\Core\MailingRecipient(
+            id: 2,
+            name: 'DOE Jane',
+            fullname: 'Jane Doe',
+            email: ''
+        );
+        $mailing = new \Galette\Core\Mailing($this->preferences, [$reachable, $unreachable]);
+        $mailing->subject = 'Draft subject';
+        $mailing->message = '<p>Draft message</p>';
+        $mailing->html = true;
+        $mailing->current_step = \Galette\Core\Mailing::STEP_PREVIEW;
+        $mailing->setStoredSender('Sender', 'sender@galette.eu');
+
+        //only data is kept
+        $draft = unserialize(serialize($mailing->toDraft()));
+        $this->assertIsArray($draft);
+
+        $restored = (new \Galette\Core\Mailing($this->preferences))->restoreDraft($draft);
+        $this->assertSame($mailing->id, $restored->id);
+        $this->assertSame($mailing->tmp_path, $restored->tmp_path);
+        $this->assertSame(\Galette\Core\Mailing::STEP_PREVIEW, $restored->current_step);
+        $this->assertSame('Draft subject', $restored->subject);
+        $this->assertSame('<p>Draft message</p>', $restored->message);
+        $this->assertTrue($restored->html);
+        $this->assertSame(['name' => 'Sender', 'address' => 'sender@galette.eu'], $restored->getStoredSender());
+        $this->assertEquals([$reachable], $restored->recipients);
+        $this->assertEquals([$unreachable], $restored->unreachables);
+        $this->assertFalse($restored->existsInHistory());
+    }
+
+    /**
      * Test cleanHTML
      */
     public function testCleanHTML(): void
