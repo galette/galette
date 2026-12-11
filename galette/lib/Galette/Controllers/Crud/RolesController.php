@@ -192,8 +192,8 @@ class RolesController extends CrudController
         $role = $this->loadRole($request, $id);
         $roles = $this->getRoles();
 
-        $m = new Members();
-        $members = $m->getDropdownMembers($this->zdb, $this->login);
+        $m = $this->factory->make(Members::class);
+        $members = $m->getDropdownMembers();
         $dropdown = [
             'filters'   => $m->getFilters(),
             'count'     => $m->getCount()

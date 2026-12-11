@@ -10,7 +10,11 @@ declare(strict_types=1);
 
 namespace Galette\Repository;
 
+use DI\Attribute\Inject;
+use Galette\Access\AccessControl;
+use Galette\Core\History;
 use Galette\Core\Login;
+use League\Event\EventDispatcher;
 use Galette\Core\ObjectFactory;
 use Galette\Features\AccessControlled;
 use Galette\Core\Preferences;
@@ -123,10 +127,36 @@ class Members
     /**
      * Default constructor
      *
-     * @param MembersList|AdvancedMembersList|null $filters Filtering
+     * @param Db                                   $zdb            Database
+     * @param Login                                $login          Login
+     * @param Preferences                          $preferences    Preferences
+     * @param History                              $history        History
+     * @param EventDispatcher                      $emitter        Event dispatcher
+     * @param AccessControl                        $accessControl  Access control
+     * @param ObjectFactory                        $factory        Objects factory
+     * @param array<string, array<string, mixed>>  $members_fields Members fields configuration
+     * @param MembersList|AdvancedMembersList|null $filters        Filtering
      */
-    public function __construct(private readonly MembersList|AdvancedMembersList|null $filters = new MembersList())
+    public function __construct(
+        private readonly Db $zdb,
+        private readonly Login $login,
+        private readonly Preferences $preferences,
+        private readonly History $history,
+        private readonly EventDispatcher $emitter,
+        private readonly AccessControl $accessControl,
+        private readonly ObjectFactory $factory,
+        #[Inject('members_fields')]
+        private readonly array $members_fields,
+        private readonly MembersList|AdvancedMembersList|null $filters = new MembersList()
+    ) {
+    }
+
+    /**
+     * Get access control service
+     */
+    protected function getAccessControl(): AccessControl
     {
+        return $this->accessControl;
     }
 
     /**
@@ -214,10 +244,7 @@ class Members
         ?Login $login = null,
         ?string $permission = null
     ): array|ResultSet {
-        if ($login === null) {
-            /** @var Login $login */
-            global $login;
-        }
+        $login ??= $this->login;
 
         $scope = $this->getGroupScope($this->getScopePermissions($permission), $login);
         if ($scope === null) {
@@ -270,7 +297,6 @@ class Members
         bool $limit = true,
         bool $export = false
     ): array|ResultSet {
-        global $zdb;
 
         if ($limit === true) {
             //force count if limit is active
@@ -301,8 +327,8 @@ class Members
                 $this->filters->setLimits($select);
             }
 
-            $rows = $zdb->execute($select);
-            $this->filters->query = $zdb->query_string;
+            $rows = $this->zdb->execute($select);
+            $this->filters->query = $this->zdb->query_string;
 
             $members = [];
             if ($as_members) {
@@ -311,7 +337,7 @@ class Members
                     'groups'    => false
                 ];
                 foreach ($rows as $row) {
-                    $members[] = new Adherent($zdb, $row, $deps);
+                    $members[] = new Adherent($this->zdb, $row, $deps);
                 }
             } else {
                 $members = $rows;
@@ -330,22 +356,21 @@ class Members
      */
     public function removeMembers(int|array $ids): bool
     {
-        global $zdb, $hist, $emitter, $login, $container;
 
         $processed = [];
         $pictures = [];
         $list = (is_array($ids) ? $ids : [$ids]);
 
         try {
-            $zdb->beginTransaction();
+            $this->zdb->beginTransaction();
 
             //Retrieve some information
-            $select = $zdb->select(self::TABLE);
+            $select = $this->zdb->select(self::TABLE);
             $select->columns(
                 [self::PK, 'nom_adh', 'prenom_adh', 'email_adh']
             )->where->in(self::PK, $list);
 
-            $results = $zdb->execute($select);
+            $results = $this->zdb->execute($select);
 
             $infos = null;
             foreach ($results as $member) {
@@ -364,45 +389,48 @@ class Members
 
             //let plugins handle their own dependencies, within the transaction
             foreach ($processed as $p) {
-                $emitter->dispatch(new GaletteEvent('member.before_remove', $p));
+                $this->emitter->dispatch(new GaletteEvent('member.before_remove', $p));
             }
 
-            /** @var ObjectFactory $factory */
-            $factory = $container->get(ObjectFactory::class);
-
             //delete contributions, through entities so their events are dispatched
-            $select = $zdb->select(Contribution::TABLE);
+            $select = $this->zdb->select(Contribution::TABLE);
             $select->where->in(self::PK, $list);
-            foreach ($zdb->execute($select) as $row) {
-                $contribution = $factory->make(Contribution::class, ['args' => $row]);
+            foreach ($this->zdb->execute($select) as $row) {
+                $contribution = $this->factory->make(
+                    Contribution::class,
+                    ['login' => $this->login, 'args' => $row]
+                );
                 if (!$contribution->remove(transaction: false)) {
                     throw new \Exception('Unable to remove contribution #' . $contribution->id);
                 }
             }
 
             //get transactions
-            $select = $zdb->select(Transaction::TABLE);
+            $select = $this->zdb->select(Transaction::TABLE);
             $select->where->in(self::PK, $list);
             $transactions = [];
-            foreach ($zdb->execute($select) as $row) {
-                $transactions[] = $factory->make(Transaction::class, ['args' => $row]);
+            foreach ($this->zdb->execute($select) as $row) {
+                $transactions[] = $this->factory->make(
+                    Transaction::class,
+                    ['login' => $this->login, 'args' => $row]
+                );
             }
 
             if ($transactions !== []) {
                 //contributions left on members transactions belong to other members:
                 //unlink them, so removing transactions does not remove them
-                $update = $zdb->update(Contribution::TABLE);
+                $update = $this->zdb->update(Contribution::TABLE);
                 $update->set([
                     Transaction::PK => new Expression('NULL')
                 ])->where->in(
                     Transaction::PK,
                     array_map(fn(Transaction $transaction): int => $transaction->id, $transactions)
                 );
-                $zdb->execute($update);
+                $this->zdb->execute($update);
 
                 //delete transactions, through entities so their events are dispatched
                 foreach ($transactions as $transaction) {
-                    if (!$transaction->remove($hist, transaction: false)) {
+                    if (!$transaction->remove($this->history, transaction: false)) {
                         throw new \Exception('Unable to remove transaction #' . $transaction->id);
                     }
                 }
@@ -412,37 +440,37 @@ class Members
             Groups::removeMembersFromGroups($list);
 
             //delete reminders
-            $del_qry = $zdb->delete(Reminder::TABLE);
+            $del_qry = $this->zdb->delete(Reminder::TABLE);
             $del_qry->where->in(
                 'reminder_dest',
                 $list
             );
-            $zdb->execute($del_qry);
+            $this->zdb->execute($del_qry);
 
             //delete dynamic fields values; file names are built from them
-            $files = File::getStoredFiles($zdb, 'adh', $list);
-            $del_qry = $zdb->delete(DynamicFieldsHandle::TABLE);
+            $files = File::getStoredFiles($this->zdb, 'adh', $list);
+            $del_qry = $this->zdb->delete(DynamicFieldsHandle::TABLE);
             $del_qry->where(['field_form' => 'adh']);
             $del_qry->where->in('item_id', $list);
-            $zdb->execute($del_qry);
-            $zdb->afterCommit(fn() => File::removeFiles($files));
+            $this->zdb->execute($del_qry);
+            $this->zdb->afterCommit(fn() => File::removeFiles($files));
 
             //delete geographic positions
-            (new Positions($zdb))->remove(Coordinates::TYPE, $list);
+            (new Positions($this->zdb))->remove(Coordinates::TYPE, $list);
 
             //delete members
-            $del_qry = $zdb->delete(self::TABLE);
+            $del_qry = $this->zdb->delete(self::TABLE);
             $del_qry->where->in(
                 self::PK,
                 $list
             );
-            $zdb->execute($del_qry);
+            $this->zdb->execute($del_qry);
 
             //pictures are removed once the outermost transaction is committed: a rollback must not lose them
-            $zdb->afterCommit(function () use ($pictures, $hist): void {
+            $this->zdb->afterCommit(function () use ($pictures): void {
                 foreach ($pictures as $str_adh => $picture) {
                     if ($picture->delete()) {
-                        $hist->add(
+                        $this->history->add(
                             _T("Member Picture deleted"),
                             $str_adh
                         );
@@ -456,24 +484,24 @@ class Members
             });
 
             //commit all changes
-            $zdb->commit();
+            $this->zdb->commit();
 
             foreach ($processed as $p) {
-                $emitter->dispatch(new GaletteEvent('member.remove', $p));
+                $this->emitter->dispatch(new GaletteEvent('member.remove', $p));
             }
 
             //add a history entry
-            $hist->add(
+            $this->history->add(
                 _T("Delete members cards, transactions and dues"),
                 $infos
             );
 
             return true;
         } catch (Throwable $e) {
-            if ($zdb->inTransaction()) {
-                $zdb->rollback();
+            if ($this->zdb->inTransaction()) {
+                $this->zdb->rollback();
             }
-            if ($zdb->isForeignKeyException($e)) {
+            if ($this->zdb->isForeignKeyException($e)) {
                 Analog::log(
                     'Member still have existing dependencies in the '
                     . 'database, maybe a mailing or some content from a '
@@ -524,7 +552,6 @@ class Members
      */
     public function getPublicList(bool $with_photos): array
     {
-        global $zdb;
 
         if ($with_photos && Picture::getStoredIds() === []) {
             $this->count = 0;
@@ -546,7 +573,7 @@ class Members
 
             $this->filters->setLimits($select);
 
-            $results = $zdb->execute($select);
+            $results = $this->zdb->execute($select);
             $deps = [
                 'groups'    => false,
                 'dues'      => false,
@@ -556,7 +583,7 @@ class Members
             $staff = [];
             $members = [];
             foreach ($results as $row) {
-                $member = new Adherent($zdb, $row, $deps);
+                $member = new Adherent($this->zdb, $row, $deps);
                 if ($row->priorite_statut < self::NON_STAFF_MEMBERS) {
                     $staff[] = $member;
                 } else {
@@ -588,7 +615,6 @@ class Members
      */
     public function getPublicStaffList(bool $with_photos): array
     {
-        global $zdb, $preferences;
 
         if ($with_photos && Picture::getStoredIds() === []) {
             $this->count = 0;
@@ -608,7 +634,7 @@ class Members
                 count: true
             );
 
-            $results = $zdb->execute($select);
+            $results = $this->zdb->execute($select);
             $deps = [
                 'groups'    => false,
                 'dues'      => false,
@@ -618,13 +644,13 @@ class Members
             $staff = [];
             $groups = [];
             foreach ($results as $row) {
-                $member = new Adherent($zdb, $row, $deps);
+                $member = new Adherent($this->zdb, $row, $deps);
                 if ($member->isStaff()) {
                     $staff[$member->id] = $member;
                     continue 1;
                 }
 
-                if ($preferences->pref_bool_groupsmanagers_are_staff) {
+                if ($this->preferences->pref_bool_groupsmanagers_are_staff) {
                     $managed_groups = $member->getManagedGroups();
                     foreach ($managed_groups as $managed_group) {
                         if ($with_photos) {
@@ -681,12 +707,6 @@ class Members
         bool $unscoped = false,
         ?string $permission = null
     ): array|false {
-        /**
-         * @var Db $zdb
-         * @var ?Login $login
-         */
-        global $zdb, $login;
-
         if (!is_array($ids) || count($ids) < 1) {
             Analog::log('No member selected for labels.', Analog::INFO);
             return false;
@@ -702,12 +722,12 @@ class Members
         }
 
         $scope = null;
-        if ($unscoped === false && !($login instanceof Login && $login->isCron())) {
-            if (!$login instanceof Login || !$login->isLogged()) {
+        if ($unscoped === false && !$this->login->isCron()) {
+            if (!$this->login->isLogged()) {
                 Analog::log('Trying to list members without being logged in.', Analog::WARNING);
                 return false;
             }
-            $scope = $this->getGroupScope($this->getScopePermissions($permission), $login);
+            $scope = $this->getGroupScope($this->getScopePermissions($permission), $this->login);
         }
         $scoped = $scope !== null;
 
@@ -724,7 +744,7 @@ class Members
             );
             $select->where->in('a.' . self::PK, $ids);
             if ($scoped) {
-                $select->where($this->getAccessibleMembersPredicate($login, $scope));
+                $select->where($this->getAccessibleMembersPredicate($this->login, $scope));
             }
             if (is_array($orderby) && count($orderby) > 0) {
                 foreach ($orderby as $o) {
@@ -732,7 +752,7 @@ class Members
                 }
             }
 
-            $results = $zdb->execute($select);
+            $results = $this->zdb->execute($select);
 
             $members = [];
             $deps = [
@@ -742,15 +762,15 @@ class Members
                 'parent'    => $parent
             ];
             foreach ($results as $o) {
-                $members[] = $as_members === true ? new Adherent($zdb, $o, $deps) : $o;
+                $members[] = $as_members === true ? new Adherent($this->zdb, $o, $deps) : $o;
             }
 
             if ($scoped && count($members) < count($ids)) {
                 Analog::log(
                     sprintf(
                         'User #%1$d (%2$s) requested %3$d member(s), only %4$d are accessible or exist.',
-                        $login->id,
-                        $login->login,
+                        $this->login->id,
+                        $this->login->login,
                         count($ids),
                         count($members)
                     ),
@@ -786,8 +806,6 @@ class Members
      */
     private function getAccessibleMembersPredicate(Login $login, array $groups): PredicateSet
     {
-        /** @var Db $zdb */
-        global $zdb;
 
         $predicates = [
             new Operator('a.' . self::PK, '=', $login->id),
@@ -795,7 +813,7 @@ class Members
         ];
 
         if (count($groups) > 0) {
-            $managed = $zdb->select(Group::GROUPSUSERS_TABLE, 'gr');
+            $managed = $this->zdb->select(Group::GROUPSUSERS_TABLE, 'gr');
             $managed->columns([Adherent::PK]);
             $managed->where->in('gr.' . Group::PK, $groups);
             $predicates[] = new In('a.' . self::PK, $managed);
@@ -811,22 +829,21 @@ class Members
      */
     public function setListData(array $members): void
     {
-        global $zdb;
 
         if (count($members) === 0) {
             return;
         }
         $ids = array_map(fn(Adherent $member): int => (int)$member->id, $members);
 
-        $select = $zdb->select(Group::GROUPSMANAGERS_TABLE);
+        $select = $this->zdb->select(Group::GROUPSMANAGERS_TABLE);
         $select->columns([Adherent::PK])->where([Adherent::PK => $ids]);
         $managers = [];
-        foreach ($zdb->execute($select) as $row) {
+        foreach ($this->zdb->execute($select) as $row) {
             $managers[(int)$row->{Adherent::PK}] = true;
         }
 
         try {
-            $sponsors = array_flip(Adherent::getSponsors($zdb, $ids));
+            $sponsors = array_flip(Adherent::getSponsors($this->zdb, $ids));
         } catch (\RuntimeException) {
             // no log: sponsoring period cannot be computed; isSponsor() reports it when asked
             $sponsors = null;
@@ -853,12 +870,6 @@ class Members
      */
     private function buildSelect(int $mode, ?array $fields, bool $photos, bool $count = false): Select
     {
-        /**
-         * @var Db $zdb
-         * @var Login $login
-         * @var Preferences $preferences
-         */
-        global $zdb, $login, $preferences;
 
         try {
             if ($fields != null && !in_array('id_adh', $fields)) {
@@ -870,7 +881,7 @@ class Members
                 $fieldsList = $fields;
             }
 
-            $select = $zdb->select(self::TABLE, 'a');
+            $select = $this->zdb->select(self::TABLE, 'a');
 
             $select->columns($fieldsList);
 
@@ -922,7 +933,7 @@ class Members
                     if ($this->groups_scope !== null) {
                         //same members as on their cards: themselves, their children, and members of the groups
                         $select->where(
-                            $this->getAccessibleMembersPredicate($this->scope_login ?? $login, $this->groups_scope)
+                            $this->getAccessibleMembersPredicate($this->scope_login ?? $this->login, $this->groups_scope)
                         );
                     } else {
                         $select->join(
@@ -933,7 +944,7 @@ class Members
                             ['m' => PREFIX_DB . Group::GROUPSMANAGERS_TABLE],
                             'gr.' . Group::PK . '=m.' . Group::PK,
                             []
-                        )->where(['m.' . Adherent::PK => $login->id]);
+                        )->where(['m.' . Adherent::PK => $this->login->id]);
                     }
                     break;
             }
@@ -984,7 +995,7 @@ class Members
             // simple dynamic fields
             if ($hasDf === true) {
                 foreach ($dfs as $df) {
-                    $subselect = $zdb->select(DynamicFieldsHandle::TABLE, 'df');
+                    $subselect = $this->zdb->select(DynamicFieldsHandle::TABLE, 'df');
                     $subselect->columns(
                         [
                             'item_id'   => 'item_id',
@@ -1005,7 +1016,7 @@ class Members
             //order by a dynamic field: its value has to be selected, DISTINCT requires it on PostgreSQL
             $this->order_dynamic = $this->getOrderDynamicField();
             if ($this->order_dynamic !== null) {
-                $subselect = $zdb->select(DynamicFieldsHandle::TABLE, 'dfs');
+                $subselect = $this->zdb->select(DynamicFieldsHandle::TABLE, 'dfs');
                 $subselect->columns(
                     [
                         'item_id'   => 'item_id',
@@ -1071,7 +1082,7 @@ class Members
             } elseif ($mode === self::SHOW_STAFF_PUBLIC_LIST) {
                 $select->where->equalTo('a.bool_display_info', right: true);
 
-                if ($preferences->pref_bool_groupsmanagers_are_staff) {
+                if ($this->preferences->pref_bool_groupsmanagers_are_staff) {
                     $select->join(
                         name: ['gr' => PREFIX_DB . Group::GROUPSMANAGERS_TABLE],
                         on: 'a.' . Adherent::PK . '=gr.' . Adherent::PK,
@@ -1121,7 +1132,6 @@ class Members
      */
     private function proceedCount(Select $select): void
     {
-        global $zdb;
 
         try {
             $countSelect = clone $select;
@@ -1152,7 +1162,7 @@ class Members
                 }
             }
 
-            $results = $zdb->execute($countSelect);
+            $results = $this->zdb->execute($countSelect);
 
             $this->count = (int)$results->current()->count;
             $this->filters->setCounter($this->count);
@@ -1265,11 +1275,6 @@ class Members
      */
     private function buildWhereClause(Select $select): void
     {
-        /**
-         * @var Db $zdb
-         * @var Login $login
-         */
-        global $zdb, $login;
 
         try {
             if ($this->filters->email_filter == self::FILTER_W_EMAIL) {
@@ -1283,7 +1288,7 @@ class Members
                 $token = '%' . mb_strtolower($this->filters->filter_str) . '%';
                 switch ($this->filters->field_filter) {
                     case self::FILTER_NAME:
-                        if ($zdb->isPostgres()) {
+                        if ($this->zdb->isPostgres()) {
                             $sep = " || ' ' || ";
                             $pre = '';
                             $post = '';
@@ -1349,7 +1354,7 @@ class Members
                     case self::FILTER_INFOS:
                         $more = '';
                         $params = [$token];
-                        if ($login->isAdmin() || $login->isStaff()) {
+                        if ($this->login->isAdmin() || $this->login->isStaff()) {
                             $more = ' OR LOWER(a.info_adh) LIKE ?';
                             $params[] = $token;
                         }
@@ -1428,7 +1433,7 @@ class Members
             }
 
             if ($this->filters->group_filter === self::GROUP_NONE) {
-                $grouped = $zdb->select(Group::GROUPSUSERS_TABLE, 'gn');
+                $grouped = $this->zdb->select(Group::GROUPSUSERS_TABLE, 'gn');
                 $grouped->columns([Adherent::PK]);
                 $select->where(new NotIn('a.' . self::PK, $grouped));
             } elseif ($this->filters->group_filter) {
@@ -1471,15 +1476,13 @@ class Members
      */
     private function getOrderDynamicField(): ?DynamicField
     {
-        /** @var Db $zdb */
-        global $zdb;
 
         $field_id = ListsConfig::getDynamicId((string)$this->filters->orderby);
         if ($field_id === null) {
             return null;
         }
 
-        $field = DynamicField::loadFieldType($zdb, $field_id);
+        $field = DynamicField::loadFieldType($this->zdb, $field_id);
         if (!$this->canSearchDynamicField($field, 'adh') || !ListsConfig::isSortable($field)) {
             Analog::log(
                 'Cannot order members by dynamic field #' . $field_id,
@@ -1499,13 +1502,9 @@ class Members
      */
     private function canSearchDynamicField(DynamicField|false $field, string $form): bool
     {
-        /** @var ?Login $login */
-        global $login;
-
         return $field !== false
             && $field->getForm() === $form
-            && $login instanceof Login
-            && $field->isAccessible($login->getAccessLevel());
+            && $field->isAccessible($this->login->getAccessLevel());
     }
 
     /**
@@ -1515,7 +1514,6 @@ class Members
      */
     private function buildAdvancedWhereClause(Select $select): void
     {
-        global $zdb;
 
         if (!$this->filters instanceof AdvancedMembersList) {
             return;
@@ -1536,14 +1534,14 @@ class Members
                 $wheregroups[] = $gs['group'];
             }
 
-            $gselect = $zdb->select(Group::GROUPSUSERS_TABLE, 'gu');
+            $gselect = $this->zdb->select(Group::GROUPSUSERS_TABLE, 'gu');
             $gselect->columns(
                 ['id_adh']
             )->join(
-                ['g' => PREFIX_DB . Group::TABLE],
-                'gu.id_group=g.' . Group::PK,
-                [],
-                $select::JOIN_LEFT
+                name: ['g' => PREFIX_DB . Group::TABLE],
+                on: 'gu.id_group=g.' . Group::PK,
+                columns: [],
+                type: $select::JOIN_LEFT
             )->where(
                 [
                     'g.id_group'        => ':group',
@@ -1553,7 +1551,7 @@ class Members
             );
             $gselect->group(['gu.id_adh']);
 
-            $stmt = $zdb->sql->prepareStatementForSqlObject($gselect);
+            $stmt = $this->zdb->sql->prepareStatementForSqlObject($gselect);
 
             $mids = [];
             $ids = [];
@@ -1685,7 +1683,7 @@ class Members
             foreach ($this->filters->contrib_dynamic as $k => $cd) {
                 $qop = ' LIKE ';
 
-                $dyn_field = DynamicField::loadFieldType($zdb, (int)$k);
+                $dyn_field = DynamicField::loadFieldType($this->zdb, (int)$k);
                 if (!$this->canSearchDynamicField($dyn_field, 'contrib')) {
                     Analog::log(
                         'Advanced search on unknown or forbidden contribution dynamic field `'
@@ -1795,7 +1793,7 @@ class Members
                 if (str_starts_with((string)$fs['field'], 'dyn_')) {
                     // simple dynamic field spotted!
                     $index = (int)str_replace('dyn_', '', (string)$fs['field']);
-                    $dyn_field = DynamicField::loadFieldType($zdb, $index);
+                    $dyn_field = DynamicField::loadFieldType($this->zdb, $index);
                     if (
                         $this->canSearchDynamicField($dyn_field, 'adh')
                         && !$dyn_field instanceof Separator
@@ -1810,7 +1808,7 @@ class Members
                     if ($qop === '') {
                         //members without any social network have no type at all,
                         //look for members that do have one of the requested type instead
-                        $socials = $zdb->select(Social::TABLE, 'se');
+                        $socials = $this->zdb->select(Social::TABLE, 'se');
                         $socials->columns([Adherent::PK]);
                         $socials->where(['se.type' => $social_type]);
                         $socials->where(new Operator('se.url', Operator::OP_NE, ''));
@@ -1848,7 +1846,7 @@ class Members
 
                 if ($qop === '') {
                     //NULL or empty string, whatever the column type
-                    $field = $zdb->isPostgres() ? 'CAST(' . $column . ' AS TEXT)' : $column;
+                    $field = $this->zdb->isPostgres() ? 'CAST(' . $column . ' AS TEXT)' : $column;
                     $predicate = new Expression(
                         'COALESCE(' . $field . ', \'\') '
                         . ($fs['qry_op'] === AdvancedMembersList::OP_IS_EMPTY ? '=' : '!=')
@@ -1858,7 +1856,7 @@ class Members
                     if ($fs['search'] != 0) {
                         $predicate = new Expression(
                             $column . ' ' . $qop . ' ?',
-                            [$zdb->isPostgres() ? ($fs['search'] == 1 ? 'true' : 'false') : $fs['search']]
+                            [$this->zdb->isPostgres() ? ($fs['search'] == 1 ? 'true' : 'false') : $fs['search']]
                         );
                     } else {
                         $predicate = new IsNull($column);
@@ -1882,7 +1880,7 @@ class Members
                 ) {
                     $predicate = new Expression($column . ' ' . $qop . ' ?', [$fs['search']]);
                 } else {
-                    $field = $zdb->isPostgres() ? 'CAST(' . $column . ' AS TEXT)' : $column;
+                    $field = $this->zdb->isPostgres() ? 'CAST(' . $column . ' AS TEXT)' : $column;
                     $predicate = new Expression(
                         'LOWER(' . $field . ') ' . $qop . ' ?',
                         [$fs['search']]
@@ -1911,13 +1909,8 @@ class Members
      */
     private function getAllowedSearchFields(): array
     {
-        global $container;
-
-        /** @var array<string, array<string, mixed>> $fields */
-        $fields = $container->get('members_fields');
-
         $allowed = [];
-        foreach ($fields as $name => $field) {
+        foreach ($this->members_fields as $name => $field) {
             if (!FieldsConfig::isColumn($field)) {
                 //not a database column
                 continue;
@@ -1940,11 +1933,10 @@ class Members
      */
     public function emptyLogins(): bool
     {
-        global $zdb;
 
         try {
-            $zdb->beginTransaction();
-            $select = $zdb->select(Adherent::TABLE);
+            $this->zdb->beginTransaction();
+            $select = $this->zdb->select(Adherent::TABLE);
             $select->columns(
                 ['id_adh', 'login_adh', 'mdp_adh']
             )->where(
@@ -1967,11 +1959,11 @@ class Members
                 )
             );
 
-            $results = $zdb->execute($select);
+            $results = $this->zdb->execute($select);
 
             $processed = 0;
             if ($results->count() > 0) {
-                $update = $zdb->update(Adherent::TABLE);
+                $update = $this->zdb->update(Adherent::TABLE);
                 $update->set(
                     [
                         'login_adh' => ':login',
@@ -1979,9 +1971,9 @@ class Members
                     ]
                 )->where->equalTo(Adherent::PK, ':id');
 
-                $stmt = $zdb->sql->prepareStatementForSqlObject($update);
+                $stmt = $this->zdb->sql->prepareStatementForSqlObject($update);
 
-                $p = new \Galette\Core\Password($zdb);
+                $p = new \Galette\Core\Password($this->zdb);
 
                 foreach ($results as $m) {
                     $dirty = false;
@@ -2015,11 +2007,11 @@ class Members
                     }
                 }
             }
-            $zdb->commit();
+            $this->zdb->commit();
             $this->count = $processed;
             return true;
         } catch (Throwable $e) {
-            $zdb->rollback();
+            $this->zdb->rollback();
             Logs::exception(
                 $e,
                 'An error occurred trying to retrieve members with '
@@ -2037,12 +2029,11 @@ class Members
      */
     public function getRemindersCount(): array
     {
-        global $zdb;
 
         $reminders = [];
 
         // Count close to be expired reminders
-        $select = $zdb->select(Adherent::TABLE, 'a');
+        $select = $this->zdb->select(Adherent::TABLE, 'a');
         $select->columns(
             [
                 'cnt' => new Expression('count(a.' . Adherent::PK . ')')
@@ -2050,10 +2041,10 @@ class Members
         );
 
         $select->join(
-            ['parent' => PREFIX_DB . self::TABLE],
-            'a.parent_id=parent.' . self::PK,
-            [],
-            $select::JOIN_LEFT
+            name: ['parent' => PREFIX_DB . self::TABLE],
+            on: 'a.parent_id=parent.' . self::PK,
+            columns: [],
+            type: $select::JOIN_LEFT
         );
 
         $select
@@ -2077,16 +2068,16 @@ class Members
             '(a.email_adh = \'\' OR a.email_adh IS NULL) AND (parent.email_adh = \'\' OR parent.email_adh IS NULL)'
         );
 
-        $results = $zdb->execute($select);
+        $results = $this->zdb->execute($select);
         $res = $results->current();
         $reminders['impending'] = $res->cnt;
 
-        $results_wo_mail = $zdb->execute($select_wo_mail);
+        $results_wo_mail = $this->zdb->execute($select_wo_mail);
         $res_wo_mail = $results_wo_mail->current();
         $reminders['nomail']['impending'] = $res_wo_mail->cnt;
 
         // Count late reminders
-        $select = $zdb->select(Adherent::TABLE, 'a');
+        $select = $this->zdb->select(Adherent::TABLE, 'a');
         $select->columns(
             [
                 'cnt' => new Expression('count(a.' . Adherent::PK . ')')
@@ -2094,10 +2085,10 @@ class Members
         );
 
         $select->join(
-            ['parent' => PREFIX_DB . self::TABLE],
-            'a.parent_id=parent.' . self::PK,
-            [],
-            $select::JOIN_LEFT
+            name: ['parent' => PREFIX_DB . self::TABLE],
+            on: 'a.parent_id=parent.' . self::PK,
+            columns: [],
+            type: $select::JOIN_LEFT
         );
 
         $select
@@ -2116,11 +2107,11 @@ class Members
             '(a.email_adh = \'\' OR a.email_adh IS NULL) AND (parent.email_adh = \'\' OR parent.email_adh IS NULL)'
         );
 
-        $results = $zdb->execute($select);
+        $results = $this->zdb->execute($select);
         $res = $results->current();
         $reminders['late'] = $res->cnt;
 
-        $results_wo_mail = $zdb->execute($select_wo_mail);
+        $results_wo_mail = $this->zdb->execute($select_wo_mail);
         $res_wo_mail = $results_wo_mail->current();
         $reminders['nomail']['late'] = $res_wo_mail->cnt;
 
@@ -2179,13 +2170,11 @@ class Members
     /**
      * Get members list to instantiate dropdowns
      *
-     * @param Db    $zdb     Database instance
-     * @param Login $login   Login instance
-     * @param ?int  $current Current member
+     * @param ?int $current Current member
      *
      * @return array<int, string>
      */
-    public function getDropdownMembers(Db $zdb, Login $login, ?int $current = null): array
+    public function getDropdownMembers(?int $current = null): array
     {
         $members = [];
         $required_fields = [
@@ -2196,12 +2185,11 @@ class Members
         ];
 
         $list_members = [];
-        if ($this->getGroupScope('member:read', $login) !== []) {
+        if ($this->getGroupScope('member:read', $this->login) !== []) {
             $list_members = $this->getVisibleMembersList(
                 as_members: false,
                 fields: $required_fields,
-                count: false,
-                login: $login
+                count: false
             );
         }
 
@@ -2222,7 +2210,7 @@ class Members
         //check if current attached member is part of the list
         if ($current !== null && !isset($members[$current])) {
             $members
-                = [$current => Adherent::getSName(zdb: $zdb, id: $current, wid: true, wnick: true)]
+                = [$current => Adherent::getSName(zdb: $this->zdb, id: $current, wid: true, wnick: true)]
                 + $members
             ;
         }

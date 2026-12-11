@@ -340,6 +340,7 @@ class SeedFixtures extends GaletteTestCase
                 zdb: $this->zdb,
                 id: (int)$list[0]->mailing_id,
                 mailing: $mailing,
+                members: $this->container->make(\Galette\Repository\Members::class),
                 new: false
             )
         );

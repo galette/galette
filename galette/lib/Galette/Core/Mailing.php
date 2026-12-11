@@ -162,15 +162,14 @@ class Mailing extends GaletteMail
     /**
      * Loads a mailing from history
      *
-     * @param ArrayObject<string, mixed> $rs  Mailing entry
-     * @param bool                       $new True if we create a 'new' mailing,
-     *                                        false otherwise (from preview for
-     *                                        example)
+     * @param ArrayObject<string, mixed> $rs      Mailing entry
+     * @param Members                    $members Members repository, to load recipients
+     * @param bool                       $new     True if we create a 'new' mailing,
+     *                                            false otherwise (from preview for
+     *                                            example)
      */
-    public function loadFromHistory(ArrayObject $rs, bool $new = true): bool
+    public function loadFromHistory(ArrayObject $rs, Members $members, bool $new = true): bool
     {
-        global $zdb;
-
         try {
             if (Galette::isSerialized($rs->mailing_recipients)) {
                 $orig_recipients = unserialize($rs->mailing_recipients);
@@ -184,7 +183,6 @@ class Mailing extends GaletteMail
 
         $_recipients = [];
         if (count($orig_recipients) > 0) {
-            $members = new Members();
             $_recipients = $members->getArrayList(
                 ids: array_keys($orig_recipients),
                 parent: true

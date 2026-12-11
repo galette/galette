@@ -53,7 +53,7 @@ class MailingQueue extends GaletteTestCase
         $filters = new \Galette\Filters\MembersList();
         $filters->selected = [$adh1->id, $adh2->id];
 
-        $m = new \Galette\Repository\Members();
+        $m = $this->container->make(\Galette\Repository\Members::class);
         $members = $m->getArrayList($filters->selected);
         $mailing = new \Galette\Core\Mailing($this->preferences, $members);
         $mailing->subject = 'Queue test';

@@ -91,7 +91,7 @@ class CsvIn extends GaletteTestCase
 
         $this->logSuperAdmin();
 
-        $members = new \Galette\Repository\Members();
+        $members = $this->container->make(\Galette\Repository\Members::class);
         $list = $members->getList();
         $this->assertSame(
             $count_before,
@@ -162,7 +162,7 @@ class CsvIn extends GaletteTestCase
         $this->assertSame($flash_messages, $this->flash_data['slimFlash']);
         $this->flash->clearMessages();
 
-        $members = new \Galette\Repository\Members();
+        $members = $this->container->make(\Galette\Repository\Members::class);
         $list = $members->getList();
         $this->assertSame($count_after, $list->count());
 
@@ -949,7 +949,7 @@ class CsvIn extends GaletteTestCase
 
         //both occurrences made it, and nothing else did
         $this->logSuperAdmin();
-        $members = new \Galette\Repository\Members();
+        $members = $this->container->make(\Galette\Repository\Members::class);
         foreach ($members->getList() as $member) {
             $adh = new Adherent($this->zdb, (int)$member->id_adh, ['dynamics' => true]);
             $this->assertCount(2, $adh->getDynamicFields()->getValues($fid));
