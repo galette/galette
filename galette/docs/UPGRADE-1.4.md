@@ -152,10 +152,12 @@ if ($kept !== null) {
 }
 ```
 
-The session no longer holds `transaction`, `contribution` and
-`scheduled_payment` entries. `Galette\Entity\Transaction::check()` and
-`Galette\Entity\Contribution::check()` get a `$quiet` parameter, which logs
-errors of values checked again as information.
+The session no longer holds `transaction`, `contribution`,
+`scheduled_payment` and `member` entries; a member to duplicate is kept by its
+identifier only. `Galette\Entity\Transaction::check()`,
+`Galette\Entity\Contribution::check()` and `Galette\Entity\Adherent::check()`
+get a `$quiet` parameter, which logs errors of values checked again as
+information.
 
 ## Dynamic fields
 
