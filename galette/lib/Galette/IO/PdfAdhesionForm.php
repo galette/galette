@@ -11,6 +11,9 @@ declare(strict_types=1);
 namespace Galette\IO;
 
 use Galette\Core\Db;
+use Galette\Core\ObjectFactory;
+use Galette\Core\Logo;
+use Galette\Core\I18n;
 use Galette\Core\Preferences;
 use Galette\Entity\Adherent;
 use Galette\Entity\PdfModel;
@@ -34,17 +37,23 @@ class PdfAdhesionForm extends Pdf
     /**
      * Main constructor
      *
-     * @param Adherent    $adh   Adherent
-     * @param Db          $zdb   Database instance
-     * @param Preferences $prefs Preferences instance
+     * @param Adherent      $adh     Adherent
+     * @param Db            $zdb     Database instance
+     * @param Preferences   $prefs   Preferences instance
+     * @param I18n          $i18n    I18n instance
+     * @param Logo          $logo    Logo
+     * @param ObjectFactory $factory Objects factory
      */
     public function __construct(
         protected Adherent $adh,
         protected Db $zdb,
-        protected Preferences $prefs
+        protected Preferences $prefs,
+        I18n $i18n,
+        Logo $logo,
+        protected ObjectFactory $factory
     ) {
         $model = $this->getModel();
-        parent::__construct($prefs, $model);
+        parent::__construct(preferences: $prefs, i18n: $i18n, logo: $logo, model: $model);
 
         $this->filename = $adh->id
             ? __("adherent_form") . '.' . $adh->id . '.pdf' : __("adherent_form") . '.pdf';
@@ -60,7 +69,7 @@ class PdfAdhesionForm extends Pdf
      */
     protected function getModel(): ?PdfModel
     {
-        $model = new PdfAdhesionFormModel($this->zdb, $this->prefs);
+        $model = $this->factory->make(PdfAdhesionFormModel::class);
         $model->setMember($this->adh);
 
         return $model;

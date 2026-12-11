@@ -46,8 +46,6 @@ abstract class Pdf extends Tcpdf
     public const string FONT = 'dejavusans';
     public const int FONT_SIZE = 10;
     public const string FORMAT = 'A4';
-
-    protected I18n $i18n;
     private bool $paginated = false;
     protected string $filename;
     private bool $has_footer = true;
@@ -73,15 +71,16 @@ abstract class Pdf extends Tcpdf
      * Main constructor, set creator and author
      *
      * @param Preferences $preferences Preferences
+     * @param I18n        $i18n        I18n instance
+     * @param Logo        $logo        Logo
      * @param ?PdfModel   $model       Related model
      */
     public function __construct(
         protected Preferences $preferences,
+        protected I18n $i18n,
+        protected readonly Logo $logo,
         private readonly ?PdfModel $model = null
     ) {
-        global $i18n;
-
-        $this->i18n = $i18n;
         parent::__construct(
             unit: 'mm',
             isunicode: true,
@@ -891,10 +890,8 @@ abstract class Pdf extends Tcpdf
      */
     protected function standardPageHeader(?string $title = null): void
     {
-        global $container;
-
         //default header; the shared print logo is not used, getPath() changes it
-        $print_logo = new PrintLogo($container->get(Logo::class));
+        $print_logo = new PrintLogo($this->logo);
         $logofile = $print_logo->getPath();
 
         // Set logo size to max width 30 mm or max height 25 mm
