@@ -46,7 +46,7 @@ class MailingHistory extends GaletteTestCase
         $adh2 = $this->getMemberTwo();
         $filters->selected = [$adh1->id, $adh2->id];
 
-        $m = new \Galette\Repository\Members();
+        $m = $this->container->make(\Galette\Repository\Members::class);
         $members = $m->getArrayList($filters->selected);
         $mailing = new \Galette\Core\Mailing($this->preferences, $members);
 
@@ -84,7 +84,7 @@ class MailingHistory extends GaletteTestCase
             filters: null,
             mailing: $mailing
         );
-        $this->assertTrue($mh::loadFrom(zdb: $this->zdb, id: $first_not_sent_id, mailing: $mailing, new: false));
+        $this->assertTrue($mh::loadFrom(zdb: $this->zdb, id: $first_not_sent_id, mailing: $mailing, members: $this->container->make(\Galette\Repository\Members::class), new: false));
 
         $this->assertSame('Test mailing', $mailing->subject);
         $this->assertCount(2, $entry->mailing_recipients);
@@ -114,7 +114,7 @@ class MailingHistory extends GaletteTestCase
             filters: null,
             mailing: $mailing
         );
-        $this->assertTrue($mh::loadFrom(zdb: $this->zdb, id: $second_not_sent_id, mailing: $mailing, new: false));
+        $this->assertTrue($mh::loadFrom(zdb: $this->zdb, id: $second_not_sent_id, mailing: $mailing, members: $this->container->make(\Galette\Repository\Members::class), new: false));
 
         //store "sent" mailing
         $this->assertTrue($mh->storeMailing(sent: true));
@@ -185,7 +185,7 @@ class MailingHistory extends GaletteTestCase
 
         $filters = new \Galette\Filters\MembersList();
         $filters->selected = [$this->getMemberOne()->id, $this->getMemberTwo()->id];
-        $members = (new \Galette\Repository\Members())->getArrayList($filters->selected);
+        $members = ($this->container->make(\Galette\Repository\Members::class))->getArrayList($filters->selected);
 
         $mailing = new \Galette\Core\Mailing($this->preferences, $members);
         $mailing->subject = 'Queued mailing';
@@ -242,7 +242,7 @@ class MailingHistory extends GaletteTestCase
 
         $filters = new \Galette\Filters\MembersList();
         $filters->selected = [$this->getMemberOne()->id, $this->getMemberTwo()->id];
-        $members = (new \Galette\Repository\Members())->getArrayList($filters->selected);
+        $members = ($this->container->make(\Galette\Repository\Members::class))->getArrayList($filters->selected);
 
         $ids = [];
         foreach (['Sent one' => true, 'Draft one' => false, 'Queued one' => false] as $subject => $sent) {
@@ -322,7 +322,7 @@ class MailingHistory extends GaletteTestCase
 
         $filters = new \Galette\Filters\MembersList();
         $filters->selected = [$this->getMemberOne()->id];
-        $members = (new \Galette\Repository\Members())->getArrayList($filters->selected);
+        $members = ($this->container->make(\Galette\Repository\Members::class))->getArrayList($filters->selected);
 
         $mailing = new \Galette\Core\Mailing($this->preferences, $members);
         $mailing->subject = 'Sender mailing';
@@ -356,7 +356,7 @@ class MailingHistory extends GaletteTestCase
         $this->zdb->execute($update);
 
         $mailing = new \Galette\Core\Mailing($this->preferences);
-        $this->assertTrue(\Galette\Core\MailingHistory::loadFrom(zdb: $this->zdb, id: $mailing_id, mailing: $mailing, new: false));
+        $this->assertTrue(\Galette\Core\MailingHistory::loadFrom(zdb: $this->zdb, id: $mailing_id, mailing: $mailing, members: $this->container->make(\Galette\Repository\Members::class), new: false));
         $this->assertSame('Former sender <former@galette.eu>', $mailing->getSender(stored: true));
         $this->assertSame($prefs_sender, $mailing->getSender());
         $this->assertSame($this->preferences->pref_email, $mailing->getSenderAddress());
@@ -373,7 +373,7 @@ class MailingHistory extends GaletteTestCase
         $this->zdb->execute($update);
 
         $mailing = new \Galette\Core\Mailing($this->preferences);
-        $this->assertTrue(\Galette\Core\MailingHistory::loadFrom(zdb: $this->zdb, id: $mailing_id, mailing: $mailing, new: false));
+        $this->assertTrue(\Galette\Core\MailingHistory::loadFrom(zdb: $this->zdb, id: $mailing_id, mailing: $mailing, members: $this->container->make(\Galette\Repository\Members::class), new: false));
         $this->assertSame($prefs_sender, $mailing->getSender(stored: true));
     }
 }

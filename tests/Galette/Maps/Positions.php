@@ -96,7 +96,7 @@ class Positions extends GaletteTestCase
         $positions->set(type: self::OTHER, id: $member->id, latitude: 45.764043, longitude: 4.835659);
 
         $this->logSuperAdmin();
-        $this->assertTrue((new \Galette\Repository\Members())->removeMembers($member->id));
+        $this->assertTrue(($this->container->make(\Galette\Repository\Members::class))->removeMembers($member->id));
         $this->login->logOut();
 
         $this->assertNull($positions->get(Coordinates::TYPE, $member->id));

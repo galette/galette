@@ -188,12 +188,8 @@ class TransactionsController extends ContributionsController
         $params['contribution'] = $this->factory->make(Contribution::class);
 
         // members
-        $m = new Members();
-        $members = $m->getDropdownMembers(
-            $this->zdb,
-            $this->login,
-            $trans->member
-        );
+        $m = $this->factory->make(Members::class);
+        $members = $m->getDropdownMembers($trans->member);
 
         $params['members'] = [
             'filters'   => $m->getFilters(),

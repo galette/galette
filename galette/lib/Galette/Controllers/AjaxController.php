@@ -382,8 +382,8 @@ class AjaxController extends AbstractController
             }
         }
 
-        $m = new Members($filters);
-        $list_members = $m->getDropdownMembers($this->zdb, $this->login);
+        $m = $this->factory->make(Members::class, ['filters' => $filters]);
+        $list_members = $m->getDropdownMembers();
 
         $members = [];
         if (count($list_members) > 0) {

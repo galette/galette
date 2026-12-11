@@ -137,12 +137,8 @@ class ContributionsController extends CrudController
         }
 
         // members
-        $m = new Members();
-        $members = $m->getDropdownMembers(
-            $this->zdb,
-            $this->login,
-            $contrib->member > 0 ? $contrib->member : null
-        );
+        $m = $this->factory->make(Members::class);
+        $members = $m->getDropdownMembers($contrib->member > 0 ? $contrib->member : null);
 
         $params['members'] = [
             'filters'   => $m->getFilters(),

@@ -18,6 +18,7 @@ use Analog\Analog;
 use Galette\Access\AccessControl;
 use Galette\Entity\Adherent;
 use Galette\Filters\MailingsList;
+use Galette\Repository\Members;
 use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Predicate\Expression as PredicateExpression;
 
@@ -335,11 +336,12 @@ class MailingHistory extends History
      * @param Db      $zdb     Database instance
      * @param int     $id      Model identifier
      * @param Mailing $mailing Mailing object
+     * @param Members $members Members repository, to load recipients
      * @param bool    $new     True if we create a 'new' mailing,
      *                         false otherwise (from preview for
      *                         example)
      */
-    public static function loadFrom(Db $zdb, int $id, Mailing $mailing, bool $new = true): bool
+    public static function loadFrom(Db $zdb, int $id, Mailing $mailing, Members $members, bool $new = true): bool
     {
         try {
             $select = $zdb->select(self::TABLE);
@@ -349,7 +351,7 @@ class MailingHistory extends History
             /** @var ArrayObject<string, mixed> $result */
             $result = $results->current();
 
-            return $mailing->loadFromHistory($result, $new);
+            return $mailing->loadFromHistory(rs: $result, members: $members, new: $new);
         } catch (Throwable $e) {
             Logs::exception($e, 'Unable to load mailing model #' . $id, Analog::WARNING);
             throw $e;

@@ -12,6 +12,8 @@ namespace Galette\Repository;
 
 use DateInterval;
 use Galette\Core\Db;
+use Galette\Core\ObjectFactory;
+use Galette\Core\Preferences;
 use Galette\Entity\Reminder;
 use Galette\Filters\MembersList;
 use Laminas\Db\Adapter\Driver\StatementInterface;
@@ -29,8 +31,6 @@ class Reminders
     public const string TABLE = 'reminders';
     public const string PK = 'reminder_id';
 
-    private Db $zdb;
-
     /** @var array<int> */
     private array $selected;
     /** @var array<int, array<string,mixed>> */
@@ -40,10 +40,17 @@ class Reminders
     /**
      * Main constructor
      *
-     * @param ?array<int> $selected Selected types for sending
+     * @param Db            $zdb         Database
+     * @param Preferences   $preferences Preferences
+     * @param ObjectFactory $factory     Objects factory
+     * @param ?array<int>   $selected    Selected types for sending
      */
-    public function __construct(?array $selected = null)
-    {
+    public function __construct(
+        private readonly Db $zdb,
+        private readonly Preferences $preferences,
+        private readonly ObjectFactory $factory,
+        ?array $selected = null
+    ) {
         if (isset($selected)) {
             $this->selected = array_map(intval(...), $selected);
         } else {
@@ -64,7 +71,7 @@ class Reminders
         $filters->membership_filter = Members::MEMBERSHIP_LATE;
         $filters->email_filter = ($nomail === false ? Members::FILTER_W_EMAIL : Members::FILTER_WO_EMAIL);
 
-        $members = new Members($filters);
+        $members = $this->factory->make(Members::class, ['filters' => $filters]);
         $members_list = $members->getList(as_members: true);
 
         if (!count($members_list)) {
@@ -121,7 +128,7 @@ class Reminders
         $filters->membership_filter = Members::MEMBERSHIP_NEARLY;
         $filters->email_filter = ($nomail === false ? Members::FILTER_W_EMAIL : Members::FILTER_WO_EMAIL);
 
-        $members = new Members($filters);
+        $members = $this->factory->make(Members::class, ['filters' => $filters]);
         $members_list = $members->getList(as_members: true);
 
         if (!count($members_list)) {
@@ -174,18 +181,16 @@ class Reminders
      */
     private function getLimitDate(): DateTime
     {
-        global $preferences;
-
         $limit_now = new DateTime();
         $limit_now->setTime(23, 59, 59);
-        $period_start = $preferences->getMembershipPeriodStart($limit_now);
+        $period_start = $this->preferences->getMembershipPeriodStart($limit_now);
         if ($period_start !== null) {
             //case beginning of membership
             $limit_date = DateTime::createFromImmutable($period_start);
-        } elseif ($preferences->pref_membership_ext != '') {
+        } elseif ($this->preferences->pref_membership_ext != '') {
             //case membership extension
             $limit_date = clone $limit_now;
-            $limit_date->sub(new DateInterval('P' . $preferences->pref_membership_ext . 'M'));
+            $limit_date->sub(new DateInterval('P' . $this->preferences->pref_membership_ext . 'M'));
         } else {
             throw new \RuntimeException(
                 'Unable to define end date; none of pref_beg_membership nor pref_membership_ext are defined!'
@@ -198,14 +203,12 @@ class Reminders
     /**
      * Get the list of reminders
      *
-     * @param Db   $zdb    Database instance
      * @param bool $nomail Get reminders for members who do not have email address
      *
      * @return array<Reminder>
      */
-    public function getList(Db $zdb, bool $nomail = false): array
+    public function getList(bool $nomail = false): array
     {
-        $this->zdb = $zdb;
         $this->toremind = [
             Reminder::IMPENDING => [],
             Reminder::LATE => []

@@ -12,6 +12,7 @@ use Galette\Core\History;
 use Galette\Core\SlimApp;
 use Galette\Core\Login;
 use Galette\Core\MailingQueue;
+use Galette\Core\ObjectFactory;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 use Galette\Middleware\Authenticate;
@@ -63,8 +64,8 @@ if ($cron && empty($container->get(\Galette\Core\Preferences::class)->getConfigV
 }
 
 $preferences = $container->get(Preferences::class);
-$reminders = new Reminders();
-$list_reminders = $reminders->getList($container->get(Db::class), nomail: false);
+$reminders = $container->get(ObjectFactory::class)->make(Reminders::class);
+$list_reminders = $reminders->getList(nomail: false);
 
 //queue the due reminders, then drain the queue respecting the configured
 //throttling (delay, hourly/daily quota shared with mass mailings)

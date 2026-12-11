@@ -14,6 +14,7 @@ use Safe\DateTime;
 use DI\Attribute\Inject;
 use Galette\Core\Db;
 use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
 use Galette\Entity\Status;
 use Galette\Entity\Adherent;
 use Galette\Entity\Group;
@@ -52,6 +53,7 @@ class MembersCsv extends CsvOut
      * @param FieldsConfig        $fields_config  FieldsConfig instance
      * @param array<string,mixed> $members_fields Members fields configuration
      * @param Status              $status         Status entity instance
+     * @param ObjectFactory       $factory        Objects factory
      */
     public function __construct(
         private readonly Db $zdb,
@@ -59,7 +61,8 @@ class MembersCsv extends CsvOut
         private readonly FieldsConfig $fields_config,
         #[Inject("members_fields")]
         private readonly array $members_fields,
-        private readonly Status $status
+        private readonly Status $status,
+        private readonly ObjectFactory $factory
     ) {
         $this->filename = __('filtered_memberslist') . '.csv';
         $this->path = self::DEFAULT_DIRECTORY . $this->filename;
@@ -141,7 +144,7 @@ class MembersCsv extends CsvOut
             $dynamic_fields[(int)$field->getId()] = $field;
         }
 
-        $members = new Members($filters);
+        $members = $this->factory->make(Members::class, ['login' => $this->login, 'filters' => $filters]);
         $members_list = $members->getArrayList(
             ids: $filters->selected,
             orderby: null,
