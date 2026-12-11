@@ -28,7 +28,7 @@ class ContributionsController extends GaletteRoutingTestCase
     {
         parent::setUp();
 
-        $this->adh = new \Galette\Entity\Adherent($this->zdb);
+        $this->adh = $this->container->make(\Galette\Entity\Adherent::class);
         $this->adh->setDependencies(
             $this->preferences,
             $this->members_fields,

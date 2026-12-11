@@ -337,7 +337,7 @@ class Members
                     'groups'    => false
                 ];
                 foreach ($rows as $row) {
-                    $members[] = new Adherent($this->zdb, $row, $deps);
+                    $members[] = $this->factory->make(Adherent::class, ['args' => $row, 'deps' => $deps]);
                 }
             } else {
                 $members = $rows;
@@ -583,7 +583,7 @@ class Members
             $staff = [];
             $members = [];
             foreach ($results as $row) {
-                $member = new Adherent($this->zdb, $row, $deps);
+                $member = $this->factory->make(Adherent::class, ['args' => $row, 'deps' => $deps]);
                 if ($row->priorite_statut < self::NON_STAFF_MEMBERS) {
                     $staff[] = $member;
                 } else {
@@ -644,7 +644,7 @@ class Members
             $staff = [];
             $groups = [];
             foreach ($results as $row) {
-                $member = new Adherent($this->zdb, $row, $deps);
+                $member = $this->factory->make(Adherent::class, ['args' => $row, 'deps' => $deps]);
                 if ($member->isStaff()) {
                     $staff[$member->id] = $member;
                     continue 1;
@@ -762,7 +762,9 @@ class Members
                 'parent'    => $parent
             ];
             foreach ($results as $o) {
-                $members[] = $as_members === true ? new Adherent($this->zdb, $o, $deps) : $o;
+                $members[] = $as_members === true
+                    ? $this->factory->make(Adherent::class, ['args' => $o, 'deps' => $deps])
+                    : $o;
             }
 
             if ($scoped && count($members) < count($ids)) {

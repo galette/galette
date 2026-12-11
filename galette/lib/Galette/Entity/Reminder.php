@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Entity;
 
+use Galette\Core\ObjectFactory;
 use ArrayObject;
 use Safe\DateTime;
 use Galette\Features\Replacements;
@@ -96,11 +97,9 @@ class Reminder
      */
     private function loadFromRS(ArrayObject $rs): void
     {
-        global $zdb;
-
         try {
             $this->type = (int)$rs->reminder_type;
-            $this->dest = new Adherent($zdb, (int)$rs->reminder_dest);
+            $this->dest = $this->getFactory()->make(Adherent::class, ['args' => (int)$rs->reminder_dest]);
             $this->date = $rs->reminder_date;
             $this->success = $rs->reminder_success == 1;
             $this->nomail = $rs->reminder_nomail == 1;
@@ -342,5 +341,18 @@ class Reminder
                 );
                 break;
         }
+    }
+
+    /**
+     * Get objects factory
+     */
+    private function getFactory(): ObjectFactory
+    {
+        //transitional, until this class is built from the container
+        global $container;
+
+        /** @var ObjectFactory $factory */
+        $factory = $container->get(ObjectFactory::class);
+        return $factory;
     }
 }

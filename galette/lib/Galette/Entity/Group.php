@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Entity;
 
+use Galette\Core\ObjectFactory;
 use ArrayObject;
 use Safe\DateTime;
 use Exception;
@@ -73,6 +74,7 @@ class Group
      * @param History                                 $history       History instance
      * @param EventDispatcher                         $emitter       Events dispatcher
      * @param AccessControl                           $accessControl Access control
+     * @param ObjectFactory                           $factory       Objects factory
      * @param null|int|ArrayObject<string,int|string> $args          Either a ResultSet row or its id for to load
      *                                                               a specific group, or null to just
      *                                                               instantiate object
@@ -82,6 +84,7 @@ class Group
         private readonly History $history,
         private readonly EventDispatcher $emitter,
         private readonly AccessControl $accessControl,
+        private readonly ObjectFactory $factory,
         ArrayObject|int|null $args = null
     ) {
         $this
@@ -217,7 +220,7 @@ class Group
                 ];
 
                 foreach ($results as $m) {
-                    $members[] = new Adherent($this->zdb, $m, $deps);
+                    $members[] = $this->factory->make(Adherent::class, ['args' => $m, 'deps' => $deps]);
                 }
 
                 if ($type === self::MEMBER_TYPE) {
@@ -980,6 +983,7 @@ class Group
             history: $this->history,
             emitter: $this->emitter,
             accessControl: $this->accessControl,
+            factory: $this->factory,
             args: $id
         );
     }

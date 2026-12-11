@@ -32,7 +32,7 @@ class Mailing extends GaletteTestCase
         $mailing->setRecipients([]);
         $this->expectNoLogEntry();
 
-        $member = new \Galette\Entity\Adherent($this->zdb);
+        $member = $this->container->make(\Galette\Entity\Adherent::class);
         $member->setDependencies(
             $this->preferences,
             $this->members_fields,
@@ -59,7 +59,7 @@ class Mailing extends GaletteTestCase
      */
     public function testRecipientFromMember(): void
     {
-        $member = new \Galette\Entity\Adherent($this->zdb);
+        $member = $this->container->make(\Galette\Entity\Adherent::class);
         $member->setDependencies(
             $this->preferences,
             $this->members_fields,

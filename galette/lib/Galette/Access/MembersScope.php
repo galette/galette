@@ -66,23 +66,26 @@ final readonly class MembersScope
             return true;
         }
 
-        $member = new Adherent(
-            $this->zdb,
-            $id_adh,
-            [
-                'picture' => false,
-                'groups' => $this->hasGroups(),
-                'dues' => false,
-                'parent' => true
-            ]
-        );
-
-        if ($member->hasParent() && $member->parent->id == $this->login->id) {
+        //children of current user
+        $select = $this->zdb->select(Adherent::TABLE);
+        $select->columns(['parent_id'])->where([Adherent::PK => $id_adh]);
+        $member = $this->zdb->execute($select)->current();
+        if ($member === null) {
+            return false;
+        }
+        if ($member->parent_id !== null && (int)$member->parent_id === (int)$this->login->id) {
             return true;
         }
 
-        return $this->hasGroups()
-            && count(array_intersect($this->groups, array_keys($member->getGroups()))) > 0;
+        if (!$this->hasGroups()) {
+            return false;
+        }
+
+        //members of the groups permission is granted on
+        $select = $this->zdb->select(Group::GROUPSUSERS_TABLE);
+        $select->columns([Adherent::PK])->where([Adherent::PK => $id_adh]);
+        $select->where->in(Group::PK, $this->groups);
+        return $this->zdb->execute($select)->count() > 0;
     }
 
     /**

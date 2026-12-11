@@ -450,7 +450,7 @@ class AuthController extends AbstractController
         $redirect_url = $this->routeparser->urlFor('slash');
         $adh = null;
         if ($id_adh !== null) {
-            $adh = new Adherent($this->zdb, $id_adh);
+            $adh = $this->factory->make(Adherent::class, ['args' => $id_adh]);
             //permission may be granted on some groups only: check it on the member
             if ($adh->id !== null && $this->accessControl->can('member:credentials', $adh)) {
                 $from_admin = true;
@@ -500,7 +500,7 @@ class AuthController extends AbstractController
             }
             $throttle->recordRecovery($login_adh);
 
-            $adh = new Adherent($this->zdb, $login_adh);
+            $adh = $this->factory->make(Adherent::class, ['args' => $login_adh]);
         }
 
         if ($adh->id != '') {

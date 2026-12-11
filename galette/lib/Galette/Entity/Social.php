@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Entity;
 
+use Galette\Core\ObjectFactory;
 use ArrayObject;
 use Galette\Core\GaletteMail;
 use Galette\Features\I18n;
@@ -227,7 +228,24 @@ class Social
      */
     public function __get(string $name): mixed
     {
+        if ($name === 'member') {
+            return $this->getMember();
+        }
         return $this->$name;
+    }
+
+    /**
+     * Get linked member, loaded on first access
+     *
+     * A social is loaded along with its member: building the member there
+     * would load it again, recursively.
+     */
+    private function getMember(): ?Adherent
+    {
+        if ($this->member === null && $this->{Adherent::PK} > 0) {
+            $this->member = $this->getFactory()->make(Adherent::class, ['args' => $this->{Adherent::PK}]);
+        }
+        return $this->member;
     }
 
     /**
@@ -278,9 +296,7 @@ class Social
     public function setLinkedMember(?int $id = null): self
     {
         $this->{Adherent::PK} = $id;
-        if ($this->{Adherent::PK} > 0) {
-            $this->member = new Adherent($this->zdb, $this->{Adherent::PK});
-        }
+        $this->member = null;
         return $this;
     }
 
@@ -343,5 +359,18 @@ class Social
     public function getSystemType(string $type, bool $translated = true): string
     {
         return $this->getSystemTypes($translated)[$type] ?? _T($type);
+    }
+
+    /**
+     * Get objects factory
+     */
+    private function getFactory(): ObjectFactory
+    {
+        //transitional, until this class is built from the container
+        global $container;
+
+        /** @var ObjectFactory $factory */
+        $factory = $container->get(ObjectFactory::class);
+        return $factory;
     }
 }

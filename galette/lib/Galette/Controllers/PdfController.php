@@ -84,7 +84,7 @@ class PdfController extends AbstractController
         }
 
         if ($id_adh !== null && $id_adh > 0) {
-            $adh = new Adherent($this->zdb);
+            $adh = $this->factory->make(Adherent::class);
             $adh->enableDep('dynamics');
             if ($this->login->id != $id_adh) {
                 $adh->disableDep('dues');
@@ -263,7 +263,7 @@ class PdfController extends AbstractController
     )]
     public function adhesionForm(Response $response, ?int $id_adh = null): Response
     {
-        $adh = new Adherent($this->zdb, $id_adh, ['dynamics' => true]);
+        $adh = $this->factory->make(Adherent::class, ['args' => $id_adh, 'deps' => ['dynamics' => true]]);
 
         if ($id_adh !== null && !$adh->canEdit($this->login)) {
             return $this->redirectWithErrors(
@@ -437,7 +437,12 @@ class PdfController extends AbstractController
             );
         }
 
-        $pdf = new PdfContribution($contribution, $this->zdb, $this->preferences);
+        $pdf = new PdfContribution(
+            contrib: $contribution,
+            zdb: $this->zdb,
+            prefs: $this->preferences,
+            factory: $this->factory
+        );
         return $this->sendResponse($response, $pdf);
     }
 
@@ -695,7 +700,12 @@ class PdfController extends AbstractController
                     redirect_url: $this->routeparser->urlFor('directlink', ['hash' => $hash])
                 );
             }
-            $pdf = new PdfContribution($contribution, $this->zdb, $this->preferences);
+            $pdf = new PdfContribution(
+                contrib: $contribution,
+                zdb: $this->zdb,
+                prefs: $this->preferences,
+                factory: $this->factory
+            );
         }
 
         return $this->sendResponse($response, $pdf);

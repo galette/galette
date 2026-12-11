@@ -289,7 +289,7 @@ class MemberListenerTest extends GaletteTestCase
         $this->preferences->pref_bool_mailadh = false;
 
         $this->logSuperAdmin();
-        $member = new \Galette\Entity\Adherent($this->zdb);
+        $member = $this->container->make(\Galette\Entity\Adherent::class);
         $member->setDependencies(
             $this->preferences,
             $this->members_fields,

@@ -38,7 +38,7 @@ class PdfModel extends GaletteTestCase
         $res = $models->installInit(check_first: false);
         $this->assertTrue($res);
 
-        $this->adh = new \Galette\Entity\Adherent($this->zdb);
+        $this->adh = $this->container->make(\Galette\Entity\Adherent::class);
         $this->adh->setDependencies(
             $this->preferences,
             $this->members_fields,

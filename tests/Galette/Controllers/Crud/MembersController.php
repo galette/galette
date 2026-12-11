@@ -35,7 +35,7 @@ class MembersController extends GaletteRoutingTestCase
     {
         parent::setUp();
 
-        $this->adh = new \Galette\Entity\Adherent($this->zdb);
+        $this->adh = $this->container->make(\Galette\Entity\Adherent::class);
         $this->adh->setDependencies(
             $this->preferences,
             $this->members_fields,
@@ -1625,7 +1625,7 @@ class MembersController extends GaletteRoutingTestCase
         $other = $this->container->make(\Galette\Entity\Group::class);
         $other->setName('Also managed by member one');
         $this->assertTrue($other->store());
-        $this->assertTrue($other->setManagers([new \Galette\Entity\Adherent($this->zdb, $member_one_id)]));
+        $this->assertTrue($other->setManagers([$this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_one_id])]));
         $this->assertTrue($group->setMembers([$member_two]));
         $not_managed = $this->container->make(\Galette\Entity\Group::class);
         $not_managed->setName('Not managed by member one');
@@ -1657,7 +1657,7 @@ class MembersController extends GaletteRoutingTestCase
 
         $edit_args = ['id' => (string)$member_two->id];
         $managed = function () use ($member_two): array {
-            $member = new \Galette\Entity\Adherent($this->zdb, (int)$member_two->id);
+            $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$member_two->id]);
             $ids = array_map(
                 fn(\Galette\Entity\Group $managed): int => (int)$managed->getId(),
                 array_values($member->getManagedGroups())
@@ -1711,7 +1711,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->login->logOut();
         $this->logSuperAdmin();
         $this->assertTrue($other->setManagers([
-            new \Galette\Entity\Adherent($this->zdb, $member_one_id),
+            $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_one_id]),
             $member_two
         ]));
         $this->login->logOut();
@@ -2207,7 +2207,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->expectNoLogEntry();
         $this->expectFlashData(['success_detected' => ['New member has been successfully added.']]);
 
-        $member = new \Galette\Entity\Adherent($this->zdb, $new_adh_id);
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $new_adh_id]);
         $this->assertSame($member_one->id, $member->parent_id);
 
         //groups managers using addMemberChild route must be set as parent, as every other member
@@ -2258,7 +2258,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->expectNoLogEntry();
         $this->expectFlashData(['success_detected' => ['New member has been successfully added.']]);
 
-        $member = new \Galette\Entity\Adherent($this->zdb, $new_adh_id);
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $new_adh_id]);
         $this->assertSame($member_two->id, $member->parent_id);
 
         //creating another member goes back to the child form, the only one managers can reach
@@ -3599,7 +3599,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->assertSame(301, $test_response->getStatusCode());
         $this->expectFlashData(['success_detected' => ['1 member has been changed successfully!']]);
 
-        $member = new \Galette\Entity\Adherent($this->zdb, $member_one->id, ['dynamics' => true]);
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_one->id, 'deps' => ['dynamics' => true]]);
         $this->assertSame('Mass city', $member->town);
         $values = $member->getDynamicFields()->getValues($df->getId());
         $this->assertSame('1', (string)($values[0]['field_val'] ?? ''));
@@ -3614,7 +3614,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->assertSame(301, $test_response->getStatusCode());
         $this->expectFlashData(['success_detected' => ['1 member has been changed successfully!']]);
 
-        $member = new \Galette\Entity\Adherent($this->zdb, $member_one->id, ['dynamics' => true]);
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_one->id, 'deps' => ['dynamics' => true]]);
         $values = $member->getDynamicFields()->getValues($df->getId());
         $this->assertSame('0', (string)($values[0]['field_val'] ?? ''));
 
@@ -3996,7 +3996,7 @@ class MembersController extends GaletteRoutingTestCase
                 sprintf('Field %s is present in form', $field)
             );
 
-            $adh = new \Galette\Entity\Adherent($this->zdb);
+            $adh = $this->container->make(\Galette\Entity\Adherent::class);
             $adh->setDependencies(
                 $this->preferences,
                 $this->members_fields,

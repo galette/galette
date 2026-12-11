@@ -94,7 +94,7 @@ class GroupsController extends CrudController
             ->setName($name)
             ->store();
         if (!$this->login->isSuperAdmin()) {
-            $group->setManagers([new Adherent($this->zdb, $this->login->id)]);
+            $group->setManagers([$this->factory->make(Adherent::class, ['args' => $this->login->id])]);
         }
         $id = $group->getId();
 

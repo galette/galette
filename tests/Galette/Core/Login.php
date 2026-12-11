@@ -255,7 +255,7 @@ class Login extends GaletteTestCase
                 'fingerprint' => 'FAKER' . $this->seed,
             ];
 
-            $this->adh = new \Galette\Entity\Adherent($this->zdb);
+            $this->adh = $this->container->make(\Galette\Entity\Adherent::class);
             $this->adh->setDependencies(
                 $this->preferences,
                 $this->members_fields,
@@ -271,7 +271,7 @@ class Login extends GaletteTestCase
             $store = $this->adh->store();
             $this->assertTrue($store);
         } else {
-            $this->adh = new \Galette\Entity\Adherent($this->zdb, $results->current());
+            $this->adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $results->current()]);
         }
 
         $this->login->logOut();
