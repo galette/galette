@@ -71,11 +71,7 @@
                     </div>
                     <div class="active content field">
                         <table class="ui very basic definition striped stackable padded table">
-    {% for element in elements %}
-                {% if element.field_id == 'parent_id' %}
-                    {continue}
-                {% endif %}
-
+    {% for element in elements|filter(e => e.field_id != 'parent_id') %}
                 {% if element.field_id == 'nom_adh' %}
                     {% set value = member.sfullname %}
                 {% elseif element.field_id == 'pref_lang' %}

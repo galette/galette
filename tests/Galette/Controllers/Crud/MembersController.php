@@ -1477,6 +1477,50 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test show page of an attached member, with parent field visible
+     */
+    public function testShowPageWithVisibleParent(): void
+    {
+        $member_one = $this->getMemberOne();
+        $child = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Johny',
+            'parent_id'     => $member_one->id,
+            'attach'        => true,
+            'login_adh'     => 'child.johny.doe',
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+
+        $fields_config = $this->container->get(\Galette\Entity\FieldsConfig::class);
+        $update = $this->zdb->update(\Galette\Entity\FieldsConfig::TABLE);
+        $update->set(['visible' => \Galette\Entity\FieldsConfig::ADMIN])
+            ->where(['field_id' => 'parent_id']);
+        $this->zdb->execute($update);
+        $fields_config->load();
+
+        try {
+            $this->logSuperAdmin();
+            $request = $this->createRequest('member', ['id' => (string)$child->id]);
+            $test_response = $this->app->handle($request);
+            $this->expectOK($test_response);
+            $body = (string)$test_response->getBody();
+            $this->assertStringContainsString($child->sfullname, $body);
+            $this->assertStringContainsString(
+                'href="' . $this->routeparser->urlFor('member', ['id' => (string)$member_one->id]) . '"',
+                $body
+            );
+            $this->assertStringNotContainsString('{continue}', $body);
+        } finally {
+            $update = $this->zdb->update(\Galette\Entity\FieldsConfig::TABLE);
+            $update->set(['visible' => \Galette\Entity\FieldsConfig::NOBODY])
+                ->where(['field_id' => 'parent_id']);
+            $this->zdb->execute($update);
+            $fields_config->load();
+            $this->login->logout();
+        }
+    }
+
+    /**
      * Test "my" page
      */
     public function testShowMePage(): void
