@@ -14,6 +14,7 @@ use Galette\Core\Db;
 use Galette\Core\Login;
 use Galette\Core\Logs;
 use Galette\Entity\Adherent;
+use Galette\Repository\Groups;
 use Galette\Entity\Contribution;
 use Galette\Entity\Group;
 use Galette\Entity\Transaction;
@@ -343,19 +344,16 @@ class RoleResolver implements PermissionResolverInterface
      */
     private function isParentOf(Login $login, int $member_id): bool
     {
-        $parent = new Adherent($this->zdb);
-        $parent
-            ->disableAllDeps()
-            ->enableDep('children')
-            ->load((int)$login->id);
-        if ($parent->hasChildren()) {
-            foreach ($parent->children as $child) {
-                if ((int)$child->id === $member_id) {
-                    return true;
-                }
-            }
+        if ($login->id === null) {
+            return false;
         }
-        return false;
+
+        $select = $this->zdb->select(Adherent::TABLE);
+        $select->columns([Adherent::PK])->where([
+            Adherent::PK => $member_id,
+            'parent_id' => (int)$login->id
+        ]);
+        return $this->zdb->execute($select)->count() > 0;
     }
 
     /**
@@ -400,7 +398,10 @@ class RoleResolver implements PermissionResolverInterface
             if ($member_id === null) {
                 return $subject instanceof Contribution || $subject instanceof Transaction ? null : [];
             }
-            $subject = new Adherent($this->zdb, $member_id, deps: false);
+            return array_values(array_map(
+                intval(...),
+                Groups::loadGroups(id: $member_id, as_group: false)
+            ));
         }
 
         return array_values(array_map(

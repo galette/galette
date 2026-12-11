@@ -158,7 +158,7 @@ class TransactionsController extends ContributionsController
 
         // template variable declaration
         if ($trans->id) {
-            $member = new Adherent($this->zdb);
+            $member = $this->factory->make(Adherent::class);
             $member
                 ->disableAllDeps()
                 ->load($trans->member);

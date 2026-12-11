@@ -315,7 +315,7 @@ class TwoFactorController extends AbstractController
     )]
     public function doReset(Request $request, Response $response, int $id): Response
     {
-        $member = new Adherent($this->zdb, $id, deps: false);
+        $member = $this->factory->make(Adherent::class, ['args' => $id, 'deps' => false]);
         if ($member->id === null) {
             throw new HttpNotFoundException($request);
         }

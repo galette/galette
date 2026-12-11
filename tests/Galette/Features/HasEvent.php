@@ -26,7 +26,7 @@ class HasEvent extends GaletteTestCase
      */
     public function testCapacities(): void
     {
-        $this->adh = new \Galette\Entity\Adherent($this->zdb);
+        $this->adh = $this->container->make(\Galette\Entity\Adherent::class);
 
         //per default, add and edit events are active on contributions
         $contrib = $this->container->make(\Galette\Entity\Contribution::class);

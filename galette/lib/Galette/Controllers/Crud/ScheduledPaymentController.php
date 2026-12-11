@@ -193,7 +193,7 @@ class ScheduledPaymentController extends CrudController
         ];
 
         if ($filters->member_filter != null) {
-            $member = new Adherent($this->zdb);
+            $member = $this->factory->make(Adherent::class);
             $member->enableDep('children');
             $member->load($filters->member_filter);
             $tpl_vars['member'] = $member;

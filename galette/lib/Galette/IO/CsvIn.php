@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\IO;
 
+use Galette\Core\ObjectFactory;
 use Galette\Core\I18n;
 use Galette\Entity\Title;
 use Safe\Exceptions\FilesystemException;
@@ -98,12 +99,14 @@ class CsvIn extends Csv
     /**
      * Default constructor
      *
-     * @param Db     $zdb    Database
-     * @param Status $status Status instance
+     * @param Db            $zdb     Database
+     * @param Status        $status  Status instance
+     * @param ObjectFactory $factory Objects factory
      */
     public function __construct(
         private Db $zdb,
-        private readonly Status $status
+        private readonly Status $status,
+        private readonly ObjectFactory $factory
     ) {
         $this->init(
             dest: self::DEFAULT_DIRECTORY,
@@ -249,7 +252,7 @@ class CsvIn extends Csv
             }
         }
 
-        $member = new Adherent($this->zdb);
+        $member = $this->factory->make(Adherent::class);
         $dfields = [];
         $member->setDependencies(
             $this->preferences,
@@ -603,7 +606,7 @@ class CsvIn extends Csv
                         $col++;
                     }
                     //import member itself
-                    $member = new Adherent($this->zdb);
+                    $member = $this->factory->make(Adherent::class);
                     $member->setDependencies(
                         $this->preferences,
                         $this->members_fields,

@@ -182,7 +182,7 @@ class MapsController extends AbstractController
             );
         }
         $id ??= (int)$this->login->id;
-        $member = new Adherent($this->zdb, $id, $this->getMemberDeps());
+        $member = $this->factory->make(Adherent::class, ['args' => $id, 'deps' => $this->getMemberDeps()]);
         if ($member->id === null) {
             return $this->redirectWithErrors(
                 response: $response,
@@ -533,7 +533,7 @@ class MapsController extends AbstractController
             return [_T('Superadmin cannot be localized.'), 400];
         }
 
-        $member = new Adherent($this->zdb, $id, $this->getMemberDeps());
+        $member = $this->factory->make(Adherent::class, ['args' => $id, 'deps' => $this->getMemberDeps()]);
         if ($member->id === null) {
             return [$this->getNoMemberMessage($id), 404];
         }
