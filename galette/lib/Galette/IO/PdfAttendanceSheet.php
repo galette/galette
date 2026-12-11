@@ -11,7 +11,9 @@ declare(strict_types=1);
 namespace Galette\IO;
 
 use DateTime;
-use Galette\Core\Db;
+use Galette\Core\ObjectFactory;
+use Galette\Core\Logo;
+use Galette\Core\I18n;
 use Galette\Core\Preferences;
 use Galette\Entity\Adherent;
 use Galette\Entity\PdfModel;
@@ -66,15 +68,21 @@ class PdfAttendanceSheet extends Pdf
     /**
      * Main constructor, set creator and author
      *
-     * @param Db                  $zdb   Database instance
-     * @param Preferences         $prefs Preferences
-     * @param array<string,mixed> $data  Data to set
+     * @param Preferences         $prefs   Preferences
+     * @param I18n                $i18n    I18n instance
+     * @param Logo                $logo    Logo
+     * @param ObjectFactory       $factory Objects factory
+     * @param array<string,mixed> $data    Data to set
      */
-    public function __construct(Db $zdb, Preferences $prefs, array $data = [])
-    {
+    public function __construct(
+        Preferences $prefs,
+        I18n $i18n,
+        Logo $logo,
+        ObjectFactory $factory,
+        array $data = []
+    ) {
         $this->filename = __('attendance_sheet') . '.pdf';
-        $class = PdfModel::getTypeClass(self::ATT_SHEET_MODEL);
-        $model = new $class($zdb, $prefs);
+        $model = $factory->make(PdfModel::getTypeClass(self::ATT_SHEET_MODEL));
 
         // Set document and model information
         $this->doc_title = $data['doc_title'];
@@ -96,7 +104,7 @@ class PdfAttendanceSheet extends Pdf
             $this->sheet_date = $date;
         }
 
-        parent::__construct($prefs, $model);
+        parent::__construct(preferences: $prefs, i18n: $i18n, logo: $logo, model: $model);
     }
 
     /**

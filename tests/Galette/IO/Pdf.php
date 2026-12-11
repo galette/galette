@@ -72,8 +72,6 @@ class Pdf extends BaseGaletteTestCase
      */
     public function testStandardPageHeaderReusesLogo(): void
     {
-        global $container;
-
         //logo is already built when a PDF is generated
         $logo = new class extends \Galette\Core\Logo {
             public int $calls = 0;
@@ -87,16 +85,14 @@ class Pdf extends BaseGaletteTestCase
                 return parent::getDefaultPath();
             }
         };
-        $previous = $container->get(\Galette\Core\Logo::class);
-        $container->set(\Galette\Core\Logo::class, $logo);
-        try {
-            $pdf = new class ($container->get(\Galette\Core\Preferences::class)) extends \Galette\IO\Pdf {
-            };
-            $pdf->newPage();
-            $pdf->PageHeader('Header test');
-        } finally {
-            $container->set(\Galette\Core\Logo::class, $previous);
-        }
+        $pdf = new class (
+            $this->container->get(\Galette\Core\Preferences::class),
+            $this->container->get(\Galette\Core\I18n::class),
+            $logo
+        ) extends \Galette\IO\Pdf {
+        };
+        $pdf->newPage();
+        $pdf->PageHeader('Header test');
 
         //print logo has been built upon the existing logo
         $this->assertSame(1, $logo->calls);

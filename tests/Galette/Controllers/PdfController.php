@@ -37,7 +37,7 @@ class PdfController extends GaletteRoutingTestCase
      */
     public function testStoreModels(): void
     {
-        $model = new \Galette\Entity\PdfInvoice($this->zdb, $this->preferences);
+        $model = $this->container->make(\Galette\Entity\PdfInvoice::class);
         $this->assertSame('_T("Invoice") {CONTRIBUTION_YEAR}-{CONTRIBUTION_ID}', $model->title);
 
         $route_name = 'storePdfModels';
@@ -73,7 +73,7 @@ class PdfController extends GaletteRoutingTestCase
             ]
         );
 
-        $model = new \Galette\Entity\PdfInvoice($this->zdb, $this->preferences);
+        $model = $this->container->make(\Galette\Entity\PdfInvoice::class);
         $this->assertSame('DaTitle', $model->title);
     }
 

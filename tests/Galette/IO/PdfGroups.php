@@ -39,12 +39,11 @@ class PdfGroups extends GaletteTestCase
             $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
             $this->assertFalse($this->login->isGroupManager());
 
-            $access = $this->container->get(\Galette\Access\AccessControl::class);
-            $empty = new \Galette\IO\PdfGroups($this->preferences, $access);
+            $empty = $this->container->make(\Galette\IO\PdfGroups::class);
             $empty->draw([]);
 
             //group header and its (empty) managers and members lists are drawn
-            $pdf = new \Galette\IO\PdfGroups($this->preferences, $access);
+            $pdf = $this->container->make(\Galette\IO\PdfGroups::class);
             $pdf->draw([$group]);
             $this->assertGreaterThan($empty->GetY(), $pdf->GetY());
         } finally {
@@ -68,7 +67,12 @@ class PdfGroups extends GaletteTestCase
         }
 
         $access = $this->container->get(\Galette\Access\AccessControl::class);
-        $pdf = new class ($this->preferences, $access) extends \Galette\IO\PdfGroups {
+        $pdf = new class (
+            prefs: $this->preferences,
+            i18n: $this->i18n,
+            logo: $this->container->get(\Galette\Core\Logo::class),
+            accessControl: $access
+        ) extends \Galette\IO\PdfGroups {
             /** @var array<int, int> */
             public array $headings = [];
             /** @var array<int, int> */

@@ -11,6 +11,9 @@ declare(strict_types=1);
 namespace Galette\IO;
 
 use Galette\Core\Preferences;
+use Galette\Core\Db;
+use Galette\Core\Logo;
+use Galette\Core\I18n;
 use Galette\Core\PrintLogo;
 use Galette\Entity\Adherent;
 use Galette\Entity\Status;
@@ -71,11 +74,14 @@ class PdfMembersCards extends Pdf
      * Main constructor, set creator and author
      *
      * @param Preferences $prefs Preferences
+     * @param I18n        $i18n  I18n instance
+     * @param Logo        $logo  Logo
+     * @param Db          $zdb   Database instance
      */
-    public function __construct(Preferences $prefs)
+    public function __construct(Preferences $prefs, I18n $i18n, Logo $logo, private readonly Db $zdb)
     {
         $this->filename = __('cards') . '.pdf';
-        parent::__construct($prefs);
+        parent::__construct($prefs, $i18n, $logo);
     }
 
     /**
@@ -131,13 +137,13 @@ class PdfMembersCards extends Pdf
         $this->yorigin = $this->preferences->pref_card_marges_v;
 
         // Card width
-        $this->wi = self::getWidth();
+        $this->wi = self::getWidth($this->preferences);
         // Card height
-        $this->he = self::getHeight();
+        $this->he = self::getHeight($this->preferences);
         // Number of colons
-        $this->nbcol = self::getCols();
+        $this->nbcol = self::getCols($this->preferences);
         // Number of rows
-        $this->nbrow = self::getRows();
+        $this->nbrow = self::getRows($this->preferences);
         // Spacing between cards
         $this->hspacing = $this->preferences->pref_card_hspace;
         $this->vspacing = $this->preferences->pref_card_vspace;
@@ -190,13 +196,13 @@ class PdfMembersCards extends Pdf
     protected function adaptativeInit(): void
     {
         // Card width
-        $this->wi = self::getWidth();
+        $this->wi = self::getWidth($this->preferences);
         // Card height
-        $this->he = self::getHeight();
+        $this->he = self::getHeight($this->preferences);
         // Number of colons
-        $this->nbcol = self::getCols();
+        $this->nbcol = self::getCols($this->preferences);
         // Number of rows
-        $this->nbrow = self::getRows();
+        $this->nbrow = self::getRows($this->preferences);
 
         $print_logo = $this->getPrintLogo();
 
@@ -250,11 +256,9 @@ class PdfMembersCards extends Pdf
      */
     public function drawCards(array $members): void
     {
-        global $zdb;
-
         $nb_card = 0;
 
-        $status = new Status($zdb);
+        $status = new Status($this->zdb);
         $status_list = $status->getCompleteList();
 
         foreach ($members as $member) {
@@ -263,8 +267,8 @@ class PdfMembersCards extends Pdf
                 $this->newPage();
             }
             //maximum size for visible text. May vary with fonts.
-            $this->max_text_size_full = self::getWidth();
-            $this->year_font_size = (int)round(self::getWidth() / 7);
+            $this->max_text_size_full = self::getWidth($this->preferences);
+            $this->year_font_size = (int)round(self::getWidth($this->preferences) / 7);
 
             // Compute card position on page
             $col = $nb_card % $this->nbcol;
@@ -527,28 +531,31 @@ class PdfMembersCards extends Pdf
 
     /**
      * Get card width
+     *
+     * @param Preferences $preferences Preferences instance
      */
-    public static function getWidth(): int
+    public static function getWidth(Preferences $preferences): int
     {
-        global $preferences;
         return $preferences->pref_card_hsize;
     }
 
     /**
      * Get card height
+     *
+     * @param Preferences $preferences Preferences instance
      */
-    public static function getHeight(): int
+    public static function getHeight(Preferences $preferences): int
     {
-        global $preferences;
         return $preferences->pref_card_vsize;
     }
 
     /**
      * Get number of columns
+     *
+     * @param Preferences $preferences Preferences instance
      */
-    public static function getCols(): int
+    public static function getCols(Preferences $preferences): int
     {
-        global $preferences;
 
         $margins = $preferences->pref_card_marges_h * 2;
 
@@ -566,10 +573,11 @@ class PdfMembersCards extends Pdf
 
     /**
      * Get number of rows
+     *
+     * @param Preferences $preferences Preferences instance
      */
-    public static function getRows(): int
+    public static function getRows(Preferences $preferences): int
     {
-        global $preferences;
 
         $margins = $preferences->pref_card_marges_v * 2;
 
