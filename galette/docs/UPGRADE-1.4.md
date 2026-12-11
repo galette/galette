@@ -144,6 +144,7 @@ Some methods lose the services they were given, now injected:
 | `Reminders::getList($zdb, $nomail)` | `getList($nomail)` |
 | `MailingHistory::loadFrom($zdb, $id, $mailing, $new)` | `Members` added after `$mailing`, to load recipients |
 | `Mailing::loadFromHistory($rs, $new)` | `Members` added after `$rs` |
+| `MailingHistory::canAccess($zdb, $id, $login)` | `AccessControl` added after `$zdb` |
 | `Adherent::setDependencies()` | removed, services come from the constructor |
 | `Adherent::getFields()` | no longer public nor static |
 | `Adherent::getSponsors($zdb, $ids)` | `Preferences` added after `$zdb` |

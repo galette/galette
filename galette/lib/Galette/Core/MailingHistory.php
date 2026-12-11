@@ -303,15 +303,13 @@ class MailingHistory extends History
      * Can current user access a mailing from history?
      * Users browsing history can access all mailings, senders only the ones they sent.
      *
-     * @param Db    $zdb   Database instance
-     * @param int   $id    Mailing identifier
-     * @param Login $login Login instance
+     * @param Db            $zdb    Database instance
+     * @param AccessControl $access Access control
+     * @param int           $id     Mailing identifier
+     * @param Login         $login  Login instance
      */
-    public static function canAccess(Db $zdb, int $id, Login $login): bool
+    public static function canAccess(Db $zdb, AccessControl $access, int $id, Login $login): bool
     {
-        global $container;
-        /** @var AccessControl $access */
-        $access = $container->get(AccessControl::class);
         if ($access->can('mailing:history', login: $login)) {
             return true;
         }

@@ -129,7 +129,14 @@ class MailingsController extends CrudController
             ) {
                 $mailing = $this->session->mailing;
             } elseif (isset($get['from']) && is_numeric($get['from'])) {
-                if (!MailingHistory::canAccess($this->zdb, (int)$get['from'], $this->login)) {
+                if (
+                    !MailingHistory::canAccess(
+                        zdb: $this->zdb,
+                        access: $this->accessControl,
+                        id: (int)$get['from'],
+                        login: $this->login
+                    )
+                ) {
                     return $this->redirectWithErrors(
                         response: $response,
                         errors: [_T("You do not have permission for requested URL.")],
@@ -755,7 +762,14 @@ class MailingsController extends CrudController
         }
 
         if ($id !== null) {
-            if (!MailingHistory::canAccess($this->zdb, $id, $this->login)) {
+            if (
+                !MailingHistory::canAccess(
+                    zdb: $this->zdb,
+                    access: $this->accessControl,
+                    id: $id,
+                    login: $this->login
+                )
+            ) {
                 return $this->redirectWithErrors(
                     response: $response,
                     errors: [_T("You do not have permission for requested URL.")],
@@ -809,7 +823,14 @@ class MailingsController extends CrudController
     )]
     public function previewAttachment(Request $request, Response $response, int $id, int $pos): Response
     {
-        if (!MailingHistory::canAccess($this->zdb, $id, $this->login)) {
+        if (
+            !MailingHistory::canAccess(
+                zdb: $this->zdb,
+                access: $this->accessControl,
+                id: $id,
+                login: $this->login
+            )
+        ) {
             return $this->redirectWithErrors(
                 response: $response,
                 errors: [_T("You do not have permission for requested URL.")],
@@ -1007,7 +1028,14 @@ class MailingsController extends CrudController
             );
         }
 
-        if (!MailingHistory::canAccess($this->zdb, $id, $this->login)) {
+        if (
+            !MailingHistory::canAccess(
+                zdb: $this->zdb,
+                access: $this->accessControl,
+                id: $id,
+                login: $this->login
+            )
+        ) {
             return $this->redirectWithErrors(
                 response: $response,
                 errors: [_T("You do not have permission for requested URL.")],
@@ -1073,7 +1101,12 @@ class MailingsController extends CrudController
 
         if (
             !$this->accessControl->can('mailing:history')
-            && ($mailing_id === null || !MailingHistory::canAccess($this->zdb, $mailing_id, $this->login))
+            && ($mailing_id === null || !MailingHistory::canAccess(
+                zdb: $this->zdb,
+                access: $this->accessControl,
+                id: $mailing_id,
+                login: $this->login
+            ))
         ) {
             return $this->withJson(
                 $response,
