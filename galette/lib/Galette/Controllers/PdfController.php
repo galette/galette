@@ -18,6 +18,7 @@ use Analog\Analog;
 use Galette\Core\Logs;
 use Galette\Core\Links;
 use Galette\Core\Login;
+use Galette\Core\MailingRecipient;
 use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
 use Galette\Entity\Group;
@@ -202,7 +203,7 @@ class PdfController extends AbstractController
             if (count($mailing->unreachables) > 0) {
                 $m = $this->factory->make(Members::class);
                 $members = $m->getArrayList(
-                    array_map(fn(Adherent $member): int => (int)$member->id, $mailing->unreachables),
+                    array_map(fn(MailingRecipient $recipient): int => $recipient->id, $mailing->unreachables),
                     ['nom_adh', 'prenom_adh'],
                     permission: 'member:print'
                 );

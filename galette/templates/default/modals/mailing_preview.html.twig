@@ -23,12 +23,7 @@
                         <label>{{ _T("To:") }}</label>
                         <div class="ui horizontal bulleted link list">
     {% for recipient in recipients %}
-        {% if recipient.email is null and recipient.hasParent() %}
-            {% set email = recipient.parent.email %}
-        {% else %}
-            {% set email = recipient.email %}
-        {% endif %}
-                            <a href="mailto:{{ email }}" class="item">{{ recipient.sname }} &lt;{{ email }}&gt;</a>
+                            <a href="mailto:{{ recipient.email }}" class="item">{{ recipient.name }} &lt;{{ recipient.email }}&gt;</a>
     {% endfor %}
                         </div>
                     </div>
