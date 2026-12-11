@@ -290,11 +290,6 @@ class MemberListenerTest extends GaletteTestCase
 
         $this->logSuperAdmin();
         $member = $this->container->make(\Galette\Entity\Adherent::class);
-        $member->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
         $this->assertTrue($member->check($this->dataAdherentOne(), [], []));
         $member->setSendmail();
         $this->assertTrue($member->store());

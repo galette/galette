@@ -428,6 +428,7 @@ class Contributions
                 $member = $this->factory->make(
                     Adherent::class,
                     [
+                        'current_login' => $this->login,
                         'args' => (int)$this->filters->filtre_cotis_children,
                         'deps' => [
                             'picture'   => false,

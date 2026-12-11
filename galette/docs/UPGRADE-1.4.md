@@ -116,8 +116,18 @@ controller; inject it wherever objects are built.
 | `Galette\Repository\Members` | `Db`, `Login`, `Preferences`, `History`, `EventDispatcher`, `AccessControl`, `ObjectFactory` and the members fields come before `$filters` |
 | `Galette\Repository\Reminders` | `Db`, `Preferences` and `ObjectFactory` come before `$selected` |
 | `Galette\IO\MembersCsv` | `ObjectFactory` added after `Status` |
+| `Galette\Entity\Adherent` | `Login`, `Preferences`, `History`, `EventDispatcher`, `AccessControl`, `ObjectFactory`, `I18n`, `FieldsConfig`, `RouteParser` and the members fields added after `Db`, before `$args` |
+| `Galette\Entity\Group` | `ObjectFactory` added before `$args` |
+| `Galette\Events\ContribListener` | `ObjectFactory` added after `Db` |
+| `Galette\IO\CsvIn` | `ObjectFactory` added after `Status` |
+| `Galette\IO\PdfContribution` | `ObjectFactory` added after `Preferences` |
+| `Galette\Core\Preferences\Identity` | no more parameter |
 
 `Galette\Repository\Groups::exists()` checks a group exists without building it.
+
+A member is checked against the login it was built with, the current one unless
+another is given as `current_login`; replacing the `$login` global no longer changes it.
+`Social::$member` is loaded on first access.
 
 Some methods lose the services they were given, now injected:
 
@@ -127,6 +137,10 @@ Some methods lose the services they were given, now injected:
 | `Reminders::getList($zdb, $nomail)` | `getList($nomail)` |
 | `MailingHistory::loadFrom($zdb, $id, $mailing, $new)` | `Members` added after `$mailing`, to load recipients |
 | `Mailing::loadFromHistory($rs, $new)` | `Members` added after `$rs` |
+| `Adherent::setDependencies()` | removed, services come from the constructor |
+| `Adherent::getFields()` | no longer public nor static |
+| `Adherent::getSponsors($zdb, $ids)` | `Preferences` added after `$zdb` |
+| `CsvIn::import()` | `History` parameter removed |
 
 A mailing keeps its recipients as `Galette\Core\MailingRecipient`, not as
 members: `Mailing::$recipients` and `Mailing::$unreachables` hold objects with

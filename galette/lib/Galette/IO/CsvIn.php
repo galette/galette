@@ -19,7 +19,6 @@ use Analog\Analog;
 use Galette\Core\Logs;
 use Galette\Core\Db;
 use Galette\Core\Preferences;
-use Galette\Core\History;
 use Galette\Entity\Adherent;
 use Galette\Entity\ImportModel;
 use Galette\Entity\FieldsConfig;
@@ -94,7 +93,6 @@ class CsvIn extends Csv
     /** @var array<int, array{name: string, full_name: string}> */
     private array $groups;
     private Preferences $preferences;
-    private History $history;
 
     /**
      * Default constructor
@@ -151,7 +149,6 @@ class CsvIn extends Csv
      *
      * @param Db                             $zdb                 Database instance
      * @param Preferences                    $preferences         Preferences instance
-     * @param History                        $history             History instance
      * @param string                         $filename            CSV filename
      * @param array<string,mixed>            $members_fields      Members fields
      * @param array<int,array<string,mixed>> $members_fields_cats Members fields categories
@@ -160,7 +157,6 @@ class CsvIn extends Csv
     public function import(
         Db $zdb,
         Preferences $preferences,
-        History $history,
         string $filename,
         array $members_fields,
         array $members_fields_cats,
@@ -184,7 +180,6 @@ class CsvIn extends Csv
 
         $this->zdb = $zdb;
         $this->preferences = $preferences;
-        $this->history = $history;
         $this->dryrun = $dryrun;
 
         $this->loadFields();
@@ -254,11 +249,6 @@ class CsvIn extends Csv
 
         $member = $this->factory->make(Adherent::class);
         $dfields = [];
-        $member->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
 
         $row = 0;
         while (
@@ -607,11 +597,6 @@ class CsvIn extends Csv
                     }
                     //import member itself
                     $member = $this->factory->make(Adherent::class);
-                    $member->setDependencies(
-                        $this->preferences,
-                        $this->members_fields,
-                        $this->history
-                    );
                     //check for empty creation date
                     if (isset($values['date_crea_adh']) && trim($values['date_crea_adh']) === '') {
                         unset($values['date_crea_adh']);

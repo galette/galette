@@ -292,7 +292,6 @@ class CsvController extends AbstractController
         $res = $csv->import(
             zdb: $this->zdb,
             preferences: $this->preferences,
-            history: $this->history,
             filename: $post['import_file'],
             members_fields: $this->members_fields,
             members_fields_cats: $this->members_fields_cats,

@@ -69,11 +69,6 @@ class Members extends GaletteTestCase
         foreach ($tests_members as $test_member) {
             $test_member = (array)$test_member;
             $member = $this->container->make(\Galette\Entity\Adherent::class);
-            $member->setDependencies(
-                $this->preferences,
-                $this->members_fields,
-                $this->history
-            );
 
             if (isset($test_member['societe_adh'])) {
                 $test_member['is_company'] = true;
@@ -785,7 +780,6 @@ class Members extends GaletteTestCase
         $this->logSuperAdmin();
 
         $member = $this->container->make(\Galette\Entity\Adherent::class);
-        $member->setDependencies($this->preferences, $this->members_fields, $this->history);
         $data = array_merge(
             $this->dataAdherentOne(),
             [
@@ -816,7 +810,6 @@ class Members extends GaletteTestCase
         $this->logSuperAdmin();
 
         $member = $this->container->make(\Galette\Entity\Adherent::class);
-        $member->setDependencies($this->preferences, $this->members_fields, $this->history);
         $data = array_merge(
             $this->dataAdherentOne(),
             [
@@ -1703,11 +1696,6 @@ class Members extends GaletteTestCase
         //member without email
         $this->logSuperAdmin();
         $nomail = $this->container->make(\Galette\Entity\Adherent::class);
-        $nomail->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
         $this->assertTrue($nomail->load($this->mids[9]));
         $nomail->setDuplicate();
         $this->assertTrue($nomail->check(['login' => 'nomail_login'], [], []));

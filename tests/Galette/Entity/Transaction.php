@@ -35,11 +35,6 @@ class Transaction extends GaletteTestCase
         $this->transaction = $this->container->make(\Galette\Entity\Transaction::class);
 
         $this->adh = $this->container->make(\Galette\Entity\Adherent::class);
-        $this->adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
     }
 
     /**

@@ -11,6 +11,11 @@ declare(strict_types=1);
 namespace Galette\Entity;
 
 use ArrayObject;
+use Slim\Routing\RouteParser;
+use League\Event\EventDispatcher;
+use Galette\Core\ObjectFactory;
+use Galette\Access\AccessControl;
+use DI\Attribute\Inject;
 use DateInterval;
 use Safe\DateTime;
 use Galette\Core\I18n;
@@ -182,11 +187,6 @@ class Adherent implements AccessManagementInterface
     private string $row_classes;
 
     private bool $self_adh = false;
-
-    private Preferences $preferences;
-    /** @var array<string, mixed> */
-    private array $fields;
-    private History $history;
     private int $due_status = Contribution::STATUS_UNKNOWN;
 
     /** @var array<string> */
@@ -206,14 +206,40 @@ class Adherent implements AccessManagementInterface
     /**
      * Default constructor
      *
-     * @param Db                                              $zdb  Database instance
-     * @param ArrayObject<string, int|string>|string|int|null $args Either a ResultSet row, its id or its
-     *                                                              login or its email for to load s specific
-     *                                                              member, or null to just instantiate object
-     * @param false|array<string,bool>|null                   $deps Dependencies configuration, see Adherent::$_deps
+     * Build it from the container, giving only $args and $deps, and $current_login when
+     * the member is checked against another login than the current one.
+     *
+     * @param Db                                              $zdb           Database instance
+     * @param Login                                           $current_login Login members are checked against
+     * @param Preferences                                     $preferences   Preferences instance
+     * @param History                                         $history       History instance
+     * @param EventDispatcher                                 $emitter       Event dispatcher
+     * @param AccessControl                                   $accessControl Access control
+     * @param ObjectFactory                                   $factory       Objects factory
+     * @param I18n                                            $i18n          I18n instance
+     * @param FieldsConfig                                    $fields_config Fields configuration
+     * @param RouteParser                                     $routeparser   Route parser
+     * @param array<string, array<string, mixed>>             $fields        Members fields configuration
+     * @param ArrayObject<string, int|string>|string|int|null $args          Either a ResultSet row, its id or its
+     *                                                                       login or its email for to load s specific
+     *                                                                       member, or null to just instantiate
+     *                                                                       object
+     * @param false|array<string,bool>|null                   $deps          Dependencies configuration,
+     *                                                                       see Adherent::$_deps
      */
     public function __construct(
-        private Db $zdb,
+        private readonly Db $zdb,
+        private readonly Login $current_login,
+        private readonly Preferences $preferences,
+        private readonly History $history,
+        private readonly EventDispatcher $emitter,
+        private readonly AccessControl $accessControl,
+        private readonly ObjectFactory $factory,
+        private readonly I18n $i18n,
+        private readonly FieldsConfig $fields_config,
+        private readonly RouteParser $routeparser,
+        #[Inject('members_fields')]
+        private readonly array $fields,
         ArrayObject|int|string|null $args = null,
         array|false|null $deps = null
     ) {
@@ -260,8 +286,6 @@ class Adherent implements AccessManagementInterface
      */
     public function getDefaultValues(): array
     {
-        /** @var I18n $i18n */
-        global $i18n;
         $gp = new Password($this->zdb);
 
         //Default values for both creation and update
@@ -282,7 +306,7 @@ class Adherent implements AccessManagementInterface
         if (!($this->id ?? null)) {
             $defaults += [
                 'active' => true,
-                'language' => $i18n->getID(),
+                'language' => $this->i18n->getID(),
                 'creation_date' => date("Y-m-d"),
                 'status' => $this->getDefaultStatus(),
                 'title' => null,
@@ -470,7 +494,7 @@ class Adherent implements AccessManagementInterface
     {
         if (isset($this->parent) && !$this->parent instanceof Adherent) {
             $deps = array_fill_keys(array_keys($this->deps), value: false);
-            $this->parent = new Adherent($this->zdb, (int)$this->parent, $deps);
+            $this->parent = $this->newMember((int)$this->parent, $deps);
         }
     }
 
@@ -493,7 +517,7 @@ class Adherent implements AccessManagementInterface
                 $deps = $this->deps;
                 $deps['children'] = false;
                 $deps['parent'] = false;
-                $this->children[] = new Adherent($this->zdb, (int)$row->$id, $deps);
+                $this->children[] = $this->newMember((int)$row->$id, $deps);
             }
         }
     }
@@ -520,8 +544,7 @@ class Adherent implements AccessManagementInterface
      */
     private function getDefaultStatus(): int
     {
-        global $preferences;
-        return $preferences->pref_statut;
+        return $this->preferences->pref_statut;
     }
 
     /**
@@ -820,7 +843,7 @@ class Adherent implements AccessManagementInterface
      */
     public function isSponsor(): bool
     {
-        return $this->is_sponsor ?? in_array($this->id, self::getSponsors($this->zdb, [$this->id]), strict: true);
+        return $this->is_sponsor ?? in_array($this->id, self::getSponsors($this->zdb, $this->preferences, [$this->id]), strict: true);
     }
 
     /**
@@ -831,13 +854,11 @@ class Adherent implements AccessManagementInterface
      *
      * @return array<int> Sponsors identifiers
      */
-    public static function getSponsors(Db $zdb, array $ids): array
+    public static function getSponsors(Db $zdb, Preferences $preferences, array $ids): array
     {
         if (count($ids) === 0) {
             return [];
         }
-
-        global $preferences;
 
         $date_now = new DateTime();
 
@@ -1044,13 +1065,9 @@ class Adherent implements AccessManagementInterface
      *
      * @return array<string>
      */
-    public static function getFields(bool $selfs = false): array
+    private function getFields(bool $selfs = false): array
     {
-        global $container, $login;
-
-        /** @var FieldsConfig $fc */
-        $fc = $container->get(FieldsConfig::class);
-        return $fc->getAllowedFields($login, $selfs);
+        return $this->fields_config->getAllowedFields($this->current_login, $selfs);
     }
 
     /**
@@ -1085,23 +1102,6 @@ class Adherent implements AccessManagementInterface
     }
 
     /**
-     * Set dependencies
-     *
-     * @param Preferences         $preferences Preferences instance
-     * @param array<string,mixed> $fields      Members fields configuration
-     * @param History             $history     History instance
-     */
-    public function setDependencies(
-        Preferences $preferences,
-        array $fields,
-        History $history
-    ): void {
-        $this->preferences = $preferences;
-        $this->fields = $fields;
-        $this->history = $history;
-    }
-
-    /**
      * Check posted values validity
      *
      * @param array<string,mixed>                  $values   All values to check, basically the $_POST array
@@ -1120,7 +1120,6 @@ class Adherent implements AccessManagementInterface
         ?array $files = null,
         bool $quiet = false
     ): bool|array {
-        global $login;
 
         $this->errors = [];
 
@@ -1131,7 +1130,7 @@ class Adherent implements AccessManagementInterface
             }
         }
 
-        $fields = self::getFields($this->self_adh);
+        $fields = $this->getFields($this->self_adh);
 
         //reset company name if needed
         if (!isset($values['is_company'])) {
@@ -1246,16 +1245,16 @@ class Adherent implements AccessManagementInterface
 
         //group managers must attach the members they create or edit to a group
         //they own; their own card, and their children's, are not concerned.
-        $own_card = $this->id !== null && $this->id === $login->id;
-        $child_card = $this->parent_id === $login->id;
+        $own_card = $this->id !== null && $this->id === $this->current_login->id;
+        $child_card = $this->parent_id === $this->current_login->id;
 
-        if ($login->isGroupManager() && !$login->isAdmin() && !$login->isStaff() && !$own_card && !$child_card) {
+        if ($this->current_login->isGroupManager() && !$this->current_login->isAdmin() && !$this->current_login->isStaff() && !$own_card && !$child_card) {
             if (!isset($values['groups_adh'])) {
                 $owned_group = false;
                 //when editing an existing member, check in his existing groups
                 if ($this->id) {
                     foreach ($this->groups as $group) {
-                        if ($login->isGroupManager((int)$group->getId())) {
+                        if ($this->current_login->isGroupManager((int)$group->getId())) {
                             $owned_group = true;
                             break;
                         }
@@ -1265,7 +1264,7 @@ class Adherent implements AccessManagementInterface
                 $owned_group = false;
                 foreach ($values['groups_adh'] as $group) {
                     [$gid] = explode('|', (string)$group);
-                    if ($login->isGroupManager((int)$gid)) {
+                    if ($this->current_login->isGroupManager((int)$gid)) {
                         $owned_group = true;
                     }
                 }
@@ -1306,7 +1305,6 @@ class Adherent implements AccessManagementInterface
      */
     public function validate(string $field, mixed $value, array $values): void
     {
-        global $preferences, $login;
 
         $prop = $this->fields[$field]['propname'];
 
@@ -1467,7 +1465,7 @@ class Adherent implements AccessManagementInterface
                         $results = $this->zdb->execute($select);
                         if (
                             $results->count() !== 0
-                            || $value == $preferences->pref_admin_login
+                            || $value == $this->preferences->pref_admin_login
                         ) {
                             $this->errors[] = _T("- This username is already in use, please choose another one!");
                         }
@@ -1498,7 +1496,7 @@ class Adherent implements AccessManagementInterface
                             PASSWORD_BCRYPT
                         );
 
-                        $pwcheck = new \Galette\Util\Password($preferences);
+                        $pwcheck = new \Galette\Util\Password($this->preferences);
                         $pwcheck->setAdherent($this);
                         if (!$pwcheck->isValid($value)) {
                             $this->errors = array_merge(
@@ -1529,12 +1527,12 @@ class Adherent implements AccessManagementInterface
 
                     if (
                         $value !== $this->$prop
-                        && !$this->canChangeStatus($login, (int)$result->priorite_statut)
+                        && !$this->canChangeStatus($this->current_login, (int)$result->priorite_statut)
                     ) {
                         Analog::log(
                             sprintf(
                                 'Non allowed user %1$s attempting to change member %2$s status',
-                                $login->id,
+                                $this->current_login->id,
                                 $this->id
                             ),
                             Analog::CRITICAL
@@ -1570,11 +1568,11 @@ class Adherent implements AccessManagementInterface
                 break;
             case 'bool_admin_adh':
                 $value = (bool)$value;
-                if ($value !== $this->$prop && !$this->isGranted('member:grant-admin', $login)) {
+                if ($value !== $this->$prop && !$this->isGranted('member:grant-admin', $this->current_login)) {
                     Analog::log(
                         sprintf(
                             'Non allowed user %1$s attempting to change member %2$s admin flag',
-                            $login->id,
+                            $this->current_login->id,
                             $this->id
                         ),
                         Analog::CRITICAL
@@ -1584,11 +1582,11 @@ class Adherent implements AccessManagementInterface
                 $this->$prop = $value;
                 break;
             case 'info_adh':
-                if ($value !== $this->$prop && !$this->isGranted('member:manage', $login)) {
+                if ($value !== $this->$prop && !$this->isGranted('member:manage', $this->current_login)) {
                     Analog::log(
                         sprintf(
                             'Non allowed user %1$s attempting to change member %2$s admin information',
-                            $login->id,
+                            $this->current_login->id,
                             $this->id
                         ),
                         Analog::CRITICAL
@@ -1615,11 +1613,10 @@ class Adherent implements AccessManagementInterface
      */
     public function store(): bool
     {
-        global $hist, $emitter, $login;
 
         $this->applyDefaultValues();
-        if ($this->id == '' && !$this->isGranted('member:create', $login) && $this->isGranted('member:create-child', $login)) {
-            $this->parent = $login->id;
+        if ($this->id == '' && !$this->isGranted('member:create', $this->current_login) && $this->isGranted('member:create-child', $this->current_login)) {
+            $this->parent = $this->current_login->id;
         }
 
         try {
@@ -1699,13 +1696,13 @@ class Adherent implements AccessManagementInterface
                     $this->picture = new Picture($this->id);
                     // logging
                     if ($this->self_adh) {
-                        $hist->add(
+                        $this->history->add(
                             _T("Self registration as a member:")
                             . static::getNameWithCase($this->name, $this->surname),
                             $this->sname
                         );
                     } else {
-                        $hist->add(
+                        $this->history->add(
                             _T("Member card added"),
                             $this->sname
                         );
@@ -1713,7 +1710,7 @@ class Adherent implements AccessManagementInterface
 
                     $event = $this->getAddEventName();
                 } else {
-                    $hist->add(_T("Fail to add new member."));
+                    $this->history->add(_T("Fail to add new member."));
                     throw new \Exception(
                         'An error occurred inserting new member!'
                     );
@@ -1742,7 +1739,7 @@ class Adherent implements AccessManagementInterface
                 //were nothing to change
                 if ($edit->count() > 0) {
                     $this->updateModificationDate();
-                    $hist->add(
+                    $this->history->add(
                         _T("Member card updated"),
                         $this->sname
                     );
@@ -1756,7 +1753,7 @@ class Adherent implements AccessManagementInterface
 
             //send event at the end of process, once all has been stored
             if ($this->areEventsEnabled()) {
-                $emitter->dispatch(new GaletteEvent($event, $this));
+                $this->emitter->dispatch(new GaletteEvent($event, $this));
             }
             return true;
         } catch (Throwable $e) {
@@ -2388,11 +2385,10 @@ class Adherent implements AccessManagementInterface
      */
     public function getQrCodes(): array
     {
-        global $routeparser, $login;
 
         $qrcodes = [];
 
-        if (!$login->isAdmin() && !$login->isStaff() && !$login->isGroupManager()) {
+        if (!$this->current_login->isAdmin() && !$this->current_login->isStaff() && !$this->current_login->isGroupManager()) {
             //only admin, staff and group managers can get QR codes
             return $qrcodes;
         }
@@ -2400,7 +2396,7 @@ class Adherent implements AccessManagementInterface
         $qrcodes['vcard'] = new QrCode(
             data: $this->getVCard()->serialize(),
             label: $this->sname,
-            url: $routeparser->urlFor('memberVCard', ['id' => $this->id]),
+            url: $this->routeparser->urlFor('memberVCard', ['id' => (string)$this->id]),
             logo_path: GALETTE_ROOT . '/includes/qr-logos/address-card-o.svg'
         );
 
@@ -2461,5 +2457,49 @@ class Adherent implements AccessManagementInterface
         }
 
         return $vcard;
+    }
+
+    /**
+     * Build another member with the same services
+     *
+     * The container refuses to build a member while building another one,
+     * as when loading a parent or children.
+     *
+     * @param int                $id   Member identifier
+     * @param array<string,bool> $deps Dependencies configuration
+     */
+    private function newMember(int $id, array $deps): self
+    {
+        return new self(
+            zdb: $this->zdb,
+            current_login: $this->current_login,
+            preferences: $this->preferences,
+            history: $this->history,
+            emitter: $this->emitter,
+            accessControl: $this->accessControl,
+            factory: $this->factory,
+            i18n: $this->i18n,
+            fields_config: $this->fields_config,
+            routeparser: $this->routeparser,
+            fields: $this->fields,
+            args: $id,
+            deps: $deps
+        );
+    }
+
+    /**
+     * Get access control service
+     */
+    protected function getAccessControl(): AccessControl
+    {
+        return $this->accessControl;
+    }
+
+    /**
+     * Get login dynamic fields are checked against
+     */
+    private function getDynamicsLogin(): Login
+    {
+        return $this->current_login;
     }
 }

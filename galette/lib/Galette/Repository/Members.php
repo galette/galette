@@ -337,7 +337,7 @@ class Members
                     'groups'    => false
                 ];
                 foreach ($rows as $row) {
-                    $members[] = $this->factory->make(Adherent::class, ['args' => $row, 'deps' => $deps]);
+                    $members[] = $this->factory->make(Adherent::class, ['current_login' => $this->login, 'args' => $row, 'deps' => $deps]);
                 }
             } else {
                 $members = $rows;
@@ -583,7 +583,7 @@ class Members
             $staff = [];
             $members = [];
             foreach ($results as $row) {
-                $member = $this->factory->make(Adherent::class, ['args' => $row, 'deps' => $deps]);
+                $member = $this->factory->make(Adherent::class, ['current_login' => $this->login, 'args' => $row, 'deps' => $deps]);
                 if ($row->priorite_statut < self::NON_STAFF_MEMBERS) {
                     $staff[] = $member;
                 } else {
@@ -644,7 +644,7 @@ class Members
             $staff = [];
             $groups = [];
             foreach ($results as $row) {
-                $member = $this->factory->make(Adherent::class, ['args' => $row, 'deps' => $deps]);
+                $member = $this->factory->make(Adherent::class, ['current_login' => $this->login, 'args' => $row, 'deps' => $deps]);
                 if ($member->isStaff()) {
                     $staff[$member->id] = $member;
                     continue 1;
@@ -763,7 +763,7 @@ class Members
             ];
             foreach ($results as $o) {
                 $members[] = $as_members === true
-                    ? $this->factory->make(Adherent::class, ['args' => $o, 'deps' => $deps])
+                    ? $this->factory->make(Adherent::class, ['current_login' => $this->login, 'args' => $o, 'deps' => $deps])
                     : $o;
             }
 
@@ -845,7 +845,7 @@ class Members
         }
 
         try {
-            $sponsors = array_flip(Adherent::getSponsors($this->zdb, $ids));
+            $sponsors = array_flip(Adherent::getSponsors($this->zdb, $this->preferences, $ids));
         } catch (\RuntimeException) {
             // no log: sponsoring period cannot be computed; isSponsor() reports it when asked
             $sponsors = null;

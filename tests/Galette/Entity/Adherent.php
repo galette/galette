@@ -46,11 +46,6 @@ class Adherent extends GaletteTestCase
         ];
 
         $this->adh = $this->container->make(\Galette\Entity\Adherent::class);
-        $this->adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
     }
 
     /**
@@ -334,7 +329,6 @@ class Adherent extends GaletteTestCase
         unset($data['login_adh'], $data['mdp_adh'], $data['mdp_adh2']);
 
         $member = $this->container->make(\Galette\Entity\Adherent::class);
-        $member->setDependencies($this->preferences, $this->members_fields, $this->history);
         $this->assertTrue($member->check($data, [], []));
         $this->assertTrue($member->store());
 
@@ -354,14 +348,13 @@ class Adherent extends GaletteTestCase
     #[AllowMockObjectsWithoutExpectations]
     public function testCheckErrors(): void
     {
-        global $login;
         $login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$this->zdb, $this->i18n])
             ->onlyMethods(['isAdmin'])
             ->getMock();
         $login->method('isAdmin')->willReturn(true);
 
-        $adh = $this->adh;
+        $adh = $this->container->make(\Galette\Entity\Adherent::class, ['current_login' => $login]);
 
         $data = ['ddn_adh' => 'not a date'];
         $expected = ['- Wrong date format (Y-m-d) for Birth date!'];
@@ -426,12 +419,12 @@ class Adherent extends GaletteTestCase
         $this->assertSame($expected, $check);
         $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
 
-        global $login;
         $login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$this->zdb, $this->i18n])
             ->onlyMethods(['isStaff'])
             ->getMock();
         $login->method('isStaff')->willReturn(true);
+        $adh = $this->container->make(\Galette\Entity\Adherent::class, ['current_login' => $login]);
 
         $data = ['id_statut' => 256];
         $expected = ['Status #256 does not exists in database.'];
@@ -461,6 +454,7 @@ class Adherent extends GaletteTestCase
         $login->method('isGroupManager')->willReturnCallback(
             fn($gid) => $gid === null || $gid == $g1->getId()
         );
+        $adh = $this->container->make(\Galette\Entity\Adherent::class, ['current_login' => $login]);
 
         $data = ['id_statut' => \Galette\Entity\Status::DEFAULT_STATUS];
         $check = $adh->check($data, [], []);
@@ -506,6 +500,7 @@ class Adherent extends GaletteTestCase
         }
         $fc->method('getAllowedFields')->willReturn($fields);
         $this->container->set(\Galette\Entity\FieldsConfig::class, $fc);
+        $adh = $this->container->make(\Galette\Entity\Adherent::class, ['current_login' => $login]);
 
         $data = ['bool_admin_adh' => true];
         $exception_thrown = false;
@@ -527,8 +522,6 @@ class Adherent extends GaletteTestCase
     #[AllowMockObjectsWithoutExpectations]
     public function testCheckOwnCardAsGroupManager(): void
     {
-        global $login;
-
         $this->logSuperAdmin();
         $member = $this->getMemberOne();
 
@@ -544,7 +537,7 @@ class Adherent extends GaletteTestCase
         $manager->method('isGroupManager')->willReturnCallback(
             fn($gid) => $gid === null || $gid == $managed->getId()
         );
-        $login = $manager;
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['current_login' => $manager, 'args' => $member->id]);
 
         //someone else's card still has to be attached to a group they own
         $expected = ['You have to select a group you own!'];
@@ -568,8 +561,6 @@ class Adherent extends GaletteTestCase
     #[AllowMockObjectsWithoutExpectations]
     public function testCheckAdminInfo(): void
     {
-        global $login;
-
         $this->logSuperAdmin();
         $member = $this->getMemberOne();
         $this->assertTrue($member->check(['info_adh' => 'Admin note'], [], []));
@@ -584,6 +575,7 @@ class Adherent extends GaletteTestCase
         $login->method('isLogged')->willReturn(true);
         $login->method('isStaff')->willReturn(true);
         $this->assertFalse($login->isAdmin());
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['current_login' => $login, 'args' => $member->id]);
 
         $this->assertTrue($member->check([], [], []));
         $this->assertTrue($member->check(['info_adh' => 'Admin note'], [], []));
@@ -607,6 +599,7 @@ class Adherent extends GaletteTestCase
         //other members cannot change it
         $login = new \Galette\Core\Login($this->zdb, $this->i18n);
         $login->setId($member->id);
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['current_login' => $login, 'args' => $member->id]);
         $this->assertTrue($member->check([], [], []));
         $this->assertTrue($member->check(['info_adh' => 'Admin note'], [], []));
 
@@ -641,8 +634,6 @@ class Adherent extends GaletteTestCase
         $group = $this->logGroupManager();
         $this->assertTrue($group->setMembers([$member_two]));
         $this->grantToRole(\Galette\Access\Roles::MANAGER, ['member:edit', 'member:manage', 'member:grant-admin']);
-        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$member_two->id]);
-        $member->setDependencies($this->preferences, $this->members_fields, $this->history);
 
         $fc = $this->getStubBuilder(\Galette\Entity\FieldsConfig::class)
             ->setConstructorArgs([
@@ -655,6 +646,7 @@ class Adherent extends GaletteTestCase
             ->getStub();
         $fc->method('getAllowedFields')->willReturn(['id_statut', 'bool_admin_adh']);
         $this->container->set(\Galette\Entity\FieldsConfig::class, $fc);
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$member_two->id]);
 
         $refused = function (array $values, string $what) use ($member): void {
             $exception_thrown = false;
@@ -753,7 +745,7 @@ class Adherent extends GaletteTestCase
 
         //group managers
         $adh = $this->getMockBuilder(\Galette\Entity\Adherent::class)
-            ->setConstructorArgs([$this->zdb])
+            ->setConstructorArgs($this->getAdherentConstructorArgs())
             ->onlyMethods(['getGroups'])
             ->getMock();
 
@@ -829,7 +821,7 @@ class Adherent extends GaletteTestCase
 
         //group managers
         $adh = $this->getMockBuilder(\Galette\Entity\Adherent::class)
-            ->setConstructorArgs([$this->zdb])
+            ->setConstructorArgs($this->getAdherentConstructorArgs())
             ->onlyMethods(['getGroups'])
             ->getMock();
 
@@ -953,11 +945,6 @@ class Adherent extends GaletteTestCase
         $this->assertTrue($check);
         $this->assertTrue($child->store());
         $child = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $child->id, 'deps' => ['parents' => true]]);
-        $child->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
         $this->assertNotSame($parent->getAddress(), $child->getAddress(), $parent->getAddress() . '|' . $child->getAddress());
         $this->assertSame('Child address', $child->getAddress());
         $this->assertSame('', $child->getZipcode());
@@ -1101,7 +1088,7 @@ class Adherent extends GaletteTestCase
 
         //tests for group managers
         $adh = $this->getMockBuilder(\Galette\Entity\Adherent::class)
-            ->setConstructorArgs([$this->zdb])
+            ->setConstructorArgs($this->getAdherentConstructorArgs())
             ->onlyMethods(['getGroups'])
             ->getMock();
 
@@ -1136,7 +1123,7 @@ class Adherent extends GaletteTestCase
 
         //groups managers cannot show members of the groups they do not own
         $adh = $this->getMockBuilder(\Galette\Entity\Adherent::class)
-            ->setConstructorArgs([$this->zdb])
+            ->setConstructorArgs($this->getAdherentConstructorArgs())
             ->onlyMethods(['getGroups'])
             ->getMock();
         $adh->method('getGroups')->willReturn([$g2]);
@@ -1452,11 +1439,6 @@ class Adherent extends GaletteTestCase
         $this->getMemberOne();
 
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['dynamics' => true] + $this->adh->deps]);
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
 
         $dynamics = $adh->getDynamicFields();
         $dfields = $dynamics->getFields();
@@ -1476,11 +1458,6 @@ class Adherent extends GaletteTestCase
         );
 
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['dynamics' => true] + $this->adh->deps]);
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
 
         $data = $this->dataAdherentOne() + [
             'info_field_' . $dboolean->getId() . '_1'   => '1'
@@ -1496,11 +1473,6 @@ class Adherent extends GaletteTestCase
         $this->assertTrue($store);
 
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['dynamics' => true] + $this->adh->deps]);
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
 
         $dynamics = $adh->getDynamicFields();
         $dfields = $dynamics->getFields();
@@ -1521,11 +1493,6 @@ class Adherent extends GaletteTestCase
 
         //remove boolean value
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['dynamics' => true] + $this->adh->deps]);
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
 
         //no dynamic boolean means boolean false.
         $data = $this->dataAdherentOne();
@@ -1540,11 +1507,6 @@ class Adherent extends GaletteTestCase
         $this->assertTrue($store);
 
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['dynamics' => true] + $this->adh->deps]);
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
 
         $dynamics = $adh->getDynamicFields();
         $dfields = $dynamics->getFields();
@@ -1604,11 +1566,6 @@ class Adherent extends GaletteTestCase
         $this->getMemberOne();
 
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['dynamics' => true] + $this->adh->deps]);
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
 
         $dynamics = $adh->getDynamicFields();
         $dfields = $dynamics->getFields();
@@ -1628,11 +1585,6 @@ class Adherent extends GaletteTestCase
         );
 
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['dynamics' => true] + $this->adh->deps]);
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
 
         $data = $this->dataAdherentOne() + [
             'info_field_' . $ddate->getId() . '_1'   => date('Y-m-d')
@@ -1648,11 +1600,6 @@ class Adherent extends GaletteTestCase
         $this->assertTrue($store);
 
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['dynamics' => true] + $this->adh->deps]);
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
 
         $dynamics = $adh->getDynamicFields();
         $dfields = $dynamics->getFields();
@@ -1673,11 +1620,6 @@ class Adherent extends GaletteTestCase
 
         //remove date value
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['dynamics' => true] + $this->adh->deps]);
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
 
         $data = $this->dataAdherentOne() + [
             'info_field_' . $ddate->getId() . '_1'   => ''
@@ -1693,11 +1635,6 @@ class Adherent extends GaletteTestCase
         $this->assertTrue($store);
 
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['dynamics' => true] + $this->adh->deps]);
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
 
         $dynamics = $adh->getDynamicFields();
         $dfields = $dynamics->getFields();
@@ -1719,11 +1656,6 @@ class Adherent extends GaletteTestCase
 
         //test with wrong date format
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['dynamics' => true] + $this->adh->deps]);
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
 
         $data = $this->dataAdherentOne() + [
             'info_field_' . $ddate->getId() . '_1'   => date('d/m/Y')
@@ -1737,11 +1669,6 @@ class Adherent extends GaletteTestCase
         //test with localized date. Will be stored as default date format (Y-m-d)
         $this->i18n->changeLanguage('fr_FR');
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['dynamics' => true] + $this->adh->deps]);
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
 
         $data = $this->dataAdherentOne() + [
             'info_field_' . $ddate->getId() . '_1'   => date('d/m/Y')
@@ -1757,11 +1684,6 @@ class Adherent extends GaletteTestCase
         $this->assertTrue($store);
 
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['dynamics' => true] + $this->adh->deps]);
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
 
         $dynamics = $adh->getDynamicFields();
         $dfields = $dynamics->getFields();
@@ -1782,11 +1704,6 @@ class Adherent extends GaletteTestCase
 
         //still localized, but using raw format is also OK
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['dynamics' => true] + $this->adh->deps]);
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
 
         $data = $this->dataAdherentOne() + [
             'info_field_' . $ddate->getId() . '_1'   => date('Y-m-d')
@@ -1802,11 +1719,6 @@ class Adherent extends GaletteTestCase
         $this->assertTrue($store);
 
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['dynamics' => true] + $this->adh->deps]);
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
 
         $dynamics = $adh->getDynamicFields();
         $dfields = $dynamics->getFields();
@@ -1829,11 +1741,6 @@ class Adherent extends GaletteTestCase
 
         //test with wrong date should fail
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['dynamics' => true] + $this->adh->deps]);
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
 
         $data = $this->dataAdherentOne() + [
             'info_field_' . $ddate->getId() . '_1'   => '2025-13-13'
