@@ -82,11 +82,6 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
     protected function loadAdherent(int $id): void
     {
         $this->adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$id]);
-        $this->adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
     }
 
     /**
@@ -195,11 +190,6 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
         }
 
         $this->adh = $this->container->make(\Galette\Entity\Adherent::class);
-        $this->adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
 
         $check = $this->adh->check($data, [], []);
         if (is_array($check)) {
@@ -695,6 +685,30 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
         $select = $this->zdb->select(\Galette\Access\Roles::TABLE);
         $select->where(['role_key' => $role]);
         return (int)$this->zdb->execute($select)->current()->{\Galette\Access\Roles::PK};
+    }
+
+    /**
+     * Get member constructor arguments, to build mocks
+     *
+     * @param ?\Galette\Core\Login $login Login members are checked against, current one if null
+     *
+     * @return array<int, mixed>
+     */
+    protected function getAdherentConstructorArgs(?\Galette\Core\Login $login = null): array
+    {
+        return [
+            $this->zdb,
+            $login ?? $this->login,
+            $this->preferences,
+            $this->history,
+            $this->container->get(\League\Event\EventDispatcher::class),
+            $this->container->get(\Galette\Access\AccessControl::class),
+            $this->container->get(\Galette\Core\ObjectFactory::class),
+            $this->i18n,
+            $this->container->get(\Galette\Entity\FieldsConfig::class),
+            $this->routeparser,
+            $this->members_fields
+        ];
     }
 
     /**

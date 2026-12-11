@@ -996,7 +996,6 @@ class CsvIn extends GaletteTestCase
             $cin->import(
                 $this->zdb,
                 $this->preferences,
-                $this->history,
                 'non-existing-file.csv',
                 $this->members_fields,
                 $this->members_fields_cats,
@@ -1035,7 +1034,6 @@ class CsvIn extends GaletteTestCase
                     $cin->import(
                         $this->zdb,
                         $this->preferences,
-                        $this->history,
                         $path,
                         $this->members_fields,
                         $this->members_fields_cats,
@@ -1395,7 +1393,6 @@ class CsvIn extends GaletteTestCase
             $csvin->import(
                 $this->zdb,
                 $this->preferences,
-                $this->history,
                 $file_name,
                 $this->members_fields,
                 $this->members_fields_cats,
@@ -1442,7 +1439,6 @@ class CsvIn extends GaletteTestCase
             $csvin->import(
                 $this->zdb,
                 $this->preferences,
-                $this->history,
                 $file_name,
                 $this->members_fields,
                 $this->members_fields_cats,

@@ -36,11 +36,6 @@ class MembersController extends GaletteRoutingTestCase
         parent::setUp();
 
         $this->adh = $this->container->make(\Galette\Entity\Adherent::class);
-        $this->adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
     }
 
     /**
@@ -3997,11 +3992,6 @@ class MembersController extends GaletteRoutingTestCase
             );
 
             $adh = $this->container->make(\Galette\Entity\Adherent::class);
-            $adh->setDependencies(
-                $this->preferences,
-                $this->members_fields,
-                $this->history
-            );
             $this->assertTrue($adh->check($data, [], []));
             $this->assertTrue($adh->store());
 

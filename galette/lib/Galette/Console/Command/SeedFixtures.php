@@ -835,11 +835,6 @@ class SeedFixtures extends AbstractCommand
         unset($data['fingerprint']);
 
         $adh = $this->factory->make(Adherent::class);
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
 
         $check = $adh->check($data, [], []);
         if (is_array($check)) {
