@@ -20,6 +20,7 @@ use Galette\Core\L10n;
 use Galette\Core\Login;
 use Galette\Core\ObjectFactory;
 use Galette\Core\Logo;
+use Galette\Core\Mailing;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 use Galette\Core\PrintLogo;
@@ -303,6 +304,36 @@ abstract class AbstractController
         $values = $this->session->{$key} ?? null;
         unset($this->session->{$key});
         return is_array($values) ? $values : null;
+    }
+
+    /**
+     * Keep the mailing being composed in session, as data
+     *
+     * @param Mailing $mailing Mailing being composed
+     */
+    protected function keepMailing(Mailing $mailing): void
+    {
+        $this->session->mailing_draft = $mailing->toDraft();
+    }
+
+    /**
+     * Get the mailing being composed, if any
+     */
+    protected function getKeptMailing(): ?Mailing
+    {
+        $draft = $this->session->mailing_draft ?? null;
+        if (!is_array($draft)) {
+            return null;
+        }
+        return $this->factory->make(Mailing::class)->restoreDraft($draft);
+    }
+
+    /**
+     * Forget the mailing being composed
+     */
+    protected function forgetMailing(): void
+    {
+        unset($this->session->mailing_draft);
     }
 
     /**

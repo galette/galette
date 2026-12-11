@@ -80,9 +80,9 @@ class Mailing extends GaletteMail
     /**
      * Default constructor
      *
-     * @param Preferences          $preferences Preferences instance
-     * @param array<int, Adherent> $members     An array of members
-     * @param ?int                 $id          Identifier, defaults to null
+     * @param Preferences                           $preferences Preferences instance
+     * @param array<int, Adherent|MailingRecipient> $members     Members or recipients
+     * @param ?int                                  $id          Identifier, defaults to null
      */
     public function __construct(Preferences $preferences, array $members = [], ?int $id = null)
     {
@@ -157,6 +157,55 @@ class Mailing extends GaletteMail
             $f->setFileName(str_replace($dir, '', $file));
             $this->attachments[] = $f;
         }
+    }
+
+    /**
+     * Get the mailing being composed as plain data, to keep it in session
+     *
+     * Attachments are not part of it: they are files, found again from the
+     * mailing identifier or its temporary path.
+     *
+     * @return array<string, mixed>
+     */
+    public function toDraft(): array
+    {
+        return [
+            'id' => $this->id,
+            'history_id' => $this->history_id ?? null,
+            'tmp_path' => $this->tmp_path,
+            'current_step' => $this->current_step,
+            'subject' => $this->getSubject(),
+            'message' => $this->getMessage(),
+            'html' => $this->isHTML(),
+            'sender' => $this->getStoredSender(),
+            'recipients' => array_merge($this->mrecipients, $this->unreachables),
+        ];
+    }
+
+    /**
+     * Restore a mailing being composed from data returned by toDraft()
+     *
+     * @param array<string, mixed> $draft Mailing data
+     */
+    public function restoreDraft(array $draft): self
+    {
+        $this->id = $draft['id'];
+        if ($draft['history_id'] !== null) {
+            $this->history_id = $draft['history_id'];
+        }
+        $this->tmp_path = $draft['tmp_path'];
+        $this->current_step = $draft['current_step'];
+        //the message was cleaned when it was set
+        $this->setSubject($draft['subject']);
+        $this->setMessage($draft['message']);
+        $this->isHTML($draft['html']);
+        if ($draft['sender']['name'] !== null || $draft['sender']['address'] !== null) {
+            $this->setStoredSender($draft['sender']['name'], $draft['sender']['address']);
+        }
+        $this->setRecipients($draft['recipients']);
+        $this->attachments = [];
+        $this->loadAttachments();
+        return $this;
     }
 
     /**
