@@ -11,6 +11,9 @@ declare(strict_types=1);
 namespace Galette\Entity;
 
 use ArrayObject;
+use Slim\Routing\RouteParser;
+use Galette\Core\I18n;
+use Galette\Core\Login;
 use Galette\Core\Db;
 use Galette\Core\Preferences;
 
@@ -27,12 +30,30 @@ abstract class PdfContribution extends PdfModel
      *
      * @param Db                                      $zdb         Database instance
      * @param Preferences                             $preferences Galette preferences
+     * @param Login                                   $login       Login instance
+     * @param I18n                                    $i18n        I18n instance
+     * @param RouteParser                             $routeparser Route parser
      * @param int                                     $type        Model type
      * @param ArrayObject<string,int|string>|int|null $args        Arguments
      */
-    public function __construct(Db $zdb, Preferences $preferences, int $type, ArrayObject|int|null $args = null)
-    {
-        parent::__construct(zdb: $zdb, preferences: $preferences, type: $type, args: $args);
+    public function __construct(
+        Db $zdb,
+        Preferences $preferences,
+        Login $login,
+        I18n $i18n,
+        RouteParser $routeparser,
+        int $type,
+        ArrayObject|int|null $args = null
+    ) {
+        parent::__construct(
+            zdb: $zdb,
+            preferences: $preferences,
+            login: $login,
+            i18n: $i18n,
+            routeparser: $routeparser,
+            type: $type,
+            args: $args
+        );
 
         $this
             ->setLegacy()

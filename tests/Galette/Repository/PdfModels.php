@@ -26,7 +26,7 @@ class PdfModels extends GaletteTestCase
     {
         parent::setUp();
 
-        $models = new \Galette\Repository\PdfModels($this->zdb, $this->preferences, $this->login);
+        $models = $this->container->make(\Galette\Repository\PdfModels::class);
         $res = $models->installInit(check_first: false);
         $this->assertTrue($res);
     }
@@ -41,7 +41,7 @@ class PdfModels extends GaletteTestCase
 
         $_SERVER['HTTP_HOST'] = '';
 
-        $models = new \Galette\Repository\PdfModels($this->zdb, $this->preferences, $this->login);
+        $models = $this->container->make(\Galette\Repository\PdfModels::class);
 
         //install pdf models
         $list = $models->getList();
@@ -92,7 +92,7 @@ class PdfModels extends GaletteTestCase
         $delete->where([\Galette\Entity\PdfModel::PK => 4]);
         $this->zdb->execute($delete);
 
-        $models = new \Galette\Repository\PdfModels($this->zdb, $this->preferences, $this->login);
+        $models = $this->container->make(\Galette\Repository\PdfModels::class);
         $this->assertTrue($models->installInit());
         $this->assertCount(4, $models->getList());
 

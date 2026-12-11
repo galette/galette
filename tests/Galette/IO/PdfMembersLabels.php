@@ -38,7 +38,7 @@ class PdfMembersLabels extends GaletteTestCase
     {
         $this->createMember($this->dataAdherentOne());
 
-        $pdf = new \Galette\IO\PdfMembersLabels($this->preferences);
+        $pdf = $this->container->make(\Galette\IO\PdfMembersLabels::class);
         $this->assertSame(
             [
                 'name' => 'DURAND René',
@@ -62,7 +62,7 @@ class PdfMembersLabels extends GaletteTestCase
         ] + $this->dataAdherentOne());
         $this->assertTrue($this->adh->isCompany());
 
-        $pdf = new \Galette\IO\PdfMembersLabels($this->preferences);
+        $pdf = $this->container->make(\Galette\IO\PdfMembersLabels::class);
         $lines = $pdf->getLabelLines($this->adh);
         $this->assertSame(
             ['name', 'company', 'address_0', 'town', 'country'],

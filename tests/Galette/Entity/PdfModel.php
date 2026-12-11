@@ -47,7 +47,14 @@ class PdfModel extends GaletteTestCase
      */
     public function testExpectedPatterns(): void
     {
-        $model = new class ($this->zdb, $this->preferences, 1) extends \Galette\Entity\PdfModel {
+        $model = new class (
+            zdb: $this->zdb,
+            preferences: $this->preferences,
+            login: $this->login,
+            i18n: $this->i18n,
+            routeparser: $this->routeparser,
+            type: 1
+        ) extends \Galette\Entity\PdfModel {
         };
 
         $main_expected = [
@@ -72,7 +79,7 @@ class PdfModel extends GaletteTestCase
         ];
         $this->assertSame($main_expected, $model->getPatterns());
 
-        $model = new \Galette\Entity\PdfMain($this->zdb, $this->preferences);
+        $model = $this->container->make(\Galette\Entity\PdfMain::class);
         $this->assertSame($main_expected, $model->getPatterns());
 
         $expected = $main_expected + [
@@ -108,7 +115,7 @@ class PdfModel extends GaletteTestCase
             '_adh_login'        => '/{LOGIN}/',
             '_adh_email'        => '/{MAIL_ADH}/',
         ];
-        $model = new \Galette\Entity\PdfAdhesionFormModel($this->zdb, $this->preferences);
+        $model = $this->container->make(\Galette\Entity\PdfAdhesionFormModel::class);
         $this->assertSame($expected, $model->getPatterns());
 
         $expected += [
@@ -137,10 +144,10 @@ class PdfModel extends GaletteTestCase
             '__contrib_label'    => '/{CONTRIB_TYPE}/',
             'deadline'           => '/{DEADLINE}/'
         ];
-        $model = new \Galette\Entity\PdfInvoice($this->zdb, $this->preferences);
+        $model = $this->container->make(\Galette\Entity\PdfInvoice::class);
         $this->assertSame($expected, $model->getPatterns());
 
-        $model = new \Galette\Entity\PdfReceipt($this->zdb, $this->preferences);
+        $model = $this->container->make(\Galette\Entity\PdfReceipt::class);
         $this->assertSame($expected, $model->getPatterns());
     }
 
@@ -246,7 +253,7 @@ class PdfModel extends GaletteTestCase
             'model_styles' => null,
             'model_parent' => \Galette\Entity\PdfModel::MAIN_MODEL
         ], \ArrayObject::ARRAY_AS_PROPS);
-        $model = new \Galette\Entity\PdfInvoice($this->zdb, $this->preferences, $rs); //@phpstan-ignore argument.type (enough for a test)
+        $model = $this->container->make(\Galette\Entity\PdfInvoice::class, ['args' => $rs]); //@phpstan-ignore argument.type (enough for a test)
 
         //two occurrences share a value: both have to show up
         $data = $this->dataAdherentOne() + [
@@ -338,7 +345,7 @@ class PdfModel extends GaletteTestCase
             'model_styles' => null,
             'model_parent' => \Galette\Entity\PdfModel::MAIN_MODEL
         ], \ArrayObject::ARRAY_AS_PROPS);
-        $model = new \Galette\Entity\PdfInvoice($this->zdb, $this->preferences, $rs); //@phpstan-ignore argument.type (enough for a test)
+        $model = $this->container->make(\Galette\Entity\PdfInvoice::class, ['args' => $rs]); //@phpstan-ignore argument.type (enough for a test)
 
         $data = $this->dataAdherentOne() + [
             'info_field_' . $adf->getId() . '_1' => 'My value (:'
@@ -421,7 +428,7 @@ class PdfModel extends GaletteTestCase
             'model_styles' => null,
             'model_parent' => \Galette\Entity\PdfModel::MAIN_MODEL
         ], \ArrayObject::ARRAY_AS_PROPS);
-        $model = new \Galette\Entity\PdfMain($this->zdb, $this->preferences, $rs); //@phpstan-ignore argument.type (enough for a test)
+        $model = $this->container->make(\Galette\Entity\PdfMain::class, ['args' => $rs]); //@phpstan-ignore argument.type (enough for a test)
 
         $base_url = $this->preferences->getURL();
         $link = (fn(\Galette\Entity\Document $document): string => sprintf(
@@ -480,7 +487,7 @@ class PdfModel extends GaletteTestCase
             'model_styles' => null,
             'model_parent' => \Galette\Entity\PdfModel::MAIN_MODEL
         ], \ArrayObject::ARRAY_AS_PROPS);
-        $model = new \Galette\Entity\PdfAdhesionFormModel($this->zdb, $this->preferences, $rs); //@phpstan-ignore argument.type (enough for a test)
+        $model = $this->container->make(\Galette\Entity\PdfAdhesionFormModel::class, ['args' => $rs]); //@phpstan-ignore argument.type (enough for a test)
         $model->setMember($this->adh);
 
         $this->assertSame(
@@ -506,7 +513,7 @@ class PdfModel extends GaletteTestCase
             'model_styles' => null,
             'model_parent' => \Galette\Entity\PdfModel::MAIN_MODEL
         ], \ArrayObject::ARRAY_AS_PROPS);
-        $model = new \Galette\Entity\PdfAdhesionFormModel($this->zdb, $this->preferences, $rs); //@phpstan-ignore argument.type (enough for a test)
+        $model = $this->container->make(\Galette\Entity\PdfAdhesionFormModel::class, ['args' => $rs]); //@phpstan-ignore argument.type (enough for a test)
 
         $data = $this->dataAdherentOne();
         $data['adresse_adh'] = "66, boulevard De Oliveira\nBâtiment B, 3rd floor";
@@ -567,7 +574,7 @@ class PdfModel extends GaletteTestCase
      */
     public function testStorage(): void
     {
-        $model = new \Galette\Entity\PdfInvoice($this->zdb, $this->preferences);
+        $model = $this->container->make(\Galette\Entity\PdfInvoice::class);
 
         $orig_title = $model->title;
         $this->assertSame('_T("Invoice") {CONTRIBUTION_YEAR}-{CONTRIBUTION_ID}', $orig_title);
@@ -575,7 +582,7 @@ class PdfModel extends GaletteTestCase
         $model->title = 'Another test';
         $this->assertTrue($model->store());
 
-        $model = new \Galette\Entity\PdfInvoice($this->zdb, $this->preferences);
+        $model = $this->container->make(\Galette\Entity\PdfInvoice::class);
         $this->assertSame('Another test', $model->title);
     }
 }

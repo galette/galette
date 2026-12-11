@@ -120,7 +120,14 @@ controller; inject it wherever objects are built.
 | `Galette\Entity\Group` | `ObjectFactory` added before `$args` |
 | `Galette\Events\ContribListener` | `ObjectFactory` added after `Db` |
 | `Galette\IO\CsvIn` | `ObjectFactory` added after `Status` |
-| `Galette\IO\PdfContribution` | `ObjectFactory` added after `Preferences` |
+| `Galette\Entity\PdfModel` and its subclasses | `Login`, `I18n` and `RouteParser` added after `Preferences` |
+| `Galette\IO\Pdf` | `I18n` and `Logo` added after `Preferences`, before `$model` |
+| `Galette\IO\PdfContribution` | `Db` removed; `I18n`, `Logo` and `ObjectFactory` follow `Preferences` |
+| `Galette\IO\PdfAdhesionForm` | `I18n`, `Logo` and `ObjectFactory` added after `Preferences` |
+| `Galette\IO\PdfAttendanceSheet` | `Db` removed; `I18n`, `Logo` and `ObjectFactory` follow `Preferences`, before `$data` |
+| `Galette\IO\PdfGroups` | `I18n` and `Logo` added after `Preferences` |
+| `Galette\IO\PdfMembersCards` | `I18n`, `Logo` and `Db` added after `Preferences` |
+| `Galette\IO\PdfMembersLabels` | `I18n` and `Logo` added after `Preferences` |
 | `Galette\Core\Preferences\Identity` | no more parameter |
 
 `Galette\Repository\Groups::exists()` checks a group exists without building it.
@@ -141,6 +148,7 @@ Some methods lose the services they were given, now injected:
 | `Adherent::getFields()` | no longer public nor static |
 | `Adherent::getSponsors($zdb, $ids)` | `Preferences` added after `$zdb` |
 | `CsvIn::import()` | `History` parameter removed |
+| `PdfMembersCards::getWidth()`, `getHeight()`, `getCols()`, `getRows()` | `Preferences` parameter added |
 
 A mailing keeps its recipients as `Galette\Core\MailingRecipient`, not as
 members: `Mailing::$recipients` and `Mailing::$unreachables` hold objects with
@@ -596,6 +604,12 @@ TCPDF `@` prefixed sources are not supported. Tables are not mirrored for
 right-to-left languages, `Pdf::getHTMLTable()` builds a table that is.
 
 The `fullcard` plugin is deprecated and has not been ported.
+
+PDF documents and models receive their services from the constructor, see
+[Entities built from the container](#entities-built-from-the-container); build
+them with `$this->factory->make()`. A class set in `pref_adhesion_form` is built
+that way too, with the member given as `adh`, and must extend
+`Galette\IO\PdfAdhesionForm`.
 
 ## Geographic positions
 

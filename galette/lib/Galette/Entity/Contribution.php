@@ -1219,12 +1219,7 @@ class Contribution implements AccessManagementInterface
 
         $voucher_path = null;
         if (isset($this->id)) {
-            $voucher = new PdfContribution(
-                contrib: $this,
-                zdb: $this->zdb,
-                prefs: $this->preferences,
-                factory: $this->factory
-            );
+            $voucher = $this->factory->make(PdfContribution::class, ['contrib' => $this]);
             $voucher->store(GALETTE_CACHE_DIR . '/pdf_contribs');
             $voucher_path = $voucher->getPath();
         }
