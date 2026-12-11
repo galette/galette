@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-06 23:29+0100\n"
+"POT-Creation-Date: 2026-12-11 13:11+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -307,6 +307,7 @@ msgid "Manage plugins"
 msgstr ""
 
 #: ../lib/Galette/Access/Permissions.php:406
+#: ../templates/default/pages/preferences.html.twig:600
 msgid "Manage webhooks"
 msgstr ""
 
@@ -344,7 +345,7 @@ msgstr ""
 #: ../templates/default/elements/group_person_row.html.twig:47
 #: ../templates/default/elements/group_person_row.html.twig:72
 #: ../templates/default/elements/group_persons.html.twig:42
-#: ../templates/default/pages/member_show.html.twig:118
+#: ../templates/default/pages/member_show.html.twig:114
 #: ../templates/default/pages/members_list.html.twig:311
 #: ../templates/default/pages/members_list.html.twig:378
 #: ../templates/default/pages/public/gallery.html.twig:46
@@ -520,7 +521,7 @@ msgstr ""
 #: ../templates/default/pages/members_list.html.twig:732
 #: ../templates/default/pages/members_list.html.twig:753
 #: ../templates/default/pages/plugins.html.twig:273
-#: ../templates/default/pages/preferences.html.twig:1464
+#: ../templates/default/pages/preferences.html.twig:1473
 #: ../templates/default/pages/status_list.html.twig:154
 msgid "An error occurred :("
 msgstr ""
@@ -780,7 +781,7 @@ msgid "Membership fee"
 msgstr ""
 
 #: ../lib/Galette/Controllers/Crud/ContributionsController.php:105
-#: ../lib/Galette/Entity/Contribution.php:1259
+#: ../lib/Galette/Entity/Contribution.php:1261
 #: ../templates/default/modals/mass_choose_contributions_type.html.twig:28
 #: ../templates/default/pages/contribution_form.html.twig:167
 #: ../templates/default/pages/transaction_form.html.twig:75
@@ -1231,7 +1232,7 @@ msgstr ""
 #: ../lib/Galette/Core/Preferences.php:761
 #: ../templates/default/pages/admin_credentials.html.twig:17
 #: ../templates/default/pages/plugins.html.twig:158
-#: ../templates/default/pages/preferences.html.twig:628
+#: ../templates/default/pages/preferences.html.twig:637
 msgid ""
 "Application runs under demo mode. This functionnality is not enabled, sorry."
 msgstr ""
@@ -1996,10 +1997,10 @@ msgstr ""
 #: ../templates/default/pages/contributions_types_list.html.twig:120
 #: ../templates/default/pages/preferences.html.twig:44
 #: ../templates/default/pages/preferences.html.twig:47
-#: ../templates/default/pages/preferences.html.twig:919
-#: ../templates/default/pages/preferences.html.twig:922
-#: ../templates/default/pages/preferences.html.twig:934
-#: ../templates/default/pages/preferences.html.twig:937
+#: ../templates/default/pages/preferences.html.twig:928
+#: ../templates/default/pages/preferences.html.twig:931
+#: ../templates/default/pages/preferences.html.twig:943
+#: ../templates/default/pages/preferences.html.twig:946
 #: ../templates/default/pages/status_list.html.twig:88
 #, php-format
 msgid "Translate '%s'"
@@ -2046,7 +2047,7 @@ msgstr ""
 #: ../lib/Galette/Navigation/Dashboards.php:171
 #: ../lib/Galette/Navigation/MainMenu.php:324
 #: ../templates/default/pages/advanced_config.html.twig:23
-#: ../templates/default/pages/preferences.html.twig:1103
+#: ../templates/default/pages/preferences.html.twig:1112
 msgid "Settings"
 msgstr ""
 
@@ -2650,7 +2651,7 @@ msgstr ""
 #: ../lib/Galette/Features/Replacements.php:721
 #: ../templates/default/elements/group.html.twig:40
 #: ../templates/default/elements/group.html.twig:55
-#: ../templates/default/pages/preferences.html.twig:1173
+#: ../templates/default/pages/preferences.html.twig:1182
 #: ../templates/default/pages/role_form.html.twig:79
 #: ../templates/default/pages/roles_list.html.twig:37
 #: ../templates/default/pages/transaction_form.html.twig:49
@@ -3900,7 +3901,7 @@ msgstr ""
 msgid "Contribution updated"
 msgstr ""
 
-#: ../lib/Galette/Entity/Contribution.php:1231
+#: ../lib/Galette/Entity/Contribution.php:1233
 #: ../lib/Galette/Entity/PdfContribution.php:57
 #: ../lib/Galette/Entity/Texts.php:575
 #: ../lib/Galette/Features/Replacements.php:423
@@ -3908,20 +3909,20 @@ msgstr ""
 msgid "Contribution information"
 msgstr ""
 
-#: ../lib/Galette/Entity/Contribution.php:1233
+#: ../lib/Galette/Entity/Contribution.php:1235
 msgid "Script output"
 msgstr ""
 
-#: ../lib/Galette/Entity/Contribution.php:1257
+#: ../lib/Galette/Entity/Contribution.php:1259
 #: ../templates/default/modals/mass_choose_contributions_type.html.twig:27
 msgid "Membership"
 msgstr ""
 
-#: ../lib/Galette/Entity/Contribution.php:1639
+#: ../lib/Galette/Entity/Contribution.php:1641
 msgid "Cannot change payment type if there is an attached scheduled payment"
 msgstr ""
 
-#: ../lib/Galette/Entity/Contribution.php:1648
+#: ../lib/Galette/Entity/Contribution.php:1650
 #: ../lib/Galette/Entity/Transaction.php:391
 msgid "- Unknown payment type"
 msgstr ""
@@ -4299,26 +4300,26 @@ msgid "Invalid access level."
 msgstr ""
 
 #: ../lib/Galette/Enums/PasswordStrength.php:46
-#: ../templates/default/pages/preferences.html.twig:1164
-#: ../templates/default/pages/preferences.html.twig:1174
+#: ../templates/default/pages/preferences.html.twig:1173
+#: ../templates/default/pages/preferences.html.twig:1183
 msgid "Weak"
 msgstr ""
 
 #: ../lib/Galette/Enums/PasswordStrength.php:47
-#: ../templates/default/pages/preferences.html.twig:1165
-#: ../templates/default/pages/preferences.html.twig:1175
+#: ../templates/default/pages/preferences.html.twig:1174
+#: ../templates/default/pages/preferences.html.twig:1184
 msgid "Medium"
 msgstr ""
 
 #: ../lib/Galette/Enums/PasswordStrength.php:48
-#: ../templates/default/pages/preferences.html.twig:1166
-#: ../templates/default/pages/preferences.html.twig:1176
+#: ../templates/default/pages/preferences.html.twig:1175
+#: ../templates/default/pages/preferences.html.twig:1185
 msgid "Strong"
 msgstr ""
 
 #: ../lib/Galette/Enums/PasswordStrength.php:49
-#: ../templates/default/pages/preferences.html.twig:1167
-#: ../templates/default/pages/preferences.html.twig:1177
+#: ../templates/default/pages/preferences.html.twig:1176
+#: ../templates/default/pages/preferences.html.twig:1186
 msgid "Very strong"
 msgstr ""
 
@@ -4383,19 +4384,19 @@ msgid ""
 "contribution"
 msgstr ""
 
-#: ../lib/Galette/Events/ContribListener.php:286
+#: ../lib/Galette/Events/ContribListener.php:292
 msgid "Post contribution script failed"
 msgstr ""
 
-#: ../lib/Galette/Events/ContribListener.php:295
+#: ../lib/Galette/Events/ContribListener.php:301
 msgid "The configured post contribution script has failed."
 msgstr ""
 
-#: ../lib/Galette/Events/ContribListener.php:296
+#: ../lib/Galette/Events/ContribListener.php:302
 msgid "You can find contribution information and script output below."
 msgstr ""
 
-#: ../lib/Galette/Events/ContribListener.php:304
+#: ../lib/Galette/Events/ContribListener.php:310
 msgid "Post contribution script has failed."
 msgstr ""
 
@@ -4557,7 +4558,7 @@ msgstr ""
 
 #: ../lib/Galette/Features/Replacements.php:247
 #: ../lib/Galette/Filters/MembersList.php:276
-#: ../templates/default/pages/preferences.html.twig:1034
+#: ../templates/default/pages/preferences.html.twig:1043
 msgid "Member number"
 msgstr ""
 
@@ -4574,7 +4575,7 @@ msgstr ""
 #: ../lib/Galette/Features/Replacements.php:263
 #: ../templates/default/elements/group_person_row.html.twig:57
 #: ../templates/default/elements/group_persons.html.twig:40
-#: ../templates/default/pages/preferences.html.twig:1032
+#: ../templates/default/pages/preferences.html.twig:1041
 #: ../templates/default/pages/public/list.html.twig:58
 #: ../templates/default/pages/public/list.html.twig:47
 #: ../templates/default/pages/public/members_list.html.twig:26
@@ -4597,7 +4598,7 @@ msgid "Birth place"
 msgstr ""
 
 #: ../lib/Galette/Features/Replacements.php:279
-#: ../templates/default/pages/preferences.html.twig:1033
+#: ../templates/default/pages/preferences.html.twig:1042
 msgid "Profession"
 msgstr ""
 
@@ -4639,7 +4640,7 @@ msgstr ""
 #: ../lib/Galette/Features/Replacements.php:363
 #: ../lib/Galette/IO/PdfGroups.php:140
 #: ../templates/default/elements/member_card.html.twig:70
-#: ../templates/default/pages/preferences.html.twig:1030
+#: ../templates/default/pages/preferences.html.twig:1039
 #: ../templates/default/pages/public/list.html.twig:64
 #: ../templates/default/pages/public/list.html.twig:49
 #: ../templates/default/pages/public/members_list.html.twig:32
@@ -5463,7 +5464,7 @@ msgid ""
 msgstr ""
 
 #: ../lib/Galette/Navigation/MainMenu.php:363
-#: ../templates/default/pages/preferences.html.twig:1117
+#: ../templates/default/pages/preferences.html.twig:1126
 msgid "Manage additional fields for various forms"
 msgstr ""
 
@@ -6699,7 +6700,7 @@ msgstr ""
 #: ../templates/default/pages/mailing_form.html.twig:352
 #: ../templates/default/pages/mailing_form.html.twig:448
 #: ../templates/default/pages/members_list.html.twig:576
-#: ../templates/default/pages/preferences.html.twig:1383
+#: ../templates/default/pages/preferences.html.twig:1392
 #: ../templates/default/pages/role_form.html.twig:149
 #: ../templates/default/pages/saved_search_form.html.twig:39
 #: ../templates/default/pages/scheduledpayment_form.html.twig:151
@@ -6829,7 +6830,7 @@ msgstr ""
 #: ../templates/default/pages/document_form.html.twig:34
 #: ../templates/default/pages/import.html.twig:104
 #: ../templates/default/pages/preferences.html.twig:71
-#: ../templates/default/pages/preferences.html.twig:994
+#: ../templates/default/pages/preferences.html.twig:1003
 msgid "Choose a file"
 msgstr ""
 
@@ -6911,7 +6912,7 @@ msgstr ""
 #: ../templates/default/components/forms/picture.html.twig:30
 #: ../templates/default/pages/document_form.html.twig:34
 #: ../templates/default/pages/preferences.html.twig:71
-#: ../templates/default/pages/preferences.html.twig:994
+#: ../templates/default/pages/preferences.html.twig:1003
 msgid "Choose another file"
 msgstr ""
 
@@ -6969,7 +6970,7 @@ msgstr ""
 #: ../templates/default/elements/group_person_row.html.twig:58
 #: ../templates/default/elements/group_persons.html.twig:41
 #: ../templates/default/pages/advanced_search.html.twig:48
-#: ../templates/default/pages/member_show.html.twig:115
+#: ../templates/default/pages/member_show.html.twig:111
 msgid "Member of group"
 msgstr ""
 
@@ -7073,7 +7074,7 @@ msgid "Update %1$s"
 msgstr ""
 
 #: ../templates/default/components/forms/mass_groups.html.twig:10
-#: ../templates/default/pages/member_show.html.twig:107
+#: ../templates/default/pages/member_show.html.twig:103
 msgid "Groups:"
 msgstr ""
 
@@ -7117,7 +7118,7 @@ msgstr ""
 
 #: ../templates/default/components/forms/picture.html.twig:21
 #: ../templates/default/pages/preferences.html.twig:79
-#: ../templates/default/pages/preferences.html.twig:1002
+#: ../templates/default/pages/preferences.html.twig:1011
 msgid "Delete image"
 msgstr ""
 
@@ -7196,7 +7197,7 @@ msgid "Manager of the group, see groups above"
 msgstr ""
 
 #: ../templates/default/components/forms/roles.html.twig:44
-#: ../templates/default/pages/member_show.html.twig:143
+#: ../templates/default/pages/member_show.html.twig:139
 #: ../templates/default/pages/role_form.html.twig:45
 msgid "Computed from member's information"
 msgstr ""
@@ -7381,7 +7382,7 @@ msgid "Move down '%s' field"
 msgstr ""
 
 #: ../templates/default/elements/edit_dynamic_fields.html.twig:103
-#: ../templates/default/pages/preferences.html.twig:1103
+#: ../templates/default/pages/preferences.html.twig:1112
 #, php-format
 msgid "There is not yet any dynamic field configured for '%1$s'"
 msgstr ""
@@ -7443,7 +7444,7 @@ msgstr ""
 #: ../templates/default/pages/members_list.html.twig:179
 #: ../templates/default/pages/members_list.html.twig:192
 #: ../templates/default/pages/members_list.html.twig:572
-#: ../templates/default/pages/preferences.html.twig:1216
+#: ../templates/default/pages/preferences.html.twig:1225
 #: ../templates/default/pages/role_form.html.twig:147
 #: ../templates/default/pages/saved_search_form.html.twig:37
 #: ../templates/default/pages/scheduledpayment_form.html.twig:149
@@ -7679,7 +7680,7 @@ msgstr ""
 #: ../templates/default/pages/mailings_list.html.twig:324
 #: ../templates/default/pages/mailings_list.html.twig:338
 #: ../templates/default/pages/member_position.html.twig:38
-#: ../templates/default/pages/member_show.html.twig:205
+#: ../templates/default/pages/member_show.html.twig:201
 #: ../templates/default/pages/members_list.html.twig:320
 #: ../templates/default/pages/members_list.html.twig:641
 #: ../templates/default/pages/members_list.html.twig:711
@@ -7691,9 +7692,9 @@ msgstr ""
 #: ../templates/default/pages/plugins.html.twig:238
 #: ../templates/default/pages/plugins.html.twig:263
 #: ../templates/default/pages/plugins.html.twig:273
-#: ../templates/default/pages/preferences.html.twig:1367
-#: ../templates/default/pages/preferences.html.twig:1404
-#: ../templates/default/pages/preferences.html.twig:1464
+#: ../templates/default/pages/preferences.html.twig:1376
+#: ../templates/default/pages/preferences.html.twig:1413
+#: ../templates/default/pages/preferences.html.twig:1473
 #: ../templates/default/pages/reminder.html.twig:72
 #: ../templates/default/pages/reminder.html.twig:90
 #: ../templates/default/pages/scheduledpayments_list.html.twig:412
@@ -8452,7 +8453,7 @@ msgstr ""
 #: ../templates/default/modals/telemetry.html.twig:76
 #: ../templates/default/pages/mailing_form.html.twig:147
 #: ../templates/default/pages/mailing_form.html.twig:195
-#: ../templates/default/pages/preferences.html.twig:1379
+#: ../templates/default/pages/preferences.html.twig:1388
 #: ../templates/default/pages/reminder.html.twig:48
 msgid "Send"
 msgstr ""
@@ -8533,7 +8534,7 @@ msgid "Trace"
 msgstr ""
 
 #: ../templates/default/pages/admin_credentials.html.twig:33
-#: ../templates/default/pages/preferences.html.twig:793
+#: ../templates/default/pages/preferences.html.twig:802
 msgid "Leave empty to keep the current one"
 msgstr ""
 
@@ -9337,7 +9338,7 @@ msgstr ""
 #: ../templates/default/pages/configuration_dynamic_fields.html.twig:144
 #: ../templates/default/pages/configuration_payment_types.html.twig:132
 #: ../templates/default/pages/contributions_types_list.html.twig:188
-#: ../templates/default/pages/preferences.html.twig:1464
+#: ../templates/default/pages/preferences.html.twig:1473
 #: ../templates/default/pages/status_list.html.twig:154
 msgid "Translate labels"
 msgstr ""
@@ -10547,15 +10548,15 @@ msgstr ""
 msgid "Family"
 msgstr ""
 
-#: ../templates/default/pages/member_show.html.twig:130
+#: ../templates/default/pages/member_show.html.twig:126
 msgid "Roles:"
 msgstr ""
 
-#: ../templates/default/pages/member_show.html.twig:205
+#: ../templates/default/pages/member_show.html.twig:201
 msgid "Not managed group"
 msgstr ""
 
-#: ../templates/default/pages/member_show.html.twig:205
+#: ../templates/default/pages/member_show.html.twig:201
 msgid "You are not part of managers for the requested group."
 msgstr ""
 
@@ -10927,7 +10928,7 @@ msgid ""
 msgstr ""
 
 #: ../templates/default/pages/preferences.html.twig:54
-#: ../templates/default/pages/preferences.html.twig:977
+#: ../templates/default/pages/preferences.html.twig:986
 msgid "Logo:"
 msgstr ""
 
@@ -11186,11 +11187,11 @@ msgid ""
 "parameter if the current page URL is not:<br/>%1$s"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:583
+#: ../templates/default/pages/preferences.html.twig:585
 msgid "Post new contribution script URI"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:586
+#: ../templates/default/pages/preferences.html.twig:588
 msgid ""
 "Enter a script URI that would be called after adding a new contribution.<br/"
 ">Script URI must be prefixed by one of '<em>galette://</em>' for Galette "
@@ -11199,319 +11200,325 @@ msgid ""
 "those cases)."
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:599
+#: ../templates/default/pages/preferences.html.twig:598
+msgid ""
+"The post contribution script is deprecated and will be removed in Galette "
+"1.5: use webhooks instead."
+msgstr ""
+
+#: ../templates/default/pages/preferences.html.twig:608
 msgid "RSS feed URL"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:602
+#: ../templates/default/pages/preferences.html.twig:611
 msgid ""
 "Enter the full URL to the RSS feed. It will be displayed on Galette desktop."
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:618
+#: ../templates/default/pages/preferences.html.twig:627
 msgid "Rights are managed with roles."
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:619
+#: ../templates/default/pages/preferences.html.twig:628
 msgid "Manage roles"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:635
+#: ../templates/default/pages/preferences.html.twig:644
 msgid "Sender name:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:639
+#: ../templates/default/pages/preferences.html.twig:648
 msgid "Sender Email:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:643
+#: ../templates/default/pages/preferences.html.twig:652
 msgid "Reply-To Email:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:646
+#: ../templates/default/pages/preferences.html.twig:655
 msgid "Leave empty to use Sender Email as reply address"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:657
+#: ../templates/default/pages/preferences.html.twig:666
 msgid "Members administrator's Email:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:660
+#: ../templates/default/pages/preferences.html.twig:669
 msgid "Recipient of new online registation and edition emails"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:668
+#: ../templates/default/pages/preferences.html.twig:677
 msgid ""
 "(You can enter several emails separated with a comma. First address will be "
 "the default one.)"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:673
+#: ../templates/default/pages/preferences.html.twig:682
 msgid "Send email to administrators?"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:675
+#: ../templates/default/pages/preferences.html.twig:684
 msgid ""
 "Sends an email each time a new member registers online or edit his/her "
 "account"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:683
+#: ../templates/default/pages/preferences.html.twig:692
 msgid "Wrap emails text?"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:685
+#: ../templates/default/pages/preferences.html.twig:694
 msgid ""
 "Automatically wrap emails texts before sending. Make sure to wrap yourself "
 "if you disable that. Please note that current editing mailing will not be "
 "affected by a change."
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:693
+#: ../templates/default/pages/preferences.html.twig:702
 msgid "Send email to members?"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:695
+#: ../templates/default/pages/preferences.html.twig:704
 msgid ""
 "Sends an email each time a member card or a contribution has been added or "
 "edited. This can be disabled for each case."
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:703
+#: ../templates/default/pages/preferences.html.twig:712
 msgid "Activate HTML editor?"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:705
+#: ../templates/default/pages/preferences.html.twig:714
 msgid "Should HTML editor be activated on page load ?"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:711
+#: ../templates/default/pages/preferences.html.twig:720
 msgid "Mail signature"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:721
+#: ../templates/default/pages/preferences.html.twig:730
 msgid "Emailing method:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:724
+#: ../templates/default/pages/preferences.html.twig:733
 msgid "Emailing disabled"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:729
+#: ../templates/default/pages/preferences.html.twig:738
 msgid "PHP mail() function"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:734
+#: ../templates/default/pages/preferences.html.twig:743
 msgid "Using a SMTP server (slower)"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:739
+#: ../templates/default/pages/preferences.html.twig:748
 msgid "Using Sendmail server"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:745
+#: ../templates/default/pages/preferences.html.twig:754
 msgid "SMTP server:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:749
+#: ../templates/default/pages/preferences.html.twig:758
 msgid "SMTP port:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:756
+#: ../templates/default/pages/preferences.html.twig:765
 msgid "Use SMTP authentication?"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:758
+#: ../templates/default/pages/preferences.html.twig:767
 msgid ""
 "Would emailing use any SMTP authentication? You'll have to provide username "
 "and password below."
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:766
+#: ../templates/default/pages/preferences.html.twig:775
 msgid "Use TLS for SMTP?"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:768
+#: ../templates/default/pages/preferences.html.twig:777
 msgid "Do you want to use server's TLS capabilities?"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:777
+#: ../templates/default/pages/preferences.html.twig:786
 msgid "Allow unsecure TLS?"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:779
+#: ../templates/default/pages/preferences.html.twig:788
 msgid ""
 "Do you want to allow 'unsecure' connections? This may be usefull if you "
 "server uses a self-signed certificate, and on some other cases."
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:788
+#: ../templates/default/pages/preferences.html.twig:797
 msgid "SMTP user:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:792
+#: ../templates/default/pages/preferences.html.twig:801
 msgid "SMTP password:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:799
+#: ../templates/default/pages/preferences.html.twig:808
 msgid "Emailing is disabled: pick a sending method to run a test."
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:802
+#: ../templates/default/pages/preferences.html.twig:811
 msgid "Tests run on the settings displayed above, even those not saved yet."
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:813
+#: ../templates/default/pages/preferences.html.twig:822
 msgid "Test connection"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:823
+#: ../templates/default/pages/preferences.html.twig:832
 msgid "Send a test email"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:835
-#: ../templates/default/pages/preferences.html.twig:1053
+#: ../templates/default/pages/preferences.html.twig:844
+#: ../templates/default/pages/preferences.html.twig:1062
 msgid "Vertical margins:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:842
-#: ../templates/default/pages/preferences.html.twig:1060
+#: ../templates/default/pages/preferences.html.twig:851
+#: ../templates/default/pages/preferences.html.twig:1069
 msgid "Horizontal margins:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:849
-#: ../templates/default/pages/preferences.html.twig:1074
+#: ../templates/default/pages/preferences.html.twig:858
+#: ../templates/default/pages/preferences.html.twig:1083
 msgid "Horizontal spacing:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:856
-#: ../templates/default/pages/preferences.html.twig:1067
+#: ../templates/default/pages/preferences.html.twig:865
+#: ../templates/default/pages/preferences.html.twig:1076
 msgid "Vertical spacing:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:865
+#: ../templates/default/pages/preferences.html.twig:874
 msgid "Print border"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:867
+#: ../templates/default/pages/preferences.html.twig:876
 msgid "Check this box to print a grey border around each label."
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:875
+#: ../templates/default/pages/preferences.html.twig:884
 msgid "Label width:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:882
+#: ../templates/default/pages/preferences.html.twig:891
 msgid "Label height:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:889
+#: ../templates/default/pages/preferences.html.twig:898
 msgid "Number of label columns:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:893
+#: ../templates/default/pages/preferences.html.twig:902
 msgid "Number of label lines:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:897
+#: ../templates/default/pages/preferences.html.twig:906
 msgid "Font size:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:907
+#: ../templates/default/pages/preferences.html.twig:916
 #, php-format
 msgid "Each page contains %1$s columns and  %2$s rows."
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:913
+#: ../templates/default/pages/preferences.html.twig:922
 msgid "Short Text (Card Center):"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:925
+#: ../templates/default/pages/preferences.html.twig:934
 msgid "(10 characters max)"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:928
+#: ../templates/default/pages/preferences.html.twig:937
 msgid "Long Text (Bottom Line):"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:940
+#: ../templates/default/pages/preferences.html.twig:949
 msgid "(65 characters max)"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:944
+#: ../templates/default/pages/preferences.html.twig:953
 msgid "Strip Text Color:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:946
-#: ../templates/default/pages/preferences.html.twig:954
-#: ../templates/default/pages/preferences.html.twig:962
-#: ../templates/default/pages/preferences.html.twig:970
+#: ../templates/default/pages/preferences.html.twig:955
+#: ../templates/default/pages/preferences.html.twig:963
+#: ../templates/default/pages/preferences.html.twig:971
+#: ../templates/default/pages/preferences.html.twig:979
 msgid "Hexadecimal color notation: #RRGGBB"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:952
+#: ../templates/default/pages/preferences.html.twig:961
 msgid "Active Member Color:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:960
+#: ../templates/default/pages/preferences.html.twig:969
 msgid "Board Members Color:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:968
+#: ../templates/default/pages/preferences.html.twig:977
 msgid "Honor Members Color:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:985
+#: ../templates/default/pages/preferences.html.twig:994
 msgid "Current logo for printing"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1014
+#: ../templates/default/pages/preferences.html.twig:1023
 msgid "Allow members to print card ?"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1020
+#: ../templates/default/pages/preferences.html.twig:1029
 msgid "Show title ?"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1022
+#: ../templates/default/pages/preferences.html.twig:1031
 msgid "(Show or not title in front of name)"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1028
+#: ../templates/default/pages/preferences.html.twig:1037
 msgid "Address type:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1031
+#: ../templates/default/pages/preferences.html.twig:1040
 msgid "Zip - Town"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1036
+#: ../templates/default/pages/preferences.html.twig:1045
 msgid "(Choose address printed below name)"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1039
+#: ../templates/default/pages/preferences.html.twig:1048
 msgid "Year:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1042
+#: ../templates/default/pages/preferences.html.twig:1051
 msgid ""
 "You can enter either:<br/>- a year,<br/>- two years with a slash as "
 "separator,<br/>- the string 'DEADLINE' to use member deadline"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1081
+#: ../templates/default/pages/preferences.html.twig:1090
 msgid "Card width from 70 to 95mm:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1088
+#: ../templates/default/pages/preferences.html.twig:1097
 msgid "Card height from 40 to 55mm:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1120
+#: ../templates/default/pages/preferences.html.twig:1129
 msgid "Configure dynamic fields"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1128
+#: ../templates/default/pages/preferences.html.twig:1137
 msgid ""
 "Asks for a code from an application on the member's phone in addition to "
 "their password, so that a stolen password is not enough on its own. Every "
@@ -11519,118 +11526,118 @@ msgid ""
 "sent to enrolment at their next login."
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1128
+#: ../templates/default/pages/preferences.html.twig:1137
 msgid "Two-factor authentication:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1130
+#: ../templates/default/pages/preferences.html.twig:1139
 msgid "Optional, each member decides"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1132
+#: ../templates/default/pages/preferences.html.twig:1141
 msgid "Required for administrators and staff"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1133
+#: ../templates/default/pages/preferences.html.twig:1142
 msgid "Required for everyone"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1138
+#: ../templates/default/pages/preferences.html.twig:1147
 msgid "Password length:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1141
+#: ../templates/default/pages/preferences.html.twig:1150
 msgid "Minimum password length required for all accounts. Minimal size is 6."
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1153
+#: ../templates/default/pages/preferences.html.twig:1162
 msgid "Enable password blacklists"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1153
+#: ../templates/default/pages/preferences.html.twig:1162
 msgid "Enable blacklists:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1155
+#: ../templates/default/pages/preferences.html.twig:1164
 msgid ""
 "If you enable blacklists; it will not be possible to use any of blacklisted "
 "passwords. A list is provided along with Galette, but you can add you owns."
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1161
+#: ../templates/default/pages/preferences.html.twig:1170
 msgid "Enforce password strength"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1161
+#: ../templates/default/pages/preferences.html.twig:1170
 msgid "Password strength:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1163
+#: ../templates/default/pages/preferences.html.twig:1172
 msgid "None (default)"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1170
+#: ../templates/default/pages/preferences.html.twig:1179
 msgid "Enforce minimal password strength for all password."
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1171
+#: ../templates/default/pages/preferences.html.twig:1180
 msgid "Levels are:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1173
+#: ../templates/default/pages/preferences.html.twig:1182
 msgid "for no strength enforcement"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1174
+#: ../templates/default/pages/preferences.html.twig:1183
 msgid "require at least one matched rule"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1175
+#: ../templates/default/pages/preferences.html.twig:1184
 msgid "require at least two matched rules"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1176
+#: ../templates/default/pages/preferences.html.twig:1185
 msgid "require at least three matched rules (recommended for most usages)"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1177
+#: ../templates/default/pages/preferences.html.twig:1186
 msgid "requires all rules."
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1179
+#: ../templates/default/pages/preferences.html.twig:1188
 msgid ""
 "Rules include lower case characters, upper case characters, numbers, and "
 "special characters."
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1180
+#: ../templates/default/pages/preferences.html.twig:1189
 msgid ""
 "Note that with any enforcement level, user cannot use his personal "
 "information (name, login, ...) as password."
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1190
+#: ../templates/default/pages/preferences.html.twig:1199
 msgid "Test a password:"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1193
+#: ../templates/default/pages/preferences.html.twig:1202
 msgid "Test a password with current selected values."
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1193
+#: ../templates/default/pages/preferences.html.twig:1202
 msgid ""
 "Do not forget to save your preferences if you're happy with the result ;)"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1348
+#: ../templates/default/pages/preferences.html.twig:1357
 msgid "Enter the email adress"
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1367
+#: ../templates/default/pages/preferences.html.twig:1376
 msgid "An error occurred sending test email :("
 msgstr ""
 
-#: ../templates/default/pages/preferences.html.twig:1404
+#: ../templates/default/pages/preferences.html.twig:1413
 msgid "An error occurred testing mail server connection :("
 msgstr ""
 
