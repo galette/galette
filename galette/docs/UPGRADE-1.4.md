@@ -113,8 +113,20 @@ controller; inject it wherever objects are built.
 | `Galette\Repository\ScheduledPayments` | `AccessControl` and `ObjectFactory` added after `Db` and `Login`, before `$filters` |
 | `Galette\IO\ScheduledPaymentsCsv` | `ObjectFactory` added after `Db` and `Login` |
 | `Galette\IO\ContributionsCsv` | `ObjectFactory` added after `Db` and `Login` |
+| `Galette\Repository\Members` | `Db`, `Login`, `Preferences`, `History`, `EventDispatcher`, `AccessControl`, `ObjectFactory` and the members fields come before `$filters` |
+| `Galette\Repository\Reminders` | `Db`, `Preferences` and `ObjectFactory` come before `$selected` |
+| `Galette\IO\MembersCsv` | `ObjectFactory` added after `Status` |
 
 `Galette\Repository\Groups::exists()` checks a group exists without building it.
+
+Some methods lose the services they were given, now injected:
+
+| Method | Change |
+|--------|--------|
+| `Members::getDropdownMembers($zdb, $login, $current)` | `getDropdownMembers($current)` |
+| `Reminders::getList($zdb, $nomail)` | `getList($nomail)` |
+| `MailingHistory::loadFrom($zdb, $id, $mailing, $new)` | `Members` added after `$mailing`, to load recipients |
+| `Mailing::loadFromHistory($rs, $new)` | `Members` added after `$rs` |
 
 Such entities cannot be serialized, as the services they receive hold
 closures: do not store them in session. To display a form again after a

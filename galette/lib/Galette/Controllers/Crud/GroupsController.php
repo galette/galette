@@ -251,7 +251,7 @@ class GroupsController extends CrudController
     public function ajaxMembers(Request $request, Response $response): Response
     {
         $post = $request->getParsedBody();
-        $m = new Members();
+        $m = $this->factory->make(Members::class);
         $persons = $m->getArrayList([(int)($post['id_adh'] ?? 0)]);
         if (!is_array($persons) || count($persons) === 0) {
             Analog::log(
@@ -333,8 +333,8 @@ class GroupsController extends CrudController
 
         //members that can be added to the group
         if ($group->canEdit($this->login) && $this->accessControl->getGroupScope('member:read') === null) {
-            $m = new Members();
-            $list = $m->getDropdownMembers($this->zdb, $this->login);
+            $m = $this->factory->make(Members::class);
+            $list = $m->getDropdownMembers();
             $params['members'] = [
                 'filters'   => $m->getFilters(),
                 'list'      => $list
@@ -644,7 +644,7 @@ class GroupsController extends CrudController
             if (count($ids) === 0) {
                 return [];
             }
-            $m = new Members();
+            $m = $this->factory->make(Members::class);
             return $m->getArrayList($ids);
         }
 

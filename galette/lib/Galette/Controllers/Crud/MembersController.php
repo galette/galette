@@ -160,12 +160,8 @@ class MembersController extends CrudController
         $form_elements = $fc->getFormElements($this->login, new: true, selfs: true);
 
         // members
-        $m = new Members();
-        $members = $m->getDropdownMembers(
-            $this->zdb,
-            $this->login,
-            $member->hasParent() ? $member->parent->id : null
-        );
+        $m = $this->factory->make(Members::class);
+        $members = $m->getDropdownMembers($member->hasParent() ? $member->parent->id : null);
 
         $params = [
             'members' => [
@@ -666,7 +662,7 @@ class MembersController extends CrudController
                 break;
         }
 
-        $m = new Members($filters);
+        $m = $this->factory->make(Members::class, ['filters' => $filters]);
         if ($args['staff'] ?? false) {
             $members = $m->getPublicStaffList($args['with_photos'] ?? false);
         } else {
@@ -793,7 +789,7 @@ class MembersController extends CrudController
             }
         }
 
-        $members = new Members($filters);
+        $members = $this->factory->make(Members::class, ['filters' => $filters]);
 
         $members_list = $members->getVisibleMembersList(as_members: true);
         if (is_array($members_list)) {
@@ -1268,16 +1264,12 @@ class MembersController extends CrudController
         );
 
         // members
-        $m = new Members();
+        $m = $this->factory->make(Members::class);
         $pid = null;
         if ($member->hasParent()) {
             $pid = ($member->parent instanceof Adherent ? $member->parent->id : $member->parent);
         }
-        $members = $m->getDropdownMembers(
-            $this->zdb,
-            $this->login,
-            $pid
-        );
+        $members = $m->getDropdownMembers($pid);
 
         $route_params['members'] = [
             'filters'   => $m->getFilters(),
@@ -2127,7 +2119,7 @@ class MembersController extends CrudController
         } else {
             $filters = new MembersList();
         }
-        $members = new Members($filters);
+        $members = $this->factory->make(Members::class, ['filters' => $filters]);
 
         $ids = !is_array($post['id']) ? (array)$post['id'] : $post['id'];
         foreach ($ids as $id) {
@@ -2216,7 +2208,7 @@ class MembersController extends CrudController
         $filters->show = 0;
 
         if ($this->accessControl->getGroupScope('member:read') !== []) {
-            $m = new Members($filters);
+            $m = $this->factory->make(Members::class, ['filters' => $filters]);
 
             $fields = [Adherent::PK, 'nom_adh', 'prenom_adh'];
             $ids = $m->getVisibleMembersList(as_members: false, fields: $fields);

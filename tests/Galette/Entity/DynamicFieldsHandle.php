@@ -594,7 +594,7 @@ class DynamicFieldsHandle extends GaletteTestCase
         //files uploaded before Galette 1.2 are prefixed with "member" whatever the form; same name here
         $this->assertStringContainsString('member_' . $one->id . '_field_', $first);
 
-        $members = new \Galette\Repository\Members();
+        $members = $this->container->make(\Galette\Repository\Members::class);
         $this->assertTrue($members->removeMembers($one->id));
 
         $this->assertFileDoesNotExist($first);

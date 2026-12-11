@@ -137,7 +137,7 @@ class PdfController extends AbstractController
             $selected = $filters->selected;
         }
 
-        $m = new Members();
+        $m = $this->factory->make(Members::class);
         $members = $m->getArrayList(
             ids: $selected,
             orderby: ['nom_adh', 'prenom_adh'],
@@ -200,7 +200,7 @@ class PdfController extends AbstractController
             $mailing = $this->session->mailing;
             $members = [];
             if (count($mailing->unreachables) > 0) {
-                $m = new Members();
+                $m = $this->factory->make(Members::class);
                 $members = $m->getArrayList(
                     array_map(fn(Adherent $member): int => (int)$member->id, $mailing->unreachables),
                     ['nom_adh', 'prenom_adh'],
@@ -217,7 +217,7 @@ class PdfController extends AbstractController
                 );
             }
 
-            $m = new Members();
+            $m = $this->factory->make(Members::class);
             $members = $m->getArrayList(
                 $filters->selected,
                 ['nom_adh', 'prenom_adh'],
@@ -367,7 +367,7 @@ class PdfController extends AbstractController
         $filters->selected = $selection;
         $this->session->{$this->getFilterName(Crud\MembersController::getDefaultFilterName())} = $filters;
 
-        $m = new Members();
+        $m = $this->factory->make(Members::class);
         $members = $m->getArrayList(
             ids: $filters->selected,
             orderby: ['nom_adh', 'prenom_adh'],

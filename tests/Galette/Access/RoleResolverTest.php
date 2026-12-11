@@ -445,7 +445,7 @@ class RoleResolverTest extends GaletteTestCase
         $this->container->set(AccessControl::class, $this->access);
         try {
             $this->logMemberOne();
-            $members = new \Galette\Repository\Members();
+            $members = $this->container->make(\Galette\Repository\Members::class);
 
             //as on their cards: themselves, their children, and members of the groups
             $visible = $members->getVisibleMembersList(fields: ['id_adh', 'nom_adh', 'prenom_adh']);
