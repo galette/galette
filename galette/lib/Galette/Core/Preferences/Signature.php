@@ -115,7 +115,7 @@ final readonly class Signature
         foreach ($this->types($core_types) as $type) {
             $urls = array_map(
                 static fn(Social $social): string => htmlspecialchars($social->url),
-                Social::getListForMember(id_adh: null, type: $type)
+                Social::getListForMember($this->zdb, id_adh: null, type: $type)
             );
 
             $replacements['asso_social_' . strtolower($type)] = $urls === []

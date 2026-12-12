@@ -32,8 +32,8 @@ class SavedSearches extends GaletteTestCase
         $i18n = $this->i18n;
         $i18n->changeLanguage('en_US');
 
-        $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login);
-        $searches = new \Galette\Repository\SavedSearches($this->zdb, $this->login);
+        $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login, $this->preferences);
+        $searches = new \Galette\Repository\SavedSearches($this->zdb, $this->login, $this->preferences);
 
         $post = [
             'parameters'    => [
@@ -67,7 +67,7 @@ class SavedSearches extends GaletteTestCase
 
         //another one
         $post['name'] = 'Another search';
-        $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login);
+        $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login, $this->preferences);
         $this->assertTrue($saved->check($post));
         $this->assertTrue($saved->store());
         $sid_2 = $saved->id;
@@ -75,7 +75,7 @@ class SavedSearches extends GaletteTestCase
         $this->assertSame(2, $searches->getCount());
 
         $post['name'] = 'Last one';
-        $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login);
+        $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login, $this->preferences);
         $this->assertTrue($saved->check($post));
         $this->assertTrue($saved->store());
         $sid_3 = $saved->id;
@@ -122,7 +122,7 @@ class SavedSearches extends GaletteTestCase
         //first member stores a search
         $m1data = $this->dataAdherentOne();
         $this->assertTrue($this->login->login($m1data['login_adh'], $m1data['mdp_adh']));
-        $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login);
+        $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login, $this->preferences);
         $this->assertTrue($saved->check($post));
         $this->assertTrue($saved->store());
         $sid_one = $saved->id;
@@ -132,13 +132,13 @@ class SavedSearches extends GaletteTestCase
         $m2data = $this->dataAdherentTwo();
         $this->assertTrue($this->login->login($m2data['login_adh'], $m2data['mdp_adh']));
         $post['name'] = 'Member two search';
-        $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login);
+        $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login, $this->preferences);
         $this->assertTrue($saved->check($post));
         $this->assertTrue($saved->store());
         $sid_two = $saved->id;
 
         //second member cannot remove first member search, even along with its own
-        $searches = new \Galette\Repository\SavedSearches($this->zdb, $this->login);
+        $searches = new \Galette\Repository\SavedSearches($this->zdb, $this->login, $this->preferences);
         $this->assertFalse($searches->remove($sid_one, $this->history));
         $this->assertFalse($searches->remove([$sid_one, $sid_two], $this->history));
         $this->expectLogEntry(

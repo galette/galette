@@ -388,7 +388,7 @@ class Preferences
         $this->prefs = $values;
 
         try {
-            $this->socials = Social::getListForMember(id_adh: null);
+            $this->socials = Social::getListForMember($this->zdb, id_adh: null);
         } catch (Throwable $e) {
             Logs::exception(
                 $e,

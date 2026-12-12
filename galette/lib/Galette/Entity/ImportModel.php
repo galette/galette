@@ -38,12 +38,12 @@ class ImportModel
     /**
      * Loads model
      *
+     * @param Db $zdb Database instance
+     *
      * @return bool true if query succeed, false otherwise
      */
-    public function load(): bool
+    public function load(Db $zdb): bool
     {
-        global $zdb;
-
         try {
             $select = $zdb->select(self::TABLE);
             $select->limit(1);

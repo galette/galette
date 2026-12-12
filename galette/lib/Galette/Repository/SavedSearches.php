@@ -18,6 +18,7 @@ use Galette\Core\Logs;
 use Laminas\Db\Sql\Expression;
 use Galette\Core\Db;
 use Galette\Core\Login;
+use Galette\Core\Preferences;
 use Galette\Core\History;
 use Galette\Entity\SavedSearch;
 use Galette\Filters\SavedSearchesList;
@@ -38,13 +39,15 @@ class SavedSearches
     /**
      * Default constructor
      *
-     * @param Db                 $zdb     Database
-     * @param Login              $login   Login
-     * @param ?SavedSearchesList $filters Filtering
+     * @param Db                 $zdb         Database
+     * @param Login              $login       Login
+     * @param Preferences        $preferences Preferences
+     * @param ?SavedSearchesList $filters     Filtering
      */
     public function __construct(
         private readonly Db $zdb,
         private readonly Login $login,
+        private readonly Preferences $preferences,
         private readonly ?SavedSearchesList $filters = new SavedSearchesList()
     ) {
     }
@@ -69,7 +72,12 @@ class SavedSearches
             $results = $this->zdb->execute($select);
             if ($as_search) {
                 foreach ($results as $row) {
-                    $searches[] = new SavedSearch($this->zdb, $this->login, $row);
+                    $searches[] = new SavedSearch(
+                        zdb: $this->zdb,
+                        login: $this->login,
+                        preferences: $this->preferences,
+                        args: $row
+                    );
                 }
             } else {
                 $searches = $results;
@@ -212,7 +220,12 @@ class SavedSearches
                     $this->zdb->beginTransaction();
                 }
                 foreach ($searches as $search) {
-                    $s = new SavedSearch($this->zdb, $this->login, $search);
+                    $s = new SavedSearch(
+                        zdb: $this->zdb,
+                        login: $this->login,
+                        preferences: $this->preferences,
+                        args: $search
+                    );
                     $res = $s->remove();
                     if ($res === false) {
                         throw new \Exception('Cannot remove saved search');
