@@ -59,14 +59,6 @@ class DocumentsList extends Pagination
     ];
 
     /**
-     * Default constructor
-     */
-    public function __construct()
-    {
-        $this->reinit();
-    }
-
-    /**
      * Returns the field we want to default set order to
      */
     protected function getDefaultOrder(): int|string
