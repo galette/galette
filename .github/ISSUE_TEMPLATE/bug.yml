@@ -1,0 +1,76 @@
+name: Report a bug / Signaler un bogue
+description: Something does not work as it should. / Quelque chose ne fonctionne pas comme prévu.
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time to report a bug. You can write in English or French.
+        A question about installing or using Galette? Ask it in the [discussions](https://github.com/orgs/galette/discussions/categories/q-a). An idea? Share it on [ideas.galette.eu](https://ideas.galette.eu). A security issue must be [reported privately](https://github.com/galette/galette/security/advisories/new).
+
+        Merci de prendre le temps de signaler un bogue. Vous pouvez écrire en français ou en anglais.
+        Une question sur l'installation ou l'utilisation de Galette ? Posez-la dans les [discussions](https://github.com/orgs/galette/discussions/categories/q-a). Une idée ? Proposez-la sur [ideas.galette.eu](https://ideas.galette.eu). Une faille de sécurité doit être [signalée en privé](https://github.com/galette/galette/security/advisories/new).
+  - type: dropdown
+    id: version
+    attributes:
+      label: Galette version
+      description: Shown at the bottom of every page, or in Configuration > System information. / Affichée en bas de chaque page, ou dans Configuration > Informations système.
+      # The list between the two markers is rewritten by bin/release
+      options:
+        # versions:start
+        - Development version (nightly) / Version de développement
+        - 1.3.4
+        - 1.3.3
+        - 1.3.2
+        - 1.3.1
+        - 1.3.0
+        - Older / Plus ancienne
+        # versions:end
+    validations:
+      required: true
+  - type: dropdown
+    id: database
+    attributes:
+      label: Database
+      options:
+        - MariaDB
+        - MySQL
+        - PostgreSQL
+        - I don't know / Je ne sais pas
+    validations:
+      required: true
+  - type: input
+    id: php
+    attributes:
+      label: PHP version
+      placeholder: "8.3"
+  - type: input
+    id: plugins
+    attributes:
+      label: Plugins
+      description: Installed plugins and their versions, if the bug may involve one. / Plugins installés et leurs versions, si le bogue peut en concerner un.
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you did, step by step, from a page of Galette to the problem. / Ce que vous avez fait, étape par étape, depuis une page de Galette jusqu'au problème.
+      placeholder: |
+        1. Go to / Aller sur…
+        2. Click on / Cliquer sur…
+        3. …
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behaviour
+      description: What should have happened. / Ce qui aurait dû se passer.
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happens instead
+      description: Error messages, screenshots, and the content of galette/data/logs if any. Remove personal data first. / Messages d'erreur, captures d'écran, contenu de galette/data/logs s'il y en a. Retirez d'abord les données personnelles.
+    validations:
+      required: true
