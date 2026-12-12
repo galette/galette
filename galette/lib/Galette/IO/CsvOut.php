@@ -33,6 +33,8 @@ use function Safe\simplexml_load_file;
 class CsvOut extends Csv
 {
     public const string DEFAULT_DIRECTORY = GALETTE_EXPORTS_PATH;
+    //UTF-8 byte order mark, so spreadsheets like Excel detect the encoding
+    public const string UTF8_BOM = "\xEF\xBB\xBF";
 
     private string $legacy_parameted_file = 'exports.xml';
     private string $parameted_file = 'exports.yaml';
@@ -81,7 +83,7 @@ class CsvOut extends Csv
             $quote = self::DEFAULT_QUOTE;
         }
 
-        $this->result = '';
+        $this->result = self::UTF8_BOM;
         $results = [];
         if (count($rs) > 0) {
             foreach ($rs as $row) {
