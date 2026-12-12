@@ -207,7 +207,7 @@ class MailingHistory extends GaletteTestCase
         $this->assertFalse($list[0]->mailing_sending);
 
         //its recipients are now waiting to be sent
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
         $this->assertSame(2, $queue->enqueue((int)$mailing->id, $mailing->recipients));
 
         $list = $mh->getHistory();
@@ -262,7 +262,7 @@ class MailingHistory extends GaletteTestCase
             $ids[$subject] = (int)$mailing->id;
         }
 
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
         $this->assertSame(2, $queue->enqueue($ids['Queued one'], $members));
 
         $list_filters = new \Galette\Filters\MailingsList();

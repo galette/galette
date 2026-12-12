@@ -22,6 +22,15 @@ use function Safe\php_sapi_name;
 class SysInfos
 {
     /**
+     * Constructor
+     *
+     * @param ObjectFactory $factory Objects factory
+     */
+    public function __construct(private readonly ObjectFactory $factory)
+    {
+    }
+
+    /**
      * Get data as RAW (to send by mail)
      *
      * @param Db          $zdb     Database instance
@@ -60,7 +69,7 @@ class SysInfos
         $str .= str_pad('OS:', 20, '.') . ' ' . php_uname() . "\n";
         $str .= str_pad('Browser:', 20, '.') . ' ' . $_SERVER['HTTP_USER_AGENT'] . "\n\n";
 
-        $queue = new MailingQueue($zdb, $prefs);
+        $queue = $this->factory->make(MailingQueue::class, ['zdb' => $zdb, 'preferences' => $prefs]);
         $qstats = $queue->getStats();
         $qusage = $queue->getUsage();
         $str .= 'Mailing queue:' . "\n";
