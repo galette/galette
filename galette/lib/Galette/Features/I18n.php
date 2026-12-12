@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Features;
 
-use Galette\Core\L10n;
+use Galette\Core\Translation;
 
 /**
  * Files
@@ -30,10 +30,7 @@ trait I18n
      */
     protected function addTranslation(string $text_orig): bool
     {
-        /** @var L10n $l10n */
-        global $l10n;
-
-        $result = $l10n->addDynamicTranslation($text_orig);
+        $result = Translation::dynamic()->addDynamicTranslation($text_orig);
         if ($result === false) {
             $this->warnings[] = sprintf(
                 //TRANS: paramter is a field name
@@ -54,15 +51,12 @@ trait I18n
      */
     protected function renameTranslation(string $text_orig, string $text_new, bool $keep_translations): bool
     {
-        /** @var L10n $l10n */
-        global $l10n;
-
         if (!$keep_translations) {
             $deleted = $this->deleteTranslation($text_orig);
             return $this->addTranslation($text_new) && $deleted;
         }
 
-        $result = $l10n->renameDynamicTranslation($text_orig, $text_new);
+        $result = Translation::dynamic()->renameDynamicTranslation($text_orig, $text_new);
         if ($result === false) {
             $this->warnings[] = sprintf(
                 //TRANS: parameter is a field name
@@ -81,10 +75,7 @@ trait I18n
      */
     protected function deleteTranslation(string $text_orig): bool
     {
-        /** @var L10n $l10n */
-        global $l10n;
-
-        $result = $l10n->deleteDynamicTranslation($text_orig);
+        $result = Translation::dynamic()->deleteDynamicTranslation($text_orig);
         if ($result === false) {
             $this->warnings[] = sprintf(
                 //TRANS: paramter is a field name
