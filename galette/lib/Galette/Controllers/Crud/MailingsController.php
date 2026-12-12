@@ -92,13 +92,9 @@ class MailingsController extends CrudController
             isset($get['mailing_new'])
             || isset($get['reminder'])
         ) {
-            if ($this->session->mailing !== null) {
-                // check for temporary attachments to remove
-                $m = $this->session->mailing;
-                $m->removeAttachments(true);
-            }
-            $this->session->mailing = null;
-            unset($this->session->mailing);
+            //check for temporary attachments to remove
+            $this->getKeptMailing()?->removeAttachments(true);
+            $this->forgetMailing();
             $this->session->redirect_mailing = null;
             unset($this->session->redirect_mailing);
         }
@@ -123,20 +119,27 @@ class MailingsController extends CrudController
             $filters = $this->session->{$this->getFilterName($this->getDefaultFilterName())} ?? new MembersList();
 
             if (
-                $this->session->mailing !== null
-                && !isset($get['from'])
+                !isset($get['from'])
                 && !isset($get['reset'])
+                && ($kept = $this->getKeptMailing()) !== null
             ) {
-                $mailing = $this->session->mailing;
+                $mailing = $kept;
             } elseif (isset($get['from']) && is_numeric($get['from'])) {
-                if (!MailingHistory::canAccess($this->zdb, (int)$get['from'], $this->login)) {
+                if (
+                    !MailingHistory::canAccess(
+                        zdb: $this->zdb,
+                        access: $this->accessControl,
+                        id: (int)$get['from'],
+                        login: $this->login
+                    )
+                ) {
                     return $this->redirectWithErrors(
                         response: $response,
                         errors: [_T("You do not have permission for requested URL.")],
                         redirect_url: $this->routeparser->urlFor('slash')
                     );
                 }
-                $mailing = new Mailing($this->preferences, [], (int)$get['from']);
+                $mailing = $this->factory->make(Mailing::class, ['id' => (int)$get['from']]);
                 MailingHistory::loadFrom(
                     zdb: $this->zdb,
                     id: (int)$get['from'],
@@ -151,7 +154,7 @@ class MailingsController extends CrudController
                 $m = $this->factory->make(Members::class, ['filters' => $filters]);
                 //remind only members current user can display and send mailings to
                 $members = $m->getVisibleMembersList(as_members: true, count: false, permission: 'mailing:send');
-                $mailing = new Mailing($this->preferences, $members);
+                $mailing = $this->factory->make(Mailing::class, ['members' => $members]);
             } else {
                 if (
                     count($filters->selected) == 0
@@ -172,7 +175,7 @@ class MailingsController extends CrudController
                 }
                 $m = $this->factory->make(Members::class);
                 $members = $m->getArrayList($filters->selected, permission: 'mailing:send');
-                $mailing = new Mailing($this->preferences, ($members !== false) ? $members : []);
+                $mailing = $this->factory->make(Mailing::class, ['members' => ($members !== false) ? $members : []]);
             }
 
             if (isset($get['remove_attachment'])) {
@@ -180,7 +183,7 @@ class MailingsController extends CrudController
             }
 
             if ($mailing->current_step !== Mailing::STEP_SENT) {
-                $this->session->mailing = $mailing;
+                $this->keepMailing($mailing);
             }
 
             $params = array_merge(
@@ -253,13 +256,9 @@ class MailingsController extends CrudController
             isset($post['mailing_done'])
             || isset($post['mailing_cancel'])
         ) {
-            if ($this->session->mailing !== null) {
-                // check for temporary attachments to remove
-                $m = $this->session->mailing;
-                $m->removeAttachments(true);
-            }
-            $this->session->mailing = null;
-            unset($this->session->mailing);
+            //check for temporary attachments to remove
+            $this->getKeptMailing()?->removeAttachments(true);
+            $this->forgetMailing();
             $this->session->redirect_mailing = null;
             unset($this->session->redirect_mailing);
             $this->session->{$this->getFilterName($this->getDefaultFilterName())} = null;
@@ -282,11 +281,8 @@ class MailingsController extends CrudController
         } else {
             $filters = $this->session->{$this->getFilterName($this->getDefaultFilterName())} ?? new MembersList();
 
-            if (
-                $this->session->mailing !== null
-            ) {
-                $mailing = $this->session->mailing;
-            } else {
+            $mailing = $this->getKeptMailing();
+            if ($mailing === null) {
                 if (count($filters->selected) == 0) {
                     Analog::log(
                         '[Mailings] No member selected for mailing',
@@ -301,7 +297,7 @@ class MailingsController extends CrudController
                 }
                 $m = $this->factory->make(Members::class);
                 $members = $m->getArrayList($filters->selected, permission: 'mailing:send');
-                $mailing = new Mailing($this->preferences, ($members !== false) ? $members : []);
+                $mailing = $this->factory->make(Mailing::class, ['members' => ($members !== false) ? $members : []]);
             }
 
             if (
@@ -379,7 +375,7 @@ class MailingsController extends CrudController
                         $error_detected[] = _T("The mailing could not be queued, nothing has been sent.");
                         $mailing->current_step = Mailing::STEP_START;
                         //what has been composed is kept, so it can be sent again
-                        $this->session->mailing = $mailing;
+                        $this->keepMailing($mailing);
                         return $this->redirect(
                             response: $response,
                             redirect_url: $this->routeparser->urlFor('mailing'),
@@ -394,9 +390,9 @@ class MailingsController extends CrudController
                     //cleanup and redirect to the progress page
                     unset(
                         $this->session->{$this->getFilterName($this->getDefaultFilterName())},
-                        $this->session->mailing,
                         $this->session->redirect_mailing
                     );
+                    $this->forgetMailing();
                     return $response
                         ->withStatus(301)
                         ->withHeader(
@@ -439,9 +435,9 @@ class MailingsController extends CrudController
                     //cleanup
                     unset(
                         $this->session->{$this->getFilterName($this->getDefaultFilterName())},
-                        $this->session->mailing,
                         $this->session->redirect_mailing
                     );
+                    $this->forgetMailing();
                     $goto = $history_url;
                 } elseif ($sent == Mailing::MAIL_ERROR) {
                     $mailing->current_step = Mailing::STEP_START;
@@ -470,16 +466,16 @@ class MailingsController extends CrudController
                     //cleanup
                     unset(
                         $this->session->{$this->getFilterName($this->getDefaultFilterName())},
-                        $this->session->mailing,
                         $this->session->redirect_mailing
                     );
+                    $this->forgetMailing();
                     $success_detected[] = _T("Mailing has been successfully sent!");
                     $goto = $redirect_url;
                 }
             }
 
             if ($mailing->current_step !== Mailing::STEP_SENT) {
-                $this->session->mailing = $mailing;
+                $this->keepMailing($mailing);
             }
 
             if (
@@ -500,7 +496,7 @@ class MailingsController extends CrudController
                 );
                 if ($histo->storeMailing() !== false) {
                     $success_detected[] = _T("Mailing has been successfully saved.");
-                    $this->session->mailing = null;
+                    $this->forgetMailing();
                     $this->session->redirect_mailing = null;
                     $goto = $history_url;
                 }
@@ -755,14 +751,21 @@ class MailingsController extends CrudController
         }
 
         if ($id !== null) {
-            if (!MailingHistory::canAccess($this->zdb, $id, $this->login)) {
+            if (
+                !MailingHistory::canAccess(
+                    zdb: $this->zdb,
+                    access: $this->accessControl,
+                    id: $id,
+                    login: $this->login
+                )
+            ) {
                 return $this->redirectWithErrors(
                     response: $response,
                     errors: [_T("You do not have permission for requested URL.")],
                     redirect_url: $this->routeparser->urlFor('slash')
                 );
             }
-            $mailing = new Mailing($this->preferences);
+            $mailing = $this->factory->make(Mailing::class);
             MailingHistory::loadFrom(
                 zdb: $this->zdb,
                 id: $id,
@@ -771,10 +774,18 @@ class MailingsController extends CrudController
                 new: false
             );
         } else {
-            $mailing = $this->session->mailing;
+            $mailing = $this->getKeptMailing();
+            if ($mailing === null) {
+                return $this->withJson(
+                    $response,
+                    ['error' => _T("No mailing in progress.")],
+                    400
+                );
+            }
             $mailing->subject = $post['subject'];
             $mailing->message = $post['body'];
             $mailing->html = ($post['html'] === 'true');
+            $this->keepMailing($mailing);
         }
         $attachments = $mailing->attachments;
 
@@ -809,14 +820,21 @@ class MailingsController extends CrudController
     )]
     public function previewAttachment(Request $request, Response $response, int $id, int $pos): Response
     {
-        if (!MailingHistory::canAccess($this->zdb, $id, $this->login)) {
+        if (
+            !MailingHistory::canAccess(
+                zdb: $this->zdb,
+                access: $this->accessControl,
+                id: $id,
+                login: $this->login
+            )
+        ) {
             return $this->redirectWithErrors(
                 response: $response,
                 errors: [_T("You do not have permission for requested URL.")],
                 redirect_url: $this->routeparser->urlFor('slash')
             );
         }
-        $mailing = new Mailing($this->preferences);
+        $mailing = $this->factory->make(Mailing::class);
         MailingHistory::loadFrom(
             zdb: $this->zdb,
             id: $id,
@@ -897,8 +915,8 @@ class MailingsController extends CrudController
         }
 
         $post = $request->getParsedBody();
-        $mailing = $this->session->mailing;
-        if (!$mailing instanceof Mailing) {
+        $mailing = $this->getKeptMailing();
+        if ($mailing === null) {
             return $this->withJson(
                 $response,
                 ['error' => _T("No mailing in progress.")],
@@ -925,7 +943,7 @@ class MailingsController extends CrudController
         }
         $mailing->setRecipients($members !== false ? $members : []);
 
-        $this->session->mailing = $mailing;
+        $this->keepMailing($mailing);
 
         // display page
         $this->view->render(
@@ -1007,7 +1025,14 @@ class MailingsController extends CrudController
             );
         }
 
-        if (!MailingHistory::canAccess($this->zdb, $id, $this->login)) {
+        if (
+            !MailingHistory::canAccess(
+                zdb: $this->zdb,
+                access: $this->accessControl,
+                id: $id,
+                login: $this->login
+            )
+        ) {
             return $this->redirectWithErrors(
                 response: $response,
                 errors: [_T("You do not have permission for requested URL.")],
@@ -1073,7 +1098,12 @@ class MailingsController extends CrudController
 
         if (
             !$this->accessControl->can('mailing:history')
-            && ($mailing_id === null || !MailingHistory::canAccess($this->zdb, $mailing_id, $this->login))
+            && ($mailing_id === null || !MailingHistory::canAccess(
+                zdb: $this->zdb,
+                access: $this->accessControl,
+                id: $mailing_id,
+                login: $this->login
+            ))
         ) {
             return $this->withJson(
                 $response,

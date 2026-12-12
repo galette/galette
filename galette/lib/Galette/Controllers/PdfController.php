@@ -199,9 +199,9 @@ class PdfController extends AbstractController
         ) {
             //if we're from mailing, we have to retrieve
             //its unreachable members for labels
-            $mailing = $this->session->mailing;
+            $mailing = $this->getKeptMailing();
             $members = [];
-            if (count($mailing->unreachables) > 0) {
+            if ($mailing !== null && count($mailing->unreachables) > 0) {
                 $m = $this->factory->make(Members::class);
                 $members = $m->getArrayList(
                     array_map(fn(MailingRecipient $recipient): int => $recipient->id, $mailing->unreachables),

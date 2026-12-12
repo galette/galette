@@ -55,7 +55,7 @@ class MailingQueue extends GaletteTestCase
 
         $m = $this->container->make(\Galette\Repository\Members::class);
         $members = $m->getArrayList($filters->selected);
-        $mailing = new \Galette\Core\Mailing($this->preferences, $members);
+        $mailing = $this->container->make(\Galette\Core\Mailing::class, ['members' => $members]);
         $mailing->subject = 'Queue test';
         $mailing->message = 'Queue test body';
 
@@ -758,7 +758,7 @@ class MailingQueue extends GaletteTestCase
      */
     private function buildRecordingMail(array $recipients): RecordingGaletteMail
     {
-        $mail = new RecordingGaletteMail($this->preferences);
+        $mail = $this->container->make(RecordingGaletteMail::class);
         $mail->setSubject('Direct subject');
         $mail->setMessage('Direct body');
         $mail->setRecipients($recipients);

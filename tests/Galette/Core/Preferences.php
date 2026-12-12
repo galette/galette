@@ -1011,13 +1011,13 @@ class Preferences extends GaletteTestCase
                 ->store()
         );
         $mail = new PHPMailer();
-        $this->preferences->getMailSignature($mail);
+        $this->preferences->getMailSignature($mail, $this->routeparser);
 
         $this->assertSame(
             0,
             $this->countQueries(
                 function () use ($mail): void {
-                    $this->preferences->getMailSignature($mail);
+                    $this->preferences->getMailSignature($mail, $this->routeparser);
                     $this->preferences->getLegend();
                 },
                 PREFIX_DB . \Galette\Entity\Social::TABLE
@@ -1031,24 +1031,24 @@ class Preferences extends GaletteTestCase
     public function testGetMailSignature(): void
     {
         $mail = new PHPMailer();
-        $this->assertSame("\r\n-- \r\nGalette", $this->preferences->getMailSignature($mail));
+        $this->assertSame("\r\n-- \r\nGalette", $this->preferences->getMailSignature($mail, $this->routeparser));
 
         $this->preferences->pref_website = 'https://galette.eu';
         $this->assertSame(
             "\r\n-- \r\nGalette\r\n\r\nhttps://galette.eu",
-            $this->preferences->getMailSignature($mail)
+            $this->preferences->getMailSignature($mail, $this->routeparser)
         );
         //the line breaks the signature is written with survive the conversion
         $this->assertSame(
             "\r\n-- \r\nGalette\n\nhttps://galette.eu",
-            $this->preferences->getMailSignature($mail, as_text: true)
+            $this->preferences->getMailSignature($mail, $this->routeparser, as_text: true)
         );
 
         //with legacy values
         $this->preferences->pref_mail_sign = "{NAME}\r\n\r\n{WEBSITE}\r\n{FACEBOOK}\r\n{TWITTER}\r\n{LINKEDIN}\r\n{VIADEO}";
         $this->assertSame(
             "\r\n-- \r\nGalette\r\n\r\nhttps://galette.eu",
-            $this->preferences->getMailSignature($mail)
+            $this->preferences->getMailSignature($mail, $this->routeparser)
         );
 
         $social = new \Galette\Entity\Social($this->zdb);
@@ -1067,7 +1067,7 @@ class Preferences extends GaletteTestCase
         $this->preferences->pref_mail_sign = "{ASSO_NAME}\r\n\r\n{ASSO_WEBSITE} - {ASSO_SOCIAL_MASTODON}";
         $this->assertSame(
             "\r\n-- \r\nGalette\r\n\r\nhttps://galette.eu - https://framapiaf.org/@galette",
-            $this->preferences->getMailSignature($mail)
+            $this->preferences->getMailSignature($mail, $this->routeparser)
         );
 
         $social = new \Galette\Entity\Social($this->zdb);
@@ -1084,18 +1084,18 @@ class Preferences extends GaletteTestCase
         );
         $this->assertSame(
             "\r\n-- \r\nGalette\r\n\r\nhttps://galette.eu - https://framapiaf.org/@galette, Galette mastodon URL - the return",
-            $this->preferences->getMailSignature($mail)
+            $this->preferences->getMailSignature($mail, $this->routeparser)
         );
 
         $this->preferences->pref_mail_sign = "{NAME}\r\n\r\n{ASSO_LOGO} <a href=\"{WEBSITE}\">our website</a>\r\n{FACEBOOK}\r\n{TWITTER}\r\n{LINKEDIN}\r\n{VIADEO}";
         $logo = new \Galette\Core\Logo();
         $this->assertSame(
             "\r\n-- \r\nGalette\r\n\r\n<img src=\"http:///logo\" width=\"" . $logo->getOptimalWidth() . "\" height=\"" . $logo->getOptimalHeight() . "\" alt=\"\" /> <a href=\"https://galette.eu\">our website</a>",
-            $this->preferences->getMailSignature($mail)
+            $this->preferences->getMailSignature($mail, $this->routeparser)
         );
         $this->assertSame(
             "\r\n-- \r\nGalette\n\n(http:///logo) [our website](https://galette.eu)",
-            $this->preferences->getMailSignature($mail, as_text: true)
+            $this->preferences->getMailSignature($mail, $this->routeparser, as_text: true)
         );
     }
 
@@ -1126,7 +1126,7 @@ class Preferences extends GaletteTestCase
             . "\n"
             . "https://galette.eu\n"
             . "contact@galette.eu",
-            $this->preferences->getMailSignature($mail, as_text: true)
+            $this->preferences->getMailSignature($mail, $this->routeparser, as_text: true)
         );
     }
 

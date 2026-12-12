@@ -108,7 +108,7 @@ class UploadSizeTest extends GaletteTestCase
         $GLOBALS['preferences'] = $this->preferences;
 
         $this->assertSame(512, (new Picture())->getMaxLength());
-        $this->assertSame(8192, (new Mailing($this->preferences))->getMaxLength());
+        $this->assertSame(8192, ($this->container->make(Mailing::class))->getMaxLength());
         $this->assertSame(4096, (new Document($this->zdb))->getMaxLength());
         $this->assertSame(64, $this->container->get(CsvIn::class)->getMaxLength());
     }

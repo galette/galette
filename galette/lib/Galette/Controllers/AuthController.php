@@ -527,7 +527,7 @@ class AuthController extends AbstractController
                 if ($res === true) {
                     $texts->getTexts($text_id, $adh->language);
 
-                    $mail = new GaletteMail($this->preferences);
+                    $mail = $this->factory->make(GaletteMail::class);
                     $mail->setSubject($texts->getSubject());
                     $mail->setRecipients(
                         [

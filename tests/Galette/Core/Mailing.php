@@ -28,7 +28,7 @@ class Mailing extends GaletteTestCase
      */
     public function testSetRecipients(): void
     {
-        $mailing = new \Galette\Core\Mailing($this->preferences);
+        $mailing = $this->container->make(\Galette\Core\Mailing::class);
         $mailing->setRecipients([]);
         $this->expectNoLogEntry();
 
@@ -60,7 +60,7 @@ class Mailing extends GaletteTestCase
             [],
             []
         ));
-        $mailing = new \Galette\Core\Mailing($this->preferences, [$member]);
+        $mailing = $this->container->make(\Galette\Core\Mailing::class, ['members' => [$member]]);
 
         $this->assertCount(1, $mailing->recipients);
         $recipient = $mailing->recipients[0];
@@ -74,11 +74,52 @@ class Mailing extends GaletteTestCase
     }
 
     /**
+     * Test the mailing being composed is kept as data and restored
+     */
+    public function testDraft(): void
+    {
+        $reachable = new \Galette\Core\MailingRecipient(
+            id: 1,
+            name: 'DOE John',
+            fullname: 'John Doe',
+            email: 'john@galette.eu'
+        );
+        $unreachable = new \Galette\Core\MailingRecipient(
+            id: 2,
+            name: 'DOE Jane',
+            fullname: 'Jane Doe',
+            email: ''
+        );
+        $mailing = $this->container->make(\Galette\Core\Mailing::class, ['members' => [$reachable, $unreachable]]);
+        $mailing->subject = 'Draft subject';
+        $mailing->message = '<p>Draft message</p>';
+        $mailing->html = true;
+        $mailing->current_step = \Galette\Core\Mailing::STEP_PREVIEW;
+        $mailing->setStoredSender('Sender', 'sender@galette.eu');
+
+        //only data is kept
+        $draft = unserialize(serialize($mailing->toDraft()));
+        $this->assertIsArray($draft);
+
+        $restored = ($this->container->make(\Galette\Core\Mailing::class))->restoreDraft($draft);
+        $this->assertSame($mailing->id, $restored->id);
+        $this->assertSame($mailing->tmp_path, $restored->tmp_path);
+        $this->assertSame(\Galette\Core\Mailing::STEP_PREVIEW, $restored->current_step);
+        $this->assertSame('Draft subject', $restored->subject);
+        $this->assertSame('<p>Draft message</p>', $restored->message);
+        $this->assertTrue($restored->html);
+        $this->assertSame(['name' => 'Sender', 'address' => 'sender@galette.eu'], $restored->getStoredSender());
+        $this->assertEquals([$reachable], $restored->recipients);
+        $this->assertEquals([$unreachable], $restored->unreachables);
+        $this->assertFalse($restored->existsInHistory());
+    }
+
+    /**
      * Test cleanHTML
      */
     public function testCleanHTML(): void
     {
-        $mailing = new \Galette\Core\Mailing($this->preferences);
+        $mailing = $this->container->make(\Galette\Core\Mailing::class);
         $html = '<html><body><h1>Hello</h1><script>alert("XSS")</script><p>Welcome to <a href="https://galette.eu" onclick="stealCookies()">Galette</a>!</p></body></html>';
         $mailing->setMessage($html);
         $expected = "# Hello\n\nWelcome to [Galette](https://galette.eu)!";
@@ -90,7 +131,7 @@ class Mailing extends GaletteTestCase
      */
     public function testGetPhpMailer(): void
     {
-        $mailing = new \Galette\Core\Mailing($this->preferences);
+        $mailing = $this->container->make(\Galette\Core\Mailing::class);
         $this->assertInstanceOf(\PHPMailer\PHPMailer\PHPMailer::class, $mailing->mail);
     }
 
@@ -99,7 +140,7 @@ class Mailing extends GaletteTestCase
      */
     public function testIsset(): void
     {
-        $mailing = new \Galette\Core\Mailing($this->preferences);
+        $mailing = $this->container->make(\Galette\Core\Mailing::class);
         $this->assertFalse(isset($mailing->nonexistentProperty));
         $this->assertFalse(isset($mailing->ordered)); //explicitly forbidden
         $this->assertTrue(isset($mailing->alt_message)); //explicitly allowed
@@ -113,10 +154,10 @@ class Mailing extends GaletteTestCase
      */
     public function testGetterSetters(): void
     {
-        $mailing = new \Galette\Core\Mailing($this->preferences, [], 42);
+        $mailing = $this->container->make(\Galette\Core\Mailing::class, ['id' => 42]);
         $this->assertFalse($mailing->tmp_path);
 
-        $mailing = new \Galette\Core\Mailing($this->preferences);
+        $mailing = $this->container->make(\Galette\Core\Mailing::class);
         $this->assertSame('', $mailing->subject);
         $mailing->subject = 'My subject';
         $this->assertSame('My subject', $mailing->subject);
@@ -172,7 +213,7 @@ class Mailing extends GaletteTestCase
     public function testTooBigAttachmentIsReported(): void
     {
         $this->preferences->pref_upload_size_attachments = 42;
-        $mailing = new \Galette\Core\Mailing($this->preferences);
+        $mailing = $this->container->make(\Galette\Core\Mailing::class);
 
         $this->assertSame(42, $mailing->getMaxLength());
 
@@ -190,7 +231,7 @@ class Mailing extends GaletteTestCase
     {
         //no allowed list: the files a web server could run are refused all the same
         $this->preferences->pref_upload_extensions = '';
-        $mailing = new \Galette\Core\Mailing($this->preferences);
+        $mailing = $this->container->make(\Galette\Core\Mailing::class);
         $tmp = tempnam(sys_get_temp_dir(), 'galette');
         file_put_contents($tmp, 'content');
 

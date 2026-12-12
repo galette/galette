@@ -887,7 +887,7 @@ class MailingQueue
                 return null;
             }
 
-            $mailing = new Mailing($this->preferences, [], $mailing_id);
+            $mailing = $this->getFactory()->make(Mailing::class, ['id' => $mailing_id]);
             $mailing->subject = $row->mailing_subject;
             $mailing->message = $row->mailing_body;
             $mailing->html = ($row->mailing_body != strip_tags($row->mailing_body));
