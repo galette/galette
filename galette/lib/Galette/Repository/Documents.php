@@ -64,7 +64,7 @@ class Documents
      *
      * @return array<string,string>
      */
-    public function getSystemTypes(bool $translated = true): array
+    public static function getSystemTypes(bool $translated = true): array
     {
         if ($translated) {
             $systypes = [
@@ -95,11 +95,11 @@ class Documents
      */
     public function getTypes(): array
     {
-        $types = $this->getSystemTypes();
+        $types = self::getSystemTypes();
 
         $select = $this->zdb->select(self::TABLE);
         $select->quantifier('DISTINCT');
-        $select->where->notIn('type', array_keys($this->getSystemTypes(translated: false)));
+        $select->where->notIn('type', array_keys(self::getSystemTypes(translated: false)));
         $results = $this->zdb->execute($select);
 
         foreach ($results as $r) {
@@ -169,7 +169,7 @@ class Documents
     {
         $this->public_list = true;
         $list = $this->getList(type: null, filtered: false);
-        $sys_types = $this->getSystemTypes(translated: false);
+        $sys_types = self::getSystemTypes(translated: false);
 
         //initialize with system types, so they are always displayed in the same order
         $typed_list = array_fill_keys(array_keys($sys_types), []);

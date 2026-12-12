@@ -28,15 +28,6 @@ use Galette\Tests\GaletteTestCase;
 class UploadSizeTest extends GaletteTestCase
 {
     /**
-     * Tear down tests
-     */
-    public function tearDown(): void
-    {
-        unset($GLOBALS['preferences']);
-        parent::tearDown();
-    }
-
-    /**
      * Every kind is backed by an advanced integer preference
      */
     public function testEveryKindIsDeclared(): void
@@ -63,8 +54,6 @@ class UploadSizeTest extends GaletteTestCase
      */
     public function testFallsBackOnSchemaDefault(): void
     {
-        unset($GLOBALS['preferences']);
-
         $this->assertSame(File::MAX_FILE_SIZE, UploadSize::Images->get());
         $this->assertSame(File::MAX_FILE_SIZE, UploadSize::Attachments->get());
         $this->assertSame(File::MAX_FILE_SIZE, UploadSize::Documents->get());
@@ -86,17 +75,6 @@ class UploadSizeTest extends GaletteTestCase
     }
 
     /**
-     * A caller holding no preferences gets the ones the application set up
-     */
-    public function testReadsGlobalPreferences(): void
-    {
-        $this->preferences->pref_upload_size_documents = 4096;
-        $GLOBALS['preferences'] = $this->preferences;
-
-        $this->assertSame(4096, UploadSize::Documents->get());
-    }
-
-    /**
      * Each kind of upload follows its own preference
      */
     public function testEachUploadFollowsItsOwnSize(): void
@@ -105,12 +83,17 @@ class UploadSizeTest extends GaletteTestCase
         $this->preferences->pref_upload_size_attachments = 8192;
         $this->preferences->pref_upload_size_documents = 4096;
         $this->preferences->pref_upload_size_imports = 64;
-        $GLOBALS['preferences'] = $this->preferences;
 
-        $this->assertSame(512, (new Picture())->getMaxLength());
+        //pictures and documents get their limits when files are uploaded
+        $picture = new Picture();
+        $picture->upload([], 'photo', $this->preferences);
+        $this->assertSame(512, $picture->getMaxLength());
+        $document = new Document($this->zdb);
+        $document->handleFiles([], $this->preferences);
+        $this->assertSame(4096, $document->getMaxLength());
+
         $this->assertSame(8192, ($this->container->make(Mailing::class))->getMaxLength());
-        $this->assertSame(4096, (new Document($this->zdb))->getMaxLength());
-        $this->assertSame(64, $this->container->get(CsvIn::class)->getMaxLength());
+        $this->assertSame(64, $this->container->make(CsvIn::class)->getMaxLength());
     }
 
     /**

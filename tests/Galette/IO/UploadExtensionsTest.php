@@ -28,15 +28,6 @@ use function Safe\unlink;
 class UploadExtensionsTest extends GaletteTestCase
 {
     /**
-     * Tear down tests
-     */
-    public function tearDown(): void
-    {
-        unset($GLOBALS['preferences']);
-        parent::tearDown();
-    }
-
-    /**
      * The preference is an advanced one, and its default is a valid list
      */
     public function testPreferenceIsDeclared(): void
@@ -81,26 +72,22 @@ class UploadExtensionsTest extends GaletteTestCase
     }
 
     /**
-     * The list comes from the given preferences, the global ones, or the defaults
+     * The list comes from the given preferences, or the defaults
      */
     public function testGet(): void
     {
-        unset($GLOBALS['preferences']);
         $this->assertSame(UploadExtensions::parse(UploadExtensions::DEFAULT), UploadExtensions::get());
 
         $this->preferences->pref_upload_extensions = 'pdf odt';
         $this->assertSame(['pdf', 'odt'], UploadExtensions::get($this->preferences));
 
-        $GLOBALS['preferences'] = $this->preferences;
-        $this->assertSame(['pdf', 'odt'], UploadExtensions::get());
-
         $this->preferences->pref_upload_extensions = '';
-        $this->assertSame([], UploadExtensions::get());
+        $this->assertSame([], UploadExtensions::get($this->preferences));
 
         //a value stored behind the settings back is not trusted
         $prefs = new \ReflectionProperty($this->preferences, 'prefs');
         $prefs->setValue($this->preferences, [UploadExtensions::PREFERENCE => 'pdf|php'] + $prefs->getValue($this->preferences));
-        $this->assertSame(UploadExtensions::parse(UploadExtensions::DEFAULT), UploadExtensions::get());
+        $this->assertSame(UploadExtensions::parse(UploadExtensions::DEFAULT), UploadExtensions::get($this->preferences));
         $this->expectLogEntry(\Analog\Analog::WARNING, 'Invalid allowed upload extensions, falling back to defaults.');
     }
 
@@ -139,9 +126,10 @@ class UploadExtensionsTest extends GaletteTestCase
     public function testUploadsFollowTheList(): void
     {
         $this->preferences->pref_upload_extensions = 'pdf';
-        $GLOBALS['preferences'] = $this->preferences;
 
-        $this->assertSame('pdf', (new Document($this->zdb))->getAllowedExts());
+        $document = new Document($this->zdb);
+        $document->handleFiles([], $this->preferences);
+        $this->assertSame('pdf', $document->getAllowedExts());
 
         $mailing = $this->container->make(Mailing::class);
         $tmp = tempnam(sys_get_temp_dir(), 'galette');
