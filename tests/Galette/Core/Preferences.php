@@ -1915,4 +1915,49 @@ class Preferences extends GaletteTestCase
         $this->setRawPreference('pref_beg_membership', '');
         $this->assertNull($this->preferences->getMembershipPeriodStart());
     }
+
+    /**
+     * Test membership periods list
+     */
+    public function testMembershipPeriods(): void
+    {
+        $now = new \Safe\DateTime('2019-10-15');
+        $since = new \Safe\DateTime('2017-05-01');
+        $summary = fn(array $periods): array => array_map(
+            fn(array $period): string => $period['label'] . ' ' . $period['begin']->format('Y-m-d')
+                . ' ' . $period['end']->format('Y-m-d'),
+            $periods
+        );
+
+        //from date to date
+        $this->setRawPreference('pref_beg_membership', '01/09');
+        $this->assertSame(
+            [
+                '2016/2017 2016-09-01 2017-08-31',
+                '2017/2018 2017-09-01 2018-08-31',
+                '2018/2019 2018-09-01 2019-08-31',
+                '2019/2020 2019-09-01 2020-08-31',
+            ],
+            $summary($this->preferences->getMembershipPeriods($since, $now))
+        );
+
+        //periods beginning on January 1st are labelled with their year only
+        $this->setRawPreference('pref_beg_membership', '01/01');
+        $expected = [
+            '2017 2017-01-01 2017-12-31',
+            '2018 2018-01-01 2018-12-31',
+            '2019 2019-01-01 2019-12-31',
+        ];
+        $this->assertSame($expected, $summary($this->preferences->getMembershipPeriods($since, $now)));
+
+        //rolling memberships fall back to calendar years
+        $this->setRawPreference('pref_beg_membership', '');
+        $this->assertSame($expected, $summary($this->preferences->getMembershipPeriods($since, $now)));
+
+        //at least the current period, even from a date to come
+        $this->assertSame(
+            ['2019 2019-01-01 2019-12-31'],
+            $summary($this->preferences->getMembershipPeriods(new \Safe\DateTime('2020-02-01'), $now))
+        );
+    }
 }
