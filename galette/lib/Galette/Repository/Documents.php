@@ -15,6 +15,7 @@ use Galette\Core\Authentication;
 use Galette\Core\Login;
 use Galette\Entity\Document;
 use Galette\Entity\FieldsConfig;
+use Galette\Enums\SQLOrder;
 use Galette\Filters\DocumentsList;
 use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Select;
@@ -48,12 +49,12 @@ class Documents
      *
      * @param Db             $zdb     Database
      * @param Login          $login   Login
-     * @param ?DocumentsList $filters Filtering
+     * @param ?DocumentsList $filters Filtering; without it, all documents are listed, oldest first
      */
     public function __construct(
         private readonly Db $zdb,
         private readonly Login $login,
-        private readonly ?DocumentsList $filters = new DocumentsList()
+        private readonly ?DocumentsList $filters = null
     ) {
     }
 
@@ -125,7 +126,7 @@ class Documents
             $select = $this->buildSelect($type);
 
             if ($filtered) {
-                $this->filters->setLimits($select);
+                $this->filters?->setLimits($select);
             }
 
             $documents = [];
@@ -261,7 +262,7 @@ class Documents
 
             $k = self::PK;
             $this->count = (int)$result->$k;
-            $this->filters->setCounter($this->count);
+            $this->filters?->setCounter($this->count);
         } catch (Throwable $e) {
             Logs::exception($e, 'Cannot count documents', Analog::WARNING);
             throw $e;
@@ -276,6 +277,10 @@ class Documents
     private function buildOrderClause(): array
     {
         $order = [];
+
+        if (!$this->filters instanceof DocumentsList) {
+            return ['creation_date ' . SQLOrder::ASC->value];
+        }
 
         switch ($this->filters->orderby) {
             case DocumentsList::ORDERBY_ID:
@@ -305,6 +310,10 @@ class Documents
      */
     private function buildWhereClause(Select $select): void
     {
+        if (!$this->filters instanceof DocumentsList) {
+            return;
+        }
+
         try {
             if ($this->filters->start_date_filter !== null) {
                 $d = new DateTime($this->filters->raw_start_date_filter);

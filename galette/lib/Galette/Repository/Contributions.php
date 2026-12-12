@@ -45,6 +45,7 @@ class Contributions
     public const string PK = Contribution::PK;
 
     private int $count = 0;
+    private readonly ContributionsList $filters;
 
     private float $sum = 0;
     /** @var array<int> */
@@ -65,8 +66,9 @@ class Contributions
         private readonly Login $login,
         private readonly AccessControl $accessControl,
         private readonly ObjectFactory $factory,
-        private readonly ?ContributionsList $filters = new ContributionsList()
+        ?ContributionsList $filters = null
     ) {
+        $this->filters = $filters ?? $this->factory->make(ContributionsList::class);
     }
 
     /**

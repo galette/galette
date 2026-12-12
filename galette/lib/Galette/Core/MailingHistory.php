@@ -67,7 +67,7 @@ class MailingHistory extends History
         ?MailingsList $filters = null,
         private readonly ?Mailing $mailing = null
     ) {
-        $filters ??= new MailingsList();
+        $filters ??= new MailingsList($preferences);
 
         parent::__construct(zdb: $zdb, login: $login, preferences: $preferences, filters: $filters);
     }

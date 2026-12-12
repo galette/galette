@@ -43,6 +43,7 @@ class ScheduledPayments
     public const string PK = ScheduledPayment::PK;
 
     private int $count = 0;
+    private readonly ScheduledPaymentsList $filters;
     private float $sum = 0;
 
     /** @var array<int> */
@@ -62,8 +63,9 @@ class ScheduledPayments
         private readonly Login $login,
         private readonly AccessControl $accessControl,
         private readonly ObjectFactory $factory,
-        private readonly ?ScheduledPaymentsList $filters = new ScheduledPaymentsList()
+        ?ScheduledPaymentsList $filters = null
     ) {
+        $this->filters = $filters ?? $this->factory->make(ScheduledPaymentsList::class);
     }
 
     /**

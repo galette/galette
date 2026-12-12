@@ -114,6 +114,7 @@ class Members
     public const int NON_STAFF_MEMBERS = 30;
 
     private int $count = 0;
+    private readonly MembersList|AdvancedMembersList $filters;
     /** @var array<string> */
     private array $errors = [];
     /** @var string[] */
@@ -147,8 +148,9 @@ class Members
         private readonly ObjectFactory $factory,
         #[Inject('members_fields')]
         private readonly array $members_fields,
-        private readonly MembersList|AdvancedMembersList|null $filters = new MembersList()
+        MembersList|AdvancedMembersList|null $filters = null
     ) {
+        $this->filters = $filters ?? new MembersList($this->preferences);
     }
 
     /**
