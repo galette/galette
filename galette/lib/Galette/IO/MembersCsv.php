@@ -148,7 +148,11 @@ class MembersCsv extends CsvOut
             export: true
         );
 
-        $ids = is_array($members_list) ? array_map(fn($member) => (int)$member->{Adherent::PK}, $members_list) : [];
+        if (!is_array($members_list)) {
+            //no valid member selected
+            $members_list = [];
+        }
+        $ids = array_map(fn($member) => (int)$member->{Adherent::PK}, $members_list);
         $members_groups = $this->getMembersGroups($ids, $groups_fields);
         $members_dynamics = $fieldset->getValuesFor('adh', $ids, array_keys($dynamic_fields));
 

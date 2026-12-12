@@ -574,6 +574,41 @@ class CsvController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test members CSV export without any member selected
+     */
+    public function testMembersExportWithoutSelection(): void
+    {
+        $controller = $this->container->get(\Galette\Controllers\CsvController::class);
+        $filter_name = $controller->getFilterName(\Galette\Controllers\Crud\MembersController::getDefaultFilterName());
+        unset($this->session->$filter_name);
+
+        $this->logSuperAdmin();
+        $request = $this->createRequest('csv-memberslist');
+        $test_response = $this->app->handle($request);
+        $this->assertSame(['Location' => ['/members']], $test_response->getHeaders());
+        $this->expectFlashData(
+            [
+                'error_detected' => [
+                    'No member was selected, please check at least one name.'
+                ]
+            ]
+        );
+
+        //no valid member in selection: headers only
+        $filters = new \Galette\Filters\MembersList();
+        $filters->selected = [0];
+        $this->session->$filter_name = $filters;
+        $test_response = $this->app->handle($request);
+        $this->assertSame(200, $test_response->getStatusCode());
+        $lines = array_filter(explode("\n", (string)$test_response->getBody()));
+        $this->assertCount(1, $lines);
+        $this->assertStringStartsWith('"Member id";', $lines[0]);
+
+        unset($this->session->$filter_name);
+        $this->login->logOut();
+    }
+
+    /**
      * Test group managers cannot export members they do not manage
      */
     public function testMembersExportGroupManagerScope(): void
