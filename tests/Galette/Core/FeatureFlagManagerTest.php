@@ -281,7 +281,7 @@ class FeatureFlagManagerTest extends BaseGaletteTestCase
      */
     public function testNonDeclaredFlagReturnsFalse(): void
     {
-        $manager = new FeatureFlagManager();
+        $manager = new FeatureFlagManager($this->container->get(\Galette\Core\Preferences::class));
 
         $result = $manager->isEnabled('non-existent-flag-xyz');
 

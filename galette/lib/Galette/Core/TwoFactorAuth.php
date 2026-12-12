@@ -122,7 +122,7 @@ class TwoFactorAuth
      */
     public static function modeFrom(Preferences $preferences): int
     {
-        return self::clampMode((int)$preferences->pref_2fa_mode);
+        return self::clampMode((int)$preferences->pref_2fa_mode, $preferences);
     }
 
     /**
@@ -136,11 +136,12 @@ class TwoFactorAuth
      * must not switch off the second factor of the members who hold one. Any
      * value that is no policy at all reads as "optional" for the same reason.
      *
-     * @param int $mode Stored policy
+     * @param int         $mode        Stored policy
+     * @param Preferences $preferences Preferences holding the feature flags
      */
-    public static function clampMode(int $mode): int
+    public static function clampMode(int $mode, Preferences $preferences): int
     {
-        $ceiling = self::isRequiredAvailable() ? self::MODE_REQUIRED_ALL : self::MODE_OPTIONAL;
+        $ceiling = self::isRequiredAvailable($preferences) ? self::MODE_REQUIRED_ALL : self::MODE_OPTIONAL;
         if ($mode < self::MODE_OPTIONAL || $mode > $ceiling) {
             return self::MODE_OPTIONAL;
         }
@@ -180,15 +181,16 @@ class TwoFactorAuth
     /**
      * Are the mandatory policies available on this instance?
      *
-     * Static because the places that have to ask are not all built by the
-     * container: the session holds a Login, and the menus are assembled from a
-     * static method. The manager is cheap to build -- it reads the registry, a
-     * constant and one preference.
+     * Static, as the policy it bounds is read from static helpers. The
+     * manager is cheap to build -- it reads the registry, a constant and one
+     * preference.
+     *
+     * @param Preferences $preferences Preferences holding the feature flags
      */
-    public static function isRequiredAvailable(): bool
+    public static function isRequiredAvailable(Preferences $preferences): bool
     {
         return self::$required_available
-            ?? (new FeatureFlagManager())->isEnabled(self::FEATURE_REQUIRED);
+            ?? (new FeatureFlagManager($preferences))->isEnabled(self::FEATURE_REQUIRED);
     }
 
     /**

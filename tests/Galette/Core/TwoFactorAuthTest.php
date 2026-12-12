@@ -288,7 +288,7 @@ class TwoFactorAuthTest extends GaletteTestCase
         try {
             TwoFactorAuth::forceRequiredAvailable(available: false);
 
-            $this->assertFalse(TwoFactorAuth::isRequiredAvailable());
+            $this->assertFalse(TwoFactorAuth::isRequiredAvailable($this->preferences));
             $this->assertSame(TwoFactorAuth::MODE_OPTIONAL, $tfa->getMode());
             //nothing is compulsory any more, which is what could lock an
             //association out of its own instance
@@ -325,30 +325,30 @@ class TwoFactorAuthTest extends GaletteTestCase
 
             //the former "disabled", left by an instance that skipped its
             //upgrade, does not switch off anybody's second factor
-            $this->assertSame(TwoFactorAuth::MODE_OPTIONAL, TwoFactorAuth::clampMode(0));
-            $this->assertSame(TwoFactorAuth::MODE_OPTIONAL, TwoFactorAuth::clampMode(-1));
-            $this->assertSame(TwoFactorAuth::MODE_OPTIONAL, TwoFactorAuth::clampMode(TwoFactorAuth::MODE_OPTIONAL));
+            $this->assertSame(TwoFactorAuth::MODE_OPTIONAL, TwoFactorAuth::clampMode(0, $this->preferences));
+            $this->assertSame(TwoFactorAuth::MODE_OPTIONAL, TwoFactorAuth::clampMode(-1, $this->preferences));
+            $this->assertSame(TwoFactorAuth::MODE_OPTIONAL, TwoFactorAuth::clampMode(TwoFactorAuth::MODE_OPTIONAL, $this->preferences));
             $this->assertSame(
                 TwoFactorAuth::MODE_OPTIONAL,
-                TwoFactorAuth::clampMode(TwoFactorAuth::MODE_REQUIRED_STAFF)
+                TwoFactorAuth::clampMode(TwoFactorAuth::MODE_REQUIRED_STAFF, $this->preferences)
             );
             $this->assertSame(
                 TwoFactorAuth::MODE_OPTIONAL,
-                TwoFactorAuth::clampMode(TwoFactorAuth::MODE_REQUIRED_ALL)
+                TwoFactorAuth::clampMode(TwoFactorAuth::MODE_REQUIRED_ALL, $this->preferences)
             );
             //a stored value that is no policy at all does not read as one
-            $this->assertSame(TwoFactorAuth::MODE_OPTIONAL, TwoFactorAuth::clampMode(7));
+            $this->assertSame(TwoFactorAuth::MODE_OPTIONAL, TwoFactorAuth::clampMode(7, $this->preferences));
         } finally {
             TwoFactorAuth::forceRequiredAvailable(available: true);
         }
 
         //with the flag, a stored policy is what applies
         foreach ([1, 2, 3] as $mode) {
-            $this->assertSame($mode, TwoFactorAuth::clampMode($mode));
+            $this->assertSame($mode, TwoFactorAuth::clampMode($mode, $this->preferences));
         }
         //and anything else still reads as "optional"
         foreach ([-1, 0, 7] as $mode) {
-            $this->assertSame(TwoFactorAuth::MODE_OPTIONAL, TwoFactorAuth::clampMode($mode));
+            $this->assertSame(TwoFactorAuth::MODE_OPTIONAL, TwoFactorAuth::clampMode($mode, $this->preferences));
         }
     }
 

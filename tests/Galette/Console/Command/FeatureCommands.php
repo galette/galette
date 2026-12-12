@@ -147,7 +147,7 @@ class FeatureCommands extends GaletteTestCase
      */
     public function testStatus(): void
     {
-        $tester = $this->runCommand(new FeatureStatus(GALETTE_ROOT));
+        $tester = $this->runCommand($this->container->make(FeatureStatus::class, ['basepath' => GALETTE_ROOT, 'preferences' => $this->container->get(\Galette\Core\Preferences::class)]));
         $tester->assertCommandIsSuccessful();
         $output = preg_replace('/\s+/', ' ', $tester->getDisplay());
         $this->assertStringContainsString(self::FLAG, $output);
@@ -158,7 +158,7 @@ class FeatureCommands extends GaletteTestCase
         $tester = $this->runCommand($this->container->make(FeatureEnable::class, ['basepath' => GALETTE_ROOT]), ['flag' => self::FLAG, '--force' => true]);
         $tester->assertCommandIsSuccessful();
 
-        $tester = $this->runCommand(new FeatureStatus(GALETTE_ROOT));
+        $tester = $this->runCommand($this->container->make(FeatureStatus::class, ['basepath' => GALETTE_ROOT, 'preferences' => $this->container->get(\Galette\Core\Preferences::class)]));
         $tester->assertCommandIsSuccessful();
         $output = preg_replace('/\s+/', ' ', $tester->getDisplay());
         $this->assertStringContainsString('ENABLED', $output);

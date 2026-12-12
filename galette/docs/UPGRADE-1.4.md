@@ -175,6 +175,8 @@ Some methods lose the services they were given, now injected:
 | `PaymentTypes::getAll($schedulable)` | removed, use `getList($schedulable)` on a `PaymentTypes` instance, or the `payment_types()` Twig function in templates |
 | `Groups::addMemberToGroups(...)` | not static, on a `Groups` instance |
 | `Groups::removeMembersFromGroups($ids)`, `removeMemberFromGroups($id)` | `Db` added first |
+| `GalettePlugin::getPublicMenuItems()` | `Preferences` and `Authentication` added |
+| `TwoFactorAuth::isRequiredAvailable()`, `clampMode($mode)` | `Preferences` added last |
 
 A mailing keeps its recipients as `Galette\Core\MailingRecipient`, not as
 members: `Mailing::$recipients` and `Mailing::$unreachables` hold objects with
