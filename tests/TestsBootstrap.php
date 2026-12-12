@@ -47,15 +47,9 @@ require_once GALETTE_BASE_PATH . 'includes/main.inc.php';
 //the mandatory second factor policies are behind a feature flag; the suite
 //exercises them, and cannot turn debug mode on to declare the flag for real
 \Galette\Core\TwoFactorAuth::forceRequiredAvailable(available: true);
-//Globals... :(
-global $preferences, $zdb;
 /** @var \Galette\Core\SlimApp $gapp - declared in main.inc.php */
 /** @var \DI\Container $container */
 $container = $gapp->getContainer();
-//phpcs:disable SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- globals \o/
-$zdb = $container->get(\Galette\Core\Db::class);
-$preferences = $container->get(\Galette\Core\Preferences::class);
-//phpcs:enable
 $container->get(\Galette\Core\I18n::class)->changeLanguage('en_US');
 
 /** @var string $testenv - declared in test_env.inc.php */
@@ -74,3 +68,6 @@ if (
     }
     $fc->setFields($categorized_fields);
 }
+
+//each test opens its own connection
+$container->get(\Galette\Core\Db::class)->db->getDriver()->getConnection()->disconnect();
