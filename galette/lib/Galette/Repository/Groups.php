@@ -20,6 +20,8 @@ use Galette\Entity\Group;
 use Galette\Entity\Adherent;
 use Galette\Core\Login;
 use Galette\Core\Db;
+use Galette\Core\ObjectFactory;
+use Galette\Access\AccessControl;
 use Galette\Features\AccessControlled;
 
 /**
@@ -34,11 +36,41 @@ class Groups
     /**
      * Constructor
      *
-     * @param Db    $zdb   Database instance
-     * @param Login $login Login instance
+     * Build it from the container.
+     *
+     * @param Db            $zdb           Database instance
+     * @param Login         $login         Login instance
+     * @param AccessControl $accessControl Access control
+     * @param ObjectFactory $factory       Objects factory
      */
-    public function __construct(private readonly Db $zdb, private readonly Login $login)
+    public function __construct(
+        private readonly Db $zdb,
+        private readonly Login $login,
+        private readonly AccessControl $accessControl,
+        private readonly ObjectFactory $factory
+    ) {
+    }
+
+    /**
+     * Get access control service
+     */
+    protected function getAccessControl(): AccessControl
     {
+        return $this->accessControl;
+    }
+
+    /**
+     * Get objects factory from static methods
+     *
+     * Transitional, until their callers get a Groups instance injected.
+     */
+    private static function getStaticFactory(): ObjectFactory
+    {
+        global $container;
+
+        /** @var ObjectFactory $factory */
+        $factory = $container->get(ObjectFactory::class);
+        return $factory;
     }
 
     /**
@@ -65,7 +97,9 @@ class Groups
             $results = $zdb->execute($select);
 
             foreach ($results as $row) {
-                $groups[$row->$gpk] = $as_groups === false ? $row->group_name : new Group($row);
+                $groups[$row->$gpk] = $as_groups === false
+                    ? $row->group_name
+                    : self::getStaticFactory()->make(Group::class, ['args' => $row]);
             }
             return $groups;
         } catch (Throwable $e) {
@@ -123,7 +157,7 @@ class Groups
                     continue;
                 }
                 /** @var ArrayObject<string, int|string> $row */
-                $group = new Group($row);
+                $group = $this->factory->make(Group::class, ['args' => $row]);
                 $group->setLogin($this->login);
                 $groups[$group->getFullName()] = $group;
 
@@ -210,7 +244,9 @@ class Groups
             $groups = [];
             $gpk = Group::PK;
             foreach ($results as $r) {
-                $groups[$r->$gpk] = $as_group === true ? new Group($r) : $r->$gpk;
+                $groups[$r->$gpk] = $as_group === true
+                    ? self::getStaticFactory()->make(Group::class, ['args' => $r])
+                    : $r->$gpk;
             }
             return $groups;
         } catch (Throwable $e) {
@@ -392,6 +428,19 @@ class Groups
     public static function removeMemberFromGroups(int $id): void
     {
         self::removeMembersFromGroups([$id]);
+    }
+
+    /**
+     * Check if a group exists
+     *
+     * @param Db  $zdb Database instance
+     * @param int $id  Group identifier
+     */
+    public static function exists(Db $zdb, int $id): bool
+    {
+        $select = $zdb->select(Group::TABLE);
+        $select->columns([Group::PK])->where([Group::PK => $id]);
+        return $zdb->execute($select)->count() > 0;
     }
 
     /**

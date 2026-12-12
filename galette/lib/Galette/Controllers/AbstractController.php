@@ -18,6 +18,7 @@ use Galette\Core\History;
 use Galette\Core\I18n;
 use Galette\Core\L10n;
 use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
 use Galette\Core\Logo;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
@@ -65,6 +66,8 @@ abstract class AbstractController
     protected RouteParser $routeparser;
     #[Inject]
     protected History $history;
+    #[Inject]
+    protected ObjectFactory $factory;
     #[Inject]
     protected I18n $i18n;
     #[Inject]

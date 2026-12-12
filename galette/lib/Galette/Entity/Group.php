@@ -20,10 +20,14 @@ use Galette\Repository\Groups;
 use OverflowException;
 use RuntimeException;
 use Throwable;
+use Galette\Access\AccessControl;
+use Galette\Core\Db;
+use Galette\Core\History;
 use Galette\Core\Login;
 use Analog\Analog;
 use Galette\Core\Logs;
 use Laminas\Db\Sql\Expression;
+use League\Event\EventDispatcher;
 
 /**
  * Group entity
@@ -63,12 +67,23 @@ class Group
     /**
      * Default constructor
      *
-     * @param null|int|ArrayObject<string,int|string> $args Either a ResultSet row or its id for to load
-     *                                                      a specific group, or null to just
-     *                                                      instantiate object
+     * Build it from the container, giving only $args.
+     *
+     * @param Db                                      $zdb           Database instance
+     * @param History                                 $history       History instance
+     * @param EventDispatcher                         $emitter       Events dispatcher
+     * @param AccessControl                           $accessControl Access control
+     * @param null|int|ArrayObject<string,int|string> $args          Either a ResultSet row or its id for to load
+     *                                                               a specific group, or null to just
+     *                                                               instantiate object
      */
-    public function __construct(ArrayObject|int|null $args = null)
-    {
+    public function __construct(
+        private readonly Db $zdb,
+        private readonly History $history,
+        private readonly EventDispatcher $emitter,
+        private readonly AccessControl $accessControl,
+        ArrayObject|int|null $args = null
+    ) {
         $this
             ->withAddEvent()
             ->withEditEvent()
@@ -92,13 +107,11 @@ class Group
      */
     public function load(int $id): bool
     {
-        global $zdb;
-
         try {
-            $select = $zdb->select(self::TABLE);
+            $select = $this->zdb->select(self::TABLE);
             $select->where([self::PK => $id]);
 
-            $results = $zdb->execute($select);
+            $results = $this->zdb->execute($select);
 
             if ($results->count() > 0) {
                 $this->loadFromRS($results->current());
@@ -120,13 +133,11 @@ class Group
      */
     public function loadFromName(string $group_name): bool
     {
-        global $zdb;
-
         try {
-            $select = $zdb->select(self::TABLE);
+            $select = $this->zdb->select(self::TABLE);
             $select->where(['group_name' => $group_name]);
 
-            $results = $zdb->execute($select);
+            $results = $this->zdb->execute($select);
 
             if ($results->count() > 0) {
                 $this->loadFromRS($results->current());
@@ -152,7 +163,7 @@ class Group
         $this->group_name = $r->group_name;
         $this->creation_date = $r->creation_date;
         if ($r->parent_group) {
-            $this->parent_group = new Group((int)$r->parent_group);
+            $this->parent_group = $this->newGroup((int)$r->parent_group);
         }
         if (isset($r->members)) {
             //we're from a list, we just want members count
@@ -167,8 +178,6 @@ class Group
      */
     private function loadPersons(int $type): void
     {
-        global $zdb;
-
         if (isset($this->id)) {
             try {
                 $join = null;
@@ -181,7 +190,7 @@ class Group
                         break;
                 }
 
-                $select = $zdb->select(Adherent::TABLE, 'a');
+                $select = $this->zdb->select(Adherent::TABLE, 'a');
                 $select->join(
                     ['status' => PREFIX_DB . Status::TABLE],
                     'a.' . Status::PK . '=status.' . Status::PK,
@@ -193,12 +202,12 @@ class Group
                     []
                 )->where([
                     'g.' . self::PK => $this->id
-                ])->order(
+                ])->order([
                     'nom_adh ASC',
                     'prenom_adh ASC'
-                );
+                ]);
 
-                $results = $zdb->execute($select);
+                $results = $this->zdb->execute($select);
                 $members = [];
 
                 $deps = [
@@ -208,7 +217,7 @@ class Group
                 ];
 
                 foreach ($results as $m) {
-                    $members[] = new Adherent($zdb, $m, $deps);
+                    $members[] = new Adherent($this->zdb, $m, $deps);
                 }
 
                 if ($type === self::MEMBER_TYPE) {
@@ -228,24 +237,22 @@ class Group
      */
     private function loadSubGroups(): void
     {
-        global $zdb;
-
         if (!isset($this->login) || !$this->login->isLogged()) {
             $this->groups = [];
             return;
         }
 
         try {
-            $select = $zdb->select(self::TABLE, 'a');
+            $select = $this->zdb->select(self::TABLE, 'a');
 
             $select->where(['parent_group' => $this->id])
                 ->order('group_name ASC');
 
-            $results = $zdb->execute($select);
+            $results = $this->zdb->execute($select);
             $groups = [];
             $grppk = self::PK;
             foreach ($results as $m) {
-                $group = new Group((int)$m->$grppk);
+                $group = $this->newGroup((int)$m->$grppk);
                 $group->setLogin($this->login);
                 $groups[] = $group;
             }
@@ -267,7 +274,6 @@ class Group
      */
     public function remove(bool $cascade = false): bool
     {
-        global $zdb, $emitter;
         $transaction = false;
 
         if ($this->hasRemovalBlockers($cascade)) {
@@ -283,8 +289,8 @@ class Group
         }
 
         try {
-            if (!$zdb->inTransaction()) {
-                $zdb->beginTransaction();
+            if (!$this->zdb->inTransaction()) {
+                $this->zdb->beginTransaction();
                 $transaction = true;
             }
 
@@ -308,39 +314,39 @@ class Group
                 );
 
                 //delete members
-                $delete = $zdb->delete(self::GROUPSUSERS_TABLE);
+                $delete = $this->zdb->delete(self::GROUPSUSERS_TABLE);
                 $delete->where([self::PK => $this->id]);
-                $zdb->execute($delete);
+                $this->zdb->execute($delete);
 
                 //delete managers
-                $delete = $zdb->delete(self::GROUPSMANAGERS_TABLE);
+                $delete = $this->zdb->delete(self::GROUPSMANAGERS_TABLE);
                 $delete->where([self::PK => $this->id]);
-                $zdb->execute($delete);
+                $this->zdb->execute($delete);
             }
 
             //delete group itself
-            $delete = $zdb->delete(self::TABLE);
+            $delete = $this->zdb->delete(self::TABLE);
             $delete->where([self::PK => $this->id]);
-            $zdb->execute($delete);
+            $this->zdb->execute($delete);
 
             //commit all changes
             if ($transaction) {
-                $zdb->commit();
+                $this->zdb->commit();
             }
 
             //named .remove like the other removal events, HasEvent would build .delete;
             //on a cascade removal, subgroups events are sent before the outer commit,
             //as contributions ones are when removing a transaction
             if ($this->hasDeleteEvent()) {
-                $emitter->dispatch(new GaletteEvent('group.remove', $this));
+                $this->emitter->dispatch(new GaletteEvent('group.remove', $this));
             }
 
             return true;
         } catch (Throwable $e) {
             if ($transaction) {
-                $zdb->rollback();
+                $this->zdb->rollback();
             }
-            if ($zdb->isForeignKeyException($e)) {
+            if ($this->zdb->isForeignKeyException($e)) {
                 Analog::log(
                     sprintf(
                         'Group "%1$s" still have members!',
@@ -365,10 +371,8 @@ class Group
      */
     private function hasRemovalBlockers(bool $cascade): bool
     {
-        global $emitter;
-
         $this->removal_blockers = [];
-        $emitter->dispatch(new GaletteEvent('group.before_remove', $this));
+        $this->emitter->dispatch(new GaletteEvent('group.before_remove', $this));
         if ($cascade) {
             foreach ($this->getGroups() as $subgroup) {
                 $subgroup->hasRemovalBlockers(cascade: true);
@@ -414,23 +418,21 @@ class Group
      */
     public function detach(): bool
     {
-        global $zdb, $hist;
-
         try {
-            $update = $zdb->update(self::TABLE);
+            $update = $this->zdb->update(self::TABLE);
             $update->set(
                 ['parent_group' => new Expression('NULL')]
             )->where(
                 [self::PK => $this->id]
             );
 
-            $edit = $zdb->execute($update);
+            $edit = $this->zdb->execute($update);
 
             //edit == 0 does not mean there were an error, but that there
             //were nothing to change
             if ($edit->count() > 0) {
                 $this->parent_group = null;
-                $hist->add(
+                $this->history->add(
                     _T("Group has been detached from its parent"),
                     $this->group_name
                 );
@@ -452,15 +454,13 @@ class Group
      */
     public function store(): bool
     {
-        global $zdb, $hist, $emitter;
-
         $parent_group = null;
         if ($this->parent_group) {
             $parent_group = $this->parent_group->getId();
         }
         if (
             !Groups::isUnique(
-                zdb: $zdb,
+                zdb: $this->zdb,
                 name: $this->getName(),
                 parent: $parent_group,
                 current: $this->id ?? null
@@ -485,23 +485,23 @@ class Group
                 $this->creation_date = date("Y-m-d H:i:s");
                 $values['creation_date'] = $this->creation_date;
 
-                $insert = $zdb->insert(self::TABLE);
+                $insert = $this->zdb->insert(self::TABLE);
                 $insert->values($values);
-                $add = $zdb->execute($insert);
+                $add = $this->zdb->execute($insert);
                 if ($add->count() > 0) {
-                    $this->id = $zdb->getLastGeneratedValue($this);
+                    $this->id = $this->zdb->getLastGeneratedValue($this);
 
                     // logging
-                    $hist->add(
+                    $this->history->add(
                         _T("Group added"),
                         $this->group_name
                     );
                     if ($this->hasAddEvent()) {
-                        $emitter->dispatch(new GaletteEvent((string)$this->getAddEventName(), $this));
+                        $this->emitter->dispatch(new GaletteEvent((string)$this->getAddEventName(), $this));
                     }
                     return true;
                 } else {
-                    $hist->add(_T("Fail to add new group."));
+                    $this->history->add(_T("Fail to add new group."));
                     throw new Exception(
                         'An error occurred inserting new group!'
                     );
@@ -509,23 +509,23 @@ class Group
             } else {
                 //we're editing an existing group
                 $values[self::PK] = $this->id;
-                $update = $zdb->update(self::TABLE);
+                $update = $this->zdb->update(self::TABLE);
                 $update
                     ->set($values)
                     ->where([self::PK => $this->id]);
 
-                $edit = $zdb->execute($update);
+                $edit = $this->zdb->execute($update);
 
                 //edit == 0 does not mean there were an error, but that there
                 //were nothing to change
                 if ($edit->count() > 0) {
-                    $hist->add(
+                    $this->history->add(
                         _T("Group updated"),
                         $this->group_name
                     );
                 }
                 if ($this->hasEditEvent()) {
-                    $emitter->dispatch(new GaletteEvent((string)$this->getEditEventName(), $this));
+                    $this->emitter->dispatch(new GaletteEvent((string)$this->getEditEventName(), $this));
                 }
                 return true;
             }
@@ -746,7 +746,7 @@ class Group
      */
     public function setParentGroup(int $id): self
     {
-        $group = new Group((int)$id);
+        $group = $this->newGroup((int)$id);
 
         //an unknown parent would be stored as no parent at all
         if ($group->getId() === null || !$this->canSetParentGroup($group)) {
@@ -770,17 +770,15 @@ class Group
      */
     public function addMember(Adherent $member): void
     {
-        global $zdb;
-
         try {
-            $insert = $zdb->insert(self::GROUPSUSERS_TABLE);
+            $insert = $this->zdb->insert(self::GROUPSUSERS_TABLE);
             $insert->values(
                 [
                     self::PK => $this->getId(),
                     Adherent::PK => $member->id
                 ]
             );
-            $zdb->execute($insert);
+            $this->zdb->execute($insert);
             $this->members[] = $member;
         } catch (OverflowException) {
             //nothing to do, member is already in group
@@ -804,15 +802,13 @@ class Group
      */
     public function setMembers(array $members = []): bool
     {
-        global $zdb;
-
         try {
-            $zdb->beginTransaction();
+            $this->zdb->beginTransaction();
 
             //first, remove current groups members
-            $delete = $zdb->delete(self::GROUPSUSERS_TABLE);
+            $delete = $this->zdb->delete(self::GROUPSUSERS_TABLE);
             $delete->where([self::PK => $this->id]);
-            $zdb->execute($delete);
+            $this->zdb->execute($delete);
 
             Analog::log(
                 'Group members has been removed for `' . $this->group_name
@@ -820,7 +816,7 @@ class Group
                 Analog::INFO
             );
 
-            $insert = $zdb->insert(self::GROUPSUSERS_TABLE);
+            $insert = $this->zdb->insert(self::GROUPSUSERS_TABLE);
             $insert->values(
                 [
                     self::PK        => ':group',
@@ -828,38 +824,26 @@ class Group
                 ]
             );
 
-            $stmt = $zdb->sql->prepareStatementForSqlObject($insert);
+            $stmt = $this->zdb->sql->prepareStatementForSqlObject($insert);
 
             foreach ($members as $m) {
-                $result = $stmt->execute(
+                //throws on failure
+                $stmt->execute(
                     [
                         'group' => $this->id,
                         'adh'   => $m->id
                     ]
                 );
 
-                if ($result) {
-                    Analog::log(
-                        'Member `' . $m->sname . '` attached to group `'
-                        . $this->group_name . '`.',
-                        Analog::DEBUG
-                    );
-                } else {
-                    Analog::log(
-                        'An error occurred trying to attach member `'
-                        . $m->sname . '` to group `' . $this->group_name
-                        . '` (' . $this->id . ').',
-                        Analog::ERROR
-                    );
-                    throw new Exception(
-                        'Unable to attach `' . $m->sname . '` '
-                        . 'to ' . $this->group_name . '(' . $this->id . ')'
-                    );
-                }
+                Analog::log(
+                    'Member `' . $m->sname . '` attached to group `'
+                    . $this->group_name . '`.',
+                    Analog::DEBUG
+                );
             }
 
             //commit all changes
-            $zdb->commit();
+            $this->zdb->commit();
 
             Analog::log(
                 'Group members updated successfully.',
@@ -868,7 +852,7 @@ class Group
 
             return true;
         } catch (Throwable $e) {
-            $zdb->rollback();
+            $this->zdb->rollback();
             Logs::exception(
                 $e,
                 'Unable to attach members to group `' . $this->group_name . '` (' . $this->id . ')'
@@ -886,15 +870,13 @@ class Group
      */
     public function setManagers(array $members = []): bool
     {
-        global $zdb;
-
         try {
-            $zdb->beginTransaction();
+            $this->zdb->beginTransaction();
 
             //first, remove current groups managers
-            $delete = $zdb->delete(self::GROUPSMANAGERS_TABLE);
+            $delete = $this->zdb->delete(self::GROUPSMANAGERS_TABLE);
             $delete->where([self::PK => $this->id]);
-            $zdb->execute($delete);
+            $this->zdb->execute($delete);
 
             Analog::log(
                 'Group managers has been removed for `' . $this->group_name
@@ -902,7 +884,7 @@ class Group
                 Analog::INFO
             );
 
-            $insert = $zdb->insert(self::GROUPSMANAGERS_TABLE);
+            $insert = $this->zdb->insert(self::GROUPSMANAGERS_TABLE);
             $insert->values(
                 [
                     self::PK        => ':group',
@@ -910,38 +892,26 @@ class Group
                 ]
             );
 
-            $stmt = $zdb->sql->prepareStatementForSqlObject($insert);
+            $stmt = $this->zdb->sql->prepareStatementForSqlObject($insert);
 
             foreach ($members as $m) {
-                $result = $stmt->execute(
+                //throws on failure
+                $stmt->execute(
                     [
                         'group' => $this->id,
                         'adh'   => $m->id
                     ]
                 );
 
-                if ($result) {
-                    Analog::log(
-                        'Manager `' . $m->sname . '` attached to group `'
-                        . $this->group_name . '`.',
-                        Analog::DEBUG
-                    );
-                } else {
-                    Analog::log(
-                        'An error occurred trying to attach manager `'
-                        . $m->sname . '` to group `' . $this->group_name
-                        . '` (' . $this->id . ').',
-                        Analog::ERROR
-                    );
-                    throw new Exception(
-                        'Unable to attach `' . $m->sname . '` '
-                        . 'to ' . $this->group_name . '(' . $this->id . ')'
-                    );
-                }
+                Analog::log(
+                    'Manager `' . $m->sname . '` attached to group `'
+                    . $this->group_name . '`.',
+                    Analog::DEBUG
+                );
             }
 
             //commit all changes
-            $zdb->commit();
+            $this->zdb->commit();
 
             Analog::log(
                 'Groups managers updated successfully.',
@@ -950,7 +920,7 @@ class Group
 
             return true;
         } catch (Throwable $e) {
-            $zdb->rollback();
+            $this->zdb->rollback();
             Logs::exception(
                 $e,
                 'Unable to attach managers to group `' . $this->group_name . '` (' . $this->id . ')'
@@ -988,6 +958,30 @@ class Group
     public function canEdit(Login $login): bool
     {
         return $this->isGranted('group:edit', $login);
+    }
+
+    /**
+     * Get access control service
+     */
+    protected function getAccessControl(): AccessControl
+    {
+        return $this->accessControl;
+    }
+
+    /**
+     * Build another group with the same services
+     *
+     * @param int $id Group identifier
+     */
+    private function newGroup(int $id): self
+    {
+        return new self(
+            zdb: $this->zdb,
+            history: $this->history,
+            emitter: $this->emitter,
+            accessControl: $this->accessControl,
+            args: $id
+        );
     }
 
     /**

@@ -181,7 +181,7 @@ class DocumentsController extends GaletteRoutingTestCase
         //reset admin status
         $this->resetAdminStatus($adm_member);
 
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_one]));

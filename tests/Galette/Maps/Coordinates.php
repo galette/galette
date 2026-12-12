@@ -236,7 +236,7 @@ class Coordinates extends GaletteTestCase
         $this->setVisibility(id_adh: $member_one->id, active: true, public: false, uptodate: false);
         $this->setVisibility(id_adh: $member_two->id, active: true, public: true, uptodate: true);
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Maps scope group');
         $this->assertTrue($group->store());
         $this->assertTrue($group->setManagers([$member_two]));

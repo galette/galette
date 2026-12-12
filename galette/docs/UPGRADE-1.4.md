@@ -78,6 +78,32 @@ $login = $container->get(\Galette\Core\Login::class);
 
 `LightSlimApp` is removed as well.
 
+## Entities built from the container
+
+Entities and repositories receive the services they need from their
+constructor instead of reading globals. Build them through the container,
+giving only runtime values by name; services are injected:
+
+```php
+// Before
+$group = new \Galette\Entity\Group($id);
+$groups = new \Galette\Repository\Groups($zdb, $login);
+
+// After, from a controller
+$group = $this->factory->make(\Galette\Entity\Group::class, ['args' => $id]);
+$groups = $this->factory->make(\Galette\Repository\Groups::class);
+```
+
+`$this->factory` is a `Galette\Core\ObjectFactory`, injected in every
+controller; inject it wherever objects are built.
+
+| Class | Constructor change |
+|-------|--------------------|
+| `Galette\Entity\Group` | `Db`, `History`, `EventDispatcher` and `AccessControl` come before `$args` |
+| `Galette\Repository\Groups` | `AccessControl` and `ObjectFactory` added after `Db` and `Login` |
+
+`Galette\Repository\Groups::exists()` checks a group exists without building it.
+
 ## Dynamic fields
 
 Since Galette 1.3.3, `DynamicField::check()` requires a non blank

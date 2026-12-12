@@ -159,7 +159,7 @@ class Menus extends GaletteTestCase
     {
         $member_two = $this->getMemberTwo();
         $member_one = $this->getMemberOne();
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Maps menus group');
         $this->assertTrue($group->store());
         $this->assertTrue($group->setManagers([$member_two]));

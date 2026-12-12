@@ -293,7 +293,7 @@ class ContributionsController extends GaletteRoutingTestCase
         //reset admin status
         $this->resetAdminStatus($adm_member);
 
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
@@ -503,7 +503,7 @@ class ContributionsController extends GaletteRoutingTestCase
         //reset admin status
         $this->resetAdminStatus($adm_member);
 
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
@@ -706,7 +706,7 @@ class ContributionsController extends GaletteRoutingTestCase
         //reset admin status
         $this->resetAdminStatus($adm_member);
 
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
@@ -853,7 +853,7 @@ class ContributionsController extends GaletteRoutingTestCase
         $this->assertCount(1, $this->zdb->execute($remove_contributions));
 
         $this->logSuperAdmin();
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
@@ -1043,7 +1043,7 @@ class ContributionsController extends GaletteRoutingTestCase
         //reset admin status
         $this->resetAdminStatus($adm_member);
 
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
@@ -1164,7 +1164,7 @@ class ContributionsController extends GaletteRoutingTestCase
         //reset admin status
         $this->resetAdminStatus($adm_member);
 
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
@@ -1309,7 +1309,7 @@ class ContributionsController extends GaletteRoutingTestCase
         //reset admin status
         $this->resetAdminStatus($adm_member);
 
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));
@@ -1582,7 +1582,7 @@ class ContributionsController extends GaletteRoutingTestCase
 
         //group manager cannot access page
         $member_two = $this->getMemberTwo();
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
         $this->assertTrue($g1->setManagers([$member_two]));

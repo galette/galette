@@ -105,12 +105,12 @@ class CsvController extends GaletteRoutingTestCase
         $this->expectFlashData(['warning_detected' => ['Table galette_groups is empty, and has not been exported.']]);
 
         //populate table
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Group one' . $this->seed);
         $this->assertTrue($group->store());
         $group_one_id = $group->getId();
         $group_one_creation_date = (new DateTime($group->getCreationDate(formatted: false)))->format('Y-m-d H:i:s');
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Group two' . $this->seed);
         $this->assertTrue($group->store());
         $group_two_id = $group->getId();
@@ -471,7 +471,7 @@ class CsvController extends GaletteRoutingTestCase
         //no group, groups cannot be imported
         $this->assertStringNotContainsString('id="field_groups"', $body);
 
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A group');
         $this->assertTrue($group->store());
         $test_response = $this->app->handle($request);
@@ -737,10 +737,10 @@ class CsvController extends GaletteRoutingTestCase
         $member_one = $this->getMemberOne();
 
         $this->logSuperAdmin();
-        $parent = new \Galette\Entity\Group();
+        $parent = $this->container->make(\Galette\Entity\Group::class);
         $parent->setName('Fédé');
         $this->assertTrue($parent->store());
-        $child = new \Galette\Entity\Group();
+        $child = $this->container->make(\Galette\Entity\Group::class);
         $child->setName('Section 33');
         $child->setParentGroup((int)$parent->getId());
         $this->assertTrue($child->store());

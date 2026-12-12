@@ -178,7 +178,7 @@ class RolesTest extends GaletteTestCase
         $this->assertTrue($roles->installInit());
 
         $member = $this->getMemberOne();
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Roles group');
         $this->assertTrue($group->store());
         $this->assertTrue($group->setManagers([$member]));
@@ -220,12 +220,12 @@ class RolesTest extends GaletteTestCase
 
         $member_one = $this->getMemberOne();
         $member_two = $this->getMemberTwo();
-        $group = new \Galette\Entity\Group();
+        $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Computed group');
         $this->assertTrue($group->store());
         $this->assertTrue($group->setManagers([$member_one]));
         //a member managing several groups is listed and counted once
-        $other_group = new \Galette\Entity\Group();
+        $other_group = $this->container->make(\Galette\Entity\Group::class);
         $other_group->setName('Another computed group');
         $this->assertTrue($other_group->store());
         $this->assertTrue($other_group->setManagers([$member_one]));

@@ -803,7 +803,7 @@ class MembersController extends CrudController
         $galette_list = $this->lists_config->getDisplayElements($this->login);
         $dynamic_values = is_array($members_list) ? $this->getListDynamicValues($galette_list, $members_list) : [];
 
-        $groups = new Groups($this->zdb, $this->login);
+        $groups = $this->factory->make(Groups::class);
         $groups_list = $groups->getList();
 
         //assign pagination variables to the template and add pagination links
@@ -1051,7 +1051,7 @@ class MembersController extends CrudController
             $filters = new AdvancedMembersList();
         }
 
-        $groups = new Groups($this->zdb, $this->login);
+        $groups = $this->factory->make(Groups::class);
         $groups_list = $groups->getList();
 
         //we want only visible fields
@@ -1259,7 +1259,7 @@ class MembersController extends CrudController
         $titles = new Titles($this->zdb);
 
         //Groups
-        $groups = new Groups($this->zdb, $this->login);
+        $groups = $this->factory->make(Groups::class);
         $groups_list = $groups->getSimpleList(as_groups: true);
 
         $form_elements = $fc->getFormElements(
@@ -1379,7 +1379,7 @@ class MembersController extends CrudController
         $titles = new Titles($this->zdb);
 
         //Groups
-        $groups = new Groups($this->zdb, $this->login);
+        $groups = $this->factory->make(Groups::class);
         $groups_list = $groups->getList();
 
         // display page
@@ -1445,7 +1445,7 @@ class MembersController extends CrudController
 
             //handle groups to add
             if (isset($post['mass_group_to_add']) && (int)($post['group_to_add'] ?? 0) > 0) {
-                $group = new Group((int)$post['group_to_add']);
+                $group = $this->factory->make(Group::class, ['args' => (int)$post['group_to_add']]);
                 $changes['group_to_add'] = [
                     'label' => _T('Add to group'),
                     'value' => (int)$post['group_to_add'],
@@ -1455,7 +1455,7 @@ class MembersController extends CrudController
 
             //handle groups to remove
             if (isset($post['mass_group_to_remove']) && (int)($post['group_to_remove'] ?? 0) > 0) {
-                $group = new Group((int)$post['group_to_remove']);
+                $group = $this->factory->make(Group::class, ['args' => (int)$post['group_to_remove']]);
                 $changes['group_to_remove'] = [
                     'label' => _T('Remove from group'),
                     'value' => (int)$post['group_to_remove'],
@@ -1674,7 +1674,7 @@ class MembersController extends CrudController
                                 }
 
                                 if (isset($post['group_to_add'])) {
-                                    $new_group = new Group((int)$post['group_to_add']);
+                                    $new_group = $this->factory->make(Group::class, ['args' => (int)$post['group_to_add']]);
                                     $groups_adh[] = $new_group->getId() . '|' . $new_group->getName();
                                 }
 

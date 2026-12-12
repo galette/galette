@@ -366,7 +366,7 @@ class PdfController extends GaletteRoutingTestCase
         $this->grantToRole(\Galette\Access\Roles::MEMBER, ['group:read', 'group:export']);
         try {
             $this->logSuperAdmin();
-            $group = new \Galette\Entity\Group();
+            $group = $this->container->make(\Galette\Entity\Group::class);
             $group->setName('Exported from a role');
             $this->assertTrue($group->store());
             $this->getMemberTwo();
@@ -399,7 +399,7 @@ class PdfController extends GaletteRoutingTestCase
         $this->grantToRole(\Galette\Access\Roles::MEMBER, ['group:export']);
         try {
             $this->logSuperAdmin();
-            $group = new \Galette\Entity\Group();
+            $group = $this->container->make(\Galette\Entity\Group::class);
             $group->setName('Exported without reading');
             $this->assertTrue($group->store());
             $this->getMemberTwo();
@@ -457,7 +457,7 @@ class PdfController extends GaletteRoutingTestCase
             //groups export, on a group that is not managed
             $this->login->logOut();
             $this->logSuperAdmin();
-            $group = new \Galette\Entity\Group();
+            $group = $this->container->make(\Galette\Entity\Group::class);
             $group->setName('Not managed by member one');
             $this->assertTrue($group->store());
             $this->login->logOut();
@@ -793,7 +793,7 @@ class PdfController extends GaletteRoutingTestCase
         $this->expectLogEntry(\Analog\Analog::ERROR, 'An error has occurred, unable to get groups list');
         $this->expectFlashData(['error_detected' => ['Unable to get groups list.']]);
 
-        $g1 = new \Galette\Entity\Group();
+        $g1 = $this->container->make(\Galette\Entity\Group::class);
         $g1->setName('Group 1');
         $this->assertTrue($g1->store());
 
