@@ -128,7 +128,6 @@ controller; inject it wherever objects are built.
 | `Galette\IO\PdfGroups` | `I18n` and `Logo` added after `Preferences` |
 | `Galette\IO\PdfMembersCards` | `I18n`, `Logo` and `Db` added after `Preferences` |
 | `Galette\IO\PdfMembersLabels` | `I18n` and `Logo` added after `Preferences` |
-| `Galette\Core\Preferences\Identity` | no more parameter |
 | `Galette\Core\GaletteMail` | `I18n`, `RouteParser` and `Db` added after `Preferences` |
 | `Galette\Core\Mailing` | `I18n`, `RouteParser` and `Db` added after `Preferences`, before `$members` |
 | `Galette\Events\MemberListener` | `ObjectFactory` added after `Db` |

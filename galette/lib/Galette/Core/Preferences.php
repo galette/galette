@@ -297,7 +297,7 @@ class Preferences
         $this->zdb = $zdb;
         $this->assets = new Assets();
         $this->fields = new Fields();
-        $this->identity = new Identity();
+        $this->identity = new Identity($this->zdb);
         $this->relations = new Relations();
         $this->signature = new Signature(zdb: $zdb);
         $this->storage = new Storage(zdb: $zdb);
