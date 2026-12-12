@@ -365,7 +365,7 @@ class AjaxController extends AbstractController
     public function contributionMembers(Request $request, Response $response, ?int $page = null, ?string $search = null): Response
     {
         $post = $request->getParsedBody();
-        $filters = new MembersList();
+        $filters = new MembersList($this->preferences);
         if (isset($post['page'])) {
             $filters->current_page = (int)$post['page'];
         } elseif ($page !== null) {

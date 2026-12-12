@@ -857,7 +857,7 @@ class GaletteController extends AbstractController
 
             //at least one reminder has been found, labels members list cannot be empty
             $session_var = $this->getFilterName('reminders_labels');
-            $labels_filters = new MembersList();
+            $labels_filters = new MembersList($this->preferences);
             $labels_filters->selected = $labels_members;
             $this->session->$session_var = $labels_filters;
             return $response
@@ -936,7 +936,7 @@ class GaletteController extends AbstractController
     public function filterReminders(Response $response, string $membership, string $mail): Response
     {
         //always reset filters
-        $filters = new MembersList();
+        $filters = new MembersList($this->preferences);
         $filters->filter_account = Members::ACTIVE_ACCOUNT;
 
         $membership = ($membership === 'nearly'

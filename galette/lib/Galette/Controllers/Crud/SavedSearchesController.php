@@ -146,7 +146,7 @@ class SavedSearchesController extends CrudController
         if (isset($this->session->{$this->getFilterName(static::getDefaultFilterName())})) {
             $filters = $this->session->{$this->getFilterName(static::getDefaultFilterName())};
         } else {
-            $filters = new SavedSearchesList();
+            $filters = new SavedSearchesList($this->preferences);
         }
 
         switch ($option) {
@@ -386,7 +386,7 @@ class SavedSearchesController extends CrudController
         if (isset($this->session->{$this->getFilterName(static::getDefaultFilterName())})) {
             $filters = $this->session->{$this->getFilterName(static::getDefaultFilterName())};
         } else {
-            $filters = new SavedSearchesList();
+            $filters = new SavedSearchesList($this->preferences);
         }
         $searches = new SavedSearches(
             zdb: $this->zdb,
@@ -436,9 +436,9 @@ class SavedSearchesController extends CrudController
         $parameters = $sco->parameters;
 
         if (isset($parameters['free_search'])) {
-            $filters = new AdvancedMembersList();
+            $filters = new AdvancedMembersList($this->preferences);
         } else {
-            $filters = new MembersList();
+            $filters = new MembersList($this->preferences);
         }
 
         //a criteria that cannot be set must not prevent the others to load
@@ -458,7 +458,10 @@ class SavedSearchesController extends CrudController
         }
         $this->session->{$this->getFilterName(MembersController::getDefaultFilterName())} = $filters;
 
-        $discarded = array_merge($filters->getDiscarded(), $invalid);
+        $discarded = array_merge(
+            $filters->validate($this->zdb, $this->preferences, $this->login),
+            $invalid
+        );
         if (count($discarded)) {
             $this->flash->addMessage(
                 'warning_detected',

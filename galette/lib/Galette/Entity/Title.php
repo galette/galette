@@ -137,8 +137,6 @@ class Title extends AbstractEntity
      */
     public function __get(string $name): mixed
     {
-        global $lang;
-
         switch ($name) {
             case 'id':
                 return $this->getId();
@@ -162,11 +160,7 @@ class Title extends AbstractEntity
                     //switch back to short version if long does not exists
                     $rname = 'short';
                 }
-                if (isset($lang) && isset($lang[$this->$rname])) {
-                    return _T($this->$rname);
-                } else {
-                    return $this->$rname;
-                }
+                return $this->$rname;
         }
 
         throw new \RuntimeException(

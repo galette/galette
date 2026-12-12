@@ -151,7 +151,7 @@ class ScheduledPaymentController extends CrudController
         if (isset($this->session->$session_varname)) {
             $filters = $this->session->$session_varname;
         } else {
-            $filters = new ScheduledPaymentsList();
+            $filters = new ScheduledPaymentsList($this->preferences);
         }
 
         if (isset($get[Contribution::PK])) {
@@ -274,7 +274,7 @@ class ScheduledPaymentController extends CrudController
         if ($this->session->$filter_name !== null) {
             $filters = $this->session->$filter_name;
         } else {
-            $filters = new ScheduledPaymentsList();
+            $filters = new ScheduledPaymentsList($this->preferences);
         }
 
         if (isset($post['clear_filter'])) {
@@ -342,7 +342,7 @@ class ScheduledPaymentController extends CrudController
         $post = $request->getParsedBody();
 
         if (isset($post['entries_sel'])) {
-            $filters = $this->session->$filter_name ?? new ScheduledPaymentsList();
+            $filters = $this->session->$filter_name ?? new ScheduledPaymentsList($this->preferences);
             $filters->selected = $post['entries_sel'];
 
             if (isset($post['csv'])) {

@@ -46,7 +46,7 @@ class ContributionsList extends GaletteTestCase
      */
     public function testCreate(): void
     {
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
 
         $this->testDefaults($filters);
 
@@ -125,7 +125,7 @@ class ContributionsList extends GaletteTestCase
      */
     public function testLocalizedDates(): void
     {
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $this->testDefaults($filters);
 
         $i18n = new \Galette\Core\I18n(

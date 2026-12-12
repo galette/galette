@@ -45,6 +45,7 @@ class Transactions
     public const string PK = Transaction::PK;
 
     private int $count = 0;
+    private readonly TransactionsList $filters;
 
     /**
      * Default constructor
@@ -60,8 +61,9 @@ class Transactions
         private readonly Login $login,
         private readonly AccessControl $accessControl,
         private readonly ObjectFactory $factory,
-        private readonly ?TransactionsList $filters = new TransactionsList()
+        ?TransactionsList $filters = null
     ) {
+        $this->filters = $filters ?? $this->factory->make(TransactionsList::class);
     }
 
     /**

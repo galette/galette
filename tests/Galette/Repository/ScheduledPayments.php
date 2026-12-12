@@ -146,13 +146,13 @@ class ScheduledPayments extends GaletteTestCase
         $this->assertSame(35.0, $scheduledPayments->getSum());
 
         //filters
-        $filters = new \Galette\Filters\ScheduledPaymentsList();
+        $filters = new \Galette\Filters\ScheduledPaymentsList($this->preferences);
         $filters->from_contribution = $this->contrib->id + 1;
         $scheduledPayments = $this->container->make(\Galette\Repository\ScheduledPayments::class, ['filters' => $filters]);
         $list = $scheduledPayments->getList(as_object: true);
         $this->assertCount(0, $list);
 
-        $filters = new \Galette\Filters\ScheduledPaymentsList();
+        $filters = new \Galette\Filters\ScheduledPaymentsList($this->preferences);
         $filters->date_field = \Galette\Filters\ScheduledPaymentsList::DATE_SCHEDULED;
         $filters->start_date_filter = $scheduled_date->modify('-1 day')->format('Y-m-d');
         $filters->end_date_filter = $scheduled_date->modify('+1 day')->format('Y-m-d');
@@ -161,14 +161,14 @@ class ScheduledPayments extends GaletteTestCase
         $this->assertCount(1, $list);
         $this->assertSame(25.0, $scheduledPayments->getSum());
 
-        $filters = new \Galette\Filters\ScheduledPaymentsList();
+        $filters = new \Galette\Filters\ScheduledPaymentsList($this->preferences);
         $filters->payment_type_filter = \Galette\Entity\PaymentType::CASH;
         $scheduledPayments = $this->container->make(\Galette\Repository\ScheduledPayments::class, ['filters' => $filters]);
         $list = $scheduledPayments->getList(as_object: true);
         $this->assertCount(1, $list);
         $this->assertSame(10.0, $scheduledPayments->getSum());
 
-        $filters = new \Galette\Filters\ScheduledPaymentsList();
+        $filters = new \Galette\Filters\ScheduledPaymentsList($this->preferences);
         $filters->paid = \Galette\Filters\ScheduledPaymentsList::PAID_DC;
         $scheduledPayments = $this->container->make(\Galette\Repository\ScheduledPayments::class, ['filters' => $filters]);
         $list = $scheduledPayments->getList(as_object: true);
@@ -224,7 +224,7 @@ class ScheduledPayments extends GaletteTestCase
             $scheduledPayments = $this->container->make(\Galette\Repository\ScheduledPayments::class);
             $this->assertCount(1, $scheduledPayments->getList(as_object: true));
 
-            $filters = new \Galette\Filters\ScheduledPaymentsList();
+            $filters = new \Galette\Filters\ScheduledPaymentsList($this->preferences);
             $filters->member_filter = $member_two->id;
             $scheduledPayments = $this->container->make(\Galette\Repository\ScheduledPayments::class, ['filters' => $filters]);
             $this->assertCount(1, $scheduledPayments->getList(as_object: true));

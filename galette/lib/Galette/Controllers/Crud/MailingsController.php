@@ -116,7 +116,7 @@ class MailingsController extends CrudController
         } else {
             //RKA\Session::__isset() reports whether the key exists, not
             //whether it holds something: a null has to be caught here.
-            $filters = $this->session->{$this->getFilterName($this->getDefaultFilterName())} ?? new MembersList();
+            $filters = $this->session->{$this->getFilterName($this->getDefaultFilterName())} ?? new MembersList($this->preferences);
 
             if (
                 !isset($get['from'])
@@ -148,7 +148,7 @@ class MailingsController extends CrudController
                 );
             } elseif (isset($get['reminder'])) {
                 //FIXME: use a constant!
-                $filters->reinit();
+                $filters = new MembersList($this->preferences);
                 $filters->membership_filter = Members::MEMBERSHIP_LATE;
                 $filters->filter_account = Members::ACTIVE_ACCOUNT;
                 $m = $this->factory->make(Members::class, ['filters' => $filters]);
@@ -279,7 +279,7 @@ class MailingsController extends CrudController
             $error_detected[] = _T("Trying to load mailing while email is disabled in preferences.");
             $goto = $this->routeparser->urlFor('slash');
         } else {
-            $filters = $this->session->{$this->getFilterName($this->getDefaultFilterName())} ?? new MembersList();
+            $filters = $this->session->{$this->getFilterName($this->getDefaultFilterName())} ?? new MembersList($this->preferences);
 
             $mailing = $this->getKeptMailing();
             if ($mailing === null) {
@@ -530,7 +530,7 @@ class MailingsController extends CrudController
         if (isset($this->session->{$this->getFilterName('mailings')})) {
             $filters = $this->session->{$this->getFilterName('mailings')};
         } else {
-            $filters = new MailingsList();
+            $filters = new MailingsList($this->preferences);
         }
 
         if (isset($request->getQueryParams()['nbshow'])) {
@@ -554,7 +554,7 @@ class MailingsController extends CrudController
             case 'reset':
                 $mailhist->clean();
                 //reinitialize object after flush
-                $filters = new MailingsList();
+                $filters = new MailingsList($this->preferences);
                 $mailhist = new MailingHistory(
                     zdb: $this->zdb,
                     login: $this->login,
@@ -604,11 +604,11 @@ class MailingsController extends CrudController
         if ($this->session->{$this->getFilterName('mailings')} !== null) {
             $filters = $this->session->{$this->getFilterName('mailings')};
         } else {
-            $filters = new MailingsList();
+            $filters = new MailingsList($this->preferences);
         }
 
         if (isset($post['clear_filter'])) {
-            $filters->reinit();
+            $filters = new MailingsList($this->preferences);
         } else {
             if (isset($post['nbshow']) && is_numeric($post['nbshow'])) {
                 $filters->show = $post['nbshow'];

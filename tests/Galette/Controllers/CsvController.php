@@ -597,7 +597,7 @@ class CsvController extends GaletteRoutingTestCase
 
         //test again from filters
         $this->logSuperAdmin();
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->selected = [$member_one->id];
         $this->session->$filter_name = $filters;
 
@@ -674,7 +674,7 @@ class CsvController extends GaletteRoutingTestCase
         $member_one = $this->getMemberOne();
         $member_two = $this->getMemberTwo();
 
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->selected = [$member_one->id, $member_two->id];
         $this->session->$filter_name = $filters;
 
@@ -747,7 +747,7 @@ class CsvController extends GaletteRoutingTestCase
             ]
         ));
 
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->selected = [$member_one->id];
         $this->session->$filter_name = $filters;
         $request = $this->createRequest('csv-memberslist', [], 'POST');
@@ -837,7 +837,7 @@ class CsvController extends GaletteRoutingTestCase
         ];
         $this->storeDynamicValues($values);
 
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->selected = [$member_one->id, $member_two->id];
         $this->session->$filter_name = $filters;
         $request = $this->createRequest('csv-memberslist', [], 'POST');
@@ -903,7 +903,7 @@ class CsvController extends GaletteRoutingTestCase
         //test again from filters
         $this->logSuperAdmin();
         $this->createContribution();
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $filters->selected = [$this->contrib->id];
         $this->session->$filter_name = $filters;
 
@@ -974,7 +974,7 @@ class CsvController extends GaletteRoutingTestCase
         $this->assertTrue($check);
         $this->assertTrue($scheduledPayment->store());
 
-        $filters = new \Galette\Filters\ScheduledPaymentsList();
+        $filters = new \Galette\Filters\ScheduledPaymentsList($this->preferences);
         $filters->selected = [$scheduledPayment->getId()];
         $this->session->$filter_name = $filters;
 

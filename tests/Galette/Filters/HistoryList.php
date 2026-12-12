@@ -40,7 +40,7 @@ class HistoryList extends GaletteTestCase
      */
     public function testCreate(): void
     {
-        $filters = new \Galette\Filters\HistoryList();
+        $filters = new \Galette\Filters\HistoryList($this->preferences);
 
         $this->testDefaults($filters);
 
@@ -98,7 +98,7 @@ class HistoryList extends GaletteTestCase
      */
     public function testLocalizedDates(): void
     {
-        $filters = new \Galette\Filters\HistoryList();
+        $filters = new \Galette\Filters\HistoryList($this->preferences);
         $this->testDefaults($filters);
 
         $i18n = new \Galette\Core\I18n(
