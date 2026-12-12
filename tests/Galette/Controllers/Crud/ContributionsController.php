@@ -1532,7 +1532,7 @@ class ContributionsController extends GaletteRoutingTestCase
         $contrib_two = $this->contrib;
         $this->login->logOut();
 
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $filters->selected = [$contrib_one->id, $contrib_two->id];
         $controller = new \Galette\Controllers\Crud\ContributionsController($this->container);
         $this->session->{$controller->getFilterName('contributions', ['suffix' => 'masschange'])} = $filters;

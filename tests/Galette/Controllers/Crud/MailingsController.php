@@ -87,7 +87,7 @@ class MailingsController extends GaletteRoutingTestCase
         $member_two = $this->getMemberTwo();
         $this->logSuperAdmin();
 
-        $filters = new MembersList();
+        $filters = new MembersList($this->preferences);
         $filters->selected = [$member_one->id, $member_two->id];
         $this->session->{$this->getMailingFilterName()} = $filters;
         unset($this->session->mailing_draft);
@@ -547,7 +547,7 @@ class MailingsController extends GaletteRoutingTestCase
     {
         $this->prepareMailing();
 
-        $this->session->{$this->getMailingFilterName()} = new MembersList();
+        $this->session->{$this->getMailingFilterName()} = new MembersList($this->preferences);
         $this->expectRedirect(
             $this->app->handle($this->mailingRequest('mailing_go')),
             $this->routeparser->urlFor('members'),
@@ -745,7 +745,7 @@ class MailingsController extends GaletteRoutingTestCase
             $this->assertNull($this->session->{$this->getMailingFilterName()} ?? null);
 
             //selection is gone, restore it
-            $filters = new MembersList();
+            $filters = new MembersList($this->preferences);
             $filters->selected = [$this->getMemberOne()->id];
             $this->session->{$this->getMailingFilterName()} = $filters;
         }

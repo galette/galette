@@ -146,19 +146,19 @@ class Transactions extends GaletteTestCase
         $this->assertIsArray($list);
         $this->assertCount(1, $list);
 
-        $filters = new \Galette\Filters\TransactionsList();
+        $filters = new \Galette\Filters\TransactionsList($this->preferences);
         $filters->filtre_cotis_adh = $member2->id;
         $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['filters' => $filters]);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(0, $list);
 
-        $filters = new \Galette\Filters\TransactionsList();
+        $filters = new \Galette\Filters\TransactionsList($this->preferences);
         $filters->filtre_cotis_adh = $this->adh->id;
         $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['filters' => $filters]);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(1, $list);
 
-        $filters = new \Galette\Filters\TransactionsList();
+        $filters = new \Galette\Filters\TransactionsList($this->preferences);
         $filters->start_date_filter = $this->transaction->date;
         $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['filters' => $filters]);
         $list = $transactions->getList(as_trans: true);
@@ -166,13 +166,13 @@ class Transactions extends GaletteTestCase
 
         $odate = new DateTime($this->transaction->date);
         $odate->modify('+10 day');
-        $filters = new \Galette\Filters\TransactionsList();
+        $filters = new \Galette\Filters\TransactionsList($this->preferences);
         $filters->start_date_filter = $odate->format('Y-m-d');
         $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['filters' => $filters]);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(0, $list);
 
-        $filters = new \Galette\Filters\TransactionsList();
+        $filters = new \Galette\Filters\TransactionsList($this->preferences);
         $filters->end_date_filter = $this->transaction->date;
         $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['filters' => $filters]);
         $list = $transactions->getList(as_trans: true);
@@ -180,7 +180,7 @@ class Transactions extends GaletteTestCase
 
         $odate = new DateTime($this->transaction->date);
         $odate->modify('-10 day');
-        $filters = new \Galette\Filters\TransactionsList();
+        $filters = new \Galette\Filters\TransactionsList($this->preferences);
         $filters->end_date_filter = $odate->format('Y-m-d');
         $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['filters' => $filters]);
         $list = $transactions->getList(as_trans: true);
@@ -201,7 +201,7 @@ class Transactions extends GaletteTestCase
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(1, $list);
 
-        $filters = new \Galette\Filters\TransactionsList();
+        $filters = new \Galette\Filters\TransactionsList($this->preferences);
         $filters->filtre_cotis_children = $this->adh->id;
         $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['login' => $login, 'filters' => $filters]);
         $list = $transactions->getList(as_trans: true);
@@ -223,7 +223,7 @@ class Transactions extends GaletteTestCase
         $this->assertCount(0, $list);
 
         //cannot load another simple member's transactions
-        $filters = new \Galette\Filters\TransactionsList();
+        $filters = new \Galette\Filters\TransactionsList($this->preferences);
         $filters->filtre_cotis_adh = $this->adh->id;
         $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['login' => $login, 'filters' => $filters]);
         $list = $transactions->getList(as_trans: true);
@@ -290,7 +290,7 @@ class Transactions extends GaletteTestCase
         $this->assertSame(3, $transactions->getCount());
 
         //count is required for pagination to work
-        $filters = new \Galette\Filters\TransactionsList();
+        $filters = new \Galette\Filters\TransactionsList($this->preferences);
         $filters->show = 2;
         $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['filters' => $filters]);
         $list = $transactions->getList(as_trans: true);

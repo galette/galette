@@ -107,7 +107,7 @@ class SavedSearchesController extends GaletteRoutingTestCase
         );
 
         //save current advanced search, from ajax
-        $filters = new AdvancedMembersList();
+        $filters = new AdvancedMembersList($this->preferences);
         $filters->filter_str = 'Advanced';
         $this->session->members_filter = $filters;
         $request = $this->createRequest('saveSearch', [], 'POST')

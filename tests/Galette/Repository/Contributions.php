@@ -111,70 +111,70 @@ class Contributions extends GaletteTestCase
         $this->assertSame(92.0, $contributions->getSum());
 
         //filters
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $filters->filtre_cotis_adh = $member2->id;
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(0, $list);
 
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $filters->filtre_cotis_adh = $this->adh->id;
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(1, $list);
 
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $filters->max_amount = 90;
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(0, $list);
 
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $filters->max_amount = 95;
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(1, $list);
 
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $filters->start_date_filter = $this->contrib->begin_date;
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(1, $list);
 
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $filters->start_date_filter = $this->contrib->end_date;
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(0, $list);
 
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $filters->date_field = \Galette\Filters\ContributionsList::DATE_END;
         $filters->end_date_filter = $this->contrib->end_date;
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(1, $list);
 
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $filters->date_field = \Galette\Filters\ContributionsList::DATE_RECORD;
         $filters->start_date_filter = $this->contrib->date;
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(1, $list);
 
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $filters->date_field = \Galette\Filters\ContributionsList::DATE_RECORD;
         $filters->start_date_filter = $this->contrib->end_date;
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(0, $list);
 
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $filters->payment_type_filter = $this->contrib->payment_type;
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(1, $list);
 
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $filters->contrib_type_filter = $this->contrib->type->id;
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
         $list = $contributions->getList(as_contrib: true);
@@ -199,19 +199,19 @@ class Contributions extends GaletteTestCase
         $store = $transaction->store($this->history);
         $this->assertTrue($store);
 
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $filters->from_transaction = false;
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(1, $list);
 
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $filters->from_transaction = $transaction->id;
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(0, $list);
 
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $filters->contrib_type_filter = $this->contrib->type->id;
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
         $list = $contributions->getList(as_contrib: true);
@@ -232,7 +232,7 @@ class Contributions extends GaletteTestCase
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(1, $list);
 
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $filters->date_field = \Galette\Filters\ContributionsList::DATE_END;
         $filters->filtre_cotis_children = $this->adh->id;
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['login' => $login, 'filters' => $filters]);
@@ -255,7 +255,7 @@ class Contributions extends GaletteTestCase
         $this->assertCount(0, $list);
 
         //cannot load another simple member's contribution
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $filters->filtre_cotis_adh = $this->adh->id;
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['login' => $login, 'filters' => $filters]);
         $list = $contributions->getList(as_contrib: true);
@@ -331,7 +331,7 @@ class Contributions extends GaletteTestCase
         $this->assertSame(192.0, $contributions->getSum());
 
         //count is required for pagination to work
-        $filters = new \Galette\Filters\ContributionsList();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $filters->show = 2;
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
         $list = $contributions->getList(as_contrib: true);
@@ -431,7 +431,7 @@ class Contributions extends GaletteTestCase
         ];
 
         foreach ($order_fields as $order_field) {
-            $filters = new \Galette\Filters\ContributionsList();
+            $filters = new \Galette\Filters\ContributionsList($this->preferences);
             $filters->orderby = $order_field; //@phpstan-ignore assign.propertyType (class handle that)
             $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
             $list = $contributions->getList(as_contrib: true);

@@ -50,7 +50,7 @@ class MailingQueue extends GaletteTestCase
         $adh1 = $this->getMemberOne();
         $adh2 = $this->getMemberTwo();
 
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->selected = [$adh1->id, $adh2->id];
 
         $m = $this->container->make(\Galette\Repository\Members::class);
