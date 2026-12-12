@@ -275,6 +275,10 @@ trait Replacements
                 'title'     => _T('Birth place'),
                 'pattern'   => '/{ADH_BIRTH_PLACE}/',
             ],
+            'adh_creation_date' =>  [
+                'title'     => _T('Creation date'),
+                'pattern'   => '/{ADH_CREATION_DATE}/',
+            ],
             'adh_profession'    =>  [
                 'title'     => _T('Profession'),
                 'pattern'   => '/{PROFESSION_ADH}/',
@@ -739,6 +743,7 @@ trait Replacements
                 'adh_gender'        => $gender,
                 'adh_birth_date'    => $member->birthdate,
                 'adh_birth_place'   => $member->birth_place,
+                'adh_creation_date' => $member->creation_date,
                 'adh_profession'    => $member->job,
                 'adh_company'       => $member->company_name,
                 'adh_address'       => $address,

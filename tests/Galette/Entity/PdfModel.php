@@ -93,6 +93,7 @@ class PdfModel extends GaletteTestCase
             'adh_gender'        => '/{GENDER_ADH}/',
             'adh_birth_date'    => '/{ADH_BIRTH_DATE}/',
             'adh_birth_place'   => '/{ADH_BIRTH_PLACE}/',
+            'adh_creation_date' => '/{ADH_CREATION_DATE}/',
             'adh_profession'    => '/{PROFESSION_ADH}/',
             'adh_company'       => '/{COMPANY_ADH}/',
             'adh_address'       => '/{ADDRESS_ADH}/',
@@ -337,7 +338,7 @@ class PdfModel extends GaletteTestCase
             'model_subtitle' => 'The subtitle',
             'model_header' => null,
             'model_footer' => null,
-            'model_body' => 'name: {NAME_ADH} login: {LOGIN_ADH} birthdate: {ADH_BIRTH_DATE} dynlabel: {LABEL_DYNFIELD_'
+            'model_body' => 'name: {NAME_ADH} login: {LOGIN_ADH} birthdate: {ADH_BIRTH_DATE} created: {ADH_CREATION_DATE} dynlabel: {LABEL_DYNFIELD_'
             . $adf->getId() . '_ADH} dynvalue: {INPUT_DYNFIELD_' . $adf->getId() . '_ADH} '
             . '- enddate: {CONTRIB_END_DATE} amount: {CONTRIB_AMOUNT} ({CONTRIB_AMOUNT_LETTERS}) dynlabel: '
             . '{LABEL_DYNFIELD_' . $cdf->getId() . '_CONTRIB} dynvalue: {INPUT_DYNFIELD_' . $cdf->getId() . '_CONTRIB}'
@@ -380,8 +381,9 @@ class PdfModel extends GaletteTestCase
             $model->hfooter
         );
 
+        $this->assertNotEmpty($this->adh->creation_date);
         $this->assertSame(
-            'name: DURAND René login: arthur.hamon' . $this->seed . ' birthdate: ' . $data['ddn_adh'] . ' dynlabel: Dynamic text field dynvalue: '
+            'name: DURAND René login: arthur.hamon' . $this->seed . ' birthdate: ' . $data['ddn_adh'] . ' created: ' . $this->adh->creation_date . ' dynlabel: Dynamic text field dynvalue: '
             . 'My value (: '
             . '- enddate: ' . $this->contrib->end_date . ' amount: 92 (ninety-two) dynlabel: Dynamic date field '
             . 'dynvalue: 2020-12-03 pref dynlabel: Settings line field pref dynvalue: A dynamic value in settings \o/',
@@ -396,7 +398,7 @@ class PdfModel extends GaletteTestCase
         $this->assertArrayHasKey('contribution', $legend);
 
         $this->assertCount(15, $legend['main']['patterns']);
-        $this->assertCount(34, $legend['member']['patterns']);
+        $this->assertCount(35, $legend['member']['patterns']);
         $this->assertTrue(isset($legend['member']['patterns']['label_dynfield_' . $adf->getId() . '_adh']));
         $this->assertCount(6, $legend['documents']['patterns']);
         $this->assertCount(27, $legend['contribution']['patterns']);
