@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Console\Command;
 
 use Galette\Core\FeatureFlagManager;
+use Galette\Core\Preferences;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -29,6 +30,17 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 class FeatureStatus extends AbstractCommand
 {
     /**
+     * Constructor
+     *
+     * @param string       $basepath    Base path to Galette installation
+     * @param ?Preferences $preferences Preferences holding the stored flags, once Galette is installed
+     */
+    public function __construct(string $basepath, private readonly ?Preferences $preferences = null)
+    {
+        parent::__construct($basepath);
+    }
+
+    /**
      * Command execution
      *
      * @param InputInterface  $input  Input interface
@@ -45,7 +57,7 @@ class FeatureStatus extends AbstractCommand
         ]);
 
         $io = new SymfonyStyle($input, $output);
-        $featureFlags = new FeatureFlagManager();
+        $featureFlags = new FeatureFlagManager($this->preferences);
 
         // Get all flags with their status
         $allFlags = $featureFlags->getAllFlagsWithStatus();

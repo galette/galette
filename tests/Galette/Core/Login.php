@@ -573,7 +573,8 @@ class Login extends GaletteTestCase
         $this->assertTrue($superadmin->enable());
 
         try {
-            $preferences->pref_2fa_suspended_until = time() + 3600;
+            //the login reads the suspension from database
+            $this->assertTrue($preferences->updateTwoFactorSuspension(time() + 3600));
             $this->assertTrue($this->login->logIn($this->login_adh, $this->mdp_adh));
             $this->assertTrue($this->login->isLogged());
             $this->assertFalse($this->login->isTwoFactorPending());
@@ -583,7 +584,7 @@ class Login extends GaletteTestCase
             $this->assertFalse($this->login->isTwoFactorPending());
             $this->login->logOut();
 
-            $preferences->pref_2fa_suspended_until = time() - 1;
+            $this->assertTrue($preferences->updateTwoFactorSuspension(time() - 1));
             $this->assertTrue($this->login->logIn($this->login_adh, $this->mdp_adh));
             $this->assertFalse($this->login->isLogged());
             $this->assertTrue($this->login->isTwoFactorPending());
@@ -593,7 +594,7 @@ class Login extends GaletteTestCase
             $this->assertTrue($this->login->isTwoFactorPending());
         } finally {
             $this->login->logOut();
-            $preferences->pref_2fa_suspended_until = 0;
+            $preferences->updateTwoFactorSuspension(0);
             $superadmin->remove();
         }
     }
