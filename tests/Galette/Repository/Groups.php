@@ -304,7 +304,7 @@ class Groups extends GaletteTestCase
         $this->logSuperAdmin();
         //add member to France and Allemagne groups, as simple member
         $this->assertTrue(
-            \Galette\Repository\Groups::addMemberToGroups(
+            $this->container->make(\Galette\Repository\Groups::class, ['login' => $this->login])->addMemberToGroups(
                 $member,
                 [
                     sprintf('%s|%s', $france->getId(), $france->getName()),
@@ -319,7 +319,7 @@ class Groups extends GaletteTestCase
 
         //Add as manager of France
         $this->assertTrue(
-            \Galette\Repository\Groups::addMemberToGroups(
+            $this->container->make(\Galette\Repository\Groups::class, ['login' => $this->login])->addMemberToGroups(
                 $member,
                 [
                     sprintf('%s|%s', $france->getId(), $france->getName())
@@ -335,7 +335,7 @@ class Groups extends GaletteTestCase
         $member2 = $this->getMemberTwo();
         //Add as manager of France
         $this->assertTrue(
-            \Galette\Repository\Groups::addMemberToGroups(
+            $this->container->make(\Galette\Repository\Groups::class, ['login' => $this->login])->addMemberToGroups(
                 $member2,
                 [
                     sprintf('%s|%s', $france->getId(), $france->getName())
@@ -357,7 +357,7 @@ class Groups extends GaletteTestCase
         $users = $groups->getManagerUsers([$france->getId()]);
         $this->assertEquals([$member->id], $users);
 
-        \Galette\Repository\Groups::removeMemberFromGroups($member->id);
+        \Galette\Repository\Groups::removeMemberFromGroups($this->zdb, $member->id);
         $member->loadGroups();
         $this->assertSame([], $member->getManagedGroups());
         $this->assertSame([], $member->getGroups());
@@ -403,25 +403,25 @@ class Groups extends GaletteTestCase
         $mdata = $this->dataAdherentOne();
         $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
         $this->assertTrue($this->login->isStaff());
-        $this->assertTrue(\Galette\Repository\Groups::addMemberToGroups($member_two, $all));
+        $this->assertTrue($this->container->make(\Galette\Repository\Groups::class, ['login' => $this->login])->addMemberToGroups($member_two, $all));
         $this->assertSame([$managed->getId(), $other->getId()], $groups_ids());
-        $this->assertTrue(\Galette\Repository\Groups::addMemberToGroups($member_two, []));
+        $this->assertTrue($this->container->make(\Galette\Repository\Groups::class, ['login' => $this->login])->addMemberToGroups($member_two, []));
         $this->assertSame([], $groups_ids());
         $this->login->logOut();
         $this->resetStaffStatus($staff_member, $member_one);
 
         $this->logSuperAdmin();
-        $this->assertTrue(\Galette\Repository\Groups::addMemberToGroups($member_two, [$all[1]]));
+        $this->assertTrue($this->container->make(\Galette\Repository\Groups::class, ['login' => $this->login])->addMemberToGroups($member_two, [$all[1]]));
         $this->login->logOut();
 
         //group manager changes only the groups they manage
         $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
         $this->assertFalse($this->login->isStaff());
         $this->assertTrue($this->login->isGroupManager($managed->getId()));
-        $this->assertTrue(\Galette\Repository\Groups::addMemberToGroups($member_two, [$all[0]]));
+        $this->assertTrue($this->container->make(\Galette\Repository\Groups::class, ['login' => $this->login])->addMemberToGroups($member_two, [$all[0]]));
         //added to managed group, not removed from the other one
         $this->assertSame([$managed->getId(), $other->getId()], $groups_ids());
-        $this->assertTrue(\Galette\Repository\Groups::addMemberToGroups($member_two, []));
+        $this->assertTrue($this->container->make(\Galette\Repository\Groups::class, ['login' => $this->login])->addMemberToGroups($member_two, []));
         $this->assertSame([$other->getId()], $groups_ids());
         $this->login->logOut();
 
@@ -431,10 +431,10 @@ class Groups extends GaletteTestCase
         $this->assertFalse($this->login->isStaff());
         $this->assertFalse($this->login->isGroupManager());
         $warning = 'Trying to change groups of member #' . $member_two->id . ' without managing any group';
-        $this->assertTrue(\Galette\Repository\Groups::addMemberToGroups($member_two, [$all[0]]));
+        $this->assertTrue($this->container->make(\Galette\Repository\Groups::class, ['login' => $this->login])->addMemberToGroups($member_two, [$all[0]]));
         $this->expectLogEntry(Analog::WARNING, $warning);
         $this->assertSame([$other->getId()], $groups_ids());
-        $this->assertTrue(\Galette\Repository\Groups::addMemberToGroups($member_two, [], manager: true));
+        $this->assertTrue($this->container->make(\Galette\Repository\Groups::class, ['login' => $this->login])->addMemberToGroups($member_two, [], manager: true));
         $this->expectLogEntry(Analog::WARNING, $warning);
         $this->assertSame([$other->getId()], $groups_ids());
         $this->login->logOut();
