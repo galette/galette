@@ -154,6 +154,11 @@ the constructor, or from the container a controller is given.
 
 The `$zdb`, `$preferences` and `$login` globals are no longer set either: get
 `Db`, `Preferences` and `Login` from constructors or with `#[Inject]` instead.
+Nor are the `$i18n`, `$translator`, `$l10n`, `$language` and `$installer`
+globals: get `I18n` from constructors as well; `_T()` and the other translation
+functions rely on translation services the application registers in
+`Galette\Core\Translation`, which also gives dynamic translations through
+`Translation::dynamic()`.
 
 Some methods lose the services they were given, now injected:
 
