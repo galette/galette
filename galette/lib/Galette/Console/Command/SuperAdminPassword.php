@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Console\Command;
 
+use DI\Attribute\Inject;
 use Galette\Core\Galette;
 use Galette\Core\Login;
 use Galette\Core\Preferences;
@@ -34,16 +35,18 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class SuperAdminPassword extends AbstractCommand
 {
+    #[Inject]
+    protected Preferences $preferences;
+    #[Inject]
+    protected Login $login;
+
     /**
      * Command execution
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        /**
-         * @var Preferences $preferences
-         * @var Login $login
-         */
-        global $preferences, $login;
+        $preferences = $this->preferences;
+        $login = $this->login;
 
         $this->io->title('Change the super administrator password');
 

@@ -331,7 +331,6 @@ class Install extends AbstractCommand
             throw new \RuntimeException('Database connection failed');
         }
 
-        global $zdb;
         $zdb = new \Galette\Core\Db(
             [
                 'TYPE_DB' => $db_type,

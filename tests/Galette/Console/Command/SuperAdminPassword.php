@@ -33,7 +33,7 @@ class SuperAdminPassword extends GaletteTestCase
      */
     private function runCommand(array $inputs, array $options = []): CommandTester
     {
-        $command = new SuperAdminPasswordCommand(GALETTE_ROOT);
+        $command = $this->container->make(SuperAdminPasswordCommand::class, ['basepath' => GALETTE_ROOT]);
         $commandTester = new CommandTester($command);
         $commandTester->setInputs($inputs);
         $commandTester->execute([], $options);
