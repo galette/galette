@@ -141,6 +141,76 @@ class AdvancedMembersList extends GaletteTestCase
     }
 
     /**
+     * Test membership period and first membership bounds
+     */
+    public function testMembershipPeriodBounds(): void
+    {
+        $this->setRawPreference('pref_beg_membership', '01/09');
+        $this->i18n->changeLanguage('fr_FR');
+
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
+        $filters->membership_period_begin = '@period_start';
+        $filters->membership_period_end = '@period_end';
+        $filters->first_membership_date_begin = '01/09/2016';
+        $filters->first_membership_date_end = '@today-1y';
+        $this->assertSame([], $filters->validate($this->zdb, $this->preferences, $this->login));
+
+        //not a contributions criteria: there is no need to join them
+        $this->assertFalse($filters->withinContributions());
+
+        $start = $this->preferences->getMembershipPeriodStart();
+        $this->assertNotNull($start);
+        $this->assertSame('@period_start', $filters->membership_period_begin);
+        $this->assertSame(
+            $start->format('Y-m-d'),
+            $filters->getResolvedDate('membership_period_begin', $this->preferences)
+        );
+        $this->assertSame(
+            $start->modify('+1 year -1 day')->format('Y-m-d'),
+            $filters->getResolvedDate('membership_period_end', $this->preferences)
+        );
+        $this->assertSame('01/09/2016', $filters->first_membership_date_begin);
+        $this->assertSame('2016-09-01', $filters->getResolvedDate('first_membership_date_begin', $this->preferences));
+        $this->assertSame(
+            (new DateTime())->modify('-1 year')->format('Y-m-d'),
+            $filters->getResolvedDate('first_membership_date_end', $this->preferences)
+        );
+
+        //saved in a language neutral way, and replayed
+        $parameters = $filters->getSearchParameters();
+        $this->assertSame('@period_start', $parameters['membership_period_begin']);
+        $this->assertSame('@period_end', $parameters['membership_period_end']);
+        $this->assertSame('2016-09-01', $parameters['first_membership_date_begin']);
+        $this->assertSame('@today-1y', $parameters['first_membership_date_end']);
+
+        $replayed = new \Galette\Filters\AdvancedMembersList($this->preferences);
+        foreach ($parameters as $key => $value) {
+            $replayed->$key = $value;
+        }
+        foreach (['membership_period_begin', 'membership_period_end', 'first_membership_date_begin'] as $bound) {
+            $this->assertSame(
+                $filters->getResolvedDate($bound, $this->preferences),
+                $replayed->getResolvedDate($bound, $this->preferences)
+            );
+        }
+        $this->assertSame('@today-1y', $replayed->first_membership_date_end);
+
+        //invalid relative date is dropped on validation, and reported with the field label
+        $filters->membership_period_end = '@tomorrow';
+        $discarded = $filters->validate($this->zdb, $this->preferences, $this->login);
+        $this->assertCount(1, $discarded);
+        $this->assertStringContainsString('@tomorrow', $discarded[0]);
+        $this->assertNull($filters->membership_period_end);
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Invalid relative date `@tomorrow`');
+
+        $filters->reinit();
+        $this->assertNull($filters->membership_period_begin);
+        $this->assertNull($filters->membership_period_end);
+        $this->assertNull($filters->first_membership_date_begin);
+        $this->assertNull($filters->first_membership_date_end);
+    }
+
+    /**
      * Test saved parameters are language neutral
      */
     public function testSearchParameters(): void

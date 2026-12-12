@@ -1090,6 +1090,12 @@ class MembersController extends CrudController
 
         $filters->setViewCommonsFilters($this->view);
 
+        //known membership periods, most recent first
+        $oldest = Members::getOldestMembershipDate($this->zdb);
+        $membership_periods = $oldest === null
+            ? []
+            : array_reverse($this->preferences->getMembershipPeriods($oldest));
+
         $social = new Social($this->zdb);
         $types = $member->getMemberRegisteredTypes();
         $social_types = [];
@@ -1112,6 +1118,7 @@ class MembersController extends CrudController
                 'contributions_types'   => $ct->getList(),
                 'filters'               => $filters,
                 'payments_types'        => $ptlist,
+                'membership_periods'    => $membership_periods,
                 'relative_anchors'      => RelativeDate::getAnchors(
                     $this->preferences->getMembershipPeriodStart() !== null
                 ),
