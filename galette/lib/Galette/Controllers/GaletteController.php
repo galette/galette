@@ -609,6 +609,7 @@ class GaletteController extends AbstractController
     public function charts(Response $response): Response
     {
         $charts = new Charts(
+            $this->zdb,
             [
                 Charts::MEMBERS_STATUS_PIE,
                 Charts::MEMBERS_STATEDUE_PIE,
