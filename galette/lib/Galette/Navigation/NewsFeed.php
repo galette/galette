@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Navigation;
 
 use Galette\Core\Galette;
+use Galette\Core\I18n;
 use Galette\Core\Login;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
@@ -29,11 +30,13 @@ class NewsFeed
      * @param Login       $login       Login instance
      * @param Preferences $preferences Preferences instance
      * @param Plugins     $plugins     Plugins instance
+     * @param I18n        $i18n        Current language
      */
     public function __construct(
         private readonly Login $login,
         private readonly Preferences $preferences,
-        private readonly Plugins $plugins
+        private readonly Plugins $plugins,
+        private readonly I18n $i18n
     ) {
     }
 
@@ -48,7 +51,7 @@ class NewsFeed
 
         //display Galette news for staff and admins
         if ($this->login->isStaff() || $this->login->isAdmin()) {
-            $core_news = new News(Galette::RSS_URL);
+            $core_news = new News(Galette::RSS_URL, $this->i18n);
             $entry = new News\Entry(
                 _T("Galette news"),
                 $core_news->getPosts(),
@@ -58,7 +61,7 @@ class NewsFeed
         }
         //if a custom RSS feed is set, we add it for everyone; and before Galette news
         if (!empty($this->preferences->pref_rss_url) && $this->preferences->pref_rss_url != Galette::RSS_URL) {
-            $asso_news = new News($this->preferences->pref_rss_url);
+            $asso_news = new News($this->preferences->pref_rss_url, $this->i18n);
             $entry = new News\Entry(
                 _T("Association news"),
                 $asso_news->getPosts(),

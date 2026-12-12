@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\IO;
 
 use Galette\Core\Galette;
+use Galette\Core\I18n;
 use Galette\Features\Cacheable;
 use Galette\IO\News\Post;
 use Galette\Util\Text;
@@ -52,10 +53,14 @@ class News
      * Default constructor
      *
      * @param string $requested_url Feed URL
+     * @param I18n   $i18n          Current language, feeds are cached and localized for
      * @param bool   $nocache       Do not try to cache
      */
-    public function __construct(private string $requested_url, bool $nocache = false)
-    {
+    public function __construct(
+        private string $requested_url,
+        private readonly I18n $i18n,
+        bool $nocache = false
+    ) {
         //a feed that answered nothing is cached as empty, so that an unreachable
         //host is not asked again on every page. It is retried well before a feed
         //that did answer, though: an outage must not cost a whole day of news.
@@ -124,11 +129,9 @@ class News
      */
     protected function getCacheFilename(): string
     {
-        global $i18n;
-
         return GALETTE_CACHE_DIR . str_replace(
             '%feed',
-            hash('xxh128', $this->requested_url . '|' . $i18n->getAbbrev()),
+            hash('xxh128', $this->requested_url . '|' . $this->i18n->getAbbrev()),
             $this->cache_filename
         );
     }
@@ -241,8 +244,6 @@ class News
      */
     public function getFeedURL(string $url): string
     {
-        global $i18n;
-
         if (str_contains($url, 'galette.eu') || trim($url) == '') {
             $url = 'https://galette.eu/site';
         } elseif (str_contains($url, 'localhost:4000')) {
@@ -257,7 +258,7 @@ class News
             return 'file:///' . realpath(GALETTE_TESTS_PATH . '/feed.xml');
         }
 
-        $lang = $i18n->getAbbrev();
+        $lang = $this->i18n->getAbbrev();
         if ($lang != 'en' && in_array($lang, $this->getWebsiteLangs($url))) {
             $url .= '/' . $lang;
         }

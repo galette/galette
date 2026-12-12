@@ -100,12 +100,14 @@ class CsvIn extends Csv
      * @param Preferences   $preferences Preferences instance
      * @param Status        $status      Status instance
      * @param ObjectFactory $factory     Objects factory
+     * @param I18n          $i18n        Languages members can be given
      */
     public function __construct(
         private readonly Db $zdb,
         private readonly Preferences $preferences,
         private readonly Status $status,
-        private readonly ObjectFactory $factory
+        private readonly ObjectFactory $factory,
+        private readonly I18n $i18n
     ) {
         $this->init(
             dest: self::DEFAULT_DIRECTORY,
@@ -377,9 +379,7 @@ class CsvIn extends Csv
                     if ($this->fields[$col] == 'pref_lang') {
                         if (!isset($this->langs)) {
                             //load existing titles
-                            /** @var I18n $i18n */
-                            global $i18n;
-                            $this->langs = $i18n->getArrayList();
+                            $this->langs = $this->i18n->getArrayList();
                         }
                         if (empty($column)) {
                             $column = $this->preferences->pref_lang;
