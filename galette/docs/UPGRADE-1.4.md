@@ -172,6 +172,9 @@ Some methods lose the services they were given, now injected:
 | `Picture::upload($files, $key, $callback, $cropping)` | `Preferences` added after `$key` |
 | `Document::store($post, $files)`, `handleFiles($files)` | `Preferences` added last |
 | `Documents::getSystemTypes()` | static |
+| `PaymentTypes::getAll($schedulable)` | removed, use `getList($schedulable)` on a `PaymentTypes` instance, or the `payment_types()` Twig function in templates |
+| `Groups::addMemberToGroups(...)` | not static, on a `Groups` instance |
+| `Groups::removeMembersFromGroups($ids)`, `removeMemberFromGroups($id)` | `Db` added first |
 
 A mailing keeps its recipients as `Galette\Core\MailingRecipient`, not as
 members: `Mailing::$recipients` and `Mailing::$unreachables` hold objects with

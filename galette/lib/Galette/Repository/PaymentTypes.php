@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace Galette\Repository;
 
-use Laminas\Db\ResultSet\ResultSet;
 use Throwable;
 use Analog\Analog;
 use Galette\Core\Logs;
@@ -25,34 +24,19 @@ use Galette\Entity\PaymentType;
 class PaymentTypes extends Repository
 {
     /**
-     * Get payments types
+     * Get list
      *
      * @param bool $schedulable Types that can be used in schedules only
      *
      * @return array<int, PaymentType>
      */
-    public static function getAll(bool $schedulable = true): array
+    public function getList(bool $schedulable = true): array
     {
-        global $zdb, $preferences, $login;
-        $ptypes = new self($zdb, $preferences, $login);
-        return $ptypes->getList($schedulable);
-    }
-
-    /**
-     * Get list
-     *
-     * @param bool $schedulable Types that can be used in schedules only
-     *
-     * @return array<int, PaymentType>|ResultSet
-     */
-    public function getList(bool $schedulable = true): array|ResultSet
-    {
-        global $login;
         try {
             $select = $this->zdb->select(PaymentType::TABLE, 'a');
             $select->order(PaymentType::PK);
 
-            if ($schedulable === false || !$login->isAdmin() && !$login->isStaff()) {
+            if ($schedulable === false || !$this->login->isAdmin() && !$this->login->isStaff()) {
                 $select->where->notEqualTo('a.' . PaymentType::PK, PaymentType::SCHEDULED);
             }
 

@@ -1655,7 +1655,7 @@ class MembersController extends CrudController
                                     $groups_adh[] = $new_group->getId() . '|' . $new_group->getName();
                                 }
 
-                                $add_groups = Groups::addMemberToGroups(
+                                $add_groups = $this->factory->make(Groups::class)->addMemberToGroups(
                                     $member,
                                     $groups_adh
                                 );
@@ -1887,7 +1887,7 @@ class MembersController extends CrudController
                 if ($this->login->isGroupManager()) {
                     //add/remove user from groups
                     $groups_adh = $post['groups_adh'] ?? [];
-                    $add_groups = Groups::addMemberToGroups(
+                    $add_groups = $this->factory->make(Groups::class)->addMemberToGroups(
                         $member,
                         $groups_adh
                     );
@@ -1919,7 +1919,7 @@ class MembersController extends CrudController
                 if ($this->accessControl->can('member:manage')) {
                     //add/remove manager from groups member:manage is granted on, as from groups pages;
                     //others are kept as they are
-                    $add_groups = Groups::addMemberToGroups(
+                    $add_groups = $this->factory->make(Groups::class)->addMemberToGroups(
                         adh: $member,
                         groups: $post['groups_managed_adh'] ?? [],
                         manager: true,

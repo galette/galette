@@ -437,7 +437,7 @@ class Members
             }
 
             //delete groups membership/mamagmentship
-            Groups::removeMembersFromGroups($list);
+            Groups::removeMembersFromGroups($this->zdb, $list);
 
             //delete reminders
             $del_qry = $this->zdb->delete(Reminder::TABLE);
