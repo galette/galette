@@ -75,7 +75,7 @@ class SlimApp
         DebugBar::setContainer($this->container);
 
         $this->app = Bridge::create($this->container);
-        $this->exposeLegacyGlobals();
+        $this->registerTranslation();
     }
 
     /**
@@ -138,22 +138,12 @@ class SlimApp
     }
 
     /**
-     * Set legacy globals
+     * Register translation services the _T() family of functions relies on
      *
-     * Translation functions still read them.
+     * Translations stored in database are only looked for once it is up to date.
      */
-    protected function exposeLegacyGlobals(): void
+    protected function registerTranslation(): void
     {
-        //phpcs:disable SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- globals \o/
-        global $translator, $i18n;
-        if ($this->isFullyBooted()) {
-            global $l10n;
-            $l10n = $this->container->get(L10n::class);
-        }
-        $i18n = $this->container->get(I18n::class);
-        $translator = $this->container->get(Translator::class);
-        //phpcs:enable
-
         Translation::register(
             $this->container->get(Translator::class),
             $this->isFullyBooted() ? $this->container->get(L10n::class) : null
