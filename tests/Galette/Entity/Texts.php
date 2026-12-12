@@ -38,9 +38,7 @@ class Texts extends GaletteTestCase
     public function testGetList(): void
     {
         $count_texts = 13;
-        $texts = new \Galette\Entity\Texts(
-            $this->preferences
-        );
+        $texts = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
         $texts->installInit();
 
         $list = $texts->getRefs(\Galette\Core\I18n::DEFAULT_LANG);
@@ -84,7 +82,7 @@ class Texts extends GaletteTestCase
      */
     public function testInstallInitKeepsExisting(): void
     {
-        $texts = new \Galette\Entity\Texts($this->preferences);
+        $texts = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
         $texts->installInit(check_first: false);
         $count = count($texts->getRefs(\Galette\Core\I18n::DEFAULT_LANG));
 
@@ -121,10 +119,7 @@ class Texts extends GaletteTestCase
         $password = new \Galette\Core\Password($this->zdb);
         $this->assertTrue($password->generateNewPassword($member->id));
 
-        $texts = new \Galette\Entity\Texts(
-            $this->preferences,
-            $this->routeparser
-        );
+        $texts = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
         $texts
             ->setMember($member)
             ->setNoContribution()
@@ -152,7 +147,7 @@ class Texts extends GaletteTestCase
         global $preferences;
         $preferences = null;
 
-        $texts = new \Galette\Entity\Texts($this->preferences, $this->routeparser);
+        $texts = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
         $this->assertArrayHasKey('documents_uri', $texts->getPatterns());
     }
 
@@ -172,10 +167,7 @@ class Texts extends GaletteTestCase
             ->where(['tref' => 'pwd', 'tlang' => \Galette\Core\I18n::DEFAULT_LANG]);
         $this->zdb->execute($update);
 
-        $texts = new \Galette\Entity\Texts(
-            $this->preferences,
-            $this->routeparser
-        );
+        $texts = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
         $texts
             ->setMember($this->getMemberOne())
             ->setNoContribution();
@@ -206,10 +198,7 @@ class Texts extends GaletteTestCase
             ->where(['tref' => 'pwd', 'tlang' => \Galette\Core\I18n::DEFAULT_LANG]);
         $this->zdb->execute($update);
 
-        $texts = new \Galette\Entity\Texts(
-            $this->preferences,
-            $this->routeparser
-        );
+        $texts = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
         $texts
             ->setMember($this->adh)
             ->setNoContribution();

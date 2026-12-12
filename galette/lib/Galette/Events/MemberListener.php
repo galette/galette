@@ -142,10 +142,7 @@ class MemberListener implements ListenerSubscriber
         }
 
         // Get email text in database
-        $texts = new Texts(
-            $this->preferences,
-            $this->routeparser
-        );
+        $texts = $this->factory->make(Texts::class, ['preferences' => $this->preferences, 'routeparser' => $this->routeparser]);
 
         $texts->setMember($member)->setNoContribution();
 
@@ -229,10 +226,7 @@ class MemberListener implements ListenerSubscriber
         }
 
 
-        $texts = new Texts(
-            $this->preferences,
-            $this->routeparser
-        );
+        $texts = $this->factory->make(Texts::class, ['preferences' => $this->preferences, 'routeparser' => $this->routeparser]);
         $texts->setMember($member)->setNoContribution();
 
         if ($new) {

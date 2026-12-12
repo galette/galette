@@ -1244,7 +1244,7 @@ define('PREFIX_DB', '" . $this->db_prefix . "');
                 install: true
             );
 
-            $texts = new \Galette\Entity\Texts($preferences);
+            $texts = new \Galette\Entity\Texts(zdb: $zdb, preferences: $preferences, login: $login, i18n: $i18n);
             $titles = new \Galette\Repository\Titles($zdb);
             $models = new \Galette\Repository\PdfModels($zdb, $preferences, $login);
             $payment_types = new \Galette\Repository\PaymentTypes($zdb, $preferences, $login);
@@ -1302,7 +1302,12 @@ define('PREFIX_DB', '" . $this->db_prefix . "');
             $models->installInit(check_first: true);
             $this->proceedReport(_T("Update models"), res: true);
 
-            $texts = new \Galette\Entity\Texts($preferences);
+            $texts = new \Galette\Entity\Texts(
+                zdb: $zdb,
+                preferences: $preferences,
+                login: new Login($zdb, $i18n),
+                i18n: $i18n
+            );
             $texts->installInit(check_first: true);
             $this->proceedReport(_T("Mails texts"), res: true);
 

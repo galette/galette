@@ -886,7 +886,7 @@ class GaletteController extends AbstractController
             }
 
             //no quota set: send right away, as a mass mailing would
-            $texts = new Texts($this->preferences, $this->routeparser);
+            $texts = $this->factory->make(Texts::class, ['preferences' => $this->preferences]);
             foreach ($list_reminders as $reminder) {
                 $sent = $reminder->send($texts, $this->history);
 

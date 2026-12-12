@@ -121,10 +121,7 @@ class ContribListener implements ListenerSubscriber
             return;
         }
 
-        $texts = new Texts(
-            $this->preferences,
-            $this->routeparser,
-        );
+        $texts = $this->factory->make(Texts::class, ['preferences' => $this->preferences, 'routeparser' => $this->routeparser]);
         $texts
             ->setMember($member)
             ->setContribution($contrib);
@@ -215,10 +212,7 @@ class ContribListener implements ListenerSubscriber
         $member = $this->factory->make(Adherent::class);
         $member->load($contrib->member);
 
-        $texts = new Texts(
-            $this->preferences,
-            $this->routeparser
-        );
+        $texts = $this->factory->make(Texts::class, ['preferences' => $this->preferences, 'routeparser' => $this->routeparser]);
         $texts
             ->setMember($member)
             ->setContribution($contrib);

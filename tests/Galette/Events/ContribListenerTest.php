@@ -206,7 +206,7 @@ class ContribListenerTest extends GaletteTestCase
         $contrib = $this->getContribution();
         $listener = $this->getListener();
 
-        $texts = new Texts($this->preferences, $this->routeparser);
+        $texts = $this->container->make(Texts::class, ['preferences' => $this->preferences]);
         $mtxt = $texts->getTexts('contrib', 'en_US');
         $this->assertTrue(
             $texts->setTexts(
