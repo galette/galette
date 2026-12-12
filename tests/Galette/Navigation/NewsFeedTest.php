@@ -33,7 +33,12 @@ class NewsFeedTest extends GaletteTestCase
     private function newsFeed(): \Galette\Navigation\NewsFeed
     {
         global $login, $preferences, $plugins;
-        return new \Galette\Navigation\NewsFeed($login, $preferences, $plugins);
+        return new \Galette\Navigation\NewsFeed(
+            login: $login,
+            preferences: $preferences,
+            plugins: $plugins,
+            i18n: $this->i18n
+        );
     }
 
     /**

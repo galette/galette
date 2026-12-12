@@ -119,7 +119,9 @@ controller; inject it wherever objects are built.
 | `Galette\Entity\Adherent` | `Login`, `Preferences`, `History`, `EventDispatcher`, `AccessControl`, `ObjectFactory`, `I18n`, `FieldsConfig`, `RouteParser` and the members fields added after `Db`, before `$args` |
 | `Galette\Entity\Group` | `ObjectFactory` added before `$args` |
 | `Galette\Events\ContribListener` | `ObjectFactory` added after `Db` |
-| `Galette\IO\CsvIn` | `ObjectFactory` added after `Status` |
+| `Galette\IO\CsvIn` | `ObjectFactory` and `I18n` added after `Status` |
+| `Galette\IO\News` | `I18n` added after `$requested_url` |
+| `Galette\Navigation\NewsFeed` | `I18n` added after `Plugins` |
 | `Galette\Entity\PdfModel` and its subclasses | `Login`, `I18n` and `RouteParser` added after `Preferences` |
 | `Galette\IO\Pdf` | `I18n` and `Logo` added after `Preferences`, before `$model` |
 | `Galette\IO\PdfContribution` | `Db` removed; `I18n`, `Logo` and `ObjectFactory` follow `Preferences` |
