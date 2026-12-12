@@ -60,11 +60,6 @@ abstract class BaseGaletteTestCase extends TestCase
      */
     public function setUp(): void
     {
-        global $zdb;
-        if (isset($zdb) && $zdb instanceof \Galette\Core\Db) {
-            $zdb->db->getDriver()->getConnection()->disconnect();
-        }
-
         if (session_status() === PHP_SESSION_NONE) {
             session_start();
         }
@@ -157,14 +152,7 @@ abstract class BaseGaletteTestCase extends TestCase
 
         // Synchronize globals
         //phpcs:disable SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- globals \o/
-        global $zdb, $preferences, $login, $i18n;
-        $zdb = $this->zdb;
-        if ($container->has(\Galette\Core\Preferences::class)) {
-            $preferences = $container->get(\Galette\Core\Preferences::class);
-        }
-        if ($container->has(\Galette\Core\Login::class)) {
-            $login = $container->get(\Galette\Core\Login::class);
-        }
+        global $i18n;
         $i18n        = $container->get(\Galette\Core\I18n::class);
         //phpcs:enable
         gc_collect_cycles();
@@ -227,8 +215,8 @@ abstract class BaseGaletteTestCase extends TestCase
             session_write_close();
         }
 
-        global $plugins, $app, $zdb, $preferences, $login, $l10n, $i18n, $translator;
-        $plugins = $app = $zdb = $preferences = $login = $l10n = $i18n = $translator = null;
+        global $plugins, $app, $l10n, $i18n, $translator;
+        $plugins = $app = $l10n = $i18n = $translator = null;
         unset(
             $this->zdb,
             $this->app,

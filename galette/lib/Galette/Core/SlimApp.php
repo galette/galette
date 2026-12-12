@@ -140,18 +140,14 @@ class SlimApp
     /**
      * Set legacy globals
      *
-     * List filters, kept in session, still read $zdb, $preferences and $login;
-     * translation functions read the other ones.
+     * Translation functions still read them.
      */
     protected function exposeLegacyGlobals(): void
     {
         //phpcs:disable SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- globals \o/
         global $translator, $i18n;
         if ($this->isFullyBooted()) {
-            global $zdb, $preferences, $login, $l10n;
-            $zdb = $this->container->get(Db::class);
-            $preferences = $this->container->get(Preferences::class);
-            $login = $this->container->get(Login::class);
+            global $l10n;
             $l10n = $this->container->get(L10n::class);
         }
         $i18n = $this->container->get(I18n::class);
