@@ -1164,7 +1164,7 @@ class SeedFixtures extends AbstractCommand
             [45.188529, 5.724524],  //Grenoble
         ];
 
-        $coordinates = new Coordinates($this->zdb, $this->login);
+        $coordinates = $this->factory->make(Coordinates::class, ['login' => $this->login]);
         $count = 0;
         foreach (array_values($this->members) as $position => $member) {
             if ($position % 3 === 2) {

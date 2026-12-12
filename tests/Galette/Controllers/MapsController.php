@@ -179,7 +179,7 @@ class MapsController extends GaletteRoutingTestCase
         //member two speaks Catalan, member one gets messages in English
         $this->getMemberOne();
         $member_two = $this->getMemberTwo();
-        $coords = new Coordinates($this->zdb, $this->login);
+        $coords = $this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]);
         $coords->set($member_two->id, 48.85, 2.35);
 
         $this->logMember($this->dataAdherentOne());
@@ -208,7 +208,7 @@ class MapsController extends GaletteRoutingTestCase
                 json_decode((string)$test_response->getBody(), associative: true)
             );
         }
-        $this->assertNotNull((new Coordinates($this->zdb, $this->login))->get($member_one->id));
+        $this->assertNotNull(($this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]))->get($member_one->id));
     }
 
     /**
@@ -221,12 +221,12 @@ class MapsController extends GaletteRoutingTestCase
         $this->logMember($this->dataAdherentTwo());
 
         $this->expectCoordsRefused($this->postCoords($member_one->id), $member_one->id);
-        $this->assertNull((new Coordinates($this->zdb, $this->login))->get($member_one->id));
+        $this->assertNull(($this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]))->get($member_one->id));
 
         $this->grantToRole(\Galette\Access\Roles::MANAGER, 'member:edit');
         $test_response = $this->postCoords($member_one->id);
         $this->assertSame(200, $test_response->getStatusCode());
-        $this->assertNotNull((new Coordinates($this->zdb, $this->login))->get($member_one->id));
+        $this->assertNotNull(($this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]))->get($member_one->id));
     }
 
     /**
@@ -252,7 +252,7 @@ class MapsController extends GaletteRoutingTestCase
                 json_decode((string)$test_response->getBody(), associative: true)
             );
         }
-        $this->assertNull((new Coordinates($this->zdb, $this->login))->get($member_one->id));
+        $this->assertNull(($this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]))->get($member_one->id));
 
         //bounds are included
         $test_response = $this->postCoords(id_adh: null, data: ['latitude' => '-90', 'longitude' => '180']);
@@ -333,7 +333,7 @@ class MapsController extends GaletteRoutingTestCase
         //member two speaks Catalan, member one gets messages in English
         $this->getMemberOne();
         $member_two = $this->getMemberTwo();
-        (new Coordinates($this->zdb, $this->login))->set($member_two->id, 48.85, 2.35);
+        ($this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]))->set($member_two->id, 48.85, 2.35);
 
         $this->logMember($this->dataAdherentOne());
         $request = $this->createRequest('mapsLocalizeMember', ['id' => (string)$member_two->id]);
@@ -358,7 +358,7 @@ class MapsController extends GaletteRoutingTestCase
     {
         $member_one = $this->getMemberOne();
         $this->makeMemberTwoManager([$member_one]);
-        (new Coordinates($this->zdb, $this->login))->set($member_one->id, 48.85, 2.35);
+        ($this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]))->set($member_one->id, 48.85, 2.35);
         $this->logMember($this->dataAdherentTwo());
 
         $request = $this->createRequest('mapsLocalizeMember', ['id' => (string)$member_one->id]);
@@ -423,7 +423,7 @@ class MapsController extends GaletteRoutingTestCase
             'societe_adh' => '<img src=x onerror=alert(1)>',
         ])->where([Adherent::PK => $member_one->id]);
         $this->zdb->execute($update);
-        (new Coordinates($this->zdb, $this->login))->set($member_one->id, 48.85, 2.35);
+        ($this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]))->set($member_one->id, 48.85, 2.35);
 
         $this->logSuperAdmin();
         $test_response = $this->app->handle($this->createRequest('maps'));
@@ -445,7 +445,7 @@ class MapsController extends GaletteRoutingTestCase
     public function testPublicMap(): void
     {
         $member_one = $this->getMemberOne();
-        (new Coordinates($this->zdb, $this->login))->set($member_one->id, 48.85, 2.35);
+        ($this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]))->set($member_one->id, 48.85, 2.35);
         $request = $this->createRequest('maps');
 
         $this->preferences->pref_bool_publicpages = false;
@@ -485,7 +485,7 @@ class MapsController extends GaletteRoutingTestCase
             'bool_exempt_adh' => new \Laminas\Db\Sql\Expression('true'),
         ])->where([Adherent::PK => $member_one->id]);
         $this->zdb->execute($update);
-        (new Coordinates($this->zdb, $this->login))->set($member_one->id, 50.362038, 3.472998);
+        ($this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]))->set($member_one->id, 50.362038, 3.472998);
         $this->preferences->pref_publicpages_visibility_generic = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_PUBLIC;
         $request = $this->createRequest('maps');
 
@@ -550,7 +550,7 @@ class MapsController extends GaletteRoutingTestCase
         $this->assertSame($this->routeparser->urlFor('mapsStorePosition'), $config['member']['store_url']);
         $this->assertTrue($config['locate']);
 
-        (new Coordinates($this->zdb, $this->login))->set($member_one->id, 48.85, 2.35);
+        ($this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]))->set($member_one->id, 48.85, 2.35);
         $test_response = $this->app->handle($request);
         $this->assertSame(200, $test_response->getStatusCode());
         $body = (string)$test_response->getBody();
@@ -568,7 +568,7 @@ class MapsController extends GaletteRoutingTestCase
     public function testModalContent(): void
     {
         $member_one = $this->getMemberOne();
-        (new Coordinates($this->zdb, $this->login))->set($member_one->id, 48.85, 2.35);
+        ($this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]))->set($member_one->id, 48.85, 2.35);
         $this->logMember($this->dataAdherentOne());
 
         $request = $this->createRequest('mapsLocalizeMe')->withHeader('X-Requested-With', 'XMLHttpRequest');
@@ -625,7 +625,7 @@ class MapsController extends GaletteRoutingTestCase
             $this->assertStringContainsString('assets/js/maps.min.js', $body);
         }
 
-        (new Coordinates($this->zdb, $this->login))->set($member_one->id, 48.85, 2.35);
+        ($this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]))->set($member_one->id, 48.85, 2.35);
         foreach ([$show, $edit] as $request) {
             $body = (string)$this->app->handle($request)->getBody();
             $this->assertStringContainsString('class="ui placeholder segment maps-member-none displaynone"', $body);
@@ -911,7 +911,7 @@ class MapsController extends GaletteRoutingTestCase
             ['res' => false, 'message' => 'Maps are not enabled.'],
             json_decode((string)$test_response->getBody(), associative: true)
         );
-        $this->assertNull((new Coordinates($this->zdb, $this->login))->get($member_one->id));
+        $this->assertNull(($this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]))->get($member_one->id));
     }
 
     /**
@@ -965,7 +965,7 @@ class MapsController extends GaletteRoutingTestCase
 
         $test_response = $this->postCoords($member_one->id);
         $this->assertSame(200, $test_response->getStatusCode());
-        $this->assertNotNull((new Coordinates($this->zdb, $this->login))->get($member_one->id));
+        $this->assertNotNull(($this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]))->get($member_one->id));
 
         $test_response = $this->postCoords(id_adh: null);
         $this->assertSame(400, $test_response->getStatusCode());
