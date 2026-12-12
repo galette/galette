@@ -92,17 +92,18 @@ class CsvIn extends Csv
     private array $emails;
     /** @var array<int, array{name: string, full_name: string}> */
     private array $groups;
-    private Preferences $preferences;
 
     /**
      * Default constructor
      *
-     * @param Db            $zdb     Database
-     * @param Status        $status  Status instance
-     * @param ObjectFactory $factory Objects factory
+     * @param Db            $zdb         Database
+     * @param Preferences   $preferences Preferences instance
+     * @param Status        $status      Status instance
+     * @param ObjectFactory $factory     Objects factory
      */
     public function __construct(
-        private Db $zdb,
+        private readonly Db $zdb,
+        private readonly Preferences $preferences,
         private readonly Status $status,
         private readonly ObjectFactory $factory
     ) {
@@ -113,7 +114,7 @@ class CsvIn extends Csv
                 'csv'    =>    'text/csv',
                 'txt'    =>    'text/plain'
             ],
-            maxlength: UploadSize::Imports->get()
+            maxlength: UploadSize::Imports->get($this->preferences)
         );
 
         parent::__construct(self::DEFAULT_DIRECTORY);
@@ -147,16 +148,12 @@ class CsvIn extends Csv
     /**
      * Import members from CSV file
      *
-     * @param Db                             $zdb                 Database instance
-     * @param Preferences                    $preferences         Preferences instance
      * @param string                         $filename            CSV filename
      * @param array<string,mixed>            $members_fields      Members fields
      * @param array<int,array<string,mixed>> $members_fields_cats Members fields categories
      * @param bool                           $dryrun              Run in dry run mode (do not store in database)
      */
     public function import(
-        Db $zdb,
-        Preferences $preferences,
         string $filename,
         array $members_fields,
         array $members_fields_cats,
@@ -178,8 +175,6 @@ class CsvIn extends Csv
             return self::INVALID_FILE;
         }
 
-        $this->zdb = $zdb;
-        $this->preferences = $preferences;
         $this->dryrun = $dryrun;
 
         $this->loadFields();

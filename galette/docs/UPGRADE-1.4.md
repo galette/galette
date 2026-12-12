@@ -119,7 +119,7 @@ controller; inject it wherever objects are built.
 | `Galette\Entity\Adherent` | `Login`, `Preferences`, `History`, `EventDispatcher`, `AccessControl`, `ObjectFactory`, `I18n`, `FieldsConfig`, `RouteParser` and the members fields added after `Db`, before `$args` |
 | `Galette\Entity\Group` | `ObjectFactory` added before `$args` |
 | `Galette\Events\ContribListener` | `ObjectFactory` added after `Db` |
-| `Galette\IO\CsvIn` | `ObjectFactory` added after `Status` |
+| `Galette\IO\CsvIn` | `ObjectFactory` added after `Status`, `Preferences` after `Db` |
 | `Galette\Entity\PdfModel` and its subclasses | `Login`, `I18n` and `RouteParser` added after `Preferences` |
 | `Galette\IO\Pdf` | `I18n` and `Logo` added after `Preferences`, before `$model` |
 | `Galette\IO\PdfContribution` | `Db` removed; `I18n`, `Logo` and `ObjectFactory` follow `Preferences` |
@@ -168,6 +168,10 @@ Some methods lose the services they were given, now injected:
 | `CsvIn::import()` | `History` parameter removed |
 | `PdfMembersCards::getWidth()`, `getHeight()`, `getCols()`, `getRows()` | `Preferences` parameter added |
 | `CsvOut::runParametedExport($id)` | `Db` added before `$id` |
+| `CsvIn::import($zdb, $preferences, ...)` | `Db` and `Preferences` removed, given to the constructor |
+| `Picture::upload($files, $key, $callback, $cropping)` | `Preferences` added after `$key` |
+| `Document::store($post, $files)`, `handleFiles($files)` | `Preferences` added last |
+| `Documents::getSystemTypes()` | static |
 
 A mailing keeps its recipients as `Galette\Core\MailingRecipient`, not as
 members: `Mailing::$recipients` and `Mailing::$unreachables` hold objects with
@@ -220,14 +224,23 @@ fields files follow. A plugin storing files of the same kind can follow it too:
 ```php
 $this->init(
     dest: $this->store_path,
-    extensions: \Galette\IO\UploadExtensions::get(),
-    maxlength: \Galette\IO\UploadSize::Documents->get()
+    extensions: \Galette\IO\UploadExtensions::get($preferences),
+    maxlength: \Galette\IO\UploadSize::Documents->get($preferences)
 );
 ```
+
+Both read the `Preferences` instance they are given, and fall back to the
+defaults without one: they no longer read the `$preferences` global. A class
+built before preferences are at hand sets them when files are uploaded, with
+`FileTrait::setUploadLimits($maxlength, $extensions)`.
 
 `UploadExtensions::get()` returns an empty array when the administrator
 emptied the list, which `FileTrait` reads as any extension. A plugin with a
 fixed list of its own, such as pictures, keeps passing it.
+
+A class using the `Galette\Features\Dynamics` trait implements
+`getDynamicsLogin()` and `getDynamicsPreferences()`, which return the login
+fields are checked against and the preferences uploaded files follow.
 
 ## Plugin definition
 

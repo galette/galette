@@ -12,6 +12,7 @@ namespace Galette\Features;
 
 use Galette\Core\Authentication;
 use Galette\Core\Login;
+use Galette\Core\Preferences;
 use Galette\Repository\DynamicFieldsSet;
 use Psr\Http\Message\UploadedFileInterface;
 use Throwable;
@@ -54,17 +55,13 @@ trait Dynamics
 
     /**
      * Get login dynamic fields are checked against
-     *
-     * Classes that receive it from their constructor override this method.
      */
-    private function getDynamicsLogin(): Login
-    {
-        if (($this->login ?? null) instanceof Login) {
-            return $this->login;
-        }
-        global $login;
-        return $login;
-    }
+    abstract private function getDynamicsLogin(): Login;
+
+    /**
+     * Get preferences uploaded files are checked against
+     */
+    abstract private function getDynamicsPreferences(): Preferences;
 
     /**
      * Get dynamic fields
@@ -353,11 +350,12 @@ trait Dynamics
                 continue;
             }
 
-            if (!UploadExtensions::allows((string)$file->getClientFilename(), UploadExtensions::get())) {
+            $extensions = UploadExtensions::get($this->getDynamicsPreferences());
+            if (!UploadExtensions::allows((string)$file->getClientFilename(), $extensions)) {
                 Analog::log('Refused file ' . $file->getClientFilename() . ', its extension is not allowed.', Analog::ERROR);
                 $this->errors[] = str_replace(
                     '%s',
-                    implode(', ', UploadExtensions::get()),
+                    implode(', ', $extensions),
                     _T("File extension is not allowed, only %s files are.")
                 );
                 continue;
@@ -377,7 +375,7 @@ trait Dynamics
             }
 
             //a field declaring no size of its own follows the preference
-            $max_size = $field->getSize() ?: UploadSize::DynamicFiles->get();
+            $max_size = $field->getSize() ?: UploadSize::DynamicFiles->get($this->getDynamicsPreferences());
             if ($file->getSize() > $max_size * 1024) {
                 Analog::log(
                     'file too large: ' . Filesize::fromBytes($file->getSize())

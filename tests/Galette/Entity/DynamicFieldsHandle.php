@@ -45,7 +45,6 @@ class DynamicFieldsHandle extends GaletteTestCase
             }
         }
         $this->files = [];
-        unset($GLOBALS['preferences']);
 
         parent::tearDown();
     }
@@ -466,7 +465,6 @@ class DynamicFieldsHandle extends GaletteTestCase
 
         //no allowed list: the files a web server could run are refused all the same
         $this->preferences->pref_upload_extensions = '';
-        $GLOBALS['preferences'] = $this->preferences;
 
         foreach (['shell.php' => 'content', 'notes.txt' => '<?php echo "pwned";'] as $name => $content) {
             $tmp = tempnam(sys_get_temp_dir(), 'galette');

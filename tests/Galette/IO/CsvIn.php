@@ -994,8 +994,6 @@ class CsvIn extends GaletteTestCase
         $this->assertSame(
             $cin::INVALID_FILE,
             $cin->import(
-                $this->zdb,
-                $this->preferences,
                 'non-existing-file.csv',
                 $this->members_fields,
                 $this->members_fields_cats,
@@ -1032,8 +1030,6 @@ class CsvIn extends GaletteTestCase
                 $this->assertSame(
                     $cin::INVALID_FILE,
                     $cin->import(
-                        $this->zdb,
-                        $this->preferences,
                         $path,
                         $this->members_fields,
                         $this->members_fields_cats,
@@ -1391,8 +1387,6 @@ class CsvIn extends GaletteTestCase
         $this->assertSame(
             $csvin::INVALID_FILE,
             $csvin->import(
-                $this->zdb,
-                $this->preferences,
                 $file_name,
                 $this->members_fields,
                 $this->members_fields_cats,
@@ -1437,8 +1431,6 @@ class CsvIn extends GaletteTestCase
         $this->assertSame(
             $csvin::INVALID_FILE,
             $csvin->import(
-                $this->zdb,
-                $this->preferences,
                 $file_name,
                 $this->members_fields,
                 $this->members_fields_cats,

@@ -24,6 +24,7 @@ use Galette\Repository\Documents;
 use Psr\Http\Message\UploadedFileInterface;
 use Throwable;
 use Galette\Core\Db;
+use Galette\Core\Preferences;
 use Analog\Analog;
 use Galette\Core\Logs;
 
@@ -133,19 +134,18 @@ class Document
     /**
      * Store document in database
      *
-     * @param array<string,mixed>          $post  POST data
-     * @param array<UploadedFileInterface> $files Uploaded files
+     * @param array<string,mixed>          $post        POST data
+     * @param array<UploadedFileInterface> $files       Uploaded files
+     * @param Preferences                  $preferences Preferences instance, for upload limits
      */
-    public function store(array $post, array $files): bool
+    public function store(array $post, array $files, Preferences $preferences): bool
     {
-        global $login;
-
         $this->errors = [];
         $this->setType($post['document_type']);
         $this->setComment($post['comment']);
         $this->permission = (int)$post['visible'];
 
-        $handled = $this->handleFiles($files);
+        $handled = $this->handleFiles($files, $preferences);
         if ($handled !== true) {
             $this->errors = $handled;
             return false;
@@ -166,8 +166,6 @@ class Document
         }
 
         try {
-            $documents = new Documents($this->zdb, $login);
-
             $values = [
                 'type' => $this->type,
                 'filename' => $this->filename,
@@ -189,7 +187,7 @@ class Document
                 }
 
                 $this->id = $this->zdb->getLastGeneratedValue($this);
-                if (!in_array($this->type, $documents->getSystemTypes(translated: false))) {
+                if (!in_array($this->type, Documents::getSystemTypes(translated: false))) {
                     $this->addTranslation($this->type);
                 }
             }
@@ -336,22 +334,23 @@ class Document
      */
     public function getSystemType(string $type, bool $translated = true): string
     {
-        global $login;
-
-        $documents = new Documents($this->zdb, $login);
-
-        return $documents->getSystemTypes($translated)[$type] ?? $type;
+        return Documents::getSystemTypes($translated)[$type] ?? $type;
     }
 
     /**
      * Handle files
      *
-     * @param array<UploadedFileInterface> $files Files sent
+     * @param array<UploadedFileInterface> $files       Files sent
+     * @param Preferences                  $preferences Preferences instance, for upload limits
      *
      * @return string[]|true
      */
-    public function handleFiles(array $files): array|bool
+    public function handleFiles(array $files, Preferences $preferences): array|bool
     {
+        $this->setUploadLimits(
+            UploadSize::Documents->get($preferences),
+            UploadExtensions::get($preferences)
+        );
         if (!isset($files['document_file'])) {
             return true;
         }
