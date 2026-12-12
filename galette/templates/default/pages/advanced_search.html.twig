@@ -288,6 +288,86 @@
             <div class="galetteform ui styled fluid accordion field">
                 <div class="active ui title">
                     <i class="dropdown icon" aria-hidden="true"></i>
+                    {{ _T('Membership over a period') }}
+                </div>
+                <div class="active content">
+                    <div class="two fields">
+                        <div class="field">
+                            <label for="membership_period_select">{{ _T('Membership period') }}</label>
+                            <select id="membership_period_select" class="ui dropdown">
+                                <option value="">{{ _T('Choose a period') }}</option>
+{% for period in membership_periods %}
+                                <option value="{{ period.label }}" data-begin="{{ period.begin|date('Y-m-d') }}" data-end="{{ period.end|date('Y-m-d') }}">{{ period.label }}</option>
+{% endfor %}
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label>{{ _T('Had a membership') }}</label>
+                            <div class="two fields">
+                                <div class="field">
+                                    <label for="membership_period_begin">{{ _T('between') }}</label>
+                                    <div class="relative-date" data-value="{{ filters.membership_period_begin }}">
+                                        <div class="ui calendar" id="membership-period-rangestart">
+                                            <div class="ui input left icon">
+                                                <i class="calendar icon" aria-hidden="true"></i>
+                                                <input id="membership_period_begin" name="membership_period_begin" type="text" class="modif_date" maxlength="10" size="10" value="{{ filters.membership_period_begin starts with '@' ? '' : filters.membership_period_begin }}" placeholder="{{ _T('yyyy-mm-dd format') }}"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label for="membership_period_end">{{ _T('and') }}</label>
+                                    <div class="relative-date" data-value="{{ filters.membership_period_end }}">
+                                        <div class="ui calendar" id="membership-period-rangeend">
+                                            <div class="ui input left icon">
+                                                <i class="calendar icon" aria-hidden="true"></i>
+                                                <input id="membership_period_end" name="membership_period_end" type="text" class="modif_date" maxlength="10" size="10" value="{{ filters.membership_period_end starts with '@' ? '' : filters.membership_period_end }}" placeholder="{{ _T('yyyy-mm-dd format') }}"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>{{ _T('First membership') }}</label>
+                        <div class="two fields">
+                                <div class="field">
+                                    <label for="first_membership_date_begin">{{ _T('between') }}</label>
+                                    <div class="relative-date" data-value="{{ filters.first_membership_date_begin }}">
+                                        <div class="ui calendar" id="first-membership-rangestart">
+                                            <div class="ui input left icon">
+                                                <i class="calendar icon" aria-hidden="true"></i>
+                                                <input id="first_membership_date_begin" name="first_membership_date_begin" type="text" class="modif_date" maxlength="10" size="10" value="{{ filters.first_membership_date_begin starts with '@' ? '' : filters.first_membership_date_begin }}" placeholder="{{ _T('yyyy-mm-dd format') }}"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label for="first_membership_date_end">{{ _T('and') }}</label>
+                                    <div class="relative-date" data-value="{{ filters.first_membership_date_end }}">
+                                        <div class="ui calendar" id="first-membership-rangeend">
+                                            <div class="ui input left icon">
+                                                <i class="calendar icon" aria-hidden="true"></i>
+                                                <input id="first_membership_date_end" name="first_membership_date_end" type="text" class="modif_date" maxlength="10" size="10" value="{{ filters.first_membership_date_end starts with '@' ? '' : filters.first_membership_date_end }}" placeholder="{{ _T('yyyy-mm-dd format') }}"/>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                        </div>
+                        <p class="ui small grey text">
+                            {{ _T("Date the first membership contribution of the member began; for members of at least one year, choose a date one year ago as upper bound. Whether memberships have been renewed every year since is not checked.") }}
+                        </p>
+                    </div>
+                    <p class="ui small grey text">
+                        {{ _T("Only membership contributions are taken into account: donations are ignored, and members exempted from dues are not found.") }}
+                    </p>
+                </div>
+            </div>
+
+            <div class="galetteform ui styled fluid accordion field">
+                <div class="active ui title">
+                    <i class="dropdown icon" aria-hidden="true"></i>
                     {{ _T('Within contributions') }}
                 </div>
                 <div class="active content">
@@ -838,6 +918,28 @@
 
             $(function(){
                 _relativeDateWidget('.relative-date');
+                $('#membership_period_select').on('change', function() {
+                    var _option = $(this).find('option:selected');
+                    if (!_option.data('begin')) {
+                        return;
+                    }
+                    var _bounds = {
+                        membership_period_begin: _option.data('begin'),
+                        membership_period_end: _option.data('end')
+                    };
+                    $.each(_bounds, function(name, value) {
+                        var _input = $('#' + name);
+                        if (_input.prop('disabled')) {
+                            //back to a fixed date
+                            _input.closest('.relative-date').find('.relative-toggle').trigger('click');
+                        }
+                        var _parts = String(value).split('-');
+                        _input.closest('.ui.calendar').calendar(
+                            'set date',
+                            new Date(parseInt(_parts[0], 10), parseInt(_parts[1], 10) - 1, parseInt(_parts[2], 10))
+                        );
+                    });
+                });
                 $('#fs_sortable div.data').each(function() {
                     _toggleFreeValue(this);
                 });

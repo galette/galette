@@ -45,6 +45,10 @@ use function Safe\preg_replace;
  * @property ?string             $contrib_begin_date_end
  * @property ?string             $contrib_end_date_begin
  * @property ?string             $contrib_end_date_end
+ * @property ?string             $membership_period_begin
+ * @property ?string             $membership_period_end
+ * @property ?string             $first_membership_date_begin
+ * @property ?string             $first_membership_date_end
  * @property int[]               $contributions_types
  * @property int[]               $payments_types
  * @property ?float              $contrib_min_amount
@@ -68,6 +72,10 @@ use function Safe\preg_replace;
  * @property-read ?string  $rcontrib_begin_date_end
  * @property-read ?string  $rcontrib_end_date_begin
  * @property-read ?string  $rcontrib_end_date_end
+ * @property-read ?string  $rmembership_period_begin
+ * @property-read ?string  $rmembership_period_end
+ * @property-read ?string  $rfirst_membership_date_begin
+ * @property-read ?string  $rfirst_membership_date_end
  * @property-read string[] $search_fields
  */
 
@@ -106,6 +114,10 @@ class AdvancedMembersList extends MembersList
     private ?string $contrib_begin_date_end = null;
     private ?string $contrib_end_date_begin = null;
     private ?string $contrib_end_date_end = null;
+    private ?string $membership_period_begin = null;
+    private ?string $membership_period_end = null;
+    private ?string $first_membership_date_begin = null;
+    private ?string $first_membership_date_end = null;
     /** @var array<int> */
     private array $contributions_types = [];
     /** @var array<int> */
@@ -131,6 +143,10 @@ class AdvancedMembersList extends MembersList
         'contrib_begin_date_end',
         'contrib_end_date_begin',
         'contrib_end_date_end',
+        'membership_period_begin',
+        'membership_period_end',
+        'first_membership_date_begin',
+        'first_membership_date_end',
         'contributions_types',
         'payments_types',
         'contrib_min_amount',
@@ -157,6 +173,10 @@ class AdvancedMembersList extends MembersList
         'rcontrib_begin_date_end',
         'rcontrib_end_date_begin',
         'rcontrib_end_date_end',
+        'rmembership_period_begin',
+        'rmembership_period_end',
+        'rfirst_membership_date_begin',
+        'rfirst_membership_date_end',
         'search_fields'
     ];
 
@@ -264,6 +284,10 @@ class AdvancedMembersList extends MembersList
         $this->contrib_begin_date_end = null;
         $this->contrib_end_date_begin = null;
         $this->contrib_end_date_end = null;
+        $this->membership_period_begin = null;
+        $this->membership_period_end = null;
+        $this->first_membership_date_begin = null;
+        $this->first_membership_date_end = null;
         $this->contributions_types = [];
         $this->payments_types = [];
 
@@ -320,6 +344,10 @@ class AdvancedMembersList extends MembersList
                 case 'contrib_begin_date_end':
                 case 'contrib_end_date_begin':
                 case 'contrib_end_date_end':
+                case 'membership_period_begin':
+                case 'membership_period_end':
+                case 'first_membership_date_begin':
+                case 'first_membership_date_end':
                     if (RelativeDate::isRelative($this->$name)) {
                         return $this->$name;
                     }
@@ -338,6 +366,10 @@ class AdvancedMembersList extends MembersList
                 case 'rcontrib_begin_date_end':
                 case 'rcontrib_end_date_begin':
                 case 'rcontrib_end_date_end':
+                case 'rmembership_period_begin':
+                case 'rmembership_period_end':
+                case 'rfirst_membership_date_begin':
+                case 'rfirst_membership_date_end':
                     $rname = substr($name, 1);
                     if (RelativeDate::isRelative($this->$rname)) {
                         return $this->resolveDate($this->$rname);
@@ -416,6 +448,10 @@ class AdvancedMembersList extends MembersList
                 case 'contrib_begin_date_end':
                 case 'contrib_end_date_begin':
                 case 'contrib_end_date_end':
+                case 'membership_period_begin':
+                case 'membership_period_end':
+                case 'first_membership_date_begin':
+                case 'first_membership_date_end':
                     if (RelativeDate::isRelative($value)) {
                         $this->setRelativeDate($name, $value);
                     } else {
@@ -739,6 +775,8 @@ class AdvancedMembersList extends MembersList
             'contrib_creation_date' => _T('Contribution creation date'),
             'contrib_begin_date' => _T('Contribution begin date'),
             'contrib_end_date' => _T('Contribution end date'),
+            'membership_period' => _T('Membership over a period'),
+            'first_membership_date' => _T('First membership date'),
         ];
         $label = $labels[preg_replace('/_(begin|end)$/', '', $name)] ?? $name;
 
@@ -822,7 +860,11 @@ class AdvancedMembersList extends MembersList
     {
         $parameters = [];
         foreach ($this->search_fields as $field) {
-            if (str_ends_with($field, '_date_begin') || str_ends_with($field, '_date_end')) {
+            if (
+                str_ends_with($field, '_date_begin')
+                || str_ends_with($field, '_date_end')
+                || str_starts_with($field, 'membership_period_')
+            ) {
                 $parameters[$field] = RelativeDate::isRelative($this->$field)
                     ? $this->$field
                     : $this->getDate($field, formatted: true, translated: false);

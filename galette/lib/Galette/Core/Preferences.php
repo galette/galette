@@ -1250,6 +1250,55 @@ class Preferences
     }
 
     /**
+     * Membership periods, from the one including $since to the current one
+     *
+     * With a fixed beginning date (pref_beg_membership), periods go from date
+     * to date and are labelled "2017/2018", or "2018" when they begin on
+     * January 1st. With a rolling membership, periods are calendar years.
+     *
+     * @param \DateTimeInterface  $since Date the first period must include
+     * @param ?\DateTimeInterface $now   Reference date, defaults to today
+     *
+     * @return array<int, array{label: string, begin: \Safe\DateTimeImmutable, end: \Safe\DateTimeImmutable}>
+     */
+    public function getMembershipPeriods(\DateTimeInterface $since, ?\DateTimeInterface $now = null): array
+    {
+        $now = \Safe\DateTimeImmutable::createFromInterface($now ?? new \Safe\DateTimeImmutable())->setTime(0, 0);
+        $since = \Safe\DateTimeImmutable::createFromInterface($since)->setTime(0, 0);
+        if ($since > $now) {
+            $since = $now;
+        }
+
+        $day = 1;
+        $month = 1;
+        $first = $this->getMembershipPeriodStart($since);
+        if ($first !== null) {
+            [$day, $month] = array_map(intval(...), explode('/', (string)$this->pref_beg_membership));
+        }
+        $year = (int)($first ?? $since)->format('Y');
+
+        $periods = [];
+        $begin = $now->setDate($year, $month, $day);
+        while ($begin <= $now) {
+            //build each bound from the year, stepping one year at a time would drift on February 29th
+            $next = $now->setDate(++$year, $month, $day);
+            $end = $next->modify('-1 day');
+            $label = $begin->format('Y');
+            if ($begin->format('m-d') !== '01-01') {
+                $label .= '/' . $end->format('Y');
+            }
+            $periods[] = [
+                'label' => $label,
+                'begin' => $begin,
+                'end' => $end,
+            ];
+            $begin = $next;
+        }
+
+        return $periods;
+    }
+
+    /**
      * Get errors
      *
      * @return array<string>

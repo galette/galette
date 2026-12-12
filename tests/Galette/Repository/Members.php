@@ -661,6 +661,147 @@ class Members extends GaletteTestCase
     }
 
     /**
+     * Store a contribution as is, without any business rule
+     *
+     * @param int     $id_adh Member id
+     * @param int     $type   Contribution type id
+     * @param string  $begin  Beginning date
+     * @param ?string $end    End date
+     */
+    private function insertRawContribution(int $id_adh, int $type, string $begin, ?string $end): void
+    {
+        $insert = $this->zdb->insert(\Galette\Entity\Contribution::TABLE);
+        $insert->values([
+            \Galette\Entity\Adherent::PK => $id_adh,
+            \Galette\Entity\ContributionsTypes::PK => $type,
+            'montant_cotis' => 20,
+            'type_paiement_cotis' => \Galette\Entity\PaymentType::CASH,
+            'date_enreg' => $begin,
+            'date_debut_cotis' => $begin,
+            'date_fin_cotis' => $end,
+        ]);
+        $this->zdb->execute($insert);
+    }
+
+    /**
+     * Store contributions over past membership periods
+     *
+     * Periods go from September 1st to August 31st:
+     * - first member: memberships for 2016/2017 and 2017/2018,
+     * - second member: two memberships for 2017/2018,
+     * - third member: a donation over 2017/2018,
+     * - fourth member: a membership for 2016/2017 ending on the first day of
+     *   2017/2018, as older contributions did.
+     *
+     * @return array<int> Members ids
+     */
+    private function createPastMemberships(): array
+    {
+        //leave aside the member setUp gave a current membership
+        $select = $this->zdb->select(\Galette\Entity\Contribution::TABLE);
+        $select->columns([\Galette\Entity\Adherent::PK]);
+        $contributors = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $contributors[] = (int)$row->id_adh;
+        }
+        $this->assertCount(1, $contributors);
+        [$one, $two, $three, $four] = array_slice(array_values(array_diff($this->mids, $contributors)), 0, 4);
+
+        $this->insertRawContribution(id_adh: $one, type: 1, begin: '2016-09-01', end: '2017-08-31');
+        $this->insertRawContribution(id_adh: $one, type: 1, begin: '2017-09-01', end: '2018-08-31');
+        $this->insertRawContribution(id_adh: $two, type: 1, begin: '2017-09-01', end: '2018-08-31');
+        $this->insertRawContribution(id_adh: $two, type: 2, begin: '2017-10-01', end: '2018-08-31');
+        $this->insertRawContribution(id_adh: $three, type: 5, begin: '2017-10-01', end: '2018-09-30');
+        $this->insertRawContribution(id_adh: $four, type: 3, begin: '2016-09-01', end: '2017-09-01');
+
+        return [$one, $two, $three, $four];
+    }
+
+    /**
+     * Get ids of listed members
+     *
+     * @param \Galette\Filters\AdvancedMembersList $filters Filters
+     *
+     * @return array<int>
+     */
+    private function getListedIds(\Galette\Filters\AdvancedMembersList $filters): array
+    {
+        $members = new \Galette\Repository\Members($filters);
+        $ids = [];
+        foreach ($members->getList() as $member) {
+            $ids[] = (int)$member->id_adh;
+        }
+        sort($ids);
+        $this->assertSame(count($ids), $members->getCount());
+        return $ids;
+    }
+
+    /**
+     * Test search on members who had a membership over a period
+     */
+    public function testMembershipOverPeriod(): void
+    {
+        [$one, $two, , $four] = $this->createPastMemberships();
+
+        //2017/2018: donation is ignored, and a membership ending on the first day does not count;
+        //two memberships over the period count once
+        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters->membership_period_begin = '2017-09-01';
+        $filters->membership_period_end = '2018-08-31';
+        $this->assertSame([$one, $two], $this->getListedIds($filters));
+
+        //2016/2017
+        $filters->membership_period_begin = '2016-09-01';
+        $filters->membership_period_end = '2017-08-31';
+        $this->assertSame([$one, $four], $this->getListedIds($filters));
+
+        //before 2016/2017
+        $filters->membership_period_begin = '2015-09-01';
+        $filters->membership_period_end = '2016-08-31';
+        $this->assertSame([], $this->getListedIds($filters));
+
+        //missing bound means no limit
+        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters->membership_period_end = '2016-12-31';
+        $this->assertSame([$one, $four], $this->getListedIds($filters));
+
+        //contributions filters still apply on their own
+        $filters->membership_period_begin = '2016-01-01';
+        $filters->contributions_types = [2];
+        $filters->membership_period_end = '2018-08-31';
+        $this->assertSame([$two], $this->getListedIds($filters));
+    }
+
+    /**
+     * Test search on first membership date
+     */
+    public function testFirstMembership(): void
+    {
+        [$one, $two, , $four] = $this->createPastMemberships();
+
+        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters->first_membership_date_end = '2016-12-31';
+        $this->assertSame([$one, $four], $this->getListedIds($filters));
+
+        //first membership only: the second one of the first member is ignored
+        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters->first_membership_date_begin = '2017-01-01';
+        $filters->first_membership_date_end = '2017-12-31';
+        $this->assertSame([$two], $this->getListedIds($filters));
+
+        //votes recipe: a membership over 2017/2018, and members since at least a year
+        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters->membership_period_begin = '2017-09-01';
+        $filters->membership_period_end = '2018-08-31';
+        $filters->first_membership_date_end = '2017-08-31';
+        $this->assertSame([$one], $this->getListedIds($filters));
+
+        //relative bound
+        $filters->first_membership_date_end = '@today-1y';
+        $this->assertSame([$one, $two], $this->getListedIds($filters));
+    }
+
+    /**
      * Test advanced free search cannot inject SQL
      *
      * Field names are concatenated in the query as identifiers, and values

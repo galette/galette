@@ -34,6 +34,7 @@ use Galette\Entity\Adherent;
 use Galette\Entity\FieldsConfig;
 use Galette\Entity\ListsConfig;
 use Galette\Entity\Contribution;
+use Galette\Entity\ContributionsTypes;
 use Galette\Entity\Transaction;
 use Galette\Entity\Reminder;
 use Galette\Filters\MembersList;
@@ -1505,6 +1506,111 @@ class Members
     }
 
     /**
+     * Members who had a membership over a period
+     *
+     * A member counts on the period when one of their membership contributions
+     * (donations excluded) begins on or before the end of the period, and ends
+     * after its beginning. The end bound is strict on purpose: some older
+     * contributions end on the first day of the next period, they must not
+     * count in that one.
+     *
+     * Use it as a sub query: `$select->where->in('a.id_adh', $sub)`. Joining
+     * contributions instead would duplicate members, and mix this criteria with
+     * the other contributions filters.
+     *
+     * @param Db                  $zdb   Database instance
+     * @param ?\DateTimeInterface $begin First day of the period, no limit if null
+     * @param ?\DateTimeInterface $end   Last day of the period, no limit if null
+     */
+    public static function getMembershipOverPeriodSelect(
+        Db $zdb,
+        ?\DateTimeInterface $begin,
+        ?\DateTimeInterface $end
+    ): Select {
+        $select = $zdb->select(Contribution::TABLE, 'mp');
+        $select->columns([self::PK])
+            ->join(
+                ['mpt' => PREFIX_DB . ContributionsTypes::TABLE],
+                'mp.' . ContributionsTypes::PK . '=mpt.' . ContributionsTypes::PK,
+                []
+            );
+        $select->where->notEqualTo('mpt.cotis_extension', ContributionsTypes::DONATION_TYPE);
+        if ($end instanceof \DateTimeInterface) {
+            $select->where->lessThanOrEqualTo('mp.date_debut_cotis', $end->format('Y-m-d'));
+        }
+        if ($begin instanceof \DateTimeInterface) {
+            $select->where->greaterThan('mp.date_fin_cotis', $begin->format('Y-m-d'));
+        }
+
+        return $select;
+    }
+
+    /**
+     * Members whose first membership began between two dates
+     *
+     * Only the first membership contribution (donations excluded) is taken
+     * into account: whether memberships have been renewed every year since is
+     * not checked.
+     *
+     * Use it as a sub query: `$select->where->in('a.id_adh', $sub)`.
+     *
+     * @param Db                  $zdb   Database instance
+     * @param ?\DateTimeInterface $begin Lower bound, no limit if null
+     * @param ?\DateTimeInterface $end   Upper bound, no limit if null
+     */
+    public static function getFirstMembershipSelect(
+        Db $zdb,
+        ?\DateTimeInterface $begin,
+        ?\DateTimeInterface $end
+    ): Select {
+        $select = $zdb->select(Contribution::TABLE, 'fm');
+        $select->columns([self::PK])
+            ->join(
+                ['fmt' => PREFIX_DB . ContributionsTypes::TABLE],
+                'fm.' . ContributionsTypes::PK . '=fmt.' . ContributionsTypes::PK,
+                []
+            )
+            ->group('fm.' . self::PK);
+        $select->where->notEqualTo('fmt.cotis_extension', ContributionsTypes::DONATION_TYPE);
+        if ($begin instanceof \DateTimeInterface) {
+            $select->having(
+                new Expression('MIN(fm.date_debut_cotis) >= ?', [$begin->format('Y-m-d')])
+            );
+        }
+        if ($end instanceof \DateTimeInterface) {
+            $select->having(
+                new Expression('MIN(fm.date_debut_cotis) <= ?', [$end->format('Y-m-d')])
+            );
+        }
+
+        return $select;
+    }
+
+    /**
+     * Beginning date of the oldest membership contribution
+     *
+     * @param Db $zdb Database instance
+     */
+    public static function getOldestMembershipDate(Db $zdb): ?\Safe\DateTimeImmutable
+    {
+        $select = $zdb->select(Contribution::TABLE, 'om');
+        $select->columns(['oldest' => new \Laminas\Db\Sql\Expression('MIN(om.date_debut_cotis)')])
+            ->join(
+                ['omt' => PREFIX_DB . ContributionsTypes::TABLE],
+                'om.' . ContributionsTypes::PK . '=omt.' . ContributionsTypes::PK,
+                []
+            );
+        $select->where->notEqualTo('omt.cotis_extension', ContributionsTypes::DONATION_TYPE);
+
+        $oldest = $zdb->execute($select)->current()->oldest ?? null;
+        if ($oldest === null) {
+            return null;
+        }
+
+        return new \Safe\DateTimeImmutable((string)$oldest);
+    }
+
+    /**
      * Builds where clause, for advanced filtering on simple list mode
      *
      * @param Select $select Original select
@@ -1620,6 +1726,32 @@ class Members
                     $d->format('Y-m-d')
                 );
             }
+        }
+
+        $period_begin = $this->filters->rmembership_period_begin;
+        $period_end = $this->filters->rmembership_period_end;
+        if ($period_begin || $period_end) {
+            $select->where->in(
+                'a.' . self::PK,
+                self::getMembershipOverPeriodSelect(
+                    $zdb,
+                    $period_begin ? new DateTime($period_begin) : null,
+                    $period_end ? new DateTime($period_end) : null
+                )
+            );
+        }
+
+        $first_begin = $this->filters->rfirst_membership_date_begin;
+        $first_end = $this->filters->rfirst_membership_date_end;
+        if ($first_begin || $first_end) {
+            $select->where->in(
+                'a.' . self::PK,
+                self::getFirstMembershipSelect(
+                    $zdb,
+                    $first_begin ? new DateTime($first_begin) : null,
+                    $first_end ? new DateTime($first_end) : null
+                )
+            );
         }
 
         if ($this->filters->show_public_infos) {

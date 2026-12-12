@@ -20,6 +20,8 @@ Improvements
 - Two-factor authentication is always available: every member can turn it on from their account, nobody has to
 - New galette:twofactor:suspend console command, to stop asking for a second factor on the whole instance for a few hours (when the server clock drifted, for instance), keeping every enrolment
 - Documents, mailings attachments and dynamic fields files are restricted to a list of extensions, set from the advanced configuration; it defaults to office documents, pictures, text and zip archives, and an empty list lets any file in
+- Advanced search finds members who had a membership over a period, picked from the list of past membership periods or set with fixed or relative dates
+- Advanced search finds members by the date of their first membership, to list members of at least one year
 
 Removals and requirements
 
