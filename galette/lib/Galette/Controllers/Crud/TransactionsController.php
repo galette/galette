@@ -57,7 +57,7 @@ class TransactionsController extends ContributionsController
     )]
     public function doAdd(Request $request, Response $response, ?string $type = null): Response
     {
-        $trans = new Transaction($this->zdb, $this->login);
+        $trans = $this->factory->make(Transaction::class);
         if (!$trans->canCreate($this->login)) {
             Analog::log(
                 'Trying to add transaction without appropriate ACLs',
@@ -95,12 +95,7 @@ class TransactionsController extends ContributionsController
     )]
     public function edit(Request $request, Response $response, ?int $id = null, ?string $action = 'edit'): Response
     {
-        if ($this->session->transaction !== null) {
-            $trans = $this->session->transaction;
-            $this->session->transaction = null;
-        } else {
-            $trans = new Transaction($this->zdb, $this->login);
-        }
+        $trans = $this->factory->make(Transaction::class);
 
         // flagging required fields
         $required = [
@@ -153,6 +148,12 @@ class TransactionsController extends ContributionsController
                     'Location',
                     $this->routeparser->urlFor('slash')
                 );
+        }
+
+        //values of a submission that could not be stored
+        $kept = $this->pullFormValues('transaction_' . ($id ?? 'new'));
+        if ($kept !== null) {
+            $trans->check(values: $kept, required: $required, disabled: [], quiet: true);
         }
 
         // template variable declaration
@@ -225,7 +226,7 @@ class TransactionsController extends ContributionsController
     )]
     public function doEdit(Request $request, Response $response, int $id, ?string $type = null): Response
     {
-        $trans = new Transaction($this->zdb, $this->login);
+        $trans = $this->factory->make(Transaction::class);
 
         // initialize transactions structure with database values
         if (!$trans->load($id)) {
@@ -302,10 +303,8 @@ class TransactionsController extends ContributionsController
             disabled: $disabled,
             files: $request->getUploadedFiles()
         );
-        //store entity in session
-        $this->session->transaction = $trans;
-
         if ($valid !== true) {
+            $this->keepFormValues('transaction_' . ($id ?? 'new'), $post);
             return $this->redirectWithErrors(
                 $response,
                 $valid,
@@ -316,6 +315,7 @@ class TransactionsController extends ContributionsController
         //all goes well, we can proceed
         if (!$trans->store($this->history)) {
             //something went wrong :'(
+            $this->keepFormValues('transaction_' . ($id ?? 'new'), $post);
             return $this->redirectWithErrors(
                 $response,
                 [_T("An error occurred while saving the transaction.")],
@@ -323,7 +323,6 @@ class TransactionsController extends ContributionsController
             );
         }
 
-        $this->session->transaction = null;
         $this->flash->addMessage(
             'success_detected',
             _T("Transaction has been successfully stored")
@@ -380,7 +379,7 @@ class TransactionsController extends ContributionsController
     )]
     public function attach(Response $response, int $id, int $cid): Response
     {
-        $transaction = new Transaction($this->zdb, $this->login, $id);
+        $transaction = $this->factory->make(Transaction::class, ['args' => $id]);
         $done = false;
         if ($transaction->canAttachAndDetach($this->login)) {
             $contribution = new Contribution($this->zdb, $this->login, $cid);
@@ -426,7 +425,7 @@ class TransactionsController extends ContributionsController
     )]
     public function detach(Response $response, int $id, int $cid): Response
     {
-        $transaction = new Transaction($this->zdb, $this->login, $id);
+        $transaction = $this->factory->make(Transaction::class, ['args' => $id]);
         $done = false;
         if ($transaction->canAttachAndDetach($this->login)) {
             $contribution = new Contribution($this->zdb, $this->login, $cid);

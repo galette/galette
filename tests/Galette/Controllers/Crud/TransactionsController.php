@@ -58,7 +58,7 @@ class TransactionsController extends GaletteRoutingTestCase
         );
         $data['trans_desc'] = 'FAKER' . $this->seed;
 
-        $this->transaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+        $this->transaction = $this->container->make(\Galette\Entity\Transaction::class);
         $check = $this->transaction->check($data, [], []);
         if (is_array($check)) {
             var_dump($check);
@@ -572,7 +572,7 @@ class TransactionsController extends GaletteRoutingTestCase
         $this->login->logout();
 
         //simulate error while saving, values are kept in session
-        $transaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+        $transaction = $this->container->make(\Galette\Entity\Transaction::class);
         $date = new DateTime();
         $tdata = [
             'id_adh' => $member_three->id, //member not part of "Group 1"
@@ -590,7 +590,7 @@ class TransactionsController extends GaletteRoutingTestCase
             $check
         );
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Please select a member from a group you manage');
-        $this->session->transaction = $transaction;
+        $this->session->form_values_transaction_new = $tdata;
 
         $this->assertTrue($this->login->login($m2data['login_adh'], $m2data['mdp_adh']));
         //change preferences so managers can create transactions
@@ -987,6 +987,54 @@ class TransactionsController extends GaletteRoutingTestCase
         $result = $this->zdb->execute($count_select);
         $this->assertCount(1, $result); //one contribution added by admin member
         $this->assertCount(1, $this->zdb->execute($remove_contributions));
+    }
+
+    /**
+     * Test values of a submission that could not be stored are displayed again
+     */
+    public function testKeepSubmittedValues(): void
+    {
+        $this->getMemberTwo();
+        $this->logSuperAdmin();
+        $transaction = $this->createTransaction();
+
+        $cases = [
+            'new' => [
+                'store' => $this->createRequest('doAddTransaction', [], 'POST'),
+                'form' => $this->createRequest('addTransaction')
+            ],
+            (string)$transaction->id => [
+                'store' => $this->createRequest('doEditTransaction', ['id' => (string)$transaction->id], 'POST'),
+                'form' => $this->createRequest('editTransaction', ['id' => (string)$transaction->id])
+            ]
+        ];
+
+        foreach ($cases as $key => $requests) {
+            $values = [
+                'id_adh' => (string)$this->adh->id,
+                'trans_date' => 'not a date',
+                'trans_amount' => 4242,
+                'payment_type' => \Galette\Entity\PaymentType::CHECK,
+                'trans_desc' => 'Kept description'
+            ];
+            $test_response = $this->app->handle($requests['store']->withParsedBody($values));
+            $this->assertSame(301, $test_response->getStatusCode());
+            $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a transaction');
+            $this->expectFlashData(['error_detected' => ['- Wrong date format (Y-m-d) for Date!']]);
+
+            //only values are kept, the session can be stored
+            $this->assertSame($values, $this->session->{'form_values_transaction_' . $key});
+            $this->assertEquals($_SESSION, unserialize(serialize($_SESSION)));
+
+            $test_response = $this->app->handle($requests['form']);
+            $this->expectOK($test_response);
+            $body = (string)$test_response->getBody();
+            $this->assertStringContainsString('value="Kept description"', $body);
+            $this->assertStringContainsString('value="4242"', $body);
+            $this->assertNull($this->session->{'form_values_transaction_' . $key} ?? null);
+        }
+
+        $this->login->logout();
     }
 
     /**

@@ -24,9 +24,11 @@ use Slim\Psr7\Response;
 use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
 use Galette\Entity\Transaction;
+use Galette\Repository\Contributions;
 use Galette\Repository\Members;
 use Galette\Entity\ContributionsTypes;
 use Galette\Repository\PaymentTypes;
+use Galette\Repository\Transactions;
 use Galette\Events\WebhookListener;
 use Galette\Webhooks\WebhookEvent;
 
@@ -540,8 +542,8 @@ class ContributionsController extends CrudController
         }
 
         //any member lists their own, and their children's, contributions; others are filtered above
-        $class = '\\Galette\\Repository\\' . ucwords($raw_type);
-        $contrib = new $class($this->zdb, $this->login, $filters);
+        $class = $raw_type === 'transactions' ? Transactions::class : Contributions::class;
+        $contrib = $this->factory->make($class, ['filters' => $filters]);
         $contribs_list = $contrib->getList(true);
 
         //store filters into session
@@ -1306,8 +1308,8 @@ class ContributionsController extends CrudController
             throw new \RuntimeException('Removal requires ' . $permission . ' permission');
         }
 
-        $class = '\\Galette\Repository\\' . ucwords($raw_type);
-        $contribs = new $class($this->zdb, $this->login);
+        $class = $raw_type === 'transactions' ? Transactions::class : Contributions::class;
+        $contribs = $this->factory->make($class);
         return $contribs->remove($args['ids'] ?? (int)$args['id'], $this->history);
     }
 
@@ -1328,7 +1330,7 @@ class ContributionsController extends CrudController
         $select->where->in($is_transactions ? Transaction::PK : Contribution::PK, $ids ?: [0]);
         foreach ($this->zdb->execute($select) as $row) {
             $entity = $is_transactions
-                ? new Transaction($this->zdb, $this->login, $row)
+                ? $this->factory->make(Transaction::class, ['args' => $row])
                 : new Contribution($this->zdb, $this->login, $row);
             if (!$entity->canDelete($this->login)) {
                 Analog::log(

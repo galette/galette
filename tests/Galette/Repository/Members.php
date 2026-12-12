@@ -2064,7 +2064,7 @@ class Members extends GaletteTestCase
         $member_two = $this->getMemberTwo();
         $member_one = $this->getMemberOne();
 
-        $transaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+        $transaction = $this->container->make(\Galette\Entity\Transaction::class);
         $this->assertTrue($transaction->check([
             'id_adh' => $member_one->id,
             'trans_date' => date('Y-m-d'),

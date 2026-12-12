@@ -705,6 +705,20 @@ class DynamicFieldsController extends GaletteRoutingTestCase
         $this->assertSame($member_two->id, $this->adh->id);
         $this->createContribution();
         $contrib_id = $this->contrib->id;
+        $transaction = $this->container->make(\Galette\Entity\Transaction::class, ['login' => $this->login]);
+        $this->assertTrue($transaction->check(
+            [
+                'id_adh' => $member_two->id,
+                'trans_date' => (new \Safe\DateTime())->format('Y-m-d'),
+                'trans_amount' => 92,
+                'payment_type' => \Galette\Entity\PaymentType::CHECK,
+                'trans_desc' => 'FAKER' . $this->seed
+            ],
+            [],
+            []
+        ));
+        $this->assertTrue($transaction->store($this->history));
+        $trans_id = $transaction->id;
         $this->login->logout();
 
         //fields members can read, so only access to their object is checked
@@ -719,11 +733,22 @@ class DynamicFieldsController extends GaletteRoutingTestCase
             form_name: 'contrib',
             perm: \Galette\Entity\FieldsConfig::USER_READ
         );
+        $line_field_id = $this->createDynamicField(
+            name: 'Member line',
+            perm: \Galette\Entity\FieldsConfig::USER_READ
+        );
+        $trans_field_id = $this->createDynamicField(
+            name: 'Transaction file',
+            type: \Galette\DynamicFields\DynamicField::FILE,
+            form_name: 'trans',
+            perm: \Galette\Entity\FieldsConfig::USER_READ
+        );
 
         $files = [
             sprintf('member_%1$s_field_%2$s_value_1', $member_one->id, $adh_field_id),
             sprintf('member_%1$s_field_%2$s_value_1', $member_two->id, $adh_field_id),
-            sprintf('contrib_%1$s_field_%2$s_value_1', $contrib_id, $contrib_field_id)
+            sprintf('contrib_%1$s_field_%2$s_value_1', $contrib_id, $contrib_field_id),
+            sprintf('trans_%1$s_field_%2$s_value_1', $trans_id, $trans_field_id)
         ];
         foreach ($files as $file) {
             copy(GALETTE_TESTS_PATH . '/fixtures/galette_pro.png', GALETTE_FILES_PATH . $file);
@@ -782,6 +807,24 @@ class DynamicFieldsController extends GaletteRoutingTestCase
             $this->assertSame(301, $test_response->getStatusCode());
             $this->expectFlashData(['error_detected' => ['You do not have permission for requested URL.']]);
 
+            //another member transaction file
+            $request = $this->createRequest(
+                'getDynamicFile',
+                [
+                    'form_name' => 'trans',
+                    'id' => (string)$trans_id,
+                    'fid' => (string)$trans_field_id,
+                    'pos' => '1',
+                    'name' => 'galette_pro.png'
+                ]
+            );
+            $test_response = $this->app->handle($request);
+            //transaction is not loaded for a member who does not own it
+            $this->expectLogEntry(\Analog\Analog::ERROR, sprintf('No transaction #%1$s', $trans_id));
+            $this->assertSame(['Location' => [$this->routeparser->urlFor('contributions', ['type' => 'transactions'])]], $test_response->getHeaders());
+            $this->assertSame(301, $test_response->getStatusCode());
+            $this->expectFlashData(['error_detected' => ['You do not have permission for requested URL.']]);
+
             //non-existing field
             $request = $this->createRequest(
                 'getDynamicFile',
@@ -789,6 +832,22 @@ class DynamicFieldsController extends GaletteRoutingTestCase
                     'form_name' => 'adh',
                     'id' => (string)$member_one->id,
                     'fid' => (string)($contrib_field_id + 1000),
+                    'pos' => '1',
+                    'name' => 'galette_pro.png'
+                ]
+            );
+            $test_response = $this->app->handle($request);
+            $this->assertSame(['Location' => [$this->routeparser->urlFor('member', ['id' => (string)$member_one->id])]], $test_response->getHeaders());
+            $this->assertSame(301, $test_response->getStatusCode());
+            $this->expectFlashData(['error_detected' => ['You do not have permission for requested URL.']]);
+
+            //a field that is not a file
+            $request = $this->createRequest(
+                'getDynamicFile',
+                [
+                    'form_name' => 'adh',
+                    'id' => (string)$member_one->id,
+                    'fid' => (string)$line_field_id,
                     'pos' => '1',
                     'name' => 'galette_pro.png'
                 ]

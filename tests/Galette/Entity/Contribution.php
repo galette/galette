@@ -2024,7 +2024,7 @@ class Contribution extends GaletteTestCase
         try {
             $this->logSuperAdmin();
             $member_two = $this->getMemberTwo();
-            $transaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+            $transaction = $this->container->make(\Galette\Entity\Transaction::class);
             $this->assertTrue(
                 $transaction->check(
                     [

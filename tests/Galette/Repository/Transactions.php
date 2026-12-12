@@ -32,7 +32,7 @@ class Transactions extends GaletteTestCase
         parent::setUp();
 
         $this->contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
-        $this->transaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+        $this->transaction = $this->container->make(\Galette\Entity\Transaction::class);
 
         $this->adh = new \Galette\Entity\Adherent($this->zdb);
         $this->adh->setDependencies(
@@ -55,7 +55,7 @@ class Transactions extends GaletteTestCase
             'trans_desc' => 'FAKER' . $this->seed
         ];
 
-        $this->transaction = new \Galette\Entity\Transaction($this->zdb, $this->login);
+        $this->transaction = $this->container->make(\Galette\Entity\Transaction::class);
         $check = $this->transaction->check($data, [], []);
         if (is_array($check)) {
             var_dump($check);
@@ -79,7 +79,7 @@ class Transactions extends GaletteTestCase
             ['trans_id' => $this->transaction->id, 'montant_cotis' => 30]
         ));
 
-        $transactions = new \Galette\Repository\Transactions($this->zdb, $this->login);
+        $transactions = $this->container->make(\Galette\Repository\Transactions::class);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(1, $list);
 
@@ -96,7 +96,7 @@ class Transactions extends GaletteTestCase
             )
         );
 
-        $fresh = new \Galette\Entity\Transaction($this->zdb, $this->login, (int)$this->transaction->id);
+        $fresh = $this->container->make(\Galette\Entity\Transaction::class, ['args' => (int)$this->transaction->id]);
         $this->assertSame(
             [[30.0, 62.0, \Galette\Entity\Adherent::getSName($this->zdb, (int)$this->adh->id)]],
             $listed
@@ -121,7 +121,7 @@ class Transactions extends GaletteTestCase
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a transaction');
 
         //nor to remove attached contributions
-        $transaction = new \Galette\Entity\Transaction($this->zdb, $this->login, (int)$this->transaction->id);
+        $transaction = $this->container->make(\Galette\Entity\Transaction::class, ['args' => (int)$this->transaction->id]);
         $transaction->setListData(0, '');
         $this->assertTrue($transaction->remove($this->history));
         $select = $this->zdb->select(\Galette\Entity\Contribution::TABLE);
@@ -136,7 +136,7 @@ class Transactions extends GaletteTestCase
     public function testGetList(): void
     {
         $this->logSuperAdmin();
-        $transactions = new \Galette\Repository\Transactions($this->zdb, $this->login);
+        $transactions = $this->container->make(\Galette\Repository\Transactions::class);
         $list = $transactions->getList(as_trans: true, fields: null);
 
         $this->assertIsArray($list);
@@ -153,19 +153,19 @@ class Transactions extends GaletteTestCase
 
         $filters = new \Galette\Filters\TransactionsList();
         $filters->filtre_cotis_adh = $member2->id;
-        $transactions = new \Galette\Repository\Transactions($this->zdb, $this->login, $filters);
+        $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['filters' => $filters]);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(0, $list);
 
         $filters = new \Galette\Filters\TransactionsList();
         $filters->filtre_cotis_adh = $this->adh->id;
-        $transactions = new \Galette\Repository\Transactions($this->zdb, $this->login, $filters);
+        $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['filters' => $filters]);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(1, $list);
 
         $filters = new \Galette\Filters\TransactionsList();
         $filters->start_date_filter = $this->transaction->date;
-        $transactions = new \Galette\Repository\Transactions($this->zdb, $this->login, $filters);
+        $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['filters' => $filters]);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(1, $list);
 
@@ -173,13 +173,13 @@ class Transactions extends GaletteTestCase
         $odate->modify('+10 day');
         $filters = new \Galette\Filters\TransactionsList();
         $filters->start_date_filter = $odate->format('Y-m-d');
-        $transactions = new \Galette\Repository\Transactions($this->zdb, $this->login, $filters);
+        $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['filters' => $filters]);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(0, $list);
 
         $filters = new \Galette\Filters\TransactionsList();
         $filters->end_date_filter = $this->transaction->date;
-        $transactions = new \Galette\Repository\Transactions($this->zdb, $this->login, $filters);
+        $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['filters' => $filters]);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(1, $list);
 
@@ -187,7 +187,7 @@ class Transactions extends GaletteTestCase
         $odate->modify('-10 day');
         $filters = new \Galette\Filters\TransactionsList();
         $filters->end_date_filter = $odate->format('Y-m-d');
-        $transactions = new \Galette\Repository\Transactions($this->zdb, $this->login, $filters);
+        $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['filters' => $filters]);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(0, $list);
 
@@ -202,13 +202,13 @@ class Transactions extends GaletteTestCase
         $login->method('isAdmin')->willReturn(false);
         $login->method('isSuperAdmin')->willReturn(false);
         $login->setId($this->adh->id);
-        $transactions = new \Galette\Repository\Transactions($this->zdb, $login);
+        $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['login' => $login]);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(1, $list);
 
         $filters = new \Galette\Filters\TransactionsList();
         $filters->filtre_cotis_children = $this->adh->id;
-        $transactions = new \Galette\Repository\Transactions($this->zdb, $login, $filters);
+        $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['login' => $login, 'filters' => $filters]);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(1, $list);
 
@@ -223,14 +223,14 @@ class Transactions extends GaletteTestCase
         $login->method('isAdmin')->willReturn(false);
         $login->method('isSuperAdmin')->willReturn(false);
         $login->setId($member2->id);
-        $transactions = new \Galette\Repository\Transactions($this->zdb, $login);
+        $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['login' => $login]);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(0, $list);
 
         //cannot load another simple member's transactions
         $filters = new \Galette\Filters\TransactionsList();
         $filters->filtre_cotis_adh = $this->adh->id;
-        $transactions = new \Galette\Repository\Transactions($this->zdb, $login, $filters);
+        $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['login' => $login, 'filters' => $filters]);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(0, $list);
         $this->expectLogEntry(\Analog\Analog::WARNING, "Trying to display transactions for member #{$this->adh->id} without appropriate ACLs");
@@ -253,7 +253,7 @@ class Transactions extends GaletteTestCase
         $this->createTransaction();
 
         //as admin, all transactions are listed and counted
-        $transactions = new \Galette\Repository\Transactions($this->zdb, $this->login);
+        $transactions = $this->container->make(\Galette\Repository\Transactions::class);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(3, $list);
         $this->assertSame(3, $transactions->getCount());
@@ -280,7 +280,7 @@ class Transactions extends GaletteTestCase
         $this->revokeFromRole(\Galette\Access\Roles::MANAGER, 'transaction:read');
 
         //group manager only sees its own transactions
-        $transactions = new \Galette\Repository\Transactions($this->zdb, $this->login);
+        $transactions = $this->container->make(\Galette\Repository\Transactions::class);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(1, $list);
         $this->assertSame(1, $transactions->getCount());
@@ -289,7 +289,7 @@ class Transactions extends GaletteTestCase
         $this->grantToRole(\Galette\Access\Roles::MANAGER, 'transaction:read');
 
         //first member is part of two managed groups, its transactions are listed only once
-        $transactions = new \Galette\Repository\Transactions($this->zdb, $this->login);
+        $transactions = $this->container->make(\Galette\Repository\Transactions::class);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(3, $list);
         $this->assertSame(3, $transactions->getCount());
@@ -297,14 +297,14 @@ class Transactions extends GaletteTestCase
         //count is required for pagination to work
         $filters = new \Galette\Filters\TransactionsList();
         $filters->show = 2;
-        $transactions = new \Galette\Repository\Transactions($this->zdb, $this->login, $filters);
+        $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['filters' => $filters]);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(2, $list);
         $this->assertSame(3, $transactions->getCount());
         $this->assertSame(2, $filters->pages);
 
         $filters->current_page = 2;
-        $transactions = new \Galette\Repository\Transactions($this->zdb, $this->login, $filters);
+        $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['filters' => $filters]);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(1, $list);
         $this->assertSame(3, $transactions->getCount());
@@ -319,7 +319,7 @@ class Transactions extends GaletteTestCase
     public function testRemove(): void
     {
         $this->logSuperAdmin();
-        $transactions = new \Galette\Repository\Transactions($this->zdb, $this->login);
+        $transactions = $this->container->make(\Galette\Repository\Transactions::class);
 
         $this->getMemberOne();
         $this->createTransaction();
