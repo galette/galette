@@ -274,7 +274,7 @@ abstract class AbstractController
             }
         }
 
-        return new $class();
+        return $this->factory->make($class);
     }
 
     /**

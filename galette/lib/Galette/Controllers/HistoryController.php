@@ -47,7 +47,7 @@ class HistoryController extends AbstractController
         if (isset($this->session->{$this->getFilterName(static::getDefaultFilterName())})) {
             $filters = $this->session->{$this->getFilterName(static::getDefaultFilterName())};
         } else {
-            $filters = new HistoryList();
+            $filters = new HistoryList($this->preferences);
         }
 
         if (isset($request->getQueryParams()['nbshow'])) {
@@ -101,11 +101,11 @@ class HistoryController extends AbstractController
         if ($this->session->{$this->getFilterName(static::getDefaultFilterName())} !== null) {
             $filters = $this->session->{$this->getFilterName(static::getDefaultFilterName())};
         } else {
-            $filters = new HistoryList();
+            $filters = new HistoryList($this->preferences);
         }
 
         if (isset($post['clear_filter'])) {
-            $filters->reinit();
+            $filters = new HistoryList($this->preferences);
         } else {
             if (isset($post['nbshow']) && is_numeric($post['nbshow'])) {
                 $filters->show = (int)$post['nbshow'];
@@ -162,7 +162,7 @@ class HistoryController extends AbstractController
                 $this->history->clean();
                 //reinitialize object after flush
                 $this->history = new History($this->zdb, $this->login, $this->preferences);
-                $filters = new HistoryList();
+                $filters = new HistoryList($this->preferences);
                 $this->session->{$this->getFilterName(static::getDefaultFilterName())} = $filters;
 
                 $this->flash->addMessage(

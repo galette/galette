@@ -494,7 +494,7 @@ class ContributionsController extends CrudController
         } else {
             $filter_class = '\\Galette\\Filters\\' . ucwords($raw_type . 'List');
             /** @var ContributionsList|TransactionsList $filters */
-            $filters = new $filter_class();
+            $filters = new $filter_class($this->preferences);
         }
 
         //member id
@@ -677,7 +677,7 @@ class ContributionsController extends CrudController
             $filters = $this->session->$filter_name;
         } else {
             $filter_class = '\\Galette\\Filters\\' . ucwords((string)$type) . 'List';
-            $filters = new $filter_class();
+            $filters = new $filter_class($this->preferences);
         }
 
         if (isset($post['clear_filter'])) {
@@ -775,7 +775,7 @@ class ContributionsController extends CrudController
 
         if (isset($post['entries_sel'])) {
             $filter_class = '\\Galette\\Filters\\' . ucwords($type . 'List');
-            $filters = $this->session->$filter_name ?? new $filter_class();
+            $filters = $this->session->$filter_name ?? new $filter_class($this->preferences);
             $filters->selected = $post['entries_sel'];
 
             if (isset($post['csv']) && $type === 'contributions') {
@@ -1025,7 +1025,7 @@ class ContributionsController extends CrudController
     )]
     public function massChange(Request $request, Response $response): Response
     {
-        $filters = $this->session->{$this->getFilterName('contributions', ['suffix' => 'masschange'])} ?? new ContributionsList();
+        $filters = $this->session->{$this->getFilterName('contributions', ['suffix' => 'masschange'])} ?? new ContributionsList($this->preferences);
 
         $data = [
             'id'            => $filters->selected,
@@ -1108,7 +1108,7 @@ class ContributionsController extends CrudController
             }
         }
 
-        $filters = $this->session->{$this->getFilterName('contributions', ['suffix' => 'masschange'])} ?? new ContributionsList();
+        $filters = $this->session->{$this->getFilterName('contributions', ['suffix' => 'masschange'])} ?? new ContributionsList($this->preferences);
         $data = [
             'id'            => $filters->selected,
             'redirect_uri'  => $this->routeparser->urlFor('contributions', ['type' => 'contributions'])

@@ -81,7 +81,7 @@ class PdfController extends AbstractController
         if ($this->session->{$this->getFilterName(Crud\MembersController::getDefaultFilterName())}) {
             $filters = $this->session->{$this->getFilterName(Crud\MembersController::getDefaultFilterName())};
         } else {
-            $filters = new MembersList();
+            $filters = new MembersList($this->preferences);
         }
 
         if ($id_adh !== null && $id_adh > 0) {
@@ -306,7 +306,7 @@ class PdfController extends AbstractController
         if ($this->session->{$this->getFilterName(Crud\MembersController::getDefaultFilterName())} !== null) {
             $filters = $this->session->{$this->getFilterName(Crud\MembersController::getDefaultFilterName())};
         } else {
-            $filters = new MembersList();
+            $filters = new MembersList($this->preferences);
         }
 
         // check for ajax mode
@@ -363,7 +363,7 @@ class PdfController extends AbstractController
         if ($this->session->{$this->getFilterName(Crud\MembersController::getDefaultFilterName())} !== null) {
             $filters = $this->session->{$this->getFilterName(Crud\MembersController::getDefaultFilterName())};
         } else {
-            $filters = new MembersList();
+            $filters = new MembersList($this->preferences);
         }
 
         //retrieve selected members

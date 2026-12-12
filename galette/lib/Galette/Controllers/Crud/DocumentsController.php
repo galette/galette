@@ -63,7 +63,7 @@ class DocumentsController extends CrudController
     )]
     public function add(Request $request, Response $response, ?string $form_name = null): Response
     {
-        $filters = new DocumentsList();
+        $filters = new DocumentsList($this->preferences);
 
         $documents = new Documents(
             $this->zdb,
@@ -133,14 +133,14 @@ class DocumentsController extends CrudController
         ?string $option = null,
         int|string|null $value = null,
     ): Response {
-        $filters = new DocumentsList();
+        $filters = new DocumentsList($this->preferences);
 
         $session_varname = $this->getFilterName(static::getDefaultFilterName());
 
         if (isset($this->session->$session_varname)) {
             $filters = $this->session->$session_varname;
         } else {
-            $filters = new DocumentsList();
+            $filters = new DocumentsList($this->preferences);
         }
 
         if (isset($request->getQueryParams()['nbshow'])) {
@@ -246,11 +246,11 @@ class DocumentsController extends CrudController
         if ($this->session->$filter_name !== null) {
             $filters = $this->session->$filter_name;
         } else {
-            $filters = new DocumentsList();
+            $filters = new DocumentsList($this->preferences);
         }
 
         if (isset($post['clear_filter'])) {
-            $filters->reinit();
+            $filters = new DocumentsList($this->preferences);
         } else {
             if (isset($post['nbshow']) && is_numeric($post['nbshow'])) {
                 $filters->show = $post['nbshow'];
@@ -369,7 +369,7 @@ class DocumentsController extends CrudController
     )]
     public function edit(Request $request, Response $response, int $id): Response
     {
-        $filters = new DocumentsList();
+        $filters = new DocumentsList($this->preferences);
 
         $documents = new Documents(
             $this->zdb,
