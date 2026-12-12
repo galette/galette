@@ -86,7 +86,7 @@ class ContributionsCsv extends CsvOut
         $contributions->restrictTo('contribution:export');
         $contributions_list = $contributions->getArrayList($filters->selected);
 
-        $ptypes = PaymentTypes::getAll();
+        $ptypes = $this->factory->make(PaymentTypes::class, ['login' => $this->login])->getList();
         $ctype = new ContributionsTypes($this->zdb);
 
         foreach ($contributions_list as &$contribution) {

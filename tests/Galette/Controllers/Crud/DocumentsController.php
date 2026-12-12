@@ -39,7 +39,6 @@ class DocumentsController extends GaletteRoutingTestCase
         } catch (\Throwable) {
             //ignore
         }
-        unset($GLOBALS['preferences']);
 
         parent::tearDown();
     }
@@ -90,7 +89,7 @@ class DocumentsController extends GaletteRoutingTestCase
             'visible' => $visibility
         ];
         $document = new \Galette\Entity\Document($this->zdb);
-        $this->assertTrue($document->store($post, $uploaded_files));
+        $this->assertTrue($document->store($post, $uploaded_files, $this->preferences));
         $this->assertTrue(file_exists(GALETTE_DOCUMENTS_PATH . '/' . $this->pdf_filename));
 
         return $document;
@@ -139,7 +138,7 @@ class DocumentsController extends GaletteRoutingTestCase
             'comment' => 'Status of the association',
             'visible' => \Galette\Entity\FieldsConfig::ALL
         ];
-        $this->assertTrue($document->store($post, $uploaded_files));
+        $this->assertTrue($document->store($post, $uploaded_files, $this->preferences));
 
         $test_response = $this->app->handle($request);
         $this->expectOK($test_response);
@@ -236,7 +235,6 @@ class DocumentsController extends GaletteRoutingTestCase
         $this->logSuperAdmin();
         //a known list, whatever previous tests left behind
         $this->preferences->pref_upload_extensions = 'pdf odt';
-        $GLOBALS['preferences'] = $this->preferences;
 
         $route_name = 'addDocument';
         $request = $this->createRequest($route_name);
@@ -272,7 +270,7 @@ class DocumentsController extends GaletteRoutingTestCase
             'comment' => 'Status of the association',
             'visible' => \Galette\Entity\FieldsConfig::ALL
         ];
-        $this->assertTrue($document->store($post, $uploaded_files));
+        $this->assertTrue($document->store($post, $uploaded_files, $this->preferences));
 
         $route_name = 'editDocument';
         $route_arguments = ['id' => (string)$document->getId()];
@@ -440,7 +438,7 @@ class DocumentsController extends GaletteRoutingTestCase
             'comment' => 'Status of the association',
             'visible' => \Galette\Entity\FieldsConfig::ALL
         ];
-        $this->assertTrue($document->store($post, $uploaded_files));
+        $this->assertTrue($document->store($post, $uploaded_files, $this->preferences));
 
         $route_name = 'removeDocument';
         $route_arguments = ['id' => (string)$document->getId()];
@@ -547,7 +545,7 @@ class DocumentsController extends GaletteRoutingTestCase
             'comment' => 'Status of the association',
             'visible' => \Galette\Entity\FieldsConfig::ALL
         ];
-        $this->assertTrue($document->store($post, $uploaded_files));
+        $this->assertTrue($document->store($post, $uploaded_files, $this->preferences));
 
         $route_name = 'getDocumentFile';
         $route_arguments = ['id' => (string)$document->getId()];

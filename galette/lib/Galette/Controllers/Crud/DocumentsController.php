@@ -437,7 +437,7 @@ class DocumentsController extends CrudController
         }
 
         try {
-            $document->store($post, $request->getUploadedFiles());
+            $document->store($post, $request->getUploadedFiles(), $this->preferences);
             $error_detected = $document->getErrors();
             $warning_detected = $document->getWarnings();
         } catch (Throwable $e) {

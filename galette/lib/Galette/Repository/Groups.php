@@ -291,15 +291,13 @@ class Groups
      *                                           group scope: null for every group. Defaults
      *                                           to groups current user manages.
      */
-    public static function addMemberToGroups(
+    public function addMemberToGroups(
         Adherent $adh,
         array $groups,
         bool $manager = false,
         bool $transaction = false,
         array|false|null $scope = false
     ): bool {
-        global $zdb, $login;
-
         //null means no restriction; an empty list means nothing to change
         $managed_groups = null;
         if ($scope !== false) {
@@ -311,8 +309,8 @@ class Groups
                 );
                 return true;
             }
-        } elseif (!$login->isSuperAdmin() && !$login->isAdmin() && !$login->isStaff()) {
-            $managed_groups = $login->getManagedGroups();
+        } elseif (!$this->login->isSuperAdmin() && !$this->login->isAdmin() && !$this->login->isStaff()) {
+            $managed_groups = $this->login->getManagedGroups();
             if (count($managed_groups) === 0) {
                 Analog::log(
                     'Trying to change groups of member #' . $adh->id . ' without managing any group',
@@ -324,18 +322,18 @@ class Groups
 
         try {
             if ($transaction === false) {
-                $zdb->beginTransaction();
+                $this->zdb->beginTransaction();
             }
 
             $table = $manager === true ? Group::GROUPSMANAGERS_TABLE : Group::GROUPSUSERS_TABLE;
 
             //first, remove current groups members
-            $delete = $zdb->delete($table);
+            $delete = $this->zdb->delete($table);
             $delete->where([Adherent::PK => $adh->id]);
             if ($managed_groups !== null) {
                 $delete->where->in(Group::PK, $managed_groups);
             }
-            $zdb->execute($delete);
+            $this->zdb->execute($delete);
 
             if ($manager === true) {
                 $msg = 'Member `' . $adh->sname . '` has been detached from groups he manages';
@@ -349,14 +347,14 @@ class Groups
 
             //we proceed, if groups has been specified
             if (count($groups)) {
-                $insert = $zdb->insert($table);
+                $insert = $this->zdb->insert($table);
                 $insert->values(
                     [
                         Group::PK       => ':group',
                         Adherent::PK    => ':adh'
                     ]
                 );
-                $stmt = $zdb->sql->prepareStatementForSqlObject($insert);
+                $stmt = $this->zdb->sql->prepareStatementForSqlObject($insert);
 
                 foreach ($groups as $group) {
                     [$gid, $gname] = explode('|', $group);
@@ -365,46 +363,33 @@ class Groups
                         continue;
                     }
 
-                    $result = $stmt->execute(
+                    //a failure throws, and the whole change is rolled back
+                    $stmt->execute(
                         [
                             'group' => $gid,
                             'adh'   => $adh->id
                         ]
                     );
 
-                    if ($result) {
-                        $msg = 'Member `' . $adh->sname . '` attached to group `'
-                            . $gname . '` (' . $gid . ')';
-                        if ($manager === true) {
-                            $msg .= ' as a manager';
-                        }
-                        Analog::log(
-                            $msg,
-                            Analog::DEBUG
-                        );
-                    } else {
-                        $msg = 'Unable to attach member `'
-                            . $adh->sname . '` (' . $adh->id . ') to group `'
-                            . $gname . '` (' . $gid . ').';
-                        if ($manager === true) {
-                            $msg .= ' as a manager';
-                        }
-                        Analog::log(
-                            $msg,
-                            Analog::ERROR
-                        );
-                        throw new \Exception($msg);
+                    $msg = 'Member `' . $adh->sname . '` attached to group `'
+                        . $gname . '` (' . $gid . ')';
+                    if ($manager === true) {
+                        $msg .= ' as a manager';
                     }
+                    Analog::log(
+                        $msg,
+                        Analog::DEBUG
+                    );
                 }
             }
             if ($transaction === false) {
                 //commit all changes
-                $zdb->commit();
+                $this->zdb->commit();
             }
             return true;
         } catch (Throwable $e) {
             if ($transaction === false) {
-                $zdb->rollback();
+                $this->zdb->rollback();
             }
             $msg = 'Unable to add member `' . $adh->sname . '` (' . $adh->id
                 . ') to specified groups ' . print_r($groups, return: true);
@@ -419,12 +404,11 @@ class Groups
     /**
      * Remove members from all their groups
      *
+     * @param Db         $zdb Database instance
      * @param array<int> $ids Members ids
      */
-    public static function removeMembersFromGroups(array $ids): void
+    public static function removeMembersFromGroups(Db $zdb, array $ids): void
     {
-        global $zdb;
-
         try {
             $del_qry = $zdb->delete(Group::GROUPSUSERS_TABLE);
             $del_qry->where->in(Adherent::PK, $ids);
@@ -442,11 +426,12 @@ class Groups
     /**
      * Remove member from all his groups
      *
-     * @param int $id Member's id
+     * @param Db  $zdb Database instance
+     * @param int $id  Member's id
      */
-    public static function removeMemberFromGroups(int $id): void
+    public static function removeMemberFromGroups(Db $zdb, int $id): void
     {
-        self::removeMembersFromGroups([$id]);
+        self::removeMembersFromGroups($zdb, [$id]);
     }
 
     /**

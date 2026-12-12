@@ -739,7 +739,7 @@ class CsvController extends GaletteRoutingTestCase
         $child->setName('Section 33');
         $child->setParentGroup((int)$parent->getId());
         $this->assertTrue($child->store());
-        $this->assertTrue(\Galette\Repository\Groups::addMemberToGroups(
+        $this->assertTrue($this->container->make(\Galette\Repository\Groups::class, ['login' => $this->login])->addMemberToGroups(
             $member_one,
             [
                 $child->getId() . '|' . $child->getName(),
@@ -795,7 +795,7 @@ class CsvController extends GaletteRoutingTestCase
         $member_two = $this->getMemberTwo();
 
         $this->logSuperAdmin();
-        $this->assertTrue(\Galette\Repository\Groups::addMemberToGroups(
+        $this->assertTrue($this->container->make(\Galette\Repository\Groups::class, ['login' => $this->login])->addMemberToGroups(
             $member_one,
             [$managed->getId() . '|' . $managed->getName()]
         ));

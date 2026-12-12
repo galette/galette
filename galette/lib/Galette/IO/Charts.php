@@ -44,9 +44,10 @@ class Charts
     /**
      * Default constructor
      *
+     * @param Db             $zdb   Database instance
      * @param ?array<string> $types Charts types to cache
      */
-    public function __construct(?array $types = null)
+    public function __construct(private readonly Db $zdb, ?array $types = null)
     {
         $types ??= [self::DEFAULT_CHART];
         $this->types = $types;
@@ -79,9 +80,7 @@ class Charts
      */
     private function getChartMembersStatusPie(): void
     {
-        global $zdb;
-
-        $select = $zdb->select(Status::TABLE, 'a');
+        $select = $this->zdb->select(Status::TABLE, 'a');
         $select->columns(
             [
                 'cnt'       => new Expression('COUNT(a.' . Status::PK . ')'),
@@ -97,7 +96,7 @@ class Charts
             ->order('a.priorite_statut')
             ->group('a.' . Status::PK);
 
-        $results = $zdb->execute($select);
+        $results = $this->zdb->execute($select);
 
         $chart_labels = [];
         $chart_data = [];
@@ -122,11 +121,9 @@ class Charts
      */
     private function getChartMembersStateDuePie(): void
     {
-        global $zdb;
-
         $chart_labels = [];
         $chart_data = [];
-        $select = $zdb->select(Adherent::TABLE, 'a');
+        $select = $this->zdb->select(Adherent::TABLE, 'a');
         $select->columns(
             [
                 'cnt' => new Expression('COUNT(a.' . Adherent::PK . ')')
@@ -135,13 +132,13 @@ class Charts
             ->where(['activite_adh' => new Expression('true')])
             ->where(['bool_exempt_adh' => new Expression('true')]);
 
-        $results = $zdb->execute($select);
+        $results = $this->zdb->execute($select);
         $result = $results->current();
 
         $chart_labels[] = _T("Due free");
         $chart_data[] = (int)$result->cnt;
 
-        $select = $zdb->select(Adherent::TABLE, 'a');
+        $select = $this->zdb->select(Adherent::TABLE, 'a');
         $select->columns(
             [
                 'cnt' => new Expression('COUNT(a.' . Adherent::PK . ')')
@@ -151,7 +148,7 @@ class Charts
             ->where(['bool_exempt_adh' => new Expression('false')])
             ->where('date_echeance IS NULL');
 
-        $results = $zdb->execute($select);
+        $results = $this->zdb->execute($select);
         $result = $results->current();
 
         $chart_labels[] = _T("Never contribute");
@@ -162,7 +159,7 @@ class Charts
 
         $now = new DateTime();
 
-        $select = $zdb->select(Adherent::TABLE, 'a');
+        $select = $this->zdb->select(Adherent::TABLE, 'a');
         $select->columns(
             [
                 'cnt' => new Expression('COUNT(a.' . Adherent::PK . ')')
@@ -171,15 +168,15 @@ class Charts
             ->where(['activite_adh' => new Expression('true')])
             ->where(['bool_exempt_adh' => new Expression('false')])
             ->where->lessThanOrEqualTo('date_echeance', $soon_date->format('Y-m-d'))
-            ->where->greaterThanOrEqualTo('date_echeance', $now->format('Y-m-d'));
+            ->greaterThanOrEqualTo('date_echeance', $now->format('Y-m-d'));
 
-        $results = $zdb->execute($select);
+        $results = $this->zdb->execute($select);
         $result = $results->current();
 
         $chart_labels[] = _T("Impending due dates");
         $chart_data[] = (int)$result->cnt;
 
-        $select = $zdb->select(Adherent::TABLE, 'a');
+        $select = $this->zdb->select(Adherent::TABLE, 'a');
         $select->columns(
             [
                 'cnt' => new Expression('COUNT(a.' . Adherent::PK . ')')
@@ -189,13 +186,13 @@ class Charts
             ->where(['bool_exempt_adh' => new Expression('false')])
             ->where->greaterThan('date_echeance', $now->format('Y-m-d'));
 
-        $results = $zdb->execute($select);
+        $results = $this->zdb->execute($select);
         $result = $results->current();
 
         $chart_labels[] = _T("Up to date");
         $chart_data[] = (int)$result->cnt;
 
-        $select = $zdb->select(Adherent::TABLE, 'a');
+        $select = $this->zdb->select(Adherent::TABLE, 'a');
         $select->columns(
             [
                 'cnt' => new Expression('COUNT(a.' . Adherent::PK . ')')
@@ -205,7 +202,7 @@ class Charts
             ->where(['bool_exempt_adh' => new Expression('false')])
             ->where->lessThan('date_echeance', $now->format('Y-m-d'));
 
-        $results = $zdb->execute($select);
+        $results = $this->zdb->execute($select);
         $result = $results->current();
 
         $chart_labels[] = _T("Late");
@@ -220,10 +217,8 @@ class Charts
      */
     private function getChartCompaniesOrNot(): void
     {
-        global $zdb;
-
         //non companies
-        $select1 = $zdb->select(Adherent::TABLE);
+        $select1 = $this->zdb->select(Adherent::TABLE);
         $select1->columns(
             [
                 'cnt' => new Expression('COUNT(' . Adherent::PK . ')')
@@ -236,7 +231,7 @@ class Charts
             PredicateSet::OP_OR
         );
 
-        $select2 = $zdb->select(Adherent::TABLE);
+        $select2 = $this->zdb->select(Adherent::TABLE);
         $select2->columns(
             [
                 'cnt' => new Expression('COUNT(' . Adherent::PK . ')')
@@ -248,7 +243,7 @@ class Charts
         //companies
         $select1->combine($select2);
 
-        $results = $zdb->execute($select1);
+        $results = $this->zdb->execute($select1);
 
         $result = $results->current();
         $results->next();
@@ -277,9 +272,7 @@ class Charts
      */
     private function getChartContribsTypesPie(): void
     {
-        global $zdb;
-
-        $select = $zdb->select(ContributionsTypes::TABLE, 'a');
+        $select = $this->zdb->select(ContributionsTypes::TABLE, 'a');
         $select->columns(
             [
                 'cnt'       => new Expression('COUNT(a.' . ContributionsTypes::PK . ')'),
@@ -294,7 +287,7 @@ class Charts
             ->order('cotis_extension')
             ->group('a.' . ContributionsTypes::PK);
 
-        $results = $zdb->execute($select);
+        $results = $this->zdb->execute($select);
 
         $chart_labels = [];
         $chart_data = [];
@@ -311,17 +304,14 @@ class Charts
      */
     private function getChartContribsAllTime(): void
     {
-        /** @var Db $zdb */
-        global $zdb;
-
-        $select = $zdb->select(Contribution::TABLE);
+        $select = $this->zdb->select(Contribution::TABLE);
 
         $cols = [
             'date'      => null,
             'amount'    => new Expression('SUM(montant_cotis)')
         ];
 
-        if ($zdb->isPostgres()) {
+        if ($this->zdb->isPostgres()) {
             $cols['date'] = new Expression('date_trunc(\'month\', date_enreg)');
             $groupby = new Expression('date_trunc(\'month\', date_enreg)');
         } else {
@@ -331,7 +321,7 @@ class Charts
 
         $select->columns($cols)->group($groupby)->order('date ASC');
 
-        $results = $zdb->execute($select);
+        $results = $this->zdb->execute($select);
 
         $chart_labels = [];
         $chart_data = [];

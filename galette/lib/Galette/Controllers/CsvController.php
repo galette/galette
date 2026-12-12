@@ -175,7 +175,7 @@ class CsvController extends AbstractController
 
         if (isset($post['export_parameted']) && $post['export_parameted'] != '') {
             foreach ($post['export_parameted'] as $p) {
-                $res = $csv->runParametedExport($p);
+                $res = $csv->runParametedExport($this->zdb, $p);
                 $pn = $csv->getParamedtedExportName($p);
                 switch ($res) {
                     case Csv::FILE_NOT_WRITABLE:
@@ -272,7 +272,7 @@ class CsvController extends AbstractController
         //and imported rows may name any group: a grant on some groups only is not enough
         $model = new ImportModel();
         if (
-            $model->load()
+            $model->load($this->zdb)
             && in_array(CsvIn::MANAGED_GROUPS_FIELD, $model->getFields() ?? [], strict: true)
             && $this->accessControl->getGroupScope('member:manage') !== null
         ) {
@@ -290,8 +290,6 @@ class CsvController extends AbstractController
         }
 
         $res = $csv->import(
-            zdb: $this->zdb,
-            preferences: $this->preferences,
             filename: $post['import_file'],
             members_fields: $this->members_fields,
             members_fields_cats: $this->members_fields_cats,
@@ -617,11 +615,11 @@ class CsvController extends AbstractController
     )]
     public function importModel(Request $request, Response $response, ImportModel $model, DynamicFieldsSet $fieldset): Response
     {
-        $model->load();
+        $model->load($this->zdb);
 
         if (isset($request->getQueryParams()['remove'])) {
             $model->remove($this->zdb);
-            $model->load();
+            $model->load($this->zdb);
         }
 
         /** FIXME:
@@ -669,7 +667,7 @@ class CsvController extends AbstractController
     )]
     public function getImportModel(Response $response, ImportModel $model): Response
     {
-        $model->load();
+        $model->load($this->zdb);
 
         $fields = $model->getFields();
         $defaults = $this->csvin->getDefaultFields();
@@ -715,7 +713,7 @@ class CsvController extends AbstractController
         ImportModel $model,
         DynamicFieldsSet $fieldset
     ): Response {
-        $model->load();
+        $model->load($this->zdb);
 
         $posted = $request->getParsedBody()['fields'] ?? [];
         if (!is_array($posted)) {

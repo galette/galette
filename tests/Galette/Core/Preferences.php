@@ -901,24 +901,24 @@ class Preferences extends GaletteTestCase
         );
         $this->assertTrue($this->preferences->store());
 
-        $socials = \Galette\Entity\Social::getListForMember(id_adh: null);
+        $socials = \Galette\Entity\Social::getListForMember($this->zdb, id_adh: null);
         $this->assertCount(2, $socials);
 
         $this->assertCount(
             1,
-            \Galette\Entity\Social::getListForMember(id_adh: null, type: \Galette\Entity\Social::MASTODON)
+            \Galette\Entity\Social::getListForMember($this->zdb, id_adh: null, type: \Galette\Entity\Social::MASTODON)
         );
         $this->assertCount(
             1,
-            \Galette\Entity\Social::getListForMember(id_adh: null, type: \Galette\Entity\Social::JABBER)
+            \Galette\Entity\Social::getListForMember($this->zdb, id_adh: null, type: \Galette\Entity\Social::JABBER)
         );
         $this->assertCount(
             0,
-            \Galette\Entity\Social::getListForMember(id_adh: null, type: \Galette\Entity\Social::FACEBOOK)
+            \Galette\Entity\Social::getListForMember($this->zdb, id_adh: null, type: \Galette\Entity\Social::FACEBOOK)
         );
         $this->assertCount(
             0,
-            \Galette\Entity\Social::getListForMember(id_adh: null, type: \Galette\Entity\Social::BLOG)
+            \Galette\Entity\Social::getListForMember($this->zdb, id_adh: null, type: \Galette\Entity\Social::BLOG)
         );
 
         //create one new social network
@@ -940,20 +940,20 @@ class Preferences extends GaletteTestCase
         );
         $this->assertTrue($this->preferences->store());
 
-        $socials = \Galette\Entity\Social::getListForMember(id_adh: null);
+        $socials = \Galette\Entity\Social::getListForMember($this->zdb, id_adh: null);
         $this->assertCount(3, $socials);
 
-        $search = \Galette\Entity\Social::getListForMember(id_adh: null, type: \Galette\Entity\Social::MASTODON);
+        $search = \Galette\Entity\Social::getListForMember($this->zdb, id_adh: null, type: \Galette\Entity\Social::MASTODON);
         $this->assertCount(1, $search);
         $masto = array_pop($search);
         $this->assertSame('Galette mastodon URL', $masto->url);
 
-        $search = \Galette\Entity\Social::getListForMember(id_adh: null, type: \Galette\Entity\Social::JABBER);
+        $search = \Galette\Entity\Social::getListForMember($this->zdb, id_adh: null, type: \Galette\Entity\Social::JABBER);
         $this->assertCount(1, $search);
         $jabber = array_pop($search);
         $this->assertSame('Galette jabber ID - modified', $jabber->url);
 
-        $search = \Galette\Entity\Social::getListForMember(id_adh: null, type: \Galette\Entity\Social::FACEBOOK);
+        $search = \Galette\Entity\Social::getListForMember($this->zdb, id_adh: null, type: \Galette\Entity\Social::FACEBOOK);
         $this->assertCount(1, $search);
         $facebook = array_pop($search);
         $this->assertSame('Galette does not have facebook', $facebook->url);
@@ -974,20 +974,20 @@ class Preferences extends GaletteTestCase
         );
         $this->assertTrue($this->preferences->store());
 
-        $socials = \Galette\Entity\Social::getListForMember(id_adh: null);
+        $socials = \Galette\Entity\Social::getListForMember($this->zdb, id_adh: null);
         $this->assertCount(2, $socials);
 
         $this->assertCount(
             0,
-            \Galette\Entity\Social::getListForMember(id_adh: null, type: \Galette\Entity\Social::MASTODON)
+            \Galette\Entity\Social::getListForMember($this->zdb, id_adh: null, type: \Galette\Entity\Social::MASTODON)
         );
         $this->assertCount(
             1,
-            \Galette\Entity\Social::getListForMember(id_adh: null, type: \Galette\Entity\Social::JABBER)
+            \Galette\Entity\Social::getListForMember($this->zdb, id_adh: null, type: \Galette\Entity\Social::JABBER)
         );
         $this->assertCount(
             1,
-            \Galette\Entity\Social::getListForMember(id_adh: null, type: \Galette\Entity\Social::FACEBOOK)
+            \Galette\Entity\Social::getListForMember($this->zdb, id_adh: null, type: \Galette\Entity\Social::FACEBOOK)
         );
 
         $this->assertTrue(
@@ -1061,7 +1061,7 @@ class Preferences extends GaletteTestCase
         );
         $this->assertCount(
             1,
-            \Galette\Entity\Social::getListForMember(id_adh: null, type: \Galette\Entity\Social::MASTODON)
+            \Galette\Entity\Social::getListForMember($this->zdb, id_adh: null, type: \Galette\Entity\Social::MASTODON)
         );
 
         $this->preferences->pref_mail_sign = "{ASSO_NAME}\r\n\r\n{ASSO_WEBSITE} - {ASSO_SOCIAL_MASTODON}";
@@ -1080,7 +1080,7 @@ class Preferences extends GaletteTestCase
         );
         $this->assertCount(
             2,
-            \Galette\Entity\Social::getListForMember(id_adh: null, type: \Galette\Entity\Social::MASTODON)
+            \Galette\Entity\Social::getListForMember($this->zdb, id_adh: null, type: \Galette\Entity\Social::MASTODON)
         );
         $this->assertSame(
             "\r\n-- \r\nGalette\r\n\r\nhttps://galette.eu - https://framapiaf.org/@galette, Galette mastodon URL - the return",

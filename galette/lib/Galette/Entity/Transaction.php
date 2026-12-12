@@ -782,6 +782,14 @@ class Transaction implements AccessManagementInterface
     }
 
     /**
+     * Get preferences uploaded files are checked against
+     */
+    private function getDynamicsPreferences(): Preferences
+    {
+        return $this->preferences;
+    }
+
+    /**
      * Get access control service
      */
     protected function getAccessControl(): AccessControl

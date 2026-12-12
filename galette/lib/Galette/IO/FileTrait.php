@@ -398,6 +398,20 @@ trait FileTrait
     }
 
     /**
+     * Set limits uploaded files must follow
+     *
+     * @param int                $maxlength  Maximum length for each file, in Ko
+     * @param ?array<int,string> $extensions Permitted extensions; unchanged when null
+     */
+    public function setUploadLimits(int $maxlength, ?array $extensions = null): void
+    {
+        $this->maxlength = $maxlength;
+        if ($extensions !== null) {
+            $this->allowed_extensions = $extensions;
+        }
+    }
+
+    /**
      * Return the array of allowed mime types
      *
      * @return array<string,string>

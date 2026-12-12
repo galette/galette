@@ -26,14 +26,13 @@ class NewsFeedTest extends GaletteTestCase
     protected bool $load_plugins = true;
 
     /**
-     * News feed built from the globals tests replace with mocks
+     * News feed built from the services tests replace with mocks
      *
      * @phpstan-impure
      */
     private function newsFeed(): \Galette\Navigation\NewsFeed
     {
-        global $login, $preferences, $plugins;
-        return new \Galette\Navigation\NewsFeed($login, $preferences, $plugins);
+        return new \Galette\Navigation\NewsFeed($this->login, $this->preferences, $this->plugins);
     }
 
     /**
@@ -112,12 +111,9 @@ class NewsFeedTest extends GaletteTestCase
 
         $this->assertArrayNotHasKey('plugin-news', $this->plugins->getDisabledModules());
 
-        global $plugins;
-        $plugins = $this->plugins;
-
         //mock plugin to mark as not installed
         /** @var class-string<\Galette\Core\GalettePlugin> $plugin_class */
-        $plugin_class = $plugins->getClassName('plugin-news', full: true);
+        $plugin_class = $this->plugins->getClassName('plugin-news', full: true);
         $mock = $this->getMockBuilder($plugin_class)
             ->onlyMethods(['isInstalled'])
             ->getMock();
@@ -132,7 +128,7 @@ class NewsFeedTest extends GaletteTestCase
 
         //mock plugin to mark as installed
         /** @var class-string<\Galette\Core\GalettePlugin> $plugin_class */
-        $plugin_class = $plugins->getClassName('plugin-news', full: true);
+        $plugin_class = $this->plugins->getClassName('plugin-news', full: true);
         $mock = $this->getMockBuilder($plugin_class)
             ->onlyMethods(['isInstalled'])
             ->getMock();
@@ -199,11 +195,8 @@ class NewsFeedTest extends GaletteTestCase
             ->setContainer($this->container)
             ->loadModules($this->preferences, GALETTE_PLUGINS_PATH);
 
-        global $plugins;
-        $plugins = $this->plugins;
-
         /** @var class-string<\Galette\Core\GalettePlugin> $plugin_class */
-        $plugin_class = $plugins->getClassName('plugin-news', full: true);
+        $plugin_class = $this->plugins->getClassName('plugin-news', full: true);
 
         //a plugin that is not installed provides nothing
         $mock = $this->getMockBuilder($plugin_class)

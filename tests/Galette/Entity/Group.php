@@ -24,9 +24,6 @@ class Group extends GaletteTestCase
      */
     public function testGroup(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
         $group = $this->container->make(\Galette\Entity\Group::class);
         $this->logSuperAdmin();
         $group->setLogin($this->login);
@@ -44,9 +41,6 @@ class Group extends GaletteTestCase
      */
     public function testSingleGroup(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setLogin($this->login);
 
@@ -84,9 +78,6 @@ class Group extends GaletteTestCase
      */
     public function testAddUnicity(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setLogin($this->login);
 
@@ -107,9 +98,6 @@ class Group extends GaletteTestCase
      */
     public function testEditUnicity(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setLogin($this->login);
 
@@ -141,9 +129,6 @@ class Group extends GaletteTestCase
      */
     public function testSubGroup(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A parent group');
         $this->assertTrue($group->store());
@@ -220,9 +205,6 @@ class Group extends GaletteTestCase
      */
     public function testRemove(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A parent group');
         $this->assertTrue($group->store());
@@ -263,9 +245,6 @@ class Group extends GaletteTestCase
      */
     public function testCascadeRemove(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A parent group');
         $this->assertTrue($group->store());
@@ -289,9 +268,6 @@ class Group extends GaletteTestCase
      */
     public function testRemoveBlocked(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A used group');
         $this->assertTrue($group->store());
@@ -328,9 +304,6 @@ class Group extends GaletteTestCase
      */
     public function testCascadeRemoveBlockedBySubgroup(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A parent group');
         $this->assertTrue($group->store());
@@ -374,9 +347,6 @@ class Group extends GaletteTestCase
      */
     public function testEvents(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
         $emitter = $this->container->get(\League\Event\EventDispatcher::class);
         //no way to unsubscribe: listener is switched off once done
         $switch = new \ArrayObject(['on' => true]);

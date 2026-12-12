@@ -882,7 +882,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
             'comment' => '',
             'visible' => $visible
         ];
-        $this->assertTrue($document->store($post, $uploaded_files));
+        $this->assertTrue($document->store($post, $uploaded_files, $this->preferences));
 
         return $document;
     }

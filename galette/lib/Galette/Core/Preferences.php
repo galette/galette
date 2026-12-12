@@ -33,6 +33,7 @@ use Galette\Core\Preferences\Signature;
 use Galette\Core\Preferences\Storage;
 use Galette\Enums\PublicPageVisibility;
 use Galette\IO\PdfMembersCards;
+use Galette\IO\UploadSize;
 use Galette\Repository\Members;
 
 use function Safe\preg_replace;
@@ -387,7 +388,7 @@ class Preferences
         $this->prefs = $values;
 
         try {
-            $this->socials = Social::getListForMember(id_adh: null);
+            $this->socials = Social::getListForMember($this->zdb, id_adh: null);
         } catch (Throwable $e) {
             Logs::exception(
                 $e,
@@ -1548,9 +1549,26 @@ class Preferences
      */
     public function handleLogo(Logo|PrintLogo $logo, UploadedFileInterface $uploaded_file): array|bool
     {
+        $logo->setUploadLimits(UploadSize::Images->get($this));
         $this->errors = $this->assets->storeLogo(logo: $logo, uploaded_file: $uploaded_file);
 
         return $this->errors === [] ? true : $this->errors;
+    }
+
+    /**
+     * Get login dynamic fields are checked against
+     */
+    private function getDynamicsLogin(): Login
+    {
+        return $this->login;
+    }
+
+    /**
+     * Get preferences uploaded files are checked against
+     */
+    private function getDynamicsPreferences(): Preferences
+    {
+        return $this;
     }
 
     /**

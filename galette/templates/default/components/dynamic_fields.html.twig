@@ -25,7 +25,7 @@
                 {% include "components/forms/max_size.html.twig" with {
                     label: field.getName() ~ (idx != 1 ? ' (' ~ idx ~ ')' : ''),
                     max_size: field.getSize() ?: preferences.pref_upload_size_dynamic_files,
-                    extensions: callstatic('\\Galette\\IO\\UploadExtensions', 'get'),
+                    extensions: callstatic('\\Galette\\IO\\UploadExtensions', 'get', preferences),
                     input_id: 'info_field_' ~ field.getId() ~ '_' ~ idx ~ '_new'
                 } %}
             {% elseif get_class(field) != 'Galette\\DynamicFields\\Boolean' %}
@@ -109,7 +109,7 @@
                     <i class="external alternate icon" aria-hidden="true"></i>
                 </a>
                 {% endif %}
-                {% set upload_extensions = callstatic('\\Galette\\IO\\UploadExtensions', 'get') %}
+                {% set upload_extensions = callstatic('\\Galette\\IO\\UploadExtensions', 'get', preferences) %}
                 <div class="extra ui basic fitted segment">
                     <div class="ui file action input">
                         <input

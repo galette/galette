@@ -119,7 +119,7 @@ controller; inject it wherever objects are built.
 | `Galette\Entity\Adherent` | `Login`, `Preferences`, `History`, `EventDispatcher`, `AccessControl`, `ObjectFactory`, `I18n`, `FieldsConfig`, `RouteParser` and the members fields added after `Db`, before `$args` |
 | `Galette\Entity\Group` | `ObjectFactory` added before `$args` |
 | `Galette\Events\ContribListener` | `ObjectFactory` added after `Db` |
-| `Galette\IO\CsvIn` | `ObjectFactory` added after `Status` |
+| `Galette\IO\CsvIn` | `ObjectFactory` added after `Status`, `Preferences` after `Db` |
 | `Galette\Entity\PdfModel` and its subclasses | `Login`, `I18n` and `RouteParser` added after `Preferences` |
 | `Galette\IO\Pdf` | `I18n` and `Logo` added after `Preferences`, before `$model` |
 | `Galette\IO\PdfContribution` | `Db` removed; `I18n`, `Logo` and `ObjectFactory` follow `Preferences` |
@@ -136,6 +136,9 @@ controller; inject it wherever objects are built.
 | `Galette\Maps\Coordinates` | `AccessControl` added after `Login` |
 | `Galette\Entity\Reminder` | `Db`, `Preferences` and `ObjectFactory` come before `$args` |
 | `Galette\Entity\Texts` | `Db` comes before `Preferences`, `Login` and `I18n` after, before the now last `$routeparser` |
+| `Galette\IO\Charts` | `Db` comes before `$types` |
+| `Galette\Entity\SavedSearch` | `Preferences` added after `Login`, before `$args` |
+| `Galette\Repository\SavedSearches` | `Preferences` added after `Login`, before `$filters` |
 
 `Galette\Repository\Groups::exists()` checks a group exists without building it.
 
@@ -146,6 +149,10 @@ The `$container`, `$hist`, `$emitter` and `$routeparser` globals are no longer
 set: get the object factory, `History`, `EventDispatcher` or `RouteParser` from
 the constructor, or from the container a controller is given.
 `Social::$member` is removed: build the member from `Social::$id_adh`.
+
+Galette itself reads the `$zdb`, `$preferences` and `$login` globals from list
+filters only, and they will be removed as well: get `Db`, `Preferences` and
+`Login` from constructors or with `#[Inject]` instead.
 
 Some methods lose the services they were given, now injected:
 
@@ -166,6 +173,18 @@ Some methods lose the services they were given, now injected:
 | `Adherent::getSponsors($zdb, $ids)` | `Preferences` added after `$zdb` |
 | `CsvIn::import()` | `History` parameter removed |
 | `PdfMembersCards::getWidth()`, `getHeight()`, `getCols()`, `getRows()` | `Preferences` parameter added |
+| `CsvOut::runParametedExport($id)` | `Db` added before `$id` |
+| `CsvIn::import($zdb, $preferences, ...)` | `Db` and `Preferences` removed, given to the constructor |
+| `Picture::upload($files, $key, $callback, $cropping)` | `Preferences` added after `$key` |
+| `Document::store($post, $files)`, `handleFiles($files)` | `Preferences` added last |
+| `Documents::getSystemTypes()` | static |
+| `PaymentTypes::getAll($schedulable)` | removed, use `getList($schedulable)` on a `PaymentTypes` instance, or the `payment_types()` Twig function in templates |
+| `Groups::addMemberToGroups(...)` | not static, on a `Groups` instance |
+| `Groups::removeMembersFromGroups($ids)`, `removeMemberFromGroups($id)` | `Db` added first |
+| `GalettePlugin::getPublicMenuItems()` | `Preferences` and `Authentication` added |
+| `TwoFactorAuth::isRequiredAvailable()`, `clampMode($mode)` | `Preferences` added last |
+| `Social::getListForMember($id_adh, $type)` | `Db` added first |
+| `ImportModel::load()` | `Db` added |
 
 A mailing keeps its recipients as `Galette\Core\MailingRecipient`, not as
 members: `Mailing::$recipients` and `Mailing::$unreachables` hold objects with
@@ -218,14 +237,23 @@ fields files follow. A plugin storing files of the same kind can follow it too:
 ```php
 $this->init(
     dest: $this->store_path,
-    extensions: \Galette\IO\UploadExtensions::get(),
-    maxlength: \Galette\IO\UploadSize::Documents->get()
+    extensions: \Galette\IO\UploadExtensions::get($preferences),
+    maxlength: \Galette\IO\UploadSize::Documents->get($preferences)
 );
 ```
+
+Both read the `Preferences` instance they are given, and fall back to the
+defaults without one: they no longer read the `$preferences` global. A class
+built before preferences are at hand sets them when files are uploaded, with
+`FileTrait::setUploadLimits($maxlength, $extensions)`.
 
 `UploadExtensions::get()` returns an empty array when the administrator
 emptied the list, which `FileTrait` reads as any extension. A plugin with a
 fixed list of its own, such as pictures, keeps passing it.
+
+A class using the `Galette\Features\Dynamics` trait implements
+`getDynamicsLogin()` and `getDynamicsPreferences()`, which return the login
+fields are checked against and the preferences uploaded files follow.
 
 ## Plugin definition
 

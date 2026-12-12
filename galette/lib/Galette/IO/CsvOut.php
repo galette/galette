@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\IO;
 
+use Galette\Core\Db;
 use Laminas\Db\ResultSet\ResultSet;
 use Safe\Exceptions\FilesystemException;
 use Symfony\Component\Yaml\Yaml;
@@ -243,14 +244,13 @@ class CsvOut extends Csv
     /**
      * Run selected export parameted as XML
      *
-     * @param string $id export's id to run
+     * @param Db     $zdb Database instance
+     * @param string $id  export's id to run
      *
      * @return string|int filename used or error code
      */
-    private function runXmlParametedExport(string $id): string|int
+    private function runXmlParametedExport(Db $zdb, string $id): string|int
     {
-        global $zdb;
-
         $xml = simplexml_load_file($this->legacy_parameted_file);
 
         $xpath = $xml->xpath(
@@ -301,14 +301,13 @@ class CsvOut extends Csv
     /**
      * Run selected export parameted as YAML
      *
-     * @param string $id export's id to run
+     * @param Db     $zdb Database instance
+     * @param string $id  export's id to run
      *
      * @return string|int|null filename used, error code or failure
      */
-    private function runYamlParametedExport(string $id): string|int|null
+    private function runYamlParametedExport(Db $zdb, string $id): string|int|null
     {
-        global $zdb;
-
         $export = [];
         $data = Yaml::parseFile($this->parameted_file);
         foreach ($data as $anexport) {
@@ -362,22 +361,23 @@ class CsvOut extends Csv
     /**
      * Run selected export
      *
-     * @param string $id export's id to run
+     * @param Db     $zdb Database instance
+     * @param string $id  export's id to run
      *
      * @return string|int|null filename used
      */
-    public function runParametedExport(string $id): string|int|null
+    public function runParametedExport(Db $zdb, string $id): string|int|null
     {
         try {
             //try first to run from YAML configuration file
-            $run = $this->runYamlParametedExport($id);
+            $run = $this->runYamlParametedExport($zdb, $id);
             if ($run !== null) {
                 return $run;
             }
 
             //if nothing has been run yet, look into legacy XML configuration file
             if (file_exists($this->legacy_parameted_file)) {
-                return $this->runXmlParametedExport($id);
+                return $this->runXmlParametedExport($zdb, $id);
             }
         } catch (Throwable $e) {
             Logs::exception($e, 'An error occurred while exporting', Analog::ERROR);

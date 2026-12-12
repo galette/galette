@@ -76,7 +76,7 @@ class ScheduledPaymentsCsv extends CsvOut
             ['login' => $this->login, 'filters' => $filters]
         );
         $scheduled_list = $scheduleds->getArrayList($filters->selected);
-        $ptypes = PaymentTypes::getAll(schedulable: false);
+        $ptypes = $this->factory->make(PaymentTypes::class, ['login' => $this->login])->getList(schedulable: false);
 
         foreach ($scheduled_list as &$scheduled) {
             /** @var ArrayObject<string, int|string> $scheduled */

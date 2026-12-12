@@ -24,17 +24,16 @@ class MemberActionsTest extends GaletteTestCase
     protected bool $load_plugins = true;
 
     /**
-     * Members actions built from the globals tests replace with mocks
+     * Members actions built from the services tests replace with mocks
      *
      * @phpstan-impure
      */
     private function memberActions(): \Galette\Navigation\MemberActions
     {
-        global $login, $preferences, $plugins;
         return new \Galette\Navigation\MemberActions(
-            login: $login,
-            preferences: $preferences,
-            plugins: $plugins,
+            login: $this->login,
+            preferences: $this->preferences,
+            plugins: $this->plugins,
             access: $this->container->get(\Galette\Access\AccessControl::class),
             coordinates: $this->container->get(\Galette\Maps\Coordinates::class)
         );
@@ -46,23 +45,21 @@ class MemberActionsTest extends GaletteTestCase
     #[AllowMockObjectsWithoutExpectations]
     public function testGetListActions(): void
     {
-        global $login;
-
         $db = new \Galette\Core\Db();
         $member = $this->getMemberOne();
 
         $actions = $this->memberActions()->getListActions($member);
         $this->assertCount(0, $actions);
 
-        $login = $this->getMockBuilder(\Galette\Core\Login::class)
+        $this->login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$db, new \Galette\Core\I18n()])
             ->onlyMethods(['isLogged', 'isStaff', 'isAdmin', 'isSuperAdmin'])
             ->getMock();
 
-        $login->method('isLogged')->willReturn(true);
-        $login->method('isStaff')->willReturn(true);
-        $login->method('isAdmin')->willReturn(true);
-        $login->method('isSuperAdmin')->willReturn(true);
+        $this->login->method('isLogged')->willReturn(true);
+        $this->login->method('isStaff')->willReturn(true);
+        $this->login->method('isAdmin')->willReturn(true);
+        $this->login->method('isSuperAdmin')->willReturn(true);
 
         $actions = $this->memberActions()->getListActions($member);
         $this->assertSame(
@@ -72,41 +69,41 @@ class MemberActionsTest extends GaletteTestCase
         $this->assertSame(['id' => $member->id], $actions[0]->route?->args);
         $this->assertSame('delete', $actions[2]->extraClass);
 
-        $login = $this->getMockBuilder(\Galette\Core\Login::class)
+        $this->login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$db, new \Galette\Core\I18n()])
             ->onlyMethods(['isLogged', 'isStaff', 'isAdmin', 'isSuperAdmin'])
             ->getMock();
 
-        $login->method('isLogged')->willReturn(true);
-        $login->method('isStaff')->willReturn(true);
-        $login->method('isAdmin')->willReturn(true);
-        $login->method('isSuperAdmin')->willReturn(false);
+        $this->login->method('isLogged')->willReturn(true);
+        $this->login->method('isStaff')->willReturn(true);
+        $this->login->method('isAdmin')->willReturn(true);
+        $this->login->method('isSuperAdmin')->willReturn(false);
 
         $actions = $this->memberActions()->getListActions($member);
         $this->assertCount(3, $actions);
 
-        $login = $this->getMockBuilder(\Galette\Core\Login::class)
+        $this->login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$db, new \Galette\Core\I18n()])
             ->onlyMethods(['isLogged', 'isStaff', 'isAdmin', 'isSuperAdmin'])
             ->getMock();
 
-        $login->method('isLogged')->willReturn(true);
-        $login->method('isStaff')->willReturn(true);
-        $login->method('isAdmin')->willReturn(false);
-        $login->method('isSuperAdmin')->willReturn(false);
+        $this->login->method('isLogged')->willReturn(true);
+        $this->login->method('isStaff')->willReturn(true);
+        $this->login->method('isAdmin')->willReturn(false);
+        $this->login->method('isSuperAdmin')->willReturn(false);
 
         $actions = $this->memberActions()->getListActions($member);
         $this->assertCount(3, $actions);
 
-        $login = $this->getMockBuilder(\Galette\Core\Login::class)
+        $this->login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$db, new \Galette\Core\I18n()])
             ->onlyMethods(['isLogged', 'isStaff', 'isAdmin', 'isSuperAdmin'])
             ->getMock();
 
-        $login->method('isLogged')->willReturn(true);
-        $login->method('isStaff')->willReturn(false);
-        $login->method('isAdmin')->willReturn(false);
-        $login->method('isSuperAdmin')->willReturn(false);
+        $this->login->method('isLogged')->willReturn(true);
+        $this->login->method('isStaff')->willReturn(false);
+        $this->login->method('isAdmin')->willReturn(false);
+        $this->login->method('isSuperAdmin')->willReturn(false);
 
         $actions = $this->memberActions()->getListActions($member);
         $this->assertCount(0, $actions);
@@ -130,23 +127,21 @@ class MemberActionsTest extends GaletteTestCase
     #[AllowMockObjectsWithoutExpectations]
     public function testGetBatchActions(): void
     {
-        global $login;
-
         $db = new \Galette\Core\Db();
         $this->getMemberOne();
 
         $actions = $this->memberActions()->getBatchActions();
         $this->assertCount(0, $actions);
 
-        $login = $this->getMockBuilder(\Galette\Core\Login::class)
+        $this->login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$db, new \Galette\Core\I18n()])
             ->onlyMethods(['isLogged', 'isStaff', 'isAdmin', 'isSuperAdmin'])
             ->getMock();
 
-        $login->method('isLogged')->willReturn(true);
-        $login->method('isStaff')->willReturn(true);
-        $login->method('isAdmin')->willReturn(true);
-        $login->method('isSuperAdmin')->willReturn(true);
+        $this->login->method('isLogged')->willReturn(true);
+        $this->login->method('isStaff')->willReturn(true);
+        $this->login->method('isAdmin')->willReturn(true);
+        $this->login->method('isSuperAdmin')->willReturn(true);
 
         $actions = $this->memberActions()->getBatchActions();
         $this->assertSame(
@@ -162,41 +157,41 @@ class MemberActionsTest extends GaletteTestCase
             array_column($actions, 'name')
         );
 
-        $login = $this->getMockBuilder(\Galette\Core\Login::class)
+        $this->login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$db, new \Galette\Core\I18n()])
             ->onlyMethods(['isLogged', 'isStaff', 'isAdmin', 'isSuperAdmin'])
             ->getMock();
 
-        $login->method('isLogged')->willReturn(true);
-        $login->method('isStaff')->willReturn(true);
-        $login->method('isAdmin')->willReturn(true);
-        $login->method('isSuperAdmin')->willReturn(false);
+        $this->login->method('isLogged')->willReturn(true);
+        $this->login->method('isStaff')->willReturn(true);
+        $this->login->method('isAdmin')->willReturn(true);
+        $this->login->method('isSuperAdmin')->willReturn(false);
 
         $actions = $this->memberActions()->getBatchActions();
         $this->assertCount(7, $actions);
 
-        $login = $this->getMockBuilder(\Galette\Core\Login::class)
+        $this->login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$db, new \Galette\Core\I18n()])
             ->onlyMethods(['isLogged', 'isStaff', 'isAdmin', 'isSuperAdmin'])
             ->getMock();
 
-        $login->method('isLogged')->willReturn(true);
-        $login->method('isStaff')->willReturn(true);
-        $login->method('isAdmin')->willReturn(false);
-        $login->method('isSuperAdmin')->willReturn(false);
+        $this->login->method('isLogged')->willReturn(true);
+        $this->login->method('isStaff')->willReturn(true);
+        $this->login->method('isAdmin')->willReturn(false);
+        $this->login->method('isSuperAdmin')->willReturn(false);
 
         $actions = $this->memberActions()->getBatchActions();
         $this->assertCount(7, $actions);
 
-        $login = $this->getMockBuilder(\Galette\Core\Login::class)
+        $this->login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$db, new \Galette\Core\I18n()])
             ->onlyMethods(['isLogged', 'isStaff', 'isAdmin', 'isSuperAdmin'])
             ->getMock();
 
-        $login->method('isLogged')->willReturn(true);
-        $login->method('isStaff')->willReturn(false);
-        $login->method('isAdmin')->willReturn(false);
-        $login->method('isSuperAdmin')->willReturn(false);
+        $this->login->method('isLogged')->willReturn(true);
+        $this->login->method('isStaff')->willReturn(false);
+        $this->login->method('isAdmin')->willReturn(false);
+        $this->login->method('isSuperAdmin')->willReturn(false);
 
         $actions = $this->memberActions()->getBatchActions();
         $this->assertCount(0, $actions);

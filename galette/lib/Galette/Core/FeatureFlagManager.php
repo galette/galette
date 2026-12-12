@@ -11,7 +11,6 @@ declare(strict_types=1);
 namespace Galette\Core;
 
 use Analog\Analog;
-use Throwable;
 
 /**
  * Feature Flag Manager
@@ -67,7 +66,7 @@ class FeatureFlagManager
      * Loads feature flags
      *
      * @param ?Preferences $preferences Preferences holding the stored flags;
-     *                                  the global instance when omitted
+     *                                  none before Galette is installed
      */
     public function __construct(private readonly ?Preferences $preferences = null)
     {
@@ -180,43 +179,11 @@ class FeatureFlagManager
     /**
      * Get the flags the super administrator turned on
      *
-     * Read through the preferences when there are some. Some callers run
-     * before or outside of them (the session's Login): the row is then read
-     * from database straight away, so a stored flag cannot silently read as
-     * off there.
-     *
      * @return FlagId[]
      */
     protected function getStoredDeclarations(): array
     {
-        global $preferences, $zdb;
-
-        $prefs = $this->preferences ?? ($preferences instanceof Preferences ? $preferences : null);
-        if ($prefs !== null) {
-            return $prefs->getFeatureFlags();
-        }
-
-        if (!$zdb instanceof Db) {
-            return [];
-        }
-
-        try {
-            $select = $zdb->select(Preferences::TABLE);
-            $select->columns(['val_pref'])->where(['nom_pref' => 'pref_feature_flags'])->limit(1);
-            $results = $zdb->execute($select);
-            if ($results->count() === 0) {
-                return [];
-            }
-            $stored = (string)$results->current()->val_pref;
-        } catch (Throwable $e) {
-            Logs::exception($e, 'Cannot read stored feature flags', Analog::WARNING);
-            return [];
-        }
-
-        return array_values(array_filter(array_map(
-            fn(string $flag): string => strtolower(trim($flag)),
-            explode(',', $stored)
-        )));
+        return $this->preferences?->getFeatureFlags() ?? [];
     }
 
     /**

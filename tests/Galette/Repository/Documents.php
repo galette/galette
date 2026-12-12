@@ -58,7 +58,7 @@ class Documents extends GaletteTestCase
             'visible' => \Galette\Entity\FieldsConfig::ALL
         ];
 
-        $this->assertTrue($document->store($post, $uploaded_files));
+        $this->assertTrue($document->store($post, $uploaded_files, $this->preferences));
 
         //test list
         $list = $documents->getList();
@@ -95,7 +95,7 @@ class Documents extends GaletteTestCase
             'visible' => \Galette\Entity\FieldsConfig::STAFF
         ];
 
-        $this->assertTrue($document->store($post, $uploaded_files));
+        $this->assertTrue($document->store($post, $uploaded_files, $this->preferences));
 
         //test list - not authenticated
         $list = $documents->getList();
@@ -131,7 +131,7 @@ class Documents extends GaletteTestCase
             'comment' => '',
             'visible' => \Galette\Entity\FieldsConfig::USER_READ
         ];
-        $this->assertTrue($document->store($post, $uploaded_files));
+        $this->assertTrue($document->store($post, $uploaded_files, $this->preferences));
 
         //inaccessible document
         $document = $this->getDocumentInstance();
@@ -149,7 +149,7 @@ class Documents extends GaletteTestCase
             'comment' => '',
             'visible' => \Galette\Entity\FieldsConfig::NOBODY
         ];
-        $this->assertTrue($document->store($post, $uploaded_files));
+        $this->assertTrue($document->store($post, $uploaded_files, $this->preferences));
 
         //test list - not authenticated
         $list = $documents->getList();
@@ -169,8 +169,6 @@ class Documents extends GaletteTestCase
         $this->assertCount(1, $tlist['An other document type']);
         $this->assertCount(1, $tlist[\Galette\Repository\Documents::MINUTES]);
         $this->login->logOut();
-
-        global $login;
         $login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$this->zdb, new \Galette\Core\I18n()])
             ->onlyMethods(['isLogged', 'isStaff', 'isAdmin', 'isSuperAdmin'])
@@ -261,7 +259,7 @@ class Documents extends GaletteTestCase
             'visible' => \Galette\Entity\FieldsConfig::STAFF
         ];
 
-        $this->assertTrue($document->store($post, $uploaded_files));
+        $this->assertTrue($document->store($post, $uploaded_files, $this->preferences));
 
         //check new type is present from getTypes() method
         $list_types['An other document type'] = 'An other document type';

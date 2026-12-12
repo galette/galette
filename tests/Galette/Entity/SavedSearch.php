@@ -41,12 +41,11 @@ class SavedSearch extends GaletteTestCase
     #[AllowMockObjectsWithoutExpectations]
     public function testSave(): void
     {
-        global $i18n, $translator; // globals :(
-        $i18n = $this->i18n;
-        $i18n->changeLanguage('en_US');
+        global $translator; // globals :(
+        $this->i18n->changeLanguage('en_US');
 
-        $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login);
-        $searches = new \Galette\Repository\SavedSearches($this->zdb, $this->login);
+        $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login, $this->preferences);
+        $searches = new \Galette\Repository\SavedSearches($this->zdb, $this->login, $this->preferences);
 
         $post = [
             'parameters'    => [
@@ -78,7 +77,7 @@ class SavedSearch extends GaletteTestCase
         $this->assertTrue($saved->store());
         $this->assertCount(1, $searches->getList(as_search: true));
         //store a new one, got a duplicate
-        $duplicate = new \Galette\Entity\SavedSearch($this->zdb, $this->login);
+        $duplicate = new \Galette\Entity\SavedSearch($this->zdb, $this->login, $this->preferences);
         $this->assertTrue($duplicate->check($post));
         $this->assertTrue($duplicate->store());
         $this->assertCount(2, $searches->getList(as_search: true));
@@ -90,11 +89,9 @@ class SavedSearch extends GaletteTestCase
     #[AllowMockObjectsWithoutExpectations]
     public function testSParametersLabels(): void
     {
-        global $i18n; // globals :(
-        $i18n = $this->i18n;
-        $i18n->changeLanguage('en_US');
+        $this->i18n->changeLanguage('en_US');
 
-        $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login);
+        $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login, $this->preferences);
         $this->assertTrue(
             $saved->check(
                 [
@@ -119,7 +116,12 @@ class SavedSearch extends GaletteTestCase
     {
         $this->expectException(\RuntimeException::class);
         $this->expectExceptionMessage('Saved search #999999 does not exist or is not owned by current user');
-        $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login, 999999);
+        $saved = new \Galette\Entity\SavedSearch(
+            zdb: $this->zdb,
+            login: $this->login,
+            preferences: $this->preferences,
+            args: 999999
+        );
         $this->fail('Saved search #' . $saved->id . ' should not have been loaded');
     }
 
@@ -129,11 +131,9 @@ class SavedSearch extends GaletteTestCase
     #[AllowMockObjectsWithoutExpectations]
     public function testUpdate(): void
     {
-        global $i18n; // globals :(
-        $i18n = $this->i18n;
-        $i18n->changeLanguage('en_US');
+        $this->i18n->changeLanguage('en_US');
 
-        $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login);
+        $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login, $this->preferences);
         $this->assertTrue(
             $saved->check(
                 [
@@ -150,7 +150,12 @@ class SavedSearch extends GaletteTestCase
         $this->assertTrue($saved->store());
         $id = $saved->id;
 
-        $loaded = new \Galette\Entity\SavedSearch($this->zdb, $this->login, $id);
+        $loaded = new \Galette\Entity\SavedSearch(
+            zdb: $this->zdb,
+            login: $this->login,
+            preferences: $this->preferences,
+            args: $id
+        );
         $this->assertSame('Due soon', $loaded->name);
         $this->assertSame('@today+30d', $loaded->parameters['due_date_end']);
 
@@ -178,7 +183,12 @@ class SavedSearch extends GaletteTestCase
         );
         $this->assertTrue($loaded->store());
 
-        $reloaded = new \Galette\Entity\SavedSearch($this->zdb, $this->login, $id);
+        $reloaded = new \Galette\Entity\SavedSearch(
+            zdb: $this->zdb,
+            login: $this->login,
+            preferences: $this->preferences,
+            args: $id
+        );
         $this->assertSame($id, $reloaded->id);
         $this->assertSame('Due within two months', $reloaded->name);
         $this->assertSame('@today+2m', $reloaded->parameters['due_date_end']);

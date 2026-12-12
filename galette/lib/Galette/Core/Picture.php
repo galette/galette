@@ -339,12 +339,18 @@ class Picture
      *
      * @param UploadedFileInterface[] $request_files Array of uploaded files (typically from PSR7 request)
      * @param string                  $key           Key to look for in uploaded files
+     * @param Preferences             $preferences   Preferences instance, for size and ratio
      * @param callable|null           $callback      Callback to use for storing the file. If null, will use $this->storeFile()
      * @param ?array<string,mixed>    $cropping      Cropping properties
      */
-    public function upload(array $request_files, string $key, ?callable $callback = null, ?array $cropping = null): bool
-    {
-        global $preferences;
+    public function upload(
+        array $request_files,
+        string $key,
+        Preferences $preferences,
+        ?callable $callback = null,
+        ?array $cropping = null
+    ): bool {
+        $this->setUploadLimits(UploadSize::Images->get($preferences));
 
         $callback = function ($uploaded_file) use ($cropping, $preferences) {
             if ($preferences->pref_force_picture_ratio == 1 && isset($cropping)) {

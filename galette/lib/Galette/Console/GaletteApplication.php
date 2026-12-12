@@ -51,7 +51,11 @@ class GaletteApplication extends Application
         $this->addCommands([
             $this->make($container, Command\Checks::class),
             $this->make($container, Command\Install::class),
-            $this->make($container, Command\FeatureStatus::class),
+            $this->make(
+                $container,
+                Command\FeatureStatus::class,
+                defined('GALETTE_INSTALLER') ? [] : ['preferences' => $container->get(\Galette\Core\Preferences::class)]
+            ),
             $this->make($container, Command\HeadersCheck::class),
             $this->make(
                 $container,

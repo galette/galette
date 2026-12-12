@@ -32,7 +32,7 @@
         <option value="{{ empty.value }}">{{ empty.label }}</option>
 {% endif %}
 {% if ptypes is not defined %}
-    {% set ptypes = callstatic('\\Galette\\Repository\\PaymentTypes', 'getAll') %}
+    {% set ptypes = payment_types() %}
 {% endif %}
 {% for ptype in ptypes %}
         <option value="{{ ptype.id }}"{% if current == ptype.id %} selected="selected"{% endif %}>{{ ptype.getName() }}</option>

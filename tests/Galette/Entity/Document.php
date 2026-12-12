@@ -84,7 +84,6 @@ class Document extends GaletteTestCase
         $php = '<?php echo "pwned";';
         //no allowed list: the files a web server could run are refused all the same
         $this->preferences->pref_upload_extensions = '';
-        $GLOBALS['preferences'] = $this->preferences;
 
         try {
             //PHP file is refused, whatever its content
@@ -92,7 +91,7 @@ class Document extends GaletteTestCase
             $document->setDestDir($dest);
             $this->assertSame(
                 ['File does not comply with requirements.'],
-                $document->handleFiles($this->getUploadedFile('shell.php', $php))
+                $document->handleFiles($this->getUploadedFile('shell.php', $php), $this->preferences)
             );
             $this->assertFileDoesNotExist($dest . 'shell.php');
 
@@ -100,7 +99,7 @@ class Document extends GaletteTestCase
             $document->setDestDir($dest);
             $this->assertSame(
                 ['File does not comply with requirements.'],
-                $document->handleFiles($this->getUploadedFile('shell.phtml', $pdf))
+                $document->handleFiles($this->getUploadedFile('shell.phtml', $pdf), $this->preferences)
             );
             $this->assertFileDoesNotExist($dest . 'shell.phtml');
 
@@ -109,7 +108,7 @@ class Document extends GaletteTestCase
             $document->setDestDir($dest);
             $this->assertSame(
                 ['Mime-Type not allowed'],
-                $document->handleFiles($this->getUploadedFile('shell.pdf', $php))
+                $document->handleFiles($this->getUploadedFile('shell.pdf', $php), $this->preferences)
             );
             $this->assertFileDoesNotExist($dest . 'shell.pdf');
 
@@ -121,14 +120,14 @@ class Document extends GaletteTestCase
             //a real PDF is accepted, and known with the name it has on disk
             $document = new \Galette\Entity\Document($this->zdb);
             $document->setDestDir($dest);
-            $this->assertTrue($document->handleFiles($this->getUploadedFile('Status.PDF', $pdf)));
+            $this->assertTrue($document->handleFiles($this->getUploadedFile('Status.PDF', $pdf), $this->preferences));
             $this->assertFileExists($dest . 'Status.PDF');
             $this->assertSame('Status.PDF', $document->getDocumentFilename());
 
             //any other file too
             $document = new \Galette\Entity\Document($this->zdb);
             $document->setDestDir($dest);
-            $this->assertTrue($document->handleFiles($this->getUploadedFile('minutes.zip', "PK\x03\x04")));
+            $this->assertTrue($document->handleFiles($this->getUploadedFile('minutes.zip', "PK\x03\x04"), $this->preferences));
             $this->assertFileExists($dest . 'minutes.zip');
             $this->assertSame('minutes.zip', $document->getDocumentFilename());
             $this->expectNoLogEntry();
@@ -136,7 +135,7 @@ class Document extends GaletteTestCase
             //a refused file does not replace the existing one, even on a retry without file
             $this->assertSame(
                 ['File does not comply with requirements.'],
-                $document->handleFiles($this->getUploadedFile('shell.php', $php))
+                $document->handleFiles($this->getUploadedFile('shell.php', $php), $this->preferences)
             );
             $this->assertSame('minutes.zip', $document->getDocumentFilename());
             $this->assertTrue($document->handleFiles([
@@ -144,12 +143,11 @@ class Document extends GaletteTestCase
                     fileNameOrStream: 'php://memory',
                     error: UPLOAD_ERR_NO_FILE
                 )
-            ]));
+            ], $this->preferences));
             $this->assertSame('minutes.zip', $document->getDocumentFilename());
             $this->expectLogEntry(\Analog\Analog::ERROR, 'Refused file shell.php, a web server could run it.');
             $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a document file');
         } finally {
-            unset($GLOBALS['preferences']);
             array_map(unlink(...), glob($dest . '*'));
             rmdir($dest);
         }
@@ -163,14 +161,13 @@ class Document extends GaletteTestCase
         $dest = sys_get_temp_dir() . '/galette_documents_' . uniqid() . '/';
         mkdir($dest);
         $this->preferences->pref_upload_extensions = 'pdf odt';
-        $GLOBALS['preferences'] = $this->preferences;
 
         try {
             $document = new \Galette\Entity\Document($this->zdb);
             $document->setDestDir($dest);
             $this->assertSame(
                 ['File extension is not allowed, only pdf, odt files are.'],
-                $document->handleFiles($this->getUploadedFile('minutes.zip', "PK\x03\x04"))
+                $document->handleFiles($this->getUploadedFile('minutes.zip', "PK\x03\x04"), $this->preferences)
             );
             $this->assertFileDoesNotExist($dest . 'minutes.zip');
             $this->expectLogEntry(\Analog\Analog::ERROR, 'Invalid extension for file minutes.zip.');
@@ -178,11 +175,10 @@ class Document extends GaletteTestCase
 
             $document = new \Galette\Entity\Document($this->zdb);
             $document->setDestDir($dest);
-            $this->assertTrue($document->handleFiles($this->getUploadedFile('Minutes.ODT', 'content')));
+            $this->assertTrue($document->handleFiles($this->getUploadedFile('Minutes.ODT', 'content'), $this->preferences));
             $this->assertFileExists($dest . 'Minutes.ODT');
             $this->expectNoLogEntry();
         } finally {
-            unset($GLOBALS['preferences']);
             array_map(unlink(...), glob($dest . '*'));
             rmdir($dest);
         }

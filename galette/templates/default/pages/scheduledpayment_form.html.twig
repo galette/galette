@@ -26,7 +26,7 @@
         {% set ptype = preferences.pref_default_paymenttype %}
     {% endif %}
 
-    {% set ptypes = callstatic('\\Galette\\Repository\\PaymentTypes', 'getAll', false) %}
+    {% set ptypes = payment_types(false) %}
     {% include 'components/forms/payment_types.html.twig' with {
         'current': ptype,
         'varname': 'id_paymenttype',
