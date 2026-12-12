@@ -299,21 +299,19 @@ class GaletteController extends GaletteRoutingTestCase
      */
     public function testPreferencesPostContributionScriptDeprecated(): void
     {
-        global $preferences;
-
         $request = $this->createRequest('preferences');
         $this->logSuperAdmin();
 
-        $original = $preferences->pref_new_contrib_script;
+        $original = $this->preferences->pref_new_contrib_script;
         try {
             //none set: no new one can be configured
-            $preferences->pref_new_contrib_script = '';
+            $this->preferences->pref_new_contrib_script = '';
             $body = (string)$this->app->handle($request)->getBody();
             $this->assertStringNotContainsString('name="pref_new_contrib_script"', $body);
             $this->assertStringNotContainsString('pref_new_contrib_script-deprecated', $body);
 
             //an existing one can still be changed, and is flagged as deprecated
-            $preferences->pref_new_contrib_script = 'posts://example.org/post-contribution';
+            $this->preferences->pref_new_contrib_script = 'posts://example.org/post-contribution';
             $body = (string)$this->app->handle($request)->getBody();
             $this->assertStringContainsString(
                 'name="pref_new_contrib_script" id="pref_new_contrib_script" '
@@ -330,7 +328,7 @@ class GaletteController extends GaletteRoutingTestCase
                 $body
             );
         } finally {
-            $preferences->pref_new_contrib_script = $original;
+            $this->preferences->pref_new_contrib_script = $original;
         }
     }
 
@@ -340,18 +338,16 @@ class GaletteController extends GaletteRoutingTestCase
      */
     public function testPreferencesRegistrationLinkHasUuid(): void
     {
-        global $preferences;
-
         $request = $this->createRequest('preferences');
         $this->logSuperAdmin();
 
-        $original = $preferences->pref_registration_uuid;
+        $original = $this->preferences->pref_registration_uuid;
         try {
             //never generated yet
-            $preferences->pref_registration_uuid = '';
+            $this->preferences->pref_registration_uuid = '';
 
             $body = (string)$this->app->handle($request)->getBody();
-            $uuid = $preferences->pref_registration_uuid;
+            $uuid = $this->preferences->pref_registration_uuid;
             $this->assertMatchesRegularExpression('/^[0-9A-Za-z]{40}$/', $uuid);
             $this->assertStringContainsString(
                 '<a href="' . GALETTE_TELEMETRY_URI . 'reference?showmodal&uuid=' . $uuid . '" id="register"',
@@ -366,7 +362,7 @@ class GaletteController extends GaletteRoutingTestCase
             $update = $this->zdb->update(\Galette\Core\Preferences::TABLE);
             $update->set(['val_pref' => $original])->where(['nom_pref' => 'pref_registration_uuid']);
             $this->zdb->execute($update);
-            $preferences->load();
+            $this->preferences->load();
         }
     }
 
@@ -393,8 +389,6 @@ class GaletteController extends GaletteRoutingTestCase
      */
     public function testPreferencesOfferTheSecondFactorPolicies(): void
     {
-        global $preferences;
-
         $request = $this->createRequest('preferences');
         $this->logSuperAdmin();
 
@@ -421,7 +415,7 @@ class GaletteController extends GaletteRoutingTestCase
             //form re-posts what applies: rendering none of the options as
             //selected would have the browser keep the first, and the next save
             //would write whatever comes first over a policy in force
-            $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_REQUIRED_ALL;
+            $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_REQUIRED_ALL;
             $body = (string)$this->app->handle($request)->getBody();
             $this->assertStringContainsString(
                 'value="' . \Galette\Core\TwoFactorAuth::MODE_OPTIONAL . '" selected="selected"',
@@ -429,7 +423,7 @@ class GaletteController extends GaletteRoutingTestCase
             );
         } finally {
             \Galette\Core\TwoFactorAuth::forceRequiredAvailable(available: true);
-            $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+            $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
         }
     }
 

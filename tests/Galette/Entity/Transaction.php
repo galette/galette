@@ -203,7 +203,6 @@ class Transaction extends GaletteTestCase
     #[AllowMockObjectsWithoutExpectations]
     public function testLoad(): void
     {
-        global $login;
         $this->login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$this->zdb, new \Galette\Core\I18n()])
             ->onlyMethods(['isLogged', 'isAdmin', 'isStaff'])
@@ -211,7 +210,6 @@ class Transaction extends GaletteTestCase
         $this->login->method('isLogged')->willReturn(true);
         $this->login->method('isAdmin')->willReturn(true);
         $this->login->method('isStaff')->willReturn(true);
-        $login = $this->login;
 
         $this->logSuperAdmin();
         $this->getMemberOne();
@@ -348,8 +346,6 @@ class Transaction extends GaletteTestCase
 
         //parents can chow change children transactions
         $mdata = $this->dataAdherentOne();
-        global $login;
-        $login = $this->login;
         $this->logSuperAdmin();
 
         $child_data = [

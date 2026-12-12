@@ -1045,8 +1045,6 @@ class Adherent extends GaletteTestCase
         //parents can fully change children information
         $this->getMemberOne();
         $mdata = $this->dataAdherentOne();
-        global $login;
-        $login = $this->login;
         $this->logSuperAdmin();
 
         $child_data = [

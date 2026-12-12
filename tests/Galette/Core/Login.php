@@ -299,11 +299,9 @@ class Login extends GaletteTestCase
      */
     public function testEnrolledMemberOwesASecondFactor(): void
     {
-        global $preferences;
-
         $this->createUser();
         $this->login->logOut();
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
 
         $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
         $select->columns([\Galette\Entity\Adherent::PK])->where([\Galette\Core\Login::PK => $this->login_adh]);
@@ -490,11 +488,9 @@ class Login extends GaletteTestCase
      */
     public function testMandatoryPolicyStillChallengesWithoutTheFlag(): void
     {
-        global $preferences;
-
         $this->createUser();
         $this->login->logOut();
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_REQUIRED_ALL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_REQUIRED_ALL;
 
         $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
         $select->columns([\Galette\Entity\Adherent::PK])->where([\Galette\Core\Login::PK => $this->login_adh]);
@@ -514,7 +510,7 @@ class Login extends GaletteTestCase
         } finally {
             \Galette\Core\TwoFactorAuth::forceRequiredAvailable(available: true);
             $this->login->logOut();
-            $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+            $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
         }
     }
 
@@ -525,8 +521,6 @@ class Login extends GaletteTestCase
      */
     public function testFormerDisabledPolicyStillChallenges(): void
     {
-        global $preferences;
-
         $this->createUser();
         $this->login->logOut();
 
@@ -538,7 +532,7 @@ class Login extends GaletteTestCase
         $secret->create($id_adh, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ');
         $secret->enable();
 
-        $preferences->pref_2fa_mode = 0;
+        $this->preferences->pref_2fa_mode = 0;
 
         try {
             $this->assertTrue($this->login->logIn($this->login_adh, $this->mdp_adh));
@@ -546,7 +540,7 @@ class Login extends GaletteTestCase
             $this->assertTrue($this->login->isTwoFactorPending());
         } finally {
             $this->login->logOut();
-            $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+            $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
         }
     }
 
@@ -556,8 +550,6 @@ class Login extends GaletteTestCase
      */
     public function testSuspensionSkipsTheSecondFactor(): void
     {
-        global $preferences;
-
         $this->createUser();
         $this->login->logOut();
 
@@ -568,33 +560,33 @@ class Login extends GaletteTestCase
         $secret = new \Galette\Core\TwoFactorSecret($this->zdb);
         $secret->create($id_adh, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ');
         $secret->enable();
-        $superadmin = new \Galette\Core\TwoFactorSuperAdmin($preferences);
+        $superadmin = new \Galette\Core\TwoFactorSuperAdmin($this->preferences);
         $this->assertTrue($superadmin->create('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ'));
         $this->assertTrue($superadmin->enable());
 
         try {
             //the login reads the suspension from database
-            $this->assertTrue($preferences->updateTwoFactorSuspension(time() + 3600));
+            $this->assertTrue($this->preferences->updateTwoFactorSuspension(time() + 3600));
             $this->assertTrue($this->login->logIn($this->login_adh, $this->mdp_adh));
             $this->assertTrue($this->login->isLogged());
             $this->assertFalse($this->login->isTwoFactorPending());
             $this->login->logOut();
 
-            $this->assertTrue($this->login->logAdmin($preferences->pref_admin_login, $preferences));
+            $this->assertTrue($this->login->logAdmin($this->preferences->pref_admin_login, $this->preferences));
             $this->assertFalse($this->login->isTwoFactorPending());
             $this->login->logOut();
 
-            $this->assertTrue($preferences->updateTwoFactorSuspension(time() - 1));
+            $this->assertTrue($this->preferences->updateTwoFactorSuspension(time() - 1));
             $this->assertTrue($this->login->logIn($this->login_adh, $this->mdp_adh));
             $this->assertFalse($this->login->isLogged());
             $this->assertTrue($this->login->isTwoFactorPending());
             $this->login->logOut();
 
-            $this->assertTrue($this->login->logAdmin($preferences->pref_admin_login, $preferences));
+            $this->assertTrue($this->login->logAdmin($this->preferences->pref_admin_login, $this->preferences));
             $this->assertTrue($this->login->isTwoFactorPending());
         } finally {
             $this->login->logOut();
-            $preferences->updateTwoFactorSuspension(0);
+            $this->preferences->updateTwoFactorSuspension(0);
             $superadmin->remove();
         }
     }
@@ -605,11 +597,9 @@ class Login extends GaletteTestCase
      */
     public function testPendingStateSurvivesSerialization(): void
     {
-        global $preferences;
-
         $this->createUser();
         $this->login->logOut();
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
 
         $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
         $select->columns([\Galette\Entity\Adherent::PK])->where([\Galette\Core\Login::PK => $this->login_adh]);

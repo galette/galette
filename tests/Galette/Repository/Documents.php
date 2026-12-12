@@ -169,8 +169,6 @@ class Documents extends GaletteTestCase
         $this->assertCount(1, $tlist['An other document type']);
         $this->assertCount(1, $tlist[\Galette\Repository\Documents::MINUTES]);
         $this->login->logOut();
-
-        global $login;
         $login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$this->zdb, new \Galette\Core\I18n()])
             ->onlyMethods(['isLogged', 'isStaff', 'isAdmin', 'isSuperAdmin'])
