@@ -583,7 +583,7 @@ class Roles
     public function setGiven(int $member, array $wanted): array
     {
         $roles = array_filter($this->getList(), fn(Role $role): bool => !$role->isSystem());
-        $groups = \Galette\Repository\Groups::getSimpleList();
+        $groups = \Galette\Repository\Groups::getSimpleList($this->zdb);
 
         $keep = [];
         foreach ($wanted as [$role, $group]) {

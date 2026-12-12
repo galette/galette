@@ -149,6 +149,8 @@ Some methods lose the services they were given, now injected:
 | `Members::getDropdownMembers($zdb, $login, $current)` | `getDropdownMembers($current)` |
 | `Reminders::getList($zdb, $nomail)` | `getList($nomail)` |
 | `MailingQueue::getSendingSelect()`, `getSendingMailingIds($ids)` | static, `Db` added first |
+| `Groups::getSimpleList($as_groups)` | `getSimpleList($zdb)`, names only; `getAll()` gets every group |
+| `Groups::loadGroups($id, $managed, $as_group)`, `loadManagedGroups($id, $as_group)` | not static, return groups; `Groups::getMemberGroupIds($zdb, $id, $managed)` returns identifiers |
 | `Reminder::send($texts, $hist, $zdb)` | `send($texts, $hist)`; `Reminder` no longer uses the `Replacements` trait, whose setters it ignored |
 | `MailingHistory::loadFrom($zdb, $id, $mailing, $new)` | `Members` added after `$mailing`, to load recipients |
 | `Mailing::loadFromHistory($rs, $new)` | `Members` added after `$rs` |

@@ -527,8 +527,9 @@ class Adherent implements AccessManagementInterface
      */
     public function loadGroups(): void
     {
-        $this->groups = Groups::loadGroups($this->id);
-        $this->managed_groups = Groups::loadManagedGroups($this->id);
+        $groups = $this->factory->make(Groups::class, ['login' => $this->current_login]);
+        $this->groups = $groups->loadGroups($this->id);
+        $this->managed_groups = $groups->loadManagedGroups($this->id);
     }
 
     /**

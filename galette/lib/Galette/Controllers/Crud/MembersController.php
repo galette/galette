@@ -375,7 +375,7 @@ class MembersController extends CrudController
                 'member'            => $member,
                 'pref_lang'         => $this->i18n->getNameFromId($member->language),
                 'pref_card_self'    => $this->preferences->pref_card_self,
-                'groups'            => Groups::getSimpleList(),
+                'groups'            => Groups::getSimpleList($this->zdb),
                 'readable_groups'   => $this->accessControl->getGroupScope('group:read'),
                 'time'              => time(),
                 'display_elements'  => $display_elements,
@@ -1261,7 +1261,7 @@ class MembersController extends CrudController
 
         //Groups
         $groups = $this->factory->make(Groups::class);
-        $groups_list = $groups->getSimpleList(as_groups: true);
+        $groups_list = $groups->getAll();
 
         $form_elements = $fc->getFormElements(
             $this->login,
@@ -1302,7 +1302,7 @@ class MembersController extends CrudController
                 $this->roles->getList(),
                 fn(Role $role): bool => !$role->isSystem()
             );
-            $route_params['groups_names'] = Groups::getSimpleList();
+            $route_params['groups_names'] = Groups::getSimpleList($this->zdb);
         }
 
         // display page

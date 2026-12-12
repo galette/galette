@@ -219,7 +219,7 @@ class RolesController extends CrudController
                 'given'         => $roles->getMembersOf($id),
                 'computed'      => $role->isSystem() ? $roles->getComputedMembersOf($role) : null,
                 'computed_count' => $role->isSystem() ? $roles->countComputedMembersOf($role) : null,
-                'groups'        => Groups::getSimpleList(),
+                'groups'        => Groups::getSimpleList($this->zdb),
                 'members'       => $dropdown
             ]
         );

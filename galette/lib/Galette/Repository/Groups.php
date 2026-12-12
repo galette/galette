@@ -60,50 +60,45 @@ class Groups
     }
 
     /**
-     * Get objects factory from static methods
-     *
-     * Transitional, until their callers get a Groups instance injected.
-     */
-    private static function getStaticFactory(): ObjectFactory
-    {
-        global $container;
-
-        /** @var ObjectFactory $factory */
-        $factory = $container->get(ObjectFactory::class);
-        return $factory;
-    }
-
-    /**
      * Get simple groups list (only id and names)
      *
-     * @param bool $as_groups Retrieve Group[]
+     * @param Db $zdb Database instance
      *
-     * @return array<int, Group|string>
+     * @return array<int, string>
      */
-    public static function getSimpleList(bool $as_groups = false): array
+    public static function getSimpleList(Db $zdb): array
     {
-        global $zdb;
-
         try {
             $select = $zdb->select(Group::TABLE);
-            if ($as_groups === false) {
-                $select->columns(
-                    [Group::PK, 'group_name']
-                );
-            }
+            $select->columns(
+                [Group::PK, 'group_name']
+            );
             $groups = [];
-            $gpk = Group::PK;
-
-            $results = $zdb->execute($select);
-
-            foreach ($results as $row) {
-                $groups[$row->$gpk] = $as_groups === false
-                    ? $row->group_name
-                    : self::getStaticFactory()->make(Group::class, ['args' => $row]);
+            foreach ($zdb->execute($select) as $row) {
+                $groups[(int)$row->{Group::PK}] = $row->group_name;
             }
             return $groups;
         } catch (Throwable $e) {
             Logs::exception($e, 'Cannot list groups (simple)', Analog::WARNING);
+            throw $e;
+        }
+    }
+
+    /**
+     * Get every group, whatever the permissions of current user
+     *
+     * @return array<int, Group>
+     */
+    public function getAll(): array
+    {
+        try {
+            $groups = [];
+            foreach ($this->zdb->execute($this->zdb->select(Group::TABLE)) as $row) {
+                $groups[(int)$row->{Group::PK}] = $this->factory->make(Group::class, ['args' => $row]);
+            }
+            return $groups;
+        } catch (Throwable $e) {
+            Logs::exception($e, 'Cannot list groups', Analog::WARNING);
             throw $e;
         }
     }
@@ -204,28 +199,61 @@ class Groups
     /**
      * Loads managed groups for specific member
      *
-     * @param int  $id       Member id
-     * @param bool $as_group Retrieve Group[] or int[]
+     * @param int $id Member id
      *
-     * @return array<int, Group|int>
+     * @return array<int, Group>
      */
-    public static function loadManagedGroups(int $id, bool $as_group = true): array
+    public function loadManagedGroups(int $id): array
     {
-        return self::loadGroups($id, managed: true, as_group: $as_group);
+        return $this->loadGroups($id, managed: true);
     }
 
     /**
      * Loads groups for specific member
      *
-     * @param int  $id       Member id
-     * @param bool $managed  Retrieve managed groups (defaults to false)
-     * @param bool $as_group Retrieve Group[] or int[]
+     * @param int  $id      Member id
+     * @param bool $managed Retrieve managed groups (defaults to false)
      *
-     * @return array<int, Group|int>
+     * @return array<int, Group>
      */
-    public static function loadGroups(int $id, bool $managed = false, bool $as_group = true): array
+    public function loadGroups(int $id, bool $managed = false): array
     {
-        global $zdb;
+        $groups = [];
+        foreach (self::selectMemberGroups($this->zdb, $id, $managed) as $row) {
+            $groups[(int)$row->{Group::PK}] = $this->factory->make(Group::class, ['args' => $row]);
+        }
+        return $groups;
+    }
+
+    /**
+     * Get identifiers of the groups of a member
+     *
+     * @param Db   $zdb     Database instance
+     * @param int  $id      Member id
+     * @param bool $managed Retrieve managed groups (defaults to false)
+     *
+     * @return array<int, int>
+     */
+    public static function getMemberGroupIds(Db $zdb, int $id, bool $managed = false): array
+    {
+        $groups = [];
+        foreach (self::selectMemberGroups($zdb, $id, $managed) as $row) {
+            $groups[(int)$row->{Group::PK}] = (int)$row->{Group::PK};
+        }
+        return $groups;
+    }
+
+    /**
+     * Query the groups of a member
+     *
+     * @param Db   $zdb     Database instance
+     * @param int  $id      Member id
+     * @param bool $managed Retrieve managed groups
+     *
+     * @return iterable<ArrayObject<string, mixed>>
+     */
+    private static function selectMemberGroups(Db $zdb, int $id, bool $managed): iterable
+    {
         try {
             $join_table = ($managed)
                 ? Group::GROUPSMANAGERS_TABLE : Group::GROUPSUSERS_TABLE;
@@ -239,16 +267,7 @@ class Groups
                 []
             )->where(['b.' . Adherent::PK => $id]);
 
-            $results = $zdb->execute($select);
-
-            $groups = [];
-            $gpk = Group::PK;
-            foreach ($results as $r) {
-                $groups[$r->$gpk] = $as_group === true
-                    ? self::getStaticFactory()->make(Group::class, ['args' => $r])
-                    : $r->$gpk;
-            }
-            return $groups;
+            return $zdb->execute($select);
         } catch (Throwable $e) {
             Logs::exception($e, 'Cannot load member groups for id `' . $id . '`', Analog::WARNING);
             throw $e;
@@ -555,7 +574,7 @@ class Groups
      * Get managed users id list
      *
      * @param array<int, Group|int> $groups List of managed groups.
-     *                                      If empty, Groups::loadManagedGroups() will be called
+     *                                      If empty, the groups current user manages
      *
      * @return array<int>|false
      */
@@ -565,7 +584,7 @@ class Groups
             return false;
         }
         if (!count($groups)) {
-            $groups = self::loadManagedGroups($this->login->id, as_group: false);
+            $groups = self::getMemberGroupIds($this->zdb, $this->login->id, managed: true);
         }
 
         $select = $this->zdb->select(Adherent::TABLE, 'adh');
