@@ -18,9 +18,6 @@ use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 use Galette\Util\Telemetry;
 
-//set a flag saying we work from installer
-//that way, in galette.inc.php, we'll only include relevant parts
-$installer = true; // phpcs:ignore SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- used on file inclusion
 define('GALETTE_ROOT', __DIR__ . '/../'); //@phpstan-ignore theCodingMachineSafe.function
 define('GALETTE_INSTALLER', value: true); //@phpstan-ignore theCodingMachineSafe.function
 
@@ -247,7 +244,7 @@ if ($install_disabled) {
     $install->atEndStep();
 }
 
-/** @var \Galette\Core\I18n $i18n */
+$i18n = $gapp->getContainer()->get(\Galette\Core\I18n::class);
 
 header('Content-Type: text/html; charset=UTF-8');
 ?>

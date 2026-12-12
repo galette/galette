@@ -49,9 +49,10 @@ class News extends BaseGaletteTestCase
      */
     private function cacheFile(?string $url = null): string
     {
-        global $i18n;
-
-        return GALETTE_CACHE_DIR . hash('xxh128', ($url ?? $this->local_url) . '|' . $i18n->getAbbrev()) . '.cache';
+        return GALETTE_CACHE_DIR . hash(
+            'xxh128',
+            ($url ?? $this->local_url) . '|' . $this->container->get(\Galette\Core\I18n::class)->getAbbrev()
+        ) . '.cache';
     }
 
     /**
@@ -68,7 +69,7 @@ class News extends BaseGaletteTestCase
             $this->markTestSkipped('allow_url_fopen cannot be set to true, skipping test');
         }
         //load news without caching
-        $news = new \Galette\IO\News($this->local_url, nocache: true);
+        $news = new \Galette\IO\News($this->local_url, $this->container->get(\Galette\Core\I18n::class), nocache: true);
         $posts = $news->getPosts();
         $this->assertGreaterThan(0, count($posts));
     }
@@ -87,7 +88,7 @@ class News extends BaseGaletteTestCase
             $this->markTestSkipped('allow_url_fopen cannot be set to true, skipping test');
         }
         //load news without caching
-        $news = new \Galette\IO\News('file:///' . realpath(GALETTE_ROOT . '../tests/rss.xml'), nocache: true);
+        $news = new \Galette\IO\News('file:///' . realpath(GALETTE_ROOT . '../tests/rss.xml'), $this->container->get(\Galette\Core\I18n::class), nocache: true);
         $posts = $news->getPosts();
         $this->assertCount(10, $posts);
 
@@ -112,7 +113,7 @@ class News extends BaseGaletteTestCase
         $this->assertFalse(file_exists($file));
 
         //load news with caching
-        $news = new \Galette\IO\News($this->local_url);
+        $news = new \Galette\IO\News($this->local_url, $this->container->get(\Galette\Core\I18n::class));
 
         $posts = $news->getPosts();
         $this->assertGreaterThan(0, count($posts));
@@ -121,7 +122,7 @@ class News extends BaseGaletteTestCase
         $this->assertTrue(file_exists($file));
 
         //posts read back from cache must be complete
-        $cached = new \Galette\IO\News($this->local_url);
+        $cached = new \Galette\IO\News($this->local_url, $this->container->get(\Galette\Core\I18n::class));
         $cached_posts = $cached->getPosts();
         $this->assertCount(count($posts), $cached_posts);
         foreach ($posts as $key => $post) {
@@ -145,7 +146,9 @@ class News extends BaseGaletteTestCase
         );
         touch($file, $expired->getTimestamp());
 
-        new \Galette\IO\News($this->local_url);
+        //an expired cache is refreshed when the feed is built
+        $refreshed = new \Galette\IO\News($this->local_url, $this->container->get(\Galette\Core\I18n::class));
+        $this->assertCount(count($posts), $refreshed->getPosts());
         $mnewdate = \DateTime::createFromFormat(
             $dformat,
             date(
@@ -171,13 +174,13 @@ class News extends BaseGaletteTestCase
             unlink($file);
         }
 
-        $reference = (new \Galette\IO\News($this->local_url, nocache: true))->getPosts();
+        $reference = (new \Galette\IO\News($this->local_url, $this->container->get(\Galette\Core\I18n::class), nocache: true))->getPosts();
         $this->assertGreaterThan(0, count($reference));
 
         //cache written by a Galette version that did not serialize post properties
         file_put_contents($file, \Galette\Core\Galette::jsonEncode(array_fill(0, count($reference), new \stdClass())));
 
-        $news = new \Galette\IO\News($this->local_url);
+        $news = new \Galette\IO\News($this->local_url, $this->container->get(\Galette\Core\I18n::class));
         $posts = $news->getPosts();
 
         $this->assertCount(count($reference), $posts);
@@ -187,7 +190,7 @@ class News extends BaseGaletteTestCase
         //and the broken cache has been replaced
         $this->assertSame(
             $reference[0]->getTitle(),
-            (new \Galette\IO\News($this->local_url))->getPosts()[0]->getTitle()
+            (new \Galette\IO\News($this->local_url, $this->container->get(\Galette\Core\I18n::class)))->getPosts()[0]->getTitle()
         );
 
         unlink($file);
@@ -206,7 +209,7 @@ class News extends BaseGaletteTestCase
             unlink($file);
         }
 
-        $counting = new class ($this->local_url) extends \Galette\IO\News {
+        $counting = new class ($this->local_url, $this->container->get(\Galette\Core\I18n::class)) extends \Galette\IO\News {
             public int $resolved = 0;
 
             /**
@@ -226,7 +229,7 @@ class News extends BaseGaletteTestCase
         $this->assertGreaterThan(0, count($counting->getPosts()));
         $this->assertTrue(file_exists($file));
 
-        $counting = new class ($this->local_url) extends \Galette\IO\News {
+        $counting = new class ($this->local_url, $this->container->get(\Galette\Core\I18n::class)) extends \Galette\IO\News {
             public int $resolved = 0;
 
             /**
@@ -259,7 +262,7 @@ class News extends BaseGaletteTestCase
             unlink($file);
         }
 
-        $news = new \Galette\IO\News($url);
+        $news = new \Galette\IO\News($url, $this->container->get(\Galette\Core\I18n::class));
         $this->assertCount(0, $news->getPosts());
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Unable to load feed from');
 
@@ -268,13 +271,14 @@ class News extends BaseGaletteTestCase
         $this->assertSame('[]', file_get_contents($file));
 
         //...so the next page does not ask the feed again - it would log anew
-        $cached = new \Galette\IO\News($url);
+        $cached = new \Galette\IO\News($url, $this->container->get(\Galette\Core\I18n::class));
         $this->assertCount(0, $cached->getPosts());
         $this->expectNoLogEntry();
 
         //but it is asked again well before the 24 hours a full cache lives
         touch($file, (new DateTime('-2 hours'))->getTimestamp());
-        new \Galette\IO\News($url);
+        $retried = new \Galette\IO\News($url, $this->container->get(\Galette\Core\I18n::class));
+        $this->assertCount(0, $retried->getPosts());
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Unable to load feed from');
 
         unlink($file);
@@ -285,7 +289,7 @@ class News extends BaseGaletteTestCase
      */
     public function testWebsiteLangs(): void
     {
-        $news = new \Galette\IO\News($this->local_url, nocache: true);
+        $news = new \Galette\IO\News($this->local_url, $this->container->get(\Galette\Core\I18n::class), nocache: true);
 
         //an unreadable list is not fatal, the caller keeps the plain feed URL
         $this->assertSame([], $news->getWebsiteLangs('file:///' . GALETTE_TESTS_PATH . '/no-such-place'));
@@ -299,7 +303,7 @@ class News extends BaseGaletteTestCase
     public function testLoadNewsWExeption(): void
     {
         $news = $this->getMockBuilder(\Galette\IO\News::class)
-            ->setConstructorArgs([$this->local_url, true])
+            ->setConstructorArgs([$this->local_url, $this->container->get(\Galette\Core\I18n::class), true])
             ->onlyMethods(['allowURLFOpen'])
             ->getMock();
         $news->method('allowURLFOpen')->willReturn(false);

@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Console\Command;
 
+use Galette\Core\Translation;
 use Exception;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -119,17 +120,14 @@ class Install extends AbstractCommand
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        global $installer;
-
         $output->writeln([
             '<info>Welcome to <href=https://galette.eu>Galette</> installer!</info>',
             '<info>=============================</info>',
             ''
         ]);
 
-        //set a flag saying we work from installer
-        //that way, in galette.inc.php, we'll only include relevant parts
-        $installer = true;
+        //database is not there yet: do not look for translations stored in it
+        Translation::withoutDynamicTranslations();
 
         $io = new SymfonyStyle($input, $output);
 

@@ -663,7 +663,7 @@ class Login extends GaletteTestCase
      */
     public function testLoggedInAs(): void
     {
-        global $translator;
+        $translator = $this->container->get(\Galette\Core\Translator::class);
 
         $this->createUser();
         $this->assertTrue($this->login->login($this->login_adh, $this->mdp_adh));

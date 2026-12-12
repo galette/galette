@@ -35,9 +35,6 @@ class PaymentType extends GaletteTestCase
      */
     public function testPaymentType(): void
     {
-        global $i18n; // globals :(
-        $i18n = $this->i18n;
-
         $type = new \Galette\Entity\PaymentType($this->zdb);
 
         $type->name = 'Test payment type';
@@ -57,7 +54,6 @@ class PaymentType extends GaletteTestCase
         $id = $type->id;
 
         //storing without changing name keeps translations
-        global $l10n;
         $l10n = $this->container->get(\Galette\Core\L10n::class);
         $this->assertTrue($l10n->updateDynamicTranslation('Test payment type', 'fr_FR.utf8', 'Moyen de paiement de test'));
         $type = new \Galette\Entity\PaymentType($this->zdb, $id);

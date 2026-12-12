@@ -119,7 +119,9 @@ controller; inject it wherever objects are built.
 | `Galette\Entity\Adherent` | `Login`, `Preferences`, `History`, `EventDispatcher`, `AccessControl`, `ObjectFactory`, `I18n`, `FieldsConfig`, `RouteParser` and the members fields added after `Db`, before `$args` |
 | `Galette\Entity\Group` | `ObjectFactory` added before `$args` |
 | `Galette\Events\ContribListener` | `ObjectFactory` added after `Db` |
-| `Galette\IO\CsvIn` | `ObjectFactory` added after `Status` |
+| `Galette\IO\CsvIn` | `ObjectFactory` and `I18n` added after `Status` |
+| `Galette\IO\News` | `I18n` added after `$requested_url` |
+| `Galette\Navigation\NewsFeed` | `I18n` added after `Plugins` |
 | `Galette\Entity\PdfModel` and its subclasses | `Login`, `I18n` and `RouteParser` added after `Preferences` |
 | `Galette\IO\Pdf` | `I18n` and `Logo` added after `Preferences`, before `$model` |
 | `Galette\IO\PdfContribution` | `Db` removed; `I18n`, `Logo` and `ObjectFactory` follow `Preferences` |
@@ -145,6 +147,11 @@ another is given as `current_login`; replacing the `$login` global no longer cha
 The `$container`, `$hist`, `$emitter` and `$routeparser` globals are no longer
 set: get the object factory, `History`, `EventDispatcher` or `RouteParser` from
 the constructor, or from the container a controller is given.
+The `$translator`, `$l10n`, `$language` and `$installer` globals are no longer
+set either: `_T()` and the other translation functions rely on translation
+services the application registers in `Galette\Core\Translation`, which also
+gives dynamic translations through `Translation::dynamic()`. The `$i18n` global is
+still set, but get `I18n` from the container instead.
 `Social::$member` is removed: build the member from `Social::$id_adh`.
 
 Some methods lose the services they were given, now injected:

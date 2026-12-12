@@ -109,8 +109,6 @@ class I18n
      */
     public function updateEnv(): void
     {
-        global $translator;
-
         setlocale(LC_ALL, $this->getLongID());
 
         $textdomain = realpath(GALETTE_ROOT . 'lang');
@@ -121,9 +119,7 @@ class I18n
         textdomain($domain);
         bind_textdomain_codeset($domain, 'UTF-8');
 
-        if ($translator) {
-            $translator->setLocale($this->getLongID());
-        }
+        Translation::setLocale($this->getLongID());
 
         self::checkCompiledTranslations(GALETTE_ROOT . $this->dir, $domain, $this->getLongID());
     }
