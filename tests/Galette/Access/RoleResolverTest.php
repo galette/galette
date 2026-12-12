@@ -627,7 +627,7 @@ class RoleResolverTest extends GaletteTestCase
         try {
             $this->logMemberOne();
 
-            $filters = new \Galette\Filters\ContributionsList();
+            $filters = new \Galette\Filters\ContributionsList($this->preferences);
             $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
             $this->assertContains((int)$contribution->id, $this->getContributionsIds($contributions));
             $this->assertTrue(($this->container->make(\Galette\Entity\Contribution::class))->load((int)$contribution->id));

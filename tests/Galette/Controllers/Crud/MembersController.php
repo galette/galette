@@ -3020,7 +3020,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->assertTrue($check);
         $this->assertTrue($member_two->store());
 
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->selected = [$member_one->id, $member_two->id];
         $controller = new \Galette\Controllers\Crud\MembersController($this->container);
         $this->session->{$controller->getFilterName($controller->getDefaultFilterName(), ['suffix' => 'masschange'])} = $filters;
@@ -3148,7 +3148,7 @@ class MembersController extends GaletteRoutingTestCase
         ];
         $member_three = $this->createMember($m3data);
 
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->selected = [$member_one->id, $member_two->id];
         $controller = new \Galette\Controllers\Crud\MembersController($this->container);
         $this->session->{$controller->getFilterName($controller->getDefaultFilterName(), ['suffix' => 'masschange'])} = $filters;
@@ -3342,7 +3342,7 @@ class MembersController extends GaletteRoutingTestCase
         ];
         $member_three = $this->createMember($m3data);
 
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->selected = [$member_two->id, $member_three->id];
         $controller = new \Galette\Controllers\Crud\MembersController($this->container);
         $this->session->{$controller->getFilterName($controller->getDefaultFilterName(), ['suffix' => 'masschange'])} = $filters;

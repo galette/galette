@@ -194,7 +194,7 @@ class Members extends GaletteTestCase
         $this->assertArrayHasKey('marc25@pires.org', $list);
 
         //Filter on active accounts
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->filter_account = \Galette\Repository\Members::ACTIVE_ACCOUNT;
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $this->assertSame($filters, $members->getFilters());
@@ -204,7 +204,7 @@ class Members extends GaletteTestCase
         $this->assertSame(9, $list->count());
 
         //Filter on inactive accounts
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->filter_account = \Galette\Repository\Members::INACTIVE_ACCOUNT;
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
@@ -212,7 +212,7 @@ class Members extends GaletteTestCase
         $this->assertSame(1, $list->count());
 
         //Filter with email
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->email_filter = \Galette\Repository\Members::FILTER_W_EMAIL;
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
@@ -220,7 +220,7 @@ class Members extends GaletteTestCase
         $this->assertSame(10, $list->count());
 
         //Filter without email
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->email_filter = \Galette\Repository\Members::FILTER_WO_EMAIL;
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
@@ -228,7 +228,7 @@ class Members extends GaletteTestCase
         $this->assertSame(0, $list->count());
 
         //Search on job
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->filter_str = 'eur';
         $filters->field_filter = \Galette\Repository\Members::FILTER_JOB;
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
@@ -237,7 +237,7 @@ class Members extends GaletteTestCase
         $this->assertSame(3, $list->count());
 
         //Search on address
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->filter_str = 'avenue';
         $filters->field_filter = \Galette\Repository\Members::FILTER_ADDRESS;
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
@@ -246,7 +246,7 @@ class Members extends GaletteTestCase
         $this->assertSame(2, $list->count());
 
         //search on email
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->filter_str = '.fr';
         $filters->field_filter = \Galette\Repository\Members::FILTER_MAIL;
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
@@ -255,7 +255,7 @@ class Members extends GaletteTestCase
         $this->assertSame(6, $list->count());
 
         //search on name
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->filter_str = 'marc';
         $filters->field_filter = \Galette\Repository\Members::FILTER_NAME;
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
@@ -264,7 +264,7 @@ class Members extends GaletteTestCase
         $this->assertSame(4, $list->count());
 
         //search on company
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->filter_str = 'Galette';
         $filters->field_filter = \Galette\Repository\Members::FILTER_COMPANY_NAME;
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
@@ -273,7 +273,7 @@ class Members extends GaletteTestCase
         $this->assertSame(2, $list->count());
 
         //search on infos
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->filter_str = 'any';
         $filters->field_filter = \Galette\Repository\Members::FILTER_INFOS;
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
@@ -282,7 +282,7 @@ class Members extends GaletteTestCase
         $this->assertSame(0, $list->count());
 
         //search on member number
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->filter_str = (string)$this->mids[2];
         $filters->field_filter = \Galette\Repository\Members::FILTER_ID;
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
@@ -291,7 +291,7 @@ class Members extends GaletteTestCase
         $this->assertSame(1, $list->count());
 
         //search on membership
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->membership_filter = \Galette\Repository\Members::MEMBERSHIP_UP2DATE;
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
@@ -342,7 +342,7 @@ class Members extends GaletteTestCase
 
         //Search on groups
         //group is ignored if it does not exists... TODO: create a group
-        /*$filters = new \Galette\Filters\MembersList();
+        /*$filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->group_filter = 3;
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
@@ -352,7 +352,7 @@ class Members extends GaletteTestCase
         // ADVANCED SEARCH
 
         //search on contribution begin date
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $contribdate = new DateTime();
         $contribdate->modify('+2 days');
         $filters->contrib_begin_date_begin = $contribdate->format('Y-m-d');
@@ -368,7 +368,7 @@ class Members extends GaletteTestCase
         $this->assertSame(1, $list->count());
 
         //search on contribution end date
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->contrib_begin_date_end = $contribdate->format('Y-m-d');
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
@@ -382,7 +382,7 @@ class Members extends GaletteTestCase
         $this->assertSame(1, $list->count());
 
         //search on public info visibility
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->show_public_infos = \Galette\Repository\Members::FILTER_W_PUBINFOS;
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
@@ -402,7 +402,7 @@ class Members extends GaletteTestCase
         $this->assertSame(10, $list->count());
 
         //search on status
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->status = \Galette\Entity\Status::DEFAULT_STATUS; //@phpstan-ignore assign.propertyType (class handles this case)
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
@@ -410,22 +410,27 @@ class Members extends GaletteTestCase
         $this->assertSame(5, $list->count());
 
         //search on status
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->status = [(string)\Galette\Entity\Status::DEFAULT_STATUS]; //@phpstan-ignore assign.propertyType (class handles this case)
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
         $this->assertSame(5, $list->count());
 
         //search on non-existing status
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->status = [999];
+        //criteria is removed on validation, not when set
+        $this->assertSame(
+            ['status #999 no longer exists'],
+            $filters->validate($this->zdb, $this->preferences, $this->login)
+        );
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
         $this->assertSame(10, $list->count());
         $this->expectLogEntry(\Analog\Analog::WARNING, 'Status #999 does not exists!');
 
         //search on status from free search
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->free_search = [
             'idx' => 1,
             'field' => \Galette\Entity\Status::PK,
@@ -440,7 +445,7 @@ class Members extends GaletteTestCase
         $this->assertSame(5, $list->count());
 
         //search on contribution amount
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->contrib_min_amount = 30.0;
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
@@ -453,7 +458,7 @@ class Members extends GaletteTestCase
 
         $this->assertSame(1, $list->count());
 
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->contrib_max_amount = 5.0;
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
@@ -467,7 +472,7 @@ class Members extends GaletteTestCase
         $this->assertSame(1, $list->count());
 
         //search on contribution type
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->contributions_types = [1];
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
@@ -475,7 +480,7 @@ class Members extends GaletteTestCase
         $this->assertSame(1, $list->count());
 
         //search on contribution type
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->contributions_types = ['1']; //@phpstan-ignore assign.propertyType (class handles this case)
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
@@ -498,8 +503,13 @@ class Members extends GaletteTestCase
         $this->assertSame(0, $list->count());
 
         //search on non-existing contribution type
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->contributions_types = [999];
+        //criteria is removed on validation, not when set
+        $this->assertSame(
+            ['contribution type #999 no longer exists'],
+            $filters->validate($this->zdb, $this->preferences, $this->login)
+        );
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
 
@@ -507,7 +517,7 @@ class Members extends GaletteTestCase
         $this->expectLogEntry(\Analog\Analog::WARNING, 'Contribution type #999 does not exists!');
 
         //search on payment type
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->payments_types = [\Galette\Entity\PaymentType::CASH];
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
@@ -598,7 +608,7 @@ class Members extends GaletteTestCase
             ->getMock();
         $login->method('isAdmin')->willReturn(true);
 
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->filter_str = 'any';
         $filters->field_filter = \Galette\Repository\Members::FILTER_INFOS;
         $members = $this->container->make(
@@ -616,7 +626,7 @@ class Members extends GaletteTestCase
     public function testGetListRelativeDates(): void
     {
         //contribution begun yesterday
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->contrib_begin_date_begin = '@today+2d';
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $this->assertSame(0, $members->getList()->count());
@@ -626,14 +636,14 @@ class Members extends GaletteTestCase
         $this->assertSame(1, $members->getList()->count());
 
         //and ends in about a year
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->contrib_end_date_begin = '@today+11m';
         $filters->contrib_end_date_end = '@today+1y';
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $this->assertSame(1, $members->getList()->count());
 
         //free search on birth date: members born more than 18 years ago
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->free_search = [
             'idx' => 1,
             'field' => 'ddn_adh',
@@ -668,14 +678,14 @@ class Members extends GaletteTestCase
         $this->logSuperAdmin();
 
         //how many members an unfiltered list does return
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $expected = $members->getList()->count();
         $this->assertGreaterThan(0, $expected);
 
         //a crafted field name is discarded, and never reaches the query
         $payload = 'nom_adh) OR (1=1) -- ';
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->free_search = [
             'idx' => 1,
             'field' => $payload,
@@ -695,7 +705,7 @@ class Members extends GaletteTestCase
         $this->assertSame($expected, $list->count());
 
         //password is not searchable, it would make the list an oracle on the hash
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->free_search = [
             'idx' => 1,
             'field' => 'mdp_adh',
@@ -715,7 +725,7 @@ class Members extends GaletteTestCase
 
         //a payload on a boolean column is not a boolean, so it is discarded
         //before reaching the query at all
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->free_search = [
             'idx' => 1,
             'field' => 'bool_admin_adh',
@@ -736,7 +746,7 @@ class Members extends GaletteTestCase
         //a legitimate boolean criteria still works, and does split the list
         $counts = [];
         foreach (['0', '1'] as $bool) {
-            $filters = new \Galette\Filters\AdvancedMembersList();
+            $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
             $filters->free_search = [
                 'idx' => 1,
                 'field' => 'bool_admin_adh',
@@ -752,7 +762,7 @@ class Members extends GaletteTestCase
         $this->assertSame($expected, $counts['0'] + $counts['1']);
 
         //a payload in a text criteria stays a value
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->free_search = [
             'idx' => 1,
             'field' => 'nom_adh',
@@ -792,7 +802,7 @@ class Members extends GaletteTestCase
         $this->assertTrue($member->store());
 
         foreach (['doré', 'DORÉ', 'Doré'] as $search) {
-            $filters = new \Galette\Filters\MembersList();
+            $filters = new \Galette\Filters\MembersList($this->preferences);
             $filters->filter_str = $search;
             $filters->field_filter = \Galette\Repository\Members::FILTER_NAME;
             $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
@@ -821,7 +831,7 @@ class Members extends GaletteTestCase
         $this->assertTrue($member->check($data, [], []));
         $this->assertTrue($member->store());
 
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->free_search = [
             'idx' => 1,
             'field' => 'nom_adh',
@@ -889,7 +899,7 @@ class Members extends GaletteTestCase
         $this->assertSame(1, $this->countEmptiness($mastodon, empty: false));
 
         //along with other criteria
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->free_search = [
             'idx' => 1,
             'field' => 'societe_adh',
@@ -936,7 +946,7 @@ class Members extends GaletteTestCase
         string $search = '',
         int $type = \Galette\DynamicFields\DynamicField::LINE
     ): int {
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->free_search = [
             'idx' => 1,
             'field' => $field,
@@ -1041,7 +1051,7 @@ class Members extends GaletteTestCase
         $this->assertEmpty($warning_detected, implode(' ', $ddf->getWarnings()));
 
         //search on contribution dynamic text field
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->contrib_dynamic = [$tdf->getId() => 'text value'];
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
@@ -1076,7 +1086,7 @@ class Members extends GaletteTestCase
         $this->assertSame(1, $list->count());
 
         //search on contribution dynamic date field
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $ddate = new DateTime('2020-01-01');
         $filters->contrib_dynamic = [$ddf->getId() => $ddate->format(__('Y-m-d'))];
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
@@ -1097,7 +1107,7 @@ class Members extends GaletteTestCase
         $this->assertSame(1, $list->count());
 
         //search on contribution dynamic choice field
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->contrib_dynamic = [$cdf->getId() => 2]; //3rd options is selected
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
@@ -1117,7 +1127,7 @@ class Members extends GaletteTestCase
         $this->assertSame(1, $list->count());
 
         //search on multiple contribution dynamic choice field
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->contrib_dynamic = [$cdf->getId() => [0, 2]]; //1st OR 3rd options are selected
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
@@ -1168,7 +1178,7 @@ class Members extends GaletteTestCase
             $this->zdb->execute($insert);
         }
 
-        $all = ($this->container->make(\Galette\Repository\Members::class, ['filters' => new \Galette\Filters\AdvancedMembersList()]))->getList()->count();
+        $all = ($this->container->make(\Galette\Repository\Members::class, ['filters' => new \Galette\Filters\AdvancedMembersList($this->preferences)]))->getList()->count();
         $this->assertGreaterThan(1, $all);
 
         $searches = [
@@ -1201,7 +1211,7 @@ class Members extends GaletteTestCase
      */
     private function countDynamicSearch(string $kind, int $field): int
     {
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         if ($kind === 'free') {
             $filters->free_search = [
                 'idx' => 1,
@@ -1274,12 +1284,12 @@ class Members extends GaletteTestCase
         ]);
 
         $this->logSuperAdmin();
-        $default = $this->getOrderedIds(new \Galette\Filters\MembersList());
+        $default = $this->getOrderedIds(new \Galette\Filters\MembersList($this->preferences));
         $this->assertCount(count($this->mids), $default);
 
         //empty values come last, in default order, whatever the direction
         $others = array_values(array_diff($default, array_slice($this->mids, 0, 3)));
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->orderby = 'dyn_' . $rank;
         $this->assertSame(
             array_merge([$this->mids[1], $this->mids[0], $this->mids[2]], $others),
@@ -1296,7 +1306,7 @@ class Members extends GaletteTestCase
         $this->assertSame(count($this->mids), $members->getCount());
 
         //along with an advanced search on the same field
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->free_search = [
             'idx' => 1,
             'field' => 'dyn_' . $rank,
@@ -1308,7 +1318,7 @@ class Members extends GaletteTestCase
         $filters->orderby = 'dyn_' . $rank;
         $this->assertSame([$this->mids[1], $this->mids[0], $this->mids[2]], $this->getOrderedIds($filters));
 
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->orderby = 'dyn_' . $staff;
         $this->assertSame(
             [$this->mids[1], $this->mids[0], $this->mids[2]],
@@ -1317,7 +1327,7 @@ class Members extends GaletteTestCase
 
         //fields that cannot be sorted fall back to default order
         foreach ([$repeatable, $text, $contrib, 999999] as $field) {
-            $filters = new \Galette\Filters\MembersList();
+            $filters = new \Galette\Filters\MembersList($this->preferences);
             $filters->orderby = 'dyn_' . $field;
             $this->assertSame($default, $this->getOrderedIds($filters), 'dyn_' . $field);
             $this->expectLogEntry(\Analog\Analog::WARNING, 'Cannot order members by dynamic field #' . $field);
@@ -1330,8 +1340,8 @@ class Members extends GaletteTestCase
             fn(int $id) => $this->container->make(\Galette\Entity\Adherent::class, ['args' => $id]),
             array_slice($this->mids, 0, 3)
         )));
-        $managed_default = $this->getOrderedIds(new \Galette\Filters\MembersList(), managed: true);
-        $filters = new \Galette\Filters\MembersList();
+        $managed_default = $this->getOrderedIds(new \Galette\Filters\MembersList($this->preferences), managed: true);
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->orderby = 'dyn_' . $staff;
         $this->assertCount(3, $managed_default);
         $this->assertSame($managed_default, $this->getOrderedIds($filters, managed: true));
@@ -1495,7 +1505,7 @@ class Members extends GaletteTestCase
         $this->assertSame(6, count($group->getMembers()));
 
         //all groups/members are set up. try to find them now.
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->groups_search_log_op = \Galette\Filters\AdvancedMembersList::OP_OR;
         $filters->groups_search = ['idx' => 1, 'group' => $europe];
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
@@ -1516,7 +1526,7 @@ class Members extends GaletteTestCase
         $this->assertSame(2, $list->count());
 
         //another try
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->groups_search_log_op = \Galette\Filters\AdvancedMembersList::OP_OR;
         $filters->groups_search = ['idx' => 1, 'group' => $africa];
         $filters->groups_search = ['idx' => 2, 'group' => $pony];
@@ -1560,7 +1570,7 @@ class Members extends GaletteTestCase
         $list = $members->getList(as_members: true);
         $this->assertSame(10, count($list));
 
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->group_filter = \Galette\Repository\Members::GROUP_NONE;
         $this->assertSame(\Galette\Repository\Members::GROUP_NONE, $filters->group_filter);
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
@@ -1588,7 +1598,7 @@ class Members extends GaletteTestCase
         $this->assertContains($list[3]->id, $found_ids);
 
         //works on advanced search as well
-        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $filters->group_filter = \Galette\Repository\Members::GROUP_NONE;
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $this->assertSame(7, $members->getList()->count());
@@ -1927,7 +1937,7 @@ class Members extends GaletteTestCase
         $this->logSuperAdmin();
 
         //Filter on inactive accounts
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->filter_account = \Galette\Repository\Members::INACTIVE_ACCOUNT;
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
@@ -1980,7 +1990,7 @@ class Members extends GaletteTestCase
         $this->logSuperAdmin();
 
         //Filter on inactive accounts
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->filter_account = \Galette\Repository\Members::INACTIVE_ACCOUNT;
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
