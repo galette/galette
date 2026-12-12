@@ -168,7 +168,7 @@ class Charts
             ->where(['activite_adh' => new Expression('true')])
             ->where(['bool_exempt_adh' => new Expression('false')])
             ->where->lessThanOrEqualTo('date_echeance', $soon_date->format('Y-m-d'))
-            ->where->greaterThanOrEqualTo('date_echeance', $now->format('Y-m-d'));
+            ->greaterThanOrEqualTo('date_echeance', $now->format('Y-m-d'));
 
         $results = $this->zdb->execute($select);
         $result = $results->current();
