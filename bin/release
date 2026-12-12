@@ -365,6 +365,66 @@ def _do_build(ver):
         if upload:
             do_upload(galette_archive)
 
+        if not nightly and not (commit and extra):
+            update_issue_form()
+
+
+def update_issue_form():
+    """
+    Rewrite the versions proposed by the bug report form
+
+    The form lists the development version, the releases of the latest
+    series and "older". It is read by GitHub from the default branch: the
+    change, if any, has to be committed on develop.
+    """
+    form = os.path.join(
+        os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+        '.github',
+        'ISSUE_TEMPLATE',
+        'bug.yml'
+    )
+    if not os.path.exists(form):
+        # stable branches do not carry the form
+        return
+
+    versions = sorted(
+        [get_numeric_version(tag.name) for tag in tagrefs if valid_version(tag.name)],
+        key=lambda version: [int(part) for part in version],
+        reverse=True
+    )
+    if not versions:
+        return
+    series = versions[0][:2]
+    options = ['Development version (nightly) / Version de développement']
+    options += ['.'.join(version) for version in versions if version[:2] == series]
+    options.append('Older / Plus ancienne')
+
+    with open(form, encoding='utf-8') as handle:
+        content = handle.read()
+    pattern = re.compile(
+        r'^(?P<indent>[ ]*)# versions:start\n.*?^[ ]*# versions:end\n',
+        re.MULTILINE | re.DOTALL
+    )
+    match = pattern.search(content)
+    if match is None:
+        print_err('Versions markers not found in %s' % form)
+        return
+    indent = match.group('indent')
+    lines = ['# versions:start'] + ['- %s' % option for option in options] + ['# versions:end']
+    updated = pattern.sub(
+        lambda _: ''.join('%s%s\n' % (indent, line) for line in lines),
+        content,
+        count=1
+    )
+    if updated != content:
+        with open(form, 'w', encoding='utf-8') as handle:
+            handle.write(updated)
+        print(colored(
+            'Bug report form versions updated: commit %s on develop' % os.path.relpath(form),
+            'yellow',
+            attrs=['bold']
+        ))
+
 
 def do_sign(archive):
     sign_cmd = 'gpg --detach-sign --armor %s' % archive
