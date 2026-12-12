@@ -138,7 +138,7 @@ controller; inject it wherever objects are built.
 
 A member is checked against the login it was built with, the current one unless
 another is given as `current_login`; replacing the `$login` global no longer changes it.
-`Social::$member` is loaded on first access.
+`Social::$member` is removed: build the member from `Social::$id_adh`.
 
 Some methods lose the services they were given, now injected:
 

@@ -39,13 +39,10 @@ class Social extends GaletteTestCase
         //null as member id for Galette main preferences
         $this->assertInstanceOf(\Galette\Entity\Social::class, $social->setLinkedMember(id: null));
         $this->assertNull($social->id_adh);
-        $this->assertNull($social->member);
 
         $this->getMemberTwo();
         $this->assertInstanceOf(\Galette\Entity\Social::class, $social->setLinkedMember($this->adh->id));
         $this->assertSame($this->adh->id, $social->id_adh);
-        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $social->member);
-        $this->assertSame($this->adh->name, $social->member->name);
     }
 
     /**
