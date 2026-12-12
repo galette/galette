@@ -217,7 +217,7 @@ class PdfController extends GaletteRoutingTestCase
         $this->logSuperAdmin();
 
         //test with filters
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->selected = [$this->adh->id];
         $controller = new \Galette\Controllers\PdfController($this->container);
         $this->session->{$controller->getFilterName('members')} = $filters;
@@ -266,7 +266,7 @@ class PdfController extends GaletteRoutingTestCase
 
         //add selected member to filters
         $test_response = null;
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->selected = [$this->adh->id];
         $this->session->{$controller->getFilterName('members')} = $filters;
 
@@ -301,7 +301,7 @@ class PdfController extends GaletteRoutingTestCase
 
         //test again from filters
         $this->logSuperAdmin();
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->selected = [$this->adh->id];
         $this->session->{$controller->getFilterName('members')} = $filters;
 
@@ -430,7 +430,7 @@ class PdfController extends GaletteRoutingTestCase
             $this->logGroupManager();
             $member_two = $this->getMemberTwo();
 
-            $filters = new \Galette\Filters\MembersList();
+            $filters = new \Galette\Filters\MembersList($this->preferences);
             $filters->selected = [$member_two->id];
             $this->session->{$controller->getFilterName('members')} = $filters;
 
@@ -485,7 +485,7 @@ class PdfController extends GaletteRoutingTestCase
         $this->logGroupManager();
         $member_two = $this->getMemberTwo();
 
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->selected = [$member_two->id];
         $this->session->{$controller->getFilterName('members')} = $filters;
 

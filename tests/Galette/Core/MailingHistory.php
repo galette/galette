@@ -41,7 +41,7 @@ class MailingHistory extends GaletteTestCase
         $list = $mh->getHistory();
         $this->assertCount(0, $list);
 
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $adh1 = $this->getMemberOne();
         $adh2 = $this->getMemberTwo();
         $filters->selected = [$adh1->id, $adh2->id];
@@ -137,7 +137,7 @@ class MailingHistory extends GaletteTestCase
         $mailing->message = 'This is a test mailing for filters';
         $mailing->current_step = \Galette\Core\Mailing::STEP_SEND;
 
-        $filters = new \Galette\Filters\MailingsList();
+        $filters = new \Galette\Filters\MailingsList($this->preferences);
         $mh = new \Galette\Core\MailingHistory(
             zdb: $this->zdb,
             login: $this->login,
@@ -183,7 +183,7 @@ class MailingHistory extends GaletteTestCase
         $this->zdb->execute($this->zdb->delete(\Galette\Core\MailingQueue::TABLE));
         $this->zdb->execute($this->zdb->delete(\Galette\Core\MailingHistory::TABLE));
 
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->selected = [$this->getMemberOne()->id, $this->getMemberTwo()->id];
         $members = ($this->container->make(\Galette\Repository\Members::class))->getArrayList($filters->selected);
 
@@ -240,7 +240,7 @@ class MailingHistory extends GaletteTestCase
         $this->zdb->execute($this->zdb->delete(\Galette\Core\MailingQueue::TABLE));
         $this->zdb->execute($this->zdb->delete(\Galette\Core\MailingHistory::TABLE));
 
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->selected = [$this->getMemberOne()->id, $this->getMemberTwo()->id];
         $members = ($this->container->make(\Galette\Repository\Members::class))->getArrayList($filters->selected);
 
@@ -265,7 +265,7 @@ class MailingHistory extends GaletteTestCase
         $queue = $this->container->make(\Galette\Core\MailingQueue::class);
         $this->assertSame(2, $queue->enqueue($ids['Queued one'], $members));
 
-        $list_filters = new \Galette\Filters\MailingsList();
+        $list_filters = new \Galette\Filters\MailingsList($this->preferences);
         $mh = new \Galette\Core\MailingHistory(
             zdb: $this->zdb,
             login: $this->login,
@@ -320,7 +320,7 @@ class MailingHistory extends GaletteTestCase
 
         $this->zdb->execute($this->zdb->delete(\Galette\Core\MailingHistory::TABLE));
 
-        $filters = new \Galette\Filters\MembersList();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->selected = [$this->getMemberOne()->id];
         $members = ($this->container->make(\Galette\Repository\Members::class))->getArrayList($filters->selected);
 

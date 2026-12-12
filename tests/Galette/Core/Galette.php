@@ -73,31 +73,31 @@ class Galette extends GaletteTestCase
         $this->assertInstanceOf(\Galette\DynamicFields\Line::class, $this->session->df_filter_test);
 
         //filters
-        $contribution_filter = new \Galette\Filters\ContributionsList();
+        $contribution_filter = new \Galette\Filters\ContributionsList($this->preferences);
         $this->session->contribution_filter_test = $contribution_filter;
         $this->assertInstanceOf(\Galette\Filters\ContributionsList::class, $this->session->contribution_filter_test);
 
-        $member_advanced_filter = new \Galette\Filters\AdvancedMembersList();
+        $member_advanced_filter = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $this->session->member_advanced_filter_test = $member_advanced_filter;
         $this->assertInstanceOf(\Galette\Filters\AdvancedMembersList::class, $this->session->member_advanced_filter_test);
 
-        $member_filter = new \Galette\Filters\MembersList();
+        $member_filter = new \Galette\Filters\MembersList($this->preferences);
         $this->session->member_filter_test = $member_filter;
         $this->assertInstanceOf(\Galette\Filters\MembersList::class, $this->session->member_filter_test);
 
-        $history_filter = new \Galette\Filters\HistoryList();
+        $history_filter = new \Galette\Filters\HistoryList($this->preferences);
         $this->session->history_filter_test = $history_filter;
         $this->assertInstanceOf(\Galette\Filters\HistoryList::class, $this->session->history_filter_test);
 
-        $mailing_filter = new \Galette\Filters\MailingsList();
+        $mailing_filter = new \Galette\Filters\MailingsList($this->preferences);
         $this->session->mailing_filter_test = $mailing_filter;
         $this->assertInstanceOf(\Galette\Filters\MailingsList::class, $this->session->mailing_filter_test);
 
-        $saved_filter = new \Galette\Filters\SavedSearchesList();
+        $saved_filter = new \Galette\Filters\SavedSearchesList($this->preferences);
         $this->session->saved_filter_test = $saved_filter;
         $this->assertInstanceOf(\Galette\Filters\SavedSearchesList::class, $this->session->saved_filter_test);
 
-        $transaction_filter = new \Galette\Filters\TransactionsList();
+        $transaction_filter = new \Galette\Filters\TransactionsList($this->preferences);
         $this->session->transaction_filter_test = $transaction_filter;
         $this->assertInstanceOf(\Galette\Filters\TransactionsList::class, $this->session->transaction_filter_test);
 
