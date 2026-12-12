@@ -13,6 +13,7 @@ namespace Galette\Tests\IO;
 use Galette\Entity\FieldsConfig;
 use Galette\Entity\Adherent;
 use Galette\DynamicFields\DynamicField;
+use Galette\IO\CsvOut;
 use Galette\Tests\GaletteTestCase;
 
 use function Safe\filesize;
@@ -120,7 +121,7 @@ class CsvIn extends GaletteTestCase
 
         $csvfile_model = $response->getBody()->__toString();
         $this->assertSame(
-            "\"" . implode("\";\"", $fields) . "\"\r\n",
+            CsvOut::UTF8_BOM . "\"" . implode("\";\"", $fields) . "\"\r\n",
             $csvfile_model
         );
 
