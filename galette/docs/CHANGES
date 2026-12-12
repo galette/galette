@@ -39,6 +39,7 @@ Plugins and development
 - Deprecated container aliases, LightSlimApp, GalettePlugin static contents fallbacks, the adaptative cards class and unused methods have been removed
 - Plugins can store geographic positions of their own objects
 - Small reference tables can be read once per request with RowsCache; raw SQL writes to them must forget cached rows
+- List filters are built with preferences, and check criteria against the database from validate(); the $zdb, $preferences and $login globals are no longer set
 
 1.3.4 -> 1.3.5
 
