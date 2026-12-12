@@ -610,12 +610,14 @@ class GaletteController extends AbstractController
     {
         $charts = new Charts(
             $this->zdb,
+            $this->preferences,
             [
                 Charts::MEMBERS_STATUS_PIE,
                 Charts::MEMBERS_STATEDUE_PIE,
                 Charts::CONTRIBS_TYPES_PIE,
                 Charts::COMPANIES_OR_NOT,
-                Charts::CONTRIBS_ALLTIME
+                Charts::CONTRIBS_ALLTIME,
+                Charts::MEMBERS_PER_PERIOD
             ]
         );
 

@@ -138,7 +138,7 @@ controller; inject it wherever objects are built.
 | `Galette\Maps\Coordinates` | `AccessControl` added after `Login` |
 | `Galette\Entity\Reminder` | `Db`, `Preferences` and `ObjectFactory` come before `$args` |
 | `Galette\Entity\Texts` | `Db` comes before `Preferences`, `Login` and `I18n` after, before the now last `$routeparser` |
-| `Galette\IO\Charts` | `Db` comes before `$types` |
+| `Galette\IO\Charts` | `Db` and `Preferences` come before `$types` |
 | `Galette\Entity\SavedSearch` | `Preferences` added after `Login`, before `$args` |
 | `Galette\Repository\SavedSearches` | `Preferences` added after `Login`, before `$filters` |
 

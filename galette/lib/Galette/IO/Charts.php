@@ -12,6 +12,7 @@ namespace Galette\IO;
 
 use Safe\DateTime;
 use Galette\Core\Db;
+use Galette\Core\Preferences;
 use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Predicate\PredicateSet;
 use Galette\Entity\Status;
@@ -35,6 +36,7 @@ class Charts
     public const string CONTRIBS_TYPES_PIE = 'ContribsTypesPie';
     public const string COMPANIES_OR_NOT = 'CompaniesOrNot';
     public const string CONTRIBS_ALLTIME = 'ContribsAllTime';
+    public const string MEMBERS_PER_PERIOD = 'MembersPerPeriod';
 
     /** @var array<string>  */
     private readonly array $types;
@@ -44,11 +46,15 @@ class Charts
     /**
      * Default constructor
      *
-     * @param Db             $zdb   Database instance
-     * @param ?array<string> $types Charts types to cache
+     * @param Db             $zdb         Database instance
+     * @param Preferences    $preferences Preferences instance
+     * @param ?array<string> $types       Charts types to cache
      */
-    public function __construct(private readonly Db $zdb, ?array $types = null)
-    {
+    public function __construct(
+        private readonly Db $zdb,
+        private readonly Preferences $preferences,
+        ?array $types = null
+    ) {
         $types ??= [self::DEFAULT_CHART];
         $this->types = $types;
         $this->load();
@@ -332,5 +338,32 @@ class Charts
         }
         $this->charts[self::CONTRIBS_ALLTIME . 'Labels'] = json_encode($chart_labels);
         $this->charts[self::CONTRIBS_ALLTIME . 'Data'] = json_encode($chart_data);
+    }
+
+    /**
+     * Loads data to produce a bar chart of members per membership period
+     *
+     * Members are counted as in the advanced search membership period
+     * filter; see Members::getMembershipOverPeriodSelect().
+     */
+    private function getChartMembersPerPeriod(): void
+    {
+        $chart_labels = [];
+        $chart_data = [];
+
+        $oldest = Members::getOldestMembershipDate($this->zdb);
+        if ($oldest !== null) {
+            foreach ($this->preferences->getMembershipPeriods($oldest) as $period) {
+                $select = Members::getMembershipOverPeriodSelect($this->zdb, $period['begin'], $period['end']);
+                $select->columns(
+                    ['cnt' => new Expression('COUNT(DISTINCT mp.' . Members::PK . ')')]
+                );
+                $chart_labels[] = $period['label'];
+                $chart_data[] = (int)$this->zdb->execute($select)->current()->cnt;
+            }
+        }
+
+        $this->charts[self::MEMBERS_PER_PERIOD . 'Labels'] = json_encode($chart_labels);
+        $this->charts[self::MEMBERS_PER_PERIOD . 'Data'] = json_encode($chart_data);
     }
 }
