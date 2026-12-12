@@ -147,6 +147,11 @@ another is given as `current_login`; replacing the `$login` global no longer cha
 The `$container`, `$hist`, `$emitter` and `$routeparser` globals are no longer
 set: get the object factory, `History`, `EventDispatcher` or `RouteParser` from
 the constructor, or from the container a controller is given.
+The `$translator`, `$l10n`, `$language` and `$installer` globals are no longer
+set either: `_T()` and the other translation functions rely on translation
+services the application registers in `Galette\Core\Translation`, which also
+gives dynamic translations through `Translation::dynamic()`. The `$i18n` global is
+still set, but get `I18n` from the container instead.
 `Social::$member` is removed: build the member from `Social::$id_adh`.
 
 Some methods lose the services they were given, now injected:

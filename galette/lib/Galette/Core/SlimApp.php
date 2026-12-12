@@ -75,6 +75,7 @@ class SlimApp
         DebugBar::setContainer($this->container);
 
         $this->app = Bridge::create($this->container);
+        $this->registerTranslation();
         $this->exposeLegacyGlobals();
     }
 
@@ -138,30 +139,37 @@ class SlimApp
     }
 
     /**
-     * Set legacy globals
+     * Register translation services the _T() family of functions relies on
      *
-     * Code that is not built from the container still reads those.
+     * Translations stored in database are only looked for once it is up to date.
      */
-    protected function exposeLegacyGlobals(): void
+    protected function registerTranslation(): void
     {
-        //phpcs:disable SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- globals \o/
-        global $translator, $i18n;
-        if ($this->isFullyBooted()) {
-            global $zdb, $preferences, $login, $l10n;
-            $zdb = $this->container->get(Db::class);
-            $preferences = $this->container->get(Preferences::class);
-            $login = $this->container->get(Login::class);
-            $l10n = $this->container->get(L10n::class);
-        }
-        $i18n = $this->container->get(I18n::class);
-        $translator = $this->container->get(Translator::class);
-        //phpcs:enable
-
         Translation::register(
             $this->container->get(Translator::class),
             $this->isFullyBooted() ? $this->container->get(L10n::class) : null
         );
         $this->container->get(I18n::class)->updateEnv();
+    }
+
+    /**
+     * Set legacy globals
+     *
+     * Code that is not built from the container still reads those: list
+     * filters, and plugins. Deprecated, get services from the container.
+     */
+    protected function exposeLegacyGlobals(): void
+    {
+        //phpcs:disable SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- globals \o/
+        global $i18n;
+        if ($this->isFullyBooted()) {
+            global $zdb, $preferences, $login;
+            $zdb = $this->container->get(Db::class);
+            $preferences = $this->container->get(Preferences::class);
+            $login = $this->container->get(Login::class);
+        }
+        $i18n = $this->container->get(I18n::class);
+        //phpcs:enable
     }
 
     /**

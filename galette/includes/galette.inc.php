@@ -35,7 +35,7 @@ if (!defined('GALETTE_BASE_PATH')) {
 }
 
 //we'll only include relevant parts if we work from installer
-$installer ??= false;
+$installer = defined('GALETTE_INSTALLER');
 // test if galette is already installed or if we're form installer
 // and redirect to install page if not
 $installed = file_exists(GALETTE_CONFIG_PATH . 'config.inc.php');

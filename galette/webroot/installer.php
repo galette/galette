@@ -244,7 +244,7 @@ if ($install_disabled) {
     $install->atEndStep();
 }
 
-/** @var \Galette\Core\I18n $i18n */
+$i18n = $gapp->getContainer()->get(\Galette\Core\I18n::class);
 
 header('Content-Type: text/html; charset=UTF-8');
 ?>
