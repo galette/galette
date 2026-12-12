@@ -41,9 +41,7 @@ class SavedSearch extends GaletteTestCase
     #[AllowMockObjectsWithoutExpectations]
     public function testSave(): void
     {
-        global $i18n, $translator; // globals :(
-        $i18n = $this->i18n;
-        $i18n->changeLanguage('en_US');
+        $this->i18n->changeLanguage('en_US');
 
         $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login);
         $searches = new \Galette\Repository\SavedSearches($this->zdb, $this->login);
@@ -90,9 +88,7 @@ class SavedSearch extends GaletteTestCase
     #[AllowMockObjectsWithoutExpectations]
     public function testSParametersLabels(): void
     {
-        global $i18n; // globals :(
-        $i18n = $this->i18n;
-        $i18n->changeLanguage('en_US');
+        $this->i18n->changeLanguage('en_US');
 
         $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login);
         $this->assertTrue(
@@ -129,9 +125,7 @@ class SavedSearch extends GaletteTestCase
     #[AllowMockObjectsWithoutExpectations]
     public function testUpdate(): void
     {
-        global $i18n; // globals :(
-        $i18n = $this->i18n;
-        $i18n->changeLanguage('en_US');
+        $this->i18n->changeLanguage('en_US');
 
         $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login);
         $this->assertTrue(
