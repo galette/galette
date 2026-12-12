@@ -135,6 +135,7 @@ controller; inject it wherever objects are built.
 | `Galette\Events\MemberListener` | `ObjectFactory` added after `Db` |
 | `Galette\Maps\Coordinates` | `AccessControl` added after `Login` |
 | `Galette\Entity\Reminder` | `Db`, `Preferences` and `ObjectFactory` come before `$args` |
+| `Galette\Entity\Texts` | `Db` comes before `Preferences`, `Login` and `I18n` after, before the now last `$routeparser` |
 
 `Galette\Repository\Groups::exists()` checks a group exists without building it.
 
