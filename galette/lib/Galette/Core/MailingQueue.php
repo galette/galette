@@ -801,19 +801,13 @@ class MailingQueue
 
             try {
                 $member = $this->getFactory()->make(Adherent::class, ['args' => (int)$row->recipient_id]);
-                $reminder = new Reminder();
+                $reminder = $this->getFactory()->make(Reminder::class, ['preferences' => $this->preferences]);
                 $reminder->type = (int)$row->reminder_type;
                 $reminder->dest = $member;
-                $reminder->setDb($this->zdb)
-                    ->setLogin($this->login)
-                    ->setPreferences($this->preferences);
                 //the quota has been accounted for above, do not count these twice
                 $reminder->setQuotaManaged();
-                if ($this->routeparser !== null) {
-                    $reminder->setRouteparser($this->routeparser);
-                }
 
-                if ($reminder->send($texts, $this->history, $this->zdb)) {
+                if ($reminder->send($texts, $this->history)) {
                     $this->markRow($qid, self::STATUS_SENT, error: null);
                     $sent++;
                 } else {

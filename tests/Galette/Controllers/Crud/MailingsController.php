@@ -763,7 +763,7 @@ class MailingsController extends GaletteRoutingTestCase
 
         $reminders = [];
         foreach ([$member_one, $member_two] as $member) {
-            $reminder = new Reminder();
+            $reminder = $this->container->make(Reminder::class);
             $reminder->type = Reminder::LATE;
             $reminder->dest = $member;
             $reminders[] = $reminder;

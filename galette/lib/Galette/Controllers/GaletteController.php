@@ -888,13 +888,7 @@ class GaletteController extends AbstractController
             //no quota set: send right away, as a mass mailing would
             $texts = new Texts($this->preferences, $this->routeparser);
             foreach ($list_reminders as $reminder) {
-                $reminder
-                    ->setDb($this->zdb)
-                    ->setLogin($this->login)
-                    ->setPreferences($this->preferences)
-                    ->setRouteParser($this->routeparser)
-                ;
-                $sent = $reminder->send($texts, $this->history, $this->zdb);
+                $sent = $reminder->send($texts, $this->history);
 
                 if ($sent === true) {
                     $success_detected[] = $reminder->getMessage();

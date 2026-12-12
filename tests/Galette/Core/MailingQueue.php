@@ -336,7 +336,7 @@ class MailingQueue extends GaletteTestCase
      */
     private function buildReminder(int $type, \Galette\Entity\Adherent $member): \Galette\Entity\Reminder
     {
-        $reminder = new \Galette\Entity\Reminder();
+        $reminder = $this->container->make(\Galette\Entity\Reminder::class);
         $reminder->type = $type;
         $reminder->dest = $member;
         return $reminder;
