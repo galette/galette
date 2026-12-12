@@ -27,14 +27,13 @@ class PublicMenuTest extends GaletteTestCase
     protected bool $load_plugins = true;
 
     /**
-     * Public menu built from the globals tests replace with mocks
+     * Public menu built from the services tests replace with mocks
      *
      * @phpstan-impure
      */
     private function publicMenu(): \Galette\Navigation\PublicMenu
     {
-        global $login, $preferences, $plugins;
-        return new \Galette\Navigation\PublicMenu($login, $preferences, $plugins);
+        return new \Galette\Navigation\PublicMenu($this->login, $this->preferences, $this->plugins);
     }
 
     /**
@@ -43,39 +42,37 @@ class PublicMenuTest extends GaletteTestCase
     #[AllowMockObjectsWithoutExpectations]
     public function testGetPublicMenus(): void
     {
-        global $preferences;
-
         $db = new \Galette\Core\Db();
 
         //public pages are disabled
-        $preferences = $this->getMockBuilder(\Galette\Core\Preferences::class)
+        $this->preferences = $this->getMockBuilder(\Galette\Core\Preferences::class)
             ->setConstructorArgs([$db])
             ->onlyMethods(['arePublicPagesEnabled', 'showPublicPage'])
             ->getMock();
-        $preferences->method('arePublicPagesEnabled')->willReturn(false);
-        $preferences->method('showPublicPage')->willReturn(true); //should not matter.
+        $this->preferences->method('arePublicPagesEnabled')->willReturn(false);
+        $this->preferences->method('showPublicPage')->willReturn(true); //should not matter.
 
         $menus = $this->publicMenu()->getMenus();
         $this->assertCount(0, $menus, print_r($menus, return: true));
 
         //public pages are enabled but not shown
-        $preferences = $this->getMockBuilder(\Galette\Core\Preferences::class)
+        $this->preferences = $this->getMockBuilder(\Galette\Core\Preferences::class)
             ->setConstructorArgs([$db])
             ->onlyMethods(['arePublicPagesEnabled', 'showPublicPage'])
             ->getMock();
-        $preferences->method('arePublicPagesEnabled')->willReturn(true);
-        $preferences->method('showPublicPage')->willReturn(false);
+        $this->preferences->method('arePublicPagesEnabled')->willReturn(true);
+        $this->preferences->method('showPublicPage')->willReturn(false);
 
         //public pages are enabled and shown
         $menus = $this->publicMenu()->getMenus();
         $this->assertCount(0, $menus, print_r($menus, return: true));
 
-        $preferences = $this->getMockBuilder(\Galette\Core\Preferences::class)
+        $this->preferences = $this->getMockBuilder(\Galette\Core\Preferences::class)
             ->setConstructorArgs([$db])
             ->onlyMethods(['arePublicPagesEnabled', 'showPublicPage'])
             ->getMock();
-        $preferences->method('arePublicPagesEnabled')->willReturn(true);
-        $preferences->method('showPublicPage')->willReturn(true);
+        $this->preferences->method('arePublicPagesEnabled')->willReturn(true);
+        $this->preferences->method('showPublicPage')->willReturn(true);
 
         $menus = $this->publicMenu()->getMenus();
         $this->assertCount(1, $menus);

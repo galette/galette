@@ -359,8 +359,6 @@ class TwoFactorAuthTest extends GaletteTestCase
      */
     public function testBlankPolicyReadsAsOptional(): void
     {
-        global $preferences;
-
         //written the way it happens: a row blanked in database, not a value
         //assigned through the typed property
         $update = $this->zdb->update(\Galette\Core\Preferences::TABLE);
@@ -368,8 +366,8 @@ class TwoFactorAuthTest extends GaletteTestCase
         $this->zdb->execute($update);
 
         $blanked = new \Galette\Core\Preferences($this->zdb);
-        $kept = $preferences;
-        $preferences = $blanked;
+        $kept = $this->preferences;
+        $this->preferences = $blanked;
 
         try {
             $this->assertSame(TwoFactorAuth::MODE_OPTIONAL, TwoFactorAuth::modeFrom($blanked));
@@ -379,7 +377,7 @@ class TwoFactorAuthTest extends GaletteTestCase
             $this->assertTrue($this->login->logIn($member->login, 'J^B-()f'));
             $this->assertContains('two-factor-manage', $this->myAccountRoutes());
         } finally {
-            $preferences = $kept;
+            $this->preferences = $kept;
             $this->login->logOut();
             $update = $this->zdb->update(\Galette\Core\Preferences::TABLE);
             $update->set(['val_pref' => (string)TwoFactorAuth::MODE_OPTIONAL])
@@ -395,16 +393,15 @@ class TwoFactorAuthTest extends GaletteTestCase
      */
     private function myAccountRoutes(): array
     {
-        global $login, $preferences, $plugins;
         $menus = (new \Galette\Navigation\MainMenu(
-            login: $login,
-            preferences: $preferences,
-            plugins: $plugins,
+            login: $this->login,
+            preferences: $this->preferences,
+            plugins: $this->plugins,
             access: $this->container->get(\Galette\Access\AccessControl::class),
             releases: new \Galette\Navigation\ReleaseNotices(
                 fn(): \Galette\Util\Release => $this->container->get(\Galette\Util\Release::class)
             ),
-            publicMenu: new \Galette\Navigation\PublicMenu($login, $preferences, $plugins)
+            publicMenu: new \Galette\Navigation\PublicMenu($this->login, $this->preferences, $this->plugins)
         ))->getMenus();
         $routes = [];
         foreach ($menus['myaccount']->items ?? [] as $item) {

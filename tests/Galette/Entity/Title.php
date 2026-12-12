@@ -24,9 +24,6 @@ class Title extends GaletteTestCase
      */
     public function testTitle(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
         $title = $this->container->make(\Galette\Entity\Title::class);
 
         $title->short = 'Te.';
@@ -58,9 +55,6 @@ class Title extends GaletteTestCase
      */
     public function testPreInsertChangesAreStored(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
         $title = $this->container->make(\Galette\Entity\Title::class);
         $title->short = '<b>Te.</b>';
         $title->long = '<i>Test</i>';

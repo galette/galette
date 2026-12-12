@@ -24,8 +24,6 @@ class PrintLogo extends BaseGaletteTestCase
      */
     public function testDefaults(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
         $logo = new \Galette\Core\PrintLogo();
         $this->assertNull($logo->getDestDir());
         $this->assertNull($logo->getFileName());
@@ -45,9 +43,6 @@ class PrintLogo extends BaseGaletteTestCase
      */
     public function testReuseLogo(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
         $logo = new \Galette\Core\Logo();
         $property = new \ReflectionProperty(\Galette\Core\PrintLogo::class, 'logo');
 
@@ -70,9 +65,6 @@ class PrintLogo extends BaseGaletteTestCase
      */
     public function testMissingDefaultLogo(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
         //building it must not throw...
         $logo = new class extends \Galette\Core\PrintLogo {
             /**

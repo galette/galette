@@ -34,20 +34,19 @@ class DashboardsTest extends GaletteTestCase
     }
 
     /**
-     * Dashboards built from the globals tests replace with mocks
+     * Dashboards built from the services tests replace with mocks
      *
      * @phpstan-impure
      */
     private function dashboards(): \Galette\Navigation\Dashboards
     {
-        global $zdb, $login, $plugins, $preferences;
         return new \Galette\Navigation\Dashboards(
-            zdb: $zdb,
-            login: $login,
-            plugins: $plugins,
+            zdb: $this->zdb,
+            login: $this->login,
+            plugins: $this->plugins,
             access: $this->container->get(\Galette\Access\AccessControl::class),
             releases: $this->releases(),
-            preferences: $preferences
+            preferences: $this->preferences
         );
     }
 
@@ -57,8 +56,6 @@ class DashboardsTest extends GaletteTestCase
     #[AllowMockObjectsWithoutExpectations]
     public function testGetDashboards(): void
     {
-        global $login;
-
         $db = new \Galette\Core\Db();
 
         $dashboards = $this->dashboards()->getEntries();
@@ -66,15 +63,15 @@ class DashboardsTest extends GaletteTestCase
         $this->assertCount(0, $dashboards);
         $this->assertCount(0, $mydashboards);
 
-        $login = $this->getMockBuilder(\Galette\Core\Login::class)
+        $this->login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$db, new \Galette\Core\I18n()])
             ->onlyMethods(['isLogged', 'isStaff', 'isAdmin', 'isSuperAdmin'])
             ->getMock();
 
-        $login->method('isLogged')->willReturn(true);
-        $login->method('isStaff')->willReturn(true);
-        $login->method('isAdmin')->willReturn(true);
-        $login->method('isSuperAdmin')->willReturn(true);
+        $this->login->method('isLogged')->willReturn(true);
+        $this->login->method('isStaff')->willReturn(true);
+        $this->login->method('isAdmin')->willReturn(true);
+        $this->login->method('isSuperAdmin')->willReturn(true);
 
         $dashboards = $this->dashboards()->getEntries();
         $mydashboards = $this->dashboards()->getMyEntries();
@@ -97,45 +94,45 @@ class DashboardsTest extends GaletteTestCase
         $this->assertNull($dashboards[8]->badge);
         $this->assertCount(0, $mydashboards);
 
-        $login = $this->getMockBuilder(\Galette\Core\Login::class)
+        $this->login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$db, new \Galette\Core\I18n()])
             ->onlyMethods(['isLogged', 'isStaff', 'isAdmin', 'isSuperAdmin'])
             ->getMock();
 
-        $login->method('isLogged')->willReturn(true);
-        $login->method('isStaff')->willReturn(true);
-        $login->method('isAdmin')->willReturn(true);
-        $login->method('isSuperAdmin')->willReturn(false);
+        $this->login->method('isLogged')->willReturn(true);
+        $this->login->method('isStaff')->willReturn(true);
+        $this->login->method('isAdmin')->willReturn(true);
+        $this->login->method('isSuperAdmin')->willReturn(false);
 
         $dashboards = $this->dashboards()->getEntries();
         $mydashboards = $this->dashboards()->getMyEntries();
         $this->assertCount(8, $dashboards);
         $this->assertSame(['My information', 'My contributions', 'My transactions'], array_column($mydashboards, 'label'));
 
-        $login = $this->getMockBuilder(\Galette\Core\Login::class)
+        $this->login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$db, new \Galette\Core\I18n()])
             ->onlyMethods(['isLogged', 'isStaff', 'isAdmin', 'isSuperAdmin'])
             ->getMock();
 
-        $login->method('isLogged')->willReturn(true);
-        $login->method('isStaff')->willReturn(true);
-        $login->method('isAdmin')->willReturn(false);
-        $login->method('isSuperAdmin')->willReturn(false);
+        $this->login->method('isLogged')->willReturn(true);
+        $this->login->method('isStaff')->willReturn(true);
+        $this->login->method('isAdmin')->willReturn(false);
+        $this->login->method('isSuperAdmin')->willReturn(false);
 
         $dashboards = $this->dashboards()->getEntries();
         $mydashboards = $this->dashboards()->getMyEntries();
         $this->assertCount(6, $dashboards);
         $this->assertCount(3, $mydashboards);
 
-        $login = $this->getMockBuilder(\Galette\Core\Login::class)
+        $this->login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$db, new \Galette\Core\I18n()])
             ->onlyMethods(['isLogged', 'isStaff', 'isAdmin', 'isSuperAdmin'])
             ->getMock();
 
-        $login->method('isLogged')->willReturn(true);
-        $login->method('isStaff')->willReturn(false);
-        $login->method('isAdmin')->willReturn(false);
-        $login->method('isSuperAdmin')->willReturn(false);
+        $this->login->method('isLogged')->willReturn(true);
+        $this->login->method('isStaff')->willReturn(false);
+        $this->login->method('isAdmin')->willReturn(false);
+        $this->login->method('isSuperAdmin')->willReturn(false);
 
         $dashboards = $this->dashboards()->getEntries();
         $mydashboards = $this->dashboards()->getMyEntries();
@@ -151,21 +148,19 @@ class DashboardsTest extends GaletteTestCase
     #[AllowMockObjectsWithoutExpectations]
     public function testGetGroupManagerDashboards(): void
     {
-        global $login, $preferences;
-
         $db = new \Galette\Core\Db();
 
-        $login = $this->getMockBuilder(\Galette\Core\Login::class)
+        $this->login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$db, new \Galette\Core\I18n()])
             ->onlyMethods(['isLogged', 'isStaff', 'isAdmin', 'isSuperAdmin', 'isGroupManager', 'getManagedGroups'])
             ->getMock();
 
-        $login->method('isLogged')->willReturn(true);
-        $login->method('isStaff')->willReturn(false);
-        $login->method('isAdmin')->willReturn(false);
-        $login->method('isSuperAdmin')->willReturn(false);
-        $login->method('isGroupManager')->willReturn(true);
-        $login->method('getManagedGroups')->willReturn([1]);
+        $this->login->method('isLogged')->willReturn(true);
+        $this->login->method('isStaff')->willReturn(false);
+        $this->login->method('isAdmin')->willReturn(false);
+        $this->login->method('isSuperAdmin')->willReturn(false);
+        $this->login->method('isGroupManager')->willReturn(true);
+        $this->login->method('getManagedGroups')->willReturn([1]);
 
         //groups managers cannot see contributions nor transactions
         $this->revokeFromRole(\Galette\Access\Roles::MANAGER, 'contribution:read');
@@ -213,16 +208,16 @@ class DashboardsTest extends GaletteTestCase
         $this->assertNotContains('Reminders', array_column($dashboards, 'label'));
 
         //staff members get all entries, whatever groups managers preferences are
-        $login = $this->getMockBuilder(\Galette\Core\Login::class)
+        $this->login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$db, new \Galette\Core\I18n()])
             ->onlyMethods(['isLogged', 'isStaff', 'isAdmin', 'isSuperAdmin', 'isGroupManager'])
             ->getMock();
 
-        $login->method('isLogged')->willReturn(true);
-        $login->method('isStaff')->willReturn(true);
-        $login->method('isAdmin')->willReturn(false);
-        $login->method('isSuperAdmin')->willReturn(false);
-        $login->method('isGroupManager')->willReturn(true);
+        $this->login->method('isLogged')->willReturn(true);
+        $this->login->method('isStaff')->willReturn(true);
+        $this->login->method('isAdmin')->willReturn(false);
+        $this->login->method('isSuperAdmin')->willReturn(false);
+        $this->login->method('isGroupManager')->willReturn(true);
 
         $this->revokeFromRole(\Galette\Access\Roles::MANAGER, 'contribution:read');
         $this->revokeFromRole(\Galette\Access\Roles::MANAGER, 'transaction:read');

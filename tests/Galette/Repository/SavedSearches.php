@@ -28,9 +28,7 @@ class SavedSearches extends GaletteTestCase
      */
     public function testGetList(): void
     {
-        global $i18n; // globals :(
-        $i18n = $this->i18n;
-        $i18n->changeLanguage('en_US');
+        $this->i18n->changeLanguage('en_US');
 
         $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login, $this->preferences);
         $searches = new \Galette\Repository\SavedSearches($this->zdb, $this->login, $this->preferences);
@@ -106,9 +104,7 @@ class SavedSearches extends GaletteTestCase
      */
     public function testRemoveOthersSearches(): void
     {
-        global $i18n; // globals :(
-        $i18n = $this->i18n;
-        $i18n->changeLanguage('en_US');
+        $this->i18n->changeLanguage('en_US');
 
         $this->getMemberOne();
         $this->getMemberTwo();

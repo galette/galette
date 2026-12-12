@@ -114,8 +114,6 @@ class WebhookListener extends GaletteTestCase
         $this->assertArrayHasKey('admin', $admin_payload['data']);
 
         //only the webhook subscribed to groups events gets them
-        global $zdb;
-        $zdb = $this->zdb;
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Webhooks group');
         $this->assertTrue($group->store());
@@ -136,9 +134,6 @@ class WebhookListener extends GaletteTestCase
     public function testRollback(): void
     {
         $this->createWebhook('rollback', [WebhookEvent::GroupCreated], Authentication::ACCESS_STAFF);
-
-        global $zdb;
-        $zdb = $this->zdb;
         //tests already run in a transaction
         $this->assertTrue($this->zdb->inTransaction());
         $group = $this->container->make(\Galette\Entity\Group::class);
@@ -181,8 +176,6 @@ class WebhookListener extends GaletteTestCase
     public function testPartialFailure(): void
     {
         //stored before any webhook exists, nothing is queued by then
-        global $zdb;
-        $zdb = $this->zdb;
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Partially notified');
         $this->assertTrue($group->store());

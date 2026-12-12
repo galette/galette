@@ -26,8 +26,6 @@ class Logo extends BaseGaletteTestCase
      */
     public function testDefaults(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
         $expected_paths = [
             realpath(GALETTE_ROOT . 'webroot/themes/default/images/galette.webp'),
             realpath(GALETTE_ROOT . 'webroot/themes/default/images/galette_halloween.webp'),
@@ -51,9 +49,6 @@ class Logo extends BaseGaletteTestCase
      */
     public function testMissingDefaultLogo(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
         //building it must not throw...
         $instance = new class extends \Galette\Core\Logo {
             /**
@@ -82,9 +77,6 @@ class Logo extends BaseGaletteTestCase
      */
     public function testStaleResolvedPath(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
         //building it must not throw, even though the path looks resolved...
         $instance = new class extends \Galette\Core\Logo {
             /**

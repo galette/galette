@@ -35,9 +35,6 @@ class PaymentType extends GaletteTestCase
      */
     public function testPaymentType(): void
     {
-        global $i18n; // globals :(
-        $i18n = $this->i18n;
-
         $type = new \Galette\Entity\PaymentType($this->zdb);
 
         $type->name = 'Test payment type';
