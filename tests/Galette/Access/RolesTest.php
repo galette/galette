@@ -183,9 +183,9 @@ class RolesTest extends GaletteTestCase
         $this->assertTrue($group->store());
         $this->assertTrue($group->setManagers([$member]));
 
-        $role = new \Galette\Access\Role();
+        $role = $this->container->make(\Galette\Access\Role::class);
         $role->setName('Treasurer');
-        $this->assertTrue($role->store($this->zdb));
+        $this->assertTrue($role->save());
         $this->assertTrue($roles->give($member->id, $role->getId(), $group->getId()));
         $this->assertTrue($roles->give($member->id, $role->getId()));
 
@@ -252,7 +252,7 @@ class RolesTest extends GaletteTestCase
         //not listed, but counted
         $this->assertSame(1, $roles->countComputedMembersOf($system[Roles::ADMIN]));
         $this->assertSame(1, $roles->countComputedMembersOf($system[Roles::MANAGER]));
-        $this->assertNull($roles->countComputedMembersOf(new \Galette\Access\Role()));
+        $this->assertNull($roles->countComputedMembersOf($this->container->make(\Galette\Access\Role::class)));
 
         //member one late, member two up to date
         $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);

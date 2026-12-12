@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Access;
 
 use ArrayObject;
+use Galette\Core\Db;
 use Closure;
 use Galette\Entity\AbstractEntity;
 use Galette\Entity\Attributes\Column;
@@ -45,10 +46,12 @@ class Role extends AbstractEntity
     /**
      * Main constructor
      *
+     * @param Db                                       $zdb  Database instance
      * @param int|ArrayObject<string, int|string>|null $args Arguments
      */
-    public function __construct(int|ArrayObject|null $args = null)
+    public function __construct(Db $zdb, int|ArrayObject|null $args = null)
     {
+        parent::__construct($zdb);
         if (is_int($args)) {
             $this->load($args);
         } elseif ($args instanceof ArrayObject) {
@@ -164,9 +167,9 @@ class Role extends AbstractEntity
                 $this->permissions = ($this->permissions_loader)()[$this->id] ?? [];
                 sort($this->permissions);
             } elseif ($this->isLoaded()) {
-                $select = $this->getDB()->select(Roles::PERMISSIONS_TABLE);
+                $select = $this->zdb->select(Roles::PERMISSIONS_TABLE);
                 $select->columns(['permission'])->where([self::PK => $this->id]);
-                foreach ($this->getDB()->execute($select) as $row) {
+                foreach ($this->zdb->execute($select) as $row) {
                     $this->permissions[] = (string)$row->permission;
                 }
                 sort($this->permissions);
@@ -268,7 +271,7 @@ class Role extends AbstractEntity
             return true;
         }
 
-        $zdb = $this->getDB();
+        $zdb = $this->zdb;
         $delete = $zdb->delete(Roles::PERMISSIONS_TABLE);
         $delete->where([self::PK => $this->id]);
         $zdb->execute($delete);

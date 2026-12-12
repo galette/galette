@@ -1151,7 +1151,7 @@ class Adherent extends GaletteTestCase
     /**
      * Names provider
      *
-     * @return array<array{name: string, surname: string, title: \Galette\Entity\Title|false, id: int|false, nick: string|false, expected: string}>
+     * @return array<array{name: string, surname: string, title: int|false, id: int|false, nick: string|false, expected: string}>
      */
     public static function nameCaseProvider(): array
     {
@@ -1175,7 +1175,7 @@ class Adherent extends GaletteTestCase
             [
                 'name' => 'Doe',
                 'surname' => 'John',
-                'title' => new \Galette\Entity\Title(\Galette\Entity\Title::MR),
+                'title' => \Galette\Entity\Title::MR,
                 'id' => false,
                 'nick' => false,
                 'expected' => 'Mr. DOE John'
@@ -1199,7 +1199,7 @@ class Adherent extends GaletteTestCase
             [
                 'name' => 'Doe',
                 'surname' => 'John',
-                'title' => new \Galette\Entity\Title(\Galette\Entity\Title::MR),
+                'title' => \Galette\Entity\Title::MR,
                 'id' => 42,
                 'nick' => 'foo',
                 'expected' => 'Mr. DOE John (foo, 42)'
@@ -1210,22 +1210,25 @@ class Adherent extends GaletteTestCase
     /**
      * Test getNameWithCase
      *
-     * @param string                      $name     Name
-     * @param string                      $surname  Surname
-     * @param \Galette\Entity\Title|false $title    Title
-     * @param int|false                   $id       ID
-     * @param string|false                $nick     Nick
-     * @param string                      $expected Expected result
+     * @param string       $name     Name
+     * @param string       $surname  Surname
+     * @param int|false    $title    Title identifier
+     * @param int|false    $id       ID
+     * @param string|false $nick     Nick
+     * @param string       $expected Expected result
      */
     #[DataProvider('nameCaseProvider')]
     public function testsGetNameWithCase(
         string $name,
         string $surname,
-        \Galette\Entity\Title|false $title,
+        int|false $title,
         int|false $id,
         string|false $nick,
         string $expected
     ): void {
+        if ($title !== false) {
+            $title = $this->container->make(\Galette\Entity\Title::class, ['args' => $title]);
+        }
         $this->assertSame(
             $expected,
             \Galette\Entity\Adherent::getNameWithCase(

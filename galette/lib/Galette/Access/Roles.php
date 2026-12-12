@@ -288,7 +288,7 @@ class Roles
         $select->order(self::PK);
         $roles = [];
         foreach ($this->zdb->execute($select) as $row) {
-            $role = new Role($row);
+            $role = new Role($this->zdb, $row);
             $roles[$role->getId()] = $role;
         }
 
@@ -488,7 +488,7 @@ class Roles
         $given = [];
         foreach ($this->zdb->execute($select) as $row) {
             $given[] = [
-                'role' => new Role($row),
+                'role' => new Role($this->zdb, $row),
                 'group' => $row->group_name,
                 'id_group' => $row->id_group === null ? null : (int)$row->id_group,
                 'given' => true,

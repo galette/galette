@@ -13,7 +13,6 @@ namespace Galette\Entity;
 use Analog\Analog;
 use Galette\Core\Logs;
 use ArrayObject;
-use DI\Attribute\Inject;
 use Galette\Core\Db;
 use Galette\Entity\Attributes\Column;
 use Galette\Entity\DTO\ColumnMapping;
@@ -44,8 +43,14 @@ abstract class AbstractEntity
     //must be declared in child class with the appropriate Column attribute
     protected int $id;
 
-    #[Inject]
-    protected Db $zdb;
+    /**
+     * Constructor
+     *
+     * @param Db $zdb Database instance
+     */
+    public function __construct(protected readonly Db $zdb)
+    {
+    }
 
     /**
      * Get id
@@ -83,20 +88,6 @@ abstract class AbstractEntity
     }
 
     /**
-     * Store entity in database
-     *
-     * @param Db $zdb Database instance
-     * @deprecated 1.3.0 Use save() instead
-     */
-    public function store(Db $zdb): bool
-    {
-        if (!isset($this->zdb)) {
-            $this->zdb = $zdb;
-        }
-        return $this->save();
-    }
-
-    /**
      * Instructions to be processed before insert
      */
     protected function preInsert(): bool
@@ -110,7 +101,7 @@ abstract class AbstractEntity
      */
     private function insert(): bool
     {
-        $zdb = $this->getDB();
+        $zdb = $this->zdb;
         $data = [];
         try {
             $zdb->beginTransaction();
@@ -170,7 +161,7 @@ abstract class AbstractEntity
      */
     public function load(int $id): static
     {
-        $zdb = $this->getDB();
+        $zdb = $this->zdb;
         try {
             $select = $zdb->select(static::TABLE);
             $select->limit(1)->where([static::PK => $id]);
@@ -232,7 +223,7 @@ abstract class AbstractEntity
      */
     private function update(): bool
     {
-        $zdb = $this->getDB();
+        $zdb = $this->zdb;
         $data = [];
         try {
             $zdb->beginTransaction();
@@ -293,7 +284,7 @@ abstract class AbstractEntity
      */
     public function delete(): bool
     {
-        $zdb = $this->getDB();
+        $zdb = $this->zdb;
         $id = $this->id ?? $this->{static::PK};
         try {
             $zdb->beginTransaction();
@@ -466,22 +457,9 @@ abstract class AbstractEntity
         if (!is_bool($value)) {
             return $value;
         }
-        if ($this->getDB()->isPostgres()) {
+        if ($this->zdb->isPostgres()) {
             return $value ? 'true' : 'false';
         }
         return (int)$value;
-    }
-
-    /**
-     * Get Db instance
-     * Fix until everything is loaded form the DI and injection works
-     */
-    protected function getDB(): Db
-    {
-        if (!isset($this->zdb)) {
-            global $zdb;
-            $this->zdb = $zdb;
-        }
-        return $this->zdb;
     }
 }

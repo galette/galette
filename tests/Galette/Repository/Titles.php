@@ -52,10 +52,10 @@ class Titles extends GaletteTestCase
         }
 
         //add another one
-        $title = new \Galette\Entity\Title();
+        $title = $this->container->make(\Galette\Entity\Title::class);
         $title->short = 'Te.';
         $title->long = 'Test';
-        $this->assertTrue($title->store($this->zdb));
+        $this->assertTrue($title->save());
 
         $list = $titles->getList();
         $this->assertCount(3, $list);

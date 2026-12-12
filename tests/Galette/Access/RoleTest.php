@@ -53,11 +53,11 @@ class RoleTest extends GaletteTestCase
      */
     private function createRole(string $name, ?int $parent = null, array $permissions = []): Role
     {
-        $role = new Role();
+        $role = $this->container->make(Role::class);
         $role->setName($name)
             ->setParentId($parent)
             ->setPermissions($permissions, new Permissions());
-        $this->assertTrue($role->store($this->zdb));
+        $this->assertTrue($role->save());
         return $role;
     }
 
@@ -69,15 +69,15 @@ class RoleTest extends GaletteTestCase
         $role = $this->createRole('<b>Treasurer</b>', 4, ['contribution:edit', 'contribution:create']);
         $this->assertFalse($role->isSystem());
 
-        $role = new Role($role->getId());
+        $role = $this->container->make(Role::class, ['args' => $role->getId()]);
         $this->assertSame('Treasurer', $role->getName());
         $this->assertSame('Treasurer', $role->getLabel());
         $this->assertSame(4, $role->getParentId());
         $this->assertSame(['contribution:create', 'contribution:edit'], $role->getPermissions());
 
         $role->setPermissions(['member:read'], new Permissions())->setParentId(parent: null);
-        $this->assertTrue($role->store($this->zdb));
-        $role = new Role($role->getId());
+        $this->assertTrue($role->save());
+        $role = $this->container->make(Role::class, ['args' => $role->getId()]);
         $this->assertNull($role->getParentId());
         $this->assertSame(['member:read'], $role->getPermissions());
 
@@ -92,9 +92,9 @@ class RoleTest extends GaletteTestCase
      */
     public function testValidation(): void
     {
-        $role = new Role();
+        $role = $this->container->make(Role::class);
         $role->setName('  ');
-        $this->assertFalse($role->store($this->zdb));
+        $this->assertFalse($role->save());
         $this->expectLogEntry(\Analog\Analog::ERROR, 'preInsert failed!');
 
         $this->expectException(\InvalidArgumentException::class);
@@ -106,7 +106,7 @@ class RoleTest extends GaletteTestCase
      */
     public function testSystemRole(): void
     {
-        $role = new Role(4);
+        $role = $this->container->make(Role::class, ['args' => 4]);
         $this->assertTrue($role->isSystem());
         $this->assertSame(Roles::STAFF, $role->getKey());
         $this->assertSame('Staff member', $role->getLabel());
@@ -137,7 +137,7 @@ class RoleTest extends GaletteTestCase
         $inherited = $this->roles->getInheritedPermissions($assistant);
         $this->assertContains('member:create', $inherited);
         $this->assertContains('contribution:delete', $inherited);
-        $this->assertSame([], $this->roles->getInheritedPermissions(new Role(1)));
+        $this->assertSame([], $this->roles->getInheritedPermissions($this->container->make(Role::class, ['args' => 1])));
 
         $origins = $this->roles->getInheritedPermissionsOrigins($assistant);
         $this->assertSame($deputy->getId(), $origins['member:create']->getId());
@@ -150,7 +150,7 @@ class RoleTest extends GaletteTestCase
         $this->assertNotContains($deputy->getId(), $parents);
         $this->assertNotContains($assistant->getId(), $parents);
         $this->assertContains(4, $parents);
-        $this->assertContains($assistant->getId(), array_keys($this->roles->getPossibleParents(new Role())));
+        $this->assertContains($assistant->getId(), array_keys($this->roles->getPossibleParents($this->container->make(Role::class))));
 
         $this->expectException(\InvalidArgumentException::class);
         $deputy->setParentId($deputy->getId());

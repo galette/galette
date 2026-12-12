@@ -28,6 +28,7 @@ them and use the replacement when there is one.
 | `Galette\Util\Text::convertHtmlToText($html)` | `Galette\Util\Html::convertToText($html)` |
 | `Galette\IO\PdfMembersCardsAdaptative` | `Galette\IO\PdfMembersCards` |
 | `AbstractEntity::getPkField()` | `static::PK`, or `MyEntity::PK` |
+| `AbstractEntity::store($zdb)` | `save()` |
 | `ScheduledPayments::getListFromContribution($id)` | set `$filters->from_contribution = $id`, then `getList(as_object: true)` |
 
 Removed without replacement:
@@ -101,6 +102,9 @@ controller; inject it wherever objects are built.
 |-------|--------------------|
 | `Galette\Entity\Group` | `Db`, `History`, `EventDispatcher` and `AccessControl` come before `$args` |
 | `Galette\Repository\Groups` | `AccessControl` and `ObjectFactory` added after `Db` and `Login` |
+| `Galette\Entity\AbstractEntity` | takes `Db`: subclasses call `parent::__construct($zdb)`; `getDB()` is removed, use `$this->zdb` |
+| `Galette\Access\Role` | `Db` comes before `$args` |
+| `Galette\Entity\Title` | `Db` comes before `$args` |
 
 `Galette\Repository\Groups::exists()` checks a group exists without building it.
 

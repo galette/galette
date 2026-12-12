@@ -56,7 +56,7 @@ class RolesController extends CrudController
     private function loadRole(Request $request, int $id): Role
     {
         try {
-            return new Role($id);
+            return $this->factory->make(Role::class, ['args' => $id]);
         } catch (Throwable) {
             throw new HttpNotFoundException($request);
         }
@@ -85,7 +85,7 @@ class RolesController extends CrudController
     {
         $post = $request->getParsedBody();
 
-        $role = new Role();
+        $role = $this->factory->make(Role::class);
         $role->setName((string)($post['name'] ?? ''));
         $parent = (int)($post['parent'] ?? 0);
         if ($parent > 0) {
@@ -93,7 +93,7 @@ class RolesController extends CrudController
         }
 
         try {
-            $stored = $role->getName() !== '' && $role->store($this->zdb);
+            $stored = $role->getName() !== '' && $role->save();
         } catch (Throwable $e) {
             Logs::exception($e, 'Unable to add role `' . $role->getName() . '`', Analog::INFO);
             $stored = false;
@@ -257,7 +257,7 @@ class RolesController extends CrudController
                 $role->setParentId($parent > 0 ? $parent : null);
             }
             $role->setPermissions(array_keys($post['permissions'] ?? []), $this->permissions);
-            $stored = $role->store($this->zdb);
+            $stored = $role->save();
         } catch (Throwable $e) {
             Logs::exception($e, 'Unable to store role #' . $id, Analog::INFO);
             $stored = false;
@@ -491,7 +491,7 @@ class RolesController extends CrudController
      */
     public function confirmRemoveTitle(array $args): string
     {
-        $role = new Role((int)$args['id']);
+        $role = $this->factory->make(Role::class, ['args' => (int)$args['id']]);
         return sprintf(
             //TRANS: %1$s is the role name
             _T('Remove role %1$s'),
@@ -507,7 +507,7 @@ class RolesController extends CrudController
      */
     protected function doDelete(array $args, array $post): bool
     {
-        $role = new Role((int)$args['id']);
+        $role = $this->factory->make(Role::class, ['args' => (int)$args['id']]);
         return $role->delete();
     }
 

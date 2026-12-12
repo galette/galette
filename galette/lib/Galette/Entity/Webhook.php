@@ -12,6 +12,7 @@ namespace Galette\Entity;
 
 use ArrayObject;
 use Galette\Core\Authentication;
+use Galette\Core\Db;
 use Galette\Core\Logs;
 use Galette\Entity\Attributes\Column;
 use Galette\Webhooks\Signer;
@@ -62,10 +63,12 @@ class Webhook extends AbstractEntity
     /**
      * Main constructor
      *
+     * @param Db                                       $zdb  Database instance
      * @param int|ArrayObject<string, int|string>|null $args Identifier to load, or database row
      */
-    public function __construct(int|ArrayObject|null $args = null)
+    public function __construct(Db $zdb, int|ArrayObject|null $args = null)
     {
+        parent::__construct($zdb);
         if (is_int($args)) {
             $this->load($args);
         } elseif ($args instanceof ArrayObject) {
@@ -269,7 +272,7 @@ class Webhook extends AbstractEntity
 
         $modification_date = date(self::DATETIME_FORMAT);
         try {
-            $zdb = $this->getDB();
+            $zdb = $this->zdb;
             $update = $zdb->update(self::TABLE);
             $update
                 ->set(['secret' => $secret, 'modification_date' => $modification_date])

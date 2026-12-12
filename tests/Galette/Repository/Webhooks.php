@@ -30,7 +30,7 @@ class Webhooks extends GaletteTestCase
      */
     private function createWebhook(string $name, array $events, bool $active = true): Webhook
     {
-        $webhook = (new Webhook())
+        $webhook = $this->container->make(Webhook::class)
             ->setName($name)
             ->setUrl('https://example.com/' . $name)
             ->setEvents($events)
