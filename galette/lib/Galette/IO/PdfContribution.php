@@ -11,7 +11,8 @@ declare(strict_types=1);
 namespace Galette\IO;
 
 use Galette\Core\ObjectFactory;
-use Galette\Core\Db;
+use Galette\Core\Logo;
+use Galette\Core\I18n;
 use Galette\Core\Preferences;
 use Galette\Entity\Contribution;
 use Galette\Entity\Adherent;
@@ -35,18 +36,19 @@ class PdfContribution extends Pdf
      * Main constructor
      *
      * @param Contribution  $contrib Contribution
-     * @param Db            $zdb     Database instance
      * @param Preferences   $prefs   Preferences instance
+     * @param I18n          $i18n    I18n instance
+     * @param Logo          $logo    Logo
      * @param ObjectFactory $factory Objects factory
      */
     public function __construct(
         private readonly Contribution $contrib,
-        Db $zdb,
         Preferences $prefs,
+        I18n $i18n,
+        Logo $logo,
         ObjectFactory $factory
     ) {
-        $class = PdfModel::getTypeClass($this->contrib->model);
-        $this->model = new $class($zdb, $prefs);
+        $this->model = $factory->make(PdfModel::getTypeClass($this->contrib->model));
 
         $member = $factory->make(
             Adherent::class,
@@ -69,7 +71,7 @@ class PdfContribution extends Pdf
         }
         $this->filename .= '.pdf';
 
-        parent::__construct($prefs, $this->model);
+        parent::__construct(preferences: $prefs, i18n: $i18n, logo: $logo, model: $this->model);
 
         $this->PageHeader();
         $this->PageBody();

@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Controllers;
 
 use Galette\Controllers\Attributes\Route;
+use Galette\IO\PdfAdhesionForm;
 use Throwable;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
@@ -160,7 +161,7 @@ class PdfController extends AbstractController
             );
         }
 
-        $pdf = new PdfMembersCards($this->preferences);
+        $pdf = $this->factory->make(PdfMembersCards::class);
         $pdf->drawCards($members);
 
         return $this->sendResponse($response, $pdf);
@@ -239,7 +240,7 @@ class PdfController extends AbstractController
             );
         }
 
-        $pdf = new PdfMembersLabels($this->preferences);
+        $pdf = $this->factory->make(PdfMembersLabels::class);
         $pdf->drawLabels($members);
 
         return $this->sendResponse($response, $pdf);
@@ -274,7 +275,10 @@ class PdfController extends AbstractController
         }
 
         $form = $this->preferences->pref_adhesion_form;
-        $pdf = new $form($adh, $this->zdb, $this->preferences);
+        if (!is_a($form, PdfAdhesionForm::class, allow_string: true)) {
+            throw new \RuntimeException('Invalid adhesion form class ' . $form);
+        }
+        $pdf = $this->factory->make($form, ['adh' => $adh]);
 
         return $this->sendResponse($response, $pdf);
     }
@@ -396,7 +400,7 @@ class PdfController extends AbstractController
             'subtitle'  => $post['sheet_sub_title'] ?? null,
             'sheet_date' => $post['sheet_date'] ?? null
         ];
-        $pdf = new PdfAttendanceSheet($this->zdb, $this->preferences, $data);
+        $pdf = $this->factory->make(PdfAttendanceSheet::class, ['data' => $data]);
         //with or without images?
         if (isset($post['sheet_photos']) && $post['sheet_photos'] === '1') {
             $pdf->withImages();
@@ -437,12 +441,7 @@ class PdfController extends AbstractController
             );
         }
 
-        $pdf = new PdfContribution(
-            contrib: $contribution,
-            zdb: $this->zdb,
-            prefs: $this->preferences,
-            factory: $this->factory
-        );
+        $pdf = $this->factory->make(PdfContribution::class, ['contrib' => $contribution]);
         return $this->sendResponse($response, $pdf);
     }
 
@@ -568,9 +567,9 @@ class PdfController extends AbstractController
             $type = (int)$post['model_type'];
             $class = PdfModel::getTypeClass($type);
             if (isset($post[PdfModel::PK])) {
-                $model = new $class($this->zdb, $this->preferences, (int)$post[PdfModel::PK]);
+                $model = $this->factory->make($class, ['args' => (int)$post[PdfModel::PK]]);
             } else {
-                $model = new $class($this->zdb, $this->preferences);
+                $model = $this->factory->make($class);
             }
 
             try {
@@ -608,7 +607,7 @@ class PdfController extends AbstractController
 
         return $this->redirect(
             response: $response,
-            redirect_url: $this->routeparser->urlFor('pdfModels', ['id' => $model->id ?? null]),
+            redirect_url: $this->routeparser->urlFor('pdfModels', isset($model->id) ? ['id' => (string)$model->id] : []),
             successes: $success_detected,
             errors: $error_detected
         );
@@ -682,7 +681,7 @@ class PdfController extends AbstractController
                 );
             }
 
-            $pdf = new PdfMembersCards($this->preferences);
+            $pdf = $this->factory->make(PdfMembersCards::class);
             $pdf->drawCards($members);
         } else {
             $contribution = $this->factory->make(Contribution::class, ['login' => $login]);
@@ -700,12 +699,7 @@ class PdfController extends AbstractController
                     redirect_url: $this->routeparser->urlFor('directlink', ['hash' => $hash])
                 );
             }
-            $pdf = new PdfContribution(
-                contrib: $contribution,
-                zdb: $this->zdb,
-                prefs: $this->preferences,
-                factory: $this->factory
-            );
+            $pdf = $this->factory->make(PdfContribution::class, ['contrib' => $contribution]);
         }
 
         return $this->sendResponse($response, $pdf);

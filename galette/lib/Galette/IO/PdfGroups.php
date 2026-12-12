@@ -11,6 +11,8 @@ declare(strict_types=1);
 namespace Galette\IO;
 
 use Galette\Core\Preferences;
+use Galette\Core\Logo;
+use Galette\Core\I18n;
 use Analog\Analog;
 use Galette\Access\AccessControl;
 use Galette\Entity\Group;
@@ -31,12 +33,18 @@ class PdfGroups extends Pdf
      * Main constructor, set creator and author
      *
      * @param Preferences   $prefs         Preferences
+     * @param I18n          $i18n          I18n instance
+     * @param Logo          $logo          Logo
      * @param AccessControl $accessControl Access control
      */
-    public function __construct(Preferences $prefs, private readonly AccessControl $accessControl)
-    {
+    public function __construct(
+        Preferences $prefs,
+        I18n $i18n,
+        Logo $logo,
+        private readonly AccessControl $accessControl
+    ) {
         $this->filename = __('groups_list') . '.pdf';
-        parent::__construct($prefs);
+        parent::__construct($prefs, $i18n, $logo);
     }
 
     /**

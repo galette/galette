@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Entity;
 
 use ArrayObject;
+use Galette\Core\Login;
 use Slim\Routing\RouteParser;
 use Throwable;
 use Galette\Core\Db;
@@ -75,18 +76,27 @@ abstract class PdfModel
      *
      * @param Db                                      $zdb         Database instance
      * @param Preferences                             $preferences Galette preferences
+     * @param Login                                   $login       Login instance
+     * @param I18n                                    $i18n        I18n instance
+     * @param RouteParser                             $routeparser Route parser
      * @param int                                     $type        Model type
      * @param ArrayObject<string,int|string>|int|null $args        Arguments
      */
-    public function __construct(Db $zdb, Preferences $preferences, private int $type, ArrayObject|int|null $args = null)
-    {
-        global $container, $login;
-        $this->routeparser = $container->get(RouteParser::class);
+    public function __construct(
+        Db $zdb,
+        Preferences $preferences,
+        Login $login,
+        I18n $i18n,
+        RouteParser $routeparser,
+        private int $type,
+        ArrayObject|int|null $args = null
+    ) {
         $this->preferences = $preferences;
         $this
             ->setDb($zdb)
             ->setLogin($login)
-            ->setI18n($container->get(I18n::class));
+            ->setI18n($i18n)
+            ->setRouteparser($routeparser);
 
         if (is_int($args)) {
             $this->load($args);
@@ -108,8 +118,6 @@ abstract class PdfModel
      */
     protected function load(int $id, bool $init = true): void
     {
-        global $login;
-
         try {
             $select = $this->zdb->select(self::TABLE);
             $select->limit(1)
@@ -120,7 +128,7 @@ abstract class PdfModel
             $count = $results->count();
             if ($count === 0) {
                 if ($init === true) {
-                    $models = new PdfModels($this->zdb, $this->preferences, $login);
+                    $models = new PdfModels($this->zdb, $this->preferences, $this->login);
                     $models->installInit();
                     $this->load($id, init: false);
                 } else {
@@ -163,9 +171,12 @@ abstract class PdfModel
 
         if ($this->id > self::MAIN_MODEL) {
             $this->parent = new PdfMain(
-                $this->zdb,
-                $this->preferences,
-                (int)$rs->model_parent
+                zdb: $this->zdb,
+                preferences: $this->preferences,
+                login: $this->login,
+                i18n: $this->i18n,
+                routeparser: $this->routeparser,
+                args: (int)$rs->model_parent
             );
         }
     }
@@ -223,17 +234,17 @@ abstract class PdfModel
      * Get object class for specified type
      *
      * @param int $type Type
+     *
+     * @return class-string<PdfModel>
      */
     public static function getTypeClass(int $type): string
     {
-        $class = match ($type) {
-            self::INVOICE_MODEL => 'PdfInvoice',
-            self::RECEIPT_MODEL => 'PdfReceipt',
-            self::ADHESION_FORM_MODEL => 'PdfAdhesionFormModel',
-            default => 'PdfMain',
+        return match ($type) {
+            self::INVOICE_MODEL => PdfInvoice::class,
+            self::RECEIPT_MODEL => PdfReceipt::class,
+            self::ADHESION_FORM_MODEL => PdfAdhesionFormModel::class,
+            default => PdfMain::class,
         };
-        $class = 'Galette\\Entity\\' . $class;
-        return $class;
     }
 
     /**

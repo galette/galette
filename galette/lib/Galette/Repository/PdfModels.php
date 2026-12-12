@@ -11,6 +11,8 @@ declare(strict_types=1);
 namespace Galette\Repository;
 
 use Laminas\Db\ResultSet\ResultSet;
+use DI\Attribute\Inject;
+use Galette\Core\ObjectFactory;
 use Throwable;
 use Analog\Analog;
 use Galette\Core\Logs;
@@ -23,6 +25,10 @@ use Galette\Entity\PdfModel;
  */
 class PdfModels extends Repository
 {
+    //only set when built from the container, installation does not list models
+    #[Inject]
+    protected ObjectFactory $factory;
+
     /**
      * Get models list
      *
@@ -38,7 +44,7 @@ class PdfModels extends Repository
             $results = $this->zdb->execute($select);
             foreach ($results as $row) {
                 $class = PdfModel::getTypeClass((int)$row->model_type);
-                $models[] = new $class($this->zdb, $this->preferences, $row);
+                $models[] = $this->factory->make($class, ['args' => $row]);
             }
             return $models;
         } catch (Throwable $e) {
