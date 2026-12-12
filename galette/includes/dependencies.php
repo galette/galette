@@ -55,6 +55,7 @@ use Galette\Webhooks\TargetGuard;
 use League\Event\EventDispatcher;
 use Psr\Clock\ClockInterface;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use RKA\Session;
 use Slim\App;
 use Slim\Flash\Messages;
@@ -87,6 +88,8 @@ return [
     History::class => autowire(),
     //code depending on "now" takes a clock rather than calling time() itself
     ClockInterface::class => autowire(SystemClock::class),
+    //Analog handler is set while booting; a logger without its own handler writes there
+    LoggerInterface::class => create(\Analog\Logger::class),
 
     //plugins classes may need the permissions catalog while plugins are being loaded
     Permissions::class => factory(
