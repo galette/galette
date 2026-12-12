@@ -757,7 +757,7 @@ class MailingQueue
         $failed = 0;
 
         //a single Texts instance is reused across recipients (setMember per row)
-        $texts = new Texts($this->preferences, $this->routeparser);
+        $texts = $this->factory->make(Texts::class, ['preferences' => $this->preferences, 'routeparser' => $this->routeparser]);
 
         foreach ($rows as $row) {
             $qid = (int)$row->mailing_queue_id;
