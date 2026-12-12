@@ -128,8 +128,10 @@ controller; inject it wherever objects are built.
 | `Galette\IO\PdfGroups` | `I18n` and `Logo` added after `Preferences` |
 | `Galette\IO\PdfMembersCards` | `I18n`, `Logo` and `Db` added after `Preferences` |
 | `Galette\IO\PdfMembersLabels` | `I18n` and `Logo` added after `Preferences` |
-| `Galette\Core\GaletteMail` | `I18n`, `RouteParser` and `Db` added after `Preferences` |
-| `Galette\Core\Mailing` | `I18n`, `RouteParser` and `Db` added after `Preferences`, before `$members` |
+| `Galette\Core\GaletteMail` | `I18n`, `RouteParser`, `Db` and `ObjectFactory` added after `Preferences` |
+| `Galette\Core\Mailing` | `I18n`, `RouteParser`, `Db` and `ObjectFactory` added after `Preferences`, before `$members` |
+| `Galette\Core\MailingQueue` | `History`, `RouteParser` and `ObjectFactory` added after `Preferences`; `setReminderContext()` is removed |
+| `Galette\Core\SysInfos` | takes `ObjectFactory` |
 | `Galette\Events\MemberListener` | `ObjectFactory` added after `Db` |
 | `Galette\Maps\Coordinates` | `AccessControl` added after `Login` |
 | `Galette\Entity\Reminder` | `Db`, `Preferences` and `ObjectFactory` come before `$args` |
@@ -146,6 +148,7 @@ Some methods lose the services they were given, now injected:
 |--------|--------|
 | `Members::getDropdownMembers($zdb, $login, $current)` | `getDropdownMembers($current)` |
 | `Reminders::getList($zdb, $nomail)` | `getList($nomail)` |
+| `MailingQueue::getSendingSelect()`, `getSendingMailingIds($ids)` | static, `Db` added first |
 | `Reminder::send($texts, $hist, $zdb)` | `send($texts, $hist)`; `Reminder` no longer uses the `Replacements` trait, whose setters it ignored |
 | `MailingHistory::loadFrom($zdb, $id, $mailing, $new)` | `Members` added after `$mailing`, to load recipients |
 | `Mailing::loadFromHistory($rs, $new)` | `Members` added after `$rs` |

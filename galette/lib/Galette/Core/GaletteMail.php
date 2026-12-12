@@ -84,16 +84,18 @@ class GaletteMail
     /**
      * Constructor
      *
-     * @param Preferences $preferences Preferences instance
-     * @param I18n        $i18n        I18n instance
-     * @param RouteParser $routeparser Route parser, for links in the signature
-     * @param Db          $zdb         Database instance
+     * @param Preferences   $preferences Preferences instance
+     * @param I18n          $i18n        I18n instance
+     * @param RouteParser   $routeparser Route parser, for links in the signature
+     * @param Db            $zdb         Database instance
+     * @param ObjectFactory $factory     Objects factory
      */
     public function __construct(
         protected readonly Preferences $preferences,
         protected readonly I18n $i18n,
         protected readonly RouteParser $routeparser,
-        protected readonly Db $zdb
+        protected readonly Db $zdb,
+        protected readonly ObjectFactory $factory
     ) {
         $this->sender_name = $preferences->pref_email_nom;
         $this->sender_address = $preferences->pref_email;
@@ -687,7 +689,7 @@ class GaletteMail
             return null;
         }
 
-        $queue = new MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->factory->make(MailingQueue::class, ['zdb' => $this->zdb, 'preferences' => $this->preferences]);
         return $queue->mustQueue() ? $queue : null;
     }
 
