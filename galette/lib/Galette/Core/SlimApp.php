@@ -140,7 +140,8 @@ class SlimApp
     /**
      * Set legacy globals
      *
-     * Code that is not built from the container still reads those.
+     * List filters, kept in session, still read $zdb, $preferences and $login;
+     * translation functions read the other ones.
      */
     protected function exposeLegacyGlobals(): void
     {
