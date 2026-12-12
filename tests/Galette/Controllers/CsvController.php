@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Tests\Controllers;
 
+use Galette\IO\CsvOut;
 use Galette\Tests\GaletteRoutingTestCase;
 use Safe\DateTime;
 
@@ -143,7 +144,8 @@ class CsvController extends GaletteRoutingTestCase
         $body = (string)$test_response->getBody();
         $this->assertSame(
             sprintf(
-                "%s\r\n%s\r\n%s\r\n",
+                "%s%s\r\n%s\r\n%s\r\n",
+                CsvOut::UTF8_BOM,
                 '"id_group";"group_name";"creation_date";"parent_group"',
                 '"' . $group_one_id . '";"Group one' . $this->seed . '";"' . $group_one_creation_date . '";""',
                 '"' . $group_two_id . '";"Group two' . $this->seed . '";"' . $group_two_creation_date . '";""'
@@ -183,7 +185,8 @@ class CsvController extends GaletteRoutingTestCase
         $body = (string)$test_response->getBody();
         $this->assertSame(
             sprintf(
-                "%s\r\n",
+                "%s%s\r\n",
+                CsvOut::UTF8_BOM,
                 '"Name";"Surname";"Town";"Amount";"Begin date";"End date"'
             ),
             $body
@@ -510,7 +513,7 @@ class CsvController extends GaletteRoutingTestCase
 
         $body = (string)$test_response->getBody();
         $this->assertSame(
-            '"nom_adh";"prenom_adh";"ddn_adh";"adresse_adh";"cp_adh";"ville_adh";"pays_adh";"tel_adh";"gsm_adh";"email_adh";"prof_adh";"pseudo_adh";"societe_adh";"login_adh";"date_crea_adh";"id_statut";"info_public_adh";"info_adh"',
+            CsvOut::UTF8_BOM . '"nom_adh";"prenom_adh";"ddn_adh";"adresse_adh";"cp_adh";"ville_adh";"pays_adh";"tel_adh";"gsm_adh";"email_adh";"prof_adh";"pseudo_adh";"societe_adh";"login_adh";"date_crea_adh";"id_statut";"info_public_adh";"info_adh"',
             trim($body)
         );
 
@@ -542,7 +545,7 @@ class CsvController extends GaletteRoutingTestCase
 
         $body = (string)$test_response->getBody();
         $this->assertSame(
-            '"' . implode('";"', $new_fields) . '"',
+            CsvOut::UTF8_BOM . '"' . implode('";"', $new_fields) . '"',
             trim($body)
         );
 
@@ -567,7 +570,7 @@ class CsvController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($get_request);
         $this->expectOK($test_response, $expected_headers);
         $this->assertSame(
-            '"nom_adh";"email_adh"',
+            CsvOut::UTF8_BOM . '"nom_adh";"email_adh"',
             trim((string)$test_response->getBody())
         );
 
@@ -654,7 +657,7 @@ class CsvController extends GaletteRoutingTestCase
         $this->assertSame(200, $test_response->getStatusCode());
         $lines = array_filter(explode("\n", (string)$test_response->getBody()));
         $this->assertCount(1, $lines);
-        $this->assertStringStartsWith('"Member id";', $lines[0]);
+        $this->assertStringStartsWith(CsvOut::UTF8_BOM . '"Member id";', $lines[0]);
 
         unset($this->session->$filter_name);
         $this->login->logOut();
