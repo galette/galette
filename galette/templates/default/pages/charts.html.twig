@@ -28,6 +28,13 @@
                         <h2 class="ui center aligned header">{{ _T("Contributions over time") }}</h2>
                         <canvas id="{{ constant('Galette\\IO\\Charts::CONTRIBS_ALLTIME') }}" width="960" height="320"></canvas>
                 </div>
+                <div class="sixteen wide mobile twelve wide computer column">
+                        <h2 class="ui center aligned header">{{ _T("Members per membership period") }}</h2>
+                        <canvas id="{{ constant('Galette\\IO\\Charts::MEMBERS_PER_PERIOD') }}" width="960" height="320"></canvas>
+                        <p class="ui small grey text">
+                            {{ _T("Members are counted from their membership contributions. Removing a member also removes their contributions, and members exempted from dues have none: neither are counted.") }}
+                        </p>
+                </div>
         </div>
 {% endblock %}
 
@@ -252,6 +259,36 @@
                     datasets: [{
                         label: '{{ _T("Total contributions for the month")|e('js') }}',
                         data: {{ charts.ContribsAllTimeData }}
+                    }]
+                },
+                options: {
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            backgroundColor: 'rgb(99, 107, 112)',
+                            caretPadding: 10,
+                            boxPadding: 8,
+                        },
+                        datalabels: {
+                            backgroundColor: 'rgb(255, 255, 255)',
+                            borderColor: 'rgb(229, 229, 229)',
+                            borderWidth: 1,
+                            borderRadius: 4,
+                        }
+                    }
+                }
+            });
+
+            const _members_per_period_ctx = document.getElementById('{{ constant('Galette\\IO\\Charts::MEMBERS_PER_PERIOD') }}').getContext('2d');
+            const _members_per_period = new Chart(_members_per_period_ctx, {
+                type: 'bar',
+                data: {
+                    labels: {{ charts.MembersPerPeriodLabels|raw }},
+                    datasets: [{
+                        label: '{{ _T("Members over the period")|e('js') }}',
+                        data: {{ charts.MembersPerPeriodData }}
                     }]
                 },
                 options: {

@@ -802,6 +802,58 @@ class Members extends GaletteTestCase
     }
 
     /**
+     * Test members per period chart
+     */
+    public function testMembersPerPeriodChart(): void
+    {
+        $this->createPastMemberships();
+
+        //setUp stored a membership begun yesterday
+        $start = new \Safe\DateTimeImmutable('2016-09-01');
+        $this->setRawPreference('pref_beg_membership', '01/09');
+        $current = $this->preferences->getMembershipPeriodStart();
+        $this->assertNotNull($current);
+        $periods = (int)$current->format('Y') - (int)$start->format('Y') + 1;
+
+        $expected = array_fill(0, $periods, 0);
+        $expected[0] = 2;
+        $expected[1] = 2;
+        //current membership, begun yesterday and ending in a year, overlaps the current period...
+        $expected[$periods - 1] += 1;
+        //... and the previous one if it began on its last day
+        if ((new \Safe\DateTimeImmutable('yesterday')) < $current) {
+            $expected[$periods - 2] += 1;
+        }
+
+        $charts = (new \Galette\IO\Charts([\Galette\IO\Charts::MEMBERS_PER_PERIOD]))->getCharts();
+        $labels = json_decode($charts['MembersPerPeriodLabels']);
+        $this->assertCount($periods, $labels);
+        $this->assertSame('2016/2017', $labels[0]);
+        $this->assertSame($expected, json_decode($charts['MembersPerPeriodData']));
+
+        //rolling memberships: calendar years
+        $this->setRawPreference('pref_beg_membership', '');
+        $this_year = (int)(new \Safe\DateTimeImmutable())->format('Y');
+        $years = $this_year - 2016 + 1;
+        $expected = array_fill(0, $years, 0);
+        $expected[0] = 2; //first and fourth members
+        $expected[1] = 3; //first, second, and fourth until September 1st
+        $expected[2] = 2; //first and second
+        //current membership, begun yesterday and ending in a year
+        $yesterday = new \Safe\DateTimeImmutable('yesterday');
+        $expected[(int)$yesterday->format('Y') - 2016] += 1;
+        if ((int)$yesterday->format('Y') < $this_year) {
+            $expected[$years - 1] += 1;
+        }
+
+        $charts = (new \Galette\IO\Charts([\Galette\IO\Charts::MEMBERS_PER_PERIOD]))->getCharts();
+        $labels = json_decode($charts['MembersPerPeriodLabels']);
+        $this->assertCount($years, $labels);
+        $this->assertSame('2016', $labels[0]);
+        $this->assertSame($expected, json_decode($charts['MembersPerPeriodData']));
+    }
+
+    /**
      * Test advanced free search cannot inject SQL
      *
      * Field names are concatenated in the query as identifiers, and values
