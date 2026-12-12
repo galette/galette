@@ -176,7 +176,7 @@ class Menus extends GaletteTestCase
         //nothing to set, nothing to show; counted: PHPStan would keep the empty type
         $this->assertCount(0, $list());
 
-        (new \Galette\Maps\Coordinates($this->zdb, $this->login))->set($member_one->id, 48.85, 2.35);
+        ($this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]))->set($member_one->id, 48.85, 2.35);
         try {
             $actions = $list();
             $this->assertCount(1, $actions);

@@ -39,7 +39,7 @@ class Coordinates extends GaletteTestCase
     public function testCoordinates(): void
     {
         $member = $this->getMemberOne();
-        $coords = new \Galette\Maps\Coordinates($this->zdb, $this->login);
+        $coords = $this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]);
         $this->assertNull($coords->get($member->id));
         $this->assertSame([], $coords->listVisible());
 
@@ -84,7 +84,7 @@ class Coordinates extends GaletteTestCase
     public function testSetSamePosition(): void
     {
         $member = $this->getMemberOne();
-        $coords = new \Galette\Maps\Coordinates($this->zdb, $this->login);
+        $coords = $this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]);
         $coords->set($member->id, 50.362038, 3.472998);
         $coords->set($member->id, 50.362038, 3.472998);
         $this->assertSame(['latitude' => '50.362038', 'longitude' => '3.472998'], $coords->get($member->id));
@@ -118,7 +118,7 @@ class Coordinates extends GaletteTestCase
      */
     private function listedIds(): array
     {
-        $ids = array_column((new \Galette\Maps\Coordinates($this->zdb, $this->login))->listVisible(), 'id_adh');
+        $ids = array_column(($this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]))->listVisible(), 'id_adh');
         sort($ids);
         return $ids;
     }
@@ -130,7 +130,7 @@ class Coordinates extends GaletteTestCase
     {
         $member_one = $this->getMemberOne();
         $member_two = $this->getMemberTwo();
-        $coords = new \Galette\Maps\Coordinates($this->zdb, $this->login);
+        $coords = $this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]);
         $coords->set($member_one->id, 50.36, 3.47);
         $coords->set($member_two->id, 48.85, 2.35);
 
@@ -175,7 +175,7 @@ class Coordinates extends GaletteTestCase
     private function listedPositions(?float $step): array
     {
         $positions = [];
-        foreach ((new \Galette\Maps\Coordinates($this->zdb, $this->login))->listVisible($step) as $row) {
+        foreach (($this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]))->listVisible($step) as $row) {
             $positions[$row['id_adh']] = [$row['lat'], $row['lng'], $row['approximate']];
         }
         //list has no order
@@ -190,7 +190,7 @@ class Coordinates extends GaletteTestCase
     {
         $member_one = $this->getMemberOne();
         $member_two = $this->getMemberTwo();
-        $coords = new \Galette\Maps\Coordinates($this->zdb, $this->login);
+        $coords = $this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]);
         $coords->set($member_one->id, 50.362038, 3.472998);
         $coords->set($member_two->id, 48.856614, 2.352222);
         $this->setVisibility(id_adh: $member_one->id, active: true, public: true, uptodate: true);
@@ -230,7 +230,7 @@ class Coordinates extends GaletteTestCase
     {
         $member_one = $this->getMemberOne();
         $member_two = $this->getMemberTwo();
-        $coords = new \Galette\Maps\Coordinates($this->zdb, $this->login);
+        $coords = $this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]);
         $coords->set($member_one->id, 50.362038, 3.472998);
         $coords->set($member_two->id, 48.856614, 2.352222);
         $this->setVisibility(id_adh: $member_one->id, active: true, public: false, uptodate: false);

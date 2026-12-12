@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Maps;
 
+use Galette\Access\AccessControl;
 use Galette\Access\MembersScope;
 use Galette\Core\Db;
 use Galette\Core\Login;
@@ -39,14 +40,24 @@ class Coordinates
     /**
      * Constructor
      *
-     * @param Db    $zdb   Database instance
-     * @param Login $login Logged-in user, whose permissions filter the list
+     * @param Db            $zdb           Database instance
+     * @param Login         $login         Logged-in user, whose permissions filter the list
+     * @param AccessControl $accessControl Access control service
      */
     public function __construct(
         private readonly Db $zdb,
-        private readonly Login $login
+        private readonly Login $login,
+        private readonly AccessControl $accessControl
     ) {
         $this->positions = new Positions($zdb);
+    }
+
+    /**
+     * Get access control service
+     */
+    protected function getAccessControl(): AccessControl
+    {
+        return $this->accessControl;
     }
 
     /**

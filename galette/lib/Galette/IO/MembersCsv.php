@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\IO;
 
+use Galette\Access\AccessControl;
 use Safe\DateTime;
 use DI\Attribute\Inject;
 use Galette\Core\Db;
@@ -54,6 +55,7 @@ class MembersCsv extends CsvOut
      * @param array<string,mixed> $members_fields Members fields configuration
      * @param Status              $status         Status entity instance
      * @param ObjectFactory       $factory        Objects factory
+     * @param AccessControl       $accessControl  Access control service
      */
     public function __construct(
         private readonly Db $zdb,
@@ -62,11 +64,20 @@ class MembersCsv extends CsvOut
         #[Inject("members_fields")]
         private readonly array $members_fields,
         private readonly Status $status,
-        private readonly ObjectFactory $factory
+        private readonly ObjectFactory $factory,
+        private readonly AccessControl $accessControl
     ) {
         $this->filename = __('filtered_memberslist') . '.csv';
         $this->path = self::DEFAULT_DIRECTORY . $this->filename;
         parent::__construct();
+    }
+
+    /**
+     * Get access control service
+     */
+    protected function getAccessControl(): AccessControl
+    {
+        return $this->accessControl;
     }
 
     /**
