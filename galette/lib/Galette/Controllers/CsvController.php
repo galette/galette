@@ -175,7 +175,7 @@ class CsvController extends AbstractController
 
         if (isset($post['export_parameted']) && $post['export_parameted'] != '') {
             foreach ($post['export_parameted'] as $p) {
-                $res = $csv->runParametedExport($p);
+                $res = $csv->runParametedExport($this->zdb, $p);
                 $pn = $csv->getParamedtedExportName($p);
                 switch ($res) {
                     case Csv::FILE_NOT_WRITABLE:

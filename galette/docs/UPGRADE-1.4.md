@@ -136,6 +136,7 @@ controller; inject it wherever objects are built.
 | `Galette\Maps\Coordinates` | `AccessControl` added after `Login` |
 | `Galette\Entity\Reminder` | `Db`, `Preferences` and `ObjectFactory` come before `$args` |
 | `Galette\Entity\Texts` | `Db` comes before `Preferences`, `Login` and `I18n` after, before the now last `$routeparser` |
+| `Galette\IO\Charts` | `Db` comes before `$types` |
 
 `Galette\Repository\Groups::exists()` checks a group exists without building it.
 
@@ -166,6 +167,7 @@ Some methods lose the services they were given, now injected:
 | `Adherent::getSponsors($zdb, $ids)` | `Preferences` added after `$zdb` |
 | `CsvIn::import()` | `History` parameter removed |
 | `PdfMembersCards::getWidth()`, `getHeight()`, `getCols()`, `getRows()` | `Preferences` parameter added |
+| `CsvOut::runParametedExport($id)` | `Db` added before `$id` |
 
 A mailing keeps its recipients as `Galette\Core\MailingRecipient`, not as
 members: `Mailing::$recipients` and `Mailing::$unreachables` hold objects with
