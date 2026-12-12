@@ -241,9 +241,10 @@ class Login extends Authentication
             && !$this->isAdmin()
             && !$this->isStaff()
         ) {
-            $this->managed_groups = Groups::loadManagedGroups(
+            $this->managed_groups = Groups::getMemberGroupIds(
+                $this->zdb,
                 $this->id,
-                as_group: false
+                managed: true
             );
         }
 

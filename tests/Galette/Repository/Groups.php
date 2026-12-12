@@ -120,14 +120,14 @@ class Groups extends GaletteTestCase
             $this->testCreateGroups($group['parent_name'], $group['children']);
         }
 
-        $list = \Galette\Repository\Groups::getSimpleList();
+        $list = \Galette\Repository\Groups::getSimpleList($this->zdb);
         $this->assertCount(22, $list);
 
         foreach ($list as $group_name) {
             $this->assertNotEmpty($group_name);
         }
 
-        $list = \Galette\Repository\Groups::getSimpleList(as_groups: true);
+        $list = $this->container->make(\Galette\Repository\Groups::class)->getAll();
         $this->assertCount(22, $list);
         foreach ($list as $group) {
             $this->assertInstanceOf(\Galette\Entity\Group::class, $group);
