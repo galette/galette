@@ -12,16 +12,10 @@ if (!defined('GALETTE_ROOT')) {
     die("Sorry. You can't access directly to this file");
 }
 
-/** @var \Galette\Core\I18n $i18n */
-$i18n->updateEnv();
-global $language;
-//FIXME: should be handled differently
-$language = $i18n->getLongID(); //phpcs:ignore SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- used as global
-
-
 /**********************************************
 * some constant strings found in the database *
 **********************************************/
+//never included: only there for strings extraction
 /** TODO: these string should be not be handled here */
 //phpcs:disable SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- used to translate extra strings
 $foo = _T("Realization:");

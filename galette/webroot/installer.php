@@ -18,9 +18,6 @@ use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 use Galette\Util\Telemetry;
 
-//set a flag saying we work from installer
-//that way, in galette.inc.php, we'll only include relevant parts
-$installer = true; // phpcs:ignore SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- used on file inclusion
 define('GALETTE_ROOT', __DIR__ . '/../'); //@phpstan-ignore theCodingMachineSafe.function
 define('GALETTE_INSTALLER', value: true); //@phpstan-ignore theCodingMachineSafe.function
 

@@ -156,7 +156,12 @@ class SlimApp
         $i18n = $this->container->get(I18n::class);
         $translator = $this->container->get(Translator::class);
         //phpcs:enable
-        require_once GALETTE_ROOT . 'includes/i18n.inc.php';
+
+        Translation::register(
+            $this->container->get(Translator::class),
+            $this->isFullyBooted() ? $this->container->get(L10n::class) : null
+        );
+        $this->container->get(I18n::class)->updateEnv();
     }
 
     /**

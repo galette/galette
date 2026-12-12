@@ -8,10 +8,9 @@
 
 declare(strict_types=1);
 
-use Analog\Analog;
-use Galette\Core\Galette;
+use Galette\Core\Translation;
 
-const NOT_TRANSLATED = ' (not translated)';
+const NOT_TRANSLATED = Translation::NOT_TRANSLATED;
 
 /**
  * Check URL validity
@@ -35,41 +34,7 @@ function isValidWebUrl(string $url): bool
  */
 function _T(string $string, string $domain = 'galette', bool $nt = true): string
 {
-    /**
-     * @var string $language
-     * @var bool $installer
-     * @var \Galette\Core\Translator $translator
-     * @var \Galette\Core\L10n $l10n
-     */
-    global $language, $installer, $translator, $l10n;
-
-    if (
-        empty($string) //cannot translate an empty string
-        || str_contains($domain, 'route') //routes are no longer translated
-    ) {
-        return $string;
-    }
-
-    if ($translator->translationExists($string, $domain)) {
-        return $translator->translate($string, $domain);
-    }
-
-    $trans = false;
-    if ($installer !== true) {
-        $trans = $l10n->getDynamicTranslation(
-            $string,
-            $language
-        );
-    }
-
-    if (!$trans) {
-        $trans = $string;
-
-        if (Galette::isDebugEnabled() && $nt === true) {
-            $trans .= NOT_TRANSLATED;
-        }
-    }
-    return $trans;
+    return Translation::translate($string, $domain, $nt);
 }
 
 /**
@@ -83,50 +48,13 @@ function _T(string $string, string $domain = 'galette', bool $nt = true): string
  */
 function _Tn(string $singular, string $plural, int $count, string $domain = 'galette', bool $nt = true): string
 {
-    /**
-     * @var string $language
-     * @var bool $installer
-     * @var \Galette\Core\Translator $translator
-     * @var \Galette\Core\L10n $l10n
-     */
-    global $language, $installer, $translator, $l10n;
-
-    if (empty($singular) || empty($plural)) {
-        Analog::log(
-            'Cannot translate empty strings..',
-            Analog::INFO
-        );
-        return $count > 1 ? $plural : $singular;
-    }
-
-    if (
-        $translator->translationExists($singular, $domain)
-        && $translator->translationExists($plural, $domain)
-    ) {
-        return $translator->translatePlural(
-            singular: $singular,
-            plural: $plural,
-            number: $count,
-            textDomain: $domain
-        );
-    }
-
-    $trans = '';
-    if ($installer !== true) {
-        $trans = $l10n->getDynamicTranslation(
-            ($count > 1 ? $plural : $singular),
-            $language
-        );
-    }
-
-    if (empty($trans)) {
-        $trans = ($count > 1 ? $plural : $singular);
-
-        if (Galette::isDebugEnabled() && $nt === true) {
-            $trans .= NOT_TRANSLATED;
-        }
-    }
-    return $trans;
+    return Translation::translatePlural(
+        singular: $singular,
+        plural: $plural,
+        count: $count,
+        domain: $domain,
+        nt: $nt
+    );
 }
 
 /**
@@ -139,36 +67,12 @@ function _Tn(string $singular, string $plural, int $count, string $domain = 'gal
  */
 function _Tx(string $context, string $string, string $domain = 'galette', bool $nt = true): string
 {
-    /**
-     * @var string $language
-     * @var bool $installer
-     * @var \Galette\Core\Translator $translator
-     * @var \Galette\Core\L10n $l10n
-     */
-    global $language, $installer, $l10n, $translator;
-
-    $cstring = contextualizedString($string, $context);
-
-    if ($translator->translationExists($cstring, $domain)) {
-        return $translator->translate($cstring, $domain);
-    }
-
-    $trans = false;
-    if ($installer !== true) {
-        $trans = $l10n->getDynamicTranslation(
-            $cstring,
-            $language
-        );
-    }
-
-    if (!$trans) {
-        $trans = $string;
-
-        if (Galette::isDebugEnabled() && $nt === true) {
-            $trans .= NOT_TRANSLATED;
-        }
-    }
-    return $trans;
+    return Translation::translateInContext(
+        context: $context,
+        string: $string,
+        domain: $domain,
+        nt: $nt
+    );
 }
 
 /**
@@ -183,35 +87,14 @@ function _Tx(string $context, string $string, string $domain = 'galette', bool $
  */
 function _Tnx(string $context, string $singular, string $plural, int $count, string $domain = 'galette', bool $nt = true): string
 {
-    $csingular = contextualizedString($singular, $context);
-    $cplural = contextualizedString($plural, $context);
-    //_Tn() already looks for a dynamic translation
-    $ret = _Tn(
-        singular: $csingular,
-        plural: $cplural,
+    return Translation::translatePluralInContext(
+        context: $context,
+        singular: $singular,
+        plural: $plural,
         count: $count,
         domain: $domain,
-        nt: false
+        nt: $nt
     );
-
-    $translated = true;
-    if ($ret == $csingular) {
-        // No translation
-        $ret = $singular;
-        $translated = false;
-    }
-
-    if ($ret == $cplural) {
-        // No translation
-        $ret = $plural;
-        $translated = false;
-    }
-
-    if (!$translated && Galette::isDebugEnabled() && $nt === true) {
-        $ret .= NOT_TRANSLATED;
-    }
-
-    return $ret;
 }
 
 /**
@@ -222,7 +105,7 @@ function _Tnx(string $context, string $singular, string $plural, int $count, str
  */
 function contextualizedString(string $string, string $context): string
 {
-    return "{$context}\004{$string}";
+    return Translation::contextualize($string, $context);
 }
 
 /**
