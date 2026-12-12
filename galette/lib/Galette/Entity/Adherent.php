@@ -2129,7 +2129,14 @@ class Adherent implements AccessManagementInterface
     {
         $this->errors = [];
 
-        if (!$this->picture->upload(request_files: $files, key: 'photo', cropping: $cropping)) {
+        if (
+            !$this->picture->upload(
+                request_files: $files,
+                key: 'photo',
+                preferences: $this->preferences,
+                cropping: $cropping
+            )
+        ) {
             $this->errors = array_merge($this->errors, $this->picture->uploadErrors());
         }
         $this->dynamicsFiles($files);
@@ -2502,5 +2509,13 @@ class Adherent implements AccessManagementInterface
     private function getDynamicsLogin(): Login
     {
         return $this->current_login;
+    }
+
+    /**
+     * Get preferences uploaded files are checked against
+     */
+    private function getDynamicsPreferences(): Preferences
+    {
+        return $this->preferences;
     }
 }

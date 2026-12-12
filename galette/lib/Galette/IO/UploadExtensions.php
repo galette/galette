@@ -50,10 +50,6 @@ final class UploadExtensions
      */
     public static function get(?Preferences $preferences = null): array
     {
-        //most uploads are handled by classes no Preferences instance ever
-        //reaches, so the global one answers for them
-        $preferences ??= self::globalPreferences();
-
         $value = $preferences instanceof Preferences
             ? $preferences->{self::PREFERENCE}
             : PreferencesSchema::getDefaults()[self::PREFERENCE];
@@ -134,15 +130,5 @@ final class UploadExtensions
                 static fn(string $extension): bool => UnsafeFiles::hasUnsafeExtension('file.' . $extension)
             )
         );
-    }
-
-    /**
-     * The Preferences instance the application bootstrap has set up, if any
-     */
-    private static function globalPreferences(): ?Preferences
-    {
-        $preferences = $GLOBALS['preferences'] ?? null;
-
-        return $preferences instanceof Preferences ? $preferences : null;
     }
 }

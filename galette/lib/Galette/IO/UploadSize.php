@@ -47,26 +47,11 @@ enum UploadSize: string
      */
     public function get(?Preferences $preferences = null): int
     {
-        //most uploads are handled by classes no Preferences instance ever
-        //reaches - a picture is built from a member identifier alone - so the
-        //global one answers for them
-        $preferences ??= self::globalPreferences();
-
         if (!$preferences instanceof Preferences) {
-            //not even a global one: installer, CLI before bootstrap, unit test
+            //installer, CLI before bootstrap, or a default before the upload
             return (int)PreferencesSchema::getDefaults()[$this->value];
         }
 
         return (int)$preferences->{$this->value};
-    }
-
-    /**
-     * The Preferences instance the application bootstrap has set up, if any
-     */
-    private static function globalPreferences(): ?Preferences
-    {
-        $preferences = $GLOBALS['preferences'] ?? null;
-
-        return $preferences instanceof Preferences ? $preferences : null;
     }
 }

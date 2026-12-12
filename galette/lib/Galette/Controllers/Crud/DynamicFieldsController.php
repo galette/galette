@@ -258,8 +258,9 @@ class DynamicFieldsController extends CrudController
     ): Response {
         $object_class = DynamicFieldsSet::getClasses()[$form_name];
         if ($object_class === Preferences::class) {
-            //settings are a single object, nothing to load but its dynamic fields
-            $object = new Preferences($this->zdb, load: false);
+            //settings are a single object, nothing to load but its dynamic fields,
+            //that are restricted according to the current login
+            $object = $this->factory->make(Preferences::class, ['load' => false]);
             $loaded = true;
         } else {
             $object = $this->factory->make($object_class);

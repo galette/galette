@@ -7,7 +7,7 @@
 {% extends (mode == 'ajax') ? "ajax.html.twig" : "page.html.twig" %}
 
 {% block content %}
-    {% set upload_extensions = callstatic('\\Galette\\IO\\UploadExtensions', 'get') %}
+    {% set upload_extensions = callstatic('\\Galette\\IO\\UploadExtensions', 'get', preferences) %}
     <form action="{% if document.getID() is null %}{{ url_for('doAddDocument') }}{% else %}{{ url_for('editDocument', {'id': document.getID()}) }}{% endif %}" method="post" class="ui form" enctype="multipart/form-data">
     {% if mode != 'ajax' %}
         <div class="ui segment" id="general">
