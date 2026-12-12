@@ -33,12 +33,21 @@ use function Safe\preg_match;
 
 abstract class Pagination
 {
+    /**
+     * Records per page for a filter that has not been given preferences:
+     * one restored from an older session, or a child class that does not
+     * call the parent constructor. This is the installation value.
+     */
+    public const int FALLBACK_SHOW = 20;
+
     private int $current_page;
     private int|string $orderby;
     private SQLOrder $ordered;
     private int $show;
     private int $pages = 1;
     private ?int $counter = null;
+    /** Records per page preference; filters live in session and cannot keep services */
+    private ?int $default_show = null;
     protected ?Twig $view = null;
     protected ?RouteParser $routeparser = null;
     /** @var array<string> */
@@ -56,9 +65,12 @@ abstract class Pagination
 
     /**
      * Default constructor
+     *
+     * @param Preferences $preferences Preferences instance, default values are read from
      */
-    public function __construct()
+    public function __construct(Preferences $preferences)
     {
+        $this->default_show = $preferences->pref_numrows;
         $this->reinit();
     }
 
@@ -80,12 +92,27 @@ abstract class Pagination
      */
     public function reinit(): void
     {
-        global $preferences;
-
         $this->current_page = 1;
         $this->orderby = $this->getDefaultOrder();
         $this->ordered = $this->getDefaultDirection();
-        $this->show = $preferences->pref_numrows;
+        $this->show = $this->getDefaultShow();
+    }
+
+    /**
+     * Get default number of records per page
+     */
+    protected function getDefaultShow(): int
+    {
+        if ($this->default_show === null) {
+            Analog::log(
+                '[' . static::class . '|Pagination] No default number of records per page: '
+                . 'preferences must be given to the constructor. Using ' . self::FALLBACK_SHOW . '.',
+                Analog::WARNING
+            );
+            return self::FALLBACK_SHOW;
+        }
+
+        return $this->default_show;
     }
 
     /**

@@ -12,6 +12,7 @@ namespace Galette\Filters;
 
 use Analog\Analog;
 use Galette\Core\Pagination;
+use Galette\Core\Preferences;
 use Galette\Repository\Groups;
 use Galette\Repository\Members;
 use Slim\Views\Twig;
@@ -34,6 +35,12 @@ use Slim\Views\Twig;
 
 class MembersList extends Pagination
 {
+    /**
+     * Accounts filter for a filter that has not been given preferences,
+     * see Pagination::FALLBACK_SHOW. This is the installation value.
+     */
+    public const int FALLBACK_FILTER_ACCOUNT = Members::ALL_ACCOUNTS;
+
     //filters
     private ?string $filter_str = null;
     private ?int $field_filter = null;
@@ -41,6 +48,8 @@ class MembersList extends Pagination
     private ?int $filter_account = null;
     private ?int $email_filter = null;
     private ?int $group_filter = null;
+    /** Accounts filter preference; filters live in session and cannot keep services */
+    private ?int $default_filter_account = null;
 
     /** @var array<int> */
     private array $selected = [];
@@ -71,10 +80,13 @@ class MembersList extends Pagination
 
     /**
      * Default constructor
+     *
+     * @param Preferences $preferences Preferences instance, default values are read from
      */
-    public function __construct()
+    public function __construct(Preferences $preferences)
     {
-        $this->reinit();
+        $this->default_filter_account = $preferences->pref_filter_account;
+        parent::__construct($preferences);
     }
 
     /**
@@ -90,16 +102,31 @@ class MembersList extends Pagination
      */
     public function reinit(): void
     {
-        global $preferences;
-
         parent::reinit();
         $this->filter_str = null;
         $this->field_filter = null;
         $this->membership_filter = null;
-        $this->filter_account = $preferences->pref_filter_account;
+        $this->filter_account = $this->getDefaultFilterAccount();
         $this->email_filter = Members::FILTER_DC_EMAIL;
         $this->group_filter = null;
         $this->selected = [];
+    }
+
+    /**
+     * Get default accounts filter
+     */
+    protected function getDefaultFilterAccount(): int
+    {
+        if ($this->default_filter_account === null) {
+            Analog::log(
+                '[' . static::class . '|MembersList] No default accounts filter: '
+                . 'preferences must be given to the constructor. Using ' . self::FALLBACK_FILTER_ACCOUNT . '.',
+                Analog::WARNING
+            );
+            return self::FALLBACK_FILTER_ACCOUNT;
+        }
+
+        return $this->default_filter_account;
     }
 
     /**
