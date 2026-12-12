@@ -35,6 +35,7 @@ class SavedSearches
     public const string PK = SavedSearch::PK;
 
     private ?int $count = null;
+    private readonly SavedSearchesList $filters;
 
     /**
      * Default constructor
@@ -48,8 +49,9 @@ class SavedSearches
         private readonly Db $zdb,
         private readonly Login $login,
         private readonly Preferences $preferences,
-        private readonly ?SavedSearchesList $filters = new SavedSearchesList()
+        ?SavedSearchesList $filters = null
     ) {
+        $this->filters = $filters ?? new SavedSearchesList($this->preferences);
     }
 
     /**

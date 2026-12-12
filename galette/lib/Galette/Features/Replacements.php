@@ -454,12 +454,11 @@ trait Replacements
     /**
      * Get documents repository
      *
-     * No list filters: they read preferences, which are not loaded yet
-     * when texts are instantiated during installation.
+     * No list filters: only replaceable documents are read.
      */
     private function getDocumentsRepository(): Documents
     {
-        return new Documents($this->zdb, $this->login, filters: null);
+        return new Documents($this->zdb, $this->login);
     }
 
     /**

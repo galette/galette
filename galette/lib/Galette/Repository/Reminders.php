@@ -66,7 +66,7 @@ class Reminders
     private function loadLate(bool $nomail = false): void
     {
         $now = new DateTime();
-        $filters = new MembersList();
+        $filters = new MembersList($this->preferences);
         $filters->filter_account = Members::ACTIVE_ACCOUNT;
         $filters->membership_filter = Members::MEMBERSHIP_LATE;
         $filters->email_filter = ($nomail === false ? Members::FILTER_W_EMAIL : Members::FILTER_WO_EMAIL);
@@ -123,7 +123,7 @@ class Reminders
     private function loadImpendings(bool $nomail = false): void
     {
         $now = new DateTime();
-        $filters = new MembersList();
+        $filters = new MembersList($this->preferences);
         $filters->filter_account = Members::ACTIVE_ACCOUNT;
         $filters->membership_filter = Members::MEMBERSHIP_NEARLY;
         $filters->email_filter = ($nomail === false ? Members::FILTER_W_EMAIL : Members::FILTER_WO_EMAIL);

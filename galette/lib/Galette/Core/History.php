@@ -34,6 +34,7 @@ class History
     public const string PK = 'id_log';
 
     protected int $count;
+    protected HistoryList $filters;
 
     /** @var array<int, string> */
     protected array $users;
@@ -54,8 +55,9 @@ class History
         protected readonly Db $zdb,
         protected readonly Login $login,
         protected readonly Preferences $preferences,
-        protected ?HistoryList $filters = new HistoryList()
+        ?HistoryList $filters = null
     ) {
+        $this->filters = $filters ?? new HistoryList($this->preferences);
     }
 
     /**
@@ -139,7 +141,7 @@ class History
                 Adapter::QUERY_MODE_EXECUTE
             );
             $this->add('Logs flushed');
-            $this->filters = new HistoryList();
+            $this->filters = new HistoryList($this->preferences);
             return true;
         } catch (Throwable $e) {
             $this->add('Error flushing logs');
