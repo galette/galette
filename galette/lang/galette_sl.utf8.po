@@ -10,9 +10,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-12 00:24+0100\n"
-"PO-Revision-Date: 2026-12-11 23:10+0000\n"
-"Last-Translator: Johan Cwiklinski "
-"<trasher@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-13 09:51+0000\n"
+"Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
 "galette/sl/>\n"
 "Language: sl\n"
@@ -208,7 +208,7 @@ msgid "Member"
 msgstr "Član"
 
 msgid "Up to date member"
-msgstr "Član z urejenim statusom"
+msgstr "Član z plačano članarino"
 
 msgid "Group manager"
 msgstr "Vodja skupine"
@@ -1110,7 +1110,7 @@ msgid "Remove status '%1$s'"
 msgstr "Odstrani stanje '%1$s'"
 
 msgid "Titles"
-msgstr "Naslovi"
+msgstr "Naslovitve"
 
 msgid "Edit title"
 msgstr "Uredi naslov"
@@ -2622,7 +2622,7 @@ msgid "Contribution id"
 msgstr "Id prispevka"
 
 msgid "Contributor:"
-msgstr "Sodelavec:"
+msgstr "Član:"
 
 msgid "Contribution type:"
 msgstr "Vrsta prispevka:"
@@ -2935,7 +2935,7 @@ msgid "Description:"
 msgstr "Opis:"
 
 msgid "Originator:"
-msgstr "Izvornik:"
+msgstr "Plačnik:"
 
 msgid "- Transaction description must be 150 characters long maximum."
 msgstr "- Opis transakcije mora biti dolg največ 150 znakov."
@@ -2988,7 +2988,7 @@ msgid "Everyone"
 msgstr "Vsi"
 
 msgid "Up to date members"
-msgstr "Posodobljeni člani"
+msgstr "Člani s plačano članarino"
 
 msgid "Admin and staff only"
 msgstr "Samo za administracijo in osebje"
@@ -3521,7 +3521,7 @@ msgstr "Ustvarjeno z Galette"
 
 #. TRANS: ICU date pattern, keep Latin letters: MMMM month name, MM month number, mm minutes, EEEE day name, d day, y year; quote literal text ('de'). See https://unicode-org.github.io/icu/userguide/format_parse/datetime/
 msgid "MMMM, EEEE d y"
-msgstr "EEEE, d. MMMM y"
+msgstr "EEEE, d. MM. y"
 
 msgid "Signature"
 msgstr "Podpis"
@@ -6631,7 +6631,7 @@ msgid ""
 msgstr "Za izvedbo tega dejanja izberite vsaj en prispevek s seznama."
 
 msgid "Begin"
-msgstr "Začni"
+msgstr "Začetni"
 
 msgid "End"
 msgstr "Konec"
@@ -6646,10 +6646,10 @@ msgid "Record"
 msgstr "Zapis"
 
 msgid "since"
-msgstr "odkar"
+msgstr "od"
 
 msgid "until"
-msgstr "dokler"
+msgstr "do"
 
 msgid "Apply filters"
 msgstr "Uporabi filtre"
@@ -7819,6 +7819,8 @@ msgid ""
 "The post contribution script is deprecated and will be removed in Galette "
 "1.5: use webhooks instead."
 msgstr ""
+"Skript za prispevke je zastarel in bo v različici Galette 1.5 odstranjen; "
+"namesto njega uporabite spletne kljuke."
 
 msgid "RSS feed URL"
 msgstr "URL vira RSS"
@@ -8478,7 +8480,7 @@ msgid "Click on a contribution row to attach it to the current transaction"
 msgstr "Kliknite na vrstico s prispevkom, da jo priložite trenutni transakciji"
 
 msgid "Originator"
-msgstr "Izvornik"
+msgstr "Plačnik"
 
 msgid "Show transactions since"
 msgstr "Prikaži transakcije od"
