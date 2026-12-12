@@ -48,12 +48,13 @@ require_once GALETTE_BASE_PATH . 'includes/main.inc.php';
 //exercises them, and cannot turn debug mode on to declare the flag for real
 \Galette\Core\TwoFactorAuth::forceRequiredAvailable(available: true);
 //Globals... :(
-global $preferences, $emitter, $zdb;
-//phpcs:disable SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- globals \o/
+global $preferences, $zdb;
+/** @var \Galette\Core\SlimApp $gapp - declared in main.inc.php */
 /** @var \DI\Container $container */
+$container = $gapp->getContainer();
+//phpcs:disable SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- globals \o/
 $zdb = $container->get(\Galette\Core\Db::class);
 $preferences = $container->get(\Galette\Core\Preferences::class);
-$emitter = $container->get(\League\Event\EventDispatcher::class);
 //phpcs:enable
 $container->get(\Galette\Core\I18n::class)->changeLanguage('en_US');
 
