@@ -33,12 +33,13 @@ abstract class GalettePlugin implements Plugins\InstallableInterface
     /**
      * Get plugins public menus
      *
+     * @param Preferences    $preferences Preferences instance
+     * @param Authentication $login       Current login
+     *
      * @return array<int, string|array<string,mixed>>
      */
-    public function getPublicMenuItems(): array
+    public function getPublicMenuItems(Preferences $preferences, Authentication $login): array
     {
-        global $preferences, $login;
-
         //a plugin declaring its pages gives each entry a visibility of its
         //own; the others all follow the default one
         $declares = $this instanceof Plugins\PublicPagesProviderInterface;

@@ -98,8 +98,6 @@ class PublicMenuTest extends GaletteTestCase
      */
     public function testDeclaredPluginPublicMenus(): void
     {
-        //the global preferences and login getPublicMenuItems() reads are the
-        //ones setUp() made
         $page = 'pref_plugin1_publicpages_visibility_page';
 
         $plugin = new class extends GalettePlugin implements MenuProviderInterface, PublicPagesProviderInterface {
@@ -153,7 +151,7 @@ class PublicMenuTest extends GaletteTestCase
             }
         };
 
-        $labels = fn(): array => array_column($plugin->getPublicMenuItems(), 'label');
+        $labels = fn(): array => array_column($plugin->getPublicMenuItems($this->preferences, $this->login), 'label');
 
         $this->preferences->pref_bool_publicpages = true;
         $this->preferences->pref_publicpages_visibility_generic = \Galette\Enums\PublicPageVisibility::Hidden->value;

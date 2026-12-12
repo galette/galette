@@ -118,7 +118,7 @@ class PublicMenu
         }
 
         foreach ($this->plugins->getProviders(Plugins\MenuProviderInterface::class) as $plugin) {
-            array_push($items, ...MenuEntry::listFromArray($plugin->getPublicMenuItems()));
+            array_push($items, ...MenuEntry::listFromArray($plugin->getPublicMenuItems($this->preferences, $this->login)));
         }
 
         if ($items === []) {

@@ -205,7 +205,7 @@ class GaletteController extends AbstractController
         //re-post -- what actually applies: rendering a stored 3 with only two
         //options selects none, the browser keeps the first, and the next save
         //would silently write "optional" over a policy in force.
-        $pref['pref_2fa_mode'] = TwoFactorAuth::clampMode((int)$pref['pref_2fa_mode']);
+        $pref['pref_2fa_mode'] = TwoFactorAuth::clampMode((int)$pref['pref_2fa_mode'], $this->preferences);
 
         //List available themes
         $themes = [];
@@ -238,7 +238,7 @@ class GaletteController extends AbstractController
                 //asked here rather than in the template: is_feature_enabled()
                 //goes straight to the flag manager, which knows nothing of the
                 //override the test suite needs
-                'tfa_required_available' => TwoFactorAuth::isRequiredAvailable(),
+                'tfa_required_available' => TwoFactorAuth::isRequiredAvailable($this->preferences),
                 'staff_members'         => $m->getStaffMembersList(as_members: true),
                 'time'                  => time(),
                 'pref'                  => $pref,

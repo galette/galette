@@ -287,12 +287,6 @@ class Login extends Authentication
      */
     private function isTwoFactorSuspended(): bool
     {
-        global $preferences;
-
-        if ($preferences instanceof Preferences) {
-            return TwoFactorAuth::suspendedUntil($preferences) !== null;
-        }
-
         try {
             $select = $this->zdb->select(Preferences::TABLE);
             $select->columns(['val_pref'])->where(['nom_pref' => 'pref_2fa_suspended_until'])->limit(1);
