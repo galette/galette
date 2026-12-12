@@ -115,7 +115,7 @@ controller; inject it wherever objects are built.
 | `Galette\IO\ContributionsCsv` | `ObjectFactory` added after `Db` and `Login` |
 | `Galette\Repository\Members` | `Db`, `Login`, `Preferences`, `History`, `EventDispatcher`, `AccessControl`, `ObjectFactory` and the members fields come before `$filters` |
 | `Galette\Repository\Reminders` | `Db`, `Preferences` and `ObjectFactory` come before `$selected` |
-| `Galette\IO\MembersCsv` | `ObjectFactory` added after `Status` |
+| `Galette\IO\MembersCsv` | `ObjectFactory` and `AccessControl` added after `Status` |
 | `Galette\Entity\Adherent` | `Login`, `Preferences`, `History`, `EventDispatcher`, `AccessControl`, `ObjectFactory`, `I18n`, `FieldsConfig`, `RouteParser` and the members fields added after `Db`, before `$args` |
 | `Galette\Entity\Group` | `ObjectFactory` added before `$args` |
 | `Galette\Events\ContribListener` | `ObjectFactory` added after `Db` |
@@ -128,16 +128,24 @@ controller; inject it wherever objects are built.
 | `Galette\IO\PdfGroups` | `I18n` and `Logo` added after `Preferences` |
 | `Galette\IO\PdfMembersCards` | `I18n`, `Logo` and `Db` added after `Preferences` |
 | `Galette\IO\PdfMembersLabels` | `I18n` and `Logo` added after `Preferences` |
-| `Galette\Core\Preferences\Identity` | no more parameter |
-| `Galette\Core\GaletteMail` | `I18n`, `RouteParser` and `Db` added after `Preferences` |
-| `Galette\Core\Mailing` | `I18n`, `RouteParser` and `Db` added after `Preferences`, before `$members` |
+| `Galette\Core\GaletteMail` | `I18n`, `RouteParser`, `Db` and `ObjectFactory` added after `Preferences` |
+| `Galette\Core\Mailing` | `I18n`, `RouteParser`, `Db` and `ObjectFactory` added after `Preferences`, before `$members` |
+| `Galette\Core\MailingQueue` | `History`, `RouteParser` and `ObjectFactory` added after `Preferences`; `setReminderContext()` is removed |
+| `Galette\Core\SysInfos` | takes `ObjectFactory` |
 | `Galette\Events\MemberListener` | `ObjectFactory` added after `Db` |
+| `Galette\Maps\Coordinates` | `AccessControl` added after `Login` |
+| `Galette\Entity\Reminder` | `Db`, `Preferences` and `ObjectFactory` come before `$args` |
+| `Galette\Entity\Texts` | `Db` comes before `Preferences`, `Login` and `I18n` after, before the now last `$routeparser` |
 
 `Galette\Repository\Groups::exists()` checks a group exists without building it.
 
 A member is checked against the login it was built with, the current one unless
 another is given as `current_login`; replacing the `$login` global no longer changes it.
-`Social::$member` is loaded on first access.
+
+The `$container`, `$hist`, `$emitter` and `$routeparser` globals are no longer
+set: get the object factory, `History`, `EventDispatcher` or `RouteParser` from
+the constructor, or from the container a controller is given.
+`Social::$member` is removed: build the member from `Social::$id_adh`.
 
 Some methods lose the services they were given, now injected:
 
@@ -145,6 +153,10 @@ Some methods lose the services they were given, now injected:
 |--------|--------|
 | `Members::getDropdownMembers($zdb, $login, $current)` | `getDropdownMembers($current)` |
 | `Reminders::getList($zdb, $nomail)` | `getList($nomail)` |
+| `MailingQueue::getSendingSelect()`, `getSendingMailingIds($ids)` | static, `Db` added first |
+| `Groups::getSimpleList($as_groups)` | `getSimpleList($zdb)`, names only; `getAll()` gets every group |
+| `Groups::loadGroups($id, $managed, $as_group)`, `loadManagedGroups($id, $as_group)` | not static, return groups; `Groups::getMemberGroupIds($zdb, $id, $managed)` returns identifiers |
+| `Reminder::send($texts, $hist, $zdb)` | `send($texts, $hist)`; `Reminder` no longer uses the `Replacements` trait, whose setters it ignored |
 | `MailingHistory::loadFrom($zdb, $id, $mailing, $new)` | `Members` added after `$mailing`, to load recipients |
 | `Mailing::loadFromHistory($rs, $new)` | `Members` added after `$rs` |
 | `MailingHistory::canAccess($zdb, $id, $login)` | `AccessControl` added after `$zdb` |
@@ -323,6 +335,10 @@ if (!$this->accessControl->can('member:export')) {
 
 Without a subject, `can()` grants a group manager who has the permission
 on at least one group; pass the object to check it against its groups.
+
+A class using the `Galette\Features\AccessControlled` trait implements
+`getAccessControl()`, returning the `AccessControl` service it receives from
+its constructor; the trait no longer reads it from the container.
 
 See [Permissions](@ref plugins_permissions).
 

@@ -85,6 +85,7 @@ class Mailing extends GaletteMail
      * @param I18n                                  $i18n        I18n instance
      * @param RouteParser                           $routeparser Route parser
      * @param Db                                    $zdb         Database instance
+     * @param ObjectFactory                         $factory     Objects factory
      * @param array<int, Adherent|MailingRecipient> $members     Members or recipients
      * @param ?int                                  $id          Identifier, defaults to null
      */
@@ -93,10 +94,17 @@ class Mailing extends GaletteMail
         I18n $i18n,
         RouteParser $routeparser,
         Db $zdb,
+        ObjectFactory $factory,
         array $members = [],
         ?int $id = null
     ) {
-        parent::__construct(preferences: $preferences, i18n: $i18n, routeparser: $routeparser, zdb: $zdb);
+        parent::__construct(
+            preferences: $preferences,
+            i18n: $i18n,
+            routeparser: $routeparser,
+            zdb: $zdb,
+            factory: $factory
+        );
         //attachments are stored by File instances, but the errors they return
         //are worded here: both need to know the limits
         $this->init(

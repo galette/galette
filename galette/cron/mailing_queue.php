@@ -7,10 +7,10 @@
  */
 
 use Galette\Core\Galette;
-use Galette\Core\History;
 use Galette\Core\SlimApp;
 use Galette\Core\Login;
 use Galette\Core\MailingQueue;
+use Galette\Core\ObjectFactory;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 
@@ -60,16 +60,8 @@ if ($cron && empty($container->get(Preferences::class)->getConfigValue('pref_gal
 }
 
 $preferences = $container->get(Preferences::class);
-$queue = new MailingQueue(
-    $container->get(\Galette\Core\Db::class),
-    $preferences
-);
-//this is the generic drainer: it may encounter reminder rows too, so give it
-//the context needed to send them
-$queue->setReminderContext(
-    $container->get(History::class),
-    $container->get(Login::class)
-);
+//this is the generic drainer: it may encounter reminder rows too
+$queue = $container->get(ObjectFactory::class)->make(MailingQueue::class, ['preferences' => $preferences]);
 $result = $queue->drain();
 
 //stay silent on success so cron does not notify the administrator on every run;

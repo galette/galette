@@ -871,7 +871,7 @@ class GaletteController extends AbstractController
         } elseif ($this->preferences->pref_mail_method <= GaletteMail::METHOD_DISABLED) {
             $error_detected[] = _T("Emailing has been disabled in the preferences.");
         } else {
-            $queue = new MailingQueue($this->zdb, $this->preferences);
+            $queue = $this->factory->make(MailingQueue::class);
             if ($queue->mustQueue()) {
                 //sending has to be spread over time: queue the reminders and
                 //follow progress on the dedicated page
@@ -886,15 +886,9 @@ class GaletteController extends AbstractController
             }
 
             //no quota set: send right away, as a mass mailing would
-            $texts = new Texts($this->preferences, $this->routeparser);
+            $texts = $this->factory->make(Texts::class, ['preferences' => $this->preferences]);
             foreach ($list_reminders as $reminder) {
-                $reminder
-                    ->setDb($this->zdb)
-                    ->setLogin($this->login)
-                    ->setPreferences($this->preferences)
-                    ->setRouteParser($this->routeparser)
-                ;
-                $sent = $reminder->send($texts, $this->history, $this->zdb);
+                $sent = $reminder->send($texts, $this->history);
 
                 if ($sent === true) {
                     $success_detected[] = $reminder->getMessage();

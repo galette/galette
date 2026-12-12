@@ -70,40 +70,22 @@ class MailingQueue
      */
     public const int RETENTION_DAYS = 7;
 
-    /** Collaborators required to send reminder rows (set via setReminderContext) */
-    private ?History $history = null;
-    private ?Login $login = null;
-    private ?RouteParser $routeparser = null;
-
     /**
      * Default constructor
      *
-     * @param Db          $zdb         Database instance
-     * @param Preferences $preferences Preferences instance
+     * @param Db            $zdb         Database instance
+     * @param Preferences   $preferences Preferences instance
+     * @param History       $history     History, where sent reminders are logged
+     * @param RouteParser   $routeparser Route parser, for links in reminders
+     * @param ObjectFactory $factory     Objects factory
      */
     public function __construct(
         private readonly Db $zdb,
-        private readonly Preferences $preferences
+        private readonly Preferences $preferences,
+        private readonly History $history,
+        private readonly RouteParser $routeparser,
+        private readonly ObjectFactory $factory
     ) {
-    }
-
-    /**
-     * Provide the collaborators needed to send reminder rows.
-     * Required only when the queue holds reminders (KIND_REMINDER).
-     *
-     * @param History      $history     History instance
-     * @param Login        $login       Login instance
-     * @param ?RouteParser $routeparser Route parser (optional, for Texts links)
-     */
-    public function setReminderContext(
-        History $history,
-        Login $login,
-        ?RouteParser $routeparser = null
-    ): self {
-        $this->history = $history;
-        $this->login = $login;
-        $this->routeparser = $routeparser;
-        return $this;
     }
 
     /**
@@ -564,10 +546,12 @@ class MailingQueue
      *
      * The mailing id is never null on those rows, but saying so is what keeps
      * a NOT IN built on this from discarding everything.
+     *
+     * @param Db $zdb Database instance
      */
-    public function getSendingSelect(): Select
+    public static function getSendingSelect(Db $zdb): Select
     {
-        $select = $this->zdb->select(self::TABLE);
+        $select = $zdb->select(self::TABLE);
         $select->columns(['mailing_id']);
         $select->where->equalTo('kind', self::KIND_MAILING);
         $select->where->in('status', self::PENDING_STATUSES);
@@ -579,23 +563,24 @@ class MailingQueue
     /**
      * Which of these mailings still have recipients waiting to be sent?
      *
+     * @param Db              $zdb         Database instance
      * @param array<int, int> $mailing_ids Mailing history ids to look at
      *
      * @return array<int, int> Ids of the mailings still being sent
      */
-    public function getSendingMailingIds(array $mailing_ids): array
+    public static function getSendingMailingIds(Db $zdb, array $mailing_ids): array
     {
         if (count($mailing_ids) === 0) {
             return [];
         }
 
         try {
-            $select = $this->getSendingSelect();
+            $select = self::getSendingSelect($zdb);
             $select->where->in('mailing_id', $mailing_ids);
             $select->group('mailing_id');
 
             $ids = [];
-            foreach ($this->zdb->execute($select) as $row) {
+            foreach ($zdb->execute($select) as $row) {
                 $ids[] = (int)$row->mailing_id;
             }
             return $ids;
@@ -685,7 +670,7 @@ class MailingQueue
                 continue;
             }
 
-            $member = $this->getFactory()->make(Adherent::class, ['args' => (int)$row->recipient_id, 'deps' => false]);
+            $member = $this->factory->make(Adherent::class, ['args' => (int)$row->recipient_id, 'deps' => false]);
             if ($member->id === null) {
                 $this->markRow($qid, self::STATUS_FAILED, 'Recipient does not exist anymore');
                 $failed++;
@@ -771,20 +756,8 @@ class MailingQueue
         $sent = 0;
         $failed = 0;
 
-        if ($this->history === null || $this->login === null) {
-            foreach ($rows as $row) {
-                $this->markRow((int)$row->mailing_queue_id, self::STATUS_FAILED, 'Reminder context not configured');
-                $failed++;
-            }
-            Analog::log(
-                'Cannot send queued reminders: reminder context not set (see MailingQueue::setReminderContext)',
-                Analog::ERROR
-            );
-            return ['sent' => $sent, 'failed' => $failed];
-        }
-
         //a single Texts instance is reused across recipients (setMember per row)
-        $texts = new Texts($this->preferences, $this->routeparser);
+        $texts = $this->factory->make(Texts::class, ['preferences' => $this->preferences, 'routeparser' => $this->routeparser]);
 
         foreach ($rows as $row) {
             $qid = (int)$row->mailing_queue_id;
@@ -800,20 +773,14 @@ class MailingQueue
             }
 
             try {
-                $member = $this->getFactory()->make(Adherent::class, ['args' => (int)$row->recipient_id]);
-                $reminder = new Reminder();
+                $member = $this->factory->make(Adherent::class, ['args' => (int)$row->recipient_id]);
+                $reminder = $this->factory->make(Reminder::class, ['preferences' => $this->preferences]);
                 $reminder->type = (int)$row->reminder_type;
                 $reminder->dest = $member;
-                $reminder->setDb($this->zdb)
-                    ->setLogin($this->login)
-                    ->setPreferences($this->preferences);
                 //the quota has been accounted for above, do not count these twice
                 $reminder->setQuotaManaged();
-                if ($this->routeparser !== null) {
-                    $reminder->setRouteparser($this->routeparser);
-                }
 
-                if ($reminder->send($texts, $this->history, $this->zdb)) {
+                if ($reminder->send($texts, $this->history)) {
                     $this->markRow($qid, self::STATUS_SENT, error: null);
                     $sent++;
                 } else {
@@ -887,7 +854,7 @@ class MailingQueue
                 return null;
             }
 
-            $mailing = $this->getFactory()->make(Mailing::class, ['id' => $mailing_id]);
+            $mailing = $this->factory->make(Mailing::class, ['id' => $mailing_id]);
             $mailing->subject = $row->mailing_subject;
             $mailing->message = $row->mailing_body;
             $mailing->html = ($row->mailing_body != strip_tags($row->mailing_body));
@@ -1279,18 +1246,5 @@ class MailingQueue
             'done'         => ($pending === 0),
             'rate_limited' => $rate_limited
         ];
-    }
-
-    /**
-     * Get objects factory
-     */
-    private function getFactory(): ObjectFactory
-    {
-        //transitional, until this class is built from the container
-        global $container;
-
-        /** @var ObjectFactory $factory */
-        $factory = $container->get(ObjectFactory::class);
-        return $factory;
     }
 }

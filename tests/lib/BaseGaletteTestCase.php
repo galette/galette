@@ -119,8 +119,6 @@ abstract class BaseGaletteTestCase extends TestCase
         }
 
         $this->container = $container;
-        global $container;
-        $container = $this->container;
 
         // Cleanup cache
         if (is_dir(GALETTE_CACHE_DIR)) {
@@ -159,7 +157,7 @@ abstract class BaseGaletteTestCase extends TestCase
 
         // Synchronize globals
         //phpcs:disable SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- globals \o/
-        global $zdb, $preferences, $login, $i18n, $emitter;
+        global $zdb, $preferences, $login, $i18n;
         $zdb = $this->zdb;
         if ($container->has(\Galette\Core\Preferences::class)) {
             $preferences = $container->get(\Galette\Core\Preferences::class);
@@ -168,7 +166,6 @@ abstract class BaseGaletteTestCase extends TestCase
             $login = $container->get(\Galette\Core\Login::class);
         }
         $i18n        = $container->get(\Galette\Core\I18n::class);
-        $emitter     = $container->get(\League\Event\EventDispatcher::class);
         //phpcs:enable
         gc_collect_cycles();
     }
@@ -230,8 +227,8 @@ abstract class BaseGaletteTestCase extends TestCase
             session_write_close();
         }
 
-        global $plugins, $app, $container, $zdb, $preferences, $login, $hist, $l10n, $emitter, $routeparser, $i18n, $translator;
-        $plugins = $app = $container = $zdb = $preferences = $login = $hist = $l10n = $emitter = $routeparser = $i18n = $translator = null;
+        global $plugins, $app, $zdb, $preferences, $login, $l10n, $i18n, $translator;
+        $plugins = $app = $zdb = $preferences = $login = $l10n = $i18n = $translator = null;
         unset(
             $this->zdb,
             $this->app,

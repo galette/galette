@@ -12,8 +12,10 @@ namespace Galette\Entity;
 
 use ArrayObject;
 use DateInterval;
+use DI\Attribute\Inject;
 use Safe\DateTime;
 use Exception;
+use Galette\Core\Db;
 use Galette\Core\I18n;
 use Galette\Core\Login;
 use Galette\Features\Replacements;
@@ -51,27 +53,31 @@ class Texts
     /**
      * Main constructor
      *
+     * Build it from the container; the installer, which has none, gives its
+     * services and no route parser: links needing one are left out.
+     *
+     * @param Db               $zdb         Database instance
      * @param Preferences      $preferences Galette's preferences
+     * @param Login            $login       Login instance
+     * @param I18n             $i18n        I18n instance
      * @param RouteParser|null $routeparser RouteParser instance
      */
-    public function __construct(Preferences $preferences, ?RouteParser $routeparser = null)
-    {
-        global $zdb, $login, $container;
+    public function __construct(
+        Db $zdb,
+        Preferences $preferences,
+        Login $login,
+        I18n $i18n,
+        #[Inject(RouteParser::class)]
+        ?RouteParser $routeparser = null
+    ) {
         $this->preferences = $preferences;
-        if ($routeparser === null && $container !== null) {
-            $routeparser = $container->get(RouteParser::class);
-        }
-        if ($login === null && $container !== null) {
-            $login = $container->get(Login::class);
-        }
-        $login ??= new Login($zdb, new I18n());
         if ($routeparser !== null) {
             $this->routeparser = $routeparser;
         }
         $this
             ->setDb($zdb)
             ->setLogin($login)
-            ->setI18n($container?->get(I18n::class) ?? new I18n());
+            ->setI18n($i18n);
 
         $this
             ->setLegacy()
@@ -225,10 +231,8 @@ class Texts
      */
     public function getTexts(string $ref, string $lang): ArrayObject
     {
-        global $i18n;
-
         //check if language is set and exists
-        $langs = $i18n->getList();
+        $langs = $this->i18n->getList();
         $is_lang_ok = false;
         foreach ($langs as $l) {
             if ($lang === $l->getID()) {
@@ -243,7 +247,7 @@ class Texts
                 . ' does not exists. Falling back to default Galette lang.',
                 Analog::ERROR
             );
-            $lang = $i18n->getID();
+            $lang = $this->i18n->getID();
         }
 
         try {
@@ -518,10 +522,8 @@ class Texts
      */
     public function getAllDefaults(): array
     {
-        global $i18n;
-
         $all = [];
-        foreach (array_keys($i18n->getArrayList()) as $lang) {
+        foreach (array_keys($this->i18n->getArrayList()) as $lang) {
             $all = array_merge($all, $this->getDefaultTexts($lang));
         }
 
@@ -537,11 +539,9 @@ class Texts
      */
     public function getDefaultTexts(string $lang = 'en_US'): array
     {
-        global $i18n;
+        $current_lang = $this->i18n->getID();
 
-        $current_lang = $i18n->getID();
-
-        $i18n->changeLanguage($lang);
+        $this->i18n->changeLanguage($lang);
 
         //do the magic!
         $texts = [];
@@ -552,7 +552,7 @@ class Texts
         }
 
         //reset to current lang
-        $i18n->changeLanguage($current_lang);
+        $this->i18n->changeLanguage($current_lang);
         return $texts;
     }
 

@@ -398,10 +398,7 @@ class RoleResolver implements PermissionResolverInterface
             if ($member_id === null) {
                 return $subject instanceof Contribution || $subject instanceof Transaction ? null : [];
             }
-            return array_values(array_map(
-                intval(...),
-                Groups::loadGroups(id: $member_id, as_group: false)
-            ));
+            return array_values(Groups::getMemberGroupIds($this->zdb, $member_id));
         }
 
         return array_values(array_map(

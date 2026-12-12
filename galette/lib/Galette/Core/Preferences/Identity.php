@@ -10,8 +10,11 @@ declare(strict_types=1);
 
 namespace Galette\Core\Preferences;
 
-use Galette\Core\ObjectFactory;
+use ArrayObject;
+use Galette\Core\Db;
 use Galette\Entity\Adherent;
+use Galette\Entity\Status;
+use Galette\Entity\Title;
 use Galette\Enums\ContactSource;
 
 use function Safe\preg_replace;
@@ -22,12 +25,23 @@ use function Safe\preg_replace;
  * A postal address and a phone number, each of which the administrator may
  * either type in the preferences or borrow from a staff member. That second
  * case is why reading them needs the database, which is the whole reason they
- * do not belong among plain preference accessors.
+ * do not belong among plain preference accessors. The staff member is read
+ * from the database rather than built: preferences are built without the
+ * services a member needs.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 final readonly class Identity
 {
+    /**
+     * Constructor
+     *
+     * @param Db $zdb Database instance
+     */
+    public function __construct(private Db $zdb)
+    {
+    }
+
     /**
      * Get the association postal address
      *
@@ -64,22 +78,22 @@ final readonly class Identity
             ];
         } else {
             //get selected staff member address
-            $adh = $this->getFactory()->make(Adherent::class, ['args' => (int)$prefs['pref_postal_staff_member']]);
+            $adh = $this->getStaffMember((int)$prefs['pref_postal_staff_member']);
+            $title = $adh?->titre_adh !== null ? new Title($this->zdb, (int)$adh->titre_adh) : false;
             $_complement = sprintf(
                 //TRANS: first parameter is name, second is status
                 _T('%1$s association\'s %2$s'),
                 $prefs['pref_nom'],
-                $adh->sstatus,
+                $adh !== null ? (new Status($this->zdb))->getLabel((int)$adh->id_statut) : '',
             ) . "\n";
-            $_address = $adh->address;
-            $_country = $adh->country != '' ? '- ' . $adh->country : '';
+            $_country = ($adh->pays_adh ?? '') != '' ? '- ' . $adh->pays_adh : '';
 
             $replacements = [
-                $adh->sfullname . "\n",
+                Adherent::getNameWithCase($adh->nom_adh ?? '', $adh->prenom_adh ?? '', $title) . "\n",
                 $_complement,
-                $_address,
-                $adh->zipcode,
-                $adh->town,
+                $adh->adresse_adh ?? '',
+                $adh->cp_adh ?? '',
+                $adh->ville_adh ?? '',
                 $_country
             ];
         }
@@ -105,21 +119,23 @@ final readonly class Identity
         }
 
         //get selected staff phone number
-        $adh = $this->getFactory()->make(Adherent::class, ['args' => (int)$prefs['pref_org_phone_staff_member']]);
+        $adh = $this->getStaffMember((int)$prefs['pref_org_phone_staff_member']);
 
-        return ($source === ContactSource::StaffMemberMobile ? $adh->gsm : $adh->phone) ?? '';
+        return ($source === ContactSource::StaffMemberMobile ? $adh?->gsm_adh : $adh?->tel_adh) ?? '';
     }
 
     /**
-     * Get objects factory
+     * Read the staff member the association borrows its contact from
+     *
+     * @param int $id Member identifier
+     *
+     * @return ?ArrayObject<string, mixed> Null when the member does not exist
      */
-    private function getFactory(): ObjectFactory
+    private function getStaffMember(int $id): ?ArrayObject
     {
-        //transitional, until this class is built from the container
-        global $container;
-
-        /** @var ObjectFactory $factory */
-        $factory = $container->get(ObjectFactory::class);
-        return $factory;
+        $select = $this->zdb->select(Adherent::TABLE);
+        $select->where([Adherent::PK => $id]);
+        $row = $this->zdb->execute($select)->current();
+        return $row instanceof ArrayObject ? $row : null;
     }
 }

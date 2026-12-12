@@ -6,16 +6,13 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-use Galette\Core\Db;
 use Galette\Core\Galette;
-use Galette\Core\History;
 use Galette\Core\SlimApp;
 use Galette\Core\Login;
 use Galette\Core\MailingQueue;
 use Galette\Core\ObjectFactory;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
-use Galette\Middleware\Authenticate;
 use Galette\Repository\Reminders;
 
 use function Safe\define;
@@ -64,16 +61,13 @@ if ($cron && empty($container->get(\Galette\Core\Preferences::class)->getConfigV
 }
 
 $preferences = $container->get(Preferences::class);
-$reminders = $container->get(ObjectFactory::class)->make(Reminders::class);
+$factory = $container->get(ObjectFactory::class);
+$reminders = $factory->make(Reminders::class);
 $list_reminders = $reminders->getList(nomail: false);
 
 //queue the due reminders, then drain the queue respecting the configured
 //throttling (delay, hourly/daily quota shared with mass mailings)
-$queue = new MailingQueue($container->get(Db::class), $preferences);
-$queue->setReminderContext(
-    $container->get(History::class),
-    $container->get(Login::class)
-);
+$queue = $factory->make(MailingQueue::class, ['preferences' => $preferences]);
 $queue->enqueueReminders($list_reminders);
 
 $result = $queue->drain(only_mailing_id: null, kind: MailingQueue::KIND_REMINDER);

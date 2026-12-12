@@ -350,7 +350,7 @@ class MailingsController extends CrudController
                 //when hourly/daily limits are set, sending must be spread over
                 //time: store the mailing and queue its recipients instead of
                 //sending synchronously
-                $queue = new MailingQueue($this->zdb, $this->preferences);
+                $queue = $this->factory->make(MailingQueue::class);
 
                 if ($queue->mustQueue()) {
                     //the stored mailing and its recipients are one thing: a
@@ -1040,7 +1040,7 @@ class MailingsController extends CrudController
             );
         }
 
-        $queue = new MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->factory->make(MailingQueue::class);
 
         // display page
         $this->view->render(
@@ -1112,7 +1112,7 @@ class MailingsController extends CrudController
             );
         }
 
-        $queue = new MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->factory->make(MailingQueue::class);
         $progress = $queue->processBatch($mailing_id, MailingQueue::KIND_MAILING);
 
         return $this->withJson($response, $progress);
@@ -1128,7 +1128,7 @@ class MailingsController extends CrudController
     )]
     public function remindersQueue(Request $request, Response $response): Response
     {
-        $queue = new MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->factory->make(MailingQueue::class);
 
         // display page
         $this->view->render(
@@ -1167,8 +1167,7 @@ class MailingsController extends CrudController
     )]
     public function remindersProcessQueue(Request $request, Response $response): Response
     {
-        $queue = new MailingQueue($this->zdb, $this->preferences);
-        $queue->setReminderContext($this->history, $this->login, $this->routeparser);
+        $queue = $this->factory->make(MailingQueue::class);
         $progress = $queue->processBatch(only_mailing_id: null, kind: MailingQueue::KIND_REMINDER);
 
         return $this->withJson($response, $progress);

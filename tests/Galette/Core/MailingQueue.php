@@ -83,7 +83,7 @@ class MailingQueue extends GaletteTestCase
         //both test members have a valid email address
         $this->assertCount(2, $mailing->recipients);
 
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
         $nb = $queue->enqueue($mailing_id, $mailing->recipients);
         $this->assertSame(2, $nb);
 
@@ -112,7 +112,7 @@ class MailingQueue extends GaletteTestCase
         $mailing = $this->buildStoredMailing();
         $mailing_id = (int)$mailing->id;
 
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
         $this->assertSame(2, $queue->enqueue($mailing_id, $mailing->recipients));
 
         //mark one queued recipient as already sent, now
@@ -154,7 +154,7 @@ class MailingQueue extends GaletteTestCase
      */
     public function testMustQueue(): void
     {
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
 
         $this->assertFalse($queue->mustQueue());
 
@@ -185,7 +185,7 @@ class MailingQueue extends GaletteTestCase
     {
         $this->logSuperAdmin();
 
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
 
         //nothing queued, nothing to do
         $result = $queue->drain();
@@ -235,7 +235,7 @@ class MailingQueue extends GaletteTestCase
     {
         $this->logSuperAdmin();
 
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
         $mailing = $this->buildStoredMailing();
         $mailing_id = (int)$mailing->id;
         $this->assertSame(2, $queue->enqueue($mailing_id, $mailing->recipients));
@@ -336,7 +336,7 @@ class MailingQueue extends GaletteTestCase
      */
     private function buildReminder(int $type, \Galette\Entity\Adherent $member): \Galette\Entity\Reminder
     {
-        $reminder = new \Galette\Entity\Reminder();
+        $reminder = $this->container->make(\Galette\Entity\Reminder::class);
         $reminder->type = $type;
         $reminder->dest = $member;
         return $reminder;
@@ -356,7 +356,7 @@ class MailingQueue extends GaletteTestCase
             $this->buildReminder(\Galette\Entity\Reminder::LATE, $adh2)
         ];
 
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
         $this->assertSame(2, $queue->enqueueReminders($reminders));
 
         $stats = $queue->getStats(mailing_id: null, kind: \Galette\Core\MailingQueue::KIND_REMINDER);
@@ -388,7 +388,7 @@ class MailingQueue extends GaletteTestCase
         $this->logSuperAdmin();
 
         $adh = $this->getMemberOne();
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
         $this->assertSame(
             1,
             $queue->enqueueReminders([
@@ -431,7 +431,6 @@ class MailingQueue extends GaletteTestCase
         $this->zdb->execute($update);
 
         //draining the leftover must not send it again: it is simply dropped
-        $queue->setReminderContext($this->history, $this->login);
         $progress = $queue->processBatch(only_mailing_id: null, kind: $kind);
         $this->expectLogEntry(\Analog\Analog::INFO, 'Dropped duplicate queued reminder');
 
@@ -452,7 +451,7 @@ class MailingQueue extends GaletteTestCase
         $this->logSuperAdmin();
 
         $adh = $this->getMemberOne();
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
         $this->assertSame(
             1,
             $queue->enqueueReminders([
@@ -510,7 +509,7 @@ class MailingQueue extends GaletteTestCase
         $this->logSuperAdmin();
 
         $adh = $this->getMemberOne();
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
         $reminder = $this->buildReminder(\Galette\Entity\Reminder::LATE, $adh);
         $this->assertSame(1, $queue->enqueueReminders([$reminder]));
         //still waiting: it must not be queued twice
@@ -545,7 +544,7 @@ class MailingQueue extends GaletteTestCase
     {
         $this->logSuperAdmin();
 
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
         $mailing = $this->buildStoredMailing();
         $mailing_id = (int)$mailing->id;
         $this->assertSame(2, $queue->enqueue($mailing_id, $mailing->recipients));
@@ -596,7 +595,7 @@ class MailingQueue extends GaletteTestCase
         $this->logSuperAdmin();
 
         $kind = \Galette\Core\MailingQueue::KIND_REMINDER;
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
 
         //a first run, entirely delivered a while ago
         $this->assertSame(
@@ -648,7 +647,7 @@ class MailingQueue extends GaletteTestCase
         $this->logSuperAdmin();
 
         $kind = \Galette\Core\MailingQueue::KIND_REMINDER;
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
         $this->assertSame(
             2,
             $queue->enqueueReminders([
@@ -707,7 +706,7 @@ class MailingQueue extends GaletteTestCase
     {
         $this->logSuperAdmin();
 
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
         $queue->enqueueReminders([
             $this->buildReminder(\Galette\Entity\Reminder::LATE, $this->getMemberOne()),
             $this->buildReminder(\Galette\Entity\Reminder::LATE, $this->getMemberTwo())
@@ -772,7 +771,7 @@ class MailingQueue extends GaletteTestCase
     public function testDirectSendingCountsAgainstQuota(): void
     {
         $this->preferences->pref_mail_method = GaletteMail::METHOD_PHPMAIL;
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
 
         //no quota configured: nothing is counted, nothing is stored
         $this->assertNull($queue->getRemainingQuota());
@@ -848,7 +847,7 @@ class MailingQueue extends GaletteTestCase
     public function testLedgerIsPurgedOnWrite(): void
     {
         $this->preferences->pref_mail_daily_limit = 10;
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
 
         $this->assertSame(1, $queue->recordDirect(['old@example.com' => 'Old']));
         $this->assertSame(1, $queue->recordDirect(['recent@example.com' => 'Recent']));
@@ -914,7 +913,7 @@ class MailingQueue extends GaletteTestCase
         $mail_method = $this->preferences->pref_mail_method;
         $this->preferences->pref_mail_method = GaletteMail::METHOD_PHPMAIL;
 
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
         $mailing = $this->buildStoredMailing();
         $mailing_id = (int)$mailing->id;
         $this->assertSame(2, $queue->enqueue($mailing_id, $mailing->recipients));
@@ -961,12 +960,11 @@ class MailingQueue extends GaletteTestCase
 
         $adh1 = $this->getMemberOne();
         $adh2 = $this->getMemberTwo();
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
         $queue->enqueueReminders([
             $this->buildReminder(\Galette\Entity\Reminder::LATE, $adh1),
             $this->buildReminder(\Galette\Entity\Reminder::LATE, $adh2)
         ]);
-        $queue->setReminderContext($this->history, $this->login, $this->routeparser);
 
         //one reminder per call
         $progress = $queue->processBatch(only_mailing_id: null, kind: \Galette\Core\MailingQueue::KIND_REMINDER);
@@ -986,26 +984,5 @@ class MailingQueue extends GaletteTestCase
         $this->assertSame(\Galette\Core\MailingQueue::STATUS_SENT, $rows[0]['status']);
         $this->assertSame(\Galette\Core\MailingQueue::STATUS_FAILED, $rows[1]['status']);
         $this->assertStringContainsString($adh2->getEmail(), (string)$rows[1]['error']);
-    }
-
-    /**
-     * Test queued reminders cannot be sent without their context
-     */
-    public function testQueuedRemindersWithoutContext(): void
-    {
-        $this->logSuperAdmin();
-        $this->recordMails();
-
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
-        $queue->enqueueReminders([$this->buildReminder(\Galette\Entity\Reminder::LATE, $this->getMemberOne())]);
-
-        $progress = $queue->processBatch(only_mailing_id: null, kind: \Galette\Core\MailingQueue::KIND_REMINDER);
-        $this->expectLogEntry(\Analog\Analog::ERROR, 'Cannot send queued reminders: reminder context not set');
-        $this->assertSame(1, $progress['batch_failed']);
-        $this->assertSame(
-            [['status' => \Galette\Core\MailingQueue::STATUS_FAILED, 'error' => 'Reminder context not configured']],
-            $this->getQueueRows()
-        );
-        $this->assertSame([], $this->getRecordedMails());
     }
 }
