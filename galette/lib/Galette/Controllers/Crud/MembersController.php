@@ -581,7 +581,7 @@ class MembersController extends CrudController
         string|int|null $value = null,
     ): Response {
         $filter_name = $this->getFilterName(static::getDefaultFilterName(), ['prefix' => 'public', 'suffix' => 'stafflist']);
-        $filters = new MembersList();
+        $filters = new MembersList($this->preferences);
         $this->session->$filter_name = $filters;
 
         return $this->publicList(
@@ -618,7 +618,7 @@ class MembersController extends CrudController
         string|int|null $value = null,
     ): Response {
         $filter_name = $this->getFilterName(static::getDefaultFilterName(), ['prefix' => 'public', 'suffix' => 'stafftrombi']);
-        $filters = new MembersList();
+        $filters = new MembersList($this->preferences);
         $this->session->$filter_name = $filters;
 
         return $this->publicList(
@@ -650,7 +650,7 @@ class MembersController extends CrudController
         string|int|null $value = null,
     ): Response {
         $varname = $args['filter_name'];
-        $filters = $this->session->$varname ?? new MembersList();
+        $filters = $this->session->$varname ?? new MembersList($this->preferences);
 
         switch ($option) {
             case 'page':
@@ -743,11 +743,11 @@ class MembersController extends CrudController
         $post = $request->getParsedBody();
 
         $varname = $this->getFilterName(static::getDefaultFilterName(), ['prefix' => 'public', 'suffix' => $type]);
-        $filters = $this->session->$varname ?? new MembersList();
+        $filters = $this->session->$varname ?? new MembersList($this->preferences);
 
         //reintialize filters
         if (isset($post['clear_filter'])) {
-            $filters->reinit();
+            $filters = new MembersList($this->preferences);
         } elseif (isset($post['nbshow'])) {
             //number of rows to show
             $filters->show = (int)$post['nbshow'];
@@ -776,7 +776,7 @@ class MembersController extends CrudController
         if (isset($this->session->{$this->getFilterName(static::getDefaultFilterName())})) {
             $filters = $this->session->{$this->getFilterName(static::getDefaultFilterName())};
         } else {
-            $filters = new MembersList();
+            $filters = new MembersList($this->preferences);
         }
 
         if ($option !== null) {
@@ -893,11 +893,11 @@ class MembersController extends CrudController
     public function filter(Request $request, Response $response): Response
     {
         $post = $request->getParsedBody();
-        $filters = $this->session->{$this->getFilterName(static::getDefaultFilterName())} ?? new MembersList();
+        $filters = $this->session->{$this->getFilterName(static::getDefaultFilterName())} ?? new MembersList($this->preferences);
 
         //reinitialize filters
         if (isset($post['clear_filter'])) {
-            $filters = new MembersList();
+            $filters = new MembersList($this->preferences);
         } elseif (isset($post['clear_adv_filter'])) {
             $this->session->{$this->getFilterName(static::getDefaultFilterName())} = null;
             unset($this->session->{$this->getFilterName(static::getDefaultFilterName())});
@@ -943,11 +943,8 @@ class MembersController extends CrudController
             }
 
             if (isset($post['advanced_filtering'])) {
-                if (!$filters instanceof AdvancedMembersList) {
-                    $filters = new AdvancedMembersList($filters);
-                }
                 //Advanced filters
-                $filters->reinit();
+                $filters = new AdvancedMembersList($this->preferences);
                 unset($post['advanced_filtering']);
                 $freed = false;
                 foreach ($post as $k => $v) {
@@ -1042,10 +1039,10 @@ class MembersController extends CrudController
         if (isset($this->session->{$this->getFilterName(static::getDefaultFilterName())})) {
             $filters = $this->session->{$this->getFilterName(static::getDefaultFilterName())};
             if (!$filters instanceof AdvancedMembersList) {
-                $filters = new AdvancedMembersList($filters);
+                $filters = new AdvancedMembersList($this->preferences, $filters);
             }
         } else {
-            $filters = new AdvancedMembersList();
+            $filters = new AdvancedMembersList($this->preferences);
         }
 
         $groups = $this->factory->make(Groups::class);
@@ -1128,7 +1125,7 @@ class MembersController extends CrudController
             if (isset($this->session->{$this->getFilterName(static::getDefaultFilterName())})) {
                 $filters = $this->session->{$this->getFilterName(static::getDefaultFilterName())};
             } else {
-                $filters = new MembersList();
+                $filters = new MembersList($this->preferences);
             }
 
             $filters->selected = $post['entries_sel'];
@@ -1358,7 +1355,7 @@ class MembersController extends CrudController
     )]
     public function massChange(Request $request, Response $response): Response
     {
-        $filters = $this->session->{$this->getFilterName(static::getDefaultFilterName(), ['suffix' => 'masschange'])} ?? new MembersList();
+        $filters = $this->session->{$this->getFilterName(static::getDefaultFilterName(), ['suffix' => 'masschange'])} ?? new MembersList($this->preferences);
 
         $data = [
             'id'            => $filters->selected,
@@ -2101,7 +2098,7 @@ class MembersController extends CrudController
         if (isset($this->session->{$this->getFilterName(static::getDefaultFilterName(), ['suffix' => 'delete'])})) {
             $filters = $this->session->{$this->getFilterName(static::getDefaultFilterName(), ['suffix' => 'delete'])};
         } else {
-            $filters = new MembersList();
+            $filters = new MembersList($this->preferences);
         }
         $members = $this->factory->make(Members::class, ['filters' => $filters]);
 
@@ -2202,7 +2199,7 @@ class MembersController extends CrudController
         if (isset($this->session->{$this->getFilterName(static::getDefaultFilterName())})) {
             $filters = clone $this->session->{$this->getFilterName(static::getDefaultFilterName())};
         } else {
-            $filters = new MembersList();
+            $filters = new MembersList($this->preferences);
         }
         //we must navigate between all members
         $filters->show = 0;
