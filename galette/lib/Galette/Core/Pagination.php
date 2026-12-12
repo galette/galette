@@ -75,6 +75,39 @@ abstract class Pagination
     }
 
     /**
+     * Restore from session
+     *
+     * Properties the class no longer has are dropped: left to PHP, they would
+     * be created as dynamic ones, which is deprecated and ends as an error
+     * while the session starts.
+     *
+     * @param array<string, mixed> $data Serialized properties
+     */
+    public function __unserialize(array $data): void
+    {
+        foreach ($data as $key => $value) {
+            $parts = explode("\0", $key);
+            $name = end($parts);
+            //private properties are prefixed with their class, protected ones with a star
+            $class = count($parts) === 3 && $parts[1] !== '*' ? $parts[1] : static::class;
+            if (!is_a($this, $class) || !property_exists($class, $name)) {
+                Analog::log(
+                    '[' . static::class . '|Pagination] Unknown property `' . $name . '` dropped from stored filter',
+                    Analog::INFO
+                );
+                continue;
+            }
+            \Closure::bind(
+                function () use ($name, $value): void {
+                    $this->$name = $value;
+                },
+                $this,
+                $class
+            )();
+        }
+    }
+
+    /**
      * Returns the field we want to default set order to
      */
     abstract protected function getDefaultOrder(): int|string;

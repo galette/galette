@@ -1610,17 +1610,17 @@ class Members
         ];
 
         foreach ($dates as $field => $property) {
-            $bprop = "r{$property}_begin";
-            if ($this->filters->$bprop) {
-                $d = new DateTime($this->filters->$bprop);
+            $begin = $this->filters->getResolvedDate($property . '_begin', $this->preferences);
+            if ($begin) {
+                $d = new DateTime($begin);
                 $select->where->greaterThanOrEqualTo(
                     $field,
                     $d->format('Y-m-d')
                 );
             }
-            $eprop = "r{$property}_end";
-            if ($this->filters->$eprop) {
-                $d = new DateTime($this->filters->$eprop);
+            $end = $this->filters->getResolvedDate($property . '_end', $this->preferences);
+            if ($end) {
+                $d = new DateTime($end);
                 $select->where->lessThanOrEqualTo(
                     $field,
                     $d->format('Y-m-d')
@@ -1698,7 +1698,7 @@ class Members
                 }
 
                 if (RelativeDate::isRelative($cd)) {
-                    $cd = $this->filters->resolveDate($cd);
+                    $cd = $this->filters->resolveDate($cd, $this->preferences);
                     if ($cd === null) {
                         continue;
                     }
@@ -1842,7 +1842,7 @@ class Members
                 }
 
                 if (RelativeDate::isRelative($fs['search'])) {
-                    $fs['search'] = $this->filters->resolveDate($fs['search']);
+                    $fs['search'] = $this->filters->resolveDate($fs['search'], $this->preferences);
                     if ($fs['search'] === null) {
                         continue;
                     }
