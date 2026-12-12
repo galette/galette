@@ -93,7 +93,7 @@ class SavedSearchesController extends CrudController
             'name'          => $name
         ];
 
-        $sco = new SavedSearch($this->zdb, $this->login);
+        $sco = new SavedSearch($this->zdb, $this->login, $this->preferences);
         if ($check = $sco->check($post)) {
             if (!$sco->store()) {
                 $this->flash->addMessage(
@@ -160,7 +160,12 @@ class SavedSearchesController extends CrudController
                 break;
         }
 
-        $searches = new SavedSearches($this->zdb, $this->login, $filters);
+        $searches = new SavedSearches(
+            zdb: $this->zdb,
+            login: $this->login,
+            preferences: $this->preferences,
+            filters: $filters
+        );
         $list = $searches->getList(as_search: true);
 
         //assign pagination variables to the template and add pagination links
@@ -209,7 +214,12 @@ class SavedSearchesController extends CrudController
     public function edit(Request $request, Response $response, int $id): Response
     {
         try {
-            $sco = new SavedSearch($this->zdb, $this->login, $id);
+            $sco = new SavedSearch(
+                zdb: $this->zdb,
+                login: $this->login,
+                preferences: $this->preferences,
+                args: $id
+            );
         } catch (Throwable $e) {
             Logs::exception($e, 'Unable to load saved search #' . $id, Analog::WARNING);
             $this->flash->addMessage(
@@ -256,7 +266,12 @@ class SavedSearchesController extends CrudController
         }
 
         try {
-            $sco = new SavedSearch($this->zdb, $this->login, $id);
+            $sco = new SavedSearch(
+                zdb: $this->zdb,
+                login: $this->login,
+                preferences: $this->preferences,
+                args: $id
+            );
         } catch (Throwable $e) {
             Logs::exception($e, 'Unable to load saved search #' . $id, Analog::WARNING);
             $this->flash->addMessage(
@@ -373,7 +388,12 @@ class SavedSearchesController extends CrudController
         } else {
             $filters = new SavedSearchesList();
         }
-        $searches = new SavedSearches($this->zdb, $this->login, $filters);
+        $searches = new SavedSearches(
+            zdb: $this->zdb,
+            login: $this->login,
+            preferences: $this->preferences,
+            filters: $filters
+        );
 
         $ids = !is_array($post['id']) ? (array)$post['id'] : $post['id'];
 
@@ -396,7 +416,12 @@ class SavedSearchesController extends CrudController
     public function load(Response $response, int $id): Response
     {
         try {
-            $sco = new SavedSearch($this->zdb, $this->login, $id);
+            $sco = new SavedSearch(
+                zdb: $this->zdb,
+                login: $this->login,
+                preferences: $this->preferences,
+                args: $id
+            );
         } catch (Throwable $e) {
             Logs::exception($e, 'Unable to load saved search #' . $id, Analog::WARNING);
             $this->flash->addMessage(

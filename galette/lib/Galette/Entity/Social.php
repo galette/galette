@@ -94,6 +94,7 @@ class Social
     /**
      * Get socials for a member
      *
+     * @param Db          $zdb    Database instance
      * @param int|null    $id_adh Member id
      * @param string|null $type   Type to retrieve
      *
@@ -101,10 +102,8 @@ class Social
      *
      * @throws Throwable
      */
-    public static function getListForMember(?int $id_adh = null, ?string $type = null): array
+    public static function getListForMember(Db $zdb, ?int $id_adh = null, ?string $type = null): array
     {
-        global $zdb;
-
         try {
             if ($id_adh === null) {
                 //association networks are read by preferences, signatures and replacements: read them once

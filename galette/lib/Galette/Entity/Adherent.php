@@ -537,7 +537,7 @@ class Adherent implements AccessManagementInterface
      */
     public function loadSocials(): void
     {
-        $this->socials = Social::getListForMember($this->id);
+        $this->socials = Social::getListForMember($this->zdb, $this->id);
     }
 
     /**
@@ -1897,7 +1897,7 @@ class Adherent implements AccessManagementInterface
                 'Calling property "' . $name . '" directly is deprecated.',
                 Analog::WARNING
             );
-            $values = Social::getListForMember($this->id, $name);
+            $values = Social::getListForMember($this->zdb, $this->id, $name);
             return $values[0] ?? null;
         }
 

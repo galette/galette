@@ -130,7 +130,7 @@ class CsvIn extends Csv
 
         $model = new ImportModel();
         //we go with default fields if model cannot be loaded
-        if ($model->load()) {
+        if ($model->load($this->zdb)) {
             $this->fields = $model->getFields();
         }
     }
