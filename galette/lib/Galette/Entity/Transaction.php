@@ -361,7 +361,7 @@ class Transaction implements AccessManagementInterface
                         break;
                     case Adherent::PK:
                         if ($value != '') {
-                            $member = new Adherent($this->zdb, (int)$value, deps: false);
+                            $member = $this->factory->make(Adherent::class, ['current_login' => $this->login, 'args' => (int)$value, 'deps' => false]);
                             if (
                                 !$this->isGrantedOnMemberGroups(
                                     !isset($this->id) ? 'transaction:create' : 'transaction:edit',

@@ -10,7 +10,7 @@
  # Nothing is stored until the selection is validated: rows are added and
  # flagged as removed, then the remaining ones are sent as the new recipients.
  #}
-{% set recipients = mailing.recipients|map(p => {'person': p, 'reachable': true})|merge(mailing.unreachables|map(p => {'person': p, 'reachable': false}))|sort((a, b) => a.person.sname|lower <=> b.person.sname|lower) %}
+{% set recipients = mailing.recipients|map(p => {'person': p, 'reachable': true})|merge(mailing.unreachables|map(p => {'person': p, 'reachable': false}))|sort((a, b) => a.person.name|lower <=> b.person.name|lower) %}
     <div id="mailing_recipients_modal" class="ui modal">
         <div class="header">{{ _T("Manage selected members") }}</div>
         <div class="content">

@@ -336,7 +336,7 @@ class AjaxController extends AbstractController
 
         $args = ['type' => (int)$post['fee_id']];
         //dates depend on member due date, that must not be disclosed
-        $member = new Adherent($this->zdb, (int)$post['member_id'], deps: false);
+        $member = $this->factory->make(Adherent::class, ['args' => (int)$post['member_id'], 'deps' => false]);
         if ($member->canShow($this->login)) {
             $args['adh'] = (int)$post['member_id'];
         }
@@ -382,8 +382,8 @@ class AjaxController extends AbstractController
             }
         }
 
-        $m = new Members($filters);
-        $list_members = $m->getDropdownMembers($this->zdb, $this->login);
+        $m = $this->factory->make(Members::class, ['filters' => $filters]);
+        $list_members = $m->getDropdownMembers();
 
         $members = [];
         if (count($list_members) > 0) {

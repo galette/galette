@@ -262,11 +262,7 @@ class DynamicFieldsController extends CrudController
             $object = new Preferences($this->zdb, load: false);
             $loaded = true;
         } else {
-            if ($object_class === \Galette\Entity\Adherent::class) {
-                $object = new $object_class($this->zdb);
-            } else {
-                $object = $this->factory->make($object_class);
-            }
+            $object = $this->factory->make($object_class);
 
             //objects the current user cannot reach are not loaded
             $loaded = $object

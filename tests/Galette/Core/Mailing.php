@@ -11,7 +11,6 @@ declare(strict_types=1);
 namespace Galette\Tests\Core;
 
 use Galette\Tests\GaletteTestCase;
-use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
 use function Safe\file_put_contents;
 use function Safe\tempnam;
@@ -27,30 +26,51 @@ class Mailing extends GaletteTestCase
     /**
      * Test setRecipients
      */
-    #[AllowMockObjectsWithoutExpectations]
     public function testSetRecipients(): void
     {
         $mailing = new \Galette\Core\Mailing($this->preferences);
         $mailing->setRecipients([]);
         $this->expectNoLogEntry();
 
-        $member = new \Galette\Entity\Adherent($this->zdb);
-        $member->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
+        $member = $this->container->make(\Galette\Entity\Adherent::class);
         $this->assertTrue($member->check(['email_adh' => 'contact@galette.eu'], [], []));
         $mailing->setRecipients([$member]); //just a valid email
         $this->assertSame([], $mailing->unreachables);
+        $this->assertSame('contact@galette.eu', $mailing->recipients[0]->email);
 
-        $member = $this->getMockBuilder(\Galette\Entity\Adherent::class)
-            ->disableOriginalConstructor()
-            ->onlyMethods(['getEmail'])
-            ->getMock();
-        $member->method('getEmail')->willReturn('contact.galette.eu');
-        $mailing->setRecipients([$member]); //just a valid email
-        $this->assertSame([$member], $mailing->unreachables);
+        $recipient = new \Galette\Core\MailingRecipient(
+            id: 42,
+            name: 'Doe John',
+            fullname: 'Mr. Doe John',
+            email: 'contact.galette.eu'
+        );
+        $mailing->setRecipients([$recipient]); //invalid email
+        $this->assertSame([], $mailing->recipients);
+        $this->assertSame([$recipient], $mailing->unreachables);
+    }
+
+    /**
+     * Test recipients are built from members
+     */
+    public function testRecipientFromMember(): void
+    {
+        $member = $this->container->make(\Galette\Entity\Adherent::class);
+        $this->assertTrue($member->check(
+            ['nom_adh' => 'Doe', 'prenom_adh' => 'John', 'email_adh' => 'john@galette.eu'],
+            [],
+            []
+        ));
+        $mailing = new \Galette\Core\Mailing($this->preferences, [$member]);
+
+        $this->assertCount(1, $mailing->recipients);
+        $recipient = $mailing->recipients[0];
+        $this->assertInstanceOf(\Galette\Core\MailingRecipient::class, $recipient);
+        $this->assertSame(0, $recipient->id);
+        $this->assertSame('DOE John', $recipient->name);
+        $this->assertSame($member->sname, $recipient->name);
+        $this->assertSame($member->sfullname, $recipient->fullname);
+        $this->assertSame('john@galette.eu', $recipient->email);
+        $this->assertTrue($recipient->isReachable());
     }
 
     /**

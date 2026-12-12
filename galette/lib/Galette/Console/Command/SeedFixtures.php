@@ -459,7 +459,7 @@ class SeedFixtures extends AbstractCommand
         // Creation order, as positions and photos depend on it
         $select->order(Adherent::PK);
         foreach ($this->zdb->execute($select) as $row) {
-            $adh = new Adherent($this->zdb, $row, deps: false);
+            $adh = $this->factory->make(Adherent::class, ['args' => $row, 'deps' => false]);
             $this->members[(string)($row->login_adh ?: 'member-' . $adh->id)] = $adh;
         }
     }
@@ -834,12 +834,7 @@ class SeedFixtures extends AbstractCommand
         $fingerprint = $data['fingerprint'] ?? null;
         unset($data['fingerprint']);
 
-        $adh = new Adherent($this->zdb);
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
+        $adh = $this->factory->make(Adherent::class);
 
         $check = $adh->check($data, [], []);
         if (is_array($check)) {

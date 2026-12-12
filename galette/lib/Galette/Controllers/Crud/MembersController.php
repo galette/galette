@@ -144,28 +144,21 @@ class MembersController extends CrudController
                 ->withHeader('Location', $this->routeparser->urlFor('slash'));
         }
 
-        if ($this->session->member !== null) {
-            $member = $this->session->member;
-            $this->session->member = null;
-        } else {
-            $member = new Adherent($this->zdb);
-            $member->enableDep('dynamics');
-        }
+        $member = $this->factory->make(Adherent::class);
+        $member->enableDep('dynamics');
 
         //mark as self membership
         $member->setSelfMembership();
+
+        $this->replayFormValues($member, 'member_subscribe');
 
         // flagging required fields
         $fc = $this->fields_config;
         $form_elements = $fc->getFormElements($this->login, new: true, selfs: true);
 
         // members
-        $m = new Members();
-        $members = $m->getDropdownMembers(
-            $this->zdb,
-            $this->login,
-            $member->hasParent() ? $member->parent->id : null
-        );
+        $m = $this->factory->make(Members::class);
+        $members = $m->getDropdownMembers($member->hasParent() ? $member->parent->id : null);
 
         $params = [
             'members' => [
@@ -298,7 +291,13 @@ class MembersController extends CrudController
     )]
     public function duplicate(Response $response, int $id_adh): Response
     {
-        $adh = new Adherent($this->zdb, $id_adh, ['dynamics' => true, 'parent' => true]);
+        $adh = $this->factory->make(
+            Adherent::class,
+            [
+                'args' => $id_adh,
+                'deps' => ['dynamics' => true, 'parent' => true]
+            ]
+        );
         //the copy carries administrative information: the source must be managed, not only any member
         if (
             !$this->accessControl->can('member:create')
@@ -312,10 +311,8 @@ class MembersController extends CrudController
             );
         }
 
-        $adh->setDuplicate();
-
-        //store entity in session
-        $this->session->member = $adh;
+        //the form page duplicates it
+        $this->session->duplicate_member = (int)$adh->id;
 
         return $response
             ->withStatus(301)
@@ -338,7 +335,7 @@ class MembersController extends CrudController
     )]
     public function show(Response $response, int $id): Response
     {
-        $member = new Adherent($this->zdb);
+        $member = $this->factory->make(Adherent::class);
         $member
             ->enableAllDeps()
             ->load($id);
@@ -408,7 +405,7 @@ class MembersController extends CrudController
     )]
     public function vcard(Response $response, int $id): Response
     {
-        $member = new Adherent($this->zdb);
+        $member = $this->factory->make(Adherent::class);
         $member
             ->enableAllDeps()
             ->load($id);
@@ -666,7 +663,7 @@ class MembersController extends CrudController
                 break;
         }
 
-        $m = new Members($filters);
+        $m = $this->factory->make(Members::class, ['filters' => $filters]);
         if ($args['staff'] ?? false) {
             $members = $m->getPublicStaffList($args['with_photos'] ?? false);
         } else {
@@ -793,7 +790,7 @@ class MembersController extends CrudController
             }
         }
 
-        $members = new Members($filters);
+        $members = $this->factory->make(Members::class, ['filters' => $filters]);
 
         $members_list = $members->getVisibleMembersList(as_members: true);
         if (is_array($members_list)) {
@@ -1060,7 +1057,7 @@ class MembersController extends CrudController
         $fc->filterVisible($this->login, $fields);
 
         //dynamic fields
-        $member = new Adherent($this->zdb);
+        $member = $this->factory->make(Adherent::class);
         $member
             ->disableAllDeps()
             ->enableDep('dynamics')
@@ -1190,15 +1187,11 @@ class MembersController extends CrudController
         string $action = 'edit'
     ): Response {
         //instantiate member object
-        $member = new Adherent($this->zdb);
+        $member = $this->factory->make(Adherent::class)->enableAllDeps();
 
-        if ($this->session->member !== null) {
-            //retrieve from session, in add or edit
-            $member = $this->session->member;
-            $this->session->member = null;
-            $id = $member->id;
-        }
-        $member->enableAllDeps();
+        //member to duplicate, from duplicate action
+        $duplicate = $this->session->duplicate_member ?? null;
+        unset($this->session->duplicate_member);
 
         if ($id !== null) {
             //load requested member
@@ -1207,6 +1200,12 @@ class MembersController extends CrudController
                 return $this->redirectNoMember($response, $id);
             }
             $can = $member->canEdit($this->login);
+        } elseif ($duplicate !== null) {
+            //the copy carries administrative information: the source must be managed
+            $can = $member->load((int)$duplicate)
+                && $this->canCreate($member)
+                && $this->accessControl->can('member:manage', $member);
+            $member->setDuplicate();
         } else {
             $can = $this->canCreate($member);
         }
@@ -1223,6 +1222,8 @@ class MembersController extends CrudController
         if ($this->isAddChild()) {
             $member->setParent((int)$this->login->id);
         }
+
+        $this->replayFormValues($member, 'member_' . ($id ?? 'new'));
 
         // flagging required fields
         $fc = $this->fields_config;
@@ -1268,16 +1269,12 @@ class MembersController extends CrudController
         );
 
         // members
-        $m = new Members();
+        $m = $this->factory->make(Members::class);
         $pid = null;
         if ($member->hasParent()) {
             $pid = ($member->parent instanceof Adherent ? $member->parent->id : $member->parent);
         }
-        $members = $m->getDropdownMembers(
-            $this->zdb,
-            $this->login,
-            $pid
-        );
+        $members = $m->getDropdownMembers($pid);
 
         $route_params['members'] = [
             'filters'   => $m->getFilters(),
@@ -1372,7 +1369,7 @@ class MembersController extends CrudController
         $form_elements = $fc->getMassiveFormElements($this->members_fields, $this->login);
 
         //dynamic fields
-        $member = new Adherent($this->zdb);
+        $member = $this->factory->make(Adherent::class);
         $member->disableAllDeps()->enableDep('dynamics');
 
         //Titles
@@ -1464,14 +1461,9 @@ class MembersController extends CrudController
             }
 
             //handle dynamic fields
-            $member = new Adherent($this->zdb);
+            $member = $this->factory->make(Adherent::class);
             $member
-                ->enableAllDeps()
-                ->setDependencies(
-                    $this->preferences,
-                    $this->members_fields,
-                    $this->history
-                );
+                ->enableAllDeps();
             $dynamic_fields = $member->getDynamicFields()->getFields();
             foreach ($dynamic_fields as $field) {
                 $mass_id = 'mass_info_field_' . $field->getId();
@@ -1571,14 +1563,9 @@ class MembersController extends CrudController
                     //try on dynamic fields
                     if ($dynamic_fields === null) {
                         //handle dynamic fields
-                        $member = new Adherent($this->zdb);
+                        $member = $this->factory->make(Adherent::class);
                         $member
-                            ->enableAllDeps()
-                            ->setDependencies(
-                                $this->preferences,
-                                $this->members_fields,
-                                $this->history
-                            );
+                            ->enableAllDeps();
                         $dynamic_fields = $member->getDynamicFields()->getFields();
                     }
                     foreach ($dynamic_fields as $field) {
@@ -1603,14 +1590,9 @@ class MembersController extends CrudController
 
             //dynamic fields that have not been posted must be left untouched
             if ($dynamic_fields === null) {
-                $member = new Adherent($this->zdb);
+                $member = $this->factory->make(Adherent::class);
                 $member
-                    ->enableAllDeps()
-                    ->setDependencies(
-                        $this->preferences,
-                        $this->members_fields,
-                        $this->history
-                    );
+                    ->enableAllDeps();
                 $dynamic_fields = $member->getDynamicFields()->getFields();
             }
             foreach ($dynamic_fields as $field) {
@@ -1626,7 +1608,7 @@ class MembersController extends CrudController
             } else {
                 $is_manager = $this->login->isGroupManager();
                 foreach ($ids as $id) {
-                    $member = new Adherent($this->zdb);
+                    $member = $this->factory->make(Adherent::class);
                     $member
                         ->disableAllDeps()
                         ->disableEvents();
@@ -1634,11 +1616,6 @@ class MembersController extends CrudController
                         $member->enableDep('groups');
                     }
                     $member->load((int)$id);
-                    $member->setDependencies(
-                        $this->preferences,
-                        $this->members_fields,
-                        $this->history
-                    );
                     if (!$member->canEdit($this->login)) {
                         continue;
                     }
@@ -1748,14 +1725,9 @@ class MembersController extends CrudController
         }
 
         $post = $request->getParsedBody();
-        $member = new Adherent($this->zdb);
+        $member = $this->factory->make(Adherent::class);
         $member
-            ->enableAllDeps()
-            ->setDependencies(
-                $this->preferences,
-                $this->members_fields,
-                $this->history
-            );
+            ->enableAllDeps();
 
         $success_detected = [];
         $error_detected = [];
@@ -2037,8 +2009,12 @@ class MembersController extends CrudController
                 $redirect_url = $this->routeparser->urlFor('member', ['id' => (string)$member->id]);
             }
         } else {
-            //store entity in session
-            $this->session->member = $member;
+            //keep submitted values, passwords aside, to display the form again
+            unset($post['mdp_adh'], $post['mdp_adh2']);
+            $this->keepFormValues(
+                $this->isSelfMembership() ? 'member_subscribe' : 'member_' . ($member->id ?? 'new'),
+                $post
+            );
 
             if ($this->isSelfMembership()) {
                 $redirect_url = $this->routeparser->urlFor('subscribe');
@@ -2097,7 +2073,7 @@ class MembersController extends CrudController
         if (isset($args['id_adh']) || isset($args['id'])) {
             //one member removal
             $id_adh = $args['id_adh'] ?? $args['id'];
-            $adh = new Adherent($this->zdb, (int)$id_adh);
+            $adh = $this->factory->make(Adherent::class, ['args' => (int)$id_adh]);
             return sprintf(
                 _T('Remove member %1$s'),
                 //do not disclose name of a member that cannot be removed
@@ -2127,11 +2103,11 @@ class MembersController extends CrudController
         } else {
             $filters = new MembersList();
         }
-        $members = new Members($filters);
+        $members = $this->factory->make(Members::class, ['filters' => $filters]);
 
         $ids = !is_array($post['id']) ? (array)$post['id'] : $post['id'];
         foreach ($ids as $id) {
-            $member = new Adherent($this->zdb, (int)$id, deps: false);
+            $member = $this->factory->make(Adherent::class, ['args' => (int)$id, 'deps' => false]);
             if (!$this->accessControl->can('member:delete', $member)) {
                 Analog::log(
                     'Trying to remove member #' . (int)$id . ' without appropriate ACLs',
@@ -2197,6 +2173,22 @@ class MembersController extends CrudController
     }
 
     /**
+     * Check values kept from a failed submission again, to display them in the form
+     *
+     * @param Adherent $member Member
+     * @param string   $form   Form name, as given to keepFormValues()
+     */
+    private function replayFormValues(Adherent $member, string $form): void
+    {
+        $kept = $this->pullFormValues($form);
+        if ($kept === null) {
+            return;
+        }
+
+        $member->check(values: $kept, required: [], disabled: [], quiet: true);
+    }
+
+    /**
      * Handle navigation links
      *
      * @param int $id_adh Current member ID
@@ -2216,7 +2208,7 @@ class MembersController extends CrudController
         $filters->show = 0;
 
         if ($this->accessControl->getGroupScope('member:read') !== []) {
-            $m = new Members($filters);
+            $m = $this->factory->make(Members::class, ['filters' => $filters]);
 
             $fields = [Adherent::PK, 'nom_adh', 'prenom_adh'];
             $ids = $m->getVisibleMembersList(as_members: false, fields: $fields);

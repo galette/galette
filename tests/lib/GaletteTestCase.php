@@ -81,12 +81,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
      */
     protected function loadAdherent(int $id): void
     {
-        $this->adh = new \Galette\Entity\Adherent($this->zdb, (int)$id);
-        $this->adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
+        $this->adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$id]);
     }
 
     /**
@@ -194,12 +189,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
             $this->logSuperAdmin();
         }
 
-        $this->adh = new \Galette\Entity\Adherent($this->zdb);
-        $this->adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
+        $this->adh = $this->container->make(\Galette\Entity\Adherent::class);
 
         $check = $this->adh->check($data, [], []);
         if (is_array($check)) {
@@ -574,7 +564,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
         $this->assertSame($expecteds['date_fin_cotis'], $contrib->raw_end_date->format('Y-m-d'));
 
         //load member from db
-        $this->adh = new \Galette\Entity\Adherent($this->zdb, $this->adh->id);
+        $this->adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id]);
         $this->assertSame($expecteds['row_class'], $this->adh->getRowClass());
         unset($expecteds['row_class']);
         if ($expecteds['type'] === \Galette\Entity\Contribution::TYPE_FEE) {
@@ -695,6 +685,30 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
         $select = $this->zdb->select(\Galette\Access\Roles::TABLE);
         $select->where(['role_key' => $role]);
         return (int)$this->zdb->execute($select)->current()->{\Galette\Access\Roles::PK};
+    }
+
+    /**
+     * Get member constructor arguments, to build mocks
+     *
+     * @param ?\Galette\Core\Login $login Login members are checked against, current one if null
+     *
+     * @return array<int, mixed>
+     */
+    protected function getAdherentConstructorArgs(?\Galette\Core\Login $login = null): array
+    {
+        return [
+            $this->zdb,
+            $login ?? $this->login,
+            $this->preferences,
+            $this->history,
+            $this->container->get(\League\Event\EventDispatcher::class),
+            $this->container->get(\Galette\Access\AccessControl::class),
+            $this->container->get(\Galette\Core\ObjectFactory::class),
+            $this->i18n,
+            $this->container->get(\Galette\Entity\FieldsConfig::class),
+            $this->routeparser,
+            $this->members_fields
+        ];
     }
 
     /**
@@ -919,7 +933,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
             'info_field_' . $ids['choice'] . '_1' => '0'
         ] + $this->dataAdherentOne());
         //reload, so dynamic fields values are read as on any later use
-        $this->adh = new \Galette\Entity\Adherent($this->zdb, (int)$this->adh->id);
+        $this->adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$this->adh->id]);
 
         return $ids;
     }

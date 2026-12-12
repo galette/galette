@@ -61,12 +61,7 @@ class GaletteController extends GaletteRoutingTestCase
 
         $this->contrib = $this->container->make(\Galette\Entity\Contribution::class);
 
-        $this->adh = new \Galette\Entity\Adherent($this->zdb);
-        $this->adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
+        $this->adh = $this->container->make(\Galette\Entity\Adherent::class);
     }
 
     /**
@@ -1037,16 +1032,16 @@ class GaletteController extends GaletteRoutingTestCase
         $this->assertSame(['Location' => [$this->routeparser->urlFor('reminders')]], $test_response->getHeaders());
 
         //impendings
-        $ireminders = new \Galette\Repository\Reminders([\Galette\Entity\Reminder::IMPENDING]);
-        $this->assertSame([], $ireminders->getList($this->zdb));
+        $ireminders = $this->container->make(\Galette\Repository\Reminders::class, ['selected' => [\Galette\Entity\Reminder::IMPENDING]]);
+        $this->assertSame([], $ireminders->getList());
 
         //lates
-        $lreminders = new \Galette\Repository\Reminders([\Galette\Entity\Reminder::LATE]);
-        $this->assertSame([], $lreminders->getList($this->zdb));
+        $lreminders = $this->container->make(\Galette\Repository\Reminders::class, ['selected' => [\Galette\Entity\Reminder::LATE]]);
+        $this->assertSame([], $lreminders->getList());
 
         //all
-        $reminders = new \Galette\Repository\Reminders();
-        $this->assertSame([], $reminders->getList($this->zdb));
+        $reminders = $this->container->make(\Galette\Repository\Reminders::class);
+        $this->assertSame([], $reminders->getList());
 
         //create member
         $member_one = $this->getMemberOne();
@@ -1100,9 +1095,9 @@ class GaletteController extends GaletteRoutingTestCase
         //member is late, one late reminder to send
         $this->assertFalse($member_two->isUp2Date());
 
-        $this->assertCount(2, $reminders->getList($this->zdb));
-        $this->assertCount(1, $lreminders->getList($this->zdb));
-        $this->assertCount(1, $ireminders->getList($this->zdb));
+        $this->assertCount(2, $reminders->getList());
+        $this->assertCount(1, $lreminders->getList());
+        $this->assertCount(1, $ireminders->getList());
 
         //with a quota set, sending has to be spread over time: reminders are
         //queued and the progress page takes over from there
@@ -1128,7 +1123,7 @@ class GaletteController extends GaletteRoutingTestCase
             $this->zdb->delete(\Galette\Core\MailingQueue::TABLE)
         );
         $this->preferences->pref_mail_daily_limit = 0;
-        $this->assertCount(2, $reminders->getList($this->zdb));
+        $this->assertCount(2, $reminders->getList());
 
         //without a quota, reminders are sent from the request, as before
         $test_response = $this->app->handle($request);
@@ -1155,7 +1150,7 @@ class GaletteController extends GaletteRoutingTestCase
         $this->zdb->execute(
             $this->zdb->delete(\Galette\Entity\Reminder::TABLE)
         );
-        $this->assertCount(2, $reminders->getList($this->zdb));
+        $this->assertCount(2, $reminders->getList());
         $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
         foreach ([0, 10] as $daily_limit) {
             $this->preferences->pref_mail_daily_limit = $daily_limit;
@@ -1174,7 +1169,7 @@ class GaletteController extends GaletteRoutingTestCase
         }
         $this->preferences->pref_mail_daily_limit = 0;
         //still due: nothing has been recorded as sent
-        $this->assertCount(2, $reminders->getList($this->zdb));
+        $this->assertCount(2, $reminders->getList());
     }
 
     /**

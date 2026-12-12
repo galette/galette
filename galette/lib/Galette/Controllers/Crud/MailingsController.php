@@ -16,7 +16,7 @@ use Galette\Core\Galette;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 use Galette\Core\Mailing;
-use Galette\Entity\Adherent;
+use Galette\Core\MailingRecipient;
 use Galette\Core\MailingHistory;
 use Galette\Core\MailingQueue;
 use Galette\Filters\MailingsList;
@@ -137,13 +137,18 @@ class MailingsController extends CrudController
                     );
                 }
                 $mailing = new Mailing($this->preferences, [], (int)$get['from']);
-                MailingHistory::loadFrom($this->zdb, (int)$get['from'], $mailing);
+                MailingHistory::loadFrom(
+                    zdb: $this->zdb,
+                    id: (int)$get['from'],
+                    mailing: $mailing,
+                    members: $this->factory->make(Members::class)
+                );
             } elseif (isset($get['reminder'])) {
                 //FIXME: use a constant!
                 $filters->reinit();
                 $filters->membership_filter = Members::MEMBERSHIP_LATE;
                 $filters->filter_account = Members::ACTIVE_ACCOUNT;
-                $m = new Members($filters);
+                $m = $this->factory->make(Members::class, ['filters' => $filters]);
                 //remind only members current user can display and send mailings to
                 $members = $m->getVisibleMembersList(as_members: true, count: false, permission: 'mailing:send');
                 $mailing = new Mailing($this->preferences, $members);
@@ -165,7 +170,7 @@ class MailingsController extends CrudController
                         redirect_url: $redirect_url
                     );
                 }
-                $m = new Members();
+                $m = $this->factory->make(Members::class);
                 $members = $m->getArrayList($filters->selected, permission: 'mailing:send');
                 $mailing = new Mailing($this->preferences, ($members !== false) ? $members : []);
             }
@@ -177,9 +182,6 @@ class MailingsController extends CrudController
             if ($mailing->current_step !== Mailing::STEP_SENT) {
                 $this->session->mailing = $mailing;
             }
-
-            /** TODO: replace that... */
-            $this->session->labels = $mailing->unreachables;
 
             $params = array_merge(
                 $params,
@@ -194,9 +196,9 @@ class MailingsController extends CrudController
 
             if ($mailing->current_step !== Mailing::STEP_SENT) {
                 //members dropdown of the recipients selection
-                $m = new Members();
+                $m = $this->factory->make(Members::class);
                 $params['members'] = [
-                    'list'      => $m->getDropdownMembers($this->zdb, $this->login),
+                    'list'      => $m->getDropdownMembers(),
                     'filters'   => $m->getFilters(),
                     'count'     => $m->getCount()
                 ];
@@ -297,7 +299,7 @@ class MailingsController extends CrudController
                         redirect_url: $redirect_url
                     );
                 }
-                $m = new Members();
+                $m = $this->factory->make(Members::class);
                 $members = $m->getArrayList($filters->selected, permission: 'mailing:send');
                 $mailing = new Mailing($this->preferences, ($members !== false) ? $members : []);
             }
@@ -479,9 +481,6 @@ class MailingsController extends CrudController
             if ($mailing->current_step !== Mailing::STEP_SENT) {
                 $this->session->mailing = $mailing;
             }
-
-            /** TODO: replace that... */
-            $this->session->labels = $mailing->unreachables;
 
             if (
                 !isset($post['html_editor_active'])
@@ -764,7 +763,13 @@ class MailingsController extends CrudController
                 );
             }
             $mailing = new Mailing($this->preferences);
-            MailingHistory::loadFrom(zdb: $this->zdb, id: $id, mailing: $mailing, new: false);
+            MailingHistory::loadFrom(
+                zdb: $this->zdb,
+                id: $id,
+                mailing: $mailing,
+                members: $this->factory->make(Members::class),
+                new: false
+            );
         } else {
             $mailing = $this->session->mailing;
             $mailing->subject = $post['subject'];
@@ -812,7 +817,13 @@ class MailingsController extends CrudController
             );
         }
         $mailing = new Mailing($this->preferences);
-        MailingHistory::loadFrom(zdb: $this->zdb, id: $id, mailing: $mailing, new: false);
+        MailingHistory::loadFrom(
+            zdb: $this->zdb,
+            id: $id,
+            mailing: $mailing,
+            members: $this->factory->make(Members::class),
+            new: false
+        );
         $attachments = $mailing->attachments;
         if (!isset($attachments[$pos])) {
             throw new HttpNotFoundException($request);
@@ -857,9 +868,9 @@ class MailingsController extends CrudController
             return;
         }
 
-        $m = new Members();
+        $m = $this->factory->make(Members::class);
         $members = $m->getArrayList(
-            ids: array_map(fn(Adherent $member): int => (int)$member->id, $recipients),
+            ids: array_map(fn(MailingRecipient $recipient): int => $recipient->id, $recipients),
             dues: false,
             parent: true,
             permission: 'mailing:send'
@@ -895,7 +906,7 @@ class MailingsController extends CrudController
             );
         }
 
-        $m = new Members();
+        $m = $this->factory->make(Members::class);
         $members = [];
 
         //an emptied selection posts no recipients at all
@@ -915,7 +926,6 @@ class MailingsController extends CrudController
         $mailing->setRecipients($members !== false ? $members : []);
 
         $this->session->mailing = $mailing;
-        $this->session->labels = $mailing->unreachables;
 
         // display page
         $this->view->render(
@@ -948,7 +958,7 @@ class MailingsController extends CrudController
         }
 
         $post = $request->getParsedBody();
-        $m = new Members();
+        $m = $this->factory->make(Members::class);
         //members list is restricted to the ones the sender can reach
         $members = $m->getArrayList(
             ids: [(int)($post['id_adh'] ?? 0)],
@@ -962,16 +972,15 @@ class MailingsController extends CrudController
             return $response->withStatus(404);
         }
 
-        $member = reset($members);
-        $email = $member->getEmail();
+        $recipient = MailingRecipient::fromMember(reset($members));
 
         // display page
         $this->view->render(
             $response,
             'elements/mailing_recipient_row.html.twig',
             [
-                'person'    => $member,
-                'reachable' => trim($email) !== '' && Mailing::isValidEmail($email),
+                'person'    => $recipient,
+                'reachable' => $recipient->isReachable(),
                 'linked'    => false
             ]
         );

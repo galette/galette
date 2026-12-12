@@ -390,7 +390,7 @@ class MapsController extends GaletteRoutingTestCase
         $this->revokeFromRole(\Galette\Access\Roles::MANAGER, 'member:read');
         try {
             $this->logMember($this->dataAdherentTwo());
-            $member = new Adherent($this->zdb, (int)$member_one->id);
+            $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$member_one->id]);
             $this->assertFalse($member->canShow($this->login));
             $this->assertTrue($member->canEdit($this->login));
 

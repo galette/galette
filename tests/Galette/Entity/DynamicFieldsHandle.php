@@ -90,16 +90,7 @@ class DynamicFieldsHandle extends GaletteTestCase
      */
     private function getMemberWithDynamics(): \Galette\Entity\Adherent
     {
-        $adh = new \Galette\Entity\Adherent(
-            $this->zdb,
-            $this->adh->id,
-            ['dynamics' => true] + $this->adh->deps
-        );
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
+        $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['dynamics' => true] + $this->adh->deps]);
 
         return $adh;
     }
@@ -594,7 +585,7 @@ class DynamicFieldsHandle extends GaletteTestCase
         //files uploaded before Galette 1.2 are prefixed with "member" whatever the form; same name here
         $this->assertStringContainsString('member_' . $one->id . '_field_', $first);
 
-        $members = new \Galette\Repository\Members();
+        $members = $this->container->make(\Galette\Repository\Members::class);
         $this->assertTrue($members->removeMembers($one->id));
 
         $this->assertFileDoesNotExist($first);

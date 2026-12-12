@@ -234,7 +234,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
         $this->assertSame(301, $test_response->getStatusCode());
         $this->expectFlashData(['success_detected' => ['Your password has been changed!']]);
 
-        $stored_member = new \Galette\Entity\Adherent($this->zdb, $member->id);
+        $stored_member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member->id]);
         $this->assertTrue(password_verify($newpass, (string)$stored_member->password));
 
         //the token has been consumed

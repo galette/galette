@@ -72,10 +72,6 @@ class Galette extends GaletteTestCase
         $this->session->df_filter_test = $df;
         $this->assertInstanceOf(\Galette\DynamicFields\Line::class, $this->session->df_filter_test);
 
-        $member = new \Galette\Entity\Adherent($this->zdb);
-        $this->session->member_test = $member;
-        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $this->session->member_test);
-
         //filters
         $contribution_filter = new \Galette\Filters\ContributionsList();
         $this->session->contribution_filter_test = $contribution_filter;

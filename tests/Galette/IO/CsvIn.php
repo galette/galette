@@ -91,7 +91,7 @@ class CsvIn extends GaletteTestCase
 
         $this->logSuperAdmin();
 
-        $members = new \Galette\Repository\Members();
+        $members = $this->container->make(\Galette\Repository\Members::class);
         $list = $members->getList();
         $this->assertSame(
             $count_before,
@@ -162,7 +162,7 @@ class CsvIn extends GaletteTestCase
         $this->assertSame($flash_messages, $this->flash_data['slimFlash']);
         $this->flash->clearMessages();
 
-        $members = new \Galette\Repository\Members();
+        $members = $this->container->make(\Galette\Repository\Members::class);
         $list = $members->getList();
         $this->assertSame($count_after, $list->count());
 
@@ -189,7 +189,7 @@ class CsvIn extends GaletteTestCase
                         //manage dynamic fields; a column may target an occurrence
                         $matches = [];
                         if (preg_match('/^dynfield_(\d+)(?:_(\d+))?$/', (string)$field, $matches)) {
-                            $adh = new Adherent($this->zdb, (int)$member->id_adh, ['dynamics' => true]);
+                            $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$member->id_adh, 'deps' => ['dynamics' => true]]);
                             $val_index = (int)($matches[2] ?? 1);
 
                             $stored = null;
@@ -949,9 +949,9 @@ class CsvIn extends GaletteTestCase
 
         //both occurrences made it, and nothing else did
         $this->logSuperAdmin();
-        $members = new \Galette\Repository\Members();
+        $members = $this->container->make(\Galette\Repository\Members::class);
         foreach ($members->getList() as $member) {
-            $adh = new Adherent($this->zdb, (int)$member->id_adh, ['dynamics' => true]);
+            $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$member->id_adh, 'deps' => ['dynamics' => true]]);
             $this->assertCount(2, $adh->getDynamicFields()->getValues($fid));
         }
         $this->login->logOut();
@@ -996,7 +996,6 @@ class CsvIn extends GaletteTestCase
             $cin->import(
                 $this->zdb,
                 $this->preferences,
-                $this->history,
                 'non-existing-file.csv',
                 $this->members_fields,
                 $this->members_fields_cats,
@@ -1035,7 +1034,6 @@ class CsvIn extends GaletteTestCase
                     $cin->import(
                         $this->zdb,
                         $this->preferences,
-                        $this->history,
                         $path,
                         $this->members_fields,
                         $this->members_fields_cats,
@@ -1349,7 +1347,7 @@ class CsvIn extends GaletteTestCase
         );
         $this->expectLogEntry(\Analog\Analog::ERROR, $error);
 
-        $reloaded = new Adherent($this->zdb, (int)$member->id);
+        $reloaded = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$member->id]);
         $this->assertSame($login, $reloaded->login);
         $this->assertSame($email, $reloaded->email);
         $this->assertSame($member->name, $reloaded->name);
@@ -1395,7 +1393,6 @@ class CsvIn extends GaletteTestCase
             $csvin->import(
                 $this->zdb,
                 $this->preferences,
-                $this->history,
                 $file_name,
                 $this->members_fields,
                 $this->members_fields_cats,
@@ -1442,7 +1439,6 @@ class CsvIn extends GaletteTestCase
             $csvin->import(
                 $this->zdb,
                 $this->preferences,
-                $this->history,
                 $file_name,
                 $this->members_fields,
                 $this->members_fields_cats,

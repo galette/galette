@@ -31,12 +31,7 @@ class Reminders extends GaletteTestCase
 
         $this->contrib = $this->container->make(\Galette\Entity\Contribution::class);
 
-        $this->adh = new \Galette\Entity\Adherent($this->zdb);
-        $this->adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
+        $this->adh = $this->container->make(\Galette\Entity\Adherent::class);
     }
 
     /**
@@ -45,16 +40,16 @@ class Reminders extends GaletteTestCase
     public function testGetList(): void
     {
         //impendings
-        $ireminders = new \Galette\Repository\Reminders([\Galette\Entity\Reminder::IMPENDING]);
-        $this->assertEmpty($ireminders->getList($this->zdb));
+        $ireminders = $this->container->make(\Galette\Repository\Reminders::class, ['selected' => [\Galette\Entity\Reminder::IMPENDING]]);
+        $this->assertEmpty($ireminders->getList());
 
         //lates
-        $lreminders = new \Galette\Repository\Reminders([\Galette\Entity\Reminder::LATE]);
-        $this->assertEmpty($lreminders->getList($this->zdb));
+        $lreminders = $this->container->make(\Galette\Repository\Reminders::class, ['selected' => [\Galette\Entity\Reminder::LATE]]);
+        $this->assertEmpty($lreminders->getList());
 
         //all
-        $reminders = new \Galette\Repository\Reminders();
-        $this->assertEmpty($reminders->getList($this->zdb));
+        $reminders = $this->container->make(\Galette\Repository\Reminders::class);
+        $this->assertEmpty($reminders->getList());
 
         //create member
         $this->getMemberTwo();
@@ -86,9 +81,9 @@ class Reminders extends GaletteTestCase
 
         //member is up to date, but not yet close to be expired, no reminder to send
         $this->assertTrue($this->adh->isUp2Date());
-        $this->assertCount(0, $reminders->getList($this->zdb));
-        $this->assertCount(0, $lreminders->getList($this->zdb));
-        $this->assertCount(0, $ireminders->getList($this->zdb));
+        $this->assertCount(0, $reminders->getList());
+        $this->assertCount(0, $lreminders->getList());
+        $this->assertCount(0, $ireminders->getList());
 
         //create a close to be expired contribution
         $due_date = clone $now;
@@ -114,10 +109,10 @@ class Reminders extends GaletteTestCase
 
         //member is up-to-date, and close to be expired, one impending reminder to send
         $this->assertTrue($this->adh->isUp2Date());
-        $list = $reminders->getList($this->zdb);
+        $list = $reminders->getList();
         $this->assertCount(1, $list);
-        $this->assertCount(0, $lreminders->getList($this->zdb));
-        $this->assertCount(1, $ireminders->getList($this->zdb));
+        $this->assertCount(0, $lreminders->getList());
+        $this->assertCount(1, $ireminders->getList());
         $reminder = array_pop($list);
         $this->assertSame(\Galette\Entity\Reminder::IMPENDING, $reminder->type);
 
@@ -145,10 +140,10 @@ class Reminders extends GaletteTestCase
 
         //member is up to date, and close to be expired, one impending reminder to send
         $this->assertTrue($this->adh->isUp2Date());
-        $list = $reminders->getList($this->zdb);
+        $list = $reminders->getList();
         $this->assertCount(1, $list);
-        $this->assertCount(0, $lreminders->getList($this->zdb));
-        $this->assertCount(1, $ireminders->getList($this->zdb));
+        $this->assertCount(0, $lreminders->getList());
+        $this->assertCount(1, $ireminders->getList());
         $reminder = array_pop($list);
         $this->assertSame(\Galette\Entity\Reminder::IMPENDING, $reminder->type);
 
@@ -175,10 +170,10 @@ class Reminders extends GaletteTestCase
 
         //member is up-to-date, and close to be expired, one impending reminder to send
         $this->assertTrue($this->adh->isUp2Date());
-        $list = $reminders->getList($this->zdb);
+        $list = $reminders->getList();
         $this->assertCount(1, $list);
-        $this->assertCount(0, $lreminders->getList($this->zdb));
-        $this->assertCount(1, $ireminders->getList($this->zdb));
+        $this->assertCount(0, $lreminders->getList());
+        $this->assertCount(1, $ireminders->getList());
         $reminder = array_pop($list);
         $this->assertSame(\Galette\Entity\Reminder::IMPENDING, $reminder->type);
 
@@ -201,10 +196,10 @@ class Reminders extends GaletteTestCase
 
         //there is still one impending reminder to send
         $this->assertTrue($this->adh->isUp2Date());
-        $list = $reminders->getList($this->zdb);
+        $list = $reminders->getList();
         $this->assertCount(1, $list);
-        $this->assertCount(0, $lreminders->getList($this->zdb));
-        $this->assertCount(1, $ireminders->getList($this->zdb));
+        $this->assertCount(0, $lreminders->getList());
+        $this->assertCount(1, $ireminders->getList());
         $reminder = array_pop($list);
         $this->assertSame(\Galette\Entity\Reminder::IMPENDING, $reminder->type);
 
@@ -227,9 +222,9 @@ class Reminders extends GaletteTestCase
 
         //nothing to send!
         $this->assertTrue($this->adh->isUp2Date());
-        $this->assertCount(0, $reminders->getList($this->zdb));
-        $this->assertCount(0, $lreminders->getList($this->zdb));
-        $this->assertCount(0, $ireminders->getList($this->zdb));
+        $this->assertCount(0, $reminders->getList());
+        $this->assertCount(0, $lreminders->getList());
+        $this->assertCount(0, $ireminders->getList());
 
         //create an expired contribution, today
         $due_date = clone $now;
@@ -255,9 +250,9 @@ class Reminders extends GaletteTestCase
 
         //member late, but for less than 30 days, no reminder to send
         $this->assertFalse($this->adh->isUp2Date());
-        $this->assertCount(0, $reminders->getList($this->zdb));
-        $this->assertCount(0, $lreminders->getList($this->zdb));
-        $this->assertCount(0, $ireminders->getList($this->zdb));
+        $this->assertCount(0, $reminders->getList());
+        $this->assertCount(0, $lreminders->getList());
+        $this->assertCount(0, $ireminders->getList());
 
         //create an expired contribution, 29 days ago
         $due_date = clone $now;
@@ -283,9 +278,9 @@ class Reminders extends GaletteTestCase
 
         //member is late, but for less than 30 days, no reminder to send
         $this->assertFalse($this->adh->isUp2Date());
-        $this->assertCount(0, $reminders->getList($this->zdb));
-        $this->assertCount(0, $lreminders->getList($this->zdb));
-        $this->assertCount(0, $ireminders->getList($this->zdb));
+        $this->assertCount(0, $reminders->getList());
+        $this->assertCount(0, $lreminders->getList());
+        $this->assertCount(0, $ireminders->getList());
 
         //create an expired contribution, late by 30 days
         $due_date = clone $now;
@@ -311,10 +306,10 @@ class Reminders extends GaletteTestCase
 
         //member is late, one late reminder to send
         $this->assertFalse($this->adh->isUp2Date());
-        $list = $reminders->getList($this->zdb);
+        $list = $reminders->getList();
         $this->assertCount(1, $list);
-        $this->assertCount(1, $lreminders->getList($this->zdb));
-        $this->assertCount(0, $ireminders->getList($this->zdb));
+        $this->assertCount(1, $lreminders->getList());
+        $this->assertCount(0, $ireminders->getList());
         $reminder = array_pop($list);
         $this->assertSame(\Galette\Entity\Reminder::LATE, $reminder->type);
 
@@ -342,9 +337,9 @@ class Reminders extends GaletteTestCase
 
         //member is late, one late reminder to send
         $this->assertFalse($this->adh->isUp2Date());
-        $this->assertCount(1, $reminders->getList($this->zdb));
-        $this->assertCount(1, $lreminders->getList($this->zdb));
-        $this->assertCount(0, $ireminders->getList($this->zdb));
+        $this->assertCount(1, $reminders->getList());
+        $this->assertCount(1, $lreminders->getList());
+        $this->assertCount(0, $ireminders->getList());
 
         //add a sent late reminder, as it should have been
         $send = clone $now;
@@ -365,9 +360,9 @@ class Reminders extends GaletteTestCase
 
         //nothing to send!
         $this->assertFalse($this->adh->isUp2Date());
-        $this->assertCount(0, $reminders->getList($this->zdb));
-        $this->assertCount(0, $lreminders->getList($this->zdb));
-        $this->assertCount(0, $ireminders->getList($this->zdb));
+        $this->assertCount(0, $reminders->getList());
+        $this->assertCount(0, $lreminders->getList());
+        $this->assertCount(0, $ireminders->getList());
 
         //create an expired contribution, 60 days ago
         $due_date = clone $now;
@@ -393,10 +388,10 @@ class Reminders extends GaletteTestCase
 
         //member has been late for two months, one late reminder to send
         $this->assertFalse($this->adh->isUp2Date());
-        $list = $reminders->getList($this->zdb);
+        $list = $reminders->getList();
         $this->assertCount(1, $list);
-        $this->assertCount(1, $lreminders->getList($this->zdb));
-        $this->assertCount(0, $ireminders->getList($this->zdb));
+        $this->assertCount(1, $lreminders->getList());
+        $this->assertCount(0, $ireminders->getList());
         $reminder = array_pop($list);
         $this->assertSame(\Galette\Entity\Reminder::LATE, $reminder->type);
     }
@@ -407,16 +402,16 @@ class Reminders extends GaletteTestCase
     public function testGetListNextYear(): void
     {
         //impendings
-        $ireminders = new \Galette\Repository\Reminders([\Galette\Entity\Reminder::IMPENDING]);
-        $this->assertEmpty($ireminders->getList($this->zdb));
+        $ireminders = $this->container->make(\Galette\Repository\Reminders::class, ['selected' => [\Galette\Entity\Reminder::IMPENDING]]);
+        $this->assertEmpty($ireminders->getList());
 
         //lates
-        $lreminders = new \Galette\Repository\Reminders([\Galette\Entity\Reminder::LATE]);
-        $this->assertEmpty($lreminders->getList($this->zdb));
+        $lreminders = $this->container->make(\Galette\Repository\Reminders::class, ['selected' => [\Galette\Entity\Reminder::LATE]]);
+        $this->assertEmpty($lreminders->getList());
 
         //all
-        $reminders = new \Galette\Repository\Reminders();
-        $this->assertEmpty($reminders->getList($this->zdb));
+        $reminders = $this->container->make(\Galette\Repository\Reminders::class);
+        $this->assertEmpty($reminders->getList());
 
         //create member
         $this->getMemberTwo();
@@ -518,9 +513,9 @@ class Reminders extends GaletteTestCase
 
         //member is up-to-date, and close to be expired, one impending reminder to send
         $this->assertTrue($this->adh->isUp2Date());
-        $this->assertCount(1, $reminders->getList($this->zdb));
-        $this->assertCount(0, $lreminders->getList($this->zdb));
-        $this->assertCount(1, $ireminders->getList($this->zdb));
+        $this->assertCount(1, $reminders->getList());
+        $this->assertCount(0, $lreminders->getList());
+        $this->assertCount(1, $ireminders->getList());
 
         //create a close to be expired contribution, 7 days before expiration
         $due_date = clone $now;
@@ -546,9 +541,9 @@ class Reminders extends GaletteTestCase
 
         //member is up-to-date, and close to be expired, one impending reminder to send
         $this->assertTrue($this->adh->isUp2Date());
-        $this->assertCount(1, $reminders->getList($this->zdb));
-        $this->assertCount(0, $lreminders->getList($this->zdb));
-        $this->assertCount(1, $ireminders->getList($this->zdb));
+        $this->assertCount(1, $reminders->getList());
+        $this->assertCount(0, $lreminders->getList());
+        $this->assertCount(1, $ireminders->getList());
 
         //create an expired contribution, late by 30 days
         $due_date = clone $now;
@@ -574,9 +569,9 @@ class Reminders extends GaletteTestCase
 
         //member is late, one late reminder to send
         $this->assertFalse($this->adh->isUp2Date());
-        $this->assertCount(1, $reminders->getList($this->zdb));
-        $this->assertCount(1, $lreminders->getList($this->zdb));
-        $this->assertCount(0, $ireminders->getList($this->zdb));
+        $this->assertCount(1, $reminders->getList());
+        $this->assertCount(1, $lreminders->getList());
+        $this->assertCount(0, $ireminders->getList());
 
         //create an expired contribution, 60 days ago
         $due_date = clone $now;
@@ -602,8 +597,8 @@ class Reminders extends GaletteTestCase
 
         //member has been late for two months, one late reminder to send
         $this->assertFalse($this->adh->isUp2Date());
-        $this->assertCount(1, $reminders->getList($this->zdb));
-        $this->assertCount(1, $lreminders->getList($this->zdb));
-        $this->assertCount(0, $ireminders->getList($this->zdb));
+        $this->assertCount(1, $reminders->getList());
+        $this->assertCount(1, $lreminders->getList());
+        $this->assertCount(0, $ireminders->getList());
     }
 }

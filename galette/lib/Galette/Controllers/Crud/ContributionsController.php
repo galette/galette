@@ -97,7 +97,7 @@ class ContributionsController extends CrudController
 
         // template variable declaration
         if ($contrib->id) {
-            $member = new Adherent($this->zdb);
+            $member = $this->factory->make(Adherent::class);
             $member
                 ->disableAllDeps()
                 ->load($contrib->member);
@@ -137,12 +137,8 @@ class ContributionsController extends CrudController
         }
 
         // members
-        $m = new Members();
-        $members = $m->getDropdownMembers(
-            $this->zdb,
-            $this->login,
-            $contrib->member > 0 ? $contrib->member : null
-        );
+        $m = $this->factory->make(Members::class);
+        $members = $m->getDropdownMembers($contrib->member > 0 ? $contrib->member : null);
 
         $params['members'] = [
             'filters'   => $m->getFilters(),
@@ -206,7 +202,13 @@ class ContributionsController extends CrudController
             if (
                 isset($get[Adherent::PK])
                 && $get[Adherent::PK] > 0
-                && (new Adherent($this->zdb, (int)$get[Adherent::PK], deps: false))->canShow($this->login)
+                && $this->factory->make(
+                    Adherent::class,
+                    [
+                        'args' => (int)$get[Adherent::PK],
+                        'deps' => false
+                    ]
+                )->canShow($this->login)
             ) {
                 $cparams['adh'] = (int)$get[Adherent::PK];
             }
@@ -528,14 +530,16 @@ class ContributionsController extends CrudController
             if ($value === 'all' || empty($value)) {
                 $value = $this->login->id;
             } else {
-                $member = new Adherent(
-                    $this->zdb,
-                    (int)$value,
+                $member = $this->factory->make(
+                    Adherent::class,
                     [
-                        'picture' => false,
-                        'groups' => false,
-                        'dues' => false,
-                        'parent' => true
+                        'args' => (int)$value,
+                        'deps' => [
+                            'picture' => false,
+                            'groups' => false,
+                            'dues' => false,
+                            'parent' => true
+                        ]
                     ]
                 );
                 if (
@@ -580,21 +584,23 @@ class ContributionsController extends CrudController
         ];
 
         if ($filters->filtre_cotis_adh != null) {
-            $member = new Adherent($this->zdb);
+            $member = $this->factory->make(Adherent::class);
             $member->enableDep('children');
             $member->load($filters->filtre_cotis_adh);
             $tpl_vars['member'] = $member;
         }
 
         if ($filters->filtre_cotis_children !== false) {
-            $member = new Adherent(
-                $this->zdb,
-                $filters->filtre_cotis_children,
+            $member = $this->factory->make(
+                Adherent::class,
                 [
-                    'picture'   => false,
-                    'groups'    => false,
-                    'dues'      => false,
-                    'parent'    => true
+                    'args' => $filters->filtre_cotis_children,
+                    'deps' => [
+                        'picture'   => false,
+                        'groups'    => false,
+                        'dues'      => false,
+                        'parent'    => true
+                    ]
                 ]
             );
             $tpl_vars['pmember'] = $member;

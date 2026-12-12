@@ -221,7 +221,7 @@ class RoleResolverTest extends GaletteTestCase
         $this->logSuperAdmin();
         $this->assertTrue($group->setMembers([$member_two]));
         $this->login->logOut();
-        $member_two = new \Galette\Entity\Adherent($this->zdb, (int)$member_two->id);
+        $member_two = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$member_two->id]);
 
         $this->logMemberOne();
         $this->assertTrue($this->access->can('member:read', $member_two));
@@ -265,7 +265,7 @@ class RoleResolverTest extends GaletteTestCase
             $this->container->make(\Galette\Entity\Contribution::class, ['args' => ['type' => 1, 'adh' => (int)$member_two->id]])
         ));
         //a member that could not be loaded is not a new one
-        $this->assertFalse($this->access->can('member:edit', new \Galette\Entity\Adherent($this->zdb)));
+        $this->assertFalse($this->access->can('member:edit', $this->container->make(\Galette\Entity\Adherent::class)));
     }
 
     /**
@@ -309,7 +309,7 @@ class RoleResolverTest extends GaletteTestCase
         $this->logSuperAdmin();
         $this->assertTrue($group->setMembers([$member_one]));
         $this->login->logOut();
-        $member_one = new \Galette\Entity\Adherent($this->zdb, (int)$member_one->id);
+        $member_one = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$member_one->id]);
 
         $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
         $this->assertTrue($this->access->can('member:edit', $member_one));
@@ -445,7 +445,7 @@ class RoleResolverTest extends GaletteTestCase
         $this->container->set(AccessControl::class, $this->access);
         try {
             $this->logMemberOne();
-            $members = new \Galette\Repository\Members();
+            $members = $this->container->make(\Galette\Repository\Members::class);
 
             //as on their cards: themselves, their children, and members of the groups
             $visible = $members->getVisibleMembersList(fields: ['id_adh', 'nom_adh', 'prenom_adh']);

@@ -18,6 +18,7 @@ use Analog\Analog;
 use Galette\Core\Logs;
 use Galette\Core\Links;
 use Galette\Core\Login;
+use Galette\Core\MailingRecipient;
 use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
 use Galette\Entity\Group;
@@ -83,7 +84,7 @@ class PdfController extends AbstractController
         }
 
         if ($id_adh !== null && $id_adh > 0) {
-            $adh = new Adherent($this->zdb);
+            $adh = $this->factory->make(Adherent::class);
             $adh->enableDep('dynamics');
             if ($this->login->id != $id_adh) {
                 $adh->disableDep('dues');
@@ -137,7 +138,7 @@ class PdfController extends AbstractController
             $selected = $filters->selected;
         }
 
-        $m = new Members();
+        $m = $this->factory->make(Members::class);
         $members = $m->getArrayList(
             ids: $selected,
             orderby: ['nom_adh', 'prenom_adh'],
@@ -200,9 +201,9 @@ class PdfController extends AbstractController
             $mailing = $this->session->mailing;
             $members = [];
             if (count($mailing->unreachables) > 0) {
-                $m = new Members();
+                $m = $this->factory->make(Members::class);
                 $members = $m->getArrayList(
-                    array_map(fn(Adherent $member): int => (int)$member->id, $mailing->unreachables),
+                    array_map(fn(MailingRecipient $recipient): int => $recipient->id, $mailing->unreachables),
                     ['nom_adh', 'prenom_adh'],
                     permission: 'member:print'
                 );
@@ -217,7 +218,7 @@ class PdfController extends AbstractController
                 );
             }
 
-            $m = new Members();
+            $m = $this->factory->make(Members::class);
             $members = $m->getArrayList(
                 $filters->selected,
                 ['nom_adh', 'prenom_adh'],
@@ -262,7 +263,7 @@ class PdfController extends AbstractController
     )]
     public function adhesionForm(Response $response, ?int $id_adh = null): Response
     {
-        $adh = new Adherent($this->zdb, $id_adh, ['dynamics' => true]);
+        $adh = $this->factory->make(Adherent::class, ['args' => $id_adh, 'deps' => ['dynamics' => true]]);
 
         if ($id_adh !== null && !$adh->canEdit($this->login)) {
             return $this->redirectWithErrors(
@@ -367,7 +368,7 @@ class PdfController extends AbstractController
         $filters->selected = $selection;
         $this->session->{$this->getFilterName(Crud\MembersController::getDefaultFilterName())} = $filters;
 
-        $m = new Members();
+        $m = $this->factory->make(Members::class);
         $members = $m->getArrayList(
             ids: $filters->selected,
             orderby: ['nom_adh', 'prenom_adh'],
@@ -436,7 +437,12 @@ class PdfController extends AbstractController
             );
         }
 
-        $pdf = new PdfContribution($contribution, $this->zdb, $this->preferences);
+        $pdf = new PdfContribution(
+            contrib: $contribution,
+            zdb: $this->zdb,
+            prefs: $this->preferences,
+            factory: $this->factory
+        );
         return $this->sendResponse($response, $pdf);
     }
 
@@ -694,7 +700,12 @@ class PdfController extends AbstractController
                     redirect_url: $this->routeparser->urlFor('directlink', ['hash' => $hash])
                 );
             }
-            $pdf = new PdfContribution($contribution, $this->zdb, $this->preferences);
+            $pdf = new PdfContribution(
+                contrib: $contribution,
+                zdb: $this->zdb,
+                prefs: $this->preferences,
+                factory: $this->factory
+            );
         }
 
         return $this->sendResponse($response, $pdf);

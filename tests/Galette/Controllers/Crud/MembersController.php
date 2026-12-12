@@ -35,12 +35,7 @@ class MembersController extends GaletteRoutingTestCase
     {
         parent::setUp();
 
-        $this->adh = new \Galette\Entity\Adherent($this->zdb);
-        $this->adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
+        $this->adh = $this->container->make(\Galette\Entity\Adherent::class);
     }
 
     /**
@@ -993,22 +988,7 @@ class MembersController extends GaletteRoutingTestCase
         $mdata['login_adh'] = 'login_4_test';
         $mdata['email_adh'] = 'email_4_test@galette.eu';
         unset($mdata['nom_adh']);
-
-        $member = new \Galette\Entity\Adherent($this->zdb);
-        $member->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
-        $check = $member->check($mdata, ['nom_adh' => true], []);
-        $this->assertSame(
-            [
-                '- Mandatory field <a href="#nom_adh">Name</a> empty.'
-            ],
-            $check
-        );
-        $this->expectLogEntry(\Analog\Analog::ERROR, 'Mandatory field <a href="#nom_adh">Name</a> empty');
-        $this->session->member = $member;
+        $this->session->form_values_member_new = $mdata;
 
         $request = $this->createRequest($route_name);
         $test_response = $this->app->handle($request);
@@ -1640,7 +1620,7 @@ class MembersController extends GaletteRoutingTestCase
         $other = $this->container->make(\Galette\Entity\Group::class);
         $other->setName('Also managed by member one');
         $this->assertTrue($other->store());
-        $this->assertTrue($other->setManagers([new \Galette\Entity\Adherent($this->zdb, $member_one_id)]));
+        $this->assertTrue($other->setManagers([$this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_one_id])]));
         $this->assertTrue($group->setMembers([$member_two]));
         $not_managed = $this->container->make(\Galette\Entity\Group::class);
         $not_managed->setName('Not managed by member one');
@@ -1672,7 +1652,7 @@ class MembersController extends GaletteRoutingTestCase
 
         $edit_args = ['id' => (string)$member_two->id];
         $managed = function () use ($member_two): array {
-            $member = new \Galette\Entity\Adherent($this->zdb, (int)$member_two->id);
+            $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$member_two->id]);
             $ids = array_map(
                 fn(\Galette\Entity\Group $managed): int => (int)$managed->getId(),
                 array_values($member->getManagedGroups())
@@ -1726,7 +1706,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->login->logOut();
         $this->logSuperAdmin();
         $this->assertTrue($other->setManagers([
-            new \Galette\Entity\Adherent($this->zdb, $member_one_id),
+            $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_one_id]),
             $member_two
         ]));
         $this->login->logOut();
@@ -2222,7 +2202,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->expectNoLogEntry();
         $this->expectFlashData(['success_detected' => ['New member has been successfully added.']]);
 
-        $member = new \Galette\Entity\Adherent($this->zdb, $new_adh_id);
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $new_adh_id]);
         $this->assertSame($member_one->id, $member->parent_id);
 
         //groups managers using addMemberChild route must be set as parent, as every other member
@@ -2273,7 +2253,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->expectNoLogEntry();
         $this->expectFlashData(['success_detected' => ['New member has been successfully added.']]);
 
-        $member = new \Galette\Entity\Adherent($this->zdb, $new_adh_id);
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $new_adh_id]);
         $this->assertSame($member_two->id, $member->parent_id);
 
         //creating another member goes back to the child form, the only one managers can reach
@@ -2451,6 +2431,13 @@ class MembersController extends GaletteRoutingTestCase
         $this->flash_data = [];
         $this->assertCount(0, $this->zdb->execute($this->zdb->select(\Galette\Entity\Adherent::TABLE)));
 
+        //submitted values are displayed again
+        $this->assertSame($member_data['email_adh'], $this->session->form_values_member_subscribe['email_adh']);
+        $test_response = $this->app->handle($this->createRequest('subscribe'));
+        $this->expectOK($test_response);
+        $this->assertStringContainsString('value="' . $member_data['email_adh'] . '"', (string)$test_response->getBody());
+        $this->assertNull($this->session->form_values_member_subscribe ?? null);
+
         //posted login is ignored, a random one is generated
         $gaptcha = new \Galette\Core\Gaptcha(new \Galette\Core\I18n());
         $rgaptcha = new \ReflectionClass($gaptcha);
@@ -2498,15 +2485,21 @@ class MembersController extends GaletteRoutingTestCase
         $this->assertSame(301, $test_response->getStatusCode());
         $this->expectNoLogEntry();
         $this->expectFlashData([]);
-        $this->login->logout();
 
-        $duplicated_member = $this->session->member;
-        $this->assertSame(
-            sprintf('Duplicated from %1$s (%2$s)', $member_one->sfullname, $member_one->id),
-            $duplicated_member->others_infos_admin
+        //only the identifier is kept, the session can be stored
+        $this->assertSame($member_one->id, $this->session->duplicate_member);
+        $this->assertIsArray(unserialize(serialize($_SESSION)));
+
+        $test_response = $this->app->handle($this->createRequest('addMember'));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString(
+            htmlspecialchars(sprintf('Duplicated from %1$s (%2$s)', $member_one->sfullname, $member_one->id)),
+            $body
         );
-        $this->assertFalse($duplicated_member->isAdmin());
-        $this->assertFalse($duplicated_member->isStaff());
+        $this->assertStringNotContainsString($member_one->email, $body);
+        $this->assertNull($this->session->duplicate_member ?? null);
+        $this->login->logout();
     }
 
     /**
@@ -2585,6 +2578,60 @@ class MembersController extends GaletteRoutingTestCase
             $this->revokeFromRole(\Galette\Access\Roles::MANAGER, ['member:create', 'member:manage']);
             $this->login->logOut();
         }
+    }
+
+    /**
+     * Test values of a submission that could not be stored are displayed again
+     */
+    public function testKeepSubmittedValues(): void
+    {
+        $member_two = $this->getMemberTwo();
+        $this->logSuperAdmin();
+
+        $cases = [
+            'new' => [
+                'store' => $this->createRequest('doAddMember', [], 'POST'),
+                'form' => $this->createRequest('addMember'),
+                'values' => ['login_adh' => 'kept_login']
+            ],
+            (string)$member_two->id => [
+                'store' => $this->createRequest('doEditMember', ['id' => (string)$member_two->id], 'POST'),
+                'form' => $this->createRequest('editMember', ['id' => (string)$member_two->id]),
+                'values' => [\Galette\Entity\Adherent::PK => (string)$member_two->id]
+            ]
+        ];
+
+        foreach ($cases as $key => $case) {
+            $values = $case['values'] + [
+                'nom_adh' => 'Kept name',
+                'ville_adh' => 'Kept town',
+                'email_adh' => 'not an email',
+                'mdp_adh' => 'kept password',
+                'mdp_adh2' => 'kept password'
+            ] + $this->dataAdherentOne();
+            unset($values['date_crea_adh']);
+            $test_response = $this->app->handle($case['store']->withParsedBody($values));
+            $this->assertSame(301, $test_response->getStatusCode());
+            $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a member');
+            $this->expectFlashData(['error_detected' => ['- Non-valid E-Mail address! (E-Mail)']]);
+
+            //only values are kept, passwords aside, and the session can be stored
+            $kept = $this->session->{'form_values_member_' . $key};
+            $this->assertIsArray($kept);
+            $this->assertSame('Kept town', $kept['ville_adh']);
+            $this->assertArrayNotHasKey('mdp_adh', $kept);
+            $this->assertArrayNotHasKey('mdp_adh2', $kept);
+            $this->assertIsArray(unserialize(serialize($_SESSION)));
+
+            $test_response = $this->app->handle($case['form']);
+            $this->expectOK($test_response);
+            $body = (string)$test_response->getBody();
+            $this->assertStringContainsString('value="Kept town"', $body);
+            $this->assertStringContainsString('value="not an email"', $body);
+            $this->assertNull($this->session->{'form_values_member_' . $key} ?? null);
+        }
+
+        $this->login->logout();
     }
 
     /**
@@ -3547,7 +3594,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->assertSame(301, $test_response->getStatusCode());
         $this->expectFlashData(['success_detected' => ['1 member has been changed successfully!']]);
 
-        $member = new \Galette\Entity\Adherent($this->zdb, $member_one->id, ['dynamics' => true]);
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_one->id, 'deps' => ['dynamics' => true]]);
         $this->assertSame('Mass city', $member->town);
         $values = $member->getDynamicFields()->getValues($df->getId());
         $this->assertSame('1', (string)($values[0]['field_val'] ?? ''));
@@ -3562,7 +3609,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->assertSame(301, $test_response->getStatusCode());
         $this->expectFlashData(['success_detected' => ['1 member has been changed successfully!']]);
 
-        $member = new \Galette\Entity\Adherent($this->zdb, $member_one->id, ['dynamics' => true]);
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_one->id, 'deps' => ['dynamics' => true]]);
         $values = $member->getDynamicFields()->getValues($df->getId());
         $this->assertSame('0', (string)($values[0]['field_val'] ?? ''));
 
@@ -3944,12 +3991,7 @@ class MembersController extends GaletteRoutingTestCase
                 sprintf('Field %s is present in form', $field)
             );
 
-            $adh = new \Galette\Entity\Adherent($this->zdb);
-            $adh->setDependencies(
-                $this->preferences,
-                $this->members_fields,
-                $this->history
-            );
+            $adh = $this->container->make(\Galette\Entity\Adherent::class);
             $this->assertTrue($adh->check($data, [], []));
             $this->assertTrue($adh->store());
 

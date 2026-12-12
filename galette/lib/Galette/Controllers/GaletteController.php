@@ -837,14 +837,14 @@ class GaletteController extends AbstractController
         if (isset($post['reminders'])) {
             $selected = $post['reminders'];
         }
-        $reminders = new Reminders($selected);
+        $reminders = $this->factory->make(Reminders::class, ['selected' => $selected]);
 
         $labels = false;
         if (isset($post['reminder_wo_mail'])) {
             $labels = true;
         }
 
-        $list_reminders = $reminders->getList($this->zdb, $labels);
+        $list_reminders = $reminders->getList($labels);
         if (count($list_reminders) == 0) {
             $warning_detected[] = _T("No reminder to send for now.");
         } elseif ($labels === true) {

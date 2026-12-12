@@ -425,14 +425,17 @@ class Contributions
                 $member_clause = [$this->filters->filtre_cotis_adh];
             } elseif ($this->filters->filtre_cotis_children !== false) {
                 //handle children case
-                $member = new Adherent(
-                    $this->zdb,
-                    (int)$this->filters->filtre_cotis_children,
+                $member = $this->factory->make(
+                    Adherent::class,
                     [
-                        'picture'   => false,
-                        'groups'    => false,
-                        'dues'      => false,
-                        'children'  => true
+                        'current_login' => $this->login,
+                        'args' => (int)$this->filters->filtre_cotis_children,
+                        'deps' => [
+                            'picture'   => false,
+                            'groups'    => false,
+                            'dues'      => false,
+                            'children'  => true
+                        ]
                     ]
                 );
                 foreach ($member->children as $child) {

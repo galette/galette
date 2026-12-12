@@ -37,12 +37,7 @@ class CsvController extends GaletteRoutingTestCase
     {
         parent::setUp();
 
-        $this->adh = new \Galette\Entity\Adherent($this->zdb);
-        $this->adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
+        $this->adh = $this->container->make(\Galette\Entity\Adherent::class);
     }
 
     /**
@@ -1055,7 +1050,7 @@ class CsvController extends GaletteRoutingTestCase
         $model->setFields(['nom_adh', 'prenom_adh', 'ville_adh', 'fingerprint']);
         $this->assertTrue($model->store($this->zdb));
 
-        $members = new \Galette\Repository\Members();
+        $members = $this->container->make(\Galette\Repository\Members::class);
         $this->assertCount(0, $members->getList());
 
         $route_name = 'doImport';

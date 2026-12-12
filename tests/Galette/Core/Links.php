@@ -35,12 +35,7 @@ class Links extends GaletteTestCase
         $this->links = new \Galette\Core\Links($this->zdb, clean: false);
         $this->contrib = $this->container->make(\Galette\Entity\Contribution::class);
 
-        $this->adh = new \Galette\Entity\Adherent($this->zdb);
-        $this->adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
+        $this->adh = $this->container->make(\Galette\Entity\Adherent::class);
     }
 
     /**
@@ -311,7 +306,7 @@ class Links extends GaletteTestCase
         }
 
         //load member from db
-        $this->adh = new \Galette\Entity\Adherent($this->zdb, $this->adh->id);
+        $this->adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id]);
         //member is now up-to-date
         $this->assertSame('active-account cotis-late', $this->adh->getRowClass());
         $this->assertSame($this->contrib->end_date, $this->adh->due_date);

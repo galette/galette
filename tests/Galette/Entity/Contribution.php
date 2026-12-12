@@ -45,12 +45,7 @@ class Contribution extends GaletteTestCase
 
         $this->contrib = $this->container->make(\Galette\Entity\Contribution::class);
 
-        $this->adh = new \Galette\Entity\Adherent($this->zdb);
-        $this->adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
+        $this->adh = $this->container->make(\Galette\Entity\Adherent::class);
     }
 
     /**
@@ -1039,12 +1034,7 @@ class Contribution extends GaletteTestCase
     public function testCheckOverlap(): void
     {
         $this->logSuperAdmin();
-        $adh = new \Galette\Entity\Adherent($this->zdb);
-        $adh->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
+        $adh = $this->container->make(\Galette\Entity\Adherent::class);
 
         $check = $adh->check(
             [
@@ -1093,7 +1083,7 @@ class Contribution extends GaletteTestCase
         $this->assertTrue($store);
 
         //load member from db
-        $adh = new \Galette\Entity\Adherent($this->zdb, $adh->id);
+        $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $adh->id]);
 
         $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $begin_date = clone $due_date;
@@ -1331,7 +1321,7 @@ class Contribution extends GaletteTestCase
         $this->login->logOut();
 
         //load child from db
-        $child = new \Galette\Entity\Adherent($this->zdb);
+        $child = $this->container->make(\Galette\Entity\Adherent::class);
         $child->enableDep('parent');
         $this->assertTrue($child->load($cid));
 

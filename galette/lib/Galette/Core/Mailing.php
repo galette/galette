@@ -33,23 +33,23 @@ use function Safe\unlink;
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  *
- * @property      string            $subject
- * @property      string            $message
- * @property      bool              $html
- * @property      int               $current_step
- * @property-read int               $step
- * @property      int|string        $id
- * @property-read string            $alt_message
- * @property-read string            $wrapped_message
- * @property-read PHPMailer         $mail
- * @property-read string[]          $errors
- * @property-read Adherent[]        $recipients
- * @property-read Adherent[]        $unreachables
- * @property-read string|false|null $tmp_path
- * @property      File[]            $attachments
- * @property-read string            $sender_name
- * @property-read string            $sender_address
- * @property      int               $history_id
+ * @property      string             $subject
+ * @property      string             $message
+ * @property      bool               $html
+ * @property      int                $current_step
+ * @property-read int                $step
+ * @property      int|string         $id
+ * @property-read string             $alt_message
+ * @property-read string             $wrapped_message
+ * @property-read PHPMailer          $mail
+ * @property-read string[]           $errors
+ * @property-read MailingRecipient[] $recipients
+ * @property-read MailingRecipient[] $unreachables
+ * @property-read string|false|null  $tmp_path
+ * @property      File[]             $attachments
+ * @property-read string             $sender_name
+ * @property-read string             $sender_address
+ * @property      int                $history_id
  */
 class Mailing extends GaletteMail
 {
@@ -66,9 +66,9 @@ class Mailing extends GaletteMail
 
     private string|int $id;
 
-    /** @var array<int, Adherent> */
+    /** @var array<int, MailingRecipient> */
     private array $unreachables = [];
-    /** @var array<int, Adherent> */
+    /** @var array<int, MailingRecipient> */
     private array $mrecipients = [];
     private int $current_step;
 
@@ -162,15 +162,14 @@ class Mailing extends GaletteMail
     /**
      * Loads a mailing from history
      *
-     * @param ArrayObject<string, mixed> $rs  Mailing entry
-     * @param bool                       $new True if we create a 'new' mailing,
-     *                                        false otherwise (from preview for
-     *                                        example)
+     * @param ArrayObject<string, mixed> $rs      Mailing entry
+     * @param Members                    $members Members repository, to load recipients
+     * @param bool                       $new     True if we create a 'new' mailing,
+     *                                            false otherwise (from preview for
+     *                                            example)
      */
-    public function loadFromHistory(ArrayObject $rs, bool $new = true): bool
+    public function loadFromHistory(ArrayObject $rs, Members $members, bool $new = true): bool
     {
-        global $zdb;
-
         try {
             if (Galette::isSerialized($rs->mailing_recipients)) {
                 $orig_recipients = unserialize($rs->mailing_recipients);
@@ -184,7 +183,6 @@ class Mailing extends GaletteMail
 
         $_recipients = [];
         if (count($orig_recipients) > 0) {
-            $members = new Members();
             $_recipients = $members->getArrayList(
                 ids: array_keys($orig_recipients),
                 parent: true
@@ -261,9 +259,8 @@ class Mailing extends GaletteMail
     public function send(): int
     {
         $m = [];
-        foreach ($this->mrecipients as $member) {
-            $email = $member->getEmail();
-            $m[$email] = $member->sname;
+        foreach ($this->mrecipients as $recipient) {
+            $m[$recipient->email] = $recipient->name;
         }
         parent::setRecipients($m);
         return parent::send();
@@ -272,7 +269,10 @@ class Mailing extends GaletteMail
     /**
      * Set mailing recipients
      *
-     * @param array<int, Adherent> $members Array of Adherent objects
+     * Members are kept as recipients, not as members themselves, so that the
+     * mailing can be stored in session.
+     *
+     * @param array<int, Adherent|MailingRecipient> $members Members or recipients
      *
      * @return bool
      * FIXME: same name as parent method, but different arguments
@@ -284,15 +284,15 @@ class Mailing extends GaletteMail
         $this->unreachables = [];
 
         foreach ($members as $member) {
-            $email = $member->getEmail();
+            $recipient = $member instanceof Adherent ? MailingRecipient::fromMember($member) : $member;
 
-            if (trim($email) != '' && self::isValidEmail($email)) {
-                if (!in_array($member, $this->mrecipients)) {
-                    $this->mrecipients[] = $member;
+            if ($recipient->isReachable()) {
+                if (!in_array($recipient, $this->mrecipients)) {
+                    $this->mrecipients[] = $recipient;
                 }
-                $m[$email] = $member->sname;
-            } elseif (!in_array($member, $this->unreachables)) {
-                $this->unreachables[] = $member;
+                $m[$recipient->email] = $recipient->name;
+            } elseif (!in_array($recipient, $this->unreachables)) {
+                $this->unreachables[] = $recipient;
             }
         }
         return parent::setRecipients($m);
