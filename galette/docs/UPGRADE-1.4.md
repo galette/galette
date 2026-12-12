@@ -137,6 +137,8 @@ controller; inject it wherever objects are built.
 | `Galette\Entity\Reminder` | `Db`, `Preferences` and `ObjectFactory` come before `$args` |
 | `Galette\Entity\Texts` | `Db` comes before `Preferences`, `Login` and `I18n` after, before the now last `$routeparser` |
 | `Galette\IO\Charts` | `Db` comes before `$types` |
+| `Galette\Entity\SavedSearch` | `Preferences` added after `Login`, before `$args` |
+| `Galette\Repository\SavedSearches` | `Preferences` added after `Login`, before `$filters` |
 
 `Galette\Repository\Groups::exists()` checks a group exists without building it.
 
@@ -177,6 +179,8 @@ Some methods lose the services they were given, now injected:
 | `Groups::removeMembersFromGroups($ids)`, `removeMemberFromGroups($id)` | `Db` added first |
 | `GalettePlugin::getPublicMenuItems()` | `Preferences` and `Authentication` added |
 | `TwoFactorAuth::isRequiredAvailable()`, `clampMode($mode)` | `Preferences` added last |
+| `Social::getListForMember($id_adh, $type)` | `Db` added first |
+| `ImportModel::load()` | `Db` added |
 
 A mailing keeps its recipients as `Galette\Core\MailingRecipient`, not as
 members: `Mailing::$recipients` and `Mailing::$unreachables` hold objects with

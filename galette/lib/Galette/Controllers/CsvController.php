@@ -272,7 +272,7 @@ class CsvController extends AbstractController
         //and imported rows may name any group: a grant on some groups only is not enough
         $model = new ImportModel();
         if (
-            $model->load()
+            $model->load($this->zdb)
             && in_array(CsvIn::MANAGED_GROUPS_FIELD, $model->getFields() ?? [], strict: true)
             && $this->accessControl->getGroupScope('member:manage') !== null
         ) {
@@ -615,11 +615,11 @@ class CsvController extends AbstractController
     )]
     public function importModel(Request $request, Response $response, ImportModel $model, DynamicFieldsSet $fieldset): Response
     {
-        $model->load();
+        $model->load($this->zdb);
 
         if (isset($request->getQueryParams()['remove'])) {
             $model->remove($this->zdb);
-            $model->load();
+            $model->load($this->zdb);
         }
 
         /** FIXME:
@@ -667,7 +667,7 @@ class CsvController extends AbstractController
     )]
     public function getImportModel(Response $response, ImportModel $model): Response
     {
-        $model->load();
+        $model->load($this->zdb);
 
         $fields = $model->getFields();
         $defaults = $this->csvin->getDefaultFields();
@@ -713,7 +713,7 @@ class CsvController extends AbstractController
         ImportModel $model,
         DynamicFieldsSet $fieldset
     ): Response {
-        $model->load();
+        $model->load($this->zdb);
 
         $posted = $request->getParsedBody()['fields'] ?? [];
         if (!is_array($posted)) {

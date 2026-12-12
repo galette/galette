@@ -47,7 +47,7 @@ trait Socials
      */
     protected function storeSocials(?int $id = null): bool
     {
-        $existings = Social::getListForMember($id);
+        $existings = Social::getListForMember($this->zdb, $id);
         foreach ($this->socials_input as $key => $value) {
             if (
                 str_starts_with((string)$key, 'social_new_type')

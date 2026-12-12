@@ -201,7 +201,7 @@ class SavedSearchesController extends GaletteRoutingTestCase
     public function testOwnership(): void
     {
         $this->logSuperAdmin();
-        $sco = new SavedSearch($this->zdb, $this->login);
+        $sco = new SavedSearch($this->zdb, $this->login, $this->preferences);
         $this->assertTrue($sco->check(['form' => 'Adherent', 'name' => 'Test admin search', 'parameters' => []]));
         $this->assertTrue($sco->store());
         $this->login->logOut();
@@ -233,7 +233,7 @@ class SavedSearchesController extends GaletteRoutingTestCase
         $this->getMemberOne();
         $this->logMemberOne();
 
-        $sco = new SavedSearch($this->zdb, $this->login);
+        $sco = new SavedSearch($this->zdb, $this->login, $this->preferences);
         $this->assertTrue($sco->check([
             'form' => 'Adherent',
             'name' => 'Test search',
@@ -264,7 +264,7 @@ class SavedSearchesController extends GaletteRoutingTestCase
         $this->assertSame('Test', $this->session->members_filter->filter_str);
 
         //removed group is reported
-        $sco = new SavedSearch($this->zdb, $this->login);
+        $sco = new SavedSearch($this->zdb, $this->login, $this->preferences);
         $this->assertTrue($sco->check([
             'form' => 'Adherent',
             'name' => 'Test search with group',

@@ -64,10 +64,10 @@ class Social extends GaletteTestCase
      */
     public function testGetListForMember(): void
     {
-        $this->assertEmpty(\Galette\Entity\Social::getListForMember(id_adh: null));
+        $this->assertEmpty(\Galette\Entity\Social::getListForMember($this->zdb, id_adh: null));
 
         $this->getMemberTwo();
-        $this->assertEmpty(\Galette\Entity\Social::getListForMember($this->adh->id));
+        $this->assertEmpty(\Galette\Entity\Social::getListForMember($this->zdb, $this->adh->id));
 
         $social = new \Galette\Entity\Social($this->zdb);
         $this->assertTrue(
@@ -78,7 +78,7 @@ class Social extends GaletteTestCase
                 ->store()
         );
 
-        $socials = \Galette\Entity\Social::getListForMember($this->adh->id);
+        $socials = \Galette\Entity\Social::getListForMember($this->zdb, $this->adh->id);
         $this->assertCount(1, $socials);
         $social = array_pop($socials);
         $this->assertSame(\Galette\Entity\Social::MASTODON, $social->type);
@@ -121,11 +121,11 @@ class Social extends GaletteTestCase
                 ->store()
         );
 
-        $this->assertCount(3, \Galette\Entity\Social::getListForMember(id_adh: null));
-        $this->assertCount(1, \Galette\Entity\Social::getListForMember(id_adh: null, type: \Galette\Entity\Social::JABBER));
+        $this->assertCount(3, \Galette\Entity\Social::getListForMember($this->zdb, id_adh: null));
+        $this->assertCount(1, \Galette\Entity\Social::getListForMember($this->zdb, id_adh: null, type: \Galette\Entity\Social::JABBER));
 
         $this->assertTrue($social->remove());
-        $this->assertCount(2, \Galette\Entity\Social::getListForMember(id_adh: null));
+        $this->assertCount(2, \Galette\Entity\Social::getListForMember($this->zdb, id_adh: null));
     }
 
     /**

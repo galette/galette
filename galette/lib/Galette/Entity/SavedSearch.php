@@ -17,6 +17,7 @@ use RuntimeException;
 use Throwable;
 use Galette\Core\Db;
 use Galette\Core\Login;
+use Galette\Core\Preferences;
 use Analog\Analog;
 use Galette\Core\Logs;
 use Galette\Util\RelativeDate;
@@ -58,13 +59,15 @@ class SavedSearch
     /**
      * Main constructor
      *
-     * @param Db                                      $zdb   Database instance
-     * @param Login                                   $login Login instance
-     * @param ArrayObject<string,int|string>|int|null $args  Arguments
+     * @param Db                                      $zdb         Database instance
+     * @param Login                                   $login       Login instance
+     * @param Preferences                             $preferences Preferences instance
+     * @param ArrayObject<string,int|string>|int|null $args        Arguments
      */
     public function __construct(
         private readonly Db $zdb,
         private readonly Login $login,
+        private readonly Preferences $preferences,
         ArrayObject|int|null $args = null
     ) {
         $this->creation_date = date('Y-m-d H:i:s');
@@ -423,11 +426,9 @@ class SavedSearch
      */
     private function describeRelativeDate(string $value): string
     {
-        global $preferences;
-
         $description = RelativeDate::describe($value);
         try {
-            $date = RelativeDate::resolve($value, $preferences);
+            $date = RelativeDate::resolve($value, $this->preferences);
             $description .= ' (' . $date->format(__('Y-m-d')) . ')';
         } catch (Throwable) { // no log: not resolvable (any more), keep description only
         }
