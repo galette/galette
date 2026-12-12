@@ -871,7 +871,7 @@ class GaletteController extends AbstractController
         } elseif ($this->preferences->pref_mail_method <= GaletteMail::METHOD_DISABLED) {
             $error_detected[] = _T("Emailing has been disabled in the preferences.");
         } else {
-            $queue = new MailingQueue($this->zdb, $this->preferences);
+            $queue = $this->factory->make(MailingQueue::class);
             if ($queue->mustQueue()) {
                 //sending has to be spread over time: queue the reminders and
                 //follow progress on the dedicated page

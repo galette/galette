@@ -1111,7 +1111,7 @@ class GaletteController extends GaletteRoutingTestCase
             $test_response->getHeaders()
         );
 
-        $queue = new \Galette\Core\MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(\Galette\Core\MailingQueue::class);
         $stats = $queue->getStats(mailing_id: null, kind: \Galette\Core\MailingQueue::KIND_REMINDER);
         $this->assertSame(2, $stats['total']);
         $this->assertSame(2, $stats['remaining']);

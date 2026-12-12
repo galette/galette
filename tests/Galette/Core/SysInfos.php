@@ -39,7 +39,7 @@ class SysInfos extends GaletteTestCase
             ]
         ]);
 
-        $sysinfos = new \Galette\Core\SysInfos();
+        $sysinfos = $this->container->get(\Galette\Core\SysInfos::class);
         $_SERVER['HTTP_USER_AGENT'] = 'GaletteTest';
         $rdata = $sysinfos->getRawData($this->zdb, $this->preferences, $this->plugins);
         $this->assertStringContainsString('Galette version:', $rdata);

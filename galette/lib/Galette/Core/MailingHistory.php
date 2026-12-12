@@ -152,7 +152,7 @@ class MailingHistory extends History
         }
 
         $sending = count($ids) > 0
-            ? (new MailingQueue($this->zdb, $this->preferences))->getSendingMailingIds($ids)
+            ? MailingQueue::getSendingMailingIds($this->zdb, $ids)
             : [];
 
         foreach ($logs as $log) {
@@ -169,7 +169,7 @@ class MailingHistory extends History
      */
     private function getSendingMailings(): Select
     {
-        return (new MailingQueue($this->zdb, $this->preferences))->getSendingSelect();
+        return MailingQueue::getSendingSelect($this->zdb);
     }
 
     /**

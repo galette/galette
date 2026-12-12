@@ -11,10 +11,8 @@ declare(strict_types=1);
 namespace Galette\Console\Command;
 
 use DI\Attribute\Inject;
-use Galette\Core\Db;
-use Galette\Core\History;
-use Galette\Core\Login;
 use Galette\Core\MailingQueue;
+use Galette\Core\ObjectFactory;
 use Galette\Core\Preferences;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -36,11 +34,7 @@ class ProcessMailingQueue extends AbstractCommand
     #[Inject]
     protected Preferences $preferences;
     #[Inject]
-    protected Db $zdb;
-    #[Inject]
-    protected History $history;
-    #[Inject]
-    protected Login $login;
+    protected ObjectFactory $factory;
 
     /**
      * Configure command options
@@ -95,14 +89,8 @@ class ProcessMailingQueue extends AbstractCommand
             return Command::FAILURE;
         }
 
-        $zdb = $this->zdb;
-        $queue = new MailingQueue($zdb, $preferences);
-        //the queue is shared: it may hold reminders, which need their own
-        //collaborators to be rendered and audited
-        $queue->setReminderContext(
-            $this->history,
-            $this->login
-        );
+        //the queue is shared: it may hold reminders as well
+        $queue = $this->factory->make(MailingQueue::class, ['preferences' => $preferences]);
         $result = $queue->drain();
 
         $this->io->success(

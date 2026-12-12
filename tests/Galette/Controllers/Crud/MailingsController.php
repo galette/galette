@@ -768,7 +768,7 @@ class MailingsController extends GaletteRoutingTestCase
             $reminder->dest = $member;
             $reminders[] = $reminder;
         }
-        $queue = new MailingQueue($this->zdb, $this->preferences);
+        $queue = $this->container->make(MailingQueue::class);
         $this->assertSame(2, $queue->enqueueReminders($reminders));
 
         $test_response = $this->app->handle($this->createRequest('remindersQueue'));
