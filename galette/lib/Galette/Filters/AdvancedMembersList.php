@@ -14,6 +14,7 @@ use Galette\Core\Logs;
 use Galette\Helpers\DatesHelper;
 use Throwable;
 use Analog\Analog;
+use Galette\Core\Preferences;
 use Galette\Entity\Status;
 use Galette\Entity\ContributionsTypes;
 use Galette\Repository\Members;
@@ -198,11 +199,12 @@ class AdvancedMembersList extends MembersList
     /**
      * Default constructor
      *
-     * @param ?MembersList $simple A simple filter search to keep
+     * @param Preferences  $preferences Preferences instance, default values are read from
+     * @param ?MembersList $simple      A simple filter search to keep
      */
-    public function __construct(?MembersList $simple = null)
+    public function __construct(Preferences $preferences, ?MembersList $simple = null)
     {
-        parent::__construct();
+        parent::__construct($preferences);
         if ($simple instanceof MembersList) {
             foreach ($this->pagination_fields as $pf) {
                 switch ($pf) {
