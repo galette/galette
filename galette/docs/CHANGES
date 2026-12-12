@@ -48,6 +48,7 @@ Plugins and development
 - Galette could still ask for an update once done, when the web server kept running the previous version (i.e. after switching a symlink)
 - Self subscription form showed the login even when it was not visible; a hidden login is generated again
 - Member card failed to display for attached members when the parent field was set visible
+- Members CSV export failed with an error page when no member was selected
 
 1.3.3 -> 1.3.4
 

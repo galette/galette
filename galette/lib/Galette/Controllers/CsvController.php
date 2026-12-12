@@ -782,6 +782,15 @@ class CsvController extends AbstractController
             MembersList::class
         );
 
+        if (count($filters->selected) === 0) {
+            Analog::log('No member selected to export', Analog::INFO);
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [_T("No member was selected, please check at least one name.")],
+                redirect_url: $this->routeparser->urlFor('members')
+            );
+        }
+
         $this->members_csv->exportMembers($filters);
         $filepath = $this->members_csv->getPath();
         $filename = $this->members_csv->getFileName();
