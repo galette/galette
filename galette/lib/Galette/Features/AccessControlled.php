@@ -50,17 +50,9 @@ trait AccessControlled
     /**
      * Get access control service
      *
-     * Classes that receive it from their constructor override this method.
+     * Classes using this trait receive the service from their constructor.
      */
-    protected function getAccessControl(): AccessControl
-    {
-        //transitional, until every class using this trait gets the service injected
-        global $container;
-
-        /** @var AccessControl $access */
-        $access = $container->get(AccessControl::class);
-        return $access;
-    }
+    abstract protected function getAccessControl(): AccessControl;
 
     /**
      * Is permission granted on every group, or on one of the groups of a member?

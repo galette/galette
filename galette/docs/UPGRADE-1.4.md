@@ -115,7 +115,7 @@ controller; inject it wherever objects are built.
 | `Galette\IO\ContributionsCsv` | `ObjectFactory` added after `Db` and `Login` |
 | `Galette\Repository\Members` | `Db`, `Login`, `Preferences`, `History`, `EventDispatcher`, `AccessControl`, `ObjectFactory` and the members fields come before `$filters` |
 | `Galette\Repository\Reminders` | `Db`, `Preferences` and `ObjectFactory` come before `$selected` |
-| `Galette\IO\MembersCsv` | `ObjectFactory` added after `Status` |
+| `Galette\IO\MembersCsv` | `ObjectFactory` and `AccessControl` added after `Status` |
 | `Galette\Entity\Adherent` | `Login`, `Preferences`, `History`, `EventDispatcher`, `AccessControl`, `ObjectFactory`, `I18n`, `FieldsConfig`, `RouteParser` and the members fields added after `Db`, before `$args` |
 | `Galette\Entity\Group` | `ObjectFactory` added before `$args` |
 | `Galette\Events\ContribListener` | `ObjectFactory` added after `Db` |
@@ -132,6 +132,7 @@ controller; inject it wherever objects are built.
 | `Galette\Core\GaletteMail` | `I18n`, `RouteParser` and `Db` added after `Preferences` |
 | `Galette\Core\Mailing` | `I18n`, `RouteParser` and `Db` added after `Preferences`, before `$members` |
 | `Galette\Events\MemberListener` | `ObjectFactory` added after `Db` |
+| `Galette\Maps\Coordinates` | `AccessControl` added after `Login` |
 
 `Galette\Repository\Groups::exists()` checks a group exists without building it.
 
@@ -323,6 +324,10 @@ if (!$this->accessControl->can('member:export')) {
 
 Without a subject, `can()` grants a group manager who has the permission
 on at least one group; pass the object to check it against its groups.
+
+A class using the `Galette\Features\AccessControlled` trait implements
+`getAccessControl()`, returning the `AccessControl` service it receives from
+its constructor; the trait no longer reads it from the container.
 
 See [Permissions](@ref plugins_permissions).
 
