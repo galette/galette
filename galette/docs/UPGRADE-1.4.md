@@ -150,6 +150,10 @@ set: get the object factory, `History`, `EventDispatcher` or `RouteParser` from
 the constructor, or from the container a controller is given.
 `Social::$member` is removed: build the member from `Social::$id_adh`.
 
+Galette itself reads the `$zdb`, `$preferences` and `$login` globals from list
+filters only, and they will be removed as well: get `Db`, `Preferences` and
+`Login` from constructors or with `#[Inject]` instead.
+
 Some methods lose the services they were given, now injected:
 
 | Method | Change |
