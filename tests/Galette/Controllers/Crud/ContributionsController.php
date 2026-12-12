@@ -546,13 +546,12 @@ class ContributionsController extends GaletteRoutingTestCase
         $cdata['id_type_cotis'] = 5; //donation
         $cdata['id_adh'] = $member_three->id; //member not part of "Group 1"
 
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            [
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => [
                 'type' => $cdata['id_type_cotis'], //donation
                 'adh' => $cdata['id_adh'],  //member not part of "Group 1"
-            ]
+            ]]
         );
         $check = $contrib->check($cdata, $contrib->getRequired(), []);
         $this->assertSame(
@@ -563,7 +562,7 @@ class ContributionsController extends GaletteRoutingTestCase
             $check
         );
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Please select a member from a group you manage');
-        $this->session->contribution = $contrib;
+        $this->session->form_values_contribution_new = $cdata;
 
         $this->assertTrue($this->login->login($m2data['login_adh'], $m2data['mdp_adh']));
         //change preferences so managers can create contributions
@@ -935,6 +934,53 @@ class ContributionsController extends GaletteRoutingTestCase
 
         $result = $this->zdb->execute($count_select);
         $this->assertCount(0, $result); //no contribution added
+    }
+
+    /**
+     * Test values of a submission that could not be stored are displayed again
+     */
+    public function testKeepSubmittedValues(): void
+    {
+        $this->getMemberTwo();
+        $this->logSuperAdmin();
+        $contrib = $this->createContrib($this->getContribData());
+        $type = \Galette\Entity\Contribution::TYPE_FEE;
+
+        $cases = [
+            'new' => [
+                'store' => $this->createRequest('doAddContribution', ['type' => $type], 'POST'),
+                'form' => $this->createRequest('addContribution', ['type' => $type])
+            ],
+            (string)$contrib->id => [
+                'store' => $this->createRequest('doEditContribution', ['type' => $type, 'id' => (string)$contrib->id], 'POST'),
+                'form' => $this->createRequest('editContribution', ['type' => $type, 'id' => (string)$contrib->id])
+            ]
+        ];
+
+        foreach ($cases as $key => $requests) {
+            $values = [
+                'montant_cotis' => 4242,
+                'info_cotis' => 'Kept information',
+                'date_enreg' => 'not a date'
+            ] + $this->getContribData();
+            $test_response = $this->app->handle($requests['store']->withParsedBody($values));
+            $this->assertSame(301, $test_response->getStatusCode());
+            $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been threw attempting to edit/store a contribution');
+            $this->expectFlashData(['error_detected' => ['- Wrong date format (Y-m-d) for Date!']]);
+
+            //only values are kept, the session can be stored
+            $this->assertSame($values, $this->session->{'form_values_contribution_' . $key});
+            $this->assertIsArray(unserialize(serialize($_SESSION)));
+
+            $test_response = $this->app->handle($requests['form']);
+            $this->expectOK($test_response);
+            $body = (string)$test_response->getBody();
+            $this->assertStringContainsString('>Kept information</textarea>', $body);
+            $this->assertStringContainsString('value="4242"', $body);
+            $this->assertNull($this->session->{'form_values_contribution_' . $key} ?? null);
+        }
+
+        $this->login->logout();
     }
 
     /**
@@ -1681,7 +1727,7 @@ class ContributionsController extends GaletteRoutingTestCase
         $bool_field = 'info_field_' . $df->getId() . '_1';
 
         $this->logSuperAdmin();
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $this->assertTrue($contrib->load($contrib_one->id));
         $this->assertTrue($contrib->check([$bool_field => '1'], [], []));
         $this->assertTrue($contrib->store());
@@ -1731,7 +1777,7 @@ class ContributionsController extends GaletteRoutingTestCase
         $this->expectFlashData(['success_detected' => ['2 contributions have been changed successfully!']]);
 
         foreach ([$contrib_one, $contrib_two] as $orig) {
-            $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+            $contrib = $this->container->make(\Galette\Entity\Contribution::class);
             $this->assertTrue($contrib->load($orig->id));
             $this->assertSame(\Galette\Entity\PaymentType::CASH, $contrib->payment_type);
             $this->assertSame('2020-01-15', $contrib->raw_date->format('Y-m-d'));
@@ -1743,7 +1789,7 @@ class ContributionsController extends GaletteRoutingTestCase
         }
 
         //not posted boolean dynamic field is left untouched
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $this->assertTrue($contrib->load($contrib_one->id));
         $values = $contrib->getDynamicFields()->getValues($df->getId());
         $this->assertSame('1', (string)$values[0]['field_val']);
@@ -1757,17 +1803,17 @@ class ContributionsController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($request);
         $this->assertSame(301, $test_response->getStatusCode());
         $this->expectFlashData(['success_detected' => ['2 contributions have been changed successfully!']]);
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $this->assertTrue($contrib->load($contrib_one->id));
         $values = $contrib->getDynamicFields()->getValues($df->getId());
         $this->assertSame('0', (string)$values[0]['field_val']);
 
         //payment type cannot be changed on a contribution with a scheduled payment
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $this->assertTrue($contrib->load($contrib_two->id));
         $contrib->payment_type = \Galette\Entity\PaymentType::SCHEDULED;
         $this->assertTrue($contrib->store());
-        $scheduled = new \Galette\Entity\ScheduledPayment($this->zdb);
+        $scheduled = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $this->assertTrue($scheduled->check([
             \Galette\Entity\Contribution::PK => $contrib_two->id,
             'id_paymenttype' => \Galette\Entity\PaymentType::CASH,
@@ -1793,7 +1839,7 @@ class ContributionsController extends GaletteRoutingTestCase
                 )
             ]
         ]);
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $this->assertTrue($contrib->load($contrib_two->id));
         $this->assertSame(\Galette\Entity\PaymentType::SCHEDULED, $contrib->payment_type);
         $this->assertTrue($contrib->load($contrib_one->id));

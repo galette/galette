@@ -19,6 +19,9 @@ use Laminas\Db\Sql\Predicate\Operator;
 use Laminas\Db\Sql\Predicate\PredicateSet;
 use Throwable;
 use Galette\Core\Db;
+use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
+use Galette\Core\Preferences;
 use Analog\Analog;
 use Galette\Core\Logs;
 
@@ -49,11 +52,17 @@ class ScheduledPayment
      * Main constructor
      *
      * @param Db                                      $zdb          Database instance
+     * @param Login                                   $login        Login instance
+     * @param Preferences                             $preferences  Preferences instance
+     * @param ObjectFactory                           $factory      Objects factory
      * @param ArrayObject<string,int|string>|int|null $args         Arguments
      * @param ?Contribution                           $contribution Contribution already loaded, from a list
      */
     public function __construct(
-        private Db $zdb,
+        private readonly Db $zdb,
+        private readonly Login $login,
+        private readonly Preferences $preferences,
+        private readonly ObjectFactory $factory,
         ArrayObject|int|null $args = null,
         ?Contribution $contribution = null
     ) {
@@ -104,13 +113,14 @@ class ScheduledPayment
      */
     private function loadFromRS(ArrayObject $rs, ?Contribution $contribution = null): void
     {
-        global $login;
-
         $pk = self::PK;
         $this->id = (int)$rs->$pk;
         $this->contribution = $contribution !== null && $contribution->id === (int)$rs->{Contribution::PK}
             ? $contribution
-            : new Contribution($this->zdb, $login, (int)$rs->{Contribution::PK});
+            : $this->factory->make(
+                Contribution::class,
+                ['login' => $this->login, 'args' => (int)$rs->{Contribution::PK}]
+            );
         $this->payment_type = new PaymentType($this->zdb, (int)$rs->id_paymenttype);
         $this->creation_date = $rs->creation_date;
         $this->scheduled_date = $rs->scheduled_date;
@@ -126,17 +136,15 @@ class ScheduledPayment
      */
     public function check(array $data): bool
     {
-        global $login;
-
         $this->errors = [];
-        $this->contribution = new Contribution($this->zdb, $login);
+        $this->contribution = $this->factory->make(Contribution::class, ['login' => $this->login]);
 
         if (!isset($data[Contribution::PK]) || !is_numeric($data[Contribution::PK])) {
             $this->errors[] = _T('Contribution is required');
         } elseif (
             !$this->contribution->load((int)$data[Contribution::PK])
             //permission may be granted on some groups only
-            || !$this->contribution->canSchedule($login)
+            || !$this->contribution->canSchedule($this->login)
         ) {
             $this->errors[] = _T('Unable to load contribution');
         } else {
@@ -271,9 +279,8 @@ class ScheduledPayment
     public function setContribution(int|Contribution $contribution): self
     {
         if (is_int($contribution)) {
-            global $login;
             try {
-                $contrib = new Contribution($this->zdb, $login);
+                $contrib = $this->factory->make(Contribution::class, ['login' => $this->login]);
                 if ($contrib->load($contribution)) {
                     $this->contribution = $contrib;
                 } else {
@@ -298,9 +305,7 @@ class ScheduledPayment
      */
     public function getPaymentType(): PaymentType
     {
-        global $preferences;
-
-        return $this->payment_type ?? new PaymentType($this->zdb, $preferences->pref_default_paymenttype);
+        return $this->payment_type ?? new PaymentType($this->zdb, $this->preferences->pref_default_paymenttype);
     }
 
     /**

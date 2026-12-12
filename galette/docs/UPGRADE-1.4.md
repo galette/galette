@@ -105,8 +105,14 @@ controller; inject it wherever objects are built.
 | `Galette\Entity\AbstractEntity` | takes `Db`: subclasses call `parent::__construct($zdb)`; `getDB()` is removed, use `$this->zdb` |
 | `Galette\Access\Role` | `Db` comes before `$args` |
 | `Galette\Entity\Title` | `Db` comes before `$args` |
-| `Galette\Entity\Transaction` | `Preferences`, `EventDispatcher` and `AccessControl` added after `Db` and `Login` |
+| `Galette\Entity\Transaction` | `Preferences`, `EventDispatcher`, `AccessControl` and `ObjectFactory` added after `Db` and `Login` |
+| `Galette\Entity\Contribution` | `Preferences`, `History`, `EventDispatcher`, `AccessControl` and `ObjectFactory` added after `Db` and `Login` |
+| `Galette\Repository\Contributions` | `AccessControl` and `ObjectFactory` added after `Db` and `Login`, before `$filters` |
 | `Galette\Repository\Transactions` | `AccessControl` and `ObjectFactory` added after `Db` and `Login`, before `$filters` |
+| `Galette\Entity\ScheduledPayment` | `Login`, `Preferences` and `ObjectFactory` added after `Db` |
+| `Galette\Repository\ScheduledPayments` | `AccessControl` and `ObjectFactory` added after `Db` and `Login`, before `$filters` |
+| `Galette\IO\ScheduledPaymentsCsv` | `ObjectFactory` added after `Db` and `Login` |
+| `Galette\IO\ContributionsCsv` | `ObjectFactory` added after `Db` and `Login` |
 
 `Galette\Repository\Groups::exists()` checks a group exists without building it.
 
@@ -127,8 +133,9 @@ if ($kept !== null) {
 }
 ```
 
-The session no longer holds a `transaction` entry.
-`Galette\Entity\Transaction::check()` gets a `$quiet` parameter, which logs
+The session no longer holds `transaction`, `contribution` and
+`scheduled_payment` entries. `Galette\Entity\Transaction::check()` and
+`Galette\Entity\Contribution::check()` get a `$quiet` parameter, which logs
 errors of values checked again as information.
 
 ## Dynamic fields

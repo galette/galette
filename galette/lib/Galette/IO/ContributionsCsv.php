@@ -14,6 +14,7 @@ use ArrayObject;
 use Safe\DateTime;
 use Galette\Core\Db;
 use Galette\Core\Login;
+use Galette\Core\ObjectFactory;
 use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
 use Galette\Entity\ContributionsTypes;
@@ -41,12 +42,14 @@ class ContributionsCsv extends CsvOut
     /**
      * Default constructor
      *
-     * @param Db    $zdb   Db instance
-     * @param Login $login Login instance
+     * @param Db            $zdb     Db instance
+     * @param Login         $login   Login instance
+     * @param ObjectFactory $factory Objects factory
      */
     public function __construct(
         private readonly Db $zdb,
-        private readonly Login $login
+        private readonly Login $login,
+        private readonly ObjectFactory $factory
     ) {
         $this->filename = 'filtered_contributionslist.csv';
         $this->path = self::DEFAULT_DIRECTORY . $this->filename;
@@ -60,7 +63,7 @@ class ContributionsCsv extends CsvOut
      */
     public function exportContributions(ContributionsList $filters): void
     {
-        $contrib = new Contribution($this->zdb, $this->login);
+        $contrib = $this->factory->make(Contribution::class, ['login' => $this->login]);
 
         $fields = $contrib->fields;
         //not a real data
@@ -75,7 +78,10 @@ class ContributionsCsv extends CsvOut
             $labels[] = $label;
         }
 
-        $contributions = new Contributions($this->zdb, $this->login, $filters);
+        $contributions = $this->factory->make(
+            Contributions::class,
+            ['login' => $this->login, 'filters' => $filters]
+        );
         //export may be granted on some groups only
         $contributions->restrictTo('contribution:export');
         $contributions_list = $contributions->getArrayList($filters->selected);

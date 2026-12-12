@@ -64,13 +64,13 @@ class ScheduledPaymentController extends CrudController
     )]
     public function add(Request $request, Response $response, int $id_cotis = 0): Response
     {
-        if (isset($this->session->scheduled_payment)) {
-            $scheduled = $this->session->scheduled_payment;
-            unset($this->session->scheduled_payment);
-        } else {
-            $scheduled = new ScheduledPayment($this->zdb);
+        $scheduled = $this->factory->make(ScheduledPayment::class);
+        //values of a submission that could not be stored
+        $kept = $this->pullFormValues('scheduled_payment_new');
+        if ($kept !== null) {
+            $scheduled->check($kept);
         }
-        $contribution = new Contribution($this->zdb, $this->login);
+        $contribution = $this->factory->make(Contribution::class);
         if (!$contribution->load($id_cotis) || !$contribution->canSchedule($this->login)) {
             return $this->refuseSchedule($response, 'contribution #' . $id_cotis);
         }
@@ -172,11 +172,7 @@ class ScheduledPaymentController extends CrudController
                 break;
         }
 
-        $scheduled = new ScheduledPayments(
-            $this->zdb,
-            $this->login,
-            $filters
-        );
+        $scheduled = $this->factory->make(ScheduledPayments::class, ['filters' => $filters]);
         $list = $scheduled->getList();
 
         //store filters into session
@@ -388,14 +384,14 @@ class ScheduledPaymentController extends CrudController
     )]
     public function edit(Request $request, Response $response, int $id): Response
     {
-        if (isset($this->session->scheduled_payment)) {
-            $scheduled = $this->session->scheduled_payment;
-            unset($this->session->scheduled_payment);
-        } else {
-            $scheduled = new ScheduledPayment($this->zdb, $id);
-        }
+        $scheduled = $this->factory->make(ScheduledPayment::class, ['args' => $id]);
         if (!$this->canSchedule($scheduled)) {
             return $this->refuseSchedule($response, 'scheduled payment #' . $id);
+        }
+        //values of a submission that could not be stored
+        $kept = $this->pullFormValues('scheduled_payment_' . $id);
+        if ($kept !== null) {
+            $scheduled->check($kept);
         }
         $mode = $this->isAjax($request) ? 'ajax' : '';
 
@@ -447,13 +443,13 @@ class ScheduledPaymentController extends CrudController
         $msg = null;
 
         $redirect_uri = $this->redirectUri($this->getArgs($request));
-        $scheduled = new ScheduledPayment($this->zdb, $id);
+        $scheduled = $this->factory->make(ScheduledPayment::class, ['args' => $id]);
         if ($id !== null && !$this->canSchedule($scheduled)) {
             return $this->refuseSchedule($response, 'scheduled payment #' . $id);
         }
 
         if (!$scheduled->check($post)) {
-            $this->session->scheduled_payment = $scheduled;
+            $this->keepFormValues('scheduled_payment_' . ($id ?? 'new'), $post);
             if ($id === null) {
                 $redirect_uri = $this->routeparser->urlFor(
                     'addScheduledPayment',
@@ -473,7 +469,7 @@ class ScheduledPaymentController extends CrudController
         } else {
             $res = $scheduled->store();
             if (!$res) {
-                $this->session->scheduled_payment = $scheduled;
+                $this->keepFormValues('scheduled_payment_' . ($id ?? 'new'), $post);
                 if ($id === null) {
                     $error_detected[] = _T("Scheduled payment has not been added!");
                 } else {
@@ -547,7 +543,7 @@ class ScheduledPaymentController extends CrudController
         $ids = (array)($args['ids'] ?? (int)$args['id']);
         foreach ($ids as $id) {
             //permission may be granted on some groups only: check every target
-            if (!$this->canSchedule(new ScheduledPayment($this->zdb, (int)$id))) {
+            if (!$this->canSchedule($this->factory->make(ScheduledPayment::class, ['args' => (int)$id]))) {
                 Analog::log(
                     'Trying to remove scheduled payment #' . $id . ' without appropriate permissions',
                     Analog::WARNING
@@ -556,7 +552,7 @@ class ScheduledPaymentController extends CrudController
             }
         }
 
-        $scheduleds = new ScheduledPayments($this->zdb, $this->login);
+        $scheduleds = $this->factory->make(ScheduledPayments::class);
         return $scheduleds->remove($ids, $this->history);
     }
 

@@ -31,7 +31,7 @@ class Transaction extends GaletteTestCase
     {
         parent::setUp();
 
-        $this->contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $this->contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $this->transaction = $this->container->make(\Galette\Entity\Transaction::class);
 
         $this->adh = new \Galette\Entity\Adherent($this->zdb);
@@ -502,13 +502,12 @@ class Transaction extends GaletteTestCase
             'date_fin_cotis' => $edate->format('Y-m-d'),
             \Galette\Entity\Transaction::PK => $tid
         ];
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            [
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => [
                 'type' => $data['id_type_cotis'],
                 'trans' => $tid
-            ]
+            ]]
         );
         $this->assertSame($this->transaction->payment_type, $contrib->payment_type);
 
@@ -572,7 +571,7 @@ class Transaction extends GaletteTestCase
             'date_fin_cotis' => $edate->format('Y-m-d'),
             \Galette\Entity\Transaction::PK => $tid
         ];
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $check = $contrib->check($data, [], []);
         $this->assertSame(['- Sum of all contributions exceed corresponding transaction amount.'], $check);
         $this->expectLogEntry(
@@ -581,7 +580,7 @@ class Transaction extends GaletteTestCase
         );
 
         $contrib_id = $contribs_ids[0];
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login, $contrib_id);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class, ['args' => $contrib_id]);
         $this->assertTrue($contrib->unsetTransactionPart($tid));
 
         $this->assertSame(
@@ -706,7 +705,7 @@ class Transaction extends GaletteTestCase
         $this->assertFalse($this->login->isAdmin());
         $this->assertFalse($this->login->isStaff());
 
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login, $contrib_id);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class, ['args' => $contrib_id]);
         $this->assertSame($contrib_id, $contrib->id);
         //only the link is known, without any detail and without logging any error
         $this->assertFalse($contrib->isTransactionPart());
@@ -727,13 +726,12 @@ class Transaction extends GaletteTestCase
         );
 
         //a new contribution is not attached to a transaction member two cannot load
-        $contrib = new \Galette\Entity\Contribution(
-            $this->zdb,
-            $this->login,
-            [
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => [
                 'type' => 4,
                 'trans' => $tid
-            ]
+            ]]
         );
         $this->assertFalse($contrib->isTransactionPart());
         $this->assertFalse($contrib->isHiddenTransactionPart());
