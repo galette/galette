@@ -11,6 +11,8 @@ declare(strict_types=1);
 namespace Galette\Filters;
 
 use Analog\Analog;
+use Galette\Core\Db;
+use Galette\Core\Login;
 use Galette\Core\Pagination;
 use Galette\Core\Preferences;
 use Galette\Repository\Groups;
@@ -57,13 +59,6 @@ class MembersList extends Pagination
     private array $unreachable = [];
 
     protected string $query = '';
-
-    /**
-     * Criteria that have been dropped while setting values; never saved
-     *
-     * @var array<string>
-     */
-    private array $discarded = [];
 
     /** @var array<string> */
     protected array $memberslist_fields = [
@@ -231,19 +226,8 @@ class MembersList extends Pagination
                     if (is_numeric($value) && (int)$value === Members::GROUP_NONE) {
                         $this->group_filter = Members::GROUP_NONE;
                     } elseif (is_numeric($value) && $value > 0) {
-                        $value = (int)$value;
-                        //check group existence
-                        global $zdb;
-                        if (Groups::exists($zdb, $value)) {
-                            $this->group_filter = $value;
-                        } else {
-                            Analog::log(
-                                'Group #' . $value . ' does not exists!',
-                                Analog::WARNING
-                            );
-                            //TRANS: %1$s is the group identifier
-                            $this->discard(sprintf(_T('group #%1$s no longer exists'), $value));
-                        }
+                        //existence is checked from validate()
+                        $this->group_filter = (int)$value;
                     } elseif ($value === null) {
                         $this->group_filter = null;
                     } else {
@@ -268,26 +252,33 @@ class MembersList extends Pagination
     }
 
     /**
-     * Report a criteria that has been dropped
+     * Remove criteria that refer to something that does not exist
      *
-     * Silently dropping a criteria widens the search, which may not be noticed
-     * before a mailing is sent.
+     * Setting a value only checks its form. This is to be called on criteria
+     * that come from a user or from storage: silently dropping one widens the
+     * search, which may not be noticed before a mailing is sent.
      *
-     * @param string $criteria Human readable description
+     * @param Db          $zdb         Database instance
+     * @param Preferences $preferences Preferences instance
+     * @param Login       $login       Login instance
+     *
+     * @return array<string> Human readable description of each removed criteria
      */
-    protected function discard(string $criteria): void
+    public function validate(Db $zdb, Preferences $preferences, Login $login): array
     {
-        $this->discarded[] = $criteria;
-    }
+        $discarded = [];
 
-    /**
-     * Get criteria that have been dropped
-     *
-     * @return array<string>
-     */
-    public function getDiscarded(): array
-    {
-        return $this->discarded;
+        if ($this->group_filter !== null && $this->group_filter > 0 && !Groups::exists($zdb, $this->group_filter)) {
+            Analog::log(
+                'Group #' . $this->group_filter . ' does not exists!',
+                Analog::WARNING
+            );
+            //TRANS: %1$s is the group identifier
+            $discarded[] = sprintf(_T('group #%1$s no longer exists'), $this->group_filter);
+            $this->group_filter = null;
+        }
+
+        return $discarded;
     }
 
     /**

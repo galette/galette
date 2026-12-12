@@ -1019,6 +1019,19 @@ class MembersController extends CrudController
                 );
         }
 
+        //setting criteria only checks their form
+        $discarded = $filters->validate($this->zdb, $this->preferences, $this->login);
+        if ($discarded !== []) {
+            $this->flash->addMessage(
+                'warning_detected',
+                sprintf(
+                    //TRANS: %1$s is the list of ignored criteria
+                    _T('Some search criteria have been ignored: %1$s'),
+                    implode(', ', $discarded)
+                )
+            );
+        }
+
         $this->session->{$this->getFilterName(static::getDefaultFilterName())} = $filters;
 
         return $response

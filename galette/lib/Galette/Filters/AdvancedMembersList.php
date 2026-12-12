@@ -14,6 +14,8 @@ use Galette\Core\Logs;
 use Galette\Helpers\DatesHelper;
 use Throwable;
 use Analog\Analog;
+use Galette\Core\Db;
+use Galette\Core\Login;
 use Galette\Core\Preferences;
 use Galette\Entity\Status;
 use Galette\Entity\ContributionsTypes;
@@ -55,20 +57,6 @@ use function Safe\preg_replace;
  * @property array<mixed, mixed> $groups_search
  * @property int                 $groups_search_log_op
  *
- * @property-read ?string  $rcreation_date_begin
- * @property-read ?string  $rcreation_date_end
- * @property-read ?string  $rmodif_date_begin
- * @property-read ?string  $rmodif_date_end
- * @property-read ?string  $rdue_date_begin
- * @property-read ?string  $rdue_date_end
- * @property-read ?string  $rbirth_date_begin
- * @property-read ?string  $rbirth_date_end
- * @property-read ?string  $rcontrib_creation_date_begin
- * @property-read ?string  $rcontrib_creation_date_end
- * @property-read ?string  $rcontrib_begin_date_begin
- * @property-read ?string  $rcontrib_begin_date_end
- * @property-read ?string  $rcontrib_end_date_begin
- * @property-read ?string  $rcontrib_end_date_end
  * @property-read string[] $search_fields
  */
 
@@ -89,6 +77,17 @@ class AdvancedMembersList extends MembersList
     public const int OP_AFTER = 7;
     public const int OP_IS_EMPTY = 8;
     public const int OP_IS_NOT_EMPTY = 9;
+
+    /** Dates that can be bounded, each has a _begin and a _end property */
+    private const array DATES = [
+        'birth_date',
+        'creation_date',
+        'modif_date',
+        'due_date',
+        'contrib_creation_date',
+        'contrib_begin_date',
+        'contrib_end_date',
+    ];
 
     private ?string $creation_date_begin = null;
     private ?string $creation_date_end = null;
@@ -144,20 +143,6 @@ class AdvancedMembersList extends MembersList
 
     /** @var array<string> */
     protected array $virtuals_advancedmemberslist_fields = [
-        'rcreation_date_begin',
-        'rcreation_date_end',
-        'rmodif_date_begin',
-        'rmodif_date_end',
-        'rdue_date_begin',
-        'rdue_date_end',
-        'rbirth_date_begin',
-        'rbirth_date_end',
-        'rcontrib_creation_date_begin',
-        'rcontrib_creation_date_end',
-        'rcontrib_begin_date_begin',
-        'rcontrib_begin_date_end',
-        'rcontrib_end_date_begin',
-        'rcontrib_end_date_end',
         'search_fields'
     ];
 
@@ -326,25 +311,6 @@ class AdvancedMembersList extends MembersList
                         return $this->$name;
                     }
                     return $this->getDate($name);
-                case 'rcreation_date_begin':
-                case 'rcreation_date_end':
-                case 'rmodif_date_begin':
-                case 'rmodif_date_end':
-                case 'rdue_date_begin':
-                case 'rdue_date_end':
-                case 'rbirth_date_begin':
-                case 'rbirth_date_end':
-                case 'rcontrib_creation_date_begin':
-                case 'rcontrib_creation_date_end':
-                case 'rcontrib_begin_date_begin':
-                case 'rcontrib_begin_date_end':
-                case 'rcontrib_end_date_begin':
-                case 'rcontrib_end_date_end':
-                    $rname = substr($name, 1);
-                    if (RelativeDate::isRelative($this->$rname)) {
-                        return $this->resolveDate($this->$rname);
-                    }
-                    return $this->getDate($rname, formatted: true, translated: false);
                 case 'search_fields':
                     $search_fields = array_merge($this->memberslist_fields, $this->advancedmemberslist_fields);
                     $key = array_search('selected', $search_fields);
@@ -390,8 +356,6 @@ class AdvancedMembersList extends MembersList
      */
     public function __set(string $name, mixed $value): void
     {
-        global $zdb, $preferences, $login;
-
         if (
             in_array($name, $this->pagination_fields)
             || in_array($name, $this->memberslist_fields)
@@ -419,7 +383,8 @@ class AdvancedMembersList extends MembersList
                 case 'contrib_end_date_begin':
                 case 'contrib_end_date_end':
                     if (RelativeDate::isRelative($value)) {
-                        $this->setRelativeDate($name, $value);
+                        //checked from validate()
+                        $this->$name = $value;
                     } else {
                         $this->setFilterDate($name, (string)$value, str_contains($name, 'begin'));
                     }
@@ -454,19 +419,7 @@ class AdvancedMembersList extends MembersList
                     $this->status = [];
                     foreach ($value as $v) {
                         if (is_numeric($v)) {
-                            //check status existence
-                            $s = new Status($zdb);
-                            $res = $s->get((int)$v);
-                            if ($res !== false) {
-                                $this->status[] = $v;
-                            } else {
-                                Analog::log(
-                                    'Status #' . $v . ' does not exists!',
-                                    Analog::WARNING
-                                );
-                                //TRANS: %1$s is the status identifier
-                                $this->discard(sprintf(_T('status #%1$s no longer exists'), $v));
-                            }
+                            $this->status[] = $v;
                         } else {
                             Analog::log(
                                 '[AdvancedMembersList] Value for status filter should be an '
@@ -483,19 +436,7 @@ class AdvancedMembersList extends MembersList
                     $this->contributions_types = [];
                     foreach ($value as $v) {
                         if (is_numeric($v)) {
-                            //check type existence
-                            $s = new ContributionsTypes($zdb);
-                            $res = $s->get((int)$v);
-                            if ($res !== false) {
-                                $this->contributions_types[] = $v;
-                            } else {
-                                Analog::log(
-                                    'Contribution type #' . $v . ' does not exists!',
-                                    Analog::WARNING
-                                );
-                                //TRANS: %1$s is the contribution type identifier
-                                $this->discard(sprintf(_T('contribution type #%1$s no longer exists'), $v));
-                            }
+                            $this->contributions_types[] = $v;
                         } else {
                             Analog::log(
                                 '[AdvancedMembersList] Value for contribution type '
@@ -511,25 +452,9 @@ class AdvancedMembersList extends MembersList
                         $value = [$value];
                     }
                     $this->payments_types = [];
-                    $ptypes = new PaymentTypes(
-                        $zdb,
-                        $preferences,
-                        $login
-                    );
-                    $ptlist = $ptypes->getList();
-
                     foreach ($value as $v) {
                         if (is_numeric($v)) {
-                            if (isset($ptlist[$v])) {
-                                $this->payments_types[] = $v;
-                            } else {
-                                Analog::log(
-                                    'Payment type #' . $v . ' does not exists!',
-                                    Analog::WARNING
-                                );
-                                //TRANS: %1$s is the payment type identifier
-                                $this->discard(sprintf(_T('payment type #%1$s no longer exists'), $v));
-                            }
+                            $this->payments_types[] = $v;
                         } else {
                             Analog::log(
                                 '[AdvancedMembersList] Value for payment type filter should be an '
@@ -559,27 +484,14 @@ class AdvancedMembersList extends MembersList
                         if (static::isValidFreeSearch($value)) {
                             $id = $value['idx'];
 
-                            if (
-                                str_starts_with((string)$value['field'], 'dyn_')
-                                && DynamicField::loadFieldType($zdb, (int)substr((string)$value['field'], 4)) === false
-                            ) {
-                                Analog::log(
-                                    'Dynamic field ' . $value['field'] . ' does not exists!',
-                                    Analog::WARNING
-                                );
-                                //TRANS: %1$s is the dynamic field identifier
-                                $this->discard(sprintf(_T('dynamic field #%1$s no longer exists'), substr((string)$value['field'], 4)));
-                                continue;
-                            }
-
                             //handle value according to type
                             switch ($value['type']) {
                                 case DynamicField::DATE:
-                                    if (RelativeDate::isRelative($value['search'])) {
-                                        if (!$this->isUsableRelativeDate($value['search'], (string)$value['field'])) {
-                                            continue 2;
-                                        }
-                                    } elseif ($value['search'] !== null && trim((string)$value['search']) !== '') {
+                                    if (
+                                        !RelativeDate::isRelative($value['search'])
+                                        && $value['search'] !== null
+                                        && trim((string)$value['search']) !== ''
+                                    ) {
                                         try {
                                             $value['search'] = $this->buildDate($value['search']);
                                         } catch (Throwable) {
@@ -604,25 +516,8 @@ class AdvancedMembersList extends MembersList
                     break;
                 case 'contrib_dynamic':
                     if (is_array($value)) {
-                        $this->contrib_dynamic = [];
-                        foreach ($value as $id => $cd) {
-                            $dyn_field = DynamicField::loadFieldType($zdb, (int)$id);
-                            if ($dyn_field === false) {
-                                Analog::log(
-                                    'Contribution dynamic field #' . $id . ' does not exists!',
-                                    Analog::WARNING
-                                );
-                                $this->discard(sprintf(_T('dynamic field #%1$s no longer exists'), $id));
-                                continue;
-                            }
-                            if (
-                                RelativeDate::isRelative($cd)
-                                && !$this->isUsableRelativeDate($cd, $dyn_field->getName())
-                            ) {
-                                continue;
-                            }
-                            $this->contrib_dynamic[$id] = $cd;
-                        }
+                        //fields existence and dates are checked from validate()
+                        $this->contrib_dynamic = $value;
                     } else {
                         Analog::log(
                             '[AdvancedMembersList] Value for dynamic contribution fields filter should be an '
@@ -649,21 +544,13 @@ class AdvancedMembersList extends MembersList
                         }
 
                         if ($valid) {
-                            global $zdb;
                             foreach ($value as $id => $gs) {
                                 if ($id === 'empty' || trim((string)$gs['group']) === '') {
                                     //placeholder for the form, not a criteria
                                     continue;
                                 }
-                                if (Groups::exists($zdb, (int)$gs['group'])) {
-                                    $this->groups_search[$id] = ['group' => $gs['group']];
-                                } else {
-                                    Analog::log(
-                                        'Group #' . $gs['group'] . ' does not exists!',
-                                        Analog::WARNING
-                                    );
-                                    $this->discard(sprintf(_T('group #%1$s no longer exists'), $gs['group']));
-                                }
+                                //existence is checked from validate()
+                                $this->groups_search[$id] = ['group' => $gs['group']];
                             }
                             if ($this->groups_search === []) {
                                 //form needs a first row to work on
@@ -701,16 +588,7 @@ class AdvancedMembersList extends MembersList
                     ) {
                         if (is_array($value) || trim((string)$value) !== '') {
                             $id = str_starts_with($name, 'cdsc_') ? substr($name, 5, strlen($name)) : substr($name, 4, strlen($name));
-                            $dyn_field = DynamicField::loadFieldType($zdb, (int)$id);
-                            if ($dyn_field instanceof \Galette\DynamicFields\Date) {
-                                if (RelativeDate::isRelative($value)) {
-                                    if (!$this->isUsableRelativeDate($value, $dyn_field->getName())) {
-                                        break;
-                                    }
-                                } else {
-                                    $value = $this->buildDate($value);
-                                }
-                            }
+                            //field existence and dates are checked from validate()
                             $this->contrib_dynamic[$id] = $value;
                         }
                     } else {
@@ -726,13 +604,21 @@ class AdvancedMembersList extends MembersList
     }
 
     /**
-     * Store a relative date bound
+     * Remove criteria that refer to something that does not exist
      *
-     * @param string $name  Property name
-     * @param string $value Relative date expression
+     * Checks status, contributions and payments types, dynamic fields, groups
+     * and relative dates.
+     *
+     * @param Db          $zdb         Database instance
+     * @param Preferences $preferences Preferences instance
+     * @param Login       $login       Login instance
+     *
+     * @return array<string> Human readable description of each removed criteria
      */
-    private function setRelativeDate(string $name, string $value): void
+    public function validate(Db $zdb, Preferences $preferences, Login $login): array
     {
+        $discarded = parent::validate($zdb, $preferences, $login);
+
         $labels = [
             'birth_date' => _T('Birth date'),
             'creation_date' => _T('Creation date'),
@@ -742,50 +628,159 @@ class AdvancedMembersList extends MembersList
             'contrib_begin_date' => _T('Contribution begin date'),
             'contrib_end_date' => _T('Contribution end date'),
         ];
-        $label = $labels[preg_replace('/_(begin|end)$/', '', $name)] ?? $name;
-
-        if ($this->isUsableRelativeDate($value, $label)) {
-            $this->$name = $value;
-        } else {
-            $this->$name = null;
+        foreach (self::DATES as $date) {
+            foreach (['begin', 'end'] as $bound) {
+                $name = $date . '_' . $bound;
+                if (!RelativeDate::isRelative($this->$name)) {
+                    continue;
+                }
+                $issue = $this->getRelativeDateIssue($this->$name, $labels[$date], $preferences);
+                if ($issue !== null) {
+                    $discarded[] = $issue;
+                    $this->$name = null;
+                }
+            }
         }
+
+        $status = new Status($zdb);
+        foreach ($this->status as $key => $id) {
+            if ($status->get((int)$id) === false) {
+                Analog::log('Status #' . $id . ' does not exists!', Analog::WARNING);
+                //TRANS: %1$s is the status identifier
+                $discarded[] = sprintf(_T('status #%1$s no longer exists'), $id);
+                unset($this->status[$key]);
+            }
+        }
+        $this->status = array_values($this->status);
+
+        $ctypes = new ContributionsTypes($zdb);
+        foreach ($this->contributions_types as $key => $id) {
+            if ($ctypes->get((int)$id) === false) {
+                Analog::log('Contribution type #' . $id . ' does not exists!', Analog::WARNING);
+                //TRANS: %1$s is the contribution type identifier
+                $discarded[] = sprintf(_T('contribution type #%1$s no longer exists'), $id);
+                unset($this->contributions_types[$key]);
+            }
+        }
+        $this->contributions_types = array_values($this->contributions_types);
+
+        if ($this->payments_types !== []) {
+            $ptlist = (new PaymentTypes($zdb, $preferences, $login))->getList();
+            foreach ($this->payments_types as $key => $id) {
+                if (!isset($ptlist[$id])) {
+                    Analog::log('Payment type #' . $id . ' does not exists!', Analog::WARNING);
+                    //TRANS: %1$s is the payment type identifier
+                    $discarded[] = sprintf(_T('payment type #%1$s no longer exists'), $id);
+                    unset($this->payments_types[$key]);
+                }
+            }
+            $this->payments_types = array_values($this->payments_types);
+        }
+
+        foreach ($this->free_search as $key => $fs) {
+            if ($key === 'empty') {
+                //placeholder for the form, not a criteria
+                continue;
+            }
+
+            $field = (string)$fs['field'];
+            if (str_starts_with($field, 'dyn_') && DynamicField::loadFieldType($zdb, (int)substr($field, 4)) === false) {
+                Analog::log('Dynamic field ' . $field . ' does not exists!', Analog::WARNING);
+                //TRANS: %1$s is the dynamic field identifier
+                $discarded[] = sprintf(_T('dynamic field #%1$s no longer exists'), substr($field, 4));
+                unset($this->free_search[$key]);
+                continue;
+            }
+
+            if ((int)$fs['type'] === DynamicField::DATE && RelativeDate::isRelative($fs['search'])) {
+                $issue = $this->getRelativeDateIssue($fs['search'], $field, $preferences);
+                if ($issue !== null) {
+                    $discarded[] = $issue;
+                    unset($this->free_search[$key]);
+                }
+            }
+        }
+
+        foreach ($this->contrib_dynamic as $id => $cd) {
+            $dyn_field = DynamicField::loadFieldType($zdb, (int)$id);
+            if ($dyn_field === false) {
+                Analog::log('Contribution dynamic field #' . $id . ' does not exists!', Analog::WARNING);
+                $discarded[] = sprintf(_T('dynamic field #%1$s no longer exists'), $id);
+                unset($this->contrib_dynamic[$id]);
+                continue;
+            }
+
+            if (!$dyn_field instanceof \Galette\DynamicFields\Date || !is_string($cd)) {
+                continue;
+            }
+
+            if (RelativeDate::isRelative($cd)) {
+                $issue = $this->getRelativeDateIssue($cd, $dyn_field->getName(), $preferences);
+                if ($issue !== null) {
+                    $discarded[] = $issue;
+                    unset($this->contrib_dynamic[$id]);
+                }
+                continue;
+            }
+
+            try {
+                $this->contrib_dynamic[$id] = $this->buildDate($cd);
+            } catch (Throwable $e) {
+                Logs::exception($e, 'Incorrect date format for ' . $dyn_field->getName() . '! was: ' . $cd, Analog::WARNING);
+                $discarded[] = sprintf(_T('%1$s: invalid date "%2$s"'), $dyn_field->getName(), $cd);
+                unset($this->contrib_dynamic[$id]);
+            }
+        }
+
+        foreach ($this->groups_search as $key => $gs) {
+            if ($key === 'empty') {
+                //placeholder for the form, not a criteria
+                continue;
+            }
+            if (!Groups::exists($zdb, (int)$gs['group'])) {
+                Analog::log('Group #' . $gs['group'] . ' does not exists!', Analog::WARNING);
+                $discarded[] = sprintf(_T('group #%1$s no longer exists'), $gs['group']);
+                unset($this->groups_search[$key]);
+            }
+        }
+        if ($this->groups_search === []) {
+            //form needs a first row to work on
+            $this->groups_search = ['empty' => ['group' => '']];
+        }
+
+        return $discarded;
     }
 
     /**
-     * Can a relative date expression be resolved?
+     * Tell why a relative date expression cannot be used
      *
-     * Reports the criteria as discarded if not.
+     * @param string      $value       Relative date expression
+     * @param string      $label       Field label, for reporting
+     * @param Preferences $preferences Preferences instance
      *
-     * @param string $value Relative date expression
-     * @param string $label Field label, for reporting
+     * @return ?string Human readable reason, null when the date can be resolved
      */
-    private function isUsableRelativeDate(string $value, string $label): bool
+    private function getRelativeDateIssue(string $value, string $label, Preferences $preferences): ?string
     {
-        global $preferences;
-
         if (!RelativeDate::isValid($value)) {
             Analog::log('Invalid relative date `' . $value . '` for ' . $label, Analog::WARNING);
             //TRANS: %1$s is the field label, %2$s the date
-            $this->discard(sprintf(_T('%1$s: invalid date "%2$s"'), $label, $value));
-            return false;
+            return sprintf(_T('%1$s: invalid date "%2$s"'), $label, $value);
         }
 
         try {
             RelativeDate::resolve($value, $preferences);
         } catch (Throwable $e) {
             Logs::exception($e, 'Unable to resolve `' . $value . '`', Analog::WARNING);
-            $this->discard(
-                sprintf(
-                    //TRANS: %1$s is the field label, %2$s the relative date (start of the membership period, ...)
-                    _T('%1$s: "%2$s" is not available'),
-                    $label,
-                    RelativeDate::describe($value)
-                )
+            return sprintf(
+                //TRANS: %1$s is the field label, %2$s the relative date (start of the membership period, ...)
+                _T('%1$s: "%2$s" is not available'),
+                $label,
+                RelativeDate::describe($value)
             );
-            return false;
         }
 
-        return true;
+        return null;
     }
 
     /**
@@ -794,12 +789,11 @@ class AdvancedMembersList extends MembersList
      * A relative date is computed against today; a regular date is returned
      * as is.
      *
-     * @param ?string $value Date filter value
+     * @param ?string     $value       Date filter value
+     * @param Preferences $preferences Preferences instance
      */
-    public function resolveDate(?string $value): ?string
+    public function resolveDate(?string $value, Preferences $preferences): ?string
     {
-        global $preferences;
-
         if (!RelativeDate::isRelative($value)) {
             return $value;
         }
@@ -811,6 +805,26 @@ class AdvancedMembersList extends MembersList
             Logs::exception($e, 'Unable to resolve date `' . $value . '`', Analog::WARNING);
             return null;
         }
+    }
+
+    /**
+     * Get a date bound, in ISO format
+     *
+     * @param string      $field       Bound name, like birth_date_begin
+     * @param Preferences $preferences Preferences instance
+     */
+    public function getResolvedDate(string $field, Preferences $preferences): ?string
+    {
+        if (!in_array(preg_replace('/_(begin|end)$/', '', $field), self::DATES, strict: true) || !property_exists($this, $field)) {
+            throw new \RuntimeException(sprintf('"%s" is not a date bound of %s', $field, static::class));
+        }
+
+        if (RelativeDate::isRelative($this->$field)) {
+            return $this->resolveDate($this->$field, $preferences);
+        }
+
+        $date = $this->getDate($field, formatted: true, translated: false);
+        return is_string($date) ? $date : null;
     }
 
     /**

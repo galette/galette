@@ -458,7 +458,10 @@ class SavedSearchesController extends CrudController
         }
         $this->session->{$this->getFilterName(MembersController::getDefaultFilterName())} = $filters;
 
-        $discarded = array_merge($filters->getDiscarded(), $invalid);
+        $discarded = array_merge(
+            $filters->validate($this->zdb, $this->preferences, $this->login),
+            $invalid
+        );
         if (count($discarded)) {
             $this->flash->addMessage(
                 'warning_detected',
