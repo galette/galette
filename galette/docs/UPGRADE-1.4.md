@@ -150,9 +150,8 @@ set: get the object factory, `History`, `EventDispatcher` or `RouteParser` from
 the constructor, or from the container a controller is given.
 `Social::$member` is removed: build the member from `Social::$id_adh`.
 
-Galette itself reads the `$zdb`, `$preferences` and `$login` globals from list
-filters only, and they will be removed as well: get `Db`, `Preferences` and
-`Login` from constructors or with `#[Inject]` instead.
+The `$zdb`, `$preferences` and `$login` globals are no longer set either: get
+`Db`, `Preferences` and `Login` from constructors or with `#[Inject]` instead.
 
 Some methods lose the services they were given, now injected:
 
@@ -218,6 +217,67 @@ kept by its identifier only. The mailing being composed is kept as data with
 `Galette\Entity\Contribution::check()` and `Galette\Entity\Adherent::check()`
 get a `$quiet` parameter, which logs errors of values checked again as
 information.
+
+## List filters
+
+List filters are kept in session, so they hold values and no service. They no
+longer read globals: `Galette\Core\Pagination` and the classes of
+`Galette\Filters` are given `Preferences` when built, read their defaults from
+it and only keep these values.
+
+```php
+// Before
+$filters = new \Galette\Filters\MembersList();
+$advanced = new \Galette\Filters\AdvancedMembersList($filters);
+
+// After
+$filters = new \Galette\Filters\MembersList($preferences);
+$advanced = new \Galette\Filters\AdvancedMembersList($preferences, $filters);
+```
+
+A plugin filter extending `Pagination` must not redefine the constructor
+just to call `reinit()`: remove it, or call the parent one.
+
+```php
+// Before
+public function __construct()
+{
+    $this->reinit();
+}
+
+// After, if the constructor does something else
+public function __construct(Preferences $preferences)
+{
+    parent::__construct($preferences);
+    //...
+}
+```
+
+`reinit(): void` keeps its signature, and goes back to the values the filter
+was built with. A filter that was not given preferences, or that comes from a
+session stored before this change, uses `Pagination::FALLBACK_SHOW` records
+per page and logs a warning. To clear a filter, build a new one: it reads the
+current preferences.
+
+Repositories build their default filter themselves: `Members`,
+`Contributions`, `Transactions`, `ScheduledPayments`, `SavedSearches`,
+`History` and `MailingHistory` take `?…List $filters = null`. `Documents`
+lists every document, oldest first, when it is not given a filter.
+
+Setting a criteria of `MembersList` or `AdvancedMembersList` only checks its
+form. Criteria that come from a user or from storage must go through
+`validate()`, which removes the ones referring to something that does not
+exist (group, status, contribution or payment type, dynamic field, relative
+date that cannot be resolved) and returns their description:
+
+```php
+$discarded = $filters->validate($zdb, $preferences, $login);
+```
+
+`getDiscarded()` is removed. `AdvancedMembersList::resolveDate()` takes
+`Preferences` as second argument, and the `r*_date_begin` and `r*_date_end`
+virtual properties are replaced with
+``getResolvedDate('birth_date_begin', $preferences)``.
 
 ## Dynamic fields
 
