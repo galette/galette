@@ -50,27 +50,17 @@ body:
       label: Plugins
       description: Installed plugins and their versions, if the bug may involve one. / Plugins installés et leurs versions, si le bogue peut en concerner un.
   - type: textarea
-    id: steps
+    id: problem
     attributes:
-      label: Steps to reproduce
-      description: What you did, step by step, from a page of Galette to the problem. / Ce que vous avez fait, étape par étape, depuis une page de Galette jusqu'au problème.
+      label: What is the problem?
+      description: What you did, what happened, and what you expected instead. / Ce que vous avez fait, ce qui s'est passé, et ce que vous attendiez.
       placeholder: |
-        1. Go to / Aller sur…
-        2. Click on / Cliquer sur…
-        3. …
+        On the members list, I selected a group then clicked "Export as CSV": the page shows an error instead of downloading the file.
+        Sur la liste des adhérents, j'ai choisi un groupe puis cliqué sur « Exporter en CSV » : la page affiche une erreur au lieu de télécharger le fichier.
     validations:
       required: true
   - type: textarea
-    id: expected
+    id: logs
     attributes:
-      label: Expected behaviour
-      description: What should have happened. / Ce qui aurait dû se passer.
-    validations:
-      required: true
-  - type: textarea
-    id: actual
-    attributes:
-      label: What happens instead
-      description: Error messages, screenshots, and the content of galette/data/logs if any. Remove personal data first. / Messages d'erreur, captures d'écran, contenu de galette/data/logs s'il y en a. Retirez d'abord les données personnelles.
-    validations:
-      required: true
+      label: Error messages and logs
+      description: The exact error message, a screenshot, or the content of galette/data/logs if any. Remove personal data first. / Le message d'erreur exact, une capture d'écran ou le contenu de galette/data/logs s'il y en a. Retirez d'abord les données personnelles.
