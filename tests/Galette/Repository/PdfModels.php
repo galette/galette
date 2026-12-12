@@ -36,9 +36,6 @@ class PdfModels extends GaletteTestCase
      */
     public function testGetList(): void
     {
-        global $zdb;
-        $zdb = $this->zdb; //globals '(
-
         $_SERVER['HTTP_HOST'] = '';
 
         $models = $this->container->make(\Galette\Repository\PdfModels::class);

@@ -26,9 +26,6 @@ class ContributionsTypes extends GaletteTestCase
      */
     public function testContributionsTypes(): void
     {
-        global $i18n; // globals :(
-        $i18n = $this->i18n;
-
         $ctype = new \Galette\Entity\ContributionsTypes($this->zdb);
 
         $this->assertSame(
@@ -209,9 +206,6 @@ class ContributionsTypes extends GaletteTestCase
     #[DataProvider('emptyProvider')]
     public function testEmptyDescription(string $description): void
     {
-        global $i18n; // globals :(
-        $i18n = $this->i18n;
-
         $ctype = new \Galette\Entity\ContributionsTypes($this->zdb);
 
         $label = 'Test no description';
@@ -312,9 +306,6 @@ class ContributionsTypes extends GaletteTestCase
     #[DataProvider('descriptionProvider')]
     public function testDescription(string $description, string $expected): void
     {
-        global $i18n; // globals :(
-        $i18n = $this->i18n;
-
         $ctype = new \Galette\Entity\ContributionsTypes($this->zdb);
 
         $label = 'Test description';
@@ -416,8 +407,7 @@ class ContributionsTypes extends GaletteTestCase
      */
     public function testSharedLabelTranslations(): void
     {
-        global $i18n, $l10n; // globals :(
-        $i18n = $this->i18n;
+        global $l10n; // globals :(
         $l10n = $this->container->get(\Galette\Core\L10n::class);
         $label = 'Shared label for test';
 
@@ -452,9 +442,8 @@ class ContributionsTypes extends GaletteTestCase
      */
     public function testRenameLabelTranslations(): void
     {
-        global $i18n, $l10n; // globals :(
-        $i18n = $this->i18n;
-        $i18n->changeLanguage('en_US');
+        global $l10n; // globals :(
+        $this->i18n->changeLanguage('en_US');
         $l10n = $this->container->get(\Galette\Core\L10n::class);
 
         $ctype = new \Galette\Entity\ContributionsTypes($this->zdb);

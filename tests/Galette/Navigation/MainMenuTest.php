@@ -38,28 +38,26 @@ class MainMenuTest extends GaletteTestCase
     }
 
     /**
-     * Public menu built from the globals tests replace with mocks
+     * Public menu built from the services tests replace with mocks
      *
      * @phpstan-impure
      */
     private function publicMenu(): \Galette\Navigation\PublicMenu
     {
-        global $login, $preferences, $plugins;
-        return new \Galette\Navigation\PublicMenu($login, $preferences, $plugins);
+        return new \Galette\Navigation\PublicMenu($this->login, $this->preferences, $this->plugins);
     }
 
     /**
-     * Main menu built from the globals tests replace with mocks
+     * Main menu built from the services tests replace with mocks
      *
      * @phpstan-impure
      */
     private function mainMenu(): \Galette\Navigation\MainMenu
     {
-        global $login, $preferences, $plugins;
         return new \Galette\Navigation\MainMenu(
-            login: $login,
-            preferences: $preferences,
-            plugins: $plugins,
+            login: $this->login,
+            preferences: $this->preferences,
+            plugins: $this->plugins,
             access: $this->container->get(\Galette\Access\AccessControl::class),
             releases: $this->releases(),
             publicMenu: $this->publicMenu()
@@ -72,16 +70,15 @@ class MainMenuTest extends GaletteTestCase
     #[AllowMockObjectsWithoutExpectations]
     public function testGetMenus(): void
     {
-        global $preferences, $login, $plugins;
         $db = new \Galette\Core\Db();
-        $plugins = new \Galette\Core\Plugins();  //phpcs:ignore SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- global
-        $preferences = $this->getMockBuilder(\Galette\Core\Preferences::class)
+        $this->plugins = new \Galette\Core\Plugins();
+        $this->preferences = $this->getMockBuilder(\Galette\Core\Preferences::class)
             ->setConstructorArgs([$db])
             ->onlyMethods(['arePublicPagesEnabled', 'showPublicPage'])
             ->getMock();
 
-        $preferences->method('arePublicPagesEnabled')->willReturn(true);
-        $preferences->method('showPublicPage')->willReturn(true);
+        $this->preferences->method('arePublicPagesEnabled')->willReturn(true);
+        $this->preferences->method('showPublicPage')->willReturn(true);
 
         $menus = $this->mainMenu()->getMenus();
         $this->assertCount(0, $menus);
@@ -90,15 +87,15 @@ class MainMenuTest extends GaletteTestCase
         $this->assertCount(1, $menus);
         $this->assertArrayHasKey('public', $menus);
 
-        $login = $this->getMockBuilder(\Galette\Core\Login::class)
+        $this->login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$db, new \Galette\Core\I18n()])
             ->onlyMethods(['isLogged', 'isStaff', 'isAdmin', 'isSuperAdmin'])
             ->getMock();
 
-        $login->method('isLogged')->willReturn(true);
-        $login->method('isStaff')->willReturn(true);
-        $login->method('isAdmin')->willReturn(true);
-        $login->method('isSuperAdmin')->willReturn(false);
+        $this->login->method('isLogged')->willReturn(true);
+        $this->login->method('isStaff')->willReturn(true);
+        $this->login->method('isAdmin')->willReturn(true);
+        $this->login->method('isSuperAdmin')->willReturn(false);
 
         $menus = $this->mainMenu()->getMenus(public: true);
         $this->assertCount(6, $menus);
@@ -135,15 +132,15 @@ class MainMenuTest extends GaletteTestCase
             array_column(array_column($menus['management']->items, 'route'), 'name')
         );
 
-        $login = $this->getMockBuilder(\Galette\Core\Login::class)
+        $this->login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$db, new \Galette\Core\I18n()])
             ->onlyMethods(['isLogged', 'isStaff', 'isAdmin', 'isSuperAdmin'])
             ->getMock();
 
-        $login->method('isLogged')->willReturn(true);
-        $login->method('isStaff')->willReturn(true);
-        $login->method('isAdmin')->willReturn(false);
-        $login->method('isSuperAdmin')->willReturn(false);
+        $this->login->method('isLogged')->willReturn(true);
+        $this->login->method('isStaff')->willReturn(true);
+        $this->login->method('isAdmin')->willReturn(false);
+        $this->login->method('isSuperAdmin')->willReturn(false);
 
         $menus = $this->mainMenu()->getMenus(public: true);
         $this->assertCount(6, $menus);
@@ -164,15 +161,15 @@ class MainMenuTest extends GaletteTestCase
             array_column(array_column($menus['configuration']->items, 'route'), 'name')
         );
 
-        $login = $this->getMockBuilder(\Galette\Core\Login::class)
+        $this->login = $this->getMockBuilder(\Galette\Core\Login::class)
             ->setConstructorArgs([$db, new \Galette\Core\I18n()])
             ->onlyMethods(['isLogged', 'isStaff', 'isAdmin', 'isSuperAdmin'])
             ->getMock();
 
-        $login->method('isLogged')->willReturn(true);
-        $login->method('isStaff')->willReturn(true);
-        $login->method('isAdmin')->willReturn(true);
-        $login->method('isSuperAdmin')->willReturn(true);
+        $this->login->method('isLogged')->willReturn(true);
+        $this->login->method('isStaff')->willReturn(true);
+        $this->login->method('isAdmin')->willReturn(true);
+        $this->login->method('isSuperAdmin')->willReturn(true);
 
         $menus = $this->mainMenu()->getMenus(public: true);
         $this->assertCount(6, $menus);

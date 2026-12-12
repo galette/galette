@@ -103,17 +103,15 @@ class AuthControllerTest extends GaletteRoutingTestCase
      */
     public function testImpersonateIgnoresTheTargetSecondFactor(): void
     {
-        global $preferences;
-
         $member = $this->createMember($this->dataAdherentOne());
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
         $this->enrol($member->id);
 
         $this->logSuperAdmin();
 
         //the super administrator holds one too, so both ends are covered: the
         //session is already past it, being logged in
-        $superadmin = new \Galette\Core\TwoFactorSuperAdmin($preferences);
+        $superadmin = new \Galette\Core\TwoFactorSuperAdmin($this->preferences);
         $superadmin->create('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ');
         $superadmin->enable();
 
@@ -321,10 +319,8 @@ class AuthControllerTest extends GaletteRoutingTestCase
      */
     public function testEnrolledMemberIsHeldAtTheChallenge(): void
     {
-        global $preferences;
-
         $member = $this->createMember($this->dataAdherentOne());
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
         $secret = $this->enrol($member->id);
 
         $test_response = $this->app->handle($this->loginRequest($member->login, 'J^B-()f'));
@@ -354,7 +350,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
         $this->expectFlashData(['error_detected' => ['Two-factor authentication failed.']]);
 
         //the right one opens it, and rotates the session id as a login does
-        $tfa = new \Galette\Core\TwoFactorAuth($preferences, new \Galette\Core\SystemClock(), $this->zdb);
+        $tfa = new \Galette\Core\TwoFactorAuth($this->preferences, new \Galette\Core\SystemClock(), $this->zdb);
         $before = session_id();
         $test_response = $this->app->handle($this->challengeRequest($tfa->getCodeAt($secret->getSecret())));
 
@@ -419,10 +415,8 @@ class AuthControllerTest extends GaletteRoutingTestCase
      */
     public function testRecoveryCodeGetsThroughTheChallenge(): void
     {
-        global $preferences;
-
         $member = $this->createMember($this->dataAdherentOne());
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
         $secret = $this->enrol($member->id);
         $codes = $secret->generateRecoveryCodes();
 
@@ -599,10 +593,8 @@ class AuthControllerTest extends GaletteRoutingTestCase
      */
     public function testMemberCanEnrolOnTheirOwn(): void
     {
-        global $preferences;
-
         $member = $this->createMember($this->dataAdherentOne());
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
         $this->assertTrue($this->login->logIn($member->login, 'J^B-()f'));
 
         //nothing enabled yet
@@ -634,7 +626,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
         $this->flash_data = [];
 
         //the right one turns it on and shows the recovery codes
-        $tfa = new \Galette\Core\TwoFactorAuth($preferences, new \Galette\Core\SystemClock(), $this->zdb);
+        $tfa = new \Galette\Core\TwoFactorAuth($this->preferences, new \Galette\Core\SystemClock(), $this->zdb);
         $test_response = $this->app->handle($this->enrolRequest($tfa->getCodeAt($pending)));
 
         $this->assertSame(200, $test_response->getStatusCode());
@@ -654,10 +646,8 @@ class AuthControllerTest extends GaletteRoutingTestCase
      */
     public function testDisablingNeedsAProof(): void
     {
-        global $preferences;
-
         $member = $this->createMember($this->dataAdherentOne());
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
         $secret = $this->enrol($member->id);
         $this->login->logIn($member->login, 'J^B-()f');
         $this->login->validateTwoFactor();
@@ -672,7 +662,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
         }
 
         //a valid code does
-        $tfa = new \Galette\Core\TwoFactorAuth($preferences, new \Galette\Core\SystemClock(), $this->zdb);
+        $tfa = new \Galette\Core\TwoFactorAuth($this->preferences, new \Galette\Core\SystemClock(), $this->zdb);
         $this->app->handle($this->postTo('do-two-factor-disable', $tfa->getCodeAt($secret->getSecret())));
 
         $reloaded = new \Galette\Core\TwoFactorSecret($this->zdb);
@@ -685,16 +675,14 @@ class AuthControllerTest extends GaletteRoutingTestCase
      */
     public function testRenewingCodesVoidsThePreviousOnes(): void
     {
-        global $preferences;
-
         $member = $this->createMember($this->dataAdherentOne());
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
         $secret = $this->enrol($member->id);
         $old = $secret->generateRecoveryCodes();
         $this->login->logIn($member->login, 'J^B-()f');
         $this->login->validateTwoFactor();
 
-        $tfa = new \Galette\Core\TwoFactorAuth($preferences, new \Galette\Core\SystemClock(), $this->zdb);
+        $tfa = new \Galette\Core\TwoFactorAuth($this->preferences, new \Galette\Core\SystemClock(), $this->zdb);
         $test_response = $this->app->handle(
             $this->postTo('do-two-factor-codes', $tfa->getCodeAt($secret->getSecret()))
         );
@@ -727,9 +715,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
      */
     public function testSuperAdminUsesThePreferenceStore(): void
     {
-        global $preferences;
-
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
         $this->logSuperAdmin();
 
         foreach (['two-factor-manage', 'two-factor-enrol'] as $route) {
@@ -739,7 +725,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
         }
 
         //the secret went to the preferences
-        $store = new \Galette\Core\TwoFactorSuperAdmin($preferences);
+        $store = new \Galette\Core\TwoFactorSuperAdmin($this->preferences);
         $this->assertTrue($store->isLoaded());
 
         //and not a single row to the member tables
@@ -778,10 +764,8 @@ class AuthControllerTest extends GaletteRoutingTestCase
      */
     public function testRequiredPolicyForcesEnrolment(): void
     {
-        global $preferences;
-
         $member = $this->createMember($this->dataAdherentOne());
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_REQUIRED_ALL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_REQUIRED_ALL;
         $this->assertTrue($this->login->logIn($member->login, 'J^B-()f'));
         //no factor owed yet: none is enrolled, so credentials alone log in
         $this->assertTrue($this->login->isLogged());
@@ -818,9 +802,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
      */
     public function testSuperAdminIsSentToAWorkingEnrolment(): void
     {
-        global $preferences;
-
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_REQUIRED_ALL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_REQUIRED_ALL;
         $this->logSuperAdmin();
 
         //diverted, since it holds none
@@ -837,13 +819,13 @@ class AuthControllerTest extends GaletteRoutingTestCase
         $this->assertSame(200, $test_response->getStatusCode());
         $this->flash_data = [];
 
-        $store = new \Galette\Core\TwoFactorSuperAdmin($preferences);
+        $store = new \Galette\Core\TwoFactorSuperAdmin($this->preferences);
         $this->assertTrue($store->isLoaded());
         $this->assertFalse($store->isEnabled());
 
         //confirming turns it on, without recovery codes: it gets a redirect
         //rather than the codes page
-        $tfa = new \Galette\Core\TwoFactorAuth($preferences, new \Galette\Core\SystemClock(), $this->zdb);
+        $tfa = new \Galette\Core\TwoFactorAuth($this->preferences, new \Galette\Core\SystemClock(), $this->zdb);
         $test_response = $this->app->handle($this->postTo('do-two-factor-enrol', $tfa->getCodeAt($store->getSecret())));
         $this->assertSame(301, $test_response->getStatusCode());
         $this->assertTrue($store->isEnabled());
@@ -861,15 +843,13 @@ class AuthControllerTest extends GaletteRoutingTestCase
      */
     public function testSuperAdminIsChallengedAtLogin(): void
     {
-        global $preferences;
-
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
-        $store = new \Galette\Core\TwoFactorSuperAdmin($preferences);
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $store = new \Galette\Core\TwoFactorSuperAdmin($this->preferences);
         $store->create('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ');
         $store->enable();
 
         $test_response = $this->app->handle(
-            $this->loginRequest($preferences->pref_admin_login, 'admin')
+            $this->loginRequest($this->preferences->pref_admin_login, 'admin')
         );
 
         $this->assertSame(301, $test_response->getStatusCode());
@@ -887,7 +867,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
         $this->flash_data = [];
 
         //the right one lets it in, and the slice is remembered against replay
-        $tfa = new \Galette\Core\TwoFactorAuth($preferences, new \Galette\Core\SystemClock(), $this->zdb);
+        $tfa = new \Galette\Core\TwoFactorAuth($this->preferences, new \Galette\Core\SystemClock(), $this->zdb);
         $code = $tfa->getCodeAt($store->getSecret());
         $this->app->handle($this->postTo('do-two-factor', $code));
 
@@ -904,13 +884,11 @@ class AuthControllerTest extends GaletteRoutingTestCase
      */
     public function testAccountsAreInvitedToEnrol(): void
     {
-        global $preferences;
-
         $admin_data = $this->dataAdherentOne();
         $admin_data['bool_admin_adh'] = true;
         $admin = $this->createMember($admin_data);
         $this->login->logOut();
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
 
         $this->app->handle($this->loginRequest($admin->login, 'J^B-()f'));
         $this->assertTrue($this->login->isLogged());
@@ -930,7 +908,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
         //and the super administrator, whose store is not the members' one. Its
         //fixture password is one the rules reject, so it also gets told about
         //that: only the invitation is of interest here
-        $this->app->handle($this->loginRequest($preferences->pref_admin_login, 'admin'));
+        $this->app->handle($this->loginRequest($this->preferences->pref_admin_login, 'admin'));
         $this->assertTrue($this->login->isSuperAdmin());
         $this->assertSame(
             [$this->suggestionCookie(0)],
@@ -940,7 +918,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
         $this->login->logOut();
 
         //nothing to suggest when the policy already requires it: that is the middleware's job
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_REQUIRED_STAFF;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_REQUIRED_STAFF;
         $this->app->handle($this->loginRequest($admin->login, 'J^B-()f'));
         $this->expectFlashData([]);
         $this->login->logOut();
@@ -948,7 +926,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
         //nor once they have said they do not want to hear about it -- and that
         //answer is theirs alone: on a shared computer, the next account to log
         //in is still invited
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
         $cookie = $this->suggestionCookie($admin->id);
         $_COOKIE[$cookie] = '1';
         try {
@@ -978,10 +956,8 @@ class AuthControllerTest extends GaletteRoutingTestCase
      */
     public function testMandatoryPolicyDoesNotDivertWithoutTheFlag(): void
     {
-        global $preferences;
-
         $member = $this->createMember($this->dataAdherentOne());
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_REQUIRED_ALL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_REQUIRED_ALL;
         $this->assertTrue($this->login->logIn($member->login, 'J^B-()f'));
         $this->assertTrue($this->login->isLogged());
 
@@ -1009,14 +985,12 @@ class AuthControllerTest extends GaletteRoutingTestCase
      */
     public function testSuperAdminSecretIsNotHandedToTheTemplate(): void
     {
-        global $preferences;
-
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
 
         //logged in first: logSuperAdmin() asserts isLogged(), which an enabled
         //second factor legitimately makes false
         $this->logSuperAdmin();
-        $store = new \Galette\Core\TwoFactorSuperAdmin($preferences);
+        $store = new \Galette\Core\TwoFactorSuperAdmin($this->preferences);
         $store->create('GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ');
         $store->enable();
 
@@ -1035,10 +1009,8 @@ class AuthControllerTest extends GaletteRoutingTestCase
      */
     public function testStaffCanResetAMemberSecondFactor(): void
     {
-        global $preferences;
-
         $member = $this->createMember($this->dataAdherentOne());
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
         $this->enrol($member->id);
 
         //a plain member is refused
@@ -1068,9 +1040,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
      */
     public function testCredentialsGroupScope(): void
     {
-        global $preferences;
-
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
         $this->grantToRole(\Galette\Access\Roles::MANAGER, 'member:credentials');
         try {
             $member_two = $this->getMemberTwo();
@@ -1105,9 +1075,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
      */
     public function testResetOnlyGoesDownwards(): void
     {
-        global $preferences;
-
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
 
         $admin_data = $this->dataAdherentOne();
         $admin_data['bool_admin_adh'] = true;
@@ -1169,10 +1137,8 @@ class AuthControllerTest extends GaletteRoutingTestCase
      */
     public function testEveryChallengeAttemptIsCounted(): void
     {
-        global $preferences;
-
         $member = $this->createMember($this->dataAdherentOne());
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
         $secret = $this->enrol($member->id);
 
         $this->app->handle($this->loginRequest($member->login, 'J^B-()f'));
@@ -1213,18 +1179,16 @@ class AuthControllerTest extends GaletteRoutingTestCase
      */
     public function testChallengeIsThrottled(): void
     {
-        global $preferences;
-
         $member = $this->createMember($this->dataAdherentOne());
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
         $secret = $this->enrol($member->id);
-        $tfa = new \Galette\Core\TwoFactorAuth($preferences, new \Galette\Core\SystemClock(), $this->zdb);
+        $tfa = new \Galette\Core\TwoFactorAuth($this->preferences, new \Galette\Core\SystemClock(), $this->zdb);
 
         $this->app->handle($this->loginRequest($member->login, 'J^B-()f'));
         $this->assertTrue($this->login->isTwoFactorPending());
         $this->flash_data = [];
 
-        for ($i = 0; $i < $preferences->pref_throttle_account_attempts; $i++) {
+        for ($i = 0; $i < $this->preferences->pref_throttle_account_attempts; $i++) {
             $this->app->handle($this->postTo('do-two-factor', '000000'));
             $this->assertFalse($this->login->isLogged());
             $this->flash_data = [];
@@ -1263,12 +1227,10 @@ class AuthControllerTest extends GaletteRoutingTestCase
      */
     public function testPassingTheChallengeClearsBothCounters(): void
     {
-        global $preferences;
-
         $member = $this->createMember($this->dataAdherentOne());
-        $preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
         $secret = $this->enrol($member->id);
-        $tfa = new \Galette\Core\TwoFactorAuth($preferences, new \Galette\Core\SystemClock(), $this->zdb);
+        $tfa = new \Galette\Core\TwoFactorAuth($this->preferences, new \Galette\Core\SystemClock(), $this->zdb);
 
         //two typos on the password, then one on the code
         foreach (['wrong', 'wrong-again'] as $bad) {

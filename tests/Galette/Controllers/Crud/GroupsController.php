@@ -29,9 +29,6 @@ class GroupsController extends GaletteRoutingTestCase
      */
     public function testRemoveBlockedGroup(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A used group');
         $this->assertTrue($group->store());

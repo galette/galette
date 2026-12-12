@@ -25,9 +25,6 @@ class Status extends GaletteTestCase
      */
     public function testStatus(): void
     {
-        global $i18n; // globals :(
-        $i18n = $this->i18n;
-
         $status = $this->container->get(\Galette\Entity\Status::class);
 
         $this->assertSame(

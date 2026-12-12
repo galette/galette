@@ -140,13 +140,10 @@ class Texts extends GaletteTestCase
     }
 
     /**
-     * Test texts can be instantiated before preferences are loaded, as during installation
+     * Test texts only need the preferences they are given, as during installation
      */
-    public function testInstantiateWithoutGlobalPreferences(): void
+    public function testInstantiateFromGivenPreferences(): void
     {
-        global $preferences;
-        $preferences = null;
-
         $texts = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
         $this->assertArrayHasKey('documents_uri', $texts->getPatterns());
     }

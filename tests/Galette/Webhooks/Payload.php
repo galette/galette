@@ -237,9 +237,6 @@ class Payload extends GaletteTestCase
      */
     public function testGroup(): void
     {
-        global $zdb;
-        $zdb = $this->zdb;
-
         $parent = $this->container->make(\Galette\Entity\Group::class);
         $parent->setName('Payload parent');
         $this->assertTrue($parent->store());

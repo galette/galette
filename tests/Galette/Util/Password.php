@@ -253,13 +253,6 @@ class Password extends GaletteTestCase
         $this->assertTrue($password->isValid('iMyLoGiN'));
 
         //create member
-        global $zdb, $login, $i18n; // globals :(
-        $zdb = $this->zdb;
-        $i18n = new \Galette\Core\I18n(
-            \Galette\Core\I18n::DEFAULT_LANG
-        );
-        $login = new \Galette\Core\Login($this->zdb, $i18n);
-
         $adh = $this->container->make(\Galette\Entity\Adherent::class);
 
         $adh_data = [
