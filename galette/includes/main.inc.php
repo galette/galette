@@ -82,8 +82,6 @@ if ($needs_update) { //@phpstan-ignore if.alwaysFalse (variable defined in galet
 /** @var \Analog\Logger $logger */
 $gapp->configure($session, $logger);
 $app = $gapp->getApp();
-//global $container is still read by legacy code and tests bootstrap
-$container = $gapp->getContainer(); //phpcs:ignore SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable
 
 if (!defined('GALETTE_TESTS')) {
     $app->run();

@@ -112,7 +112,7 @@ class NewsFeedTest extends GaletteTestCase
 
         $this->assertArrayNotHasKey('plugin-news', $this->plugins->getDisabledModules());
 
-        global $plugins, $container;
+        global $plugins;
         $plugins = $this->plugins;
 
         //mock plugin to mark as not installed
@@ -122,7 +122,7 @@ class NewsFeedTest extends GaletteTestCase
             ->onlyMethods(['isInstalled'])
             ->getMock();
         $mock->method('isInstalled')->willReturn(false);
-        $container->set($plugin_class, $mock);
+        $this->container->set($plugin_class, $mock);
 
         //we got asso and plugin news
         $entries = $this->newsFeed()->getEntries();
@@ -137,13 +137,13 @@ class NewsFeedTest extends GaletteTestCase
             ->onlyMethods(['isInstalled'])
             ->getMock();
         $mock->method('isInstalled')->willReturn(true);
-        $container->set($plugin_class, $mock);
+        $this->container->set($plugin_class, $mock);
 
         $entries = $this->newsFeed()->getEntries();
 
         //reset
         $this->plugins->deactivateModule('plugin-news');
-        $container->set($plugin_class, new $plugin_class());
+        $this->container->set($plugin_class, new $plugin_class());
 
         $this->assertCount(1, $entries);
         $entry = array_pop($entries);
@@ -199,7 +199,7 @@ class NewsFeedTest extends GaletteTestCase
             ->setContainer($this->container)
             ->loadModules($this->preferences, GALETTE_PLUGINS_PATH);
 
-        global $plugins, $container;
+        global $plugins;
         $plugins = $this->plugins;
 
         /** @var class-string<\Galette\Core\GalettePlugin> $plugin_class */
@@ -210,7 +210,7 @@ class NewsFeedTest extends GaletteTestCase
             ->onlyMethods(['isInstalled'])
             ->getMock();
         $mock->method('isInstalled')->willReturn(false);
-        $container->set($plugin_class, $mock);
+        $this->container->set($plugin_class, $mock);
         $this->assertFalse($this->newsFeed()->hasEntries());
 
         //an installed one does
@@ -218,13 +218,13 @@ class NewsFeedTest extends GaletteTestCase
             ->onlyMethods(['isInstalled'])
             ->getMock();
         $mock->method('isInstalled')->willReturn(true);
-        $container->set($plugin_class, $mock);
+        $this->container->set($plugin_class, $mock);
         $news = $this->newsFeed();
         $has_news = $news->hasEntries();
 
         //reset
         $this->plugins->deactivateModule('plugin-news');
-        $container->set($plugin_class, new $plugin_class());
+        $this->container->set($plugin_class, new $plugin_class());
 
         $this->assertTrue($has_news);
     }

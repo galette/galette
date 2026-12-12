@@ -22,13 +22,11 @@ use Galette\Middleware\SecurityHeaders;
 use Galette\Middleware\Telemetry;
 use Galette\Middleware\UpdateAndMaintenance;
 use Galette\Renderers\Html;
-use League\Event\EventDispatcher;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RKA\SessionMiddleware;
 use Slim\App;
 use Slim\Middleware\ErrorMiddleware;
-use Slim\Routing\RouteParser;
 use Slim\Views\Twig;
 use Slim\Views\TwigMiddleware;
 
@@ -149,14 +147,11 @@ class SlimApp
         //phpcs:disable SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- globals \o/
         global $translator, $i18n;
         if ($this->isFullyBooted()) {
-            global $zdb, $preferences, $login, $hist, $l10n, $emitter, $routeparser;
+            global $zdb, $preferences, $login, $l10n;
             $zdb = $this->container->get(Db::class);
             $preferences = $this->container->get(Preferences::class);
             $login = $this->container->get(Login::class);
-            $hist = $this->container->get(History::class);
             $l10n = $this->container->get(L10n::class);
-            $emitter = $this->container->get(EventDispatcher::class);
-            $routeparser = $this->container->get(RouteParser::class);
         }
         $i18n = $this->container->get(I18n::class);
         $translator = $this->container->get(Translator::class);
