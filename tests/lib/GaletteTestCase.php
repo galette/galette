@@ -58,11 +58,9 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
             $this->plugins->loadModules($this->preferences, GALETTE_PLUGINS_PATH);
         }
 
-        global $i18n, $galette_log_var, $app, $translator;  // globals :(
+        global $galette_log_var, $app;  // globals :(
         //phpcs:disable SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- globals \o/
-        $i18n = $this->i18n;
         $app = $this->app;
-        $translator = $this->container->get(\Galette\Core\Translator::class);
         //phpcs:enable
 
         \Galette\Core\Galette::loadRoutes($app);

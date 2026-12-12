@@ -407,7 +407,6 @@ class ContributionsTypes extends GaletteTestCase
      */
     public function testSharedLabelTranslations(): void
     {
-        global $l10n; // globals :(
         $l10n = $this->container->get(\Galette\Core\L10n::class);
         $label = 'Shared label for test';
 
@@ -442,7 +441,6 @@ class ContributionsTypes extends GaletteTestCase
      */
     public function testRenameLabelTranslations(): void
     {
-        global $l10n; // globals :(
         $this->i18n->changeLanguage('en_US');
         $l10n = $this->container->get(\Galette\Core\L10n::class);
 
