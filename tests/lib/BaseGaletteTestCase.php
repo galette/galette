@@ -150,11 +150,6 @@ abstract class BaseGaletteTestCase extends TestCase
             $this->zdb->setNoCommit()->beginTransaction();
         }
 
-        // Synchronize globals
-        //phpcs:disable SlevomatCodingStandard.Variables.UnusedVariable.UnusedVariable -- globals \o/
-        global $i18n;
-        $i18n        = $container->get(\Galette\Core\I18n::class);
-        //phpcs:enable
         gc_collect_cycles();
     }
 
@@ -215,8 +210,9 @@ abstract class BaseGaletteTestCase extends TestCase
             session_write_close();
         }
 
-        global $plugins, $app, $l10n, $i18n, $translator;
-        $plugins = $app = $l10n = $i18n = $translator = null;
+        global $plugins, $app;
+        $plugins = $app = null;
+        \Galette\Core\Translation::reset();
         unset(
             $this->zdb,
             $this->app,

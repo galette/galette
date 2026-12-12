@@ -41,7 +41,6 @@ class SavedSearch extends GaletteTestCase
     #[AllowMockObjectsWithoutExpectations]
     public function testSave(): void
     {
-        global $translator; // globals :(
         $this->i18n->changeLanguage('en_US');
 
         $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login, $this->preferences);
