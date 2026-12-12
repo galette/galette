@@ -13,13 +13,13 @@ namespace Galette\Entity;
 use Galette\Core\ObjectFactory;
 use ArrayObject;
 use Safe\DateTime;
-use Galette\Features\Replacements;
 use Throwable;
 use Analog\Analog;
 use Galette\Core\Logs;
 use Galette\Core\GaletteMail;
 use Galette\Core\Db;
 use Galette\Core\History;
+use Galette\Core\Preferences;
 use UnderflowException;
 use UnexpectedValueException;
 
@@ -36,8 +36,6 @@ use UnexpectedValueException;
 
 class Reminder
 {
-    use Replacements;
-
     public const string TABLE = 'reminders';
     public const string PK = 'reminder_id';
 
@@ -56,10 +54,17 @@ class Reminder
     /**
      * Main constructor
      *
-     * @param ArrayObject<string,int|string>|int|null $args Arguments
+     * @param Db                                      $zdb         Database instance
+     * @param Preferences                             $preferences Preferences instance
+     * @param ObjectFactory                           $factory     Objects factory
+     * @param ArrayObject<string,int|string>|int|null $args        Arguments
      */
-    public function __construct(ArrayObject|int|null $args = null)
-    {
+    public function __construct(
+        private readonly Db $zdb,
+        private readonly Preferences $preferences,
+        private readonly ObjectFactory $factory,
+        ArrayObject|int|null $args = null
+    ) {
         if ($args !== null) {
             if (is_int($args)) {
                 $this->load($args);
@@ -76,13 +81,12 @@ class Reminder
      */
     private function load(int $id): void
     {
-        global $zdb;
         try {
-            $select = $zdb->select(self::TABLE);
+            $select = $this->zdb->select(self::TABLE);
             $select->limit(1)
                 ->where([self::PK => $id]);
 
-            $results = $zdb->execute($select);
+            $results = $this->zdb->execute($select);
             $this->loadFromRS($results->current());
         } catch (Throwable $e) {
             Logs::exception($e, 'An error occurred loading reminder #' . $id);
@@ -99,7 +103,7 @@ class Reminder
     {
         try {
             $this->type = (int)$rs->reminder_type;
-            $this->dest = $this->getFactory()->make(Adherent::class, ['args' => (int)$rs->reminder_dest]);
+            $this->dest = $this->factory->make(Adherent::class, ['args' => (int)$rs->reminder_dest]);
             $this->date = $rs->reminder_date;
             $this->success = $rs->reminder_success == 1;
             $this->nomail = $rs->reminder_nomail == 1;
@@ -112,10 +116,8 @@ class Reminder
 
     /**
      * Store reminder in database and history
-     *
-     * @param Db $zdb Database instance
      */
-    private function store(Db $zdb): bool
+    private function store(): bool
     {
         $now = new DateTime();
         $data = [
@@ -126,10 +128,10 @@ class Reminder
             'reminder_nomail'   => $this->nomail
         ];
         try {
-            $insert = $zdb->insert(self::TABLE);
+            $insert = $this->zdb->insert(self::TABLE);
             $insert->values($data);
 
-            $add = $zdb->execute($insert);
+            $add = $this->zdb->execute($insert);
             if ($add->count() <= 0) {
                 Analog::log('Reminder not stored!', Analog::ERROR);
                 return false;
@@ -168,12 +170,9 @@ class Reminder
      *
      * @param Texts   $texts Text object
      * @param History $hist  History
-     * @param Db      $zdb   Database instance
      */
-    public function send(Texts $texts, History $hist, Db $zdb): bool
+    public function send(Texts $texts, History $hist): bool
     {
-        global $preferences;
-
         $this->success = false;
 
         // When late, the number of days expired is required, not the number of days remaining.
@@ -193,7 +192,7 @@ class Reminder
                 $this->dest->language
             );
 
-            $mail = $this->getFactory()->make(GaletteMail::class, ['preferences' => $preferences]);
+            $mail = $this->factory->make(GaletteMail::class, ['preferences' => $this->preferences]);
             $mail->setQuotaManaged($this->quota_managed);
             $mail->setSubject($texts->getSubject());
             $mail->setRecipients(
@@ -249,7 +248,7 @@ class Reminder
             $this->msg = $this->dest->sname;
         }
         //store reminder in database
-        $this->store($zdb);
+        $this->store();
         return $this->success;
     }
 
@@ -341,18 +340,5 @@ class Reminder
                 );
                 break;
         }
-    }
-
-    /**
-     * Get objects factory
-     */
-    private function getFactory(): ObjectFactory
-    {
-        //transitional, until this class is built from the container
-        global $container;
-
-        /** @var ObjectFactory $factory */
-        $factory = $container->get(ObjectFactory::class);
-        return $factory;
     }
 }

@@ -243,7 +243,7 @@ class Reminders
 
         foreach ($this->toremind as $type => $members) {
             foreach ($members as $member) {
-                $reminder = new Reminder();
+                $reminder = $this->factory->make(Reminder::class, ['preferences' => $this->preferences]);
                 $reminder->type = $type;
                 $reminder->dest = $member;
 
