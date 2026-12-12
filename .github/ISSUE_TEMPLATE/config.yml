@@ -1,4 +1,11 @@
+blank_issues_enabled: false
 contact_links:
-  - name: Galette bug tracker
-    url: https://bugs.galette.eu/projects/galette
-    about: Track or reports issues or features
+  - name: Suggest an idea / Proposer une idée
+    url: https://ideas.galette.eu
+    about: Share a feature request and vote for the ones you need; no GitHub account required. / Proposez une évolution et votez pour celles qui vous manquent ; sans compte GitHub.
+  - name: Ask a question / Poser une question
+    url: https://github.com/orgs/galette/discussions/categories/q-a
+    about: Get help installing, upgrading or using Galette. / Obtenez de l'aide pour installer, mettre à jour ou utiliser Galette.
+  - name: Report a security issue / Signaler une faille
+    url: https://github.com/galette/galette/security/advisories/new
+    about: Vulnerabilities are reported privately, never in a public issue. / Les failles se signalent en privé, jamais dans un ticket public.
