@@ -20,6 +20,7 @@ use Galette\Core\Preferences;
 use Galette\Debug\DebugBar;
 use Galette\Util\Telemetry;
 use Psr\Container\ContainerInterface;
+use Psr\Log\LoggerInterface;
 use RKA\Session;
 use Slim\Flash\Messages;
 use Slim\Views\Twig;
@@ -80,8 +81,7 @@ class ViewFactory
         if (Galette::isDebugEnabled()) {
             $view->addExtension(new DebugExtension());
             if (class_exists(\AlisQI\TwigQI\Extension::class)) {
-                global $logger;
-                $view->addExtension(new \AlisQI\TwigQI\Extension($logger));
+                $view->addExtension(new \AlisQI\TwigQI\Extension($c->get(LoggerInterface::class)));
             }
             $profiler = DebugBar::getTwigExtension();
             if ($profiler !== null) {

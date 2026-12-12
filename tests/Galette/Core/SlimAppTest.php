@@ -14,6 +14,7 @@ use Galette\Core\Db;
 use Galette\Core\Preferences;
 use Galette\Core\SlimApp;
 use Galette\Tests\GaletteTestCase;
+use Psr\Log\LoggerInterface;
 
 /**
  * Slim application tests
@@ -46,5 +47,14 @@ class SlimAppTest extends GaletteTestCase
         );
         $this->assertSame($this->zdb, $gapp->getContainer()->get(Db::class));
         $this->assertNotSame($this->preferences, $gapp->getContainer()->get(Preferences::class));
+    }
+
+    /**
+     * Logger given by the container writes where Galette logs
+     */
+    public function testLoggerWritesToGaletteLog(): void
+    {
+        $this->container->get(LoggerInterface::class)->warning('Logged from {where}', ['where' => 'the container']);
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Logged from the container');
     }
 }
