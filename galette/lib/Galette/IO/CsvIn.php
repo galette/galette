@@ -688,7 +688,7 @@ class CsvIn extends Csv
             }
             //import already runs in a transaction: a nested one would roll back everything on its own
             if (
-                !Groups::addMemberToGroups(
+                !$this->factory->make(Groups::class)->addMemberToGroups(
                     adh: $member,
                     groups: $list,
                     manager: $manager,
