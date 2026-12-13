@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-12 00:24+0100\n"
+"POT-Creation-Date: 2026-12-13 21:53+0100\n"
 "PO-Revision-Date: 2026-12-11 23:09+0000\n"
 "Last-Translator: Johan Cwiklinski "
 "<trasher@users.noreply.hosted.weblate.org>\n"
@@ -127,6 +127,9 @@ msgid "Delete contributions"
 msgstr ""
 
 msgid "Export contributions as CSV"
+msgstr ""
+
+msgid "Import contributions"
 msgstr ""
 
 msgid "Manage scheduled payments"
@@ -781,11 +784,11 @@ msgstr "Поштову розсилку успішно збережено."
 msgid "Remove mailing #%1$s"
 msgstr "Видалити поштову розсилку #%1$s"
 
-msgid "Mailing preview"
-msgstr "Попередній перегляд розсилки"
-
 msgid "No mailing in progress."
 msgstr ""
+
+msgid "Mailing preview"
+msgstr "Попередній перегляд розсилки"
 
 msgid "Sending mailing"
 msgstr ""
@@ -822,6 +825,11 @@ msgstr "Галерея персоналу"
 
 msgid "List of members"
 msgstr "Список членів"
+
+#. TRANS: %1$s is the list of ignored criteria
+#, php-format
+msgid "Some search criteria have been ignored: %1$s"
+msgstr ""
 
 msgid "Advanced search"
 msgstr "Розширений пошук"
@@ -1262,6 +1270,32 @@ msgstr ""
 #, php-format
 msgid "File '%1$s' has been successfully imported :)"
 msgstr "Файл '%1$s' успішно імпортовано :)"
+
+#, php-format
+msgid "... and %1$s more error."
+msgid_plural "... and %1$s more errors."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#, php-format
+msgid ""
+"File '%1$s' can be imported: %2$s contribution would be created, nothing has "
+"been stored (dry run)."
+msgid_plural ""
+"File '%1$s' can be imported: %2$s contributions would be created, nothing "
+"has been stored (dry run)."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#, php-format
+msgid "File '%1$s' has been successfully imported: %2$s contribution created."
+msgid_plural ""
+"File '%1$s' has been successfully imported: %2$s contributions created."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 msgid "No file has been uploaded!"
 msgstr "Не вивантажено жодного файлу!"
@@ -1915,6 +1949,11 @@ msgstr "Соціальні мережі"
 msgid "Dark mode CSS file has been reset."
 msgstr "Файл CSS темного режиму скинуто."
 
+msgid ""
+"The post contribution script is deprecated and will be removed in Galette "
+"1.5: use webhooks instead."
+msgstr ""
+
 #. TRANS: first parameter is name, second is status
 #, php-format
 msgid "%1$s association's %2$s"
@@ -2515,6 +2554,13 @@ msgstr "Статі %1$s не існує!"
 
 msgid "A member cannot be its own parent!"
 msgstr "Учасник не може бути самостійним батьком!"
+
+msgid ""
+"A member other members are attached to cannot be attached to another one!"
+msgstr ""
+
+msgid "A member cannot be attached to a member who is attached to another one!"
+msgstr ""
 
 msgid "Self registration as a member:"
 msgstr "Self subscription як член:"
@@ -3129,6 +3175,9 @@ msgstr "День народження"
 msgid "Birth place"
 msgstr "Місце народження"
 
+msgid "Creation date"
+msgstr "Дата створення"
+
 msgid "Profession"
 msgstr "Професія"
 
@@ -3207,6 +3256,27 @@ msgstr ""
 msgid "Member information"
 msgstr "Відомості про члена"
 
+msgid "Modification date"
+msgstr "Дата змінення"
+
+msgid "Due date"
+msgstr "Кінцева дата"
+
+msgid "Contribution creation date"
+msgstr ""
+
+msgid "Contribution begin date"
+msgstr ""
+
+msgid "Contribution end date"
+msgstr ""
+
+msgid "Membership over a period"
+msgstr ""
+
+msgid "First membership date"
+msgstr ""
+
 #. TRANS: %1$s is the status identifier
 #, php-format
 msgid "status #%1$s no longer exists"
@@ -3227,32 +3297,14 @@ msgstr ""
 msgid "dynamic field #%1$s no longer exists"
 msgstr ""
 
-#. TRANS: %1$s is the group identifier
-#, php-format
-msgid "group #%1$s no longer exists"
-msgstr ""
-
-msgid "Creation date"
-msgstr "Дата створення"
-
-msgid "Modification date"
-msgstr "Дата змінення"
-
-msgid "Due date"
-msgstr "Кінцева дата"
-
-msgid "Contribution creation date"
-msgstr ""
-
-msgid "Contribution begin date"
-msgstr ""
-
-msgid "Contribution end date"
-msgstr ""
-
 #. TRANS: %1$s is the field label, %2$s the date
 #, php-format
 msgid "%1$s: invalid date \"%2$s\""
+msgstr ""
+
+#. TRANS: %1$s is the group identifier
+#, php-format
+msgid "group #%1$s no longer exists"
 msgstr ""
 
 #. TRANS: %1$s is the field label, %2$s the relative date (start of the membership period, ...)
@@ -3328,9 +3380,116 @@ msgstr "Фізичні особи"
 msgid "Companies"
 msgstr "Компанії"
 
+#. TRANS: parameter is the name of the file to import
 #, php-format
 msgid "File %1$s cannot be open!"
 msgstr "Не вдалося відкрити файл %1$s!"
+
+msgid "File is empty!"
+msgstr "Файл порожній!"
+
+#. TRANS: parameter is a column name from the first line of an imported file
+#, php-format
+msgid "Column \"%1$s\" is not known."
+msgstr ""
+
+#. TRANS: parameter is a column name from the first line of an imported file
+#, php-format
+msgid "Column \"%1$s\" is present several times."
+msgstr ""
+
+#. TRANS: nom_adh and prenom_adh are column names, do not translate them
+msgid "Columns \"nom_adh\" and \"prenom_adh\" come together."
+msgstr ""
+
+#. TRANS: parameter is a list of column names
+#, php-format
+msgid "No column to find members from; add one of: %1$s."
+msgstr ""
+
+#. TRANS: parameter is a column name
+#, php-format
+msgid "Column \"%1$s\" is required."
+msgstr ""
+
+msgid "a quoted value is not closed"
+msgstr ""
+
+#. TRANS: parameter is a line number
+#, php-format
+msgid "An error occurred storing contribution at line %1$s."
+msgstr ""
+
+#. TRANS: first parameter is the expected number of columns, second the number found
+#, php-format
+msgid "there should be %1$s columns, and there are %2$s"
+msgstr ""
+
+msgid "file must be encoded in UTF-8"
+msgstr ""
+
+msgid ""
+"a duration can only be set for a membership fee, when memberships are "
+"extended by a number of months"
+msgstr ""
+
+msgid "a duration and an end date cannot be both set"
+msgstr ""
+
+msgid "this contribution already exists"
+msgstr ""
+
+#. TRANS: first parameter is a line number, second the error found on that line
+#, php-format
+msgid "Line %1$s: %2$s"
+msgstr ""
+
+#. TRANS: first parameter is a column name, second its value
+#, php-format
+msgid "no member found with %1$s \"%2$s\""
+msgstr ""
+
+#. TRANS: first parameter is a column name, second its value
+#, php-format
+msgid "several members found with %1$s \"%2$s\", use another column instead"
+msgstr ""
+
+msgid "nothing to find the member from"
+msgstr ""
+
+#. TRANS: parameters are column names
+#, php-format
+msgid "%1$s and %2$s are not those of the same member"
+msgstr ""
+
+msgid "contribution type is missing"
+msgstr ""
+
+#. TRANS: parameter is a contribution type, as found in an imported file
+#, php-format
+msgid "contribution type \"%1$s\" does not exist"
+msgstr ""
+
+#. TRANS: parameter is a contribution type, as found in an imported file
+#, php-format
+msgid ""
+"several contribution types are named \"%1$s\", use the identifier of one of "
+"them"
+msgstr ""
+
+#. TRANS: parameter is a payment type, as found in an imported file
+#, php-format
+msgid "payment type \"%1$s\" does not exist"
+msgstr ""
+
+#. TRANS: parameter is a payment type, as found in an imported file
+#, php-format
+msgid ""
+"several payment types are named \"%1$s\", use the identifier of one of them"
+msgstr ""
+
+msgid "An error occurred while importing contributions"
+msgstr ""
 
 msgid ""
 "Import model cannot contain the member identifier, existing members cannot "
@@ -3371,8 +3530,10 @@ msgstr "від члена %1$s"
 msgid "Email address %1$s is already used! (%2$s)"
 msgstr "Адреса е-пошти %1$s вже використовується! (%2$s)"
 
-msgid "File is empty!"
-msgstr "Файл порожній!"
+#. TRANS: parameter is a row number
+#, php-format
+msgid "A quoted value is not closed (row %1$s)"
+msgstr ""
 
 #. TRANS: first parameter is a group name, second the row in error
 #, php-format
@@ -3719,8 +3880,8 @@ msgstr "Різні діаграми"
 msgid "Export some data in various formats"
 msgstr "Експорт деяких даних у різних форматах"
 
-msgid "Import members from CSV files"
-msgstr "Імпорт членів із файлів CSV"
+msgid "Import members or contributions from CSV files"
+msgstr ""
 
 msgid "See what is being refused after repeated failures, and lift it"
 msgstr ""
@@ -3871,6 +4032,11 @@ msgstr "Протокол засідання"
 
 msgid "Votes results"
 msgstr "Результати голосування"
+
+msgid ""
+"Cannot remove a member other members are attached to: detach or remove them "
+"first"
+msgstr ""
 
 msgid "Member Picture deleted"
 msgstr "Зображення члена видалено"
@@ -4407,6 +4573,9 @@ msgstr "Долучення"
 msgid "Files"
 msgstr "Файли"
 
+msgid "Plugins data"
+msgstr ""
+
 msgid "Welcome to the Galette Install!"
 msgstr "Ласкаво просимо до Установлення Galette!"
 
@@ -4739,6 +4908,13 @@ msgstr ""
 
 msgid "Additional fields:"
 msgstr "Додаткові поля:"
+
+msgid "Select options"
+msgstr ""
+
+#, php-format
+msgid "Up to %1$s values."
+msgstr ""
 
 msgid "Enter as many occurrences you want."
 msgstr "Уведіть скільки завгодно випадків."
@@ -5803,6 +5979,9 @@ msgstr "Скидання вмісту електронної пошти"
 msgid "(all existing values will be removed)"
 msgstr "(усі наявні значення буде видалено)"
 
+msgid "Reset all fields configuration to its default values"
+msgstr ""
+
 msgid ""
 "This includes fields positions, order, visibility, access levels and "
 "mandatory marks."
@@ -6094,6 +6273,28 @@ msgstr "У будь-якій з вибраних груп"
 msgid "Remove criteria"
 msgstr "Вилучити умови"
 
+msgid "Had a membership"
+msgstr ""
+
+msgid "Donations and members exempted from dues are not counted."
+msgstr ""
+
+msgid "during"
+msgstr ""
+
+msgid "Choose a period"
+msgstr ""
+
+msgid "or between"
+msgstr ""
+
+msgid "First membership"
+msgstr ""
+
+msgid ""
+"For members of at least one year, end one year ago. Renewals are not checked."
+msgstr ""
+
 msgid "Within contributions"
 msgstr "У межах внесків"
 
@@ -6225,8 +6426,17 @@ msgstr "Фізичні особи та компанії"
 msgid "Contributions over time"
 msgstr "Внески з часом"
 
+msgid "Members per membership period"
+msgstr ""
+
+msgid "Removed members and members exempted from dues are not counted."
+msgstr ""
+
 msgid "Total contributions for the month"
 msgstr "Всього внесків за місяць"
+
+msgid "Members over the period"
+msgstr ""
 
 msgid "Some warnings has been thrown:"
 msgstr "Висловлено деякі застереження:"
@@ -6286,6 +6496,12 @@ msgstr "Щонайбільший розмір файлу, у кб."
 
 msgid "Maximum number of characters."
 msgstr "Щонайбільша кількість знаків."
+
+msgid "Values that can be picked:"
+msgstr ""
+
+msgid "1 or empty for a single value, zero for as many as wanted."
+msgstr ""
 
 msgid "Repeat:"
 msgstr "Повторити:"
@@ -6777,9 +6993,6 @@ msgstr "Запустіть процес імпорту, але *не* збері
 msgid "Dry run"
 msgstr "Спробний прогін"
 
-msgid "Import"
-msgstr "Імпорт"
-
 msgid "No import file actually exists."
 msgstr "Файла імпорту насправді не існує."
 
@@ -6798,6 +7011,9 @@ msgstr "Вивантажити файл"
 
 msgid "Configure import model"
 msgstr "Налаштування моделі імпорту"
+
+msgid "Contributions model"
+msgstr ""
 
 msgid "No file selected"
 msgstr "Файл не вибрано"
@@ -7670,11 +7886,6 @@ msgstr ""
 "внутрішнього виклику Galette. '<em>file://</em>' для прямого виклику файлу, "
 "'<em>get://</em>' чи '<em>post://</em>' для викликів HTTP (префікс буде "
 "замінено на http:// в обох випадках)."
-
-msgid ""
-"The post contribution script is deprecated and will be removed in Galette "
-"1.5: use webhooks instead."
-msgstr ""
 
 msgid "RSS feed URL"
 msgstr "URL-адреса стрічки RSS"
@@ -8609,6 +8820,12 @@ msgstr[2] ""
 
 msgid "Public page content"
 msgstr "Зміст загальнодоступної сторінки"
+
+#~ msgid "Import members from CSV files"
+#~ msgstr "Імпорт членів із файлів CSV"
+
+#~ msgid "Import"
+#~ msgstr "Імпорт"
 
 #~ msgid "An SQL error has occurred."
 #~ msgstr "Сталася помилка SQL."
