@@ -12,6 +12,7 @@ namespace Galette\Core;
 
 use Analog\Analog;
 use FilesystemIterator;
+use Galette\Core\Routing\RouteCache;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;
 use SplFileInfo;
@@ -49,6 +50,7 @@ final class CacheManager
     private const array ENTRIES = [
         'templates'     => ['templates'],
         'translations'  => [CachedGettextLoader::DIRECTORY],
+        'routes'        => [RouteCache::DIRECTORY],
         'htmlpurifier'  => ['htmlpurifier'],
         'nominatim'     => ['nominatim'],
         'releases'      => ['releases.cache'],
