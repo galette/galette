@@ -1440,6 +1440,74 @@ class TransactionsController extends GaletteRoutingTestCase
     }
 
     /**
+     * A contribution already dispatched, or exceeding what remains
+     * to dispatch, cannot be attached to a transaction
+     */
+    public function testAttachContributionChecks(): void
+    {
+        $this->logSuperAdmin();
+        $this->getMemberOne();
+
+        $this->createContribution();
+        $fee = $this->contrib;
+        $transaction_one = $this->createTransaction();
+        $transaction_two = $this->createTransaction();
+        $this->assertTrue($fee->setTransactionPart($transaction_one->id));
+
+        $donations = [];
+        foreach ([100, 50, 50] as $amount) {
+            $contrib_data = $this->getContribData();
+            $contrib_data['id_type_cotis'] = 4; //donation in money
+            $contrib_data['montant_cotis'] = $amount;
+            $donations[] = $this->createContrib($contrib_data);
+        }
+
+        $route_name = 'attach_contribution';
+        $attach = function (\Galette\Entity\Transaction $transaction, \Galette\Entity\Contribution $contribution) use ($route_name): void {
+            $request = $this->createRequest(
+                $route_name,
+                [
+                    'id' => (string)$transaction->id,
+                    'cid' => (string)$contribution->id
+                ]
+            );
+            $test_response = $this->app->handle($request);
+            $this->assertSame(
+                ['Location' => [$this->routeparser->urlFor('editTransaction', ['id' => (string)$transaction->id])]],
+                $test_response->getHeaders()
+            );
+            $this->assertSame(301, $test_response->getStatusCode());
+            $this->expectNoLogEntry();
+        };
+
+        //contribution is part of another transaction: it stays there
+        $attach($transaction_two, $fee);
+        $this->expectFlashData(['error_detected' => ['Unable to attach contribution to transaction']]);
+        $this->assertTrue($fee->load($fee->id));
+        $this->assertTrue($fee->isTransactionPartOf($transaction_one->id));
+
+        //contribution amount exceeds transaction amount
+        $attach($transaction_two, $donations[0]);
+        $this->expectFlashData(['error_detected' => ['Unable to attach contribution to transaction']]);
+        $this->assertTrue($donations[0]->load($donations[0]->id));
+        $this->assertFalse($donations[0]->isTransactionPart());
+
+        //contribution amount fits
+        $attach($transaction_two, $donations[1]);
+        $this->expectFlashData(['success_detected' => ['Contribution has been successfully attached to current transaction']]);
+        $this->assertTrue($donations[1]->load($donations[1]->id));
+        $this->assertTrue($donations[1]->isTransactionPartOf($transaction_two->id));
+        $this->assertSame(42.0, $transaction_two->getMissingAmount());
+
+        //contribution amount exceeds what remains to dispatch
+        $attach($transaction_two, $donations[2]);
+        $this->expectFlashData(['error_detected' => ['Unable to attach contribution to transaction']]);
+        $this->assertTrue($donations[2]->load($donations[2]->id));
+        $this->assertFalse($donations[2]->isTransactionPart());
+        $this->assertSame(42.0, $transaction_two->getMissingAmount());
+    }
+
+    /**
      * Test deattach contribution
      */
     public function testDetachContribution(): void

@@ -13,6 +13,7 @@ Changes
 - CSV exports showed broken accented characters when opened in Excel
 - New {ADH_CREATION_DATE} replacement for the member creation date, in PDF models and emails
 - Stricter checks when attaching a member to a parent, or detaching it
+- A contribution could be attached to a transaction while part of another one, or beyond the transaction amount
 
 1.3.3 -> 1.3.4
 
