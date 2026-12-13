@@ -79,7 +79,7 @@ final readonly class TargetGuard
             // no log: reported to the caller
             $parts = [];
         }
-        $host = is_array($parts) ? trim((string)($parts['host'] ?? ''), '[]') : '';
+        $host = trim((string)($parts['host'] ?? ''), '[]');
         if ($host === '') {
             throw new UnsafeTargetException('URL has no host.');
         }

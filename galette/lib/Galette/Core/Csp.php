@@ -582,7 +582,8 @@ class Csp
 
         return preg_replace_callback(
             '/\S+/',
-            fn(array $url): string => preg_replace(
+            // Safe 3.5 cannot resolve TKey from a string subject
+            fn(array $url): string => preg_replace( //@phpstan-ignore argument.templateType
                 ['~^([a-z][a-z0-9+.-]*://)[^/@?#]*@~i', '/[?#].*$/s', '~(?<=/)[A-Za-z0-9_=+-]{20,}(?=/|$)~'],
                 ['$1', '', '…'],
                 $url[0]

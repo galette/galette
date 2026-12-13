@@ -195,8 +195,7 @@ class Webhook extends AbstractEntity
             // no log: an invalid URL is a validation failure, reported to the user
             return false;
         }
-        return is_array($parts)
-            && in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], strict: true)
+        return in_array(strtolower($parts['scheme'] ?? ''), ['http', 'https'], strict: true)
             && ($parts['host'] ?? '') !== ''
             && !isset($parts['user'])
             && !isset($parts['pass']);
