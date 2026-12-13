@@ -14,10 +14,12 @@ use Analog\Analog;
 use Galette\Core\Logs;
 use Slim\App;
 use Slim\Interfaces\RouteCollectorInterface;
+use Slim\Routing\Dispatcher;
 use Throwable;
 
 use function Safe\mkdir;
 use function Safe\rename;
+use function Safe\unlink;
 
 /**
  * Keeps the data routes are dispatched with in cache directory
@@ -70,16 +72,15 @@ final readonly class RouteCache
         $collector = $app->getRouteCollector();
         $file = $this->getCacheFile($collector);
 
-        if (!is_file($file)) {
-            try {
-                $this->write($file, $app);
-            } catch (Throwable $e) {
-                Logs::exception($e, 'Unable to cache routes', Analog::WARNING);
-                return false;
+        try {
+            if (!is_file($file)) {
+                $this->write($file, $collector);
             }
+            $collector->setCacheFile($file);
+        } catch (Throwable $e) {
+            Logs::exception($e, 'Unable to cache routes', Analog::WARNING);
+            return false;
         }
-
-        $collector->setCacheFile($file);
         return true;
     }
 
@@ -106,12 +107,14 @@ final readonly class RouteCache
      * Have a cache file written
      *
      * Slim writes it in place when it builds its dispatcher, for a concurrent
-     * request to read half-written: it is written aside, then renamed.
+     * request to read half-written: it is written aside, then renamed. It is
+     * written from a copy of the collector, for a failure not to leave the
+     * application's one on a partial file.
      *
-     * @param string             $file Cache file
-     * @param App<\DI\Container> $app  Slim application
+     * @param string                  $file      Cache file
+     * @param RouteCollectorInterface $collector Routes collector
      */
-    private function write(string $file, App $app): void
+    private function write(string $file, RouteCollectorInterface $collector): void
     {
         if (!is_dir($this->cache_dir)) {
             try {
@@ -125,9 +128,16 @@ final readonly class RouteCache
         }
 
         $tmp = $file . '.' . bin2hex(random_bytes(4)) . '.tmp';
-        $app->getRouteCollector()->setCacheFile($tmp);
-        //the dispatcher is built, and the file written, the first time a route is looked for
-        $app->getRouteResolver()->computeRoutingResults('/', 'GET');
-        rename($tmp, $file);
+        try {
+            $copy = clone $collector;
+            $copy->setCacheFile($tmp);
+            //the dispatcher is built, and the file written, the first time a route is looked for
+            (new Dispatcher($copy))->dispatch('GET', '/');
+            rename($tmp, $file);
+        } finally {
+            if (file_exists($tmp)) {
+                unlink($tmp);
+            }
+        }
     }
 }
