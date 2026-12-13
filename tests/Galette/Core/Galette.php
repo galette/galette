@@ -72,6 +72,13 @@ class Galette extends GaletteTestCase
         $this->assertSame($gitversion, \Galette\Core\Galette::gitVersion(time: true));
         //and is written again
         $this->assertNotSame('another', json_decode(file_get_contents($cache), associative: true)['key']);
+
+        //neither is a cache that cannot be read, or that holds something else
+        foreach (['not json', '[]', '{"key": 12}'] as $content) {
+            file_put_contents($cache, $content);
+            $this->assertSame($gitversion, \Galette\Core\Galette::gitVersion(time: true), $content);
+            $this->assertIsString(json_decode(file_get_contents($cache), associative: true)['hash'], $content);
+        }
     }
 
     /**
