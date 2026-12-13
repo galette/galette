@@ -1974,7 +1974,12 @@ class MembersController extends CrudController
 
         $ids = !is_array($post['id']) ? (array)$post['id'] : $post['id'];
 
-        return $members->removeMembers($ids);
+        $removed = $members->removeMembers($ids);
+        foreach ($members->getErrors() as $error) {
+            $this->flash->addMessage('error_detected', $error);
+        }
+
+        return $removed;
     }
 
     // CRUD - Delete

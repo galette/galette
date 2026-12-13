@@ -3425,6 +3425,52 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test removal errors are displayed
+     */
+    public function testDeleteMemberErrorIsDisplayed(): void
+    {
+        $member = $this->getMemberOne();
+
+        //add member as sender for a mailing
+        $insert = $this->zdb->insert(\Galette\Core\MailingHistory::TABLE);
+        $insert->values([
+            'mailing_sender'            => $member->id,
+            'mailing_sender_name'       => 'test',
+            'mailing_sender_address'    => 'test@test.com',
+            'mailing_subject'           => $this->seed,
+            'mailing_body'              => 'a mailing',
+            'mailing_date'              => '2015-01-01 00:00:00',
+            'mailing_recipients'        => \Galette\Core\Galette::jsonEncode([]),
+            'mailing_sent'              => true
+        ]);
+        $this->zdb->execute($insert);
+
+        $this->logSuperAdmin();
+        $request = $this->createRequest('doRemoveMember', [], 'POST');
+        $request = $request->withParsedBody(['id' => [$member->id], 'confirm' => true]);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectFlashData([
+            'error_detected' => ['Cannot remove a member who still have dependencies (mailings, ...)']
+        ]);
+        $this->expectLogEntry(
+            \Analog\Analog::ERROR,
+            'Query error: DELETE FROM ' . ($this->zdb->isPostgres() ? '"galette_adherents"' : '`galette_adherents`')
+        );
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Member still have existing dependencies in the database');
+        $this->expected_mysql_warnings[] = new \ArrayObject([
+            'Level' => 'Error',
+            'Code'  => '1451',
+            'Message' => sprintf(
+                "Cannot delete or update a parent row: a foreign key constraint fails (`%s`.`galette_mailing_history`, CONSTRAINT `galette_mailing_history_ibfk_1` FOREIGN KEY (`mailing_sender`) REFERENCES `galette_adherents` (`id_adh`) ON UPDATE CASCADE)",
+                $this->zdb->getDatabase()
+            )
+        ]);
+
+        //a rollback has been processed, member and mailing no longer exists.
+    }
+
+    /**
      * Test members advanced search page
      */
     public function testAvancedSearchPage(): void
