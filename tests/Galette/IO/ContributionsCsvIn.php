@@ -391,6 +391,7 @@ class ContributionsCsvIn extends GaletteTestCase
             [
                 [(string)$this->one, (string)self::FEE, '20', ($year - 2) . '-03-01', '', '0.5'],
                 [(string)$this->one, (string)self::FEE, '20', ($year - 2) . '-03-01', '', '0'],
+                [(string)$this->one, (string)self::FEE, '20', ($year - 2) . '-03-01', '', '1000'],
                 [(string)$this->one, (string)self::FEE, '20', ($year - 2) . '-03-01', ($year - 2) . '-06-30', '6'],
                 [(string)$this->two, (string)self::FEE, '20', ($year - 2) . '-06-01', ($year - 2) . '-05-01', ''],
             ]
@@ -399,8 +400,9 @@ class ContributionsCsvIn extends GaletteTestCase
         $this->assertErrors([
             'Line 2: The duration must be a positive integer!',
             'Line 3: The duration must be a positive integer!',
-            'Line 4: a duration and an end date cannot be both set',
-            'Line 5: The end date must be after the start date!',
+            'Line 4: The duration must be a positive integer!',
+            'Line 5: a duration and an end date cannot be both set',
+            'Line 6: The end date must be after the start date!',
         ]);
         $this->assertCount(0, $this->getContributions());
     }
@@ -419,6 +421,54 @@ class ContributionsCsvIn extends GaletteTestCase
         );
         $this->assertSame(\Galette\IO\ContributionsCsvIn::DATA_IMPORT_ERROR, $result);
         $this->assertErrors(['Line 4: contribution type "unknown type" does not exist']);
+
+        //header may span several lines as well
+        $result = $this->import(
+            ["id_adh\n", 'id_type_cotis', 'montant_cotis'],
+            [[(string)$this->one, 'unknown type', '10']]
+        );
+        $this->assertSame(\Galette\IO\ContributionsCsvIn::DATA_IMPORT_ERROR, $result);
+        $this->assertErrors(['Line 3: contribution type "unknown type" does not exist']);
+    }
+
+    /**
+     * Test file name is escaped in messages
+     */
+    public function testFileName(): void
+    {
+        $this->csv = $this->container->make(\Galette\IO\ContributionsCsvIn::class);
+        $this->assertSame(\Galette\IO\ContributionsCsvIn::INVALID_FILE, $this->csv->import('<b>missing</b>.csv', dryrun: false));
+        $this->assertErrors(['File &lt;b&gt;missing&lt;/b&gt;.csv cannot be open!']);
+    }
+
+    /**
+     * Test a failing listener does not prevent other contributions from being notified
+     */
+    public function testFailingListener(): void
+    {
+        $members = [];
+        $this->container->get(\League\Event\EventDispatcher::class)->subscribeTo(
+            'contribution.add',
+            function (GaletteEvent $event) use (&$members): void {
+                /** @var Contribution $contrib */
+                $contrib = $event->getObject();
+                $members[] = $contrib->member;
+                if (count($members) === 1) {
+                    throw new \RuntimeException('Listener failure');
+                }
+            }
+        );
+
+        $this->assertTrue($this->import(
+            ['id_adh', 'id_type_cotis', 'montant_cotis'],
+            [
+                [(string)$this->one, (string)self::DONATION, '10'],
+                [(string)$this->two, (string)self::DONATION, '10'],
+            ]
+        ));
+        $this->assertSame([$this->one, $this->two], $members);
+        $this->assertCount(2, $this->getContributions());
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Notification of imported contribution #');
     }
 
     /**

@@ -78,6 +78,8 @@ class ContributionsCsvIn extends Csv
     private array $payment_types;
     /** @var array{rows: int, created: int} */
     private array $stats = ['rows' => 0, 'created' => 0];
+    /** @var int Line the first record after header begins on */
+    private int $first_line = 2;
 
     /**
      * Default constructor
@@ -190,6 +192,19 @@ class ContributionsCsvIn extends Csv
     }
 
     /**
+     * Count lines a record spans, quoted values may contain new lines
+     *
+     * @param array<int, ?string> $data Record
+     */
+    private function countLines(array $data): int
+    {
+        return 1 + array_sum(array_map(
+            fn(?string $value): int => substr_count((string)$value, "\n"),
+            $data
+        ));
+    }
+
+    /**
      * Read and check header line
      *
      * @param resource $handle File handle
@@ -208,6 +223,7 @@ class ContributionsCsvIn extends Csv
             $this->addError(_T("File is empty!"));
             return null;
         }
+        $this->first_line = 1 + $this->countLines($data);
 
         $header = [];
         foreach ($data as $column) {
@@ -274,9 +290,9 @@ class ContributionsCsvIn extends Csv
     {
         /** @var Contribution[] $created */
         $created = [];
-        //header is the first line; quoted values may span several lines
-        $line = 1;
-        $next_line = 2;
+        //quoted values may span several lines
+        $next_line = $this->first_line;
+        $line = $next_line - 1;
 
         try {
             $this->loadReferences();
@@ -284,10 +300,7 @@ class ContributionsCsvIn extends Csv
 
             while (($data = $this->readRecord($handle)) !== false) {
                 $line = $next_line;
-                $next_line += 1 + array_sum(array_map(
-                    fn(?string $value): int => substr_count((string)$value, "\n"),
-                    $data
-                ));
+                $next_line += $this->countLines($data);
                 if (implode('', array_map(trim(...), array_map(strval(...), $data))) === '') {
                     //blank line, or one a spreadsheet left with empty cells only
                     continue;
@@ -412,7 +425,7 @@ class ContributionsCsvIn extends Csv
             return null;
         }
         if (($row['duree_mois_cotis'] ?? '') !== '') {
-            if (preg_match('/^\d+\z/', $row['duree_mois_cotis']) !== 1 || (int)$row['duree_mois_cotis'] === 0) {
+            if (preg_match('/^\d{1,3}\z/', $row['duree_mois_cotis']) !== 1 || (int)$row['duree_mois_cotis'] === 0) {
                 $this->addLineError($line, ltrim(_T("- The duration must be a positive integer!"), '- '));
                 return null;
             }

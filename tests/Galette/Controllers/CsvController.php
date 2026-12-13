@@ -1216,7 +1216,9 @@ class CsvController extends GaletteRoutingTestCase
      */
     public function testContributionsImport(): void
     {
-        $file = 'contributions_import.csv';
+        //file name is displayed escaped
+        $file = 'contributions_<import>&.csv';
+        $escaped = 'contributions_&lt;import&gt;&amp;.csv';
         $path = GALETTE_IMPORTS_PATH . $file;
         $header = '"id_adh";"id_type_cotis";"montant_cotis"' . "\r\n";
         $member_id = $this->getMemberOne()->id;
@@ -1237,7 +1239,7 @@ class CsvController extends GaletteRoutingTestCase
             $this->expectRedirect(
                 $import([]),
                 $this->routeparser->urlFor('import'),
-                ['success_detected' => ['File \'' . $file . '\' has been successfully imported: 1 contribution created.']]
+                ['success_detected' => ['File \'' . $escaped . '\' has been successfully imported: 1 contribution created.']]
             );
             $this->assertSame(1, $count());
             $this->assertNull($this->session->import_file);
@@ -1249,7 +1251,7 @@ class CsvController extends GaletteRoutingTestCase
                 $this->routeparser->urlFor('import'),
                 [
                     'success_detected' => [
-                        'File \'' . $file . '\' can be imported: 1 contribution would be created, nothing has been stored (dry run).'
+                        'File \'' . $escaped . '\' can be imported: 1 contribution would be created, nothing has been stored (dry run).'
                     ]
                 ]
             );
