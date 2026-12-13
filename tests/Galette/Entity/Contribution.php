@@ -927,20 +927,20 @@ class Contribution extends GaletteTestCase
         $contrib = $this->createContrib($data);
         $due_date = $data['date_fin_cotis'];
 
-        $member = new \Galette\Entity\Adherent($this->zdb, $member_one->id);
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_one->id]);
         $this->assertSame($due_date, $member->rdue_date);
-        $member = new \Galette\Entity\Adherent($this->zdb, $member_two->id);
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_two->id]);
         $this->assertNull($member->rdue_date);
 
         //move contribution to the second member
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login, $contrib->id);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class, ['args' => $contrib->id]);
         $data['id_adh'] = $member_two->id;
         $this->assertTrue($contrib->check($data, [], []));
         $this->assertTrue($contrib->store());
 
-        $member = new \Galette\Entity\Adherent($this->zdb, $member_two->id);
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_two->id]);
         $this->assertSame($due_date, $member->rdue_date);
-        $member = new \Galette\Entity\Adherent($this->zdb, $member_one->id);
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_one->id]);
         $this->assertNull($member->rdue_date);
 
         //and back, from the same instance
@@ -948,9 +948,9 @@ class Contribution extends GaletteTestCase
         $this->assertTrue($contrib->check($data, [], []));
         $this->assertTrue($contrib->store());
 
-        $member = new \Galette\Entity\Adherent($this->zdb, $member_one->id);
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_one->id]);
         $this->assertSame($due_date, $member->rdue_date);
-        $member = new \Galette\Entity\Adherent($this->zdb, $member_two->id);
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_two->id]);
         $this->assertNull($member->rdue_date);
     }
 
