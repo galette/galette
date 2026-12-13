@@ -2138,7 +2138,12 @@ class MembersController extends CrudController
             }
         }
 
-        return $members->removeMembers($ids);
+        $removed = $members->removeMembers($ids);
+        foreach ($members->getErrors() as $error) {
+            $this->flash->addMessage('error_detected', $error);
+        }
+
+        return $removed;
     }
 
     // CRUD - Delete
