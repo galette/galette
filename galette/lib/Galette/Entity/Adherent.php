@@ -1124,6 +1124,12 @@ class Adherent implements AccessManagementInterface
 
         $this->errors = [];
 
+        //only admins and staff members can attach a member to a parent, or detach it.
+        //Silently ignored: the form to add a child legitimately posts its parent.
+        if (!$login->isAdmin() && !$login->isStaff()) {
+            unset($values['attach'], $values['parent_id'], $values['detach_parent']);
+        }
+
         //Sanitize
         foreach ($values as &$rawvalue) {
             if (is_string($rawvalue)) {
