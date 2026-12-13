@@ -29,6 +29,7 @@ use Galette\Repository\Members;
 
 use function Safe\fclose;
 use function Safe\fopen;
+use function Safe\ftell;
 
 /**
  * CSV imports
@@ -258,6 +259,8 @@ class CsvIn extends Csv
         );
 
         $row = 0;
+        $next_position = ftell($handle);
+        $position = $next_position;
         while (
             ($data = fgetcsv( //@phpstan-ignore theCodingMachineSafe.function
                 stream: $handle,
@@ -267,6 +270,10 @@ class CsvIn extends Csv
                 escape: self::DEFAULT_ESCAPE
             )) !== false
         ) {
+            //where the last record read begins
+            $position = $next_position;
+            $next_position = ftell($handle);
+
             //check fields count
             $count = count($data);
             if ($count != $cnt_fields) {
@@ -441,6 +448,18 @@ class CsvIn extends Csv
             }
 
             $row++;
+        }
+
+        if ($row > 0 && $this->hasUnclosedQuote($handle, $position)) {
+            fclose($handle);
+            $this->addError(
+                sprintf(
+                    //TRANS: parameter is a row number
+                    _T('A quoted value is not closed (row %1$s)'),
+                    (string)($row - 1)
+                )
+            );
+            return false;
         }
         fclose($handle);
 
