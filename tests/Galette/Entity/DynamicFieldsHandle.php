@@ -58,6 +58,7 @@ class DynamicFieldsHandle extends GaletteTestCase
      * @param int    $perm     Field permission
      * @param bool   $required Is field required
      * @param string $form     Form name
+     * @param string $values   Choice values, one per line
      */
     private function createField(
         int $type,
@@ -65,7 +66,8 @@ class DynamicFieldsHandle extends GaletteTestCase
         ?int $repeat,
         int $perm = \Galette\Entity\FieldsConfig::USER_WRITE,
         bool $required = false,
-        string $form = 'adh'
+        string $form = 'adh',
+        string $values = ''
     ): \Galette\DynamicFields\DynamicField {
         $field = \Galette\DynamicFields\DynamicField::getFieldType($this->zdb, $type);
         $stored = $field->store([
@@ -75,7 +77,7 @@ class DynamicFieldsHandle extends GaletteTestCase
             'field_type'        => $type,
             'field_required'    => (int)$required,
             'field_repeat'      => $repeat
-        ]);
+        ] + ($values !== '' ? ['fixed_values' => $values] : []));
         $this->assertTrue(
             $stored,
             implode(' ', $field->getErrors() + $field->getWarnings())
@@ -285,6 +287,72 @@ class DynamicFieldsHandle extends GaletteTestCase
             \Analog\Analog::ERROR,
             'Some errors has been thew attempting to edit/store a member'
         );
+    }
+
+    /**
+     * Test the values picked in a multiple choice are stored as occurrences
+     */
+    public function testMultipleChoice(): void
+    {
+        $this->logSuperAdmin();
+        $field = $this->createField(\Galette\DynamicFields\DynamicField::CHOICE, 'Fruits', 0, required: true, values: "Apple\nOrange\nBanana");
+        $this->assertInstanceOf(\Galette\DynamicFields\Choice::class, $field);
+        $this->assertTrue($field->isMultiple());
+
+        $this->getMemberOne();
+        $fid = $field->getId();
+        $key = 'info_field_' . $fid . '_' . \Galette\DynamicFields\Choice::MULTIPLE_VALUES;
+
+        //the empty marker and a value picked twice are left out, the order is kept
+        $adh = $this->getMemberWithDynamics();
+        $data = $this->dataAdherentOne() + [$key => ['', '2', '0', '2']];
+        $this->assertTrue($adh->check($data, [], []), implode(' ', $adh->getErrors()));
+        $this->assertTrue($adh->store());
+
+        $adh = $this->getMemberWithDynamics();
+        $this->assertSame([1 => '2', 2 => '0'], $this->getStoredOccurrences($adh, $fid));
+
+        //a value is unpicked: the remaining ones take the first indexes
+        $adh = $this->getMemberWithDynamics();
+        $data = $this->dataAdherentOne() + [$key => ['', '0']];
+        $this->assertTrue($adh->check($data, [], []), implode(' ', $adh->getErrors()));
+        $this->assertTrue($adh->store());
+
+        $adh = $this->getMemberWithDynamics();
+        $this->assertSame([1 => '0'], $this->getStoredOccurrences($adh, $fid));
+
+        //nothing picked: the field is posted, and reported as missing
+        $adh = $this->getMemberWithDynamics();
+        $data = $this->dataAdherentOne() + [$key => ['']];
+        $this->assertSame(['Missing required field Fruits'], $adh->check($data, [], []));
+        $this->expectLogEntry(
+            \Analog\Analog::ERROR,
+            'Some errors has been thew attempting to edit/store a member'
+        );
+    }
+
+    /**
+     * Test unpicking every value of an optional multiple choice drops them all
+     */
+    public function testMultipleChoiceEmptied(): void
+    {
+        $this->logSuperAdmin();
+        $field = $this->createField(\Galette\DynamicFields\DynamicField::CHOICE, 'Colors', 3, values: "Red\nGreen\nBlue");
+        $this->getMemberOne();
+        $fid = $field->getId();
+        $key = 'info_field_' . $fid . '_' . \Galette\DynamicFields\Choice::MULTIPLE_VALUES;
+
+        $adh = $this->getMemberWithDynamics();
+        $this->assertTrue($adh->check($this->dataAdherentOne() + [$key => ['', '1', '2']], [], []));
+        $this->assertTrue($adh->store());
+        $adh = $this->getMemberWithDynamics();
+        $this->assertSame([1, 2], $adh->getDynamicFields()->getValueIndexes($fid));
+
+        $adh = $this->getMemberWithDynamics();
+        $this->assertTrue($adh->check($this->dataAdherentOne() + [$key => ['']], [], []));
+        $this->assertTrue($adh->store());
+        $adh = $this->getMemberWithDynamics();
+        $this->assertSame([], $adh->getDynamicFields()->getValueIndexes($fid));
     }
 
     /**

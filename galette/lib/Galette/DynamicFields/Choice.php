@@ -20,6 +20,9 @@ use Galette\Core\Db;
 
 class Choice extends DynamicField
 {
+    /** Suffix of the form field posting every picked value of a multiple choice */
+    public const string MULTIPLE_VALUES = 'values';
+
     /**
      * Default constructor
      *
@@ -51,5 +54,16 @@ class Choice extends DynamicField
     public function getDisplayValue(mixed $value): string
     {
         return $this->values[$value ?? ''] ?? '';
+    }
+
+    /**
+     * Whether several values can be picked at once
+     *
+     * A repeatable choice field is shown as a single multiple selection list,
+     * each picked value being stored as an occurrence.
+     */
+    public function isMultiple(): bool
+    {
+        return $this->isRepeatable();
     }
 }
