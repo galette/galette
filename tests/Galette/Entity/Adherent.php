@@ -898,6 +898,107 @@ class Adherent extends GaletteTestCase
     }
 
     /**
+     * Only admins and staff members can attach a member to a parent, or detach it
+     */
+    public function testParentsRequireStaff(): void
+    {
+        $parent = $this->getMemberOne();
+        $other = $this->getMemberTwo();
+
+        $this->logSuperAdmin();
+        $child = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Johny',
+            'parent_id'     => $parent->id,
+            'attach'        => true,
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $this->assertSame($parent->id, $child->parent->id);
+        $this->login->logout();
+
+        $load = function (int $id): \Galette\Entity\Adherent {
+            $member = new \Galette\Entity\Adherent($this->zdb, $id);
+            $member->setDependencies(
+                $this->preferences,
+                $this->members_fields,
+                $this->history
+            );
+            return $member;
+        };
+
+        //a simple member cannot attach its own card to another member
+        $odata = $this->dataAdherentTwo();
+        $this->assertTrue($this->login->login($odata['login_adh'], $odata['mdp_adh']));
+        $this->assertFalse($this->login->isAdmin());
+        $this->assertFalse($this->login->isStaff());
+
+        $member = $load($other->id);
+        $this->assertTrue($member->check(['attach' => true, 'parent_id' => $parent->id], [], []));
+        $this->assertTrue($member->store());
+        $this->assertNull($load($other->id)->parent);
+
+        //nor can it create an attached member
+        $member = new \Galette\Entity\Adherent($this->zdb);
+        $member->setDependencies(
+            $this->preferences,
+            $this->members_fields,
+            $this->history
+        );
+        $check = $member->check(
+            [
+                'nom_adh'       => 'Doe',
+                'prenom_adh'    => 'Jane',
+                'parent_id'     => $parent->id,
+                'fingerprint'   => 'FAKER' . $this->seed
+            ],
+            [],
+            []
+        );
+        $this->assertTrue($check);
+        $this->assertTrue($member->store());
+        $this->assertNull($load($member->id)->parent);
+        $this->login->logout();
+
+        //a parent cannot detach its child
+        $pdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($pdata['login_adh'], $pdata['mdp_adh']));
+        $this->assertFalse($this->login->isStaff());
+
+        $member = $load($child->id);
+        $this->assertTrue($member->check(['detach_parent' => true], [], []));
+        $this->assertTrue($member->store());
+        $this->assertSame($parent->id, $load($child->id)->parent_id);
+
+        //nor attach it to someone else
+        $member = $load($child->id);
+        $this->assertTrue($member->check(['attach' => true, 'parent_id' => $other->id], [], []));
+        $this->assertTrue($member->store());
+        $this->assertSame($parent->id, $load($child->id)->parent_id);
+        $this->login->logout();
+
+        //staff members can do both
+        $this->logSuperAdmin();
+        $member = $load($other->id);
+        $this->assertTrue($member->check(['id_statut' => 1], [], []));
+        $this->assertTrue($member->store());
+        $this->login->logout();
+
+        $this->assertTrue($this->login->login($odata['login_adh'], $odata['mdp_adh']));
+        $this->assertFalse($this->login->isAdmin());
+        $this->assertTrue($this->login->isStaff());
+
+        $member = $load($child->id);
+        $this->assertTrue($member->check(['detach_parent' => true], [], []));
+        $this->assertTrue($member->store());
+        $this->assertNull($load($child->id)->parent);
+
+        $member = $load($child->id);
+        $this->assertTrue($member->check(['attach' => true, 'parent_id' => $parent->id], [], []));
+        $this->assertTrue($member->store());
+        $this->assertSame($parent->id, $load($child->id)->parent_id);
+    }
+
+    /**
      * Test XSS/SQL injection
      */
     public function testInjection(): void

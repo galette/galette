@@ -2005,6 +2005,47 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * A self subscribed member cannot choose a parent
+     */
+    public function testSelfSubscriptionIgnoresParent(): void
+    {
+        $parent = $this->getMemberTwo();
+        $this->login->logout();
+
+        $this->preferences->pref_bool_selfsubscribe = true;
+        $this->assertTrue($this->preferences->store());
+
+        //setup captcha
+        $gaptcha = new \Galette\Core\Gaptcha(new \Galette\Core\I18n());
+        $rgaptcha = new \ReflectionClass($gaptcha);
+        $current = $rgaptcha->getProperty('gaptcha');
+        $current->setValue($gaptcha, 8);
+        $this->session->gaptcha = $gaptcha;
+
+        $self_member_data = $this->dataAdherentOne();
+        unset($self_member_data['mdp_adh'], $self_member_data['mdp_adh2']);
+        $self_member_data['gaptcha'] = 8;
+        $self_member_data['attach'] = 1;
+        $self_member_data['parent_id'] = $parent->id;
+        $request = $this->createRequest('storeselfmembers', [], 'POST');
+        $request = $request->withParsedBody($self_member_data);
+        $test_response = $this->app->handle($request);
+
+        //Reset
+        $this->preferences->pref_bool_selfsubscribe = false;
+        $this->assertTrue($this->preferences->store());
+
+        $this->assertSame(['Location' => [$this->routeparser->urlFor('login')]], $test_response->getHeaders());
+        $this->expectNoLogEntry();
+        $this->expectFlashData(['success_detected' => ['Your account has been created!']]);
+
+        $rs = $this->adhOneExists();
+        $this->assertNotFalse($rs);
+        $member = new \Galette\Entity\Adherent($this->zdb, (int)$rs->current()->id_adh);
+        $this->assertNull($member->parent);
+    }
+
+    /**
      * Subscribing is limited: the form is public, and each subscription
      * creates rows and sends mail
      */
