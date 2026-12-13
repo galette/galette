@@ -86,7 +86,10 @@ class I18n extends GaletteTestCase
         }
         sort($expected);
 
+        //read from the directory, not from what an earlier instance found
+        \Galette\Core\I18n::forgetLangs();
         $langs = $this->i18n->guessLangs();
+        $this->assertSame($langs, (new \Galette\Core\I18n())->guessLangs());
         $long_ids = array_column($langs, 'long');
         sort($long_ids);
 

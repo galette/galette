@@ -347,6 +347,14 @@ class I18n
     }
 
     /**
+     * Forget languages found: lang directories are read again
+     */
+    public static function forgetLangs(): void
+    {
+        self::$found = [];
+    }
+
+    /**
      * Read languages from the lang directory
      *
      * @return array<string,array<string,string>>
