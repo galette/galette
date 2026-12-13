@@ -249,7 +249,7 @@
     function hasWebGL2() {
         try {
             return !!(window.WebGL2RenderingContext && document.createElement('canvas').getContext('webgl2'));
-        } catch (err) {
+        } catch {
             return false;
         }
     }
