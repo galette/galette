@@ -51,12 +51,12 @@ class CheckModules extends BaseGaletteTestCase
 
         $checks->doCheck(false);
         $this->assertSame(0, count($checks->getGoods()));
-        $this->assertSame(2, count($checks->getShoulds()));
-        $this->assertSame(12, count($checks->getMissings()));
+        $this->assertSame(1, count($checks->getShoulds()));
+        $this->assertSame(13, count($checks->getMissings()));
 
         $html = $checks->toHtml();
         $this->assertStringNotContainsString('green check icon', $html);
-        $this->assertSame(1946, strlen($html));
+        $this->assertSame(1969, strlen($html));
     }
 
     /**
@@ -90,20 +90,15 @@ class CheckModules extends BaseGaletteTestCase
             }
         }
 
-        //declared in composer.json, but Galette runs without them: only the
-        //optional features that use them (external scripts, telemetry) do not.
-        $recommended = ['curl'];
-
         foreach ($declared as $extension) {
             $this->assertArrayHasKey(
                 $extension,
                 $checked,
                 sprintf('%s is required by composer.json but not checked', $extension)
             );
-            $this->assertSame(
-                !in_array($extension, $recommended, strict: true),
+            $this->assertTrue(
                 $checked[$extension],
-                sprintf('%s is not required the same way in composer.json and in checks', $extension)
+                sprintf('%s is required by composer.json but only recommended by checks', $extension)
             );
         }
 

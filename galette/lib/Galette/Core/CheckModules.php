@@ -39,7 +39,7 @@ class CheckModules
         'mbstring'  => true,
         'pdo'       => true,
         'session'   => true,
-        'curl'      => false,
+        'curl'      => true,
         'openssl'   => false
     ];
 
