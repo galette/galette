@@ -109,7 +109,7 @@ trait Dynamics
                 //a multiple choice posts all its picked values at once, one occurrence each
                 if ($val_index === Choice::MULTIPLE_VALUES && is_array($value)) {
                     $picked = array_values(array_unique(array_filter(
-                        array_map('strval', $value),
+                        array_map(strval(...), $value),
                         fn(string $val): bool => trim($val) !== ''
                     )));
                     //nothing picked still posts the field, so that stored values are dropped
