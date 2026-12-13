@@ -271,6 +271,7 @@ class CsrfTest extends BaseGaletteTestCase
             'host as a subdomain' => ['https://' . self::HOST . '.evil.example.com', false],
             'other host, ours as a subdomain' => ['https://evil.' . self::HOST, false],
             'malformed' => ['not an url', false],
+            'unparsable' => ['https://', false],
             'null origin (sandboxed iframe)' => ['null', false],
         ];
     }

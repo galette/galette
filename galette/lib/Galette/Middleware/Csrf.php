@@ -14,6 +14,7 @@ use Analog\Analog;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
+use Safe\Exceptions\UrlException;
 use Slim\Exception\HttpForbiddenException;
 use Slim\Interfaces\RouteInterface;
 use Slim\Routing\RouteContext;
@@ -113,9 +114,14 @@ class Csrf
      */
     private function isKnownOrigin(string $origin, Request $request): bool
     {
-        $parsed = parse_url($origin);
-        if (!is_array($parsed) || !isset($parsed['host']) || $parsed['host'] === '') {
-            //malformed origin
+        try {
+            $parsed = parse_url($origin);
+        } catch (UrlException) {
+            // no log: a malformed origin is rejected like an unknown one
+            return false;
+        }
+        if (!isset($parsed['host']) || $parsed['host'] === '') {
+            //no host
             return false;
         }
 

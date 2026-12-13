@@ -26,6 +26,7 @@ Changes
 - Installer did not check documents and plugins data directories are writable
 - "Reset fields configuration" tooltip described emails contents reset
 - Development files are no longer shipped in release archives
+- Requests with a malformed origin failed with an error instead of being refused
 - Third party libraries have been updated
 
 1.3.3 -> 1.3.4
