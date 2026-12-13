@@ -112,6 +112,11 @@ class CsvController extends GaletteRoutingTestCase
         $group_two_id = $group->getId();
         $group_two_creation_date = (new DateTime($group->getCreationDate(formatted: false)))->format('Y-m-d H:i:s');
 
+        //rewrite first group, so it is no longer the first row stored: exports are ordered
+        $update = $this->zdb->update(\Galette\Entity\Group::TABLE);
+        $update->set(['group_name' => 'Group one' . $this->seed])->where([\Galette\Entity\Group::PK => $group_one_id]);
+        $this->zdb->execute($update);
+
         $test_response = $this->app->handle($request);
         $this->assertSame(['Location' => [$this->routeparser->urlFor('export')]], $test_response->getHeaders());
         $this->assertSame(301, $test_response->getStatusCode());
