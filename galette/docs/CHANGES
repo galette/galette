@@ -26,6 +26,7 @@ Improvements
 - Charts page shows the number of members per membership period
 - Pages are served faster
 - Several values can be picked in a single list for repeatable choice dynamic fields, instead of one list per value
+- Removing a member other members are attached to is refused with an explicit message; a member can be removed along with the members attached to it
 
 Removals and requirements
 

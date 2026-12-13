@@ -3963,6 +3963,37 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test removing a member with attached members is refused with a message
+     */
+    public function testDeleteMemberWithChildren(): void
+    {
+        $parent = $this->getMemberOne();
+
+        $this->logSuperAdmin();
+        $child = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Johny',
+            'parent_id'     => $parent->id,
+            'attach'        => true,
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $this->assertSame($parent->id, $child->parent->id);
+
+        $request = $this->createRequest('doRemoveMember', [], 'POST');
+        $request = $request->withParsedBody(['id' => [$parent->id], 'confirm' => true]);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectNoLogEntry();
+        $this->expectFlashData([
+            'error_detected' => ['Cannot remove a member other members are attached to: detach or remove them first']
+        ]);
+
+        $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
+        $select->where->in(\Galette\Entity\Adherent::PK, [$parent->id, $child->id]);
+        $this->assertCount(2, $this->zdb->execute($select));
+    }
+
+    /**
      * Test members advanced search page
      */
     public function testAvancedSearchPage(): void

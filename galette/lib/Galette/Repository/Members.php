@@ -365,6 +365,14 @@ class Members
         $list = (is_array($ids) ? $ids : [$ids]);
 
         try {
+            //members attached to a removed one must be detached or removed along with it
+            $select = $this->zdb->select(self::TABLE);
+            $select->columns([self::PK])->where->in('parent_id', $list)->notIn(self::PK, $list);
+            if ($this->zdb->execute($select)->count() > 0) {
+                $this->errors[] = _T("Cannot remove a member other members are attached to: detach or remove them first");
+                return false;
+            }
+
             $this->zdb->beginTransaction();
 
             //Retrieve some information
@@ -460,6 +468,12 @@ class Members
 
             //delete geographic positions
             (new Positions($this->zdb))->remove(Coordinates::TYPE, $list);
+
+            //detach members removed along with their parent, whatever the order rows are deleted in
+            $update = $this->zdb->update(self::TABLE);
+            $update->set(['parent_id' => new Expression('NULL')])
+                ->where->in(self::PK, $list)->isNotNull('parent_id');
+            $this->zdb->execute($update);
 
             //delete members
             $del_qry = $this->zdb->delete(self::TABLE);

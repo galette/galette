@@ -2337,4 +2337,44 @@ class Members extends GaletteTestCase
         $this->assertTrue($picture->hasPicture());
         $this->assertTrue($picture->delete());
     }
+
+    /**
+     * Test a member with attached members cannot be removed alone
+     */
+    public function testRemoveMembersWithChildren(): void
+    {
+        $parent = $this->getMemberOne();
+
+        $this->logSuperAdmin();
+        $child = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Johny',
+            'parent_id'     => $parent->id,
+            'attach'        => true,
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $this->assertSame($parent->id, $child->parent->id);
+
+        $exists = function (int ...$ids): int {
+            $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
+            $select->where->in(\Galette\Entity\Adherent::PK, $ids);
+            return $this->zdb->execute($select)->count();
+        };
+
+        //parent cannot be removed while a member is attached to it
+        $members = $this->container->make(\Galette\Repository\Members::class);
+        $this->assertFalse($members->removeMembers($parent->id));
+        $this->assertSame(
+            ['Cannot remove a member other members are attached to: detach or remove them first'],
+            $members->getErrors()
+        );
+        $this->expectNoLogEntry();
+        $this->assertSame(2, $exists($parent->id, $child->id));
+
+        //parent and child can be removed together
+        $members = $this->container->make(\Galette\Repository\Members::class);
+        $this->assertTrue($members->removeMembers([$parent->id, $child->id]));
+        $this->assertSame([], $members->getErrors());
+        $this->assertSame(0, $exists($parent->id, $child->id));
+    }
 }
