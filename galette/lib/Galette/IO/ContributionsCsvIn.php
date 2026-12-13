@@ -28,6 +28,7 @@ use Throwable;
 use function Safe\fclose;
 use function Safe\fopen;
 use function Safe\fread;
+use function Safe\preg_match;
 use function Safe\rewind;
 
 /**
@@ -620,7 +621,7 @@ class ContributionsCsvIn extends Csv
      */
     private function findByIdOrLabel(string $value, array $list): array
     {
-        if (ctype_digit($value) && isset($list[(int)$value])) {
+        if (preg_match('/^\d+\z/', $value) === 1 && isset($list[(int)$value])) {
             return [(int)$value];
         }
 
