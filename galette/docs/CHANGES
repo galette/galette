@@ -68,6 +68,7 @@ Plugins and development
 - A CSV import file with a quoted value left open could be imported, the following lines being read as part of that value
 - No message was displayed when a member could not be removed because of its dependencies
 - Full tables CSV exports are ordered on their primary key
+- Stricter checks on full tables CSV exports
 - File sizes were always written in French units, whatever the language
 - Feature flags could not be turned on from environment variables for flags with hyphens, nor when PHP did not fill $_ENV
 - Installer did not check documents and plugins data directories are writable

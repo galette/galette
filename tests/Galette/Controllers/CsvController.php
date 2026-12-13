@@ -69,6 +69,51 @@ class CsvController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test only Galette tables can be exported
+     */
+    public function testDoExportUnknownTable(): void
+    {
+        $this->logSuperAdmin();
+
+        //a table from something else, in the same database; temporary, as other DDL commit the tests transaction on MySQL
+        $this->zdb->db->query('CREATE TEMPORARY TABLE otherapp_users (id INT, secret VARCHAR(20))', \Laminas\Db\Adapter\Adapter::QUERY_MODE_EXECUTE);
+        //MySQL 8 warns about it when the tests transaction is rolled back
+        $this->expected_mysql_warnings[] = new \ArrayObject([
+            'Level' => 'Warning',
+            'Code'  => '1751',
+            'Message' => 'The creation of some temporary tables could not be rolled back.'
+        ]);
+        $this->expected_mysql_warnings[] = new \ArrayObject([
+            'Level' => 'Warning',
+            'Code'  => '1752',
+            'Message' => 'Some temporary tables were dropped, but these operations could not be rolled back.'
+        ]);
+        try {
+            $this->zdb->db->query(
+                "INSERT INTO otherapp_users VALUES (1, 'not for Galette')",
+                \Laminas\Db\Adapter\Adapter::QUERY_MODE_EXECUTE
+            );
+
+            $request = $this->createRequest('doExport', [], 'POST')
+                ->withParsedBody(['export_tables' => ['otherapp_users']]);
+            $test_response = $this->app->handle($request);
+            $this->assertSame(['Location' => [$this->routeparser->urlFor('export')]], $test_response->getHeaders());
+            $this->assertSame(301, $test_response->getStatusCode());
+            $this->assertFileDoesNotExist(\Galette\IO\CsvOut::DEFAULT_DIRECTORY . 'otherapp_users_full.csv');
+            $this->expectFlashData([]);
+            $this->expectLogEntry(\Analog\Analog::WARNING, 'Trying to export unknown table otherapp_users');
+        } finally {
+            $this->zdb->db->query(
+                'DROP ' . ($this->zdb->isPostgres() ? '' : 'TEMPORARY ') . 'TABLE otherapp_users',
+                \Laminas\Db\Adapter\Adapter::QUERY_MODE_EXECUTE
+            );
+            if (file_exists(\Galette\IO\CsvOut::DEFAULT_DIRECTORY . 'otherapp_users_full.csv')) {
+                unlink(\Galette\IO\CsvOut::DEFAULT_DIRECTORY . 'otherapp_users_full.csv');
+            }
+        }
+    }
+
+    /**
      * Test do export (doExport, get file, remove file)
      */
     public function testDoExport(): void
