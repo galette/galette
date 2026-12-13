@@ -311,6 +311,26 @@ class CsvController extends GaletteRoutingTestCase
             'Imports',
             $body
         );
+
+        //what to do with homonyms is asked along with files, and remembered
+        $file = \Galette\IO\CsvIn::DEFAULT_DIRECTORY . 'test-homonyms-choice.csv';
+        $this->assertGreaterThan(0, file_put_contents($file, "\"nom_adh\"\r\n"));
+        $this->session->import_homonyms = \Galette\IO\CsvIn::HOMONYMS_SKIP;
+        $test_response = $this->app->handle($request);
+        unlink($file);
+        unset($this->session->import_homonyms);
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('name="homonyms"', $body);
+        $this->assertStringContainsString('<option value="skip" selected="selected">', $body);
+
+        $this->preferences->pref_bool_dedup_check = false;
+        $this->assertGreaterThan(0, file_put_contents($file, "\"nom_adh\"\r\n"));
+        $test_response = $this->app->handle($request);
+        unlink($file);
+        $this->preferences->pref_bool_dedup_check = true;
+        $this->assertStringNotContainsString('name="homonyms"', (string)$test_response->getBody());
+
         $this->login->logOut();
     }
 

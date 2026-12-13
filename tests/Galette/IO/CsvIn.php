@@ -76,6 +76,7 @@ class CsvIn extends GaletteTestCase
      * @param ?int                                               $count_after    Count after insertions. Default to $count_before + count $members_list
      * @param string[]                                           $values         Textual values for dynamic choices fields
      * @param bool                                               $dryrun         Run import in dry run mode
+     * @param ?string                                            $homonyms       What to do with homonyms, as posted
      */
     private function doImportFileTest(
         array $fields,
@@ -85,7 +86,8 @@ class CsvIn extends GaletteTestCase
         ?int $count_before = null,
         ?int $count_after = null,
         array $values = [],
-        bool $dryrun = false
+        bool $dryrun = false,
+        ?string $homonyms = null
     ): void {
         $count_before ??= 0;
         $count_after ??= $count_before + count($members_list);
@@ -151,6 +153,9 @@ class CsvIn extends GaletteTestCase
         ];
         if ($dryrun) {
             $post['dryrun'] = 1;
+        }
+        if ($homonyms !== null) {
+            $post['homonyms'] = $homonyms;
         }
 
         $rfactory = new \Slim\Psr7\Factory\RequestFactory();
@@ -358,7 +363,7 @@ class CsvIn extends GaletteTestCase
         ];
         $members_list = [
             'FAKER_TITLE' => [
-                'nom_adh' => 'Status tests name',
+                'nom_adh' => 'Title tests name',
                 'ville_adh' => 'Status tests city',
                 'fingerprint' => 'FAKER_TITLE',
                 'titre_adh' => 42 //non-existing title
@@ -1303,6 +1308,109 @@ class CsvIn extends GaletteTestCase
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a member');
         $this->expectLogEntry(\Analog\Analog::ERROR, 'An error occurred storing member at row 2 (SECOND ):');
         $this->expectLogEntry(\Analog\Analog::ERROR, '- This username is already in use, please choose another one!');
+    }
+
+    /**
+     * Test rows with the same name as a member, or as a previous row
+     */
+    public function testImportHomonyms(): void
+    {
+        $this->seed = 95842354;
+        $member = $this->getMemberOne();
+
+        $fields = ['nom_adh', 'prenom_adh', 'login_adh', 'fingerprint'];
+        $members_list = [
+            'FAKER_HOMONYM_1' => [
+                'nom_adh' => 'DURAND',
+                'prenom_adh' => 'rene',
+                'login_adh' => 'homonym_1',
+                'fingerprint' => 'FAKER_HOMONYM_1'
+            ],
+            'FAKER_HOMONYM_2' => [
+                'nom_adh' => 'Martin',
+                'prenom_adh' => 'Paul',
+                'login_adh' => 'homonym_2',
+                'fingerprint' => 'FAKER_HOMONYM_2'
+            ],
+            'FAKER_HOMONYM_3' => [
+                'nom_adh' => 'paul',
+                'prenom_adh' => 'MARTIN',
+                'login_adh' => 'homonym_3',
+                'fingerprint' => 'FAKER_HOMONYM_3'
+            ]
+        ];
+        $warnings = [
+            'Row 1 (DURAND Rene) has the same name as: DURAND René (#' . $member->id . ')',
+            'Row 3 (PAUL Martin) has the same name as: row 2'
+        ];
+
+        //stopped by default, as in dry run
+        foreach ([true, false] as $dryrun) {
+            $this->doImportFileTest(
+                fields: $fields,
+                file_name: 'test-import-homonyms-' . (int)$dryrun . '.csv',
+                flash_messages: [
+                    'warning_detected' => $warnings,
+                    'error_detected' => [
+                        'Some rows have the same name as a member or as a previous row: choose to skip them, or to import them anyway.'
+                    ]
+                ],
+                members_list: $members_list,
+                count_before: 1,
+                count_after: 1,
+                dryrun: $dryrun
+            );
+        }
+
+        //skipped
+        $file_name = 'test-import-homonyms-skip.csv';
+        $this->doImportFileTest(
+            fields: $fields,
+            file_name: $file_name,
+            flash_messages: [
+                'warning_detected' => [...$warnings, '2 rows have been skipped.'],
+                'success_detected' => ["File '$file_name' has been successfully imported :)"]
+            ],
+            members_list: $members_list,
+            count_before: 1,
+            count_after: 2,
+            homonyms: \Galette\IO\CsvIn::HOMONYMS_SKIP
+        );
+        $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
+        $select->columns(['login_adh'])->where->like('fingerprint', 'FAKER_HOMONYM_%');
+        $this->assertSame(['homonym_2'], array_column($this->zdb->execute($select)->toArray(), 'login_adh'));
+
+        //imported anyway
+        $file_name = 'test-import-homonyms-anyway.csv';
+        $members_list = ['FAKER_HOMONYM_4' => ['login_adh' => 'homonym_4', 'fingerprint' => 'FAKER_HOMONYM_4'] + $members_list['FAKER_HOMONYM_1']];
+        $this->doImportFileTest(
+            fields: $fields,
+            file_name: $file_name,
+            flash_messages: [
+                'warning_detected' => [$warnings[0]],
+                'success_detected' => ["File '$file_name' has been successfully imported :)"]
+            ],
+            members_list: $members_list,
+            count_before: 2,
+            count_after: 3,
+            homonyms: \Galette\IO\CsvIn::HOMONYMS_IMPORT
+        );
+
+        //not checked when turned off
+        $this->preferences->pref_bool_dedup_check = false;
+        $file_name = 'test-import-homonyms-off.csv';
+        $members_list = ['FAKER_HOMONYM_5' => ['login_adh' => 'homonym_5', 'fingerprint' => 'FAKER_HOMONYM_5'] + $members_list['FAKER_HOMONYM_4']];
+        $this->doImportFileTest(
+            fields: $fields,
+            file_name: $file_name,
+            flash_messages: [
+                'success_detected' => ["File '$file_name' has been successfully imported :)"]
+            ],
+            members_list: $members_list,
+            count_before: 3,
+            count_after: 4
+        );
+        $this->preferences->pref_bool_dedup_check = true;
     }
 
     /**

@@ -245,6 +245,7 @@ class CsvController extends AbstractController
                 'existing'          => $existing,
                 'dryrun'            => true,
                 'import_file'       => $this->session->import_file,
+                'import_homonyms'   => $this->session->import_homonyms ?? CsvIn::HOMONYMS_STOP,
                 'documentation'     => 'usermanual/adherents.html#csv-imports'
             ]
         );
@@ -267,6 +268,8 @@ class CsvController extends AbstractController
 
         //store selected file to display again in UI
         $this->session->import_file = $post['import_file'];
+        $homonyms = (string)($post['homonyms'] ?? CsvIn::HOMONYMS_STOP);
+        $this->session->import_homonyms = $homonyms;
 
         //making members groups managers is not granted by imports permission,
         //and imported rows may name any group: a grant on some groups only is not enough
@@ -293,8 +296,23 @@ class CsvController extends AbstractController
             filename: $post['import_file'],
             members_fields: $this->members_fields,
             members_fields_cats: $this->members_fields_cats,
-            dryrun: $dryrun
+            dryrun: $dryrun,
+            homonyms: $homonyms
         );
+        foreach ($csv->getHomonyms() as $homonym) {
+            $this->flash->addMessage('warning_detected', $homonym);
+        }
+        if ($res === true && $homonyms === CsvIn::HOMONYMS_SKIP && $csv->getHomonyms() !== []) {
+            $skipped = count($csv->getHomonyms());
+            $this->flash->addMessage(
+                'warning_detected',
+                sprintf(
+                    //TRANS: %1$d is a number of rows
+                    _Tn('%1$d row has been skipped.', '%1$d rows have been skipped.', $skipped),
+                    $skipped
+                )
+            );
+        }
         if ($res !== true) {
             if ($res < 0) {
                 $this->flash->addMessage(

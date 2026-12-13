@@ -42,6 +42,11 @@ class CsvIn extends Csv
 
     public const string DEFAULT_DIRECTORY = GALETTE_IMPORTS_PATH;
     public const int DATA_IMPORT_ERROR = -10;
+    public const int HOMONYMS_FOUND = -11;
+    //what to do with rows having the same name as a member, or as a previous row
+    public const string HOMONYMS_STOP = 'stop';
+    public const string HOMONYMS_SKIP = 'skip';
+    public const string HOMONYMS_IMPORT = 'import';
     //pseudo fields, members are attached to the groups they name
     public const string GROUPS_FIELD = 'groups';
     public const string MANAGED_GROUPS_FIELD = 'groups_managed';
@@ -75,6 +80,9 @@ class CsvIn extends Csv
     ];
 
     private bool $dryrun = true;
+    private string $homonyms_mode = self::HOMONYMS_STOP;
+    /** @var array<int, string> Rows having the same name as a member or as a previous row, with whom */
+    private array $homonyms = [];
 
     /** @var array<string,mixed>  */
     private array $members_fields;
@@ -154,12 +162,15 @@ class CsvIn extends Csv
      * @param array<string,mixed>            $members_fields      Members fields
      * @param array<int,array<string,mixed>> $members_fields_cats Members fields categories
      * @param bool                           $dryrun              Run in dry run mode (do not store in database)
+     * @param string                         $homonyms            What to do with rows having the same name as a member,
+     *                                                            one of the HOMONYMS_* constants
      */
     public function import(
         string $filename,
         array $members_fields,
         array $members_fields_cats,
-        bool $dryrun
+        bool $dryrun,
+        string $homonyms = self::HOMONYMS_STOP
     ): bool|int {
         //only files from the imports directory can be imported
         if (
@@ -178,13 +189,23 @@ class CsvIn extends Csv
         }
 
         $this->dryrun = $dryrun;
+        $this->homonyms_mode = in_array($homonyms, [self::HOMONYMS_SKIP, self::HOMONYMS_IMPORT], strict: true)
+            ? $homonyms
+            : self::HOMONYMS_STOP;
 
         $this->loadFields();
         $this->members_fields = $members_fields;
         $this->members_fields_cats = $members_fields_cats;
 
         if (!$this->check($filename)) {
+            //the file has to be fixed first
+            $this->homonyms = [];
             return self::INVALID_FILE;
+        }
+
+        //a dry run stops as the import would
+        if ($this->homonyms !== [] && $this->homonyms_mode === self::HOMONYMS_STOP) {
+            return self::HOMONYMS_FOUND;
         }
 
         if (!$this->storeMembers($filename)) {
@@ -202,6 +223,7 @@ class CsvIn extends Csv
     private function check(string $filename): bool
     {
         $this->resetErrors();
+        $this->homonyms = [];
         unset($this->emails);
         unset($this->groups);
         try {
@@ -246,6 +268,9 @@ class CsvIn extends Csv
 
         $member = $this->factory->make(Adherent::class);
         $dfields = [];
+        //first row of each name key found in the file
+        $names = [];
+        $check_homonyms = (bool)$this->preferences->pref_bool_dedup_check;
 
         $row = 0;
         while (
@@ -426,6 +451,10 @@ class CsvIn extends Csv
                     }
                     return false;
                 }
+
+                if ($check_homonyms) {
+                    $this->checkHomonyms($member, $row, $names);
+                }
             }
 
             $row++;
@@ -441,6 +470,65 @@ class CsvIn extends Csv
         }
 
         return true;
+    }
+
+    /**
+     * Look for members, or previous rows, with the same name as a row
+     *
+     * @param Adherent           $member Member checked from the row
+     * @param int                $row    Row number
+     * @param array<string, int> $names  First row of each name key found in the file
+     */
+    private function checkHomonyms(Adherent $member, int $row, array &$names): void
+    {
+        $keys = $member->getNameKeys();
+        if ($keys === []) {
+            return;
+        }
+
+        $found = [];
+        $existing = $member->findHomonyms();
+        foreach ($existing['members'] as $homonym) {
+            $found[] = $homonym['name'] . ' (#' . $homonym['id'] . ')';
+        }
+        if ($existing['hidden'] > 0) {
+            $found[] = sprintf(
+                //TRANS: %1$d is a number of members
+                _Tn('%1$d member you cannot display', '%1$d members you cannot display', $existing['hidden']),
+                $existing['hidden']
+            );
+        }
+        foreach ($keys as $name_key) {
+            if (isset($names[$name_key])) {
+                $found[] = sprintf(
+                    //TRANS: %1$d is a row number in the imported file
+                    _T('row %1$d'),
+                    $names[$name_key]
+                );
+                break;
+            }
+        }
+        $names[$keys[0]] ??= $row;
+
+        if ($found !== []) {
+            $this->homonyms[$row] = sprintf(
+                //TRANS: %1$d is the row number, %2$s the member name in that row, %3$s a list of members and rows
+                _T('Row %1$d (%2$s) has the same name as: %3$s'),
+                $row,
+                trim($member->sname),
+                implode(', ', $found)
+            );
+        }
+    }
+
+    /**
+     * Rows having the same name as a member or as a previous row, found by last import
+     *
+     * @return array<int, string> Description of each row, indexed by row number
+     */
+    public function getHomonyms(): array
+    {
+        return $this->homonyms;
     }
 
     /**
@@ -545,7 +633,8 @@ class CsvIn extends Csv
                     escape: self::DEFAULT_ESCAPE
                 )) !== false
             ) {
-                if ($row > 0) {
+                $skip = $this->homonyms_mode === self::HOMONYMS_SKIP && isset($this->homonyms[$row]);
+                if ($row > 0 && !$skip) {
                     $col = 0;
                     $values = [];
                     $groups = [self::GROUPS_FIELD => [], self::MANAGED_GROUPS_FIELD => []];
@@ -715,6 +804,9 @@ class CsvIn extends Csv
         switch ($code) {
             case self::DATA_IMPORT_ERROR:
                 $error = _T("An error occurred while importing members");
+                break;
+            case self::HOMONYMS_FOUND:
+                $error = _T("Some rows have the same name as a member or as a previous row: choose to skip them, or to import them anyway.");
                 break;
         }
 

@@ -67,6 +67,16 @@
                                 </tbody>
                             </table>
                             <div class="ui basic center aligned segment">
+    {% if preferences.pref_bool_dedup_check %}
+                                <div class="inline field">
+                                    <label for="homonyms">{{ _T('Rows with the same name as a member') }}</label>
+                                    <select name="homonyms" id="homonyms" class="ui dropdown">
+                                        <option value="stop"{% if import_homonyms == 'stop' %} selected="selected"{% endif %}>{{ _T('Stop and list them') }}</option>
+                                        <option value="skip"{% if import_homonyms == 'skip' %} selected="selected"{% endif %}>{{ _T('Skip them') }}</option>
+                                        <option value="import"{% if import_homonyms == 'import' %} selected="selected"{% endif %}>{{ _T('Import them anyway') }}</option>
+                                    </select>
+                                </div>
+    {% endif %}
                                 <div class="ui tooltip toggle checkbox" title="{{ _T('Run the import process, but do *not* store anything in the database') }}">
                                     <label for="dryrun">{{ _T('Dry run') }}</label>
                                     <input type="checkbox" name="dryrun" id="dryrun" value="1"{% if dryrun is defined and dryrun == true %} checked="checked"{% endif %}/>

@@ -1780,6 +1780,19 @@ class Adherent implements AccessManagementInterface
     }
 
     /**
+     * Keys of members with the same name, first and last names swapped included
+     *
+     * @return list<string> Empty when the member has no name
+     */
+    public function getNameKeys(): array
+    {
+        return array_values(array_unique(array_filter([
+            $this->getNameKey(),
+            Text::nameKey($this->surname ?? '', $this->name ?? '')
+        ])));
+    }
+
+    /**
      * Find other members with the same name, first and last names swapped included
      *
      * Only members current login can display are described, the others are just counted.
@@ -1791,10 +1804,7 @@ class Adherent implements AccessManagementInterface
     public function findHomonyms(bool $any_scope = false): array
     {
         $found = ['members' => [], 'hidden' => 0];
-        $keys = array_values(array_unique(array_filter([
-            $this->getNameKey(),
-            Text::nameKey($this->surname ?? '', $this->name ?? '')
-        ])));
+        $keys = $this->getNameKeys();
         if ($keys === []) {
             return $found;
         }
@@ -1821,7 +1831,7 @@ class Adherent implements AccessManagementInterface
             }
             $found['members'][] = [
                 'id' => (int)$row->id_adh,
-                'name' => static::getNameWithCase($row->nom_adh, $row->prenom_adh),
+                'name' => trim(static::getNameWithCase($row->nom_adh, $row->prenom_adh)),
                 'birthdate' => $row->ddn_adh ? (new DateTime($row->ddn_adh))->format(__('Y-m-d')) : '',
                 'same_birthdate' => !empty($birthdate) && $row->ddn_adh === $birthdate
             ];
