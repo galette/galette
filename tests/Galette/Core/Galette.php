@@ -15,8 +15,13 @@ use PHPUnit\Framework\Attributes\PreserveGlobalState;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 
 use function Safe\define;
+use function Safe\file_get_contents;
+use function Safe\file_put_contents;
+use function Safe\json_decode;
+use function Safe\json_encode;
 use function Safe\mb_convert_encoding;
 use function Safe\preg_match;
+use function Safe\unlink;
 
 /**
  * Galette tests class
@@ -39,6 +44,34 @@ class Galette extends GaletteTestCase
                 str_replace(GALETTE_VERSION, '', $gitversion)
             )
         );
+    }
+
+    /**
+     * Git version is asked to git once, then read from cache
+     */
+    public function testGitVersionCache(): void
+    {
+        $cache = GALETTE_CACHE_DIR . \Galette\Core\Galette::GIT_CACHE_FILE;
+        if (file_exists($cache)) {
+            unlink($cache);
+        }
+
+        $gitversion = \Galette\Core\Galette::gitVersion(time: true);
+        $this->assertFileExists($cache);
+
+        //what cache holds is what is displayed
+        $cached = json_decode(file_get_contents($cache), associative: true);
+        $this->assertStringContainsString('-git-' . $cached['hash'] . ' (', $gitversion);
+        $cached['hash'] = 'cachedhash';
+        file_put_contents($cache, json_encode($cached));
+        $this->assertStringContainsString('-git-cachedhash (', \Galette\Core\Galette::gitVersion());
+
+        //a cache written for another state of the checkout is not used
+        $cached['key'] = 'another';
+        file_put_contents($cache, json_encode($cached));
+        $this->assertSame($gitversion, \Galette\Core\Galette::gitVersion(time: true));
+        //and is written again
+        $this->assertNotSame('another', json_decode(file_get_contents($cache), associative: true)['key']);
     }
 
     /**
