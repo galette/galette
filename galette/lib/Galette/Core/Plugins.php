@@ -820,7 +820,7 @@ class Plugins
         foreach ($domains as $domain) {
             //load translation file for domain
             $this->translator->addTranslationFilePattern(
-                type: 'gettext',
+                type: CachedGettextLoader::class,
                 baseDir: $this->modules[$id]['root'] . '/lang/',
                 pattern: '/%s/LC_MESSAGES/' . $domain . '.mo',
                 textDomain: $domain
