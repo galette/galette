@@ -15,6 +15,8 @@ use Slim\Routing\RouteParser;
 use League\Event\EventDispatcher;
 use Galette\Core\ObjectFactory;
 use Galette\Access\AccessControl;
+use Galette\Access\MembersScope;
+use Galette\Util\Text;
 use DI\Attribute\Inject;
 use DateInterval;
 use Safe\DateTime;
@@ -117,6 +119,8 @@ class Adherent implements AccessManagementInterface
 
     public const string TABLE = 'adherents';
     public const string PK = 'id_adh';
+    /** Column of the key members with the same name share, see Text::nameKey() */
+    public const string NAME_KEY = 'dedup_key';
 
     public const int NC = 0;
     public const int MAN = 1;
@@ -1622,6 +1626,10 @@ class Adherent implements AccessManagementInterface
             $fields = $this->getDbFields();
 
             foreach ($fields as $field) {
+                if (!isset($this->fields[$field])) {
+                    //computed columns, written below
+                    continue;
+                }
                 if (
                     $field !== 'date_modif_adh'
                     || empty($this->id)
@@ -1664,6 +1672,9 @@ class Adherent implements AccessManagementInterface
             if (!($this->number ?? null)) {
                 $values['num_adh'] = new Expression('NULL');
             }
+
+            $name_key = $this->getNameKey();
+            $values[self::NAME_KEY] = $name_key !== '' ? $name_key : new Expression('NULL');
 
             if (empty($this->id)) {
                 //we're inserting a new member
@@ -1758,6 +1769,62 @@ class Adherent implements AccessManagementInterface
             Logs::exception($e, 'An error occurred storing member #' . ($this->id ?? 'new'));
             throw $e;
         }
+    }
+
+    /**
+     * Key members with the same name share
+     */
+    public function getNameKey(): string
+    {
+        return Text::nameKey($this->name ?? '', $this->surname ?? '');
+    }
+
+    /**
+     * Find other members with the same name, first and last names swapped included
+     *
+     * Only members current login can display are described, the others are just counted.
+     *
+     * @return array{members: list<array{id: int, name: string, birthdate: string, same_birthdate: bool}>, hidden: int}
+     */
+    public function findHomonyms(): array
+    {
+        $found = ['members' => [], 'hidden' => 0];
+        $keys = array_values(array_unique(array_filter([
+            $this->getNameKey(),
+            Text::nameKey($this->surname ?? '', $this->name ?? '')
+        ])));
+        if ($keys === []) {
+            return $found;
+        }
+
+        $select = $this->zdb->select(self::TABLE);
+        $select
+            ->columns([self::PK, 'nom_adh', 'prenom_adh', 'ddn_adh'])
+            ->where->in(self::NAME_KEY, $keys);
+        if (!empty($this->id)) {
+            $select->where->notEqualTo(self::PK, $this->id);
+        }
+        $select->order(self::PK);
+
+        $scope = new MembersScope(
+            $this->zdb,
+            $this->current_login,
+            $this->getGroupScope('member:read', $this->current_login)
+        );
+        $birthdate = $this->birthdate ?? null;
+        foreach ($this->zdb->execute($select) as $row) {
+            if (!$scope->allows((int)$row->id_adh)) {
+                ++$found['hidden'];
+                continue;
+            }
+            $found['members'][] = [
+                'id' => (int)$row->id_adh,
+                'name' => static::getNameWithCase($row->nom_adh, $row->prenom_adh),
+                'birthdate' => $row->ddn_adh ? (new DateTime($row->ddn_adh))->format(__('Y-m-d')) : '',
+                'same_birthdate' => !empty($birthdate) && $row->ddn_adh === $birthdate
+            ];
+        }
+        return $found;
     }
 
     /**

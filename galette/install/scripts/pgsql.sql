@@ -66,10 +66,13 @@ CREATE TABLE galette_adherents (
     fingerprint character varying(255) DEFAULT NULL,
     parent_id integer DEFAULT NULL REFERENCES galette_adherents(id_adh) ON DELETE RESTRICT ON UPDATE CASCADE,
     num_adh character varying(255) DEFAULT NULL,
+    dedup_key character varying(255) DEFAULT NULL,
     PRIMARY KEY (id_adh)
 );
 -- add index for faster search on login_adh (auth)
 CREATE UNIQUE INDEX galette_adherents_login_adh_idx ON galette_adherents (login_adh);
+-- members with the same name, whatever accents or case
+CREATE INDEX galette_adherents_dedup_key_idx ON galette_adherents (dedup_key);
 
 DROP TABLE IF EXISTS galette_types_cotisation CASCADE;
 CREATE TABLE galette_types_cotisation (
