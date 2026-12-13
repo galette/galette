@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace Galette\Util;
 
+use MessageFormatter;
+
 /**
  * File sizes, written the way a reader takes them in
  *
@@ -28,16 +30,39 @@ class Filesize
     /**
      * Human readable size, from a number of bytes
      *
-     * @param int|float $bytes Size in bytes
+     * Units and numbers are written the way the locale does.
+     *
+     * @param int|float $bytes  Size in bytes
+     * @param ?string   $locale Locale; defaults to the one Galette set
      */
-    public static function fromBytes(int|float $bytes): string
+    public static function fromBytes(int|float $bytes, ?string $locale = null): string
     {
-        return match (true) {
-            $bytes >= self::KILOBYTE ** 3 => round($bytes / self::KILOBYTE ** 3, 2) . ' Go',
-            $bytes >= self::KILOBYTE ** 2 => round($bytes / self::KILOBYTE ** 2, 2) . ' Mo',
-            $bytes >= self::KILOBYTE => round($bytes / self::KILOBYTE, 2) . ' Ko',
-            default => (int)$bytes . ' octets',
+        [$value, $unit] = match (true) {
+            $bytes >= self::KILOBYTE ** 3 => [round($bytes / self::KILOBYTE ** 3, 2), 'gigabyte'],
+            $bytes >= self::KILOBYTE ** 2 => [round($bytes / self::KILOBYTE ** 2, 2), 'megabyte'],
+            $bytes >= self::KILOBYTE => [round($bytes / self::KILOBYTE, 2), 'kilobyte'],
+            default => [(int)$bytes, 'byte'],
         };
+        //a short "B" would be cryptic, bytes are spelled out
+        $width = $unit === 'byte' ? 'unit-width-full-name' : 'unit-width-short';
+
+        $formatted = MessageFormatter::formatMessage(
+            $locale ?? self::getLocale(),
+            '{0,number,::unit/' . $unit . ' ' . $width . ' .##}',
+            [$value]
+        );
+        return $formatted === false ? $value . ' ' . $unit : $formatted;
+    }
+
+    /**
+     * Locale Galette set for the request
+     *
+     * Galette sets the POSIX locale, which the intl default locale does not follow.
+     */
+    private static function getLocale(): string
+    {
+        $locale = setlocale(LC_MESSAGES, '0');
+        return in_array($locale, [false, 'C', 'POSIX'], true) ? 'en_US' : $locale;
     }
 
     /**
@@ -46,9 +71,10 @@ class Filesize
      * That is the unit the upload size preferences are expressed in.
      *
      * @param int|float $kilobytes Size in kilobytes
+     * @param ?string   $locale    Locale; defaults to the one Galette set
      */
-    public static function fromKilobytes(int|float $kilobytes): string
+    public static function fromKilobytes(int|float $kilobytes, ?string $locale = null): string
     {
-        return self::fromBytes($kilobytes * self::KILOBYTE);
+        return self::fromBytes($kilobytes * self::KILOBYTE, $locale);
     }
 }

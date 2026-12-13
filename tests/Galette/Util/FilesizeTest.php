@@ -22,23 +22,23 @@ use PHPUnit\Framework\TestCase;
 class FilesizeTest extends TestCase
 {
     /**
-     * Sizes in bytes, and how they read
+     * Sizes in bytes, and how they read in English
      *
      * @return array<int, array<int, int|string>>
      */
     public static function bytesProvider(): array
     {
         return [
-            [0, '0 octets'],
-            [1, '1 octets'],
-            [1023, '1023 octets'],
-            [1024, '1 Ko'],
-            [1536, '1.5 Ko'],
-            [1024 * 1024 - 1, '1024 Ko'],
-            [1024 * 1024, '1 Mo'],
-            [2048 * 1024, '2 Mo'],
-            [1024 * 1024 * 1024, '1 Go'],
-            [5 * 1024 * 1024 * 1024, '5 Go'],
+            [0, '0 bytes'],
+            [1, '1 byte'],
+            [1023, '1,023 bytes'],
+            [1024, '1 kB'],
+            [1536, '1.5 kB'],
+            [1024 * 1024 - 1, '1,024 kB'],
+            [1024 * 1024, '1 MB'],
+            [2048 * 1024, '2 MB'],
+            [1024 * 1024 * 1024, '1 GB'],
+            [5 * 1024 * 1024 * 1024, '5 GB'],
         ];
     }
 
@@ -51,7 +51,35 @@ class FilesizeTest extends TestCase
     #[DataProvider('bytesProvider')]
     public function testFromBytes(int $bytes, string $expected): void
     {
-        $this->assertSame($expected, Filesize::fromBytes($bytes));
+        $this->assertSame($expected, Filesize::fromBytes($bytes, 'en_US'));
+    }
+
+    /**
+     * Units and numbers follow the locale
+     */
+    public function testLocalized(): void
+    {
+        $this->assertSame("1\u{202F}023\u{A0}octets", Filesize::fromBytes(1023, 'fr_FR'));
+        $this->assertSame("1,5\u{202F}ko", Filesize::fromBytes(1536, 'fr_FR.utf8'));
+        $this->assertSame("5\u{202F}Go", Filesize::fromBytes(5 * 1024 * 1024 * 1024, 'fr_FR'));
+        $this->assertSame('2,5 MB', Filesize::fromKilobytes(2560, 'de_DE'));
+    }
+
+    /**
+     * The locale Galette set is used, English when none is
+     */
+    public function testDefaultLocale(): void
+    {
+        $previous = setlocale(LC_MESSAGES, '0');
+        try {
+            setlocale(LC_MESSAGES, 'C');
+            $this->assertSame('1.5 kB', Filesize::fromBytes(1536));
+            if (setlocale(LC_MESSAGES, 'fr_FR.utf8', 'fr_FR.UTF-8') !== false) {
+                $this->assertSame("1,5\u{202F}ko", Filesize::fromBytes(1536));
+            }
+        } finally {
+            setlocale(LC_MESSAGES, $previous);
+        }
     }
 
     /**
@@ -59,11 +87,11 @@ class FilesizeTest extends TestCase
      */
     public function testFromKilobytes(): void
     {
-        $this->assertSame('1 Ko', Filesize::fromKilobytes(1));
-        $this->assertSame('42 Ko', Filesize::fromKilobytes(42));
-        $this->assertSame('1 Mo', Filesize::fromKilobytes(1024));
-        $this->assertSame('2 Mo', Filesize::fromKilobytes(2048));
-        $this->assertSame('8 Mo', Filesize::fromKilobytes(8192));
-        $this->assertSame('1 Go', Filesize::fromKilobytes(1024 * 1024));
+        $this->assertSame('1 kB', Filesize::fromKilobytes(1, 'en_US'));
+        $this->assertSame('42 kB', Filesize::fromKilobytes(42, 'en_US'));
+        $this->assertSame('1 MB', Filesize::fromKilobytes(1024, 'en_US'));
+        $this->assertSame('2 MB', Filesize::fromKilobytes(2048, 'en_US'));
+        $this->assertSame('8 MB', Filesize::fromKilobytes(8192, 'en_US'));
+        $this->assertSame('1 GB', Filesize::fromKilobytes(1024 * 1024, 'en_US'));
     }
 }
