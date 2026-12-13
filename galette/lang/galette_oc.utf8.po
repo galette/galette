@@ -3,14 +3,14 @@
 # Pèire Bréchet <charrar@free.fr>, 2022, 2024.
 # Pèire Bréchet <oxytanistzero@tutanota.com>, 2024, 2025.
 # Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
+# Pèire Bréchet <osm-oc@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-11-02 13:04+0100\n"
-"PO-Revision-Date: 2026-10-18 05:50+0000\n"
-"Last-Translator: Johan Cwiklinski "
-"<trasher@users.noreply.hosted.weblate.org>\n"
+"POT-Creation-Date: 2026-12-13 22:00+0100\n"
+"PO-Revision-Date: 2026-12-01 07:51+0000\n"
+"Last-Translator: Pèire Bréchet <osm-oc@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Occitan <https://hosted.weblate.org/projects/galette/galette/"
 "oc/>\n"
 "Language: oc\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n > 1;\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2026.12.dev0\n"
 
 msgid "Feature turned on"
 msgid_plural "Features turned on"
@@ -580,6 +580,12 @@ msgstr "Marcatz un objècte per lo messatge."
 
 msgid "Please enter a message."
 msgstr "Vos fau escriure un messatge."
+
+msgid ""
+"Application runs under demo mode. This functionnality is not enabled, sorry."
+msgstr ""
+"O planhèm, l’aplicacion vira en mòde demostracion. Aquesta fonccionalitat es "
+"pas activada."
 
 msgid "The mailing could not be queued, nothing has been sent."
 msgstr ""
@@ -1144,6 +1150,13 @@ msgstr "I a agut una error dau temps de la sauvagarda de la lista :("
 msgid "No reminder to send for now."
 msgstr "Ges de rampèu de mandar per ara."
 
+#, fuzzy
+#| msgid "Email sent is disabled in the preferences. Ask galette admin"
+msgid "Emailing has been disabled in the preferences."
+msgstr ""
+"Lo mandadís de corriel es desactivat dins lei preferéncias. Contactatz "
+"vòstre administrator Galeta"
+
 msgid "Reminder has not been sent:"
 msgstr "Lo rampèu es pas estat mandat :"
 
@@ -1588,13 +1601,6 @@ msgstr "Administrator Galeta"
 msgid "Association news"
 msgstr "Associacion %s"
 
-#, fuzzy
-#| msgid "Email sent is disabled in the preferences. Ask galette admin"
-msgid "Emailing has been disabled in the preferences."
-msgstr ""
-"Lo mandadís de corriel es desactivat dins lei preferéncias. Contactatz "
-"vòstre administrator Galeta"
-
 #, fuzzy, php-format
 #| msgid "Emailing method:"
 msgid "Unknown emailing method '%s'."
@@ -1812,12 +1818,6 @@ msgstr ""
 msgid "Preference '%1$s' holds a secret and cannot be reset to its default!"
 msgstr ""
 
-msgid ""
-"Application runs under demo mode. This functionnality is not enabled, sorry."
-msgstr ""
-"O planhèm, l’aplicacion vira en mòde demostracion. Aquesta fonccionalitat es "
-"pas activada."
-
 msgid "Y-m-d H:i:s"
 msgstr "d/m/Y H:i:s"
 
@@ -1956,6 +1956,328 @@ msgstr ""
 #| msgid "Unknown form %1$s!"
 msgid "- Unknown visibility for '%1$s'!"
 msgstr "Formulari %1$s inconegut !"
+
+msgid "Member id:"
+msgstr "Id. de Membre :"
+
+msgid "Status:"
+msgstr "Estatut:"
+
+msgid "Name:"
+msgstr "Nom:"
+
+msgid "First name:"
+msgstr "Prenom :"
+
+msgid "Company:"
+msgstr "Persona morala (membre associat) :"
+
+msgid "Nickname:"
+msgstr "Escais :"
+
+msgid "Title:"
+msgstr "Títol :"
+
+msgid "Birth date:"
+msgstr "Data de naissença :"
+
+msgid "Gender:"
+msgstr "Genre :"
+
+msgid "Address:"
+msgstr "Adreiça :"
+
+msgid "Zip Code:"
+msgstr "Còde postal :"
+
+msgid "City:"
+msgstr "Vila :"
+
+msgid "Region:"
+msgstr "Region:"
+
+msgid "Country:"
+msgstr "País :"
+
+msgid "Phone:"
+msgstr "Telefòn :"
+
+msgid "Mobile phone:"
+msgstr "Telefonet :"
+
+msgid "E-Mail:"
+msgstr "Corrier electronic:"
+
+msgid "Other information (admin):"
+msgstr "Autreis entressenhas (admin) :"
+
+msgid "Other information:"
+msgstr "Autrei entressenhas :"
+
+msgid "Profession:"
+msgstr "Profession :"
+
+msgid "Username:"
+msgstr "Identificant :"
+
+msgid "Password:"
+msgstr "Senhau :"
+
+msgid "Creation date:"
+msgstr "Data de creacion :"
+
+msgid "Modification date:"
+msgstr "Data de modificacion :"
+
+msgid "Account:"
+msgstr "Còmpte :"
+
+msgid "Galette Admin:"
+msgstr "Administrator Galeta :"
+
+msgid "Freed of dues:"
+msgstr "Dispensat d'escotisson :"
+
+#, fuzzy
+#| msgid "Be visible in the members list:"
+msgid "Be visible on public pages:"
+msgstr "Èstre visible dins la lista dei membres :"
+
+msgid "Due date:"
+msgstr "Data d'escasença :"
+
+msgid "Language:"
+msgstr "Lenga :"
+
+msgid "Birthplace:"
+msgstr "Luòc de naissença :"
+
+msgid "Id GNUpg (GPG):"
+msgstr "Id GNUpg (GPG) :"
+
+msgid "fingerprint:"
+msgstr "fingerprint :"
+
+msgid "Parent:"
+msgstr "Parent :"
+
+msgid "Member number:"
+msgstr "Numèro de membre :"
+
+msgid "Picture:"
+msgstr "Fòto :"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "State of dues"
+msgstr "Estat de la cotisacion"
+
+msgid "[{ASSO_NAME}] Your identifiers"
+msgstr "[{ASSO_NAME}] Vòstreis Identificants"
+
+msgid ""
+"Hello,{NEWLINE}You've just been registered on the members management system "
+"of {ASSO_NAME}.{NEWLINE}It is now possible to follow in real time the state "
+"of your membership and to update your preferences from the web interface."
+"{NEWLINE}Please login at this address to set your new password :{BR}"
+"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
+"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Adieu-siatz,{NEWLINE}Acabatz de vos marcar a l'{ASSO_NAME}.{NEWLINE}Podètz "
+"d'ara en d'avant seguir en temps reau la situacion de vòstra adesion e "
+"actualizar vòstrei coordonadas partent de l'interfàcia web.{NEWLINE}"
+"Connectatz-vos a aquesta adreiça per validar lo senhau novèu :{BR}"
+"{CHG_PWD_URI}{NEWLINE}Identificant : {LOGIN}{BR}Lo ligam çai-sota vaudrà "
+"fins au {LINK_VALIDITY}.{NEWLINE}A lèu !{NEWLINE}(Aqueste messatge es "
+"automatic)"
+
+msgid "New user registration"
+msgstr "Adesion novèla"
+
+msgid ""
+"Hello,{NEWLINE}Someone (probably you) asked to recover your password."
+"{NEWLINE}Please login at this address to set your new password :{BR}"
+"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
+"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Adieu-siatz,{NEWLINE}S'es demandat (vos probable) la recuperacion dau senhau."
+"{NEWLINE}Connectatz-vos a aquela adreiça per validar lo senhau novèu :{BR}"
+"{CHG_PWD_URI}{NEWLINE}Identificant : {LOGIN}{BR}Lo ligam çai-sus vaudrà fins "
+"au {LINK_VALIDITY}.{NEWLINE}A lèu !{NEWLINE}(Aquest messatge es automatic)"
+
+msgid "Lost password email"
+msgstr "Recuperacion dau senhau"
+
+msgid "[{ASSO_NAME}] Your contribution"
+msgstr "[{ASSO_NAME}] Vòstra cotisacion"
+
+msgid ""
+"Hello,{NEWLINE}Your contribution has successfully been taken into account by "
+"{ASSO_NAME}.{NEWLINE}It is valid until {DEADLINE}.{NEWLINE}You can now login "
+"and browse or modify your personal data using your galette identifiers at "
+"this address:{BR}{LOGIN_URI}.{NEWLINE}{CONTRIB_INFO}{NEWLINE}See you soon!"
+"{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Adieu-siatz,{NEWLINE}Vòstre escotisson es estat enregistrat e validat per "
+"l'associacion {ASSO_NAME}.{NEWLINE}Vau fins au {DEADLINE}{NEWLINE}Avètz, "
+"d'ara en d'avant, l'accès a vòstrei donadas personalas amb leis "
+"identificants Galeta a l'adreiça seguenta :{BR}{LOGIN_URI}.{NEWLINE}"
+"{CONTRIB_INFO}{NEWLINE}A lèu !{NEWLINE}(Aquest messatge es automatic)"
+
+msgid "Receipt send for new contribution"
+msgstr "Accusat de recepcion de cotizacion"
+
+msgid "[{ASSO_NAME}] New registration from {NAME_ADH}"
+msgstr "[{ASSO_NAME}] Enregistrament novèu de {NAME_ADH}"
+
+msgid ""
+"Hello dear Administrator,{NEWLINE}A new member has been registered with the "
+"following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}* E-"
+"mail: {MAIL_ADH}{NEWLINE}Yours sincerely,{BR}Galette"
+msgstr ""
+"Adieu brave -a Administrator -tritz,{NEWLINE}Un membre novèu es estat "
+"enregistrat amb leis informacions seguentas ::{BR}* Nom : {NAME_ADH}{BR}* "
+"Identificant : {LOGIN}{BR}* Corriel : {MAIL_ADH}{NEWLINE}Coralament,{BR}"
+"Galeta"
+
+msgid "New user registration (sent to admin)"
+msgstr "Adesion nòva (mandat a l'administrator)"
+
+msgid "[{ASSO_NAME}] New contribution for {NAME_ADH}"
+msgstr "[{ASSO_NAME}] Contribucion novèla de {NAME_ADH}"
+
+msgid ""
+"Hello dear Administrator,{NEWLINE}A contribution from {NAME_ADH} has been "
+"registered (new deadline: {DEADLINE}){BR}{CONTRIB_INFO}{NEWLINE}Yours "
+"sincerly,{BR}Galette"
+msgstr ""
+"Adieu brave -a Administrator- tritz,{NEWLINE}Una contribucion de {NAME_ADH} "
+"es estada enregistrada (escasença que vèn : {DEADLINE}){BR}{CONTRIB_INFO}"
+"{NEWLINE}Coralament,{BR}Galeta"
+
+msgid "New contribution (sent to admin)"
+msgstr "Contribucion nòva (mandat a l'administrator)"
+
+msgid "[{ASSO_NAME}] New self registration from {NAME_ADH}"
+msgstr "[{ASSO_NAME}] auto inscripcion novèla de {NAME_ADH}"
+
+msgid ""
+"Hello dear Administrator,{NEWLINE}A new member has self registered on line "
+"with the following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}"
+"* E-mail: {MAIL_ADH}{NEWLINE}Yours sincerly,{BR}Galette"
+msgstr ""
+"Adieu Brave -a administrator -tritz,{NEWLINE}Un membre novèu s'es marcat "
+"solet en linha amb leis informacions seguentas :{BR}* Nom : {NAME_ADH}{BR}* "
+"Identificant : {LOGIN}{BR}* Corriel : {MAIL_ADH}{NEWLINE}Coralament{BR}Galeta"
+
+msgid "New self registration (sent to admin)"
+msgstr "Inscripcion en linha (mandat a l'administrator)"
+
+msgid "[{ASSO_NAME}] Your account has been modified"
+msgstr "[{ASSO_NAME}] Vòstre còmpte es estat modificat"
+
+msgid ""
+"Hello!{NEWLINE}Your account on {ASSO_NAME} (with the login '{LOGIN}') has "
+"been modified by an administrator or a staff member.{NEWLINE}You can log "
+"into {LOGIN_URI} to review modifications and/or change it.{NEWLINE}See you "
+"soon!{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Adieu-siatz !{NEWLINE}Vòstre còmpte a {ASSO_NAME} (amb l'identificant "
+"'{LOGIN}') es estat modificat per un administrator ò un membre dau burèu."
+"{NEWLINE}Nos podètz contactar a l'adreiça {LOGIN_URI} per verificar leis "
+"informacions ò o modificar.{NEWLINE}A lèu !{NEWLINE}(Aquò es un messatge "
+"automatic)"
+
+msgid "Informs user that his account has been modified"
+msgstr "Avertís l'utilizator que lo còmpte es estat modificat"
+
+msgid "[{ASSO_NAME}] Your membership is about to expire"
+msgstr "[{ASSO_NAME}] Vòstra adesion vèn a escasença"
+
+msgid ""
+"Hello,{NEWLINE}Your {ASSO_NAME} membership is about to expire in "
+"{DAYS_REMAINING} days.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Adieu,{NEWLINE}L'adesion a {ASSO_NAME} vèn a escasença dins {DAYS_REMAINING} "
+"jorns.{NEWLINE}A lèu !{NEWLINE}(aquest corriel es mandat automaticament)"
+
+msgid "Impending due date"
+msgstr "Escasenças pròchas"
+
+msgid "[{ASSO_NAME}] Your membership has expired"
+msgstr "[{ASSO_NAME}] L'adesion es acabada"
+
+msgid ""
+"Hello,{NEWLINE}Your {ASSO_NAME} membership has expired for {DAYS_EXPIRED} "
+"days.{NEWLINE}See you soon!{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Adieu,{NEWLINE}L'adesion a {ASSO_NAME} es acabada despuei {DAYS_EXPIRED} "
+"jorns.{NEWLINE}A lèu !{NEWLINE}(aquest corriel es automatic)"
+
+msgid "Late due date"
+msgstr "Escasença passada"
+
+msgid "[{ASSO_NAME}] Your donation"
+msgstr "[{ASSO_NAME}] Vòstra donacion"
+
+msgid ""
+"Hello,{NEWLINE}Your donation to {ASSO_NAME} has successfully been stored."
+"{NEWLINE}{CONTRIB_INFO}{NEWLINE}Thank you!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Bonjorn,{NEWLINE}Lo don a {ASSO_NAME} es estat enregistrat.{NEWLINE}"
+"{CONTRIB_INFO}{NEWLINE} Grandmercé !{NEWLINE}(Aquest corriel es estat mandat "
+"automaticament)"
+
+msgid "Receipt send for new donations"
+msgstr "Recebut de donacion"
+
+msgid "[{ASSO_NAME}] New donation for {NAME_ADH}"
+msgstr "[{ASSO_NAME}] Donacion novèla de {NAME_ADH}"
+
+msgid ""
+"Hello dear Administrator,{NEWLINE}A donation from {NAME_ADH} has been "
+"registered{BR}{CONTRIB_INFO}{NEWLINE}Yours sincerly,{BR}Galette"
+msgstr ""
+
+msgid "New donation (sent to admin)"
+msgstr ""
+
+msgid "[{ASSO_NAME}] Account {NAME_ADH} has been modified"
+msgstr "[{ASSO_NAME}] Ficha {NAME_ADH} es estada modificada"
+
+msgid ""
+"Hello!{NEWLINE}{NAME_ADH} has modified his/her account.{NEWLINE}See you soon!"
+"{NEWLINE}(this email was sent automatically)"
+msgstr ""
+"Adieu-siatz !{NEWLINE}{NAME_ADH} a modificat sa ficha.{NEWLINE}A lèu !"
+"{NEWLINE}(aquest corriel es automatic)"
+
+msgid "Informs admin a member edit his information"
+msgstr "Avisa l'administrator qu'un membre a modificat sa ficha"
+
+msgid "[{ASSO_NAME}] Account {NAME_ADH} is inactive"
+msgstr "[{ASSO_NAME}] Lo còmpte {NAME_ADH} es inactiu"
+
+msgid ""
+"Hello!{NEWLINE}A password recovery request has been made on your account on "
+"{ASSO_NAME}, but it is currently inactive and therefore cannot be processed."
+"{NEWLINE}Please contact an administrator or a staff member if you think this "
+"is a mistake.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
+"automatically)"
+msgstr ""
+"Adieu-siatz !{NEWLINE}Una demanda de recuperacion de senhau es estada "
+"demandada per vòstre còmpte sus {ASSO_NAME}, mai per ara es inactiu la "
+"demanda se pòt pas tractar.{NEWLINE}Saretz brave de contactar un "
+"administrator ò un membre dau burèu se pensatz qu'es una error .{NEWLINE}A "
+"lèu !{NEWLINE}(Aquest messatge es automatic)"
+
+msgid "Lost password email (disabled)"
+msgstr "Recuperacion dau senhau (inactiu)"
 
 msgid "Missing required field name!"
 msgstr "Lo nom dau camp manca !"
@@ -2296,9 +2618,6 @@ msgstr "Lo camp %1$s deu pas èstre vuege !"
 msgid "Unknown type %1$s!"
 msgstr "Tipe %1$s inconegut !"
 
-msgid "Name"
-msgstr "Nom"
-
 msgid "Title"
 msgstr "Títol"
 
@@ -2580,6 +2899,9 @@ msgstr "A mau capitat per avisar l'administrator per lo còmpte"
 msgid "Missing required field %1$s"
 msgstr "Lo camp obligatòri %1$s manca"
 
+msgid "File does not comply with requirements."
+msgstr "Lo fichier respècta pas lei preliminars."
+
 #. TRANS: parameter is the maximum allowed size, units included
 #, php-format
 msgid "File is too big. Maximum allowed size is %1$s"
@@ -2696,6 +3018,9 @@ msgstr "Data de naissença"
 msgid "Birth place"
 msgstr "Luòc de naissença"
 
+msgid "Creation date"
+msgstr "Data de creacion"
+
 msgid "Profession"
 msgstr "Profession"
 
@@ -2805,9 +3130,6 @@ msgstr ""
 msgid "group #%1$s no longer exists"
 msgstr "Lo genre %1$s existís pas !"
 
-msgid "Creation date"
-msgstr "Data de creacion"
-
 msgid "Modification date"
 msgstr ""
 
@@ -2911,6 +3233,11 @@ msgstr "Entrepresas"
 msgid "File %1$s cannot be open!"
 msgstr "Lo fichier %1$s se duèrbe pas !"
 
+msgid ""
+"Import model cannot contain the member identifier, existing members cannot "
+"be updated by an import."
+msgstr ""
+
 #, php-format
 msgid ""
 "Fields count mismatch... There should be %1$s fields and there are %2$s (row "
@@ -2946,6 +3273,11 @@ msgstr "dau membre %1$s"
 #, php-format
 msgid "Email address %1$s is already used! (%2$s)"
 msgstr "L'adreiça de corrier electronic %1$s es ja utilizada ! (%2$s)"
+
+#. TRANS: parameter is a row number
+#, php-format
+msgid "A quoted value is not closed (row %1$s)"
+msgstr ""
 
 msgid "File is empty!"
 msgstr "Lo fichier es vuege !"
@@ -2998,9 +3330,6 @@ msgstr "Tipe MIME non acceptat"
 
 msgid "A file with that name already exists!"
 msgstr "Ja un fichier pòrta aquest nom !"
-
-msgid "File does not comply with requirements."
-msgstr "Lo fichier respècta pas lei preliminars."
 
 msgid "Unable to write file or temporary file"
 msgstr "Impossible d’escriure lo fichier nimai lo fichier temporari"
@@ -3409,325 +3738,6 @@ msgstr ""
 msgid "YYYY-MM-DD"
 msgstr "YYYY/MM/DD"
 
-msgid "Member id:"
-msgstr "Id. de Membre :"
-
-msgid "Status:"
-msgstr "Estatut:"
-
-msgid "Name:"
-msgstr "Nom:"
-
-msgid "First name:"
-msgstr "Prenom :"
-
-msgid "Company:"
-msgstr "Persona morala (membre associat) :"
-
-msgid "Nickname:"
-msgstr "Escais :"
-
-msgid "Title:"
-msgstr "Títol :"
-
-msgid "Birth date:"
-msgstr "Data de naissença :"
-
-msgid "Gender:"
-msgstr "Genre :"
-
-msgid "Address:"
-msgstr "Adreiça :"
-
-msgid "Zip Code:"
-msgstr "Còde postal :"
-
-msgid "City:"
-msgstr "Vila :"
-
-msgid "Region:"
-msgstr "Region:"
-
-msgid "Country:"
-msgstr "País :"
-
-msgid "Phone:"
-msgstr "Telefòn :"
-
-msgid "Mobile phone:"
-msgstr "Telefonet :"
-
-msgid "E-Mail:"
-msgstr "Corrier electronic:"
-
-msgid "Other information (admin):"
-msgstr "Autreis entressenhas (admin) :"
-
-msgid "Other information:"
-msgstr "Autrei entressenhas :"
-
-msgid "Profession:"
-msgstr "Profession :"
-
-msgid "Username:"
-msgstr "Identificant :"
-
-msgid "Password:"
-msgstr "Senhau :"
-
-msgid "Creation date:"
-msgstr "Data de creacion :"
-
-msgid "Modification date:"
-msgstr "Data de modificacion :"
-
-msgid "Account:"
-msgstr "Còmpte :"
-
-msgid "Galette Admin:"
-msgstr "Administrator Galeta :"
-
-msgid "Freed of dues:"
-msgstr "Dispensat d'escotisson :"
-
-#, fuzzy
-#| msgid "Be visible in the members list:"
-msgid "Be visible on public pages:"
-msgstr "Èstre visible dins la lista dei membres :"
-
-msgid "Due date:"
-msgstr "Data d'escasença :"
-
-msgid "Language:"
-msgstr "Lenga :"
-
-msgid "Birthplace:"
-msgstr "Luòc de naissença :"
-
-msgid "Id GNUpg (GPG):"
-msgstr "Id GNUpg (GPG) :"
-
-msgid "fingerprint:"
-msgstr "fingerprint :"
-
-msgid "Parent:"
-msgstr "Parent :"
-
-msgid "Member number:"
-msgstr "Numèro de membre :"
-
-msgid "Picture:"
-msgstr "Fòto :"
-
-msgid "State of dues"
-msgstr "Estat de la cotisacion"
-
-msgid "[{ASSO_NAME}] Your identifiers"
-msgstr "[{ASSO_NAME}] Vòstreis Identificants"
-
-msgid ""
-"Hello,{NEWLINE}You've just been registered on the members management system "
-"of {ASSO_NAME}.{NEWLINE}It is now possible to follow in real time the state "
-"of your membership and to update your preferences from the web interface."
-"{NEWLINE}Please login at this address to set your new password :{BR}"
-"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
-"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Adieu-siatz,{NEWLINE}Acabatz de vos marcar a l'{ASSO_NAME}.{NEWLINE}Podètz "
-"d'ara en d'avant seguir en temps reau la situacion de vòstra adesion e "
-"actualizar vòstrei coordonadas partent de l'interfàcia web.{NEWLINE}"
-"Connectatz-vos a aquesta adreiça per validar lo senhau novèu :{BR}"
-"{CHG_PWD_URI}{NEWLINE}Identificant : {LOGIN}{BR}Lo ligam çai-sota vaudrà "
-"fins au {LINK_VALIDITY}.{NEWLINE}A lèu !{NEWLINE}(Aqueste messatge es "
-"automatic)"
-
-msgid "New user registration"
-msgstr "Adesion novèla"
-
-msgid ""
-"Hello,{NEWLINE}Someone (probably you) asked to recover your password."
-"{NEWLINE}Please login at this address to set your new password :{BR}"
-"{CHG_PWD_URI}{NEWLINE}Username: {LOGIN}{BR}The above link will be valid "
-"until {LINK_VALIDITY}.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Adieu-siatz,{NEWLINE}S'es demandat (vos probable) la recuperacion dau senhau."
-"{NEWLINE}Connectatz-vos a aquela adreiça per validar lo senhau novèu :{BR}"
-"{CHG_PWD_URI}{NEWLINE}Identificant : {LOGIN}{BR}Lo ligam çai-sus vaudrà fins "
-"au {LINK_VALIDITY}.{NEWLINE}A lèu !{NEWLINE}(Aquest messatge es automatic)"
-
-msgid "Lost password email"
-msgstr "Recuperacion dau senhau"
-
-msgid "[{ASSO_NAME}] Your contribution"
-msgstr "[{ASSO_NAME}] Vòstra cotisacion"
-
-msgid ""
-"Hello,{NEWLINE}Your contribution has successfully been taken into account by "
-"{ASSO_NAME}.{NEWLINE}It is valid until {DEADLINE}.{NEWLINE}You can now login "
-"and browse or modify your personal data using your galette identifiers at "
-"this address:{BR}{LOGIN_URI}.{NEWLINE}{CONTRIB_INFO}{NEWLINE}See you soon!"
-"{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"Adieu-siatz,{NEWLINE}Vòstre escotisson es estat enregistrat e validat per "
-"l'associacion {ASSO_NAME}.{NEWLINE}Vau fins au {DEADLINE}{NEWLINE}Avètz, "
-"d'ara en d'avant, l'accès a vòstrei donadas personalas amb leis "
-"identificants Galeta a l'adreiça seguenta :{BR}{LOGIN_URI}.{NEWLINE}"
-"{CONTRIB_INFO}{NEWLINE}A lèu !{NEWLINE}(Aquest messatge es automatic)"
-
-msgid "Receipt send for new contribution"
-msgstr "Accusat de recepcion de cotizacion"
-
-msgid "[{ASSO_NAME}] New registration from {NAME_ADH}"
-msgstr "[{ASSO_NAME}] Enregistrament novèu de {NAME_ADH}"
-
-msgid ""
-"Hello dear Administrator,{NEWLINE}A new member has been registered with the "
-"following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}* E-"
-"mail: {MAIL_ADH}{NEWLINE}Yours sincerely,{BR}Galette"
-msgstr ""
-"Adieu brave -a Administrator -tritz,{NEWLINE}Un membre novèu es estat "
-"enregistrat amb leis informacions seguentas ::{BR}* Nom : {NAME_ADH}{BR}* "
-"Identificant : {LOGIN}{BR}* Corriel : {MAIL_ADH}{NEWLINE}Coralament,{BR}"
-"Galeta"
-
-msgid "New user registration (sent to admin)"
-msgstr "Adesion nòva (mandat a l'administrator)"
-
-msgid "[{ASSO_NAME}] New contribution for {NAME_ADH}"
-msgstr "[{ASSO_NAME}] Contribucion novèla de {NAME_ADH}"
-
-msgid ""
-"Hello dear Administrator,{NEWLINE}A contribution from {NAME_ADH} has been "
-"registered (new deadline: {DEADLINE}){BR}{CONTRIB_INFO}{NEWLINE}Yours "
-"sincerly,{BR}Galette"
-msgstr ""
-"Adieu brave -a Administrator- tritz,{NEWLINE}Una contribucion de {NAME_ADH} "
-"es estada enregistrada (escasença que vèn : {DEADLINE}){BR}{CONTRIB_INFO}"
-"{NEWLINE}Coralament,{BR}Galeta"
-
-msgid "New contribution (sent to admin)"
-msgstr "Contribucion nòva (mandat a l'administrator)"
-
-msgid "[{ASSO_NAME}] New self registration from {NAME_ADH}"
-msgstr "[{ASSO_NAME}] auto inscripcion novèla de {NAME_ADH}"
-
-msgid ""
-"Hello dear Administrator,{NEWLINE}A new member has self registered on line "
-"with the following information:{BR}* Name: {NAME_ADH}{BR}* Login: {LOGIN}{BR}"
-"* E-mail: {MAIL_ADH}{NEWLINE}Yours sincerly,{BR}Galette"
-msgstr ""
-"Adieu Brave -a administrator -tritz,{NEWLINE}Un membre novèu s'es marcat "
-"solet en linha amb leis informacions seguentas :{BR}* Nom : {NAME_ADH}{BR}* "
-"Identificant : {LOGIN}{BR}* Corriel : {MAIL_ADH}{NEWLINE}Coralament{BR}Galeta"
-
-msgid "New self registration (sent to admin)"
-msgstr "Inscripcion en linha (mandat a l'administrator)"
-
-msgid "[{ASSO_NAME}] Your account has been modified"
-msgstr "[{ASSO_NAME}] Vòstre còmpte es estat modificat"
-
-msgid ""
-"Hello!{NEWLINE}Your account on {ASSO_NAME} (with the login '{LOGIN}') has "
-"been modified by an administrator or a staff member.{NEWLINE}You can log "
-"into {LOGIN_URI} to review modifications and/or change it.{NEWLINE}See you "
-"soon!{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"Adieu-siatz !{NEWLINE}Vòstre còmpte a {ASSO_NAME} (amb l'identificant "
-"'{LOGIN}') es estat modificat per un administrator ò un membre dau burèu."
-"{NEWLINE}Nos podètz contactar a l'adreiça {LOGIN_URI} per verificar leis "
-"informacions ò o modificar.{NEWLINE}A lèu !{NEWLINE}(Aquò es un messatge "
-"automatic)"
-
-msgid "Informs user that his account has been modified"
-msgstr "Avertís l'utilizator que lo còmpte es estat modificat"
-
-msgid "[{ASSO_NAME}] Your membership is about to expire"
-msgstr "[{ASSO_NAME}] Vòstra adesion vèn a escasença"
-
-msgid ""
-"Hello,{NEWLINE}Your {ASSO_NAME} membership is about to expire in "
-"{DAYS_REMAINING} days.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Adieu,{NEWLINE}L'adesion a {ASSO_NAME} vèn a escasença dins {DAYS_REMAINING} "
-"jorns.{NEWLINE}A lèu !{NEWLINE}(aquest corriel es mandat automaticament)"
-
-msgid "Impending due date"
-msgstr "Escasenças pròchas"
-
-msgid "[{ASSO_NAME}] Your membership has expired"
-msgstr "[{ASSO_NAME}] L'adesion es acabada"
-
-msgid ""
-"Hello,{NEWLINE}Your {ASSO_NAME} membership has expired for {DAYS_EXPIRED} "
-"days.{NEWLINE}See you soon!{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"Adieu,{NEWLINE}L'adesion a {ASSO_NAME} es acabada despuei {DAYS_EXPIRED} "
-"jorns.{NEWLINE}A lèu !{NEWLINE}(aquest corriel es automatic)"
-
-msgid "Late due date"
-msgstr "Escasença passada"
-
-msgid "[{ASSO_NAME}] Your donation"
-msgstr "[{ASSO_NAME}] Vòstra donacion"
-
-msgid ""
-"Hello,{NEWLINE}Your donation to {ASSO_NAME} has successfully been stored."
-"{NEWLINE}{CONTRIB_INFO}{NEWLINE}Thank you!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Bonjorn,{NEWLINE}Lo don a {ASSO_NAME} es estat enregistrat.{NEWLINE}"
-"{CONTRIB_INFO}{NEWLINE} Grandmercé !{NEWLINE}(Aquest corriel es estat mandat "
-"automaticament)"
-
-msgid "Receipt send for new donations"
-msgstr "Recebut de donacion"
-
-msgid "[{ASSO_NAME}] New donation for {NAME_ADH}"
-msgstr "[{ASSO_NAME}] Donacion novèla de {NAME_ADH}"
-
-msgid ""
-"Hello dear Administrator,{NEWLINE}A donation from {NAME_ADH} has been "
-"registered{BR}{CONTRIB_INFO}{NEWLINE}Yours sincerly,{BR}Galette"
-msgstr ""
-
-msgid "New donation (sent to admin)"
-msgstr ""
-
-msgid "[{ASSO_NAME}] Account {NAME_ADH} has been modified"
-msgstr "[{ASSO_NAME}] Ficha {NAME_ADH} es estada modificada"
-
-msgid ""
-"Hello!{NEWLINE}{NAME_ADH} has modified his/her account.{NEWLINE}See you soon!"
-"{NEWLINE}(this email was sent automatically)"
-msgstr ""
-"Adieu-siatz !{NEWLINE}{NAME_ADH} a modificat sa ficha.{NEWLINE}A lèu !"
-"{NEWLINE}(aquest corriel es automatic)"
-
-msgid "Informs admin a member edit his information"
-msgstr "Avisa l'administrator qu'un membre a modificat sa ficha"
-
-msgid "[{ASSO_NAME}] Account {NAME_ADH} is inactive"
-msgstr "[{ASSO_NAME}] Lo còmpte {NAME_ADH} es inactiu"
-
-msgid ""
-"Hello!{NEWLINE}A password recovery request has been made on your account on "
-"{ASSO_NAME}, but it is currently inactive and therefore cannot be processed."
-"{NEWLINE}Please contact an administrator or a staff member if you think this "
-"is a mistake.{NEWLINE}See you soon!{NEWLINE}(this email was sent "
-"automatically)"
-msgstr ""
-"Adieu-siatz !{NEWLINE}Una demanda de recuperacion de senhau es estada "
-"demandada per vòstre còmpte sus {ASSO_NAME}, mai per ara es inactiu la "
-"demanda se pòt pas tractar.{NEWLINE}Saretz brave de contactar un "
-"administrator ò un membre dau burèu se pensatz qu'es una error .{NEWLINE}A "
-"lèu !{NEWLINE}(Aquest messatge es automatic)"
-
-msgid "Lost password email (disabled)"
-msgstr "Recuperacion dau senhau (inactiu)"
-
 msgid "Realization:"
 msgstr "Realizacion :"
 
@@ -3987,6 +3997,11 @@ msgstr "Fichiers jonhs"
 
 msgid "Files"
 msgstr "Fichiers"
+
+#, fuzzy
+#| msgid "Plugins"
+msgid "Plugins data"
+msgstr "Ajustons"
 
 msgid "Welcome to the Galette Install!"
 msgstr "La Benvenguda per l'installacion de Galeta !"
@@ -5315,6 +5330,11 @@ msgstr "Annullar lo contengut dei corriels"
 
 msgid "(all existing values will be removed)"
 msgstr ""
+
+#, fuzzy
+#| msgid "Reset all PDF models to their default values"
+msgid "Reset all fields configuration to its default values"
+msgstr "Anulla totei lei modèles PDF a la valor per defaut"
 
 msgid ""
 "This includes fields positions, order, visibility, access levels and "
@@ -6762,6 +6782,9 @@ msgstr "Levar la transaccion #%1$s"
 msgid "Unable to check for new releases: no release found in %1$s repository."
 msgstr ""
 
+msgid "Website:"
+msgstr ""
+
 msgid "ACLs"
 msgstr "ACL"
 
@@ -6929,9 +6952,6 @@ msgid "mobile phone from a staff user"
 msgstr ""
 
 msgid "Staff member whose phone number needs to be retrieved"
-msgstr ""
-
-msgid "Website:"
 msgstr ""
 
 msgid ""
