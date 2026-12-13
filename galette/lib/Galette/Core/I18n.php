@@ -37,6 +37,13 @@ class I18n
 
     /** @var array<string,array<string,string>> */
     private array $langs = [];
+    /**
+     * Languages found, per lang directory: listing languages builds one instance
+     * for each of them, none of which should read the directory again.
+     *
+     * @var array<string,array<string,array<string,string>>>
+     */
+    private static array $found = [];
     /** @var array<int,string> */
     private array $rtl_langs = [
         'ar',
@@ -336,6 +343,16 @@ class I18n
      */
     public function guessLangs(): array
     {
+        return $this->langs = self::$found[$this->path] ??= $this->scanLangs();
+    }
+
+    /**
+     * Read languages from the lang directory
+     *
+     * @return array<string,array<string,string>>
+     */
+    private function scanLangs(): array
+    {
         $dir = new \DirectoryIterator($this->path);
         $langs = [];
         foreach ($dir as $fileinfo) {
@@ -389,8 +406,7 @@ class I18n
             }
         }
         ksort($langs);
-        $this->langs = $langs;
-        return $this->langs;
+        return $langs;
     }
 
     /**
