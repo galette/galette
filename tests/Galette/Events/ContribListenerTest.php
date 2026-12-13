@@ -309,7 +309,7 @@ class ContribListenerTest extends GaletteTestCase
         $this->script = GALETTE_CACHE_DIR . 'failing_script_' . $this->seed . '.sh';
         file_put_contents($this->script, "#!/bin/sh\necho 'Script has failed' >&2\n");
         chmod($this->script, 0o700);
-        $this->preferences->pref_new_contrib_script = 'file://' . $this->script;
+        $this->setContribScript('file://' . $this->script);
     }
 
     /**

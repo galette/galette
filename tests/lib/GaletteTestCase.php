@@ -704,6 +704,22 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
     }
 
     /**
+     * Set a post contribution script, as one stored before its deprecation
+     *
+     * No new script can be set through the preferences anymore, an existing
+     * one can only be changed or removed: write it straight in memory.
+     *
+     * @param string $uri Script URI, empty to remove it
+     */
+    protected function setContribScript(string $uri): void
+    {
+        $prefs = new \ReflectionProperty(\Galette\Core\Preferences::class, 'prefs');
+        $values = $prefs->getValue($this->preferences);
+        $values['pref_new_contrib_script'] = $uri;
+        $prefs->setValue($this->preferences, $values);
+    }
+
+    /**
      * Log-in as super administrator
      */
     protected function logSuperAdmin(): void
