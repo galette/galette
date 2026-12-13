@@ -41,6 +41,7 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 
+use function Safe\imagecolorallocate;
 use function Safe\imagecreatetruecolor;
 use function Safe\imageellipse;
 use function Safe\imagefilledrectangle;
@@ -920,9 +921,6 @@ class SeedFixtures extends AbstractCommand
 
         $bg = imagecolorallocate(image: $img, red: $color[0], green: $color[1], blue: $color[2]);
         $white = imagecolorallocate(image: $img, red: 255, green: 255, blue: 255);
-        if ($bg === false || $white === false) {
-            return;
-        }
 
         imagefilledrectangle(image: $img, x1: 0, y1: 0, x2: $size - 1, y2: $size - 1, color: $bg);
 
