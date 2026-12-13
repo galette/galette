@@ -1,0 +1,13 @@
+Galette 1.3.5 is out of the oven! 🥧
+
+A fresh batch of fixes, best served warm: upgrading is recommended.
+
+🔒 Security fixes
+📊 CSV exports open with the right accents in Excel
+🧾 Membership fees and transactions checks fixed
+📅 New {ADH_CREATION_DATE} replacement in PDF models and emails
+🐛 And a few other fixes
+
+https://galette.eu/site/post/2026/12/15/galette-1-3-5/
+
+#Galette #FreeSoftware #OpenSource #NonProfit

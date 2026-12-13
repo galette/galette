@@ -1,0 +1,13 @@
+Galette 1.3.5 sort du four ! 🥧
+
+Une nouvelle fournée de corrections, à servir tiède : la mise à jour est recommandée.
+
+🔒 Corrections de sécurité
+📊 Les exports CSV gardent leurs accents dans Excel
+🧾 Contrôles des cotisations et des transactions corrigés
+📅 Nouveau motif {ADH_CREATION_DATE} dans les modèles PDF et les courriels
+🐛 Et quelques autres corrections
+
+https://galette.eu/site/fr/post/2026/12/15/galette-1-3-5/
+
+#Galette #LogicielLibre #Associations
