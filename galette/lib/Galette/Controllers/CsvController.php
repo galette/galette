@@ -16,6 +16,7 @@ use Galette\Filters\ContributionsList;
 use Galette\Filters\ScheduledPaymentsList;
 use Galette\IO\ContributionsCsv;
 use Galette\IO\ScheduledPaymentsCsv;
+use Laminas\Db\Metadata\Source\Factory;
 use Laminas\Db\ResultSet\ResultSet;
 use Safe\Exceptions\FilesystemException;
 use Slim\Exception\HttpNotFoundException;
@@ -138,6 +139,13 @@ class CsvController extends AbstractController
         if (isset($post['export_tables']) && $post['export_tables'] != '') {
             foreach ($post['export_tables'] as $table) {
                 $select = $this->zdb->sql->select($table);
+                //order on primary key: rows order is not guaranteed otherwise
+                $metadata = Factory::createSourceFromAdapter($this->zdb->db);
+                foreach ($metadata->getConstraints($table) as $constraint) {
+                    if ($constraint->isPrimaryKey()) {
+                        $select->order($constraint->getColumns());
+                    }
+                }
                 $results = $this->zdb->execute($select);
 
                 if ($results->count() > 0) {
