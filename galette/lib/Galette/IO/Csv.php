@@ -17,7 +17,6 @@ use function Safe\filemtime;
 use function Safe\filesize;
 use function Safe\ftell;
 use function Safe\glob;
-use function Safe\preg_replace;
 use function Safe\stream_get_contents;
 
 /**
@@ -196,13 +195,37 @@ abstract class Csv
         $record = stream_get_contents($handle);
         fseek($handle, $end);
 
-        //an escaped character never closes a quoted value
-        $record = preg_replace(
-            '/' . preg_quote(self::DEFAULT_ESCAPE, '/') . './s',
-            '',
-            $record
-        );
-        //a quote within a quoted value is doubled
-        return substr_count($record, self::DEFAULT_QUOTE) % 2 === 1;
+        //as fgetcsv() does, a quote opens a value only at the beginning of a field
+        $quoted = false;
+        $field_start = true;
+        $length = strlen($record);
+        for ($i = 0; $i < $length; $i++) {
+            $char = $record[$i];
+            if ($quoted) {
+                if ($char === self::DEFAULT_ESCAPE) {
+                    //an escaped character never closes a value
+                    $i++;
+                } elseif ($char === self::DEFAULT_QUOTE) {
+                    if (($record[$i + 1] ?? '') === self::DEFAULT_QUOTE) {
+                        //a quote within a value is doubled
+                        $i++;
+                    } else {
+                        $quoted = false;
+                    }
+                }
+            } elseif ($char === self::DEFAULT_SEPARATOR || $char === "\n" || $char === "\r") {
+                $field_start = true;
+            } elseif ($field_start && ($char === ' ' || $char === "\t")) {
+                //leading spaces are ignored
+                continue;
+            } elseif ($field_start && $char === self::DEFAULT_QUOTE) {
+                $quoted = true;
+                $field_start = false;
+            } else {
+                $field_start = false;
+            }
+        }
+
+        return $quoted;
     }
 }
