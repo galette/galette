@@ -86,6 +86,7 @@ class Contribution implements AccessManagementInterface
     private ?string $date = null;
     #[Column(name: 'id_adh')]
     private ?int $member = null;
+    private ?int $orig_member = null;
     #[Column(name: 'id_type_cotis')]
     private ?ContributionsTypes $type = null;
     #[Column(name: 'montant_cotis')]
@@ -386,6 +387,8 @@ class Contribution implements AccessManagementInterface
         }
         $adhpk = Adherent::PK;
         $this->member = (int)$r->$adhpk;
+        //save original member, its deadline must be updated if contribution is moved to another one
+        $this->orig_member = $this->member;
 
         $transpk = Transaction::PK;
         if ($r->$transpk != '') {
@@ -792,7 +795,11 @@ class Contribution implements AccessManagementInterface
             }
             //update deadline
             if ($this->isFee()) {
-                $this->updateDeadline();
+                $this->updateDeadline($this->member);
+                if ($this->orig_member !== null && $this->orig_member !== $this->member) {
+                    //contribution has been moved from another member
+                    $this->updateDeadline($this->orig_member);
+                }
             }
 
             //dynamic fields
@@ -800,6 +807,7 @@ class Contribution implements AccessManagementInterface
 
             $this->zdb->commit();
             $this->orig_amount = $this->amount;
+            $this->orig_member = $this->member;
 
             //send event at the end of process, once all has been stored
             if ($this->areEventsEnabled()) {
@@ -817,11 +825,13 @@ class Contribution implements AccessManagementInterface
 
     /**
      * Update member deadline
+     *
+     * @param int $member_id Member ID
      */
-    private function updateDeadline(): bool
+    private function updateDeadline(int $member_id): bool
     {
         try {
-            $due_date = self::getDueDate($this->zdb, $this->member);
+            $due_date = self::getDueDate($this->zdb, $member_id);
 
             $due_date_update = $due_date != '' ? $due_date : new Expression('NULL');
 
@@ -829,12 +839,12 @@ class Contribution implements AccessManagementInterface
             $update->set(
                 ['date_echeance' => $due_date_update]
             )->where(
-                [Adherent::PK => $this->member]
+                [Adherent::PK => $member_id]
             );
             $this->zdb->execute($update);
             return true;
         } catch (Throwable $e) {
-            Logs::exception($e, 'An error occurred updating member ' . $this->member . '\'s deadline');
+            Logs::exception($e, 'An error occurred updating member ' . $member_id . '\'s deadline');
             throw $e;
         }
     }
@@ -857,7 +867,7 @@ class Contribution implements AccessManagementInterface
             $delete->where([self::PK => $this->id]);
             $del = $this->zdb->execute($delete);
             if ($del->count() > 0) {
-                $this->updateDeadline();
+                $this->updateDeadline($this->member);
                 $this->dynamicsRemove(transaction: true);
             } else {
                 Analog::log(

@@ -1619,6 +1619,7 @@ class Members extends GaletteTestCase
             'date_fin_cotis'                => $due_date->format('Y-m-d'),
             \Galette\Entity\ContributionsTypes::PK  => 1 // annual fee
         ];
+        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
         $this->logSuperAdmin();
         $this->assertTrue($contrib->check($cdata, [], []));
         $this->assertTrue($contrib->store());
@@ -1664,6 +1665,7 @@ class Members extends GaletteTestCase
             'date_fin_cotis'                => $due_date->format('Y-m-d'),
             \Galette\Entity\ContributionsTypes::PK  => 1 // annual fee
         ];
+        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
         $this->logSuperAdmin();
         $this->assertTrue($contrib->check($cdata, [], []));
         $this->assertTrue($contrib->store());
