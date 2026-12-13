@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Tests\Core;
 
 use Galette\Core\CachedGettextLoader;
+use Laminas\I18n\Exception\InvalidArgumentException;
 use Laminas\I18n\Translator\Loader\Gettext;
 use PHPUnit\Framework\TestCase;
 
@@ -96,6 +97,18 @@ class CachedGettextLoaderTest extends TestCase
         $this->assertNotSame($previous, $loader->getCacheFile($this->mo));
         $this->assertSame('Mitglieder', $loader->load('de_DE.utf8', $this->mo)['Members']);
         $this->assertCount(2, glob($this->dir . '/cache/*.php'));
+    }
+
+    /**
+     * A MO file that does not exist has no cache, and is reported by the Gettext loader
+     */
+    public function testMissingFile(): void
+    {
+        $loader = new CachedGettextLoader($this->dir . '/cache');
+        $this->assertNull($loader->getCacheFile($this->dir . '/missing.mo'));
+
+        $this->expectException(InvalidArgumentException::class);
+        $loader->load('fr_FR.utf8', $this->dir . '/missing.mo');
     }
 
     /**
