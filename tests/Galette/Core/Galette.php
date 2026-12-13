@@ -51,6 +51,11 @@ class Galette extends GaletteTestCase
      */
     public function testGitVersionCache(): void
     {
+        $key = new \ReflectionMethod(\Galette\Core\Galette::class, 'getGitStateKey');
+        if ($key->invoke(null) === null) {
+            $this->markTestSkipped('Without HEAD reflog, git version is not cached');
+        }
+
         $cache = GALETTE_CACHE_DIR . \Galette\Core\Galette::GIT_CACHE_FILE;
         if (file_exists($cache)) {
             unlink($cache);
