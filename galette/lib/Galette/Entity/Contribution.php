@@ -685,28 +685,22 @@ class Contribution implements AccessManagementInterface
                 []
             )->where([Adherent::PK => $this->member])
                 ->where->notEqualTo('cotis_extension', ContributionsTypes::DONATION_TYPE)
-                ->where->nest->nest
-                ->greaterThanOrEqualTo('date_debut_cotis', $this->begin_date)
-                ->lessThanOrEqualTo('date_debut_cotis', $this->end_date)
-                ->unnest
-                ->or->nest
-                ->greaterThanOrEqualTo('date_fin_cotis', $this->begin_date)
-                ->lessThanOrEqualTo('date_fin_cotis', $this->end_date);
+                //periods overlap when each one begins before the other ends
+                ->where->lessThanOrEqualTo('date_debut_cotis', $this->end_date)
+                ->greaterThanOrEqualTo('date_fin_cotis', $this->begin_date);
 
             if (isset($this->id)) {
                 $select->where->notEqualTo(self::PK, $this->id);
             }
 
             $results = $this->zdb->execute($select);
-            if ($results->count() > 0) {
-                $result = $results->current();
-
+            foreach ($results as $result) {
                 $d_begin = new DateTime($result->date_debut_cotis);
                 $d_end = new DateTime($result->date_fin_cotis);
 
                 if ($d_begin->format('m-d') == $d_end->format('m-d') && $result->date_fin_cotis == $this->begin_date) {
                     //see https://bugs.galette.eu/issues/1762
-                    return true;
+                    continue;
                 }
 
                 return _T("- Membership period overlaps period starting at ")
