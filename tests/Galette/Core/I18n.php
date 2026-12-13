@@ -89,13 +89,36 @@ class I18n extends GaletteTestCase
         //read from the directory, not from what an earlier instance found
         \Galette\Core\I18n::forgetLangs();
         $langs = $this->i18n->guessLangs();
-        $this->assertSame($langs, (new \Galette\Core\I18n())->guessLangs());
         $long_ids = array_column($langs, 'long');
         sort($long_ids);
 
         $this->assertSame($expected, $long_ids);
         $this->assertSame('fr_FR.utf8', $langs['fr_FR']['long']);
         $this->assertSame('en_US', $langs['en_US']['long']);
+    }
+
+    /**
+     * Test languages directory is read once, whatever the number of instances
+     */
+    public function testGuessLangsReadOnce(): void
+    {
+        \Galette\Core\I18n::forgetLangs();
+        $langs = (new \Galette\Core\I18n())->guessLangs();
+
+        $found = new \ReflectionProperty(\Galette\Core\I18n::class, 'found');
+        $known = $found->getValue();
+        $this->assertCount(1, $known);
+        $path = array_key_first($known);
+        $this->assertSame($langs, $known[$path]);
+
+        //next instances get what was found, not what the directory holds
+        $fake = array_intersect_key($langs, ['en_US' => true, 'fr_FR' => true]);
+        $found->setValue(objectOrValue: null, value: [$path => $fake]);
+        try {
+            $this->assertSame($fake, (new \Galette\Core\I18n())->guessLangs());
+        } finally {
+            \Galette\Core\I18n::forgetLangs();
+        }
     }
 
     /**
