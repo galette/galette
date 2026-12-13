@@ -49,7 +49,7 @@
 
     <license rdf:resource="http://spdx.org/licenses/GPL-3.0+" />
 
-    <bug-database rdf:resource="https://bugs.galette.eu/projects/galette/issues" />
+    <bug-database rdf:resource="https://github.com/galette/galette/issues" />
 
     <repository>
         <GitRepository>

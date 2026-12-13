@@ -444,7 +444,8 @@ Preferences do this declaratively rather than one call at a time: `PreferencesSc
 - Generated with Sphinx and hosted on ReadTheDocs
 
 ## Additional Resources
-- **Bug Tracker:** https://bugs.galette.eu/projects/galette
+- **Bug Tracker:** https://github.com/galette/galette/issues (the former Redmine tracker, https://bugs.galette.eu, is read-only: cite its tickets by full URL, never as `#N`)
+- **Ideas and votes:** https://ideas.galette.eu
 - **Mailing Lists:**
   - Users: https://lists.mailman3.com/postorius/lists/galette-users.mailman3.com/
   - Developers: https://lists.mailman3.com/postorius/lists/galette-devel.mailman3.com/

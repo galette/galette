@@ -15,10 +15,13 @@ You can Use, Test and Report:
 - You can test new features, or regularly try the `nightly version 
   <https://galette.eu/download/galette-dev.tar.bz2>`_,
 
-- If you encouter a bug, you should open a ticket on the `Galette tracker 
-  <https://bugs.galette.eu/projects/galette>`_, with as much informations as
+- If you encouter a bug, you should open an `issue on GitHub
+  <https://github.com/galette/galette/issues/new/choose>`_, with as much informations as
   you can (helpfull enough to a developper to understand, even reproduce this bug),
   See `How to report a bug <https://doc.galette.eu/en/master/faq/index.html#how-to-report-a-bug-or-ask-for-a-feature>`_,
+
+- If a feature is missing, suggest it or vote for it on `ideas.galette.eu
+  <https://ideas.galette.eu>`_,
 
 - Use one of many communication channels, see `<https://galette.eu/site/contact/>`_, 
   to reach us.
