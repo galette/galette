@@ -229,7 +229,7 @@ var _bind_check = function(boxelt) {
 
 /* Display tables legends in Fomantic UI modal */
 var _bind_legend = function() {
-    $('.show_legend').click(function(e){
+    $('.show_legend').click(function(){
         $('#legende').modal('show');
     });
 }
