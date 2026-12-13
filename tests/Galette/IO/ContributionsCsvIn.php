@@ -432,6 +432,38 @@ class ContributionsCsvIn extends GaletteTestCase
     }
 
     /**
+     * Test a quoted value left open is refused
+     */
+    public function testUnclosedQuote(): void
+    {
+        $header = CsvOut::UTF8_BOM . '"id_adh";"id_type_cotis";"montant_cotis";"info_cotis"' . "\r\n";
+        $import = function (string $contents): bool|int {
+            file_put_contents(GALETTE_IMPORTS_PATH . self::FILE, $contents);
+            $this->csv = $this->container->make(\Galette\IO\ContributionsCsvIn::class);
+            return $this->csv->import(self::FILE, dryrun: false);
+        };
+
+        //next lines would be read as part of an unclosed value, and would not be imported
+        $this->assertSame(
+            \Galette\IO\ContributionsCsvIn::DATA_IMPORT_ERROR,
+            $import(
+                $header
+                . '"' . $this->one . '";"' . self::DONATION . '";"10";"first' . "\r\n"
+                . $this->two . ';' . self::DONATION . ';10;second' . "\r\n"
+            )
+        );
+        $this->assertErrors(['Line 2: a quoted value is not closed']);
+        $this->assertCount(0, $this->getContributions());
+
+        //a quote within a value that does not begin with one is just a character
+        $this->assertTrue($import($header . '"' . $this->one . '";"' . self::DONATION . '";"10";a "note"' . "\r\n"));
+        $this->assertSame([['info_cotis' => 'a "note"']], array_map(
+            fn(array $c): array => ['info_cotis' => $c['info_cotis']],
+            $this->getContributions()
+        ));
+    }
+
+    /**
      * Test file name is escaped in messages
      */
     public function testFileName(): void

@@ -28,6 +28,7 @@ use Throwable;
 use function Safe\fclose;
 use function Safe\fopen;
 use function Safe\fread;
+use function Safe\ftell;
 use function Safe\preg_match;
 use function Safe\rewind;
 
@@ -298,7 +299,12 @@ class ContributionsCsvIn extends Csv
             $this->loadReferences();
             $this->zdb->beginTransaction();
 
+            $next_position = ftell($handle);
+            $position = $next_position;
             while (($data = $this->readRecord($handle)) !== false) {
+                //where the last record read begins
+                $position = $next_position;
+                $next_position = ftell($handle);
                 $line = $next_line;
                 $next_line += $this->countLines($data);
                 if (implode('', array_map(trim(...), array_map(strval(...), $data))) === '') {
@@ -311,6 +317,11 @@ class ContributionsCsvIn extends Csv
                 if ($contrib !== null) {
                     $created[] = $contrib;
                 }
+            }
+
+            if ($line >= $this->first_line && $this->hasUnclosedQuote($handle, $position)) {
+                //following lines have been read as part of that value
+                $this->addLineError($line, _T('a quoted value is not closed'));
             }
 
             if ($this->stats['rows'] === 0) {
