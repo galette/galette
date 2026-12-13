@@ -966,6 +966,88 @@ class Adherent extends GaletteTestCase
     }
 
     /**
+     * Members are attached on a single level
+     */
+    public function testParentsSingleLevel(): void
+    {
+        $parent = $this->getMemberOne();
+        $other = $this->getMemberTwo();
+
+        $this->logSuperAdmin();
+        $child = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Johny',
+            'parent_id'     => $parent->id,
+            'attach'        => true,
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $this->assertSame($parent->id, $child->parent->id);
+
+        $load = fn(int $id): \Galette\Entity\Adherent => $this->container->make(
+            \Galette\Entity\Adherent::class,
+            ['args' => $id]
+        );
+
+        //a member other members are attached to cannot be attached
+        $member = $load($parent->id);
+        $this->assertSame(
+            ['A member other members are attached to cannot be attached to another one!'],
+            $member->check(['attach' => true, 'parent_id' => $other->id], [], [])
+        );
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a member');
+        $this->assertNull($load($parent->id)->parent);
+
+        //a member cannot be attached to an attached member
+        $member = $load($other->id);
+        $this->assertSame(
+            ['A member cannot be attached to a member who is attached to another one!'],
+            $member->check(['attach' => true, 'parent_id' => $child->id], [], [])
+        );
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a member');
+        $this->assertNull($load($other->id)->parent);
+
+        //nor can an attached member be the parent of a new one
+        $member = $this->container->make(\Galette\Entity\Adherent::class);
+        $check = $member->check(
+            [
+                'nom_adh'       => 'Doe',
+                'prenom_adh'    => 'Jane',
+                'parent_id'     => $child->id,
+                'attach'        => true,
+                'fingerprint'   => 'FAKER' . $this->seed
+            ],
+            [],
+            []
+        );
+        $this->assertSame(['A member cannot be attached to a member who is attached to another one!'], $check);
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a member');
+
+        //an attached member can still be saved, and moved to another parent
+        $member = $load($child->id);
+        $this->assertTrue($member->check(['attach' => true, 'parent_id' => $parent->id], [], []));
+        $this->assertTrue($member->store());
+        $this->assertSame($parent->id, $load($child->id)->parent_id);
+
+        $member = $load($child->id);
+        $this->assertTrue($member->check(['attach' => true, 'parent_id' => $other->id], [], []));
+        $this->assertTrue($member->store());
+        $this->assertSame($other->id, $load($child->id)->parent_id);
+
+        //existing chains can still be saved
+        $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);
+        $update->set(['parent_id' => $parent->id])->where([\Galette\Entity\Adherent::PK => $other->id]);
+        $this->zdb->execute($update);
+
+        $member = $load($child->id);
+        $this->assertTrue($member->check(['attach' => true, 'parent_id' => $other->id], [], []));
+        $this->assertTrue($member->store());
+        $member = $load($other->id);
+        $this->assertTrue($member->check(['attach' => true, 'parent_id' => $parent->id], [], []));
+        $this->assertTrue($member->store());
+        $this->assertSame($parent->id, $load($other->id)->parent_id);
+    }
+
+    /**
      * Only admins and staff members can attach a member to a parent, or detach it
      */
     public function testParentsRequireStaff(): void

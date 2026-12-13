@@ -31,6 +31,7 @@ use Throwable;
 use Analog\Analog;
 use Galette\Core\Logs;
 use Laminas\Db\Sql\Expression;
+use Laminas\Db\Sql\Predicate\IsNotNull;
 use Galette\Core\Db;
 use Galette\Core\Picture;
 use Galette\Core\GaletteMail;
@@ -496,6 +497,22 @@ class Adherent implements AccessManagementInterface
             $deps = array_fill_keys(array_keys($this->deps), value: false);
             $this->parent = $this->newMember((int)$this->parent, $deps);
         }
+    }
+
+    /**
+     * Count attached members matching conditions
+     *
+     * @param array<int|string, mixed> $where Conditions
+     */
+    private function countAttached(array $where): int
+    {
+        if (in_array(needle: null, haystack: $where, strict: true)) {
+            //not stored yet
+            return 0;
+        }
+        $select = $this->zdb->select(self::TABLE);
+        $select->columns([self::PK])->where($where);
+        return $this->zdb->execute($select)->count();
     }
 
     /**
@@ -1562,9 +1579,19 @@ class Adherent implements AccessManagementInterface
                 break;
             case 'parent_id':
                 $pid = ($value instanceof Adherent) ? (int)$value->id : (int)$value;
+                $current = $this->parent instanceof Adherent ? (int)$this->parent->id : $this->parent;
                 if ($pid === $this->id) {
                     $this->errors[] = _T("A member cannot be its own parent!");
                     $this->$prop = null;
+                } elseif ($pid > 0 && $pid !== $current && $this->countAttached(['parent_id' => $this->id]) > 0) {
+                    //members are attached on a single level; existing chains are left as they are
+                    $this->errors[] = _T("A member other members are attached to cannot be attached to another one!");
+                } elseif (
+                    $pid > 0
+                    && $pid !== $current
+                    && $this->countAttached([self::PK => $pid, new IsNotNull('parent_id')]) > 0
+                ) {
+                    $this->errors[] = _T("A member cannot be attached to a member who is attached to another one!");
                 } else {
                     $this->$prop = $pid;
                     $this->loadParent();
