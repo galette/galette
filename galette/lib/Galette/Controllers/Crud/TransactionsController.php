@@ -379,7 +379,14 @@ class TransactionsController extends ContributionsController
         $done = false;
         if ($transaction->canAttachAndDetach($this->login)) {
             $contribution = $this->factory->make(Contribution::class, ['args' => $cid]);
-            if ($contribution->canShow($this->login) && $contribution->setTransactionPart($id)) {
+            if (
+                $contribution->canShow($this->login)
+                //a contribution is part of one transaction only
+                && !$contribution->isTransactionPart()
+                //and cannot exceed what remains to dispatch
+                && round((float)$contribution->amount - $transaction->getMissingAmount(), 2) <= 0
+                && $contribution->setTransactionPart($id)
+            ) {
                 $done = true;
                 $this->flash->addMessage(
                     'success_detected',
