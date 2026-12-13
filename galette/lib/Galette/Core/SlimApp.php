@@ -13,6 +13,7 @@ namespace Galette\Core;
 use DI\Bridge\Slim\Bridge;
 use DI\Container;
 use DI\ContainerBuilder;
+use Galette\Core\Routing\RouteCache;
 use Galette\Debug\DebugBar;
 use Galette\Handlers\ErrorHandler;
 use Galette\Middleware\Csrf;
@@ -171,6 +172,7 @@ class SlimApp
             //plugins modules are not loaded before the database is up to date: only
             //core routes are declared, and the update middleware answers them all
             Galette::loadRoutes($this->app);
+            (new RouteCache())->enable($this->app);
             $this->app->add($this->container->make(
                 UpdateAndMaintenance::class,
                 ['callback' => UpdateAndMaintenance::NEED_UPDATE]
@@ -190,6 +192,8 @@ class SlimApp
         $this->app->add(Telemetry::class);
 
         Galette::loadRoutes($this->app);
+        //once every route is registered
+        (new RouteCache())->enable($this->app);
 
         $this->app->add(RouteGlobals::class);
         $this->app->addRoutingMiddleware();
