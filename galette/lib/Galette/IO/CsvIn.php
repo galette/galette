@@ -163,11 +163,7 @@ class CsvIn extends Csv
         bool $dryrun
     ): bool|int {
         //only files from the imports directory can be imported
-        if (
-            $filename !== basename($filename)
-            || !is_file(self::DEFAULT_DIRECTORY . '/' . $filename)
-            || !is_readable(self::DEFAULT_DIRECTORY . '/' . $filename)
-        ) {
+        if (!$this->isReadableFile($filename)) {
             $this->addError(
                 sprintf(
                     _T('File %1$s cannot be open!'),

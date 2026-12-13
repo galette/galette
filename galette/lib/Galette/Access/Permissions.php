@@ -270,6 +270,12 @@ class Permissions
             new Permission('contribution:edit', _T('Edit contributions'), $staff),
             new Permission('contribution:delete', _T('Delete contributions'), $staff),
             new Permission('contribution:export', _T('Export contributions as CSV'), $staff),
+            new Permission(
+                name: 'contribution:import',
+                label: _T('Import contributions'),
+                level: $staff,
+                group: false
+            ),
             new Permission('contribution:schedule', _T('Manage scheduled payments'), $staff),
             //reminders are sent to every late member
             new Permission(

@@ -244,10 +244,12 @@ class Contribution implements AccessManagementInterface
 
     /**
      * Sets end contribution date
+     *
+     * @param ?DateTime $reference Date offered months are counted from, defaults to now
      */
-    private function retrieveEndDate(): void
+    private function retrieveEndDate(?DateTime $reference = null): void
     {
-        $now = new DateTime();
+        $now = $reference ?? new DateTime();
         $begin_date = new DateTime($this->begin_date);
         $original_begin_date = clone $begin_date;
 
@@ -442,7 +444,7 @@ class Contribution implements AccessManagementInterface
      *
      * The preference is an empty string when a fixed start date is set instead.
      */
-    private function hasMembershipExtension(): bool
+    public function hasMembershipExtension(): bool
     {
         //documented as an int, as the schema casts it; but an empty value is not cast
         /** @var int|'' $extension */
@@ -1693,6 +1695,26 @@ class Contribution implements AccessManagementInterface
             );
             $this->errors[] = _T("- Unknown payment type");
         }
+    }
+
+    /**
+     * Set begin date, and get the end date of a membership fee from it
+     *
+     * For contributions built without a form, which posts both dates.
+     * A date that cannot be read is left to check().
+     *
+     * @param string $value Begin date
+     */
+    public function setBeginDate(string $value): self
+    {
+        $errors = count($this->errors);
+        $this->setDate('date_debut_cotis', $value);
+        if (count($this->errors) === $errors && $this->isFee()) {
+            //offered months depend on when the membership begins, not on when it is recorded
+            $this->retrieveEndDate(new DateTime($this->begin_date));
+        }
+
+        return $this;
     }
 
     /**
