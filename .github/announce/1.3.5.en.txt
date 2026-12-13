@@ -1,6 +1,6 @@
 Galette 1.3.5 is out of the oven! 🥧
 
-A fresh batch of fixes, best served warm: upgrading is recommended.
+A fresh batch of fixes, mostly around CSV imports and exports, membership fees and transactions: upgrading is recommended.
 
 🔒 Security fixes
 📊 CSV exports open with the right accents in Excel
