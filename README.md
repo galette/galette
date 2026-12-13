@@ -15,7 +15,8 @@ Galette is a membership management web application towards non profit organizati
 You'll find a [detailled description on Galette's website](https://galette.eu/site/about/).
 
 * website: https://galette.eu
-* bugs and features: https://bugs.galette.eu/projects/galette
+* bugs: https://github.com/galette/galette/issues
+* ideas and votes: https://ideas.galette.eu
 * mailing lists:
   * users: https://lists.mailman3.com/postorius/lists/galette-users.mailman3.com/
   * developers: https://lists.mailman3.com/postorius/lists/galette-devel.mailman3.com/
@@ -41,7 +42,8 @@ Galette est un outil de gestion d’adhérents et de cotisations en ligne à des
 Vous trouverez une [description détaillée sur le site web de Galette](https://galette.eu/site/fr/a-propos/).
 
 * site web : https://galette.eu
-* bogues et fonctionnalités : https://bugs.galette.eu/projects/galette
+* bogues : https://github.com/galette/galette/issues
+* idées et votes : https://ideas.galette.eu
 * liste de diffusion :
   * utilisateurs : https://lists.mailman3.com/postorius/lists/galette-users.mailman3.com/
   * développeurs : https://lists.mailman3.com/postorius/lists/galette-devel.mailman3.com/

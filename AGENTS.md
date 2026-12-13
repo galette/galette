@@ -657,7 +657,8 @@ failure, without asking to enable debug mode.
 
 ## Additional Resources
 
-- **Bug Tracker:** https://bugs.galette.eu/projects/galette
+- **Bug Tracker:** https://github.com/galette/galette/issues (the former Redmine tracker, https://bugs.galette.eu, is read-only: cite its tickets by full URL, never as `#N`)
+- **Ideas and votes:** https://ideas.galette.eu
 - **Official Website:** https://galette.eu
 - **Documentation:** https://doc.galette.eu/
 - **Documentation Repo:** https://github.com/galette/galettedoc (reStructuredText, built with Sphinx, hosted on ReadTheDocs)

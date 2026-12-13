@@ -11,7 +11,7 @@
     "homepage": "https://galette.eu/",
     "support": {
         "irc": "irc://irc.oftc.net/galette",
-        "issues": "https://bugs.galette.eu/projects/galette",
+        "issues": "https://github.com/galette/galette/issues",
         "docs": "https://doc.galette.eu"
     },
     "authors": [

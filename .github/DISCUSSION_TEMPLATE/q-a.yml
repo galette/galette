@@ -3,10 +3,10 @@ body:
     attributes:
       value: |
         Ask for help installing, upgrading or using Galette. You can write in English or French.
-        Found a bug? Please report it on the [bug tracker](https://bugs.galette.eu/projects/galette) instead.
+        Found a bug? Please [report it in an issue](https://github.com/galette/galette/issues/new/choose) instead.
 
         Demandez de l'aide pour installer, mettre à jour ou utiliser Galette. Vous pouvez écrire en français ou en anglais.
-        Vous avez trouvé un bogue ? Signalez-le plutôt sur le [gestionnaire de tickets](https://bugs.galette.eu/projects/galette).
+        Vous avez trouvé un bogue ? [Signalez-le plutôt dans une issue](https://github.com/galette/galette/issues/new/choose).
   - type: input
     id: version
     attributes:
