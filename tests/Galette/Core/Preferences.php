@@ -254,6 +254,63 @@ class Preferences extends GaletteTestCase
     }
 
     /**
+     * No new post contribution script can be set; one already there can still
+     * be changed or removed
+     */
+    public function testNoNewContribScript(): void
+    {
+        $this->logSuperAdmin();
+        $this->preferences->load();
+        $this->assertSame('', $this->preferences->pref_new_contrib_script);
+        $deprecated = 'The post contribution script is deprecated and will be removed in Galette 1.5: use webhooks instead.';
+
+        //from the advanced configuration
+        $this->assertFalse(
+            $this->preferences->setValue('pref_new_contrib_script', 'galette://post_contribution_test.php', $this->login)
+        );
+        $this->assertSame([$deprecated], $this->preferences->getErrors());
+        $prefs = new \Galette\Core\Preferences($this->zdb);
+        $this->assertSame('', $prefs->pref_new_contrib_script);
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Refused to set a new post contribution script.');
+
+        //from a forged settings form, which does not render the field
+        $post = array_merge(
+            $this->postedDefaults(),
+            ['pref_new_contrib_script' => 'galette://post_contribution_test.php']
+        );
+        $this->assertFalse($this->preferences->check($post, $this->login));
+        $this->assertSame([$deprecated], $this->preferences->getErrors());
+        $this->assertSame('', $this->preferences->pref_new_contrib_script);
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Refused to set a new post contribution script.');
+
+        //a script set before the deprecation
+        $update = $this->zdb->update(\Galette\Core\Preferences::TABLE);
+        $update->set(['val_pref' => 'galette://post_contribution_test.php'])
+            ->where->equalTo('nom_pref', 'pref_new_contrib_script');
+        $this->zdb->execute($update);
+
+        try {
+            $this->preferences->load();
+            $this->assertTrue(
+                $this->preferences->setValue('pref_new_contrib_script', 'get://example.com/hook', $this->login),
+                print_r($this->preferences->getErrors(), return: true)
+            );
+            $this->assertSame('get://example.com/hook', $this->preferences->pref_new_contrib_script);
+
+            $this->assertTrue($this->preferences->setValue('pref_new_contrib_script', '', $this->login));
+            $this->assertFalse(
+                $this->preferences->setValue('pref_new_contrib_script', 'get://example.com/hook', $this->login)
+            );
+            $this->expectLogEntry(\Analog\Analog::WARNING, 'Refused to set a new post contribution script.');
+        } finally {
+            $update = $this->zdb->update(\Galette\Core\Preferences::TABLE);
+            $update->set(['val_pref' => ''])->where->equalTo('nom_pref', 'pref_new_contrib_script');
+            $this->zdb->execute($update);
+            $this->preferences->load();
+        }
+    }
+
+    /**
      * A single write cannot break a relation between preferences either
      */
     public function testSetValueChecksRelations(): void

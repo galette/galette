@@ -50,7 +50,7 @@ class ExternalScriptTest extends GaletteTestCase
      */
     private function getScript(string $uri): ExternalScript
     {
-        $this->preferences->pref_new_contrib_script = $uri;
+        $this->setContribScript($uri);
         return new ExternalScript($this->preferences);
     }
 

@@ -305,13 +305,13 @@ class GaletteController extends GaletteRoutingTestCase
         $original = $this->preferences->pref_new_contrib_script;
         try {
             //none set: no new one can be configured
-            $this->preferences->pref_new_contrib_script = '';
+            $this->setContribScript('');
             $body = (string)$this->app->handle($request)->getBody();
             $this->assertStringNotContainsString('name="pref_new_contrib_script"', $body);
             $this->assertStringNotContainsString('pref_new_contrib_script-deprecated', $body);
 
             //an existing one can still be changed, and is flagged as deprecated
-            $this->preferences->pref_new_contrib_script = 'posts://example.org/post-contribution';
+            $this->setContribScript('posts://example.org/post-contribution');
             $body = (string)$this->app->handle($request)->getBody();
             $this->assertStringContainsString(
                 'name="pref_new_contrib_script" id="pref_new_contrib_script" '
@@ -328,7 +328,7 @@ class GaletteController extends GaletteRoutingTestCase
                 $body
             );
         } finally {
-            $this->preferences->pref_new_contrib_script = $original;
+            $this->setContribScript($original);
         }
     }
 

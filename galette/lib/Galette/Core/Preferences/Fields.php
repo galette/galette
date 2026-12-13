@@ -63,6 +63,10 @@ final class Fields
         //stored rather than the one that was typed
         $value = $this->sanitizeMarkup($fieldname, $entry, $value);
 
+        if ($fieldname === 'pref_new_contrib_script') {
+            return $this->validateContribScript($value, $preferences);
+        }
+
         return match ($entry['type']) {
             PreferencesSchema::TYPE_EMAIL,
             PreferencesSchema::TYPE_EMAILS => $this->validateEmails($fieldname, $value),
@@ -288,6 +292,27 @@ final class Fields
             && !preg_match('/^(?:\d{4}|\d{2})(\D?)(?:\d{4}|\d{2})$/', (string)$value)
         ) {
             $this->errors[] = PreferencesSchema::getErrorMessage(PreferencesSchema::ERR_CARD_YEAR);
+        }
+
+        return $value;
+    }
+
+    /**
+     * Refuse a new post contribution script
+     *
+     * The script is deprecated, webhooks replace it: one already set can still
+     * be changed or removed, but none can be set where there was none. Every
+     * way of writing a preference goes through here, the advanced
+     * configuration included, not only the settings form that hides the field.
+     *
+     * @param mixed       $value       Value to check
+     * @param Preferences $preferences Current preferences, holding the stored script
+     */
+    private function validateContribScript(mixed $value, Preferences $preferences): mixed
+    {
+        if ((string)$value !== '' && (string)$preferences->pref_new_contrib_script === '') {
+            Analog::log('Refused to set a new post contribution script.', Analog::WARNING);
+            $this->errors[] = _T("The post contribution script is deprecated and will be removed in Galette 1.5: use webhooks instead.");
         }
 
         return $value;
