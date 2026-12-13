@@ -1,6 +1,6 @@
 Galette 1.3.5 sort du four ! 🥧
 
-Une nouvelle fournée de corrections, à servir tiède : la mise à jour est recommandée.
+Une nouvelle fournée de corrections, surtout autour des imports et exports CSV, des cotisations et des transactions : la mise à jour est recommandée.
 
 🔒 Corrections de sécurité
 📊 Les exports CSV gardent leurs accents dans Excel
