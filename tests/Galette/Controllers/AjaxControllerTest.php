@@ -296,6 +296,51 @@ class AjaxControllerTest extends GaletteRoutingTestCase
     }
 
     /**
+     * Members proposed as parent: neither attached members, nor the member itself
+     */
+    public function testContributionMembersAsParents(): void
+    {
+        $parent = $this->getMemberOne();
+        $other = $this->getMemberTwo();
+
+        $this->logSuperAdmin();
+        $child = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Johny',
+            'parent_id'     => $parent->id,
+            'attach'        => true,
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $this->assertSame($parent->id, $child->parent->id);
+
+        $values = fn(array $post): array => array_column(
+            $this->getJson($this->createRequest('contributionMembers', [], 'POST')->withParsedBody($post))['results'],
+            'value'
+        );
+
+        //every member is proposed otherwise
+        $all = $values([]);
+        $this->assertContains($parent->id, $all);
+        $this->assertContains($other->id, $all);
+        $this->assertContains($child->id, $all);
+
+        //parents of a new member
+        $candidates = $values(['parent_for' => '']);
+        $this->assertContains($parent->id, $candidates);
+        $this->assertContains($other->id, $candidates);
+        $this->assertNotContains($child->id, $candidates);
+
+        //parents of an existing member
+        $candidates = $values(['parent_for' => (string)$other->id]);
+        $this->assertContains($parent->id, $candidates);
+        $this->assertNotContains($other->id, $candidates);
+        $this->assertNotContains($child->id, $candidates);
+
+        //search is restricted the same way
+        $this->assertSame([], $values(['parent_for' => '', 'search' => (string)$child->id]));
+    }
+
+    /**
      * Password strength is checked against preferences, possibly not yet saved
      */
     public function testPasswordStrength(): void

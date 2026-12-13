@@ -383,7 +383,12 @@ class AjaxController extends AbstractController
         }
 
         $m = $this->factory->make(Members::class, ['filters' => $filters]);
-        $list_members = $m->getDropdownMembers();
+        //parent dropdown only proposes members another one can be attached to
+        $parents = isset($post['parent_for']);
+        $list_members = $m->getDropdownMembers(
+            parents: $parents,
+            child: $parents && (int)$post['parent_for'] > 0 ? (int)$post['parent_for'] : null
+        );
 
         $members = [];
         if (count($list_members) > 0) {

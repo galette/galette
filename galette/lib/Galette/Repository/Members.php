@@ -121,6 +121,8 @@ class Members
     /** @var string[] */
     private array $extra_order = [];
     private ?DynamicField $order_dynamic = null;
+    /** @var ?int Member to list possible parents for; 0 for a new member */
+    private ?int $parents_for = null;
     /** @var ?array<int> Groups to restrict managed members list to */
     private ?array $groups_scope = null;
     /** Login groups scope applies to */
@@ -1440,6 +1442,11 @@ class Members
                 }
             }
 
+            if ($this->parents_for !== null) {
+                //members are attached on a single level
+                $select->where->isNull('a.parent_id')->notEqualTo('a.' . self::PK, $this->parents_for);
+            }
+
             if ($this->filters->filter_account) {
                 switch ($this->filters->filter_account) {
                     case self::ACTIVE_ACCOUNT:
@@ -2321,10 +2328,12 @@ class Members
      * Get members list to instantiate dropdowns
      *
      * @param ?int $current Current member
+     * @param bool $parents Only members another one can be attached to
+     * @param ?int $child   Member parents are listed for, if it exists
      *
      * @return array<int, string>
      */
-    public function getDropdownMembers(?int $current = null): array
+    public function getDropdownMembers(?int $current = null, bool $parents = false, ?int $child = null): array
     {
         $members = [];
         $required_fields = [
@@ -2336,11 +2345,16 @@ class Members
 
         $list_members = [];
         if ($this->getGroupScope('member:read', $this->login) !== []) {
-            $list_members = $this->getVisibleMembersList(
-                as_members: false,
-                fields: $required_fields,
-                count: false
-            );
+            $this->parents_for = $parents ? (int)$child : null;
+            try {
+                $list_members = $this->getVisibleMembersList(
+                    as_members: false,
+                    fields: $required_fields,
+                    count: false
+                );
+            } finally {
+                $this->parents_for = null;
+            }
         }
 
         if (count($list_members) > 0) {

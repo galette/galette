@@ -27,7 +27,7 @@ Improvements
 - Pages are served faster
 - Several values can be picked in a single list for repeatable choice dynamic fields, instead of one list per value
 - Removing a member other members are attached to is refused with an explicit message; a member can be removed along with the members attached to it
-- Members are attached on a single level: a member other members are attached to cannot be attached itself, nor can a member be attached to an attached one; existing chains are left as they are
+- Members are attached on a single level: a member other members are attached to cannot be attached itself, nor can a member be attached to an attached one, and those are no longer proposed as parent; existing chains are left as they are
 
 Removals and requirements
 

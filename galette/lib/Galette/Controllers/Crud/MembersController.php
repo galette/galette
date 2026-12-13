@@ -1291,7 +1291,7 @@ class MembersController extends CrudController
         if ($member->hasParent()) {
             $pid = ($member->parent instanceof Adherent ? $member->parent->id : $member->parent);
         }
-        $members = $m->getDropdownMembers($pid);
+        $members = $m->getDropdownMembers($pid, parents: true, child: $member->id);
 
         $route_params['members'] = [
             'filters'   => $m->getFilters(),

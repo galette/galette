@@ -2377,4 +2377,46 @@ class Members extends GaletteTestCase
         $this->assertSame([], $members->getErrors());
         $this->assertSame(0, $exists($parent->id, $child->id));
     }
+
+    /**
+     * Test members proposed as parent
+     */
+    public function testGetDropdownMembersAsParents(): void
+    {
+        $parent = $this->getMemberOne();
+        $other = $this->getMemberTwo();
+
+        $this->logSuperAdmin();
+        $child = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Johny',
+            'parent_id'     => $parent->id,
+            'attach'        => true,
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $this->assertSame($parent->id, $child->parent->id);
+
+        $filters = new \Galette\Filters\MembersList($this->preferences);
+        $filters->show = 0;
+        $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
+
+        $list = $members->getDropdownMembers();
+        $this->assertArrayHasKey($parent->id, $list);
+        $this->assertArrayHasKey($other->id, $list);
+        $this->assertArrayHasKey($child->id, $list);
+
+        //attached members cannot be parents, nor can the member itself
+        $list = $members->getDropdownMembers(parents: true, child: $other->id);
+        $this->assertArrayHasKey($parent->id, $list);
+        $this->assertArrayNotHasKey($other->id, $list);
+        $this->assertArrayNotHasKey($child->id, $list);
+
+        //current parent is kept
+        $list = $members->getDropdownMembers(current: $parent->id, parents: true, child: $child->id);
+        $this->assertArrayHasKey($parent->id, $list);
+        $this->assertArrayNotHasKey($child->id, $list);
+
+        //following lists are not restricted
+        $this->assertArrayHasKey($child->id, $members->getDropdownMembers());
+    }
 }

@@ -7,6 +7,8 @@
 {% if js_chosen_id is not defined %}
     {% set js_chosen_id = "#id_adh" %}
 {% endif %}
+    {# extra data sent along with members requests, to restrict proposed members #}
+    var _chosen_data = {{ (js_chosen_data ?? {})|json_encode|raw }};
     var _current_page = 1;
 
     var _chosenPages = function() {
@@ -24,9 +26,9 @@
                     // the class of the component only keeps the mouse away
                     return;
                 }
-                var _data = {
+                var _data = $.extend({}, _chosen_data, {
                     page: _current_page + 1,
-                };
+                });
                 var _selected_value = $('{{ js_chosen_id }}').dropdown('get value');
                 var _selected_text = $('{{ js_chosen_id }}').dropdown('get text');
                 {% if members.filters.pages is defined %}
@@ -85,9 +87,9 @@
                     // the class of the component only keeps the mouse away
                     return;
                 }
-                var _data = {
+                var _data = $.extend({}, _chosen_data, {
                     page: _current_page - 1,
-                };
+                });
                 var _selected_value = $('{{ js_chosen_id }}').dropdown('get value');
                 var _selected_text = $('{{ js_chosen_id }}').dropdown('get text');
                 {% if members.filters.pages is defined %}
@@ -148,6 +150,7 @@
                 cache: false,
                 url: '{{ url_for("contributionMembers", {"page": 1, "search": "{query}"}) }}',
                 method: 'post',
+                data: _chosen_data,
                 beforeSend: function (settings) {
                     if (settings.urlData.query == '') {
                         settings.url = settings.url.replace(/\/{query}/, '');

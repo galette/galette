@@ -223,7 +223,10 @@
         {% include 'elements/maps/libraries.html.twig' with {lazy_gl: true} %}
     {% endif %}
         <script nonce="{{ csp_nonce() }}" type="text/javascript">
-            {% include "elements/js/choose_adh.js.twig" with {"js_chosen_id": "#parent_id"} %}
+            {% include "elements/js/choose_adh.js.twig" with {
+                "js_chosen_id": "#parent_id",
+                "js_chosen_data": {"parent_for": member.id ?? ''}
+            } %}
             {% include "elements/js/choose_social.js.twig" %}
 
             $(function() {
