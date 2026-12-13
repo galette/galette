@@ -20,7 +20,8 @@ use Throwable;
  * when the super administrator turns it on from the advanced configuration
  * page or the console (stored in the pref_feature_flags preference), or when
  * it is declared in GALETTE_FEATURE_FLAGS (behavior.inc.php) or a
- * GALETTE_FEATURE_<FLAG> environment variable.
+ * GALETTE_FEATURE_<FLAG> environment variable (GALETTE_FEATURE_TWO_FACTOR_REQUIRED
+ * for two-factor-required, since shells refuse hyphens in variable names).
  *
  * Declaring GALETTE_FEATURE_FLAGS takes precedence over what is stored, like
  * any other constant superseding a preference.
@@ -132,12 +133,19 @@ class FeatureFlagManager
             $this->declaredFlags[strtolower($flag)] = self::SOURCE_CONSTANT;
         }
 
-        // Also check individual environment variables (GALETTE_FEATURE_<FLAG>=1)
-        $envFlags = array_filter($_ENV, fn(string $key): bool => str_starts_with($key, 'GALETTE_FEATURE_'), ARRAY_FILTER_USE_KEY);
+        // Also check individual environment variables (GALETTE_FEATURE_<FLAG>=1);
+        // $_ENV stays empty unless variables_order holds "E", getenv() does not
+        $environment = array_merge(getenv(), $_ENV);
+        $envFlags = array_filter($environment, fn(string $key): bool => str_starts_with($key, 'GALETTE_FEATURE_'), ARRAY_FILTER_USE_KEY);
 
         foreach ($envFlags as $key => $value) {
             if ($value === '1' || $value === 'true' || $value === 'on') {
-                $flagName = strtolower(str_replace('GALETTE_FEATURE_', '', $key));
+                $flagName = strtolower(substr($key, strlen('GALETTE_FEATURE_')));
+                //shells refuse hyphens in variable names: TWO_FACTOR_REQUIRED stands for two-factor-required
+                $hyphenated = str_replace('_', '-', $flagName);
+                if (!isset($this->registryFlags[$flagName]) && isset($this->registryFlags[$hyphenated])) {
+                    $flagName = $hyphenated;
+                }
                 $this->declaredFlags[$flagName] ??= self::SOURCE_ENV;
             }
         }

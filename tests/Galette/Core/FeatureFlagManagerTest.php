@@ -14,6 +14,8 @@ use Galette\Core\FeatureFlagManager;
 use Galette\Tests\BaseGaletteTestCase;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 
+use function Safe\putenv;
+
 /**
  * Feature Flag Manager tests
  *
@@ -274,6 +276,26 @@ class FeatureFlagManagerTest extends BaseGaletteTestCase
         $this->assertTrue($manager->isEnabled('acls'));
         $this->assertTrue($manager->isEnabled('ACLS'));
         $this->assertTrue($manager->isEnabled('AcLs'));
+    }
+
+    /**
+     * Environment variables declare flags, with underscores standing for hyphens
+     */
+    #[AllowMockObjectsWithoutExpectations]
+    public function testEnvironmentDeclaresFlags(): void
+    {
+        $_ENV['GALETTE_FEATURE_NEW_DASHBOARD'] = '1';
+        putenv('GALETTE_FEATURE_ACLS=true');
+        try {
+            $manager = $this->getManagerMock(declarations: []);
+        } finally {
+            unset($_ENV['GALETTE_FEATURE_NEW_DASHBOARD']);
+            putenv('GALETTE_FEATURE_ACLS');
+        }
+
+        $this->assertTrue($manager->isEnabled('new-dashboard'));
+        $this->assertTrue($manager->isEnabled('acls'));
+        $this->assertSame(FeatureFlagManager::SOURCE_ENV, $manager->getSource('new-dashboard'));
     }
 
     /**
