@@ -1015,7 +1015,7 @@ class Adherent implements AccessManagementInterface
      */
     public static function updatePassword(Db $zdb, int $id_adh, string $pass): bool
     {
-        $cpass = password_hash($pass, PASSWORD_BCRYPT);
+        $cpass = \Galette\Util\Password::hash($pass);
 
         $update = $zdb->update(self::TABLE);
         $update->set(
@@ -1492,10 +1492,7 @@ class Adherent implements AccessManagementInterface
                     $pinfos = password_get_info($value);
                     //check if value is already a hash
                     if ($pinfos['algo'] == 0) {
-                        $this->$prop = password_hash(
-                            (string)$value,
-                            PASSWORD_BCRYPT
-                        );
+                        $this->$prop = \Galette\Util\Password::hash((string)$value);
 
                         $pwcheck = new \Galette\Util\Password($this->preferences);
                         $pwcheck->setAdherent($this);

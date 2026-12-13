@@ -106,7 +106,7 @@ class Links
             $results = $this->zdb->execute($select);
             $result = $results->current();
             $code = $result->email_adh;
-            $hash = password_hash((string)$code, PASSWORD_BCRYPT);
+            $hash = \Galette\Util\Password::hash((string)$code);
 
             $values = [
                 'target'        => $target,
