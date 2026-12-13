@@ -914,6 +914,47 @@ class Contribution extends GaletteTestCase
     }
 
     /**
+     * Moving a membership fee to another member updates both due dates
+     */
+    public function testMemberChangeUpdatesDeadlines(): void
+    {
+        $this->logSuperAdmin();
+
+        $member_two = $this->getMemberTwo();
+        $member_one = $this->getMemberOne();
+
+        $data = $this->getContribData();
+        $contrib = $this->createContrib($data);
+        $due_date = $data['date_fin_cotis'];
+
+        $member = new \Galette\Entity\Adherent($this->zdb, $member_one->id);
+        $this->assertSame($due_date, $member->rdue_date);
+        $member = new \Galette\Entity\Adherent($this->zdb, $member_two->id);
+        $this->assertNull($member->rdue_date);
+
+        //move contribution to the second member
+        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login, $contrib->id);
+        $data['id_adh'] = $member_two->id;
+        $this->assertTrue($contrib->check($data, [], []));
+        $this->assertTrue($contrib->store());
+
+        $member = new \Galette\Entity\Adherent($this->zdb, $member_two->id);
+        $this->assertSame($due_date, $member->rdue_date);
+        $member = new \Galette\Entity\Adherent($this->zdb, $member_one->id);
+        $this->assertNull($member->rdue_date);
+
+        //and back, from the same instance
+        $data['id_adh'] = $member_one->id;
+        $this->assertTrue($contrib->check($data, [], []));
+        $this->assertTrue($contrib->store());
+
+        $member = new \Galette\Entity\Adherent($this->zdb, $member_one->id);
+        $this->assertSame($due_date, $member->rdue_date);
+        $member = new \Galette\Entity\Adherent($this->zdb, $member_two->id);
+        $this->assertNull($member->rdue_date);
+    }
+
+    /**
      * Test end date retrieving
      * This is based on some Preferences parameters
      */

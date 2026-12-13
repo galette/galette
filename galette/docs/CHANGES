@@ -58,6 +58,7 @@ Plugins and development
 - New {ADH_CREATION_DATE} replacement for the member creation date, in PDF models and emails
 - Stricter checks when attaching a member to a parent, or detaching it
 - A contribution could be attached to a transaction while part of another one, or beyond the transaction amount
+- Moving a membership fee to another member left the due date of the previous one unchanged
 
 1.3.3 -> 1.3.4
 
