@@ -1147,7 +1147,7 @@ class Contribution extends GaletteTestCase
         );
 
         //a period within an existing one overlaps as well
-        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $begin_date = clone $now;
         $begin_date->add(new \DateInterval('P3M'));
         $due_date = clone $now;
