@@ -91,6 +91,9 @@ class Choice extends GaletteTestCase
         $repeat = $this->choice->isRepeatable();
         $this->assertFalse($repeat);
 
+        //a single choice, until it is made repeatable
+        $this->assertFalse($this->choice->isMultiple());
+
         $size = $this->choice->getSize();
         $this->assertNull($size);
 

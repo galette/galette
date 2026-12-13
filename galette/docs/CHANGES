@@ -24,6 +24,7 @@ Improvements
 - Advanced search finds members by the date of their first membership, to list members of at least one year
 - Charts page shows the number of members per membership period
 - Pages are served faster
+- Several values can be picked in a single list for repeatable choice dynamic fields, instead of one list per value
 
 Removals and requirements
 

@@ -159,8 +159,10 @@
                         {% set is_file = get_class(field) == 'Galette\\DynamicFields\\File' %}
                         {% set values = object.getDynamicFields().getValues(field.getId()) %}
                         {# a field takes several occurrences when its repeat is greater than one, or zero (as many as wanted); a null or single repeat means it takes a single one #}
-                        {% set repeatable = not masschange and field.isRepeatable() %}
-                        {% if is_file or field.isRepeatable() %}
+                        {# a repeatable choice is a single multiple selection list, not one list per occurrence #}
+                        {% set multiple = get_class(field) == 'Galette\\DynamicFields\\Choice' and field.isMultiple() %}
+                        {% set repeatable = not masschange and field.isRepeatable() and not multiple %}
+                        {% if is_file or repeatable %}
                           {% set columns = 'sixteen wide ' %}
                         {% elseif field.getWidthInForms() == 1 or (preferences.pref_member_form_grid == 'two' and field.getWidthInForms() == 3) %}
                           {% set columns = '' %}
@@ -169,6 +171,34 @@
                         {% endif %}
                         {# a lone file field has no occurrence to add, but its stored file can be dropped #}
                         <div class="{% if repeatable %}repeatable {% elseif is_file %}dynfiles {% endif %}{{ columns }}column"{% if repeatable %} data-maxrepeat="{{ field.getRepeat() }}"{% endif %}>
+                            {% if multiple %}
+                                {% set picked = values|map(v => v.field_val ~ '') %}
+                                {% set control_id = 'info_field_' ~ field.getId() ~ '_' ~ constant('Galette\\DynamicFields\\Choice::MULTIPLE_VALUES') %}
+                                <div class="field{% if field.isRequired() %} required{% endif %}">
+                                    <label for="{{ control_id }}">{{ field.getName()|escape }}</label>
+                                    {% if field.getInformation() and field.hasInformationAbove() %}
+                                        <div class="field-description">{{ field.getInformation()|raw }}</div>
+                                    {% endif %}
+                                    {# posted even when nothing is picked, so that the stored values are dropped #}
+                                    <input type="hidden" name="{{ control_id }}[]" value=""{% if disabled %} disabled="disabled"{% endif %}/>
+                                    <select name="{{ control_id }}[]" id="{{ control_id }}" multiple="multiple" class="ui fluid search dropdown"
+                                        {% if field.getRepeat() > 0 %} data-maxselections="{{ field.getRepeat() }}"{% endif %}
+                                        {% if field.isRequired() %} required="required"{% endif %}
+                                        {% if disabled %} disabled="disabled"{% endif %}
+                                        >
+                                        <option value="">{{ _T("Select options") }}</option>
+                                        {% for key, value in field.getValues() %}
+                                            <option value="{{ key }}"{% if (key ~ '') in picked %} selected="selected"{% endif %}>{{ value }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    {% if field.getRepeat() > 0 %}
+                                        <span class="field-description">{{ _T("Up to %1$s values.")|format(field.getRepeat()) }}</span>
+                                    {% endif %}
+                                    {% if field.getInformation() and not field.hasInformationAbove() %}
+                                        <div class="field-description">{{ field.getInformation()|raw }}</div>
+                                    {% endif %}
+                                </div>
+                            {% else %}
                             {% for field_data in values %}
                                 {# the occurrence is numbered after its stored index, which the form posts back and the file names carry #}
                                 {% set idx = field_data.val_index %}
@@ -205,6 +235,7 @@
                                         {{ _self.draw_field(field, {'field_val': ''}, disabled, '__IDX__', object, masschange, false, true) }}
                                     </div>
                                 </template>
+                            {% endif %}
                             {% endif %}
                         </div>
                     {% endif %}

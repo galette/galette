@@ -37,6 +37,14 @@ var _bindFomanticComponents = function() {
     var $requiredSelects = $dropdown.filter('select[required]');
     $dropdown.dropdown();
     $requiredSelects.prop('required', true);
+    /* A multiple select may cap how many values can be picked. */
+    $dropdown.filter('select[multiple][data-maxselections]').each(function() {
+        $(this).closest('.ui.dropdown').dropdown(
+            'setting',
+            'maxSelections',
+            parseInt($(this).attr('data-maxselections'), 10)
+        );
+    });
 
     /* Required for keyboard accessibility on dropdowns used in navigation.
      */

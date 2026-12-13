@@ -22,6 +22,7 @@ use Galette\DynamicFields\DynamicField;
 use Galette\DynamicFields\File;
 use Galette\DynamicFields\Date;
 use Galette\DynamicFields\Boolean;
+use Galette\DynamicFields\Choice;
 use Galette\Entity\DynamicFieldsHandle;
 use Galette\Entity\FieldsConfig;
 use Galette\IO\UnsafeFiles;
@@ -101,7 +102,28 @@ trait Dynamics
                 }
 
                 [$field_id, $val_index] = explode('_', str_replace($this->name_pattern, '', $key));
-                if (!is_numeric($field_id) || !is_numeric($val_index)) {
+                if (!is_numeric($field_id)) {
+                    continue;
+                }
+
+                //a multiple choice posts all its picked values at once, one occurrence each
+                if ($val_index === Choice::MULTIPLE_VALUES && is_array($value)) {
+                    $picked = array_values(array_unique(array_filter(
+                        array_map('strval', $value),
+                        fn(string $val): bool => trim($val) !== ''
+                    )));
+                    //nothing picked still posts the field, so that stored values are dropped
+                    foreach ($picked ?: [''] as $position => $val) {
+                        $dynamic_fields[$this->name_pattern . $field_id . '_' . ($position + 1)] = [
+                            'value'     => $val,
+                            'field_id'  => $field_id,
+                            'val_index' => $position + 1
+                        ];
+                    }
+                    continue;
+                }
+
+                if (!is_numeric($val_index)) {
                     continue;
                 }
 

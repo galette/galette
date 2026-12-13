@@ -74,9 +74,16 @@
     {% endif %}
     {% if df.isMultiValued() %}
                 <div class="inline field">
+        {% if get_class(df) == 'Galette\\DynamicFields\\Choice' %}
+                    {# a repeatable choice is a single list where several values can be picked #}
+                    <label for="field_repeat">{{ _T("Values that can be picked:") }}</label>
+                    <input type="text" name="field_repeat" id="field_repeat" value="{{ df.getRepeat() }}" size="3"/>
+                    <span class="field-description">{{ _T("1 or empty for a single value, zero for as many as wanted.") }}</span>
+        {% else %}
                     <label for="field_repeat">{{ _T("Repeat:") }}</label>
                     <input type="text" name="field_repeat" id="field_repeat" value="{{ df.getRepeat() }}" size="3"/>
                     <span class="field-description">{{ _T("Number of values or zero if infinite.") }}</span>
+        {% endif %}
                 </div>
     {% endif %}
     {% if df.hasFixedValues() %}
