@@ -43,13 +43,14 @@
 # Libre <6n0n1m0s@proton.me>, 2026.
 # Brayan Rincon <brayan262@gmail.com>, 2026.
 # Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
+# bracodev <brayan262@gmail.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-12 00:24+0100\n"
-"PO-Revision-Date: 2026-12-11 04:51+0000\n"
-"Last-Translator: Brayan Rincon <brayan262@gmail.com>\n"
+"PO-Revision-Date: 2026-12-13 09:51+0000\n"
+"Last-Translator: bracodev <brayan262@gmail.com>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/galette/galette/"
 "es/>\n"
 "Language: es\n"
@@ -57,7 +58,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.2.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 msgid "Members"
 msgstr "Miembros"
@@ -243,13 +244,13 @@ msgid "Manage roles and their permissions"
 msgstr "Administrar roles y sus permisos"
 
 msgid "Member"
-msgstr "Miembro"
+msgstr "Socio"
 
 msgid "Up to date member"
 msgstr "Miembro actualizado"
 
 msgid "Group manager"
-msgstr "Gerente de grupo"
+msgstr "Administrador de grupo"
 
 msgid "Staff member"
 msgstr "Miembro del personal"
@@ -357,6 +358,7 @@ msgstr "La preferencia '%1$s' ha sido restablecida a su valor predeterminado."
 #, php-format
 msgid "Set by the %s constant in behavior.inc.php, which takes precedence."
 msgstr ""
+"Establecido por la constante %s en behavior.inc.php, lo cual tiene prioridad."
 
 msgid "An error occurred :("
 msgstr "Se ha producido un error :("
@@ -659,7 +661,7 @@ msgid "transaction"
 msgstr "transacción"
 
 msgid "Contributions types"
-msgstr "Tipos de contribución"
+msgstr "Tipos de cotización"
 
 msgid "Contribution type"
 msgstr "Tipo de contribución"
@@ -855,7 +857,7 @@ msgid "Registration"
 msgstr "Suscripción"
 
 msgid "Self registration throttled"
-msgstr ""
+msgstr "La self-registration está limitada"
 
 msgid "Profile"
 msgstr "Perfil"
@@ -956,7 +958,7 @@ msgid "No member #%1$s."
 msgstr "Sin miembro n.º%1$s."
 
 msgid "Payment types"
-msgstr "Tipos de pagos"
+msgstr "Tipos de pago"
 
 msgid "Payment type"
 msgstr "Tipo de pago"
@@ -1014,19 +1016,19 @@ msgstr "El rol '%1$s' ha sido modificado"
 #. TRANS: %1$s is the role name
 #, php-format
 msgid "Role '%1$s' has been successfully modified."
-msgstr ""
+msgstr "El rol '%1$s' se ha modificado con éxito."
 
 msgid "System roles are given from members data."
-msgstr ""
+msgstr "Los roles del sistema se dan a partir de los datos de los socios."
 
 msgid "Please choose a member."
-msgstr ""
+msgstr "Por favor, elija un socio."
 
 msgid "Requested group does not exist."
-msgstr ""
+msgstr "El grupo solicitado no existe."
 
 msgid "Member already has this role."
-msgstr ""
+msgstr "Socio ya tiene este rol."
 
 #. TRANS: %1$s is the role name, %2$d the member identifier
 #, php-format
@@ -1036,15 +1038,15 @@ msgstr "Se ha otorgado el rol '%1$s' al socio #%2$d"
 #. TRANS: %1$s is the role name
 #, php-format
 msgid "Role '%1$s' has been given."
-msgstr ""
+msgstr "Se le ha concedido el rol '%1$s'."
 
 msgid "This role was not given."
-msgstr ""
+msgstr "Este rol no se le ha concedido."
 
 #. TRANS: %1$s is the role name
 #, php-format
 msgid "Role '%1$s' has been taken back."
-msgstr ""
+msgstr "Se le ha retirado el rol '%1$s'."
 
 #. TRANS: %1$s is the role name
 #, php-format
@@ -1122,7 +1124,7 @@ msgstr[0] "Pago planificado eliminado"
 msgstr[1] "Pagos planificados eliminados"
 
 msgid "User statuses"
-msgstr "Estados del ssuario"
+msgstr "estados de usuario"
 
 msgid "Edit status"
 msgstr "Editar estatus"
@@ -1270,7 +1272,7 @@ msgstr "Este webhook no existe."
 #. TRANS: %1$s is the webhook name
 #, php-format
 msgid "Remove webhook %1$s"
-msgstr ""
+msgstr "Quita el webhook %1$s"
 
 msgid "Removal has not been confirmed!"
 msgstr "¡La eliminación no ha sido confirmada!"
@@ -1498,6 +1500,7 @@ msgstr "Ningún recordatorio ha sido enviado de momento."
 
 msgid "Emailing has been disabled in the preferences."
 msgstr ""
+"El envío de correo electrónico ha sido deshabilitado en las preferencias."
 
 msgid "Reminder has not been sent:"
 msgstr "Recordatorio no ha sido enviado:"
@@ -1667,7 +1670,7 @@ msgstr ""
 "superadministradora."
 
 msgid "Two-factor authentication disabled"
-msgstr ""
+msgstr "La autenticación de dos factores está desactivada"
 
 msgid "Two-factor authentication has been disabled."
 msgstr "La autenticación en dos pasos ha sido deshabilitada."
@@ -1714,24 +1717,33 @@ msgid ""
 "You may want to set it from the \"%s\" setting listed above and remove "
 "declared constant."
 msgstr ""
+"Puedes configurarlo desde la opción \"%s\" indicada anteriormente y eliminar "
+"la constante declarada."
 
 msgid ""
 "Enable debug mode: verbose logs, no cache, Twig strict variables and "
 "detailed errors."
 msgstr ""
+"Activa el modo depuración: registros verbosos, sin caché, variables Twig "
+"estrictas y errores detallados."
 
 msgid ""
 "PROD, MAINT to let only the superadmin log in, or DEMO to lock superadmin "
 "credentials and mail settings."
 msgstr ""
+"PROD, MAINT para permitir solo el acceso al superadministrador, o DEMO para "
+"bloquear las credenciales y las configuraciones de correo del "
+"superadministrador."
 
 msgid ""
 "Verbosity of the logs, as an Analog level. Defaults to WARNING, or DEBUG in "
 "debug mode."
 msgstr ""
+"Verbosidad de los registros, como nivel Analógico. Por defecto WARNING, o "
+"DEBUG en modo depuración."
 
 msgid "Dump every SQL query to the logs."
-msgstr ""
+msgstr "Deshabilitar la escritura de cada consulta SQL en los registros."
 
 msgid ""
 "Features to activate, among those declared in the feature flags registry. "
@@ -1783,10 +1795,10 @@ msgstr "Versión mínima para el motor %1$s es %2$s, ¡se encontró %1$s %3$s!"
 
 #, php-format
 msgid "Unknown emailing method '%s'."
-msgstr ""
+msgstr "Método de envío de correo electrónico '%s' desconocido."
 
 msgid "Unable to reach the SMTP server."
-msgstr ""
+msgstr "No se ha podido contactar con el servidor SMTP."
 
 #, php-format
 msgid "'%s' does not exist, or cannot be run."
@@ -3013,21 +3025,21 @@ msgid "Transaction updated"
 msgstr "Transacción actualizada"
 
 msgid "Name is mandatory."
-msgstr ""
+msgstr "El nombre es obligatorio."
 
 #. TRANS: %1$d is the maximum number of characters
 #, php-format
 msgid "Name must not exceed %1$d characters."
-msgstr ""
+msgstr "El nombre no debe superar %1$d caracteres."
 
 msgid "URL must be a valid http or https address, without credentials."
-msgstr ""
+msgstr "La URL debe ser una dirección http o https válida, sin credenciales."
 
 msgid "Select at least one event."
 msgstr "Seleccione al menos un evento."
 
 msgid "Invalid access level."
-msgstr ""
+msgstr "Nivel de acceso no válido."
 
 msgid "Weak"
 msgstr "Débil"
@@ -3458,6 +3470,8 @@ msgid ""
 "Import model cannot contain the member identifier, existing members cannot "
 "be updated by an import."
 msgstr ""
+"El modelo de importación no puede contener el identificador del socio; los "
+"socios existentes no pueden actualizarse mediante una importación."
 
 #, php-format
 msgid ""
@@ -3732,7 +3746,7 @@ msgid "View my member card"
 msgstr "Ver mi tarjeta de miembro"
 
 msgid "My contributions"
-msgstr "Mis contribuciones"
+msgstr "Mis cotizaciones"
 
 msgid "View and filter all my contributions"
 msgstr "Mostrar y filtrar todas mis contribuciones"
@@ -3865,7 +3879,7 @@ msgstr ""
 "Mostrar las posiciones de los socios en los mapas y elige el mapa de fondo"
 
 msgid "Notify external services when data changes"
-msgstr ""
+msgstr "Notificar servicios externos cuando los datos cambien"
 
 msgid "Customize lists fields and order"
 msgstr "Personaliza los campos de las listas y su órden"
@@ -4038,11 +4052,12 @@ msgstr "DD-MM-YYYY"
 #, php-format
 msgid "Picture %1$s has an unknown format (%2$s), it has not been restored."
 msgstr ""
+"La imagen %1$s tiene un formato desconocido (%2$s), no ha sido restaurada."
 
 #. TRANS: %1$s is the picture file path
 #, php-format
 msgid "Unable to write picture %1$s."
-msgstr ""
+msgstr "No se puede escribir la imagen %1$s."
 
 #. TRANS: %1$d is a number of files, %2$s a directory
 #, php-format
@@ -5233,7 +5248,7 @@ msgid "Receipt"
 msgstr "Recibo"
 
 msgid "Save"
-msgstr "Guardar"
+msgstr "guardar"
 
 msgid "Disable social networks on member form"
 msgstr "Desactivar redes sociales en el formulario de miembro"
@@ -5735,7 +5750,7 @@ msgstr ""
 "idioma. Cambiándola, reemplazará sus traducciones automáticas."
 
 msgid "If this label is changed, keep its translations in other languages"
-msgstr ""
+msgstr "Si se cambia este etiqueta, mantén sus traducciones en otros idiomas"
 
 msgid "Delivered"
 msgstr "Entregado"
@@ -6022,10 +6037,10 @@ msgid "Constants"
 msgstr "Constantes"
 
 msgid "Filter settings"
-msgstr ""
+msgstr "Filtrar configuraciones"
 
 msgid "Search a setting..."
-msgstr ""
+msgstr "Busca una preferencia..."
 
 msgid "Value"
 msgstr "Valor"
@@ -6034,12 +6049,14 @@ msgid ""
 "This setting is not known by Galette. It may come from an older version or "
 "from a plugin."
 msgstr ""
+"Esta preferencia no es conocida por Galette. Podría provenir de una versión "
+"más antigua o de un plugin."
 
 msgid "unknown"
-msgstr ""
+msgstr "desconocido"
 
 msgid "locked"
-msgstr ""
+msgstr "bloqueado"
 
 msgid "Galette maintains this value itself; it is shown for information only."
 msgstr ""
@@ -6368,7 +6385,7 @@ msgid "Thresholds and durations are in the advanced configuration."
 msgstr "Los umbrales y duraciones se encuentran en la configuración avanzada."
 
 msgid "Nothing is being refused"
-msgstr ""
+msgstr "Nada se rechaza"
 
 msgid ""
 "No account and no address is waiting; counters that can no longer refuse "
@@ -6408,7 +6425,7 @@ msgid "Password recovery requests from one address"
 msgstr "Solicitudes de recuperación de contraseña desde una dirección"
 
 msgid "Self registrations from one address"
-msgstr ""
+msgstr "Las self-registration desde una dirección se han limitado"
 
 msgid "Security policy violation reports from one address"
 msgstr "Informes de violación de la política de seguridad desde una dirección"
@@ -7233,10 +7250,10 @@ msgstr ""
 "Todavía no se ha almacenado ninguna correspondencia en la base de datos."
 
 msgid "Use as a template for a new mailing"
-msgstr ""
+msgstr "Usa este como plantilla para un nuevo envío de correo"
 
 msgid "No sent"
-msgstr ""
+msgstr "No enviado"
 
 msgid "Follow the sending"
 msgstr "Sigue el envío"
@@ -7327,7 +7344,7 @@ msgstr ""
 "dónde se almacenan y dónde se ven los visitantes."
 
 msgid "No town found."
-msgstr ""
+msgstr "No se ha encontrado ninguna ciudad."
 
 msgid "Attached to:"
 msgstr "Adjunto a:"
@@ -7922,6 +7939,8 @@ msgid ""
 "The post contribution script is deprecated and will be removed in Galette "
 "1.5: use webhooks instead."
 msgstr ""
+"El script de cotización del post está obsoleto y será eliminado en Galette "
+"1.5: utiliza webhooks en su lugar."
 
 msgid "RSS feed URL"
 msgstr "URL del feed RSS"
@@ -8060,15 +8079,19 @@ msgstr "Contraseña SMTP:"
 
 msgid "Emailing is disabled: pick a sending method to run a test."
 msgstr ""
+"El envío de correo está deshabilitado: elija un método de envío para "
+"realizar una prueba."
 
 msgid "Tests run on the settings displayed above, even those not saved yet."
 msgstr ""
+"Los tests se ejecutan con las configuraciones mostradas arriba, incluso las "
+"que aún no se hayan guardado."
 
 msgid "Test connection"
 msgstr "Prueba la conexión"
 
 msgid "Send a test email"
-msgstr ""
+msgstr "Enviar un correo de prueba"
 
 msgid "Vertical margins:"
 msgstr "Márgenes verticales:"
@@ -8282,7 +8305,7 @@ msgid "An error occurred sending test email :("
 msgstr "Se ha producido un error al enviar un correo electrónico de prueba :("
 
 msgid "An error occurred testing mail server connection :("
-msgstr ""
+msgstr "Ocurrió un error probando la conexión del servidor de correo:("
 
 msgid "Manages:"
 msgstr "Gestiones:"
