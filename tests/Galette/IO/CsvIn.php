@@ -1083,6 +1083,12 @@ class CsvIn extends GaletteTestCase
                 $import($header . '"Durand";"Paris";"FAKER' . "\r\n" . 'on two lines"' . "\r\n")
             );
 
+            //a quote within a value that does not begin with one is just a character
+            $this->assertSame(
+                [true, []],
+                $import($header . '"Durand";Paris";"FAKER"' . "\r\n")
+            );
+
             //next lines would be read as part of an unclosed value
             $this->assertSame(
                 [\Galette\IO\CsvIn::INVALID_FILE, ['A quoted value is not closed (row 1)']],
