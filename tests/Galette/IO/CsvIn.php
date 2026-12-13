@@ -1053,6 +1053,58 @@ class CsvIn extends GaletteTestCase
     }
 
     /**
+     * Test a quoted value left open is refused
+     */
+    public function testUnclosedQuote(): void
+    {
+        $this->logSuperAdmin();
+        $this->getModel(['nom_adh', 'ville_adh', 'fingerprint']);
+        $file_name = 'test-unclosed-quote.csv';
+        $header = '"nom_adh";"ville_adh";"fingerprint"' . "\r\n";
+        $import = function (string $contents) use ($file_name): array {
+            file_put_contents(GALETTE_IMPORTS_PATH . $file_name, $contents);
+            $cin = $this->container->make(\Galette\IO\CsvIn::class);
+            $result = $cin->import(
+                $this->zdb,
+                $this->preferences,
+                $this->history,
+                $file_name,
+                $this->members_fields,
+                $this->members_fields_cats,
+                true
+            );
+            return [$result, $cin->getErrors()];
+        };
+
+        try {
+            //a quoted value may span several lines
+            $this->assertSame(
+                [true, []],
+                $import($header . '"Durand";"Paris";"FAKER' . "\r\n" . 'on two lines"' . "\r\n")
+            );
+
+            //next lines would be read as part of an unclosed value
+            $this->assertSame(
+                [\Galette\IO\CsvIn::INVALID_FILE, ['A quoted value is not closed (row 1)']],
+                $import($header . '"Durand";"Paris";"FAKER' . "\r\n" . 'Dupont;Lyon;FAKER' . "\r\n")
+            );
+            $this->expectLogEntry(\Analog\Analog::ERROR, 'A quoted value is not closed (row 1)');
+
+            //an escaped quote does not close a value
+            $this->assertSame(
+                [\Galette\IO\CsvIn::INVALID_FILE, ['A quoted value is not closed (row 2)']],
+                $import(
+                    $header . '"Durand";"Paris";"FAKER"' . "\r\n"
+                    . '"Dupont";"Lyon";"FAKER\\"' . "\r\n" . 'Martin;Lille;FAKER' . "\r\n"
+                )
+            );
+            $this->expectLogEntry(\Analog\Analog::ERROR, 'A quoted value is not closed (row 2)');
+        } finally {
+            unlink(GALETTE_IMPORTS_PATH . $file_name);
+        }
+    }
+
+    /**
      * Test empty file
      */
     public function testEmptyFile(): void

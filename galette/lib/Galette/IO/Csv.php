@@ -15,7 +15,10 @@ use Galette\Util\Filesize;
 
 use function Safe\filemtime;
 use function Safe\filesize;
+use function Safe\ftell;
 use function Safe\glob;
+use function Safe\preg_replace;
+use function Safe\stream_get_contents;
 
 /**
  * CSV files
@@ -155,5 +158,31 @@ abstract class Csv
     protected function resetErrors(): void
     {
         $this->errors = [];
+    }
+
+    /**
+     * Is a quoted value left open in the last record of a file
+     *
+     * fgetcsv() reads an unclosed quoted value up to the end of file, with
+     * the following lines in it: only the last record read can be concerned.
+     *
+     * @param resource $handle   File handle, at the end of file
+     * @param int      $position Position the last record begins at
+     */
+    protected function hasUnclosedQuote($handle, int $position): bool
+    {
+        $end = ftell($handle);
+        fseek($handle, $position);
+        $record = stream_get_contents($handle);
+        fseek($handle, $end);
+
+        //an escaped character never closes a quoted value
+        $record = preg_replace(
+            '/' . preg_quote(self::DEFAULT_ESCAPE, '/') . './s',
+            '',
+            $record
+        );
+        //a quote within a quoted value is doubled
+        return substr_count($record, self::DEFAULT_QUOTE) % 2 === 1;
     }
 }
