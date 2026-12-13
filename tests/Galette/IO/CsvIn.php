@@ -1065,9 +1065,6 @@ class CsvIn extends GaletteTestCase
             file_put_contents(GALETTE_IMPORTS_PATH . $file_name, $contents);
             $cin = $this->container->make(\Galette\IO\CsvIn::class);
             $result = $cin->import(
-                $this->zdb,
-                $this->preferences,
-                $this->history,
                 $file_name,
                 $this->members_fields,
                 $this->members_fields_cats,
