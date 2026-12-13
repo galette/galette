@@ -137,7 +137,16 @@ class CsvController extends AbstractController
         $written = [];
 
         if (isset($post['export_tables']) && $post['export_tables'] != '') {
+            $tables = $this->zdb->getTables();
             foreach ($post['export_tables'] as $table) {
+                //only Galette tables can be exported
+                if (!in_array($table, $tables, strict: true)) {
+                    Analog::log(
+                        'Trying to export unknown table ' . (is_scalar($table) ? $table : gettype($table)),
+                        Analog::WARNING
+                    );
+                    continue;
+                }
                 $select = $this->zdb->sql->select($table);
                 //order on primary key: rows order is not guaranteed otherwise
                 $metadata = Factory::createSourceFromAdapter($this->zdb->db);
