@@ -10,12 +10,16 @@ declare(strict_types=1);
 
 namespace Galette\Tests\Core\Routing;
 
+use Analog\Analog;
+use Analog\Handler\LevelName;
+use Analog\Handler\Variable;
 use DI\Bridge\Slim\Bridge;
 use DI\Container;
 use Galette\Core\Routing\RouteCache;
 use PHPUnit\Framework\TestCase;
 use Slim\App;
 
+use function Safe\chmod;
 use function Safe\glob;
 use function Safe\mkdir;
 use function Safe\rmdir;
@@ -38,6 +42,11 @@ class RouteCacheTest extends TestCase
     {
         $this->dir = GALETTE_DATA_PATH . 'routecache-' . bin2hex(random_bytes(4));
         mkdir($this->dir, 0o755, recursive: true);
+
+        //logs where tests read them, whichever test ran before
+        global $galette_log_var;
+        $galette_log_var = null;
+        Analog::handler(LevelName::init(Variable::init($galette_log_var)));
     }
 
     /**
@@ -144,6 +153,57 @@ class RouteCacheTest extends TestCase
         $cache = new RouteCache($this->dir . '/file');
 
         $app = $this->getApp(['first' => '/first']);
+        $this->assertFalse($cache->enable($app));
+        $this->assertNull($app->getRouteCollector()->getCacheFile());
+        $this->assertSame('first', $this->dispatch($app, '/first'));
+
+        //reported; drained, for next tests not to find it
+        global $galette_log_var;
+        $this->assertStringContainsString('WARNING - Unable to cache routes', (string)$galette_log_var);
+        $galette_log_var = null;
+    }
+
+    /**
+     * A cache that fails once written leaves routes dispatched as without it
+     */
+    public function testFailedWrite(): void
+    {
+        $cache = new RouteCache($this->dir);
+        $app = $this->getApp(['first' => '/first']);
+
+        //a directory where the cache file is expected: written aside, it cannot be renamed
+        $file = $cache->getCacheFile($app->getRouteCollector());
+        mkdir($file);
+        try {
+            $this->assertFalse($cache->enable($app));
+            $this->assertNull($app->getRouteCollector()->getCacheFile());
+            $this->assertSame('first', $this->dispatch($app, '/first'));
+            $this->assertSame([], glob($this->dir . '/*.tmp'));
+        } finally {
+            rmdir($file);
+        }
+
+        //reported; drained, for next tests not to find it
+        global $galette_log_var;
+        $this->assertStringContainsString('WARNING - Unable to cache routes', (string)$galette_log_var);
+        $galette_log_var = null;
+    }
+
+    /**
+     * A cache that cannot be read leaves routes dispatched as without it
+     */
+    public function testUnreadableCache(): void
+    {
+        $cache = new RouteCache($this->dir);
+        $app = $this->getApp(['first' => '/first']);
+
+        $file = $cache->getCacheFile($app->getRouteCollector());
+        touch($file);
+        chmod($file, 0o000);
+        if (is_readable($file)) {
+            $this->markTestSkipped('Files are readable whatever their permissions');
+        }
+
         $this->assertFalse($cache->enable($app));
         $this->assertNull($app->getRouteCollector()->getCacheFile());
         $this->assertSame('first', $this->dispatch($app, '/first'));
