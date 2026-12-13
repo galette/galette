@@ -295,7 +295,13 @@ class DynamicFieldsHandle extends GaletteTestCase
     public function testMultipleChoice(): void
     {
         $this->logSuperAdmin();
-        $field = $this->createField(\Galette\DynamicFields\DynamicField::CHOICE, 'Fruits', 0, required: true, values: "Apple\nOrange\nBanana");
+        $field = $this->createField(
+            type: \Galette\DynamicFields\DynamicField::CHOICE,
+            name: 'Fruits',
+            repeat: 0,
+            required: true,
+            values: "Apple\nOrange\nBanana"
+        );
         $this->assertInstanceOf(\Galette\DynamicFields\Choice::class, $field);
         $this->assertTrue($field->isMultiple());
 
@@ -337,7 +343,12 @@ class DynamicFieldsHandle extends GaletteTestCase
     public function testMultipleChoiceEmptied(): void
     {
         $this->logSuperAdmin();
-        $field = $this->createField(\Galette\DynamicFields\DynamicField::CHOICE, 'Colors', 3, values: "Red\nGreen\nBlue");
+        $field = $this->createField(
+            type: \Galette\DynamicFields\DynamicField::CHOICE,
+            name: 'Colors',
+            repeat: 3,
+            values: "Red\nGreen\nBlue"
+        );
         $this->getMemberOne();
         $fid = $field->getId();
         $key = 'info_field_' . $fid . '_' . \Galette\DynamicFields\Choice::MULTIPLE_VALUES;
