@@ -984,15 +984,10 @@ class Adherent extends GaletteTestCase
         $this->assertSame($parent->id, $child->parent->id);
         $this->login->logout();
 
-        $load = function (int $id): \Galette\Entity\Adherent {
-            $member = new \Galette\Entity\Adherent($this->zdb, $id);
-            $member->setDependencies(
-                $this->preferences,
-                $this->members_fields,
-                $this->history
-            );
-            return $member;
-        };
+        $load = fn(int $id): \Galette\Entity\Adherent => $this->container->make(
+            \Galette\Entity\Adherent::class,
+            ['args' => $id]
+        );
 
         //a simple member cannot attach its own card to another member
         $odata = $this->dataAdherentTwo();
@@ -1006,12 +1001,7 @@ class Adherent extends GaletteTestCase
         $this->assertNull($load($other->id)->parent);
 
         //nor can it create an attached member
-        $member = new \Galette\Entity\Adherent($this->zdb);
-        $member->setDependencies(
-            $this->preferences,
-            $this->members_fields,
-            $this->history
-        );
+        $member = $this->container->make(\Galette\Entity\Adherent::class);
         $check = $member->check(
             [
                 'nom_adh'       => 'Doe',
