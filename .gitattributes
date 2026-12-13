@@ -26,6 +26,7 @@
 /.licence-header export-ignore
 /.php-cs-fixer.dist.php export-ignore
 /composer-dependency-analyser.php export-ignore
+/eslint.config.mjs export-ignore
 /compose.yaml export-ignore
 /phpunit.xml.dist export-ignore
 /playwright.config.ts export-ignore

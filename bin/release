@@ -575,6 +575,7 @@ def add_libs(rel_name, galette_archive):
         'package-lock.json',
         'phpcs-rules.xml',
         'phpstan.neon',
+        'eslint.config.mjs',
         '.phpcs.xml',
         '.docheader',
         'composer.lock',

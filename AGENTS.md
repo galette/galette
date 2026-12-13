@@ -163,7 +163,8 @@ counterparts under `tests/`, and must keep being used for E2E runs.
 2. Check standards: `vendor/bin/phpcs`
 3. Run static analysis: `vendor/bin/phpstan analyse`
 4. Run tests: `DB=mysql galette/vendor/bin/phpunit --test-suffix=.php tests/Galette/`
-5. Build assets: `npm run build` (if you modified `ui/` directory)
+5. Lint JavaScript: `npm run lint:js` (if you modified `ui/js/`)
+6. Build assets: `npm run build` (if you modified `ui/` directory)
 
 ## Testing
 
