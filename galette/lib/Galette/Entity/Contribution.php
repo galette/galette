@@ -244,10 +244,12 @@ class Contribution implements AccessManagementInterface
 
     /**
      * Sets end contribution date
+     *
+     * @param ?DateTime $reference Date offered months are counted from, defaults to now
      */
-    private function retrieveEndDate(): void
+    private function retrieveEndDate(?DateTime $reference = null): void
     {
-        $now = new DateTime();
+        $now = $reference ?? new DateTime();
         $begin_date = new DateTime($this->begin_date);
         $original_begin_date = clone $begin_date;
 
@@ -1708,7 +1710,8 @@ class Contribution implements AccessManagementInterface
         $errors = count($this->errors);
         $this->setDate('date_debut_cotis', $value);
         if (count($this->errors) === $errors && $this->isFee()) {
-            $this->retrieveEndDate();
+            //offered months depend on when the membership begins, not on when it is recorded
+            $this->retrieveEndDate(new DateTime($this->begin_date));
         }
 
         return $this;

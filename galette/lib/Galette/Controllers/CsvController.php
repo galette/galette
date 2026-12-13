@@ -404,12 +404,12 @@ class CsvController extends AbstractController
                             'File \'%1$s\' can be imported: %2$s contributions would be created, nothing has been stored (dry run).',
                             $stats['created']
                         ),
-                        $file,
+                        htmlspecialchars($file),
                         (string)$stats['created']
                     )
                 );
             } else {
-                $this->session->import_file = null;
+                unset($this->session->import_file);
                 $this->flash->addMessage(
                     'success_detected',
                     sprintf(
@@ -419,7 +419,7 @@ class CsvController extends AbstractController
                             'File \'%1$s\' has been successfully imported: %2$s contributions created.',
                             $stats['created']
                         ),
-                        $file,
+                        htmlspecialchars($file),
                         (string)$stats['created']
                     )
                 );

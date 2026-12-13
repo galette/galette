@@ -127,8 +127,9 @@ class ContributionsCsvIn extends Csv
         if (!$this->isReadableFile($filename)) {
             $this->addError(
                 sprintf(
+                    //TRANS: parameter is the name of the file to import
                     _T('File %1$s cannot be open!'),
-                    $filename
+                    htmlspecialchars($filename)
                 )
             );
             return self::INVALID_FILE;
@@ -140,8 +141,9 @@ class ContributionsCsvIn extends Csv
             Logs::exception($e, 'File ' . $filename . ' cannot be open!', Analog::ERROR);
             $this->addError(
                 sprintf(
+                    //TRANS: parameter is the name of the file to import
                     _T('File %1$s cannot be open!'),
-                    $filename
+                    htmlspecialchars($filename)
                 )
             );
             return self::INVALID_FILE;
@@ -272,15 +274,20 @@ class ContributionsCsvIn extends Csv
     {
         /** @var Contribution[] $created */
         $created = [];
-        //header is the first line
+        //header is the first line; quoted values may span several lines
         $line = 1;
+        $next_line = 2;
 
         try {
             $this->loadReferences();
             $this->zdb->beginTransaction();
 
             while (($data = $this->readRecord($handle)) !== false) {
-                $line++;
+                $line = $next_line;
+                $next_line += 1 + array_sum(array_map(
+                    fn(?string $value): int => substr_count((string)$value, "\n"),
+                    $data
+                ));
                 if (implode('', array_map(trim(...), array_map(strval(...), $data))) === '') {
                     //blank line, or one a spreadsheet left with empty cells only
                     continue;
@@ -334,7 +341,12 @@ class ContributionsCsvIn extends Csv
                 $contrib->activateEvents();
                 $event = $contrib->getAddEventName();
                 if ($event !== null) {
-                    $this->emitter->dispatch(new GaletteEvent($event, $contrib));
+                    //contributions are stored: a failing listener must not prevent other ones from being notified
+                    try {
+                        $this->emitter->dispatch(new GaletteEvent($event, $contrib));
+                    } catch (Throwable $e) {
+                        Logs::exception($e, 'Notification of imported contribution #' . $contrib->id . ' failed', Analog::ERROR);
+                    }
                 }
             }
         }
@@ -399,6 +411,16 @@ class ContributionsCsvIn extends Csv
             );
             return null;
         }
+        if (($row['duree_mois_cotis'] ?? '') !== '') {
+            if (preg_match('/^\d+\z/', $row['duree_mois_cotis']) !== 1 || (int)$row['duree_mois_cotis'] === 0) {
+                $this->addLineError($line, ltrim(_T("- The duration must be a positive integer!"), '- '));
+                return null;
+            }
+            if (($row['date_fin_cotis'] ?? '') !== '') {
+                $this->addLineError($line, _T('a duration and an end date cannot be both set'));
+                return null;
+            }
+        }
         //events are sent once the whole file is stored; member is never notified by email
         $contrib->disableEvents();
 
@@ -429,6 +451,12 @@ class ContributionsCsvIn extends Csv
                 //entity messages are written for a form
                 $this->addLineError($line, strip_tags(ltrim($error, '- ')));
             }
+            return null;
+        }
+
+        //entity checks dates order only when memberships begin on a fixed date
+        if ($is_fee && $contrib->raw_end_date <= $contrib->raw_begin_date) {
+            $this->addLineError($line, ltrim(_T("- The end date must be after the start date!"), '- '));
             return null;
         }
 

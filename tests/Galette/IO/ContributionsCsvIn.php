@@ -289,12 +289,14 @@ class ContributionsCsvIn extends GaletteTestCase
         $end->add(new \DateInterval('P12M'))->sub(new \DateInterval('P1D'));
         $renewal_begin = (clone $end)->add(new \DateInterval('P1D'));
         $renewal_end = (clone $renewal_begin)->add(new \DateInterval('P12M'))->sub(new \DateInterval('P1D'));
+        //february may have 29 days
+        $two_end = (new DateTime(($year - 1) . '-03-01'))->sub(new \DateInterval('P1D'))->format('Y-m-d');
 
         $contributions = $this->getContributions();
         $this->assertSame(
             [
                 [date('Y-m-d'), date('Y-m-d'), $end->format('Y-m-d')],
-                [($year - 2) . '-03-02', ($year - 2) . '-03-01', ($year - 1) . '-02-28'],
+                [($year - 2) . '-03-02', ($year - 2) . '-03-01', $two_end],
                 [date('Y-m-d'), ($year - 4) . '-03-01', ($year - 4) . '-08-31'],
                 [date('Y-m-d'), ($year - 6) . '-01-01', ($year - 6) . '-06-30'],
                 [date('Y-m-d'), $renewal_begin->format('Y-m-d'), $renewal_end->format('Y-m-d')],
@@ -305,7 +307,7 @@ class ContributionsCsvIn extends GaletteTestCase
             )
         );
         $this->assertSame($renewal_end->format('Y-m-d'), $this->getDueDate($this->one));
-        $this->assertSame(($year - 1) . '-02-28', $this->getDueDate($this->two));
+        $this->assertSame($two_end, $this->getDueDate($this->two));
     }
 
     /**
@@ -347,6 +349,76 @@ class ContributionsCsvIn extends GaletteTestCase
             'Line 2: a duration can only be set for a membership fee, when memberships are extended by a number of months'
         ]);
         $this->assertCount(2, $this->getContributions());
+    }
+
+    /**
+     * Test offered months are counted from the beginning of an imported membership
+     */
+    public function testFeeDatesWithOfferedMonths(): void
+    {
+        $this->preferences->pref_beg_membership = '01/01';
+        $this->preferences->pref_membership_ext = ''; //@phpstan-ignore assign.propertyType ('' means memberships start on a fixed date)
+        $this->preferences->pref_membership_offermonths = 2;
+
+        $year = (int)date('Y');
+        $result = $this->import(
+            ['id_adh', 'id_type_cotis', 'montant_cotis', 'date_debut_cotis'],
+            [
+                [(string)$this->one, (string)self::FEE, '20', ($year - 2) . '-03-01'],
+                [(string)$this->two, (string)self::FEE, '20', ($year - 2) . '-11-15'],
+            ]
+        );
+        $this->assertSame([], $this->csv->getErrors());
+        $this->assertTrue($result);
+
+        $this->assertSame(
+            [
+                [($year - 2) . '-03-01', ($year - 2) . '-12-31'],
+                [($year - 2) . '-11-15', ($year - 1) . '-12-31'],
+            ],
+            array_map(fn(array $c): array => [$c['date_debut_cotis'], $c['date_fin_cotis']], $this->getContributions())
+        );
+    }
+
+    /**
+     * Test membership fees dates errors, when memberships are extended by a number of months
+     */
+    public function testFeeDatesErrors(): void
+    {
+        $year = (int)date('Y');
+        $result = $this->import(
+            ['id_adh', 'id_type_cotis', 'montant_cotis', 'date_debut_cotis', 'date_fin_cotis', 'duree_mois_cotis'],
+            [
+                [(string)$this->one, (string)self::FEE, '20', ($year - 2) . '-03-01', '', '0.5'],
+                [(string)$this->one, (string)self::FEE, '20', ($year - 2) . '-03-01', '', '0'],
+                [(string)$this->one, (string)self::FEE, '20', ($year - 2) . '-03-01', ($year - 2) . '-06-30', '6'],
+                [(string)$this->two, (string)self::FEE, '20', ($year - 2) . '-06-01', ($year - 2) . '-05-01', ''],
+            ]
+        );
+        $this->assertSame(\Galette\IO\ContributionsCsvIn::DATA_IMPORT_ERROR, $result);
+        $this->assertErrors([
+            'Line 2: The duration must be a positive integer!',
+            'Line 3: The duration must be a positive integer!',
+            'Line 4: a duration and an end date cannot be both set',
+            'Line 5: The end date must be after the start date!',
+        ]);
+        $this->assertCount(0, $this->getContributions());
+    }
+
+    /**
+     * Test errors are reported on the line a row begins, when values span several lines
+     */
+    public function testMultilineValues(): void
+    {
+        $result = $this->import(
+            ['id_adh', 'id_type_cotis', 'montant_cotis', 'info_cotis'],
+            [
+                [(string)$this->one, (string)self::DONATION, '10', "first line\nsecond line"],
+                [(string)$this->one, 'unknown type', '10', ''],
+            ]
+        );
+        $this->assertSame(\Galette\IO\ContributionsCsvIn::DATA_IMPORT_ERROR, $result);
+        $this->assertErrors(['Line 4: contribution type "unknown type" does not exist']);
     }
 
     /**
