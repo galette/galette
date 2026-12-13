@@ -127,6 +127,18 @@ abstract class Csv
     }
 
     /**
+     * Is file a readable one from the default directory?
+     *
+     * @param string $filename File name; a path is always refused
+     */
+    protected function isReadableFile(string $filename): bool
+    {
+        return $filename === basename($filename)
+            && is_file($this->default_directory . '/' . $filename)
+            && is_readable($this->default_directory . '/' . $filename);
+    }
+
+    /**
      * Add an error
      *
      * @param string $msg Error message
