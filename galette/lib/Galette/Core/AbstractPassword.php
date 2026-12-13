@@ -49,7 +49,7 @@ abstract class AbstractPassword
      */
     public function makeUnusablePasswordHash(): string
     {
-        return password_hash(base64_encode(random_bytes(32)), PASSWORD_BCRYPT);
+        return \Galette\Util\Password::hash(base64_encode(random_bytes(32)));
     }
 
     /**

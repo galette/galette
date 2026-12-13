@@ -156,7 +156,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
         $this->expectFlashData(['error_detected' => ['Login failed.']]);
 
         //a properly hashed password still works
-        $this->setAdminPass(password_hash($password, PASSWORD_BCRYPT));
+        $this->setAdminPass(\Galette\Util\Password::hash($password));
 
         $test_response = $this->app->handle($this->createLoginRequest($password));
 

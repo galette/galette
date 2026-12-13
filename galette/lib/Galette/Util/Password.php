@@ -60,6 +60,24 @@ class Password
     protected array $personal_infos = [];
 
     /**
+     * Hash a password with bcrypt
+     *
+     * Its cost is PHP's default one, unless GALETTE_BCRYPT_COST says otherwise:
+     * the test environment lowers it, as PHP 8.4 raised the default to 12 and
+     * the suites hash thousands of passwords.
+     *
+     * @param string $password Password to hash
+     */
+    public static function hash(string $password): string
+    {
+        $options = [];
+        if (defined('GALETTE_BCRYPT_COST')) {
+            $options['cost'] = (int)GALETTE_BCRYPT_COST;
+        }
+        return password_hash($password, PASSWORD_BCRYPT, $options);
+    }
+
+    /**
      * Default constructor
      *
      * @param Preferences $preferences Preferences instance
