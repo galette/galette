@@ -1146,6 +1146,31 @@ class Contribution extends GaletteTestCase
             '- Membership period overlaps period starting at ' . $now->format('Y-m-d')
         );
 
+        //a period within an existing one overlaps as well
+        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $begin_date = clone $now;
+        $begin_date->add(new \DateInterval('P3M'));
+        $due_date = clone $now;
+        $due_date->add(new \DateInterval('P6M'));
+        $check = $contrib->check(
+            [
+                'date_debut_cotis'  => $begin_date->format(_T("Y-m-d")),
+                'date_fin_cotis'    => $due_date->format(_T("Y-m-d")),
+            ] + $data,
+            [],
+            []
+        );
+        $this->assertSame(
+            [
+                '- Membership period overlaps period starting at ' . $now->format('Y-m-d')
+            ],
+            $check
+        );
+        $this->expectLogEntry(
+            \Analog\Analog::ERROR,
+            '- Membership period overlaps period starting at ' . $now->format('Y-m-d')
+        );
+
         $this->expectException('RuntimeException');
         $this->expectExceptionMessage('Existing errors prevents storing contribution');
         $contrib->store();

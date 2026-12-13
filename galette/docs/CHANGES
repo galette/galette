@@ -60,6 +60,7 @@ Plugins and development
 - Stricter checks when attaching a member to a parent, or detaching it
 - A contribution could be attached to a transaction while part of another one, or beyond the transaction amount
 - Moving a membership fee to another member left the due date of the previous one unchanged
+- A membership fee whose period was entirely within an existing one was not reported as overlapping
 
 1.3.3 -> 1.3.4
 
