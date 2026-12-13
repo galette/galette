@@ -830,7 +830,7 @@ class Install
     public function setAdminInfos(string $login, string $pass): self
     {
         $this->admin_login = $login;
-        $this->admin_pass = password_hash($pass, PASSWORD_BCRYPT);
+        $this->admin_pass = \Galette\Util\Password::hash($pass);
         return $this;
     }
 

@@ -60,6 +60,13 @@ if (php_sapi_name() !== 'cli-server' && !defined('GALETTE_TESTS')) { //@phpstan-
     define('GALETTE_TESTS', value: true); //@phpstan-ignore theCodingMachineSafe.function
 }
 
+//PHP 8.4 raised bcrypt default cost to 12, about 175 ms a hash; the suites
+//hash thousands of passwords (members, fixtures, admin), use the lowest cost.
+//Defined in the end to end server too, its fixtures are seeded the same way
+if (!defined('GALETTE_BCRYPT_COST')) {
+    define('GALETTE_BCRYPT_COST', 4); //@phpstan-ignore theCodingMachineSafe.function
+}
+
 //the mandatory second factor policies live behind a feature flag, and flags
 //only ever answer yes in debug mode. The end to end server can run in it, so it
 //exercises the real mechanism; PHPUnit cannot -- debug mode wires a Twig
