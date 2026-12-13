@@ -48,6 +48,7 @@ final class CacheManager
     /** Known caches, and the names they use at the root of the cache directory */
     private const array ENTRIES = [
         'templates'     => ['templates'],
+        'translations'  => [CachedGettextLoader::DIRECTORY],
         'htmlpurifier'  => ['htmlpurifier'],
         'nominatim'     => ['nominatim'],
         'releases'      => ['releases.cache'],

@@ -20,6 +20,7 @@ use Galette\Access\Permissions;
 use Galette\Access\RoleResolver;
 use Galette\Access\Roles;
 use Galette\Core\AclsFactory;
+use Galette\Core\CachedGettextLoader;
 use Galette\Core\Db;
 use Galette\Core\FeatureFlagManager;
 use Galette\Core\FlashMessages;
@@ -128,7 +129,7 @@ return [
         foreach ($domains as $domain) {
             //load translation file for domain
             $translator->addTranslationFilePattern(
-                type: 'gettext',
+                type: CachedGettextLoader::class,
                 baseDir: GALETTE_ROOT . '/lang/',
                 pattern: '/%s/LC_MESSAGES/' . $domain . '.mo',
                 textDomain: $domain

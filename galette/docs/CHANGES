@@ -23,6 +23,7 @@ Improvements
 - Advanced search finds members who had a membership over a period, picked from the list of past membership periods or set with fixed or relative dates
 - Advanced search finds members by the date of their first membership, to list members of at least one year
 - Charts page shows the number of members per membership period
+- Pages are served faster
 
 Removals and requirements
 
