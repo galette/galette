@@ -10,12 +10,16 @@ declare(strict_types=1);
 
 namespace Galette\Tests\Core;
 
+use Analog\Analog;
+use Analog\Handler\LevelName;
+use Analog\Handler\Variable;
 use Galette\Core\CachedGettextLoader;
 use Laminas\I18n\Exception\InvalidArgumentException;
 use Laminas\I18n\Translator\Loader\Gettext;
 use PHPUnit\Framework\TestCase;
 
 use function Safe\copy;
+use function Safe\file_put_contents;
 use function Safe\filemtime;
 use function Safe\glob;
 use function Safe\mkdir;
@@ -42,6 +46,11 @@ class CachedGettextLoaderTest extends TestCase
         mkdir($this->dir . '/cache', 0o755, recursive: true);
         $this->mo = $this->dir . '/galette.mo';
         copy(GALETTE_ROOT . 'lang/fr_FR.utf8/LC_MESSAGES/galette.mo', $this->mo);
+
+        //logs where tests read them, whichever test ran before
+        global $galette_log_var;
+        $galette_log_var = null;
+        Analog::handler(LevelName::init(Variable::init($galette_log_var)));
     }
 
     /**
@@ -126,5 +135,66 @@ class CachedGettextLoaderTest extends TestCase
         global $galette_log_var;
         $this->assertStringContainsString('WARNING - Unable to cache translations of', (string)$galette_log_var);
         $galette_log_var = null;
+    }
+
+    /**
+     * Translations are loaded from the MO file when the cache cannot be read
+     */
+    public function testUnreadableCache(): void
+    {
+        $loader = new CachedGettextLoader($this->dir . '/cache');
+        $loader->load('fr_FR.utf8', $this->mo);
+        $cache = $loader->getCacheFile($this->mo);
+        $this->assertFileExists((string)$cache);
+        file_put_contents((string)$cache, '<?php return "not translations";');
+
+        $this->assertSame('Adhérents', $loader->load('fr_FR.utf8', $this->mo)['Members']);
+
+        //reported; drained, for next tests not to find it
+        global $galette_log_var;
+        $this->assertStringContainsString('WARNING - Unable to read cached translations of', (string)$galette_log_var);
+        $galette_log_var = null;
+    }
+
+    /**
+     * Plural rule is cached wherever it is in the header
+     */
+    public function testPluralFormsFirstInHeader(): void
+    {
+        $this->writeMo($this->mo, [
+            '' => "Plural-Forms: nplurals=2; plural=(n > 1);\nContent-Type: text/plain; charset=UTF-8\n",
+            "file\x00files" => "fichier\x00fichiers",
+        ]);
+
+        $loader = new CachedGettextLoader($this->dir . '/cache');
+        foreach (['written', 'read'] as $pass) {
+            //(n > 1): zero is singular, as opposed to the default (n != 1)
+            $this->assertSame(0, $loader->load('fr_FR.utf8', $this->mo)->getPluralRule()->evaluate(0), $pass);
+        }
+    }
+
+    /**
+     * Write a MO file
+     *
+     * @param string                $file     File to write
+     * @param array<string, string> $messages Translations, per original string
+     */
+    private function writeMo(string $file, array $messages): void
+    {
+        $count = count($messages);
+        $offset = 28 + 16 * $count;
+        $originals = $translations = $strings = '';
+        foreach (array_keys($messages) as $original) {
+            $originals .= pack('VV', strlen((string)$original), $offset + strlen($strings));
+            $strings .= $original . "\x00";
+        }
+        foreach ($messages as $translation) {
+            $translations .= pack('VV', strlen($translation), $offset + strlen($strings));
+            $strings .= $translation . "\x00";
+        }
+        file_put_contents(
+            $file,
+            pack('V7', 0x950412de, 0, $count, 28, 28 + 8 * $count, 0, $offset) . $originals . $translations . $strings
+        );
     }
 }
