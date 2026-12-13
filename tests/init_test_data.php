@@ -33,7 +33,6 @@ if (is_dir(GALETTE_DATA_PATH)) {
 mkdir(GALETTE_DATA_PATH); //@phpstan-ignore theCodingMachineSafe.function
 $directories = [
     'logs',
-    'templates_c',
     'cache',
     'exports',
     'imports',

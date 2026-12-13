@@ -66,9 +66,6 @@ quick_gen_project_*
 /galette/data/tempimages/*.jpg
 /galette/data/tempimages/*.gif
 
-# /galette/data/templates_c/
-/galette/data/templates_c/*.php
-
 # /galette/data/files/
 /galette/data/files/*
 !/galette/data/files/readme.txt
