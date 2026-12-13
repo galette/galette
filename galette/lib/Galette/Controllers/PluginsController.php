@@ -207,7 +207,7 @@ class PluginsController extends AbstractController
         $install->reinitReport();
         $install->setPlugin($this->plugins, $plugid, $this->i18n);
 
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         if (isset($post['stepback_btn'])) {
             $install->atPreviousStep();

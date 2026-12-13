@@ -273,7 +273,7 @@ class TransactionsController extends ContributionsController
      */
     public function storeTransaction(Request $request, Response $response, string $action, Transaction $trans, ?int $id = null): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         // flagging required fields
         $required = [
             'trans_amount'  =>  1,

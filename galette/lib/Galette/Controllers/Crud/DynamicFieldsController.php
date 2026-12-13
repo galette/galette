@@ -99,7 +99,7 @@ class DynamicFieldsController extends CrudController
     )]
     public function doAdd(Request $request, Response $response, ?string $form_name = null): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $post['form_name'] = $form_name;
 
         $error_detected = [];
@@ -413,7 +413,7 @@ class DynamicFieldsController extends CrudController
     )]
     public function doEdit(Request $request, Response $response, int $id, ?string $form_name = null): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $post['form_name'] = $form_name;
 
         if (isset($post['cancel'])) {

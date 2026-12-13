@@ -125,7 +125,7 @@ class DynamicTranslationsController extends AbstractController
     )]
     public function doDynamicTranslations(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         if (isset($post['redirect_uri'])) {
             $redirect_url = $post['redirect_uri'];
             unset($post['redirect_uri']);

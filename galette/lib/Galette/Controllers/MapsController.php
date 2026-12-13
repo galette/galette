@@ -348,7 +348,7 @@ class MapsController extends AbstractController
     )]
     public function doSettings(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $provider = $post[TileProviders::PREF_PROVIDER] ?? TileProviders::DEFAULT;
 
         $precision = (string)($post[Precision::PREF] ?? Precision::DEFAULT);
@@ -496,7 +496,7 @@ class MapsController extends AbstractController
         $message = null;
 
         if ($error === null && $id !== null) {
-            $post = $request->getParsedBody();
+            $post = $this->getPostedData($request);
             [$error, $message, $status] = isset($post['remove'])
                 ? $this->removePosition($id)
                 : $this->setPosition($id, $post);

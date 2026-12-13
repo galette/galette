@@ -740,7 +740,7 @@ class MembersController extends CrudController
      */
     private function filterPublicList(Request $request, Response $response, string $type, string $route): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         $varname = $this->getFilterName(static::getDefaultFilterName(), ['prefix' => 'public', 'suffix' => $type]);
         $filters = $this->session->$varname ?? new MembersList($this->preferences);
@@ -892,7 +892,7 @@ class MembersController extends CrudController
     )]
     public function filter(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $filters = $this->session->{$this->getFilterName(static::getDefaultFilterName())} ?? new MembersList($this->preferences);
 
         //reinitialize filters
@@ -1139,7 +1139,7 @@ class MembersController extends CrudController
     )]
     public function handleBatch(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         if (isset($post['entries_sel'])) {
             if (isset($this->session->{$this->getFilterName(static::getDefaultFilterName())})) {
@@ -1430,7 +1430,7 @@ class MembersController extends CrudController
     )]
     public function validateMassChange(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $changes = [];
 
         if (!isset($post['confirm'])) {
@@ -1537,7 +1537,7 @@ class MembersController extends CrudController
     )]
     public function doMassChange(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $redirect_url = $post['redirect_uri'] ?? $this->redirectUri([]);
         $error_detected = [];
         $mass = 0;
@@ -1741,7 +1741,7 @@ class MembersController extends CrudController
                 ->withHeader('Location', $this->routeparser->urlFor('slash'));
         }
 
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $member = $this->factory->make(Adherent::class);
         $member
             ->enableAllDeps();

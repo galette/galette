@@ -181,6 +181,17 @@ abstract class AbstractController
     }
 
     /**
+     * Get the request body, decoded by Slim
+     *
+     * @return array<string,mixed>
+     */
+    protected function getPostedData(Request $request): array
+    {
+        $body = $request->getParsedBody();
+        return is_array($body) ? $body : [];
+    }
+
+    /**
      * Check if request has been made via AJAX (XMLHttpRequest)
      */
     protected function isAjax(Request $request): bool
@@ -246,7 +257,7 @@ abstract class AbstractController
      */
     protected function getRequestedSessionFilter(Request $request, string $default_name, string $class): object
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $get = $request->getQueryParams();
 
         $session_var = $post['session_var'] ?? $get['session_var'] ?? $default_name;

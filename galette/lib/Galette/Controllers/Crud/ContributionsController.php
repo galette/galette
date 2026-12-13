@@ -79,7 +79,7 @@ class ContributionsController extends CrudController
         string $type,
         Contribution $contrib
     ): Response {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         // check for ajax mode
         $ajax = false;
@@ -256,7 +256,7 @@ class ContributionsController extends CrudController
     )]
     public function doAdd(Request $request, Response $response, ?string $type = null): Response
     {
-        $contrib = $this->newFromValues($request->getParsedBody());
+        $contrib = $this->newFromValues($this->getPostedData($request));
 
         //the member is checked with posted data, where groups managers are told to select one they manage
         if (!$this->accessControl->can('contribution:create')) {
@@ -337,7 +337,7 @@ class ContributionsController extends CrudController
     )]
     public function massAddContributions(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $filters = $this->session->{$this->getFilterName('members')};
         $type = $post['type'];
 
@@ -388,7 +388,7 @@ class ContributionsController extends CrudController
     )]
     public function doMassAddContributions(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $members_ids = $post['id'];
         unset($post['id']);
 
@@ -670,7 +670,7 @@ class ContributionsController extends CrudController
         }
         $filter_name = $this->getFilterName($type, $filter_args);
 
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $error_detected = [];
 
         if ($this->session->$filter_name !== null) {
@@ -757,7 +757,7 @@ class ContributionsController extends CrudController
     public function handleBatch(Request $request, Response $response, string $type): Response
     {
         $filter_name = $this->getFilterName($type);
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $domain = $type === 'transactions' ? 'transaction' : 'contribution';
 
         if (
@@ -906,7 +906,7 @@ class ContributionsController extends CrudController
      */
     public function store(Request $request, Response $response, string $action, string $type, Contribution $contrib, ?int $id = null): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $url_args = [
             'action'    => $action,
             'type'      => $type
@@ -1067,7 +1067,7 @@ class ContributionsController extends CrudController
     )]
     public function validateMassChange(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $changes = [];
 
         if (!isset($post['confirm'])) {
@@ -1144,7 +1144,7 @@ class ContributionsController extends CrudController
     )]
     public function doMassChange(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $redirect_url = $post['redirect_uri'] ?? $this->routeparser->urlFor('contributions', ['type' => 'contributions']);
         $error_detected = [];
         $mass = 0;

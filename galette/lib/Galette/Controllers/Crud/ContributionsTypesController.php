@@ -183,7 +183,7 @@ class ContributionsTypesController extends CrudController
         ?int $id = null,
         string $action = 'edit'
     ): Response {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         if (isset($post['cancel'])) {
             return $response

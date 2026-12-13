@@ -301,7 +301,7 @@ class PdfController extends AbstractController
             );
         }
 
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         if ($this->session->{$this->getFilterName(Crud\MembersController::getDefaultFilterName())} !== null) {
             $filters = $this->session->{$this->getFilterName(Crud\MembersController::getDefaultFilterName())};
@@ -358,7 +358,7 @@ class PdfController extends AbstractController
             );
         }
 
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         if ($this->session->{$this->getFilterName(Crud\MembersController::getDefaultFilterName())} !== null) {
             $filters = $this->session->{$this->getFilterName(Crud\MembersController::getDefaultFilterName())};
@@ -557,7 +557,7 @@ class PdfController extends AbstractController
     )]
     public function storeModels(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $error_detected = [];
         $success_detected = [];
 
@@ -630,7 +630,7 @@ class PdfController extends AbstractController
         Links $links,
         Members $m
     ): Response {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $email = $post['email'];
 
         $valid = $links->isHashValid($hash, $email);

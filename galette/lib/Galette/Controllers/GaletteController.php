@@ -274,7 +274,7 @@ class GaletteController extends AbstractController
     )]
     public function storePreferences(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $error_detected = [];
         $success_detected = [];
 
@@ -378,7 +378,7 @@ class GaletteController extends AbstractController
     )]
     public function storeAdminCredentials(Request $request, Response $response, AuthThrottle $throttle): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $error_detected = [];
         $success_detected = [];
 
@@ -433,7 +433,7 @@ class GaletteController extends AbstractController
     private function mailerPreferences(Request $request): Preferences
     {
         $prefs = clone $this->preferences;
-        $posted = (array)$request->getParsedBody();
+        $posted = $this->getPostedData($request);
 
         foreach (PreferencesSchema::getMailer() as $name) {
             if (PreferencesSchema::getType($name) === PreferencesSchema::TYPE_BOOL) {
@@ -471,7 +471,7 @@ class GaletteController extends AbstractController
                 _T("You asked Galette to send a test email, but email has been disabled in the preferences.")
             );
         } else {
-            $post = (array)$request->getParsedBody();
+            $post = $this->getPostedData($request);
             $dest = ($post['adress'] ?? $prefs->pref_email_newadh);
             if (GaletteMail::isValidEmail($dest)) {
                 $mail = $this->factory->make(GaletteMail::class, ['preferences' => $prefs]);
@@ -675,7 +675,7 @@ class GaletteController extends AbstractController
     )]
     public function storeCoreFieldsConfig(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $fc = $this->fields_config;
 
         $current_cat = 0;
@@ -761,7 +761,7 @@ class GaletteController extends AbstractController
     )]
     public function storeListFields(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         $lc = $this->lists_config;
         $fields = [];
@@ -835,7 +835,7 @@ class GaletteController extends AbstractController
         $warning_detected = [];
         $success_detected = [];
 
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $selected = null;
         if (isset($post['reminders'])) {
             $selected = $post['reminders'];

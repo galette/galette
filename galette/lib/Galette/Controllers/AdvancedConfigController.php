@@ -88,7 +88,7 @@ class AdvancedConfigController extends AbstractController
     )]
     public function confirmAdvancedConfig(Request $request, Response $response, AuthThrottle $throttle): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         //back to the tab the page was left on
         $redirect_url = $this->getPageUrl($this->getTab($post['tab'] ?? null));
 
@@ -178,7 +178,7 @@ class AdvancedConfigController extends AbstractController
             );
         }
 
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $name = (string)($post['name'] ?? '');
 
         $stored = $this->preferences->setValue(
@@ -217,7 +217,7 @@ class AdvancedConfigController extends AbstractController
             );
         }
 
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $name = (string)($post['name'] ?? '');
 
         $reset = $this->preferences->resetValue($name, $this->login);
@@ -254,7 +254,7 @@ class AdvancedConfigController extends AbstractController
             );
         }
 
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $flag = strtolower((string)($post['flag'] ?? ''));
         $turn_on = ($post['value'] ?? '0') === '1';
         $flags = $this->getFeatureFlags();
@@ -334,7 +334,7 @@ class AdvancedConfigController extends AbstractController
             );
         }
 
-        $key = (string)($request->getParsedBody()['cache'] ?? '');
+        $key = (string)($this->getPostedData($request)['cache'] ?? '');
 
         if ($key === 'opcache') {
             $reset = $opcache->reset();

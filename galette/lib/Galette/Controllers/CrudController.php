@@ -94,7 +94,7 @@ abstract class CrudController extends AbstractController
     protected function getconfirmDeleteParams(Request $request): array
     {
         $args = $this->getArgs($request);
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $data = [
             'id'            => $this->getIdsToRemove($args, $post),
             'redirect_uri'  => $this->redirectUri($args)
@@ -199,7 +199,7 @@ abstract class CrudController extends AbstractController
      */
     public function delete(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $args = $this->getArgs($request);
         $ajax = isset($post['ajax']) && $post['ajax'] === 'true';
         $success = false;

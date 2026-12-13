@@ -332,7 +332,7 @@ class AjaxController extends AbstractController
     )]
     public function contributionDates(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         $args = ['type' => (int)$post['fee_id']];
         //dates depend on member due date, that must not be disclosed
@@ -364,7 +364,7 @@ class AjaxController extends AbstractController
     )]
     public function contributionMembers(Request $request, Response $response, ?int $page = null, ?string $search = null): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $filters = new MembersList($this->preferences);
         if (isset($post['page'])) {
             $filters->current_page = (int)$post['page'];
@@ -420,7 +420,7 @@ class AjaxController extends AbstractController
     public function passwordStrength(Request $request, Response $response): Response
     {
         //post params may be passed from security tab test password
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         if (isset($post['pref_password_length'])) {
             $this->preferences->pref_password_length = $post['pref_password_length'];
