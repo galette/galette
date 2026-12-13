@@ -250,7 +250,7 @@ class TwoFactorSecret implements TwoFactorStore
             $insert->values(
                 [
                     self::PK => $this->id_adh,
-                    'code'   => password_hash($code, PASSWORD_BCRYPT)
+                    'code'   => \Galette\Util\Password::hash($code)
                 ]
             );
             $this->zdb->execute($insert);

@@ -60,7 +60,7 @@ class Preferences extends GaletteTestCase
         $result = $this->preferences->installInit(
             'en_US',
             'da_admin',
-            password_hash('da_secret', PASSWORD_BCRYPT)
+            \Galette\Util\Password::hash('da_secret')
         );
         $this->assertTrue($result);
 
@@ -431,7 +431,7 @@ class Preferences extends GaletteTestCase
         $this->assertTrue($this->preferences->installInit(
             'en_US',
             'da_admin',
-            password_hash('da_secret', PASSWORD_BCRYPT)
+            \Galette\Util\Password::hash('da_secret')
         ));
 
         $prefs = new \Galette\Core\Preferences($this->zdb);

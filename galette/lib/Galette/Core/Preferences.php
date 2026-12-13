@@ -357,7 +357,7 @@ class Preferences
         foreach (self::defaults() as $k => $v) {
             if (!isset($this->prefs[$k])) {
                 if ($k == 'pref_admin_pass' && $v == 'admin') {
-                    $v = password_hash($v, PASSWORD_BCRYPT);
+                    $v = \Galette\Util\Password::hash($v);
                 }
                 $this->prefs[$k] = $v;
                 Analog::log(
@@ -786,7 +786,7 @@ class Preferences
             'pref_admin_login' => $admin_login,
             'pref_admin_pass' => $password === ''
                 ? $this->prefs['pref_admin_pass']
-                : password_hash($password, PASSWORD_BCRYPT),
+                : \Galette\Util\Password::hash($password),
         ];
 
         if (!$this->storage->updateMany(values: $values)) {
@@ -1152,7 +1152,7 @@ class Preferences
 
         //some values need to be changed (e.g., passwords)
         if ($name == 'pref_admin_pass') {
-            $value = password_hash((string)$value, PASSWORD_BCRYPT);
+            $value = \Galette\Util\Password::hash((string)$value);
         }
 
         //okay, let's update value
