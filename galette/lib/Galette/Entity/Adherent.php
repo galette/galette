@@ -1784,9 +1784,11 @@ class Adherent implements AccessManagementInterface
      *
      * Only members current login can display are described, the others are just counted.
      *
+     * @param bool $any_scope Describe every member, whoever is logged in: for notifications, never for display
+     *
      * @return array{members: list<array{id: int, name: string, birthdate: string, same_birthdate: bool}>, hidden: int}
      */
-    public function findHomonyms(): array
+    public function findHomonyms(bool $any_scope = false): array
     {
         $found = ['members' => [], 'hidden' => 0];
         $keys = array_values(array_unique(array_filter([
@@ -1809,7 +1811,7 @@ class Adherent implements AccessManagementInterface
         $scope = new MembersScope(
             $this->zdb,
             $this->current_login,
-            $this->getGroupScope('member:read', $this->current_login)
+            $any_scope ? null : $this->getGroupScope('member:read', $this->current_login)
         );
         $birthdate = $this->birthdate ?? null;
         foreach ($this->zdb->execute($select) as $row) {

@@ -2340,6 +2340,44 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Self registration of a member named as another one is stored, telling nothing to the visitor
+     */
+    public function testSelfSubscriptionHomonym(): void
+    {
+        $member_one = $this->getMemberOne();
+        $this->preferences->pref_bool_selfsubscribe = true;
+
+        $gaptcha = new \Galette\Core\Gaptcha(new \Galette\Core\I18n());
+        (new \ReflectionProperty($gaptcha, 'gaptcha'))->setValue($gaptcha, 8);
+        $this->session->gaptcha = $gaptcha;
+
+        $values = [
+            'nom_adh' => 'durand',
+            'prenom_adh' => 'RENE',
+            'login_adh' => 'self.homonym' . $this->seed,
+            'email_adh' => 'self.homonym' . $this->seed . '@example.com',
+            'adresse_adh' => 'A street',
+            'cp_adh' => '12345',
+            'ville_adh' => 'A town',
+            'fingerprint' => 'FAKER' . $this->seed,
+            'gaptcha' => 8
+        ];
+        $request = $this->createRequest('storeselfmembers', [], 'POST')->withParsedBody($values);
+        $test_response = $this->app->handle($request);
+        $this->preferences->pref_bool_selfsubscribe = false;
+
+        $this->assertSame(['Location' => [$this->routeparser->urlFor('login')]], $test_response->getHeaders());
+        $this->expectNoLogEntry();
+        $this->expectFlashData(['success_detected' => ['Your account has been created!']]);
+
+        $select = $this->zdb->select(\Galette\Core\History::TABLE);
+        $select->where(['action_log' => 'Members with the same name: #' . $member_one->id]);
+        $this->assertCount(1, $this->zdb->execute($select));
+
+        $this->cleanMembers();
+    }
+
+    /**
      * Subscribing is limited: the form is public, and each subscription
      * creates rows and sends mail
      */
