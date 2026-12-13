@@ -85,7 +85,13 @@ final readonly class CachedGettextLoader implements FileLoaderInterface
             return $messages;
         }
 
-        return (new PhpArray())->load($locale, $cache);
+        try {
+            return (new PhpArray())->load($locale, $cache);
+        } catch (Throwable $e) {
+            //removed in between when cache is cleared, or cannot be read
+            Logs::exception($e, 'Unable to read cached translations of ' . $filename, Analog::WARNING);
+            return (new Gettext())->load($locale, $filename);
+        }
     }
 
     /**
@@ -116,8 +122,9 @@ final readonly class CachedGettextLoader implements FileLoaderInterface
     private function write(string $cache, string $filename, TextDomain $messages): void
     {
         $data = $messages->getArrayCopy();
-        //the Gettext loader keeps the plural rule, not the header it was built from
-        if (preg_match('/^Plural-Forms:([^\n]+)$/mi', file_get_contents($filename), $matches) === 1) {
+        //the Gettext loader keeps the plural rule, not the header it was built from;
+        //a header line follows a new line, or the NUL ending the previous string
+        if (preg_match('/(?:^|\x00)Plural-Forms:([^\n\x00]+)/mi', file_get_contents($filename), $matches) === 1) {
             $data[''] = ['plural_forms' => trim($matches[1])];
         }
 
