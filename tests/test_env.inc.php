@@ -120,7 +120,6 @@ $test_directories = [
     'GALETTE_FILES_PATH'         => 'files/',
     'GALETTE_TEMPIMAGES_PATH'    => 'tempimages/',
     'GALETTE_PLUGINS_DATA_PATH'  => 'plugins/',
-    'GALETTE_TPL_CACHE_DIR'      => 'templates_c/',
     'GALETTE_SESSIONS_PATH'     => 'sessions/'
 ];
 
