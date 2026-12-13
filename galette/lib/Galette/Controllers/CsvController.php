@@ -15,6 +15,7 @@ use Galette\Controllers\Attributes\Route;
 use Galette\Filters\ContributionsList;
 use Galette\Filters\ScheduledPaymentsList;
 use Galette\IO\ContributionsCsv;
+use Galette\IO\ContributionsCsvIn;
 use Galette\IO\ScheduledPaymentsCsv;
 use Laminas\Db\ResultSet\ResultSet;
 use Safe\Exceptions\FilesystemException;
@@ -49,6 +50,8 @@ class CsvController extends AbstractController
 {
     /** Occurrences offered in the import model for a field with no repeat limit */
     public const int UNLIMITED_IMPORT_OCCURRENCES = 10;
+    /** Errors of a contributions import that are displayed, the others are counted */
+    public const int MAX_IMPORT_ERRORS = 20;
 
     #[Inject]
     protected CsvIn $csvin;
@@ -245,6 +248,8 @@ class CsvController extends AbstractController
                 'existing'          => $existing,
                 'dryrun'            => true,
                 'import_file'       => $this->session->import_file,
+                'can_import_members'        => $this->accessControl->can('member:import'),
+                'can_import_contributions'  => $this->accessControl->can('contribution:import'),
                 'documentation'     => 'usermanual/adherents.html#csv-imports'
             ]
         );
@@ -344,6 +349,89 @@ class CsvController extends AbstractController
     }
 
     /**
+     * Proceed contributions imports
+     */
+    #[Route(
+        name: 'doImportContributions',
+        pattern: '/import/contributions',
+        methods: ['POST']
+    )]
+    public function doImportContributions(Request $request, Response $response, ContributionsCsvIn $csv): Response
+    {
+        $post = $request->getParsedBody();
+        $dryrun = isset($post['dryrun']);
+        $file = is_string($post['import_file'] ?? null) ? $post['import_file'] : '';
+
+        //store selected file to display again in UI
+        $this->session->import_file = $file;
+
+        $res = $csv->import(filename: $file, dryrun: $dryrun);
+        if ($res !== true) {
+            $this->flash->addMessage(
+                'error_detected',
+                $csv->getErrorMessage((int)$res)
+            );
+            $errors = $csv->getErrors();
+            foreach (array_slice($errors, 0, self::MAX_IMPORT_ERRORS) as $error) {
+                $this->flash->addMessage(
+                    'error_detected',
+                    $error
+                );
+            }
+            if (count($errors) > self::MAX_IMPORT_ERRORS) {
+                $this->flash->addMessage(
+                    'error_detected',
+                    sprintf(
+                        //TRANS: parameter is a number of errors
+                        _Tn(
+                            '... and %1$s more error.',
+                            '... and %1$s more errors.',
+                            count($errors) - self::MAX_IMPORT_ERRORS
+                        ),
+                        (string)(count($errors) - self::MAX_IMPORT_ERRORS)
+                    )
+                );
+            }
+        } else {
+            $stats = $csv->getStats();
+            if ($dryrun) {
+                $this->flash->addMessage(
+                    'success_detected',
+                    sprintf(
+                        //TRANS: %1$s is the file name, %2$s a number of contributions
+                        _Tn(
+                            'File \'%1$s\' can be imported: %2$s contribution would be created, nothing has been stored (dry run).',
+                            'File \'%1$s\' can be imported: %2$s contributions would be created, nothing has been stored (dry run).',
+                            $stats['created']
+                        ),
+                        $file,
+                        (string)$stats['created']
+                    )
+                );
+            } else {
+                $this->session->import_file = null;
+                $this->flash->addMessage(
+                    'success_detected',
+                    sprintf(
+                        //TRANS: %1$s is the file name, %2$s a number of contributions
+                        _Tn(
+                            'File \'%1$s\' has been successfully imported: %2$s contribution created.',
+                            'File \'%1$s\' has been successfully imported: %2$s contributions created.',
+                            $stats['created']
+                        ),
+                        $file,
+                        (string)$stats['created']
+                    )
+                );
+            }
+        }
+
+        return $response
+            ->withStatus(301)
+            ->withHeader('Location', $this->routeparser->urlFor('import'));
+    }
+
+    /**
      * Get CSV file (imports or exports)
      */
     #[Route(
@@ -386,7 +474,12 @@ class CsvController extends AbstractController
      */
     private function canHandleFiles(string $type): bool
     {
-        return $this->accessControl->can($type === 'import' ? 'member:import' : 'data:export');
+        if ($type === 'import') {
+            //imports files are shared by members and contributions imports
+            return $this->accessControl->can('member:import') || $this->accessControl->can('contribution:import');
+        }
+
+        return $this->accessControl->can('data:export');
     }
 
     /**
@@ -674,6 +767,34 @@ class CsvController extends AbstractController
 
         $fields ??= $defaults;
 
+        return $this->sendModel($response, $fields, _T("galette_import_model.csv"));
+    }
+
+    /**
+     * Get contributions CSV import model file
+     */
+    #[Route(
+        name: 'getContributionsImportModel',
+        pattern: '/import/contributions/model',
+        methods: ['GET']
+    )]
+    public function getContributionsImportModel(Response $response): Response
+    {
+        return $this->sendModel(
+            $response,
+            ContributionsCsvIn::COLUMNS,
+            'galette_contributions_import_model.csv'
+        );
+    }
+
+    /**
+     * Send an import model: a CSV file with its header line only
+     *
+     * @param array<string> $fields   Column names
+     * @param string        $filename File name for output
+     */
+    private function sendModel(Response $response, array $fields, string $filename): Response
+    {
         $ocsv = new CsvOut();
         $res = $ocsv->export(
             rs: new ResultSet(),
@@ -681,7 +802,6 @@ class CsvController extends AbstractController
             quote: Csv::DEFAULT_QUOTE,
             titles: $fields
         );
-        $filename = _T("galette_import_model.csv");
 
         $response = $response->withHeader('Content-Description', 'File Transfer')
             ->withHeader('Content-Type', 'text/csv')

@@ -51,8 +51,8 @@ $core_acls = [
     'removeMembers'                     => 'member:delete',
     'doRemoveMember'                    => 'member:delete',
     //imports and exports files share routes; type is checked in controller
-    'removeCsv'                         => 'data:export|member:import',
-    'doRemoveCsv'                       => 'data:export|member:import',
+    'removeCsv'                         => 'data:export|member:import|contribution:import',
+    'doRemoveCsv'                       => 'data:export|member:import|contribution:import',
     'removeScheduledPayment'            => 'contribution:schedule',
     'removeScheduledPayments'           => 'contribution:schedule',
     'doRemoveScheduledPayment'          => 'contribution:schedule',
@@ -99,6 +99,11 @@ $core_acls = [
     'mailingQueue'                      => 'mailing:send',
     'mailingProcessQueue'               => 'mailing:send',
     '/(.+)?history(.+)?/i'              => 'history:manage',
+    //imports page and files are shared by members and contributions imports
+    'import'                            => 'member:import|contribution:import',
+    'uploadImportFile'                  => 'member:import|contribution:import',
+    'doImportContributions'             => 'contribution:import',
+    'getContributionsImportModel'       => 'contribution:import',
     '/(.+)?import(.+)?/i'               => 'member:import',
     '/(.+)?export(.+)?/i'               => 'data:export',
     // /Main core rule
@@ -172,7 +177,7 @@ $core_acls = [
     '/(.+)?reminder(.+)?/i'             => 'contribution:remind',
     '/(.+)?paymentType(.+)?/i'          => 'config:references',
     '/(.+)?dynamicTranslation(.+)?/i'   => 'config:references',
-    'getCsv'                            => 'data:export|member:import',
+    'getCsv'                            => 'data:export|member:import|contribution:import',
     '/(store)?pdfModels/i'              => 'config:templates',
     'attendance_sheet_details'          => 'member:print',
     'attendance_sheet'                  => 'member:print',

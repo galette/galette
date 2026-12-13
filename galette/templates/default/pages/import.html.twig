@@ -20,7 +20,7 @@
                         {{ _T('Existing files') }}
                     </div>
                     <div class="active content field">
-                        <form class="ui form" action="{{ url_for('doImport') }}" method="post">
+                        <form class="ui form" action="{{ url_for(can_import_members ? 'doImport' : 'doImportContributions') }}" method="post">
 {% if existing|length > 0 %}
                             <p>{{ _T('The following files seems ready to import on the disk:') }}</p>
                             <table class="listing ui celled striped table">
@@ -71,10 +71,20 @@
                                     <label for="dryrun">{{ _T('Dry run') }}</label>
                                     <input type="checkbox" name="dryrun" id="dryrun" value="1"{% if dryrun is defined and dryrun == true %} checked="checked"{% endif %}/>
                                 </div>
-                                <button type="submit" name="import" id="import" class="ui labeled icon button">
-                                    <i class="ui file import blue icon" aria-hidden="true"></i>
-                                    {{ _T('Import') }}
-                                </button>
+                                <div class="ui wrapping spaced buttons">
+    {% if can_import_members %}
+                                    <button type="submit" name="import" id="import" class="ui labeled icon button import-action">
+                                        <i class="ui file import blue icon" aria-hidden="true"></i>
+                                        {{ _T('Import members') }}
+                                    </button>
+    {% endif %}
+    {% if can_import_contributions %}
+                                    <button type="submit" name="import_contributions" id="import_contributions" formaction="{{ url_for('doImportContributions') }}" class="ui labeled icon button import-action">
+                                        <i class="ui file import blue icon" aria-hidden="true"></i>
+                                        {{ _T('Import contributions') }}
+                                    </button>
+    {% endif %}
+                                </div>
                             </div>
 {% else %}
                             <p>{{ _T('No import file actually exists.') }}<br/>{{ _T('Use upload form below to send a new file on server, or copy it directly in the imports directory.') }}</p>
@@ -114,6 +124,7 @@
                             <i class="upload icon" aria-hidden="true"></i>
                             {{ _T('Upload file') }}
                         </button>
+{% if can_import_members %}
                         <a
                             href="{{ url_for('importModel') }}"
                             class="ui labeled icon button"
@@ -121,6 +132,16 @@
                             <i class="cogs icon" aria-hidden="true"></i>
                             {{ _T('Configure import model') }}
                         </a>
+{% endif %}
+{% if can_import_contributions %}
+                        <a
+                            href="{{ url_for('getContributionsImportModel') }}"
+                            class="ui labeled icon button"
+                        >
+                            <i class="download icon" aria-hidden="true"></i>
+                            {{ _T('Contributions model') }}
+                        </a>
+{% endif %}
                     </div>
                 </div>
             </form>
@@ -130,7 +151,7 @@
         <script nonce="{{ csp_nonce() }}" type="text/javascript">
             $(function() {
                 //bind import click to check if one is selected
-                $('#import').on('click', function(){
+                $('.import-action').on('click', function(){
                     if ( $('input[name=import_file]:checked').length > 0 ) {
                         return true;
                     } else {

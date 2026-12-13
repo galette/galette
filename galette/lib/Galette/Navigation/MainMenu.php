@@ -292,10 +292,10 @@ class MainMenu
                 route: new RouteTarget('export'),
                 title: _T("Export some data in various formats")
             )],
-            ['member:import', new MenuEntry(
+            ['member:import|contribution:import', new MenuEntry(
                 label: _T("Imports"),
                 route: new RouteTarget('import', aliases: ['importModel']),
-                title: _T("Import members from CSV files")
+                title: _T("Import members or contributions from CSV files")
             )],
             ['security:manage', new MenuEntry(
                 label: _T("Authentication attempts"),
@@ -470,16 +470,20 @@ class MainMenu
     /**
      * Get menu entries granted to login
      *
-     * @param list<array{0: string, 1: MenuEntry}> $items Permission and menu entry pairs
+     * @param list<array{0: string, 1: MenuEntry}> $items Permission and menu entry pairs;
+     *                                                    any of several permissions separated with a pipe
      *
      * @return list<MenuEntry>
      */
     private function granted(array $items): array
     {
         $granted = [];
-        foreach ($items as [$permission, $item]) {
-            if ($this->access->can($permission, login: $this->login)) {
-                $granted[] = $item;
+        foreach ($items as [$permissions, $item]) {
+            foreach (explode('|', $permissions) as $permission) {
+                if ($this->access->can($permission, login: $this->login)) {
+                    $granted[] = $item;
+                    break;
+                }
             }
         }
         return $granted;

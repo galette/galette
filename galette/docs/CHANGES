@@ -11,6 +11,7 @@ New features
 - Members maps are part of Galette, replacing the maps plugin: members set their position, shown next to their card and on a public map; positions precision, background map and maps center are chosen from the maps settings, with a preview
 - Caches can be inspected and cleared from a new tab of the advanced configuration, which also resets OPcache, or with the galette:cache:clear command
 - Webhooks (experimental): external services are notified with signed requests when members, contributions, transactions or groups change, sent at the end of the request or by a cron task; managed from the configuration menu, with a deliveries log
+- Contributions can be imported from a CSV file: columns are named by its first line, members are found from their identifier, member number, email or name, and a file with a row in error or an already existing contribution is refused as a whole; granted with a permission of its own
 
 Improvements
 

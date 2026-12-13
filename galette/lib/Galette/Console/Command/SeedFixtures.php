@@ -1993,6 +1993,7 @@ class SeedFixtures extends AbstractCommand
                     'contribution:create',
                     'contribution:edit',
                     'contribution:export',
+                    'contribution:import',
                     'contribution:read',
                     'contribution:remind',
                     'member:read',

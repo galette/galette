@@ -1134,4 +1134,154 @@ class CsvController extends GaletteRoutingTestCase
             $this->login->logOut();
         }
     }
+
+    /**
+     * Test members and contributions imports are granted apart
+     */
+    public function testImportsPermissions(): void
+    {
+        $this->getMemberOne();
+        $mdata = $this->dataAdherentOne();
+        $page = $this->createRequest('import');
+        $model = $this->createRequest('getContributionsImportModel');
+        //import buttons are displayed along with files
+        $path = GALETTE_IMPORTS_PATH . 'imports_permissions.csv';
+        file_put_contents($path, '"id_adh"');
+        $import = fn(string $route) => $this->app->handle(
+            $this->createRequest($route, [], 'POST')->withParsedBody(['import_file' => 'missing.csv'])
+        );
+
+        try {
+            //contributions only
+            $this->grantToRole(\Galette\Access\Roles::MEMBER, 'contribution:import');
+            $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+            $this->assertFalse($this->login->isStaff());
+
+            $test_response = $this->app->handle($page);
+            $this->expectOK($test_response);
+            $body = (string)$test_response->getBody();
+            $this->assertStringContainsString('id="import_contributions"', $body);
+            $this->assertStringContainsString('Contributions model', $body);
+            $this->assertStringNotContainsString('id="import"', $body);
+            $this->assertStringNotContainsString('Configure import model', $body);
+
+            $test_response = $this->app->handle($model);
+            $this->assertSame(200, $test_response->getStatusCode());
+            $this->assertSame(
+                ['attachment;filename="galette_contributions_import_model.csv"'],
+                $test_response->getHeaders()['Content-Disposition']
+            );
+            $this->assertSame(
+                CsvOut::UTF8_BOM . '"' . implode('";"', \Galette\IO\ContributionsCsvIn::COLUMNS) . "\"\r\n",
+                (string)$test_response->getBody()
+            );
+
+            $this->expectAuthMiddlewareRefused($import('doImport'));
+            $this->expectAuthMiddlewareRefused($this->app->handle($this->createRequest('importModel')));
+            $this->expectAuthMiddlewareRefused($this->app->handle($this->createRequest('getImportModel')));
+            $this->login->logOut();
+
+            //members only
+            $this->revokeFromRole(\Galette\Access\Roles::MEMBER, 'contribution:import');
+            $this->grantToRole(\Galette\Access\Roles::MEMBER, 'member:import');
+            $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+
+            $test_response = $this->app->handle($page);
+            $this->expectOK($test_response);
+            $body = (string)$test_response->getBody();
+            $this->assertStringContainsString('id="import"', $body);
+            $this->assertStringContainsString('Configure import model', $body);
+            $this->assertStringNotContainsString('id="import_contributions"', $body);
+            $this->assertStringNotContainsString('Contributions model', $body);
+
+            $this->expectAuthMiddlewareRefused($import('doImportContributions'));
+            $this->expectAuthMiddlewareRefused($this->app->handle($model));
+            $this->login->logOut();
+
+            //none
+            $this->revokeFromRole(\Galette\Access\Roles::MEMBER, 'member:import');
+            $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+            $this->expectAuthMiddlewareRefused($this->app->handle($page));
+            $this->expectAuthMiddlewareRefused($import('doImportContributions'));
+            $this->expectAuthMiddlewareRefused($this->app->handle($model));
+        } finally {
+            $this->revokeFromRole(\Galette\Access\Roles::MEMBER, ['member:import', 'contribution:import']);
+            unlink($path);
+            $this->login->logOut();
+        }
+    }
+
+    /**
+     * Test contributions import
+     */
+    public function testContributionsImport(): void
+    {
+        $file = 'contributions_import.csv';
+        $path = GALETTE_IMPORTS_PATH . $file;
+        $header = '"id_adh";"id_type_cotis";"montant_cotis"' . "\r\n";
+        $member_id = $this->getMemberOne()->id;
+        $import = fn(array $post) => $this->app->handle(
+            $this->createRequest('doImportContributions', [], 'POST')->withParsedBody($post + ['import_file' => $file])
+        );
+        $count = function (): int {
+            $select = $this->zdb->select(\Galette\Entity\Contribution::TABLE);
+            return $this->zdb->execute($select)->count();
+        };
+
+        //login is required
+        $this->expectLogin($import([]));
+
+        $this->logSuperAdmin();
+        try {
+            file_put_contents($path, CsvOut::UTF8_BOM . $header . '"' . $member_id . '";"donation in money";"15"' . "\r\n");
+            $this->expectRedirect(
+                $import([]),
+                $this->routeparser->urlFor('import'),
+                ['success_detected' => ['File \'' . $file . '\' has been successfully imported: 1 contribution created.']]
+            );
+            $this->assertSame(1, $count());
+            $this->assertNull($this->session->import_file);
+
+            //dry run rolls back, the test transaction as well: member is gone from there
+            file_put_contents($path, $header . '"' . $member_id . '";"donation in money";"16"' . "\r\n");
+            $this->expectRedirect(
+                $import(['dryrun' => '1']),
+                $this->routeparser->urlFor('import'),
+                [
+                    'success_detected' => [
+                        'File \'' . $file . '\' can be imported: 1 contribution would be created, nothing has been stored (dry run).'
+                    ]
+                ]
+            );
+            $this->assertSame(0, $count());
+            $this->assertSame($file, $this->session->import_file);
+
+            //errors are listed, but not all of them
+            $errors = [];
+            $content = $header;
+            for ($line = 2; $line <= 26; $line++) {
+                $content .= '"0";"donation in money";"15"' . "\r\n";
+                $errors[] = 'Line ' . $line . ': no member found with id_adh "0"';
+            }
+            file_put_contents($path, $content);
+            $this->expectRedirect(
+                $import([]),
+                $this->routeparser->urlFor('import'),
+                [
+                    'error_detected' => [
+                        'An error occurred while importing contributions',
+                        ...array_slice($errors, 0, 20),
+                        '... and 5 more errors.'
+                    ]
+                ]
+            );
+            foreach ($errors as $error) {
+                $this->expectLogEntry(\Analog\Analog::ERROR, $error);
+            }
+            $this->assertSame(0, $count());
+        } finally {
+            unlink($path);
+            $this->login->logOut();
+        }
+    }
 }
