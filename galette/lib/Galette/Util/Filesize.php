@@ -62,7 +62,7 @@ class Filesize
     private static function getLocale(): string
     {
         $locale = setlocale(LC_MESSAGES, '0');
-        return in_array($locale, [false, 'C', 'POSIX'], true) ? 'en_US' : $locale;
+        return in_array($locale, [false, 'C', 'POSIX'], strict: true) ? 'en_US' : $locale;
     }
 
     /**
