@@ -96,7 +96,7 @@ class AuthController extends AbstractController
         AuthThrottle $throttle,
         TwoFactorAuth $tfa
     ): Response {
-        $post =  $request->getParsedBody();
+        $post =  $this->getPostedData($request);
         $nick = $post['login'] ?? '';
         $password = $post['password'] ?? '';
 
@@ -477,7 +477,7 @@ class AuthController extends AbstractController
         if ($from_admin) {
             $login_adh = $adh->login;
         } else {
-            $post = $request->getParsedBody();
+            $post = $this->getPostedData($request);
             $login_adh = htmlspecialchars((string)$post['login'], ENT_QUOTES);
 
             //anybody can ask, and what it does is send a mail to somebody
@@ -675,7 +675,7 @@ class AuthController extends AbstractController
         Password $password,
         \Galette\Util\Password $checkpass
     ): Response {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         if (!$id_adh = $password->isTokenValid((string)$post['hash'])) {
             return $this->redirect(
@@ -760,7 +760,7 @@ class AuthController extends AbstractController
     )]
     public function doAuthAttempts(Request $request, Response $response, AuthThrottle $throttle): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         if (isset($post['release_all'])) {
             $done = $throttle->releaseAll();

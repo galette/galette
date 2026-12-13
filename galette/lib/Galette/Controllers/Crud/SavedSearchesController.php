@@ -73,7 +73,7 @@ class SavedSearchesController extends CrudController
     )]
     public function doAdd(Request $request, Response $response): Response
     {
-        $post = $request->getMethod() === 'POST' ? $request->getParsedBody() : $request->getQueryParams();
+        $post = $request->getMethod() === 'POST' ? $this->getPostedData($request) : $request->getQueryParams();
 
         $name = null;
         if (isset($post['search_title'])) {
@@ -257,7 +257,7 @@ class SavedSearchesController extends CrudController
     )]
     public function doEdit(Request $request, Response $response, int $id): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         if (isset($post['cancel'])) {
             return $response

@@ -136,7 +136,7 @@ class CsvController extends AbstractController
     )]
     public function doExport(Request $request, Response $response, CsvOut $csv): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $written = [];
 
         if (isset($post['export_tables']) && $post['export_tables'] != '') {
@@ -284,7 +284,7 @@ class CsvController extends AbstractController
     public function doImports(Request $request, Response $response): Response
     {
         $csv = $this->csvin;
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $dryrun = isset($post['dryrun']);
 
         //store selected file to display again in UI
@@ -375,7 +375,7 @@ class CsvController extends AbstractController
     )]
     public function doImportContributions(Request $request, Response $response, ContributionsCsvIn $csv): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $dryrun = isset($post['dryrun']);
         $file = is_string($post['import_file'] ?? null) ? $post['import_file'] : '';
 
@@ -609,7 +609,7 @@ class CsvController extends AbstractController
             return $this->refuseFiles($response);
         }
 
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $ajax = isset($post['ajax']) && $post['ajax'] === 'true';
         $success = false;
 
@@ -852,7 +852,7 @@ class CsvController extends AbstractController
     ): Response {
         $model->load($this->zdb);
 
-        $posted = $request->getParsedBody()['fields'] ?? [];
+        $posted = $this->getPostedData($request)['fields'] ?? [];
         if (!is_array($posted)) {
             $posted = [];
         }

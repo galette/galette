@@ -240,7 +240,7 @@ class MailingsController extends CrudController
             );
         }
 
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $error_detected = [];
         $success_detected = [];
 
@@ -599,7 +599,7 @@ class MailingsController extends CrudController
     )]
     public function filter(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         if ($this->session->{$this->getFilterName('mailings')} !== null) {
             $filters = $this->session->{$this->getFilterName('mailings')};
@@ -739,7 +739,7 @@ class MailingsController extends CrudController
             );
         }
 
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         // check for ajax mode
         $ajax = false;
         if (
@@ -914,7 +914,7 @@ class MailingsController extends CrudController
             );
         }
 
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $mailing = $this->getKeptMailing();
         if ($mailing === null) {
             return $this->withJson(
@@ -975,7 +975,7 @@ class MailingsController extends CrudController
             );
         }
 
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $m = $this->factory->make(Members::class);
         //members list is restricted to the ones the sender can reach
         $members = $m->getArrayList(
@@ -1091,7 +1091,7 @@ class MailingsController extends CrudController
             );
         }
 
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $mailing_id = isset($post['id']) && is_numeric($post['id'])
             ? (int)$post['id']
             : null;

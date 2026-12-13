@@ -64,7 +64,7 @@ class GroupsController extends CrudController
     )]
     public function doAdd(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         if (!isset($post['gname']) || $post['gname'] == '') {
             return $this->withJson(
@@ -194,7 +194,7 @@ class GroupsController extends CrudController
     )]
     public function reorderList(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $list = '<ul>';
         if (isset($post['reordered']) && !empty($post['reordered'])) {
             foreach ($post['reordered'] as $value) {
@@ -250,7 +250,7 @@ class GroupsController extends CrudController
     )]
     public function ajaxMembers(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $m = $this->factory->make(Members::class);
         $persons = $m->getArrayList([(int)($post['id_adh'] ?? 0)]);
         if (!is_array($persons) || count($persons) === 0) {
@@ -362,7 +362,7 @@ class GroupsController extends CrudController
     )]
     public function doEdit(Request $request, Response $response, int $id): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $group = $this->factory->make(Group::class, ['args' => $id]);
         if (!$group->canEdit($this->login)) {
             throw new \RuntimeException('Trying to edit group without appropriate permissions');
@@ -439,7 +439,7 @@ class GroupsController extends CrudController
     )]
     public function reorder(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         if (!isset($post['to']) || !isset($post['id_group']) || $post['id_group'] == '') {
             Analog::log(
                 'Trying to reorder without required parameters!',

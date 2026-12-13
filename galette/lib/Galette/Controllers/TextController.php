@@ -75,7 +75,7 @@ class TextController extends AbstractController
     )]
     public function change(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         return $response
             ->withStatus(301)
             ->withHeader(
@@ -100,7 +100,7 @@ class TextController extends AbstractController
     )]
     public function edit(Request $request, Response $response, Texts $texts): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $error_detected = [];
         $success_detected = [];
 

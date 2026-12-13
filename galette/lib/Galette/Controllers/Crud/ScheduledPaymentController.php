@@ -268,7 +268,7 @@ class ScheduledPaymentController extends CrudController
         }
         $filter_name = $this->getFilterName(static::getDefaultFilterName(), $filter_args);
 
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $error_detected = [];
 
         if ($this->session->$filter_name !== null) {
@@ -339,7 +339,7 @@ class ScheduledPaymentController extends CrudController
     public function handleBatch(Request $request, Response $response): Response
     {
         $filter_name = $this->getFilterName(static::getDefaultFilterName());
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         if (isset($post['entries_sel'])) {
             $filters = $this->session->$filter_name ?? new ScheduledPaymentsList($this->preferences);
@@ -430,7 +430,7 @@ class ScheduledPaymentController extends CrudController
      */
     public function store(Request $request, Response $response, ?int $id = null): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         if (isset($post['cancel'])) {
             return $response

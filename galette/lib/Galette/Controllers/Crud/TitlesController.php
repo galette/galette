@@ -153,7 +153,7 @@ class TitlesController extends CrudController
      */
     public function store(Request $request, Response $response, ?int $id = null): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         if (isset($post['cancel'])) {
             return $this->redirect(

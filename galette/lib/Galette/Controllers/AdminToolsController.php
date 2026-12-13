@@ -65,7 +65,7 @@ class AdminToolsController extends AbstractController
         PdfModels $models,
         Members $members,
     ): Response {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         $error_detected = [];
         $success_detected = [];

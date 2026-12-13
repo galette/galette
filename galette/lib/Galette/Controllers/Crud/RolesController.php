@@ -83,7 +83,7 @@ class RolesController extends CrudController
     )]
     public function doAdd(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         $role = $this->factory->make(Role::class);
         $role->setName((string)($post['name'] ?? ''));
@@ -239,7 +239,7 @@ class RolesController extends CrudController
     public function doEdit(Request $request, Response $response, int $id): Response
     {
         $role = $this->loadRole($request, $id);
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $edit_uri = $this->routeparser->urlFor('editRole', ['id' => (string)$id]);
 
         if (isset($post['cancel'])) {
@@ -310,7 +310,7 @@ class RolesController extends CrudController
     public function give(Request $request, Response $response, int $id): Response
     {
         $role = $this->loadRole($request, $id);
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         [$successes, $errors] = $this->giveTo(
             $role,
             (int)($post['id_adh'] ?? 0),

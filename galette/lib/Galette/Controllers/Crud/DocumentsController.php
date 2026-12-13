@@ -240,7 +240,7 @@ class DocumentsController extends CrudController
     {
         $filter_name = $this->getFilterName(static::getDefaultFilterName());
 
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $error_detected = [];
 
         if ($this->session->$filter_name !== null) {
@@ -424,7 +424,7 @@ class DocumentsController extends CrudController
      */
     private function store(Request $request, Response $response, Document $document): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         $error_detected = [];
         $warning_detected = [];

@@ -394,7 +394,7 @@ class WebhooksController extends CrudController
      */
     private function store(Request $request, Response $response, Webhook $webhook): Response
     {
-        $post = (array)$request->getParsedBody();
+        $post = $this->getPostedData($request);
         $is_new = $webhook->isNew();
 
         if (isset($post['cancel'])) {

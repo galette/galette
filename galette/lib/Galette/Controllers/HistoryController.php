@@ -96,7 +96,7 @@ class HistoryController extends AbstractController
     )]
     public function historyFilter(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
 
         if ($this->session->{$this->getFilterName(static::getDefaultFilterName())} !== null) {
             $filters = $this->session->{$this->getFilterName(static::getDefaultFilterName())};
@@ -146,7 +146,7 @@ class HistoryController extends AbstractController
     )]
     public function flushHistory(Request $request, Response $response): Response
     {
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         $ajax = isset($post['ajax']) && $post['ajax'] === 'true';
         $success = false;
 
