@@ -40,9 +40,9 @@
                 </div>
                 <div class="field inline">
                     <div class="ui toggle checkbox">
-                        {% set reset_fields_tip %}{{ _T('Reset all emails contents to their default values') }}<br/>{{ _T('This includes fields positions, order, visibility, access levels and mandatory marks.') }}{% endset %}
+                        {% set reset_fields_tip %}{{ _T('Reset all fields configuration to its default values') }}<br/>{{ _T('This includes fields positions, order, visibility, access levels and mandatory marks.') }}{% endset %}
                         <input type="checkbox" name="initfields" id="initfields" aria-describedby="initfields-tip"/>
-                        <label for="initfields" title="{{ _T('Reset all emails contents to their default values') }}">
+                        <label for="initfields" title="{{ _T('Reset all fields configuration to its default values') }}">
                             {{ _T('Reset fields configuration') }}
                             {% include "components/forms/tip.html.twig" with {
                                 tip: reset_fields_tip,
