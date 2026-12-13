@@ -56,6 +56,7 @@ final class CacheManager
         'releases'      => ['releases.cache'],
         'news'          => [],
         'telemetry'     => ['telemetry.cache'],
+        'gitversion'    => [Galette::GIT_CACHE_FILE],
         'darkcss'       => ['dark.css'],
         'printlogo'     => [],
         'pdf_contribs'  => ['pdf_contribs'],
@@ -75,6 +76,7 @@ final class CacheManager
         'news'          => '/^[0-9a-f]{32}\.cache$/',
         //written aside, then renamed
         'darkcss'       => '/^dark\.css\.[0-9a-f]+\.tmp$/',
+        'gitversion'    => '/^gitversion\.cache\.[0-9a-f]+\.tmp$/',
         'printlogo'     => '/^galette_printlogo_converted\./',
     ];
 

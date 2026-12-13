@@ -17,8 +17,17 @@ use Psr\Container\ContainerInterface;
 use RuntimeException;
 use Galette\Core\Routing\RouteLoader;
 use Slim\App;
+use Throwable;
 
 use function Safe\exec;
+use function Safe\file_get_contents;
+use function Safe\file_put_contents;
+use function Safe\filemtime;
+use function Safe\filesize;
+use function Safe\json_decode;
+use function Safe\json_encode;
+use function Safe\preg_match;
+use function Safe\rename;
 
 /**
  * Galette application instance
@@ -31,6 +40,9 @@ class Galette
     public const string MODE_DEV = 'DEV';
     public const string MODE_MAINT = 'MAINT';
     public const string MODE_DEMO = 'DEMO';
+
+    /** File the commit of a git checkout is kept in, in cache directory */
+    public const string GIT_CACHE_FILE = 'gitversion.cache';
 
     public const string RSS_URL = 'https://galette.eu/dc/index.php/feed/atom';
 
@@ -50,41 +62,145 @@ class Galette
         }
 
         if (file_exists(GALETTE_ROOT . '../.git')) {
-            $git = 'git -C ' . escapeshellarg(GALETTE_ROOT . '..');
-
-            //a release tag checkout is the release itself
-            $output = [];
-            $result = 1;
-            exec($git . ' describe --tags --exact-match HEAD 2>/dev/null', $output, $result);
-            if ($result === 0 && trim($output[0] ?? '') === GALETTE_VERSION) {
-                return GALETTE_VERSION;
-            }
-
-            $output = [];
-            $result = 1;
-            exec($git . ' log -n1 --pretty="%h %ci" HEAD 2>/dev/null', $output, $result);
-            if ($result !== 0 || !isset($output[0]) || !str_contains($output[0], ' ')) {
-                //git cannot be run (missing binary, repository not marked as safe.directory for the web server user, ...)
-                Analog::log(
-                    'Unable to retrieve git version information (exit code ' . $result . ')',
-                    Analog::WARNING
-                );
+            $head = self::getGitHead();
+            if ($head === null) {
                 return $version;
             }
-
-            [$commitHash, $commitDate] = explode(' ', trim($output[0]), 2);
-            $commitDate = new DateTime($commitDate);
+            if ($head['release']) {
+                //a release tag checkout is the release itself
+                return GALETTE_VERSION;
+            }
 
             $galette_version = sprintf(
                 '%s-%s (%s)',
                 $version,
-                $commitHash,
-                $commitDate->format(($time ? 'Y-m-d H:i:s T' : 'Y-m-d'))
+                $head['hash'],
+                (new DateTime($head['date']))->format(($time ? 'Y-m-d H:i:s T' : 'Y-m-d'))
             );
         } elseif (static::isNightly()) {
             $galette_version = $version . '-' . GALETTE_NIGHTLY;
         }
         return $galette_version;
+    }
+
+    /**
+     * Get the commit a git checkout is at
+     *
+     * Asking git takes two processes, a few milliseconds every page would
+     * pay: the answer is kept in cache directory until the checkout moves.
+     *
+     * @return ?array{release: bool, hash: string, date: string} null when git cannot be run
+     */
+    private static function getGitHead(): ?array
+    {
+        $cache = rtrim(GALETTE_CACHE_DIR, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . self::GIT_CACHE_FILE;
+        $key = self::getGitStateKey();
+
+        if ($key !== null && is_file($cache)) {
+            try {
+                $cached = json_decode(file_get_contents($cache), associative: true);
+                if (
+                    is_array($cached)
+                    && ($cached['key'] ?? null) === $key
+                    && is_bool($cached['release'] ?? null)
+                    && is_string($cached['hash'] ?? null)
+                    && is_string($cached['date'] ?? null)
+                ) {
+                    return ['release' => $cached['release'], 'hash' => $cached['hash'], 'date' => $cached['date']];
+                }
+            } catch (Throwable) {
+                // no log: an unreadable cache is written again, once git answered
+            }
+        }
+
+        $head = self::readGitHead();
+        if ($head !== null && $key !== null) {
+            try {
+                //written aside then renamed: no request ever reads a partial file
+                $tmp = $cache . '.' . bin2hex(random_bytes(4)) . '.tmp';
+                file_put_contents($tmp, json_encode(['key' => $key] + $head));
+                rename($tmp, $cache);
+            } catch (Throwable $e) {
+                Logs::exception($e, 'Unable to cache git version', Analog::WARNING);
+            }
+        }
+        return $head;
+    }
+
+    /**
+     * Ask git the commit a checkout is at
+     *
+     * @return ?array{release: bool, hash: string, date: string} null when git cannot be run
+     */
+    private static function readGitHead(): ?array
+    {
+        $git = 'git -C ' . escapeshellarg(GALETTE_ROOT . '..');
+
+        $output = [];
+        $result = 1;
+        exec($git . ' describe --tags --exact-match HEAD 2>/dev/null', $output, $result);
+        $release = $result === 0 && trim($output[0] ?? '') === GALETTE_VERSION;
+
+        $output = [];
+        $result = 1;
+        exec($git . ' log -n1 --pretty="%h %ci" HEAD 2>/dev/null', $output, $result);
+        if ($result !== 0 || !isset($output[0]) || !str_contains($output[0], ' ')) {
+            //git cannot be run (missing binary, repository not marked as safe.directory for the web server user, ...)
+            Analog::log(
+                'Unable to retrieve git version information (exit code ' . $result . ')',
+                Analog::WARNING
+            );
+            return null;
+        }
+
+        [$hash, $date] = explode(' ', trim($output[0]), 2);
+        return ['release' => $release, 'hash' => $hash, 'date' => $date];
+    }
+
+    /**
+     * Get a key that changes whenever a git checkout moves, or tags do
+     *
+     * Built from files git itself updates: HEAD history for commits, checkouts
+     * and pulls; tags, since a commit may become a release without moving.
+     *
+     * @return ?string null when the checkout keeps no HEAD history: git is then asked every time
+     */
+    private static function getGitStateKey(): ?string
+    {
+        try {
+            $git_dir = GALETTE_ROOT . '../.git';
+            if (is_file($git_dir)) {
+                //a worktree: its .git is a file naming its git directory
+                if (preg_match('/^gitdir: (.+)$/m', file_get_contents($git_dir), $matches) !== 1) {
+                    return null;
+                }
+                $git_dir = trim($matches[1]);
+            }
+            if (!is_file($git_dir . '/logs/HEAD')) {
+                return null;
+            }
+
+            //a worktree shares its tags with the repository it comes from
+            $common_dir = $git_dir;
+            if (is_file($git_dir . '/commondir')) {
+                $common_dir = trim(file_get_contents($git_dir . '/commondir'));
+                if (!str_starts_with($common_dir, '/')) {
+                    $common_dir = $git_dir . '/' . $common_dir;
+                }
+            }
+
+            $state = GALETTE_VERSION;
+            foreach ([$git_dir . '/logs/HEAD', $common_dir . '/refs/tags', $common_dir . '/packed-refs'] as $path) {
+                $state .= '|' . $path;
+                if (file_exists($path)) {
+                    $state .= ':' . filemtime($path) . ':' . filesize($path);
+                }
+            }
+            return hash('xxh128', $state);
+        } catch (Throwable) {
+            // no log: a checkout that cannot be read is not cached, git is asked every time
+            return null;
+        }
     }
 
     /**
