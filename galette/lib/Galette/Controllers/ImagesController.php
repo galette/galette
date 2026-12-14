@@ -102,7 +102,7 @@ class ImagesController extends AbstractController
                 || $this->preferences->showPublicPage($this->login, 'pref_publicpages_visibility_staffgallery'))
             && $adh->appearsInMembersList()
         ) {
-            $picture = $adh->picture;
+            $picture = $adh->getPicture();
         }
 
         return $this->sendResponse($response, $picture);

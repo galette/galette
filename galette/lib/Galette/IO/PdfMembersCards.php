@@ -313,7 +313,7 @@ class PdfMembersCards extends Pdf
                 $nom_adh_ext .= $member->stitle . ' ';
             }
             $nom_adh_ext .= $member->sname;
-            $photo = $member->picture;
+            $photo = $member->getPicture();
             $photofile = $photo->getPath();
 
 

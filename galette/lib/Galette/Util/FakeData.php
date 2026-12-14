@@ -54,7 +54,7 @@ class FakeData
                 size: filesize($file),
                 error: UPLOAD_ERR_OK
             );
-            $res = $member->picture->storeFile($uploaded_file);
+            $res = $member->getPicture()->storeFile($uploaded_file);
             if ($res < 0) {
                 $this->addError(
                     _T("Photo has not been stored!")

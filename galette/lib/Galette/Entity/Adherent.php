@@ -753,7 +753,15 @@ class Adherent implements AccessManagementInterface
      */
     public function hasPicture(): bool
     {
-        return $this->picture->hasPicture();
+        return $this->getPicture()->hasPicture();
+    }
+
+    /**
+     * Get member picture, loaded on first use when the picture dependency is disabled
+     */
+    public function getPicture(): Picture
+    {
+        return $this->picture ??= new Picture($this->id);
     }
 
     /**
@@ -2239,15 +2247,16 @@ class Adherent implements AccessManagementInterface
     {
         $this->errors = [];
 
+        $picture = $this->getPicture();
         if (
-            !$this->picture->upload(
+            !$picture->upload(
                 request_files: $files,
                 key: 'photo',
                 preferences: $this->preferences,
                 cropping: $cropping
             )
         ) {
-            $this->errors = array_merge($this->errors, $this->picture->uploadErrors());
+            $this->errors = array_merge($this->errors, $picture->uploadErrors());
         }
         $this->dynamicsFiles($files);
 
