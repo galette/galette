@@ -282,68 +282,10 @@ class GaletteController extends AbstractController
         $post = $this->getPostedData($request);
         $error_detected = [];
         $success_detected = [];
-        //files are only handled once the values are valid
-        $unhandled_files = [];
 
         // Validation
         if (isset($post['valid']) && $post['valid'] == '1') {
-            if ($this->preferences->check($post, $this->login)) {
-                if (!$this->preferences->store()) {
-                    $error_detected[] = _T("An SQL error has occurred while saving preferences. Please try again, and contact the administrator if the problem persists.");
-                } else {
-                    $success_detected[] = _T("Preferences has been saved.");
-                }
-
-                if (!Galette::isDemo()) {
-                    $files = $request->getUploadedFiles();
-                    //handle logo
-                    if (isset($files['logo'])) {
-                        $file_res = $this->preferences->handleLogo($this->logo, $files['logo']);
-                        if (is_array($file_res)) {
-                            $error_detected = array_merge($error_detected, $file_res);
-                        }
-                    }
-                    if (isset($post['del_logo']) && !$this->logo->delete()) {
-                        $error_detected[] = _T("Delete failed");
-                    }
-
-                    //handle card logo
-                    if (isset($files['card_logo'])) {
-                        $file_res = $this->preferences->handleLogo($this->print_logo, $files['card_logo']);
-                        if (is_array($file_res)) {
-                            $error_detected = array_merge($error_detected, $file_res);
-                        }
-                    }
-                    if (isset($post['del_card_logo']) && !$this->print_logo->delete()) {
-                        $error_detected[] = _T("Delete failed");
-                    }
-
-                    if (!count($error_detected)) {
-                        $this->logo = new Logo();
-                        $this->print_logo = new PrintLogo($this->logo);
-                    }
-
-                    $res = $this->preferences->handleFiles($files);
-                    if ($res !== true) {
-                        $error_detected = array_merge($error_detected, $res);
-                    }
-                }
-            } else {
-                $error_detected = $this->preferences->getErrors();
-                if (!Galette::isDemo()) {
-                    $unhandled_files = $request->getUploadedFiles();
-                }
-            }
-
-            if (count($error_detected) > 0) {
-                //secrets are never displayed again, they have no business in session
-                $kept = array_filter(
-                    $post,
-                    fn($key) => !PreferencesSchema::isSensitive((string)$key),
-                    ARRAY_FILTER_USE_KEY
-                );
-                $this->keepFormValues('preferences', $kept, $unhandled_files);
-            }
+            [$error_detected, $success_detected] = $this->savePreferences($request, $post);
         }
         $tab = isset($post['tab']) && $post['tab'] != 'general' ? '?tab=' . $post['tab'] : '';
 
@@ -355,6 +297,96 @@ class GaletteController extends AbstractController
             successes: $success_detected,
             errors: $error_detected
         );
+    }
+
+    /**
+     * Check and store posted preferences, and their files
+     *
+     * @param Request              $request PSR Request
+     * @param array<string, mixed> $post    Posted data
+     *
+     * @return array{0: array<int|string, string>, 1: array<int, string>} Errors and successes
+     */
+    private function savePreferences(Request $request, array $post): array
+    {
+        $error_detected = [];
+        $success_detected = [];
+        //files are only handled once the values are valid
+        $unhandled_files = [];
+
+        if ($this->preferences->check($post, $this->login)) {
+            if (!$this->preferences->store()) {
+                $error_detected[] = _T("An SQL error has occurred while saving preferences. Please try again, and contact the administrator if the problem persists.");
+            } else {
+                $success_detected[] = _T("Preferences has been saved.");
+            }
+
+            if (!Galette::isDemo()) {
+                $error_detected = $this->handlePreferencesFiles($request->getUploadedFiles(), $post, $error_detected);
+            }
+        } else {
+            $error_detected = $this->preferences->getErrors();
+            if (!Galette::isDemo()) {
+                $unhandled_files = $request->getUploadedFiles();
+            }
+        }
+
+        if (count($error_detected) > 0) {
+            //secrets are never displayed again, they have no business in session
+            $kept = array_filter(
+                $post,
+                fn($key) => !PreferencesSchema::isSensitive((string)$key),
+                ARRAY_FILTER_USE_KEY
+            );
+            $this->keepFormValues('preferences', $kept, $unhandled_files);
+        }
+
+        return [$error_detected, $success_detected];
+    }
+
+    /**
+     * Handle preferences logos and files
+     *
+     * @param array<string, mixed>      $files          Uploaded files
+     * @param array<string, mixed>      $post           Posted data
+     * @param array<int|string, string> $error_detected Errors so far
+     *
+     * @return array<int|string, string> Errors
+     */
+    private function handlePreferencesFiles(array $files, array $post, array $error_detected): array
+    {
+        //handle logo
+        if (isset($files['logo'])) {
+            $file_res = $this->preferences->handleLogo($this->logo, $files['logo']);
+            if (is_array($file_res)) {
+                $error_detected = array_merge($error_detected, $file_res);
+            }
+        }
+        if (isset($post['del_logo']) && !$this->logo->delete()) {
+            $error_detected[] = _T("Delete failed");
+        }
+
+        //handle card logo
+        if (isset($files['card_logo'])) {
+            $file_res = $this->preferences->handleLogo($this->print_logo, $files['card_logo']);
+            if (is_array($file_res)) {
+                $error_detected = array_merge($error_detected, $file_res);
+            }
+        }
+        if (isset($post['del_card_logo']) && !$this->print_logo->delete()) {
+            $error_detected[] = _T("Delete failed");
+        }
+
+        if (!count($error_detected)) {
+            $this->logo = new Logo();
+            $this->print_logo = new PrintLogo($this->logo);
+        }
+
+        $res = $this->preferences->handleFiles($files);
+        if ($res !== true) {
+            $error_detected = array_merge($error_detected, $res);
+        }
+        return $error_detected;
     }
 
     /**
