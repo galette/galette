@@ -693,7 +693,7 @@ class CsvIn extends Csv
                     //import member itself
                     $member = $this->factory->make(Adherent::class);
                     //check for empty creation date
-                    if (isset($values['date_crea_adh']) && trim($values['date_crea_adh']) === '') {
+                    if (isset($values['date_crea_adh']) && is_string($values['date_crea_adh']) && trim($values['date_crea_adh']) === '') {
                         unset($values['date_crea_adh']);
                     }
                     if (isset($values['mdp_adh'])) {

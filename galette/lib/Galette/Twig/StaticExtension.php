@@ -76,7 +76,7 @@ class StaticExtension extends AbstractExtension
     {
         return Adherent::getSName(
             zdb: $this->zdb,
-            id: $id['id'] ?? $id
+            id: is_array($id) ? $id['id'] : $id
         );
     }
 
@@ -93,7 +93,7 @@ class StaticExtension extends AbstractExtension
             throw new \Exception("Cannot call static method $method on Class $class: Invalid Class");
         }
 
-        if (!method_exists($class, $method)) {
+        if (!is_callable([$class, $method])) {
             throw new \Exception("Cannot call static method $method on Class $class: Invalid method");
         }
 

@@ -61,7 +61,18 @@ class Db
     private Adapter $db;
     private string $type_db;
     private Sql $sql;
-    /** @var array<string, array<int, bool>|string> */
+    /**
+     * @var array{
+     *     driver: string,
+     *     hostname: string,
+     *     port: string,
+     *     username: string,
+     *     password: string,
+     *     database: string,
+     *     driver_options?: array<int, bool>,
+     *     charset?: string
+     * }
+     */
     private array $options;
     private string $last_query;
     private bool $no_commit = false;
@@ -892,7 +903,7 @@ class Db
      */
     public function getDatabase(): string
     {
-        return (string)$this->options['database'];
+        return $this->options['database'];
     }
 
     /**

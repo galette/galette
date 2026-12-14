@@ -520,12 +520,12 @@ class ContributionsController extends CrudController
             $filters->filtre_cotis_adh = (int)$get[Adherent::PK];
         }
 
-        if ($type === 'contributions' && isset($request->getQueryParams()['max_amount'])) {
+        if ($filters instanceof ContributionsList && isset($request->getQueryParams()['max_amount'])) {
             $filters->filtre_transactions = true;
             $filters->max_amount = (int)$request->getQueryParams()['max_amount'];
         }
 
-        if ($type === 'contributions' && isset($get[Transaction::PK])) {
+        if ($filters instanceof ContributionsList && isset($get[Transaction::PK])) {
             $filters->from_transaction = (int)$get[Transaction::PK];
         }
 

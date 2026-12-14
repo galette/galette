@@ -92,7 +92,7 @@ class DynamicFieldsHandle
                     if (isset($this->dynamic_fields[$f->{DynamicField::PK}])) {
                         $field = $this->dynamic_fields[$f->{DynamicField::PK}];
                         if ($field->hasFixedValues()) {
-                            $choices = $field->getValues();
+                            $choices = $field->getValues() ?: [];
                             if (!isset($choices[$f->field_val])) {
                                 $idx = array_search($f->field_val, $choices);
                                 if ($idx !== false) {

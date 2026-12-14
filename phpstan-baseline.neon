@@ -136,18 +136,6 @@ parameters:
 			path: galette/lib/Galette/Controllers/AuthController.php
 
 		-
-			message: '#^Access to an undefined property Galette\\Filters\\ContributionsList\|Galette\\Filters\\TransactionsList\:\:\$filtre_transactions\.$#'
-			identifier: property.notFound
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/ContributionsController.php
-
-		-
-			message: '#^Access to an undefined property Galette\\Filters\\ContributionsList\|Galette\\Filters\\TransactionsList\:\:\$from_transaction\.$#'
-			identifier: property.notFound
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/ContributionsController.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -310,12 +298,6 @@ parameters:
 			path: galette/lib/Galette/Controllers/CsvController.php
 
 		-
-			message: '#^Parameter \#1 \$request of method DebugBar\\AssetHandler\:\:handle\(\) expects array\{type\: ''css''\|''js''\}\|null, array given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/DebugBarController.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Controllers\\DynamicTranslationsController\:\:doDynamicTranslations\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -394,12 +376,6 @@ parameters:
 			path: galette/lib/Galette/Core/Db.php
 
 		-
-			message: '#^Cannot cast array\<int, bool\>\|string to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: galette/lib/Galette/Core/Db.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -452,12 +428,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Core/MailingQueue.php
-
-		-
-			message: '#^Parameter \#3 \$newScope of static method Closure\:\:bind\(\) expects ''static''\|class\-string\|object\|null, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Pagination.php
 
 		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
@@ -528,18 +498,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\DynamicFields\\DynamicField\:\:check\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/DynamicFields/DynamicField.php
-
-		-
-			message: '#^Offset int\|null might not exist on array\<int, string\>\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/DynamicFields/DynamicField.php
-
-		-
-			message: '#^Parameter \#1 \$rs of method Galette\\DynamicFields\\DynamicField\:\:loadFromRS\(\) expects ArrayObject\<string, int\|string\>, object given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/DynamicFields/DynamicField.php
 
@@ -622,12 +580,6 @@ parameters:
 			path: galette/lib/Galette/Entity/Contribution.php
 
 		-
-			message: '#^Offset int\|null might not exist on array\<int, string\>\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/Entity/Document.php
-
-		-
 			message: '#^Call to an undefined method object\:\:getFormName\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -658,12 +610,6 @@ parameters:
 			path: galette/lib/Galette/Entity/DynamicFieldsHandle.php
 
 		-
-			message: '#^Parameter \#2 \$haystack of function array_search expects array, array\<string\>\|string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/DynamicFieldsHandle.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -678,12 +624,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\FieldsConfig\:\:getFormElements\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Entity/FieldsConfig.php
-
-		-
-			message: '#^Offset int\|null might not exist on array\<int, string\>\.$#'
-			identifier: offsetAccess.notFound
 			count: 1
 			path: galette/lib/Galette/Entity/FieldsConfig.php
 
@@ -823,12 +763,6 @@ parameters:
 			path: galette/lib/Galette/IO/CsvIn.php
 
 		-
-			message: '#^Parameter \#1 \$string of function trim expects string, int\|string\|true given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/IO/CsvIn.php
-
-		-
 			message: '#^Argument of an invalid type array\<mixed, mixed\>\|object supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 1
@@ -837,12 +771,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\IO\\CsvOut\:\:export\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/IO/CsvOut.php
-
-		-
-			message: '#^Parameter \#1 \$value of function count expects array\|Countable, array\<SimpleXMLElement\>\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/IO/CsvOut.php
 
@@ -875,12 +803,6 @@ parameters:
 			identifier: complexity.classLike
 			count: 1
 			path: galette/lib/Galette/IO/Pdf.php
-
-		-
-			message: '#^Parameter \$text of method Galette\\IO\\Pdf\:\:text\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/IO/PdfGroups.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\IO\\PdfMembersCards\:\:drawCards\(\)" is \d+, keep it under 15$#'
@@ -971,18 +893,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Repository/SavedSearches.php
-
-		-
-			message: '#^Parameter \#1 \$callback of function forward_static_call_array expects callable\(\)\: mixed, array\{class\-string, string\} given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Twig/StaticExtension.php
-
-		-
-			message: '#^Parameter \$id of static method Galette\\Entity\\Adherent\:\:getSName\(\) expects int, array\<string, int\>\|int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Twig/StaticExtension.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Updater\\AbstractUpdater\:\:restorePictures\(\)" is \d+, keep it under 15$#'
