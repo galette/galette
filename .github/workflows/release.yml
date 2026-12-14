@@ -1,0 +1,245 @@
+name: Release
+
+# A pushed X.Y.Z tag is the whole release: `git galette release --push` pushes
+# it, after checking that everything this workflow reads is ready.
+#
+#   build     the archive, from the tag, attested; a draft release carrying it
+#             and the notes of .github/announce/<version>.notes.md
+#   publish   once approved (environment "release"):
+#     doc       the documentation pull request labelled release:<version> gets
+#               its version bump, is merged, master follows; waits for the
+#               changelog of the version to be online
+#     release   the draft release is published: the archive can be downloaded
+#     site      the website pull request labelled release:<version> gets its
+#               version bump and is merged; waits for the post to be online
+#     docker    the Docker repository is asked for its own release
+#     roadmap   the Done cards of the version go to Released
+#   announce  toots and discussion (announce.yml)
+#
+# Every step can run again, alone or with those after it: run the workflow by
+# hand with the version and the step to start from. What is done already is
+# recognised and left alone.
+#
+# Read from the tagged commit, like every workflow a tag starts: it has to be
+# on the maintenance branch and on develop.
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version (an existing tag)'
+        required: true
+      from-step:
+        description: 'Step to start from; the following ones run too'
+        type: choice
+        options:
+          - build
+          - doc
+          - release
+          - site
+          - docker
+          - roadmap
+          - announce
+        default: build
+      announce-dry-run:
+        description: 'Compose the announcement, publish nothing'
+        type: boolean
+        default: false
+
+concurrency:
+  group: release-${{ inputs.version || github.ref_name }}
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    permissions: {}
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      start: ${{ steps.plan.outputs.start }}
+    steps:
+      - name: Plan
+        id: plan
+        env:
+          VERSION: ${{ inputs.version || github.ref_name }}
+          FROM: ${{ inputs.from-step || 'build' }}
+        run: |
+          set -euo pipefail
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'${VERSION}' is not an X.Y.Z version"
+            exit 1
+          fi
+          steps=(build doc release site docker roadmap announce)
+          start=''
+          for i in "${!steps[@]}"; do
+            [[ "${steps[$i]}" == "$FROM" ]] && start=$i
+          done
+          if [[ -z "$start" ]]; then
+            echo "::error::unknown step '${FROM}'"
+            exit 1
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "start=${start}" >> "$GITHUB_OUTPUT"
+          echo "Galette ${VERSION}, from the ${FROM} step."
+
+  build:
+    needs: plan
+    if: fromJSON(needs.plan.outputs.start) == 0
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+      artifact-metadata: write
+    steps:
+      # The tag, whatever started the workflow: a run by hand builds the
+      # version asked for, not the branch it was started from. The release
+      # script comes with it.
+      - name: Checkout the tag
+        uses: actions/checkout@v7
+        with:
+          ref: refs/tags/${{ needs.plan.outputs.version }}
+          persist-credentials: false
+
+      - name: Build
+        id: build
+        uses: galette/.github/actions/build-release@main
+        with:
+          version: ${{ needs.plan.outputs.version }}
+
+      # A draft: nothing can be downloaded nor announced before the approval.
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          ARCHIVE: ${{ steps.build.outputs.archive }}
+          NOTES: .github/announce/${{ needs.plan.outputs.version }}.notes.md
+        run: bash .github/release/publish.sh draft
+
+  publish:
+    needs: [plan, build]
+    if: >-
+      !cancelled() && needs.plan.result == 'success'
+      && (needs.build.result == 'success' || needs.build.result == 'skipped')
+      && fromJSON(needs.plan.outputs.start) <= 5
+    runs-on: ubuntu-latest
+    # Required reviewers, set in the repository settings: the one click of
+    # the release.
+    environment:
+      name: release
+      url: ${{ github.server_url }}/${{ github.repository }}/releases/tag/${{ needs.plan.outputs.version }}
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      START: ${{ needs.plan.outputs.start }}
+      OWNER: ${{ github.repository_owner }}
+      # The repositories default to the galette ones; a rehearsal in another
+      # organisation points them to its own copies.
+      WEBSITE_REPO: ${{ github.repository_owner }}/${{ vars.RELEASE_WEBSITE_REPO || 'website' }}
+      DOC_REPO: ${{ github.repository_owner }}/${{ vars.RELEASE_DOC_REPO || 'galettedoc' }}
+      DOCKER_REPO: ${{ github.repository_owner }}/${{ vars.RELEASE_DOCKER_REPO || 'docker' }}
+      PROJECT_NUMBER: ${{ vars.RELEASE_PROJECT_NUMBER || '5' }}
+      DOC_URL: ${{ vars.RELEASE_DOC_URL || 'https://doc.galette.eu/en/master/changelog.html' }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      # The script of the workflow's own commit: a run by hand after a fix of
+      # the script uses the fixed one. The tag is fetched for its texts.
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Fetch the tag
+        run: git fetch --quiet --no-tags origin "+refs/tags/${VERSION}:refs/tags/${VERSION}"
+
+      # The website, the documentation and Docker are written to by the
+      # release bot; the roadmap needs its organisation projects permission.
+      - name: Mint a release bot token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ secrets.RELEASE_BOT_APP_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: |
+            ${{ vars.RELEASE_WEBSITE_REPO || 'website' }}
+            ${{ vars.RELEASE_DOC_REPO || 'galettedoc' }}
+            ${{ vars.RELEASE_DOCKER_REPO || 'docker' }}
+
+      - name: Git credentials of the release bot
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: gh auth setup-git
+
+      - name: Documentation
+        if: fromJSON(env.START) <= 1
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          BOT_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          echo doc > "$RUNNER_TEMP/release-step"
+          bash .github/release/publish.sh doc
+
+      - name: Publish the release
+        if: fromJSON(env.START) <= 2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo release > "$RUNNER_TEMP/release-step"
+          bash .github/release/publish.sh release
+
+      - name: Website
+        if: fromJSON(env.START) <= 3
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          BOT_SLUG: ${{ steps.app-token.outputs.app-slug }}
+        run: |
+          echo site > "$RUNNER_TEMP/release-step"
+          bash .github/release/publish.sh site
+
+      - name: Docker image
+        if: fromJSON(env.START) <= 4
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          echo docker > "$RUNNER_TEMP/release-step"
+          bash .github/release/publish.sh docker
+
+      - name: Roadmap
+        if: fromJSON(env.START) <= 5
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          echo roadmap > "$RUNNER_TEMP/release-step"
+          bash .github/release/publish.sh roadmap
+
+      - name: Say what to run again
+        if: failure()
+        env:
+          WORKFLOW_REF: ${{ github.ref_name }}
+        run: |
+          step=$(cat "$RUNNER_TEMP/release-step" 2>/dev/null || echo doc)
+          message="the ${step} step failed, the following ones did not run. Once fixed: gh workflow run release.yml --repo ${GITHUB_REPOSITORY} --ref <maintenance branch> -f version=${VERSION} -f from-step=${step}"
+          echo "::error::${message}"
+          echo "**${message}**" >> "$GITHUB_STEP_SUMMARY"
+
+  announce:
+    needs: [plan, publish]
+    if: >-
+      !cancelled() && needs.plan.result == 'success'
+      && (needs.publish.result == 'success'
+          || (needs.publish.result == 'skipped' && fromJSON(needs.plan.outputs.start) == 6))
+    permissions:
+      contents: read
+    uses: ./.github/workflows/announce.yml
+    with:
+      version: ${{ needs.plan.outputs.version }}
+      dry-run: ${{ inputs.announce-dry-run || false }}
+    secrets: inherit
