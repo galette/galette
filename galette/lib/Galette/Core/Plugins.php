@@ -265,53 +265,81 @@ class Plugins
                     $this->id = $entry;
                     $this->mroot = $full_entry;
                     if ($this->autoload === true) {
-                        if (!file_exists($full_entry . '/_define.php')) {
-                            //plugin is not compatible with that version of galette.
-                            Analog::log(
-                                sprintf('Plugin "%s" is missing a _define.php file that is required.', $entry),
-                                Analog::WARNING
-                            );
-                            $this->setInvalid(self::DISABLED_MISS);
-                        } else {
-                            $this->loadDefinition($full_entry . '/_define.php');
-                            if ($this->moduleExists($entry)) {
-                                if ($this->isDisabled($entry)) {
-                                    //register() already disabled the plugin (e.g. DISABLED_COMPAT):
-                                    //do not let isExplicitlyDisabled() overwrite the root cause.
-                                    continue;
-                                }
-                                if ($this->isExplicitlyDisabled()) {
-                                    Analog::log(
-                                        sprintf('Plugin "%s" is explicitly disabled', $entry),
-                                        Analog::INFO
-                                    );
-                                    $this->setDisabled(self::DISABLED_EXPLICIT);
-                                    continue;
-                                }
-                                $this->postRegistrationChecks();
-
-                                if ($this->isDisabled($entry)) {
-                                    continue;
-                                }
-                                if (file_exists($full_entry . '/_config.inc.php')) {
-                                    //include plugin configuration file if exists; it often declares constants that may be used in self::check()
-                                    require_once $full_entry . '/_config.inc.php';
-                                }
-                                $this->check();
-                            } else {
-                                Analog::log(
-                                    sprintf('Plugin "%s" is not loaded', $entry),
-                                    Analog::ERROR
-                                );
-                            }
-                            $this->id = null;
-                            $this->mroot = null;
-                        }
+                        $this->parseModule($entry, $full_entry);
                     }
                 }
             }
             $d->close();
         }
+    }
+
+    /**
+     * Load a plugin from its directory
+     *
+     * @param string $entry      Plugin directory name
+     * @param string $full_entry Plugin directory path
+     */
+    private function parseModule(string $entry, string $full_entry): void
+    {
+        if (!file_exists($full_entry . '/_define.php')) {
+            //plugin is not compatible with that version of galette.
+            Analog::log(
+                sprintf('Plugin "%s" is missing a _define.php file that is required.', $entry),
+                Analog::WARNING
+            );
+            $this->setInvalid(self::DISABLED_MISS);
+            return;
+        }
+
+        $this->loadDefinition($full_entry . '/_define.php');
+        if ($this->moduleExists($entry)) {
+            if (!$this->checkModule($entry, $full_entry)) {
+                return;
+            }
+        } else {
+            Analog::log(
+                sprintf('Plugin "%s" is not loaded', $entry),
+                Analog::ERROR
+            );
+        }
+        $this->id = null;
+        $this->mroot = null;
+    }
+
+    /**
+     * Check a registered plugin
+     *
+     * @param string $entry      Plugin directory name
+     * @param string $full_entry Plugin directory path
+     *
+     * @return bool false if plugin is disabled
+     */
+    private function checkModule(string $entry, string $full_entry): bool
+    {
+        if ($this->isDisabled($entry)) {
+            //register() already disabled the plugin (e.g. DISABLED_COMPAT):
+            //do not let isExplicitlyDisabled() overwrite the root cause.
+            return false;
+        }
+        if ($this->isExplicitlyDisabled()) {
+            Analog::log(
+                sprintf('Plugin "%s" is explicitly disabled', $entry),
+                Analog::INFO
+            );
+            $this->setDisabled(self::DISABLED_EXPLICIT);
+            return false;
+        }
+        $this->postRegistrationChecks();
+
+        if ($this->isDisabled($entry)) {
+            return false;
+        }
+        if (file_exists($full_entry . '/_config.inc.php')) {
+            //include plugin configuration file if exists; it often declares constants that may be used in self::check()
+            require_once $full_entry . '/_config.inc.php';
+        }
+        $this->check();
+        return true;
     }
 
     /**
