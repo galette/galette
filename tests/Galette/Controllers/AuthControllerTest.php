@@ -240,6 +240,55 @@ class AuthControllerTest extends GaletteRoutingTestCase
     }
 
     /**
+     * Staff asking a new password link for a member without email gets an error message
+     */
+    public function testRecoveryFromStaffForMemberWithoutEmail(): void
+    {
+        $member = $this->createMember($this->dataAdherentOne());
+        //email is nullable in database (imports, older versions)
+        $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);
+        $update->set(['email_adh' => null])->where([\Galette\Entity\Adherent::PK => $member->id]);
+        $this->zdb->execute($update);
+
+        $this->logSuperAdmin();
+        $test_response = $this->app->handle(
+            $this->createRequest('retrieve-pass', [\Galette\Entity\Adherent::PK => (string)$member->id])
+        );
+        $this->login->logout();
+
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('member', ['id' => (string)$member->id])]],
+            $test_response->getHeaders()
+        );
+        $this->expectFlashData([
+            'error_detected' => [
+                'Your account (' . $member->login . ') do not contain any valid email address'
+            ]
+        ]);
+    }
+
+    /**
+     * Staff asking a new password link for a member that does not exist gets an error message
+     */
+    public function testRecoveryFromStaffForUnknownMember(): void
+    {
+        $this->logSuperAdmin();
+        $test_response = $this->app->handle(
+            $this->createRequest('retrieve-pass', [\Galette\Entity\Adherent::PK => '999999'])
+        );
+        $this->login->logout();
+
+        //an unknown member is not handled as a staff request
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('slash')]],
+            $test_response->getHeaders()
+        );
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'No member #999999');
+    }
+
+    /**
      * The session id must change whenever the privilege level of the session
      * does, so that an identifier fixed before authentication cannot be reused.
      */

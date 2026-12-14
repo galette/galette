@@ -505,7 +505,7 @@ class AuthController extends AbstractController
 
         if ($adh->id != '') {
             //account has been found, proceed
-            if (GaletteMail::isValidEmail($adh->email)) {
+            if (GaletteMail::isValidEmail($adh->email ?? '')) {
                 $texts = $this->factory->make(Texts::class, ['preferences' => $this->preferences]);
                 $texts
                     ->setMember($adh)

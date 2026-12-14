@@ -79,6 +79,7 @@ Plugins and development
 - "Reset fields configuration" tooltip described emails contents reset
 - Development files are no longer shipped in release archives
 - Saving a dynamic field removed in the meantime failed with an error page
+- Sending a new password link from a member page failed with an error page when the member had no email address
 - Third party libraries have been updated
 
 1.3.3 -> 1.3.4
