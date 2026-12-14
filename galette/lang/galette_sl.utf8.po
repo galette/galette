@@ -10,9 +10,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-14 09:16+0100\n"
-"PO-Revision-Date: 2026-12-13 09:51+0000\n"
-"Last-Translator: Jože Felicijan "
-"<felicijan@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-14 10:40+0000\n"
+"Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
 "galette/sl/>\n"
 "Language: sl\n"
@@ -125,7 +125,7 @@ msgid "Export contributions as CSV"
 msgstr "Izvozi prispevke v formatu CSV"
 
 msgid "Import contributions"
-msgstr ""
+msgstr "Uvoz prispevkov"
 
 msgid "Manage scheduled payments"
 msgstr "Upravljanje načrtovanih plačil"
@@ -836,7 +836,7 @@ msgstr "Seznam članov"
 #. TRANS: %1$s is the list of ignored criteria
 #, php-format
 msgid "Some search criteria have been ignored: %1$s"
-msgstr ""
+msgstr "Nekateri iskalni kriteriji so bili prezrti: %1$s"
 
 msgid "Advanced search"
 msgstr "Napredno iskanje"
@@ -1281,10 +1281,10 @@ msgstr ""
 #, php-format
 msgid "%1$d row has been skipped."
 msgid_plural "%1$d rows have been skipped."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "Izpuščena je bila %1$d vrstica."
+msgstr[1] "Izpuščeni sta bili %1$d vrstici."
+msgstr[2] "Izpuščenih so bile %1$d vrstice."
+msgstr[3] "Izpuščenih je bilo %1$d vrstic."
 
 msgid "An error occurred importing the file :("
 msgstr "Pri uvozu datoteke je prišlo do napake :("
@@ -1303,10 +1303,10 @@ msgstr "Datoteka '%1$s' je bila uspešno uvožena :)"
 #, php-format
 msgid "... and %1$s more error."
 msgid_plural "... and %1$s more errors."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "... in še %1$s napaka."
+msgstr[1] "... in še %1$s napaki."
+msgstr[2] "... in še %1$s napake."
+msgstr[3] "... in še %1$s napak."
 
 #, php-format
 msgid ""
@@ -1316,18 +1316,32 @@ msgid_plural ""
 "File '%1$s' can be imported: %2$s contributions would be created, nothing "
 "has been stored (dry run)."
 msgstr[0] ""
+"Datoteko »%1$s« je mogoče uvoziti: ustvarjen bi bil prispevek »%2$s«, vendar "
+"ni bilo ničesar shranjeno (poskusni zagon)."
 msgstr[1] ""
+"Datoteko »%1$s« je mogoče uvoziti: ustvarjena sta bila prispeveka »%2$s«, "
+"vendar ni bilo ničesar shranjeno (poskusni zagon)."
 msgstr[2] ""
+"Datoteko »%1$s« je mogoče uvoziti: ustvarjene so bili prispevki »%2$s«, "
+"vendar ni bilo ničesar shranjeno (poskusni zagon)."
 msgstr[3] ""
+"Datoteko »%1$s« je mogoče uvoziti: ustvarjeni so bili prispevki »%2$s«, "
+"vendar ni bilo ničesar shranjeno (poskusni zagon)."
 
 #, php-format
 msgid "File '%1$s' has been successfully imported: %2$s contribution created."
 msgid_plural ""
 "File '%1$s' has been successfully imported: %2$s contributions created."
 msgstr[0] ""
+"Datoteka »%1$s« je bila uspešno uvožena: ustvarjen je bil prispevek »%2$s«."
 msgstr[1] ""
+"Datoteka »%1$s« je bila uspešno uvožena: ustvarjena sta bila prispevka »%2$s"
+"«."
 msgstr[2] ""
+"Datoteka »%1$s« je bila uspešno uvožena: ustvarjeni so bili prispevki »%2$s«."
 msgstr[3] ""
+"Datoteka »%1$s« je bila uspešno uvožena: ustvarjeni je bilo prispevkov »%2$s"
+"«."
 
 msgid "No file has been uploaded!"
 msgstr "Nobena datoteka ni bila naložena!"
@@ -2637,9 +2651,12 @@ msgstr "Član ne more biti svoj lastni starš!"
 msgid ""
 "A member other members are attached to cannot be attached to another one!"
 msgstr ""
+"Element, na katerega so priključeni drugi elementi, ne more biti priključen "
+"na še en element!"
 
 msgid "A member cannot be attached to a member who is attached to another one!"
 msgstr ""
+"Element ne more biti pritrjen na element, ki je pritrjen na nekega drugega!"
 
 msgid "Self registration as a member:"
 msgstr "Samonaročnina kot član:"
@@ -3104,7 +3121,7 @@ msgstr "Skript za prispevek k objavi ni uspel."
 #. TRANS: %1$s is a list of members identifiers
 #, php-format
 msgid "Members with the same name: %1$s"
-msgstr ""
+msgstr "Člani z istim imenom: %1$s"
 
 #, php-format
 msgid "New account email sent to '%s'."
@@ -3133,7 +3150,7 @@ msgid "A problem happened while sending account email to admin"
 msgstr "Pri pošiljanju e-pošte računa skrbniku je prišlo do težave"
 
 msgid "Members with the same name already exist"
-msgstr ""
+msgstr "Člani z istim imenom že obstajajo"
 
 #. TRANS: parameter is a field name
 #, php-format
@@ -3346,10 +3363,10 @@ msgid "Contribution end date"
 msgstr "Končni datum prispevka"
 
 msgid "Membership over a period"
-msgstr ""
+msgstr "Članstvo v določenem obdobju"
 
 msgid "First membership date"
-msgstr ""
+msgstr "Datum začetka članstva"
 
 #. TRANS: %1$s is the status identifier
 #, php-format
@@ -3465,84 +3482,89 @@ msgstr "Datoteka je prazna!"
 #. TRANS: parameter is a column name from the first line of an imported file
 #, php-format
 msgid "Column \"%1$s\" is not known."
-msgstr ""
+msgstr "Stolpec »%1$s« ni znan."
 
 #. TRANS: parameter is a column name from the first line of an imported file
 #, php-format
 msgid "Column \"%1$s\" is present several times."
-msgstr ""
+msgstr "Stolpec »%1$s« je prisoten večkrat."
 
 #. TRANS: nom_adh and prenom_adh are column names, do not translate them
 msgid "Columns \"nom_adh\" and \"prenom_adh\" come together."
-msgstr ""
+msgstr "Stolpca »nom_adh« in »prenom_adh« se združita."
 
 #. TRANS: parameter is a list of column names
 #, php-format
 msgid "No column to find members from; add one of: %1$s."
 msgstr ""
+"Ni stolpca, iz katerega bi bilo mogoče pridobiti člane; dodajte enega od "
+"naslednjih: %1$s."
 
 #. TRANS: parameter is a column name
 #, php-format
 msgid "Column \"%1$s\" is required."
-msgstr ""
+msgstr "Stolpec »%1$s« je obvezen."
 
 msgid "a quoted value is not closed"
-msgstr ""
+msgstr "vrednost v narekovajih ni zaključena"
 
 #. TRANS: parameter is a line number
 #, php-format
 msgid "An error occurred storing contribution at line %1$s."
-msgstr ""
+msgstr "Pri shranjevanju prispevka v vrstici %1$s je prišlo do napake."
 
 #. TRANS: first parameter is the expected number of columns, second the number found
 #, php-format
 msgid "there should be %1$s columns, and there are %2$s"
-msgstr ""
+msgstr "biti bi moralo %1$s stolpcev, je pa %2$s"
 
 msgid "file must be encoded in UTF-8"
-msgstr ""
+msgstr "datoteka mora biti kodirana v UTF-8"
 
 msgid ""
 "a duration can only be set for a membership fee, when memberships are "
 "extended by a number of months"
 msgstr ""
+"trajanje je mogoče določiti le pri članarini, kadar se članstva podaljšajo "
+"za določeno število mesecev"
 
 msgid "a duration and an end date cannot be both set"
-msgstr ""
+msgstr "ni mogoče določiti hkrati trajanja in končnega datuma"
 
 msgid "this contribution already exists"
-msgstr ""
+msgstr "ta prispevek že obstaja"
 
 #. TRANS: first parameter is a line number, second the error found on that line
 #, php-format
 msgid "Line %1$s: %2$s"
-msgstr ""
+msgstr "Vrstica %1$s: %2$s"
 
 #. TRANS: first parameter is a column name, second its value
 #, php-format
 msgid "no member found with %1$s \"%2$s\""
-msgstr ""
+msgstr "ni najdenega člana z %1$s »%2$s«"
 
 #. TRANS: first parameter is a column name, second its value
 #, php-format
 msgid "several members found with %1$s \"%2$s\", use another column instead"
 msgstr ""
+"najdenih je več članov z %1$s »%2$s«; namesto tega uporabite drug stolpec"
 
 msgid "nothing to find the member from"
-msgstr ""
+msgstr "ničesar za najti pri članu"
 
 #. TRANS: parameters are column names
 #, php-format
 msgid "%1$s and %2$s are not those of the same member"
-msgstr ""
+msgstr "%1$s in %2$s ne pripadata istemu članu"
 
 msgid "contribution type is missing"
-msgstr ""
+msgstr "manjka vrsta prispevka"
 
 #. TRANS: parameter is a contribution type, as found in an imported file
 #, php-format
 msgid "contribution type \"%1$s\" does not exist"
-msgstr ""
+msgstr "vrsta prispevka »%1$s« ne obstaja"
 
 #. TRANS: parameter is a contribution type, as found in an imported file
 #, php-format
@@ -3550,20 +3572,21 @@ msgid ""
 "several contribution types are named \"%1$s\", use the identifier of one of "
 "them"
 msgstr ""
+"več vrst prispevkov nosi ime »%1$s«; uporabite identifikator ene izmed njih"
 
 #. TRANS: parameter is a payment type, as found in an imported file
 #, php-format
 msgid "payment type \"%1$s\" does not exist"
-msgstr ""
+msgstr "vrsta plačila »%1$s« ne obstaja"
 
 #. TRANS: parameter is a payment type, as found in an imported file
 #, php-format
 msgid ""
 "several payment types are named \"%1$s\", use the identifier of one of them"
-msgstr ""
+msgstr "več vrst plačil nosi ime »%1$s«; uporabite identifikator ene izmed njih"
 
 msgid "An error occurred while importing contributions"
-msgstr ""
+msgstr "Pri uvozu prispevkov je prišlo do napake"
 
 msgid ""
 "Import model cannot contain the member identifier, existing members cannot "
@@ -3611,26 +3634,26 @@ msgstr "E-poštni naslov %1$s je že uporabljen! (%2$s)"
 #. TRANS: parameter is a row number
 #, php-format
 msgid "A quoted value is not closed (row %1$s)"
-msgstr ""
+msgstr "Vrednost v narekovajih ni zaključena (vrstica %1$s)"
 
 #. TRANS: %1$d is a number of members
 #, php-format
 msgid "%1$d member you cannot display"
 msgid_plural "%1$d members you cannot display"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "%1$d član, ki ga ne morete prikazati"
+msgstr[1] "%1$d člana, ki jih ne morete prikazati"
+msgstr[2] "%1$d člani, ki jih ne morete prikazati"
+msgstr[3] "%1$d članov, ki jih ne morete prikazati"
 
 #. TRANS: %1$d is a row number in the imported file
 #, php-format
 msgid "row %1$d"
-msgstr ""
+msgstr "vrstica %1$d"
 
 #. TRANS: %1$d is the row number, %2$s the member name in that row, %3$s a list of members and rows
 #, php-format
 msgid "Row %1$d (%2$s) has the same name as: %3$s"
-msgstr ""
+msgstr "Vrstica %1$d (%2$s) ima enako ime kot: %3$s"
 
 #. TRANS: first parameter is a group name, second the row in error
 #, php-format
@@ -3665,6 +3688,8 @@ msgid ""
 "Some rows have the same name as a member or as a previous row: choose to "
 "skip them, or to import them anyway."
 msgstr ""
+"Nekatere vrstice imajo enako ime kot član ali kot prejšnja vrstica: "
+"izberite, ali jih želite preskočiti ali pa vseeno uvoziti."
 
 msgid ""
 "File name is invalid, it should not contain any special character or space."
@@ -3987,7 +4012,7 @@ msgid "Export some data in various formats"
 msgstr "Izvozite nekatere podatke v različnih oblikah"
 
 msgid "Import members or contributions from CSV files"
-msgstr ""
+msgstr "Uvozite člane ali prispevke iz datotek CSV"
 
 msgid "See what is being refused after repeated failures, and lift it"
 msgstr "Poglejte, kaj je zavrnjeno po ponavljajočih se napakah, in to dvignite"
@@ -4146,6 +4171,8 @@ msgid ""
 "Cannot remove a member other members are attached to: detach or remove them "
 "first"
 msgstr ""
+"Ni mogoče odstraniti člana, na katerega so vezani drugi člani: najprej jih "
+"odvežite ali odstranite"
 
 msgid "Member Picture deleted"
 msgstr "Slika člana je izbrisana"
@@ -4693,7 +4720,7 @@ msgid "Files"
 msgstr "Datoteke"
 
 msgid "Plugins data"
-msgstr ""
+msgstr "Podatki vtičnikov"
 
 msgid "Welcome to the Galette Install!"
 msgstr "Dobrodošli pri namestitvi Galette!"
@@ -5035,11 +5062,11 @@ msgid "Additional fields:"
 msgstr "Dodatna polja:"
 
 msgid "Select options"
-msgstr ""
+msgstr "Izberite možnosti"
 
 #, php-format
 msgid "Up to %1$s values."
-msgstr ""
+msgstr "Do %1$s vrednosti."
 
 msgid "Enter as many occurrences you want."
 msgstr "Vnesite poljubno število pojavitev."
@@ -6119,7 +6146,7 @@ msgid "(all existing values will be removed)"
 msgstr "(vse obstoječe vrednosti bodo odstranjene)"
 
 msgid "Reset all fields configuration to its default values"
-msgstr ""
+msgstr "Ponastavi konfiguracijo vseh polj na privzete vrednosti"
 
 msgid ""
 "This includes fields positions, order, visibility, access levels and "
@@ -6153,7 +6180,7 @@ msgid "This page can break your installation, be very careful."
 msgstr "Ta stran lahko prekine vašo namestitev, bodite zelo previdni."
 
 msgid "Experimental features"
-msgstr "Eksperimentalne lastnosti"
+msgstr "Eksperimentalne funkcije"
 
 msgid "Constants"
 msgstr "Konstante"
@@ -6418,7 +6445,7 @@ msgid "Without"
 msgstr "Brez"
 
 msgid "between"
-msgstr "med"
+msgstr "vmes"
 
 msgid "Show public infos"
 msgstr "Prikaži javne informacije"
@@ -6442,26 +6469,28 @@ msgid "Remove criteria"
 msgstr "Odstrani merila"
 
 msgid "Had a membership"
-msgstr ""
+msgstr "Imel sem članstvo"
 
 msgid "Donations and members exempted from dues are not counted."
-msgstr ""
+msgstr "Donacije in člani, oproščeni plačila članarine, se ne štejejo."
 
 msgid "during"
-msgstr ""
+msgstr "med"
 
 msgid "Choose a period"
-msgstr ""
+msgstr "Izberite obdobje"
 
 msgid "or between"
-msgstr ""
+msgstr "ali med"
 
 msgid "First membership"
-msgstr ""
+msgstr "Prvo članstvo"
 
 msgid ""
 "For members of at least one year, end one year ago. Renewals are not checked."
 msgstr ""
+"Za člane z vsaj enoletnim stažem, ki se je zaključil pred enim letom. "
+"Podaljšanja se ne preverjajo."
 
 msgid "Within contributions"
 msgstr "Znotraj prispevkov"
@@ -6600,16 +6629,16 @@ msgid "Contributions over time"
 msgstr "Prispevki skozi čas"
 
 msgid "Members per membership period"
-msgstr ""
+msgstr "Člani na obdobje članstva"
 
 msgid "Removed members and members exempted from dues are not counted."
-msgstr ""
+msgstr "Odstranjeni člani in člani, oproščeni plačila članarine, se ne štejejo."
 
 msgid "Total contributions for the month"
 msgstr "Skupni prispevki za mesec"
 
 msgid "Members over the period"
-msgstr ""
+msgstr "Člani v določenem obdobju"
 
 msgid "Some warnings has been thrown:"
 msgstr "Izdanih je bilo nekaj opozoril:"
@@ -6671,10 +6700,10 @@ msgid "Maximum number of characters."
 msgstr "Največje število znakov."
 
 msgid "Values that can be picked:"
-msgstr ""
+msgstr "Vrednosti, ki jih je mogoče izbrati:"
 
 msgid "1 or empty for a single value, zero for as many as wanted."
-msgstr ""
+msgstr "1 ali prazno za eno vrednost, nič za poljubno število vrednosti."
 
 msgid "Repeat:"
 msgstr "Ponovi:"
@@ -7166,16 +7195,16 @@ msgid "see"
 msgstr "glej"
 
 msgid "Rows with the same name as a member"
-msgstr ""
+msgstr "Vrstice z istim imenom kot član"
 
 msgid "Stop and list them"
-msgstr ""
+msgstr "Ustavi se in jih naštej"
 
 msgid "Skip them"
-msgstr ""
+msgstr "Preskoči jih"
 
 msgid "Import them anyway"
-msgstr ""
+msgstr "Vseeno jih uvozi"
 
 msgid "Run the import process, but do *not* store anything in the database"
 msgstr "Zaženite postopek uvoza, vendar *ne* shranite ničesar v bazo podatkov"
@@ -7203,7 +7232,7 @@ msgid "Configure import model"
 msgstr "Konfiguriraj model uvoza"
 
 msgid "Contributions model"
-msgstr ""
+msgstr "Model prispevkov"
 
 msgid "No file selected"
 msgstr "Ni izbrane datoteke"
@@ -7508,18 +7537,18 @@ msgid "No town found."
 msgstr "Mesto ni bilo najdeno."
 
 msgid "Same birth date"
-msgstr ""
+msgstr "Isti datum rojstva"
 
 #, php-format
 msgid "%1$d member you cannot display has the same name."
 msgid_plural "%1$d members you cannot display have the same name."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "%1$d član, ki ga ne morete prikazati, ima isto ime."
+msgstr[1] "%1$d člana, ki jih ni mogoče prikazati, imata enako ime."
+msgstr[2] "%1$d člani, ki jih ni mogoče prikazati, imajo enako ime."
+msgstr[3] "%1$d članov, ki jih ni mogoče prikazati, ima enako ime."
 
 msgid "This is another person, store anyway"
-msgstr ""
+msgstr "To je nekdo drug, vsekakor ga shrani"
 
 msgid "Attached to:"
 msgstr "Priloženo:"
@@ -7957,7 +7986,7 @@ msgid "Number of columns on the member form"
 msgstr "Število stolpcev na obrazcu člana"
 
 msgid "Warn before storing a member with the same name as another one"
-msgstr ""
+msgstr "Opozori pred shranjevanjem člana z enakim imenom, kot ga ima drug član"
 
 msgid "Lines / Page:"
 msgstr "Vrstice/stran:"
