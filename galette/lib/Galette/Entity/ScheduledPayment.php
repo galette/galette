@@ -409,9 +409,12 @@ class ScheduledPayment
      */
     public function isDue(): bool
     {
-        $now = time();
-        $date = $this->getScheduledDate(formatted: false)->getTimestamp();
-        return !$this->isPaid() && $date < $now;
+        $date = $this->getScheduledDate(formatted: false);
+        if (!$date instanceof DateTime) {
+            //no date, or an invalid one: cannot be due
+            return false;
+        }
+        return !$this->isPaid() && $date->getTimestamp() < time();
     }
 
     /**
