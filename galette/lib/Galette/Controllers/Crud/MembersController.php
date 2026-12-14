@@ -2377,28 +2377,30 @@ class MembersController extends CrudController
         //we must navigate between all members
         $filters->show = 0;
 
-        if ($this->accessControl->getGroupScope('member:read') !== []) {
-            $m = $this->factory->make(Members::class, ['filters' => $filters]);
+        if ($this->accessControl->getGroupScope('member:read') === []) {
+            return $navigate;
+        }
 
-            $fields = [Adherent::PK, 'nom_adh', 'prenom_adh'];
-            $ids = $m->getVisibleMembersList(as_members: false, fields: $fields);
+        $m = $this->factory->make(Members::class, ['filters' => $filters]);
 
-            $ids = $ids->toArray();
-            foreach ($ids as $k => $m) {
-                if ($m['id_adh'] == $id_adh) {
-                    $navigate = [
-                        'cur'  => $m['id_adh'],
-                        'count' => $filters->counter,
-                        'pos' => $k + 1
-                    ];
-                    if ($k > 0) {
-                        $navigate['prev'] = $ids[$k - 1]['id_adh'];
-                    }
-                    if ($k < count($ids) - 1) {
-                        $navigate['next'] = $ids[$k + 1]['id_adh'];
-                    }
-                    break;
+        $fields = [Adherent::PK, 'nom_adh', 'prenom_adh'];
+        $ids = $m->getVisibleMembersList(as_members: false, fields: $fields);
+
+        $ids = $ids->toArray();
+        foreach ($ids as $k => $m) {
+            if ($m['id_adh'] == $id_adh) {
+                $navigate = [
+                    'cur'  => $m['id_adh'],
+                    'count' => $filters->counter,
+                    'pos' => $k + 1
+                ];
+                if ($k > 0) {
+                    $navigate['prev'] = $ids[$k - 1]['id_adh'];
                 }
+                if ($k < count($ids) - 1) {
+                    $navigate['next'] = $ids[$k + 1]['id_adh'];
+                }
+                break;
             }
         }
 

@@ -139,61 +139,7 @@ class GaletteMail
 
         switch ($this->preferences->pref_mail_method) {
             case self::METHOD_SMTP:
-                //if we want to send emails using a smtp server
-                $this->mail->IsSMTP();
-                // enables SMTP debug information
-                if (Galette::isDebugEnabled()) {
-                    $this->mail->SMTPDebug = SMTP::DEBUG_CONNECTION;
-                    //cannot use a callable here; this prevents class to be serialized
-                    //see https://bugs.galette.eu/issues/1468
-                    //a PSR-3 logger holds no closure, and brings the SMTP
-                    //exchange to Galette logs; credentials are kept hidden
-                    //below SMTP::DEBUG_LOWLEVEL
-                    $this->mail->Debugoutput = new Logger();
-                }
-
-                $this->mail->Host = $this->preferences->pref_mail_smtp_host;
-                $this->mail->SMTPAuth = $this->preferences->pref_mail_smtp_auth;
-
-                if (!$this->preferences->pref_mail_smtp_secure || $this->preferences->pref_mail_allow_unsecure) {
-                    //Allow "unsecure" SMTP connections if user has asked fot it or
-                    //if user did not request TLS explicitly
-                    $this->mail->SMTPOptions = [
-                        'ssl' => [
-                            'verify_peer' => false,
-                            'verify_peer_name' => false,
-                            'allow_self_signed' => true
-                        ]
-                    ];
-                }
-
-                if ($this->preferences->pref_mail_smtp_port) {
-                    // set the SMTP port for the SMTP server
-                    $this->mail->Port = $this->preferences->pref_mail_smtp_port;
-                } else {
-                    $this->mail->Port = $this->preferences->pref_mail_smtp_secure ? 587 : 25;
-                    Analog::log(
-                        sprintf(
-                            '[%1$s]No SMTP port provided. Switch to default (%2$s).',
-                            static::class,
-                            $this->mail->Port
-                        ),
-                        Analog::INFO
-                    );
-                }
-
-                if ($this->preferences->pref_mail_smtp_secure && $this->mail->Port == 465) {
-                    $this->mail->SMTPSecure = "ssl";
-                } elseif ($this->preferences->pref_mail_smtp_secure && $this->mail->Port == 587) {
-                    $this->mail->SMTPSecure = "tls";
-                }
-
-                // SMTP account username
-                $this->mail->Username   = $this->preferences->pref_mail_smtp_user;
-                // SMTP account password
-                $this->mail->Password   = $this->preferences->pref_mail_smtp_password;
-                //keep the SMTP connection open across messages (mailing batches)
-                $this->mail->SMTPKeepAlive = (bool)$this->preferences->pref_mail_smtp_keepalive;
+                $this->configureSmtp();
                 break;
             case self::METHOD_SENDMAIL:
                 // telling the class to use Sendmail transport
@@ -207,6 +153,68 @@ class GaletteMail
         if ($this->word_wrap > 0) {
             $this->mail->WordWrap = $this->word_wrap;
         }
+    }
+
+    /**
+     * Configure PHPMailer to send emails using a SMTP server
+     */
+    private function configureSmtp(): void
+    {
+        //if we want to send emails using a smtp server
+        $this->mail->IsSMTP();
+        // enables SMTP debug information
+        if (Galette::isDebugEnabled()) {
+            $this->mail->SMTPDebug = SMTP::DEBUG_CONNECTION;
+            //cannot use a callable here; this prevents class to be serialized
+            //see https://bugs.galette.eu/issues/1468
+            //a PSR-3 logger holds no closure, and brings the SMTP
+            //exchange to Galette logs; credentials are kept hidden
+            //below SMTP::DEBUG_LOWLEVEL
+            $this->mail->Debugoutput = new Logger();
+        }
+
+        $this->mail->Host = $this->preferences->pref_mail_smtp_host;
+        $this->mail->SMTPAuth = $this->preferences->pref_mail_smtp_auth;
+
+        if (!$this->preferences->pref_mail_smtp_secure || $this->preferences->pref_mail_allow_unsecure) {
+            //Allow "unsecure" SMTP connections if user has asked fot it or
+            //if user did not request TLS explicitly
+            $this->mail->SMTPOptions = [
+                'ssl' => [
+                    'verify_peer' => false,
+                    'verify_peer_name' => false,
+                    'allow_self_signed' => true
+                ]
+            ];
+        }
+
+        if ($this->preferences->pref_mail_smtp_port) {
+            // set the SMTP port for the SMTP server
+            $this->mail->Port = $this->preferences->pref_mail_smtp_port;
+        } else {
+            $this->mail->Port = $this->preferences->pref_mail_smtp_secure ? 587 : 25;
+            Analog::log(
+                sprintf(
+                    '[%1$s]No SMTP port provided. Switch to default (%2$s).',
+                    static::class,
+                    $this->mail->Port
+                ),
+                Analog::INFO
+            );
+        }
+
+        if ($this->preferences->pref_mail_smtp_secure && $this->mail->Port == 465) {
+            $this->mail->SMTPSecure = "ssl";
+        } elseif ($this->preferences->pref_mail_smtp_secure && $this->mail->Port == 587) {
+            $this->mail->SMTPSecure = "tls";
+        }
+
+        // SMTP account username
+        $this->mail->Username   = $this->preferences->pref_mail_smtp_user;
+        // SMTP account password
+        $this->mail->Password   = $this->preferences->pref_mail_smtp_password;
+        //keep the SMTP connection open across messages (mailing batches)
+        $this->mail->SMTPKeepAlive = (bool)$this->preferences->pref_mail_smtp_keepalive;
     }
 
     /**

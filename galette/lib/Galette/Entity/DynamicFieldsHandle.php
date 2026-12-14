@@ -272,27 +272,7 @@ class DynamicFieldsHandle
 
             foreach ($this->current_values as $field_id => $values) {
                 foreach ($values as $value) {
-                    $value[DynamicField::PK] = $field_id;
-                    if ($value['item_id'] == 0) {
-                        $value['item_id'] = $this->item_id;
-                    }
-
-                    if (isset($value['is_new'])) {
-                        unset($value['is_new']);
-                        $this->getInsertStatement()->execute($value);
-                        $this->has_changed = true;
-                    } else {
-                        $params = [
-                            'field_val' => $value['field_val'],
-                            'val_index' => $value['val_index'],
-                            'item_id'   => $value['item_id'],
-                            'field_id'  => $value['field_id'],
-                            'field_form' => $value['field_form'],
-                            'old_val_index' => $value['old_val_index'] ?? $value['val_index'] //:old_val_index
-                        ];
-                        $this->getUpdateStatement()->execute($params);
-                        $this->has_changed = true;
-                    }
+                    $this->storeValue($field_id, $value);
                 }
             }
 
@@ -311,6 +291,37 @@ class DynamicFieldsHandle
                 $this->update_stmt,
                 $this->insert_stmt
             );
+        }
+    }
+
+    /**
+     * Store a single value
+     *
+     * @param int                 $field_id Dynamic field id
+     * @param array<string,mixed> $value    Value to store
+     */
+    private function storeValue(int $field_id, array $value): void
+    {
+        $value[DynamicField::PK] = $field_id;
+        if ($value['item_id'] == 0) {
+            $value['item_id'] = $this->item_id;
+        }
+
+        if (isset($value['is_new'])) {
+            unset($value['is_new']);
+            $this->getInsertStatement()->execute($value);
+            $this->has_changed = true;
+        } else {
+            $params = [
+                'field_val' => $value['field_val'],
+                'val_index' => $value['val_index'],
+                'item_id'   => $value['item_id'],
+                'field_id'  => $value['field_id'],
+                'field_form' => $value['field_form'],
+                'old_val_index' => $value['old_val_index'] ?? $value['val_index'] //:old_val_index
+            ];
+            $this->getUpdateStatement()->execute($params);
+            $this->has_changed = true;
         }
     }
 

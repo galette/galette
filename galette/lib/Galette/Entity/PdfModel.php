@@ -404,17 +404,7 @@ abstract class PdfModel
             case 'header':
             case 'footer':
             case 'body':
-                if ($value === null || trim((string)$value) === '') {
-                    if ($name !== 'body' && static::class === PdfMain::class) {
-                        throw new \UnexpectedValueException(
-                            _T("header and footer should not be empty!")
-                        );
-                    } elseif ($name === 'body' && static::class !== PdfMain::class) {
-                        throw new \UnexpectedValueException(
-                            _T("body should not be empty!")
-                        );
-                    }
-                }
+                $this->checkRequiredMarkup($name, $value);
 
                 //these three are markup, and reach TCPDF as such. Their ids
                 //are load-bearing: `styles` selects on them
@@ -431,6 +421,29 @@ abstract class PdfModel
                     Analog::WARNING
                 );
                 break;
+        }
+    }
+
+    /**
+     * Check header, footer or body is not empty when model requires it
+     *
+     * @param string $name  Property name
+     * @param mixed  $value Property value
+     */
+    private function checkRequiredMarkup(string $name, mixed $value): void
+    {
+        if ($value !== null && trim((string)$value) !== '') {
+            return;
+        }
+
+        if ($name !== 'body' && static::class === PdfMain::class) {
+            throw new \UnexpectedValueException(
+                _T("header and footer should not be empty!")
+            );
+        } elseif ($name === 'body' && static::class !== PdfMain::class) {
+            throw new \UnexpectedValueException(
+                _T("body should not be empty!")
+            );
         }
     }
 }

@@ -298,33 +298,7 @@ class Group
             }
 
             if ($cascade === true) {
-                $subgroups = $this->getGroups();
-                if (count($subgroups) > 0) {
-                    Analog::log(
-                        'Cascading remove ' . $this->group_name
-                        . '. Subgroups, their members and managers will be detached.',
-                        Analog::INFO
-                    );
-                    foreach ($subgroups as $subgroup) {
-                        $subgroup->remove(cascade: true);
-                    }
-                }
-
-                Analog::log(
-                    'Cascading remove ' . $this->group_name
-                    . '. Members and managers will be detached.',
-                    Analog::INFO
-                );
-
-                //delete members
-                $delete = $this->zdb->delete(self::GROUPSUSERS_TABLE);
-                $delete->where([self::PK => $this->id]);
-                $this->zdb->execute($delete);
-
-                //delete managers
-                $delete = $this->zdb->delete(self::GROUPSMANAGERS_TABLE);
-                $delete->where([self::PK => $this->id]);
-                $this->zdb->execute($delete);
+                $this->removeMembersAndSubgroups();
             }
 
             //delete group itself
@@ -453,6 +427,40 @@ class Group
     }
 
     /**
+     * Remove subgroups, and detach members and managers, before removing the group
+     */
+    private function removeMembersAndSubgroups(): void
+    {
+        $subgroups = $this->getGroups();
+        if (count($subgroups) > 0) {
+            Analog::log(
+                'Cascading remove ' . $this->group_name
+                . '. Subgroups, their members and managers will be detached.',
+                Analog::INFO
+            );
+            foreach ($subgroups as $subgroup) {
+                $subgroup->remove(cascade: true);
+            }
+        }
+
+        Analog::log(
+            'Cascading remove ' . $this->group_name
+            . '. Members and managers will be detached.',
+            Analog::INFO
+        );
+
+        //delete members
+        $delete = $this->zdb->delete(self::GROUPSUSERS_TABLE);
+        $delete->where([self::PK => $this->id]);
+        $this->zdb->execute($delete);
+
+        //delete managers
+        $delete = $this->zdb->delete(self::GROUPSMANAGERS_TABLE);
+        $delete->where([self::PK => $this->id]);
+        $this->zdb->execute($delete);
+    }
+
+    /**
      * Store the group
      */
     public function store(): bool
@@ -483,60 +491,79 @@ class Group
                 $values['parent_group'] = $parent_group;
             }
 
-            if (!isset($this->id)) {
-                //we're inserting a new group
-                $this->creation_date = date("Y-m-d H:i:s");
-                $values['creation_date'] = $this->creation_date;
-
-                $insert = $this->zdb->insert(self::TABLE);
-                $insert->values($values);
-                $add = $this->zdb->execute($insert);
-                if ($add->count() > 0) {
-                    $this->id = $this->zdb->getLastGeneratedValue($this);
-
-                    // logging
-                    $this->history->add(
-                        _T("Group added"),
-                        $this->group_name
-                    );
-                    if ($this->hasAddEvent()) {
-                        $this->emitter->dispatch(new GaletteEvent((string)$this->getAddEventName(), $this));
-                    }
-                    return true;
-                } else {
-                    $this->history->add(_T("Fail to add new group."));
-                    throw new Exception(
-                        'An error occurred inserting new group!'
-                    );
-                }
-            } else {
-                //we're editing an existing group
-                $values[self::PK] = $this->id;
-                $update = $this->zdb->update(self::TABLE);
-                $update
-                    ->set($values)
-                    ->where([self::PK => $this->id]);
-
-                $edit = $this->zdb->execute($update);
-
-                //edit == 0 does not mean there were an error, but that there
-                //were nothing to change
-                if ($edit->count() > 0) {
-                    $this->history->add(
-                        _T("Group updated"),
-                        $this->group_name
-                    );
-                }
-                if ($this->hasEditEvent()) {
-                    $this->emitter->dispatch(new GaletteEvent((string)$this->getEditEventName(), $this));
-                }
-                return true;
-            }
             /** FIXME: also store members and managers? */
+            if (!isset($this->id)) {
+                return $this->insertGroup($values);
+            }
+            return $this->updateGroup($values);
         } catch (Throwable $e) {
             Logs::exception($e, 'An error occurred storing group `' . $this->group_name . '` (' . ($this->id ?? 'new') . ')');
             throw $e;
         }
+    }
+
+    /**
+     * Insert a new group
+     *
+     * @param array<string, mixed> $values Values to store
+     */
+    private function insertGroup(array $values): bool
+    {
+        //we're inserting a new group
+        $this->creation_date = date("Y-m-d H:i:s");
+        $values['creation_date'] = $this->creation_date;
+
+        $insert = $this->zdb->insert(self::TABLE);
+        $insert->values($values);
+        $add = $this->zdb->execute($insert);
+        if ($add->count() > 0) {
+            $this->id = $this->zdb->getLastGeneratedValue($this);
+
+            // logging
+            $this->history->add(
+                _T("Group added"),
+                $this->group_name
+            );
+            if ($this->hasAddEvent()) {
+                $this->emitter->dispatch(new GaletteEvent((string)$this->getAddEventName(), $this));
+            }
+            return true;
+        } else {
+            $this->history->add(_T("Fail to add new group."));
+            throw new Exception(
+                'An error occurred inserting new group!'
+            );
+        }
+    }
+
+    /**
+     * Update an existing group
+     *
+     * @param array<string, mixed> $values Values to store
+     */
+    private function updateGroup(array $values): bool
+    {
+        //we're editing an existing group
+        $values[self::PK] = $this->id;
+        $update = $this->zdb->update(self::TABLE);
+        $update
+            ->set($values)
+            ->where([self::PK => $this->id]);
+
+        $edit = $this->zdb->execute($update);
+
+        //edit == 0 does not mean there were an error, but that there
+        //were nothing to change
+        if ($edit->count() > 0) {
+            $this->history->add(
+                _T("Group updated"),
+                $this->group_name
+            );
+        }
+        if ($this->hasEditEvent()) {
+            $this->emitter->dispatch(new GaletteEvent((string)$this->getEditEventName(), $this));
+        }
+        return true;
     }
 
     /**

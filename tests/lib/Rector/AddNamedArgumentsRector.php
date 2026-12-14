@@ -125,18 +125,7 @@ final class AddNamedArgumentsRector extends AbstractRector
 
         $args = $node->getArgs();
 
-        $hasPositional = false;
-        foreach ($args as $arg) {
-            // Argument unpacking (spread) is not compatible with naming the tail.
-            if ($arg->unpack) {
-                return null;
-            }
-            if ($arg->name === null) {
-                $hasPositional = true;
-            }
-        }
-
-        if (!$hasPositional) {
+        if (!$this->hasNameableArguments($args)) {
             return null;
         }
 
@@ -184,6 +173,27 @@ final class AddNamedArgumentsRector extends AbstractRector
         $this->wrapWhenTooLong($node);
 
         return $node;
+    }
+
+    /**
+     * Whether some arguments are positional, none being unpacked.
+     *
+     * @param Arg[] $args
+     */
+    private function hasNameableArguments(array $args): bool
+    {
+        $hasPositional = false;
+        foreach ($args as $arg) {
+            // Argument unpacking (spread) is not compatible with naming the tail.
+            if ($arg->unpack) {
+                return false;
+            }
+            if ($arg->name === null) {
+                $hasPositional = true;
+            }
+        }
+
+        return $hasPositional;
     }
 
     /**

@@ -192,21 +192,31 @@ class Plugins
             }
             $this->registeredLibDirs[$lib_dir] = true;
 
-            // Register every namespace directory found inside lib/
-            foreach (new \DirectoryIterator($lib_dir) as $ns_entry) {
-                if ($ns_entry->isDot() || !$ns_entry->isDir()) {
-                    continue;
-                }
+            $this->registerLibNamespaces($composerLoader, $lib_dir);
+        }
+    }
 
-                $namespace = $ns_entry->getFilename();
-                $ns_dir = $ns_entry->getPathname();
-
-                // Add to the existing Composer PSR-4 loader.
-                // PSR-4 strips the namespace prefix, so the base path must
-                // point to the namespace directory itself:
-                //   GaletteActivities\ => lib/GaletteActivities/
-                $composerLoader->addPsr4($namespace . '\\', $ns_dir);
+    /**
+     * Register every namespace directory found inside a plugin lib/ directory
+     *
+     * @param ClassLoader $composerLoader Composer class loader
+     * @param string      $lib_dir        Plugin lib/ directory
+     */
+    private function registerLibNamespaces(ClassLoader $composerLoader, string $lib_dir): void
+    {
+        foreach (new \DirectoryIterator($lib_dir) as $ns_entry) {
+            if ($ns_entry->isDot() || !$ns_entry->isDir()) {
+                continue;
             }
+
+            $namespace = $ns_entry->getFilename();
+            $ns_dir = $ns_entry->getPathname();
+
+            // Add to the existing Composer PSR-4 loader.
+            // PSR-4 strips the namespace prefix, so the base path must
+            // point to the namespace directory itself:
+            //   GaletteActivities\ => lib/GaletteActivities/
+            $composerLoader->addPsr4($namespace . '\\', $ns_dir);
         }
     }
 

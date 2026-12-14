@@ -130,19 +130,7 @@ class PdfMembersLabels extends Pdf
             }
 
             $lines = $this->getLabelLines($member);
-            // Calculate font size to always display each line inside the frame;
-            // company name is not taken into account, it wraps if too long
-            $fontsize = $this->preferences->pref_etiq_corps;
-            foreach ($lines as $key => $line) {
-                while ($key !== 'company' && $fontsize > 1 && $this->stringWidth($line, '', $fontsize) > $this->lw - 2) {
-                    --$fontsize;
-                }
-            }
-            // Reduce font size until full address fits in label height
-            while ($fontsize > 1 && $this->getLinesHeight($lines, $fontsize) > $this->lh) {
-                --$fontsize;
-            }
-            $this->setFont('', $fontsize);
+            $this->setFont('', $this->getLabelFontSize($lines));
 
             // Print full address
             foreach ($lines as $line) {
@@ -153,6 +141,28 @@ class PdfMembersLabels extends Pdf
             // Next label
             $nb_etiq++;
         }
+    }
+
+    /**
+     * Get the font size for label lines to fit in the label
+     *
+     * @param array<string, string> $lines Lines
+     */
+    private function getLabelFontSize(array $lines): int
+    {
+        // Calculate font size to always display each line inside the frame;
+        // company name is not taken into account, it wraps if too long
+        $fontsize = $this->preferences->pref_etiq_corps;
+        foreach ($lines as $key => $line) {
+            while ($key !== 'company' && $fontsize > 1 && $this->stringWidth($line, '', $fontsize) > $this->lw - 2) {
+                --$fontsize;
+            }
+        }
+        // Reduce font size until full address fits in label height
+        while ($fontsize > 1 && $this->getLinesHeight($lines, $fontsize) > $this->lh) {
+            --$fontsize;
+        }
+        return $fontsize;
     }
 
     /**

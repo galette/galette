@@ -54,16 +54,6 @@ class Date extends DynamicField
      */
     public static function resetLocalizedFormats(Db $zdb): bool
     {
-        $possible_formats = [
-            'd/m/Y',
-            'd-m-Y',
-            'd.m.Y',
-            'Y/m/d',
-            'Y.m.d',
-            'm/d/Y',
-            'm.d.Y'
-        ];
-
         //get all date dynamic fields
         $select = $zdb->select(DynamicFieldsHandle::TABLE, 'fields');
         $select->join(
@@ -97,19 +87,13 @@ class Date extends DynamicField
                 continue;
             }
 
-            foreach ($possible_formats as $format) {
-                $d = \DateTime::createFromFormat($format, $date);
-                if ($d !== false) {
-                    $derrors = \DateTime::getLastErrors();
-                    if (empty($derrors['warning_count'])) {
-                        $updates[$unique_key] = [
-                            'item' => $result,
-                            'new_date' => $d->format('Y-m-d')
-                        ];
-                        $debug_dates[$unique_key]['replacement'] = $d->format('Y-m-d');
-                        break;
-                    }
-                }
+            $d = self::parseLocalizedDate($date);
+            if ($d !== null) {
+                $updates[$unique_key] = [
+                    'item' => $result,
+                    'new_date' => $d->format('Y-m-d')
+                ];
+                $debug_dates[$unique_key]['replacement'] = $d->format('Y-m-d');
             }
         }
 
@@ -153,6 +137,38 @@ class Date extends DynamicField
         );
 
         return true;
+    }
+
+    /**
+     * Parse a date stored in one of the possible localized formats
+     *
+     * @param string $date Stored date
+     *
+     * @return ?\DateTime Parsed date, null if no format matches
+     */
+    private static function parseLocalizedDate(string $date): ?\DateTime
+    {
+        $possible_formats = [
+            'd/m/Y',
+            'd-m-Y',
+            'd.m.Y',
+            'Y/m/d',
+            'Y.m.d',
+            'm/d/Y',
+            'm.d.Y'
+        ];
+
+        foreach ($possible_formats as $format) {
+            $d = \DateTime::createFromFormat($format, $date);
+            if ($d !== false) {
+                $derrors = \DateTime::getLastErrors();
+                if (empty($derrors['warning_count'])) {
+                    return $d;
+                }
+            }
+        }
+
+        return null;
     }
 
     /**

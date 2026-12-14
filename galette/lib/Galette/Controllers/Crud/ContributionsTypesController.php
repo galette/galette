@@ -198,22 +198,9 @@ class ContributionsTypesController extends CrudController
         $ctype = new ContributionsTypes($this->zdb);
 
         $label = trim((string)$post['libelle_type_cotis']);
-        $description = (string)($post['description'] ?? '');
-        $field = (int)trim($post['cotis_extension'] ?? 0);
-        $amount = null;
-        if (isset($post['amount']) && $post['amount'] !== '') {
-            $amount = (float)$post['amount'];
-        }
 
         if ($label != '') {
-            $ret = ($action === 'add' ? $ctype->add(label: $label, description: $description, amount: $amount, extension: $field) : $ctype->update(
-                id: $id,
-                label: $label,
-                description: $description,
-                amount: $amount,
-                extension: $field,
-                keep_translations: isset($post['keep_translations'])
-            ));
+            $ret = $this->saveContributionType(ctype: $ctype, label: $label, post: $post, id: $id, action: $action);
         } else {
             $ret = false;
             $error_detected[] = _T('Missing required contribution type name!');
@@ -253,6 +240,40 @@ class ContributionsTypesController extends CrudController
         );
     }
 
+
+
+    /**
+     * Add or update contribution type from posted data
+     *
+     * @param ContributionsTypes  $ctype  Contribution types instance
+     * @param string              $label  Contribution type label
+     * @param array<string,mixed> $post   Posted data
+     * @param ?int                $id     Contribution type id
+     * @param string              $action Action
+     */
+    private function saveContributionType(
+        ContributionsTypes $ctype,
+        string $label,
+        array $post,
+        ?int $id,
+        string $action
+    ): bool|int {
+        $description = (string)($post['description'] ?? '');
+        $field = (int)trim($post['cotis_extension'] ?? 0);
+        $amount = null;
+        if (isset($post['amount']) && $post['amount'] !== '') {
+            $amount = (float)$post['amount'];
+        }
+
+        return ($action === 'add' ? $ctype->add(label: $label, description: $description, amount: $amount, extension: $field) : $ctype->update(
+            id: $id,
+            label: $label,
+            description: $description,
+            amount: $amount,
+            extension: $field,
+            keep_translations: isset($post['keep_translations'])
+        ));
+    }
 
     // /CRUD - Update
     // CRUD - Delete

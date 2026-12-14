@@ -109,10 +109,19 @@ final class Relations
             && $insert_values['pref_mail_smtp_auth']
         );
 
-        if (!$needs_credentials) {
-            return;
+        if ($needs_credentials) {
+            $this->checkSmtpCredentials($insert_values, $held_secrets);
         }
+    }
 
+    /**
+     * Check SMTP authentication credentials
+     *
+     * @param array<string, mixed> $insert_values Complete set of values
+     * @param array<string>        $held_secrets  Secrets already stored
+     */
+    private function checkSmtpCredentials(array $insert_values, array $held_secrets): void
+    {
         if (
             !isset($insert_values['pref_mail_smtp_user'])
             || trim((string)$insert_values['pref_mail_smtp_user']) == ''
