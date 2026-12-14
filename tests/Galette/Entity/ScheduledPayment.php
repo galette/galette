@@ -585,5 +585,12 @@ class ScheduledPayment extends GaletteTestCase
         $this->assertTrue($check);
         $this->assertTrue($scheduledPayment->store());
         $this->assertTrue($scheduledPayment->isDue());
+
+        //a scheduled payment without a usable date is not due
+        $property = new \ReflectionProperty($scheduledPayment, 'scheduled_date');
+        $property->setValue($scheduledPayment, '');
+        $this->assertFalse($scheduledPayment->isDue());
+        $property->setValue($scheduledPayment, 'not a date');
+        $this->assertFalse($scheduledPayment->isDue());
     }
 }

@@ -80,6 +80,7 @@ Plugins and development
 - Development files are no longer shipped in release archives
 - Saving a dynamic field removed in the meantime failed with an error page
 - Sending a new password link from a member page failed with an error page when the member had no email address
+- Scheduled payments list failed with an error when a scheduled payment had no valid date
 - Third party libraries have been updated
 
 1.3.3 -> 1.3.4
