@@ -206,6 +206,7 @@ class Reminders
      * @param bool $nomail Get reminders for members who do not have email address
      *
      * @return array<Reminder>
+     * @phpstan-impure reads the database, results move with stored contributions
      */
     public function getList(bool $nomail = false): array
     {

@@ -38,7 +38,6 @@ class BehaviorConstantsTest extends GaletteTestCase
             $this->assertStringStartsWith('GALETTE_', $constant['name']);
             $this->assertNotEmpty($constant['description'], $constant['name'] . ' has no description');
             $this->assertSame(defined($constant['name']), $constant['defined']);
-            $this->assertArrayHasKey('replaced_by', $constant);
 
             if (!$constant['defined']) {
                 $this->assertSame('', $constant['value']);

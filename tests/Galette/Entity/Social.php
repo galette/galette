@@ -30,18 +30,18 @@ class Social extends GaletteTestCase
         $social = new \Galette\Entity\Social($this->zdb);
 
         //setters and getters
-        $this->assertInstanceOf(\Galette\Entity\Social::class, $social->setType('mytype'));
+        $social->setType('mytype');
         $this->assertSame('mytype', $social->type);
 
-        $this->assertInstanceOf(\Galette\Entity\Social::class, $social->setUrl('myurl'));
+        $social->setUrl('myurl');
         $this->assertSame('myurl', $social->url);
 
         //null as member id for Galette main preferences
-        $this->assertInstanceOf(\Galette\Entity\Social::class, $social->setLinkedMember(id: null));
+        $social->setLinkedMember(id: null);
         $this->assertNull($social->id_adh);
 
         $this->getMemberTwo();
-        $this->assertInstanceOf(\Galette\Entity\Social::class, $social->setLinkedMember($this->adh->id));
+        $social->setLinkedMember($this->adh->id);
         $this->assertSame($this->adh->id, $social->id_adh);
     }
 

@@ -70,9 +70,10 @@ class I18n extends GaletteTestCase
 
         $this->assertGreaterThan(3, count($list));
 
-        foreach ($list as $elt) {
-            $this->assertInstanceOf(\Galette\Core\I18n::class, $elt);
-        }
+        $this->assertContains(
+            \Galette\Core\I18n::DEFAULT_LANG,
+            array_map(fn(\Galette\Core\I18n $elt): string => $elt->getID(), $list)
+        );
     }
 
     /**

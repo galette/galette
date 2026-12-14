@@ -12,6 +12,7 @@ namespace Galette\Core;
 
 use Analog\Analog;
 use Galette\Util\QrCode;
+use OTPHP\Exception\InvalidLabelException;
 use OTPHP\TOTP;
 use Psr\Clock\ClockInterface;
 
@@ -249,10 +250,19 @@ class TwoFactorAuth
      */
     public function getProvisioningUri(string $secret, string $label): string
     {
-        $totp = $this->getTotp($secret);
-        $totp->setLabel($label);
-        $totp->setIssuer($this->preferences->pref_nom);
-        return $totp->getProvisioningUri();
+        //same checks and exceptions as the library, which needs non-empty strings
+        if ($label === '') {
+            throw new InvalidLabelException('Label must not be empty.', 'label', $label);
+        }
+        $issuer = $this->preferences->pref_nom;
+        if ($issuer === '') {
+            throw new InvalidLabelException('Issuer must not be empty.', 'issuer', $issuer);
+        }
+
+        return $this->getTotp($secret)
+            ->withLabel($label)
+            ->withIssuer($issuer)
+            ->getProvisioningUri();
     }
 
     /**

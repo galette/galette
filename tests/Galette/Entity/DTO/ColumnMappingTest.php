@@ -187,7 +187,6 @@ class ColumnMappingTest extends GaletteTestCase
         $this->assertSame('birthDate', $mapping->propertyName);
         $this->assertSame('birth_date', $mapping->columnName);
         $this->assertSame($dateTime, $mapping->value);
-        $this->assertInstanceOf(\DateTime::class, $mapping->value);
     }
 
     /**

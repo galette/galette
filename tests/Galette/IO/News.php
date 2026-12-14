@@ -126,7 +126,6 @@ class News extends BaseGaletteTestCase
         $cached_posts = $cached->getPosts();
         $this->assertCount(count($posts), $cached_posts);
         foreach ($posts as $key => $post) {
-            $this->assertInstanceOf(\Galette\IO\News\Post::class, $cached_posts[$key]);
             $this->assertSame($post->getTitle(), $cached_posts[$key]->getTitle());
             $this->assertSame($post->getUrl(), $cached_posts[$key]->getUrl());
             $this->assertSame($post->getDate(), $cached_posts[$key]->getDate());

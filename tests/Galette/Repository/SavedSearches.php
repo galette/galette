@@ -58,7 +58,7 @@ class SavedSearches extends GaletteTestCase
         $this->assertSame(1, $searches->getCount());
 
         $result = array_pop($list);
-        $this->assertInstanceOf(\Galette\Entity\SavedSearch::class, $result);
+        $this->assertSame($sid_1, $result->id);
 
         $list = $searches->getList(as_search: false);
         $this->assertInstanceOf(\Laminas\Db\ResultSet\ResultSet::class, $list);

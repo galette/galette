@@ -112,7 +112,6 @@ class RouteTest extends TestCase
         $this->assertCount(1, $attributes);
 
         $route = $attributes[0]->newInstance();
-        $this->assertInstanceOf(Route::class, $route);
         $this->assertSame('test_method', $route->name);
         $this->assertSame('/test/method', $route->pattern);
     }

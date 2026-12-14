@@ -263,7 +263,7 @@ class Adherent extends GaletteTestCase
     {
         $this->getMemberOne();
         $this->assertFalse($this->adh->sendEMail());
-        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $this->adh->setSendmail(send: true));
+        $this->adh->setSendmail(send: true);
         $this->assertTrue($this->adh->sendEMail());
     }
 
@@ -1112,7 +1112,7 @@ class Adherent extends GaletteTestCase
         $this->assertTrue($child->store());
         $this->assertNull($child->parent);
 
-        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->setParent(self::notNull($parent->id)));
+        $child->setParent(self::notNull($parent->id));
         $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->parent);
         $this->assertSame($parent->id, $child->parent->id);
     }
@@ -2195,7 +2195,6 @@ class Adherent extends GaletteTestCase
         $expected_keys = ['vcard', 'email', 'phone'];
         foreach ($expected_keys as $key) {
             $this->assertArrayHasKey($key, $qrcodes);
-            $this->assertInstanceOf(\Galette\Util\QrCode::class, $qrcodes[$key]);
             $this->assertStringStartsWith('data:image/svg+xml;base64', $qrcodes[$key]->getImage());
         }
 

@@ -130,7 +130,7 @@ class Groups extends GaletteTestCase
         $list = $this->container->make(\Galette\Repository\Groups::class)->getAll();
         $this->assertCount(22, $list);
         foreach ($list as $group) {
-            $this->assertInstanceOf(\Galette\Entity\Group::class, $group);
+            $this->assertNotEmpty($group->getName());
         }
     }
 

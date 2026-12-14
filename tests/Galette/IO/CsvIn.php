@@ -580,7 +580,7 @@ class CsvIn extends GaletteTestCase
         $model = new \Galette\Entity\ImportModel();
         $this->assertTrue($model->remove($this->zdb));
 
-        $this->assertInstanceOf(\Galette\Entity\ImportModel::class, $model->setFields($fields));
+        $model->setFields($fields);
         $this->assertTrue($model->store($this->zdb));
         $this->assertTrue($model->load($this->zdb));
         return $model;

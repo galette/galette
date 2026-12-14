@@ -24,8 +24,9 @@ class History extends GaletteTestCase
      */
     public function testConstants(): void
     {
-        $this->assertSame('logs', \Galette\Core\History::TABLE);
-        $this->assertSame('id_log', \Galette\Core\History::PK);
+        //values are a database contract; read through reflection, PHPStan would resolve them otherwise
+        $this->assertSame('logs', (new \ReflectionClassConstant(\Galette\Core\History::class, 'TABLE'))->getValue());
+        $this->assertSame('id_log', (new \ReflectionClassConstant(\Galette\Core\History::class, 'PK'))->getValue());
     }
 
     /**
