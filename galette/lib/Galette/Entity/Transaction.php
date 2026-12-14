@@ -342,73 +342,12 @@ class Transaction implements AccessManagementInterface, DynamicsInterface
         foreach ($fields as $key) {
             //first, let's sanitize values
             $key = strtolower($key);
-
-            if (isset($values[$key])) {
-                $value = $values[$key];
-                if (is_string($value)) {
-                    $value = trim($value);
-                }
-            } else {
-                $value = null;
-            }
+            $value = $this->getSanitizedValue($values, $key);
 
             // if the field is enabled, check it
             // now, check validity
             if (!isset($disabled[$key]) && $value != '') {
-                switch ($key) {
-                    // dates
-                    case 'trans_date':
-                        $this->setDate($key, $value);
-                        break;
-                    case Adherent::PK:
-                        if ($value != '') {
-                            $member = $this->factory->make(Adherent::class, ['current_login' => $this->login, 'args' => (int)$value, 'deps' => false]);
-                            if (
-                                !$this->isGrantedOnMemberGroups(
-                                    !isset($this->id) ? 'transaction:create' : 'transaction:edit',
-                                    $this->login,
-                                    $member
-                                )
-                            ) {
-                                $this->errors[] = _T("- Please select a member from a group you manage.");
-                                $this->member = null;
-                            } else {
-                                $this->member = (int)$value;
-                            }
-                        }
-                        break;
-                    case 'trans_amount':
-                        //FIXME: this is a hack to allow comma as decimal separator
-                        $value = strtr((string)$value, ',', '.');
-                        $this->amount = (float)$value;
-                        if (!is_numeric($value)) {
-                            $this->errors[] = _T("- The amount must be an integer!");
-                        }
-                        break;
-                    case 'trans_desc':
-                        /** TODO: retrieve field length from database and check that */
-                        $this->description = strip_tags((string)$value);
-                        if (mb_strlen((string)$value) > 150) {
-                            $this->errors[] = _T("- Transaction description must be 150 characters long maximum.");
-                        }
-                        break;
-                    case 'type_paiement_trans':
-                        if ($value == 0) {
-                            break;
-                        }
-                        $ptypes = new PaymentTypes(
-                            $this->zdb,
-                            $this->preferences,
-                            $this->login
-                        );
-                        $ptlist = $ptypes->getList();
-                        if (isset($ptlist[$value])) {
-                            $this->payment_type = (int)$value;
-                        } else {
-                            $this->errors[] = _T("- Unknown payment type");
-                        }
-                        break;
-                }
+                $this->checkField($key, $value);
             }
         }
 
@@ -417,18 +356,7 @@ class Transaction implements AccessManagementInterface, DynamicsInterface
         unset($disabled[Adherent::PK]);
 
         // missing required fields?
-        foreach ($required as $key => $val) {
-            if ($val === 1) {
-                $prop = $this->fields[$key]['propname'];
-                if (!isset($disabled[$key]) && !isset($this->$prop)) {
-                    $this->errors[] = sprintf(
-                        //TRANS: parameter is an hTML link to the field with its name
-                        _T('- Mandatory field %1$s empty.'),
-                        '<a href="#' . $key . '">' . $this->getFieldLabel($key) . '</a>',
-                    );
-                }
-            }
-        }
+        $this->checkRequired($required, $disabled);
 
         if (isset($this->id)) {
             //a listed transaction may be outdated: ask the database
@@ -453,6 +381,131 @@ class Transaction implements AccessManagementInterface, DynamicsInterface
                 Analog::DEBUG
             );
             return true;
+        }
+    }
+
+    /**
+     * Get a posted value, trimmed
+     *
+     * @param array<string, mixed> $values Posted values
+     * @param string               $key    Field name
+     */
+    private function getSanitizedValue(array $values, string $key): mixed
+    {
+        if (isset($values[$key])) {
+            $value = $values[$key];
+            if (is_string($value)) {
+                $value = trim($value);
+            }
+        } else {
+            $value = null;
+        }
+        return $value;
+    }
+
+    /**
+     * Check a posted field value
+     *
+     * @param string $key   Field name
+     * @param mixed  $value Sanitized value
+     */
+    private function checkField(string $key, mixed $value): void
+    {
+        switch ($key) {
+            // dates
+            case 'trans_date':
+                $this->setDate($key, $value);
+                break;
+            case Adherent::PK:
+                if ($value != '') {
+                    $this->checkMember($value);
+                }
+                break;
+            case 'trans_amount':
+                //FIXME: this is a hack to allow comma as decimal separator
+                $value = strtr((string)$value, ',', '.');
+                $this->amount = (float)$value;
+                if (!is_numeric($value)) {
+                    $this->errors[] = _T("- The amount must be an integer!");
+                }
+                break;
+            case 'trans_desc':
+                /** TODO: retrieve field length from database and check that */
+                $this->description = strip_tags((string)$value);
+                if (mb_strlen((string)$value) > 150) {
+                    $this->errors[] = _T("- Transaction description must be 150 characters long maximum.");
+                }
+                break;
+            case 'type_paiement_trans':
+                if ($value == 0) {
+                    break;
+                }
+                $this->checkPaymentType($value);
+                break;
+        }
+    }
+
+    /**
+     * Check transaction member can be managed
+     *
+     * @param mixed $value Member id
+     */
+    private function checkMember(mixed $value): void
+    {
+        $member = $this->factory->make(Adherent::class, ['current_login' => $this->login, 'args' => (int)$value, 'deps' => false]);
+        if (
+            !$this->isGrantedOnMemberGroups(
+                !isset($this->id) ? 'transaction:create' : 'transaction:edit',
+                $this->login,
+                $member
+            )
+        ) {
+            $this->errors[] = _T("- Please select a member from a group you manage.");
+            $this->member = null;
+        } else {
+            $this->member = (int)$value;
+        }
+    }
+
+    /**
+     * Check payment type exists
+     *
+     * @param mixed $value Payment type id
+     */
+    private function checkPaymentType(mixed $value): void
+    {
+        $ptypes = new PaymentTypes(
+            $this->zdb,
+            $this->preferences,
+            $this->login
+        );
+        $ptlist = $ptypes->getList();
+        if (isset($ptlist[$value])) {
+            $this->payment_type = (int)$value;
+        } else {
+            $this->errors[] = _T("- Unknown payment type");
+        }
+    }
+
+    /**
+     * Check required fields are set
+     *
+     * @param array<string, int> $required Required fields
+     * @param array<string>      $disabled Disabled fields
+     */
+    private function checkRequired(array $required, array $disabled): void
+    {
+        foreach ($required as $key => $val) {
+            if ($val === 1) {
+                $prop = $this->fields[$key]['propname'];
+                if (!isset($disabled[$key]) && !isset($this->$prop)) {
+                    $this->errors[] = sprintf(
+                        //TRANS: parameter is an hTML link to the field with its name
+                        _T('- Mandatory field %1$s empty.'),
+                        '<a href="#' . $key . '">' . $this->getFieldLabel($key) . '</a>',
+                    );
+                }
+            }
         }
     }
 
