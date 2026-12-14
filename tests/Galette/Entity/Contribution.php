@@ -1940,6 +1940,26 @@ class Contribution extends GaletteTestCase
     }
 
     /**
+     * Test a membership extension posted without a contribution type
+     */
+    public function testDurationWithoutType(): void
+    {
+        $this->logSuperAdmin();
+        $this->getMemberOne();
+
+        $contrib_data = $this->getContribData();
+        $contrib_data['id_type_cotis'] = '';
+        $contrib_data['duree_mois_cotis'] = 6;
+
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class);
+        $check = $contrib->check($contrib_data, $contrib->getRequired(), []);
+        $this->assertIsArray($check);
+        $this->assertCount(1, $check);
+        $this->assertStringContainsString('href="#id_type_cotis"', $check[0]);
+        $this->expectLogEntry(\Analog\Analog::ERROR, $check[0]);
+    }
+
+    /**
      * Test login checks
      */
     public function testCheckLogin(): void

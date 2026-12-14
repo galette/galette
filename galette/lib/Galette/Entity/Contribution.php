@@ -245,10 +245,16 @@ class Contribution implements AccessManagementInterface
     /**
      * Sets end contribution date
      *
+     * Nothing to do without a contribution type, which check() reports as missing.
+     *
      * @param ?DateTime $reference Date offered months are counted from, defaults to now
      */
     private function retrieveEndDate(?DateTime $reference = null): void
     {
+        if ($this->type === null) {
+            return;
+        }
+
         $now = $reference ?? new DateTime();
         $begin_date = new DateTime($this->begin_date);
         $original_begin_date = clone $begin_date;

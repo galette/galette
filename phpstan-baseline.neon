@@ -1144,12 +1144,6 @@ parameters:
 			path: galette/lib/Galette/Entity/Adherent.php
 
 		-
-			message: '#^Cannot access property \$extension on Galette\\Entity\\ContributionsTypes\|null\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: galette/lib/Galette/Entity/Contribution.php
-
-		-
 			message: '#^Cannot access property \$id on Galette\\Entity\\ContributionsTypes\|null\.$#'
 			identifier: property.nonObject
 			count: 1
