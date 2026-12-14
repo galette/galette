@@ -376,7 +376,7 @@ class Plugins
 
         //a registration replaces the previous one: both go in a single call
         PreferencesSchema::register(
-            $this->modules[$id]['route'],
+            $this->getModuleRoute($id),
             $plugin instanceof Plugins\PreferencesProviderInterface ? $plugin->getPreferences() : [],
             $plugin instanceof Plugins\PublicPagesProviderInterface ? $plugin->getPublicPages() : []
         );
@@ -762,7 +762,7 @@ class Plugins
             throw new Exception(_T("Cannot deactivate plugin."), $e->getCode(), $e);
         }
 
-        PreferencesSchema::unregister($this->modules[$id]['route']);
+        PreferencesSchema::unregister($this->getModuleRoute($id));
     }
 
     /**
@@ -850,7 +850,7 @@ class Plugins
         }
 
         $domains = [
-            $this->modules[$id]['route']
+            $this->getModuleRoute($id)
         ];
         foreach ($domains as $domain) {
             //load translation file for domain
@@ -1213,13 +1213,25 @@ class Plugins
 
             $plugin = $this->container->get($class);
             if ($plugin instanceof Plugins\PermissionsProviderInterface) {
-                $domains[(string)$module['route']] = [
+                $domains[$this->getModuleRoute($id)] = [
                     'label' => $module['name'],
                     'permissions' => $plugin->getPermissions()
                 ];
             }
         }
         return $domains;
+    }
+
+    /**
+     * Get route of a module, which is also its translation domain
+     *
+     * @param ModuleId $id Module ID
+     *
+     * @throws \LogicException when the module has no route
+     */
+    private function getModuleRoute(string $id): string
+    {
+        return $this->modules[$id]['route'] ?? throw new \LogicException('Plugin ' . $id . ' has no route');
     }
 
     /**
@@ -1245,7 +1257,7 @@ class Plugins
             }
 
             foreach (array_keys($plugin->getPublicPages()) as $page) {
-                $name = PreferencesSchema::getPublicPageName(plugin: $module['route'], id: (string)$page);
+                $name = PreferencesSchema::getPublicPageName(plugin: $this->getModuleRoute($id), id: (string)$page);
                 if (!PreferencesSchema::isPublicPage($name)) {
                     continue;
                 }

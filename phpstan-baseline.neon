@@ -202,18 +202,6 @@ parameters:
 			path: galette/lib/Galette/Controllers/AuthController.php
 
 		-
-			message: '#^Parameter \#1 \$address of static method Galette\\Core\\GaletteMail\:\:isValidEmail\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/AuthController.php
-
-		-
-			message: '#^Parameter \#2 \$replace of function str_replace expects array\<string\>\|string, string\|null given\.$#'
-			identifier: argument.type
-			count: 6
-			path: galette/lib/Galette/Controllers/AuthController.php
-
-		-
 			message: '#^Access to an undefined property Galette\\Filters\\ContributionsList\|Galette\\Filters\\TransactionsList\:\:\$filtre_transactions\.$#'
 			identifier: property.notFound
 			count: 1
@@ -266,12 +254,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Controllers/Crud/DocumentsController.php
-
-		-
-			message: '#^Parameter \#2 \$data of method Slim\\Routing\\RouteParser\:\:urlFor\(\) expects array\<string, string\>, array\<string, string\|null\> given\.$#'
-			identifier: argument.type
-			count: 5
-			path: galette/lib/Galette/Controllers/Crud/DynamicFieldsController.php
 
 		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
@@ -376,19 +358,7 @@ parameters:
 			path: galette/lib/Galette/Controllers/Crud/MembersController.php
 
 		-
-			message: '#^Parameter \#1 \$id_adh of method Galette\\Controllers\\Crud\\MembersController\:\:handleNavigationLinks\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/MembersController.php
-
-		-
 			message: '#^Parameter \#1 \$login of method Galette\\Entity\\Adherent\:\:loadFromLoginOrMail\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/MembersController.php
-
-		-
-			message: '#^Parameter \#2 \$id of method Galette\\Controllers\\Crud\\MembersController\:\:show\(\) expects int, int\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Controllers/Crud/MembersController.php
@@ -610,12 +580,6 @@ parameters:
 			path: galette/lib/Galette/Core/Install.php
 
 		-
-			message: '#^Parameter \#2 \$replace of function str_replace expects array\<string\>\|string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Install.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -679,36 +643,6 @@ parameters:
 			message: '#^Cognitive complexity for "Galette\\Core\\Plugins\:\:parseModules\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
-			path: galette/lib/Galette/Core/Plugins.php
-
-		-
-			message: '#^Parameter \#1 \$plugin of static method Galette\\Core\\PreferencesSchema\:\:register\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Plugins.php
-
-		-
-			message: '#^Parameter \#1 \$plugin of static method Galette\\Core\\PreferencesSchema\:\:unregister\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Plugins.php
-
-		-
-			message: '#^Parameter \#2 \$domain of static method Galette\\Core\\I18n\:\:checkCompiledTranslations\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Plugins.php
-
-		-
-			message: '#^Parameter \$plugin of static method Galette\\Core\\PreferencesSchema\:\:getPublicPageName\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Plugins.php
-
-		-
-			message: '#^Parameter \$textDomain of method Laminas\\I18n\\Translator\\Translator\:\:addTranslationFilePattern\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 2
 			path: galette/lib/Galette/Core/Plugins.php
 
 		-
@@ -1207,18 +1141,6 @@ parameters:
 			path: galette/lib/Galette/IO/Pdf.php
 
 		-
-			message: '#^Parameter \#1 \$title of method Com\\Tecnick\\Pdf\\MetaInfo\:\:setTitle\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/IO/PdfAttendanceSheet.php
-
-		-
-			message: '#^Parameter \$text of method Galette\\IO\\Pdf\:\:text\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/IO/PdfAttendanceSheet.php
-
-		-
 			message: '#^Parameter \#1 \$type of static method Galette\\Entity\\PdfModel\:\:getTypeClass\(\) expects int, int\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1233,18 +1155,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\IO\\PdfMembersCards\:\:drawCards\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/IO/PdfMembersCards.php
-
-		-
-			message: '#^Parameter \#1 \$text of method Galette\\IO\\PdfMembersCards\:\:writeBold\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/IO/PdfMembersCards.php
-
-		-
-			message: '#^Parameter \$text of method Galette\\IO\\Pdf\:\:fixSize\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/IO/PdfMembersCards.php
 

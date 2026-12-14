@@ -450,13 +450,14 @@ class PdfMembersCards extends Pdf
                 $this->writeBold($nom_adh_ext, ln: true);
                 $this->setXY($x0 + $this->wphoto + 2);
 
+                //a stored member has a surname, empty when none has been set
                 $this->fixSize(
-                    text: $member->surname,
+                    text: $member->surname ?? '',
                     maxsize: intval(round($this->max_text_size_center * 0.9, PHP_ROUND_HALF_DOWN)),
                     fontsize: 7,
                     fontstyle: 'B'
                 );
-                $this->writeBold($member->surname, ln: true);
+                $this->writeBold($member->surname ?? '', ln: true);
                 if ($this->he < 44) {
                     $this->ban_max_he = 10;
                 }

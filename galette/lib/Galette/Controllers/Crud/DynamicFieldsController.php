@@ -90,14 +90,14 @@ class DynamicFieldsController extends CrudController
     /**
      * Add action
      *
-     * @param ?string $form_name Form name
+     * @param string $form_name Form name
      */
     #[Route(
         name: 'doAddDynamicField',
         pattern: '/fields/dynamic/add/{form_name:adh|contrib|trans|prefs}',
         methods: ['POST']
     )]
-    public function doAdd(Request $request, Response $response, ?string $form_name = null): Response
+    public function doAdd(Request $request, Response $response, string $form_name = 'adh'): Response
     {
         $post = $this->getPostedData($request);
         $post['form_name'] = $form_name;
@@ -403,15 +403,15 @@ class DynamicFieldsController extends CrudController
     /**
      * Edit action
      *
-     * @param int     $id        Dynamic field id
-     * @param ?string $form_name Form name
+     * @param int    $id        Dynamic field id
+     * @param string $form_name Form name
      */
     #[Route(
         name: 'doEditDynamicField',
         pattern: '/fields/dynamic/edit/{form_name:adh|contrib|trans|prefs}/{id:\d+}',
         methods: ['POST']
     )]
-    public function doEdit(Request $request, Response $response, int $id, ?string $form_name = null): Response
+    public function doEdit(Request $request, Response $response, int $id, string $form_name = 'adh'): Response
     {
         $post = $this->getPostedData($request);
         $post['form_name'] = $form_name;
