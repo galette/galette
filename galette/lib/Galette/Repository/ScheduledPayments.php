@@ -76,13 +76,13 @@ class ScheduledPayments
      * @param ?array<string> $fields    field(s) name(s) to get. Should be a string or
      *                                  an array. If null, all fields will be returned
      *
-     * @return array<int, ScheduledPayment>|false
+     * @return array<int, ScheduledPayment> empty when nothing has been selected
      */
-    public function getArrayList(array $ids, bool $as_object = false, ?array $fields = null): array|false
+    public function getArrayList(array $ids, bool $as_object = false, ?array $fields = null): array
     {
         if (count($ids) < 1) {
             Analog::log('No scheduled payment selected.', Analog::INFO);
-            return false;
+            return [];
         }
 
         $this->current_selection = $ids;

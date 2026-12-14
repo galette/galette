@@ -301,19 +301,16 @@ class Contributions extends GaletteTestCase
         $this->createContribution();
 
         $list = $contributions->getArrayList([$this->contrib->id], as_contrib: true);
-
-        $this->assertIsArray($list);
         $this->assertCount(1, $list);
         $contrib = array_pop($list);
         $this->assertTrue($contrib instanceof \Galette\Entity\Contribution);
 
         $list = $contributions->getArrayList([$this->contrib->id], as_contrib: false);
-        $this->assertIsArray($list);
         $this->assertCount(1, $list);
         $contrib = array_pop($list);
         $this->assertFalse($contrib instanceof \Galette\Entity\Contribution);
 
-        $this->assertFalse($contributions->getArrayList([]));
+        $this->assertSame([], $contributions->getArrayList([]));
     }
 
     /**
