@@ -26,6 +26,7 @@ use Galette\Features\AccessControlled;
 use Galette\Features\HasEvent;
 use Galette\Features\Socials;
 use Galette\Interfaces\AccessManagementInterface;
+use Galette\Interfaces\DynamicsInterface;
 use Galette\Util\QrCode;
 use Psr\Http\Message\UploadedFileInterface;
 use Sabre\VObject\Component\VCard;
@@ -111,7 +112,7 @@ use Galette\Features\Dynamics;
  * @property      ?string           $region
  * @property      array<int,Social> $socials
  */
-class Adherent implements AccessManagementInterface
+class Adherent implements AccessManagementInterface, DynamicsInterface
 {
     use AccessControlled;
     use Dynamics;

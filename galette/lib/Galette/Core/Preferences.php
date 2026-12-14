@@ -16,6 +16,7 @@ use Safe\DateTime;
 use Galette\Entity\Social;
 use Galette\Features\Replacements;
 use Galette\Features\Socials;
+use Galette\Interfaces\DynamicsInterface;
 use Galette\Util\Html;
 use Galette\Util\Text;
 use PHPMailer\PHPMailer\PHPMailer;
@@ -198,7 +199,7 @@ use function Safe\preg_replace;
  * @property      string   $pref_maps_center_latitude                  Latitude maps open on
  * @property      string   $pref_maps_center_longitude                 Longitude maps open on
  */
-class Preferences
+class Preferences implements DynamicsInterface
 {
     use Replacements;
     use Socials;

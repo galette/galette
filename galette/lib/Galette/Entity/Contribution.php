@@ -20,6 +20,7 @@ use Galette\Access\MembersScope;
 use Galette\Features\AccessControlled;
 use Galette\Features\HasEvent;
 use Galette\Interfaces\AccessManagementInterface;
+use Galette\Interfaces\DynamicsInterface;
 use Psr\Http\Message\UploadedFileInterface;
 use Throwable;
 use Analog\Analog;
@@ -64,7 +65,7 @@ use function Safe\mkdir;
  * @property ?int                                 $model
  * @property array<string, array<string, string>> $fields
  */
-class Contribution implements AccessManagementInterface
+class Contribution implements AccessManagementInterface, DynamicsInterface
 {
     use AccessControlled;
     use Dynamics;

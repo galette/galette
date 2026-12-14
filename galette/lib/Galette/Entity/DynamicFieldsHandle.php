@@ -22,6 +22,7 @@ use Galette\Core\Db;
 use Galette\Core\Login;
 use Galette\DynamicFields\DynamicField;
 use Galette\Repository\DynamicFieldsSet;
+use Galette\Interfaces\DynamicsInterface;
 use Galette\Util\Html;
 
 use function Safe\rename;
@@ -57,14 +58,14 @@ class DynamicFieldsHandle
     /**
      * Default constructor
      *
-     * @param Db      $zdb      Database instance
-     * @param Login   $login    Login instance
-     * @param ?object $instance Object instance
+     * @param Db                 $zdb      Database instance
+     * @param Login              $login    Login instance
+     * @param ?DynamicsInterface $instance Object instance
      */
     public function __construct(
         private readonly Db $zdb,
         private readonly Login $login,
-        ?object $instance = null
+        ?DynamicsInterface $instance = null
     ) {
         if ($instance !== null) {
             $this->load($instance);
@@ -74,9 +75,9 @@ class DynamicFieldsHandle
     /**
      * Load dynamic fields values for specified object
      *
-     * @param object $object Object instance
+     * @param DynamicsInterface $object Object instance
      */
-    public function load(object $object): bool
+    public function load(DynamicsInterface $object): bool
     {
         $this->form_name = $object->getFormName();
 
