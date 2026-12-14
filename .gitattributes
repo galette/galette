@@ -6,7 +6,6 @@
 /bin/router.php export-ignore
 /bin/serve export-ignore
 # development helper for the post contribution script, never to be served
-/galette/webroot/post_contribution_test.php export-ignore
 .gitattributes export-ignore
 .gitignore export-ignore
 

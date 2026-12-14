@@ -583,8 +583,7 @@ def add_libs(rel_name, galette_archive):
         '.composer-require-checker.config.json',
         'semantic.json',
         'composer.json',
-        'composer.lock',
-        os.path.join('galette', 'webroot', 'post_contribution_test.php')
+        'composer.lock'
     ]
     for td in todrop:
         if os.path.exists(os.path.join(src_dir, rel_name, td)):
