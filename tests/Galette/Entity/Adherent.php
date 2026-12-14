@@ -212,6 +212,39 @@ class Adherent extends GaletteTestCase
     }
 
     /**
+     * Test virtual and computed getters not covered elsewhere
+     */
+    public function testOtherGetters(): void
+    {
+        $adh = $this->getMemberOne();
+        $gender = new \ReflectionProperty($adh, 'gender');
+        foreach (
+            [
+                \Galette\Entity\Adherent::MAN => 'Man',
+                \Galette\Entity\Adherent::WOMAN => 'Woman',
+                \Galette\Entity\Adherent::NC => 'Unspecified'
+            ] as $value => $label
+        ) {
+            $gender->setValue($adh, $value);
+            $this->assertSame($label, $adh->sgender);
+        }
+
+        //dues are computed on another instance: computing them sets a due date
+        $fresh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $adh->id]);
+        $this->assertNull($fresh->rdue_date);
+        $this->assertSame($fresh->getDues(), $adh->contribstatus);
+
+        //a bad date is returned as is
+        $creation_date = new \ReflectionProperty($adh, 'creation_date');
+        $creation_date->setValue($adh, 'not a date');
+        $this->assertSame('not a date', $adh->creation_date);
+
+        //no website has been set
+        $this->assertNull($adh->website); //@phpstan-ignore property.notFound
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Calling property "website" directly is deprecated.');
+    }
+
+    /**
      * Set dependencies from constructor
      */
     public function testDepsAtConstuct(): void
