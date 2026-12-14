@@ -533,7 +533,7 @@ class DynamicFieldsHandle extends GaletteTestCase
     {
         $this->logSuperAdmin();
         $field = $this->createField(\Galette\DynamicFields\DynamicField::FILE, 'A file', 1);
-        $fid = $field->getId();
+        $fid = self::notNull($field->getId());
         $key = 'info_field_' . $fid . '_1';
 
         $this->getMemberOne();
@@ -625,19 +625,20 @@ class DynamicFieldsHandle extends GaletteTestCase
     /**
      * Store a file occurrence for an object, and write its file on disk
      *
-     * @param object                      $object Object (member, contribution, ...)
-     * @param \Galette\DynamicFields\File $field  File field
-     * @param int                         $index  Value index
+     * @param \Galette\Entity\Adherent|\Galette\Entity\Contribution $object Object (member, contribution)
+     * @param \Galette\DynamicFields\File                           $field  File field
+     * @param int                                                   $index  Value index
      *
      * @return string Path of the file on disk
      */
-    private function storeFile(object $object, \Galette\DynamicFields\File $field, int $index): string
+    private function storeFile(\Galette\Entity\Adherent|\Galette\Entity\Contribution $object, \Galette\DynamicFields\File $field, int $index): string
     {
+        $object_id = self::notNull($object->id);
         $dynamics = new \Galette\Entity\DynamicFieldsHandle($this->zdb, $this->login, $object);
-        $dynamics->setValue(item: $object->id, field: self::notNull($field->getId()), index: $index, value: 'file' . $index . '.txt');
-        $this->assertTrue($dynamics->storeValues($object->id));
+        $dynamics->setValue(item: $object_id, field: self::notNull($field->getId()), index: $index, value: 'file' . $index . '.txt');
+        $this->assertTrue($dynamics->storeValues($object_id));
 
-        $file = GALETTE_FILES_PATH . $field->getFileName($object->id, $index);
+        $file = GALETTE_FILES_PATH . $field->getFileName($object_id, $index);
         $this->files[] = $file;
         file_put_contents($file, 'content');
 

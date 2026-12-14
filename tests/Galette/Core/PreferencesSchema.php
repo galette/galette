@@ -173,7 +173,7 @@ class PreferencesSchema extends GaletteTestCase
     {
         $defaults = Schema::getDefaults();
         $this->assertSame(\Galette\Core\TwoFactorAuth::MODE_OPTIONAL, $defaults['pref_2fa_mode']);
-        $this->assertSame(\Galette\Core\TwoFactorAuth::MODE_OPTIONAL, Schema::get('pref_2fa_mode')['min']);
+        $this->assertSame(\Galette\Core\TwoFactorAuth::MODE_OPTIONAL, self::notNull(Schema::get('pref_2fa_mode'))['min'] ?? null);
         $this->assertSame(0, $defaults['pref_2fa_suspended_until']);
     }
 

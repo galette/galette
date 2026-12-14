@@ -75,7 +75,7 @@ class Members extends GaletteTestCase
             }
             $this->assertTrue($member->check($test_member, [], []));
             $this->assertTrue($member->store());
-            $mids[] = $member->id;
+            $mids[] = self::notNull($member->id);
 
             //set first member displayed publicly an active and up-to-date member
             if ($member->appearsInMembersList() && !$member->isDueFree() && $first === true) {
@@ -115,7 +115,7 @@ class Members extends GaletteTestCase
                     size: filesize($file),
                     error: UPLOAD_ERR_OK
                 );
-                $this->assertGreaterThan(0, (int)$member->picture->storeFile($uploaded_file));
+                $this->assertGreaterThan(0, (int)self::notNull($member->picture)->storeFile($uploaded_file));
             }
         }
         $this->login->logOut();
@@ -153,8 +153,8 @@ class Members extends GaletteTestCase
             $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $id]);
             $expected[$id] = [$member->isSponsor(), $member->managesGroups()];
         }
-        $this->assertSame([false, true], $expected[$manager->id]);
-        $this->assertTrue($expected[$sponsor->id][0]);
+        $this->assertSame([false, true], $expected[(int)$manager->id]);
+        $this->assertTrue($expected[(int)$sponsor->id][0]);
 
         $members = array_map(fn(int $id) => $this->container->make(\Galette\Entity\Adherent::class, ['args' => $id]), $ids);
         ($this->container->make(\Galette\Repository\Members::class))->setListData($members);
@@ -174,7 +174,7 @@ class Members extends GaletteTestCase
 
         //loading another member drops the list data
         $this->assertTrue($members[1]->load((int)$manager->id));
-        $this->assertSame($expected[$manager->id], [$members[1]->isSponsor(), $members[1]->managesGroups()]);
+        $this->assertSame($expected[(int)$manager->id], [$members[1]->isSponsor(), $members[1]->managesGroups()]);
     }
 
     /**
@@ -590,8 +590,8 @@ class Members extends GaletteTestCase
         //Remove 2 members
         $torm = [];
         $mids = $this->mids;
-        $torm[] = array_pop($mids);
-        $torm[] = array_pop($mids);
+        $torm[] = self::notNull(array_pop($mids));
+        $torm[] = self::notNull(array_pop($mids));
         $this->mids = $mids;
 
         $members = $this->container->make(\Galette\Repository\Members::class);
@@ -1244,7 +1244,7 @@ class Members extends GaletteTestCase
 
         //search on contribution dynamic text field
         $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
-        $filters->contrib_dynamic = [$tdf->getId() => 'text value'];
+        $filters->contrib_dynamic = [self::notNull($tdf->getId()) => 'text value'];
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
 
@@ -1280,7 +1280,7 @@ class Members extends GaletteTestCase
         //search on contribution dynamic date field
         $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $ddate = new DateTime('2020-01-01');
-        $filters->contrib_dynamic = [$ddf->getId() => $ddate->format(__('Y-m-d'))];
+        $filters->contrib_dynamic = [self::notNull($ddf->getId()) => $ddate->format(__('Y-m-d'))];
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
 
@@ -1300,7 +1300,7 @@ class Members extends GaletteTestCase
 
         //search on contribution dynamic choice field
         $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
-        $filters->contrib_dynamic = [$cdf->getId() => 2]; //3rd options is selected
+        $filters->contrib_dynamic = [self::notNull($cdf->getId()) => 2]; //3rd options is selected
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
 
@@ -1320,7 +1320,7 @@ class Members extends GaletteTestCase
 
         //search on multiple contribution dynamic choice field
         $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
-        $filters->contrib_dynamic = [$cdf->getId() => [0, 2]]; //1st OR 3rd options are selected
+        $filters->contrib_dynamic = [self::notNull($cdf->getId()) => [0, 2]]; //1st OR 3rd options are selected
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
 
@@ -1600,7 +1600,7 @@ class Members extends GaletteTestCase
         $this->assertTrue($adh->hasPicture());
 
         //listed from the picture file only
-        $this->assertTrue($adh->picture->delete());
+        $this->assertTrue(self::notNull($adh->picture)->delete());
         $this->assertSame(1, $members->getFilters()->counter);
         $this->assertSame(['staff' => [], 'members' => []], $members->getPublicList(with_photos: true));
         $this->assertSame(0, $members->getCount());
@@ -2015,10 +2015,12 @@ class Members extends GaletteTestCase
             $this->mids[9]
         ];
         $list = $members->getArrayList($selected, ['nom_adh', 'prenom_adh']);
+        $this->assertIsArray($list);
         $this->assertCount(4, $list);
 
         //invalid and duplicated ids are dropped
         $list = $members->getArrayList(['abc', -1, 0, $this->mids[0], (string)$this->mids[0]]);
+        $this->assertIsArray($list);
         $this->assertCount(1, $list);
         $this->assertFalse($members->getArrayList(['abc', -1, 0]));
 
@@ -2029,6 +2031,7 @@ class Members extends GaletteTestCase
 
         //...unless explicitly unscoped (internal use)
         $list = $members->getArrayList($selected, unscoped: true);
+        $this->assertIsArray($list);
         $this->assertCount(4, $list);
     }
 
@@ -2042,7 +2045,7 @@ class Members extends GaletteTestCase
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Scoped');
         $this->assertTrue($group->store());
-        $gid = $group->getId();
+        $gid = self::notNull($group->getId());
         $this->assertTrue($group->setMembers([
             $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->mids[0]]),
             $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->mids[1]])
@@ -2065,15 +2068,17 @@ class Members extends GaletteTestCase
             \Galette\Repository\Members::class,
             ['login' => $this->getFakeLogin($this->mids[2], [$gid])]
         );
+        $list = $members->getArrayList($all);
+        $this->assertIsArray($list);
         $ids = array_map(
             fn($member) => (int)$member->id,
-            $members->getArrayList($all)
+            $list
         );
         sort($ids);
         $this->assertSame([$this->mids[0], $this->mids[1], $this->mids[2]], $ids);
         $this->expectLogEntry(\Analog\Analog::WARNING, 'requested 10 member(s), only 3 are accessible or exist.');
 
-        $this->assertCount(0, $members->getArrayList([$this->mids[3], $this->mids[9]]));
+        $this->assertSame([], $members->getArrayList([$this->mids[3], $this->mids[9]]));
         $this->expectLogEntry(\Analog\Analog::WARNING, 'requested 2 member(s), only 0 are accessible or exist.');
 
         //simple member: themselves and their children
@@ -2081,16 +2086,20 @@ class Members extends GaletteTestCase
             \Galette\Repository\Members::class,
             ['login' => $this->getFakeLogin($this->mids[4])]
         );
+        $list = $members->getArrayList($all);
+        $this->assertIsArray($list);
         $ids = array_map(
             fn($member) => (int)$member->id,
-            $members->getArrayList($all)
+            $list
         );
         sort($ids);
         $this->assertSame([$this->mids[4], $this->mids[5]], $ids);
         $this->expectLogEntry(\Analog\Analog::WARNING, 'requested 10 member(s), only 2 are accessible or exist.');
 
         //unscoped
-        $this->assertCount(10, $members->getArrayList($all, unscoped: true));
+        $list = $members->getArrayList($all, unscoped: true);
+        $this->assertIsArray($list);
+        $this->assertCount(10, $list);
     }
 
     /**
@@ -2161,9 +2170,10 @@ class Members extends GaletteTestCase
             'Query error: DELETE FROM ' . ($this->zdb->isPostgres() ? '"galette_adherents"' : '`galette_adherents`')
         );
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Member still have existing dependencies in the database');
+        /** @var \ArrayObject<string, int|string> $warning */
         $warning = new \ArrayObject([
             'Level' => 'Error',
-            'Code'  => '1451',
+            'Code'  => 1451,
             'Message' => sprintf(
                 "Cannot delete or update a parent row: a foreign key constraint fails (`%s`.`galette_mailing_history`, CONSTRAINT `galette_mailing_history_ibfk_1` FOREIGN KEY (`mailing_sender`) REFERENCES `galette_adherents` (`id_adh`) ON UPDATE CASCADE)",
                 $this->zdb->getDatabase()
@@ -2280,7 +2290,10 @@ class Members extends GaletteTestCase
             $emitter->subscribeOnceTo(
                 $event_name,
                 function (\Galette\Events\GaletteEvent $event) use (&$removed): void {
-                    $removed[] = [$event->eventName(), $event->getObject()->id];
+                    $object = $event->getObject();
+                    if ($object instanceof \Galette\Entity\Contribution || $object instanceof \Galette\Entity\Transaction) {
+                        $removed[] = [$event->eventName(), $object->id];
+                    }
                 }
             );
         }
@@ -2350,6 +2363,7 @@ class Members extends GaletteTestCase
             'attach'        => true,
             'fingerprint'   => 'FAKER' . $this->seed
         ]);
+        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->parent);
         $this->assertSame($parent->id, $child->parent->id);
 
         $exists = function (int ...$ids): int {
@@ -2366,13 +2380,13 @@ class Members extends GaletteTestCase
             $members->getErrors()
         );
         $this->expectNoLogEntry();
-        $this->assertSame(2, $exists($parent->id, $child->id));
+        $this->assertSame(2, $exists(self::notNull($parent->id), self::notNull($child->id)));
 
         //parent and child can be removed together
         $members = $this->container->make(\Galette\Repository\Members::class);
-        $this->assertTrue($members->removeMembers([$parent->id, $child->id]));
+        $this->assertTrue($members->removeMembers([self::notNull($parent->id), self::notNull($child->id)]));
         $this->assertSame([], $members->getErrors());
-        $this->assertSame(0, $exists($parent->id, $child->id));
+        $this->assertSame(0, $exists(self::notNull($parent->id), self::notNull($child->id)));
     }
 
     /**
@@ -2391,6 +2405,7 @@ class Members extends GaletteTestCase
             'attach'        => true,
             'fingerprint'   => 'FAKER' . $this->seed
         ]);
+        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->parent);
         $this->assertSame($parent->id, $child->parent->id);
 
         $filters = new \Galette\Filters\MembersList($this->preferences);

@@ -139,7 +139,7 @@ class Group extends GaletteTestCase
         $group->setParentGroup($parent_id);
         $this->assertTrue($group->store());
         $child_id_1 = $group->getId();
-        $this->assertSame($parent_id, $group->getParentGroup()->getId());
+        $this->assertSame($parent_id, self::notNull($group->getParentGroup())->getId());
 
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Another child group');
@@ -148,7 +148,7 @@ class Group extends GaletteTestCase
 
         $group->setParentGroup($parent_id);
         $this->assertTrue($group->store());
-        $this->assertSame($parent_id, $group->getParentGroup()->getId());
+        $this->assertSame($parent_id, self::notNull($group->getParentGroup())->getId());
 
         //non-logged-in will not see children groups
         $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $parent_id]);
@@ -181,7 +181,7 @@ class Group extends GaletteTestCase
         $group->setParentGroup($child_id_2);
         $this->assertTrue($group->store());
         $child_id_3 = $group->getId();
-        $this->assertSame($child_id_2, $group->getParentGroup()->getId());
+        $this->assertSame($child_id_2, self::notNull($group->getParentGroup())->getId());
 
         $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $child_id_3]);
         $this->assertSame(['A parent group', 'Another child group'], $group->getParents());
@@ -195,7 +195,7 @@ class Group extends GaletteTestCase
             $this->assertSame('Group `999999` cannot be set as parent!', $e->getMessage());
         }
         $this->assertTrue($exception_thrown, 'No exception has been thrown');
-        $this->assertSame($child_id_2, $group->getParentGroup()->getId());
+        $this->assertSame($child_id_2, self::notNull($group->getParentGroup())->getId());
 
         $this->assertTrue($group->detach());
     }
@@ -214,7 +214,7 @@ class Group extends GaletteTestCase
         $group->setName('A child group');
         $group->setParentGroup($parent_id);
         $this->assertTrue($group->store());
-        $this->assertSame($parent_id, $group->getParentGroup()->getId());
+        $this->assertSame($parent_id, self::notNull($group->getParentGroup())->getId());
 
         $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $parent_id]);
         $this->logSuperAdmin();
@@ -229,9 +229,10 @@ class Group extends GaletteTestCase
             \Analog\Analog::ERROR,
             'Query error: DELETE FROM ' . ($this->zdb->isPostgres() ? '"galette_groups"' : '`galette_groups`')
         );
+        /** @var \ArrayObject<string, int|string> $warning */
         $warning = new \ArrayObject([
             'Level' => 'Error',
-            'Code'  => '1451',
+            'Code'  => 1451,
             'Message' => sprintf(
                 "Cannot delete or update a parent row: a foreign key constraint fails (`%s`.`galette_groups`, CONSTRAINT `galette_groups_ibfk_1` FOREIGN KEY (`parent_group`) REFERENCES `galette_groups` (`id_group`) ON UPDATE CASCADE)",
                 $this->zdb->getDatabase()
@@ -254,7 +255,7 @@ class Group extends GaletteTestCase
         $group->setName('A child group');
         $group->setParentGroup($parent_id);
         $this->assertTrue($group->store());
-        $this->assertSame($parent_id, $group->getParentGroup()->getId());
+        $this->assertSame($parent_id, self::notNull($group->getParentGroup())->getId());
 
         $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $parent_id]);
         $this->logSuperAdmin();
@@ -278,8 +279,11 @@ class Group extends GaletteTestCase
         $emitter->subscribeOnceTo(
             'group.before_remove',
             function (\Galette\Events\GaletteEvent $event) use (&$seen): void {
-                $seen = $event->getObject()->getId();
-                $event->getObject()->preventRemoval('Group is used by a plugin.');
+                $object = $event->getObject();
+                if ($object instanceof \Galette\Entity\Group) {
+                    $seen = $object->getId();
+                    $object->preventRemoval('Group is used by a plugin.');
+                }
             }
         );
 
@@ -319,8 +323,9 @@ class Group extends GaletteTestCase
         //no way to unsubscribe: listener is switched off once done
         $switch = new \ArrayObject(['on' => true]);
         $listener = function (\Galette\Events\GaletteEvent $event) use ($child_id, $switch): void {
-            if ($switch['on'] && $event->getObject()->getId() === $child_id) {
-                $event->getObject()->preventRemoval('Child group is used by a plugin.');
+            $object = $event->getObject();
+            if ($switch['on'] && $object instanceof \Galette\Entity\Group && $object->getId() === $child_id) {
+                $object->preventRemoval('Child group is used by a plugin.');
             }
         };
         $emitter->subscribeTo('group.before_remove', $listener);
@@ -350,10 +355,12 @@ class Group extends GaletteTestCase
         $emitter = $this->container->get(\League\Event\EventDispatcher::class);
         //no way to unsubscribe: listener is switched off once done
         $switch = new \ArrayObject(['on' => true]);
+        /** @var \ArrayObject<int, array{string, ?string}> $seen */
         $seen = new \ArrayObject();
         $listener = function (\Galette\Events\GaletteEvent $event) use ($switch, $seen): void {
-            if ($switch['on']) {
-                $seen->append([$event->eventName(), $event->getObject()->getName()]);
+            $object = $event->getObject();
+            if ($switch['on'] && $object instanceof \Galette\Entity\Group) {
+                $seen->append([$event->eventName(), $object->getName()]);
             }
         };
         foreach (['group.add', 'group.edit', 'group.remove'] as $name) {
@@ -411,9 +418,11 @@ class Group extends GaletteTestCase
         $this->login->logOut();
 
         $getLogin = function (array $methods): \Galette\Core\Login {
+            /** @var list<non-empty-string> $mocked */
+            $mocked = array_merge(['isLogged'], array_keys($methods));
             $login = $this->getMockBuilder(\Galette\Core\Login::class)
                 ->setConstructorArgs([$this->zdb, $this->i18n])
-                ->onlyMethods(array_merge(['isLogged'], array_keys($methods)))
+                ->onlyMethods($mocked)
                 ->getMock();
             $login->method('isLogged')->willReturn(true);
             foreach ($methods as $method => $value) {

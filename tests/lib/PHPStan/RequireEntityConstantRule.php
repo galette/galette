@@ -64,7 +64,7 @@ class RequireEntityConstantRule implements Rule
                     'Class %s extends AbstractEntity but does not define a non-empty TABLE constant.',
                     $classReflection->getDisplayName()
                 )
-            )->build();
+            )->identifier('galette.entityTable')->build();
         }
 
         // Check PK constant
@@ -74,7 +74,7 @@ class RequireEntityConstantRule implements Rule
                     'Class %s extends AbstractEntity but does not define a non-empty PK constant.',
                     $classReflection->getDisplayName()
                 )
-            )->build();
+            )->identifier('galette.entityPk')->build();
         }
 
         // Check $id property (unless explicitly skipped via attribute)
@@ -85,7 +85,7 @@ class RequireEntityConstantRule implements Rule
                     . 'Add #[SkipIdCheck] attribute to skip this check.',
                     $classReflection->getDisplayName()
                 )
-            )->build();
+            )->identifier('galette.entityId')->build();
         }
 
         return $errors;

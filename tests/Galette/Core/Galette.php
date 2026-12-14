@@ -36,7 +36,9 @@ class Galette extends GaletteTestCase
     public function testGitVersion(): void
     {
         $gitversion = \Galette\Core\Galette::gitVersion();
-        $this->assertStringStartsWith(str_replace('-dev', '', GALETTE_VERSION), $gitversion);
+        $version = str_replace('-dev', '', GALETTE_VERSION);
+        $this->assertNotEmpty($version);
+        $this->assertStringStartsWith($version, $gitversion);
         $this->assertSame(
             1,
             preg_match(

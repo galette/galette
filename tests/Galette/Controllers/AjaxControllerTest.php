@@ -189,7 +189,7 @@ class AjaxControllerTest extends GaletteRoutingTestCase
             $this->getJson($this->createRequest('ajaxMessages'))
         );
         //read messages are not displayed again
-        $this->assertSame([], $storage['slimFlash']);
+        $this->assertSame([], $storage['slimFlash'] ?? null);
     }
 
     /**
@@ -311,6 +311,7 @@ class AjaxControllerTest extends GaletteRoutingTestCase
             'attach'        => true,
             'fingerprint'   => 'FAKER' . $this->seed
         ]);
+        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->parent);
         $this->assertSame($parent->id, $child->parent->id);
 
         $values = fn(array $post): array => array_column(

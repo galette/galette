@@ -859,7 +859,7 @@ class Adherent extends GaletteTestCase
         $this->assertTrue($this->adh->hasPicture());
 
         //remove photo
-        $this->assertTrue($this->adh->picture->delete());
+        $this->assertTrue(self::notNull($this->adh->picture)->delete());
     }
 
     /**
@@ -1133,6 +1133,7 @@ class Adherent extends GaletteTestCase
             'attach'        => true,
             'fingerprint'   => 'FAKER' . $this->seed
         ]);
+        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->parent);
         $this->assertSame($parent->id, $child->parent->id);
 
         $load = fn(int $id): \Galette\Entity\Adherent => $this->container->make(
@@ -1215,6 +1216,7 @@ class Adherent extends GaletteTestCase
             'attach'        => true,
             'fingerprint'   => 'FAKER' . $this->seed
         ]);
+        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->parent);
         $this->assertSame($parent->id, $child->parent->id);
         $this->login->logout();
 
@@ -2306,7 +2308,7 @@ class Adherent extends GaletteTestCase
         //stored picture is deleted, and replaced
         $this->assertTrue($this->adh->check(values: ['del_photo' => '1'], required: $required, disabled: [], files: $files));
 
-        $this->assertTrue($this->adh->picture->delete());
+        $this->assertTrue(self::notNull($this->adh->picture)->delete());
         $this->login->logOut();
     }
 }

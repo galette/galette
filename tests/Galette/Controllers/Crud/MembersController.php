@@ -531,14 +531,16 @@ class MembersController extends GaletteRoutingTestCase
         $volunteer = $this->createDynamicField(\Galette\DynamicFields\DynamicField::BOOLEAN, 'Volunteer');
         $notes = $this->createDynamicField(\Galette\DynamicFields\DynamicField::TEXT, 'Notes');
 
+        $member_one_id = self::notNull($member_one->id);
+        $member_two_id = self::notNull($member_two->id);
         $this->storeDynamicValues([
-            [$member_one->id, $nickname, 1, 'A <rather> long nickname "indeed"'],
-            [$member_one->id, $phones, 1, '0102030405'],
-            [$member_one->id, $phones, 2, '0607080910'],
-            [$member_one->id, $size, 1, '1'],
-            [$member_one->id, $volunteer, 1, '1'],
-            [$member_one->id, $notes, 1, "First\nSecond"],
-            [$member_two->id, $volunteer, 1, '0'],
+            [$member_one_id, $nickname, 1, 'A <rather> long nickname "indeed"'],
+            [$member_one_id, $phones, 1, '0102030405'],
+            [$member_one_id, $phones, 2, '0607080910'],
+            [$member_one_id, $size, 1, '1'],
+            [$member_one_id, $volunteer, 1, '1'],
+            [$member_one_id, $notes, 1, "First\nSecond"],
+            [$member_two_id, $volunteer, 1, '0'],
         ]);
 
         $lists_config = $this->container->get(\Galette\Entity\ListsConfig::class);
@@ -1542,7 +1544,8 @@ class MembersController extends GaletteRoutingTestCase
         $request = $request->withParsedBody($mdata + ['roles_sent' => '1', 'roles_adh' => [$role->getId() . '|']]);
         $this->app->handle($request);
         $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
-        $this->assertSame([], $given());
+        $given_roles = $given();
+        $this->assertSame([], $given_roles);
         $this->login->logout();
 
         $this->logSuperAdmin();
@@ -4362,14 +4365,16 @@ class MembersController extends GaletteRoutingTestCase
             'Query error: DELETE FROM ' . ($this->zdb->isPostgres() ? '"galette_adherents"' : '`galette_adherents`')
         );
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Member still have existing dependencies in the database');
-        $this->expected_mysql_warnings[] = new \ArrayObject([
+        /** @var \ArrayObject<string, int|string> $warning */
+        $warning = new \ArrayObject([
             'Level' => 'Error',
-            'Code'  => '1451',
+            'Code'  => 1451,
             'Message' => sprintf(
                 "Cannot delete or update a parent row: a foreign key constraint fails (`%s`.`galette_mailing_history`, CONSTRAINT `galette_mailing_history_ibfk_1` FOREIGN KEY (`mailing_sender`) REFERENCES `galette_adherents` (`id_adh`) ON UPDATE CASCADE)",
                 $this->zdb->getDatabase()
             )
         ]);
+        $this->expected_mysql_warnings[] = $warning;
 
         //a rollback has been processed, member and mailing no longer exists.
     }
@@ -4389,6 +4394,7 @@ class MembersController extends GaletteRoutingTestCase
             'attach'        => true,
             'fingerprint'   => 'FAKER' . $this->seed
         ]);
+        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->parent);
         $this->assertSame($parent->id, $child->parent->id);
 
         $request = $this->createRequest('doRemoveMember', [], 'POST');

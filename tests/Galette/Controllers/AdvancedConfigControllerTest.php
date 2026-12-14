@@ -273,6 +273,8 @@ class AdvancedConfigControllerTest extends GaletteRoutingTestCase
         //experimental settings carry the mark, the second factor no longer does
         $row = function (string $name) use ($body): string {
             $this->assertSame(1, preg_match('/<tr data-name="' . $name . '".*?<\/tr>/s', $body, $matches));
+            $this->assertIsArray($matches);
+            $this->assertArrayHasKey(0, $matches);
             return $matches[0];
         };
         $this->assertStringContainsString('circular basic flask icon', $row('pref_mail_batch_size'));

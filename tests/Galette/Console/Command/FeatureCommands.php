@@ -35,7 +35,7 @@ class FeatureCommands extends GaletteTestCase
      *
      * @param Command              $command   Command to run
      * @param array<string, mixed> $arguments Command arguments and options
-     * @param array<int, string>   $inputs    Answers to the questions
+     * @param list<string>         $inputs    Answers to the questions
      * @param array<string, mixed> $options   Tester options
      */
     private function runCommand(

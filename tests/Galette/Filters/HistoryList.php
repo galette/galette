@@ -78,7 +78,7 @@ class HistoryList extends GaletteTestCase
             '[Galette\Filters\HistoryList|Pagination] ordered is deprecated, use setDirection() instead'
         );
         $this->assertSame(\Galette\Filters\HistoryList::ORDERBY_USER, $filters->orderby);
-        $this->assertSame(\Galette\Enums\SQLOrder::DESC->value, $filters->ordered);
+        $this->assertSame(\Galette\Enums\SQLOrder::DESC->value, $filters->ordered); // @phpstan-ignore argument.unresolvableType (deprecated ordered reads back the direction value)
         $this->expectLogEntry(
             \Analog\Analog::WARNING,
             '[Galette\Filters\HistoryList|Pagination] ordered is deprecated, use getDirection() instead'

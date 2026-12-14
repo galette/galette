@@ -173,7 +173,7 @@ class Contributions extends GaletteTestCase
         $this->assertCount(1, $list);
 
         $filters = new \Galette\Filters\ContributionsList($this->preferences);
-        $filters->contrib_type_filter = $this->contrib->type->id;
+        $filters->contrib_type_filter = self::notNull($this->contrib->type)->id;
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(1, $list);
@@ -210,7 +210,7 @@ class Contributions extends GaletteTestCase
         $this->assertCount(0, $list);
 
         $filters = new \Galette\Filters\ContributionsList($this->preferences);
-        $filters->contrib_type_filter = $this->contrib->type->id;
+        $filters->contrib_type_filter = self::notNull($this->contrib->type)->id;
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(1, $list);

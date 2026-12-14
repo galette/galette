@@ -85,9 +85,10 @@ class RowsCacheTest extends GaletteTestCase
      */
     public function testQuery(): void
     {
-        $runs = 0;
-        $query = function () use (&$runs): iterable {
-            ++$runs;
+        //a counter object: PHPStan does not see a variable captured by reference change
+        $runs = new \ArrayObject(['count' => 0]);
+        $query = function () use ($runs): iterable {
+            $runs['count'] += 1;
             $select = $this->zdb->select(Status::TABLE);
             $select->where->lessThan('priorite_statut', 20);
             $select->order('priorite_statut');
@@ -99,14 +100,14 @@ class RowsCacheTest extends GaletteTestCase
         $rows[0]['libelle_statut'] = 'Changed';
         $rows = RowsCache::query(Status::TABLE, 'board', $query);
         $this->assertSame('President', $rows[0]['libelle_statut']);
-        $this->assertSame(1, $runs);
+        $this->assertSame(1, $runs['count']);
 
         //writing to the table forgets results
         $update = $this->zdb->update(Status::TABLE);
         $update->set(['priorite_statut' => 15])->where([Status::PK => 3]);
         $this->zdb->execute($update);
         $rows = RowsCache::query(Status::TABLE, 'board', $query);
-        $this->assertSame(2, $runs);
+        $this->assertSame(2, $runs['count']);
         $this->assertCount(4, $rows);
     }
 

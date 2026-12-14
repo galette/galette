@@ -23,7 +23,7 @@ use function Safe\preg_replace;
  */
 class Password extends GaletteTestCase
 {
-    private ?\Galette\Core\Password $pass = null;
+    private \Galette\Core\Password $pass;
 
     /**
      * Set up tests

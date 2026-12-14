@@ -185,7 +185,7 @@ class PluginPreferencesTest extends GaletteTestCase
         $this->assertTrue(PreferencesSchema::has($name));
         $this->assertSame('plugin1', PreferencesSchema::getOwner($name));
         $this->assertTrue(PreferencesSchema::isPublicPage($name));
-        $this->assertSame(PublicPageVisibility::Inherit->value, PreferencesSchema::get($name)['default']);
+        $this->assertSame(PublicPageVisibility::Inherit->value, self::notNull(PreferencesSchema::get($name))['default']);
         $this->assertSame([$name], array_keys(PreferencesSchema::getPluginPublicPages()));
 
         //ordinary plugin preferences are not public pages, core visibilities are
@@ -312,7 +312,7 @@ class PluginPreferencesTest extends GaletteTestCase
         );
         $this->assertSame(
             PublicPageVisibility::StaffOnly->value,
-            PreferencesSchema::get('pref_plugin1_publicpages_visibility_ok')['default']
+            self::notNull(PreferencesSchema::get('pref_plugin1_publicpages_visibility_ok'))['default']
         );
 
         $expected = [

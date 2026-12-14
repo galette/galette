@@ -252,7 +252,7 @@ class Groups extends GaletteTestCase
         //short name, unique
         $found = \Galette\Repository\Groups::findByName(' Lille ', $names);
         $this->assertSame(['Europe / France / Nord / Lille'], array_values($found));
-        $this->assertSame('Lille', $names[array_key_first($found)]['name']);
+        $this->assertSame('Lille', $names[self::notNull(array_key_first($found))]['name']);
 
         //unknown
         $this->assertSame([], \Galette\Repository\Groups::findByName('Creuse', $names));
@@ -352,9 +352,9 @@ class Groups extends GaletteTestCase
         $this->login->impersonate(self::notNull($member2->id));
 
         $groups = $this->container->make(\Galette\Repository\Groups::class);
-        $users = $groups->getManagerUsers([$allemagne->getId()]);
+        $users = $groups->getManagerUsers([self::notNull($allemagne->getId())]);
         $this->assertEquals([$member->id], $users);
-        $users = $groups->getManagerUsers([$france->getId()]);
+        $users = $groups->getManagerUsers([self::notNull($france->getId())]);
         $this->assertEquals([$member->id], $users);
 
         \Galette\Repository\Groups::removeMemberFromGroups($this->zdb, self::notNull($member->id));

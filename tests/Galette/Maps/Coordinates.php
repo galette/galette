@@ -202,24 +202,24 @@ class Coordinates extends GaletteTestCase
         $snapped_two = ['48.86', '2.35', true];
 
         //visitor
-        $this->assertSame($this->sorted([$member_one->id => $snapped_one, $member_two->id => $snapped_two]), $this->listedPositions(0.01));
+        $this->assertSame($this->sorted([self::notNull($member_one->id) => $snapped_one, self::notNull($member_two->id) => $snapped_two]), $this->listedPositions(0.01));
         //exact positions required
-        $this->assertSame($this->sorted([$member_one->id => $exact_one, $member_two->id => $exact_two]), $this->listedPositions(step: null));
+        $this->assertSame($this->sorted([self::notNull($member_one->id) => $exact_one, self::notNull($member_two->id) => $exact_two]), $this->listedPositions(step: null));
 
         //member sees its own position as is
         $this->assertTrue($this->login->login($this->dataAdherentOne()['login_adh'], $this->dataAdherentOne()['mdp_adh']));
-        $this->assertSame($this->sorted([$member_one->id => $exact_one, $member_two->id => $snapped_two]), $this->listedPositions(0.01));
+        $this->assertSame($this->sorted([self::notNull($member_one->id) => $exact_one, self::notNull($member_two->id) => $snapped_two]), $this->listedPositions(0.01));
         $this->login->logout();
 
         //staff members see exact positions
         $this->getStaffMember($member_one);
         $this->assertTrue($this->login->login($this->dataAdherentOne()['login_adh'], $this->dataAdherentOne()['mdp_adh']));
         $this->assertTrue($this->login->isStaff());
-        $this->assertSame($this->sorted([$member_one->id => $exact_one, $member_two->id => $exact_two]), $this->listedPositions(0.01));
+        $this->assertSame($this->sorted([self::notNull($member_one->id) => $exact_one, self::notNull($member_two->id) => $exact_two]), $this->listedPositions(0.01));
         $this->login->logout();
 
         $this->logSuperAdmin();
-        $this->assertSame($this->sorted([$member_one->id => $exact_one, $member_two->id => $exact_two]), $this->listedPositions(0.01));
+        $this->assertSame($this->sorted([self::notNull($member_one->id) => $exact_one, self::notNull($member_two->id) => $exact_two]), $this->listedPositions(0.01));
         $this->login->logout();
     }
 
@@ -243,13 +243,13 @@ class Coordinates extends GaletteTestCase
 
         //member one is not a member of the managed group yet
         $this->assertTrue($this->login->login($this->dataAdherentTwo()['login_adh'], $this->dataAdherentTwo()['mdp_adh']));
-        $this->assertSame([$member_two->id => ['48.856614', '2.352222', false]], $this->listedPositions(0.01));
+        $this->assertSame([self::notNull($member_two->id) => ['48.856614', '2.352222', false]], $this->listedPositions(0.01));
 
         $this->assertTrue($group->setMembers([$member_one]));
         $this->assertSame(
             $this->sorted([
-                $member_one->id => ['50.362038', '3.472998', false],
-                $member_two->id => ['48.856614', '2.352222', false]
+                self::notNull($member_one->id) => ['50.362038', '3.472998', false],
+                self::notNull($member_two->id) => ['48.856614', '2.352222', false]
             ]),
             $this->listedPositions(0.01)
         );
@@ -257,7 +257,7 @@ class Coordinates extends GaletteTestCase
         //without member:read on their groups, they only see public profiles
         $this->revokeFromRole(\Galette\Access\Roles::MANAGER, 'member:read');
         try {
-            $this->assertSame([$member_two->id => ['48.856614', '2.352222', false]], $this->listedPositions(0.01));
+            $this->assertSame([self::notNull($member_two->id) => ['48.856614', '2.352222', false]], $this->listedPositions(0.01));
         } finally {
             $this->grantToRole(\Galette\Access\Roles::MANAGER, 'member:read');
         }

@@ -86,9 +86,10 @@ class History extends GaletteTestCase
         $cleaned = $this->history->clean();
         $this->assertTrue($cleaned);
 
+        /** @var list<\ArrayObject<string, mixed>> $list */
         $list = $this->history->getHistory();
         $this->assertCount(1, $list);
-        $this->assertSame('Logs flushed', $list[0]->action_log);
+        $this->assertSame('Logs flushed', $list[0]['action_log']);
     }
 
     /**

@@ -41,7 +41,8 @@ class Documents extends GaletteTestCase
         $document = $this->getDocumentInstance();
 
         // no document yet, list is empty
-        $this->assertSame([], $documents->getList());
+        $list = $documents->getList();
+        $this->assertSame([], $list);
 
         $uploaded_files = [
             'document_file' => new \Slim\Psr7\UploadedFile(
@@ -65,7 +66,6 @@ class Documents extends GaletteTestCase
         $this->assertCount(1, $list);
 
         $entry = array_pop($list);
-        $this->assertInstanceOf(\Galette\Entity\Document::class, $entry);
         $this->assertSame('status.pdf', $entry->getDocumentFilename());
         $this->assertSame(\Galette\Repository\Documents::STATUS, $entry->getType());
         $this->assertSame('Status of the association', $entry->getComment());
@@ -273,7 +273,8 @@ class Documents extends GaletteTestCase
     public function testGetReplaceableList(): void
     {
         $documents = new \Galette\Repository\Documents($this->zdb, $this->login);
-        $this->assertCount(0, $documents->getReplaceableList());
+        $list = $documents->getReplaceableList();
+        $this->assertCount(0, $list);
 
         $rules = $this->createDocument('rules.pdf', \Galette\Repository\Documents::RULES, \Galette\Entity\FieldsConfig::USER_READ);
         $status = $this->createDocument('status.pdf', \Galette\Repository\Documents::STATUS, \Galette\Entity\FieldsConfig::ALL);
@@ -287,7 +288,7 @@ class Documents extends GaletteTestCase
             [$admin->getId(), $rules->getId(), $status->getId()],
             array_keys($list)
         );
-        $this->assertSame('admin.pdf', $list[$admin->getId()]->getDocumentFilename());
+        $this->assertSame('admin.pdf', $list[self::notNull($admin->getId())]->getDocumentFilename());
 
         //same list for a super admin
         $this->logSuperAdmin();

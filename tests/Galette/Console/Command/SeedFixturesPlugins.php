@@ -150,7 +150,7 @@ class SeedFixturesPlugins extends GaletteTestCase
         Fixtures::$calls = [];
         $tester = $this->runSeed(['--clean' => true, 'fixtures' => ['plugin-test2']]);
         $this->assertSame(0, $tester->getStatusCode());
-        $this->assertSame(['clean'], array_column(Fixtures::$calls, 'method'));
+        $this->assertSame(['clean'], array_column($this->getCalls(), 'method'));
         $this->assertSame($member_ids, $this->getFixtureMemberIds());
     }
 

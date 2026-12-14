@@ -220,6 +220,7 @@ class ContributionsTypes extends GaletteTestCase
         $ctype_id = $ctype->id;
 
         $test_ctype = $ctype->get($ctype_id);
+        $this->assertNotFalse($test_ctype);
         $this->assertSame($label, $test_ctype['libelle_type_cotis']);
         $this->assertSame('', $test_ctype['description']);
 
@@ -235,6 +236,7 @@ class ContributionsTypes extends GaletteTestCase
         );
 
         $test_ctype = $ctype->get($ctype_id);
+        $this->assertNotFalse($test_ctype);
         $this->assertSame($label, $test_ctype['libelle_type_cotis']);
         $this->assertSame('', $test_ctype['description']);
 
@@ -252,6 +254,7 @@ class ContributionsTypes extends GaletteTestCase
         );
 
         $test_ctype = $ctype->get($ctype_id);
+        $this->assertNotFalse($test_ctype);
         $this->assertSame($label, $test_ctype['libelle_type_cotis']);
         $this->assertSame($real_description, $test_ctype['description']);
 
@@ -269,6 +272,7 @@ class ContributionsTypes extends GaletteTestCase
         );
 
         $test_ctype = $ctype->get($ctype_id);
+        $this->assertNotFalse($test_ctype);
         $this->assertSame($label, $test_ctype['libelle_type_cotis']);
         $this->assertSame($real_description, $test_ctype['description']);
     }
@@ -320,6 +324,7 @@ class ContributionsTypes extends GaletteTestCase
         $ctype_id = $ctype->id;
 
         $test_ctype = $ctype->get($ctype_id);
+        $this->assertNotFalse($test_ctype);
         $this->assertSame($label, $test_ctype['libelle_type_cotis']);
         $this->assertSame($expected, $test_ctype['description']);
 
@@ -335,6 +340,7 @@ class ContributionsTypes extends GaletteTestCase
         );
 
         $test_ctype = $ctype->get($ctype_id);
+        $this->assertNotFalse($test_ctype);
         $this->assertSame($label, $test_ctype['libelle_type_cotis']);
         $this->assertSame($expected, $test_ctype['description']);
     }
@@ -387,6 +393,7 @@ class ContributionsTypes extends GaletteTestCase
         );
         $ctype_id = $ctype->id;
         $test_ctype = $ctype->get($ctype_id);
+        $this->assertNotFalse($test_ctype);
 
         $fields = ['description'];
         if ($onlabel) {
@@ -394,6 +401,7 @@ class ContributionsTypes extends GaletteTestCase
         }
         foreach ($fields as $field) {
             // Check for sanitization
+            $this->assertIsString($test_ctype[$field]);
             $this->assertStringNotContainsString('<script>', $test_ctype[$field], "Payload should be sanitized in $field");
             $this->assertStringNotContainsString('onerror=', $test_ctype[$field], "Payload should be sanitized in $field");
             $this->assertStringNotContainsString('javascript:', $test_ctype[$field], "Payload should be sanitized in $field");
@@ -413,6 +421,7 @@ class ContributionsTypes extends GaletteTestCase
         $status = new \Galette\Entity\Status($this->zdb);
         $this->assertTrue($status->add($label, 100));
         $status_id = $status->getIdByLabel($label);
+        $this->assertIsInt($status_id);
 
         $ctype = new \Galette\Entity\ContributionsTypes($this->zdb);
         $this->assertTrue(
@@ -424,6 +433,7 @@ class ContributionsTypes extends GaletteTestCase
             )
         );
         $ctype_id = $ctype->getIdByLabel($label);
+        $this->assertIsInt($ctype_id);
         $this->assertTrue($l10n->updateDynamicTranslation($label, 'fr_FR.utf8', 'Libellé partagé de test'));
 
         //removing contribution type keeps translations used by status
@@ -447,6 +457,7 @@ class ContributionsTypes extends GaletteTestCase
         $ctype = new \Galette\Entity\ContributionsTypes($this->zdb);
         $this->assertTrue($ctype->add(label: 'Label to rename', description: '', amount: null, extension: 0));
         $id = $ctype->getIdByLabel('Label to rename');
+        $this->assertIsInt($id);
         $this->assertTrue($l10n->updateDynamicTranslation('Label to rename', 'fr_FR.utf8', 'Libellé à renommer'));
 
         //keep translations

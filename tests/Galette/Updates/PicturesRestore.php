@@ -136,8 +136,8 @@ class PicturesRestore extends GaletteTestCase
         $this->createPicturesTable([
             0 => ["logo\0binary", 'png'],
             999999 => ['print logo', 'gif'],
-            $member->id => [$image, 'jpg'],
-            $other->id => ['in database', 'png'],
+            self::notNull($member->id) => [$image, 'jpg'],
+            self::notNull($other->id) => ['in database', 'png'],
         ]);
 
         $updater = $this->getUpdater();

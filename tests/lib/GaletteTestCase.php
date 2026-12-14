@@ -541,7 +541,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
     {
         $contrib ??= $this->contrib;
 
-        $begin_date = $contrib->raw_begin_date;
+        $begin_date = self::notNull($contrib->raw_begin_date);
 
         $due_date = clone $begin_date;
         $due_date->sub(new \DateInterval('P1D'));

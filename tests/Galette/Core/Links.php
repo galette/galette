@@ -219,7 +219,7 @@ class Links extends GaletteTestCase
         $this->assertTrue($exception_trhown, 'No exception has been thrown');
         $warning = new \ArrayObject([
             'Level' => 'Error',
-            'Code'  => '1062',
+            'Code'  => 1062,
             'Message' => "Duplicate entry '1-1' for key 'PRIMARY'"
         ]);
         $this->expected_mysql_warnings[] = $warning;
@@ -266,7 +266,7 @@ class Links extends GaletteTestCase
     {
         $contrib ??= $this->contrib;
 
-        $begin_date = $contrib->raw_begin_date;
+        $begin_date = self::notNull($contrib->raw_begin_date);
 
         $due_date = clone $begin_date;
         $due_date->sub(new \DateInterval('P1D'));

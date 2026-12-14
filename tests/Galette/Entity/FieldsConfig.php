@@ -616,6 +616,7 @@ class FieldsConfig extends GaletteTestCase
 
         //first field of the form
         $elements = $fields_config->getFormElements($admin_login, new: false);
+        $this->assertObjectHasProperty('elements', $elements['fieldsets'][0]);
         $identity = $elements['fieldsets'][0]->elements;
         $this->assertSame('photo', array_key_first($identity));
         $this->assertSame(\Galette\Entity\FieldsConfig::TYPE_PICTURE, $identity['photo']->type);
@@ -626,6 +627,7 @@ class FieldsConfig extends GaletteTestCase
 
         //displayed on member card, not among other values
         foreach ($fields_config->getDisplayElements($admin_login) as $fieldset) {
+            $this->assertObjectHasProperty('elements', $fieldset);
             $this->assertArrayNotHasKey('photo', $fieldset->elements);
         }
     }

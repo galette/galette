@@ -28,7 +28,7 @@ class SuperAdminPassword extends GaletteTestCase
     /**
      * Run the command with the given hidden answers
      *
-     * @param array<int, string>   $inputs  Answers to the hidden questions
+     * @param list<string>         $inputs  Answers to the hidden questions
      * @param array<string, mixed> $options Tester options
      */
     private function runCommand(array $inputs, array $options = []): CommandTester

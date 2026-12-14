@@ -30,7 +30,7 @@ require_once __DIR__ . '/test_env.inc.php';
 $docRoot = realpath(__DIR__ . '/../galette/webroot'); //@phpstan-ignore theCodingMachineSafe.function
 
 // Requested path, without query string
-$uri = urldecode(parse_url((string)$_SERVER['REQUEST_URI'], PHP_URL_PATH)); //@phpstan-ignore theCodingMachineSafe.function
+$uri = urldecode((string)parse_url((string)$_SERVER['REQUEST_URI'], PHP_URL_PATH)); //@phpstan-ignore theCodingMachineSafe.function
 
 // Handle test-specific routes (preferences management for E2E tests)
 if (str_starts_with($uri, '/test/preferences')) {

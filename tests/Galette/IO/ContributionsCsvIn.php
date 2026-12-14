@@ -81,6 +81,8 @@ class ContributionsCsvIn extends GaletteTestCase
      * @param array<array<string>> $rows   Rows
      * @param bool                 $dryrun Dry run
      * @param string               $prefix What file begins with
+     *
+     * @phpstan-impure
      */
     private function import(
         array $header,
@@ -654,8 +656,8 @@ class ContributionsCsvIn extends GaletteTestCase
      */
     public function testDryRunAndEvents(): void
     {
-        //an object rather than an array by reference, which PHPStan sees as never filled
-        /** @var \ArrayObject<int, array<string, mixed>> $events */
+        //an object rather than a reference: PHPStan does not see a captured reference change
+        /** @var \ArrayObject<int, array{member: int|null, transaction: bool, stored: int, mail: bool}> $events */
         $events = new \ArrayObject();
         $this->container->get(\League\Event\EventDispatcher::class)->subscribeTo(
             'contribution.add',
@@ -682,7 +684,7 @@ class ContributionsCsvIn extends GaletteTestCase
         $this->assertCount(0, $this->getContributions());
         $this->assertNull($this->getDueDate($this->one));
         $this->assertFalse($this->zdb->inTransaction());
-        $this->assertCount(0, $events);
+        $this->assertSame([], $events->getArrayCopy());
 
         //no event either when file is refused
         $this->assertSame(
@@ -690,7 +692,7 @@ class ContributionsCsvIn extends GaletteTestCase
             $this->import($header, [...$rows, [(string)$this->two, 'nope', '1']])
         );
         $this->assertErrors(['Line 4: contribution type "nope" does not exist']);
-        $this->assertCount(0, $events);
+        $this->assertSame([], $events->getArrayCopy());
 
         $this->assertTrue($this->import($header, $rows));
         $this->assertCount(2, $this->getContributions());

@@ -120,9 +120,9 @@ class Plugins extends GaletteTestCase
     public function testRepository(): void
     {
         //default repository, from plugin directory
-        $this->assertSame('galette-plugins/plugin-test2', $this->plugins->getModule('plugin-test2')['repository']);
+        $this->assertSame('galette-plugins/plugin-test2', $this->plugins->getModule('plugin-test2')['repository'] ?? null);
         //declared repository
-        $this->assertSame('galette/plugin-test-one', $this->plugins->getModule('plugin-test1')['repository']);
+        $this->assertSame('galette/plugin-test-one', $this->plugins->getModule('plugin-test1')['repository'] ?? null);
 
         //invalid declared repository falls back to default one
         $id = new \ReflectionProperty($this->plugins, 'id');
@@ -152,7 +152,7 @@ class Plugins extends GaletteTestCase
             \GaletteTest1Plugin\PluginGalettePlugin1::class,
             $this->plugins->getClassName('plugin-test1', full: true)
         );
-        $this->assertSame('galette/plugin-test-one', $this->plugins->getModule('plugin-test1')['repository']);
+        $this->assertSame('galette/plugin-test-one', $this->plugins->getModule('plugin-test1')['repository'] ?? null);
         $this->assertContains('/plugin1_webhook/', $this->plugins->getCsrfExclusions());
 
         //deprecated $this->register() call

@@ -198,6 +198,7 @@ class PdfModel extends GaletteTestCase
      */
     private function createDynamicField(array $field_data): DynamicField
     {
+        $this->assertIsInt($field_data['field_type']);
         $adf = DynamicField::getFieldType($this->zdb, $field_data['field_type']);
 
         $stored = $adf->store($field_data);
@@ -453,6 +454,7 @@ class PdfModel extends GaletteTestCase
         $legend = $model->getLegend();
         $this->assertArrayHasKey('documents', $legend);
         $patterns = $legend['documents']['patterns'];
+        $this->assertIsArray($patterns);
         $this->assertCount(9, $patterns);
         $this->assertSame('/{DOCUMENT_' . $other->getId() . '}/', $patterns['document_' . $other->getId()]['pattern']);
         $this->assertSame('Link to document "budget_$10.pdf" (Staff member)', $patterns['document_' . $other->getId()]['title']);

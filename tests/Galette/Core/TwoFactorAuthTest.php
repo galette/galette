@@ -28,7 +28,7 @@ class TwoFactorAuthTest extends GaletteTestCase
     /** Base32 of "12345678901234567890", the RFC 6238 SHA-1 seed */
     private const string RFC_SECRET = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
 
-    private ?TwoFactorAuth $tfa = null;
+    private TwoFactorAuth $tfa;
     private ?ClockInterface $clock = null;
 
     /**
@@ -389,7 +389,7 @@ class TwoFactorAuthTest extends GaletteTestCase
     /**
      * Routes the "my account" menu offers
      *
-     * @return array<int, string>
+     * @return list<?string>
      */
     private function myAccountRoutes(): array
     {
