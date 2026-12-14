@@ -328,18 +328,6 @@ parameters:
 			path: galette/lib/Galette/Core/CheckModules.php
 
 		-
-			message: '#^Access to undefined constant object\:\:PK\.$#'
-			identifier: classConstant.notFound
-			count: 1
-			path: galette/lib/Galette/Core/Db.php
-
-		-
-			message: '#^Access to undefined constant object\:\:TABLE\.$#'
-			identifier: classConstant.notFound
-			count: 1
-			path: galette/lib/Galette/Core/Db.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -452,12 +440,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/DynamicFields/DynamicField.php
-
-		-
-			message: '#^Parameter \$type of class Galette\\Entity\\DTO\\ColumnMapping constructor expects ''bool''\|''date''\|''datetime''\|''float''\|''int''\|''json''\|''string''\|''timestamp'', string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/AbstractEntity.php
 
 		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
