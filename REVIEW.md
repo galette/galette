@@ -13,6 +13,11 @@ breaks, or makes reachable where it was not before, pointing at the changed
 line responsible. Do not report pre-existing problems the change does not touch.
 If the pull request changes no logic, expect to report nothing.
 
+Do not report failures that need an unlikely chain of events, such as
+concurrent administration operations or file metadata collisions within the
+same second. Do not ask for tests of a cache or an optimization that leaves
+results unchanged.
+
 Do not report what the CI already enforces: PHP-CS-Fixer, PHPCS, PHPStan and
 Rector, with the configurations of the repository. PHPCS already enforces doc
 blocks.

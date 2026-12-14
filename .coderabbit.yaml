@@ -22,6 +22,9 @@ reviews:
   changed_files_summary: false
   # No status comment when a review is skipped: the CodeRabbit check shows it
   review_status: false
+  # No configuration block nor agent prompt appended to each review
+  review_info: false
+  enable_prompt_for_ai_agents: false
 
   # Reviews are requested with the ai-review label, or @coderabbitai review,
   # to preserve the hourly review allowance
