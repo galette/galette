@@ -658,8 +658,7 @@ class Install
                     $updater = new $className();
                     if ($updater instanceof \Galette\Updater\AbstractUpdater) {
                         $updater->run($zdb, $this);
-                        $ret = $updater->getReport();
-                        $this->report = array_merge($this->report, $ret);
+                        $this->report = array_merge($this->report, $updater->getReport());
                     } else {
                         $fatal_error = true;
                         Analog::log(
