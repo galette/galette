@@ -401,7 +401,8 @@ class AccessControlTest extends GaletteTestCase
      */
     public function testContainer(): void
     {
-        $this->assertInstanceOf(AccessControl::class, $this->container->get(AccessControl::class));
+        //resolving must not fail
+        $this->container->get(AccessControl::class);
         $this->assertInstanceOf(
             RoleResolver::class,
             $this->container->get(PermissionResolverInterface::class)

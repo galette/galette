@@ -434,7 +434,7 @@ class CsvController extends GaletteRoutingTestCase
         //create file
         $filepath = GALETTE_IMPORTS_PATH . $filename;
         $contents = '"col1";"col2";"col3"\r\n"val1";"val2";"val3"';
-        $this->assertNotFalse(file_put_contents($filepath, $contents));
+        $this->assertSame(strlen($contents), file_put_contents($filepath, $contents));
 
         $this->logSuperAdmin();
         $test_response = $this->app->handle($request);
@@ -464,8 +464,8 @@ class CsvController extends GaletteRoutingTestCase
         $mdata = $this->dataAdherentOne();
         $import = 'import-' . $this->seed . '.csv';
         $export = 'export-' . $this->seed . '.csv';
-        $this->assertNotFalse(file_put_contents(GALETTE_IMPORTS_PATH . $import, '"col1"'));
-        $this->assertNotFalse(file_put_contents(GALETTE_EXPORTS_PATH . $export, '"col1"'));
+        $this->assertSame(6, file_put_contents(GALETTE_IMPORTS_PATH . $import, '"col1"'));
+        $this->assertSame(6, file_put_contents(GALETTE_EXPORTS_PATH . $export, '"col1"'));
 
         $get = fn(string $type, string $file) => $this->app->handle(
             $this->createRequest('getCsv', ['type' => $type, 'file' => $file])

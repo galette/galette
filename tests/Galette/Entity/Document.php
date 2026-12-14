@@ -43,11 +43,11 @@ class Document extends GaletteTestCase
 
         //setters and getters
         $this->assertSame('', $document->getType());
-        $this->assertInstanceOf(\Galette\Entity\Document::class, $document->setType('mytype'));
+        $document->setType('mytype');
         $this->assertSame('mytype', $document->getType());
 
         $this->assertNull($document->getComment());
-        $this->assertInstanceOf(\Galette\Entity\Document::class, $document->setComment('any comment'));
+        $document->setComment('any comment');
         $this->assertSame('any comment', $document->getComment());
     }
 

@@ -452,7 +452,7 @@ class Install extends BaseGaletteTestCase
         $this->install->initDbConstants();
         $this->install->initDbConstants();
 
-        $this->assertSame(HOST_DB, constant('HOST_DB'));
+        $this->assertSame([], $errors);
     }
 
     /**

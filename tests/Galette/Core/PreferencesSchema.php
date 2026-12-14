@@ -73,9 +73,7 @@ class PreferencesSchema extends GaletteTestCase
 
         foreach ($schema as $name => $entry) {
             $this->assertStringStartsWith('pref_', $name, $name . ' is not a preference name');
-            $this->assertArrayHasKey('type', $entry, $name . ' has no type');
             $this->assertContains($entry['type'], $known_types, $name . ' has an unknown type');
-            $this->assertArrayHasKey('default', $entry, $name . ' has no default');
         }
     }
 

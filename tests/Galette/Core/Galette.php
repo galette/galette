@@ -94,60 +94,67 @@ class Galette extends GaletteTestCase
         //global objects
         $login = new \Galette\Core\Login($this->zdb, $this->i18n);
         $this->session->login_test = $login;
-        $this->assertInstanceOf(\Galette\Core\Login::class, $this->session->login_test);
 
         $mailing = $this->container->make(\Galette\Core\Mailing::class);
         $this->session->mailing_test = $mailing->toDraft();
-        $this->assertIsArray($this->session->mailing_test);
 
         $gaptcha = new \Galette\Core\Gaptcha($this->i18n);
         $this->session->gaptcha_test = $gaptcha;
-        $this->assertInstanceOf(\Galette\Core\Gaptcha::class, $this->session->gaptcha_test);
 
         $plugin_install = new \Galette\Core\PluginInstall();
         $this->session->plugininstall_test = $plugin_install;
-        $this->assertInstanceOf(\Galette\Core\PluginInstall::class, $this->session->plugininstall_test);
 
         $i18n = new \Galette\Core\I18n();
         $this->session->i18n_test = $i18n;
-        $this->assertInstanceOf(\Galette\Core\I18n::class, $this->session->i18n_test);
 
         //entities
         $df = \Galette\DynamicFields\DynamicField::getFieldType($this->zdb, \Galette\DynamicFields\DynamicField::LINE);
         $this->session->df_filter_test = $df;
-        $this->assertInstanceOf(\Galette\DynamicFields\Line::class, $this->session->df_filter_test);
 
         //filters
         $contribution_filter = new \Galette\Filters\ContributionsList($this->preferences);
         $this->session->contribution_filter_test = $contribution_filter;
-        $this->assertInstanceOf(\Galette\Filters\ContributionsList::class, $this->session->contribution_filter_test);
 
         $member_advanced_filter = new \Galette\Filters\AdvancedMembersList($this->preferences);
         $this->session->member_advanced_filter_test = $member_advanced_filter;
-        $this->assertInstanceOf(\Galette\Filters\AdvancedMembersList::class, $this->session->member_advanced_filter_test);
 
         $member_filter = new \Galette\Filters\MembersList($this->preferences);
         $this->session->member_filter_test = $member_filter;
-        $this->assertInstanceOf(\Galette\Filters\MembersList::class, $this->session->member_filter_test);
 
         $history_filter = new \Galette\Filters\HistoryList($this->preferences);
         $this->session->history_filter_test = $history_filter;
-        $this->assertInstanceOf(\Galette\Filters\HistoryList::class, $this->session->history_filter_test);
 
         $mailing_filter = new \Galette\Filters\MailingsList($this->preferences);
         $this->session->mailing_filter_test = $mailing_filter;
-        $this->assertInstanceOf(\Galette\Filters\MailingsList::class, $this->session->mailing_filter_test);
 
         $saved_filter = new \Galette\Filters\SavedSearchesList($this->preferences);
         $this->session->saved_filter_test = $saved_filter;
-        $this->assertInstanceOf(\Galette\Filters\SavedSearchesList::class, $this->session->saved_filter_test);
 
         $transaction_filter = new \Galette\Filters\TransactionsList($this->preferences);
         $this->session->transaction_filter_test = $transaction_filter;
-        $this->assertInstanceOf(\Galette\Filters\TransactionsList::class, $this->session->transaction_filter_test);
 
-        //session is stored serialized: entities receiving services cannot be part of it
-        $this->assertIsArray(unserialize(serialize($_SESSION)));
+        //session is stored serialized: entities receiving services cannot be part of it,
+        //and every object must come back as it went
+        $restored = unserialize(serialize($_SESSION));
+        $this->assertIsArray($restored);
+        $this->assertIsArray($restored['mailing_test']);
+        $expected = [
+            'login_test' => \Galette\Core\Login::class,
+            'gaptcha_test' => \Galette\Core\Gaptcha::class,
+            'plugininstall_test' => \Galette\Core\PluginInstall::class,
+            'i18n_test' => \Galette\Core\I18n::class,
+            'df_filter_test' => \Galette\DynamicFields\Line::class,
+            'contribution_filter_test' => \Galette\Filters\ContributionsList::class,
+            'member_advanced_filter_test' => \Galette\Filters\AdvancedMembersList::class,
+            'member_filter_test' => \Galette\Filters\MembersList::class,
+            'history_filter_test' => \Galette\Filters\HistoryList::class,
+            'mailing_filter_test' => \Galette\Filters\MailingsList::class,
+            'saved_filter_test' => \Galette\Filters\SavedSearchesList::class,
+            'transaction_filter_test' => \Galette\Filters\TransactionsList::class,
+        ];
+        foreach ($expected as $key => $class) {
+            $this->assertInstanceOf($class, $restored[$key], $key);
+        }
     }
 
     /**

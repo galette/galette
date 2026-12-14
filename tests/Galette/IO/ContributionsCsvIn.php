@@ -654,10 +654,12 @@ class ContributionsCsvIn extends GaletteTestCase
      */
     public function testDryRunAndEvents(): void
     {
-        $events = [];
+        //an object rather than an array by reference, which PHPStan sees as never filled
+        /** @var \ArrayObject<int, array<string, mixed>> $events */
+        $events = new \ArrayObject();
         $this->container->get(\League\Event\EventDispatcher::class)->subscribeTo(
             'contribution.add',
-            function (GaletteEvent $event) use (&$events): void {
+            function (GaletteEvent $event) use ($events): void {
                 /** @var Contribution $contrib */
                 $contrib = $event->getObject();
                 $events[] = [
@@ -680,7 +682,7 @@ class ContributionsCsvIn extends GaletteTestCase
         $this->assertCount(0, $this->getContributions());
         $this->assertNull($this->getDueDate($this->one));
         $this->assertFalse($this->zdb->inTransaction());
-        $this->assertSame([], $events);
+        $this->assertCount(0, $events);
 
         //no event either when file is refused
         $this->assertSame(
@@ -688,7 +690,7 @@ class ContributionsCsvIn extends GaletteTestCase
             $this->import($header, [...$rows, [(string)$this->two, 'nope', '1']])
         );
         $this->assertErrors(['Line 4: contribution type "nope" does not exist']);
-        $this->assertSame([], $events);
+        $this->assertCount(0, $events);
 
         $this->assertTrue($this->import($header, $rows));
         $this->assertCount(2, $this->getContributions());
@@ -698,7 +700,7 @@ class ContributionsCsvIn extends GaletteTestCase
                 ['member' => $this->one, 'transaction' => false, 'stored' => 2, 'mail' => false],
                 ['member' => $this->two, 'transaction' => false, 'stored' => 2, 'mail' => false],
             ],
-            $events
+            $events->getArrayCopy()
         );
     }
 }

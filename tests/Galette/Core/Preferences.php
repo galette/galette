@@ -102,8 +102,8 @@ class Preferences extends GaletteTestCase
         //change slogan
         $slogan = 'One Galette to rule them all';
         $prefs->pref_slogan = $slogan;
-        $check = $prefs->pref_slogan;
-        $this->assertSame($slogan, $check);
+        //read through __get: a property fetch would be narrowed to the assigned value
+        $this->assertSame($slogan, $prefs->__get('pref_slogan'));
 
         //change password
         $new_pass = 'anoth3er_s3cr3t';
@@ -319,7 +319,7 @@ class Preferences extends GaletteTestCase
         $original = $this->preferences->pref_beg_membership;
 
         //default has an extension set, so a beginning of membership conflicts
-        $this->assertNotSame('', $this->preferences->pref_membership_ext);
+        $this->assertGreaterThan(0, $this->preferences->pref_membership_ext);
         $this->assertFalse($this->preferences->setValue('pref_beg_membership', '01/06', $this->login));
         $this->assertSame(
             ['- Default membership extension and beginning of membership are mutually exclusive.'],

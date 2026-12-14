@@ -280,12 +280,6 @@ class Db extends BaseGaletteTestCase
                 break;
         }
 
-        $db = $this->zdb->db;
-        $this->assertInstanceOf(\Laminas\Db\Adapter\Adapter::class, $db);
-
-        $sql = $this->zdb->sql;
-        $this->assertInstanceOf(\Laminas\Db\Sql\Sql::class, $sql);
-
         $connection = $this->zdb->connection;
         $this->assertInstanceOf(\Laminas\Db\Adapter\Driver\Pdo\Connection::class, $connection);
 
@@ -331,7 +325,7 @@ class Db extends BaseGaletteTestCase
     public function testSelectAll(): void
     {
         $all = $this->zdb->selectAll('preferences');
-        $this->assertInstanceOf(\Laminas\Db\ResultSet\ResultSet::class, $all);
+        $this->assertGreaterThan(0, $all->count());
     }
 
     /**

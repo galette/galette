@@ -546,7 +546,6 @@ class Members extends GaletteTestCase
         $list = $members->getList(as_members: true);
 
         $this->assertCount(10, $list);
-        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $list[0]);
 
         //get list with specified fields
         $members = $this->container->make(\Galette\Repository\Members::class);
@@ -1583,7 +1582,6 @@ class Members extends GaletteTestCase
 
         $adh = $list_members[0];
 
-        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $adh);
         $this->assertTrue($adh->appearsInMembersList());
         $this->assertNull($adh->picture);
 
@@ -1597,7 +1595,6 @@ class Members extends GaletteTestCase
 
         $adh = $staff[0];
 
-        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $adh);
         $this->assertTrue($adh->appearsInMembersList());
 
         $this->assertTrue($adh->hasPicture());

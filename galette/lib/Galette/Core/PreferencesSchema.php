@@ -15,6 +15,8 @@ use Galette\DynamicFields\DynamicField;
 use Galette\Entity\Adherent;
 use Galette\Entity\PaymentType;
 use Galette\Entity\Status;
+use Galette\Enums\ContactSource;
+use Galette\Enums\PasswordStrength;
 use Galette\Enums\PublicPageVisibility;
 use Galette\IO\File;
 use Galette\IO\PdfMembersCards;
@@ -510,13 +512,13 @@ final class PreferencesSchema
             'pref_pays' => ['type' => self::TYPE_STRING, 'default' => ''],
             'pref_postal_address' => [
                 'type' => self::TYPE_INT,
-                'default' => Preferences::POSTAL_ADDRESS_FROM_PREFS,
+                'default' => ContactSource::Preferences->value,
             ],
             'pref_postal_staff_member' => ['type' => self::TYPE_INT, 'default' => ''],
             'pref_org_phone_number' => ['type' => self::TYPE_STRING, 'default' => ''],
             'pref_org_phone' => [
                 'type' => self::TYPE_INT,
-                'default' => Preferences::PHONE_NUMBER_FROM_PREFS,
+                'default' => ContactSource::Preferences->value,
             ],
             'pref_org_phone_staff_member' => ['type' => self::TYPE_INT, 'default' => ''],
             'pref_org_email' => ['type' => self::TYPE_EMAIL, 'default' => ''],
@@ -683,23 +685,23 @@ final class PreferencesSchema
             'pref_bool_publicpages' => ['type' => self::TYPE_BOOL, 'default' => true],
             //the default right has nothing to inherit from
             'pref_publicpages_visibility_generic' => [
-                'default' => Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED,
+                'default' => PublicPageVisibility::UpToDateMembers->value,
                 'max' => PublicPageVisibility::Hidden->value,
             ] + $visibility,
             'pref_publicpages_visibility_documents' => [
-                'default' => Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED,
+                'default' => PublicPageVisibility::UpToDateMembers->value,
             ] + $visibility,
             'pref_publicpages_visibility_memberslist' => [
-                'default' => Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED,
+                'default' => PublicPageVisibility::UpToDateMembers->value,
             ] + $visibility,
             'pref_publicpages_visibility_membersgallery' => [
-                'default' => Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED,
+                'default' => PublicPageVisibility::UpToDateMembers->value,
             ] + $visibility,
             'pref_publicpages_visibility_stafflist' => [
-                'default' => Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED,
+                'default' => PublicPageVisibility::UpToDateMembers->value,
             ] + $visibility,
             'pref_publicpages_visibility_staffgallery' => [
-                'default' => Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED,
+                'default' => PublicPageVisibility::UpToDateMembers->value,
             ] + $visibility,
             'pref_publicpages_visibility_maps' => [
                 'default' => PublicPageVisibility::Inherit->value,
@@ -754,7 +756,7 @@ final class PreferencesSchema
             /* Security related */
             'pref_password_length' => ['type' => self::TYPE_INT, 'default' => 6],
             'pref_password_blacklist' => ['type' => self::TYPE_BOOL, 'default' => false],
-            'pref_password_strength' => ['type' => self::TYPE_INT, 'default' => Preferences::PWD_NONE],
+            'pref_password_strength' => ['type' => self::TYPE_INT, 'default' => PasswordStrength::None->value],
             'pref_default_paymenttype' => ['type' => self::TYPE_INT, 'default' => PaymentType::CHECK],
             'pref_noindex' => ['type' => self::TYPE_BOOL, 'default' => false],
             // === Two-factor authentication ===

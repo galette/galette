@@ -1450,79 +1450,13 @@ parameters:
 			path: galette/lib/Galette/Core/Preferences/Relations.php
 
 		-
-			message: '''
-				#^Fetching deprecated class constant PHONE_NUMBER_FROM_PREFS of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use ContactSource\:\:Preferences$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: galette/lib/Galette/Core/PreferencesSchema.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant POSTAL_ADDRESS_FROM_PREFS of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use ContactSource\:\:Preferences$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: galette/lib/Galette/Core/PreferencesSchema.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_RESTRICTED of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:UpToDateMembers$#
-			'''
-			identifier: classConstant.deprecated
-			count: 6
-			path: galette/lib/Galette/Core/PreferencesSchema.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PWD_NONE of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PasswordStrength\:\:None$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: galette/lib/Galette/Core/PreferencesSchema.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Core\\Routing\\RouteLoader\:\:collect\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Core/Routing/RouteLoader.php
 
 		-
-			message: '''
-				#^Call to deprecated method setIssuer\(\) of class OTPHP\\OTP\:
-				Deprecated since v11\.4, use \{@see self\:\:withIssuer\(\)\} instead$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: galette/lib/Galette/Core/TwoFactorAuth.php
-
-		-
-			message: '''
-				#^Call to deprecated method setLabel\(\) of class OTPHP\\OTP\:
-				Deprecated since v11\.4, use \{@see self\:\:withLabel\(\)\} instead$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: galette/lib/Galette/Core/TwoFactorAuth.php
-
-		-
 			message: '#^Parameter \#1 \$input of method OTPHP\\TOTP\:\:at\(\) expects int\<0, max\>, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/TwoFactorAuth.php
-
-		-
-			message: '#^Parameter \#1 \$issuer of method OTPHP\\OTP\:\:setIssuer\(\) expects non\-empty\-string, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/TwoFactorAuth.php
-
-		-
-			message: '#^Parameter \#1 \$label of method OTPHP\\OTP\:\:setLabel\(\) expects non\-empty\-string, string given\.$#'
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Core/TwoFactorAuth.php
@@ -3301,12 +3235,6 @@ parameters:
 			path: galette/webroot/post_contribution_test.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Access\\\\AccessControl'' and Galette\\Access\\AccessControl will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Access/AccessControlTest.php
-
-		-
 			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertCount\(\) expects Countable\|iterable, array\<int, ArrayObject\<string, mixed\>\>\|false given\.$#'
 			identifier: argument.type
 			count: 1
@@ -3323,12 +3251,6 @@ parameters:
 			identifier: method.impossibleType
 			count: 1
 			path: tests/Galette/Console/Command/Plugins/PluginInstallDb.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Core\\\\Plugins\\\\FixturesContext'' and Galette\\Core\\Plugins\\FixturesContext will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Console/Command/SeedFixturesPlugins.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with array\{''clean''\} and array\{\} will always evaluate to false\.$#'
@@ -3365,12 +3287,6 @@ parameters:
 			identifier: offsetAccess.notFound
 			count: 1
 			path: tests/Galette/Controllers/AjaxControllerTest.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Controllers\\\\Attributes\\\\Route'' and Galette\\Controllers\\Attributes\\Route will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Controllers/Attributes/RouteTest.php
 
 		-
 			message: '#^Cannot call method format\(\) on Safe\\DateTime\|null\.$#'
@@ -3451,12 +3367,6 @@ parameters:
 			path: tests/Galette/Controllers/Crud/MembersController.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotFalse\(\) with int\<0, max\> will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 3
-			path: tests/Galette/Controllers/CsvController.php
-
-		-
 			message: '#^Parameter \#1 \$values of method Galette\\Tests\\Controllers\\CsvController\:\:storeDynamicValues\(\) expects array\<int, array\{int, int, int, string\}\>, array\{array\{int\|null, int, 1, ''0102030405''\}, array\{int\|null, int, 2, ''0607080910''\}, array\{int\|null, int, 1, ''1''\}, array\{int\|null, int, 1, ''2026\-03\-01''\}, array\{int\|null, int, 1, ''1''\}, array\{int\|null, int, 1, "First line\\nSecond…"\}, array\{int\|null, int, 1, ''id\.pdf''\}, array\{int\|null, int, 1, ''secret''\}, \.\.\.\} given\.$#'
 			identifier: argument.type
 			count: 1
@@ -3467,24 +3377,6 @@ parameters:
 			identifier: assign.propertyType
 			count: 2
 			path: tests/Galette/Controllers/CsvController.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 1 and array\{\} will always evaluate to false\.$#'
-			identifier: method.impossibleType
-			count: 2
-			path: tests/Galette/Controllers/GaletteController.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 2 and \*NEVER\* will always evaluate to false\.$#'
-			identifier: method.impossibleType
-			count: 1
-			path: tests/Galette/Controllers/GaletteController.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 2 and array\{\} will always evaluate to false\.$#'
-			identifier: method.impossibleType
-			count: 1
-			path: tests/Galette/Controllers/GaletteController.php
 
 		-
 			message: '#^Offset 0 might not exist on array\<string\>\|null\.$#'
@@ -3503,12 +3395,6 @@ parameters:
 			identifier: offsetAccess.notFound
 			count: 2
 			path: tests/Galette/Controllers/MapsController.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) with ''replaced_by'' and array\{name\: string, defined\: bool, value\: string, description\: non\-falsy\-string, replaced_by\: string\|null\} will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/BehaviorConstantsTest.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 1 and array\{\} will always evaluate to false\.$#'
@@ -3535,124 +3421,10 @@ parameters:
 			path: tests/Galette/Core/CheckModules.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Laminas\\\\Db\\\\Adapter\\\\Adapter'' and Laminas\\Db\\Adapter\\Adapter will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Db.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Laminas\\\\Db\\\\ResultSet\\\\ResultSet'' and Laminas\\Db\\ResultSet\\ResultSet will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Db.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Laminas\\\\Db\\\\Sql\\\\Sql'' and Galette\\Core\\Db\\Sql will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Db.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Core\\\\Gaptcha'' and Galette\\Core\\Gaptcha will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Galette.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Core\\\\I18n'' and Galette\\Core\\I18n will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Galette.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Core\\\\Login'' and Galette\\Core\\Login will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Galette.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Core\\\\PluginInstall'' and Galette\\Core\\PluginInstall will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Galette.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Filters\\\\AdvancedMembersList'' and Galette\\Filters\\AdvancedMembersList will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Galette.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Filters\\\\ContributionsList'' and Galette\\Filters\\ContributionsList will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Galette.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Filters\\\\HistoryList'' and Galette\\Filters\\HistoryList will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Galette.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Filters\\\\MailingsList'' and Galette\\Filters\\MailingsList will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Galette.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Filters\\\\MembersList'' and Galette\\Filters\\MembersList will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Galette.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Filters\\\\SavedSearchesList'' and Galette\\Filters\\SavedSearchesList will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Galette.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Filters\\\\TransactionsList'' and Galette\\Filters\\TransactionsList will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Galette.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertIsArray\(\) with array\<string, mixed\> will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Galette.php
-
-		-
 			message: '#^Parameter \#1 \$prefix of method PHPUnit\\Framework\\Assert\:\:assertStringStartsWith\(\) expects non\-empty\-string, string given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/Galette/Core/Galette.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''id_log'' and ''id_log'' will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/History.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''logs'' and ''logs'' will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/History.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Core\\\\I18n'' and Galette\\Core\\I18n will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/I18n.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''localhost'' and ''localhost'' will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Install.php
 
 		-
 			message: '#^Cannot clone non\-object variable \$begin_date of type Safe\\DateTime\|null\.$#'
@@ -3665,18 +3437,6 @@ parameters:
 			identifier: assign.propertyType
 			count: 1
 			path: tests/Galette/Core/Links.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Core\\\\MailingRecipient'' and Galette\\Core\\MailingRecipient will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Mailing.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''PHPMailer\\\\PHPMailer\\\\PHPMailer'' and PHPMailer\\PHPMailer\\PHPMailer will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Mailing.php
 
 		-
 			message: '#^Parameter \#2 \$recipients of method Galette\\Core\\MailingQueue\:\:enqueue\(\) expects array\<int, Galette\\Core\\MailingRecipient\>, array\<int, Galette\\Entity\\Adherent\>\|false given\.$#'
@@ -3703,12 +3463,6 @@ parameters:
 			path: tests/Galette/Core/Password.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotFalse\(\) with non\-empty\-string will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 4
-			path: tests/Galette/Core/Picture.php
-
-		-
 			message: '#^Offset ''default'' might not exist on array\{type\: string, default\: bool\|int\|string, required\?\: bool, min\?\: int, max\?\: int, minlength\?\: int, error\?\: string, sensitive\?\: bool, \.\.\.\}\|null\.$#'
 			identifier: offsetAccess.notFound
 			count: 2
@@ -3733,18 +3487,6 @@ parameters:
 			path: tests/Galette/Core/Preferences.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotSame\(\) with '''' and int will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Preferences.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''One Galette to rule…'' and ''One Galette to rule…'' will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Preferences.php
-
-		-
 			message: '#^Offset ''asso_social_mastodon'' might not exist on array\<string, array\<string, string\>\>\|string\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
@@ -3755,18 +3497,6 @@ parameters:
 			identifier: argument.type
 			count: 4
 			path: tests/Galette/Core/Preferences.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) with arguments ''default'', array\{type\: ''bool''\|''color''\|''csp_origins''\|''csp_sources''\|''date_md''\|''email''\|''emails''\|''extensions''\|''html''\|''int''\|''login''\|''password''\|''string''\|''url''\|''year'', default\: bool\|int\|string, required\?\: bool, min\?\: int, max\?\: int, minlength\?\: int, error\?\: string, sensitive\?\: bool, \.\.\.\} and non\-falsy\-string will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/PreferencesSchema.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) with arguments ''type'', array\{type\: string, default\: bool\|int\|string, required\?\: bool, min\?\: int, max\?\: int, minlength\?\: int, error\?\: string, sensitive\?\: bool, \.\.\.\} and non\-falsy\-string will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/PreferencesSchema.php
 
 		-
 			message: '#^Offset ''min'' might not exist on array\{type\: string, default\: bool\|int\|string, required\?\: bool, min\?\: int, max\?\: int, minlength\?\: int, error\?\: string, sensitive\?\: bool, \.\.\.\}\|null\.$#'
@@ -3815,18 +3545,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: tests/Galette/Core/TwoFactorAuthTest.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Entity\\\\Adherent'' and Galette\\Entity\\Adherent will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 2
-			path: tests/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Util\\\\QrCode'' and Galette\\Util\\QrCode will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Entity/Adherent.php
 
 		-
 			message: '#^Cannot access property \$id on Galette\\Entity\\Adherent\|int\|null\.$#'
@@ -3899,18 +3617,6 @@ parameters:
 			identifier: argument.type
 			count: 2
 			path: tests/Galette/Entity/ContributionsTypes.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''DateTime'' and Safe\\DateTime will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Entity/DTO/ColumnMappingTest.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Entity\\\\Document'' and Galette\\Entity\\Document will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 2
-			path: tests/Galette/Entity/Document.php
 
 		-
 			message: '#^Access to an undefined property object\:\:\$id\.$#'
@@ -3997,46 +3703,10 @@ parameters:
 			path: tests/Galette/Entity/ScheduledPayment.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Entity\\\\Social'' and Galette\\Entity\\Social will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 4
-			path: tests/Galette/Entity/Social.php
-
-		-
 			message: '#^Access to private property Galette\\Entity\\Status\:\:\$id\.$#'
 			identifier: property.private
 			count: 1
 			path: tests/Galette/Entity/Status.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with 0 and 0 will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 6
-			path: tests/Galette/Enums/PublicPageVisibilityTest.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with 1 and 1 will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 5
-			path: tests/Galette/Enums/PublicPageVisibilityTest.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with 2 and 2 will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 5
-			path: tests/Galette/Enums/PublicPageVisibilityTest.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with 3 and 3 will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 3
-			path: tests/Galette/Enums/PublicPageVisibilityTest.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with 4 and 4 will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 4
-			path: tests/Galette/Enums/PublicPageVisibilityTest.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with array\{array\{group\: ''''\|decimal\-int\-string\}\} and array\{idx\: 0, group\: ''''\|decimal\-int\-string\} will always evaluate to false\.$#'
@@ -4045,22 +3715,10 @@ parameters:
 			path: tests/Galette/Filters/AdvancedMembersList.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Core\\\\I18n'' and Galette\\Core\\I18n will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Filters/ContributionsList.php
-
-		-
 			message: '#^Parameter \#1 \$expected of method PHPUnit\\Framework\\Assert\:\:assertSame\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 1
 			path: tests/Galette/Filters/ContributionsList.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Core\\\\I18n'' and Galette\\Core\\I18n will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Filters/HistoryList.php
 
 		-
 			message: '#^Parameter \#1 \$expected of method PHPUnit\\Framework\\Assert\:\:assertSame\(\) contains unresolvable type\.$#'
@@ -4069,8 +3727,8 @@ parameters:
 			path: tests/Galette/Filters/HistoryList.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Core\\\\I18n'' and Galette\\Core\\I18n will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
+			message: '#^Parameter \#1 \$expected of method PHPUnit\\Framework\\Assert\:\:assertSame\(\) contains unresolvable type\.$#'
+			identifier: argument.unresolvableType
 			count: 1
 			path: tests/Galette/Filters/TransactionsList.php
 
@@ -4078,31 +3736,7 @@ parameters:
 			message: '#^Parameter \#1 \$expected of method PHPUnit\\Framework\\Assert\:\:assertSame\(\) contains unresolvable type\.$#'
 			identifier: argument.unresolvableType
 			count: 1
-			path: tests/Galette/Filters/TransactionsList.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with array\{array\{member\: int, transaction\: false, stored\: 2, mail\: false\}, array\{member\: int, transaction\: false, stored\: 2, mail\: false\}\} and array\{\} will always evaluate to false\.$#'
-			identifier: method.impossibleType
-			count: 1
 			path: tests/Galette/IO/ContributionsCsvIn.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with array\{\} and array\{\} will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/IO/ContributionsCsvIn.php
-
-		-
-			message: '#^Parameter \#1 \$expected of method PHPUnit\\Framework\\Assert\:\:assertSame\(\) contains unresolvable type\.$#'
-			identifier: argument.unresolvableType
-			count: 1
-			path: tests/Galette/IO/ContributionsCsvIn.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Entity\\\\ImportModel'' and Galette\\Entity\\ImportModel will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/IO/CsvIn.php
 
 		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
@@ -4115,12 +3749,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: tests/Galette/IO/CsvIn.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\IO\\\\News\\\\Post'' and Galette\\IO\\News\\Post will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/IO/News.php
 
 		-
 			message: '#^Cannot call method sub\(\) on DateTime\|false\.$#'
@@ -4159,33 +3787,9 @@ parameters:
 			path: tests/Galette/Maps/NominatimTowns.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\IO\\\\News\\\\Entry'' and Galette\\IO\\News\\Entry will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 2
-			path: tests/Galette/Navigation/NewsFeedTest.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\IO\\\\News\\\\Post'' and Galette\\IO\\News\\Post will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 2
-			path: tests/Galette/Navigation/NewsFeedTest.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Repository/Contributions.php
-
-		-
 			message: '#^Cannot access property \$id on Galette\\Entity\\ContributionsTypes\|null\.$#'
 			identifier: property.nonObject
 			count: 2
-			path: tests/Galette/Repository/Contributions.php
-
-		-
-			message: '#^Instanceof between Galette\\Entity\\Contribution and Galette\\Entity\\Contribution will always evaluate to true\.$#'
-			identifier: instanceof.alwaysTrue
-			count: 1
 			path: tests/Galette/Repository/Contributions.php
 
 		-
@@ -4219,12 +3823,6 @@ parameters:
 			path: tests/Galette/Repository/Documents.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Entity\\\\Group'' and Galette\\Entity\\Group will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Repository/Groups.php
-
-		-
 			message: '#^Offset int\|null might not exist on non\-empty\-array\<int, array\{name\: string, full_name\: string\}\>\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
@@ -4245,12 +3843,6 @@ parameters:
 		-
 			message: '#^Access to an undefined property object\:\:\$id_adh\.$#'
 			identifier: property.notFound
-			count: 3
-			path: tests/Galette/Repository/Members.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Entity\\\\Adherent'' and Galette\\Entity\\Adherent will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
 			count: 3
 			path: tests/Galette/Repository/Members.php
 
@@ -4357,48 +3949,6 @@ parameters:
 			path: tests/Galette/Repository/Members.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 0 and array\{\} will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 4
-			path: tests/Galette/Repository/Reminders.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 1 and \*NEVER\* will always evaluate to false\.$#'
-			identifier: method.impossibleType
-			count: 3
-			path: tests/Galette/Repository/Reminders.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 1 and array\{\} will always evaluate to false\.$#'
-			identifier: method.impossibleType
-			count: 7
-			path: tests/Galette/Repository/Reminders.php
-
-		-
-			message: '#^Cannot access property \$type on null\.$#'
-			identifier: property.nonObject
-			count: 6
-			path: tests/Galette/Repository/Reminders.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Entity\\\\SavedSearch'' and Galette\\Entity\\SavedSearch will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Repository/SavedSearches.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Repository/ScheduledPayments.php
-
-		-
-			message: '#^Instanceof between Galette\\Entity\\ScheduledPayment and Galette\\Entity\\ScheduledPayment will always evaluate to true\.$#'
-			identifier: instanceof.alwaysTrue
-			count: 1
-			path: tests/Galette/Repository/ScheduledPayments.php
-
-		-
 			message: '#^Parameter \#1 \$ids of method Galette\\Repository\\ScheduledPayments\:\:getArrayList\(\) expects array\<int\>, array\<int, int\|null\> given\.$#'
 			identifier: argument.type
 			count: 2
@@ -4475,18 +4025,6 @@ parameters:
 			identifier: assign.propertyType
 			count: 1
 			path: tests/Galette/Webhooks/Dispatcher.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with 10 and 10 will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/GaletteUpdate/Core/Install.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with 9 and 9 will always evaluate to true\.$#'
-			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/GaletteUpdate/Core/Install.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Tests\\Core\\Install\:\:testUpdatedDatabase\(\)" is \d+, keep it under 15$#'

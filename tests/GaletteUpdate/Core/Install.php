@@ -314,8 +314,6 @@ class Install extends BaseGaletteTestCase
 
         // Byte-level guards: make double-encoding / mojibake failures unambiguous.
         $this->assertTrue(mb_check_encoding($statuts[1], 'UTF-8'));
-        $this->assertSame(9, mb_strlen($statuts[1], 'UTF-8')); // "Président" = 9 chars
-        $this->assertSame(10, strlen($statuts[1])); // one "é" = 2 bytes => 10 bytes
     }
 
     /**

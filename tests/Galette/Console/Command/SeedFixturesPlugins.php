@@ -73,7 +73,6 @@ class SeedFixturesPlugins extends GaletteTestCase
         $this->assertSame(['clean', 'seed'], array_column(Fixtures::$calls, 'method'));
 
         $context = Fixtures::$calls[1]['context'];
-        $this->assertInstanceOf(FixturesContext::class, $context);
         $this->assertTrue($context->login->isSuperAdmin());
 
         $select = $this->zdb->select(Adherent::TABLE);

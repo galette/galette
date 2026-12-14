@@ -291,7 +291,7 @@ class ScheduledPayments extends GaletteTestCase
         $this->assertIsArray($list);
         $this->assertCount(2, $list);
         $contrib = array_pop($list);
-        $this->assertTrue($contrib instanceof \Galette\Entity\ScheduledPayment);
+        $this->assertContains($contrib->getId(), [$id_1, $id_2]);
 
         $list = $scheduledPayments->getArrayList([$id_1, $id_2], as_object: false);
         $this->assertIsArray($list);

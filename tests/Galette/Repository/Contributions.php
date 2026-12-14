@@ -363,7 +363,7 @@ class Contributions extends GaletteTestCase
         $this->assertIsArray($list);
         $this->assertCount(1, $list);
         $contrib = array_pop($list);
-        $this->assertTrue($contrib instanceof \Galette\Entity\Contribution);
+        $this->assertSame($this->contrib->id, $contrib->id);
 
         $list = $contributions->getArrayList([$this->contrib->id], as_contrib: false);
         $this->assertIsArray($list);

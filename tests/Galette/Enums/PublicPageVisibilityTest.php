@@ -15,6 +15,7 @@ use Galette\Core\Preferences;
 use Galette\Enums\ContactSource;
 use Galette\Enums\PasswordStrength;
 use Galette\Enums\PublicPageVisibility;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -25,46 +26,74 @@ use PHPUnit\Framework\TestCase;
 class PublicPageVisibilityTest extends TestCase
 {
     /**
-     * Stored values are a database and E2E contract, they cannot move
+     * Stored values, as written in the database
+     *
+     * @return array<string, array{int, \BackedEnum}>
      */
-    public function testStoredValuesAreStable(): void
+    public static function storedValuesProvider(): array
     {
-        $this->assertSame(0, PublicPageVisibility::Everyone->value);
-        $this->assertSame(1, PublicPageVisibility::UpToDateMembers->value);
-        $this->assertSame(2, PublicPageVisibility::StaffOnly->value);
-        $this->assertSame(3, PublicPageVisibility::Hidden->value);
-        $this->assertSame(4, PublicPageVisibility::Inherit->value);
+        return [
+            'Everyone' => [0, PublicPageVisibility::Everyone],
+            'UpToDateMembers' => [1, PublicPageVisibility::UpToDateMembers],
+            'StaffOnly' => [2, PublicPageVisibility::StaffOnly],
+            'Hidden' => [3, PublicPageVisibility::Hidden],
+            'Inherit' => [4, PublicPageVisibility::Inherit],
+            'Preferences' => [0, ContactSource::Preferences],
+            'StaffMember' => [1, ContactSource::StaffMember],
+            'StaffMemberMobile' => [2, ContactSource::StaffMemberMobile],
+            'None' => [0, PasswordStrength::None],
+            'VeryStrong' => [4, PasswordStrength::VeryStrong],
+        ];
+    }
 
-        $this->assertSame(0, ContactSource::Preferences->value);
-        $this->assertSame(1, ContactSource::StaffMember->value);
-        $this->assertSame(2, ContactSource::StaffMemberMobile->value);
+    /**
+     * Stored values are a database and E2E contract, they cannot move
+     *
+     * @param int         $expected Expected stored value
+     * @param \BackedEnum $case     Enum case
+     */
+    #[DataProvider('storedValuesProvider')]
+    public function testStoredValuesAreStable(int $expected, \BackedEnum $case): void
+    {
+        $this->assertSame($expected, $case->value);
+    }
 
-        $this->assertSame(0, PasswordStrength::None->value);
-        $this->assertSame(4, PasswordStrength::VeryStrong->value);
+    /**
+     * Constants kept for compatibility, and the case replacing each of them
+     *
+     * @return array<string, array{int, \BackedEnum}>
+     */
+    public static function deprecatedConstantsProvider(): array
+    {
+        return [
+            'PUBLIC_PAGES_VISIBILITY_PUBLIC' => [Preferences::PUBLIC_PAGES_VISIBILITY_PUBLIC, PublicPageVisibility::Everyone],
+            'PUBLIC_PAGES_VISIBILITY_RESTRICTED' => [Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED, PublicPageVisibility::UpToDateMembers],
+            'PUBLIC_PAGES_VISIBILITY_PRIVATE' => [Preferences::PUBLIC_PAGES_VISIBILITY_PRIVATE, PublicPageVisibility::StaffOnly],
+            'PUBLIC_PAGES_VISIBILITY_HIDDEN' => [Preferences::PUBLIC_PAGES_VISIBILITY_HIDDEN, PublicPageVisibility::Hidden],
+            'PUBLIC_PAGES_VISIBILITY_INHERIT' => [Preferences::PUBLIC_PAGES_VISIBILITY_INHERIT, PublicPageVisibility::Inherit],
+            'POSTAL_ADDRESS_FROM_PREFS' => [Preferences::POSTAL_ADDRESS_FROM_PREFS, ContactSource::Preferences],
+            'POSTAL_ADDRESS_FROM_STAFF' => [Preferences::POSTAL_ADDRESS_FROM_STAFF, ContactSource::StaffMember],
+            'PHONE_NUMBER_FROM_PREFS' => [Preferences::PHONE_NUMBER_FROM_PREFS, ContactSource::Preferences],
+            'PHONE_NUMBER_FROM_STAFF' => [Preferences::PHONE_NUMBER_FROM_STAFF, ContactSource::StaffMember],
+            'PHONE_NUMBER_MOBILE_FROM_STAFF' => [Preferences::PHONE_NUMBER_MOBILE_FROM_STAFF, ContactSource::StaffMemberMobile],
+            'PWD_NONE' => [Preferences::PWD_NONE, PasswordStrength::None],
+            'PWD_WEAK' => [Preferences::PWD_WEAK, PasswordStrength::Weak],
+            'PWD_MEDIUM' => [Preferences::PWD_MEDIUM, PasswordStrength::Medium],
+            'PWD_STRONG' => [Preferences::PWD_STRONG, PasswordStrength::Strong],
+            'PWD_VERY_STRONG' => [Preferences::PWD_VERY_STRONG, PasswordStrength::VeryStrong],
+        ];
     }
 
     /**
      * The constants kept for compatibility still carry the same values
+     *
+     * @param int         $constant Deprecated constant value
+     * @param \BackedEnum $case     Enum case replacing it
      */
-    public function testDeprecatedConstantsStillMatch(): void
+    #[DataProvider('deprecatedConstantsProvider')]
+    public function testDeprecatedConstantsStillMatch(int $constant, \BackedEnum $case): void
     {
-        $this->assertSame(PublicPageVisibility::Everyone->value, Preferences::PUBLIC_PAGES_VISIBILITY_PUBLIC);
-        $this->assertSame(PublicPageVisibility::UpToDateMembers->value, Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED);
-        $this->assertSame(PublicPageVisibility::StaffOnly->value, Preferences::PUBLIC_PAGES_VISIBILITY_PRIVATE);
-        $this->assertSame(PublicPageVisibility::Hidden->value, Preferences::PUBLIC_PAGES_VISIBILITY_HIDDEN);
-        $this->assertSame(PublicPageVisibility::Inherit->value, Preferences::PUBLIC_PAGES_VISIBILITY_INHERIT);
-
-        $this->assertSame(ContactSource::Preferences->value, Preferences::POSTAL_ADDRESS_FROM_PREFS);
-        $this->assertSame(ContactSource::StaffMember->value, Preferences::POSTAL_ADDRESS_FROM_STAFF);
-        $this->assertSame(ContactSource::Preferences->value, Preferences::PHONE_NUMBER_FROM_PREFS);
-        $this->assertSame(ContactSource::StaffMember->value, Preferences::PHONE_NUMBER_FROM_STAFF);
-        $this->assertSame(ContactSource::StaffMemberMobile->value, Preferences::PHONE_NUMBER_MOBILE_FROM_STAFF);
-
-        $this->assertSame(PasswordStrength::None->value, Preferences::PWD_NONE);
-        $this->assertSame(PasswordStrength::Weak->value, Preferences::PWD_WEAK);
-        $this->assertSame(PasswordStrength::Medium->value, Preferences::PWD_MEDIUM);
-        $this->assertSame(PasswordStrength::Strong->value, Preferences::PWD_STRONG);
-        $this->assertSame(PasswordStrength::VeryStrong->value, Preferences::PWD_VERY_STRONG);
+        $this->assertSame($case->value, $constant);
     }
 
     /**

@@ -64,7 +64,6 @@ class Mailing extends GaletteTestCase
 
         $this->assertCount(1, $mailing->recipients);
         $recipient = $mailing->recipients[0];
-        $this->assertInstanceOf(\Galette\Core\MailingRecipient::class, $recipient);
         $this->assertSame(0, $recipient->id);
         $this->assertSame('DOE John', $recipient->name);
         $this->assertSame($member->sname, $recipient->name);
@@ -132,7 +131,7 @@ class Mailing extends GaletteTestCase
     public function testGetPhpMailer(): void
     {
         $mailing = $this->container->make(\Galette\Core\Mailing::class);
-        $this->assertInstanceOf(\PHPMailer\PHPMailer\PHPMailer::class, $mailing->mail);
+        $this->assertSame('UTF-8', $mailing->mail->CharSet);
     }
 
     /**

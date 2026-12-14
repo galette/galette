@@ -57,13 +57,11 @@ class NewsFeedTest extends GaletteTestCase
         $entries = $this->newsFeed()->getEntries();
         $this->assertCount(1, $entries);
         $entry = array_pop($entries);
-        $this->assertInstanceOf(\Galette\IO\News\Entry::class, $entry);
         $this->assertNotEmpty($entry->getTitle());
         $this->assertSame(50, $entry->getPosition());
         $posts = $entry->getPosts();
         $this->assertGreaterThan(0, count($posts));
         $post = array_pop($posts);
-        $this->assertInstanceOf(\Galette\IO\News\Post::class, $post);
         $this->assertNotEmpty($post->getTitle());
         $this->assertNotEmpty($post->getUrl());
         $this->assertNotEmpty($post->getDate());
@@ -148,13 +146,11 @@ class NewsFeedTest extends GaletteTestCase
 
         $this->assertCount(1, $entries);
         $entry = array_pop($entries);
-        $this->assertInstanceOf(\Galette\IO\News\Entry::class, $entry);
         $this->assertSame('Test plugin news', $entry->getTitle());
         $this->assertSame(42, $entry->getPosition());
         $posts = $entry->getPosts();
         $this->assertCount(2, $posts);
         $post = array_pop($posts);
-        $this->assertInstanceOf(\Galette\IO\News\Post::class, $post);
         $this->assertNotEmpty($post->getTitle());
         $this->assertNull($post->getUrl());
         $this->assertNotEmpty($post->getDate());
