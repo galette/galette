@@ -169,85 +169,106 @@ class MembersList extends Pagination
     {
         if (in_array($name, $this->pagination_fields)) {
             parent::__set($name, $value);
-        } else {
-            Analog::log(
-                '[MembersList] Setting property `' . $name . '`',
-                Analog::DEBUG
-            );
+            return;
+        }
 
-            switch ($name) {
-                case 'selected':
-                case 'unreachable':
-                    if (is_array($value)) {
-                        $this->$name = $value;
-                    } elseif ($value !== null) {
-                        Analog::log(
-                            '[MembersList] Value for property `' . $name
-                            . '` should be an array (' . gettype($value) . ' given)',
-                            Analog::WARNING
-                        );
-                    }
-                    break;
-                case 'filter_str':
+        Analog::log(
+            '[MembersList] Setting property `' . $name . '`',
+            Analog::DEBUG
+        );
+
+        switch ($name) {
+            case 'selected':
+            case 'unreachable':
+                if (is_array($value)) {
                     $this->$name = $value;
-                    break;
-                case 'field_filter':
-                case 'membership_filter':
-                case 'filter_account':
-                    if (is_numeric($value)) {
-                        $this->$name = (int)$value;
-                    } elseif ($value !== null) {
-                        Analog::log(
-                            '[MembersList] Value for property `' . $name
-                            . '` should be an integer (' . gettype($value) . ' given)',
-                            Analog::WARNING
-                        );
-                    }
-                    break;
-                case 'email_filter':
-                    switch ($value) {
-                        case Members::FILTER_DC_EMAIL:
-                        case Members::FILTER_W_EMAIL:
-                        case Members::FILTER_WO_EMAIL:
-                            $this->email_filter = (int)$value;
-                            break;
-                        default:
-                            Analog::log(
-                                '[MembersList] Value for email filter should be either '
-                                . Members::FILTER_DC_EMAIL . ', '
-                                . Members::FILTER_W_EMAIL . ' or '
-                                . Members::FILTER_WO_EMAIL . ' (' . $value . ' given)',
-                                Analog::WARNING
-                            );
-                            break;
-                    }
-                    break;
-                case 'group_filter':
-                    if (is_numeric($value) && (int)$value === Members::GROUP_NONE) {
-                        $this->group_filter = Members::GROUP_NONE;
-                    } elseif (is_numeric($value) && $value > 0) {
-                        //existence is checked from validate()
-                        $this->group_filter = (int)$value;
-                    } elseif ($value === null) {
-                        $this->group_filter = null;
-                    } else {
-                        Analog::log(
-                            '[MembersList] Value for group filter should be an '
-                            . 'integer (' . gettype($value) . ' given)',
-                            Analog::WARNING
-                        );
-                    }
-                    break;
-                case 'query':
-                    $this->$name = $value;
-                    break;
-                default:
+                } elseif ($value !== null) {
                     Analog::log(
-                        '[MembersList] Unable to set property `' . $name . '`',
+                        '[MembersList] Value for property `' . $name
+                        . '` should be an array (' . gettype($value) . ' given)',
                         Analog::WARNING
                     );
-                    break;
-            }
+                }
+                break;
+            case 'filter_str':
+                $this->$name = $value;
+                break;
+            case 'field_filter':
+            case 'membership_filter':
+            case 'filter_account':
+                if (is_numeric($value)) {
+                    $this->$name = (int)$value;
+                } elseif ($value !== null) {
+                    Analog::log(
+                        '[MembersList] Value for property `' . $name
+                        . '` should be an integer (' . gettype($value) . ' given)',
+                        Analog::WARNING
+                    );
+                }
+                break;
+            case 'email_filter':
+                $this->setEmailFilter($value);
+                break;
+            case 'group_filter':
+                $this->setGroupFilter($value);
+                break;
+            case 'query':
+                $this->$name = $value;
+                break;
+            default:
+                Analog::log(
+                    '[MembersList] Unable to set property `' . $name . '`',
+                    Analog::WARNING
+                );
+                break;
+        }
+    }
+
+    /**
+     * Set email filter
+     *
+     * @param mixed $value One of Members::FILTER_*_EMAIL
+     */
+    private function setEmailFilter(mixed $value): void
+    {
+        switch ($value) {
+            case Members::FILTER_DC_EMAIL:
+            case Members::FILTER_W_EMAIL:
+            case Members::FILTER_WO_EMAIL:
+                $this->email_filter = (int)$value;
+                break;
+            default:
+                Analog::log(
+                    '[MembersList] Value for email filter should be either '
+                    . Members::FILTER_DC_EMAIL . ', '
+                    . Members::FILTER_W_EMAIL . ' or '
+                    . Members::FILTER_WO_EMAIL . ' (' . $value . ' given)',
+                    Analog::WARNING
+                );
+                break;
+        }
+    }
+
+    /**
+     * Set group filter
+     *
+     * @param mixed $value Group identifier, Members::GROUP_NONE or null
+     */
+    private function setGroupFilter(mixed $value): void
+    {
+        if (is_numeric($value) && (int)$value === Members::GROUP_NONE) {
+            $this->group_filter = Members::GROUP_NONE;
+        } elseif (is_numeric($value) && $value > 0) {
+            //existence is checked from validate()
+            $this->group_filter = (int)$value;
+        } elseif ($value === null) {
+            $this->group_filter = null;
+        } else {
+            Analog::log(
+                '[MembersList] Value for group filter should be an '
+                . 'integer (' . gettype($value) . ' given)',
+                Analog::WARNING
+            );
         }
     }
 
