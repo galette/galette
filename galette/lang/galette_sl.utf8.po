@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-13 21:53+0100\n"
+"POT-Creation-Date: 2026-12-14 09:16+0100\n"
 "PO-Revision-Date: 2026-12-13 09:51+0000\n"
 "Last-Translator: Jože Felicijan "
 "<felicijan@users.noreply.hosted.weblate.org>\n"
@@ -1276,6 +1276,15 @@ msgid ""
 msgstr ""
 "Uvoz upraviteljev skupin ni dovoljen; odstranite ta stolpec iz predloge za "
 "uvoz."
+
+#. TRANS: %1$d is a number of rows
+#, php-format
+msgid "%1$d row has been skipped."
+msgid_plural "%1$d rows have been skipped."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
 
 msgid "An error occurred importing the file :("
 msgstr "Pri uvozu datoteke je prišlo do napake :("
@@ -3092,6 +3101,11 @@ msgstr "Spodaj najdete informacije o prispevkih in izpis skripte."
 msgid "Post contribution script has failed."
 msgstr "Skript za prispevek k objavi ni uspel."
 
+#. TRANS: %1$s is a list of members identifiers
+#, php-format
+msgid "Members with the same name: %1$s"
+msgstr ""
+
 #, php-format
 msgid "New account email sent to '%s'."
 msgstr "Novo e-poštno sporočilo računa je bilo poslano na '%s'."
@@ -3117,6 +3131,9 @@ msgstr "Pri pošiljanju e-pošte skrbniku računa '%s' je prišlo do težave."
 
 msgid "A problem happened while sending account email to admin"
 msgstr "Pri pošiljanju e-pošte računa skrbniku je prišlo do težave"
+
+msgid "Members with the same name already exist"
+msgstr ""
 
 #. TRANS: parameter is a field name
 #, php-format
@@ -3596,6 +3613,25 @@ msgstr "E-poštni naslov %1$s je že uporabljen! (%2$s)"
 msgid "A quoted value is not closed (row %1$s)"
 msgstr ""
 
+#. TRANS: %1$d is a number of members
+#, php-format
+msgid "%1$d member you cannot display"
+msgid_plural "%1$d members you cannot display"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+
+#. TRANS: %1$d is a row number in the imported file
+#, php-format
+msgid "row %1$d"
+msgstr ""
+
+#. TRANS: %1$d is the row number, %2$s the member name in that row, %3$s a list of members and rows
+#, php-format
+msgid "Row %1$d (%2$s) has the same name as: %3$s"
+msgstr ""
+
 #. TRANS: first parameter is a group name, second the row in error
 #, php-format
 msgid "Group \"%1$s\" does not exist (row %2$s)"
@@ -3624,6 +3660,11 @@ msgstr ""
 
 msgid "An error occurred while importing members"
 msgstr "Pri uvozu članov je prišlo do napake"
+
+msgid ""
+"Some rows have the same name as a member or as a previous row: choose to "
+"skip them, or to import them anyway."
+msgstr ""
 
 msgid ""
 "File name is invalid, it should not contain any special character or space."
@@ -7124,6 +7165,18 @@ msgstr "Zdi se, da so naslednje datoteke na disku pripravljene za uvoz:"
 msgid "see"
 msgstr "glej"
 
+msgid "Rows with the same name as a member"
+msgstr ""
+
+msgid "Stop and list them"
+msgstr ""
+
+msgid "Skip them"
+msgstr ""
+
+msgid "Import them anyway"
+msgstr ""
+
 msgid "Run the import process, but do *not* store anything in the database"
 msgstr "Zaženite postopek uvoza, vendar *ne* shranite ničesar v bazo podatkov"
 
@@ -7453,6 +7506,20 @@ msgstr ""
 
 msgid "No town found."
 msgstr "Mesto ni bilo najdeno."
+
+msgid "Same birth date"
+msgstr ""
+
+#, php-format
+msgid "%1$d member you cannot display has the same name."
+msgid_plural "%1$d members you cannot display have the same name."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+
+msgid "This is another person, store anyway"
+msgstr ""
 
 msgid "Attached to:"
 msgstr "Priloženo:"
@@ -7888,6 +7955,9 @@ msgstr "Privzeti filter računa:"
 
 msgid "Number of columns on the member form"
 msgstr "Število stolpcev na obrazcu člana"
+
+msgid "Warn before storing a member with the same name as another one"
+msgstr ""
 
 msgid "Lines / Page:"
 msgstr "Vrstice/stran:"
