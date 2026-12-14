@@ -598,7 +598,7 @@ class CsvIn extends GaletteTestCase
         ]);
         $select->where(['text_orig' => $text_orig]);
         $results = $this->zdb->execute($select);
-        $this->assertSame(count($langs), $results->count());
+        $this->assertCount(count($langs), $results);
 
         foreach ($results as $result) {
             $this->assertTrue(in_array(str_replace('.utf8', '', $result['text_locale']), $langs));

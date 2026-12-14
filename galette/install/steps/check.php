@@ -20,7 +20,7 @@ $files_perms_class = '';
  */
 
 // check required PHP version...
-if (version_compare(PHP_VERSION, GALETTE_PHP_MIN, '<')) { //@phpstan-ignore if.alwaysFalse
+if (version_compare(PHP_VERSION, GALETTE_PHP_MIN, '<')) {
     $php_ok = false;
 }
 
@@ -70,7 +70,7 @@ foreach ($files_need_rw as $label => $file) {
 ?>
     <h2><?php echo _T("Welcome to the Galette Install!"); ?></h2>
 <?php
-if ($perms_ok && $modules_ok && $php_ok && $date_ok) { // @phpstan-ignore booleanAnd.rightAlwaysTrue,booleanAnd.rightAlwaysTrue
+if ($perms_ok && $modules_ok && $php_ok && $date_ok) { //@phpstan-ignore booleanAnd.rightAlwaysTrue
     echo '<p class="ui green message">' . _T("Galette requirements are met :)") . '</p>';
 }
 
@@ -158,7 +158,7 @@ if (!$perms_ok) {
     <div class="ui equal width grid">
         <div class="right aligned column">
     <?php
-    if (!$perms_ok || !$modules_ok || !$php_ok || !$date_ok) { // @phpstan-ignore booleanNot.alwaysFalse,booleanNot.alwaysFalse
+    if (!$perms_ok || !$modules_ok || !$php_ok || !$date_ok) { //@phpstan-ignore booleanNot.alwaysFalse
         ?>
         <form action="installer.php" method="post" class="ui form">
             <button type="submit" class="ui right labeled primary icon button"><i class="sync alt icon" aria-hidden="true"></i> <?php echo _T("Retry"); ?></button>

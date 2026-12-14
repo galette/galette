@@ -161,7 +161,7 @@ counterparts under `tests/`, and must keep being used for E2E runs.
 **Before committing:**
 1. Fix code style: `vendor/bin/php-cs-fixer fix`
 2. Check standards: `vendor/bin/phpcs`
-3. Run static analysis: `vendor/bin/phpstan analyse`
+3. Run static analysis: `vendor/bin/phpstan analyse` (level 8; existing errors are frozen in `phpstan-baseline.neon`: fix new ones, never add them to the baseline)
 4. Run tests: `DB=mysql galette/vendor/bin/phpunit --test-suffix=.php tests/Galette/`
 5. Lint JavaScript: `npm run lint:js` (if you modified `ui/js/`)
 6. Build assets: `npm run build` (if you modified `ui/` directory)

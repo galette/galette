@@ -380,12 +380,12 @@ class AuthControllerTest extends GaletteRoutingTestCase
                 'identifier' => $member->login
             ]
         );
-        $this->assertSame(1, $this->zdb->execute($select)->count());
+        $this->assertCount(1, $this->zdb->execute($select));
 
         $this->app->handle($this->loginRequest($member->login, 'J^B-()f'));
         $this->assertTrue($this->login->isLogged());
 
-        $this->assertSame(0, $this->zdb->execute($select)->count());
+        $this->assertCount(0, $this->zdb->execute($select));
         $this->flash_data = [];
     }
 
@@ -729,10 +729,10 @@ class AuthControllerTest extends GaletteRoutingTestCase
         $this->assertTrue($store->isLoaded());
 
         //and not a single row to the member tables
-        $this->assertSame(0, $this->zdb->execute($this->zdb->select(\Galette\Core\TwoFactorSecret::TABLE))->count());
-        $this->assertSame(
+        $this->assertCount(0, $this->zdb->execute($this->zdb->select(\Galette\Core\TwoFactorSecret::TABLE)));
+        $this->assertCount(
             0,
-            $this->zdb->execute($this->zdb->select(\Galette\Core\TwoFactorSecret::CODES_TABLE))->count()
+            $this->zdb->execute($this->zdb->select(\Galette\Core\TwoFactorSecret::CODES_TABLE))
         );
     }
 
@@ -1207,7 +1207,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
                 'identifier' => $member->login
             ]
         );
-        $this->assertSame(1, $this->zdb->execute($select)->count());
+        $this->assertCount(1, $this->zdb->execute($select));
 
         $select = $this->zdb->select(\Galette\Core\AuthThrottle::TABLE);
         $select->where(
@@ -1216,7 +1216,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
                 'identifier' => $member->login
             ]
         );
-        $this->assertSame(0, $this->zdb->execute($select)->count());
+        $this->assertCount(0, $this->zdb->execute($select));
     }
 
     /**

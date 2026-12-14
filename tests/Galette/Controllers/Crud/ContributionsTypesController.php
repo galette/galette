@@ -57,7 +57,7 @@ class ContributionsTypesController extends GaletteRoutingTestCase
 
         $select = $this->zdb->select(ContributionsTypes::TABLE);
         $select->where(['libelle_type_cotis' => 'Test type by manager', 'cotis_extension' => '0']);
-        $this->assertSame(0, $this->zdb->execute($select)->count());
+        $this->assertCount(0, $this->zdb->execute($select));
 
         $this->logSuperAdmin();
         $request = $this->createRequest('doAddContributionType', [], 'POST')
@@ -67,7 +67,7 @@ class ContributionsTypesController extends GaletteRoutingTestCase
 
         $select = $this->zdb->select(ContributionsTypes::TABLE);
         $select->where(['libelle_type_cotis' => 'Test type by admin', 'cotis_extension' => '0']);
-        $this->assertSame(1, $this->zdb->execute($select)->count());
+        $this->assertCount(1, $this->zdb->execute($select));
     }
 
     /**

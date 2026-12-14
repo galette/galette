@@ -53,13 +53,13 @@ class L10n extends GaletteTestCase
         ]);
         $select->where(['text_orig' => 'A text for test']);
         $results = $this->zdb->execute($select);
-        $this->assertSame(0, $results->count());
+        $this->assertCount(0, $results);
 
         $this->assertTrue($this->l10n->addDynamicTranslation('A text for test'));
 
         //check from database
         $results = $this->zdb->execute($select);
-        $this->assertSame(count($langs), $results->count());
+        $this->assertCount(count($langs), $results);
         foreach ($results as $result) {
             $this->assertTrue(in_array(str_replace('.utf8', '', $result['text_locale']), $langs));
             $this->assertSame(1, (int)$result['text_nref']);
@@ -84,13 +84,13 @@ class L10n extends GaletteTestCase
         ]);
         $select->where(['text_orig' => 'Un texte de test']);
         $results = $this->zdb->execute($select);
-        $this->assertSame(0, $results->count());
+        $this->assertCount(0, $results);
 
         $this->assertTrue($this->l10n->addDynamicTranslation('Un texte de test'));
 
         //check from database
         $results = $this->zdb->execute($select);
-        $this->assertSame(count($langs), $results->count());
+        $this->assertCount(count($langs), $results);
 
         foreach ($results as $result) {
             $this->assertTrue(in_array(str_replace('.utf8', '', $result['text_locale']), $langs));
@@ -192,7 +192,7 @@ class L10n extends GaletteTestCase
         $this->assertTrue($this->l10n->addDynamicTranslation('annual fee'));
         $select = $this->zdb->select(\Galette\Core\L10n::TABLE);
         $select->where(['text_orig_sum' => \Galette\Core\L10n::sum('annual fee')]);
-        $this->assertSame(0, $this->zdb->execute($select)->count());
+        $this->assertCount(0, $this->zdb->execute($select));
     }
 
     /**
@@ -212,11 +212,11 @@ class L10n extends GaletteTestCase
         ]);
         $select->where(['text_orig' => 'A text for flow test']);
         $results = $this->zdb->execute($select);
-        $this->assertSame(0, $results->count());
+        $this->assertCount(0, $results);
 
         $this->assertTrue($this->l10n->addDynamicTranslation('A text for flow test'));
         $results = $this->zdb->execute($select);
-        $this->assertSame(count($langs), $results->count());
+        $this->assertCount(count($langs), $results);
 
         foreach ($results as $result) {
             $this->assertTrue(in_array(str_replace('.utf8', '', $result['text_locale']), $langs));
@@ -257,7 +257,7 @@ class L10n extends GaletteTestCase
         //remove translation
         $this->assertTrue($this->l10n->deleteDynamicTranslation('A text for flow test'));
         $results = $this->zdb->execute($select);
-        $this->assertSame(0, $results->count());
+        $this->assertCount(0, $results);
 
         //getDynamicTranslations will still return an array for each known language
         $results = $this->l10n->getDynamicTranslations(\Galette\Core\L10n::sum('A text for flow test'));
@@ -275,12 +275,12 @@ class L10n extends GaletteTestCase
         ]);
         $select->where(['text_orig' => 'A text created on update']);
         $results = $this->zdb->execute($select);
-        $this->assertSame(0, $results->count());
+        $this->assertCount(0, $results);
 
         $this->assertTrue($this->l10n->updateDynamicTranslation('A text created on update', 'en_US', 'A text created on update translated'));
         $this->assertTrue($this->l10n->updateDynamicTranslation('A text created on update', 'fr_FR.utf8', 'Un texte créé à la mise à jour'));
         $results = $this->zdb->execute($select);
-        $this->assertSame(2, $results->count());
+        $this->assertCount(2, $results);
 
         foreach ($results as $result) {
             match ($result['text_locale']) {
@@ -319,7 +319,7 @@ class L10n extends GaletteTestCase
         $this->assertTrue($this->l10n->deleteDynamicTranslation($text));
         $select = $this->zdb->select(\Galette\Core\L10n::TABLE);
         $select->where(['text_orig_sum' => \Galette\Core\L10n::sum($text)]);
-        $this->assertSame(0, $this->zdb->execute($select)->count());
+        $this->assertCount(0, $this->zdb->execute($select));
     }
 
     /**
@@ -339,7 +339,7 @@ class L10n extends GaletteTestCase
 
         $select = $this->zdb->select(\Galette\Core\L10n::TABLE);
         $select->where(['text_orig_sum' => \Galette\Core\L10n::sum($old)]);
-        $this->assertSame(0, $this->zdb->execute($select)->count());
+        $this->assertCount(0, $this->zdb->execute($select));
 
         //new text is in current language, other translations are kept
         $this->assertSame($new, $this->l10n->getDynamicTranslation($new, 'en_US'));
@@ -359,7 +359,7 @@ class L10n extends GaletteTestCase
         $this->assertTrue($this->l10n->renameDynamicTranslation($other, 'annual fee'));
         $select = $this->zdb->select(\Galette\Core\L10n::TABLE);
         $select->where(['text_orig_sum' => \Galette\Core\L10n::sum('annual fee')]);
-        $this->assertSame(0, $this->zdb->execute($select)->count());
+        $this->assertCount(0, $this->zdb->execute($select));
         $this->expectLogEntry(\Analog\Analog::INFO, 'Dynamic translation for `' . $other . '` is still in use, kept.');
     }
 

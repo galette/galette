@@ -56,7 +56,7 @@ class Links extends GaletteTestCase
 
         $select = $this->zdb->select(\Galette\Core\Links::TABLE);
         $results = $this->zdb->execute($select);
-        $this->assertSame(1, $results->count());
+        $this->assertCount(1, $results);
 
         $this->assertSame(
             $links->isHashValid($res, $this->adh->getEmail()),
@@ -112,7 +112,7 @@ class Links extends GaletteTestCase
 
         $select = $this->zdb->select(\Galette\Core\Links::TABLE);
         $results = $this->zdb->execute($select);
-        $this->assertSame(1, $results->count());
+        $this->assertCount(1, $results);
 
         $update = $this->zdb->update(\Galette\Core\Links::TABLE);
         $old_date = new DateTime();
@@ -158,13 +158,13 @@ class Links extends GaletteTestCase
 
         $select = $this->zdb->select(\Galette\Core\Links::TABLE);
         $results = $this->zdb->execute($select);
-        $this->assertSame(2, $results->count());
+        $this->assertCount(2, $results);
 
         new \Galette\Core\Links($this->zdb, clean: true);
 
         $results = $this->zdb->execute($select);
         $result = $results->current();
-        $this->assertSame(1, $results->count());
+        $this->assertCount(1, $results);
         $this->assertSame('Not expired link', $result['hash']);
     }
 

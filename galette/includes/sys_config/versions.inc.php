@@ -12,7 +12,6 @@ declare(strict_types=1);
  * Components versions
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
- * @phpstan-ignore theCodingMachineSafe.function (dependencies not loaded yet)
  */
 
 define('GALETTE_PHP_MIN', '8.3'); //@phpstan-ignore theCodingMachineSafe.function

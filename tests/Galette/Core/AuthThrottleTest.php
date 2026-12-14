@@ -26,7 +26,7 @@ class AuthThrottleTest extends GaletteTestCase
 {
     protected int $seed = 20260821104500;
 
-    private ?AuthThrottle $throttle = null;
+    private AuthThrottle $throttle;
 
     /**
      * Set up tests
@@ -327,11 +327,11 @@ class AuthThrottleTest extends GaletteTestCase
         $this->throttle->clearEvent($scope, '192.0.2.91');
 
         for ($i = 0; $i < 2; $i++) {
-            $this->throttle->recordEvent($scope, '192.0.2.90', 3, 600);
+            $this->throttle->recordEvent(scope: $scope, identifier: '192.0.2.90', attempts: 3, window: 600);
             $this->assertSame(0, $this->throttle->getDelayForEvent($scope, '192.0.2.90'));
         }
 
-        $this->throttle->recordEvent($scope, '192.0.2.90', 3, 600);
+        $this->throttle->recordEvent(scope: $scope, identifier: '192.0.2.90', attempts: 3, window: 600);
         $this->assertSame(
             $this->preferences->pref_throttle_delay,
             $this->getStoredDelay($scope, '192.0.2.90')
@@ -350,11 +350,11 @@ class AuthThrottleTest extends GaletteTestCase
         $this->assertSame(0, $this->throttle->getDelayForEvent($scope, '192.0.2.90'));
 
         for ($i = 1; $i < AuthThrottle::MIN_ATTEMPTS; $i++) {
-            $this->throttle->recordEvent($scope, '192.0.2.90', 0, 0);
+            $this->throttle->recordEvent(scope: $scope, identifier: '192.0.2.90', attempts: 0, window: 0);
             $this->assertSame(0, $this->throttle->getDelayForEvent($scope, '192.0.2.90'));
         }
 
-        $this->throttle->recordEvent($scope, '192.0.2.90', 0, 0);
+        $this->throttle->recordEvent(scope: $scope, identifier: '192.0.2.90', attempts: 0, window: 0);
         $this->assertGreaterThan(0, $this->throttle->getDelayForEvent($scope, '192.0.2.90'));
     }
 
@@ -373,7 +373,12 @@ class AuthThrottleTest extends GaletteTestCase
         try {
             foreach ($identifiers as $identifier) {
                 for ($i = 0; $i < AuthThrottle::MIN_ATTEMPTS; $i++) {
-                    $this->throttle->recordEvent($scope, $identifier, AuthThrottle::MIN_ATTEMPTS, 600);
+                    $this->throttle->recordEvent(
+                        scope: $scope,
+                        identifier: $identifier,
+                        attempts: AuthThrottle::MIN_ATTEMPTS,
+                        window: 600
+                    );
                 }
             }
 

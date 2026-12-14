@@ -124,13 +124,13 @@ class SeedFixtures extends GaletteTestCase
         $select = $this->zdb->select(DynamicField::TABLE);
         $select->where(['field_form' => 'adh', 'field_name' => 'Univers fictif d\'origine']);
         $results = $this->zdb->execute($select);
-        $this->assertSame(1, $results->count());
+        $this->assertCount(1, $results);
 
         // Check contribution dynamic fields
         $select = $this->zdb->select(DynamicField::TABLE);
         $select->where(['field_form' => 'contrib', 'field_name' => 'Mode de paiement alternatif']);
         $results = $this->zdb->execute($select);
-        $this->assertSame(1, $results->count());
+        $this->assertCount(1, $results);
     }
 
     /**
@@ -143,7 +143,7 @@ class SeedFixtures extends GaletteTestCase
         $select = $this->zdb->select(Group::TABLE);
         $select->where(['group_name' => 'Bureau']);
         $results = $this->zdb->execute($select);
-        $this->assertSame(1, $results->count());
+        $this->assertCount(1, $results);
 
         $group_id = (int)$results->current()->id_group;
 
@@ -396,24 +396,24 @@ class SeedFixtures extends GaletteTestCase
         // Verify members are gone
         $select = $this->zdb->select(Adherent::TABLE);
         $select->where(['fingerprint' => SeedFixturesCommand::FIXTURE_FINGERPRINT]);
-        $this->assertSame(0, $this->zdb->execute($select)->count());
+        $this->assertCount(0, $this->zdb->execute($select));
 
         // Verify mailings are gone as well (FK on mailing_sender is RESTRICT)
         $select = $this->zdb->select(MailingHistory::TABLE);
         $select->where->in('mailing_sender', $member_ids);
-        $this->assertSame(0, $this->zdb->execute($select)->count());
+        $this->assertCount(0, $this->zdb->execute($select));
         $select = $this->zdb->select(\Galette\Maps\Positions::TABLE);
         $select->where([\Galette\Maps\Positions::TYPE => Coordinates::TYPE]);
         $select->where->in(\Galette\Maps\Positions::ID, $member_ids);
-        $this->assertSame(0, $this->zdb->execute($select)->count());
+        $this->assertCount(0, $this->zdb->execute($select));
 
         // Verify fixture roles are gone, system roles are kept
         $select = $this->zdb->select(Role::TABLE);
         $select->where->isNull('role_key');
-        $this->assertSame(0, $this->zdb->execute($select)->count());
+        $this->assertCount(0, $this->zdb->execute($select));
         $select = $this->zdb->select(Role::TABLE);
         $select->where->isNotNull('role_key');
-        $this->assertSame(5, $this->zdb->execute($select)->count());
+        $this->assertCount(5, $this->zdb->execute($select));
     }
 
     /**
@@ -523,7 +523,7 @@ class SeedFixtures extends GaletteTestCase
         $select = $this->zdb->select(MailingHistory::TABLE);
         $select->where->in('mailing_sender', $member_ids);
         $select->where->lessThanOrEqualTo('mailing_id', $last_mailing);
-        $this->assertSame(0, $this->zdb->execute($select)->count());
+        $this->assertCount(0, $this->zdb->execute($select));
 
         //contributions are linked to existing transactions
         $tester = $this->runSeed(['fixtures' => ['contributions']]);
@@ -571,7 +571,7 @@ class SeedFixtures extends GaletteTestCase
         $this->assertSame(1, $this->countGroups());
         $select = $this->zdb->select(Role::TABLE);
         $select->where->isNull('role_key');
-        $this->assertSame(2, $this->zdb->execute($select)->count());
+        $this->assertCount(2, $this->zdb->execute($select));
 
         //not required, not seeded
         $this->assertSame(0, $this->countForMembers(Transaction::TABLE));

@@ -22,7 +22,7 @@ class ListsConfig extends GaletteTestCase
 {
     use \Galette\Tests\DynamicFieldsHelper;
 
-    private ?\Galette\Entity\ListsConfig $lists_config = null;
+    private \Galette\Entity\ListsConfig $lists_config;
     /** @var string[]  */
     private array $default_lists = [
         'id_adh',

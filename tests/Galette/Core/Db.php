@@ -259,7 +259,7 @@ class Db extends BaseGaletteTestCase
         $is_pg = $this->zdb->isPostgres();
 
         match (TYPE_DB) {
-            'pgsql' => $this->assertTrue($is_pg), // @phpstan-ignore match.alwaysTrue (TYPE_DB is a constant, not a variable)
+            'pgsql' => $this->assertTrue($is_pg),
             default => $this->assertFalse($is_pg),
         };
     }
@@ -351,7 +351,7 @@ class Db extends BaseGaletteTestCase
         $select->where(['t.short_label' => $data['short_label']]);
 
         $results = $this->zdb->execute($select);
-        $this->assertSame(1, $results->count());
+        $this->assertCount(1, $results);
 
         $result = (array)$results->current();
         $this->assertSame($data['short_label'], $result['short_label']);
@@ -388,10 +388,10 @@ class Db extends BaseGaletteTestCase
         $update->set($data);
         $update->where($where);
         $res = $this->zdb->execute($update);
-        $this->assertSame(1, $res->count());
+        $this->assertCount(1, $res);
 
         $results = $this->zdb->execute($select);
-        $this->assertSame(1, $results->count());
+        $this->assertCount(1, $results);
 
         $long_label = $results->current()->long_label;
         $this->assertSame('DoctorS', $long_label);
@@ -416,14 +416,14 @@ class Db extends BaseGaletteTestCase
         $select = $this->zdb->select('titles', 't');
         $select->where($where);
         $results = $this->zdb->execute($select);
-        $this->assertSame(1, $results->count());
+        $this->assertCount(1, $results);
 
         $delete->where($where);
         $res = $this->zdb->execute($delete);
-        $this->assertSame(1, $res->count());
+        $this->assertCount(1, $res);
 
         $results = $this->zdb->execute($select);
-        $this->assertSame(0, $results->count());
+        $this->assertCount(0, $results);
     }
 
     /**
@@ -670,19 +670,19 @@ class Db extends BaseGaletteTestCase
             'mailing_subject'   => 'Boolean quoting',
             'mailing_sent'      => false
         ]);
-        $this->assertSame(1, $this->zdb->execute($select)->count());
+        $this->assertCount(1, $this->zdb->execute($select));
 
         $update = $this->zdb->update('mailing_history');
         $update->set(['mailing_sent' => true]);
         $update->where(['mailing_subject' => 'Boolean quoting']);
-        $this->assertSame(1, $this->zdb->execute($update)->count());
+        $this->assertCount(1, $this->zdb->execute($update));
 
         $select = $this->zdb->select('mailing_history');
         $select->where([
             'mailing_subject'   => 'Boolean quoting',
             'mailing_sent'      => true
         ]);
-        $this->assertSame(1, $this->zdb->execute($select)->count());
+        $this->assertCount(1, $this->zdb->execute($select));
     }
 
     /**

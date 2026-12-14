@@ -13,7 +13,6 @@ declare(strict_types=1);
  * Path to external libraries, logs files, exports directory, ...
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
- * @phpstan-ignore theCodingMachineSafe.function (dependencies not loaded yet)
  */
 
 if (file_exists(GALETTE_ROOT . 'config/local_paths.inc.php')) {

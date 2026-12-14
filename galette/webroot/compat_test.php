@@ -12,9 +12,9 @@ define('GALETTE_ROOT', __DIR__ . '/../'); //@phpstan-ignore theCodingMachineSafe
 require_once GALETTE_ROOT . 'includes/sys_config/versions.inc.php';
 require_once GALETTE_ROOT . 'includes/sys_config/paths.inc.php';
 
-$phpok = !version_compare(PHP_VERSION, GALETTE_PHP_MIN, '<'); //@phpstan-ignore booleanNot.alwaysTrue
+$phpok = !version_compare(PHP_VERSION, GALETTE_PHP_MIN, '<');
 $php_message = PHP_VERSION;
-if (!$phpok) { //@phpstan-ignore booleanNot.alwaysFalse
+if (!$phpok) {
     $php_message .= sprintf(' (%s minimum required)', GALETTE_PHP_MIN);
 } else {
     require_once GALETTE_ROOT . '/vendor/autoload.php';
@@ -22,7 +22,7 @@ if (!$phpok) { //@phpstan-ignore booleanNot.alwaysFalse
     $cm->doCheck(translated: false); //do not load with translations!
 }
 
-$compat_ok = $phpok //@phpstan-ignore booleanAnd.leftAlwaysTrue
+$compat_ok = $phpok
         && isset($cm) //@phpstan-ignore isset.variable
         && $cm->isValid();
 
@@ -48,16 +48,16 @@ $compat_ok = $phpok //@phpstan-ignore booleanAnd.leftAlwaysTrue
                             <?php echo $compat_ok ? '<p class="ui green center aligned message">Everything is OK :)</p>' : '<p class="ui red center aligned message">Something is wrong :(</p>'; ?>
                             <ul class="leaders">
                                 <li>
-                                    <span>PHP <strong class="<?php echo ($phpok) ? 'Ok' : 'Missing';  // @phpstan-ignore ternary.alwaysTrue?>"><?php echo $php_message; ?></strong></span>
-                                    <span><i class="ui <?php echo ($phpok) ? 'green check' : 'red times'; // @phpstan-ignore ternary.alwaysTrue?> icon"></i></span>
+                                    <span>PHP <strong class="<?php echo ($phpok) ? 'Ok' : 'Missing';?>"><?php echo $php_message; ?></strong></span>
+                                    <span><i class="ui <?php echo ($phpok) ? 'green check' : 'red times'; ?> icon"></i></span>
                                 </li>
                 <?php
-                if (isset($cm)) { // @phpstan-ignore isset.variable
+                if (isset($cm)) {
                     echo $cm->toHtml(false);
                 } ?>
                             </ul>
                 <?php
-                if ($phpok && isset($cm) && $cm->isValid()) { // @phpstan-ignore isset.variable,booleanAnd.leftAlwaysTrue
+                if ($phpok && isset($cm) && $cm->isValid()) { //@phpstan-ignore isset.variable
                     echo '<p class="ui center aligned message">You can now <a href="./installer.php">install Galette</a></p>';
                 } ?>
                         </div>

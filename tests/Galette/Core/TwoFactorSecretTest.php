@@ -108,7 +108,7 @@ class TwoFactorSecretTest extends GaletteTestCase
         $codes = $state->generateRecoveryCodes();
 
         $this->assertCount(TwoFactorSecret::CODES_COUNT, $codes);
-        $this->assertSame(TwoFactorSecret::CODES_COUNT, count(array_unique($codes)));
+        $this->assertCount(TwoFactorSecret::CODES_COUNT, array_unique($codes));
         $this->assertSame(TwoFactorSecret::CODES_COUNT, $state->countRemainingCodes());
         foreach ($codes as $code) {
             $this->assertMatchesRegularExpression('/^[0-9A-F]{5}-[0-9A-F]{5}$/', $code);
@@ -164,7 +164,7 @@ class TwoFactorSecretTest extends GaletteTestCase
 
         $reloaded = new TwoFactorSecret($this->zdb);
         $this->assertFalse($reloaded->load($member->id));
-        $this->assertSame(0, $this->zdb->execute($this->zdb->select(TwoFactorSecret::CODES_TABLE))->count());
+        $this->assertCount(0, $this->zdb->execute($this->zdb->select(TwoFactorSecret::CODES_TABLE)));
     }
 
     /**
@@ -181,8 +181,8 @@ class TwoFactorSecretTest extends GaletteTestCase
         $delete->where([\Galette\Entity\Adherent::PK => $member->id]);
         $this->zdb->execute($delete);
 
-        $this->assertSame(0, $this->zdb->execute($this->zdb->select(TwoFactorSecret::TABLE))->count());
-        $this->assertSame(0, $this->zdb->execute($this->zdb->select(TwoFactorSecret::CODES_TABLE))->count());
+        $this->assertCount(0, $this->zdb->execute($this->zdb->select(TwoFactorSecret::TABLE)));
+        $this->assertCount(0, $this->zdb->execute($this->zdb->select(TwoFactorSecret::CODES_TABLE)));
     }
 
     /**

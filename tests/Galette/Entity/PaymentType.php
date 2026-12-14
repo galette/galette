@@ -75,7 +75,7 @@ class PaymentType extends GaletteTestCase
             ]
         );
         $results = $this->zdb->execute($select);
-        $this->assertSame(count($this->i18n->getArrayList()), count($results));
+        $this->assertCount(count($this->i18n->getArrayList()), $results);
 
         $type = new \Galette\Entity\PaymentType($this->zdb, $id);
         $this->assertTrue($type->remove());
@@ -87,7 +87,7 @@ class PaymentType extends GaletteTestCase
             ]
         );
         $results = $this->zdb->execute($select);
-        $this->assertSame(0, $results->count());
+        $this->assertCount(0, $results);
 
         $type = new \Galette\Entity\PaymentType($this->zdb, \Galette\Entity\PaymentType::CASH);
         $this->expectException(\RuntimeException::class);

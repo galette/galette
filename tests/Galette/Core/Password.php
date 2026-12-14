@@ -172,13 +172,13 @@ class Password extends GaletteTestCase
         $this->assertFalse($pass->isTokenValid($mutated));
 
         $results = $this->zdb->execute($select);
-        $this->assertSame(1, $results->count());
+        $this->assertCount(1, $results);
 
         $removed = $pass->removeToken($token);
         $this->assertTrue($removed);
 
         $results = $this->zdb->execute($select);
-        $this->assertSame(0, $results->count());
+        $this->assertCount(0, $results);
 
         $this->deleteMember();
     }
@@ -205,12 +205,12 @@ class Password extends GaletteTestCase
 
         $select = $this->zdb->select(\Galette\Core\Password::TABLE);
         $results = $this->zdb->execute($select);
-        $this->assertSame(1, $results->count());
+        $this->assertCount(1, $results);
 
         new \Galette\Core\Password($this->zdb, clean: true);
 
         $results = $this->zdb->execute($select);
-        $this->assertSame(0, $results->count());
+        $this->assertCount(0, $results);
 
         $this->deleteMember();
     }

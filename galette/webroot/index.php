@@ -19,7 +19,7 @@ if (!defined('GALETTE_ROOT')) {
 
 // check PHP version
 require_once GALETTE_ROOT . 'includes/sys_config/versions.inc.php';
-if (version_compare(PHP_VERSION, GALETTE_PHP_MIN, '<')) { //@phpstan-ignore if.alwaysFalse
+if (version_compare(PHP_VERSION, GALETTE_PHP_MIN, '<')) {
     header('location: ' . GALETTE_BASE_PATH . 'compat_test.php');
     die(1);
 }

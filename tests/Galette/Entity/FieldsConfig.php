@@ -22,7 +22,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 class FieldsConfig extends GaletteTestCase
 {
-    private ?\Galette\Entity\FieldsConfig $fields_config = null;
+    private \Galette\Entity\FieldsConfig $fields_config;
 
     /**
      * Set up tests
@@ -366,14 +366,14 @@ class FieldsConfig extends GaletteTestCase
             ]
         );
         $res = $this->zdb->execute($delete);
-        $this->assertSame(1, $res->count());
+        $this->assertCount(1, $res);
 
         $fields_config->load();
 
         $categorized = $fields_config->getCategorizedFields();
-        $this->assertSame(
+        $this->assertCount(
             13,
-            count($categorized[\Galette\Entity\FieldsCategories::ADH_CATEGORY_IDENTITY])
+            $categorized[\Galette\Entity\FieldsCategories::ADH_CATEGORY_IDENTITY]
         );
 
         //new object instanciation should add missing field back
@@ -492,7 +492,7 @@ class FieldsConfig extends GaletteTestCase
             ->getMock();
         $admin_login->method('isAdmin')->willReturn(true);
 
-        $elements = $fields_config->getFormElements($admin_login, false);
+        $elements = $fields_config->getFormElements($admin_login, new: false);
         $this->assertCount(2, $elements);
         $this->assertTrue(isset($elements['fieldsets']));
         $this->assertTrue(isset($elements['hiddens']));
@@ -520,7 +520,7 @@ class FieldsConfig extends GaletteTestCase
             ->getMock();
         $user_login->method('isUp2Date')->willReturn(true);
 
-        $elements = $fields_config->getFormElements($user_login, false);
+        $elements = $fields_config->getFormElements($user_login, new: false);
         $this->assertCount(2, $elements);
         $this->assertTrue(isset($elements['fieldsets']));
         $this->assertTrue(isset($elements['hiddens']));
@@ -555,7 +555,7 @@ class FieldsConfig extends GaletteTestCase
             ->setConstructorArgs([$this->zdb, new \Galette\Core\I18n()])
             ->getMock();
 
-        $elements = $fields_config->getFormElements($no_login, false, true);
+        $elements = $fields_config->getFormElements($no_login, new: false, selfs: true);
         $this->assertCount(2, $elements);
         $this->assertTrue(isset($elements['fieldsets']));
         $this->assertTrue(isset($elements['hiddens']));
@@ -615,7 +615,7 @@ class FieldsConfig extends GaletteTestCase
         $admin_login->method('isAdmin')->willReturn(true);
 
         //first field of the form
-        $elements = $fields_config->getFormElements($admin_login, false);
+        $elements = $fields_config->getFormElements($admin_login, new: false);
         $identity = $elements['fieldsets'][0]->elements;
         $this->assertSame('photo', array_key_first($identity));
         $this->assertSame(\Galette\Entity\FieldsConfig::TYPE_PICTURE, $identity['photo']->type);

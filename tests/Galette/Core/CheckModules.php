@@ -50,9 +50,9 @@ class CheckModules extends BaseGaletteTestCase
         $checks->method('isExtensionLoaded')->willReturn(false);
 
         $checks->doCheck(false);
-        $this->assertSame(0, count($checks->getGoods()));
-        $this->assertSame(1, count($checks->getShoulds()));
-        $this->assertSame(13, count($checks->getMissings()));
+        $this->assertCount(0, $checks->getGoods());
+        $this->assertCount(1, $checks->getShoulds());
+        $this->assertCount(13, $checks->getMissings());
 
         $html = $checks->toHtml();
         $this->assertStringNotContainsString('green check icon', $html);

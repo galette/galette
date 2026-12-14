@@ -67,7 +67,7 @@ class Contribution extends GaletteTestCase
     public function testMembershipExtensionJustEmpty(): void
     {
         $contrib = $this->contrib;
-        $this->assertNull($contrib->id); //@phpstan-ignore method.impossibleType (class handle that)
+        $this->assertNull($contrib->id);
         $this->assertNull($contrib->date);
         $this->assertNull($contrib->begin_date);
         $this->assertNull($contrib->end_date);
@@ -128,7 +128,7 @@ class Contribution extends GaletteTestCase
         $this->preferences->pref_membership_ext = $this->preferences->getDefaults()['pref_membership_ext'];
         $this->assertTrue($this->preferences->store());
 
-        $this->assertNull($contrib->id); //@phpstan-ignore method.impossibleType (class handle that)
+        $this->assertNull($contrib->id);
         $this->assertNull($contrib->date);
         $this->assertNull($contrib->begin_date);
         $this->assertNull($contrib->end_date);
@@ -175,7 +175,7 @@ class Contribution extends GaletteTestCase
             \Galette\Entity\Contribution::class,
             ['args' => ['type' => 4]] //donation in kind
         );
-        $this->assertNull($contrib->id); //@phpstan-ignore method.impossibleType (class handle that)
+        $this->assertNull($contrib->id);
         $this->assertEquals(date('Y-m-d'), $contrib->date);
         $this->assertEquals(date('Y-m-d'), $contrib->begin_date);
         $this->assertNull($contrib->end_date);
@@ -244,7 +244,7 @@ class Contribution extends GaletteTestCase
         $this->preferences->pref_membership_ext = $this->preferences->getDefaults()['pref_membership_ext'];
         $this->assertTrue($this->preferences->store());
 
-        $this->assertNull($contrib->id); //@phpstan-ignore method.impossibleType (class handle that)
+        $this->assertNull($contrib->id);
         $this->assertEquals($now->format('Y-m-d'), $contrib->date);
         $this->assertEquals($now->format('Y-m-d'), $contrib->begin_date);
         $this->assertNull($contrib->end_date);
@@ -303,7 +303,7 @@ class Contribution extends GaletteTestCase
             \Galette\Entity\Contribution::class,
             ['args' => ['type' => 1]] //annual fee
         );
-        $this->assertNull($contrib->id); //@phpstan-ignore method.impossibleType (class handle that)
+        $this->assertNull($contrib->id);
         $this->assertEquals($now->format('Y-m-d'), $contrib->date);
         $this->assertEquals($expected_begin->format('Y-m-d'), $contrib->begin_date);
         $this->assertSame($expected_end->format('Y-m-d'), $contrib->end_date);
@@ -372,7 +372,7 @@ class Contribution extends GaletteTestCase
             \Galette\Entity\Contribution::class,
             ['args' => ['type' => $contribtype->id]] //annual fee
         );
-        $this->assertNull($contrib->id); //@phpstan-ignore method.impossibleType (class handle that)
+        $this->assertNull($contrib->id);
         $this->assertEquals($now->format('Y-m-d'), $contrib->date);
         $this->assertEquals($expected_begin->format('Y-m-d'), $contrib->begin_date);
         $this->assertSame($expected_end->format('Y-m-d'), $contrib->end_date);
@@ -449,7 +449,7 @@ class Contribution extends GaletteTestCase
         $this->preferences->pref_membership_ext = $this->preferences->getDefaults()['pref_membership_ext'];
         $this->assertTrue($this->preferences->store());
 
-        $this->assertNull($contrib->id); //@phpstan-ignore method.impossibleType (class handle that)
+        $this->assertNull($contrib->id);
 
         $this->assertEquals($now->format('Y-m-d'), $contrib->date);
         $this->assertInstanceOf(DateTime::class, $contrib->raw_date);
@@ -540,7 +540,7 @@ class Contribution extends GaletteTestCase
         $this->preferences->pref_membership_ext = $this->preferences->getDefaults()['pref_membership_ext'];
         $this->assertTrue($this->preferences->store());
 
-        $this->assertNull($contrib->id); //@phpstan-ignore method.impossibleType (class handle that)
+        $this->assertNull($contrib->id);
 
         $this->assertEquals($now->format('Y-m-d'), $contrib->date);
         $this->assertInstanceOf(DateTime::class, $contrib->raw_date);
@@ -1523,7 +1523,7 @@ class Contribution extends GaletteTestCase
             ]
         );
         $add = $this->zdb->execute($insert);
-        $this->assertSame(1, $add->count());
+        $this->assertCount(1, $add);
         $contribution_id = (int)($add->getGeneratedValue() ?? $this->zdb->getLastGeneratedValue($contrib));
 
         $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);
@@ -1615,7 +1615,7 @@ class Contribution extends GaletteTestCase
             ]
         );
         $add = $this->zdb->execute($insert);
-        $this->assertSame(1, $add->count());
+        $this->assertCount(1, $add);
 
         //next contribution must start on the next membership begin date and
         //cover the whole next period
@@ -1700,7 +1700,7 @@ class Contribution extends GaletteTestCase
             ]
         );
         $add = $this->zdb->execute($insert);
-        $this->assertSame(1, $add->count());
+        $this->assertCount(1, $add);
 
         $contrib = $this->container->make(
             \Galette\Entity\Contribution::class,
@@ -1800,7 +1800,7 @@ class Contribution extends GaletteTestCase
             ]
         );
         $add = $this->zdb->execute($insert);
-        $this->assertSame(1, $add->count());
+        $this->assertCount(1, $add);
 
         //the renewal must cover the next full period
         $ny_end_date = clone $next_begin_date;
@@ -1866,7 +1866,7 @@ class Contribution extends GaletteTestCase
             ]
         );
         $add = $this->zdb->execute($insert);
-        $this->assertSame(1, $add->count());
+        $this->assertCount(1, $add);
 
         //the renewal must cover the next full period
         $ny_end_date = clone $next_begin_date;

@@ -25,7 +25,7 @@ define('GALETTE_INSTALLER', value: true); //@phpstan-ignore theCodingMachineSafe
 require_once GALETTE_ROOT . '/vendor/autoload.php';
 require_once GALETTE_ROOT . 'includes/sys_config/versions.inc.php';
 
-if (version_compare(PHP_VERSION, GALETTE_PHP_MIN, '<') || !extension_loaded('intl')) { //@phpstan-ignore booleanOr.leftAlwaysFalse
+if (version_compare(PHP_VERSION, GALETTE_PHP_MIN, '<') || !extension_loaded('intl')) {
     header('location: compat_test.php');
     die(1);
 }
