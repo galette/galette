@@ -64,7 +64,7 @@ trait DatesHelper
             Logs::exception(
                 $e,
                 'Wrong date format. field: ' . $field
-                . ', value: ' . $field . ', expected fmt: '
+                . ', value: ' . $value . ', expected fmt: '
                 . __("Y-m-d"),
                 Analog::INFO
             );
@@ -161,13 +161,13 @@ trait DatesHelper
                     }
                 }
 
-                $field = $start === true ? _T("start date filter") : _T("end date filter");
+                $label = $start === true ? _T("start date filter") : _T("end date filter");
 
                 throw new Exception(
                     sprintf(
                         //TRANS: %1$s is field name, %2$s is list of known date formats
                         _T('Unknown date format for %1$s.<br/>Know formats are: %2$s'),
-                        $field,
+                        $label,
                         implode(', ', $formats)
                     )
                 );
@@ -182,8 +182,7 @@ trait DatesHelper
                 Analog::INFO
             );
 
-            //@phpstan-ignore-next-line function.alreadyNarrowedType
-            $fieldLabel = method_exists($this, 'getFieldLabel') ? $this->getFieldLabel($field) : $field;
+            $fieldLabel = $start === true ? _T("start date filter") : _T("end date filter");
 
             $this->errors[] = sprintf(
                 //TRANS: %1$s is the date format, %2$s is the field name
