@@ -88,12 +88,108 @@ class CheckRoutes extends AbstractCommand
 
         $io = new SymfonyStyle($input, $output);
 
-        $routes = $this->routeCollector->getRoutes();
-        $namesErrors = 0;
-        $urlsErrors = 0;
-        $warnings = [];
-        $rows = [];
+        $results = [];
+        foreach ($this->routeCollector->getRoutes() as $route) {
+            if (str_starts_with($route->getPattern(), '/plugins/') && !$withplugins) {
+                continue;
+            }
+            $results[] = $this->checkRoute($route, (bool)$withnames, (bool)$withurls);
+        }
 
+        return $this->report(
+            io: $io,
+            results: $results,
+            withnames: (bool)$withnames,
+            withurls: (bool)$withurls,
+            verbose: (bool)$verbose
+        );
+    }
+
+    /**
+     * Display checks results
+     *
+     * @param SymfonyStyle                                                                                    $io        Output
+     * @param list<array{cells: list<string>, ok: bool, name_error: bool, url_error: bool, warning: ?string}> $results   Routes checks results
+     * @param bool                                                                                            $withnames Are names checked?
+     * @param bool                                                                                            $withurls  Are URLs checked?
+     * @param bool                                                                                            $verbose   Display valid routes as well
+     *
+     * @return int Command exit code
+     */
+    private function report(SymfonyStyle $io, array $results, bool $withnames, bool $withurls, bool $verbose): int
+    {
+        $namesErrors = count(array_filter($results, fn(array $result): bool => $result['name_error']));
+        $urlsErrors = count(array_filter($results, fn(array $result): bool => $result['url_error']));
+        $warnings = array_values(array_filter(array_column($results, 'warning')));
+
+        $rows = [];
+        foreach ($results as $result) {
+            if ($verbose || !$result['ok']) {
+                $rows[] = $result['cells'];
+            }
+        }
+
+        if (count($rows)) {
+            $io->table($this->getHeaders($withnames, $withurls), $rows);
+        }
+
+        if ($warnings) {
+            $this->displayWarnings($io, $warnings);
+        }
+        if ($namesErrors || $urlsErrors) {
+            $io->error(
+                sprintf(
+                    '%d checked routes%s%s%s',
+                    count($results),
+                    $this->countMessage($withnames ? $namesErrors : 0, ', %d names errors'),
+                    $this->countMessage($withurls ? $urlsErrors : 0, ', %d URLs errors'),
+                    $this->countMessage(count($warnings), ', %d warnings'),
+                )
+            );
+            return Command::FAILURE;
+        }
+
+        $io->success(sprintf('%d checked routes.', count($results)));
+        return Command::SUCCESS;
+    }
+
+    /**
+     * Display warnings
+     *
+     * @param SymfonyStyle  $io       Output
+     * @param array<string> $warnings Warnings
+     */
+    private function displayWarnings(SymfonyStyle $io, array $warnings): void
+    {
+        $io->newLine();
+        $io->writeln('<comment>⚠️  Warnings</comment>');
+        foreach ($warnings as $warning) {
+            $io->writeln(sprintf('   %s', $warning));
+        }
+        $io->newLine();
+    }
+
+    /**
+     * Get a count message, empty when count is zero
+     *
+     * @param int    $count  Count
+     * @param string $format Message format
+     */
+    private function countMessage(int $count, string $format): string
+    {
+        return $count ? sprintf($format, $count) : '';
+    }
+
+    /**
+     * Get results table headers
+     *
+     * @param bool $withnames Are names checked?
+     * @param bool $withurls  Are URLs checked?
+     *
+     * @return array<string>
+     */
+    private function getHeaders(bool $withnames, bool $withurls): array
+    {
         $headers = [];
         if ($withnames) {
             $headers[] = 'Name';
@@ -102,72 +198,54 @@ class CheckRoutes extends AbstractCommand
             $headers[] = 'URL';
         }
         $headers[] = 'Methods';
+        return $headers;
+    }
 
-        foreach ($routes as $k => $route) {
-            $row = [];
-            $name = $route->getName() ?? '(not named)';
-            $pattern = $route->getPattern();
-            $methods = implode('|', $route->getMethods());
+    /**
+     * Check a route name and URL
+     *
+     * @param RouteInterface $route     Route to check
+     * @param bool           $withnames Check name?
+     * @param bool           $withurls  Check URL?
+     *
+     * @return array{cells: list<string>, ok: bool, name_error: bool, url_error: bool, warning: ?string}
+     */
+    private function checkRoute(RouteInterface $route, bool $withnames, bool $withurls): array
+    {
+        $result = [
+            'cells' => [],
+            'ok' => true,
+            'name_error' => false,
+            'url_error' => false,
+            'warning' => null
+        ];
+        $name = $route->getName() ?? '(not named)';
+        $pattern = $route->getPattern();
+        $methods = implode('|', $route->getMethods());
 
-            if (str_starts_with($pattern, '/plugins/') && !$withplugins) {
-                unset($routes[$k]);
-                continue;
+        if ($withnames) {
+            $nameOk = $this->validateLegacyRouteName($route) || $this->validateRouteName($route);
+            $nameStatus = $nameOk ? '✅' : '❌';
+            if (!$route->getName()) {
+                $nameStatus .= ' /!\ ';
+                $result['warning'] = "Not named route: [$methods] $pattern";
+            } elseif (!$nameOk) {
+                $result['name_error'] = true;
             }
-
-            if ($withnames) {
-                $nameOk = $this->validateLegacyRouteName($route) || $this->validateRouteName($route);
-                $nameStatus = $nameOk ? '✅' : '❌';
-                if (!$route->getName()) {
-                    $nameStatus .= ' /!\ ';
-                    $warnings[] = "Not named route: [$methods] $pattern";
-                } elseif (!$nameOk) {
-                    ++$namesErrors;
-                }
-                $row[] = sprintf('%s %s', $nameStatus, $name);
-            }
-
-            if ($withurls) {
-                $urlOk = $this->validateURL($pattern);
-                $urlStatus = $urlOk ? '✅' : '❌';
-                if (!$urlOk) {
-                    ++$urlsErrors;
-                }
-                $row[] = sprintf('%s %s', $urlStatus, $pattern);
-            }
-
-            if ($verbose || !($nameOk ?? true) || !($urlOk ?? true)) {
-                $row[] = $methods;
-                $rows[] = $row;
-            }
+            $result['cells'][] = sprintf('%s %s', $nameStatus, $name);
+            $result['ok'] = $nameOk;
         }
 
-        if (count($rows)) {
-            $io->table($headers, $rows);
+        if ($withurls) {
+            $urlOk = $this->validateURL($pattern);
+            $urlStatus = $urlOk ? '✅' : '❌';
+            $result['url_error'] = !$urlOk;
+            $result['cells'][] = sprintf('%s %s', $urlStatus, $pattern);
+            $result['ok'] = $result['ok'] && $urlOk;
         }
 
-        if ($warnings) {
-            $io->newLine();
-            $io->writeln('<comment>⚠️  Warnings</comment>');
-            foreach ($warnings as $warning) {
-                $io->writeln(sprintf('   %s', $warning));
-            }
-            $io->newLine();
-        }
-        if ($namesErrors || $urlsErrors) {
-            $io->error(
-                sprintf(
-                    '%d checked routes%s%s%s',
-                    count($routes),
-                    $withnames && $namesErrors ? sprintf(', %d names errors', $namesErrors) : '',
-                    $withurls && $urlsErrors ? sprintf(', %d URLs errors', $urlsErrors) : '',
-                    count($warnings) ? sprintf(', %d warnings', count($warnings)) : '',
-                )
-            );
-            return Command::FAILURE;
-        }
-
-        $io->success(sprintf('%d checked routes.', count($routes)));
-        return Command::SUCCESS;
+        $result['cells'][] = $methods;
+        return $result;
     }
 
     /**

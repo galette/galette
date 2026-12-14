@@ -435,36 +435,55 @@ class MainMenu
                 if (!is_array($menu)) {
                     continue;
                 }
-                $items = MenuEntry::listFromArray(is_array($menu['items'] ?? null) ? $menu['items'] : []);
-                $menus[$key] = isset($menus[$key])
-                    ? $menus[$key]->withItems(...$items)
-                    : new Menu(
-                        is_string($menu['title'] ?? null) ? $menu['title'] : '',
-                        is_string($menu['icon'] ?? null) ? $menu['icon'] : '',
-                        $items
-                    );
+                $menus[$key] = $this->getPluginMenu($menus[$key] ?? null, $menu);
             }
         }
 
         // Moves the "Add a child member" and the "Two-factor authentication"
         // items to the end of the "My Account" menu.
         if (isset($menus['myaccount'])) {
-            $last = ['addMemberChild', 'two-factor-manage'];
-            $items = array_filter(
-                $menus['myaccount']->items,
-                fn(MenuEntry $item): bool => !in_array($item->route?->name, $last, strict: true)
-            );
-            foreach ($last as $name) {
-                foreach ($menus['myaccount']->items as $item) {
-                    if ($item->route?->name === $name) {
-                        $items[] = $item;
-                    }
-                }
-            }
-            $menus['myaccount'] = new Menu($menus['myaccount']->title, $menus['myaccount']->icon, array_values($items));
+            $menus['myaccount'] = $this->moveItemsLast($menus['myaccount'], ['addMemberChild', 'two-factor-manage']);
         }
 
         return $menus;
+    }
+
+    /**
+     * Get a menu declared by a plugin, merged with the existing one if any
+     *
+     * @param ?Menu               $existing Existing menu with the same key
+     * @param array<mixed, mixed> $menu     Menu declared by plugin
+     */
+    private function getPluginMenu(?Menu $existing, array $menu): Menu
+    {
+        $items = MenuEntry::listFromArray(is_array($menu['items'] ?? null) ? $menu['items'] : []);
+        return $existing?->withItems(...$items) ?? new Menu(
+            is_string($menu['title'] ?? null) ? $menu['title'] : '',
+            is_string($menu['icon'] ?? null) ? $menu['icon'] : '',
+            $items
+        );
+    }
+
+    /**
+     * Move some items to the end of a menu
+     *
+     * @param Menu          $menu Menu
+     * @param array<string> $last Route names of the items to move, in order
+     */
+    private function moveItemsLast(Menu $menu, array $last): Menu
+    {
+        $items = array_filter(
+            $menu->items,
+            fn(MenuEntry $item): bool => !in_array($item->route?->name, $last, strict: true)
+        );
+        foreach ($last as $name) {
+            foreach ($menu->items as $item) {
+                if ($item->route?->name === $name) {
+                    $items[] = $item;
+                }
+            }
+        }
+        return new Menu($menu->title, $menu->icon, array_values($items));
     }
 
     /**

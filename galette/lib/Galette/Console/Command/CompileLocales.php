@@ -78,6 +78,43 @@ class CompileLocales extends AbstractCommand
         $plugin = $input->getArgument('plugin');
         $force = (bool)$input->getOption('force');
 
+        $compiled = 0;
+        $errors = 0;
+        foreach ($this->getCatalogs($this->getLangDirs($plugin)) as [$po, $mo_dir, $mo]) {
+            if (!$force && file_exists($mo) && filemtime($mo) >= filemtime($po)) {
+                continue;
+            }
+
+            if (!is_dir($mo_dir)) {
+                mkdir($mo_dir, 0o755, recursive: true);
+            }
+
+            $error = $this->compile($msgfmt, $po, $mo . '.new');
+            if ($error !== null) {
+                ++$errors;
+                $this->io->error($error);
+                continue;
+            }
+            rename($mo . '.new', $mo);
+            ++$compiled;
+            if ($output->isVerbose()) {
+                $this->io->writeln(sprintf('Compiled %s', $mo));
+            }
+        }
+
+        $this->io->writeln(sprintf('%d MO file(s) compiled, %d error(s).', $compiled, $errors));
+        return $errors === 0 ? Command::SUCCESS : Command::FAILURE;
+    }
+
+    /**
+     * Get lang directories to compile
+     *
+     * @param mixed $plugin Plugin to compile, if any
+     *
+     * @return array<string>
+     */
+    private function getLangDirs(mixed $plugin): array
+    {
         $galette_root = realpath($this->basepath);
         $lang_dirs = [];
         if ($plugin) {
@@ -94,9 +131,19 @@ class CompileLocales extends AbstractCommand
                 $lang_dirs[] = $lang_dir;
             }
         }
+        return $lang_dirs;
+    }
 
-        $compiled = 0;
-        $errors = 0;
+    /**
+     * Get PO catalogs of lang directories, with the MO files they compile to
+     *
+     * @param array<string> $lang_dirs Lang directories
+     *
+     * @return list<array{string, string, string}> PO file, MO directory and MO file
+     */
+    private function getCatalogs(array $lang_dirs): array
+    {
+        $catalogs = [];
         foreach ($lang_dirs as $lang_dir) {
             foreach (glob($lang_dir . '/*.pot') as $pot) {
                 $domain = basename($pot, '.pot');
@@ -105,33 +152,11 @@ class CompileLocales extends AbstractCommand
                         continue;
                     }
                     $mo_dir = $lang_dir . '/' . $matches[1] . '/LC_MESSAGES';
-                    $mo = $mo_dir . '/' . $domain . '.mo';
-
-                    if (!$force && file_exists($mo) && filemtime($mo) >= filemtime($po)) {
-                        continue;
-                    }
-
-                    if (!is_dir($mo_dir)) {
-                        mkdir($mo_dir, 0o755, recursive: true);
-                    }
-
-                    $error = $this->compile($msgfmt, $po, $mo . '.new');
-                    if ($error !== null) {
-                        ++$errors;
-                        $this->io->error($error);
-                        continue;
-                    }
-                    rename($mo . '.new', $mo);
-                    ++$compiled;
-                    if ($output->isVerbose()) {
-                        $this->io->writeln(sprintf('Compiled %s', $mo));
-                    }
+                    $catalogs[] = [$po, $mo_dir, $mo_dir . '/' . $domain . '.mo'];
                 }
             }
         }
-
-        $this->io->writeln(sprintf('%d MO file(s) compiled, %d error(s).', $compiled, $errors));
-        return $errors === 0 ? Command::SUCCESS : Command::FAILURE;
+        return $catalogs;
     }
 
     /**

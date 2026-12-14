@@ -218,21 +218,9 @@ class RouteLoader
             return self::$collected[$directory];
         }
 
-        $files = [];
-        $iterator = new RecursiveIteratorIterator(
-            new RecursiveDirectoryIterator($directory, RecursiveDirectoryIterator::SKIP_DOTS)
-        );
-        foreach ($iterator as $file) {
-            if ($file->isFile() && $file->getExtension() === 'php') {
-                $files[] = $file->getPathname();
-            }
-        }
-        //registration order matters for overlapping patterns: keep it stable
-        sort($files);
-
         $routes = [];
         $names = [];
-        foreach ($files as $file) {
+        foreach ($this->getPhpFiles($directory) as $file) {
             $relative = substr($file, strlen($directory) + 1, -4);
             $class = $namespace . '\\' . str_replace('/', '\\', $relative);
             if (!class_exists($class)) {
@@ -244,36 +232,10 @@ class RouteLoader
                 continue;
             }
 
-            $declared = [];
-            foreach ($reflection->getAttributes(Route::class) as $attribute) {
-                $route = $attribute->newInstance();
-                if ($route->handler === null || !$reflection->hasMethod($route->handler)) {
-                    throw new RuntimeException(sprintf(
-                        'Route "%1$s" declared on class %2$s must name an existing method as handler',
-                        $route->name,
-                        $class
-                    ));
-                }
-                $declared[] = [$route->handler, $route];
-            }
-            foreach ($reflection->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
-                //inherited methods routes are declared on the classes that use them
-                if ($method->getDeclaringClass()->getName() !== $class) {
-                    continue;
-                }
-                foreach ($method->getAttributes(Route::class) as $attribute) {
-                    $route = $attribute->newInstance();
-                    if ($route->handler !== null) {
-                        throw new RuntimeException(sprintf(
-                            'Route "%1$s" declared on method %2$s::%3$s() cannot name a handler',
-                            $route->name,
-                            $class,
-                            $method->getName()
-                        ));
-                    }
-                    $declared[] = [$method->getName(), $route];
-                }
-            }
+            $declared = [
+                ...$this->getClassRoutes($reflection, $class),
+                ...$this->getMethodsRoutes($reflection, $class)
+            ];
 
             foreach ($declared as [$handler, $route]) {
                 if (isset($names[$route->name])) {
@@ -296,5 +258,85 @@ class RouteLoader
 
         self::$collected[$directory] = $routes;
         return $routes;
+    }
+
+    /**
+     * Get PHP files of a directory, recursively, in a stable order
+     *
+     * @param string $directory Directory to scan
+     *
+     * @return list<string>
+     */
+    private function getPhpFiles(string $directory): array
+    {
+        $files = [];
+        $iterator = new RecursiveIteratorIterator(
+            new RecursiveDirectoryIterator($directory, RecursiveDirectoryIterator::SKIP_DOTS)
+        );
+        foreach ($iterator as $file) {
+            if ($file->isFile() && $file->getExtension() === 'php') {
+                $files[] = $file->getPathname();
+            }
+        }
+        //registration order matters for overlapping patterns: keep it stable
+        sort($files);
+        return $files;
+    }
+
+    /**
+     * Get routes declared on a class, naming their handler
+     *
+     * @param ReflectionClass<object> $reflection Controller class
+     * @param string                  $class      Controller class name
+     *
+     * @return list<array{string, Route}> Handler method and route
+     */
+    private function getClassRoutes(ReflectionClass $reflection, string $class): array
+    {
+        $declared = [];
+        foreach ($reflection->getAttributes(Route::class) as $attribute) {
+            $route = $attribute->newInstance();
+            if ($route->handler === null || !$reflection->hasMethod($route->handler)) {
+                throw new RuntimeException(sprintf(
+                    'Route "%1$s" declared on class %2$s must name an existing method as handler',
+                    $route->name,
+                    $class
+                ));
+            }
+            $declared[] = [$route->handler, $route];
+        }
+        return $declared;
+    }
+
+    /**
+     * Get routes declared on public methods of a class
+     *
+     * @param ReflectionClass<object> $reflection Controller class
+     * @param string                  $class      Controller class name
+     *
+     * @return list<array{string, Route}> Handler method and route
+     */
+    private function getMethodsRoutes(ReflectionClass $reflection, string $class): array
+    {
+        $declared = [];
+        foreach ($reflection->getMethods(ReflectionMethod::IS_PUBLIC) as $method) {
+            //inherited methods routes are declared on the classes that use them
+            if ($method->getDeclaringClass()->getName() !== $class) {
+                continue;
+            }
+            foreach ($method->getAttributes(Route::class) as $attribute) {
+                $route = $attribute->newInstance();
+                if ($route->handler !== null) {
+                    throw new RuntimeException(sprintf(
+                        'Route "%1$s" declared on method %2$s::%3$s() cannot name a handler',
+                        $route->name,
+                        $class,
+                        $method->getName()
+                    ));
+                }
+                $declared[] = [$method->getName(), $route];
+            }
+        }
+        return $declared;
     }
 }

@@ -698,20 +698,10 @@ final class HeadersCheck extends AbstractCommand
                 continue;
             }
 
-            $before = trim($dates_matches['before']);
-            $before_pattern = $before !== ''
-               ? '\s*' . preg_quote($before, '/') . '\s+'
-               : '';
-            $after = trim($dates_matches['after'] ?? '');
-            $after_pattern = $after !== ''
-               ? '\s+' . preg_quote($after, '/') . '\s*'
-               : '';
-
-            $similar_pattern = '/^'
-               . $before_pattern
-               . '(?<starting_date>\d{4})(-(?<ending_date>\d{4}))?'
-               . $after_pattern
-               . '$/';
+            $similar_pattern = $this->getSimilarCopyPattern(
+                trim($dates_matches['before']),
+                trim($dates_matches['after'] ?? '')
+            );
 
             if (count(preg_grep($similar_pattern, $preserved_values)) > 0) {
                 // similar value already computed
@@ -727,19 +717,12 @@ final class HeadersCheck extends AbstractCommand
             }
 
             // Compute min starting and max ending dates
-            $starting_date = $dates_matches['starting_date'];
-            $ending_date   = !empty($dates_matches['ending_date']) ? $dates_matches['ending_date'] : $starting_date;
-            foreach ($similar_values as $similar_value) {
-                [$similar_starting_date, $similar_ending_date] = $this->getCopyDates($copy_dates_pattern, $similar_value);
-                if ($similar_starting_date < $starting_date) {
-                    $starting_date = $similar_starting_date;
-                } elseif ($similar_starting_date > $ending_date) {
-                    $ending_date = $similar_starting_date;
-                }
-                if ($similar_ending_date !== '' && $similar_ending_date > $ending_date) {
-                    $ending_date = $similar_ending_date;
-                }
-            }
+            [$starting_date, $ending_date] = $this->getMergedCopyDates(
+                pattern: $copy_dates_pattern,
+                starting_date: $dates_matches['starting_date'],
+                ending_date: !empty($dates_matches['ending_date']) ? $dates_matches['ending_date'] : $dates_matches['starting_date'],
+                similar_values: $similar_values
+            );
             $preserved_values[] = $dates_matches['before']
                . $starting_date
                . ($ending_date !== $starting_date ? '-' . $ending_date : '')
@@ -786,6 +769,54 @@ final class HeadersCheck extends AbstractCommand
            . preg_quote($directory . DIRECTORY_SEPARATOR, '/')
            . '(' . implode('|', $excluded_elements) . ')'
            . '$/';
+    }
+
+    /**
+     * Get pattern matching copyright values that differ only by their dates
+     *
+     * @param string $before Trimmed text before dates
+     * @param string $after  Trimmed text after dates
+     */
+    private function getSimilarCopyPattern(string $before, string $after): string
+    {
+        $before_pattern = $before !== ''
+           ? '\s*' . preg_quote($before, '/') . '\s+'
+           : '';
+        $after_pattern = $after !== ''
+           ? '\s+' . preg_quote($after, '/') . '\s*'
+           : '';
+
+        return '/^'
+           . $before_pattern
+           . '(?<starting_date>\d{4})(-(?<ending_date>\d{4}))?'
+           . $after_pattern
+           . '$/';
+    }
+
+    /**
+     * Get min starting and max ending dates of similar copyright values
+     *
+     * @param string        $pattern        Copyright dates pattern
+     * @param string        $starting_date  Starting date of current value
+     * @param string        $ending_date    Ending date of current value
+     * @param array<string> $similar_values Similar copyright values
+     *
+     * @return array{string, string} Starting date and ending date
+     */
+    private function getMergedCopyDates(string $pattern, string $starting_date, string $ending_date, array $similar_values): array
+    {
+        foreach ($similar_values as $similar_value) {
+            [$similar_starting_date, $similar_ending_date] = $this->getCopyDates($pattern, $similar_value);
+            if ($similar_starting_date < $starting_date) {
+                $starting_date = $similar_starting_date;
+            } elseif ($similar_starting_date > $ending_date) {
+                $ending_date = $similar_starting_date;
+            }
+            if ($similar_ending_date !== '' && $similar_ending_date > $ending_date) {
+                $ending_date = $similar_ending_date;
+            }
+        }
+        return [$starting_date, $ending_date];
     }
 
     /**

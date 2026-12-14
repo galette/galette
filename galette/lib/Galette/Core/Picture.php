@@ -524,57 +524,14 @@ class Picture
             return false;
         }
 
-        $gdinfo = gd_info();
         $h = $max_height ?? $this->max_height;
         $w = $max_width ?? $this->max_width;
         if ($dest == null) {
             $dest = $source;
         }
 
-        switch (strtolower($ext)) {
-            case 'jpg':
-                if (!$gdinfo['JPEG Support']) {
-                    Analog::log(
-                        '[' . $class . '] GD has no JPEG Support - '
-                        . 'pictures could not be resized!',
-                        Analog::ERROR
-                    );
-                    return false;
-                }
-                break;
-            case 'png':
-                if (!$gdinfo['PNG Support']) {
-                    Analog::log(
-                        '[' . $class . '] GD has no PNG Support - '
-                        . 'pictures could not be resized!',
-                        Analog::ERROR
-                    );
-                    return false;
-                }
-                break;
-            case 'gif':
-                if (!$gdinfo['GIF Create Support']) {
-                    Analog::log(
-                        '[' . $class . '] GD has no GIF Support - '
-                        . 'pictures could not be resized!',
-                        Analog::ERROR
-                    );
-                    return false;
-                }
-                break;
-            case 'webp':
-                if (!$gdinfo['WebP Support']) {
-                    Analog::log(
-                        '[' . $class . '] GD has no WebP Support - '
-                        . 'pictures could not be resized!',
-                        Analog::ERROR
-                    );
-                    return false;
-                }
-                break;
-
-            default:
-                return false;
+        if (!$this->isFormatSupported($ext)) {
+            return false;
         }
 
         [$cur_width, $cur_height] = getimagesize($source);
@@ -594,51 +551,15 @@ class Picture
         $crop_x = 0;
         $crop_y = 0;
         if (isset($cropping['ratio']) && isset($cropping['focus'])) {
-            // Calculate cropping dimensions
-            switch ($cropping['ratio']) {
-                case 'portrait_ratio':
-                    // Calculate cropping dimensions
-                    if ($ratio < 1) {
-                        $crop_height = ceil($crop_width * 4 / 3);
-                    } else {
-                        $crop_width = ceil($crop_height * 3 / 4);
-                    }
-                    // Calculate resizing dimensions
-                    $w = ceil($h * 3 / 4);
-                    break;
-                case 'landscape_ratio':
-                    // Calculate cropping dimensions
-                    if ($ratio > 1) {
-                        $crop_width = ceil($crop_height * 4 / 3);
-                    } else {
-                        $crop_height = ceil($crop_width * 3 / 4);
-                    }
-                    // Calculate resizing dimensions
-                    $h = ceil($w * 3 / 4);
-                    break;
-            }
+            // Calculate cropping and resizing dimensions
+            [$crop_width, $crop_height, $w, $h] = $this->getCropSize(ratio_name: $cropping['ratio'], ratio: $ratio, min_size: $min_size, w: $w, h: $h);
             // Calculate focus coordinates
-            switch ($cropping['focus']) {
-                case 'center':
-                    if ($ratio > 1) {
-                        $crop_x = ceil(($cur_width - $crop_width) / 2);
-                    } elseif ($ratio == 1) {
-                        $crop_x = ceil(($cur_width - $crop_width) / 2);
-                        $crop_y = ceil(($cur_height - $crop_height) / 2);
-                    } else {
-                        $crop_y = ceil(($cur_height - $crop_height) / 2);
-                    }
-                    break;
-                case 'top':
-                    $crop_x = ceil(($cur_width - $crop_width) / 2);
-                    break;
-                case 'bottom':
-                    $crop_y = $cur_height - $crop_height;
-                    break;
-                case 'right':
-                    $crop_x = $cur_width - $crop_width;
-                    break;
-            }
+            [$crop_x, $crop_y] = $this->getCropFocus(
+                focus: $cropping['focus'],
+                ratio: $ratio,
+                cur_size: [$cur_width, $cur_height],
+                crop_size: [$crop_width, $crop_height]
+            );
             // Cropped image.
             $thumb_cropped = imagecreatetruecolor((int)$crop_width, (int)$crop_height);
         } elseif ($cur_width > $cur_height) {
@@ -726,6 +647,117 @@ class Picture
             'webp' => imagewebp($thumb, $dest), // @phpstan-ignore theCodingMachineSafe.function, match.alwaysTrue
             default => false
         };
+    }
+
+    /**
+     * Can GD handle an image format?
+     *
+     * @param string $ext File extension
+     */
+    private function isFormatSupported(string $ext): bool
+    {
+        $supports = [
+            'jpg'   => ['JPEG Support', 'JPEG'],
+            'png'   => ['PNG Support', 'PNG'],
+            'gif'   => ['GIF Create Support', 'GIF'],
+            'webp'  => ['WebP Support', 'WebP']
+        ];
+
+        $ext = strtolower($ext);
+        if (!isset($supports[$ext])) {
+            return false;
+        }
+
+        [$info_key, $label] = $supports[$ext];
+        if (!gd_info()[$info_key]) {
+            Analog::log(
+                '[' . static::class . '] GD has no ' . $label . ' Support - '
+                . 'pictures could not be resized!',
+                Analog::ERROR
+            );
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Get cropping dimensions, and resizing ones
+     *
+     * Cropping is based on the smallest side of the source.
+     *
+     * @param mixed     $ratio_name Requested ratio
+     * @param float|int $ratio      Source ratio
+     * @param int       $min_size   Source smallest side
+     * @param float|int $w          Resizing width
+     * @param float|int $h          Resizing height
+     *
+     * @return array{float|int, float|int, float|int, float|int} Cropping width and height, resizing width and height
+     */
+    private function getCropSize(mixed $ratio_name, float|int $ratio, int $min_size, float|int $w, float|int $h): array
+    {
+        $crop_width = $min_size;
+        $crop_height = $min_size;
+        switch ($ratio_name) {
+            case 'portrait_ratio':
+                // Calculate cropping dimensions
+                if ($ratio < 1) {
+                    $crop_height = ceil($crop_width * 4 / 3);
+                } else {
+                    $crop_width = ceil($crop_height * 3 / 4);
+                }
+                // Calculate resizing dimensions
+                $w = ceil($h * 3 / 4);
+                break;
+            case 'landscape_ratio':
+                // Calculate cropping dimensions
+                if ($ratio > 1) {
+                    $crop_width = ceil($crop_height * 4 / 3);
+                } else {
+                    $crop_height = ceil($crop_width * 3 / 4);
+                }
+                // Calculate resizing dimensions
+                $h = ceil($w * 3 / 4);
+                break;
+        }
+        return [$crop_width, $crop_height, $w, $h];
+    }
+
+    /**
+     * Get cropping focus coordinates
+     *
+     * @param mixed                       $focus     Requested focus
+     * @param float|int                   $ratio     Source ratio
+     * @param array{int, int}             $cur_size  Source width and height
+     * @param array{float|int, float|int} $crop_size Cropping width and height
+     *
+     * @return array{float|int, float|int} Cropping x and y
+     */
+    private function getCropFocus(mixed $focus, float|int $ratio, array $cur_size, array $crop_size): array
+    {
+        [$cur_width, $cur_height] = $cur_size;
+        [$crop_width, $crop_height] = $crop_size;
+        $crop_x = 0;
+        $crop_y = 0;
+        switch ($focus) {
+            case 'center':
+                if ($ratio >= 1) {
+                    $crop_x = ceil(($cur_width - $crop_width) / 2);
+                }
+                if ($ratio <= 1) {
+                    $crop_y = ceil(($cur_height - $crop_height) / 2);
+                }
+                break;
+            case 'top':
+                $crop_x = ceil(($cur_width - $crop_width) / 2);
+                break;
+            case 'bottom':
+                $crop_y = $cur_height - $crop_height;
+                break;
+            case 'right':
+                $crop_x = $cur_width - $crop_width;
+                break;
+        }
+        return [$crop_x, $crop_y];
     }
 
     /**

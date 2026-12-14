@@ -778,63 +778,15 @@ class Install
         $sql_size = count($sql_query);
         for ($i = 0; $i < $sql_size; $i++) {
             $query = trim((string)$sql_query[$i]);
-            if ($query != '' && $query[0] != '-') {
-                //some output information
-                $ret = [
-                    'message'   => $query,
-                    'res'       => false
-                ];
+            if ($query == '' || $query[0] == '-') {
+                continue;
+            }
 
-                //errors on DROP or RENAME are not fatal
-                $tolerated = in_array(
-                    strtolower(preg_split('/\s+/', $query, 2)[0]),
-                    ['drop', 'rename'],
-                    strict: true
-                );
-                //PostgreSQL aborts the transaction on error, unless it is rolled back to a savepoint
-                $savepoint = $tolerated && $zdb->isPostgres() && $zdb->inTransaction();
-
-                try {
-                    if ($savepoint) {
-                        $zdb->db->query('SAVEPOINT galette_sql_query', Adapter::QUERY_MODE_EXECUTE);
-                    }
-                    if ($zdb->willMysqlImplicitCommit($query)) {
-                        //commit will be done, whether I like it or not...
-                        $zdb->commit();
-                        $zdb->db->query($query, Adapter::QUERY_MODE_EXECUTE);
-                        //restart a new transaction :/
-                        $zdb->beginTransaction();
-                    } else {
-                        $zdb->db->query($query, Adapter::QUERY_MODE_EXECUTE);
-                    }
-                    if ($savepoint) {
-                        $zdb->db->query('RELEASE SAVEPOINT galette_sql_query', Adapter::QUERY_MODE_EXECUTE);
-                    }
-                    $ret['res'] = true;
-                } catch (Throwable $e) {
-                    $log_lvl = Analog::WARNING;
-                    if ($tolerated) {
-                        if ($savepoint) {
-                            $zdb->db->query('ROLLBACK TO SAVEPOINT galette_sql_query', Adapter::QUERY_MODE_EXECUTE);
-                        } elseif (!$zdb->inTransaction()) {
-                            //failed before the transaction has been restarted
-                            $zdb->beginTransaction();
-                        }
-                        $ret['res'] = true;
-                    } else {
-                        $log_lvl = Analog::ERROR;
-                        $ret['debug'] = $e->getMessage();
-                        $ret['query'] = $query;
-                        $ret['res'] = false;
-                        $fatal_error = true;
-                    }
-                    Logs::exception($e, 'Error executing query: ' . $query, $log_lvl);
-                }
-
-                $queries_results[] = $ret;
-                if ($fatal_error) {
-                    break;
-                }
+            $ret = $this->executeQuery($zdb, $query);
+            $queries_results[] = $ret;
+            if ($ret['res'] === false) {
+                $fatal_error = true;
+                break;
             }
         }
 
@@ -848,6 +800,93 @@ class Install
 
         $this->report = array_merge($this->report, $queries_results);
         return !$fatal_error;
+    }
+
+    /**
+     * Execute a single SQL query
+     *
+     * @param Db     $zdb   Database instance
+     * @param string $query Query to execute
+     *
+     * @return array{message: string, res: bool, debug?: string, query?: string} Query result;
+     *         errors on DROP or RENAME are tolerated
+     */
+    private function executeQuery(Db $zdb, string $query): array
+    {
+        //some output information
+        $ret = [
+            'message'   => $query,
+            'res'       => false
+        ];
+
+        //errors on DROP or RENAME are not fatal
+        $tolerated = in_array(
+            strtolower(preg_split('/\s+/', $query, 2)[0]),
+            ['drop', 'rename'],
+            strict: true
+        );
+        //PostgreSQL aborts the transaction on error, unless it is rolled back to a savepoint
+        $savepoint = $tolerated && $zdb->isPostgres() && $zdb->inTransaction();
+
+        try {
+            if ($savepoint) {
+                $zdb->db->query('SAVEPOINT galette_sql_query', Adapter::QUERY_MODE_EXECUTE);
+            }
+            $this->runQuery($zdb, $query);
+            if ($savepoint) {
+                $zdb->db->query('RELEASE SAVEPOINT galette_sql_query', Adapter::QUERY_MODE_EXECUTE);
+            }
+            $ret['res'] = true;
+        } catch (Throwable $e) {
+            $log_lvl = Analog::WARNING;
+            if ($tolerated) {
+                $this->recoverToleratedError($zdb, $savepoint);
+                $ret['res'] = true;
+            } else {
+                $log_lvl = Analog::ERROR;
+                $ret['debug'] = $e->getMessage();
+                $ret['query'] = $query;
+                $ret['res'] = false;
+            }
+            Logs::exception($e, 'Error executing query: ' . $query, $log_lvl);
+        }
+
+        return $ret;
+    }
+
+    /**
+     * Run a query, within current transaction unless MySQL would implicitly commit it
+     *
+     * @param Db     $zdb   Database instance
+     * @param string $query Query to execute
+     */
+    private function runQuery(Db $zdb, string $query): void
+    {
+        if ($zdb->willMysqlImplicitCommit($query)) {
+            //commit will be done, whether I like it or not...
+            $zdb->commit();
+            $zdb->db->query($query, Adapter::QUERY_MODE_EXECUTE);
+            //restart a new transaction :/
+            $zdb->beginTransaction();
+        } else {
+            $zdb->db->query($query, Adapter::QUERY_MODE_EXECUTE);
+        }
+    }
+
+    /**
+     * Get the transaction back to a usable state after a tolerated error
+     *
+     * @param Db   $zdb       Database instance
+     * @param bool $savepoint Was a savepoint set before the query?
+     */
+    private function recoverToleratedError(Db $zdb, bool $savepoint): void
+    {
+        if ($savepoint) {
+            $zdb->db->query('ROLLBACK TO SAVEPOINT galette_sql_query', Adapter::QUERY_MODE_EXECUTE);
+        } elseif (!$zdb->inTransaction()) {
+            //failed before the transaction has been restarted
+            $zdb->beginTransaction();
+        }
     }
 
     /**
@@ -1087,77 +1126,24 @@ class Install
         if (file_exists(GALETTE_CONFIG_PATH . 'config.inc.php')) {
             try {
                 $conf = file_get_contents(GALETTE_CONFIG_PATH . 'config.inc.php');
-                if (!isset($post_data['install_dbtype'])) {
-                    preg_match(
-                        '/TYPE_DB["\'], ["\'](.*)["\']\);/',
-                        $conf,
-                        $matches
-                    );
-                    if (isset($matches[1])) {
-                        $existing['db_type'] = $matches[1];
-                    }
-                }
-                if (!isset($post_data['install_dbhost'])) {
-                    preg_match(
-                        '/HOST_DB["\'], ["\'](.*)["\']\);/',
-                        $conf,
-                        $matches
-                    );
-                    if (isset($matches[1])) {
-                        $existing['db_host'] = $matches[1];
-                    }
-                }
-                if (!isset($post_data['install_dbport'])) {
-                    preg_match(
-                        '/PORT_DB["\'], ["\'](.*)["\']\);/',
-                        $conf,
-                        $matches
-                    );
-                    if (isset($matches[1])) {
-                        $existing['db_port'] = $matches[1];
-                    }
-                }
-                if (!isset($post_data['install_dbuser'])) {
-                    preg_match(
-                        '/USER_DB["\'], ["\'](.*)["\']\);/',
-                        $conf,
-                        $matches
-                    );
-                    if (isset($matches[1])) {
-                        $existing['db_user'] = $matches[1];
-                    }
-                }
-                if (!isset($post_data['install_dbname'])) {
-                    preg_match(
-                        '/NAME_DB["\'], ["\'](.*)["\']\);/',
-                        $conf,
-                        $matches
-                    );
-                    if (isset($matches[1])) {
-                        $existing['db_name'] = $matches[1];
-                    }
-                }
-
-
-                if (!isset($post_data['install_dbprefix'])) {
-                    preg_match(
-                        '/PREFIX_DB["\'], ["\'](.*)["\']\);/',
-                        $conf,
-                        $matches
-                    );
-                    if (isset($matches[1])) {
-                        $existing['prefix'] = $matches[1];
+                $fields = [
+                    'db_type'   => ['install_dbtype', 'TYPE_DB'],
+                    'db_host'   => ['install_dbhost', 'HOST_DB'],
+                    'db_port'   => ['install_dbport', 'PORT_DB'],
+                    'db_user'   => ['install_dbuser', 'USER_DB'],
+                    'db_name'   => ['install_dbname', 'NAME_DB'],
+                    'prefix'    => ['install_dbprefix', 'PREFIX_DB']
+                ];
+                foreach ($fields as $key => [$post_key, $constant]) {
+                    if (!isset($post_data[$post_key])) {
+                        $existing[$key] = $this->readConfigValue($conf, $constant) ?? $existing[$key];
                     }
                 }
 
                 if ($pass === true) {
-                    preg_match(
-                        '/PWD_DB["\'], ["\'](.*)["\']\);/',
-                        $conf,
-                        $matches
-                    );
-                    if (isset($matches[1])) {
-                        $existing['pwd_db'] = $matches[1];
+                    $pwd = $this->readConfigValue($conf, 'PWD_DB');
+                    if ($pwd !== null) {
+                        $existing['pwd_db'] = $pwd;
                     }
                 }
             } catch (FilesystemException $e) {
@@ -1167,6 +1153,24 @@ class Install
         }
 
         return $existing;
+    }
+
+    /**
+     * Read a constant value from a configuration file contents
+     *
+     * @param string $conf     Configuration file contents
+     * @param string $constant Constant name
+     *
+     * @return ?string null when the constant is not found
+     */
+    private function readConfigValue(string $conf, string $constant): ?string
+    {
+        preg_match(
+            '/' . $constant . '["\'], ["\'](.*)["\']\);/',
+            $conf,
+            $matches
+        );
+        return $matches[1] ?? null;
     }
 
     /**

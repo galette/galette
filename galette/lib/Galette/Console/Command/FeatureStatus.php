@@ -77,37 +77,6 @@ class FeatureStatus extends AbstractCommand
 
         $tableRows = [];
         foreach ($allFlags as $flag => $info) {
-            $status = $info['enabled']
-                ? '<info>✓ ENABLED</info>'
-                : '<error>✗ DISABLED</error>';
-
-            $badges = [];
-            if ($info['declared']) {
-                $badges[] = '<comment>[active]</comment>';
-            }
-            if ($info['accessed']) {
-                $badges[] = '<fg=cyan>[used]</>';
-            }
-            if (!isset($registryFlags[$flag])) {
-                $badges[] = '<fg=red>[⚠ not registered]</>';
-            }
-
-            $badges_str = $badges !== [] ? implode(' ', $badges) : '<fg=gray>[available]</>';
-
-            $reason = '';
-            if (!empty($info['requires']) && !$info['dependencies_satisfied']) {
-                $missing = $info['requires'];
-                // Filter to show only missing dependencies
-                $actuallyMissing = array_filter($missing, fn($dep) => !($allFlags[$dep]['enabled'] ?? false));
-                if ($actuallyMissing !== []) {
-                    $reason = sprintf('<error>(missing: %s)</error>', implode(', ', $actuallyMissing));
-                }
-            } elseif (!$info['declared'] && !isset($registryFlags[$flag])) {
-                $reason = '<error>unregistered</error>';
-            } elseif (!$info['declared']) {
-                $reason = '<comment>not enabled</comment>';
-            }
-
             // Show dependencies if any
             $dependencies = !empty($info['requires'])
                 ? '<fg=yellow>→ ' . implode(', ', $info['requires']) . '</>'
@@ -115,12 +84,14 @@ class FeatureStatus extends AbstractCommand
 
             $tableRows[] = [
                 $flag,
-                $status,
+                $info['enabled']
+                    ? '<info>✓ ENABLED</info>'
+                    : '<error>✗ DISABLED</error>',
                 $info['source'] ?? '-',
                 $info['description'],
                 $dependencies,
-                $badges_str,
-                $reason
+                $this->getBadges($info, isset($registryFlags[$flag])),
+                $this->getNote($info, isset($registryFlags[$flag]), $allFlags)
             ];
         }
 
@@ -164,5 +135,51 @@ class FeatureStatus extends AbstractCommand
         }
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * Get state badges of a flag
+     *
+     * @param array{declared: bool, accessed: bool, ...} $info       Flag status details
+     * @param bool                                       $registered Is flag registered?
+     */
+    private function getBadges(array $info, bool $registered): string
+    {
+        $badges = [];
+        if ($info['declared']) {
+            $badges[] = '<comment>[active]</comment>';
+        }
+        if ($info['accessed']) {
+            $badges[] = '<fg=cyan>[used]</>';
+        }
+        if (!$registered) {
+            $badges[] = '<fg=red>[⚠ not registered]</>';
+        }
+
+        return $badges !== [] ? implode(' ', $badges) : '<fg=gray>[available]</>';
+    }
+
+    /**
+     * Get note explaining why a flag is not active
+     *
+     * @param array{declared: bool, requires: array<string>, dependencies_satisfied: bool, ...} $info       Flag status details
+     * @param bool                                                                              $registered Is flag registered?
+     * @param array<string, array{enabled: bool, ...}>                                          $allFlags   All flags status details
+     */
+    private function getNote(array $info, bool $registered, array $allFlags): string
+    {
+        if (!empty($info['requires']) && !$info['dependencies_satisfied']) {
+            $missing = $info['requires'];
+            // Filter to show only missing dependencies
+            $actuallyMissing = array_filter($missing, fn($dep) => !($allFlags[$dep]['enabled'] ?? false));
+            if ($actuallyMissing !== []) {
+                return sprintf('<error>(missing: %s)</error>', implode(', ', $actuallyMissing));
+            }
+        } elseif (!$info['declared'] && !$registered) {
+            return '<error>unregistered</error>';
+        } elseif (!$info['declared']) {
+            return '<comment>not enabled</comment>';
+        }
+        return '';
     }
 }
