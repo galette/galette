@@ -189,14 +189,6 @@ jobs:
           php vendor/bin/phpcov merge --clover ../tests/clover.xml ../tests/coverage
         if: matrix.coverage == 'pcov'
 
-      - name: Upload code coverage (scrutinizer)
-        run: |
-          mkdir scrutinizer
-          cd scrutinizer
-          composer require scrutinizer/ocular -W --ignore-platform-reqs
-          php vendor/bin/ocular code-coverage:upload --format=php-clover ../tests/clover.xml
-        if: matrix.coverage == 'pcov'
-
       - name: Upload code coverage (codecov)
         uses: codecov/codecov-action@v7
         with:
