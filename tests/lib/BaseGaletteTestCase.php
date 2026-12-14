@@ -75,7 +75,6 @@ abstract class BaseGaletteTestCase extends TestCase
             $this->plugins->autoload(GALETTE_PLUGINS_PATH);
         }
 
-        /** @var \Galette\Core\SlimApp<\Psr\Container\ContainerInterface> $gapp */
         $gapp =  new \Galette\Core\SlimApp($this->plugins, $this->app_mode);
         $app = $gapp->getApp(); //needed as global
         $this->app = $app;

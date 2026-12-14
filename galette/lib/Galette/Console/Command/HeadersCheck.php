@@ -187,8 +187,8 @@ final class HeadersCheck extends AbstractCommand
                         // `#!/bin/bash [options]` format
                         || preg_match('/^#!(.{0}|\/([^\/]+\/)*(?<binary>[^\/\s]+))(\s+.*)?$/', $first_line, $shebang_matches)
                     ) {
-                        $binary = $shebang_matches['binary'];
-                        $extension = match ($shebang_matches['binary']) {
+                        $binary = $shebang_matches['binary'] ?? '';
+                        $extension = match ($binary) {
                             'bash' => 'sh',
                             'perl' => 'pl',
                             'python', 'python3' => 'py',
@@ -239,7 +239,8 @@ final class HeadersCheck extends AbstractCommand
                     break;
             }
 
-            $header_start_pattern ??= $header_content_pattern;
+            //every file type has a start or a content pattern
+            $header_start_pattern ??= $header_content_pattern ?? throw new \LogicException('No header pattern');
 
             $header_found         = false;
             $header_missing       = false;
@@ -392,11 +393,9 @@ final class HeadersCheck extends AbstractCommand
         string $append_line,
         array $extra_tagged_data = []
     ): array {
-        $this->buildHeaderLines($header_file_path);
-
         $lines = [];
         $lines[] = $prepend_line;
-        foreach ($this->header_lines as $line) {
+        foreach ($this->buildHeaderLines($header_file_path) as $line) {
             $lines[] = (preg_match('/^\s+$/', $line) ? rtrim($line_prefix) : $line_prefix) . $line;
         }
         $lines[] = $append_line;
@@ -647,6 +646,10 @@ final class HeadersCheck extends AbstractCommand
      */
     private function formatTaggedData(array $tagged_data, ?string $line_prefix = null): array
     {
+        if ($tagged_data === []) {
+            return [];
+        }
+
         $lines = [];
         $pad = max(array_map(strlen(...), array_keys($tagged_data)));
         foreach ($tagged_data as $tag_name => $tag_values) {
@@ -691,11 +694,11 @@ final class HeadersCheck extends AbstractCommand
 
         foreach ($values as $value) {
             $dates_matches = [];
-            if (preg_match($copy_dates_pattern, $value, $dates_matches) !== 1) {
+            if (!preg_match($copy_dates_pattern, $value, $dates_matches)) {
                 continue;
             }
 
-            $before = trim($dates_matches['before'] ?? '');
+            $before = trim($dates_matches['before']);
             $before_pattern = $before !== ''
                ? '\s*' . preg_quote($before, '/') . '\s+'
                : '';
@@ -727,18 +730,17 @@ final class HeadersCheck extends AbstractCommand
             $starting_date = $dates_matches['starting_date'];
             $ending_date   = !empty($dates_matches['ending_date']) ? $dates_matches['ending_date'] : $starting_date;
             foreach ($similar_values as $similar_value) {
-                $similar_dates_matches = [];
-                preg_match($copy_dates_pattern, $similar_value, $similar_dates_matches);
-                if ($similar_dates_matches['starting_date'] < $starting_date) {
-                    $starting_date = $similar_dates_matches['starting_date'];
-                } elseif ($similar_dates_matches['starting_date'] > $ending_date) {
-                    $ending_date = $similar_dates_matches['starting_date'];
+                [$similar_starting_date, $similar_ending_date] = $this->getCopyDates($copy_dates_pattern, $similar_value);
+                if ($similar_starting_date < $starting_date) {
+                    $starting_date = $similar_starting_date;
+                } elseif ($similar_starting_date > $ending_date) {
+                    $ending_date = $similar_starting_date;
                 }
-                if (!empty($similar_dates_matches['ending_date']) && $similar_dates_matches['ending_date'] > $ending_date) {
-                    $ending_date = $similar_dates_matches['ending_date'];
+                if ($similar_ending_date !== '' && $similar_ending_date > $ending_date) {
+                    $ending_date = $similar_ending_date;
                 }
             }
-            $preserved_values[] = ($dates_matches['before'] ?? '')
+            $preserved_values[] = $dates_matches['before']
                . $starting_date
                . ($ending_date !== $starting_date ? '-' . $ending_date : '')
                . ($dates_matches['after'] ?? '');
@@ -787,11 +789,31 @@ final class HeadersCheck extends AbstractCommand
     }
 
     /**
-     * Build header lines and proceed variables replacements.
+     * Get starting and ending dates of a copyright value
+     *
+     * @param string $pattern Copyright dates pattern
+     * @param string $value   Copyright value, known to match the pattern
+     *
+     * @return array{string, string} Starting date, and ending date (empty when there is none)
      */
-    private function buildHeaderLines(string $header_file_path): void
+    private function getCopyDates(string $pattern, string $value): array
+    {
+        if (!preg_match($pattern, $value, $matches)) {
+            throw new \LogicException('Copyright value "' . $value . '" has no dates');
+        }
+
+        return [$matches['starting_date'], $matches['ending_date'] ?? ''];
+    }
+
+    /**
+     * Build header lines and proceed variables replacements.
+     *
+     * @return string[]
+     */
+    private function buildHeaderLines(string $header_file_path): array
     {
         if ($this->header_lines === null) {
+            $this->header_lines = [];
             try {
                 $lines = file($header_file_path);
             } catch (FilesystemException $e) {
@@ -817,5 +839,7 @@ final class HeadersCheck extends AbstractCommand
                 );
             }
         }
+
+        return $this->header_lines;
     }
 }

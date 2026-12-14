@@ -1620,6 +1620,8 @@ class Members extends GaletteTestCase
         $list = $members->getList(as_members: true);
         $this->assertCount(10, $list);
         $this->assertSame(10, $members->getCount());
+        //$list is then reused for search results
+        $adherents = $list;
 
         $world_group = $this->container->make(\Galette\Entity\Group::class);
         $world_group->setName('World');
@@ -1731,24 +1733,27 @@ class Members extends GaletteTestCase
 
         $this->assertCount(1, $list);
 
-        //cannot be parent of itself
+        //test addMember
+        //members are in sub groups only
+        $world_group = $this->container->make(\Galette\Entity\Group::class, ['args' => $world]);
+        $this->assertCount(0, $world_group->getMembers());
+        $world_group->addMember($adherents[2]);
+        $this->assertCount(1, $world_group->getMembers());
+
+        //add same member, again: the rejected insert is ignored, but it leaves
+        //a PostgreSQL transaction unusable, and each test runs inside one
+        $this->zdb->db->query('SAVEPOINT duplicate_member', \Laminas\Db\Adapter\Adapter::QUERY_MODE_EXECUTE);
+        $world_group->addMember($adherents[2]);
+        $this->zdb->db->query('ROLLBACK TO SAVEPOINT duplicate_member', \Laminas\Db\Adapter\Adapter::QUERY_MODE_EXECUTE);
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Query error: INSERT INTO');
+        $this->assertCount(1, $world_group->getMembers());
+
+        $world_group = $this->container->make(\Galette\Entity\Group::class, ['args' => $world]);
+        $this->assertCount(1, $world_group->getMembers());
+
+        //cannot be parent of itself; must come last, as it ends the test
         $this->expectExceptionMessage('Group `World` cannot be set as parent!');
         $world_group->setParentGroup(self::notNull($world_group->getId()));
-
-        //test addMember
-        $world_group = $this->container->make(\Galette\Entity\Group::class, ['args' => $world]);
-        $this->assertCount(2, $world_group->getMembers());
-        //add member for a new user
-        $world_group->addMember($list[2]);
-        $this->assertCount(3, $world_group->getMembers());
-
-        //add same mmeber, again
-        //add member for a new user
-        $world_group->addMember($list[2]);
-        $this->assertCount(3, $world_group->getMembers());
-
-        $world_group = $this->container->make(\Galette\Entity\Group::class, ['args' => $world]);
-        $this->assertCount(3, $world_group->getMembers());
     }
 
     /**
@@ -2145,7 +2150,7 @@ class Members extends GaletteTestCase
 
         $this->assertCount(1, $list);
 
-        $member_data = $list->current();
+        $member_data = self::notNull($list->current());
         $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$member_data[\Galette\Entity\Adherent::PK]]);
 
         //add member as sender for a mailing
@@ -2199,7 +2204,7 @@ class Members extends GaletteTestCase
 
         $this->assertCount(1, $list);
 
-        $member_data = $list->current();
+        $member_data = self::notNull($list->current());
         $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$member_data[\Galette\Entity\Adherent::PK]]);
 
         //add member as sender for a mailing
@@ -2240,13 +2245,15 @@ class Members extends GaletteTestCase
         $emitter->subscribeOnceTo(
             'member.before_remove',
             function (\Galette\Events\GaletteEvent $event) use (&$seen): void {
+                $removed = $event->getObject();
+                $this->assertInstanceOf(\ArrayObject::class, $removed);
                 $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
-                $select->where([\Galette\Entity\Adherent::PK => $event->getObject()->id_adh]);
+                $select->where([\Galette\Entity\Adherent::PK => $removed->id_adh]);
                 $seen = [
-                    'id'             => (int)$event->getObject()->id_adh,
+                    'id'             => (int)$removed->id_adh,
                     'exists'         => $this->zdb->execute($select)->count() === 1,
                     'in_transaction' => $this->zdb->inTransaction(),
-                    'picture'        => (new \Galette\Core\Picture($event->getObject()->id_adh))->hasPicture()
+                    'picture'        => (new \Galette\Core\Picture($removed->id_adh))->hasPicture()
                 ];
             }
         );

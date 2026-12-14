@@ -1,20 +1,8 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Parameter \#2 \$app of method Galette\\Console\\GaletteApplication\:\:init\(\) expects Slim\\App\<Psr\\Container\\ContainerInterface\>, Slim\\App\<Psr\\Container\\ContainerInterface\|null\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: bin/console
-
-		-
 			message: '#^Cognitive complexity for "split_sql_file\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/includes/sql_parse.php
-
-		-
-			message: '#^Parameter \#1 \$separator of function explode expects non\-empty\-string, string given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/includes/sql_parse.php
 
@@ -38,24 +26,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/install/scripts/upgrade-to-1.10.php
-
-		-
-			message: '#^Parameter \#1 \$version of method Galette\\Updater\\AbstractUpdater\:\:setSqlScripts\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/install/scripts/upgrade-to-1.20.php
-
-		-
-			message: '#^Parameter \#1 \$version of method Galette\\Updater\\AbstractUpdater\:\:setSqlScripts\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/install/scripts/upgrade-to-1.30.php
-
-		-
-			message: '#^Parameter \#1 \$version of method Galette\\Updater\\AbstractUpdater\:\:setSqlScripts\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/install/scripts/upgrade-to-1.40.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Access\\RoleResolver\:\:isGranted\(\)" is \d+, keep it under 15$#'
@@ -94,12 +64,6 @@ parameters:
 			path: galette/lib/Galette/Console/Command/FeatureStatus.php
 
 		-
-			message: '#^Argument of an invalid type array\<string\>\|null supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: galette/lib/Galette/Console/Command/HeadersCheck.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -118,30 +82,6 @@ parameters:
 			path: galette/lib/Galette/Console/Command/HeadersCheck.php
 
 		-
-			message: '#^Offset ''binary'' might not exist on array\{0\: non\-falsy\-string, 1\: string, 2\?\: ''''\|non\-falsy\-string, binary\?\: string, 3\?\: string, 4\?\: non\-empty\-string\}\|array\{0\: non\-falsy\-string, binary\: non\-empty\-string, 1\: non\-empty\-string, 2\?\: non\-empty\-string\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: galette/lib/Galette/Console/Command/HeadersCheck.php
-
-		-
-			message: '#^Offset ''starting_date'' might not exist on array\{\}\|array\{0\: non\-empty\-string, before\: ''''\|non\-falsy\-string, 1\: ''''\|non\-falsy\-string, starting_date\: non\-falsy\-string&numeric\-string, 2\: non\-falsy\-string&numeric\-string, 3\?\: ''''\|non\-falsy\-string, ending_date\?\: ''''\|\(non\-falsy\-string&numeric\-string\), 4\?\: ''''\|\(non\-falsy\-string&numeric\-string\), \.\.\.\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: galette/lib/Galette/Console/Command/HeadersCheck.php
-
-		-
-			message: '#^Parameter \#1 \$pattern of function Safe\\preg_match expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Console/Command/HeadersCheck.php
-
-		-
-			message: '#^Parameter \#1 \.\.\.\$arg1 of function max expects non\-empty\-array, list\<int\<0, max\>\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Console/Command/HeadersCheck.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -150,12 +90,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Console\\Command\\Install\:\:execute\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Console/Command/Install.php
-
-		-
-			message: '#^Parameter \#1 \$mode of method Galette\\Core\\Db\:\:grantCheck\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Console/Command/Install.php
 
@@ -1195,30 +1129,6 @@ parameters:
 			path: galette/lib/Galette/Updater/AbstractUpdater.php
 
 		-
-			message: '#^Parameter \#2 \$length of function Safe\\fread expects int\<1, max\>, int\<0, max\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Updater/AbstractUpdater.php
-
-		-
-			message: '#^Parameter \#1 \$hostname of function gethostbyname expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Util/Telemetry.php
-
-		-
-			message: '#^Parameter \#1 \$string of function substr expects string, string\|true given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Util/Telemetry.php
-
-		-
-			message: '#^Parameter \$json of function json_decode expects string, bool\|string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Util/Telemetry.php
-
-		-
 			message: '#^Cannot cast non\-empty\-array\<mixed\>\|non\-falsy\-string to string\.$#'
 			identifier: cast.string
 			count: 1
@@ -1241,24 +1151,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: tests/Galette/IO/CsvIn.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$id_adh\.$#'
-			identifier: property.notFound
-			count: 3
-			path: tests/Galette/Repository/Members.php
-
-		-
-			message: '#^Cannot access offset 2 on Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: tests/Galette/Repository/Members.php
-
-		-
-			message: '#^Offset ''id_adh'' might not exist on ArrayObject\<string, mixed\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: tests/Galette/Repository/Members.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Tests\\Core\\Install\:\:testUpdatedDatabase\(\)" is \d+, keep it under 15$#'
