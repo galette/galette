@@ -165,73 +165,9 @@ class AuthController extends AbstractController
                 || $this->login->isAdmin()
                 || $this->login->isStaff()
             ) {
-                $deprecated_constants = [
-                    'NON_UTF_DBCONNECT',
-                    'GALETTE_CARD_WIDTH',
-                    'GALETTE_CARD_HEIGHT',
-                    'GALETTE_CARD_COLS',
-                    'GALETTE_CARD_ROWS'
-                ];
+                $this->flashDeprecatedConstants();
 
-                foreach ($deprecated_constants as $deprecated_constant) {
-                    if (defined($deprecated_constant)) {
-                        $this->flash->addMessage(
-                            'warning',
-                            sprintf(
-                                'It appears you are using %1$s constant, that has been removed in current release.',
-                                $deprecated_constant
-                            )
-                        );
-                    }
-                }
-
-                //check for new release
-                try {
-                    if ($release->checkNewRelease()) {
-                        Analog::log(
-                            sprintf(
-                                'A new Galette release is available: %s (current %s)',
-                                $release->getLatestRelease(),
-                                GALETTE_VERSION
-                            ),
-                            Analog::INFO
-                        );
-                        $this->flash->addMessage(
-                            'info',
-                            [
-                                'title' => _T('A new Galette release is available.'),
-                                'message' => sprintf(
-                                    _T('You currently use Galette %1$s, and %2$s is available.'),
-                                    GALETTE_VERSION,
-                                    $release->getLatestRelease()
-                                )
-                            ]
-                        );
-                    }
-                } catch (\Throwable $e) {
-                    Logs::exception($e, 'Error looking for new release', Analog::ERROR);
-                }
-
-                //check for new plugins releases
-                try {
-                    $plugins_updates = count($release->getPluginsUpdates());
-                    if ($plugins_updates > 0) {
-                        $this->flash->addMessage(
-                            'info',
-                            sprintf(
-                                '<a href="%1$s">%2$s</a>',
-                                $this->routeparser->urlFor('plugins'),
-                                sprintf(
-                                    //TRANS: %1$d is the number of plugins that have a new release
-                                    _Tn('%1$d plugin has a new release available', '%1$d plugins have a new release available', $plugins_updates),
-                                    $plugins_updates
-                                )
-                            )
-                        );
-                    }
-                } catch (\Throwable $e) {
-                    Logs::exception($e, 'Error looking for new plugins releases', Analog::ERROR);
-                }
+                $this->flashNewReleases($release);
             }
 
             $this->suggestSecondFactor($tfa);
@@ -253,6 +189,88 @@ class AuthController extends AbstractController
             $this->flash->addMessage('error_detected', _T("Login failed."));
             $this->history->add(_T("Authentication failed"), $nick);
             return $response->withStatus(301)->withHeader('Location', $this->routeparser->urlFor('login'));
+        }
+    }
+
+    /**
+     * Warn about removed constants still defined
+     */
+    private function flashDeprecatedConstants(): void
+    {
+        $deprecated_constants = [
+            'NON_UTF_DBCONNECT',
+            'GALETTE_CARD_WIDTH',
+            'GALETTE_CARD_HEIGHT',
+            'GALETTE_CARD_COLS',
+            'GALETTE_CARD_ROWS'
+        ];
+
+        foreach ($deprecated_constants as $deprecated_constant) {
+            if (defined($deprecated_constant)) {
+                $this->flash->addMessage(
+                    'warning',
+                    sprintf(
+                        'It appears you are using %1$s constant, that has been removed in current release.',
+                        $deprecated_constant
+                    )
+                );
+            }
+        }
+    }
+
+    /**
+     * Inform about new Galette and plugins releases
+     *
+     * @param Release $release Release
+     */
+    private function flashNewReleases(Release $release): void
+    {
+        //check for new release
+        try {
+            if ($release->checkNewRelease()) {
+                Analog::log(
+                    sprintf(
+                        'A new Galette release is available: %s (current %s)',
+                        $release->getLatestRelease(),
+                        GALETTE_VERSION
+                    ),
+                    Analog::INFO
+                );
+                $this->flash->addMessage(
+                    'info',
+                    [
+                        'title' => _T('A new Galette release is available.'),
+                        'message' => sprintf(
+                            _T('You currently use Galette %1$s, and %2$s is available.'),
+                            GALETTE_VERSION,
+                            $release->getLatestRelease()
+                        )
+                    ]
+                );
+            }
+        } catch (\Throwable $e) {
+            Logs::exception($e, 'Error looking for new release', Analog::ERROR);
+        }
+
+        //check for new plugins releases
+        try {
+            $plugins_updates = count($release->getPluginsUpdates());
+            if ($plugins_updates > 0) {
+                $this->flash->addMessage(
+                    'info',
+                    sprintf(
+                        '<a href="%1$s">%2$s</a>',
+                        $this->routeparser->urlFor('plugins'),
+                        sprintf(
+                            //TRANS: %1$d is the number of plugins that have a new release
+                            _Tn('%1$d plugin has a new release available', '%1$d plugins have a new release available', $plugins_updates),
+                            $plugins_updates
+                        )
+                    )
+                );
+            }
+        } catch (\Throwable $e) {
+            Logs::exception($e, 'Error looking for new plugins releases', Analog::ERROR);
         }
     }
 

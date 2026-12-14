@@ -297,49 +297,17 @@ class SavedSearch
      */
     public function __get(string $name): mixed
     {
-        $forbidden = [];
-        $virtuals = ['sparameters'];
-        if (
-            in_array($name, $virtuals)
-            || !in_array($name, $forbidden)
-            && isset($this->$name)
-        ) {
-            switch ($name) {
-                case 'creation_date':
-                    if ($this->$name != '') {
-                        try {
-                            $d = new DateTime($this->$name);
-                            return $d->format(__("Y-m-d"));
-                        } catch (Throwable $e) {
-                            //oops, we've got a bad date :/
-                            Logs::exception(
-                                $e,
-                                'Bad date (' . $this->$name . ')',
-                                Analog::INFO
-                            );
-                            return $this->$name;
-                        }
-                    }
-                    break;
-                case 'sparameters':
-                    $members_fields = \Galette\Defaults\MembersFields::get();
-                    $parameters = [];
-                    foreach ($this->parameters as $key => $parameter) {
-                        if (isset($members_fields[$key])) {
-                            $key = $members_fields[$key]['label'];
-                        }
-                        if (is_array($parameter) || is_object($parameter)) {
-                            $parameter = json_encode($parameter);
-                        } elseif (RelativeDate::isRelative($parameter)) {
-                            $parameter = $this->describeRelativeDate($parameter);
-                        }
-                        $parameters[$key] = $parameter;
-                    }
-                    return $parameters;
-                default:
-                    if (property_exists($this, $name)) {
-                        return $this->$name;
-                    }
+        if ($name === 'sparameters') {
+            return $this->getReadableParameters();
+        }
+
+        if (isset($this->$name)) {
+            if ($name === 'creation_date') {
+                if ($this->$name != '') {
+                    return $this->getFormattedCreationDate($this->creation_date ?? '');
+                }
+            } elseif (property_exists($this, $name)) {
+                return $this->$name;
             }
         }
 
@@ -350,6 +318,50 @@ class SavedSearch
                 $name
             )
         );
+    }
+
+    /**
+     * Get formatted creation date
+     *
+     * @param string $date Creation date
+     */
+    private function getFormattedCreationDate(string $date): string
+    {
+        try {
+            $d = new DateTime($date);
+            return $d->format(__("Y-m-d"));
+        } catch (Throwable $e) {
+            //oops, we've got a bad date :/
+            Logs::exception(
+                $e,
+                'Bad date (' . $date . ')',
+                Analog::INFO
+            );
+            return $date;
+        }
+    }
+
+    /**
+     * Get parameters with readable keys and values
+     *
+     * @return array<int|string, mixed>
+     */
+    private function getReadableParameters(): array
+    {
+        $members_fields = \Galette\Defaults\MembersFields::get();
+        $parameters = [];
+        foreach ($this->parameters as $key => $parameter) {
+            if (isset($members_fields[$key])) {
+                $key = $members_fields[$key]['label'];
+            }
+            if (is_array($parameter) || is_object($parameter)) {
+                $parameter = json_encode($parameter);
+            } elseif (RelativeDate::isRelative($parameter)) {
+                $parameter = $this->describeRelativeDate($parameter);
+            }
+            $parameters[$key] = $parameter;
+        }
+        return $parameters;
     }
 
     /**

@@ -142,106 +142,152 @@ class CsvController extends AbstractController
         if (isset($post['export_tables']) && $post['export_tables'] != '') {
             $tables = $this->zdb->getTables();
             foreach ($post['export_tables'] as $table) {
-                //only Galette tables can be exported
-                if (!in_array($table, $tables, strict: true)) {
-                    Analog::log(
-                        'Trying to export unknown table ' . (is_scalar($table) ? $table : gettype($table)),
-                        Analog::WARNING
-                    );
-                    continue;
-                }
-                $select = $this->zdb->sql->select($table);
-                //order on primary key: rows order is not guaranteed otherwise
-                $metadata = Factory::createSourceFromAdapter($this->zdb->db);
-                foreach ($metadata->getConstraints($table) as $constraint) {
-                    if ($constraint->isPrimaryKey()) {
-                        $select->order($constraint->getColumns());
-                    }
-                }
-                $results = $this->zdb->execute($select);
-
-                if ($results->count() > 0) {
-                    $filename = $table . '_full.csv';
-                    $filepath = CsvOut::DEFAULT_DIRECTORY . $filename;
-                    try {
-                        $fp = fopen($filepath, 'w');
-                        $csv->export(
-                            rs: $results,
-                            separator: Csv::DEFAULT_SEPARATOR,
-                            quote: Csv::DEFAULT_QUOTE,
-                            titles: true,
-                            file: $fp
-                        );
-                        fclose($fp);
-                        $written[] = [
-                            'name' => $table,
-                            'file' => $filename
-                        ];
-                    } catch (FilesystemException $e) {
-                        Logs::exception($e, 'Unable to write CSV export of table ' . $table, Analog::ERROR);
-                    }
-                } else {
-                    $this->flash->addMessage(
-                        'warning_detected',
-                        sprintf(
-                            //TRANS: parameter is the table name
-                            _T('Table %1$s is empty, and has not been exported.'),
-                            $table
-                        )
-                    );
+                $entry = $this->exportTable($csv, $table, $tables);
+                if ($entry !== null) {
+                    $written[] = $entry;
                 }
             }
         }
 
         if (isset($post['export_parameted']) && $post['export_parameted'] != '') {
             foreach ($post['export_parameted'] as $p) {
-                $res = $csv->runParametedExport($this->zdb, $p);
-                $pn = $csv->getParamedtedExportName($p);
-                switch ($res) {
-                    case Csv::FILE_NOT_WRITABLE:
-                        $this->flash->addMessage(
-                            'error_detected',
-                            sprintf(
-                                //TRANS: parameter is the export name
-                                _T('Export file could not be write on disk for \'%1$s\'. Make sure web server can write in the exports directory.'),
-                                $pn
-                            )
-                        );
-                        break;
-                    case Csv::DB_ERROR:
-                        $this->flash->addMessage(
-                            'error_detected',
-                            sprintf(
-                                //TRANS: parameter is the export name
-                                _T('An error occurred running parameted export \'%1$s\'.'),
-                                $pn
-                            )
-                        );
-                        break;
-                    default:
-                        //no error, file has been written to disk
-                        $written[] = [
-                            'name' => $pn,
-                            'file' => (string)$res
-                        ];
-                        break;
+                $entry = $this->runParametedExport($csv, $p);
+                if ($entry !== null) {
+                    $written[] = $entry;
                 }
             }
         }
 
         if (count($written)) {
-            foreach ($written as $ex) {
-                $path = $this->routeparser->urlFor('getCsv', ['type' => 'export', 'file' => $ex['file']]);
-                $this->flash->addMessage(
-                    'written_exports',
-                    '<a href="' . $path . '">' . $ex['name'] . ' (' . $ex['file'] . ')</a>'
-                );
-            }
+            $this->flashWrittenExports($written);
         }
 
         return $response
             ->withStatus(301)
             ->withHeader('Location', $this->routeparser->urlFor('export'));
+    }
+
+    /**
+     * Flash links to written exports
+     *
+     * @param array<array{name: ?string, file: string}> $written Written exports
+     */
+    private function flashWrittenExports(array $written): void
+    {
+        foreach ($written as $ex) {
+            $path = $this->routeparser->urlFor('getCsv', ['type' => 'export', 'file' => $ex['file']]);
+            $this->flash->addMessage(
+                'written_exports',
+                '<a href="' . $path . '">' . $ex['name'] . ' (' . $ex['file'] . ')</a>'
+            );
+        }
+    }
+
+    /**
+     * Export a whole table
+     *
+     * @param CsvOut        $csv    CSV instance
+     * @param mixed         $table  Posted table name
+     * @param array<string> $tables Galette tables
+     *
+     * @return ?array{name: string, file: string} Written export, if any
+     */
+    private function exportTable(CsvOut $csv, mixed $table, array $tables): ?array
+    {
+        //only Galette tables can be exported
+        if (!in_array($table, $tables, strict: true)) {
+            Analog::log(
+                'Trying to export unknown table ' . (is_scalar($table) ? $table : gettype($table)),
+                Analog::WARNING
+            );
+            return null;
+        }
+        $select = $this->zdb->sql->select($table);
+        //order on primary key: rows order is not guaranteed otherwise
+        $metadata = Factory::createSourceFromAdapter($this->zdb->db);
+        foreach ($metadata->getConstraints($table) as $constraint) {
+            if ($constraint->isPrimaryKey()) {
+                $select->order($constraint->getColumns());
+            }
+        }
+        $results = $this->zdb->execute($select);
+
+        if ($results->count() > 0) {
+            $filename = $table . '_full.csv';
+            $filepath = CsvOut::DEFAULT_DIRECTORY . $filename;
+            try {
+                $fp = fopen($filepath, 'w');
+                $csv->export(
+                    rs: $results,
+                    separator: Csv::DEFAULT_SEPARATOR,
+                    quote: Csv::DEFAULT_QUOTE,
+                    titles: true,
+                    file: $fp
+                );
+                fclose($fp);
+                return [
+                    'name' => $table,
+                    'file' => $filename
+                ];
+            } catch (FilesystemException $e) {
+                Logs::exception($e, 'Unable to write CSV export of table ' . $table, Analog::ERROR);
+            }
+        } else {
+            $this->flash->addMessage(
+                'warning_detected',
+                sprintf(
+                    //TRANS: parameter is the table name
+                    _T('Table %1$s is empty, and has not been exported.'),
+                    $table
+                )
+            );
+        }
+
+        return null;
+    }
+
+    /**
+     * Run a parameted export
+     *
+     * @param CsvOut $csv CSV instance
+     * @param string $p   Export id
+     *
+     * @return ?array{name: ?string, file: string} Written export, if any
+     */
+    private function runParametedExport(CsvOut $csv, string $p): ?array
+    {
+        $res = $csv->runParametedExport($this->zdb, $p);
+        $pn = $csv->getParamedtedExportName($p);
+        switch ($res) {
+            case Csv::FILE_NOT_WRITABLE:
+                $this->flash->addMessage(
+                    'error_detected',
+                    sprintf(
+                        //TRANS: parameter is the export name
+                        _T('Export file could not be write on disk for \'%1$s\'. Make sure web server can write in the exports directory.'),
+                        $pn
+                    )
+                );
+                break;
+            case Csv::DB_ERROR:
+                $this->flash->addMessage(
+                    'error_detected',
+                    sprintf(
+                        //TRANS: parameter is the export name
+                        _T('An error occurred running parameted export \'%1$s\'.'),
+                        $pn
+                    )
+                );
+                break;
+            default:
+                //no error, file has been written to disk
+                return [
+                    'name' => $pn,
+                    'file' => (string)$res
+                ];
+        }
+
+        return null;
     }
 
     /**

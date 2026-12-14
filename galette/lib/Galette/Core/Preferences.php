@@ -984,39 +984,7 @@ class Preferences implements DynamicsInterface
         }
 
         if (!in_array($name, $forbidden) && isset($this->prefs[$name])) {
-            if (
-                Galette::isDemo()
-                && $name == 'pref_mail_method'
-            ) {
-                return GaletteMail::METHOD_DISABLED;
-            } elseif (PreferencesSchema::getType($name) === PreferencesSchema::TYPE_HTML) {
-                //a value meant to be rendered as markup is purified again on
-                //the way out: it may predate the check on the way in
-                return Html::clean((string)$this->prefs[$name]);
-            } else {
-                if ($name == 'pref_adhesion_form' && $this->prefs[$name] == '') {
-                    $this->prefs[$name] = self::defaults()['pref_adhesion_form'];
-                }
-                $value = $this->prefs[$name];
-                if ($this->zdb->isPostgres() && $value === 'f') {
-                    $value = false;
-                }
-
-                if ($name === 'pref_email_newadh') {
-                    $values = explode(',', (string)$value);
-                    $value = $values[0]; //take first as default
-                }
-
-                if ($value !== '') {
-                    $value = match (PreferencesSchema::getType($name)) {
-                        PreferencesSchema::TYPE_INT => (int)$value,
-                        PreferencesSchema::TYPE_BOOL => (bool)$value,
-                        default => $value,
-                    };
-                }
-
-                return $value;
-            }
+            return $this->getPreferenceValue($name);
         } elseif (in_array($name, $virtuals)) {
             $virtual = str_replace('vpref_', 'pref_', $name);
             return explode(',', (string)$this->prefs[$virtual]);
@@ -1029,6 +997,48 @@ class Preferences implements DynamicsInterface
             );
             return false;
         }
+    }
+
+    /**
+     * Get a stored preference value
+     *
+     * @param string $name Preference name
+     */
+    private function getPreferenceValue(string $name): mixed
+    {
+        if (
+            Galette::isDemo()
+            && $name == 'pref_mail_method'
+        ) {
+            return GaletteMail::METHOD_DISABLED;
+        } elseif (PreferencesSchema::getType($name) === PreferencesSchema::TYPE_HTML) {
+            //a value meant to be rendered as markup is purified again on
+            //the way out: it may predate the check on the way in
+            return Html::clean((string)$this->prefs[$name]);
+        }
+
+        if ($name == 'pref_adhesion_form' && $this->prefs[$name] == '') {
+            $this->prefs[$name] = self::defaults()['pref_adhesion_form'];
+        }
+        $value = $this->prefs[$name];
+        if ($this->zdb->isPostgres() && $value === 'f') {
+            $value = false;
+        }
+
+        if ($name === 'pref_email_newadh') {
+            $values = explode(',', (string)$value);
+            $value = $values[0]; //take first as default
+        }
+
+        if ($value !== '') {
+            $value = match (PreferencesSchema::getType($name)) {
+                PreferencesSchema::TYPE_INT => (int)$value,
+                PreferencesSchema::TYPE_BOOL => (bool)$value,
+                default => $value,
+            };
+        }
+
+        return $value;
     }
 
     /**

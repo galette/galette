@@ -150,31 +150,14 @@ class ScheduledPayment
         } else {
             if (isset($data['amount'])) {
                 //Amount is not required (will defaults to contribution amount)
-                if (!is_numeric($data['amount']) || $data['amount'] <= 0) {
-                    $this->errors[] = _T('Amount must be a positive number');
-                } else {
-                    $not_allocated = $this->contribution->amount - $this->getAllocation($this->contribution->id);
-                    if (isset($this->id)) {
-                        $not_allocated += $this->amount;
-                    }
-                    if ($data['amount'] > $not_allocated) {
-                        $this->errors[] = _T('Amount cannot be greater than non allocated amount');
-                    }
-                }
+                $this->checkAmount($data['amount']);
             }
             if ($this->contribution->payment_type !== PaymentType::SCHEDULED) {
                 $this->errors[] = _T('Payment type for contribution must be set to scheduled');
             }
         }
 
-        if (!isset($data['id_paymenttype']) || !is_numeric($data['id_paymenttype'])) {
-            $this->errors[] = _T('Payment type is required');
-        } elseif ((int)$data['id_paymenttype'] === PaymentType::SCHEDULED) {
-            //no schedule inception allowed!
-            $this->errors[] = _T('Cannot schedule a scheduled payment!');
-        } else {
-            $this->payment_type = new PaymentType($this->zdb, (int)$data['id_paymenttype']);
-        }
+        $this->checkPaymentType($data);
 
         if (!isset($data['scheduled_date'])) {
             $this->errors[] = _T('Scheduled date is required');
@@ -194,6 +177,44 @@ class ScheduledPayment
             ->setComment($data['comment'] ?? null);
 
         return true;
+    }
+
+    /**
+     * Check scheduled amount
+     *
+     * @param mixed $amount Posted amount
+     */
+    private function checkAmount(mixed $amount): void
+    {
+        if (!is_numeric($amount) || $amount <= 0) {
+            $this->errors[] = _T('Amount must be a positive number');
+            return;
+        }
+
+        $not_allocated = $this->contribution->amount - $this->getAllocation($this->contribution->id);
+        if (isset($this->id)) {
+            $not_allocated += $this->amount;
+        }
+        if ($amount > $not_allocated) {
+            $this->errors[] = _T('Amount cannot be greater than non allocated amount');
+        }
+    }
+
+    /**
+     * Check payment type
+     *
+     * @param array<string,mixed> $data Posted data
+     */
+    private function checkPaymentType(array $data): void
+    {
+        if (!isset($data['id_paymenttype']) || !is_numeric($data['id_paymenttype'])) {
+            $this->errors[] = _T('Payment type is required');
+        } elseif ((int)$data['id_paymenttype'] === PaymentType::SCHEDULED) {
+            //no schedule inception allowed!
+            $this->errors[] = _T('Cannot schedule a scheduled payment!');
+        } else {
+            $this->payment_type = new PaymentType($this->zdb, (int)$data['id_paymenttype']);
+        }
     }
 
     /**

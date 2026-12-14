@@ -118,64 +118,9 @@ class MailingsController extends CrudController
             //whether it holds something: a null has to be caught here.
             $filters = $this->session->{$this->getFilterName($this->getDefaultFilterName())} ?? new MembersList($this->preferences);
 
-            if (
-                !isset($get['from'])
-                && !isset($get['reset'])
-                && ($kept = $this->getKeptMailing()) !== null
-            ) {
-                $mailing = $kept;
-            } elseif (isset($get['from']) && is_numeric($get['from'])) {
-                if (
-                    !MailingHistory::canAccess(
-                        zdb: $this->zdb,
-                        access: $this->accessControl,
-                        id: (int)$get['from'],
-                        login: $this->login
-                    )
-                ) {
-                    return $this->redirectWithErrors(
-                        response: $response,
-                        errors: [_T("You do not have permission for requested URL.")],
-                        redirect_url: $this->routeparser->urlFor('slash')
-                    );
-                }
-                $mailing = $this->factory->make(Mailing::class, ['id' => (int)$get['from']]);
-                MailingHistory::loadFrom(
-                    zdb: $this->zdb,
-                    id: (int)$get['from'],
-                    mailing: $mailing,
-                    members: $this->factory->make(Members::class)
-                );
-            } elseif (isset($get['reminder'])) {
-                //FIXME: use a constant!
-                $filters = new MembersList($this->preferences);
-                $filters->membership_filter = Members::MEMBERSHIP_LATE;
-                $filters->filter_account = Members::ACTIVE_ACCOUNT;
-                $m = $this->factory->make(Members::class, ['filters' => $filters]);
-                //remind only members current user can display and send mailings to
-                $members = $m->getVisibleMembersList(as_members: true, count: false, permission: 'mailing:send');
-                $mailing = $this->factory->make(Mailing::class, ['members' => $members]);
-            } else {
-                if (
-                    count($filters->selected) == 0
-                    && !isset($get['mailing_new'])
-                    && !isset($get['reminder'])
-                ) {
-                    Analog::log(
-                        '[Mailings] No member selected for mailing',
-                        Analog::WARNING
-                    );
-
-                    $redirect_url = $this->session->redirect_mailing ?? $this->routeparser->urlFor('members');
-                    return $this->redirectWithErrors(
-                        response: $response,
-                        errors: [_T('No member selected for mailing!')],
-                        redirect_url: $redirect_url
-                    );
-                }
-                $m = $this->factory->make(Members::class);
-                $members = $m->getArrayList($filters->selected, permission: 'mailing:send');
-                $mailing = $this->factory->make(Mailing::class, ['members' => ($members !== false) ? $members : []]);
+            $mailing = $this->getMailing($response, $get, $filters);
+            if ($mailing instanceof Response) {
+                return $mailing;
             }
 
             if (isset($get['remove_attachment'])) {
@@ -220,6 +165,96 @@ class MailingsController extends CrudController
             )
         );
         return $response;
+    }
+
+    /**
+     * Get mailing to display: kept one, one from history, a reminder or a new one for selected members
+     *
+     * @param Response             $response PSR Response
+     * @param array<string, mixed> $get      Query parameters
+     * @param MembersList          $filters  Members filters
+     *
+     * @return Mailing|Response Response when user has to be redirected
+     */
+    private function getMailing(Response $response, array $get, MembersList $filters): Mailing|Response
+    {
+        if (
+            !isset($get['from'])
+            && !isset($get['reset'])
+            && ($kept = $this->getKeptMailing()) !== null
+        ) {
+            return $kept;
+        }
+
+        if (isset($get['from']) && is_numeric($get['from'])) {
+            return $this->getHistoryMailing($response, (int)$get['from']);
+        }
+
+        if (isset($get['reminder'])) {
+            //FIXME: use a constant!
+            $filters = new MembersList($this->preferences);
+            $filters->membership_filter = Members::MEMBERSHIP_LATE;
+            $filters->filter_account = Members::ACTIVE_ACCOUNT;
+            $m = $this->factory->make(Members::class, ['filters' => $filters]);
+            //remind only members current user can display and send mailings to
+            $members = $m->getVisibleMembersList(as_members: true, count: false, permission: 'mailing:send');
+            return $this->factory->make(Mailing::class, ['members' => $members]);
+        }
+
+        if (
+            count($filters->selected) == 0
+            && !isset($get['mailing_new'])
+            && !isset($get['reminder'])
+        ) {
+            Analog::log(
+                '[Mailings] No member selected for mailing',
+                Analog::WARNING
+            );
+
+            $redirect_url = $this->session->redirect_mailing ?? $this->routeparser->urlFor('members');
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [_T('No member selected for mailing!')],
+                redirect_url: $redirect_url
+            );
+        }
+        $m = $this->factory->make(Members::class);
+        $members = $m->getArrayList($filters->selected, permission: 'mailing:send');
+        return $this->factory->make(Mailing::class, ['members' => ($members !== false) ? $members : []]);
+    }
+
+    /**
+     * Get a mailing from history
+     *
+     * @param Response $response PSR Response
+     * @param int      $from     Mailing history id
+     *
+     * @return Mailing|Response Response when user cannot access history entry
+     */
+    private function getHistoryMailing(Response $response, int $from): Mailing|Response
+    {
+        if (
+            !MailingHistory::canAccess(
+                zdb: $this->zdb,
+                access: $this->accessControl,
+                id: $from,
+                login: $this->login
+            )
+        ) {
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [_T("You do not have permission for requested URL.")],
+                redirect_url: $this->routeparser->urlFor('slash')
+            );
+        }
+        $mailing = $this->factory->make(Mailing::class, ['id' => $from]);
+        MailingHistory::loadFrom(
+            zdb: $this->zdb,
+            id: $from,
+            mailing: $mailing,
+            members: $this->factory->make(Members::class)
+        );
+        return $mailing;
     }
 
     /**

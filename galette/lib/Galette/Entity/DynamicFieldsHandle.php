@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Entity;
 
+use ArrayObject;
 use Galette\DynamicFields\File;
 use Galette\DynamicFields\Separator;
 use Laminas\Db\ResultSet\ResultSet;
@@ -90,40 +91,7 @@ class DynamicFieldsHandle
 
             if ($results->count() > 0) {
                 foreach ($results as $f) {
-                    if (isset($this->dynamic_fields[$f->{DynamicField::PK}])) {
-                        $field = $this->dynamic_fields[$f->{DynamicField::PK}];
-                        if ($field->hasFixedValues()) {
-                            $choices = $field->getValues() ?: [];
-                            if (!isset($choices[$f->field_val])) {
-                                $idx = array_search($f->field_val, $choices);
-                                if ($idx !== false) {
-                                    //text has been stored (from CSV import?), but we want the index
-                                    $f->text_val = $f->field_val;
-                                    $f->field_val = $idx;
-                                } else {
-                                    //something went wrong here :(
-                                    Analog::log(
-                                        'Dynamic choice value "' . $f->field_val . '" does not exists!',
-                                        Analog::WARNING
-                                    );
-                                    $f->text_val = $f->field_val;
-                                }
-                            } else {
-                                $f->text_val = $choices[$f->field_val];
-                            }
-                        }
-                        $this->current_values[$f->{DynamicField::PK}][] = array_filter(
-                            (array)$f,
-                            static fn($k) => $k != DynamicField::PK,
-                            ARRAY_FILTER_USE_KEY
-                        );
-                    } else {
-                        Analog::log(
-                            'Dynamic values found for ' . $object::class . ' #' . $this->item_id
-                            . '; but no dynamic field configured!',
-                            Analog::WARNING
-                        );
-                    }
+                    $this->addCurrentValue($f, $object);
                 }
                 return true;
             } else {
@@ -132,6 +100,63 @@ class DynamicFieldsHandle
         } catch (Throwable $e) {
             Logs::exception($e, __METHOD__, Analog::WARNING);
             throw $e;
+        }
+    }
+
+    /**
+     * Add a stored value to current values
+     *
+     * @param ArrayObject<string, mixed> $f      Stored value
+     * @param DynamicsInterface          $object Object values are loaded for
+     */
+    private function addCurrentValue(ArrayObject $f, DynamicsInterface $object): void
+    {
+        if (!isset($this->dynamic_fields[$f->{DynamicField::PK}])) {
+            Analog::log(
+                'Dynamic values found for ' . $object::class . ' #' . $this->item_id
+                . '; but no dynamic field configured!',
+                Analog::WARNING
+            );
+            return;
+        }
+
+        $field = $this->dynamic_fields[$f->{DynamicField::PK}];
+        if ($field->hasFixedValues()) {
+            $this->setChoiceText($field, $f);
+        }
+        $this->current_values[$f->{DynamicField::PK}][] = array_filter(
+            (array)$f,
+            static fn($k) => $k != DynamicField::PK,
+            ARRAY_FILTER_USE_KEY
+        );
+    }
+
+    /**
+     * Set text of a stored choice
+     *
+     * @param DynamicField               $field Dynamic field
+     * @param ArrayObject<string, mixed> $f     Stored value
+     */
+    private function setChoiceText(DynamicField $field, ArrayObject $f): void
+    {
+        $choices = $field->getValues() ?: [];
+        if (isset($choices[$f->field_val])) {
+            $f->text_val = $choices[$f->field_val];
+            return;
+        }
+
+        $idx = array_search($f->field_val, $choices);
+        if ($idx !== false) {
+            //text has been stored (from CSV import?), but we want the index
+            $f->text_val = $f->field_val;
+            $f->field_val = $idx;
+        } else {
+            //something went wrong here :(
+            Analog::log(
+                'Dynamic choice value "' . $f->field_val . '" does not exists!',
+                Analog::WARNING
+            );
+            $f->text_val = $f->field_val;
         }
     }
 

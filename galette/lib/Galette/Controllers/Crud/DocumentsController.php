@@ -252,32 +252,7 @@ class DocumentsController extends CrudController
         if (isset($post['clear_filter'])) {
             $filters = new DocumentsList($this->preferences);
         } else {
-            if (isset($post['nbshow']) && is_numeric($post['nbshow'])) {
-                $filters->show = $post['nbshow'];
-            }
-
-            if (isset($post['end_date_filter']) || isset($post['start_date_filter'])) {
-                if (isset($post['start_date_filter'])) {
-                    $filters->start_date_filter = $post['start_date_filter'];
-                }
-                if (isset($post['end_date_filter'])) {
-                    $filters->end_date_filter = $post['end_date_filter'];
-                }
-            }
-
-            if (isset($post['filename_filter']) && $post['filename_filter'] !== '') {
-                $filters->filename_filter = $post['filename_filter'];
-            }
-
-            if (isset($post['type_filter']) && $post['type_filter'] !== '') {
-                $filters->type_filter = $post['type_filter'];
-            }
-
-            if (isset($post['visibility_filter']) && $post['visibility_filter'] !== 'none') {
-                $filters->visibility_filter = $post['visibility_filter'];
-            } else {
-                $filters->visibility_filter = null;
-            }
+            $this->setFilters($filters, $post);
         }
 
         $this->session->$filter_name = $filters;
@@ -287,6 +262,42 @@ class DocumentsController extends CrudController
             redirect_url: $this->routeparser->urlFor('documentsList'),
             errors: $error_detected
         );
+    }
+
+    /**
+     * Set filters from posted data
+     *
+     * @param mixed                $filters Filters, as stored in session
+     * @param array<string, mixed> $post    Posted data
+     */
+    private function setFilters(mixed $filters, array $post): void
+    {
+        if (isset($post['nbshow']) && is_numeric($post['nbshow'])) {
+            $filters->show = $post['nbshow'];
+        }
+
+        if (isset($post['end_date_filter']) || isset($post['start_date_filter'])) {
+            if (isset($post['start_date_filter'])) {
+                $filters->start_date_filter = $post['start_date_filter'];
+            }
+            if (isset($post['end_date_filter'])) {
+                $filters->end_date_filter = $post['end_date_filter'];
+            }
+        }
+
+        if (isset($post['filename_filter']) && $post['filename_filter'] !== '') {
+            $filters->filename_filter = $post['filename_filter'];
+        }
+
+        if (isset($post['type_filter']) && $post['type_filter'] !== '') {
+            $filters->type_filter = $post['type_filter'];
+        }
+
+        if (isset($post['visibility_filter']) && $post['visibility_filter'] !== 'none') {
+            $filters->visibility_filter = $post['visibility_filter'];
+        } else {
+            $filters->visibility_filter = null;
+        }
     }
 
     /**

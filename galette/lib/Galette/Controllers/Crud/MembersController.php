@@ -1214,21 +1214,10 @@ class MembersController extends CrudController
         $duplicate = $this->session->duplicate_member ?? null;
         unset($this->session->duplicate_member);
 
-        if ($id !== null) {
-            //load requested member
-            if (!$member->load($id)) {
-                //not possible to load member, exit
-                return $this->redirectNoMember($response, $id);
-            }
-            $can = $member->canEdit($this->login);
-        } elseif ($duplicate !== null) {
-            //the copy carries administrative information: the source must be managed
-            $can = $member->load((int)$duplicate)
-                && $this->canCreate($member)
-                && $this->accessControl->can('member:manage', $member);
-            $member->setDuplicate();
-        } else {
-            $can = $this->canCreate($member);
+        $can = $this->loadEditedMember($member, $id, $duplicate);
+        if ($can === null) {
+            //not possible to load member, exit
+            return $this->redirectNoMember($response, (int)$id);
         }
 
         if (!$can) {
@@ -1260,16 +1249,7 @@ class MembersController extends CrudController
         }
 
         //handle requirements for parent fields
-        $parent_fields = $member->getParentFields();
-        $tpl_parent_fields = []; //for JS when detaching
-        foreach ($parent_fields as $field) {
-            if ($fc->isRequired($field)) {
-                $tpl_parent_fields[] = $field;
-                if ($member->hasParent()) {
-                    $fc->setNotRequired($field);
-                }
-            }
-        }
+        $tpl_parent_fields = $this->getRequiredParentFields($member); //for JS when detaching
 
         // flagging required fields invisible to members
         if ($this->accessControl->can('member:manage')) {
@@ -1295,21 +1275,7 @@ class MembersController extends CrudController
         );
 
         // members
-        $m = $this->factory->make(Members::class);
-        $pid = null;
-        if ($member->hasParent()) {
-            $pid = ($member->parent instanceof Adherent ? $member->parent->id : $member->parent);
-        }
-        $members = $m->getDropdownMembers($pid, parents: true, child: $member->id);
-
-        $route_params['members'] = [
-            'filters'   => $m->getFilters(),
-            'count'     => $m->getCount()
-        ];
-
-        if (count($members)) {
-            $route_params['members']['list'] = $members;
-        }
+        $route_params['members'] = $this->getParentsDropdownParams($member);
 
         if ($action === 'edit') {
             $route_params['navigate'] = $this->handleNavigationLinks(
@@ -1325,20 +1291,7 @@ class MembersController extends CrudController
         }
 
         if ($member->id && $this->accessControl->can('role:manage')) {
-            $route_params['member_roles'] = $this->roles->getRolesOf($member);
-            $route_params['assignable_roles'] = array_filter(
-                $this->roles->getList(),
-                fn(Role $role): bool => !$role->isSystem()
-            );
-            $route_params['groups_names'] = Groups::getSimpleList($this->zdb);
-            if (isset($submitted['roles_sent'])) {
-                $route_params['member_roles'] = $this->replayGivenRoles(
-                    member_roles: $route_params['member_roles'],
-                    assignable: $route_params['assignable_roles'],
-                    group_names: $route_params['groups_names'],
-                    posted: $submitted['roles_adh'] ?? []
-                );
-            }
+            $route_params += $this->getRolesParams($member, $submitted);
         }
 
         //groups of a submission displayed again; inputs that could not be changed are not posted
@@ -1377,6 +1330,114 @@ class MembersController extends CrudController
             ] + $route_params
         );
         return $response;
+    }
+
+    /**
+     * Load edited member, and check it can be edited
+     *
+     * @param Adherent $member    Member
+     * @param ?int     $id        Requested member id
+     * @param mixed    $duplicate Member to duplicate
+     *
+     * @return ?bool null if requested member cannot be loaded
+     */
+    private function loadEditedMember(Adherent $member, ?int $id, mixed $duplicate): ?bool
+    {
+        if ($id !== null) {
+            //load requested member
+            if (!$member->load($id)) {
+                return null;
+            }
+            return $member->canEdit($this->login);
+        }
+
+        if ($duplicate !== null) {
+            //the copy carries administrative information: the source must be managed
+            $can = $member->load((int)$duplicate)
+                && $this->canCreate($member)
+                && $this->accessControl->can('member:manage', $member);
+            $member->setDuplicate();
+            return $can;
+        }
+
+        return $this->canCreate($member);
+    }
+
+    /**
+     * Get required fields that come from parent; they are not required when member has a parent
+     *
+     * @param Adherent $member Member
+     *
+     * @return array<string>
+     */
+    private function getRequiredParentFields(Adherent $member): array
+    {
+        $fc = $this->fields_config;
+        $tpl_parent_fields = [];
+        foreach ($member->getParentFields() as $field) {
+            if ($fc->isRequired($field)) {
+                $tpl_parent_fields[] = $field;
+                if ($member->hasParent()) {
+                    $fc->setNotRequired($field);
+                }
+            }
+        }
+        return $tpl_parent_fields;
+    }
+
+    /**
+     * Get members that can be chosen as parent
+     *
+     * @param Adherent $member Member
+     *
+     * @return array<string, mixed>
+     */
+    private function getParentsDropdownParams(Adherent $member): array
+    {
+        $m = $this->factory->make(Members::class);
+        $pid = null;
+        if ($member->hasParent()) {
+            $pid = ($member->parent instanceof Adherent ? $member->parent->id : $member->parent);
+        }
+        $members = $m->getDropdownMembers($pid, parents: true, child: $member->id);
+
+        $params = [
+            'filters'   => $m->getFilters(),
+            'count'     => $m->getCount()
+        ];
+
+        if (count($members)) {
+            $params['list'] = $members;
+        }
+        return $params;
+    }
+
+    /**
+     * Get member roles parameters
+     *
+     * @param Adherent              $member    Member
+     * @param ?array<string, mixed> $submitted Submitted values displayed again
+     *
+     * @return array<string, mixed>
+     */
+    private function getRolesParams(Adherent $member, ?array $submitted): array
+    {
+        $route_params = [];
+        $route_params['member_roles'] = $this->roles->getRolesOf($member);
+        $route_params['assignable_roles'] = array_filter(
+            $this->roles->getList(),
+            fn(Role $role): bool => !$role->isSystem()
+        );
+        $route_params['groups_names'] = Groups::getSimpleList($this->zdb);
+        if (isset($submitted['roles_sent'])) {
+            $route_params['member_roles'] = $this->replayGivenRoles(
+                member_roles: $route_params['member_roles'],
+                assignable: $route_params['assignable_roles'],
+                group_names: $route_params['groups_names'],
+                posted: $submitted['roles_adh'] ?? []
+            );
+        }
+        return $route_params;
     }
 
     /**
@@ -1469,62 +1530,11 @@ class MembersController extends CrudController
                 _T("Mass changes has not been confirmed!")
             );
         } else {
-            //we want only visibles fields
-            $fc = $this->fields_config;
-            $form_elements = $fc->getMassiveFormElements($this->members_fields, $this->login);
-
-            foreach ($form_elements['fieldsets'] as $form_element) {
-                foreach ($form_element->elements as $field) {
-                    if (
-                        isset($post['mass_' . $field->field_id])
-                        && (isset($post[$field->field_id]) || $field->type === FieldsConfig::TYPE_BOOL)
-                    ) {
-                        $changes[$field->field_id] = [
-                            'label' => $field->label,
-                            'value' => $post[$field->field_id] ?? 0
-                        ];
-                    }
-                }
-            }
-
-            //handle groups to add
-            if (isset($post['mass_group_to_add']) && (int)($post['group_to_add'] ?? 0) > 0) {
-                $group = $this->factory->make(Group::class, ['args' => (int)$post['group_to_add']]);
-                $changes['group_to_add'] = [
-                    'label' => _T('Add to group'),
-                    'value' => (int)$post['group_to_add'],
-                    'display_value' => $group->getFullName()
-                ];
-            }
-
-            //handle groups to remove
-            if (isset($post['mass_group_to_remove']) && (int)($post['group_to_remove'] ?? 0) > 0) {
-                $group = $this->factory->make(Group::class, ['args' => (int)$post['group_to_remove']]);
-                $changes['group_to_remove'] = [
-                    'label' => _T('Remove from group'),
-                    'value' => (int)$post['group_to_remove'],
-                    'display_value' => $group->getFullName()
-                ];
-            }
-
-            //handle dynamic fields
-            $member = $this->factory->make(Adherent::class);
-            $member
-                ->enableAllDeps();
-            $dynamic_fields = $member->getDynamicFields()->getFields();
-            foreach ($dynamic_fields as $field) {
-                $mass_id = 'mass_info_field_' . $field->getId();
-                $field_id = 'info_field_' . $field->getId() . '_1';
-                if (
-                    isset($post[$mass_id])
-                    && (isset($post[$field_id]) || $field instanceof Boolean)
-                ) {
-                    $changes[$field_id] = [
-                        'label' => $field->getName(),
-                        'value' => $post[$field_id] ?? 0
-                    ];
-                }
-            }
+            $changes = array_merge(
+                $this->getMassFieldsChanges($post),
+                $this->getMassGroupsChanges($post),
+                $this->getMassDynamicFieldsChanges($post)
+            );
         }
 
         $filters = $this->session->{$this->getFilterName(static::getDefaultFilterName(), ['suffix' => 'masschange'])};
@@ -1555,6 +1565,102 @@ class MembersController extends CrudController
             ]
         );
         return $response;
+    }
+
+    /**
+     * Get core fields mass changes
+     *
+     * @param array<string, mixed> $post Posted data
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function getMassFieldsChanges(array $post): array
+    {
+        $changes = [];
+        //we want only visibles fields
+        $fc = $this->fields_config;
+        $form_elements = $fc->getMassiveFormElements($this->members_fields, $this->login);
+
+        foreach ($form_elements['fieldsets'] as $form_element) {
+            foreach ($form_element->elements as $field) {
+                if (
+                    isset($post['mass_' . $field->field_id])
+                    && (isset($post[$field->field_id]) || $field->type === FieldsConfig::TYPE_BOOL)
+                ) {
+                    $changes[$field->field_id] = [
+                        'label' => $field->label,
+                        'value' => $post[$field->field_id] ?? 0
+                    ];
+                }
+            }
+        }
+
+        return $changes;
+    }
+
+    /**
+     * Get groups mass changes
+     *
+     * @param array<string, mixed> $post Posted data
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function getMassGroupsChanges(array $post): array
+    {
+        $changes = [];
+        //handle groups to add
+        if (isset($post['mass_group_to_add']) && (int)($post['group_to_add'] ?? 0) > 0) {
+            $group = $this->factory->make(Group::class, ['args' => (int)$post['group_to_add']]);
+            $changes['group_to_add'] = [
+                'label' => _T('Add to group'),
+                'value' => (int)$post['group_to_add'],
+                'display_value' => $group->getFullName()
+            ];
+        }
+
+        //handle groups to remove
+        if (isset($post['mass_group_to_remove']) && (int)($post['group_to_remove'] ?? 0) > 0) {
+            $group = $this->factory->make(Group::class, ['args' => (int)$post['group_to_remove']]);
+            $changes['group_to_remove'] = [
+                'label' => _T('Remove from group'),
+                'value' => (int)$post['group_to_remove'],
+                'display_value' => $group->getFullName()
+            ];
+        }
+
+        return $changes;
+    }
+
+    /**
+     * Get dynamic fields mass changes
+     *
+     * @param array<string, mixed> $post Posted data
+     *
+     * @return array<string, array<string, mixed>>
+     */
+    private function getMassDynamicFieldsChanges(array $post): array
+    {
+        $changes = [];
+        //handle dynamic fields
+        $member = $this->factory->make(Adherent::class);
+        $member
+            ->enableAllDeps();
+        $dynamic_fields = $member->getDynamicFields()->getFields();
+        foreach ($dynamic_fields as $field) {
+            $mass_id = 'mass_info_field_' . $field->getId();
+            $field_id = 'info_field_' . $field->getId() . '_1';
+            if (
+                isset($post[$mass_id])
+                && (isset($post[$field_id]) || $field instanceof Boolean)
+            ) {
+                $changes[$field_id] = [
+                    'label' => $field->getName(),
+                    'value' => $post[$field_id] ?? 0
+                ];
+            }
+        }
+
+        return $changes;
     }
 
     /**
