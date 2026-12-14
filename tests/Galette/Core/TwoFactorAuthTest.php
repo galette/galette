@@ -180,7 +180,7 @@ class TwoFactorAuthTest extends GaletteTestCase
     public function testPolicy(): void
     {
         $member = $this->createMember($this->dataAdherentOne());
-        $this->login->logIn($member->login, 'J^B-()f');
+        $this->login->logIn(self::notNull($member->login), 'J^B-()f');
         $this->assertFalse($this->login->isAdmin());
 
         $this->preferences->pref_2fa_mode = TwoFactorAuth::MODE_OPTIONAL;
@@ -219,7 +219,7 @@ class TwoFactorAuthTest extends GaletteTestCase
 
             $this->preferences->pref_2fa_mode = TwoFactorAuth::MODE_REQUIRED_ALL;
             $member = $this->createMember($this->dataAdherentOne());
-            $this->login->logIn($member->login, 'J^B-()f');
+            $this->login->logIn(self::notNull($member->login), 'J^B-()f');
             $this->assertFalse($tfa->isRequiredFor($this->login));
 
             $this->preferences->pref_2fa_suspended_until = 1000;
@@ -269,7 +269,7 @@ class TwoFactorAuthTest extends GaletteTestCase
     {
         $member = $this->createMember($this->dataAdherentOne());
         $state = new TwoFactorSecret($this->zdb);
-        $this->assertTrue($state->create($member->id, $secret));
+        $this->assertTrue($state->create(self::notNull($member->id), $secret));
         $this->assertTrue($state->enable());
         return $state;
     }
@@ -304,7 +304,7 @@ class TwoFactorAuthTest extends GaletteTestCase
             //and the entry to manage one stays in the menus: members enrolled
             //under the mandatory policy must be able to reach it
             $member = $this->createMember($this->dataAdherentOne());
-            $this->assertTrue($this->login->logIn($member->login, 'J^B-()f'));
+            $this->assertTrue($this->login->logIn(self::notNull($member->login), 'J^B-()f'));
             $this->assertContains('two-factor-manage', $this->myAccountRoutes());
         } finally {
             TwoFactorAuth::forceRequiredAvailable(available: true);
@@ -374,7 +374,7 @@ class TwoFactorAuthTest extends GaletteTestCase
 
             //and members can still reach their second factor
             $member = $this->createMember($this->dataAdherentOne());
-            $this->assertTrue($this->login->logIn($member->login, 'J^B-()f'));
+            $this->assertTrue($this->login->logIn(self::notNull($member->login), 'J^B-()f'));
             $this->assertContains('two-factor-manage', $this->myAccountRoutes());
         } finally {
             $this->preferences = $kept;

@@ -154,6 +154,23 @@ abstract class BaseGaletteTestCase extends TestCase
     }
 
     /**
+     * Assert a value is not null and return it, narrowed
+     *
+     * Entities expose nullable ids and fields until they are stored;
+     * tests that just stored them use this to pass them on as non null.
+     *
+     * @template T
+     * @param T|null $value Value to check
+     *
+     * @return T
+     */
+    protected static function notNull(mixed $value): mixed
+    {
+        self::assertNotNull($value);
+        return $value;
+    }
+
+    /**
      * Count queries run by a callback that contain a string
      *
      * @param callable $callback Code to profile

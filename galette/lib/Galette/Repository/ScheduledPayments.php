@@ -102,7 +102,7 @@ class ScheduledPayments
      * @param ?array<string> $fields    field(s) name(s) to get. Should be a string or
      *                                  an array. If null, all fields will be returned
      *
-     * @return array<int, ScheduledPayment>|ResultSet
+     * @return ($as_object is true ? array<int, ScheduledPayment> : ResultSet)
      */
     public function getList(bool $as_object = true, ?array $fields = null): array|ResultSet
     {

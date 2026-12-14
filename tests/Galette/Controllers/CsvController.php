@@ -671,7 +671,7 @@ class CsvController extends GaletteRoutingTestCase
         //test again from filters
         $this->logSuperAdmin();
         $filters = new \Galette\Filters\MembersList($this->preferences);
-        $filters->selected = [$member_one->id];
+        $filters->selected = [self::notNull($member_one->id)];
         $this->session->$filter_name = $filters;
 
         $test_response = $this->app->handle($request);
@@ -748,7 +748,7 @@ class CsvController extends GaletteRoutingTestCase
         $member_two = $this->getMemberTwo();
 
         $filters = new \Galette\Filters\MembersList($this->preferences);
-        $filters->selected = [$member_one->id, $member_two->id];
+        $filters->selected = [self::notNull($member_one->id), self::notNull($member_two->id)];
         $this->session->$filter_name = $filters;
 
         $request = $this->createRequest('csv-memberslist', [], 'POST');
@@ -757,7 +757,7 @@ class CsvController extends GaletteRoutingTestCase
         $body = (string)$test_response->getBody();
         $this->assertStringContainsString('"' . $member_one->id . '";', $body);
         $this->assertStringNotContainsString('"' . $member_two->id . '";', $body);
-        $this->assertStringNotContainsString($member_two->email, $body);
+        $this->assertStringNotContainsString(self::notNull($member_two->email), $body);
         $this->expectLogEntry(\Analog\Analog::WARNING, 'requested 2 member(s), only 1 are accessible or exist.');
 
         //reading every member does not widen the export
@@ -821,7 +821,7 @@ class CsvController extends GaletteRoutingTestCase
         ));
 
         $filters = new \Galette\Filters\MembersList($this->preferences);
-        $filters->selected = [$member_one->id];
+        $filters->selected = [self::notNull($member_one->id)];
         $this->session->$filter_name = $filters;
         $request = $this->createRequest('csv-memberslist', [], 'POST');
 
@@ -911,7 +911,7 @@ class CsvController extends GaletteRoutingTestCase
         $this->storeDynamicValues($values);
 
         $filters = new \Galette\Filters\MembersList($this->preferences);
-        $filters->selected = [$member_one->id, $member_two->id];
+        $filters->selected = [self::notNull($member_one->id), self::notNull($member_two->id)];
         $this->session->$filter_name = $filters;
         $request = $this->createRequest('csv-memberslist', [], 'POST');
 
@@ -1048,7 +1048,7 @@ class CsvController extends GaletteRoutingTestCase
         $this->assertTrue($scheduledPayment->store());
 
         $filters = new \Galette\Filters\ScheduledPaymentsList($this->preferences);
-        $filters->selected = [$scheduledPayment->getId()];
+        $filters->selected = [self::notNull($scheduledPayment->getId())];
         $this->session->$filter_name = $filters;
 
         $test_response = $this->app->handle($request);

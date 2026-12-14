@@ -445,7 +445,7 @@ class ScheduledPaymentController extends GaletteRoutingTestCase
                 'Trying to remove scheduled payment #' . $scheduled->getId() . ' without appropriate permissions'
             );
             $this->expectLogEntry(\Analog\Analog::ERROR, 'An error occurred on delete');
-            $this->assertTrue($this->container->make(\Galette\Entity\ScheduledPayment::class)->load($scheduled->getId()));
+            $this->assertTrue($this->container->make(\Galette\Entity\ScheduledPayment::class)->load(self::notNull($scheduled->getId())));
 
             //once member two is managed, contribution can be scheduled
             $this->assertTrue($group->setMembers([$member_two]));

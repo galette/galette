@@ -277,7 +277,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
         $this->assertSame($expecteds['pays_adh'], $adh->getCountry());
         $this->assertSame($expecteds['region_adh'], $adh->getRegion());
 
-        $this->assertSame('DURAND René', $adh::getSName($this->zdb, $adh->id));
+        $this->assertSame('DURAND René', $adh::getSName($this->zdb, self::notNull($adh->id)));
         $this->assertSame('active-account cotis-never', $adh->getRowClass());
     }
 
@@ -365,7 +365,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
         $this->assertSame($expecteds['pays_adh'], $adh->getCountry());
         $this->assertSame('', $adh->getRegion());
 
-        $this->assertSame('HOARAU Lucas', $adh::getSName($this->zdb, $adh->id));
+        $this->assertSame('HOARAU Lucas', $adh::getSName($this->zdb, self::notNull($adh->id)));
         $this->assertSame('active-account cotis-never', $adh->getRowClass());
     }
 
@@ -813,7 +813,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
         }
         $this->assertTrue($check);
         $this->assertTrue($staff_member->store());
-        $this->assertTrue($member->load($member->id));
+        $this->assertTrue($member->load(self::notNull($member->id)));
         $this->login->logout();
     }
 

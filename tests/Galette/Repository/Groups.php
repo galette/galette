@@ -82,14 +82,14 @@ class Groups extends GaletteTestCase
         $parent_group = $this->container->make(\Galette\Entity\Group::class);
         $parent_group->setName($parent_name);
         $this->assertTrue($parent_group->store());
-        $parent_id = $parent_group->getId();
+        $parent_id = self::notNull($parent_group->getId());
 
         foreach ($children as $child => $firstchildren) {
             $first_child_group = $this->container->make(\Galette\Entity\Group::class);
             $first_child_group->setName($child);
             $first_child_group->setParentGroup($parent_id);
             $this->assertTrue($first_child_group->store());
-            $first_child_id = $first_child_group->getId();
+            $first_child_id = self::notNull($first_child_group->getId());
 
             foreach ($firstchildren as $firstchild => $secondchildren) {
                 $second_child_group = $this->container->make(\Galette\Entity\Group::class);
@@ -97,7 +97,7 @@ class Groups extends GaletteTestCase
                 $second_child_group->setName($firstname);
                 $second_child_group->setParentGroup($first_child_id);
                 $this->assertTrue($second_child_group->store());
-                $second_child_id = $second_child_group->getId();
+                $second_child_id = self::notNull($second_child_group->getId());
                 if (is_array($secondchildren)) {
                     foreach ($secondchildren as $secondchild) {
                         $third_child_group = $this->container->make(\Galette\Entity\Group::class);
@@ -167,7 +167,7 @@ class Groups extends GaletteTestCase
         $group = $this->container->make(\Galette\Entity\Group::class, ['args' => (int)$europe]);
         $this->assertTrue($group->setManagers([$this->adh]));
 
-        $this->login->impersonate($this->adh->id);
+        $this->login->impersonate(self::notNull($this->adh->id));
 
         $groups = $this->container->make(\Galette\Repository\Groups::class);
         $parents_list = $groups->getList();
@@ -349,7 +349,7 @@ class Groups extends GaletteTestCase
         $this->assertCount(0, $member2->getGroups());
 
         $this->logSuperAdmin();
-        $this->login->impersonate($member2->id);
+        $this->login->impersonate(self::notNull($member2->id));
 
         $groups = $this->container->make(\Galette\Repository\Groups::class);
         $users = $groups->getManagerUsers([$allemagne->getId()]);
@@ -357,7 +357,7 @@ class Groups extends GaletteTestCase
         $users = $groups->getManagerUsers([$france->getId()]);
         $this->assertEquals([$member->id], $users);
 
-        \Galette\Repository\Groups::removeMemberFromGroups($this->zdb, $member->id);
+        \Galette\Repository\Groups::removeMemberFromGroups($this->zdb, self::notNull($member->id));
         $member->loadGroups();
         $this->assertSame([], $member->getManagedGroups());
         $this->assertSame([], $member->getGroups());

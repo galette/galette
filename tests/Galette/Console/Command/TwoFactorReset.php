@@ -152,15 +152,15 @@ class TwoFactorReset extends GaletteTestCase
     public function testResetsMember(): void
     {
         $member = $this->createMember($this->dataAdherentOne());
-        $this->enrolMember($member->id);
-        $throttle = $this->lockSecondFactor($member->login);
+        $this->enrolMember(self::notNull($member->id));
+        $throttle = $this->lockSecondFactor(self::notNull($member->login));
 
         $commandTester = $this->runCommand(['--login' => $member->login, '--force' => true]);
 
         $this->assertSame(Command::SUCCESS, $commandTester->getStatusCode(), $commandTester->getDisplay());
-        $this->assertSame(0, $this->countRows(TwoFactorSecret::TABLE, $member->id));
-        $this->assertSame(0, $this->countRows(TwoFactorSecret::CODES_TABLE, $member->id));
-        $this->assertSame(0, $throttle->getSecondFactorDelay($member->login));
+        $this->assertSame(0, $this->countRows(TwoFactorSecret::TABLE, self::notNull($member->id)));
+        $this->assertSame(0, $this->countRows(TwoFactorSecret::CODES_TABLE, self::notNull($member->id)));
+        $this->assertSame(0, $throttle->getSecondFactorDelay(self::notNull($member->login)));
     }
 
     /**
@@ -169,14 +169,14 @@ class TwoFactorReset extends GaletteTestCase
     public function testClockForgetsTimesliceOnly(): void
     {
         $member = $this->createMember($this->dataAdherentOne());
-        $this->enrolMember($member->id);
+        $this->enrolMember(self::notNull($member->id));
         $this->enrolSuperAdmin();
 
         $commandTester = $this->runCommand(['--login' => $member->login, '--clock' => true, '--force' => true]);
         $this->assertSame(Command::SUCCESS, $commandTester->getStatusCode(), $commandTester->getDisplay());
 
         $secret = new TwoFactorSecret($this->zdb);
-        $this->assertTrue($secret->load($member->id));
+        $this->assertTrue($secret->load(self::notNull($member->id)));
         $this->assertTrue($secret->isEnabled());
         $this->assertSame(self::SECRET, $secret->getSecret());
         $this->assertNull($secret->getLastTimeslice());
@@ -206,14 +206,14 @@ class TwoFactorReset extends GaletteTestCase
     public function testRefusesUnknownLogin(): void
     {
         $member = $this->createMember($this->dataAdherentOne());
-        $this->enrolMember($member->id);
+        $this->enrolMember(self::notNull($member->id));
 
         foreach (['nobody-has-this-login', $member->email] as $login) {
             $commandTester = $this->runCommand(['--login' => $login, '--force' => true]);
             $this->assertSame(Command::FAILURE, $commandTester->getStatusCode());
             $this->assertStringContainsString('No member with login', $commandTester->getDisplay());
         }
-        $this->assertSame(1, $this->countRows(TwoFactorSecret::TABLE, $member->id));
+        $this->assertSame(1, $this->countRows(TwoFactorSecret::TABLE, self::notNull($member->id)));
     }
 
     /**

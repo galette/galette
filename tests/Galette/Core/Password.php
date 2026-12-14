@@ -141,7 +141,7 @@ class Password extends GaletteTestCase
     public function testGenerateNewPassword(): void
     {
         $id_adh = $this->localCreateMember();
-        $pass = $this->pass;
+        $pass = self::notNull($this->pass);
         $res = $pass->generateNewPassword($id_adh);
         $this->assertTrue($res);
 

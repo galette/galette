@@ -162,14 +162,14 @@ class MapsPositionsTakeOver extends GaletteTestCase
         //what an upgrade stopped before removing the plugin table leaves
         (new Positions($this->zdb))->set(
             type: Coordinates::TYPE,
-            id: $member->id,
+            id: self::notNull($member->id),
             latitude: 48.856614,
             longitude: 2.352222
         );
         //positions of other objects are not concerned
         (new Positions($this->zdb))->set(
             type: 'plugin_object',
-            id: $member->id,
+            id: self::notNull($member->id),
             latitude: 1.0,
             longitude: 2.0
         );
@@ -178,8 +178,8 @@ class MapsPositionsTakeOver extends GaletteTestCase
 
         $rows = $this->getPositions();
         $this->assertCount(2, $rows);
-        $this->assertSame(['48.856614', '2.352222'], array_values((new Positions($this->zdb))->get(Coordinates::TYPE, $member->id)));
-        $this->assertNotNull((new Positions($this->zdb))->get('plugin_object', $member->id));
+        $this->assertSame(['48.856614', '2.352222'], array_values((new Positions($this->zdb))->get(Coordinates::TYPE, self::notNull($member->id))));
+        $this->assertNotNull((new Positions($this->zdb))->get('plugin_object', self::notNull($member->id)));
         $this->assertFalse($this->zdb->tableExists(self::PLUGIN_TABLE));
         $this->assertSame('1', $this->getEnabledPreference());
     }
@@ -216,7 +216,7 @@ class MapsPositionsTakeOver extends GaletteTestCase
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Query error: DELETE FROM');
         $this->expectLogEntry(\Analog\Analog::WARNING, 'Unable to initialize system roles');
 
-        $this->assertNotNull((new Positions($this->zdb))->get(Coordinates::TYPE, $member->id));
+        $this->assertNotNull((new Positions($this->zdb))->get(Coordinates::TYPE, self::notNull($member->id)));
         $this->assertFalse($this->zdb->tableExists(self::PLUGIN_TABLE));
     }
 

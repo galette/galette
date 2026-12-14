@@ -49,8 +49,8 @@ class ContributionsCsvIn extends GaletteTestCase
     {
         parent::setUp();
         $this->logSuperAdmin();
-        $this->one = $this->getMemberOne()->id;
-        $this->two = $this->getMemberTwo()->id;
+        $this->one = self::notNull($this->getMemberOne()->id);
+        $this->two = self::notNull($this->getMemberTwo()->id);
     }
 
     /**

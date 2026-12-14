@@ -266,7 +266,7 @@ class GaletteController extends GaletteRoutingTestCase
         $this->assertStringContainsString('aria-describedby="pref_publicpages_visibility_generic-tip"', $generic);
         $this->assertStringNotContainsString('>Inherit<', $generic);
         $this->assertStringContainsString(
-            'value="' . \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED . '" selected="selected"',
+            'value="' . \Galette\Enums\PublicPageVisibility::UpToDateMembers->value . '" selected="selected"',
             $generic
         );
         $documents = $this->getSelect($body, 'pref_publicpages_visibility_documents');
@@ -280,7 +280,7 @@ class GaletteController extends GaletteRoutingTestCase
             $body
         );
         $this->assertStringContainsString(
-            'value="' . \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_INHERIT . '" selected="selected"',
+            'value="' . \Galette\Enums\PublicPageVisibility::Inherit->value . '" selected="selected"',
             $plugin
         );
 
@@ -469,7 +469,7 @@ class GaletteController extends GaletteRoutingTestCase
         $this->logSuperAdmin();
 
         $request = $this->createRequest('store-preferences', [], 'POST')->withParsedBody(
-            [$name => (string)\Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_HIDDEN, 'valid' => 1]
+            [$name => (string)\Galette\Enums\PublicPageVisibility::Hidden->value, 'valid' => 1]
             + $this->postedDefaults()
         );
 
@@ -481,7 +481,7 @@ class GaletteController extends GaletteRoutingTestCase
 
             $preferences = new \Galette\Core\Preferences($this->zdb);
             $this->assertSame(
-                \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_HIDDEN,
+                \Galette\Enums\PublicPageVisibility::Hidden->value,
                 $preferences->getPluginValue($name)
             );
         } finally {
@@ -1061,7 +1061,7 @@ class GaletteController extends GaletteRoutingTestCase
             'date_debut_cotis'      => $begin_date->format('Y-m-d')
         ]);
 
-        $this->assertTrue($member_one->load($member_one->id));
+        $this->assertTrue($member_one->load(self::notNull($member_one->id)));
 
         //member is up-to-date, and close to be expired, one impending reminder to send
         $this->assertTrue($member_one->isUp2Date());
@@ -1084,7 +1084,7 @@ class GaletteController extends GaletteRoutingTestCase
             'date_debut_cotis'      => $begin_date->format('Y-m-d')
         ]);
 
-        $this->assertTrue($member_two->load($member_two->id));
+        $this->assertTrue($member_two->load(self::notNull($member_two->id)));
 
         //member is late, one late reminder to send
         $this->assertFalse($member_two->isUp2Date());

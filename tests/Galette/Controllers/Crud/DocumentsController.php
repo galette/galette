@@ -210,13 +210,13 @@ class DocumentsController extends GaletteRoutingTestCase
         $this->expectFlashData(['error_detected' => ['Unauthorized']]);
 
         // enable public page
-        $this->preferences->pref_publicpages_visibility_documents = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_PUBLIC;
+        $this->preferences->pref_publicpages_visibility_documents = \Galette\Enums\PublicPageVisibility::Everyone->value;
         $this->assertTrue($this->preferences->store());
 
         $test_response = $this->app->handle($request);
 
         //reset
-        $this->preferences->pref_publicpages_visibility_documents = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_PRIVATE;
+        $this->preferences->pref_publicpages_visibility_documents = \Galette\Enums\PublicPageVisibility::StaffOnly->value;
         $this->assertTrue($this->preferences->store());
 
         $this->expectOK($test_response);

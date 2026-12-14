@@ -51,7 +51,7 @@ class MailingQueue extends GaletteTestCase
         $adh2 = $this->getMemberTwo();
 
         $filters = new \Galette\Filters\MembersList($this->preferences);
-        $filters->selected = [$adh1->id, $adh2->id];
+        $filters->selected = [self::notNull($adh1->id), self::notNull($adh2->id)];
 
         $m = $this->container->make(\Galette\Repository\Members::class);
         $members = $m->getArrayList($filters->selected);

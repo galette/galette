@@ -117,7 +117,7 @@ class Texts extends GaletteTestCase
         $member = $this->getMemberOne();
 
         $password = new \Galette\Core\Password($this->zdb);
-        $this->assertTrue($password->generateNewPassword($member->id));
+        $this->assertTrue($password->generateNewPassword(self::notNull($member->id)));
 
         $texts = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
         $texts

@@ -271,7 +271,7 @@ class Transaction extends GaletteTestCase
         $this->getMemberOne();
         $this->createTransaction();
 
-        $tid = $this->transaction->id;
+        $tid = self::notNull($this->transaction->id);
         $this->assertTrue($this->transaction->load($tid));
         $this->assertTrue($this->transaction->remove($this->history));
         $this->assertFalse($this->transaction->load($tid));
@@ -357,7 +357,7 @@ class Transaction extends GaletteTestCase
             'fingerprint' => 'FAKER' . $this->seed
         ];
         $child = $this->createMember($child_data);
-        $cid = $child->id;
+        $cid = self::notNull($child->id);
 
         //transaction for child
         $date = new DateTime(); // 2020-11-07
@@ -427,7 +427,7 @@ class Transaction extends GaletteTestCase
         //transaction member is not part of a managed group
         $this->assertFalse($transaction->canShow($this->login));
         $mtransaction = $this->container->make(\Galette\Entity\Transaction::class);
-        $this->assertFalse($mtransaction->load($transaction->id));
+        $this->assertFalse($mtransaction->load(self::notNull($transaction->id)));
         $this->expectLogEntry(
             \Analog\Analog::ERROR,
             'No transaction #' . $transaction->id
@@ -438,7 +438,7 @@ class Transaction extends GaletteTestCase
 
         //add transaction member to managed group
         $this->assertTrue($g1->setMembers([$member_one]));
-        $this->assertTrue($mtransaction->load($transaction->id));
+        $this->assertTrue($mtransaction->load(self::notNull($transaction->id)));
 
         $this->assertFalse($transaction->canCreate($this->login));
         $this->assertTrue($transaction->canShow($this->login));
@@ -472,7 +472,7 @@ class Transaction extends GaletteTestCase
         $this->createTransaction();
 
         $contribs_ids = [];
-        $tid = $this->transaction->id;
+        $tid = self::notNull($this->transaction->id);
 
         //create a contribution attached to transaction
         $bdate = new DateTime(); // 2020-11-07
@@ -506,7 +506,7 @@ class Transaction extends GaletteTestCase
         $contribs_ids[] = $contrib->id;
 
         $this->assertTrue($contrib->isTransactionPart());
-        $this->assertTrue($contrib->isTransactionPartOf($this->transaction->id));
+        $this->assertTrue($contrib->isTransactionPartOf(self::notNull($this->transaction->id)));
         $this->assertNotEquals($this->transaction->payment_type, $contrib->payment_type);
 
         $this->assertSame(
@@ -534,7 +534,7 @@ class Transaction extends GaletteTestCase
         $contribs_ids[] = $contrib->id;
 
         $this->assertTrue($contrib->isTransactionPart());
-        $this->assertTrue($contrib->isTransactionPartOf($this->transaction->id));
+        $this->assertTrue($contrib->isTransactionPartOf(self::notNull($this->transaction->id)));
         $this->assertFalse($contrib->isFee());
         $this->assertSame('Donation', $contrib->getTypeLabel());
         $this->assertSame('donation', $contrib->getRawType());
@@ -626,7 +626,7 @@ class Transaction extends GaletteTestCase
         try {
             $this->logSuperAdmin();
             $member_two = $this->getMemberTwo();
-            $transaction_id = $this->createTransaction()->id;
+            $transaction_id = self::notNull($this->createTransaction()->id);
             $this->login->logOut();
 
             $group = $this->logGroupManager();
@@ -670,7 +670,7 @@ class Transaction extends GaletteTestCase
         $this->getMemberOne();
         //transaction from member one
         $this->createTransaction();
-        $tid = $this->transaction->id;
+        $tid = self::notNull($this->transaction->id);
 
         //contribution for member two, part of member one transaction
         $now = new DateTime();

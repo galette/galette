@@ -94,7 +94,6 @@ class ScheduledPayments extends GaletteTestCase
         $scheduledPayments = $this->container->make(\Galette\Repository\ScheduledPayments::class);
 
         $list = $scheduledPayments->getList(as_object: true, fields: null);
-        $this->assertIsArray($list);
         $this->assertCount(0, $list);
         $this->assertSame(0, $scheduledPayments->getCount());
         $this->assertSame(0.0, $scheduledPayments->getSum());
@@ -141,7 +140,6 @@ class ScheduledPayments extends GaletteTestCase
         $this->assertTrue($scheduledPayment->store());
 
         $list = $scheduledPayments->getList(as_object: true);
-        $this->assertIsArray($list);
         $this->assertCount(2, $list);
         $this->assertSame(35.0, $scheduledPayments->getSum());
 
@@ -244,7 +242,6 @@ class ScheduledPayments extends GaletteTestCase
         $scheduledPayments = $this->container->make(\Galette\Repository\ScheduledPayments::class);
 
         $list = $scheduledPayments->getList(as_object: true, fields: null);
-        $this->assertIsArray($list);
         $this->assertCount(0, $list);
         $this->assertSame(0, $scheduledPayments->getCount());
         $this->assertSame(0.0, $scheduledPayments->getSum());
@@ -312,7 +309,6 @@ class ScheduledPayments extends GaletteTestCase
         $scheduledPayments = $this->container->make(\Galette\Repository\ScheduledPayments::class);
 
         $list = $scheduledPayments->getList(as_object: true, fields: null);
-        $this->assertIsArray($list);
         $this->assertCount(0, $list);
         $this->assertSame(0, $scheduledPayments->getCount());
         $this->assertSame(0.0, $scheduledPayments->getSum());
@@ -359,7 +355,6 @@ class ScheduledPayments extends GaletteTestCase
         $id_2 = $scheduledPayment->getId();
 
         $list = $scheduledPayments->getList(as_object: true);
-        $this->assertIsArray($list);
         $this->assertCount(2, $list);
 
         $this->assertTrue($scheduledPayments->remove([$id_1, $id_2], $this->history));

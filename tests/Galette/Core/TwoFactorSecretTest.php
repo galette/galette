@@ -33,10 +33,10 @@ class TwoFactorSecretTest extends GaletteTestCase
         $member = $this->createMember($this->dataAdherentOne());
         $state = new TwoFactorSecret($this->zdb);
 
-        $this->assertFalse($state->load($member->id));
+        $this->assertFalse($state->load(self::notNull($member->id)));
         $this->assertFalse($state->isLoaded());
 
-        $this->assertTrue($state->create($member->id, self::SECRET));
+        $this->assertTrue($state->create(self::notNull($member->id), self::SECRET));
         $this->assertTrue($state->isLoaded());
         $this->assertFalse($state->isEnabled());
         $this->assertSame(self::SECRET, $state->getSecret());
@@ -44,11 +44,11 @@ class TwoFactorSecretTest extends GaletteTestCase
 
         //still not enabled once read back from database
         $reloaded = new TwoFactorSecret($this->zdb);
-        $this->assertTrue($reloaded->load($member->id));
+        $this->assertTrue($reloaded->load(self::notNull($member->id)));
         $this->assertFalse($reloaded->isEnabled());
 
         $this->assertTrue($state->enable());
-        $this->assertTrue($reloaded->load($member->id));
+        $this->assertTrue($reloaded->load(self::notNull($member->id)));
         $this->assertTrue($reloaded->isEnabled());
     }
 
@@ -60,16 +60,16 @@ class TwoFactorSecretTest extends GaletteTestCase
         $member = $this->createMember($this->dataAdherentOne());
         $state = new TwoFactorSecret($this->zdb);
 
-        $state->create($member->id, self::SECRET);
+        $state->create(self::notNull($member->id), self::SECRET);
         $state->enable();
         $state->setLastTimeslice(42);
         $codes = $state->generateRecoveryCodes();
         $this->assertCount(TwoFactorSecret::CODES_COUNT, $codes);
 
-        $state->create($member->id, 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP');
+        $state->create(self::notNull($member->id), 'JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP');
 
         $reloaded = new TwoFactorSecret($this->zdb);
-        $this->assertTrue($reloaded->load($member->id));
+        $this->assertTrue($reloaded->load(self::notNull($member->id)));
         $this->assertSame('JBSWY3DPEHPK3PXPJBSWY3DPEHPK3PXP', $reloaded->getSecret());
         //back to unconfirmed, replay mark cleared, old codes gone
         $this->assertFalse($reloaded->isEnabled());
@@ -86,12 +86,12 @@ class TwoFactorSecretTest extends GaletteTestCase
     {
         $member = $this->createMember($this->dataAdherentOne());
         $state = new TwoFactorSecret($this->zdb);
-        $state->create($member->id, self::SECRET);
+        $state->create(self::notNull($member->id), self::SECRET);
 
         $this->assertTrue($state->setLastTimeslice(56666666));
 
         $reloaded = new TwoFactorSecret($this->zdb);
-        $reloaded->load($member->id);
+        $reloaded->load(self::notNull($member->id));
         $this->assertSame(56666666, $reloaded->getLastTimeslice());
     }
 
@@ -103,7 +103,7 @@ class TwoFactorSecretTest extends GaletteTestCase
     {
         $member = $this->createMember($this->dataAdherentOne());
         $state = new TwoFactorSecret($this->zdb);
-        $state->create($member->id, self::SECRET);
+        $state->create(self::notNull($member->id), self::SECRET);
 
         $codes = $state->generateRecoveryCodes();
 
@@ -134,7 +134,7 @@ class TwoFactorSecretTest extends GaletteTestCase
     {
         $member = $this->createMember($this->dataAdherentOne());
         $state = new TwoFactorSecret($this->zdb);
-        $state->create($member->id, self::SECRET);
+        $state->create(self::notNull($member->id), self::SECRET);
         $codes = $state->generateRecoveryCodes();
 
         $this->assertTrue($state->consumeRecoveryCode($codes[3]));
@@ -156,14 +156,14 @@ class TwoFactorSecretTest extends GaletteTestCase
     {
         $member = $this->createMember($this->dataAdherentOne());
         $state = new TwoFactorSecret($this->zdb);
-        $state->create($member->id, self::SECRET);
+        $state->create(self::notNull($member->id), self::SECRET);
         $state->generateRecoveryCodes();
 
         $this->assertTrue($state->remove());
         $this->assertFalse($state->isLoaded());
 
         $reloaded = new TwoFactorSecret($this->zdb);
-        $this->assertFalse($reloaded->load($member->id));
+        $this->assertFalse($reloaded->load(self::notNull($member->id)));
         $this->assertCount(0, $this->zdb->execute($this->zdb->select(TwoFactorSecret::CODES_TABLE)));
     }
 
@@ -174,7 +174,7 @@ class TwoFactorSecretTest extends GaletteTestCase
     {
         $member = $this->createMember($this->dataAdherentOne());
         $state = new TwoFactorSecret($this->zdb);
-        $state->create($member->id, self::SECRET);
+        $state->create(self::notNull($member->id), self::SECRET);
         $state->generateRecoveryCodes();
 
         $delete = $this->zdb->delete(\Galette\Entity\Adherent::TABLE);

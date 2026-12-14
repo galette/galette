@@ -96,9 +96,9 @@ class CsvIn extends GaletteTestCase
 
         $members = $this->container->make(\Galette\Repository\Members::class);
         $list = $members->getList();
-        $this->assertSame(
+        $this->assertCount(
             $count_before,
-            $list->count(),
+            $list,
             print_r(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1), return: true)
         );
 
@@ -170,7 +170,7 @@ class CsvIn extends GaletteTestCase
 
         $members = $this->container->make(\Galette\Repository\Members::class);
         $list = $members->getList();
-        $this->assertSame($count_after, $list->count());
+        $this->assertCount($count_after, $list);
 
         if ($count_before != $count_after) {
             foreach ($list as $member) {
@@ -930,7 +930,7 @@ class CsvIn extends GaletteTestCase
         $this->assertTrue($df->isRepeatable());
         $this->checkDynamicTranslation($field_data['field_name']);
 
-        $fid = $df->getId();
+        $fid = self::notNull($df->getId());
         $fields = ['nom_adh', 'ville_adh', 'dynfield_' . $fid . '_1', 'dynfield_' . $fid . '_2', 'fingerprint'];
         $file_name = 'test-import-atoum-dyn-occurrences.csv';
         $flash_messages = [

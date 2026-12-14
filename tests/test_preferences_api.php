@@ -40,6 +40,7 @@ use Galette\Core\GaletteMail;
 use Galette\Core\Preferences;
 use Galette\Entity\Adherent;
 use Galette\Entity\Webhook;
+use Galette\Enums\PublicPageVisibility;
 use Galette\Maps\Center;
 use Galette\Maps\Coordinates;
 use Galette\Maps\NominatimTowns;
@@ -98,7 +99,7 @@ try {
 
         switch ($action) {
             case 'enable_public_pages':
-                $visibility = $input['visibility'] ?? Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED;
+                $visibility = $input['visibility'] ?? PublicPageVisibility::UpToDateMembers->value;
                 $preferences->pref_bool_publicpages = true;
                 $preferences->pref_publicpages_visibility_generic = $visibility;
                 $preferences->pref_publicpages_visibility_memberslist = $visibility;
@@ -118,7 +119,7 @@ try {
 
             case 'set_public_page_visibility':
                 $pageName = $input['page_name'] ?? '';
-                $visibility = $input['visibility'] ?? Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED;
+                $visibility = $input['visibility'] ?? PublicPageVisibility::UpToDateMembers->value;
 
                 if (empty($pageName)) {
                     throw new \RuntimeException('page_name is required');
@@ -131,12 +132,12 @@ try {
 
             case 'restore_default_public_pages':
                 $preferences->pref_bool_publicpages = true;
-                $preferences->pref_publicpages_visibility_generic = Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED;
-                $preferences->pref_publicpages_visibility_memberslist = Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED;
-                $preferences->pref_publicpages_visibility_membersgallery = Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED;
-                $preferences->pref_publicpages_visibility_stafflist = Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED;
-                $preferences->pref_publicpages_visibility_staffgallery = Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED;
-                $preferences->pref_publicpages_visibility_documents = Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED;
+                $preferences->pref_publicpages_visibility_generic = PublicPageVisibility::UpToDateMembers->value;
+                $preferences->pref_publicpages_visibility_memberslist = PublicPageVisibility::UpToDateMembers->value;
+                $preferences->pref_publicpages_visibility_membersgallery = PublicPageVisibility::UpToDateMembers->value;
+                $preferences->pref_publicpages_visibility_stafflist = PublicPageVisibility::UpToDateMembers->value;
+                $preferences->pref_publicpages_visibility_staffgallery = PublicPageVisibility::UpToDateMembers->value;
+                $preferences->pref_publicpages_visibility_documents = PublicPageVisibility::UpToDateMembers->value;
                 $preferences->store();
                 echo json_encode(['success' => true, 'message' => 'Default public pages configuration restored']);
                 break;

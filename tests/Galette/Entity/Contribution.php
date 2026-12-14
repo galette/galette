@@ -1347,7 +1347,7 @@ class Contribution extends GaletteTestCase
             'fingerprint' => 'FAKER' . $this->seed
         ];
         $child = $this->createMember($child_data);
-        $cid = $child->id;
+        $cid = self::notNull($child->id);
 
         //contribution for child
         $begin_date = new DateTime(); // 2020-11-07

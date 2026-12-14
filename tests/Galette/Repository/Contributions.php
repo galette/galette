@@ -67,7 +67,7 @@ class Contributions extends GaletteTestCase
                 [
                     $contribution->id === $scheduled_contrib->id,
                     ($this->container->make(\Galette\Entity\Contribution::class, ['args' => (int)$contribution->id]))->isScheduleFullyAllocated(),
-                    \Galette\Entity\Adherent::getSName($this->zdb, $contribution->member)
+                    \Galette\Entity\Adherent::getSName($this->zdb, self::notNull($contribution->member))
                 ],
                 $expected[$contribution->id]
             );
@@ -206,7 +206,7 @@ class Contributions extends GaletteTestCase
         $this->assertCount(1, $list);
 
         $filters = new \Galette\Filters\ContributionsList($this->preferences);
-        $filters->from_transaction = $transaction->id;
+        $filters->from_transaction = self::notNull($transaction->id);
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(0, $list);
@@ -227,14 +227,14 @@ class Contributions extends GaletteTestCase
         $login->method('isStaff')->willReturn(false);
         $login->method('isAdmin')->willReturn(false);
         $login->method('isSuperAdmin')->willReturn(false);
-        $login->setId($this->adh->id);
+        $login->setId(self::notNull($this->adh->id));
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['login' => $login]);
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(1, $list);
 
         $filters = new \Galette\Filters\ContributionsList($this->preferences);
         $filters->date_field = \Galette\Filters\ContributionsList::DATE_END;
-        $filters->filtre_cotis_children = $this->adh->id;
+        $filters->filtre_cotis_children = self::notNull($this->adh->id);
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['login' => $login, 'filters' => $filters]);
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(1, $list);
@@ -249,7 +249,7 @@ class Contributions extends GaletteTestCase
         $login->method('isStaff')->willReturn(false);
         $login->method('isAdmin')->willReturn(false);
         $login->method('isSuperAdmin')->willReturn(false);
-        $login->setId($member2->id);
+        $login->setId(self::notNull($member2->id));
         $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['login' => $login]);
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(0, $list);

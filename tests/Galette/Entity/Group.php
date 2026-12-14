@@ -31,7 +31,7 @@ class Group extends GaletteTestCase
         $this->assertSame(0, $group->getLevel());
         $this->assertNull($group->getName());
         $this->assertNull($group->getFullName());
-        $this->assertNull($group->getIndentName());
+        $this->assertNull($group->getIndentName()); // @phpstan-ignore method.deprecated (tests the deprecated API)
         $this->expectLogEntry(\Analog\Analog::WARNING, 'Group::getIndentName() is deprecated');
         $this->assertNull($group->getParentGroup());
     }
@@ -53,7 +53,7 @@ class Group extends GaletteTestCase
         $this->assertSame(0, $group->getLevel());
         $this->assertSame('A group', $group->getName());
         $this->assertSame('A group', $group->getFullName());
-        $this->assertSame('A group', $group->getIndentName());
+        $this->assertSame('A group', $group->getIndentName()); // @phpstan-ignore method.deprecated (tests the deprecated API)
         $this->expectLogEntry(\Analog\Analog::WARNING, 'Group::getIndentName() is deprecated');
         $this->assertEmpty($group->getMembers());
         $this->assertSame(0, $group->getMemberCount());
@@ -132,7 +132,7 @@ class Group extends GaletteTestCase
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A parent group');
         $this->assertTrue($group->store());
-        $parent_id = $group->getId();
+        $parent_id = self::notNull($group->getId());
 
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A child group');
@@ -144,7 +144,7 @@ class Group extends GaletteTestCase
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Another child group');
         $this->assertTrue($group->store());
-        $child_id_2 = $group->getId();
+        $child_id_2 = self::notNull($group->getId());
 
         $group->setParentGroup($parent_id);
         $this->assertTrue($group->store());
@@ -208,7 +208,7 @@ class Group extends GaletteTestCase
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A parent group');
         $this->assertTrue($group->store());
-        $parent_id = $group->getId();
+        $parent_id = self::notNull($group->getId());
 
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A child group');
@@ -248,7 +248,7 @@ class Group extends GaletteTestCase
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A parent group');
         $this->assertTrue($group->store());
-        $parent_id = $group->getId();
+        $parent_id = self::notNull($group->getId());
 
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A child group');
@@ -271,7 +271,7 @@ class Group extends GaletteTestCase
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A used group');
         $this->assertTrue($group->store());
-        $group_id = $group->getId();
+        $group_id = self::notNull($group->getId());
 
         $seen = null;
         $emitter = $this->container->get(\League\Event\EventDispatcher::class);
@@ -307,13 +307,13 @@ class Group extends GaletteTestCase
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A parent group');
         $this->assertTrue($group->store());
-        $parent_id = $group->getId();
+        $parent_id = self::notNull($group->getId());
 
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A used child group');
         $group->setParentGroup($parent_id);
         $this->assertTrue($group->store());
-        $child_id = $group->getId();
+        $child_id = self::notNull($group->getId());
 
         $emitter = $this->container->get(\League\Event\EventDispatcher::class);
         //no way to unsubscribe: listener is switched off once done
@@ -364,7 +364,7 @@ class Group extends GaletteTestCase
             $group = $this->container->make(\Galette\Entity\Group::class);
             $group->setName('An evented group');
             $this->assertTrue($group->store());
-            $parent_id = $group->getId();
+            $parent_id = self::notNull($group->getId());
 
             $group->setName('A renamed evented group');
             $this->assertTrue($group->store());

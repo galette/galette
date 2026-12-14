@@ -237,10 +237,10 @@ class MembersController extends GaletteRoutingTestCase
         $this->logSuperAdmin();
         $member_one = $this->getMemberOne();
         $this->createContribution();
-        $this->assertTrue($member_one->load($member_one->id));
+        $this->assertTrue($member_one->load(self::notNull($member_one->id)));
         $member_two = $this->getMemberTwo();
         $this->createContribution();
-        $this->assertTrue($member_two->load($member_two->id));
+        $this->assertTrue($member_two->load(self::notNull($member_two->id)));
         $this->login->logOut();
 
         //members are up to date
@@ -264,13 +264,13 @@ class MembersController extends GaletteRoutingTestCase
         $this->expectFlashData(['error_detected' => ['Unauthorized']]);
 
         // enable public page
-        $this->preferences->pref_publicpages_visibility_memberslist = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_PUBLIC;
+        $this->preferences->pref_publicpages_visibility_memberslist = \Galette\Enums\PublicPageVisibility::Everyone->value;
         $this->assertTrue($this->preferences->store());
 
         $test_response = $this->app->handle($request);
 
         //reset
-        $this->preferences->pref_publicpages_visibility_memberslist = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_PRIVATE;
+        $this->preferences->pref_publicpages_visibility_memberslist = \Galette\Enums\PublicPageVisibility::StaffOnly->value;
         $this->assertTrue($this->preferences->store());
 
         //$this->expectOK($test_response); //FIXME: Adherent::website direct call is deprecated
@@ -298,7 +298,7 @@ class MembersController extends GaletteRoutingTestCase
     public function testLegacyPublicPages(): void
     {
         $visibility = $this->preferences->pref_publicpages_visibility_generic;
-        $this->preferences->pref_publicpages_visibility_generic = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_PUBLIC;
+        $this->preferences->pref_publicpages_visibility_generic = \Galette\Enums\PublicPageVisibility::Everyone->value;
         $this->assertTrue($this->preferences->store());
 
         $list = $this->app->handle(
@@ -331,10 +331,10 @@ class MembersController extends GaletteRoutingTestCase
         $this->logSuperAdmin();
         $member_one = $this->getMemberOne();
         $this->createContribution();
-        $this->assertTrue($member_one->load($member_one->id));
+        $this->assertTrue($member_one->load(self::notNull($member_one->id)));
         $member_two = $this->getMemberTwo();
         $this->createContribution();
-        $this->assertTrue($member_two->load($member_two->id));
+        $this->assertTrue($member_two->load(self::notNull($member_two->id)));
         $this->login->logOut();
 
         //members are up to date
@@ -358,13 +358,13 @@ class MembersController extends GaletteRoutingTestCase
         $this->expectFlashData(['error_detected' => ['Unauthorized']]);
 
         // enable public page
-        $this->preferences->pref_publicpages_visibility_membersgallery = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_PUBLIC;
+        $this->preferences->pref_publicpages_visibility_membersgallery = \Galette\Enums\PublicPageVisibility::Everyone->value;
         $this->assertTrue($this->preferences->store());
 
         $test_response = $this->app->handle($request);
 
         //reset
-        $this->preferences->pref_publicpages_visibility_membersgallery = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_PRIVATE;
+        $this->preferences->pref_publicpages_visibility_membersgallery = \Galette\Enums\PublicPageVisibility::StaffOnly->value;
         $this->assertTrue($this->preferences->store());
 
         $this->expectOK($test_response);
@@ -388,10 +388,10 @@ class MembersController extends GaletteRoutingTestCase
         $this->logSuperAdmin();
         $member_one = $this->getMemberOne();
         $this->createContribution();
-        $this->assertTrue($member_one->load($member_one->id));
+        $this->assertTrue($member_one->load(self::notNull($member_one->id)));
         $member_two = $this->getMemberTwo();
         $this->createContribution();
-        $this->assertTrue($member_two->load($member_two->id));
+        $this->assertTrue($member_two->load(self::notNull($member_two->id)));
         $this->login->logOut();
 
         //members are up to date
@@ -416,13 +416,13 @@ class MembersController extends GaletteRoutingTestCase
         $this->expectFlashData(['error_detected' => ['Unauthorized']]);
 
         // enable public page
-        $this->preferences->pref_publicpages_visibility_stafflist = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_PUBLIC;
+        $this->preferences->pref_publicpages_visibility_stafflist = \Galette\Enums\PublicPageVisibility::Everyone->value;
         $this->assertTrue($this->preferences->store());
 
         $test_response = $this->app->handle($request);
 
         //reset
-        $this->preferences->pref_publicpages_visibility_stafflist = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_PRIVATE;
+        $this->preferences->pref_publicpages_visibility_stafflist = \Galette\Enums\PublicPageVisibility::StaffOnly->value;
         $this->assertTrue($this->preferences->store());
 
         //$this->expectOK($test_response); //FIXME: Adherent::website direct call is deprecated
@@ -452,10 +452,10 @@ class MembersController extends GaletteRoutingTestCase
         $this->logSuperAdmin();
         $member_one = $this->getMemberOne();
         $this->createContribution();
-        $this->assertTrue($member_one->load($member_one->id));
+        $this->assertTrue($member_one->load(self::notNull($member_one->id)));
         $member_two = $this->getMemberTwo();
         $this->createContribution();
-        $this->assertTrue($member_two->load($member_two->id));
+        $this->assertTrue($member_two->load(self::notNull($member_two->id)));
         $this->login->logOut();
 
         //members are up to date
@@ -480,13 +480,13 @@ class MembersController extends GaletteRoutingTestCase
         $this->expectFlashData(['error_detected' => ['Unauthorized']]);
 
         // enable public page
-        $this->preferences->pref_publicpages_visibility_staffgallery = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_PUBLIC;
+        $this->preferences->pref_publicpages_visibility_staffgallery = \Galette\Enums\PublicPageVisibility::Everyone->value;
         $this->assertTrue($this->preferences->store());
 
         $test_response = $this->app->handle($request);
 
         //reset
-        $this->preferences->pref_publicpages_visibility_staffgallery = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_PRIVATE;
+        $this->preferences->pref_publicpages_visibility_staffgallery = \Galette\Enums\PublicPageVisibility::StaffOnly->value;
         $this->assertTrue($this->preferences->store());
 
         $this->expectOK($test_response);
@@ -1194,7 +1194,7 @@ class MembersController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($request);
         $this->expectOK($test_response);
         $body = (string)$test_response->getBody();
-        $this->assertStringContainsString($member_one->login, $body);
+        $this->assertStringContainsString(self::notNull($member_one->login), $body);
         $this->assertStringContainsString($member_one->name, $body);
         //actions menu: display page first, then impersonating for super-admin only
         $this->assertStringContainsString(
@@ -1225,7 +1225,7 @@ class MembersController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($request);
         $this->expectOK($test_response);
         $body = (string)$test_response->getBody();
-        $this->assertStringContainsString($member_one->login, $body);
+        $this->assertStringContainsString(self::notNull($member_one->login), $body);
         $this->assertStringContainsString($member_one->name, $body);
         $this->assertStringNotContainsString($impersonate_link, $body);
 
@@ -1329,7 +1329,7 @@ class MembersController extends GaletteRoutingTestCase
 
         $this->expectOK($test_response);
         $body = (string)$test_response->getBody();
-        $this->assertStringContainsString($member_one->login, $body);
+        $this->assertStringContainsString(self::notNull($member_one->login), $body);
         $this->assertStringContainsString($member_one->name, $body);
 
         $this->login->logout();
@@ -1480,7 +1480,7 @@ class MembersController extends GaletteRoutingTestCase
         $role->setName('Treasurer');
         $this->assertTrue($role->save());
         $roles = $this->container->get(\Galette\Access\Roles::class);
-        $this->assertTrue($roles->give($member_one->id, $role->getId()));
+        $this->assertTrue($roles->give(self::notNull($member_one->id), $role->getId()));
 
         $route_name = 'member';
         $route_arguments = ['id' => (string)$member_one->id];
@@ -1884,7 +1884,7 @@ class MembersController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($request);
         $this->expectOK($test_response);
         $body = (string)$test_response->getBody();
-        $this->assertStringContainsString($member_one->login, $body);
+        $this->assertStringContainsString(self::notNull($member_one->login), $body);
         $this->assertStringContainsString($member_one->name, $body);
         $this->assertStringContainsString($member_one->getEmail(), $body);
         $this->assertStringNotContainsString($member_two->getEmail(), $body);
@@ -1898,7 +1898,7 @@ class MembersController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($request);
         $this->expectOK($test_response);
         $body = (string)$test_response->getBody();
-        $this->assertStringContainsString($member_two->login, $body);
+        $this->assertStringContainsString(self::notNull($member_two->login), $body);
         $this->assertStringContainsString($member_two->name, $body);
         $this->assertStringContainsString($member_two->getEmail(), $body);
         $this->assertStringNotContainsString($member_one->getEmail(), $body);
@@ -2576,7 +2576,7 @@ class MembersController extends GaletteRoutingTestCase
             htmlspecialchars(sprintf('Duplicated from %1$s (%2$s)', $member_one->sfullname, $member_one->id)),
             $body
         );
-        $this->assertStringNotContainsString($member_one->email, $body);
+        $this->assertStringNotContainsString(self::notNull($member_one->email), $body);
         $this->assertNull($this->session->duplicate_member ?? null);
         $this->login->logout();
     }
@@ -2853,7 +2853,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->login->logout();
 
         //check member name has been changed
-        $member_one->load($member_one->id);
+        $member_one->load(self::notNull($member_one->id));
         $this->assertSame('Super changed name', $member_one->name);
 
         //simple member can edit his own information
@@ -2875,7 +2875,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->login->logout();
 
         //check member name has been changed
-        $member_one->load($member_one->id);
+        $member_one->load(self::notNull($member_one->id));
         $this->assertSame('Self changed name', $member_one->name);
 
         //another simple member cannot edit information
@@ -2895,7 +2895,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->login->logout();
 
         //check member name has *not* been changed
-        $member_one->load($member_one->id);
+        $member_one->load(self::notNull($member_one->id));
         $this->assertSame('Self changed name', $member_one->name);
 
         //set member as staff
@@ -2918,7 +2918,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->login->logout();
 
         //check member name has been changed
-        $member_one->load($member_one->id);
+        $member_one->load(self::notNull($member_one->id));
         $this->assertSame('Staff changed name', $member_one->name);
 
         $this->login->logOut();
@@ -2945,7 +2945,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->login->logout();
 
         //check member name has been changed
-        $member_one->load($member_one->id);
+        $member_one->load(self::notNull($member_one->id));
         $this->assertSame('Admin changed name', $member_one->name);
 
         $this->login->logOut();
@@ -2991,7 +2991,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->login->logout();
 
         //check member name has been changed
-        $member_one->load($member_one->id);
+        $member_one->load(self::notNull($member_one->id));
         $this->assertSame('Group manager changed name', $member_one->name);
 
         $this->login->logout();
@@ -3019,7 +3019,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->login->logout();
 
         //check member name has been changed
-        $child->load($child->id);
+        $child->load(self::notNull($child->id));
         $this->assertSame('Parent changed name', $child->name);
 
         //another simple member cannot edit information
@@ -3039,7 +3039,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->login->logout();
 
         //check member name has *not* been changed
-        $child->load($child->id);
+        $child->load(self::notNull($child->id));
         $this->assertSame('Parent changed name', $child->name);
 
         //check there is no privilege escalation
@@ -3085,7 +3085,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->login->logout();
 
         //check admin flag has not been changed
-        $member_one->load($member_one->id);
+        $member_one->load(self::notNull($member_one->id));
         $this->assertFalse($member_one->isAdmin());
 
         //set member as staff
@@ -3186,7 +3186,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->assertTrue($member_two->store());
 
         $filters = new \Galette\Filters\MembersList($this->preferences);
-        $filters->selected = [$member_one->id, $member_two->id];
+        $filters->selected = [self::notNull($member_one->id), self::notNull($member_two->id)];
         $controller = new \Galette\Controllers\Crud\MembersController($this->container);
         $this->session->{$controller->getFilterName($controller->getDefaultFilterName(), ['suffix' => 'masschange'])} = $filters;
         $expected_title = 'Mass change ' . count($filters->selected) . ' members';
@@ -3314,7 +3314,7 @@ class MembersController extends GaletteRoutingTestCase
         $member_three = $this->createMember($m3data);
 
         $filters = new \Galette\Filters\MembersList($this->preferences);
-        $filters->selected = [$member_one->id, $member_two->id];
+        $filters->selected = [self::notNull($member_one->id), self::notNull($member_two->id)];
         $controller = new \Galette\Controllers\Crud\MembersController($this->container);
         $this->session->{$controller->getFilterName($controller->getDefaultFilterName(), ['suffix' => 'masschange'])} = $filters;
         $expected_title = 'Review mass change ' . count($filters->selected) . ' members';
@@ -3427,7 +3427,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->grantToRole(\Galette\Access\Roles::MANAGER, 'member:mass-edit');
 
         //tets with group manager
-        $filters->selected = [$member_one->id, $member_two->id, $member_three->id];
+        $filters->selected = [self::notNull($member_one->id), self::notNull($member_two->id), self::notNull($member_three->id)];
         $expected_title = 'Review mass change ' . count($filters->selected) . ' members';
 
         $request = $request->withParsedBody([
@@ -3508,7 +3508,7 @@ class MembersController extends GaletteRoutingTestCase
         $member_three = $this->createMember($m3data);
 
         $filters = new \Galette\Filters\MembersList($this->preferences);
-        $filters->selected = [$member_two->id, $member_three->id];
+        $filters->selected = [self::notNull($member_two->id), self::notNull($member_three->id)];
         $controller = new \Galette\Controllers\Crud\MembersController($this->container);
         $this->session->{$controller->getFilterName($controller->getDefaultFilterName(), ['suffix' => 'masschange'])} = $filters;
 
@@ -3549,9 +3549,9 @@ class MembersController extends GaletteRoutingTestCase
         $this->expectNoLogEntry();
         $this->expectFlashData(['success_detected' => ['2 members has been changed successfully!']]);
 
-        $this->assertTrue($member_three->load($member_three->id));
+        $this->assertTrue($member_three->load(self::notNull($member_three->id)));
         $this->assertSame('Superadmin city', $member_three->town);
-        $this->assertTrue($member_two->load($member_two->id));
+        $this->assertTrue($member_two->load(self::notNull($member_two->id)));
         $this->assertSame('Superadmin city', $member_two->town);
 
         $this->login->logout();
@@ -3592,9 +3592,9 @@ class MembersController extends GaletteRoutingTestCase
         //reset statut
         $this->resetStaffStatus($staff_member, $member_one);
 
-        $this->assertTrue($member_three->load($member_three->id));
+        $this->assertTrue($member_three->load(self::notNull($member_three->id)));
         $this->assertSame('Staff city', $member_three->town);
-        $this->assertTrue($member_two->load($member_two->id));
+        $this->assertTrue($member_two->load(self::notNull($member_two->id)));
         $this->assertSame('Staff city', $member_two->town);
 
         //set member as admin
@@ -3616,9 +3616,9 @@ class MembersController extends GaletteRoutingTestCase
         $this->expectNoLogEntry();
         $this->expectFlashData(['success_detected' => ['2 members has been changed successfully!']]);
 
-        $this->assertTrue($member_three->load($member_three->id));
+        $this->assertTrue($member_three->load(self::notNull($member_three->id)));
         $this->assertSame('Admin city', $member_three->town);
-        $this->assertTrue($member_two->load($member_two->id));
+        $this->assertTrue($member_two->load(self::notNull($member_two->id)));
         $this->assertSame('Admin city', $member_two->town);
         $this->revokeFromRole(\Galette\Access\Roles::MANAGER, 'member:mass-edit');
         $this->login->logOut();
@@ -3640,7 +3640,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->grantToRole(\Galette\Access\Roles::MANAGER, 'member:mass-edit');
 
         //test with group manager
-        $filters->selected = [$member_two->id, $member_three->id];
+        $filters->selected = [self::notNull($member_two->id), self::notNull($member_three->id)];
 
         $request = $request->withParsedBody([
             'confirm' => 1,
@@ -3656,9 +3656,9 @@ class MembersController extends GaletteRoutingTestCase
         $this->expectNoLogEntry();
         $this->expectFlashData(['success_detected' => ['1 member has been changed successfully!']]); //only one member edited since member three is not in the group
 
-        $this->assertTrue($member_three->load($member_three->id));
+        $this->assertTrue($member_three->load(self::notNull($member_three->id)));
         $this->assertSame('Admin city', $member_three->town);
-        $this->assertTrue($member_two->load($member_two->id));
+        $this->assertTrue($member_two->load(self::notNull($member_two->id)));
         $this->assertSame('Group Manager City', $member_two->town);
 
         //try to mass change on an emty group
@@ -3667,7 +3667,7 @@ class MembersController extends GaletteRoutingTestCase
         $g2 = $this->container->make(\Galette\Entity\Group::class);
         $g2->setName('Group 2');
         $this->assertTrue($g2->store());
-        $filters->selected = [$member_one->id, $member_two->id, $member_three->id];
+        $filters->selected = [self::notNull($member_one->id), self::notNull($member_two->id), self::notNull($member_three->id)];
 
         $request = $request->withParsedBody([
             'confirm' => 1,
@@ -3682,7 +3682,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->expectNoLogEntry();
         $this->expectFlashData(['success_detected' => ['3 members has been changed successfully!']]); //only one member edited since member three is not in the group
 
-        $this->assertTrue($g2->load($g2->getId()));
+        $this->assertTrue($g2->load(self::notNull($g2->getId())));
         $members = $g2->getMembers();
         $this->assertCount(3, $members);
 
@@ -3761,7 +3761,7 @@ class MembersController extends GaletteRoutingTestCase
 
         $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_one->id, 'deps' => ['dynamics' => true]]);
         $this->assertSame('Mass city', $member->town);
-        $values = $member->getDynamicFields()->getValues($df->getId());
+        $values = $member->getDynamicFields()->getValues(self::notNull($df->getId()));
         $this->assertSame('1', (string)($values[0]['field_val'] ?? ''));
 
         //boolean dynamic field can still be mass unset
@@ -3775,7 +3775,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->expectFlashData(['success_detected' => ['1 member has been changed successfully!']]);
 
         $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_one->id, 'deps' => ['dynamics' => true]]);
-        $values = $member->getDynamicFields()->getValues($df->getId());
+        $values = $member->getDynamicFields()->getValues(self::notNull($df->getId()));
         $this->assertSame('0', (string)($values[0]['field_val'] ?? ''));
 
         $this->login->logout();
@@ -4237,7 +4237,7 @@ class MembersController extends GaletteRoutingTestCase
             $this->assertTrue($adh->check($data, [], []));
             $this->assertTrue($adh->store());
 
-            $this->assertTrue($adh->load($adh->id));
+            $this->assertTrue($adh->load(self::notNull($adh->id)));
             if ($field === 'login_adh' || $field == 'mdp_adh') {
                 //login and password are mandatory, they takes an automatic value if not set
                 $this->assertNotEmpty($adh->login);
@@ -4453,7 +4453,7 @@ class MembersController extends GaletteRoutingTestCase
         $route_arguments = ['id' => (string)$member_one->id];
 
         $gallery_visibility = $this->preferences->pref_publicpages_visibility_membersgallery;
-        $this->preferences->pref_publicpages_visibility_membersgallery = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_PUBLIC;
+        $this->preferences->pref_publicpages_visibility_membersgallery = \Galette\Enums\PublicPageVisibility::Everyone->value;
         $this->assertTrue($this->preferences->store());
 
         foreach ([\Galette\Entity\FieldsConfig::STAFF, \Galette\Entity\FieldsConfig::NOBODY] as $visible) {
