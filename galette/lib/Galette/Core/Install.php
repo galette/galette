@@ -72,8 +72,8 @@ class Install
     private ?string $db_pass = null;
     private ?string $db_prefix = null;
 
-    /** @var array<string, string> */
-    private array $report;
+    /** @var list<array{message: ?string, res: bool, debug?: string, query?: string, error?: string, type?: int}> */
+    private array $report = [];
 
     private string $admin_login;
     private string $admin_pass;
@@ -854,7 +854,7 @@ class Install
     /**
      * Retrieve database installation report
      *
-     * @return array<string, mixed>
+     * @return list<array{message: ?string, res: bool, debug?: string, query?: string, error?: string, type?: int}>
      */
     public function getDbInstallReport(): array
     {
@@ -1367,7 +1367,7 @@ define('PREFIX_DB', '" . $this->db_prefix . "');
     /**
      * Retrieve galette initialization report
      *
-     * @return array<string, mixed>
+     * @return list<array{message: ?string, res: bool, debug?: string, query?: string, error?: string, type?: int}>
      */
     public function getInitializationReport(): array
     {
