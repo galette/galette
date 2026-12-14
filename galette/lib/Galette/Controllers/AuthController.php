@@ -464,16 +464,11 @@ class AuthController extends AbstractController
         AuthThrottle $throttle,
         ?int $id_adh = null
     ): Response {
-        $from_admin = false;
         $redirect_url = $this->routeparser->urlFor('slash');
-        $adh = null;
-        if ($id_adh !== null) {
-            $adh = $this->factory->make(Adherent::class, ['args' => $id_adh]);
-            //permission may be granted on some groups only: check it on the member
-            if ($adh->id !== null && $this->accessControl->can('member:credentials', $adh)) {
-                $from_admin = true;
-                $redirect_url = $this->routeparser->urlFor('member', ['id' => (string)$id_adh]);
-            }
+        $adh = $this->getStaffRecoveryMember($id_adh);
+        $from_admin = $adh !== null;
+        if ($from_admin) {
+            $redirect_url = $this->routeparser->urlFor('member', ['id' => (string)$id_adh]);
         }
 
         if (
@@ -504,15 +499,7 @@ class AuthController extends AbstractController
             //member, and to walk through logins to find out which ones exist
             $delay = $throttle->getRecoveryDelay($login_adh);
             if ($delay > 0) {
-                $this->flash->addMessage(
-                    'error_detected',
-                    _T("Too many requests. Please try again later.")
-                );
-                $this->history->add(_T("Password recovery throttled"), $login_adh);
-                Analog::log(
-                    'Password recovery throttled for `' . $login_adh . '`, ' . $delay . ' seconds left.',
-                    Analog::INFO
-                );
+                $this->refuseThrottledRecovery($login_adh, $delay);
                 return $response
                     ->withStatus(301)
                     ->withHeader('Location', $redirect_url);
@@ -524,106 +511,10 @@ class AuthController extends AbstractController
 
         if ($adh->id != '') {
             //account has been found, proceed
-            if (GaletteMail::isValidEmail($adh->email ?? '')) {
-                $texts = $this->factory->make(Texts::class, ['preferences' => $this->preferences]);
-                $texts
-                    ->setMember($adh)
-                    ->setNoContribution();
-
-                //check if account is active
-                if (!$adh->isActive()) { //https://bugs.galette.eu/issues/1529
-                    $res = true;
-                    $text_id = 'pwddisabled';
-                } else {
-                    $password = new Password($this->zdb);
-                    $res = $password->generateNewPassword($adh->id);
-                    $text_id = 'pwd';
-                    $texts
-                        ->setLinkValidity()
-                        ->setChangePasswordURI($password);
-                }
-
-                if ($res === true) {
-                    $texts->getTexts($text_id, $adh->language);
-
-                    $mail = $this->factory->make(GaletteMail::class);
-                    $mail->setSubject($texts->getSubject());
-                    $mail->setRecipients(
-                        [
-                            $adh->email => $adh->sname
-                        ]
-                    );
-
-                    $mail->setMessage($texts->getBody());
-                    $sent = $mail->send();
-
-                    if ($sent == GaletteMail::MAIL_SENT) {
-                        $this->history->add(
-                            str_replace(
-                                '%s',
-                                $login_adh,
-                                _T("Email sent to '%s' for password recovery.")
-                            )
-                        );
-                        if ($from_admin === true) {
-                            $this->flash->addMessage(
-                                'success_detected',
-                                _T("An email has been sent to the member.")
-                            );
-                        }
-                    } else {
-                        $str = str_replace(
-                            '%s',
-                            $login_adh,
-                            _T("A problem happened while sending password for account '%s'")
-                        );
-                        $this->history->add($str);
-                        if ($from_admin === true) {
-                            $this->flash->addMessage('error_detected', $str);
-                        }
-                    }
-                } else {
-                    $str = str_replace(
-                        '%s',
-                        $login_adh,
-                        _T("An error occurred storing temporary password for %s. Please inform an admin.")
-                    );
-                    $this->history->add($str);
-                    if ($from_admin === true) {
-                        $this->flash->addMessage('error_detected', $str);
-                    }
-                }
-            } else {
-                $str = str_replace(
-                    '%s',
-                    $login_adh,
-                    _T("Your account (%s) do not contain any valid email address")
-                );
-                $this->history->add($str);
-                if ($from_admin === true) {
-                    $this->flash->addMessage('error_detected', $str);
-                }
-            }
+            $this->sendRecoveryMail($adh, $login_adh, $from_admin);
         } else {
             //account has not been found
-            if (GaletteMail::isValidEmail($login_adh)) {
-                $str = str_replace(
-                    '%s',
-                    $login_adh,
-                    _T("Mails address %s does not exist")
-                );
-            } else {
-                $str = str_replace(
-                    '%s',
-                    $login_adh,
-                    _T("Login %s does not exist")
-                );
-            }
-
-            $this->history->add($str);
-            if ($from_admin === true) {
-                $this->flash->addMessage('error_detected', $str);
-            }
+            $this->recordUnknownRecovery($login_adh, $from_admin);
         }
 
         if ($from_admin === false) {
@@ -641,6 +532,173 @@ class AuthController extends AbstractController
         return $response
             ->withStatus(301)
             ->withHeader('Location', $redirect_url);
+    }
+
+    /**
+     * Get the member staff asks a new password link for
+     *
+     * @param ?int $id_adh Member id, if any
+     *
+     * @return ?Adherent Member, when staff can manage its credentials
+     */
+    private function getStaffRecoveryMember(?int $id_adh): ?Adherent
+    {
+        if ($id_adh === null) {
+            return null;
+        }
+        $adh = $this->factory->make(Adherent::class, ['args' => $id_adh]);
+        //permission may be granted on some groups only: check it on the member
+        if ($adh->id !== null && $this->accessControl->can('member:credentials', $adh)) {
+            return $adh;
+        }
+        return null;
+    }
+
+    /**
+     * Refuse a throttled password recovery
+     *
+     * @param string $login_adh Requested login
+     * @param int    $delay     Seconds left
+     */
+    private function refuseThrottledRecovery(string $login_adh, int $delay): void
+    {
+        $this->flash->addMessage(
+            'error_detected',
+            _T("Too many requests. Please try again later.")
+        );
+        $this->history->add(_T("Password recovery throttled"), $login_adh);
+        Analog::log(
+            'Password recovery throttled for `' . $login_adh . '`, ' . $delay . ' seconds left.',
+            Analog::INFO
+        );
+    }
+
+    /**
+     * Send password recovery mail to a found member
+     *
+     * @param Adherent $adh        Member
+     * @param string   $login_adh  Requested login
+     * @param bool     $from_admin Whether staff asked
+     */
+    private function sendRecoveryMail(Adherent $adh, string $login_adh, bool $from_admin): void
+    {
+        if (!GaletteMail::isValidEmail($adh->email ?? '')) {
+            $this->recoveryFailed(
+                str_replace(
+                    '%s',
+                    $login_adh,
+                    _T("Your account (%s) do not contain any valid email address")
+                ),
+                $from_admin
+            );
+            return;
+        }
+
+        $texts = $this->factory->make(Texts::class, ['preferences' => $this->preferences]);
+        $texts
+            ->setMember($adh)
+            ->setNoContribution();
+
+        //check if account is active
+        if (!$adh->isActive()) { //https://bugs.galette.eu/issues/1529
+            $res = true;
+            $text_id = 'pwddisabled';
+        } else {
+            $password = new Password($this->zdb);
+            $res = $password->generateNewPassword((int)$adh->id);
+            $text_id = 'pwd';
+            $texts
+                ->setLinkValidity()
+                ->setChangePasswordURI($password);
+        }
+
+        if ($res !== true) {
+            $this->recoveryFailed(
+                str_replace(
+                    '%s',
+                    $login_adh,
+                    _T("An error occurred storing temporary password for %s. Please inform an admin.")
+                ),
+                $from_admin
+            );
+            return;
+        }
+
+        $texts->getTexts($text_id, $adh->language);
+
+        $mail = $this->factory->make(GaletteMail::class);
+        $mail->setSubject($texts->getSubject());
+        $mail->setRecipients(
+            [
+                $adh->email => $adh->sname
+            ]
+        );
+
+        $mail->setMessage($texts->getBody());
+        $sent = $mail->send();
+
+        if ($sent == GaletteMail::MAIL_SENT) {
+            $this->history->add(
+                str_replace(
+                    '%s',
+                    $login_adh,
+                    _T("Email sent to '%s' for password recovery.")
+                )
+            );
+            if ($from_admin === true) {
+                $this->flash->addMessage(
+                    'success_detected',
+                    _T("An email has been sent to the member.")
+                );
+            }
+        } else {
+            $this->recoveryFailed(
+                str_replace(
+                    '%s',
+                    $login_adh,
+                    _T("A problem happened while sending password for account '%s'")
+                ),
+                $from_admin
+            );
+        }
+    }
+
+    /**
+     * Record a password recovery for an account that has not been found
+     *
+     * @param string $login_adh  Requested login
+     * @param bool   $from_admin Whether staff asked
+     */
+    private function recordUnknownRecovery(string $login_adh, bool $from_admin): void
+    {
+        if (GaletteMail::isValidEmail($login_adh)) {
+            $str = str_replace(
+                '%s',
+                $login_adh,
+                _T("Mails address %s does not exist")
+            );
+        } else {
+            $str = str_replace(
+                '%s',
+                $login_adh,
+                _T("Login %s does not exist")
+            );
+        }
+        $this->recoveryFailed($str, $from_admin);
+    }
+
+    /**
+     * Record a password recovery failure; staff is told
+     *
+     * @param string $str        Failure message
+     * @param bool   $from_admin Whether staff asked
+     */
+    private function recoveryFailed(string $str, bool $from_admin): void
+    {
+        $this->history->add($str);
+        if ($from_admin === true) {
+            $this->flash->addMessage('error_detected', $str);
+        }
     }
 
     /**
