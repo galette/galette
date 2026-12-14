@@ -276,194 +276,30 @@ class PdfMembersCards extends Pdf
             $this->ban_max_he = 12;
 
             // Get data
-            $email = '';
-            switch ($this->preferences->pref_card_address) {
-                case 0:
-                    $email .= $member->email;
-                    break;
-                case 5:
-                    $email .= $member->zipcode . ' - ' . $member->town;
-                    break;
-                case 6:
-                    $email .= $member->nickname;
-                    break;
-                case 7:
-                    $email .= $member->job;
-                    break;
-                case 8:
-                    $email .= $member->number;
-                    break;
-            }
+            $email = $this->getCardAddress($member);
 
             // Select strip color
-            $fcol = '#000000';
-            if ($status_list[$member->status]['extra'] <= Members::NON_STAFF_MEMBERS) {
-                $fcol = $this->bcol;
-            } elseif (
-                $member->status == 5 /*Benefactor member*/
-                || $member->status === 6 /*Founder member*/
-            ) {
-                $fcol = $this->hcol;
-            } elseif ($member->isActive()) {
-                $fcol = $this->scol;
-            }
+            $fcol = $this->getStripColor($member, $status_list);
 
             $nom_adh_ext = '';
             if ($this->preferences->pref_bool_display_title) {
                 $nom_adh_ext .= $member->stitle . ' ';
             }
             $nom_adh_ext .= $member->sname;
-            $photo = $member->getPicture();
-            $photofile = $photo->getPath();
 
-
-            // Photo 100x130 (Add a mask to crop 1/1.3)
-            $this->hphoto = round($this->he * 0.75);
-            $this->wphoto = $this->hphoto / 1.30;
-            if ($this->wphoto > $this->wi / 3) {
-                $this->wphoto = $this->wi / 3;
-                $this->hphoto = $this->wphoto * 1.3;
-            }
-            $this->rect(
-                x: $x0 + 1,
-                y: $y0 + 1,
-                w: $this->wphoto,
-                h: $this->hphoto,
-                fill: '#ffffff',
-                line: ''
-            );
-            $this->image(
-                file: $photofile,
-                x: $x0 + 1,
-                y: $y0 + 1,
-                w: $this->wphoto,
-                h: $this->hphoto
-            );
-
-            // Logo
-            $this->image(file: $this->logofile, x: $xl - 1, y: $y0 + 1, w: round($this->wlogo));
+            $this->drawPhotoAndLogo(member: $member, x0: $x0, y0: $y0, xl: $xl);
 
             // Define max space for text
             $this->max_text_size_top = $this->max_text_size_full - intval($this->wlogo + $this->wphoto);
             $this->max_text_size_center = $this->max_text_size_full - intval($this->wphoto);
 
-            // Color=#8C8C8C: Shadow of the year
-            $this->setTextColor('#8c8c8c');
+            $this->drawYear(member: $member, x0: $x0, y0: $y0, fcol: $fcol);
 
-            //Write shadow of the year, center of the card
-            $an_cot = $this->an_cot;
-            if ($an_cot === 'DEADLINE') {
-                //get current member deadline
-                $an_cot = $member->due_date ?? '';
-            }
-            $this->fixSize(
-                text: $an_cot,
-                maxsize: intval(round($this->max_text_size_top * 0.80, PHP_ROUND_HALF_DOWN)),
-                fontsize: 14,
-                fontstyle: 'B'
-            );
-            $xan_cot = $x0 + $this->wphoto + $this->max_text_size_top / 2 - $this->stringWidth($an_cot) / 2;
-            $this->setXY($xan_cot, $y0 + 1);
-            $this->writeBold($an_cot, ln: false);
+            $this->drawMemberNumber($member, $x0, $y0);
 
-            // Colored Text (Big label, id, year)
-            $this->setTextColor($fcol);
+            $this->drawAbbrev($x0, $y0);
 
-            //Write the year, center of the card
-            $xan_cot -= 0.1;
-            $this->setXY($xan_cot, $y0 + 1 - 0.1);
-            $this->writeBold($an_cot, ln: false);
-
-            //Write member number, center of available space
-            $this->ratio = $this->wlogo / $this->hlogo;
-
-            $member_id = (!empty($member->number)) ? $member->number : $member->id;
-            $this->adh_nbr = _T("Member") . ' n° : ' . $member_id;
-            if ($this->hlogo + 1 > 7) {
-                $this->fixSize(
-                    text: $this->adh_nbr,
-                    maxsize: intval(round($this->max_text_size_top * 0.9, PHP_ROUND_HALF_DOWN)),
-                    fontsize: 8,
-                    fontstyle: 'B'
-                );
-                $xid = $x0 + $this->wi / 2 - $this->stringWidth($this->adh_nbr) / 2
-                    + $this->wphoto / 2 - $this->wlogo / 2;
-            } else {
-                $this->fixSize(
-                    text: $this->adh_nbr,
-                    maxsize: intval(round($this->max_text_size_center * 0.9, PHP_ROUND_HALF_DOWN)),
-                    fontsize: 10,
-                    fontstyle: 'B'
-                );
-                $xid = $x0 + $this->wi / 2 - $this->stringWidth($this->adh_nbr) / 2 + $this->wphoto / 2;
-            }
-            $this->setXY($xid, $y0 + 8);
-            $this->writeBold($this->adh_nbr, ln: false);
-
-            // Abbrev: Adapt font size to text length
-            if (13 < $this->hlogo + 1) {
-                $this->fixSize(
-                    text: $this->abrev,
-                    maxsize: intval(round($this->max_text_size_top * 0.9, PHP_ROUND_HALF_DOWN)),
-                    fontsize: 12,
-                    fontstyle: 'B'
-                );
-                $xid = $x0 + $this->wi / 2 - $this->stringWidth($this->abrev) / 2
-                    + $this->wphoto / 2 - $this->wlogo / 2;
-            } else {
-                $this->fixSize(
-                    text: $this->abrev,
-                    maxsize: intval(round($this->max_text_size_center * 0.9, PHP_ROUND_HALF_DOWN)),
-                    fontsize: 12,
-                    fontstyle: 'B'
-                );
-                $xid = $x0 + $this->wi / 2 - $this->stringWidth($this->abrev) / 2 + $this->wphoto / 2;
-            }
-            $this->setXY($xid, $y0 + 13);
-            $this->writeBold($this->abrev, ln: true);
-
-            // Name: Adapt font size to text length on one line, if font is to small on two lines
-            $this->setTextColor('#000000');
-            $this->fixSize(
-                text: $nom_adh_ext,
-                maxsize: intval(round($this->max_text_size_center * 0.9, PHP_ROUND_HALF_DOWN)),
-                fontsize: 8,
-                fontstyle: 'B'
-            );
-            if ($this->hlogo + 2 >= + 20) {
-                $this->setXY($x0 + $this->wphoto + 2, $y0 + $this->hlogo + 2);
-            } else {
-                $this->setXY($x0 + $this->wphoto + 2, $y0 + 20);
-            }
-            if ($this->getFontSize() <= 7) {
-                $nom_adh_ext = '';
-                if ($this->preferences->pref_bool_display_title) {
-                    $nom_adh_ext .= $member->stitle . ' ';
-                }
-                $nom_adh_ext .= mb_strtoupper($member->name);
-                $this->fixSize(
-                    text: $nom_adh_ext,
-                    maxsize: intval(round($this->max_text_size_center * 0.9, PHP_ROUND_HALF_DOWN)),
-                    fontsize: 7,
-                    fontstyle: 'B'
-                );
-                $this->writeBold($nom_adh_ext, ln: true);
-                $this->setXY($x0 + $this->wphoto + 2);
-
-                //a stored member has a surname, empty when none has been set
-                $this->fixSize(
-                    text: $member->surname ?? '',
-                    maxsize: intval(round($this->max_text_size_center * 0.9, PHP_ROUND_HALF_DOWN)),
-                    fontsize: 7,
-                    fontstyle: 'B'
-                );
-                $this->writeBold($member->surname ?? '', ln: true);
-                if ($this->he < 44) {
-                    $this->ban_max_he = 10;
-                }
-            } else {
-                $this->writeBold($nom_adh_ext, ln: true);
-            }
+            $this->drawName(member: $member, nom_adh_ext: $nom_adh_ext, x0: $x0, y0: $y0);
 
             // Email (adapt too)
             $this->fixSize(
@@ -476,48 +312,298 @@ class PdfMembersCards extends Pdf
             $this->writeBold($email, ln: true);
             $this->email_y = $this->getY();
 
-            // Lower colored strip with long text
-            if ($this->wi < 73) {
-                $this->max_text_size_full = (int)round($this->max_text_size_full * 0.95, PHP_ROUND_HALF_DOWN);
-            }
-            $this->fixSize(
-                text: $this->preferences->pref_card_strip,
-                maxsize: $this->max_text_size_full,
-                fontsize: 12,
-                fontstyle: 'B'
-            );
-
-            $this->setTextColor($this->tcol);
-            //Set strip 20% height
-            $this->cell_he = round($this->he * 0.20);
-            if ($this->cell_he >= $this->ban_max_he) {
-                $this->cell_he = $this->ban_max_he;
-            }
-            //Verify if strip is not over the last writen line
-            if ($y0 + $this->he - $this->cell_he - 2.5 <= $this->email_y) {
-                $this->cell_he = $y0 + $this->he - $this->email_y - 3;
-            }
-            //In case of a small strip adapt font size
-            if ($this->cell_he < $this->toUnit($this->getFontSize())) {
-                $this->setFontSize(round($this->cell_he * 2.83, 0, PHP_ROUND_HALF_DOWN));
-            }
-
-            $this->text(
-                text: $this->preferences->pref_card_strip,
-                w: $this->wi,
-                h: $this->cell_he,
-                align: 'C',
-                ln: false,
-                valign: 'C',
-                fill: $fcol,
-                x: $x0,
-                y: $y0 + $this->he - $this->cell_he
-            );
+            $this->drawStrip($fcol, $x0, $y0);
 
             // Draw a gray frame around the card
             $this->rect(x: $x0, y: $y0, w: $this->wi, h: $this->he);
             $nb_card++;
         }
+    }
+
+    /**
+     * Get line printed below member name
+     *
+     * @param Adherent $member Member
+     */
+    private function getCardAddress(Adherent $member): string
+    {
+        return match ($this->preferences->pref_card_address) {
+            0 => (string)$member->email,
+            5 => $member->zipcode . ' - ' . $member->town,
+            6 => (string)$member->nickname,
+            7 => (string)$member->job,
+            8 => (string)$member->number,
+            default => '',
+        };
+    }
+
+    /**
+     * Get strip color, from member status
+     *
+     * @param Adherent                         $member      Member
+     * @param array<int, array<string, mixed>> $status_list Status list
+     */
+    private function getStripColor(Adherent $member, array $status_list): string
+    {
+        $fcol = '#000000';
+        if ($status_list[$member->status]['extra'] <= Members::NON_STAFF_MEMBERS) {
+            $fcol = $this->bcol;
+        } elseif (
+            $member->status == 5 /*Benefactor member*/
+            || $member->status === 6 /*Founder member*/
+        ) {
+            $fcol = $this->hcol;
+        } elseif ($member->isActive()) {
+            $fcol = $this->scol;
+        }
+        return $fcol;
+    }
+
+    /**
+     * Draw member photo and logo
+     *
+     * @param Adherent $member Member
+     * @param float    $x0     Card horizontal origin
+     * @param float    $y0     Card vertical origin
+     * @param float    $xl     Logo horizontal position
+     */
+    private function drawPhotoAndLogo(Adherent $member, float $x0, float $y0, float $xl): void
+    {
+        $photo = $member->getPicture();
+        $photofile = $photo->getPath();
+
+        // Photo 100x130 (Add a mask to crop 1/1.3)
+        $this->hphoto = round($this->he * 0.75);
+        $this->wphoto = $this->hphoto / 1.30;
+        if ($this->wphoto > $this->wi / 3) {
+            $this->wphoto = $this->wi / 3;
+            $this->hphoto = $this->wphoto * 1.3;
+        }
+        $this->rect(
+            x: $x0 + 1,
+            y: $y0 + 1,
+            w: $this->wphoto,
+            h: $this->hphoto,
+            fill: '#ffffff',
+            line: ''
+        );
+        $this->image(
+            file: $photofile,
+            x: $x0 + 1,
+            y: $y0 + 1,
+            w: $this->wphoto,
+            h: $this->hphoto
+        );
+
+        // Logo
+        $this->image(file: $this->logofile, x: $xl - 1, y: $y0 + 1, w: round($this->wlogo));
+    }
+
+    /**
+     * Draw year, with its shadow
+     *
+     * @param Adherent $member Member
+     * @param float    $x0     Card horizontal origin
+     * @param float    $y0     Card vertical origin
+     * @param string   $fcol   Strip color
+     */
+    private function drawYear(Adherent $member, float $x0, float $y0, string $fcol): void
+    {
+        // Color=#8C8C8C: Shadow of the year
+        $this->setTextColor('#8c8c8c');
+
+        //Write shadow of the year, center of the card
+        $an_cot = $this->an_cot;
+        if ($an_cot === 'DEADLINE') {
+            //get current member deadline
+            $an_cot = $member->due_date ?? '';
+        }
+        $this->fixSize(
+            text: $an_cot,
+            maxsize: intval(round($this->max_text_size_top * 0.80, PHP_ROUND_HALF_DOWN)),
+            fontsize: 14,
+            fontstyle: 'B'
+        );
+        $xan_cot = $x0 + $this->wphoto + $this->max_text_size_top / 2 - $this->stringWidth($an_cot) / 2;
+        $this->setXY($xan_cot, $y0 + 1);
+        $this->writeBold($an_cot, ln: false);
+
+        // Colored Text (Big label, id, year)
+        $this->setTextColor($fcol);
+
+        //Write the year, center of the card
+        $xan_cot -= 0.1;
+        $this->setXY($xan_cot, $y0 + 1 - 0.1);
+        $this->writeBold($an_cot, ln: false);
+    }
+
+    /**
+     * Draw member number
+     *
+     * @param Adherent $member Member
+     * @param float    $x0     Card horizontal origin
+     * @param float    $y0     Card vertical origin
+     */
+    private function drawMemberNumber(Adherent $member, float $x0, float $y0): void
+    {
+        //Write member number, center of available space
+        $this->ratio = $this->wlogo / $this->hlogo;
+
+        $member_id = (!empty($member->number)) ? $member->number : $member->id;
+        $this->adh_nbr = _T("Member") . ' n° : ' . $member_id;
+        if ($this->hlogo + 1 > 7) {
+            $this->fixSize(
+                text: $this->adh_nbr,
+                maxsize: intval(round($this->max_text_size_top * 0.9, PHP_ROUND_HALF_DOWN)),
+                fontsize: 8,
+                fontstyle: 'B'
+            );
+            $xid = $x0 + $this->wi / 2 - $this->stringWidth($this->adh_nbr) / 2
+                + $this->wphoto / 2 - $this->wlogo / 2;
+        } else {
+            $this->fixSize(
+                text: $this->adh_nbr,
+                maxsize: intval(round($this->max_text_size_center * 0.9, PHP_ROUND_HALF_DOWN)),
+                fontsize: 10,
+                fontstyle: 'B'
+            );
+            $xid = $x0 + $this->wi / 2 - $this->stringWidth($this->adh_nbr) / 2 + $this->wphoto / 2;
+        }
+        $this->setXY($xid, $y0 + 8);
+        $this->writeBold($this->adh_nbr, ln: false);
+    }
+
+    /**
+     * Draw abbreviation
+     *
+     * @param float $x0 Card horizontal origin
+     * @param float $y0 Card vertical origin
+     */
+    private function drawAbbrev(float $x0, float $y0): void
+    {
+        // Abbrev: Adapt font size to text length
+        if (13 < $this->hlogo + 1) {
+            $this->fixSize(
+                text: $this->abrev,
+                maxsize: intval(round($this->max_text_size_top * 0.9, PHP_ROUND_HALF_DOWN)),
+                fontsize: 12,
+                fontstyle: 'B'
+            );
+            $xid = $x0 + $this->wi / 2 - $this->stringWidth($this->abrev) / 2
+                + $this->wphoto / 2 - $this->wlogo / 2;
+        } else {
+            $this->fixSize(
+                text: $this->abrev,
+                maxsize: intval(round($this->max_text_size_center * 0.9, PHP_ROUND_HALF_DOWN)),
+                fontsize: 12,
+                fontstyle: 'B'
+            );
+            $xid = $x0 + $this->wi / 2 - $this->stringWidth($this->abrev) / 2 + $this->wphoto / 2;
+        }
+        $this->setXY($xid, $y0 + 13);
+        $this->writeBold($this->abrev, ln: true);
+    }
+
+    /**
+     * Draw member name, on two lines if it does not fit
+     *
+     * @param Adherent $member      Member
+     * @param string   $nom_adh_ext Member name, with title
+     * @param float    $x0          Card horizontal origin
+     * @param float    $y0          Card vertical origin
+     */
+    private function drawName(Adherent $member, string $nom_adh_ext, float $x0, float $y0): void
+    {
+        // Name: Adapt font size to text length on one line, if font is to small on two lines
+        $this->setTextColor('#000000');
+        $this->fixSize(
+            text: $nom_adh_ext,
+            maxsize: intval(round($this->max_text_size_center * 0.9, PHP_ROUND_HALF_DOWN)),
+            fontsize: 8,
+            fontstyle: 'B'
+        );
+        if ($this->hlogo + 2 >= + 20) {
+            $this->setXY($x0 + $this->wphoto + 2, $y0 + $this->hlogo + 2);
+        } else {
+            $this->setXY($x0 + $this->wphoto + 2, $y0 + 20);
+        }
+        if ($this->getFontSize() <= 7) {
+            $nom_adh_ext = '';
+            if ($this->preferences->pref_bool_display_title) {
+                $nom_adh_ext .= $member->stitle . ' ';
+            }
+            $nom_adh_ext .= mb_strtoupper($member->name);
+            $this->fixSize(
+                text: $nom_adh_ext,
+                maxsize: intval(round($this->max_text_size_center * 0.9, PHP_ROUND_HALF_DOWN)),
+                fontsize: 7,
+                fontstyle: 'B'
+            );
+            $this->writeBold($nom_adh_ext, ln: true);
+            $this->setXY($x0 + $this->wphoto + 2);
+
+            //a stored member has a surname, empty when none has been set
+            $this->fixSize(
+                text: $member->surname ?? '',
+                maxsize: intval(round($this->max_text_size_center * 0.9, PHP_ROUND_HALF_DOWN)),
+                fontsize: 7,
+                fontstyle: 'B'
+            );
+            $this->writeBold($member->surname ?? '', ln: true);
+            if ($this->he < 44) {
+                $this->ban_max_he = 10;
+            }
+        } else {
+            $this->writeBold($nom_adh_ext, ln: true);
+        }
+    }
+
+    /**
+     * Draw lower colored strip
+     *
+     * @param string $fcol Strip color
+     * @param float  $x0   Card horizontal origin
+     * @param float  $y0   Card vertical origin
+     */
+    private function drawStrip(string $fcol, float $x0, float $y0): void
+    {
+        // Lower colored strip with long text
+        if ($this->wi < 73) {
+            $this->max_text_size_full = (int)round($this->max_text_size_full * 0.95, PHP_ROUND_HALF_DOWN);
+        }
+        $this->fixSize(
+            text: $this->preferences->pref_card_strip,
+            maxsize: $this->max_text_size_full,
+            fontsize: 12,
+            fontstyle: 'B'
+        );
+
+        $this->setTextColor($this->tcol);
+        //Set strip 20% height
+        $this->cell_he = round($this->he * 0.20);
+        if ($this->cell_he >= $this->ban_max_he) {
+            $this->cell_he = $this->ban_max_he;
+        }
+        //Verify if strip is not over the last writen line
+        if ($y0 + $this->he - $this->cell_he - 2.5 <= $this->email_y) {
+            $this->cell_he = $y0 + $this->he - $this->email_y - 3;
+        }
+        //In case of a small strip adapt font size
+        if ($this->cell_he < $this->toUnit($this->getFontSize())) {
+            $this->setFontSize(round($this->cell_he * 2.83, 0, PHP_ROUND_HALF_DOWN));
+        }
+
+        $this->text(
+            text: $this->preferences->pref_card_strip,
+            w: $this->wi,
+            h: $this->cell_he,
+            align: 'C',
+            ln: false,
+            valign: 'C',
+            fill: $fcol,
+            x: $x0,
+            y: $y0 + $this->he - $this->cell_he
+        );
     }
 
     /**
