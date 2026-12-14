@@ -85,6 +85,8 @@ class CheckModules extends BaseGaletteTestCase
 
         $declared = [];
         foreach (array_keys($composer['require']) as $package) {
+            //array keys: PHP would turn a numeric package name into an integer
+            $package = (string)$package;
             if (str_starts_with($package, 'ext-')) {
                 $declared[] = substr($package, 4);
             }

@@ -624,10 +624,10 @@ class Contribution extends GaletteTestCase
             \Analog\Analog::ERROR,
             'Unknown ID 156'
         );
-        $this->assertInstanceOf(\Galette\Entity\ContributionsTypes::class, $contrib->type);
+        $this->assertInstanceOf(\Galette\Entity\ContributionsTypes::class, $contrib->type); // @phpstan-ignore method.impossibleType (setter turns the id into an object)
         $this->assertFalse($contrib->type->id);
         $contrib->type = 1; //@phpstan-ignore assign.propertyType (class handle that)
-        $this->assertInstanceOf(\Galette\Entity\ContributionsTypes::class, $contrib->type);
+        $this->assertInstanceOf(\Galette\Entity\ContributionsTypes::class, $contrib->type); // @phpstan-ignore method.impossibleType (setter turns the id into an object)
         $this->assertEquals(1, $contrib->type->id);
 
         $contrib->transaction = 'not a transaction id'; //@phpstan-ignore assign.propertyType (class handle that)

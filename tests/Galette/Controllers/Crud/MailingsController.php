@@ -425,8 +425,8 @@ class MailingsController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($request);
         $this->expectOK($test_response);
         $this->assertStringContainsString('No member selected (yet).', (string)$test_response->getBody());
-        $this->assertCount(0, $this->getKeptMailing()->recipients);
-        $this->assertCount(0, $this->getKeptMailing()->unreachables);
+        $this->assertCount(0, self::notNull($this->getKeptMailing())->recipients);
+        $this->assertCount(0, self::notNull($this->getKeptMailing())->unreachables);
 
         unset($this->session->mailing_draft);
         $this->preferences->pref_mail_method = $mail_method;
@@ -458,7 +458,7 @@ class MailingsController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($request);
         $this->assertSame(200, $test_response->getStatusCode());
         $this->expectLogEntry(\Analog\Analog::WARNING, 'requested 1 member(s), only 0 are accessible or exist.');
-        $this->assertCount(0, $this->getKeptMailing()->recipients);
+        $this->assertCount(0, self::notNull($this->getKeptMailing())->recipients);
 
         $this->assertTrue($group->setMembers([$member_two]));
         $request = $this->createRequest('mailingRecipientRow', [], 'POST')
@@ -504,7 +504,7 @@ class MailingsController extends GaletteRoutingTestCase
             $this->routeparser->urlFor('mailing'),
             ['error_detected' => ['Please type an object for the message.', 'Please enter a message.']]
         );
-        $this->assertSame(Mailing::STEP_START, $this->getKeptMailing()->current_step);
+        $this->assertSame(Mailing::STEP_START, self::notNull($this->getKeptMailing())->current_step);
 
         $this->expectRedirect(
             $this->app->handle($this->mailingRequest('mailing_go')),
@@ -523,7 +523,7 @@ class MailingsController extends GaletteRoutingTestCase
             $this->app->handle($this->mailingRequest('mailing_reset')),
             $this->routeparser->urlFor('mailing')
         );
-        $this->assertSame(Mailing::STEP_START, $this->getKeptMailing()->current_step);
+        $this->assertSame(Mailing::STEP_START, self::notNull($this->getKeptMailing())->current_step);
 
         $this->expectRedirect(
             $this->app->handle($this->mailingRequest('mailing_save')),
@@ -614,8 +614,8 @@ class MailingsController extends GaletteRoutingTestCase
         $this->expectLogEntry(\Analog\Analog::ERROR, '[Mailings] Message was not sent.');
 
         //what has been composed is kept, nothing is stored
-        $this->assertSame(Mailing::STEP_START, $this->getKeptMailing()->current_step);
-        $this->assertSame('Test mailing subject', $this->getKeptMailing()->subject);
+        $this->assertSame(Mailing::STEP_START, self::notNull($this->getKeptMailing())->current_step);
+        $this->assertSame('Test mailing subject', self::notNull($this->getKeptMailing())->subject);
         $this->assertSame([], $this->getStoredMailings());
         $this->assertCount(1, $this->getRecordedMails());
     }

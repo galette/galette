@@ -132,7 +132,7 @@ class MapsPositionsTakeOver extends GaletteTestCase
     public function testTakeOverPluginPositions(): void
     {
         $member = $this->getMemberOne();
-        $this->createPluginTable([$member->id => ['48.856614', '2.352222'], 999999 => ['45.764043', '4.835659']]);
+        $this->createPluginTable([self::notNull($member->id) => ['48.856614', '2.352222'], 999999 => ['45.764043', '4.835659']]);
 
         $updater = $this->runUpgrade();
 
@@ -158,7 +158,7 @@ class MapsPositionsTakeOver extends GaletteTestCase
     public function testRetryAfterInterruptedUpgrade(): void
     {
         $member = $this->getMemberOne();
-        $this->createPluginTable([$member->id => ['48.856614', '2.352222']]);
+        $this->createPluginTable([self::notNull($member->id) => ['48.856614', '2.352222']]);
         //what an upgrade stopped before removing the plugin table leaves
         (new Positions($this->zdb))->set(
             type: Coordinates::TYPE,
@@ -178,7 +178,7 @@ class MapsPositionsTakeOver extends GaletteTestCase
 
         $rows = $this->getPositions();
         $this->assertCount(2, $rows);
-        $this->assertSame(['48.856614', '2.352222'], array_values((new Positions($this->zdb))->get(Coordinates::TYPE, self::notNull($member->id))));
+        $this->assertSame(['48.856614', '2.352222'], array_values(self::notNull((new Positions($this->zdb))->get(Coordinates::TYPE, self::notNull($member->id)))));
         $this->assertNotNull((new Positions($this->zdb))->get('plugin_object', self::notNull($member->id)));
         $this->assertFalse($this->zdb->tableExists(self::PLUGIN_TABLE));
         $this->assertSame('1', $this->getEnabledPreference());
@@ -190,7 +190,7 @@ class MapsPositionsTakeOver extends GaletteTestCase
     public function testTakeOverBeforeRoles(): void
     {
         $member = $this->getMemberOne();
-        $this->createPluginTable([$member->id => ['48.856614', '2.352222']]);
+        $this->createPluginTable([self::notNull($member->id) => ['48.856614', '2.352222']]);
 
         $updater = new \Galette\Updates\UpgradeTo140();
         (new \ReflectionProperty($updater, 'zdb'))->setValue($updater, $this->zdb);

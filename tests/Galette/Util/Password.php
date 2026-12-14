@@ -151,7 +151,7 @@ class Password extends GaletteTestCase
         $this->assertFalse($password->isValid('starwars'));
         $this->assertSame(['Password is blacklisted!'], $password->getOtherErrors());
         $rules = $password->getRules('starwars');
-        $this->assertTrue($rules['length']['met']);
+        $this->assertTrue(self::notNull($rules['length'])['met']);
         $this->assertTrue($rules['strength'][0]['met']);
         $this->assertFalse($rules['strength'][1]['met']);
 

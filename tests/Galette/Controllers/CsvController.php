@@ -80,12 +80,12 @@ class CsvController extends GaletteRoutingTestCase
         //MySQL 8 warns about it when the tests transaction is rolled back
         $this->expected_mysql_warnings[] = new \ArrayObject([
             'Level' => 'Warning',
-            'Code'  => '1751',
+            'Code'  => 1751,
             'Message' => 'The creation of some temporary tables could not be rolled back.'
         ]);
         $this->expected_mysql_warnings[] = new \ArrayObject([
             'Level' => 'Warning',
-            'Code'  => '1752',
+            'Code'  => 1752,
             'Message' => 'Some temporary tables were dropped, but these operations could not be rolled back.'
         ]);
         try {
@@ -895,18 +895,20 @@ class CsvController extends GaletteRoutingTestCase
             ['field_perm' => \Galette\Entity\FieldsConfig::NOBODY]
         );
 
+        $member_one_id = self::notNull($member_one->id);
+        $member_two_id = self::notNull($member_two->id);
         $values = [
-            [$member_one->id, $phones, 1, '0102030405'],
-            [$member_one->id, $phones, 2, '0607080910'],
-            [$member_one->id, $size, 1, '1'],
-            [$member_one->id, $certificate, 1, '2026-03-01'],
-            [$member_one->id, $volunteer, 1, '1'],
-            [$member_one->id, $notes, 1, "First line\nSecond line"],
-            [$member_one->id, $id_card, 1, 'id.pdf'],
-            [$member_one->id, $internal, 1, 'secret'],
-            [$member_one->id, $nobody, 1, 'hidden'],
+            [$member_one_id, $phones, 1, '0102030405'],
+            [$member_one_id, $phones, 2, '0607080910'],
+            [$member_one_id, $size, 1, '1'],
+            [$member_one_id, $certificate, 1, '2026-03-01'],
+            [$member_one_id, $volunteer, 1, '1'],
+            [$member_one_id, $notes, 1, "First line\nSecond line"],
+            [$member_one_id, $id_card, 1, 'id.pdf'],
+            [$member_one_id, $internal, 1, 'secret'],
+            [$member_one_id, $nobody, 1, 'hidden'],
             //imported choices may be stored as text
-            [$member_two->id, $size, 1, 'XL'],
+            [$member_two_id, $size, 1, 'XL'],
         ];
         $this->storeDynamicValues($values);
 

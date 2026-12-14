@@ -45,8 +45,10 @@ class Webhooks extends GaletteTestCase
     public function testLists(): void
     {
         $repository = new \Galette\Repository\Webhooks($this->zdb);
-        $this->assertSame([], $repository->getList());
-        $this->assertSame([], $repository->getActive());
+        $list = $repository->getList();
+        $this->assertSame([], $list);
+        $active = $repository->getActive();
+        $this->assertSame([], $active);
 
         $members = $this->createWebhook('members', [WebhookEvent::MemberCreated, WebhookEvent::MemberDeleted]);
         $all = $this->createWebhook('all', WebhookEvent::subscribable());

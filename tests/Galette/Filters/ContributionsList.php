@@ -84,7 +84,7 @@ class ContributionsList extends GaletteTestCase
             '[Galette\Filters\ContributionsList|Pagination] ordered is deprecated, use setDirection() instead'
         );
         $this->assertSame(\Galette\Filters\ContributionsList::ORDERBY_AMOUNT, $filters->orderby);
-        $this->assertSame(\Galette\Enums\SQLOrder::DESC->value, $filters->ordered);
+        $this->assertSame(\Galette\Enums\SQLOrder::DESC->value, $filters->ordered); // @phpstan-ignore argument.unresolvableType (deprecated ordered reads back the direction value)
         $this->expectLogEntry(
             \Analog\Analog::WARNING,
             '[Galette\Filters\ContributionsList|Pagination] ordered is deprecated, use getDirection() instead'

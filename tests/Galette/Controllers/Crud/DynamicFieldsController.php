@@ -973,6 +973,6 @@ class DynamicFieldsController extends GaletteRoutingTestCase
                 $df->getErrors() + $df->getWarnings()
             )
         );
-        return $df->getId();
+        return self::notNull($df->getId());
     }
 }

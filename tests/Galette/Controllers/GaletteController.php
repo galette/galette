@@ -380,6 +380,8 @@ class GaletteController extends GaletteRoutingTestCase
             preg_match('/<select name="' . $name . '".*?<\/select>/s', $body, $matches),
             $name . ' is not rendered'
         );
+        $this->assertIsArray($matches);
+        $this->assertArrayHasKey(0, $matches);
         return $matches[0];
     }
 
@@ -1027,15 +1029,18 @@ class GaletteController extends GaletteRoutingTestCase
 
         //impendings
         $ireminders = $this->container->make(\Galette\Repository\Reminders::class, ['selected' => [\Galette\Entity\Reminder::IMPENDING]]);
-        $this->assertSame([], $ireminders->getList());
+        $due = $ireminders->getList();
+        $this->assertSame([], $due);
 
         //lates
         $lreminders = $this->container->make(\Galette\Repository\Reminders::class, ['selected' => [\Galette\Entity\Reminder::LATE]]);
-        $this->assertSame([], $lreminders->getList());
+        $due = $lreminders->getList();
+        $this->assertSame([], $due);
 
         //all
         $reminders = $this->container->make(\Galette\Repository\Reminders::class);
-        $this->assertSame([], $reminders->getList());
+        $due = $reminders->getList();
+        $this->assertSame([], $due);
 
         //create member
         $member_one = $this->getMemberOne();

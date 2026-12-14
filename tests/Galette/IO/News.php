@@ -139,6 +139,7 @@ class News extends BaseGaletteTestCase
                 filemtime($file)
             )
         );
+        $this->assertInstanceOf(\DateTime::class, $mdate);
 
         $expired = $mdate->sub(
             new \DateInterval('PT25H')

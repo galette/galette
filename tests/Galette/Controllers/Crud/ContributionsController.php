@@ -1838,12 +1838,12 @@ class ContributionsController extends GaletteRoutingTestCase
             $contrib = $this->container->make(\Galette\Entity\Contribution::class);
             $this->assertTrue($contrib->load($orig->id));
             $this->assertSame(\Galette\Entity\PaymentType::CASH, $contrib->payment_type);
-            $this->assertSame('2020-01-15', $contrib->raw_date->format('Y-m-d'));
+            $this->assertSame('2020-01-15', self::notNull($contrib->raw_date)->format('Y-m-d'));
             //not posted fields are left untouched
             $this->assertSame($orig->amount, $contrib->amount);
             $this->assertSame('FAKER' . $this->seed, $contrib->info);
-            $this->assertSame($orig->raw_begin_date->format('Y-m-d'), $contrib->raw_begin_date->format('Y-m-d'));
-            $this->assertSame($orig->raw_end_date->format('Y-m-d'), $contrib->raw_end_date->format('Y-m-d'));
+            $this->assertSame(self::notNull($orig->raw_begin_date)->format('Y-m-d'), self::notNull($contrib->raw_begin_date)->format('Y-m-d'));
+            $this->assertSame(self::notNull($orig->raw_end_date)->format('Y-m-d'), self::notNull($contrib->raw_end_date)->format('Y-m-d'));
         }
 
         //not posted boolean dynamic field is left untouched

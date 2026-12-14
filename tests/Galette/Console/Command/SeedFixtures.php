@@ -293,27 +293,30 @@ class SeedFixtures extends GaletteTestCase
         $this->assertGreaterThanOrEqual(50, count($list));
 
         //recipients have been decoded, and senders resolved from members table
+        /** @var \ArrayObject<string, mixed> $entry */
         foreach ($list as $entry) {
-            $this->assertIsArray($entry->mailing_recipients);
-            $this->assertNotEmpty($entry->mailing_recipients);
-            $this->assertNotNull($entry->mailing_sender_name);
-            $this->assertSame(0, $entry->attachments);
+            $this->assertIsArray($entry['mailing_recipients']);
+            $this->assertNotEmpty($entry['mailing_recipients']);
+            $this->assertNotNull($entry['mailing_sender_name']);
+            $this->assertSame(0, $entry['attachments']);
         }
 
         //not sent mailings only
         $mh->filters->sent_filter = MailingHistory::FILTER_NOT_SENT;
         $not_sent = $mh->getHistory();
         $this->assertGreaterThan(0, count($not_sent));
+        /** @var \ArrayObject<string, mixed> $entry */
         foreach ($not_sent as $entry) {
-            $this->assertEquals(0, $entry->mailing_sent);
+            $this->assertEquals(0, $entry['mailing_sent']);
         }
 
         //sent mailings only
         $mh->filters->sent_filter = MailingHistory::FILTER_SENT;
         $sent = $mh->getHistory();
         $this->assertGreaterThan(0, count($sent));
+        /** @var \ArrayObject<string, mixed> $entry */
         foreach ($sent as $entry) {
-            $this->assertEquals(1, $entry->mailing_sent);
+            $this->assertEquals(1, $entry['mailing_sent']);
         }
 
         $this->assertSame(count($list), count($sent) + count($not_sent));
@@ -330,6 +333,7 @@ class SeedFixtures extends GaletteTestCase
         $mh = new MailingHistory($this->zdb, $this->login, $this->preferences);
         $mh->filters->show = 0; //no pagination
         $mh->filters->subject_filter = 'assemblée générale';
+        /** @var list<\ArrayObject<string, mixed>> $list */
         $list = $mh->getHistory();
 
         $this->assertGreaterThan(0, count($list));
@@ -338,7 +342,7 @@ class SeedFixtures extends GaletteTestCase
         $this->assertTrue(
             MailingHistory::loadFrom(
                 zdb: $this->zdb,
-                id: (int)$list[0]->mailing_id,
+                id: (int)$list[0]['mailing_id'],
                 mailing: $mailing,
                 members: $this->container->make(\Galette\Repository\Members::class),
                 new: false

@@ -38,7 +38,10 @@ class GroupsController extends GaletteRoutingTestCase
         $emitter->subscribeOnceTo(
             'group.before_remove',
             function (\Galette\Events\GaletteEvent $event): void {
-                $event->getObject()->preventRemoval('Group is used by 2 events, it cannot be deleted.');
+                $object = $event->getObject();
+                if ($object instanceof \Galette\Entity\Group) {
+                    $object->preventRemoval('Group is used by 2 events, it cannot be deleted.');
+                }
             }
         );
 

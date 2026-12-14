@@ -33,8 +33,8 @@ use function Safe\unlink;
  */
 class NominatimTowns extends GaletteTestCase
 {
-    /** @var array<int, array<string, mixed>> */
-    private array $requests = [];
+    /** @var \ArrayObject<int, array<mixed>> */
+    private \ArrayObject $requests;
 
     /**
      * Get a search instance answering given responses
@@ -44,9 +44,12 @@ class NominatimTowns extends GaletteTestCase
      */
     private function getSearch(array $responses, string $cache_dir = ''): \Galette\Maps\NominatimTowns
     {
-        $this->requests = [];
+        /** @var \ArrayObject<int, array<mixed>> $history */
+        $history = new \ArrayObject();
+        $this->requests = $history;
         $stack = HandlerStack::create(new MockHandler($responses));
-        $stack->push(Middleware::history($this->requests));
+        //the same object, passed by reference: the property keeps its type
+        $stack->push(Middleware::history($history));
         return new \Galette\Maps\NominatimTowns(
             $this->preferences,
             new Client(['handler' => $stack]),
@@ -83,7 +86,7 @@ class NominatimTowns extends GaletteTestCase
 
         $this->assertCount(1, $this->requests);
         /** @var Request $request */
-        $request = $this->requests[0]['request'];
+        $request = self::notNull($this->requests[0])['request'];
         $this->assertSame('https', $request->getUri()->getScheme());
         $this->assertSame('nominatim.openstreetmap.org', $request->getUri()->getHost());
         parse_str($request->getUri()->getQuery(), $query);

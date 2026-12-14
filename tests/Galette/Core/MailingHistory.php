@@ -68,13 +68,14 @@ class MailingHistory extends GaletteTestCase
         $list = $mh->getHistory();
         $this->assertCount(1, $list);
 
+        /** @var \ArrayObject<string, mixed> $entry */
         $entry = $list[0];
-        $this->assertSame('Test mailing', $entry->mailing_subject);
-        $this->assertCount(2, $entry->mailing_recipients);
-        $this->assertEquals(0, $entry->mailing_sent);
-        $this->assertSame(0, $entry->attachments);
+        $this->assertSame('Test mailing', $entry['mailing_subject']);
+        $this->assertCount(2, $entry['mailing_recipients']);
+        $this->assertEquals(0, $entry['mailing_sent']);
+        $this->assertSame(0, $entry['attachments']);
 
-        $first_not_sent_id = (int)$entry->mailing_id;
+        $first_not_sent_id = (int)$entry['mailing_id'];
 
         $mailing = $this->container->make(\Galette\Core\Mailing::class, ['members' => $members]);
         $mh = new \Galette\Core\MailingHistory(
@@ -87,8 +88,8 @@ class MailingHistory extends GaletteTestCase
         $this->assertTrue($mh::loadFrom(zdb: $this->zdb, id: $first_not_sent_id, mailing: $mailing, members: $this->container->make(\Galette\Repository\Members::class), new: false));
 
         $this->assertSame('Test mailing', $mailing->subject);
-        $this->assertCount(2, $entry->mailing_recipients);
-        $this->assertSame(0, $entry->attachments);
+        $this->assertCount(2, $entry['mailing_recipients']);
+        $this->assertSame(0, $entry['attachments']);
 
         //change and store again (still not send yet)
         $mailing->subject = 'Test mailing (changed)';
@@ -98,12 +99,13 @@ class MailingHistory extends GaletteTestCase
         $list = $mh->getHistory();
         $this->assertCount(1, $list);
 
+        /** @var \ArrayObject<string, mixed> $entry */
         $entry = $list[0];
-        $second_not_sent_id = (int)$entry->mailing_id;
-        $this->assertSame('Test mailing (changed)', $entry->mailing_subject);
-        $this->assertCount(2, $entry->mailing_recipients);
-        $this->assertEquals(0, $entry->mailing_sent);
-        $this->assertSame(0, $entry->attachments);
+        $second_not_sent_id = (int)$entry['mailing_id'];
+        $this->assertSame('Test mailing (changed)', $entry['mailing_subject']);
+        $this->assertCount(2, $entry['mailing_recipients']);
+        $this->assertEquals(0, $entry['mailing_sent']);
+        $this->assertSame(0, $entry['attachments']);
         $this->assertSame($first_not_sent_id, $second_not_sent_id);
 
         $mailing = $this->container->make(\Galette\Core\Mailing::class, ['members' => $members]);
@@ -123,12 +125,13 @@ class MailingHistory extends GaletteTestCase
         $list = $mh->getHistory();
         $this->assertCount(1, $list);
 
+        /** @var \ArrayObject<string, mixed> $entry */
         $entry = $list[0];
-        $this->assertSame('Test mailing (changed)', $entry->mailing_subject);
-        $this->assertCount(2, $entry->mailing_recipients);
-        $this->assertEquals(1, $entry->mailing_sent);
-        $this->assertSame(0, $entry->attachments);
-        $this->assertSame($second_not_sent_id, (int)$entry->mailing_id);
+        $this->assertSame('Test mailing (changed)', $entry['mailing_subject']);
+        $this->assertCount(2, $entry['mailing_recipients']);
+        $this->assertEquals(1, $entry['mailing_sent']);
+        $this->assertSame(0, $entry['attachments']);
+        $this->assertSame($second_not_sent_id, (int)$entry['mailing_id']);
 
         //add another mailing in history
         $mailing = $this->container->make(\Galette\Core\Mailing::class, ['members' => $members]);
@@ -166,10 +169,11 @@ class MailingHistory extends GaletteTestCase
         $list = $mh->getHistory();
         $this->assertCount(1, $list);
 
+        /** @var \ArrayObject<string, mixed> $entry */
         $entry = $list[0];
-        $this->assertSame('Test mailing (changed)', $entry->mailing_subject);
-        $this->assertCount(2, $entry->mailing_recipients);
-        $this->assertEquals(1, $entry->mailing_sent);
+        $this->assertSame('Test mailing (changed)', $entry['mailing_subject']);
+        $this->assertCount(2, $entry['mailing_recipients']);
+        $this->assertEquals(1, $entry['mailing_sent']);
     }
 
     /**
@@ -202,18 +206,20 @@ class MailingHistory extends GaletteTestCase
         $this->assertTrue($mh->storeMailing(sent: false));
 
         //stored unsent, with nothing queued yet: this is a draft
+        /** @var list<\ArrayObject<string, mixed>> $list */
         $list = $mh->getHistory();
         $this->assertCount(1, $list);
-        $this->assertFalse($list[0]->mailing_sending);
+        $this->assertFalse($list[0]['mailing_sending']);
 
         //its recipients are now waiting to be sent
         $queue = $this->container->make(\Galette\Core\MailingQueue::class);
         $this->assertSame(2, $queue->enqueue((int)$mailing->id, $mailing->recipients));
 
+        /** @var list<\ArrayObject<string, mixed>> $list */
         $list = $mh->getHistory();
         $this->assertCount(1, $list);
-        $this->assertEquals(0, $list[0]->mailing_sent);
-        $this->assertTrue($list[0]->mailing_sending);
+        $this->assertEquals(0, $list[0]['mailing_sent']);
+        $this->assertTrue($list[0]['mailing_sending']);
 
         //once the queue is empty, it is not on its way any more
         $update = $this->zdb->update(\Galette\Core\MailingQueue::TABLE);
@@ -226,8 +232,9 @@ class MailingHistory extends GaletteTestCase
         $update->where(['mailing_id' => (int)$mailing->id]);
         $this->zdb->execute($update);
 
+        /** @var list<\ArrayObject<string, mixed>> $list */
         $list = $mh->getHistory();
-        $this->assertFalse($list[0]->mailing_sending);
+        $this->assertFalse($list[0]['mailing_sending']);
     }
 
     /**
@@ -263,7 +270,7 @@ class MailingHistory extends GaletteTestCase
         }
 
         $queue = $this->container->make(\Galette\Core\MailingQueue::class);
-        $this->assertSame(2, $queue->enqueue($ids['Queued one'], $members));
+        $this->assertSame(2, $queue->enqueue($ids['Queued one'], $mailing->recipients));
 
         $list_filters = new \Galette\Filters\MailingsList($this->preferences);
         $mh = new \Galette\Core\MailingHistory(
@@ -277,8 +284,9 @@ class MailingHistory extends GaletteTestCase
             $list_filters->sent_filter = $filter;
             /** @var array<int, string> $found */
             $found = [];
+            /** @var \ArrayObject<string, mixed> $entry */
             foreach ($mh->getHistory() as $entry) {
-                $found[] = (string)$entry->mailing_subject;
+                $found[] = (string)$entry['mailing_subject'];
             }
             sort($found);
             return $found;

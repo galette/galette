@@ -127,10 +127,13 @@ class Menus extends GaletteTestCase
         $detailed = fn(): array => $this->container->make(MemberActions::class)->getDetailedActions($member);
 
         $this->logMemberOne();
-        //counted rather than compared: PHPStan would keep the empty type for the calls below
-        $this->assertCount(0, $dashboards());
-        $this->assertCount(0, $list());
-        $this->assertCount(0, $detailed());
+        //results checked from variables: PHPStan would keep the empty type for the calls below
+        $entries = $dashboards();
+        $this->assertCount(0, $entries);
+        $actions = $list();
+        $this->assertCount(0, $actions);
+        $detailed_actions = $detailed();
+        $this->assertCount(0, $detailed_actions);
 
         $this->preferences->pref_maps_enabled = true;
         $entries = $dashboards();
@@ -173,8 +176,9 @@ class Menus extends GaletteTestCase
         $this->assertFalse($member_one->canEdit($this->login));
         $list = fn(): array => $this->findMaps($this->container->make(MemberActions::class)->getListActions($member_one));
 
-        //nothing to set, nothing to show; counted: PHPStan would keep the empty type
-        $this->assertCount(0, $list());
+        //nothing to set, nothing to show; from a variable: PHPStan would keep the empty type
+        $actions = $list();
+        $this->assertCount(0, $actions);
 
         ($this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]))->set(self::notNull($member_one->id), 48.85, 2.35);
         try {

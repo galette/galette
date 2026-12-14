@@ -272,7 +272,7 @@ class ScheduledPayments extends GaletteTestCase
         }
         $this->assertTrue($check);
         $this->assertTrue($scheduledPayment->store());
-        $id_1 = $scheduledPayment->getId();
+        $id_1 = self::notNull($scheduledPayment->getId());
 
         $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $scheduled_date = $now->modify('+1 month');
@@ -285,7 +285,7 @@ class ScheduledPayments extends GaletteTestCase
         }
         $this->assertTrue($check);
         $this->assertTrue($scheduledPayment->store());
-        $id_2 = $scheduledPayment->getId();
+        $id_2 = self::notNull($scheduledPayment->getId());
 
         $list = $scheduledPayments->getArrayList([$id_1, $id_2], as_object: true);
         $this->assertIsArray($list);
@@ -339,7 +339,7 @@ class ScheduledPayments extends GaletteTestCase
         }
         $this->assertTrue($check);
         $this->assertTrue($scheduledPayment->store());
-        $id_1 = $scheduledPayment->getId();
+        $id_1 = self::notNull($scheduledPayment->getId());
 
         $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
         $scheduled_date = $now->modify('+1 month');
@@ -352,7 +352,7 @@ class ScheduledPayments extends GaletteTestCase
         }
         $this->assertTrue($check);
         $this->assertTrue($scheduledPayment->store());
-        $id_2 = $scheduledPayment->getId();
+        $id_2 = self::notNull($scheduledPayment->getId());
 
         $list = $scheduledPayments->getList(as_object: true);
         $this->assertCount(2, $list);

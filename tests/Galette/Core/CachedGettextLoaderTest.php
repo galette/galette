@@ -78,10 +78,14 @@ class CachedGettextLoaderTest extends TestCase
             $loaded = $loader->load('fr_FR.utf8', $this->mo);
             $this->assertSame($expected->getArrayCopy(), $loaded->getArrayCopy(), $pass);
             $this->assertSame('Adhérents', $loaded['Members']);
+            $expected_rule = $expected->getPluralRule();
+            $loaded_rule = $loaded->getPluralRule();
+            $this->assertNotNull($expected_rule);
+            $this->assertNotNull($loaded_rule);
             foreach ([0, 1, 2, 5, 21, 101] as $count) {
                 $this->assertSame(
-                    $expected->getPluralRule()->evaluate($count),
-                    $loaded->getPluralRule()->evaluate($count),
+                    $expected_rule->evaluate($count),
+                    $loaded_rule->evaluate($count),
                     $pass . ', ' . $count
                 );
             }
@@ -169,7 +173,9 @@ class CachedGettextLoaderTest extends TestCase
         $loader = new CachedGettextLoader($this->dir . '/cache');
         foreach (['written', 'read'] as $pass) {
             //(n > 1): zero is singular, as opposed to the default (n != 1)
-            $this->assertSame(0, $loader->load('fr_FR.utf8', $this->mo)->getPluralRule()->evaluate(0), $pass);
+            $rule = $loader->load('fr_FR.utf8', $this->mo)->getPluralRule();
+            $this->assertNotNull($rule, $pass);
+            $this->assertSame(0, $rule->evaluate(0), $pass);
         }
     }
 

@@ -54,6 +54,7 @@ class PaginationTest extends TestCase
     public function testShowOptionsHoldDefault(): void
     {
         $default = PreferencesSchema::getDefaults()['pref_numrows'];
+        $this->assertIsInt($default);
         $this->assertArrayHasKey($default, Pagination::getShowOptions($default));
     }
 }

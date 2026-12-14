@@ -97,7 +97,7 @@ class Preferences extends GaletteTestCase
             'Trying to set a preference value which does not seem to exist (doesnotexists)'
         );
         $false_result = $prefs->doesnotexists;
-        $this->assertFalse($false_result);
+        $this->assertFalse($false_result); // @phpstan-ignore method.impossibleType (unknown preference is not stored, false is read back)
 
         //change slogan
         $slogan = 'One Galette to rule them all';
@@ -1204,8 +1204,11 @@ class Preferences extends GaletteTestCase
             )
         );
         $this->assertCount(3, $legend);
+        $this->assertIsArray($legend['main']['patterns']);
         $this->assertCount(12, $legend['main']['patterns']);
+        $this->assertIsArray($legend['documents']['patterns']);
         $this->assertCount(6, $legend['documents']['patterns']);
+        $this->assertIsArray($legend['socials']['patterns']);
         $this->assertCount(10, $legend['socials']['patterns']);
         $this->assertSame(
             [
@@ -1226,6 +1229,7 @@ class Preferences extends GaletteTestCase
 
         $legend = $this->preferences->getLegend();
         $this->assertCount(3, $legend);
+        $this->assertIsArray($legend['socials']['patterns']);
         $this->assertCount(11, $legend['socials']['patterns']);
         $this->assertTrue(isset($legend['socials']['patterns']['asso_social_mynewtype']));
         $this->assertSame(

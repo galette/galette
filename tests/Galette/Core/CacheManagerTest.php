@@ -259,7 +259,8 @@ class CacheManagerTest extends BaseGaletteTestCase
         try {
             $this->assertSame($manager->getKeys(), array_column($manager->getEntries(), 'key'));
             $this->assertSame(3, $this->getEntry($manager, 'templates')['files']);
-            $this->assertSame([], $manager->getErrors());
+            $errors = $manager->getErrors();
+            $this->assertSame([], $errors);
 
             $this->assertFalse($manager->clear(CacheManager::OLD_VERSIONS));
             $this->assertCount(1, $manager->getErrors());

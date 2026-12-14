@@ -89,7 +89,9 @@ class Dispatcher extends GaletteTestCase
     private function getDispatcher(?Db $zdb = null, bool $allow_local = false): \Galette\Webhooks\Dispatcher
     {
         $stack = HandlerStack::create($this->mock);
-        $stack->push(Middleware::history($this->requests));
+        //the same object, passed by reference: the property keeps its type
+        $history = $this->requests;
+        $stack->push(Middleware::history($history));
         return new \Galette\Webhooks\Dispatcher(
             zdb: $zdb ?? $this->zdb,
             clock: $this->clock,
@@ -193,7 +195,7 @@ class Dispatcher extends GaletteTestCase
         $this->assertSame(1, $report->getTotal());
 
         $this->assertCount(1, $this->requests);
-        $request = $this->requests[0]['request'];
+        $request = self::notNull($this->requests[0])['request'];
         $this->assertInstanceOf(RequestInterface::class, $request);
         $this->assertSame('POST', $request->getMethod());
         $this->assertSame('https://example.com/hook', (string)$request->getUri());
@@ -425,20 +427,20 @@ class Dispatcher extends GaletteTestCase
         $this->getDispatcher()->process();
 
         $this->assertCount(1, $this->requests);
-        $curl = $this->requests[0]['options']['curl'];
+        $curl = self::notNull($this->requests[0])['options']['curl'];
         $this->assertSame(['example.com:443:93.184.215.14'], $curl[CURLOPT_RESOLVE]);
         $this->assertSame(CURLPROTO_HTTP | CURLPROTO_HTTPS, $curl[CURLOPT_PROTOCOLS]);
         //no proxy, it would resolve host itself
         $this->assertSame('', $curl[CURLOPT_PROXY]);
         //answer is not buffered whatever its size
-        $this->assertInstanceOf(\Galette\Webhooks\ExcerptSink::class, $this->requests[0]['options']['sink']);
+        $this->assertInstanceOf(\Galette\Webhooks\ExcerptSink::class, self::notNull($this->requests[0])['options']['sink']);
 
         //proxies are kept when local targets are allowed
         $this->queue();
         $this->mock->append(new Response(204));
         $this->getDispatcher(allow_local: true)->process();
         $this->assertCount(2, $this->requests);
-        $curl = $this->requests[1]['options']['curl'];
+        $curl = self::notNull($this->requests[1])['options']['curl'];
         $this->assertArrayNotHasKey(CURLOPT_RESOLVE, $curl);
         $this->assertArrayNotHasKey(CURLOPT_PROXY, $curl);
     }

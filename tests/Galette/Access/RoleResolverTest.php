@@ -465,7 +465,9 @@ class RoleResolverTest extends GaletteTestCase
             $this->assertCount(2, $list);
             $this->assertTrue($group->setMembers([]));
             $this->assertTrue($other_group->setMembers([]));
-            $this->assertCount(1, $members->getArrayList([(int)$member_two->id, (int)$member_one->id], as_members: false));
+            $list = $members->getArrayList([(int)$member_two->id, (int)$member_one->id], as_members: false);
+            $this->assertIsArray($list);
+            $this->assertCount(1, $list);
             $this->expectLogEntry(\Analog\Analog::WARNING, 'requested 2 member(s), only 1 are accessible or exist.');
         } finally {
             $this->container->set(AccessControl::class, $previous);

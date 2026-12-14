@@ -71,6 +71,7 @@ class FilesizeTest extends TestCase
     public function testDefaultLocale(): void
     {
         $previous = setlocale(LC_MESSAGES, '0');
+        $this->assertIsString($previous);
         try {
             setlocale(LC_MESSAGES, 'C');
             $this->assertSame('1.5 kB', Filesize::fromBytes(1536));

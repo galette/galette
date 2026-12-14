@@ -111,6 +111,7 @@ class MapsController extends GaletteRoutingTestCase
             1,
             preg_match('@<script [^>]*id="maps-config">(.*?)</script>@s', $body, $matches)
         );
+        $this->assertArrayHasKey(1, $matches);
         $config = json_decode($matches[1], associative: true, flags: JSON_THROW_ON_ERROR);
         $this->assertIsArray($config);
         return $config;
@@ -635,6 +636,7 @@ class MapsController extends GaletteRoutingTestCase
             );
             $this->assertStringContainsString($link . ' class="maps-localize"', $body);
             $this->assertSame(1, preg_match('@data-minimap="([^"]+)"@', $body, $matches));
+            $this->assertArrayHasKey(1, $matches);
             $minimap = json_decode(html_entity_decode($matches[1]), associative: true, flags: JSON_THROW_ON_ERROR);
             $this->assertIsArray($minimap);
             //always a raster background, light enough for each member card
@@ -716,6 +718,7 @@ class MapsController extends GaletteRoutingTestCase
             1,
             preg_match('@<script [^>]*id="maps-preview-config">(.*?)</script>@s', $body, $matches)
         );
+        $this->assertArrayHasKey(1, $matches);
         $preview = json_decode($matches[1], associative: true, flags: JSON_THROW_ON_ERROR);
         $this->assertIsArray($preview);
         $this->assertSame(\Galette\Maps\TileProviders::getPresets(), $preview['presets']);
