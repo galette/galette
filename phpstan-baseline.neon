@@ -874,12 +874,6 @@ parameters:
 			path: galette/lib/Galette/Core/Install.php
 
 		-
-			message: '#^Property Galette\\Core\\Install\:\:\$report \(array\<string, string\>\) does not accept array\<int\|string, array\<int\|string, array\<string, bool\|int\|string\>\|bool\|string\|null\>\|string\>\.$#'
-			identifier: assign.propertyType
-			count: 2
-			path: galette/lib/Galette/Core/Install.php
-
-		-
 			message: '#^Property Galette\\Core\\Install\:\:\$report \(array\<string, string\>\) does not accept array\<int\|string, array\<string, bool\|int\|string\>\|string\>\.$#'
 			identifier: assign.propertyType
 			count: 1
@@ -888,18 +882,12 @@ parameters:
 		-
 			message: '#^Property Galette\\Core\\Install\:\:\$report \(array\<string, string\>\) does not accept array\<int\|string, array\<string, bool\|string\>\|string\>\.$#'
 			identifier: assign.propertyType
-			count: 3
+			count: 5
 			path: galette/lib/Galette/Core/Install.php
 
 		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Core/Mailing.php
-
-		-
-			message: '#^Method Galette\\Core\\Mailing\:\:getMimeType\(\) should return string but returns string\|false\.$#'
-			identifier: return.type
 			count: 1
 			path: galette/lib/Galette/Core/Mailing.php
 
@@ -948,12 +936,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Core\\Picture\:\:resizeImage\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Core/Picture.php
-
-		-
-			message: '#^Method Galette\\Core\\Picture\:\:trait_getMimeType\(\) should return string but returns string\|false\.$#'
-			identifier: return.type
 			count: 1
 			path: galette/lib/Galette/Core/Picture.php
 
@@ -1360,12 +1342,6 @@ parameters:
 			path: galette/lib/Galette/Entity/Contribution.php
 
 		-
-			message: '#^Method Galette\\Entity\\Document\:\:getMimeType\(\) should return string but returns string\|false\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Entity/Document.php
-
-		-
 			message: '#^Offset 1 might not exist on array\<string\>\|null\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
@@ -1612,12 +1588,6 @@ parameters:
 			path: galette/lib/Galette/Entity/SavedSearch.php
 
 		-
-			message: '#^Cannot call method getTimestamp\(\) on Safe\\DateTime\|string\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/Entity/ScheduledPayment.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\ScheduledPayment\:\:check\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -1831,12 +1801,6 @@ parameters:
 			path: galette/lib/Galette/IO/ContributionsCsvIn.php
 
 		-
-			message: '#^Method Galette\\IO\\ContributionsCsvIn\:\:getMimeType\(\) should return string but returns string\|false\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/IO/ContributionsCsvIn.php
-
-		-
 			message: '#^Offset 1 might not exist on array\<string\>\|null\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
@@ -1869,12 +1833,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\IO\\CsvIn\:\:storeMembers\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/IO/CsvIn.php
-
-		-
-			message: '#^Method Galette\\IO\\CsvIn\:\:getMimeType\(\) should return string but returns string\|false\.$#'
-			identifier: return.type
 			count: 1
 			path: galette/lib/Galette/IO/CsvIn.php
 
@@ -1991,12 +1949,6 @@ parameters:
 			identifier: offsetAccess.notFound
 			count: 2
 			path: galette/lib/Galette/IO/ExternalScript.php
-
-		-
-			message: '#^Method Galette\\IO\\File\:\:getMimeType\(\) should return string but returns string\|false\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/IO/File.php
 
 		-
 			message: '#^Offset 1 might not exist on array\<string\>\|null\.$#'
@@ -2411,6 +2363,18 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: tests/Galette/Controllers/Crud/MembersController.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with array\{array\{message\: ''First updater entry'', type\: 0, res\: true\}, array\{message\: ''Second updater entry'', type\: 2, res\: true\}, array\{message\: ''9\.99 script has…'', res\: true\}\} and array\<string, mixed\> will always evaluate to false\.$#'
+			identifier: method.impossibleType
+			count: 1
+			path: tests/Galette/Core/Install.php
+
+		-
+			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with array\{array\{message\: ''Unable to run 9\.97…'', res\: false\}\} and array\<string, mixed\> will always evaluate to false\.$#'
+			identifier: method.impossibleType
+			count: 1
+			path: tests/Galette/Core/Install.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertFalse\(\) with string will always evaluate to false\.$#'
