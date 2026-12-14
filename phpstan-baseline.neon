@@ -616,30 +616,6 @@ parameters:
 			path: galette/lib/Galette/Core/Install.php
 
 		-
-			message: '#^Parameter \$host of method Galette\\Core\\Install\:\:setDsn\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Install.php
-
-		-
-			message: '#^Parameter \$name of method Galette\\Core\\Install\:\:setDsn\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Install.php
-
-		-
-			message: '#^Parameter \$port of method Galette\\Core\\Install\:\:setDsn\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Install.php
-
-		-
-			message: '#^Parameter \$user of method Galette\\Core\\Install\:\:setDsn\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Install.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
