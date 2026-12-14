@@ -358,7 +358,7 @@ class ScheduledPayments
                 //a member filter is already restricted by buildMemberWhereClause()
                 $members = $select->where
                     ->nest()
-                        ->equalTo('a.' . Adherent::PK, $this->login->id);
+                        ->equalTo('a.' . Adherent::PK, $this->login->id ?? 0);
                 if ($scope->hasGroups()) {
                     $members
                         ->or

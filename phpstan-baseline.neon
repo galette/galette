@@ -586,12 +586,6 @@ parameters:
 			path: galette/lib/Galette/Core/GaletteMail.php
 
 		-
-			message: '#^Parameter \#1 \$datetime of class Safe\\DateTime constructor expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: galette/lib/Galette/Core/History.php
-
-		-
 			message: '#^Offset ''language'' might not exist on array\|null\.$#'
 			identifier: offsetAccess.notFound
 			count: 2
@@ -772,19 +766,7 @@ parameters:
 			path: galette/lib/Galette/Core/Preferences.php
 
 		-
-			message: '#^Parameter \#1 \$id of method Galette\\DynamicFields\\File\:\:getFileName\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Preferences.php
-
-		-
 			message: '#^Parameter \#1 \$num of method NumberFormatter\:\:format\(\) expects float\|int, float\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Preferences.php
-
-		-
-			message: '#^Parameter \#4 \$value of method Galette\\Entity\\DynamicFieldsHandle\:\:setValue\(\) expects int\|string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Core/Preferences.php
@@ -827,24 +809,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$rs of method Galette\\DynamicFields\\DynamicField\:\:loadFromRS\(\) expects ArrayObject\<string, int\|string\>, object given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/DynamicFields/DynamicField.php
-
-		-
-			message: '#^Parameter \#1 \$text_orig of method Galette\\DynamicFields\\DynamicField\:\:deleteTranslation\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/DynamicFields/DynamicField.php
-
-		-
-			message: '#^Parameter \#2 \$right of method Laminas\\Db\\Sql\\Predicate\\Predicate\:\:greaterThan\(\) expects bool\|float\|int\|Laminas\\Db\\Sql\\Predicate\\Expression\|string, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/DynamicFields/DynamicField.php
-
-		-
-			message: '#^Parameter \#2 \$text_new of method Galette\\DynamicFields\\DynamicField\:\:renameTranslation\(\) expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/DynamicFields/DynamicField.php
@@ -898,18 +862,6 @@ parameters:
 			path: galette/lib/Galette/Entity/Adherent.php
 
 		-
-			message: '#^Parameter \#1 \$id of method Galette\\DynamicFields\\File\:\:getFileName\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Parameter \#4 \$value of method Galette\\Entity\\DynamicFieldsHandle\:\:setValue\(\) expects int\|string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -943,24 +895,6 @@ parameters:
 			message: '#^Parameter \#1 \$datetime of class Safe\\DateTime constructor expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 5
-			path: galette/lib/Galette/Entity/Contribution.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\DynamicFields\\File\:\:getFileName\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/Contribution.php
-
-		-
-			message: '#^Parameter \#2 \$right of method Laminas\\Db\\Sql\\Predicate\\Predicate\:\:equalTo\(\) expects bool\|float\|int\|Laminas\\Db\\Sql\\Predicate\\Expression\|string, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: galette/lib/Galette/Entity/Contribution.php
-
-		-
-			message: '#^Parameter \#4 \$value of method Galette\\Entity\\DynamicFieldsHandle\:\:setValue\(\) expects int\|string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
 			path: galette/lib/Galette/Entity/Contribution.php
 
 		-
@@ -1052,24 +986,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Entity/ListsConfig.php
-
-		-
-			message: '#^Parameter \#1 \$text_orig of method Galette\\Entity\\PaymentType\:\:addTranslation\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/PaymentType.php
-
-		-
-			message: '#^Parameter \#1 \$text_orig of method Galette\\Entity\\PaymentType\:\:deleteTranslation\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/PaymentType.php
-
-		-
-			message: '#^Parameter \#2 \$text_new of method Galette\\Entity\\PaymentType\:\:renameTranslation\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/PaymentType.php
 
 		-
 			message: '#^Cannot access property \$libelle on Galette\\Entity\\ContributionsTypes\|null\.$#'
@@ -1170,24 +1086,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\Transaction\:\:check\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Entity/Transaction.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\DynamicFields\\File\:\:getFileName\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/Transaction.php
-
-		-
-			message: '#^Parameter \#2 \$right of method Laminas\\Db\\Sql\\Predicate\\Predicate\:\:equalTo\(\) expects bool\|float\|int\|Laminas\\Db\\Sql\\Predicate\\Expression\|string, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: galette/lib/Galette/Entity/Transaction.php
-
-		-
-			message: '#^Parameter \#4 \$value of method Galette\\Entity\\DynamicFieldsHandle\:\:setValue\(\) expects int\|string, string\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Entity/Transaction.php
 
@@ -1381,12 +1279,6 @@ parameters:
 			path: galette/lib/Galette/IO/ScheduledPaymentsCsv.php
 
 		-
-			message: '#^Parameter \#2 \$right of method Laminas\\Db\\Sql\\Predicate\\Predicate\:\:equalTo\(\) expects bool\|float\|int\|Laminas\\Db\\Sql\\Predicate\\Expression\|string, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: galette/lib/Galette/Maps/Coordinates.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Maps\\NominatimTowns\:\:search\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -1501,22 +1393,10 @@ parameters:
 			path: galette/lib/Galette/Repository/Members.php
 
 		-
-			message: '#^Parameter \#1 \$datetime of class Safe\\DateTime constructor expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: galette/lib/Galette/Repository/Reminders.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Repository\\SavedSearches\:\:remove\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Repository/SavedSearches.php
-
-		-
-			message: '#^Parameter \#2 \$right of method Laminas\\Db\\Sql\\Predicate\\Predicate\:\:equalTo\(\) expects bool\|float\|int\|Laminas\\Db\\Sql\\Predicate\\Expression\|string, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Repository/ScheduledPayments.php
 
 		-
 			message: '#^Parameter \#1 \$callback of function forward_static_call_array expects callable\(\)\: mixed, array\{class\-string, string\} given\.$#'

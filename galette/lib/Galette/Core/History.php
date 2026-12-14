@@ -264,8 +264,9 @@ class History
     protected function buildWhereClause(Select $select): void
     {
         try {
-            if ($this->filters->start_date_filter != null) {
-                $d = new DateTime($this->filters->raw_start_date_filter);
+            $start_date = $this->filters->raw_start_date_filter;
+            if ($start_date != null) {
+                $d = new DateTime($start_date);
                 $d->setTime(0, 0, 0);
                 $select->where->greaterThanOrEqualTo(
                     'date_log',
@@ -273,8 +274,9 @@ class History
                 );
             }
 
-            if ($this->filters->end_date_filter != null) {
-                $d = new DateTime($this->filters->raw_end_date_filter);
+            $end_date = $this->filters->raw_end_date_filter;
+            if ($end_date != null) {
+                $d = new DateTime($end_date);
                 $d->setTime(23, 59, 59);
                 $select->where->lessThanOrEqualTo(
                     'date_log',

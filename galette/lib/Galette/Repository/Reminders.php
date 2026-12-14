@@ -18,6 +18,7 @@ use Galette\Entity\Adherent;
 use Galette\Entity\Reminder;
 use Galette\Filters\MembersList;
 use Laminas\Db\Adapter\Driver\StatementInterface;
+use LogicException;
 use Safe\DateTime;
 use Throwable;
 
@@ -91,7 +92,7 @@ class Reminders
                 ]
             );
 
-            $due_date = new DateTime($member->rdue_date);
+            $due_date = new DateTime($member->rdue_date ?? throw new LogicException('Member #' . $member->id . ' has no due date'));
             //reminders 30 days and 60 days after
             $first = clone $due_date;
             $second = clone $due_date;
@@ -148,7 +149,7 @@ class Reminders
                 ]
             );
 
-            $due_date = new DateTime($member->rdue_date);
+            $due_date = new DateTime($member->rdue_date ?? throw new LogicException('Member #' . $member->id . ' has no due date'));
             //reminders 30 days and 7 days before
             $first = clone $due_date;
             $second = clone $due_date;

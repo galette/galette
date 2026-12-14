@@ -352,9 +352,9 @@ class Contribution implements AccessManagementInterface
                 //of the groups contributions can be displayed, created or edited on
                 $members = $select->where
                     ->nest()
-                        ->equalTo('a.' . Adherent::PK, $this->login->id)
+                        ->equalTo('a.' . Adherent::PK, $this->login->id ?? 0)
                         ->or
-                        ->equalTo('a.parent_id', $this->login->id);
+                        ->equalTo('a.parent_id', $this->login->id ?? 0);
                 if (count($groups) > 0) {
                     $members
                         ->or
