@@ -89,6 +89,7 @@ Plugins and development
 - Updating an instance installed before Galette 0.7 failed at the database step of the installer
 - Galette failed to load plugins when one of the configured plugins directories did not exist
 - Members forms and saving members, contributions or transactions were slow on PostgreSQL
+- Displaying the contributions status of a member who never contributed set the due date to the current day
 - Third party libraries have been updated
 
 1.3.3 -> 1.3.4

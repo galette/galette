@@ -1666,6 +1666,23 @@ class Adherent extends GaletteTestCase
     }
 
     /**
+     * Computing dues does not set a due date for a member who never contributed
+     */
+    public function testDuesKeepDueDate(): void
+    {
+        $adh = $this->getMemberOne();
+        $this->assertNull($adh->due_date);
+
+        $dues = $adh->getDues();
+        $this->assertStringStartsWith('Never contributed', $dues);
+        $this->assertNull($adh->due_date);
+        $this->assertNull($adh->rdue_date);
+        //same result on a second call
+        $this->assertSame($dues, $adh->getDues());
+        $this->assertSame($dues, $adh->contribstatus);
+    }
+
+    /**
      * Test isSponsor
      */
     public function testIsSponsor(): void
