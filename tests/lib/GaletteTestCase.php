@@ -282,7 +282,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
     }
 
     /**
-     * Check members expected values
+     * Check second member expected values
      *
      * @param ?\Galette\Entity\Adherent $adh           Member instance, if any
      * @param array<string, mixed>      $new_expecteds Changes on expected values
@@ -293,6 +293,10 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
 
         $expecteds = $this->dataAdherentTwo();
         unset($expecteds['mdp_adh2']);
+        //country is not sent on creation: it is stored empty
+        $expecteds['pays_adh'] = '';
+        //form checkbox, not a member field
+        unset($expecteds['is_company']);
         $expecteds = array_merge($expecteds, $new_expecteds);
 
         foreach ($expecteds as $key => $value) {
@@ -301,18 +305,22 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
             switch ($key) {
                 case 'bool_admin_adh':
                     $this->assertSame($value, $adh->$property);
+                    $this->expectLogEntry(\Analog\Analog::WARNING, 'Calling property "admin" directly is discouraged.');
                     $this->assertSame($value, $adh->isAdmin());
                     break;
                 case 'bool_exempt_adh':
                     $this->assertSame($value, $adh->$property);
+                    $this->expectLogEntry(\Analog\Analog::WARNING, 'Calling property "due_free" directly is discouraged.');
                     $this->assertSame($value, $adh->isDueFree());
                     break;
                 case 'bool_display_info':
                     $this->assertSame($value, $adh->$property);
+                    $this->expectLogEntry(\Analog\Analog::WARNING, 'Calling property "appears_in_list" directly is discouraged.');
                     $this->assertSame($value, $adh->appearsInMembersList());
                     break;
                 case 'activite_adh':
                     $this->assertSame($value, $adh->$property);
+                    $this->expectLogEntry(\Analog\Analog::WARNING, 'Calling property "active" directly is discouraged.');
                     $this->assertSame($value, $adh->isActive());
                     break;
                 case 'mdp_adh':
@@ -326,8 +334,8 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
                     break;
                 default:
                     $this->assertSame(
-                        $adh->$property,
                         $value,
+                        $adh->$property,
                         "$property expected {$value} got {$adh->$property}"
                     );
                     break;
@@ -335,8 +343,10 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
         }
 
         $this->assertFalse($adh->hasChildren());
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Children has not been loaded!');
         $this->assertFalse($adh->hasParent());
         $this->assertFalse($adh->hasPicture());
+        $this->assertTrue($adh->isCompany());
 
         $this->assertSame('No', $adh->sadmin);
         $this->assertSame('No', $adh->sdue_free);

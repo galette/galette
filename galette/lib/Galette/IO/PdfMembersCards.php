@@ -34,8 +34,6 @@ class PdfMembersCards extends Pdf
     public const int PAGE_HEIGHT = 297;
     public const int WIDTH = 75;
     public const int HEIGHT = 40;
-    public const int COLS = 2;
-    public const int ROWS = 6;
 
     protected string $tcol;
     protected string $scol;
@@ -49,8 +47,6 @@ class PdfMembersCards extends Pdf
     protected int $nbrow;
     protected int $hspacing;
     protected int $vspacing;
-    protected int $max_text_size;
-    protected int $year_font_size;
     protected string $an_cot;
     protected string $abrev;
     protected float $wlogo;
@@ -147,10 +143,6 @@ class PdfMembersCards extends Pdf
         // Spacing between cards
         $this->hspacing = $this->preferences->pref_card_hspace;
         $this->vspacing = $this->preferences->pref_card_vspace;
-
-        //maximum size for visible text. May vary with fonts.
-        $this->max_text_size = 80;
-        $this->year_font_size = 8;
 
         // Get fixed data from preferences
         $this->an_cot = $this->preferences->pref_card_year;
@@ -268,7 +260,6 @@ class PdfMembersCards extends Pdf
             }
             //maximum size for visible text. May vary with fonts.
             $this->max_text_size_full = self::getWidth($this->preferences);
-            $this->year_font_size = (int)round(self::getWidth($this->preferences) / 7);
 
             // Compute card position on page
             $col = $nb_card % $this->nbcol;
@@ -371,7 +362,6 @@ class PdfMembersCards extends Pdf
                 fontsize: 14,
                 fontstyle: 'B'
             );
-            $this->year_font_size = intval(round($this->getFontSize(), PHP_ROUND_HALF_DOWN));
             $xan_cot = $x0 + $this->wphoto + $this->max_text_size_top / 2 - $this->stringWidth($an_cot) / 2;
             $this->setXY($xan_cot, $y0 + 1);
             $this->writeBold($an_cot, ln: false);

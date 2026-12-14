@@ -80,9 +80,6 @@ class SeedFixtures extends AbstractCommand
     protected Permissions $permissions;
     #[Inject]
     protected ObjectFactory $factory;
-    /** @var array<string,mixed> */
-    #[Inject('members_fields')]
-    protected array $members_fields;
 
     /** @var array<string, int> Dynamic field IDs indexed by name */
     private array $dynamic_field_ids = [];

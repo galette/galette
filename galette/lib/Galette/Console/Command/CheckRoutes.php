@@ -52,7 +52,7 @@ class CheckRoutes extends AbstractCommand
      */
     public function __construct(
         private readonly RouteCollectorInterface $routeCollector,
-        protected string $basepath,
+        string $basepath,
         private readonly array $pluginRoutes = []
     ) {
         parent::__construct($basepath);

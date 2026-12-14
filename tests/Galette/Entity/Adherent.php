@@ -244,6 +244,19 @@ class Adherent extends GaletteTestCase
     }
 
     /**
+     * Test second member creation, a company with another language
+     */
+    public function testSecondMember(): void
+    {
+        $this->getMemberTwo();
+        $this->checkMemberTwoExpected();
+
+        //load member from db
+        $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id]);
+        $this->checkMemberTwoExpected($adh);
+    }
+
+    /**
      * Test send email property
      */
     public function testSendEmail(): void
