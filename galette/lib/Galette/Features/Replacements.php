@@ -903,13 +903,13 @@ trait Replacements
      * Get replacement for a dynamic field value
      *
      * @param string                                 $form_name Form name
-     * @param DynamicField                           $field     Dynamic field
+     * @param mixed                                  $field     Dynamic field, as listed
      * @param Adherent|Contribution|Preferences|null $object    Object values belong to
      * @param string                                 $capacity  Requested capacity: INPUT, VALUE or none
      */
     private function getDynamicFieldReplacement(
         string $form_name,
-        DynamicField $field,
+        mixed $field,
         Adherent|Contribution|Preferences|null $object,
         string $capacity
     ): string {
@@ -967,11 +967,11 @@ trait Replacements
     /**
      * Get replacement for a choice dynamic field
      *
-     * @param DynamicField                                                        $field        Dynamic field
+     * @param mixed                                                               $field        Dynamic field, as listed
      * @param array<int, array{val_index: int, field_val: mixed, display: mixed}> $field_values Occurrences
      * @param string                                                              $capacity     Requested capacity
      */
-    private function getChoiceReplacement(DynamicField $field, array $field_values, string $capacity): string
+    private function getChoiceReplacement(mixed $field, array $field_values, string $capacity): string
     {
         $field_id = $field->getId();
         $field_name = self::escape($field->getName());
@@ -1024,7 +1024,7 @@ trait Replacements
                     'getDynamicFile',
                     [
                         'form_name' => $form_name,
-                        'id' => (string)$object->getID(),
+                        'id' => (string)$object?->getID(),
                         'fid' => (string)$field_id,
                         //the file on disk is named after the value index
                         'pos' => (string)$field_value['val_index'],
