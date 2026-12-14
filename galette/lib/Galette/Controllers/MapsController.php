@@ -406,26 +406,10 @@ class MapsController extends AbstractController
 
         //every value is checked before any is stored: a refused one must not
         //leave the others half applied
-        $errors = [];
-        foreach ($values as $name => $value) {
-            $known = count($this->preferences->getErrors());
-            $this->preferences->validateValue($name, $value, $this->login);
-            array_push($errors, ...array_slice($this->preferences->getErrors(), $known));
-        }
+        $errors = $this->validateValues($values);
 
         if (count($errors) === 0) {
-            //each call resets errors of the previous one
-            foreach ($values as $name => $value) {
-                if (!$this->preferences->setValue($name, $value, $this->login)) {
-                    //a failed write records no error
-                    $errors = array_merge(
-                        $errors,
-                        $this->preferences->getErrors() ?: [
-                            _T("An SQL error has occurred while saving preferences. Please try again, and contact the administrator if the problem persists.")
-                        ]
-                    );
-                }
-            }
+            $errors = $this->storeValues($values);
         }
 
         if (count($errors) === 0) {
@@ -442,6 +426,49 @@ class MapsController extends AbstractController
         return $response
             ->withStatus(302)
             ->withHeader('Location', $this->routeparser->urlFor('mapsSettings'));
+    }
+
+    /**
+     * Validate preferences values
+     *
+     * @param array<string, mixed> $values Preferences values
+     *
+     * @return array<string> Errors
+     */
+    private function validateValues(array $values): array
+    {
+        $errors = [];
+        foreach ($values as $name => $value) {
+            $known = count($this->preferences->getErrors());
+            $this->preferences->validateValue($name, $value, $this->login);
+            array_push($errors, ...array_slice($this->preferences->getErrors(), $known));
+        }
+        return $errors;
+    }
+
+    /**
+     * Store preferences values
+     *
+     * @param array<string, mixed> $values Preferences values
+     *
+     * @return array<string> Errors
+     */
+    private function storeValues(array $values): array
+    {
+        $errors = [];
+        //each call resets errors of the previous one
+        foreach ($values as $name => $value) {
+            if (!$this->preferences->setValue($name, $value, $this->login)) {
+                //a failed write records no error
+                $errors = array_merge(
+                    $errors,
+                    $this->preferences->getErrors() ?: [
+                        _T("An SQL error has occurred while saving preferences. Please try again, and contact the administrator if the problem persists.")
+                    ]
+                );
+            }
+        }
+        return $errors;
     }
 
     /**

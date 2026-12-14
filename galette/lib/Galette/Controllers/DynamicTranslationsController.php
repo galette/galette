@@ -146,41 +146,7 @@ class DynamicTranslationsController extends AbstractController
                 $post['text_orig']
             );
         } elseif (isset($post['trans']) && isset($post['text_orig'])) {
-            if (isset($post['new']) && $post['new'] == 'true') {
-                //create translation if it does not exist yet
-                $res = $this->l10n->addDynamicTranslation(
-                    $post['text_orig']
-                );
-                if (!$res) {
-                    $error_detected[] = sprintf(
-                        //TRANS: first parameter is the label, second parameter is the language ID
-                        _T('An error occurred saving label `%1$s` for language `%2$s`'),
-                        $post['text_orig'],
-                        $this->i18n->getLongID()
-                    );
-                }
-            }
-
-            // Validate form
-            foreach ($post as $key => $value) {
-                if (str_starts_with((string)$key, 'text_trans_')) {
-                    $trans_lang = substr((string)$key, 11);
-                    $trans_lang = str_replace('_utf8', '.utf8', $trans_lang);
-                    $res = $this->l10n->updateDynamicTranslation(
-                        $post['text_orig'],
-                        $trans_lang,
-                        $value
-                    );
-                    if (!$res) {
-                        $error_detected[] = sprintf(
-                            //TRANS: first parameter is the label, second parameter is the language ID
-                            _T('An error occurred saving label `%1$s` for language `%2$s`'),
-                            $post['text_orig'],
-                            $trans_lang
-                        );
-                    }
-                }
-            }
+            $error_detected = $this->storeTranslations($post);
 
             if (count($error_detected) === 0) {
                 $success_detected[] = _T("Labels has been successfully translated!");
@@ -193,5 +159,54 @@ class DynamicTranslationsController extends AbstractController
             successes: $success_detected,
             errors: $error_detected
         );
+    }
+
+    /**
+     * Store dynamic translations of a label
+     *
+     * @param array<string,mixed> $post Posted data
+     *
+     * @return array<string> Errors
+     */
+    private function storeTranslations(array $post): array
+    {
+        $error_detected = [];
+        if (isset($post['new']) && $post['new'] == 'true') {
+            //create translation if it does not exist yet
+            $res = $this->l10n->addDynamicTranslation(
+                $post['text_orig']
+            );
+            if (!$res) {
+                $error_detected[] = sprintf(
+                    //TRANS: first parameter is the label, second parameter is the language ID
+                    _T('An error occurred saving label `%1$s` for language `%2$s`'),
+                    $post['text_orig'],
+                    $this->i18n->getLongID()
+                );
+            }
+        }
+
+        // Validate form
+        foreach ($post as $key => $value) {
+            if (str_starts_with((string)$key, 'text_trans_')) {
+                $trans_lang = substr((string)$key, 11);
+                $trans_lang = str_replace('_utf8', '.utf8', $trans_lang);
+                $res = $this->l10n->updateDynamicTranslation(
+                    $post['text_orig'],
+                    $trans_lang,
+                    $value
+                );
+                if (!$res) {
+                    $error_detected[] = sprintf(
+                        //TRANS: first parameter is the label, second parameter is the language ID
+                        _T('An error occurred saving label `%1$s` for language `%2$s`'),
+                        $post['text_orig'],
+                        $trans_lang
+                    );
+                }
+            }
+        }
+
+        return $error_detected;
     }
 }

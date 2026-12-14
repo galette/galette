@@ -65,6 +65,46 @@ class ContributionsController extends CrudController
     // CRUD - Create
 
     /**
+     * Get add/edit page title
+     *
+     * @param string       $type    Contribution type
+     * @param Contribution $contrib Contribution instance
+     */
+    private function getPageTitle(string $type, Contribution $contrib): string
+    {
+        if (!$contrib->id) {
+            return $type === Contribution::TYPE_FEE ? _T("New membership fee") : _T("New donation");
+        }
+
+        $member = $this->factory->make(Adherent::class);
+        $member
+            ->disableAllDeps()
+            ->load($contrib->member ?? throw new \LogicException('Stored contribution has no member'));
+
+        return sprintf(
+            "%s %s (%s)",
+            $type === Contribution::TYPE_FEE ? _T("Membership fee") : _T("Donation"),
+            $member->sname,
+            ($contrib->raw_date ?? throw new \LogicException('Stored contribution has no date'))->format(_T('Y-m-d'))
+        );
+    }
+
+    /**
+     * Set amount of a new contribution from its type, if not set yet
+     *
+     * @param Contribution                     $contrib             Contribution instance
+     * @param array<int, array<string, mixed>> $contributions_types Contribution types
+     */
+    private function setDefaultAmount(Contribution $contrib, array $contributions_types): void
+    {
+        //add() refuses to show the form when there is no contribution type
+        $type_amount = $contributions_types[array_key_first($contributions_types) ?? throw new \LogicException('No contribution type')]['amount'];
+        if ($contrib->amount === null && $type_amount !== null) {
+            $contrib->amount = $type_amount;
+        }
+    }
+
+    /**
      * Add/Edit page
      *
      * Only a few things change in add and edit pages,
@@ -86,43 +126,19 @@ class ContributionsController extends CrudController
         $post = $this->getPostedData($request);
 
         // check for ajax mode
-        $ajax = false;
-        if (
-            ($this->isAjax($request))
+        $ajax = $this->isAjax($request)
             || isset($post['ajax'])
-            && $post['ajax'] == 'true'
-        ) {
-            $ajax = true;
-        }
+            && $post['ajax'] == 'true';
 
         // contribution types
         $ct = new ContributionsTypes($this->zdb);
         $contributions_types = $ct->getList($type === Contribution::TYPE_FEE);
 
         // template variable declaration
-        if ($contrib->id) {
-            $member = $this->factory->make(Adherent::class);
-            $member
-                ->disableAllDeps()
-                ->load($contrib->member ?? throw new \LogicException('Stored contribution has no member'));
-
-            $title = sprintf(
-                "%s %s (%s)",
-                $type === Contribution::TYPE_FEE ? _T("Membership fee") : _T("Donation"),
-                $member->sname,
-                ($contrib->raw_date ?? throw new \LogicException('Stored contribution has no date'))->format(_T('Y-m-d'))
-            );
-        } else {
-            $title = $type === Contribution::TYPE_FEE ? _T("New membership fee") : _T("New donation");
-        }
-
+        $title = $this->getPageTitle($type, $contrib);
 
         if (!$contrib->id) {
-            //add() refuses to show the form when there is no contribution type
-            $type_amount = $contributions_types[array_key_first($contributions_types) ?? throw new \LogicException('No contribution type')]['amount'];
-            if ($contrib->amount === null && $type_amount !== null) {
-                $contrib->amount = $type_amount;
-            }
+            $this->setDefaultAmount($contrib, $contributions_types);
         }
 
         $params = [

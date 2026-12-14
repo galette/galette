@@ -341,12 +341,7 @@ class CsvController extends AbstractController
 
         //making members groups managers is not granted by imports permission,
         //and imported rows may name any group: a grant on some groups only is not enough
-        $model = new ImportModel();
-        if (
-            $model->load($this->zdb)
-            && in_array(CsvIn::MANAGED_GROUPS_FIELD, $model->getFields() ?? [], strict: true)
-            && $this->accessControl->getGroupScope('member:manage') !== null
-        ) {
+        if ($this->isImportingManagersDenied()) {
             Analog::log(
                 'Trying to import groups managers without appropriate permissions',
                 Analog::WARNING
@@ -382,51 +377,85 @@ class CsvController extends AbstractController
             );
         }
         if ($res !== true) {
-            if ($res < 0) {
-                $this->flash->addMessage(
-                    'error_detected',
-                    $csv->getErrorMessage($res)
-                );
-                if (count($csv->getErrors()) > 0) {
-                    foreach ($csv->getErrors() as $error) {
-                        $this->flash->addMessage(
-                            'error_detected',
-                            $error
-                        );
-                    }
-                }
-            } else {
-                $this->flash->addMessage(
-                    'error_detected',
-                    _T("An error occurred importing the file :(")
-                );
-            }
+            $this->flashImportErrors($csv, $res);
         } else {
             if ($this->session->import_file && !$dryrun) {
                 $this->session->import_file = null;
             }
-            if ($dryrun) {
-                $this->flash->addMessage(
-                    'success_detected',
-                    sprintf(
-                        //TRANS: %1$s is the file name
-                        _T('File \'%1$s\' can be imported, nothing has been stored (dry run).'),
-                        $post['import_file']
-                    )
-                );
-            } else {
-                $this->flash->addMessage(
-                    'success_detected',
-                    sprintf(
-                        _T('File \'%1$s\' has been successfully imported :)'),
-                        $post['import_file']
-                    )
-                );
-            }
+            $this->flashImportSuccess($post['import_file'], $dryrun);
         }
         return $response
             ->withStatus(301)
             ->withHeader('Location', $this->routeparser->urlFor('import'));
+    }
+
+    /**
+     * Is current user trying to import groups managers without being allowed to?
+     *
+     * Making members groups managers is not granted by imports permission,
+     * and imported rows may name any group: a grant on some groups only is not enough
+     */
+    private function isImportingManagersDenied(): bool
+    {
+        $model = new ImportModel();
+        return $model->load($this->zdb)
+            && in_array(CsvIn::MANAGED_GROUPS_FIELD, $model->getFields() ?? [], strict: true)
+            && $this->accessControl->getGroupScope('member:manage') !== null;
+    }
+
+    /**
+     * Display import errors
+     *
+     * @param CsvIn    $csv CSV importer
+     * @param bool|int $res Import result
+     */
+    private function flashImportErrors(CsvIn $csv, bool|int $res): void
+    {
+        if ($res < 0) {
+            $this->flash->addMessage(
+                'error_detected',
+                $csv->getErrorMessage($res)
+            );
+            foreach ($csv->getErrors() as $error) {
+                $this->flash->addMessage(
+                    'error_detected',
+                    $error
+                );
+            }
+        } else {
+            $this->flash->addMessage(
+                'error_detected',
+                _T("An error occurred importing the file :(")
+            );
+        }
+    }
+
+    /**
+     * Display import success
+     *
+     * @param string $file   Imported file name
+     * @param bool   $dryrun Was it a dry run?
+     */
+    private function flashImportSuccess(string $file, bool $dryrun): void
+    {
+        if ($dryrun) {
+            $this->flash->addMessage(
+                'success_detected',
+                sprintf(
+                    //TRANS: %1$s is the file name
+                    _T('File \'%1$s\' can be imported, nothing has been stored (dry run).'),
+                    $file
+                )
+            );
+        } else {
+            $this->flash->addMessage(
+                'success_detected',
+                sprintf(
+                    _T('File \'%1$s\' has been successfully imported :)'),
+                    $file
+                )
+            );
+        }
     }
 
     /**

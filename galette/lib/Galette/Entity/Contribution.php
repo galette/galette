@@ -867,71 +867,18 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
 
         try {
             $this->zdb->beginTransaction();
-            $values = [];
-            $fields = self::getDbFields($this->zdb);
-            foreach ($fields as $field) {
-                $prop = $this->fields[$field]['propname'];
-                if (!isset($this->$prop)) {
-                    continue;
-                }
-                $values[$field] = match ($field) {
-                    ContributionsTypes::PK, Transaction::PK => $this->$prop->id,
-                    default => $this->$prop,
-                };
-            }
-
-            //no end date for donation
-            if (!$this->isFee()) {
-                $values['date_fin_cotis'] = new Expression('NULL');
-            }
+            $values = $this->getStoreValues();
 
             if (!isset($this->id)) {
                 //we're inserting a new contribution
-                unset($values[self::PK]);
-
-                $insert = $this->zdb->insert(self::TABLE);
-                $insert->values($values);
-                $add = $this->zdb->execute($insert);
-
-                if ($add->count() > 0) {
-                    $this->id = $this->zdb->getLastGeneratedValue($this);
-
-                    // logging
-                    $this->history->add(
-                        _T("Contribution added"),
-                        Adherent::getSName($this->zdb, $this->member ?? throw new \LogicException('Stored contribution has no member'))
-                    );
-                    $event = $this->getAddEventName();
-                } else {
-                    $this->history->add(_T("Fail to add new contribution."));
-                    throw new \Exception(
-                        'An error occurred inserting new contribution!'
-                    );
-                }
+                $event = $this->insertContribution($values);
             } else {
                 //we're editing an existing contribution
-                $update = $this->zdb->update(self::TABLE);
-                $update->set($values)->where([self::PK => $this->id]);
-                $edit = $this->zdb->execute($update);
-
-                //edit == 0 does not mean there were an error, but that there
-                //were nothing to change
-                if ($edit->count() > 0) {
-                    $this->history->add(
-                        _T("Contribution updated"),
-                        Adherent::getSName($this->zdb, $this->member ?? throw new \LogicException('Stored contribution has no member'))
-                    );
-                }
-
-                $event = $this->getEditEventName();
+                $event = $this->updateContribution($values);
             }
             //update deadline
             if ($this->isFee()) {
-                $this->updateDeadline($this->member);
-                if ($this->orig_member !== null && $this->orig_member !== $this->member) {
-                    //contribution has been moved from another member
-                    $this->updateDeadline($this->orig_member);
-                }
+                $this->updateDeadlines();
             }
 
             //dynamic fields
@@ -952,6 +899,103 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
                 $this->zdb->rollback();
             }
             throw $e;
+        }
+    }
+
+    /**
+     * Get values to store
+     *
+     * @return array<string, mixed>
+     */
+    private function getStoreValues(): array
+    {
+        $values = [];
+        $fields = self::getDbFields($this->zdb);
+        foreach ($fields as $field) {
+            $prop = $this->fields[$field]['propname'];
+            if (!isset($this->$prop)) {
+                continue;
+            }
+            $values[$field] = match ($field) {
+                ContributionsTypes::PK, Transaction::PK => $this->$prop->id,
+                default => $this->$prop,
+            };
+        }
+
+        //no end date for donation
+        if (!$this->isFee()) {
+            $values['date_fin_cotis'] = new Expression('NULL');
+        }
+
+        return $values;
+    }
+
+    /**
+     * Insert a new contribution
+     *
+     * @param array<string, mixed> $values Values to store
+     *
+     * @return ?string Event name
+     */
+    private function insertContribution(array $values): ?string
+    {
+        unset($values[self::PK]);
+
+        $insert = $this->zdb->insert(self::TABLE);
+        $insert->values($values);
+        $add = $this->zdb->execute($insert);
+
+        if ($add->count() > 0) {
+            $this->id = $this->zdb->getLastGeneratedValue($this);
+
+            // logging
+            $this->history->add(
+                _T("Contribution added"),
+                Adherent::getSName($this->zdb, $this->member ?? throw new \LogicException('Stored contribution has no member'))
+            );
+            return $this->getAddEventName();
+        }
+
+        $this->history->add(_T("Fail to add new contribution."));
+        throw new \Exception(
+            'An error occurred inserting new contribution!'
+        );
+    }
+
+    /**
+     * Update an existing contribution
+     *
+     * @param array<string, mixed> $values Values to store
+     *
+     * @return ?string Event name
+     */
+    private function updateContribution(array $values): ?string
+    {
+        $update = $this->zdb->update(self::TABLE);
+        $update->set($values)->where([self::PK => $this->id]);
+        $edit = $this->zdb->execute($update);
+
+        //edit == 0 does not mean there were an error, but that there
+        //were nothing to change
+        if ($edit->count() > 0) {
+            $this->history->add(
+                _T("Contribution updated"),
+                Adherent::getSName($this->zdb, $this->member ?? throw new \LogicException('Stored contribution has no member'))
+            );
+        }
+
+        return $this->getEditEventName();
+    }
+
+    /**
+     * Update deadline of the member, and of the previous one if contribution has been moved
+     */
+    private function updateDeadlines(): void
+    {
+        $this->updateDeadline($this->member);
+        if ($this->orig_member !== null && $this->orig_member !== $this->member) {
+            //contribution has been moved from another member
+            $this->updateDeadline($this->orig_member);
         }
     }
 
@@ -1414,46 +1458,52 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
                 'is_cotis' => $this->isFee(),
                 default => throw new \RuntimeException("Call to __get for '$name' is forbidden!"),
             };
-        } elseif (
-            property_exists($this, $name)
-            || in_array($name, $this->virtual_fields)
+        }
+
+        if (
+            !property_exists($this, $name)
+            && !in_array($name, $this->virtual_fields)
         ) {
-            switch ($name) {
-                case 'raw_date':
-                case 'raw_begin_date':
-                case 'raw_end_date':
-                    return $this->getDate(substr($name, 4), formatted: false);
-                case 'date':
-                case 'begin_date':
-                case 'end_date':
-                    return $this->getDate($name);
-                case 'duration':
-                    return $this->getDuration();
-                case 'model':
-                    if (!isset($this->is_cotis)) {
-                        return null;
-                    }
-                    return ($this->isFee())
-                        ? PdfModel::INVOICE_MODEL : PdfModel::RECEIPT_MODEL;
-                case 'fields':
-                    return $this->fields;
-                default:
-                    if (property_exists($this, $name)) {
-                        if (isset($this->$name)) {
-                            return $this->$name ?? null;
-                        }
-                    } else {
-                        throw new \LogicException("Property '" . static::class . "::$name' does not exist!");
-                    }
-            }
-        } else {
             Analog::log(
                 "Unknown property '$name'",
                 Analog::WARNING
             );
+            return null;
         }
 
-        return null;
+        return match ($name) {
+            'raw_date', 'raw_begin_date', 'raw_end_date' => $this->getDate(substr($name, 4), formatted: false),
+            'date', 'begin_date', 'end_date' => $this->getDate($name),
+            'duration' => $this->getDuration(),
+            'model' => $this->getPdfModel(),
+            'fields' => $this->fields,
+            default => $this->getPropertyValue($name),
+        };
+    }
+
+    /**
+     * Get PDF model to use for contribution, if its kind is known
+     */
+    private function getPdfModel(): ?int
+    {
+        if (!isset($this->is_cotis)) {
+            return null;
+        }
+        return ($this->isFee())
+            ? PdfModel::INVOICE_MODEL : PdfModel::RECEIPT_MODEL;
+    }
+
+    /**
+     * Get a property value, null if not set
+     *
+     * @param string $name Property name
+     */
+    private function getPropertyValue(string $name): mixed
+    {
+        if (!property_exists($this, $name)) {
+            throw new \LogicException("Property '" . static::class . "::$name' does not exist!");
+        }
+        return $this->$name ?? null;
     }
 
     /**
@@ -1466,57 +1516,80 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
     {
         $forbidden = ['fields', 'is_cotis', 'end_date'];
 
-        if (!in_array($name, $forbidden)) {
-            switch ($name) {
-                case 'transaction':
-                    if (is_int($value)) {
-                        $transaction = $this->newTransaction($value);
-                        //a transaction current user cannot load is not attached
-                        if ($transaction->id !== null) {
-                            $this->transaction = $transaction;
-                            $this->transaction_id = $transaction->id;
-                        }
-                    } else {
-                        Analog::log(
-                            'Trying to set a transaction from an id that is not an integer.',
-                            Analog::WARNING
-                        );
-                    }
-                    break;
-                case 'type':
-                    $this->setContributionType($value);
-                    break;
-                case 'begin_date':
-                    $this->setDate($name, $value);
-                    break;
-                case 'amount':
-                    if (is_numeric($value) && $value > 0) {
-                        $this->$name = (float)$value;
-                    } else {
-                        Analog::log(
-                            'Trying to set an amount with a non numeric value, '
-                            . 'or with a zero value',
-                            Analog::WARNING
-                        );
-                    }
-                    break;
-                case 'member':
-                    if (is_int($value)) {
-                        //set type
-                        $this->$name = $value;
-                    }
-                    break;
-                case 'payment_type':
-                    $this->setPaymentType((int)$value);
-                    break;
-                default:
-                    Analog::log(
-                        '[' . static::class . ']: Trying to set an unknown property ('
-                        . $name . ')',
-                        Analog::WARNING
-                    );
-                    break;
-            }
+        if (in_array($name, $forbidden)) {
+            return;
+        }
+
+        switch ($name) {
+            case 'transaction':
+                $this->setTransactionFromId($value);
+                break;
+            case 'type':
+                $this->setContributionType($value);
+                break;
+            case 'begin_date':
+                $this->setDate($name, $value);
+                break;
+            case 'amount':
+                $this->setAmount($value);
+                break;
+            case 'member':
+                if (is_int($value)) {
+                    //set type
+                    $this->$name = $value;
+                }
+                break;
+            case 'payment_type':
+                $this->setPaymentType((int)$value);
+                break;
+            default:
+                Analog::log(
+                    '[' . static::class . ']: Trying to set an unknown property ('
+                    . $name . ')',
+                    Analog::WARNING
+                );
+                break;
+        }
+    }
+
+    /**
+     * Attach a transaction from its identifier
+     *
+     * @param mixed $value Transaction identifier
+     */
+    private function setTransactionFromId(mixed $value): void
+    {
+        if (!is_int($value)) {
+            Analog::log(
+                'Trying to set a transaction from an id that is not an integer.',
+                Analog::WARNING
+            );
+            return;
+        }
+
+        $transaction = $this->newTransaction($value);
+        //a transaction current user cannot load is not attached
+        if ($transaction->id !== null) {
+            $this->transaction = $transaction;
+            $this->transaction_id = $transaction->id;
+        }
+    }
+
+    /**
+     * Set amount, if it is a positive number
+     *
+     * @param mixed $value Amount
+     */
+    private function setAmount(mixed $value): void
+    {
+        if (is_numeric($value) && $value > 0) {
+            $this->amount = (float)$value;
+        } else {
+            Analog::log(
+                'Trying to set an amount with a non numeric value, '
+                . 'or with a zero value',
+                Analog::WARNING
+            );
         }
     }
 

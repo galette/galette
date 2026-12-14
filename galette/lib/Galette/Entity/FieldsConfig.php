@@ -647,44 +647,16 @@ class FieldsConfig
         try {
             foreach ($categories as $c) {
                 $cpk = FieldsCategories::PK;
-                $cat_label = null;
-                foreach ($this->cats_defaults as $conf_cat) {
-                    if ($conf_cat['id'] == $c->$cpk) {
-                        $cat_label = $conf_cat['category'];
-                        break;
-                    }
-                }
-                $cat_label ??= $c->category;
                 $cat = (object)[
                     'id'        => (int)$c->$cpk,
-                    'label'     => $cat_label,
+                    'label'     => $this->getCategoryLabel($c),
                     'elements'  => []
                 ];
 
-                $elements = $this->categorized_fields[$c->$cpk];
-                $cat->elements = [];
-
-                foreach ($elements as $elt) {
-                    $o = (object)$elt;
-
-                    if ($o->field_id == 'id_adh') {
-                        // ignore access control, as member ID is always needed
-                        $o->type = self::TYPE_STR;
-                        $cat->elements[$o->field_id] = $o;
-                    } else {
-                        // skip fields blacklisted for display
-                        if (in_array($o->field_id, $this->non_display_elements)) {
-                            continue;
-                        }
-
-                        // skip fields according to access control
-                        if (!self::isGranted((int)$o->visible, $access_level)) {
-                            continue;
-                        }
-
-                        $cat->elements[$o->field_id] = $o;
-                    }
-                }
+                $cat->elements = $this->getCategoryDisplayElements(
+                    $this->categorized_fields[$c->$cpk],
+                    $access_level
+                );
 
                 if (count($cat->elements) > 0) {
                     $display_elements[] = $cat;
@@ -695,6 +667,52 @@ class FieldsConfig
             Logs::exception($e, 'An error occurred getting display elements');
             throw $e;
         }
+    }
+
+    /**
+     * Get category label, from defaults if any
+     *
+     * @param ArrayObject<string, int|string> $category Category row
+     */
+    private function getCategoryLabel(ArrayObject $category): mixed
+    {
+        $cpk = FieldsCategories::PK;
+        foreach ($this->cats_defaults as $conf_cat) {
+            if ($conf_cat['id'] == $category->$cpk) {
+                return $conf_cat['category'] ?? $category->category;
+            }
+        }
+        return $category->category;
+    }
+
+    /**
+     * Get displayable elements of a category
+     *
+     * @param array<int, array<string, mixed>> $elements     Category fields
+     * @param int                              $access_level Current access level
+     *
+     * @return array<string, \stdClass>
+     */
+    private function getCategoryDisplayElements(array $elements, int $access_level): array
+    {
+        $display_elements = [];
+        foreach ($elements as $elt) {
+            $o = (object)$elt;
+
+            if ($o->field_id == 'id_adh') {
+                // ignore access control, as member ID is always needed
+                $o->type = self::TYPE_STR;
+                $display_elements[$o->field_id] = $o;
+            } elseif (
+                // skip fields blacklisted for display
+                !in_array($o->field_id, $this->non_display_elements)
+                // skip fields according to access control
+                && self::isGranted((int)$o->visible, $access_level)
+            ) {
+                $display_elements[$o->field_id] = $o;
+            }
+        }
+        return $display_elements;
     }
 
     /**

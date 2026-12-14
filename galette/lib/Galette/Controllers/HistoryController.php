@@ -107,26 +107,7 @@ class HistoryController extends AbstractController
         if (isset($post['clear_filter'])) {
             $filters = new HistoryList($this->preferences);
         } else {
-            if (isset($post['nbshow']) && is_numeric($post['nbshow'])) {
-                $filters->show = (int)$post['nbshow'];
-            }
-
-            if (isset($post['end_date_filter']) || isset($post['start_date_filter'])) {
-                if (isset($post['start_date_filter'])) {
-                    $filters->start_date_filter = $post['start_date_filter'];
-                }
-                if (isset($post['end_date_filter'])) {
-                    $filters->end_date_filter = $post['end_date_filter'];
-                }
-            }
-
-            if (isset($post['user_filter'])) {
-                $filters->user_filter = $post['user_filter'];
-            }
-
-            if (isset($post['action_filter'])) {
-                $filters->action_filter = $post['action_filter'];
-            }
+            $this->setFilters($filters, $post);
         }
 
         $this->session->{$this->getFilterName(static::getDefaultFilterName())} = $filters;
@@ -134,6 +115,34 @@ class HistoryController extends AbstractController
         return $response
             ->withStatus(301)
             ->withHeader('Location', $this->routeparser->urlFor('history'));
+    }
+
+    /**
+     * Set filters from posted data
+     *
+     * @param HistoryList         $filters Filters
+     * @param array<string,mixed> $post    Posted data
+     */
+    private function setFilters(HistoryList $filters, array $post): void
+    {
+        if (isset($post['nbshow']) && is_numeric($post['nbshow'])) {
+            $filters->show = (int)$post['nbshow'];
+        }
+
+        if (isset($post['start_date_filter'])) {
+            $filters->start_date_filter = $post['start_date_filter'];
+        }
+        if (isset($post['end_date_filter'])) {
+            $filters->end_date_filter = $post['end_date_filter'];
+        }
+
+        if (isset($post['user_filter'])) {
+            $filters->user_filter = $post['user_filter'];
+        }
+
+        if (isset($post['action_filter'])) {
+            $filters->action_filter = $post['action_filter'];
+        }
     }
 
     /**

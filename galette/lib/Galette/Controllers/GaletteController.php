@@ -34,6 +34,7 @@ use Galette\Core\TwoFactorAuth;
 use Galette\Entity\FieldsCategories;
 use Galette\Entity\Status;
 use Galette\Entity\Texts;
+use Galette\Entity\Reminder;
 use Galette\Enums\PublicPageVisibility;
 use Galette\Filters\MembersList;
 use Galette\IO\Charts;
@@ -867,22 +868,7 @@ class GaletteController extends AbstractController
             $warning_detected[] = _T("No reminder to send for now.");
         } elseif ($labels === true) {
             //generate labels for members without email address
-            $labels_members = [];
-            foreach ($list_reminders as $reminder) {
-                $labels_members[] = $reminder->member_id;
-            }
-
-            //at least one reminder has been found, labels members list cannot be empty
-            $session_var = $this->getFilterName('reminders_labels');
-            $labels_filters = new MembersList($this->preferences);
-            $labels_filters->selected = $labels_members;
-            $this->session->$session_var = $labels_filters;
-            return $response
-                ->withStatus(307)
-                ->withHeader(
-                    'Location',
-                    $this->routeparser->urlFor('pdf-members-labels') . '?session_var=' . $session_var
-                );
+            return $this->redirectToLabels($response, $list_reminders);
         } elseif (Galette::isDemo()) {
             //nothing is sent from a demo, do not even queue
             $error_detected[] = _T("Application runs under demo mode. This functionnality is not enabled, sorry.");
@@ -904,30 +890,7 @@ class GaletteController extends AbstractController
             }
 
             //no quota set: send right away, as a mass mailing would
-            $texts = $this->factory->make(Texts::class, ['preferences' => $this->preferences]);
-            foreach ($list_reminders as $reminder) {
-                $sent = $reminder->send($texts, $this->history);
-
-                if ($sent === true) {
-                    $success_detected[] = $reminder->getMessage();
-                } else {
-                    $error_detected[] = $reminder->getMessage();
-                }
-            }
-
-            if (count($error_detected) > 0) {
-                array_unshift(
-                    $error_detected,
-                    _T("Reminder has not been sent:")
-                );
-            }
-
-            if (count($success_detected) > 0) {
-                array_unshift(
-                    $success_detected,
-                    _T("Sent reminders:")
-                );
-            }
+            [$success_detected, $error_detected] = $this->sendReminders($list_reminders);
         }
 
         return $this->redirect(
@@ -937,6 +900,71 @@ class GaletteController extends AbstractController
             warnings: $warning_detected,
             errors: $error_detected
         );
+    }
+
+    /**
+     * Redirect to labels generation for reminded members without email address
+     *
+     * @param Response        $response       PSR Response
+     * @param array<Reminder> $list_reminders Reminders
+     */
+    private function redirectToLabels(Response $response, array $list_reminders): Response
+    {
+        $labels_members = [];
+        foreach ($list_reminders as $reminder) {
+            $labels_members[] = $reminder->member_id;
+        }
+
+        //at least one reminder has been found, labels members list cannot be empty
+        $session_var = $this->getFilterName('reminders_labels');
+        $labels_filters = new MembersList($this->preferences);
+        $labels_filters->selected = $labels_members;
+        $this->session->$session_var = $labels_filters;
+        return $response
+            ->withStatus(307)
+            ->withHeader(
+                'Location',
+                $this->routeparser->urlFor('pdf-members-labels') . '?session_var=' . $session_var
+            );
+    }
+
+    /**
+     * Send reminders right away
+     *
+     * @param array<Reminder> $list_reminders Reminders
+     *
+     * @return array{array<string>, array<string>} Success and error messages
+     */
+    private function sendReminders(array $list_reminders): array
+    {
+        $success_detected = [];
+        $error_detected = [];
+        $texts = $this->factory->make(Texts::class, ['preferences' => $this->preferences]);
+        foreach ($list_reminders as $reminder) {
+            $sent = $reminder->send($texts, $this->history);
+
+            if ($sent === true) {
+                $success_detected[] = $reminder->getMessage();
+            } else {
+                $error_detected[] = $reminder->getMessage();
+            }
+        }
+
+        if (count($error_detected) > 0) {
+            array_unshift(
+                $error_detected,
+                _T("Reminder has not been sent:")
+            );
+        }
+
+        if (count($success_detected) > 0) {
+            array_unshift(
+                $success_detected,
+                _T("Sent reminders:")
+            );
+        }
+
+        return [$success_detected, $error_detected];
     }
 
     /**
