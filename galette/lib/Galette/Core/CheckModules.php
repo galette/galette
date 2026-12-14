@@ -105,7 +105,7 @@ class CheckModules
      */
     public function toHtml(bool $translated = true): string
     {
-        $html = null;
+        $html = '';
 
         $html_elt = '<li><span>%1$s</span><span><i class="ui %2$s icon" aria-hidden="true"></i>'
             . '<span class="visually-hidden">%3$s</span></span></li>';

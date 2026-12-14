@@ -555,7 +555,7 @@ class Group
                 $this->loadPersons(self::MANAGER_TYPE);
             }
 
-            foreach ($this->managers as $manager) {
+            foreach ($this->managers ?? [] as $manager) {
                 if ($login->login == $manager->login) {
                     return true;
                 }
@@ -645,7 +645,7 @@ class Group
         if (!is_array($this->members)) {
             $this->loadPersons(self::MEMBER_TYPE);
         }
-        return $this->members;
+        return $this->members ?? [];
     }
 
     /**
@@ -658,7 +658,7 @@ class Group
         if (!is_array($this->managers)) {
             $this->loadPersons(self::MANAGER_TYPE);
         }
-        return $this->managers;
+        return $this->managers ?? [];
     }
 
     /**
@@ -671,7 +671,7 @@ class Group
         if (!is_array($this->groups)) {
             $this->loadSubGroups();
         }
-        return $this->groups;
+        return $this->groups ?? [];
     }
 
     /**

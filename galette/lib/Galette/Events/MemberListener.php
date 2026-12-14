@@ -64,14 +64,22 @@ class MemberListener implements ListenerSubscriber
         $acceptor->subscribeTo(
             'member.add',
             function (GaletteEvent $event): void {
-                $this->memberAdded($event->getObject());
+                $member = $event->getObject();
+                if (!$member instanceof Adherent) {
+                    throw new \LogicException('member.add event must carry a member');
+                }
+                $this->memberAdded($member);
             }
         );
 
         $acceptor->subscribeTo(
             'member.edit',
             function (GaletteEvent $event): void {
-                $this->memberEdited($event->getObject());
+                $member = $event->getObject();
+                if (!$member instanceof Adherent) {
+                    throw new \LogicException('member.edit event must carry a member');
+                }
+                $this->memberEdited($member);
             }
         );
     }
@@ -163,7 +171,7 @@ class MemberListener implements ListenerSubscriber
 
         if ($new) {
             $password = new Password($this->zdb);
-            $res = $password->generateNewPassword($member->id);
+            $res = $password->generateNewPassword($member->id ?? throw new \LogicException('Stored member has no identifier'));
             if ($res === true) {
                 $texts
                     ->setLinkValidity()

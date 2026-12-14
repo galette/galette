@@ -794,7 +794,7 @@ class SeedFixtures extends AbstractCommand
             return;
         }
 
-        $this->dynamic_field_ids[$field_def['name']] = $df->getId();
+        $this->dynamic_field_ids[$field_def['name']] = $df->getId() ?? throw new \LogicException('Stored dynamic field has no identifier');
         $io->text(sprintf('  Created field "%s" (ID: %d)', $field_def['name'], $df->getId()));
     }
 
@@ -887,7 +887,7 @@ class SeedFixtures extends AbstractCommand
         foreach ($this->members as $adh) {
             $color = $colors[$i % count($colors)];
             $initials = $this->getInitials($adh);
-            $this->generateAvatar($adh->id, $initials, $color);
+            $this->generateAvatar($adh->id ?? throw new \LogicException('Stored member has no identifier'), $initials, $color);
             $i++;
         }
 
@@ -958,7 +958,7 @@ class SeedFixtures extends AbstractCommand
             $group->setName($group_def['name']);
 
             if (isset($group_def['parent']) && isset($created_groups[$group_def['parent']])) {
-                $group->setParentGroup($created_groups[$group_def['parent']]->getId());
+                $group->setParentGroup($created_groups[$group_def['parent']]->getId() ?? throw new \LogicException('Stored group has no identifier'));
             }
 
             $stored = $group->store();
@@ -1035,7 +1035,7 @@ class SeedFixtures extends AbstractCommand
                     $select->columns([Group::PK])->where(['group_name' => $group_name]);
                     $group_id = (int)$this->zdb->execute($select)->current()->{Group::PK};
                 }
-                $roles->give($this->members[$login]->id, $role->getId(), $group_id);
+                $roles->give($this->members[$login]->id ?? throw new \LogicException('Stored member has no identifier'), $role->getId(), $group_id);
             }
 
             $io->text(sprintf(
@@ -1077,7 +1077,7 @@ class SeedFixtures extends AbstractCommand
                 continue;
             }
 
-            $this->transactions[$trans_data['trans_desc']] = $transaction->id;
+            $this->transactions[$trans_data['trans_desc']] = $transaction->id ?? throw new \LogicException('Stored transaction has no identifier');
             $io->text(sprintf('  Created transaction "%s" (ID: %d)', $trans_data['trans_desc'], $transaction->id));
         }
     }

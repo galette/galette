@@ -419,22 +419,43 @@ class Plugins
     }
 
     /**
+     * Get identifier of the module being registered
+     *
+     * @throws \LogicException when no module is being registered
+     */
+    private function getCurrentId(): string
+    {
+        return $this->id ?? throw new \LogicException('No plugin is being registered');
+    }
+
+    /**
+     * Get root directory of the module being registered
+     *
+     * @throws \LogicException when no module is being registered
+     */
+    private function getCurrentRoot(): string
+    {
+        return $this->mroot ?? throw new \LogicException('No plugin is being registered');
+    }
+
+    /**
      * Disable a module that cannot be registered
      *
      * @param self::DISABLED_* $cause Disabling cause
      */
     private function setInvalid(int $cause): void
     {
+        $id = $this->getCurrentId();
         // Ensure plugin appears in modules list even if it cannot be registered.
-        $this->modules[$this->id] ??= [
-            'name'      => $this->id,
+        $this->modules[$id] ??= [
+            'name'      => $id,
             'desc'      => '',
             'author'    => '',
             'version'   => '',
             'acls'      => null,
             'date'      => '',
             'priority'  => 0,
-            'root'      => $this->mroot,
+            'root'      => $this->getCurrentRoot(),
             'route'     => null,
             'dbversion' => null,
         ];
@@ -504,12 +525,13 @@ class Plugins
      */
     private function registerDefinition(PluginDefinition $definition): void
     {
+        $id = $this->getCurrentId();
         $name = $definition->name;
         $compver = $definition->compver;
 
         //store module information
-        $this->modules[$this->id] = [
-            'root'          => $this->mroot,
+        $this->modules[$id] = [
+            'root'          => $this->getCurrentRoot(),
             'name'          => $name,
             'desc'          => $definition->desc,
             'author'        => $definition->author,
@@ -609,7 +631,8 @@ class Plugins
      */
     private function getDefaultRepositoryName(string $version): string
     {
-        $name = preg_replace('/^galette-(?=plugin-)/', '', $this->id);
+        $id = $this->getCurrentId();
+        $name = preg_replace('/^galette-(?=plugin-)/', '', $id);
         $suffixes = ['dev'];
         if ($version !== '') {
             $suffixes[] = 'v?' . preg_quote($version, '/');
@@ -622,16 +645,17 @@ class Plugins
      */
     private function postRegistrationChecks(): void
     {
-        if ($this->isDisabled($this->id)) {
+        $id = $this->getCurrentId();
+        if ($this->isDisabled($id)) {
             //already disabled; ignore
             return;
         }
-        if ($this->modules[$this->id]['dbversion'] === null && $this->needsDatabase($this->id)) {
+        if ($this->modules[$id]['dbversion'] === null && $this->needsDatabase($id)) {
             //plugin needs a database but no version is provided
             Analog::log(
                 sprintf(
                     'Plugin "%s" needs a database but no version is provided.',
-                    $this->modules[$this->id]['name']
+                    $this->modules[$id]['name']
                 ),
                 Analog::ERROR
             );
@@ -640,15 +664,15 @@ class Plugins
         }
 
         if (
-            $this->needsDatabase($this->id)
-            && isset($this->db_existing[$this->id])
-            && $this->modules[$this->id]['dbversion'] != $this->db_existing[$this->id]
+            $this->needsDatabase($id)
+            && isset($this->db_existing[$id])
+            && $this->modules[$id]['dbversion'] != $this->db_existing[$id]
         ) {
             //plugin database needs an update
             Analog::log(
                 sprintf(
                     'Plugin "%s" database needs to be updated.',
-                    $this->modules[$this->id]['name']
+                    $this->modules[$id]['name']
                 ),
                 Analog::WARNING
             );
@@ -661,7 +685,8 @@ class Plugins
      */
     private function check(): void
     {
-        $plugin_class = $this->getClassName($this->id, full: true);
+        $id = $this->getCurrentId();
+        $plugin_class = $this->getClassName($id, full: true);
         if (
             !self::isSubclassOf($plugin_class, GalettePlugin::class)
         ) {
@@ -669,7 +694,7 @@ class Plugins
             Analog::log(
                 sprintf(
                     'Plugin "%s" class "%s" is missing or it does not extend GalettePlugin.',
-                    $this->modules[$this->id]['name'],
+                    $this->modules[$id]['name'],
                     $plugin_class
                 ),
                 Analog::ERROR
@@ -681,7 +706,7 @@ class Plugins
         /** @var GalettePlugin $plugin */
         $plugin = $this->container->get($plugin_class);
         $is_installed = $plugin->isInstalled();
-        $needs_database = $this->needsDatabase($this->id);
+        $needs_database = $this->needsDatabase($id);
 
         if (!$is_installed && $needs_database) {
             //FIXME: plugin may not be installed again if it's just missing in db_existing, creation script may remove existing tables!
@@ -689,12 +714,12 @@ class Plugins
             Analog::log(
                 sprintf(
                     'Plugin "%s" has not been installed.',
-                    $this->modules[$this->id]['name']
+                    $this->modules[$id]['name']
                 ),
                 Analog::WARNING
             );
             $this->markDbMissing();
-        } elseif ($is_installed && $needs_database && !array_key_exists($this->id, $this->db_existing)) {
+        } elseif ($is_installed && $needs_database && !array_key_exists($id, $this->db_existing)) {
             $this->autoMigratePluginVersion($plugin->getLegacyDbVersion());
         }
     }
@@ -1119,23 +1144,24 @@ class Plugins
      */
     private function autoMigratePluginVersion(?float $legacy_version): void
     {
+        $id = $this->getCurrentId();
         try {
-            $module = $this->getModule($this->id);
+            $module = $this->getModule($id);
             $version = $legacy_version ?? $module['dbversion'];
             $insert = $this->zdb->insert(self::TABLE);
             $insert->values([
-                'plugin_id' => $this->id,
+                'plugin_id' => $id,
                 'version' => $version,
             ]);
             $this->zdb->execute($insert);
             Analog::log(
                 sprintf(
                     'Plugin "%s" automatically migrated to core table.',
-                    $this->modules[$this->id]['name']
+                    $this->modules[$id]['name']
                 ),
                 Analog::INFO
             );
-            $this->db_existing[$this->id] = $version;
+            $this->db_existing[$id] = $version;
             if ($version != $module['dbversion']) {
                 $this->markToUpdate();
             }
@@ -1396,7 +1422,8 @@ class Plugins
      */
     public function isExplicitlyDisabled(): bool
     {
-        if (file_exists($this->getDisabledPath($this->id))) {
+        $id = $this->getCurrentId();
+        if (file_exists($this->getDisabledPath($id))) {
             return true;
         }
 
@@ -1405,13 +1432,13 @@ class Plugins
         if (file_exists($legacy_file)) {
             try {
                 //disable module the new way
-                $this->createDisabledFile($this->id);
+                $this->createDisabledFile($id);
                 //try to remove the old file
                 if (@unlink($legacy_file) === false) { //@phpstan-ignore theCodingMachineSafe.function
                     Analog::log(
                         sprintf(
                             'Plugin %1$s was disabled from its own directory, that is deprecated. Migration has been done, please remove the file %2$s manually.',
-                            $this->id,
+                            $id,
                             $legacy_file
                         ),
                         Analog::WARNING
@@ -1419,7 +1446,7 @@ class Plugins
                 }
             } catch (Exception $e) {
                 //the module stays disabled anyway, from its legacy file
-                Logs::exception($e, 'Unable to migrate disabled file of plugin ' . $this->id, Analog::WARNING);
+                Logs::exception($e, 'Unable to migrate disabled file of plugin ' . $id, Analog::WARNING);
             }
 
             return true;

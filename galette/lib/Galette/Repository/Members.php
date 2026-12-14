@@ -1480,7 +1480,7 @@ class Members
         }
 
         $field = DynamicField::loadFieldType($this->zdb, $field_id);
-        if (!$this->canSearchDynamicField($field, 'adh') || !ListsConfig::isSortable($field)) {
+        if ($field === false || !$this->canSearchDynamicField($field, 'adh') || !ListsConfig::isSortable($field)) {
             Analog::log(
                 'Cannot order members by dynamic field #' . $field_id,
                 Analog::WARNING

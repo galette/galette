@@ -40,7 +40,7 @@ trait EntityHelper
     /**
      * Get fields
      *
-     * @return array<string, array<string, string>>
+     * @return array<string, array<string, string|null>>
      */
     public function getFields(): array
     {

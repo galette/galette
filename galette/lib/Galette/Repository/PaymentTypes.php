@@ -158,8 +158,8 @@ class PaymentTypes extends Repository
     /**
      * Insert values in database
      *
-     * @param string              $table  Table name
-     * @param array<string,mixed> $values Values to insert
+     * @param string                    $table  Table name
+     * @param array<int|string, string> $values Payment types names, by identifier
      */
     private function insert(string $table, array $values): void
     {
@@ -184,7 +184,7 @@ class PaymentTypes extends Repository
     /**
      * Get defaults values
      *
-     * @return array<string, mixed>
+     * @return array<int|string,mixed>
      */
     protected function loadDefaults(): array
     {

@@ -152,8 +152,8 @@ class PdfModels extends Repository
     /**
      * Insert values in database
      *
-     * @param string              $table  Table name
-     * @param array<string,mixed> $values Values to insert
+     * @param string                                $table  Table name
+     * @param array<int|string,array<string,mixed>> $values Models to insert
      */
     private function insert(string $table, array $values): void
     {
@@ -181,7 +181,7 @@ class PdfModels extends Repository
     /**
      * Load and get default PDF models
      *
-     * @return array<string,mixed>
+     * @return array<int|string,mixed>
      */
     protected function loadDefaults(): array
     {

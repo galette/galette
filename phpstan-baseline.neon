@@ -238,48 +238,6 @@ parameters:
 			path: galette/lib/Galette/Console/Command/SeedFixtures.php
 
 		-
-			message: '#^Parameter \#1 \$id of method Galette\\Console\\Command\\SeedFixtures\:\:generateAvatar\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Console/Command/SeedFixtures.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Group\:\:setParentGroup\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Console/Command/SeedFixtures.php
-
-		-
-			message: '#^Parameter \#1 \$member of method Galette\\Access\\Roles\:\:give\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Console/Command/SeedFixtures.php
-
-		-
-			message: '#^Property Galette\\Console\\Command\\SeedFixtures\:\:\$dynamic_field_ids \(array\<string, int\>\) does not accept array\<int\|null\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: galette/lib/Galette/Console/Command/SeedFixtures.php
-
-		-
-			message: '#^Property Galette\\Console\\Command\\SeedFixtures\:\:\$transactions \(array\<string, int\>\) does not accept array\<int\|null\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: galette/lib/Galette/Console/Command/SeedFixtures.php
-
-		-
-			message: '#^Parameter \#1 \$id_adh of method Galette\\Core\\TwoFactorSecret\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Console/Command/TwoFactorReset.php
-
-		-
-			message: '#^Parameter \#2 \$identifier of method Galette\\Core\\AuthThrottle\:\:clearEvent\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Console/Command/TwoFactorReset.php
-
-		-
 			message: '#^Cannot call method getArguments\(\) on Slim\\Interfaces\\RouteInterface\|null\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -470,30 +428,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Controllers/Crud/DocumentsController.php
-
-		-
-			message: '#^Cannot call method getErrors\(\) on Galette\\DynamicFields\\DynamicField\|false\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: galette/lib/Galette/Controllers/Crud/DynamicFieldsController.php
-
-		-
-			message: '#^Cannot call method getId\(\) on Galette\\DynamicFields\\DynamicField\|false\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/DynamicFieldsController.php
-
-		-
-			message: '#^Cannot call method getWarnings\(\) on Galette\\DynamicFields\\DynamicField\|false\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/DynamicFieldsController.php
-
-		-
-			message: '#^Cannot call method store\(\) on Galette\\DynamicFields\\DynamicField\|false\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/DynamicFieldsController.php
 
 		-
 			message: '#^Parameter \#2 \$data of method Slim\\Routing\\RouteParser\:\:urlFor\(\) expects array\<string, string\>, array\<string, string\|null\> given\.$#'
@@ -700,7 +634,7 @@ parameters:
 			path: galette/lib/Galette/Controllers/Crud/TransactionsController.php
 
 		-
-			message: '#^Parameter \#4 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, DateTime\|string\|null given\.$#'
+			message: '#^Parameter \#4 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, Safe\\DateTime\|string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Controllers/Crud/TransactionsController.php
@@ -820,12 +754,6 @@ parameters:
 			path: galette/lib/Galette/Core/CheckModules.php
 
 		-
-			message: '#^Method Galette\\Core\\CheckModules\:\:toHtml\(\) should return string but returns string\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Core/CheckModules.php
-
-		-
 			message: '#^Offset 1 might not exist on array\{\}\|array\{0\: non\-falsy\-string, 1\: non\-falsy\-string, 2\: ''''\|non\-falsy\-string, 3\: non\-falsy\-string, 4\?\: non\-falsy\-string\}\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
@@ -872,12 +800,6 @@ parameters:
 			identifier: offsetAccess.notFound
 			count: 3
 			path: galette/lib/Galette/Core/Db.php
-
-		-
-			message: '#^Method Galette\\Core\\Galette\:\:jsonEncode\(\) should return string but returns string\|false\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Core/Galette.php
 
 		-
 			message: '#^Offset 1 might not exist on array\{\}\|array\{non\-falsy\-string, non\-empty\-string\}\.$#'
@@ -1054,44 +976,8 @@ parameters:
 			path: galette/lib/Galette/Core/Mailing.php
 
 		-
-			message: '#^Method Galette\\Core\\Mailing\:\:generateNewId\(\) should return string but returns int\|string\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Core/Mailing.php
-
-		-
 			message: '#^Method Galette\\Core\\Mailing\:\:getMimeType\(\) should return string but returns string\|false\.$#'
 			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Core/Mailing.php
-
-		-
-			message: '#^Parameter \#1 \$dest of class Galette\\IO\\File constructor expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Mailing.php
-
-		-
-			message: '#^Parameter \#1 \$directory of function Safe\\mkdir expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Mailing.php
-
-		-
-			message: '#^Parameter \#1 \$filename of function file_exists expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Mailing.php
-
-		-
-			message: '#^Parameter \#1 \$filename of function is_dir expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Mailing.php
-
-		-
-			message: '#^Parameter \#2 \$replace of function str_replace expects array\<string\>\|string, int\|string given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Core/Mailing.php
 
@@ -1118,18 +1004,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Core/MailingQueue.php
-
-		-
-			message: '#^Cannot call method getEnvironment\(\) on Slim\\Views\\Twig\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: galette/lib/Galette/Core/Pagination.php
-
-		-
-			message: '#^Cannot call method urlFor\(\) on Slim\\Routing\\RouteParser\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/Core/Pagination.php
 
 		-
 			message: '#^Parameter \#3 \$newScope of static method Closure\:\:bind\(\) expects ''static''\|class\-string\|object\|null, string given\.$#'
@@ -1228,48 +1102,6 @@ parameters:
 			path: galette/lib/Galette/Core/Plugins.php
 
 		-
-			message: '#^Parameter \#1 \$id of method Galette\\Core\\Plugins\:\:createDisabledFile\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Plugins.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Core\\Plugins\:\:getClassName\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Plugins.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Core\\Plugins\:\:getDisabledPath\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Plugins.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Core\\Plugins\:\:getModule\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Plugins.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Core\\Plugins\:\:isDisabled\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Plugins.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Core\\Plugins\:\:needsDatabase\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 3
-			path: galette/lib/Galette/Core/Plugins.php
-
-		-
-			message: '#^Parameter \#1 \$key of function array_key_exists expects int\|string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Plugins.php
-
-		-
 			message: '#^Parameter \#1 \$plugin of static method Galette\\Core\\PreferencesSchema\:\:register\(\) expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1288,12 +1120,6 @@ parameters:
 			path: galette/lib/Galette/Core/Plugins.php
 
 		-
-			message: '#^Parameter \#3 \$subject of function Safe\\preg_replace expects array\<string\>\|string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Plugins.php
-
-		-
 			message: '#^Parameter \$plugin of static method Galette\\Core\\PreferencesSchema\:\:getPublicPageName\(\) expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1303,18 +1129,6 @@ parameters:
 			message: '#^Parameter \$textDomain of method Laminas\\I18n\\Translator\\Translator\:\:addTranslationFilePattern\(\) expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 2
-			path: galette/lib/Galette/Core/Plugins.php
-
-		-
-			message: '#^Property Galette\\Core\\Plugins\:\:\$modules \(array\<string, array\{root\: string, name\: string, desc\: string, author\: string, version\: string, acls\: array\<string, string\>\|null, date\: string\|null, priority\: int, \.\.\.\}\>\) does not accept non\-empty\-array\<string, array\{name\: string\|null, desc\: '''', author\: '''', version\: '''', acls\: null, date\: '''', priority\: 0, root\: string\|null, \.\.\.\}\|array\{root\: string, name\: string, desc\: string, author\: string, version\: string, acls\: array\<string, string\>\|null, date\: string\|null, priority\: int, \.\.\.\}\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: galette/lib/Galette/Core/Plugins.php
-
-		-
-			message: '#^Property Galette\\Core\\Plugins\:\:\$modules \(array\<string, array\{root\: string, name\: string, desc\: string, author\: string, version\: string, acls\: array\<string, string\>\|null, date\: string\|null, priority\: int, \.\.\.\}\>\) does not accept non\-empty\-array\<string, array\{root\: string, name\: string, desc\: string, author\: string, version\: string, acls\: array\<string, string\>\|null, date\: string\|null, priority\: int, \.\.\.\}\|array\{root\: string\|null, name\: string, desc\: string, author\: string, version\: string, acls\: array\<string, string\>\|null, date\: string\|null, priority\: int, \.\.\.\}\>\.$#'
-			identifier: assign.propertyType
-			count: 1
 			path: galette/lib/Galette/Core/Plugins.php
 
 		-
@@ -1372,12 +1186,6 @@ parameters:
 			path: galette/lib/Galette/Core/Preferences.php
 
 		-
-			message: '#^Method Galette\\Core\\Preferences\:\:getFormName\(\) should return string but returns string\|false\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Core/Preferences.php
-
-		-
 			message: '#^Method Galette\\Core\\Preferences\:\:getReplacements\(\) should return array\<string, string\> but returns array\<string, string\|null\>\.$#'
 			identifier: return.type
 			count: 1
@@ -1396,12 +1204,6 @@ parameters:
 			path: galette/lib/Galette/Core/Preferences.php
 
 		-
-			message: '#^Parameter \#1 \$datetime of class Safe\\DateTime constructor expects string, int\<min, \-1\>\|int\<1, max\>\|string\|true given\.$#'
-			identifier: argument.type
-			count: 2
-			path: galette/lib/Galette/Core/Preferences.php
-
-		-
 			message: '#^Parameter \#1 \$id of method Galette\\DynamicFields\\File\:\:getFileName\(\) expects int, int\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1411,24 +1213,6 @@ parameters:
 			message: '#^Parameter \#1 \$num of method NumberFormatter\:\:format\(\) expects float\|int, float\|null given\.$#'
 			identifier: argument.type
 			count: 1
-			path: galette/lib/Galette/Core/Preferences.php
-
-		-
-			message: '#^Parameter \#1 \$password of static method Galette\\Util\\Password\:\:hash\(\) expects string, string\|true given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Preferences.php
-
-		-
-			message: '#^Parameter \#1 \$string of function trim expects string, bool\|int\|string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Preferences.php
-
-		-
-			message: '#^Parameter \#2 \$string of function explode expects string, bool\|int\|string given\.$#'
-			identifier: argument.type
-			count: 2
 			path: galette/lib/Galette/Core/Preferences.php
 
 		-
@@ -1534,42 +1318,6 @@ parameters:
 			path: galette/lib/Galette/Entity/AbstractEntity.php
 
 		-
-			message: '#^Cannot access property \$address on Galette\\Entity\\Adherent\|int\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Cannot access property \$country on Galette\\Entity\\Adherent\|int\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Cannot access property \$email on Galette\\Entity\\Adherent\|int\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Cannot access property \$region on Galette\\Entity\\Adherent\|int\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Cannot access property \$town on Galette\\Entity\\Adherent\|int\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Cannot access property \$zipcode on Galette\\Entity\\Adherent\|int\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
-
-		-
 			message: '#^Cannot call method hasPicture\(\) on Galette\\Core\\Picture\|null\.$#'
 			identifier: method.nonObject
 			count: 1
@@ -1642,43 +1390,7 @@ parameters:
 			path: galette/lib/Galette/Entity/Adherent.php
 
 		-
-			message: '#^Method Galette\\Entity\\Adherent\:\:getFormName\(\) should return string but returns string\|false\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
-
-		-
 			message: '#^Parameter \#1 \$id of method Galette\\DynamicFields\\File\:\:getFileName\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Repository\\Groups\:\:loadGroups\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Repository\\Groups\:\:loadManagedGroups\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Parameter \#1 \$name of class Galette\\Events\\GaletteEvent constructor expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Parameter \#3 \$ids of static method Galette\\Entity\\Adherent\:\:getSponsors\(\) expects array\<int\>, array\<int, int\|null\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Parameter \#3 \$title of static method Galette\\Entity\\Adherent\:\:getNameWithCase\(\) expects Galette\\Entity\\Title\|false, Galette\\Entity\\Title\|string\|false given\.$#'
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Entity/Adherent.php
@@ -1715,12 +1427,6 @@ parameters:
 
 		-
 			message: '#^Cannot access property \$id on Galette\\Entity\\ContributionsTypes\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: galette/lib/Galette/Entity/Contribution.php
-
-		-
-			message: '#^Cannot access property \$id on Galette\\Entity\\Transaction\|null\.$#'
 			identifier: property.nonObject
 			count: 1
 			path: galette/lib/Galette/Entity/Contribution.php
@@ -1786,45 +1492,15 @@ parameters:
 			path: galette/lib/Galette/Entity/Contribution.php
 
 		-
-			message: '#^Method Galette\\Entity\\Contribution\:\:getFields\(\) should return array\<string, array\<string, string\>\> but returns array\<string, array\<string, string\|null\>\>\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Entity/Contribution.php
-
-		-
-			message: '#^Method Galette\\Entity\\Contribution\:\:getFormName\(\) should return string but returns string\|false\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Entity/Contribution.php
-
-		-
 			message: '#^Parameter \#1 \$datetime of class Safe\\DateTime constructor expects string, string\|null given\.$#'
 			identifier: argument.type
-			count: 6
+			count: 5
 			path: galette/lib/Galette/Entity/Contribution.php
 
 		-
 			message: '#^Parameter \#1 \$id of method Galette\\DynamicFields\\File\:\:getFileName\(\) expects int, int\|null given\.$#'
 			identifier: argument.type
 			count: 1
-			path: galette/lib/Galette/Entity/Contribution.php
-
-		-
-			message: '#^Parameter \#1 \$member_id of method Galette\\Entity\\Contribution\:\:updateDeadline\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: galette/lib/Galette/Entity/Contribution.php
-
-		-
-			message: '#^Parameter \#1 \$name of class Galette\\Events\\GaletteEvent constructor expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/Contribution.php
-
-		-
-			message: '#^Parameter \#2 \$id of static method Galette\\Entity\\Adherent\:\:getSName\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
 			path: galette/lib/Galette/Entity/Contribution.php
 
 		-
@@ -1838,18 +1514,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Entity/Contribution.php
-
-		-
-			message: '#^Property Galette\\Entity\\Contribution\:\:\$errors \(array\<string\>\) does not accept array\<bool\|string\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: galette/lib/Galette/Entity/Contribution.php
-
-		-
-			message: '#^Method Galette\\Entity\\ContributionsTypes\:\:getAmount\(\) should return float but returns float\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Entity/ContributionsTypes.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\Document\:\:storeFile\(\)" is \d+, keep it under 15$#'
@@ -1966,12 +1630,6 @@ parameters:
 			path: galette/lib/Galette/Entity/FieldsConfig.php
 
 		-
-			message: '#^Argument of an invalid type array\<int, Galette\\Entity\\Adherent\>\|null supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: galette/lib/Galette/Entity/Group.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -1986,24 +1644,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\Group\:\:store\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Entity/Group.php
-
-		-
-			message: '#^Method Galette\\Entity\\Group\:\:getGroups\(\) should return array\<int, Galette\\Entity\\Group\> but returns array\<int, Galette\\Entity\\Group\>\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Entity/Group.php
-
-		-
-			message: '#^Method Galette\\Entity\\Group\:\:getManagers\(\) should return array\<int, Galette\\Entity\\Adherent\> but returns array\<int, Galette\\Entity\\Adherent\>\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Entity/Group.php
-
-		-
-			message: '#^Method Galette\\Entity\\Group\:\:getMembers\(\) should return array\<int, Galette\\Entity\\Adherent\> but returns array\<int, Galette\\Entity\\Adherent\>\|null\.$#'
-			identifier: return.type
 			count: 1
 			path: galette/lib/Galette/Entity/Group.php
 
@@ -2176,24 +1816,6 @@ parameters:
 			path: galette/lib/Galette/Entity/ScheduledPayment.php
 
 		-
-			message: '#^Method Galette\\Entity\\ScheduledPayment\:\:getCreationDate\(\) should return Safe\\DateTime\|string\|null but returns DateTime\|string\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Entity/ScheduledPayment.php
-
-		-
-			message: '#^Method Galette\\Entity\\ScheduledPayment\:\:getFields\(\) should return array\<string, array\<string, string\>\> but returns array\<string, array\<string, string\|null\>\>\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Entity/ScheduledPayment.php
-
-		-
-			message: '#^Method Galette\\Entity\\ScheduledPayment\:\:getScheduledDate\(\) should return Safe\\DateTime\|string\|null but returns DateTime\|string\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Entity/ScheduledPayment.php
-
-		-
 			message: '#^Parameter \#1 \$amount of method Galette\\Entity\\ScheduledPayment\:\:setAmount\(\) expects float, float\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -2302,18 +1924,6 @@ parameters:
 			path: galette/lib/Galette/Entity/Transaction.php
 
 		-
-			message: '#^Method Galette\\Entity\\Transaction\:\:getFields\(\) should return array\<string, array\<string, string\>\> but returns array\<string, array\<string, string\|null\>\>\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Entity/Transaction.php
-
-		-
-			message: '#^Method Galette\\Entity\\Transaction\:\:getFormName\(\) should return string but returns string\|false\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Entity/Transaction.php
-
-		-
 			message: '#^Parameter \#1 \$id of method Galette\\DynamicFields\\File\:\:getFileName\(\) expects int, int\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -2351,42 +1961,6 @@ parameters:
 			identifier: method.nonObject
 			count: 1
 			path: galette/lib/Galette/Events/ContribListener.php
-
-		-
-			message: '#^Parameter \#1 \$contrib of method Galette\\Events\\ContribListener\:\:contributionAdded\(\) expects Galette\\Entity\\Contribution, object given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Events/ContribListener.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Adherent\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: galette/lib/Galette/Events/ContribListener.php
-
-		-
-			message: '#^Parameter \#2 \$id of method Galette\\Core\\Links\:\:generateNewLink\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Events/ContribListener.php
-
-		-
-			message: '#^Parameter \#1 \$id_adh of method Galette\\Core\\Password\:\:generateNewPassword\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Events/MemberListener.php
-
-		-
-			message: '#^Parameter \#1 \$member of method Galette\\Events\\MemberListener\:\:memberAdded\(\) expects Galette\\Entity\\Adherent, object given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Events/MemberListener.php
-
-		-
-			message: '#^Parameter \#1 \$member of method Galette\\Events\\MemberListener\:\:memberEdited\(\) expects Galette\\Entity\\Adherent, object given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Events/MemberListener.php
 
 		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
@@ -2737,57 +2311,9 @@ parameters:
 			path: galette/lib/Galette/IO/News.php
 
 		-
-			message: '#^Cannot access property \$hbody on Galette\\Entity\\PdfModel\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: galette/lib/Galette/IO/Pdf.php
-
-		-
-			message: '#^Cannot access property \$hheader on Galette\\Entity\\PdfModel\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: galette/lib/Galette/IO/Pdf.php
-
-		-
-			message: '#^Cannot access property \$hstyles on Galette\\Entity\\PdfModel\|null\.$#'
-			identifier: property.nonObject
-			count: 8
-			path: galette/lib/Galette/IO/Pdf.php
-
-		-
-			message: '#^Cannot access property \$hsubtitle on Galette\\Entity\\PdfModel\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: galette/lib/Galette/IO/Pdf.php
-
-		-
-			message: '#^Cannot access property \$htitle on Galette\\Entity\\PdfModel\|null\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: galette/lib/Galette/IO/Pdf.php
-
-		-
-			message: '#^Cannot access property \$subtitle on Galette\\Entity\\PdfModel\|null\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: galette/lib/Galette/IO/Pdf.php
-
-		-
-			message: '#^Cannot access property \$title on Galette\\Entity\\PdfModel\|null\.$#'
-			identifier: property.nonObject
-			count: 2
-			path: galette/lib/Galette/IO/Pdf.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
-			path: galette/lib/Galette/IO/Pdf.php
-
-		-
-			message: '#^Parameter \#1 \$string of function trim expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 4
 			path: galette/lib/Galette/IO/Pdf.php
 
 		-
@@ -3037,18 +2563,6 @@ parameters:
 			path: galette/lib/Galette/Repository/Members.php
 
 		-
-			message: '#^Method Galette\\Repository\\Members\:\:getOrderDynamicField\(\) should return Galette\\DynamicFields\\DynamicField\|null but returns Galette\\DynamicFields\\DynamicField\|false\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Repository/Members.php
-
-		-
-			message: '#^Parameter \#1 \$field of static method Galette\\Entity\\ListsConfig\:\:isSortable\(\) expects Galette\\DynamicFields\\DynamicField, Galette\\DynamicFields\\DynamicField\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Repository/Members.php
-
-		-
 			message: '#^Parameter \#1 \$field_name of method Galette\\Repository\\Members\:\:canOrderBy\(\) expects string, int\|string given\.$#'
 			identifier: argument.type
 			count: 1
@@ -3067,42 +2581,6 @@ parameters:
 			path: galette/lib/Galette/Repository/Members.php
 
 		-
-			message: '#^Cannot access constant PK on string\|null\.$#'
-			identifier: classConstant.nonObject
-			count: 3
-			path: galette/lib/Galette/Repository/PaymentTypes.php
-
-		-
-			message: '#^Cannot access constant TABLE on string\|null\.$#'
-			identifier: classConstant.nonObject
-			count: 6
-			path: galette/lib/Galette/Repository/PaymentTypes.php
-
-		-
-			message: '#^Parameter \#2 \$values of method Galette\\Repository\\PaymentTypes\:\:insert\(\) expects array\<string, mixed\>, array\<int\|string, mixed\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: galette/lib/Galette/Repository/PaymentTypes.php
-
-		-
-			message: '#^Cannot access constant PK on string\|null\.$#'
-			identifier: classConstant.nonObject
-			count: 2
-			path: galette/lib/Galette/Repository/PdfModels.php
-
-		-
-			message: '#^Cannot access constant TABLE on string\|null\.$#'
-			identifier: classConstant.nonObject
-			count: 7
-			path: galette/lib/Galette/Repository/PdfModels.php
-
-		-
-			message: '#^Parameter \#2 \$values of method Galette\\Repository\\PdfModels\:\:insert\(\) expects array\<string, mixed\>, array\<int\|string, mixed\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: galette/lib/Galette/Repository/PdfModels.php
-
-		-
 			message: '#^Parameter \#1 \$datetime of class Safe\\DateTime constructor expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 2
@@ -3113,12 +2591,6 @@ parameters:
 			identifier: assign.propertyType
 			count: 2
 			path: galette/lib/Galette/Repository/Reminders.php
-
-		-
-			message: '#^Method Galette\\Repository\\Repository\:\:loadDefaults\(\) should return array\<string, mixed\> but returns array\<int\|string, mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Repository/Repository.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Repository\\SavedSearches\:\:remove\(\)" is \d+, keep it under 15$#'

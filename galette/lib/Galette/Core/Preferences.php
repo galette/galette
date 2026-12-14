@@ -357,7 +357,7 @@ class Preferences
         $missing = [];
         foreach (self::defaults() as $k => $v) {
             if (!isset($this->prefs[$k])) {
-                if ($k == 'pref_admin_pass' && $v == 'admin') {
+                if ($k == 'pref_admin_pass' && $v === 'admin') {
                     $v = \Galette\Util\Password::hash($v);
                 }
                 $this->prefs[$k] = $v;
@@ -854,7 +854,7 @@ class Preferences
             //do not store pref_adhesion_form, it's designed to be overridden by plugin
             if ($k === 'pref_adhesion_form') {
                 //cannot be empty, reset to default
-                $values[$k] = trim($v) == '' ? self::defaults()['pref_adhesion_form'] : $v;
+                $values[$k] = trim((string)$v) == '' ? self::defaults()['pref_adhesion_form'] : $v;
                 continue;
             }
 
@@ -1002,7 +1002,7 @@ class Preferences
                 }
 
                 if ($name === 'pref_email_newadh') {
-                    $values = explode(',', $value);
+                    $values = explode(',', (string)$value);
                     $value = $values[0]; //take first as default
                 }
 
@@ -1018,7 +1018,7 @@ class Preferences
             }
         } elseif (in_array($name, $virtuals)) {
             $virtual = str_replace('vpref_', 'pref_', $name);
-            return explode(',', $this->prefs[$virtual]);
+            return explode(',', (string)$this->prefs[$virtual]);
         } elseif ($name === 'socials') {
             return $this->socials;
         } else {
@@ -1202,7 +1202,7 @@ class Preferences
     {
         $rawdate = $this->prefs['pref_telemetry_date'];
         if ($rawdate) {
-            $date = new DateTime($rawdate);
+            $date = new DateTime((string)$rawdate);
             return $date->format(_T('Y-m-d H:i:s'));
         } else {
             return _T('Never');
@@ -1216,7 +1216,7 @@ class Preferences
     {
         $rawdate = $this->prefs['pref_registration_date'];
         if ($rawdate) {
-            $date = new DateTime($rawdate);
+            $date = new DateTime((string)$rawdate);
             return $date->format(_T('Y-m-d H:i:s'));
         }
 
