@@ -232,16 +232,7 @@ class Texts
     public function getTexts(string $ref, string $lang): ArrayObject
     {
         //check if language is set and exists
-        $langs = $this->i18n->getList();
-        $is_lang_ok = false;
-        foreach ($langs as $l) {
-            if ($lang === $l->getID()) {
-                $is_lang_ok = true;
-                break;
-            }
-        }
-
-        if ($is_lang_ok !== true) {
+        if ($this->isLangAvailable($lang) !== true) {
             Analog::log(
                 'Language ' . $lang
                 . ' does not exists. Falling back to default Galette lang.',
@@ -265,39 +256,9 @@ class Texts
             } else {
                 //hum... no result... That means text do not exist in the
                 //database, let's add it
-                $default = null;
-                $this->defaults = $this->getAllDefaults(); //load defaults
-                foreach ($this->defaults as $d) {
-                    if ($d['tref'] == $ref && $d['tlang'] == $lang) {
-                        $default = $d;
-                        break;
-                    }
-                }
-                if ($default !== null) {
-                    $values = [
-                        'tref'      => $default['tref'],
-                        'tsubject'  => $default['tsubject'],
-                        'tbody'     => $default['tbody'],
-                        'tlang'     => $default['tlang'],
-                        'tcomment'  => $default['tcomment']
-                    ];
-
-                    try {
-                        $this->insert([$values]);
-                        return $this->getTexts($ref, $lang);
-                    } catch (Throwable $e) {
-                        Logs::exception(
-                            $e,
-                            'Unable to add missing requested text "' . $ref . ' (' . $lang . ')',
-                            Analog::WARNING
-                        );
-                    }
-                } else {
-                    Analog::log(
-                        'Unable to find missing requested text "' . $ref
-                        . ' (' . $lang . ')',
-                        Analog::WARNING
-                    );
+                $added = $this->addMissingText($ref, $lang);
+                if ($added !== null) {
+                    return $added;
                 }
             }
 
@@ -317,6 +278,70 @@ class Texts
             Logs::exception($e, 'Cannot get text `' . $ref . '` for lang `' . $lang . '`', Analog::WARNING);
             throw $e;
         }
+    }
+
+    /**
+     * Is a language available?
+     *
+     * @param string $lang Language
+     */
+    private function isLangAvailable(string $lang): bool
+    {
+        foreach ($this->i18n->getList() as $l) {
+            if ($lang === $l->getID()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Add a missing text from defaults
+     *
+     * @param string $ref  Reference of text to add
+     * @param string $lang Language of text to add
+     *
+     * @return ?ArrayObject<string, int|string> Added text fields, null if it has not been added
+     */
+    private function addMissingText(string $ref, string $lang): ?ArrayObject
+    {
+        $default = null;
+        $this->defaults = $this->getAllDefaults(); //load defaults
+        foreach ($this->defaults as $d) {
+            if ($d['tref'] == $ref && $d['tlang'] == $lang) {
+                $default = $d;
+                break;
+            }
+        }
+
+        if ($default === null) {
+            Analog::log(
+                'Unable to find missing requested text "' . $ref
+                . ' (' . $lang . ')',
+                Analog::WARNING
+            );
+            return null;
+        }
+
+        $values = [
+            'tref'      => $default['tref'],
+            'tsubject'  => $default['tsubject'],
+            'tbody'     => $default['tbody'],
+            'tlang'     => $default['tlang'],
+            'tcomment'  => $default['tcomment']
+        ];
+
+        try {
+            $this->insert([$values]);
+            return $this->getTexts($ref, $lang);
+        } catch (Throwable $e) {
+            Logs::exception(
+                $e,
+                'Unable to add missing requested text "' . $ref . ' (' . $lang . ')',
+                Analog::WARNING
+            );
+        }
+        return null;
     }
 
     /**

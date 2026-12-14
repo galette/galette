@@ -203,60 +203,70 @@ class SavedSearches
             $list = $ids;
         }
 
-        if (count($list)) {
-            $select = $this->zdb->select(self::TABLE);
-            $select->where->in(self::PK, $list);
-            $this->restrictToOwner($select);
-            $searches = $this->zdb->execute($select);
-            if ($searches->count() !== count(array_unique($list))) {
-                Analog::log(
-                    'Asking to remove searches that do not exist or are not owned by current user.',
-                    Analog::WARNING
-                );
-                return false;
-            }
-
-            try {
-                if ($transaction) {
-                    $this->zdb->beginTransaction();
-                }
-                foreach ($searches as $search) {
-                    $s = new SavedSearch(
-                        zdb: $this->zdb,
-                        login: $this->login,
-                        preferences: $this->preferences,
-                        args: $search
-                    );
-                    $res = $s->remove();
-                    if ($res === false) {
-                        throw new \Exception('Cannot remove saved search');
-                    }
-                }
-                if ($transaction) {
-                    $this->zdb->commit();
-                }
-                $hist->add(
-                    sprintf(
-                        //TRANS: parameter is the list of deleted searches
-                        _T('Searches deleted (%1$s)'),
-                        print_r($list, return: true)
-                    )
-                );
-                return true;
-            } catch (Throwable $e) {
-                if ($transaction) {
-                    $this->zdb->rollback();
-                }
-                Logs::exception($e, 'An error occurred trying to remove searches', Analog::ERROR);
-                throw $e;
-            }
-        } else {
+        if (!count($list)) {
             //not numeric and not an array: incorrect.
             Analog::log(
                 'Asking to remove searches, but without providing an array or a single numeric value.',
                 Analog::WARNING
             );
             return false;
+        }
+
+        $select = $this->zdb->select(self::TABLE);
+        $select->where->in(self::PK, $list);
+        $this->restrictToOwner($select);
+        $searches = $this->zdb->execute($select);
+        if ($searches->count() !== count(array_unique($list))) {
+            Analog::log(
+                'Asking to remove searches that do not exist or are not owned by current user.',
+                Analog::WARNING
+            );
+            return false;
+        }
+
+        try {
+            if ($transaction) {
+                $this->zdb->beginTransaction();
+            }
+            $this->removeSearches($searches);
+            if ($transaction) {
+                $this->zdb->commit();
+            }
+            $hist->add(
+                sprintf(
+                    //TRANS: parameter is the list of deleted searches
+                    _T('Searches deleted (%1$s)'),
+                    print_r($list, return: true)
+                )
+            );
+            return true;
+        } catch (Throwable $e) {
+            if ($transaction) {
+                $this->zdb->rollback();
+            }
+            Logs::exception($e, 'An error occurred trying to remove searches', Analog::ERROR);
+            throw $e;
+        }
+    }
+
+    /**
+     * Remove searches
+     *
+     * @param iterable<\ArrayObject<string, int|string>> $searches Searches to remove
+     */
+    private function removeSearches(iterable $searches): void
+    {
+        foreach ($searches as $search) {
+            $s = new SavedSearch(
+                zdb: $this->zdb,
+                login: $this->login,
+                preferences: $this->preferences,
+                args: $search
+            );
+            $res = $s->remove();
+            if ($res === false) {
+                throw new \Exception('Cannot remove saved search');
+            }
         }
     }
 }

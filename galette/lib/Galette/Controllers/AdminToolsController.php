@@ -72,32 +72,35 @@ class AdminToolsController extends AbstractController
 
         if (isset($post['inittexts'])) {
             //proceed emails texts reinitialization
-            $res = $texts->installInit(check_first: false);
-            if ($res === true) {
-                $success_detected[] = _T("Texts has been successfully reinitialized.");
-            } else {
-                $error_detected[] = _T("An error occurred reinitializing texts :(");
-            }
+            $this->addResult(
+                res: $texts->installInit(check_first: false),
+                success: _T("Texts has been successfully reinitialized."),
+                error: _T("An error occurred reinitializing texts :("),
+                successes: $success_detected,
+                errors: $error_detected
+            );
         }
 
         if (isset($post['initfields'])) {
             //proceed fields configuration reinitialization
-            $res = $this->fields_config->installInit();
-            if ($res === true) {
-                $success_detected[] = _T("Fields configuration has been successfully reinitialized.");
-            } else {
-                $error_detected[] = _T("An error occurred reinitializing fields configuration :(");
-            }
+            $this->addResult(
+                res: $this->fields_config->installInit(),
+                success: _T("Fields configuration has been successfully reinitialized."),
+                error: _T("An error occurred reinitializing fields configuration :("),
+                successes: $success_detected,
+                errors: $error_detected
+            );
         }
 
         if (isset($post['initpdfmodels'])) {
             //proceed emails texts reinitialization
-            $res = $models->installInit(check_first: false);
-            if ($res === true) {
-                $success_detected[] = _T("PDF models has been successfully reinitialized.");
-            } else {
-                $error_detected[] = _T("An error occurred reinitializing PDF models :(");
-            }
+            $this->addResult(
+                res: $models->installInit(check_first: false),
+                success: _T("PDF models has been successfully reinitialized."),
+                error: _T("An error occurred reinitializing PDF models :("),
+                successes: $success_detected,
+                errors: $error_detected
+            );
         }
 
         if (isset($post['emptylogins'])) {
@@ -117,12 +120,13 @@ class AdminToolsController extends AbstractController
 
         if (isset($post['dynamicdates'])) {
             //proceed dynamic dates fix
-            $res = Date::resetLocalizedFormats($this->zdb);
-            if ($res === true) {
-                $success_detected[] = _T("Dynamic dates has been fixed.");
-            } else {
-                $error_detected[] = _T("An error occurred fixing dynamic dates :(");
-            }
+            $this->addResult(
+                res: Date::resetLocalizedFormats($this->zdb),
+                success: _T("Dynamic dates has been fixed."),
+                error: _T("An error occurred fixing dynamic dates :("),
+                successes: $success_detected,
+                errors: $error_detected
+            );
         }
 
         return $this->redirect(
@@ -131,5 +135,23 @@ class AdminToolsController extends AbstractController
             successes: $success_detected,
             errors: $error_detected
         );
+    }
+
+    /**
+     * Add the message matching a tool result
+     *
+     * @param bool          $res       Tool result
+     * @param string        $success   Success message
+     * @param string        $error     Error message
+     * @param array<string> $successes Success messages
+     * @param array<string> $errors    Error messages
+     */
+    private function addResult(bool $res, string $success, string $error, array &$successes, array &$errors): void
+    {
+        if ($res === true) {
+            $successes[] = $success;
+        } else {
+            $errors[] = $error;
+        }
     }
 }

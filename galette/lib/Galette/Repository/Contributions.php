@@ -344,32 +344,12 @@ class Contributions
      */
     private function buildWhereClause(Select $select): void
     {
-        $field = match ($this->filters->date_field) {
-            ContributionsList::DATE_RECORD => 'date_enreg',
-            ContributionsList::DATE_END => 'date_fin_cotis',
-            default => 'date_debut_cotis',
-        };
-
         if (isset($this->current_selection)) {
             $select->where->in('c.' . self::PK, $this->current_selection);
         }
 
         try {
-            if ($this->filters->start_date_filter != null) {
-                $d = new DateTime($this->filters->rstart_date_filter);
-                $select->where->greaterThanOrEqualTo(
-                    $field,
-                    $d->format('Y-m-d')
-                );
-            }
-
-            if ($this->filters->end_date_filter != null) {
-                $d = new DateTime($this->filters->rend_date_filter);
-                $select->where->lessThanOrEqualTo(
-                    $field,
-                    $d->format('Y-m-d')
-                );
-            }
+            $this->buildDatesClause($select);
 
             if ($this->filters->payment_type_filter !== null) {
                 $select->where->equalTo(
@@ -409,41 +389,7 @@ class Contributions
                     $this->login
                 )
             );
-            $member_clause = null;
-            if (!$scope->isGlobal()) {
-                //default case, only display contributions for current member
-                $member_clause = [$this->login->id];
-            }
-            if ($this->filters->filtre_cotis_adh != null) {
-                //handle case when list is filtered on a single member id
-                if (!$scope->allows((int)$this->filters->filtre_cotis_adh)) {
-                    Analog::log(
-                        'Trying to display contributions for member #' . $this->filters->filtre_cotis_adh
-                        . ' without appropriate ACLs',
-                        Analog::WARNING
-                    );
-                    $this->filters->filtre_cotis_adh = $this->login->id;
-                }
-                $member_clause = [$this->filters->filtre_cotis_adh];
-            } elseif ($this->filters->filtre_cotis_children !== false) {
-                //handle children case
-                $member = $this->factory->make(
-                    Adherent::class,
-                    [
-                        'current_login' => $this->login,
-                        'args' => (int)$this->filters->filtre_cotis_children,
-                        'deps' => [
-                            'picture'   => false,
-                            'groups'    => false,
-                            'dues'      => false,
-                            'children'  => true
-                        ]
-                    ]
-                );
-                foreach ($member->children as $child) {
-                    $member_clause[] = $child->id;
-                }
-            }
+            $member_clause = $this->getMemberClause($scope);
 
             if ($this->filters->filtre_cotis_adh == null && $scope->hasGroups()) {
                 //limit to members of the groups permission is granted on
@@ -471,6 +417,84 @@ class Contributions
             Logs::exception($e, __METHOD__, Analog::WARNING);
             throw $e;
         }
+    }
+
+    /**
+     * Builds where clause on dates
+     *
+     * @param Select $select Original select
+     */
+    private function buildDatesClause(Select $select): void
+    {
+        $field = match ($this->filters->date_field) {
+            ContributionsList::DATE_RECORD => 'date_enreg',
+            ContributionsList::DATE_END => 'date_fin_cotis',
+            default => 'date_debut_cotis',
+        };
+
+        if ($this->filters->start_date_filter != null) {
+            $d = new DateTime($this->filters->rstart_date_filter);
+            $select->where->greaterThanOrEqualTo(
+                $field,
+                $d->format('Y-m-d')
+            );
+        }
+
+        if ($this->filters->end_date_filter != null) {
+            $d = new DateTime($this->filters->rend_date_filter);
+            $select->where->lessThanOrEqualTo(
+                $field,
+                $d->format('Y-m-d')
+            );
+        }
+    }
+
+    /**
+     * Get members contributions are restricted to
+     *
+     * @param MembersScope $scope Members current login is allowed to see
+     *
+     * @return ?array<int|string|null> null for no restriction
+     */
+    private function getMemberClause(MembersScope $scope): ?array
+    {
+        $member_clause = null;
+        if (!$scope->isGlobal()) {
+            //default case, only display contributions for current member
+            $member_clause = [$this->login->id];
+        }
+        if ($this->filters->filtre_cotis_adh != null) {
+            //handle case when list is filtered on a single member id
+            if (!$scope->allows((int)$this->filters->filtre_cotis_adh)) {
+                Analog::log(
+                    'Trying to display contributions for member #' . $this->filters->filtre_cotis_adh
+                    . ' without appropriate ACLs',
+                    Analog::WARNING
+                );
+                $this->filters->filtre_cotis_adh = $this->login->id;
+            }
+            $member_clause = [$this->filters->filtre_cotis_adh];
+        } elseif ($this->filters->filtre_cotis_children !== false) {
+            //handle children case
+            $member = $this->factory->make(
+                Adherent::class,
+                [
+                    'current_login' => $this->login,
+                    'args' => (int)$this->filters->filtre_cotis_children,
+                    'deps' => [
+                        'picture'   => false,
+                        'groups'    => false,
+                        'dues'      => false,
+                        'children'  => true
+                    ]
+                ]
+            );
+            foreach ($member->children as $child) {
+                $member_clause[] = $child->id;
+            }
+        }
+
+        return $member_clause;
     }
 
     /**

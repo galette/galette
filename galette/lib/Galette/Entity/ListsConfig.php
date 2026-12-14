@@ -15,7 +15,6 @@ use Throwable;
 use Analog\Analog;
 use Galette\Core\Logs;
 use Galette\Core\Login;
-use Galette\Core\Authentication;
 use Galette\DynamicFields\DynamicField;
 use Galette\DynamicFields\File;
 use Galette\DynamicFields\Text;
@@ -271,24 +270,12 @@ class ListsConfig extends FieldsConfig
                     // ignore access control, as member ID is always needed
                     $o->type = self::TYPE_STR;
                     $display_elements[] = $o;
-                } else {
+                } elseif (
                     // skip fields blacklisted for display
-                    if (in_array($o->field_id, $this->non_list_elements)) {
-                        continue;
-                    }
-
+                    !in_array($o->field_id, $this->non_list_elements)
                     // skip fields according to access control
-                    if (
-                        $o->visible == self::NOBODY
-                        || ($o->visible == self::ADMIN
-                            && $access_level < Authentication::ACCESS_ADMIN)
-                        || ($o->visible == self::STAFF
-                            && $access_level < Authentication::ACCESS_STAFF)
-                        || ($o->visible == self::MANAGER
-                            && $access_level < Authentication::ACCESS_MANAGER)
-                    ) {
-                        continue;
-                    }
+                    && self::isGranted((int)$o->visible, $access_level)
+                ) {
                     $display_elements[] = $o;
                 }
             }

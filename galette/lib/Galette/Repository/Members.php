@@ -714,6 +714,51 @@ class Members
     }
 
     /**
+     * Get valid identifiers among selected ones
+     *
+     * @param int|array<int|string> $ids an array of members id that has been selected
+     *
+     * @return ?list<int> null if none is valid
+     */
+    private function getSelectedIds(int|array $ids): ?array
+    {
+        if (!is_array($ids) || count($ids) < 1) {
+            Analog::log('No member selected for labels.', Analog::INFO);
+            return null;
+        }
+
+        $ids = array_values(array_unique(array_filter(
+            array_map(intval(...), $ids),
+            fn(int $id): bool => $id > 0
+        )));
+        if (count($ids) < 1) {
+            Analog::log('No valid member selected.', Analog::INFO);
+            return null;
+        }
+        return $ids;
+    }
+
+    /**
+     * Log that some requested members are not accessible
+     *
+     * @param int $requested Number of requested members
+     * @param int $found     Number of accessible members
+     */
+    private function logInaccessibleMembers(int $requested, int $found): void
+    {
+        Analog::log(
+            sprintf(
+                'User #%1$d (%2$s) requested %3$d member(s), only %4$d are accessible or exist.',
+                $this->login->id,
+                $this->login->login,
+                $requested,
+                $found
+            ),
+            Analog::WARNING
+        );
+    }
+
+    /**
      * Get list of members that has been selected
      *
      * @param int|array<int|string> $ids         an array of members id that has been selected
@@ -743,17 +788,8 @@ class Members
         bool $unscoped = false,
         ?string $permission = null
     ): array|false {
-        if (!is_array($ids) || count($ids) < 1) {
-            Analog::log('No member selected for labels.', Analog::INFO);
-            return false;
-        }
-
-        $ids = array_values(array_unique(array_filter(
-            array_map(intval(...), $ids),
-            fn(int $id): bool => $id > 0
-        )));
-        if (count($ids) < 1) {
-            Analog::log('No valid member selected.', Analog::INFO);
+        $ids = $this->getSelectedIds($ids);
+        if ($ids === null) {
             return false;
         }
 
@@ -768,12 +804,8 @@ class Members
         $scoped = $scope !== null;
 
         try {
-            $damode = self::SHOW_ARRAY_LIST;
-            if ($export === true) {
-                $damode = self::SHOW_EXPORT;
-            }
             $select = $this->buildSelect(
-                mode: $damode,
+                mode: $export === true ? self::SHOW_EXPORT : self::SHOW_ARRAY_LIST,
                 fields: $fields,
                 photos: false,
                 count: false
@@ -782,10 +814,8 @@ class Members
             if ($scoped) {
                 $select->where($this->getAccessibleMembersPredicate($this->login, $scope));
             }
-            if (is_array($orderby) && count($orderby) > 0) {
-                foreach ($orderby as $o) {
-                    $select->order($o);
-                }
+            foreach ($orderby ?? [] as $o) {
+                $select->order($o);
             }
 
             $results = $this->zdb->execute($select);
@@ -804,16 +834,7 @@ class Members
             }
 
             if ($scoped && count($members) < count($ids)) {
-                Analog::log(
-                    sprintf(
-                        'User #%1$d (%2$s) requested %3$d member(s), only %4$d are accessible or exist.',
-                        $this->login->id,
-                        $this->login->login,
-                        count($ids),
-                        count($members)
-                    ),
-                    Analog::WARNING
-                );
+                $this->logInaccessibleMembers(count($ids), count($members));
             }
             return $members;
         } catch (Throwable $e) {
@@ -1270,68 +1291,75 @@ class Members
      */
     private function buildOrderClause(Select $select, ?array $fields = null): Select
     {
-        $order = $this->extra_order;
-
-        switch ($this->filters->orderby) {
-            case self::ORDERBY_NICKNAME:
-                if ($this->canOrderBy('pseudo_adh', $fields)) {
-                    $order[] = 'pseudo_adh ' . $this->filters->getDirection();
-                }
-                break;
-            case self::ORDERBY_STATUS:
-                if ($this->canOrderBy('priorite_statut', $fields)) {
-                    $order[] = 'priorite_statut ' . $this->filters->getDirection();
-                }
-                break;
-            case self::ORDERBY_MODIFDATE:
-                if ($this->canOrderBy('date_modif_adh', $fields)) {
-                    $order[] = 'date_modif_adh ' . $this->filters->getDirection();
-                }
-                break;
-            case 'list_adh_contribstatus':
-            case self::ORDERBY_FEE_STATUS:
-                if ($this->canOrderBy('bool_exempt_adh', $fields)) {
-                    $order[] = 'bool_exempt_adh ' . $this->filters->getDirection();
-                }
-
-                if ($this->canOrderBy('date_echeance', $fields)) {
-                    $order[] = 'date_echeance ' . $this->filters->getDirection();
-                }
-                break;
-            case self::ORDERBY_ID:
-                if ($this->canOrderBy('id_adh', $fields)) {
-                    $order[] = 'id_adh ' . $this->filters->getDirection();
-                }
-                break;
-            case 'list_adh_name':
-            case 'nom_adh':
-            case 'prenom_adh':
-            case self::ORDERBY_NAME:
-                //defaults
-                break;
-            default:
-                if (ListsConfig::getDynamicId((string)$this->filters->orderby) !== null) {
-                    //invalid dynamic fields fall back to default order
-                    if ($this->order_dynamic !== null) {
-                        $order[] = 'dyn_sort_empty ASC';
-                        $order[] = 'dyn_sort ' . $this->filters->getDirection();
-                    }
-                } elseif ($this->canOrderBy((string)$this->filters->orderby, $fields)) {
-                    $order[] = 'a.' . $this->filters->orderby . ' ' . $this->filters->getDirection();
-                }
-                break;
-        }
+        $order = [...$this->extra_order, ...$this->getOrder($fields)];
 
         //anyway, we want to order by firstname, lastname
-        if ($this->canOrderBy('nom_adh', $fields)) {
-            $order[] = 'nom_adh ' . $this->filters->getDirection();
-        }
-        if ($this->canOrderBy('prenom_adh', $fields)) {
-            $order[] = 'prenom_adh ' . $this->filters->getDirection();
+        foreach (['nom_adh', 'prenom_adh'] as $field_name) {
+            if ($this->canOrderBy($field_name, $fields)) {
+                $order[] = $field_name . ' ' . $this->filters->getDirection();
+            }
         }
 
         $select->order($order);
         return $select;
+    }
+
+    /**
+     * Get order from requested one
+     *
+     * @param ?array<string> $fields Fields list to ensure ORDER clause
+     *                               references selected fields. Optional.
+     *
+     * @return array<string>
+     */
+    private function getOrder(?array $fields): array
+    {
+        $field_names = match ($this->filters->orderby) {
+            self::ORDERBY_NICKNAME => ['pseudo_adh'],
+            self::ORDERBY_STATUS => ['priorite_statut'],
+            self::ORDERBY_MODIFDATE => ['date_modif_adh'],
+            'list_adh_contribstatus', self::ORDERBY_FEE_STATUS => ['bool_exempt_adh', 'date_echeance'],
+            self::ORDERBY_ID => ['id_adh'],
+            //defaults
+            'list_adh_name', 'nom_adh', 'prenom_adh', self::ORDERBY_NAME => [],
+            default => null
+        };
+
+        if ($field_names === null) {
+            return $this->getOtherOrder($fields);
+        }
+
+        $order = [];
+        foreach ($field_names as $field_name) {
+            if ($this->canOrderBy($field_name, $fields)) {
+                $order[] = $field_name . ' ' . $this->filters->getDirection();
+            }
+        }
+        return $order;
+    }
+
+    /**
+     * Get order on a dynamic field or on another member field
+     *
+     * @param ?array<string> $fields Fields list to ensure ORDER clause
+     *                               references selected fields. Optional.
+     *
+     * @return array<string>
+     */
+    private function getOtherOrder(?array $fields): array
+    {
+        if (ListsConfig::getDynamicId((string)$this->filters->orderby) !== null) {
+            //invalid dynamic fields fall back to default order
+            if ($this->order_dynamic !== null) {
+                return [
+                    'dyn_sort_empty ASC',
+                    'dyn_sort ' . $this->filters->getDirection()
+                ];
+            }
+        } elseif ($this->canOrderBy((string)$this->filters->orderby, $fields)) {
+            return ['a.' . $this->filters->orderby . ' ' . $this->filters->getDirection()];
+        }
+        return [];
     }
 
     /**
@@ -1374,140 +1402,11 @@ class Members
             }
 
             if ($this->filters->filter_str != '') {
-                $token = '%' . mb_strtolower($this->filters->filter_str) . '%';
-                switch ($this->filters->field_filter) {
-                    case self::FILTER_NAME:
-                        if ($this->zdb->isPostgres()) {
-                            $sep = " || ' ' || ";
-                            $pre = '';
-                            $post = '';
-                        } else {
-                            $sep = ', " ", ';
-                            $pre = 'CONCAT(';
-                            $post = ')';
-                        }
-
-                        $select->where(
-                            new Expression(
-                                '('
-                                . $pre . 'LOWER(a.nom_adh)' . $sep
-                                . 'LOWER(a.prenom_adh)' . $sep
-                                . 'LOWER(a.pseudo_adh)' . $post . ' LIKE ?'
-                                . ' OR '
-                                . $pre . 'LOWER(a.prenom_adh)' . $sep
-                                . 'LOWER(a.nom_adh)' . $sep
-                                . 'LOWER(a.pseudo_adh)' . $post . ' LIKE ?'
-                                . ')',
-                                [$token, $token]
-                            )
-                        );
-                        break;
-                    case self::FILTER_COMPANY_NAME:
-                        $select->where(
-                            new Expression('LOWER(a.societe_adh) LIKE ?', [$token])
-                        );
-                        break;
-                    case self::FILTER_ADDRESS:
-                        $select->where(
-                            new Expression(
-                                '('
-                                . 'LOWER(a.adresse_adh) LIKE ?'
-                                . ' OR '
-                                . 'a.cp_adh LIKE ?'
-                                . ' OR '
-                                . 'LOWER(a.ville_adh) LIKE ?'
-                                . ' OR '
-                                . 'LOWER(a.pays_adh) LIKE ?'
-                                . ')',
-                                [$token, $token, $token, $token]
-                            )
-                        );
-                        break;
-                    case self::FILTER_MAIL:
-                        $select->where(
-                            new Expression(
-                                '('
-                                . 'LOWER(a.email_adh) LIKE ?'
-                                . ' OR '
-                                . 'LOWER(so.url) LIKE ?'
-                                . ')',
-                                [$token, $token]
-                            )
-                        );
-                        break;
-                    case self::FILTER_JOB:
-                        $select->where(
-                            new Expression('LOWER(a.prof_adh) LIKE ?', [$token])
-                        );
-                        break;
-                    case self::FILTER_INFOS:
-                        $more = '';
-                        $params = [$token];
-                        if ($this->login->isAdmin() || $this->login->isStaff()) {
-                            $more = ' OR LOWER(a.info_adh) LIKE ?';
-                            $params[] = $token;
-                        }
-                        $select->where(
-                            new Expression(
-                                '(LOWER(a.info_public_adh) LIKE ?' . $more . ')',
-                                $params
-                            )
-                        );
-                        break;
-                    case self::FILTER_NUMBER:
-                        $select->where->equalTo('a.num_adh', $this->filters->filter_str);
-                        break;
-                    case self::FILTER_ID:
-                        $select->where->equalTo('a.id_adh', $this->filters->filter_str);
-                        break;
-                }
+                $this->buildFilterStrClause($select, $this->filters->filter_str);
             }
 
             if ($this->filters->membership_filter) {
-                switch ($this->filters->membership_filter) {
-                    case self::MEMBERSHIP_NEARLY:
-                        $now = new DateTime();
-                        $due_date = clone $now;
-                        $due_date->modify('+30 days');
-                        $select->where
-                            ->greaterThanOrEqualTo(
-                                'a.date_echeance',
-                                $now->format('Y-m-d')
-                            )->lessThanOrEqualTo(
-                                'a.date_echeance',
-                                $due_date->format('Y-m-d')
-                            )->equalTo('a.bool_exempt_adh', new Expression('false'));
-                        break;
-                    case self::MEMBERSHIP_LATE:
-                        $select->where
-                            ->lessThan(
-                                'a.date_echeance',
-                                date('Y-m-d', time())
-                            )->equalTo('a.bool_exempt_adh', new Expression('false'));
-                        break;
-                    case self::MEMBERSHIP_UP2DATE:
-                        $select->where(
-                            '(' . 'a.date_echeance >= \'' . date('Y-m-d', time())
-                            . '\' OR a.bool_exempt_adh=true)'
-                        );
-                        break;
-                    case self::MEMBERSHIP_NEVER:
-                        $select->where('a.date_echeance IS NULL')
-                            ->where('a.bool_exempt_adh = false');
-                        break;
-                    case self::MEMBERSHIP_STAFF:
-                        $select->where->lessThan(
-                            'status.priorite_statut',
-                            self::NON_STAFF_MEMBERS
-                        );
-                        break;
-                    case self::MEMBERSHIP_ADMIN:
-                        $select->where->equalTo('a.bool_admin_adh', right: true);
-                        break;
-                    case self::MEMBERSHIP_NONE:
-                        $select->where->equalTo('a.id_statut', Status::DEFAULT_STATUS);
-                        break;
-                }
+                $this->buildMembershipClause($select);
             }
 
             if ($this->parents_for !== null) {
@@ -1526,33 +1425,7 @@ class Members
                 }
             }
 
-            if ($this->filters->group_filter === self::GROUP_NONE) {
-                $grouped = $this->zdb->select(Group::GROUPSUSERS_TABLE, 'gn');
-                $grouped->columns([Adherent::PK]);
-                $select->where(new NotIn('a.' . self::PK, $grouped));
-            } elseif ($this->filters->group_filter) {
-                $select->join(
-                    name: ['g' => PREFIX_DB . Group::GROUPSUSERS_TABLE],
-                    on: 'a.' . Adherent::PK . '=g.' . Adherent::PK,
-                    columns: [],
-                    type: $select::JOIN_LEFT
-                )->join(
-                    name: ['gs' => PREFIX_DB . Group::TABLE],
-                    on: 'gs.' . Group::PK . '=g.' . Group::PK,
-                    columns: [],
-                    type: $select::JOIN_LEFT
-                )->where(
-                    //the `gs.parent_group = NULL` term this clause used to
-                    //carry could never be true, and has been dropped
-                    new PredicateSet(
-                        [
-                            new Operator('g.' . Group::PK, '=', $this->filters->group_filter),
-                            new Operator('gs.parent_group', '=', $this->filters->group_filter)
-                        ],
-                        PredicateSet::OP_OR
-                    )
-                );
-            }
+            $this->buildGroupClause($select);
 
             if ($this->filters instanceof AdvancedMembersList) {
                 $this->buildAdvancedWhereClause($select);
@@ -1560,6 +1433,192 @@ class Members
         } catch (Throwable $e) {
             Logs::exception($e, __METHOD__, Analog::WARNING);
             throw $e;
+        }
+    }
+
+    /**
+     * Builds where clause for the search string
+     *
+     * @param Select $select     Original select
+     * @param string $filter_str Search string
+     */
+    private function buildFilterStrClause(Select $select, string $filter_str): void
+    {
+        $token = '%' . mb_strtolower($filter_str) . '%';
+        switch ($this->filters->field_filter) {
+            case self::FILTER_NAME:
+                if ($this->zdb->isPostgres()) {
+                    $sep = " || ' ' || ";
+                    $pre = '';
+                    $post = '';
+                } else {
+                    $sep = ', " ", ';
+                    $pre = 'CONCAT(';
+                    $post = ')';
+                }
+
+                $select->where(
+                    new Expression(
+                        '('
+                        . $pre . 'LOWER(a.nom_adh)' . $sep
+                        . 'LOWER(a.prenom_adh)' . $sep
+                        . 'LOWER(a.pseudo_adh)' . $post . ' LIKE ?'
+                        . ' OR '
+                        . $pre . 'LOWER(a.prenom_adh)' . $sep
+                        . 'LOWER(a.nom_adh)' . $sep
+                        . 'LOWER(a.pseudo_adh)' . $post . ' LIKE ?'
+                        . ')',
+                        [$token, $token]
+                    )
+                );
+                break;
+            case self::FILTER_COMPANY_NAME:
+                $select->where(
+                    new Expression('LOWER(a.societe_adh) LIKE ?', [$token])
+                );
+                break;
+            case self::FILTER_ADDRESS:
+                $select->where(
+                    new Expression(
+                        '('
+                        . 'LOWER(a.adresse_adh) LIKE ?'
+                        . ' OR '
+                        . 'a.cp_adh LIKE ?'
+                        . ' OR '
+                        . 'LOWER(a.ville_adh) LIKE ?'
+                        . ' OR '
+                        . 'LOWER(a.pays_adh) LIKE ?'
+                        . ')',
+                        [$token, $token, $token, $token]
+                    )
+                );
+                break;
+            case self::FILTER_MAIL:
+                $select->where(
+                    new Expression(
+                        '('
+                        . 'LOWER(a.email_adh) LIKE ?'
+                        . ' OR '
+                        . 'LOWER(so.url) LIKE ?'
+                        . ')',
+                        [$token, $token]
+                    )
+                );
+                break;
+            case self::FILTER_JOB:
+                $select->where(
+                    new Expression('LOWER(a.prof_adh) LIKE ?', [$token])
+                );
+                break;
+            case self::FILTER_INFOS:
+                $more = '';
+                $params = [$token];
+                if ($this->login->isAdmin() || $this->login->isStaff()) {
+                    $more = ' OR LOWER(a.info_adh) LIKE ?';
+                    $params[] = $token;
+                }
+                $select->where(
+                    new Expression(
+                        '(LOWER(a.info_public_adh) LIKE ?' . $more . ')',
+                        $params
+                    )
+                );
+                break;
+            case self::FILTER_NUMBER:
+                $select->where->equalTo('a.num_adh', $filter_str);
+                break;
+            case self::FILTER_ID:
+                $select->where->equalTo('a.id_adh', $filter_str);
+                break;
+        }
+    }
+
+    /**
+     * Builds where clause for membership filter
+     *
+     * @param Select $select Original select
+     */
+    private function buildMembershipClause(Select $select): void
+    {
+        switch ($this->filters->membership_filter) {
+            case self::MEMBERSHIP_NEARLY:
+                $now = new DateTime();
+                $due_date = clone $now;
+                $due_date->modify('+30 days');
+                $select->where
+                    ->greaterThanOrEqualTo(
+                        'a.date_echeance',
+                        $now->format('Y-m-d')
+                    )->lessThanOrEqualTo(
+                        'a.date_echeance',
+                        $due_date->format('Y-m-d')
+                    )->equalTo('a.bool_exempt_adh', new Expression('false'));
+                break;
+            case self::MEMBERSHIP_LATE:
+                $select->where
+                    ->lessThan(
+                        'a.date_echeance',
+                        date('Y-m-d', time())
+                    )->equalTo('a.bool_exempt_adh', new Expression('false'));
+                break;
+            case self::MEMBERSHIP_UP2DATE:
+                $select->where(
+                    '(' . 'a.date_echeance >= \'' . date('Y-m-d', time())
+                    . '\' OR a.bool_exempt_adh=true)'
+                );
+                break;
+            case self::MEMBERSHIP_NEVER:
+                $select->where('a.date_echeance IS NULL')
+                    ->where('a.bool_exempt_adh = false');
+                break;
+            case self::MEMBERSHIP_STAFF:
+                $select->where->lessThan(
+                    'status.priorite_statut',
+                    self::NON_STAFF_MEMBERS
+                );
+                break;
+            case self::MEMBERSHIP_ADMIN:
+                $select->where->equalTo('a.bool_admin_adh', right: true);
+                break;
+            case self::MEMBERSHIP_NONE:
+                $select->where->equalTo('a.id_statut', Status::DEFAULT_STATUS);
+                break;
+        }
+    }
+
+    /**
+     * Builds where clause for group filter
+     *
+     * @param Select $select Original select
+     */
+    private function buildGroupClause(Select $select): void
+    {
+        if ($this->filters->group_filter === self::GROUP_NONE) {
+            $grouped = $this->zdb->select(Group::GROUPSUSERS_TABLE, 'gn');
+            $grouped->columns([Adherent::PK]);
+            $select->where(new NotIn('a.' . self::PK, $grouped));
+        } elseif ($this->filters->group_filter) {
+            $select->join(
+                name: ['g' => PREFIX_DB . Group::GROUPSUSERS_TABLE],
+                on: 'a.' . Adherent::PK . '=g.' . Adherent::PK,
+                columns: [],
+                type: $select::JOIN_LEFT
+            )->join(
+                name: ['gs' => PREFIX_DB . Group::TABLE],
+                on: 'gs.' . Group::PK . '=g.' . Group::PK,
+                columns: [],
+                type: $select::JOIN_LEFT
+            )->where(
+                //the `gs.parent_group = NULL` term this clause used to
+                //carry could never be true, and has been dropped
+                new PredicateSet(
+                    [
+                        new Operator('g.' . Group::PK, '=', $this->filters->group_filter),
+                        new Operator('gs.parent_group', '=', $this->filters->group_filter)
+                    ],
+                    PredicateSet::OP_OR
+                )
+            );
         }
     }
 

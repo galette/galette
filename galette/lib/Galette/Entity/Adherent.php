@@ -603,35 +603,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
             $this->row_classes .= ' cotis-never';
             $this->due_status = Contribution::STATUS_NEVER;
         } else {
-            // To count the days remaining, the next begin date is required.
-            $due_date = new DateTime($this->due_date);
-            $next_begin_date = clone $due_date;
-            $next_begin_date->add(new DateInterval('P1D'));
-            $date_diff = $now->diff($next_begin_date);
-            $this->days_remaining = self::getDays($date_diff);
-            if ($date_diff->invert == 0 && $date_diff->days >= 0) {
-                // Active
-                if ($this->days_remaining <= 30) {
-                    if ($date_diff->days == 0) {
-                        $this->row_classes .= ' cotis-lastday';
-                    }
-                    $this->row_classes .= ' cotis-soon';
-                    $this->due_status = Contribution::STATUS_IMPENDING;
-                } else {
-                    $this->row_classes .= ' cotis-ok';
-                    $this->due_status = Contribution::STATUS_UPTODATE;
-                }
-            } elseif ($date_diff->invert == 1 && $date_diff->days >= 0) {
-                // Expired
-                //check if member is still active
-                if ($this->isActive()) {
-                    $this->row_classes .= ' cotis-late';
-                    $this->due_status = Contribution::STATUS_LATE;
-                } else {
-                    $this->row_classes .= ' cotis-old';
-                    $this->due_status = Contribution::STATUS_OLD;
-                }
-            }
+            $this->checkDueDate($now, $this->due_date);
         }
 
         if (!$this->isActive()) {
@@ -643,6 +615,63 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
             throw new \RuntimeException(
                 'Unable to determine due status for member #' . $this->id
             );
+        }
+    }
+
+    /**
+     * Check dues status from due date
+     *
+     * @param DateTime $now      Current date
+     * @param string   $due_date Due date
+     */
+    private function checkDueDate(DateTime $now, string $due_date): void
+    {
+        // To count the days remaining, the next begin date is required.
+        $next_begin_date = new DateTime($due_date);
+        $next_begin_date->add(new DateInterval('P1D'));
+        $date_diff = $now->diff($next_begin_date);
+        $this->days_remaining = self::getDays($date_diff);
+        if ($date_diff->invert == 0 && $date_diff->days >= 0) {
+            // Active
+            $this->setActiveDueStatus($date_diff);
+        } elseif ($date_diff->invert == 1 && $date_diff->days >= 0) {
+            // Expired
+            $this->setExpiredDueStatus();
+        }
+    }
+
+    /**
+     * Set dues status of a member whose membership is running
+     *
+     * @param DateInterval $date_diff Interval to next begin date
+     */
+    private function setActiveDueStatus(DateInterval $date_diff): void
+    {
+        if ($this->days_remaining > 30) {
+            $this->row_classes .= ' cotis-ok';
+            $this->due_status = Contribution::STATUS_UPTODATE;
+            return;
+        }
+
+        if ($date_diff->days == 0) {
+            $this->row_classes .= ' cotis-lastday';
+        }
+        $this->row_classes .= ' cotis-soon';
+        $this->due_status = Contribution::STATUS_IMPENDING;
+    }
+
+    /**
+     * Set dues status of a member whose membership has expired
+     */
+    private function setExpiredDueStatus(): void
+    {
+        //check if member is still active
+        if ($this->isActive()) {
+            $this->row_classes .= ' cotis-late';
+            $this->due_status = Contribution::STATUS_LATE;
+        } else {
+            $this->row_classes .= ' cotis-old';
+            $this->due_status = Contribution::STATUS_OLD;
         }
     }
 
@@ -835,21 +864,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         if ($this->isDueFree()) {
             $ret = _T("Freed of dues");
         } elseif ($never_contributed === true) {
-            if ($this->active) {
-                $cdate = new DateTime($this->creation_date);
-                if (!isset($this->oldness)) {
-                    $this->checkDues();
-                }
-
-                $ret = sprintf(
-                    //TRANS: first parameter is number of late days, second is registration date
-                    _T('Never contributed: Registered %1$s days ago (since %2$s)'),
-                    $this->oldness,
-                    $cdate->format(__('Y-m-d'))
-                );
-            } else {
-                $ret = _T("Never contributed");
-            }
+            $ret = $this->getNeverContributedDues();
         } elseif ($this->days_remaining === 0) {
             // Last active or first expired day
             $ret = $date_diff->invert == 0 ? _T("Last day!") : _T("Late since today!");
@@ -863,20 +878,56 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
             );
         } elseif ($date_diff->invert == 1 && $this->days_remaining > 0) {
             // Expired
-            if ($this->active) {
-                $ret = sprintf(
-                    //TRANS: first parameter is number of late days, second is end membership date
-                    _T('Late of %1$s days (since %2$s)'),
-                    // We need the number of days expired, not the number of days remaining.
-                    $this->days_remaining + 1,
-                    $due_date->format(__("Y-m-d"))
-                );
-            } else {
-                $ret = _T("No longer member");
-            }
+            $ret = $this->getExpiredDues($due_date);
         }
 
         return $ret;
+    }
+
+    /**
+     * Get due status of a member who never contributed
+     *
+     * @return string i18n string representing state of due
+     */
+    private function getNeverContributedDues(): string
+    {
+        if (!$this->active) {
+            return _T("Never contributed");
+        }
+
+        $cdate = new DateTime($this->creation_date);
+        if (!isset($this->oldness)) {
+            $this->checkDues();
+        }
+
+        return sprintf(
+            //TRANS: first parameter is number of late days, second is registration date
+            _T('Never contributed: Registered %1$s days ago (since %2$s)'),
+            $this->oldness,
+            $cdate->format(__('Y-m-d'))
+        );
+    }
+
+    /**
+     * Get due status of a member whose membership has expired
+     *
+     * @param DateTime $due_date Due date
+     *
+     * @return string i18n string representing state of due
+     */
+    private function getExpiredDues(DateTime $due_date): string
+    {
+        if (!$this->active) {
+            return _T("No longer member");
+        }
+
+        return sprintf(
+            //TRANS: first parameter is number of late days, second is end membership date
+            _T('Late of %1$s days (since %2$s)'),
+            // We need the number of days expired, not the number of days remaining.
+            $this->days_remaining + 1,
+            $due_date->format(__("Y-m-d"))
+        );
     }
 
     /**

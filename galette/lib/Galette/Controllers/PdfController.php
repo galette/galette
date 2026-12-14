@@ -68,6 +68,45 @@ class PdfController extends AbstractController
     }
 
     /**
+     * Check a single member card can be printed
+     *
+     * @param Response $response PSR Response
+     * @param int      $id_adh   Member identifier
+     *
+     * @return ?Response Redirection when card cannot be printed, null otherwise
+     */
+    private function checkSingleCard(Response $response, int $id_adh): ?Response
+    {
+        $adh = $this->factory->make(Adherent::class);
+        $adh->enableDep('dynamics');
+        if ($this->login->id != $id_adh) {
+            $adh->disableDep('dues');
+        }
+        $adh->load($id_adh);
+        $can_print = $this->accessControl->can('member:read', $adh)
+            && $this->accessControl->can('member:print', $adh);
+        //members print their own cards, and their children ones, only when preferences allow it
+        if (!$can_print && !($this->preferences->pref_card_self && $adh->canEdit($this->login))) {
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [_T("You do not have permission for requested URL.")],
+                redirect_url: $this->routeparser->urlFor('me')
+            );
+        }
+        //check if member is up-to-date
+        if ($this->login->id == $id_adh && !$adh->isUp2Date()) {
+            Analog::log(
+                'Member ' . $id_adh . ' is not up to date; cannot get his PDF member card',
+                Analog::WARNING
+            );
+            return $response
+                ->withStatus(301)
+                ->withHeader('Location', $this->routeparser->urlFor('slash'));
+        }
+        return null;
+    }
+
+    /**
      * Members PDF card
      *
      * @param ?int $id_adh Member id
@@ -86,31 +125,9 @@ class PdfController extends AbstractController
         }
 
         if ($id_adh !== null && $id_adh > 0) {
-            $adh = $this->factory->make(Adherent::class);
-            $adh->enableDep('dynamics');
-            if ($this->login->id != $id_adh) {
-                $adh->disableDep('dues');
-            }
-            $adh->load($id_adh);
-            $can_print = $this->accessControl->can('member:read', $adh)
-                && $this->accessControl->can('member:print', $adh);
-            //members print their own cards, and their children ones, only when preferences allow it
-            if (!$can_print && !($this->preferences->pref_card_self && $adh->canEdit($this->login))) {
-                return $this->redirectWithErrors(
-                    response: $response,
-                    errors: [_T("You do not have permission for requested URL.")],
-                    redirect_url: $this->routeparser->urlFor('me')
-                );
-            }
-            //check if member is up-to-date
-            if ($this->login->id == $id_adh && !$adh->isUp2Date()) {
-                Analog::log(
-                    'Member ' . $id_adh . ' is not up to date; cannot get his PDF member card',
-                    Analog::WARNING
-                );
-                return $response
-                    ->withStatus(301)
-                    ->withHeader('Location', $this->routeparser->urlFor('slash'));
+            $denied = $this->checkSingleCard($response, $id_adh);
+            if ($denied !== null) {
+                return $denied;
             }
             // If we are called from a member's card, get unique id value
             $unique = $id_adh;
@@ -549,6 +566,31 @@ class PdfController extends AbstractController
     }
 
     /**
+     * Set PDF model fields from posted data
+     *
+     * @param PdfModel            $model PDF model
+     * @param array<string,mixed> $post  Posted data
+     */
+    private function setModelFields(PdfModel $model, array $post): void
+    {
+        $fields = [
+            'model_header'      => 'header',
+            'model_footer'      => 'footer',
+            'model_body'        => 'body',
+            'model_title'       => 'title',
+            'model_subtitle'    => 'subtitle',
+            'model_styles'      => 'styles'
+        ];
+
+        foreach ($fields as $pvar => $prop) {
+            if (isset($post[$pvar])) {
+                // Do not store content used by summernote when empty.
+                $model->$prop = $post[$pvar] == '<p><br></p>' ? '' : $post[$pvar];
+            }
+        }
+    }
+
+    /**
      * Store PDF models
      */
     #[Route(
@@ -574,25 +616,8 @@ class PdfController extends AbstractController
             }
 
             try {
-                $fields = [
-                    'model_header'      => 'header',
-                    'model_footer'      => 'footer',
-                    'model_body'        => 'body',
-                    'model_title'       => 'title',
-                    'model_subtitle'    => 'subtitle',
-                    'model_styles'      => 'styles'
-                ];
-
                 $model->type = $type;
-                foreach ($fields as $pvar => $prop) {
-                    if (isset($post[$pvar])) {
-                        // Do not store content used by summernote when empty.
-                        if ($post[$pvar] == '<p><br></p>') {
-                            $post[$pvar] = '';
-                        }
-                        $model->$prop = $post[$pvar];
-                    }
-                }
+                $this->setModelFields($model, $post);
 
                 $res = $model->store();
                 if ($res === true) {

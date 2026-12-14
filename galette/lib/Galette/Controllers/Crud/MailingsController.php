@@ -645,31 +645,7 @@ class MailingsController extends CrudController
         if (isset($post['clear_filter'])) {
             $filters = new MailingsList($this->preferences);
         } else {
-            if (isset($post['nbshow']) && is_numeric($post['nbshow'])) {
-                $filters->show = $post['nbshow'];
-            }
-
-            if (isset($post['end_date_filter']) || isset($post['start_date_filter'])) {
-                if (isset($post['start_date_filter'])) {
-                    $filters->start_date_filter = $post['start_date_filter'];
-                }
-                if (isset($post['end_date_filter'])) {
-                    $filters->end_date_filter = $post['end_date_filter'];
-                }
-            }
-
-            if (isset($post['sender_filter'])) {
-                $filters->sender_filter = $post['sender_filter'];
-            }
-
-            if (isset($post['sent_filter'])) {
-                $filters->sent_filter = $post['sent_filter'];
-            }
-
-
-            if (isset($post['subject_filter'])) {
-                $filters->subject_filter = $post['subject_filter'];
-            }
+            $this->setFilters($filters, $post);
         }
 
         $this->session->{$this->getFilterName('mailings')} = $filters;
@@ -677,6 +653,32 @@ class MailingsController extends CrudController
         return $response
             ->withStatus(301)
             ->withHeader('Location', $this->routeparser->urlFor('mailings'));
+    }
+
+    /**
+     * Set filters from posted data
+     *
+     * @param MailingsList        $filters Filters
+     * @param array<string,mixed> $post    Posted data
+     */
+    private function setFilters(MailingsList $filters, array $post): void
+    {
+        if (isset($post['nbshow']) && is_numeric($post['nbshow'])) {
+            $filters->show = (int)$post['nbshow'];
+        }
+
+        $names = [
+            'start_date_filter',
+            'end_date_filter',
+            'sender_filter',
+            'sent_filter',
+            'subject_filter'
+        ];
+        foreach ($names as $name) {
+            if (isset($post[$name])) {
+                $filters->$name = $post[$name];
+            }
+        }
     }
 
     /**
