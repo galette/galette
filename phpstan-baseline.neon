@@ -256,30 +256,6 @@ parameters:
 			path: galette/lib/Galette/Controllers/Crud/ContributionsController.php
 
 		-
-			message: '#^Cannot access property \$id on Galette\\Entity\\Adherent\|int\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/ContributionsController.php
-
-		-
-			message: '#^Cannot access property \$id on Galette\\Entity\\Transaction\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/ContributionsController.php
-
-		-
-			message: '#^Cannot call method format\(\) on Safe\\DateTime\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/ContributionsController.php
-
-		-
-			message: '#^Cannot call method getMissingAmount\(\) on Galette\\Entity\\Transaction\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/ContributionsController.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -307,48 +283,6 @@ parameters:
 			message: '#^Cognitive complexity for "Galette\\Controllers\\Crud\\ContributionsController\:\:list\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
-			path: galette/lib/Galette/Controllers/Crud/ContributionsController.php
-
-		-
-			message: '#^Offset int\|null might not exist on array\<int, array\<string, mixed\>\>\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/ContributionsController.php
-
-		-
-			message: '#^Parameter \#1 \$filter_name of method Galette\\Controllers\\AbstractController\:\:getFilterName\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/ContributionsController.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Adherent\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/ContributionsController.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Contribution\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/ContributionsController.php
-
-		-
-			message: '#^Parameter \#2 \$data of method Slim\\Routing\\RouteParser\:\:urlFor\(\) expects array\<string, string\>, array\<string, string\|null\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/ContributionsController.php
-
-		-
-			message: '#^Parameter \$type of method Galette\\Controllers\\Crud\\ContributionsController\:\:addEditPage\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: galette/lib/Galette/Controllers/Crud/ContributionsController.php
-
-		-
-			message: '#^Parameter \$type of method Galette\\Controllers\\Crud\\ContributionsController\:\:store\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 2
 			path: galette/lib/Galette/Controllers/Crud/ContributionsController.php
 
 		-
@@ -524,18 +458,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Controllers/Crud/StatusController.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Adherent\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/TransactionsController.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Transaction\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/TransactionsController.php
 
 		-
 			message: '#^Parameter \#1 \.\.\.\$arg1 of function max expects non\-empty\-array, list\<int\> given\.$#'
@@ -1144,18 +1066,6 @@ parameters:
 			path: galette/lib/Galette/Entity/Adherent.php
 
 		-
-			message: '#^Cannot access property \$id on Galette\\Entity\\ContributionsTypes\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: galette/lib/Galette/Entity/Contribution.php
-
-		-
-			message: '#^Cannot access property \$libelle on Galette\\Entity\\ContributionsTypes\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: galette/lib/Galette/Entity/Contribution.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -1535,12 +1445,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/IO/ContributionsCsv.php
-
-		-
-			message: '#^Cannot access property \$id on Galette\\Entity\\ContributionsTypes\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: galette/lib/Galette/IO/ContributionsCsvIn.php
 
 		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'

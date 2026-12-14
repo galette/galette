@@ -104,13 +104,13 @@ class ContributionsController extends CrudController
             $member = $this->factory->make(Adherent::class);
             $member
                 ->disableAllDeps()
-                ->load($contrib->member);
+                ->load($contrib->member ?? throw new \LogicException('Stored contribution has no member'));
 
             $title = sprintf(
                 "%s %s (%s)",
                 $type === Contribution::TYPE_FEE ? _T("Membership fee") : _T("Donation"),
                 $member->sname,
-                $contrib->raw_date->format(_T('Y-m-d'))
+                ($contrib->raw_date ?? throw new \LogicException('Stored contribution has no date'))->format(_T('Y-m-d'))
             );
         } else {
             $title = $type === Contribution::TYPE_FEE ? _T("New membership fee") : _T("New donation");
@@ -118,7 +118,8 @@ class ContributionsController extends CrudController
 
 
         if (!$contrib->id) {
-            $type_amount = $contributions_types[array_key_first($contributions_types)]['amount'];
+            //add() refuses to show the form when there is no contribution type
+            $type_amount = $contributions_types[array_key_first($contributions_types) ?? throw new \LogicException('No contribution type')]['amount'];
             if ($contrib->amount === null && $type_amount !== null) {
                 $contrib->amount = $type_amount;
             }
@@ -185,6 +186,7 @@ class ContributionsController extends CrudController
     )]
     public function add(Request $request, Response $response, ?string $type = null): Response
     {
+        $type ??= throw new \LogicException('Route has no type');
         //values of a submission that could not be stored
         $kept = $this->pullFormValues('contribution_new');
         $kept_files = $this->pullFormFiles('contribution_new');
@@ -271,6 +273,7 @@ class ContributionsController extends CrudController
     )]
     public function doAdd(Request $request, Response $response, ?string $type = null): Response
     {
+        $type ??= throw new \LogicException('Route has no type');
         $contrib = $this->newFromValues($this->getPostedData($request));
 
         //the member is checked with posted data, where groups managers are told to select one they manage
@@ -558,7 +561,7 @@ class ContributionsController extends CrudController
                     ]
                 );
                 if (
-                    !$member->hasParent()
+                    !($member->parent instanceof Adherent)
                     || $member->parent->id != $this->login->id
                 ) {
                     Analog::log(
@@ -677,6 +680,7 @@ class ContributionsController extends CrudController
     )]
     public function filter(Request $request, Response $response, ?string $type = null): Response
     {
+        $type ??= throw new \LogicException('Route has no type');
         $ajax = false;
         $filter_args = [];
         if ($this->isAjax($request)) {
@@ -842,7 +846,7 @@ class ContributionsController extends CrudController
     /**
      * Edit page
      *
-     * @param ?int        $id   Contribution id
+     * @param int         $id   Contribution id
      * @param string|null $type Contribution type
      */
     #[Route(
@@ -850,8 +854,9 @@ class ContributionsController extends CrudController
         pattern: '/contribution/{type:' . Contribution::TYPE_FEE . '|' . Contribution::TYPE_DONATION . '}/edit/{id:\d+}',
         methods: ['GET']
     )]
-    public function edit(Request $request, Response $response, ?int $id, ?string $type = null): Response
+    public function edit(Request $request, Response $response, int $id, ?string $type = null): Response
     {
+        $type ??= throw new \LogicException('Route has no type');
         $contrib = $this->factory->make(Contribution::class);
         if (!$contrib->load($id)) {
             //not possible to load contribution, exit
@@ -909,6 +914,7 @@ class ContributionsController extends CrudController
     )]
     public function doEdit(Request $request, Response $response, int $id, ?string $type = null): Response
     {
+        $type ??= throw new \LogicException('Route has no type');
         $contrib = $this->factory->make(Contribution::class, ['args' => $id]);
         if (!$contrib->canEdit($this->login)) {
             Analog::log(
