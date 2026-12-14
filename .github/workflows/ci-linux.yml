@@ -99,7 +99,8 @@ jobs:
           tools: composer, pecl
           coverage: ${{ matrix.coverage }}
           extensions: apcu
-          ini-values: apc.enable_cli=1
+          # pcov finds no src/, lib/ nor app/ at the root and would cover the whole tree, vendor included
+          ini-values: apc.enable_cli=1, pcov.directory=${{ github.workspace }}/galette/lib
 
       - name: Show database version
         run: |
