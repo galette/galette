@@ -660,11 +660,7 @@ class Install
                         $updater->run($zdb, $this);
                         $this->report = array_merge($this->report, $updater->getReport());
                     } else {
-                        $fatal_error = true;
-                        Analog::log(
-                            'Update class does not extends AbstractUpdater!',
-                            Analog::ERROR
-                        );
+                        throw new RuntimeException('Update class does not extend AbstractUpdater!');
                     }
 
                     $ret['message'] = sprintf(
