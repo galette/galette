@@ -442,30 +442,6 @@ parameters:
 			path: galette/lib/Galette/Controllers/Crud/MembersController.php
 
 		-
-			message: '#^Access to an undefined property object\:\:\$dynamic_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/MembersController.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$elements\.$#'
-			identifier: property.notFound
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/MembersController.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$field\.$#'
-			identifier: property.notFound
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/MembersController.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$field_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/MembersController.php
-
-		-
 			message: '#^Access to an undefined property object\:\:\$show\.$#'
 			identifier: property.notFound
 			count: 1
@@ -581,12 +557,6 @@ parameters:
 
 		-
 			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Transaction\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/TransactionsController.php
-
-		-
-			message: '#^Parameter \#4 \.\.\.\$values of function sprintf expects bool\|float\|int\|string\|null, Safe\\DateTime\|string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Controllers/Crud/TransactionsController.php
@@ -868,24 +838,6 @@ parameters:
 			path: galette/lib/Galette/Core/Install.php
 
 		-
-			message: '#^Property Galette\\Core\\Install\:\:\$report \(array\<string, string\>\) does not accept array\<int\<0, max\>\|string, array\<string, bool\|string\>\|string\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: galette/lib/Galette/Core/Install.php
-
-		-
-			message: '#^Property Galette\\Core\\Install\:\:\$report \(array\<string, string\>\) does not accept array\<int\|string, array\<string, bool\|int\|string\>\|string\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: galette/lib/Galette/Core/Install.php
-
-		-
-			message: '#^Property Galette\\Core\\Install\:\:\$report \(array\<string, string\>\) does not accept array\<int\|string, array\<string, bool\|string\>\|string\>\.$#'
-			identifier: assign.propertyType
-			count: 5
-			path: galette/lib/Galette/Core/Install.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -1024,18 +976,6 @@ parameters:
 			path: galette/lib/Galette/Core/Plugins.php
 
 		-
-			message: '#^Call to an undefined method object\:\:getDynamicFields\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: galette/lib/Galette/Core/Preferences.php
-
-		-
-			message: '#^Call to an undefined method object\:\:getID\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: galette/lib/Galette/Core/Preferences.php
-
-		-
 			message: '#^Cannot access property \$libelle on Galette\\Entity\\ContributionsTypes\|null\.$#'
 			identifier: property.nonObject
 			count: 1
@@ -1066,12 +1006,6 @@ parameters:
 			path: galette/lib/Galette/Core/Preferences.php
 
 		-
-			message: '#^Method Galette\\Core\\Preferences\:\:getReplacements\(\) should return array\<string, string\> but returns array\<string, string\|null\>\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Core/Preferences.php
-
-		-
 			message: '#^Offset 1 might not exist on array\<string\>\|null\.$#'
 			identifier: offsetAccess.notFound
 			count: 2
@@ -1098,12 +1032,6 @@ parameters:
 		-
 			message: '#^Parameter \#4 \$value of method Galette\\Entity\\DynamicFieldsHandle\:\:setValue\(\) expects int\|string, string\|null given\.$#'
 			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Preferences.php
-
-		-
-			message: '#^Property Galette\\Core\\Preferences\:\:\$dynamic_patterns \(array\<string, array\<string, string\>\>\) does not accept array\<string, array\<string, array\<string, string\>\|string\>\>\.$#'
-			identifier: assign.propertyType
 			count: 1
 			path: galette/lib/Galette/Core/Preferences.php
 
@@ -1396,12 +1324,6 @@ parameters:
 			path: galette/lib/Galette/Entity/DynamicFieldsHandle.php
 
 		-
-			message: '#^Access to an undefined property object\:\:\$elements\.$#'
-			identifier: property.notFound
-			count: 3
-			path: galette/lib/Galette/Entity/FieldsConfig.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -1474,18 +1396,6 @@ parameters:
 			path: galette/lib/Galette/Entity/ImportModel.php
 
 		-
-			message: '#^Access to an undefined property object\:\:\$field_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: galette/lib/Galette/Entity/ListsConfig.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$label\.$#'
-			identifier: property.notFound
-			count: 6
-			path: galette/lib/Galette/Entity/ListsConfig.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\ListsConfig\:\:getDisplayElements\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -1510,18 +1420,6 @@ parameters:
 			path: galette/lib/Galette/Entity/PaymentType.php
 
 		-
-			message: '#^Call to an undefined method object\:\:getDynamicFields\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: galette/lib/Galette/Entity/PdfModel.php
-
-		-
-			message: '#^Call to an undefined method object\:\:getID\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: galette/lib/Galette/Entity/PdfModel.php
-
-		-
 			message: '#^Cannot access property \$libelle on Galette\\Entity\\ContributionsTypes\|null\.$#'
 			identifier: property.nonObject
 			count: 1
@@ -1536,12 +1434,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\PdfModel\:\:setDynamicFields\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Entity/PdfModel.php
-
-		-
-			message: '#^Method Galette\\Entity\\PdfModel\:\:getReplacements\(\) should return array\<string, string\> but returns array\<string, string\|null\>\.$#'
-			identifier: return.type
 			count: 1
 			path: galette/lib/Galette/Entity/PdfModel.php
 
@@ -1570,12 +1462,6 @@ parameters:
 			path: galette/lib/Galette/Entity/PdfModel.php
 
 		-
-			message: '#^Property Galette\\Entity\\PdfModel\:\:\$dynamic_patterns \(array\<string, array\<string, string\>\>\) does not accept array\<string, array\<string, array\<string, string\>\|string\>\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: galette/lib/Galette/Entity/PdfModel.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\SavedSearch\:\:__get\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -1598,18 +1484,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Entity/ScheduledPayment.php
-
-		-
-			message: '#^Call to an undefined method object\:\:getDynamicFields\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: galette/lib/Galette/Entity/Texts.php
-
-		-
-			message: '#^Call to an undefined method object\:\:getID\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: galette/lib/Galette/Entity/Texts.php
 
 		-
 			message: '#^Cannot access property \$libelle on Galette\\Entity\\ContributionsTypes\|null\.$#'
@@ -1636,12 +1510,6 @@ parameters:
 			path: galette/lib/Galette/Entity/Texts.php
 
 		-
-			message: '#^Method Galette\\Entity\\Texts\:\:getReplacements\(\) should return array\<string, string\> but returns array\<string, string\|null\>\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Entity/Texts.php
-
-		-
 			message: '#^Offset 1 might not exist on array\<string\>\|null\.$#'
 			identifier: offsetAccess.notFound
 			count: 2
@@ -1662,12 +1530,6 @@ parameters:
 		-
 			message: '#^Parameter \#1 \$patterns of method Galette\\Entity\\Texts\:\:setPatterns\(\) expects array\<string, array\<string, string\>\>, array\<string, array\<string, list\<string\>\|string\>\> given\.$#'
 			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/Texts.php
-
-		-
-			message: '#^Property Galette\\Entity\\Texts\:\:\$dynamic_patterns \(array\<string, array\<string, string\>\>\) does not accept array\<string, array\<string, array\<string, string\>\|string\>\>\.$#'
-			identifier: assign.propertyType
 			count: 1
 			path: galette/lib/Galette/Entity/Texts.php
 
@@ -2353,46 +2215,16 @@ parameters:
 			path: galette/webroot/post_contribution_test.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with array\{array\{message\: ''Default data'', res\: false, debug\: ''Default data…''\}\} and array\<string, mixed\> will always evaluate to false\.$#'
-			identifier: method.impossibleType
-			count: 1
-			path: tests/Galette/Console/Command/Plugins/PluginInstallDb.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Tests\\Controllers\\MembersController\:\:testDisabledFields\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: tests/Galette/Controllers/Crud/MembersController.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with array\{array\{message\: ''First updater entry'', type\: 0, res\: true\}, array\{message\: ''Second updater entry'', type\: 2, res\: true\}, array\{message\: ''9\.99 script has…'', res\: true\}\} and array\<string, mixed\> will always evaluate to false\.$#'
-			identifier: method.impossibleType
-			count: 1
-			path: tests/Galette/Core/Install.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with array\{array\{message\: ''Unable to run 9\.97…'', res\: false\}\} and array\<string, mixed\> will always evaluate to false\.$#'
-			identifier: method.impossibleType
-			count: 1
-			path: tests/Galette/Core/Install.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertFalse\(\) with string will always evaluate to false\.$#'
-			identifier: method.impossibleType
-			count: 2
-			path: tests/Galette/Core/Preferences.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''DateTime'' and null will always evaluate to false\.$#'
 			identifier: method.impossibleType
 			count: 1
 			path: tests/Galette/Entity/Contribution.php
-
-		-
-			message: '#^Access to private property Galette\\Entity\\Status\:\:\$id\.$#'
-			identifier: property.private
-			count: 1
-			path: tests/Galette/Entity/Status.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with array\{array\{group\: ''''\|decimal\-int\-string\}\} and array\{idx\: 0, group\: ''''\|decimal\-int\-string\} will always evaluate to false\.$#'
