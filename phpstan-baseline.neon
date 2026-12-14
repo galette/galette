@@ -1279,20 +1279,8 @@ parameters:
 			path: galette/lib/Galette/Filters/AdvancedMembersList.php
 
 		-
-			message: '#^Argument of an invalid type array\<int, ArrayObject\<string, mixed\>\>\|false supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: galette/lib/Galette/IO/ContributionsCsv.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\IO\\ContributionsCsv\:\:exportContributions\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/IO/ContributionsCsv.php
-
-		-
-			message: '#^Parameter \$rs of method Galette\\IO\\CsvOut\:\:export\(\) expects array\<int, mixed\>\|Laminas\\Db\\ResultSet\\ResultSet, array\<int, ArrayObject\<string, mixed\>\>\|false given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/IO/ContributionsCsv.php
 
@@ -1453,20 +1441,8 @@ parameters:
 			path: galette/lib/Galette/IO/PdfMembersCards.php
 
 		-
-			message: '#^Argument of an invalid type array\<int, ArrayObject\<string, mixed\>\>\|false supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: galette/lib/Galette/IO/ScheduledPaymentsCsv.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\IO\\ScheduledPaymentsCsv\:\:exportScheduledPayments\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/IO/ScheduledPaymentsCsv.php
-
-		-
-			message: '#^Parameter \$rs of method Galette\\IO\\CsvOut\:\:export\(\) expects array\<int, mixed\>\|Laminas\\Db\\ResultSet\\ResultSet, array\<int, ArrayObject\<string, mixed\>\>\|false given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/IO/ScheduledPaymentsCsv.php
 
