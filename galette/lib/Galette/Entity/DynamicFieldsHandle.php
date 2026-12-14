@@ -94,7 +94,8 @@ class DynamicFieldsHandle
                         if ($field->hasFixedValues()) {
                             $choices = $field->getValues();
                             if (!isset($choices[$f->field_val])) {
-                                if ($idx = array_search($f->field_val, $choices)) {
+                                $idx = array_search($f->field_val, $choices);
+                                if ($idx !== false) {
                                     //text has been stored (from CSV import?), but we want the index
                                     $f->text_val = $f->field_val;
                                     $f->field_val = $idx;

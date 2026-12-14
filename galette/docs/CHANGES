@@ -33,6 +33,7 @@ Changes
 - Saving a membership fee with an extension but without a contribution type failed with an error instead of asking for the type
 - Attendance sheet failed with an error when its date was not typed in the expected format
 - Parameted exports set as inactive were still listed, while those explicitly set as active were not
+- A dynamic choice stored as text (i.e. by an import) was not recognized when it was the first one
 - Third party libraries have been updated
 
 1.3.3 -> 1.3.4

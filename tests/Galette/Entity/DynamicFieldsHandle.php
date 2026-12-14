@@ -29,6 +29,8 @@ use function Safe\unlink;
  */
 class DynamicFieldsHandle extends GaletteTestCase
 {
+    use \Galette\Tests\DynamicFieldsHelper;
+
     protected int $seed = 6548791325;
 
     /** @var array<string> Files created on disk by a test */
@@ -860,5 +862,36 @@ class DynamicFieldsHandle extends GaletteTestCase
         $this->zdb->commit();
         $this->assertSame('first', file_get_contents($first));
         $this->assertSame('second', file_get_contents($second));
+    }
+
+    /**
+     * Test choices stored as text are loaded as their index, the first one included
+     */
+    public function testChoicesStoredAsText(): void
+    {
+        $this->getMemberOne();
+        $size = $this->createDynamicField(
+            \Galette\DynamicFields\DynamicField::CHOICE,
+            'Size',
+            ['fixed_values' => "S\nM\nL"]
+        );
+        $shoes = $this->createDynamicField(
+            \Galette\DynamicFields\DynamicField::CHOICE,
+            'Shoes',
+            ['fixed_values' => "S\nM\nL"]
+        );
+        //as an import may store them
+        $this->storeDynamicValues([
+            [(int)$this->adh->id, $size, 1, 'S'],
+            [(int)$this->adh->id, $shoes, 1, 'M'],
+        ]);
+
+        $adh = $this->getMemberWithDynamics();
+        $size_values = $adh->getDynamicFields()->getValues($size);
+        $this->assertSame(0, $size_values[0]['field_val']);
+        $this->assertSame('S', $size_values[0]['text_val']);
+        $shoes_values = $adh->getDynamicFields()->getValues($shoes);
+        $this->assertSame(1, $shoes_values[0]['field_val']);
+        $this->assertSame('M', $shoes_values[0]['text_val']);
     }
 }
