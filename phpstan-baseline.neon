@@ -811,12 +811,6 @@ parameters:
 			path: galette/lib/Galette/Updater/AbstractUpdater.php
 
 		-
-			message: '#^Cannot cast non\-empty\-array\<mixed\>\|non\-falsy\-string to string\.$#'
-			identifier: cast.string
-			count: 1
-			path: galette/webroot/post_contribution_test.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Tests\\Controllers\\MembersController\:\:testDisabledFields\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
