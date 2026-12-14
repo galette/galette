@@ -342,6 +342,8 @@ class ScheduledPayment
      * Get creation date
      *
      * @param bool $formatted Get formatted date, or DateTime object
+     *
+     * @return ($formatted is true ? ?string : ?DateTime)
      */
     public function getCreationDate(bool $formatted = true): string|DateTime|null
     {
@@ -363,6 +365,8 @@ class ScheduledPayment
      * Get scheduled date
      *
      * @param bool $formatted Get formatted date, or DateTime object
+     *
+     * @return ($formatted is true ? ?string : ?DateTime)
      */
     public function getScheduledDate(bool $formatted = true): string|DateTime|null
     {
