@@ -457,7 +457,7 @@ class FieldsConfig
      * @param bool  $new   True when adding a new member
      * @param bool  $selfs True if we're called from self subscription page
      *
-     * @return array<string, array<int,object>>
+     * @return array<string, array<int,\stdClass>>
      */
     public function getFormElements(Login $login, bool $new, bool $selfs = false): array
     {
@@ -635,7 +635,7 @@ class FieldsConfig
      *
      * @param Login $login Login instance
      *
-     * @return array<int,object>
+     * @return array<int,\stdClass>
      */
     public function getDisplayElements(Login $login): array
     {

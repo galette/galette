@@ -25,6 +25,11 @@ use Throwable;
  * Members status
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
+ *
+ * @property-read int    $id
+ * @property-read string $label
+ * @property-read int    $priority
+ * @property-read string $libelle
  */
 class Status
 {

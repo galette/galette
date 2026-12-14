@@ -49,7 +49,7 @@ trait Replacements
     private array $patterns = [];
     /** @var array<string,?string> */
     private array $replaces = [];
-    /** @var array<string,array<string,string>> */
+    /** @var array<string,array<string,array{title: string, pattern: string}>> */
     private array $dynamic_patterns = [];
     private ?PHPMailer $mail = null;
 
@@ -80,7 +80,7 @@ trait Replacements
      *
      * @param string $form_name Dynamic form name
      *
-     * @return array<string,array<string,string>>
+     * @return array<string,array{title: string, pattern: string}>
      */
     public function getDynamicPatterns(string $form_name): array
     {
@@ -848,12 +848,15 @@ trait Replacements
     /**
      * Set dynamic fields and proceed related replacements
      *
-     * @param string                  $form_name      Form name
-     * @param array<string|int,mixed> $dynamic_fields Dynamic fields
-     * @param ?object                 $object         Related object (Adherent, Contribution, ...)
+     * @param string                                 $form_name      Form name
+     * @param array<string|int,mixed>                $dynamic_fields Dynamic fields
+     * @param Adherent|Contribution|Preferences|null $object         Related object
      */
-    private function setDynamicFields(string $form_name, array $dynamic_fields, ?object $object): self
-    {
+    private function setDynamicFields(
+        string $form_name,
+        array $dynamic_fields,
+        Adherent|Contribution|Preferences|null $object
+    ): self {
         $uform_name = strtoupper($form_name);
 
         $dynamic_patterns = $this->getDynamicPatterns($form_name);
@@ -982,7 +985,7 @@ trait Replacements
     /**
      * Get configured replacements
      *
-     * @return array<string,string>
+     * @return array<string,?string>
      */
     public function getReplacements(): array
     {
