@@ -400,19 +400,7 @@ class DynamicFieldsHandle
         $fields = new DynamicFieldsSet($this->zdb, $this->login);
         $this->dynamic_fields = $fields->getList($this->form_name);
 
-        $results = $this->getCurrentFields();
-
-        $fromdb = [];
-        if ($results->count() > 0) {
-            foreach ($results as $result) {
-                $fromdb[$result->field_id . '_' . $result->val_index] = [
-                    'item_id'       => $this->item_id,
-                    'field_form'    => $this->form_name,
-                    'field_id'      => $result->field_id,
-                    'val_index'     => $result->val_index
-                ];
-            }
-        }
+        $fromdb = $this->getStoredValues();
 
         if (!count($fromdb)) {
             //no entry in database, nothing to do.
@@ -428,65 +416,117 @@ class DynamicFieldsHandle
             }
         }
 
-        if (count($fromdb)) {
-            //files are removed and renumbered once the removal is committed, in the same order
-            $file_operations = [];
-            foreach ($fromdb as $entry) {
-                if (!isset($this->delete_stmt)) {
-                    $delete = $this->zdb->delete(self::TABLE);
-                    $delete->where([
-                        'item_id'       => ':item_id',
-                        'field_form'    => ':field_form',
-                        'field_id'      => ':field_id',
-                        'val_index'     => ':val_index'
-                    ]);
-                    $this->delete_stmt = $this->zdb->sql->prepareStatementForSqlObject($delete);
-                }
-                $this->delete_stmt->execute($entry);
-                $field_id = $entry['field_id'];
-                $field = $this->dynamic_fields[$field_id] ?? null;
-                if ($field instanceof File) {
-                    //the file on disk is named after the value index
-                    $file_operations[] = fn() => $this->removeFile($field, (int)$entry['val_index']);
-                }
-                //update val index
-                if (
-                    isset($this->current_values[$field_id])
-                    && count($this->current_values[$field_id])
-                ) {
-                    $val_index = (int)$entry['val_index'];
-                    foreach ($this->current_values[$field_id] as &$current) {
-                        if ((int)$current['val_index'] === $val_index + 1) {
-                            $current['val_index'] = $val_index;
-                            ++$val_index;
-                            $current['old_val_index'] = $val_index;
-                            if ($field instanceof File) {
-                                $file_operations[] = fn() => $this->moveFile($field, $val_index, $val_index - 1);
-                            }
-                        }
-                    }
-                }
-            }
-            if (count($file_operations)) {
-                //once committed, values could no longer be restored if files cannot be renumbered
-                if (!is_writable(GALETTE_FILES_PATH)) {
-                    throw new RuntimeException(
-                        'Files directory ' . GALETTE_FILES_PATH . ' is not writable, dynamic files cannot be updated.'
-                    );
-                }
-                $this->zdb->afterCommit(function () use ($file_operations): void {
-                    //stop on first failure: going on would overwrite files that have not been moved
-                    try {
-                        foreach ($file_operations as $operation) {
-                            $operation();
-                        }
-                    } catch (Throwable $e) {
-                        Logs::exception($e, 'Unable to update files of removed dynamic fields values');
-                    }
-                });
-            }
-            $this->has_changed = true;
+        if (!count($fromdb)) {
+            return;
         }
+
+        //files are removed and renumbered once the removal is committed, in the same order
+        $file_operations = [];
+        foreach ($fromdb as $entry) {
+            array_push($file_operations, ...$this->removeStoredValue($entry));
+        }
+        if (count($file_operations)) {
+            $this->scheduleFileOperations($file_operations);
+        }
+        $this->has_changed = true;
+    }
+
+    /**
+     * Get values stored in database for current item
+     *
+     * @return array<string, array<string, mixed>> Values keys, indexed on field id and value index
+     */
+    private function getStoredValues(): array
+    {
+        $results = $this->getCurrentFields();
+
+        $fromdb = [];
+        if ($results->count() > 0) {
+            foreach ($results as $result) {
+                $fromdb[$result->field_id . '_' . $result->val_index] = [
+                    'item_id'       => $this->item_id,
+                    'field_form'    => $this->form_name,
+                    'field_id'      => $result->field_id,
+                    'val_index'     => $result->val_index
+                ];
+            }
+        }
+        return $fromdb;
+    }
+
+    /**
+     * Remove a stored value, and renumber following ones
+     *
+     * @param array<string, mixed> $entry Stored value keys
+     *
+     * @return array<int, callable> Files operations
+     */
+    private function removeStoredValue(array $entry): array
+    {
+        if (!isset($this->delete_stmt)) {
+            $delete = $this->zdb->delete(self::TABLE);
+            $delete->where([
+                'item_id'       => ':item_id',
+                'field_form'    => ':field_form',
+                'field_id'      => ':field_id',
+                'val_index'     => ':val_index'
+            ]);
+            $this->delete_stmt = $this->zdb->sql->prepareStatementForSqlObject($delete);
+        }
+        $this->delete_stmt->execute($entry);
+
+        $file_operations = [];
+        $field_id = $entry['field_id'];
+        $field = $this->dynamic_fields[$field_id] ?? null;
+        if ($field instanceof File) {
+            //the file on disk is named after the value index
+            $file_operations[] = fn() => $this->removeFile($field, (int)$entry['val_index']);
+        }
+        //update val index
+        if (
+            isset($this->current_values[$field_id])
+            && count($this->current_values[$field_id])
+        ) {
+            $val_index = (int)$entry['val_index'];
+            foreach ($this->current_values[$field_id] as &$current) {
+                if ((int)$current['val_index'] === $val_index + 1) {
+                    $current['val_index'] = $val_index;
+                    ++$val_index;
+                    $current['old_val_index'] = $val_index;
+                    if ($field instanceof File) {
+                        $file_operations[] = fn() => $this->moveFile($field, $val_index, $val_index - 1);
+                    }
+                }
+            }
+        }
+        return $file_operations;
+    }
+
+    /**
+     * Run files operations once removals are committed
+     *
+     * @param array<int, callable> $file_operations Files operations
+     *
+     * @throws RuntimeException when files directory is not writable
+     */
+    private function scheduleFileOperations(array $file_operations): void
+    {
+        //once committed, values could no longer be restored if files cannot be renumbered
+        if (!is_writable(GALETTE_FILES_PATH)) {
+            throw new RuntimeException(
+                'Files directory ' . GALETTE_FILES_PATH . ' is not writable, dynamic files cannot be updated.'
+            );
+        }
+        $this->zdb->afterCommit(function () use ($file_operations): void {
+            //stop on first failure: going on would overwrite files that have not been moved
+            try {
+                foreach ($file_operations as $operation) {
+                    $operation();
+                }
+            } catch (Throwable $e) {
+                Logs::exception($e, 'Unable to update files of removed dynamic fields values');
+            }
+        });
     }
 
     /**
