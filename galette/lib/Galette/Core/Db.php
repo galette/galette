@@ -998,7 +998,7 @@ class Db
     {
         return $sql instanceof Insert && $exception instanceof \PDOException
             && (
-                (!$this->isPostgres() && $exception->errorInfo[1] === 1062)
+                (!$this->isPostgres() && ($exception->errorInfo[1] ?? null) === 1062)
                 || ($this->isPostgres() && $exception->getCode() == 23505)
             )
         ;
@@ -1013,7 +1013,7 @@ class Db
     {
         return $exception instanceof \PDOException
             && (
-                (!$this->isPostgres() && in_array($exception->errorInfo[1], [1217, 1451]))
+                (!$this->isPostgres() && in_array($exception->errorInfo[1] ?? null, [1217, 1451]))
                 || ($this->isPostgres() && in_array($exception->getCode(), [23503, 23001]))
             )
         ;
@@ -1028,7 +1028,7 @@ class Db
     {
         return $exception instanceof \PDOException
             && (
-                (!$this->isPostgres() && $exception->errorInfo[1] === 1146)
+                (!$this->isPostgres() && ($exception->errorInfo[1] ?? null) === 1146)
                 || ($this->isPostgres() && $exception->getCode() == '42P01')
             )
         ;

@@ -251,7 +251,8 @@ class Contribution implements AccessManagementInterface
      */
     private function retrieveEndDate(?DateTime $reference = null): void
     {
-        if ($this->type === null) {
+        //without begin date (i.e. when it has not been posted), there is nothing to compute from
+        if ($this->type === null || $this->begin_date === null) {
             return;
         }
 
@@ -737,7 +738,7 @@ class Contribution implements AccessManagementInterface
         if (
             !$this->hasMembershipExtension()
             && $this->isFee()
-            && new DateTime($this->end_date) <= new DateTime($this->begin_date)
+            && $this->endsBeforeBeginning()
         ) {
             $this->errors[] = _T("- The end date must be after the start date!");
         }
@@ -1166,6 +1167,41 @@ class Contribution implements AccessManagementInterface
     }
 
     /**
+     * Does the end date not come after the begin date?
+     *
+     * Missing dates are left to the required fields checks.
+     */
+    private function endsBeforeBeginning(): bool
+    {
+        if ($this->begin_date === null || $this->end_date === null) {
+            return false;
+        }
+
+        return new DateTime($this->end_date) <= new DateTime($this->begin_date);
+    }
+
+    /**
+     * Get duration of the contribution, in months
+     *
+     * @return int|'' Empty while its type or its begin date are not known
+     */
+    private function getDuration(): int|string
+    {
+        if (!isset($this->is_cotis) || $this->begin_date === null) {
+            return '';
+        }
+
+        // Caution : the end_date stored is actually the due date.
+        // Adding a day to compute the next_begin_date is required
+        // to return the right number of months.
+        $next_begin_date = new DateTime($this->end_date ?? $this->begin_date);
+        $next_begin_date->add(new DateInterval('P1D'));
+        $begin_date = new DateTime($this->begin_date);
+        $diff = $next_begin_date->diff($begin_date);
+        return (int)$diff->format('%y') * 12 + (int)$diff->format('%m');
+    }
+
+    /**
      * Is current contribution part of specified transaction
      *
      * @param int $id Transaction identifier
@@ -1385,19 +1421,7 @@ class Contribution implements AccessManagementInterface
                 case 'end_date':
                     return $this->getDate($name);
                 case 'duration':
-                    if (isset($this->is_cotis)) {
-                        // Caution : the end_date stored is actually the due date.
-                        // Adding a day to compute the next_begin_date is required
-                        // to return the right number of months.
-                        $next_begin_date = new DateTime($this->end_date ?? $this->begin_date);
-                        $next_begin_date->add(new DateInterval('P1D'));
-                        $begin_date = new DateTime($this->begin_date);
-                        $diff = $next_begin_date->diff($begin_date);
-                        return (int)$diff->format('%y') * 12 + (int)$diff->format('%m');
-                    } else {
-                        return '';
-                    }
-                    // no break
+                    return $this->getDuration();
                 case 'model':
                     if (!isset($this->is_cotis)) {
                         return null;

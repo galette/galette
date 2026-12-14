@@ -478,28 +478,10 @@ parameters:
 			path: galette/lib/Galette/Controllers/PluginsController.php
 
 		-
-			message: '#^Offset 1 might not exist on array\{\}\|array\{non\-falsy\-string, non\-empty\-string\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/Core/CachedGettextLoader.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Core\\CheckModules\:\:doCheck\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Core/CheckModules.php
-
-		-
-			message: '#^Offset 1 might not exist on array\{\}\|array\{0\: non\-falsy\-string, 1\: non\-falsy\-string, 2\: ''''\|non\-falsy\-string, 3\: non\-falsy\-string, 4\?\: non\-falsy\-string\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/Core/Csp.php
-
-		-
-			message: '#^Offset 2 might not exist on array\{\}\|array\{0\: non\-falsy\-string, 1\: non\-falsy\-string, 2\: ''''\|non\-falsy\-string, 3\: non\-falsy\-string, 4\?\: non\-falsy\-string\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/Core/Csp.php
 
 		-
 			message: '#^Access to undefined constant object\:\:PK\.$#'
@@ -532,18 +514,6 @@ parameters:
 			path: galette/lib/Galette/Core/Db.php
 
 		-
-			message: '#^Offset 1 might not exist on array\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 3
-			path: galette/lib/Galette/Core/Db.php
-
-		-
-			message: '#^Offset 1 might not exist on array\{\}\|array\{non\-falsy\-string, non\-empty\-string\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/Core/Galette.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -554,12 +524,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Core/GaletteMail.php
-
-		-
-			message: '#^Offset ''language'' might not exist on array\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: galette/lib/Galette/Core/I18n.php
 
 		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
@@ -622,12 +586,6 @@ parameters:
 			path: galette/lib/Galette/Core/Picture.php
 
 		-
-			message: '#^Offset 1 might not exist on array\{\}\|array\{non\-falsy\-string, numeric\-string\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/Core/Picture.php
-
-		-
 			message: '#^Parameter \$ext of method Galette\\Core\\Picture\:\:resizeImage\(\) expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -646,18 +604,6 @@ parameters:
 			path: galette/lib/Galette/Core/Plugins.php
 
 		-
-			message: '#^Cannot access property \$libelle on Galette\\Entity\\ContributionsTypes\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: galette/lib/Galette/Core/Preferences.php
-
-		-
-			message: '#^Cannot call method format\(\) on Safe\\DateTime\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/Core/Preferences.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -672,12 +618,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Core\\Preferences\:\:setDynamicFields\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Core/Preferences.php
-
-		-
-			message: '#^Parameter \#1 \$num of method NumberFormatter\:\:format\(\) expects float\|int, float\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Core/Preferences.php
 
@@ -802,12 +742,6 @@ parameters:
 			path: galette/lib/Galette/Entity/Contribution.php
 
 		-
-			message: '#^Parameter \#1 \$datetime of class Safe\\DateTime constructor expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 5
-			path: galette/lib/Galette/Entity/Contribution.php
-
-		-
 			message: '#^Offset int\|null might not exist on array\<int, string\>\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
@@ -898,26 +832,8 @@ parameters:
 			path: galette/lib/Galette/Entity/ListsConfig.php
 
 		-
-			message: '#^Cannot access property \$libelle on Galette\\Entity\\ContributionsTypes\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: galette/lib/Galette/Entity/PdfModel.php
-
-		-
-			message: '#^Cannot call method format\(\) on Safe\\DateTime\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/Entity/PdfModel.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\PdfModel\:\:setDynamicFields\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Entity/PdfModel.php
-
-		-
-			message: '#^Parameter \#1 \$num of method NumberFormatter\:\:format\(\) expects float\|int, float\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Entity/PdfModel.php
 
@@ -952,18 +868,6 @@ parameters:
 			path: galette/lib/Galette/Entity/ScheduledPayment.php
 
 		-
-			message: '#^Cannot access property \$libelle on Galette\\Entity\\ContributionsTypes\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: galette/lib/Galette/Entity/Texts.php
-
-		-
-			message: '#^Cannot call method format\(\) on Safe\\DateTime\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/Entity/Texts.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\Texts\:\:getTexts\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -972,12 +876,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\Texts\:\:setDynamicFields\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Entity/Texts.php
-
-		-
-			message: '#^Parameter \#1 \$num of method NumberFormatter\:\:format\(\) expects float\|int, float\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Entity/Texts.php
 
@@ -1005,12 +903,6 @@ parameters:
 				1\.4\.0 Webhooks replace the post contribution script, removed in 1\.5$#
 			'''
 			identifier: method.deprecated
-			count: 1
-			path: galette/lib/Galette/Events/ContribListener.php
-
-		-
-			message: '#^Cannot call method isExtension\(\) on Galette\\Entity\\ContributionsTypes\|null\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: galette/lib/Galette/Events/ContribListener.php
 
@@ -1325,12 +1217,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Util/Telemetry.php
-
-		-
-			message: '#^Parameter \#1 \$num of function round expects float\|int, float\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Webhooks/Payload/TransactionNormalizer.php
 
 		-
 			message: '#^Cannot cast non\-empty\-array\<mixed\>\|non\-falsy\-string to string\.$#'

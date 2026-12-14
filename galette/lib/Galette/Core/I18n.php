@@ -406,9 +406,9 @@ class I18n
 
                 $excluded_regions = [
                     'us',
-                    $parsed_lang['language']
+                    $shortname
                 ];
-                if (in_array($parsed_lang['language'], ['nb', 'nn'])) {
+                if (in_array($shortname, ['nb', 'nn'])) {
                     //norvégien nynorsk (Norvège) (nn-NO)
                     //norvégien bokmål (Norvège) (nb-NO)
                     //But not:

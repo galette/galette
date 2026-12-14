@@ -603,11 +603,11 @@ class Csp
     {
         $matches = [];
         if (
-            preg_match(
+            !preg_match(
                 '~^(https?)://(\{s\}\.)?([a-z0-9](?:[a-z0-9.-]*[a-z0-9])?)(:[0-9]{1,5})?(?:[/?#]|$)~iD',
                 $url,
                 $matches
-            ) !== 1
+            )
         ) {
             return null;
         }
