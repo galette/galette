@@ -187,7 +187,7 @@ class Adherent extends GaletteTestCase
         ];
         $this->assertSame($expected, $adh->deps);
 
-        $adh->enableAllDeps(); // @phpstan-ignore method.resultUnused (no need to use result here)
+        $adh->enableAllDeps();
         $expected = [
             'picture'   => true,
             'groups'    => true,

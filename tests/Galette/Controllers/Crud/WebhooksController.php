@@ -641,7 +641,7 @@ class WebhooksController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($this->createRequest('pingWebhook', ['id' => $id], 'POST'));
         $this->assertSame(['Location' => [$deliveries_url]], $test_response->getHeaders());
         $this->expectFlashData(['success_detected' => ['Delivery succeeded, the receiver answered 202.']]);
-        $this->assertSame(0, $mock->count());
+        $this->assertCount(0, $mock);
 
         //a failed delivery, sent again
         $delivery = (new DeliveryQueue($this->zdb))->enqueue(

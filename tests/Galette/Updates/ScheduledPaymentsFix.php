@@ -169,7 +169,7 @@ class ScheduledPaymentsFix extends GaletteTestCase
 
         //orphaned rows have been removed, valid one is still present
         $results = $this->zdb->execute($this->zdb->select(ScheduledPayment::TABLE));
-        $this->assertSame(1, $results->count());
+        $this->assertCount(1, $results);
         $this->assertSame($this->contrib->id, (int)$results->current()->{Contribution::PK});
 
         //report: table conversion, one orphan removal and one added key per relation

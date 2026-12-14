@@ -403,7 +403,7 @@ class Members extends GaletteTestCase
 
         //search on status
         $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
-        $filters->status = \Galette\Entity\Status::DEFAULT_STATUS; //@phpstan-ignore assign.propertyType (class handles this case)
+        $filters->status = \Galette\Entity\Status::DEFAULT_STATUS;
         $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
         $list = $members->getList();
 
@@ -1621,7 +1621,7 @@ class Members extends GaletteTestCase
     {
         $members = $this->container->make(\Galette\Repository\Members::class);
         $list = $members->getList(as_members: true);
-        $this->assertSame(10, count($list));
+        $this->assertCount(10, $list);
         $this->assertSame(10, $members->getCount());
 
         $world_group = $this->container->make(\Galette\Entity\Group::class);
@@ -1682,7 +1682,7 @@ class Members extends GaletteTestCase
             $members[] = $list[$i];
         }
         $this->assertTrue($group->setMembers($members));
-        $this->assertSame(5, count($group->getMembers()));
+        $this->assertCount(5, $group->getMembers());
 
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Swimming pool')->setParentGroup($activities);
@@ -1695,7 +1695,7 @@ class Members extends GaletteTestCase
             $members[] = $list[$i];
         }
         $this->assertTrue($group->setMembers($members));
-        $this->assertSame(6, count($group->getMembers()));
+        $this->assertCount(6, $group->getMembers());
 
         //all groups/members are set up. try to find them now.
         $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
@@ -1761,7 +1761,7 @@ class Members extends GaletteTestCase
     {
         $members = $this->container->make(\Galette\Repository\Members::class);
         $list = $members->getList(as_members: true);
-        $this->assertSame(10, count($list));
+        $this->assertCount(10, $list);
 
         $filters = new \Galette\Filters\MembersList($this->preferences);
         $filters->group_filter = \Galette\Repository\Members::GROUP_NONE;

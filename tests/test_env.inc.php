@@ -11,7 +11,6 @@ declare(strict_types=1);
 /**
  * Shared test environment configuration
  */
-//@phpstan-ignore theCodingMachineSafe.function
 if (!defined('GALETTE_ROOT')) {
     define('GALETTE_ROOT', realpath(__DIR__ . '/../galette') . '/'); //@phpstan-ignore theCodingMachineSafe.function,theCodingMachineSafe.function
 }
@@ -135,7 +134,7 @@ foreach ($test_directories as $constant => $suffix) {
 
 // Force session path to be local for tests to avoid issues on CI
 if (php_sapi_name() === 'cli-server') { //@phpstan-ignore theCodingMachineSafe.function
-    ini_set('session.save_path', GALETTE_SESSIONS_PATH); //@phpstan-ignore theCodingMachineSafe.function,constant.notFound
+    ini_set('session.save_path', GALETTE_SESSIONS_PATH); //@phpstan-ignore theCodingMachineSafe.function
 }
 
 // Allow overriding GALETTE_PLUGINS_PATH via environment variable

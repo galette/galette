@@ -140,7 +140,7 @@ class ContributionsTypes extends GaletteTestCase
             ]
         );
         $results = $this->zdb->execute($select);
-        $this->assertSame(0, $results->count());
+        $this->assertCount(0, $results);
     }
 
     /**

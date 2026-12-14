@@ -144,11 +144,11 @@ class SavedSearches extends GaletteTestCase
 
         $select = $this->zdb->select(\Galette\Entity\SavedSearch::TABLE);
         $select->where->in(\Galette\Entity\SavedSearch::PK, [$sid_one, $sid_two]);
-        $this->assertSame(2, $this->zdb->execute($select)->count());
+        $this->assertCount(2, $this->zdb->execute($select));
 
         //but can remove its own
         $this->assertTrue($searches->remove($sid_two, $this->history));
-        $this->assertSame(1, $this->zdb->execute($select)->count());
+        $this->assertCount(1, $this->zdb->execute($select));
 
         $this->login->logOut();
     }

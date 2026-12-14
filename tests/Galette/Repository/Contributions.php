@@ -432,7 +432,7 @@ class Contributions extends GaletteTestCase
 
         foreach ($order_fields as $order_field) {
             $filters = new \Galette\Filters\ContributionsList($this->preferences);
-            $filters->orderby = $order_field; //@phpstan-ignore assign.propertyType (class handle that)
+            $filters->orderby = $order_field;
             $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
             $list = $contributions->getList(as_contrib: true);
             $this->assertIsArray($list);

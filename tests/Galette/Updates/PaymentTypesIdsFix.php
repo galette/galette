@@ -93,13 +93,13 @@ class PaymentTypesIdsFix extends GaletteTestCase
         //id 7 is now free
         $select = $this->zdb->select(PaymentType::TABLE);
         $select->where([PaymentType::PK => PaymentType::SCHEDULED]);
-        $this->assertSame(0, $this->zdb->execute($select)->count());
+        $this->assertCount(0, $this->zdb->execute($select));
 
         //user defined type has been moved to next available id...
         $select = $this->zdb->select(PaymentType::TABLE);
         $select->where(['type_name' => 'Money transfer via owl']);
         $results = $this->zdb->execute($select);
-        $this->assertSame(1, $results->count());
+        $this->assertCount(1, $results);
         $moved_id = (int)$results->current()->{PaymentType::PK};
         $this->assertSame(8, $moved_id);
 

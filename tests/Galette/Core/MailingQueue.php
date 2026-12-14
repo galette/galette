@@ -297,7 +297,7 @@ class MailingQueue extends GaletteTestCase
             ->where(['mailing_id' => $mailing_id])
             ->where->notEqualTo('status', \Galette\Core\MailingQueue::STATUS_SENT);
         $rows = $this->zdb->execute($select);
-        $this->assertSame(1, $rows->count());
+        $this->assertCount(1, $rows);
         foreach ($rows as $row) {
             $this->assertSame(\Galette\Core\MailingQueue::STATUS_PENDING, (int)$row->status);
             //the attempt that never completed is accounted for

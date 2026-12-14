@@ -96,7 +96,7 @@ class ProcessWebhooks extends GaletteTestCase
             'Webhooks processed: 1 delivered, 1 to be retried, 0 failed.',
             $commandTester->getDisplay()
         );
-        $this->assertSame(0, $mock->count());
+        $this->assertCount(0, $mock);
     }
 
     /**

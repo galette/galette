@@ -372,7 +372,7 @@ class DocumentsController extends GaletteRoutingTestCase
 
         //documents directory is still there, and nothing has been stored
         $this->assertTrue(is_dir(GALETTE_DOCUMENTS_PATH));
-        $this->assertSame(0, $this->zdb->execute($this->zdb->select(\Galette\Entity\Document::TABLE))->count());
+        $this->assertCount(0, $this->zdb->execute($this->zdb->select(\Galette\Entity\Document::TABLE)));
 
         $this->login->logout();
     }

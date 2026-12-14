@@ -37,7 +37,7 @@ class Login extends GaletteTestCase
         $this->assertFalse($this->login->isCron());
         $this->assertFalse($this->login->isUp2Date());
         $this->assertFalse($this->login->isImpersonated());
-        $this->assertNull($this->login->lang); // @phpstan-ignore method.impossibleType (__get explicitly return null)
+        $this->assertNull($this->login->lang);
     }
 
     /**

@@ -1,12 +1,19 @@
 parameters:
-    reportUnmatchedIgnoredErrors: false
+    reportUnmatchedIgnoredErrors: true
     parallel:
         maximumNumberOfProcesses: 2
-    level: 6
+    level: 8
+    cognitive_complexity:
+        # same threshold as Sonar's S3776
+        function: 15
+        class: 80
     bootstrapFiles:
         - stubs/constants.php
     stubFiles:
         - stubs/SlimFlashMessages.stub
+        # container get()/make() return an instance of the class they are given
+        - stubs/PhpDiContainer.stub
+        - stubs/PsrContainer.stub
     paths:
         - bin/
         # extensionless, so not picked up by the directory above
@@ -58,6 +65,7 @@ parameters:
         - GALETTE_THEME
         - GALETTE_TIMEOUT
         - GALETTE_NIGHTLY
+        - GALETTE_PHP_MIN
         - _CURRENT_THEME_PATH
         - GALETTE_TESTS_PATH
         - GALETTE_TESTS
@@ -72,14 +80,17 @@ parameters:
         - '/Access to an undefined property ArrayObject.*/'
         - '/Access to an undefined property Sabre\\VObject\\Component\\VCard.*/'
         - '/Parameter #3 \$right of class Laminas\\Db\\Sql\\Predicate\\Operator constructor expects bool\|float\|int\|string\|null, Laminas\\Db\\Sql\\Predicate\\Expression given./'
-        - '/Cannot unset property .* because it might have hooks in a subclass./'
         - '/Function unserialize is unsafe to use./'
         -
             identifier: theCodingMachineSafe.function
             paths:
                 - tests/config/*/config.inc.php
-                - tests/config/*/local_config.inc.php
                 - tests/TestsBootstrap.php
+        # local_config.inc.php is not versioned: absent from CI, present locally
+        -
+            identifier: theCodingMachineSafe.function
+            path: tests/config/*/local_config.inc.php
+            reportUnmatched: false
         # phpstan 2.3.6 regression: $dyn_field is wrongly narrowed to false
         # once the field branches merge (2.3.5 is fine); drop once fixed upstream
         -
@@ -88,6 +99,11 @@ parameters:
             count: 1
 includes:
     - galette/vendor/thecodingmachine/phpstan-safe-rule/phpstan-safe-rule.neon
+    - galette/vendor/phpstan/phpstan-deprecation-rules/rules.neon
+    - galette/vendor/phpstan/phpstan-phpunit/extension.neon
+    - galette/vendor/phpstan/phpstan-phpunit/rules.neon
+    - galette/vendor/tomasvotruba/cognitive-complexity/config/extension.neon
+    - phpstan-baseline.neon
 
 services:
     -

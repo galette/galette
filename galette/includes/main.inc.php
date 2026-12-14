@@ -72,7 +72,7 @@ if (session_status() === PHP_SESSION_NONE) {
     $session->start();
 }
 //Galette needs database update!
-if ($needs_update) { //@phpstan-ignore if.alwaysFalse (variable defined in galette.inc.php)
+if ($needs_update) {
     define('GALETTE_THEME', 'themes/default/');
     $gapp = new SlimApp(plugins: $plugins, mode: SlimApp::MODE_NEED_UPDATE, zdb: $zdb ?? null);
 } else {

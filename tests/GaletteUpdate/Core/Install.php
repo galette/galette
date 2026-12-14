@@ -169,9 +169,9 @@ class Install extends BaseGaletteTestCase
             $latest_constraints = $latest_metadata->getConstraints($latest_table_name);
             $constraints = $metadata->getConstraints($table_name);
 
-            $this->assertSame(
+            $this->assertCount(
                 count($latest_constraints),
-                count($constraints),
+                $constraints,
                 sprintf('Constraints count differs on %s!', $table_name) . print_r($constraints, return: true) . print_r($latest_constraints, return: true)
             );
 

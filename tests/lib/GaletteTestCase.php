@@ -79,7 +79,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
     /**
      * Get Faker data for one member
      *
-     * @return array<string, string|int|bool|null>
+     * @return array{nom_adh: string, prenom_adh: string, ville_adh: string, cp_adh: string, adresse_adh: string, email_adh: string, login_adh: string, mdp_adh: string, mdp_adh2: string, bool_admin_adh: bool, bool_exempt_adh: bool, bool_display_info: bool, sexe_adh: int, prof_adh: string, titre_adh: null, ddn_adh: string, lieu_naissance: string, pseudo_adh: string, pays_adh: string, tel_adh: string, activite_adh: bool, id_statut: int, date_crea_adh: string, pref_lang: string, fingerprint: string, region_adh: string}
      */
     protected function dataAdherentOne(): array
     {
@@ -124,7 +124,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
     /**
      * Get Faker data for second member
      *
-     * @return array<string, string|int|bool|null>
+     * @return array{nom_adh: string, prenom_adh: string, ville_adh: string, cp_adh: string, adresse_adh: string, email_adh: string, login_adh: string, mdp_adh: string, mdp_adh2: string, bool_admin_adh: bool, bool_exempt_adh: bool, bool_display_info: bool, sexe_adh: int, prof_adh: string, titre_adh: null, ddn_adh: string, lieu_naissance: string, pseudo_adh: string, pays_adh: null, tel_adh: string, activite_adh: bool, id_statut: int, date_crea_adh: string, pref_lang: string, fingerprint: string, societe_adh: string, is_company: bool}
      */
     protected function dataAdherentTwo(): array
     {
