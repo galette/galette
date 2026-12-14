@@ -17,6 +17,7 @@ use Safe\DateTime;
 use function Safe\copy;
 use function Safe\file_get_contents;
 use function Safe\filesize;
+use function Safe\file_put_contents;
 use function Safe\preg_match;
 use function Safe\unlink;
 
@@ -285,7 +286,7 @@ class GaletteController extends GaletteRoutingTestCase
         );
 
         //simulate error while saving, values are kept in session
-        $this->session->entered_preferences = ['pref_nom' => 'Name from test suite'];
+        $this->session->form_values_preferences = ['pref_nom' => 'Name from test suite'];
         $test_response = $this->app->handle($request);
         $this->expectOK($test_response);
         $body = (string)$test_response->getBody();
@@ -458,6 +459,120 @@ class GaletteController extends GaletteRoutingTestCase
         $this->assertEquals(301, $test_response->getStatusCode());
         $preferences = new \Galette\Core\Preferences($this->zdb);
         $this->assertSame('Galette', $preferences->pref_nom);
+    }
+
+    /**
+     * A logo, as uploaded by the settings form
+     *
+     * @param string $name Uploaded file name, from the fixtures
+     */
+    private function uploadedLogo(string $name = 'galette_pro.png'): \Slim\Psr7\UploadedFile
+    {
+        $path = sys_get_temp_dir() . '/' . $name;
+        copy(GALETTE_TESTS_PATH . '/fixtures/' . $name, $path);
+        return new \Slim\Psr7\UploadedFile(
+            fileNameOrStream: $path,
+            name: $name,
+            type: 'image/png',
+            size: filesize($path),
+            error: UPLOAD_ERR_OK
+        );
+    }
+
+    /**
+     * Settings that cannot be saved are displayed again, without the secrets;
+     * logos are not handled, and have to be selected again
+     */
+    public function testStorePreferencesKeepsValuesNotFiles(): void
+    {
+        $this->logSuperAdmin();
+
+        $request = $this->createRequest('store-preferences', [], 'POST')
+            ->withUploadedFiles([
+                'logo' => $this->uploadedLogo(),
+                'card_logo' => $this->uploadedLogo()
+            ])
+            ->withParsedBody(
+                [
+                    'pref_nom' => '',
+                    'pref_slogan' => 'Slogan from test suite',
+                    'pref_mail_smtp_password' => 'not to be kept',
+                    'valid' => 1
+                ] + $this->postedDefaults()
+            );
+        $test_response = $this->app->handle($request);
+        $this->assertEquals(301, $test_response->getStatusCode());
+        $this->assertSame(['Location' => [$this->routeparser->urlFor('preferences')]], $test_response->getHeaders());
+        $this->assertNotEmpty($this->flash_data['slimFlash']['error_detected'] ?? []);
+
+        //logos were not handled
+        $this->assertFalse(file_exists(GALETTE_PHOTOS_PATH . '/custom_logo.png'));
+        $this->assertFalse(file_exists(GALETTE_PHOTOS_PATH . '/custom_print_logo.png'));
+
+        //values are kept, the SMTP password is not
+        $kept = $this->session->form_values_preferences;
+        $this->assertIsArray($kept);
+        $this->assertSame('Slogan from test suite', $kept['pref_slogan']);
+        $this->assertArrayNotHasKey('pref_mail_smtp_password', $kept);
+        $this->assertSame(
+            ['logo' => 'galette_pro.png', 'card_logo' => 'galette_pro.png'],
+            $this->session->form_files_preferences
+        );
+
+        //the form is displayed again, asking for the logos
+        $this->flash_data = [];
+        $test_response = $this->app->handle($this->createRequest('preferences'));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('value="Slogan from test suite"', $body);
+        $this->assertStringContainsString(
+            'Files are not kept when a form is displayed again: select galette_pro.png, galette_pro.png again.',
+            $body
+        );
+        $this->assertSame(2, substr_count($body, '<div class="field wide ui items warning">'));
+
+        //and forgets them
+        $this->assertNull($this->session->form_values_preferences ?? null);
+        $this->assertNull($this->session->form_files_preferences ?? null);
+    }
+
+    /**
+     * A refused logo is reported on its own: values were valid, the logo has
+     * been handled, there is nothing to select again
+     */
+    public function testStorePreferencesRefusedLogo(): void
+    {
+        $this->logSuperAdmin();
+
+        $path = sys_get_temp_dir() . '/not_a_logo.png';
+        file_put_contents($path, 'not an image');
+        $request = $this->createRequest('store-preferences', [], 'POST')
+            ->withUploadedFiles([
+                'logo' => new \Slim\Psr7\UploadedFile(
+                    fileNameOrStream: $path,
+                    name: 'not_a_logo.png',
+                    type: 'image/png',
+                    size: filesize($path),
+                    error: UPLOAD_ERR_OK
+                )
+            ])
+            ->withParsedBody(['valid' => 1] + $this->postedDefaults());
+        $test_response = $this->app->handle($request);
+        $this->assertEquals(301, $test_response->getStatusCode());
+        $this->assertNotEmpty($this->flash_data['slimFlash']['error_detected'] ?? []);
+        $this->assertFalse(file_exists(GALETTE_PHOTOS_PATH . '/custom_logo.png'));
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Mimetype `text/plain` not allowed');
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Some errors were thrown while attempting to edit/store the logo');
+
+        $this->assertIsArray($this->session->form_values_preferences);
+        $this->assertNull($this->session->form_files_preferences ?? null);
+
+        $this->flash_data = [];
+        $test_response = $this->app->handle($this->createRequest('preferences'));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringNotContainsString('Files are not kept when a form is displayed again', $body);
+        $this->assertStringNotContainsString('<div class="field wide ui items warning">', $body);
     }
 
     /**

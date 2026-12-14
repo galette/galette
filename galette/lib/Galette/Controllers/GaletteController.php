@@ -190,10 +190,12 @@ class GaletteController extends AbstractController
         }
 
         //on error, user values are stored into session
-        if ($this->session->entered_preferences) {
-            $pref = array_merge($pref, $this->session->entered_preferences);
-            $this->session->entered_preferences = null;
+        $kept = $this->pullFormValues('preferences');
+        if ($kept !== null) {
+            $pref = array_merge($pref, $kept);
         }
+        //files sent with them are not, they have to be selected again
+        $kept_files = $this->pullFormFiles('preferences');
 
         //the registration link carries this UUID, and the registration check
         //sends it later: it must exist before the form is opened, an empty one
@@ -258,6 +260,8 @@ class GaletteController extends AbstractController
                 'paymenttypes'          => $ptlist,
                 'osocials'              => new Social($this->zdb),
                 'tab'                   => $tab,
+                'kept_files'            => $kept_files,
+                'warning_detected'      => $this->keptFilesWarnings($kept_files),
                 'documentation'         => 'usermanual/preferences.html'
             ]
         );
@@ -277,6 +281,8 @@ class GaletteController extends AbstractController
         $post = $this->getPostedData($request);
         $error_detected = [];
         $success_detected = [];
+        //files are only handled once the values are valid
+        $unhandled_files = [];
 
         // Validation
         if (isset($post['valid']) && $post['valid'] == '1') {
@@ -323,10 +329,19 @@ class GaletteController extends AbstractController
                 }
             } else {
                 $error_detected = $this->preferences->getErrors();
+                if (!Galette::isDemo()) {
+                    $unhandled_files = $request->getUploadedFiles();
+                }
             }
 
             if (count($error_detected) > 0) {
-                $this->session->entered_preferences = $post;
+                //secrets are never displayed again, they have no business in session
+                $kept = array_filter(
+                    $post,
+                    fn($key) => !PreferencesSchema::isSensitive((string)$key),
+                    ARRAY_FILTER_USE_KEY
+                );
+                $this->keepFormValues('preferences', $kept, $unhandled_files);
             }
         }
         $tab = isset($post['tab']) && $post['tab'] != 'general' ? '?tab=' . $post['tab'] : '';

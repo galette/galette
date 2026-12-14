@@ -30,6 +30,7 @@ Improvements
 - Removing a member other members are attached to is refused with an explicit message; a member can be removed along with the members attached to it
 - Members are attached on a single level: a member other members are attached to cannot be attached itself, nor can a member be attached to an attached one, and those are no longer proposed as parent; existing chains are left as they are
 - Member, contribution and transaction forms displayed again after an error show everything that was submitted, groups, roles and notification choices included; files have to be selected again, a message names them
+- Logos chosen in the settings are no longer lost without a word when the settings cannot be saved: a message asks to select them again, and the SMTP password is not kept in session anymore
 
 Removals and requirements
 

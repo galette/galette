@@ -50,7 +50,8 @@
                     </div>
                 </div>
                 <div class="column">
-                    <div class="field wide ui items">
+                    {# a submission displayed again has lost its logo, see AbstractController::pullFormFiles() #}
+                    <div class="field wide ui items{% if (kept_files ?? [])['logo'] is defined %} warning{% endif %}">
                         {% include "components/forms/max_size.html.twig" with {
                             label: _T("Logo:"),
                             max_size: preferences.pref_upload_size_images,
@@ -988,7 +989,8 @@
                             } only %}
                         </div>
                     </div>{# /group fields #}
-                    <div class="field wide ui items">
+                    {# a submission displayed again has lost its logo, see AbstractController::pullFormFiles() #}
+                    <div class="field wide ui items{% if (kept_files ?? [])['card_logo'] is defined %} warning{% endif %}">
                         {% include "components/forms/max_size.html.twig" with {
                             label: _T("Logo:"),
                             max_size: preferences.pref_upload_size_images,
