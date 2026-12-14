@@ -588,50 +588,17 @@ class ContributionsCsvIn extends Csv
         $valid = true;
 
         foreach (self::MEMBER_KEYS as $key) {
-            if (!isset($row[$key])) {
+            $lookup = $this->lookupMember($row, $key);
+            if ($lookup === null) {
                 continue;
             }
 
-            if ($key === 'nom_adh') {
-                if ($row['nom_adh'] === '' && $row['prenom_adh'] === '') {
-                    continue;
-                }
-                $label = 'nom_adh, prenom_adh';
-                $display = trim($row['nom_adh'] . ' ' . $row['prenom_adh']);
-                $ids = $this->members[$key][$this->getNameKey($row['nom_adh'], $row['prenom_adh'])] ?? [];
-            } else {
-                if ($row[$key] === '') {
-                    continue;
-                }
-                $label = $key;
-                $display = $row[$key];
-                $ids = $this->members[$key][$this->normalize($row[$key])] ?? [];
-            }
-
-            if (count($ids) === 0) {
+            [$label, $display, $ids] = $lookup;
+            $id = $this->getSingleMember(ids: $ids, label: $label, display: $display, line: $line);
+            if ($id === null) {
                 $valid = false;
-                $this->addLineError(
-                    $line,
-                    sprintf(
-                        //TRANS: first parameter is a column name, second its value
-                        _T('no member found with %1$s "%2$s"'),
-                        $label,
-                        htmlspecialchars($display)
-                    )
-                );
-            } elseif (count($ids) > 1) {
-                $valid = false;
-                $this->addLineError(
-                    $line,
-                    sprintf(
-                        //TRANS: first parameter is a column name, second its value
-                        _T('several members found with %1$s "%2$s", use another column instead'),
-                        $label,
-                        htmlspecialchars($display)
-                    )
-                );
             } else {
-                $found[$label] = $ids[0];
+                $found[$label] = $id;
             }
         }
 
@@ -661,6 +628,82 @@ class ContributionsCsvIn extends Csv
         }
 
         return $found[$first];
+    }
+
+    /**
+     * Find the members matching a key column of a row
+     *
+     * @param array<string, string> $row Row values, per column name
+     * @param string                $key Key column
+     *
+     * @return ?array{string, string, array<int>} Key label, displayed value and members identifiers; null if the key is not set
+     */
+    private function lookupMember(array $row, string $key): ?array
+    {
+        if (!isset($row[$key])) {
+            return null;
+        }
+
+        if ($key === 'nom_adh') {
+            if ($row['nom_adh'] === '' && $row['prenom_adh'] === '') {
+                return null;
+            }
+            return [
+                'nom_adh, prenom_adh',
+                trim($row['nom_adh'] . ' ' . $row['prenom_adh']),
+                $this->members[$key][$this->getNameKey($row['nom_adh'], $row['prenom_adh'])] ?? []
+            ];
+        }
+
+        if ($row[$key] === '') {
+            return null;
+        }
+        return [
+            $key,
+            $row[$key],
+            $this->members[$key][$this->normalize($row[$key])] ?? []
+        ];
+    }
+
+    /**
+     * Get the single member a key designates
+     *
+     * @param array<int> $ids     Members identifiers
+     * @param string     $label   Key label, for error messages
+     * @param string     $display Key value, for error messages
+     * @param int        $line    Line number, for error messages
+     *
+     * @return ?int Member identifier, null on error
+     */
+    private function getSingleMember(array $ids, string $label, string $display, int $line): ?int
+    {
+        if (count($ids) === 0) {
+            $this->addLineError(
+                $line,
+                sprintf(
+                    //TRANS: first parameter is a column name, second its value
+                    _T('no member found with %1$s "%2$s"'),
+                    $label,
+                    htmlspecialchars($display)
+                )
+            );
+            return null;
+        }
+
+        if (count($ids) > 1) {
+            $this->addLineError(
+                $line,
+                sprintf(
+                    //TRANS: first parameter is a column name, second its value
+                    _T('several members found with %1$s "%2$s", use another column instead'),
+                    $label,
+                    htmlspecialchars($display)
+                )
+            );
+            return null;
+        }
+
+        return $ids[0];
     }
 
     /**

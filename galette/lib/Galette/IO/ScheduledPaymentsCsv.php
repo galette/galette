@@ -86,27 +86,11 @@ class ScheduledPaymentsCsv extends CsvOut
 
             //handle dates
             if (isset($scheduled->date)) {
-                if (
-                    $scheduled->date != ''
-                    && $scheduled->date != '1901-01-01'
-                ) {
-                    $date = new DateTime($scheduled->date);
-                    $scheduled->date = $date->format(__("Y-m-d"));
-                } else {
-                    $scheduled->date = '';
-                }
+                $scheduled->date = $this->formatDate($scheduled->date);
             }
 
             if (isset($scheduled->scheduled_date)) {
-                if (
-                    $scheduled->scheduled_date != ''
-                    && $scheduled->scheduled_date != '1901-01-01'
-                ) {
-                    $date = new DateTime($scheduled->scheduled_date);
-                    $scheduled->scheduled_date = $date->format(__("Y-m-d"));
-                } else {
-                    $scheduled->scheduled_date = '';
-                }
+                $scheduled->scheduled_date = $this->formatDate($scheduled->scheduled_date);
             }
 
             //member name
@@ -128,6 +112,20 @@ class ScheduledPaymentsCsv extends CsvOut
         } catch (FilesystemException $e) {
             Logs::exception($e, 'Unable to write scheduled payments CSV export to ' . $this->path, Analog::ERROR);
         }
+    }
+
+    /**
+     * Format a date for export, empty if not set
+     *
+     * @param int|string $date Raw date
+     */
+    private function formatDate(int|string $date): string
+    {
+        if ($date != '' && $date != '1901-01-01') {
+            $date = new DateTime((string)$date);
+            return $date->format(__("Y-m-d"));
+        }
+        return '';
     }
 
     /**

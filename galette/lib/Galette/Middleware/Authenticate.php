@@ -106,61 +106,7 @@ class Authenticate
 
         $acl = $this->getAclFor($cur_route);
 
-        $go = false;
-        switch ($this->isPermission($acl) ? 'permission' : $acl) {
-            case 'permission':
-                //several permissions separated with a pipe: any of them is enough
-                foreach (explode('|', $acl) as $permission) {
-                    if ($this->accessControl->can($permission)) {
-                        $go = true;
-                        break;
-                    }
-                }
-                break;
-            case 'superadmin':
-                if ($this->login->isSuperAdmin()) {
-                    $go = true;
-                }
-                break;
-            case 'admin':
-                if (
-                    $this->login->isSuperAdmin()
-                    || $this->login->isAdmin()
-                ) {
-                    $go = true;
-                }
-                break;
-            case 'staff':
-                if (
-                    $this->login->isSuperAdmin()
-                    || $this->login->isAdmin()
-                    || $this->login->isStaff()
-                ) {
-                    $go = true;
-                }
-                break;
-            case 'groupmanager':
-                if (
-                    $this->login->isSuperAdmin()
-                    || $this->login->isAdmin()
-                    || $this->login->isStaff()
-                    || $this->login->isGroupManager()
-                ) {
-                    $go = true;
-                }
-                break;
-            case 'member':
-                $go = true;
-                break;
-            default:
-                throw new RuntimeException(
-                    sprintf(
-                        //TRANS: parameter is the ACL rule name
-                        _T('Unknown ACL rule \'%1$s\'!'),
-                        $acl
-                    )
-                );
-        }
+        $go = $this->isAllowed($acl);
         if (!$go) {
             Analog::log(
                 'Permission denied for route ' . $cur_route . ' for user ' . $this->login->login,
@@ -176,6 +122,51 @@ class Authenticate
         }
 
         return $handler->handle($request);
+    }
+
+    /**
+     * Is current login allowed by an ACL rule?
+     *
+     * @param string $acl ACL rule, or permissions separated with a pipe
+     */
+    private function isAllowed(string $acl): bool
+    {
+        return match ($this->isPermission($acl) ? 'permission' : $acl) {
+            'permission' => $this->hasAnyPermission($acl),
+            'superadmin' => $this->login->isSuperAdmin(),
+            'admin' => $this->login->isSuperAdmin()
+                || $this->login->isAdmin(),
+            'staff' => $this->login->isSuperAdmin()
+                || $this->login->isAdmin()
+                || $this->login->isStaff(),
+            'groupmanager' => $this->login->isSuperAdmin()
+                || $this->login->isAdmin()
+                || $this->login->isStaff()
+                || $this->login->isGroupManager(),
+            'member' => true,
+            default => throw new RuntimeException(
+                sprintf(
+                    //TRANS: parameter is the ACL rule name
+                    _T('Unknown ACL rule \'%1$s\'!'),
+                    $acl
+                )
+            ),
+        };
+    }
+
+    /**
+     * Is any of the permissions granted?
+     *
+     * @param string $acl Permissions separated with a pipe
+     */
+    private function hasAnyPermission(string $acl): bool
+    {
+        foreach (explode('|', $acl) as $permission) {
+            if ($this->accessControl->can($permission)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**

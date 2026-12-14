@@ -77,17 +77,7 @@ class CacheClear extends AbstractCommand
         $cache = $this->cache;
 
         if ($input->getOption('list')) {
-            $rows = [];
-            foreach ($cache->getEntries() as $entry) {
-                $rows[] = [
-                    $entry['key'],
-                    $entry['key'] === CacheManager::OLD_VERSIONS || $entry['sensitive'] ? 'no' : 'yes',
-                    $entry['files'],
-                    Filesize::fromBytes($entry['size']),
-                    $entry['mtime'] !== null ? date('Y-m-d H:i:s', $entry['mtime']) : '',
-                ];
-            }
-            $this->io->table(['Cache', 'Cleared by default', 'Files', 'Size', 'Last change'], $rows);
+            $this->listCaches();
             return Command::SUCCESS;
         }
 
@@ -103,17 +93,7 @@ class CacheClear extends AbstractCommand
             return Command::INVALID;
         }
 
-        $failed = false;
-        foreach ($keys === [] ? [CacheManager::ALL] : $keys as $key) {
-            if (!$cache->clear($key)) {
-                $failed = true;
-                foreach ($cache->getErrors() as $error) {
-                    $this->io->error($error);
-                }
-            }
-        }
-
-        if ($failed) {
+        if (!$this->clearCaches($keys === [] ? [CacheManager::ALL] : $keys)) {
             $this->io->note('Run this command as the web server user, who owns the cache files.');
             return Command::FAILURE;
         }
@@ -131,5 +111,44 @@ class CacheClear extends AbstractCommand
             $this->io->success('Cache cleared: ' . implode(', ', $keys) . '.');
         }
         return Command::SUCCESS;
+    }
+
+    /**
+     * Display caches and what they hold
+     */
+    private function listCaches(): void
+    {
+        $rows = [];
+        foreach ($this->cache->getEntries() as $entry) {
+            $rows[] = [
+                $entry['key'],
+                $entry['key'] === CacheManager::OLD_VERSIONS || $entry['sensitive'] ? 'no' : 'yes',
+                $entry['files'],
+                Filesize::fromBytes($entry['size']),
+                $entry['mtime'] !== null ? date('Y-m-d H:i:s', $entry['mtime']) : '',
+            ];
+        }
+        $this->io->table(['Cache', 'Cleared by default', 'Files', 'Size', 'Last change'], $rows);
+    }
+
+    /**
+     * Clear caches, displaying errors
+     *
+     * @param array<int, string> $keys Caches to clear
+     *
+     * @return bool false if any cache could not be cleared
+     */
+    private function clearCaches(array $keys): bool
+    {
+        $failed = false;
+        foreach ($keys as $key) {
+            if (!$this->cache->clear($key)) {
+                $failed = true;
+                foreach ($this->cache->getErrors() as $error) {
+                    $this->io->error($error);
+                }
+            }
+        }
+        return !$failed;
     }
 }

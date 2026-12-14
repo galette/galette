@@ -88,45 +88,68 @@ class UpgradeTo110 extends AbstractUpdater
     protected function postUpdate(): bool
     {
         //migrate paypal plugin amounts - if plugin table is present
-        if (class_exists('\GalettePaypal\Paypal')) {
-            //get core contribution types
-            $ct = new ContributionsTypes($this->zdb);
-            $ctypes = $ct->getCompleteList();
+        if (!class_exists('\GalettePaypal\Paypal')) {
+            return true;
+        }
 
-            //get paypal amounts
-            $results = $this->zdb->selectAll('paypal_' . Paypal::TABLE);
-            $results = $results->toArray();
+        $queries = $this->getPaypalAmounts('paypal_' . Paypal::TABLE);
+        if (count($queries) > 0) {
+            $this->storeContributionTypesAmounts($queries);
+        }
+        return true;
+    }
 
-            $queries = [];
-            foreach (array_keys($ctypes) as $k) {
-                if (count($results) > 0) {
-                    //for each entry in types, we want to get the associated amount
-                    foreach ($results as $paypal) {
-                        if ($paypal[ContributionsTypes::PK] == $k) {
-                            $queries[] = [
-                                'id'   => $k,
-                                'amount' => (float)$paypal['amount']
-                            ];
-                        }
-                    }
-                }
-            }
-            if (count($queries) > 0) {
-                $update = $this->zdb->update(ContributionsTypes::TABLE);
-                $update->set(['amount' => ':amount']);
-                $update->where([ContributionsTypes::PK => ':' . ContributionsTypes::PK]);
-                $stmt = $this->zdb->sql->prepareStatementForSqlObject($update);
+    /**
+     * Get paypal plugin amounts of each core contribution type
+     *
+     * @param string $table Paypal plugin amounts table
+     *
+     * @return array<int, array{id: int, amount: float}>
+     */
+    private function getPaypalAmounts(string $table): array
+    {
+        //get core contribution types
+        $ct = new ContributionsTypes($this->zdb);
+        $ctypes = $ct->getCompleteList();
 
-                foreach ($queries as $q) {
-                    $stmt->execute(
-                        [
-                            ContributionsTypes::PK => $q['id'],
-                            'amount' => $q['amount']
-                        ]
-                    );
+        //get paypal amounts
+        $results = $this->zdb->selectAll($table);
+        $results = $results->toArray();
+
+        $queries = [];
+        foreach (array_keys($ctypes) as $k) {
+            //for each entry in types, we want to get the associated amount
+            foreach ($results as $paypal) {
+                if ($paypal[ContributionsTypes::PK] == $k) {
+                    $queries[] = [
+                        'id'   => $k,
+                        'amount' => (float)$paypal['amount']
+                    ];
                 }
             }
         }
-        return true;
+        return $queries;
+    }
+
+    /**
+     * Store contribution types amounts
+     *
+     * @param array<int, array{id: int, amount: float}> $queries amounts to store
+     */
+    private function storeContributionTypesAmounts(array $queries): void
+    {
+        $update = $this->zdb->update(ContributionsTypes::TABLE);
+        $update->set(['amount' => ':amount']);
+        $update->where([ContributionsTypes::PK => ':' . ContributionsTypes::PK]);
+        $stmt = $this->zdb->sql->prepareStatementForSqlObject($update);
+
+        foreach ($queries as $q) {
+            $stmt->execute(
+                [
+                    ContributionsTypes::PK => $q['id'],
+                    'amount' => $q['amount']
+                ]
+            );
+        }
     }
 }

@@ -93,71 +93,83 @@ function split_sql_file(string $sql, string $delimiter): array
     // try to save mem.
     $output = [];
 
-    // we don't actually care about the matches preg gives us.
-    $matches = [];
-
     // this is faster than calling count($tokens) every time through the loop.
     $token_count = count($tokens);
     for ($i = 0; $i < $token_count; $i++) {
         // Don't wanna add an empty string as the last thing in the array.
-        if (($i != ($token_count - 1)) || ($tokens[$i] !== '')) {
-            // This is the total number of single quotes in the token.
-            $total_quotes = preg_match_all("/'/", $tokens[$i], $matches);
-            // Counts single quotes that are preceded by an odd number of backslashes,
-            // which means they're escaped quotes.
-            $escaped_quotes = preg_match_all("/(?<!\\\\)(\\\\\\\\)*\\\\'/", $tokens[$i], $matches);
-
-            $unescaped_quotes = $total_quotes - $escaped_quotes;
-
-            // If the number of unescaped quotes is even, then the delimiter did NOT occur inside a string literal.
-            if (($unescaped_quotes % 2) == 0) {
-                // It's a complete sql statement.
-                $output[] = $tokens[$i];
-                // save memory.
-                $tokens[$i] = "";
-            } else {
-                // incomplete sql statement. keep adding tokens until we have a complete one.
-                // $temp will hold what we have so far.
-                $temp = $tokens[$i] . $delimiter;
-                // save memory..
-                $tokens[$i] = "";
-
-                // Do we have a complete statement yet?
-                $complete_stmt = false;
-
-                for ($j = $i + 1; (!$complete_stmt && ($j < $token_count)); $j++) {
-                    // This is the total number of single quotes in the token.
-                    $total_quotes = preg_match_all("/'/", $tokens[$j], $matches);
-                    // Counts single quotes that are preceded by an odd number of backslashes,
-                    // which means they're escaped quotes.
-                    $escaped_quotes = preg_match_all("/(?<!\\\\)(\\\\\\\\)*\\\\'/", $tokens[$j], $matches);
-
-                    $unescaped_quotes = $total_quotes - $escaped_quotes;
-
-                    if (($unescaped_quotes % 2) == 1) {
-                        // odd number of unescaped quotes. In combination with the previous incomplete
-                        // statement(s), we now have a complete statement. (2 odds always make an even)
-                        $output[] = $temp . $tokens[$j];
-
-                        // save memory.
-                        $tokens[$j] = "";
-                        $temp = "";
-
-                        // exit the loop.
-                        $complete_stmt = true;
-                        // make sure the outer loop continues at the right point.
-                        $i = $j;
-                    } else {
-                        // even number of unescaped quotes. We still don't have a complete statement.
-                        // (1 odd and 1 even always make an odd)
-                        $temp .= $tokens[$j] . $delimiter;
-                        // save memory.
-                        $tokens[$j] = "";
-                    }
-                } // for..
-            } // else
+        if ($i == $token_count - 1 && $tokens[$i] === '') {
+            continue;
         }
+
+        // If the number of unescaped quotes is even, then the delimiter did NOT occur inside a string literal.
+        if ((count_unescaped_sql_quotes($tokens[$i]) % 2) == 0) {
+            // It's a complete sql statement.
+            $output[] = $tokens[$i];
+            // save memory.
+            $tokens[$i] = "";
+            continue;
+        }
+
+        // incomplete sql statement. keep adding tokens until we have a complete one.
+        // $temp will hold what we have so far.
+        $temp = $tokens[$i] . $delimiter;
+        // save memory..
+        $tokens[$i] = "";
+        // make sure the loop continues at the right point.
+        $i = complete_sql_statement(tokens: $tokens, i: $i, temp: $temp, delimiter: $delimiter, output: $output);
     }
 
     return $output;
+}
+
+/**
+ * Count the single quotes of a SQL token that are not escaped.
+ *
+ * @param string $token SQL token
+ */
+function count_unescaped_sql_quotes(string $token): int
+{
+    // we don't actually care about the matches preg gives us.
+    $matches = [];
+    // This is the total number of single quotes in the token.
+    $total_quotes = preg_match_all("/'/", $token, $matches);
+    // Counts single quotes that are preceded by an odd number of backslashes,
+    // which means they're escaped quotes.
+    $escaped_quotes = preg_match_all("/(?<!\\\\)(\\\\\\\\)*\\\\'/", $token, $matches);
+
+    return $total_quotes - $escaped_quotes;
+}
+
+/**
+ * Append the tokens following an incomplete statement until it is complete.
+ *
+ * @param array<string> $tokens    SQL tokens, consumed ones are emptied
+ * @param int           $i         index of the incomplete statement first token
+ * @param string        $temp      incomplete statement so far
+ * @param string        $delimiter delimiter
+ * @param array<string> $output    complete statements
+ *
+ * @return int index of the token that completed the statement, $i if none did
+ */
+function complete_sql_statement(array &$tokens, int $i, string $temp, string $delimiter, array &$output): int
+{
+    $token_count = count($tokens);
+    for ($j = $i + 1; $j < $token_count; $j++) {
+        if ((count_unescaped_sql_quotes($tokens[$j]) % 2) == 1) {
+            // odd number of unescaped quotes. In combination with the previous incomplete
+            // statement(s), we now have a complete statement. (2 odds always make an even)
+            $output[] = $temp . $tokens[$j];
+            // save memory.
+            $tokens[$j] = "";
+            return $j;
+        }
+
+        // even number of unescaped quotes. We still don't have a complete statement.
+        // (1 odd and 1 even always make an odd)
+        $temp .= $tokens[$j] . $delimiter;
+        // save memory.
+        $tokens[$j] = "";
+    }
+
+    return $i;
 }

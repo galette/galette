@@ -181,36 +181,12 @@ class News
                 throw new \Exception();
             }
 
-            $posts = [];
-
             if (isset($xml->entry)) {
                 //Reading an atom feed
-                foreach ($xml->entry as $post) {
-                    $posts[] = new Post(
-                        (string)$post->title,
-                        (string)$post->link['href'],
-                        (string)$post->published
-                    );
-                    if (count($posts) == $this->show) {
-                        break;
-                    }
-                }
+                $posts = $this->readAtomPosts($xml);
             } elseif (isset($xml->channel->item)) {
                 //Reading a RSS feed
-                foreach ($xml->channel->item as $post) {
-                    $title = (string)$post->title;
-                    if (empty($title) && isset($post->description)) {
-                        $title = Text::truncateOnWords((string)$post->description);
-                    }
-                    $posts[] = new Post(
-                        $title,
-                        (string)$post->link,
-                        (string)$post->pubDate
-                    );
-                    if (count($posts) == $this->show) {
-                        break;
-                    }
-                }
+                $posts = $this->readRssPosts($xml);
             } else {
                 throw new \RuntimeException(
                     'Unknown feed type!'
@@ -225,6 +201,56 @@ class News
                 Analog::ERROR
             );
         }
+    }
+
+    /**
+     * Read posts from an atom feed
+     *
+     * @param \SimpleXMLElement $xml Feed contents
+     *
+     * @return Post[]
+     */
+    private function readAtomPosts(\SimpleXMLElement $xml): array
+    {
+        $posts = [];
+        foreach ($xml->entry as $post) {
+            $posts[] = new Post(
+                (string)$post->title,
+                (string)$post->link['href'],
+                (string)$post->published
+            );
+            if (count($posts) == $this->show) {
+                break;
+            }
+        }
+        return $posts;
+    }
+
+    /**
+     * Read posts from a RSS feed
+     *
+     * @param \SimpleXMLElement $xml Feed contents
+     *
+     * @return Post[]
+     */
+    private function readRssPosts(\SimpleXMLElement $xml): array
+    {
+        $posts = [];
+        foreach ($xml->channel->item as $post) {
+            $title = (string)$post->title;
+            if (empty($title) && isset($post->description)) {
+                $title = Text::truncateOnWords((string)$post->description);
+            }
+            $posts[] = new Post(
+                $title,
+                (string)$post->link,
+                (string)$post->pubDate
+            );
+            if (count($posts) == $this->show) {
+                break;
+            }
+        }
+        return $posts;
     }
 
     /**
