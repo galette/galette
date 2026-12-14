@@ -112,18 +112,6 @@ parameters:
 			path: galette/lib/Galette/Console/Command/CompileLocales.php
 
 		-
-			message: '#^Offset 1 might not exist on array\<resource\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: galette/lib/Galette/Console/Command/CompileLocales.php
-
-		-
-			message: '#^Offset 2 might not exist on array\<resource\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: galette/lib/Galette/Console/Command/CompileLocales.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Console\\Command\\FeatureStatus\:\:execute\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -160,21 +148,9 @@ parameters:
 			path: galette/lib/Galette/Console/Command/HeadersCheck.php
 
 		-
-			message: '#^Offset ''name'' might not exist on array\<string\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/Console/Command/HeadersCheck.php
-
-		-
 			message: '#^Offset ''starting_date'' might not exist on array\{\}\|array\{0\: non\-empty\-string, before\: ''''\|non\-falsy\-string, 1\: ''''\|non\-falsy\-string, starting_date\: non\-falsy\-string&numeric\-string, 2\: non\-falsy\-string&numeric\-string, 3\?\: ''''\|non\-falsy\-string, ending_date\?\: ''''\|\(non\-falsy\-string&numeric\-string\), 4\?\: ''''\|\(non\-falsy\-string&numeric\-string\), \.\.\.\}\.$#'
 			identifier: offsetAccess.notFound
 			count: 2
-			path: galette/lib/Galette/Console/Command/HeadersCheck.php
-
-		-
-			message: '#^Offset ''value'' might not exist on array\<string\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
 			path: galette/lib/Galette/Console/Command/HeadersCheck.php
 
 		-
@@ -796,12 +772,6 @@ parameters:
 			path: galette/lib/Galette/Core/Install.php
 
 		-
-			message: '#^Offset 1 might not exist on array\<string\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 3
-			path: galette/lib/Galette/Core/Install.php
-
-		-
 			message: '#^Parameter \#2 \$length of function fread expects int\<1, max\>, int\<0, max\>\|false given\.$#'
 			identifier: argument.type
 			count: 1
@@ -892,19 +862,7 @@ parameters:
 			path: galette/lib/Galette/Core/Picture.php
 
 		-
-			message: '#^Offset 1 might not exist on array\<string\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/Core/Picture.php
-
-		-
 			message: '#^Offset 1 might not exist on array\{\}\|array\{non\-falsy\-string, numeric\-string\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/Core/Picture.php
-
-		-
-			message: '#^Offset 2 might not exist on array\<string\>\|null\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
 			path: galette/lib/Galette/Core/Picture.php
@@ -1002,18 +960,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Core\\Preferences\:\:setDynamicFields\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Core/Preferences.php
-
-		-
-			message: '#^Offset 1 might not exist on array\<string\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: galette/lib/Galette/Core/Preferences.php
-
-		-
-			message: '#^Offset 2 might not exist on array\<string\>\|null\.$#'
-			identifier: offsetAccess.notFound
 			count: 1
 			path: galette/lib/Galette/Core/Preferences.php
 
@@ -1270,18 +1216,6 @@ parameters:
 			path: galette/lib/Galette/Entity/Contribution.php
 
 		-
-			message: '#^Offset 1 might not exist on array\<string\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/Entity/Document.php
-
-		-
-			message: '#^Offset 2 might not exist on array\<string\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/Entity/Document.php
-
-		-
 			message: '#^Offset int\|null might not exist on array\<int, string\>\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
@@ -1438,18 +1372,6 @@ parameters:
 			path: galette/lib/Galette/Entity/PdfModel.php
 
 		-
-			message: '#^Offset 1 might not exist on array\<string\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: galette/lib/Galette/Entity/PdfModel.php
-
-		-
-			message: '#^Offset 2 might not exist on array\<string\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/Entity/PdfModel.php
-
-		-
 			message: '#^Parameter \#1 \$num of method NumberFormatter\:\:format\(\) expects float\|int, float\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1506,18 +1428,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\Texts\:\:setDynamicFields\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Entity/Texts.php
-
-		-
-			message: '#^Offset 1 might not exist on array\<string\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: galette/lib/Galette/Entity/Texts.php
-
-		-
-			message: '#^Offset 2 might not exist on array\<string\>\|null\.$#'
-			identifier: offsetAccess.notFound
 			count: 1
 			path: galette/lib/Galette/Entity/Texts.php
 
@@ -1663,18 +1573,6 @@ parameters:
 			path: galette/lib/Galette/IO/ContributionsCsvIn.php
 
 		-
-			message: '#^Offset 1 might not exist on array\<string\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/IO/ContributionsCsvIn.php
-
-		-
-			message: '#^Offset 2 might not exist on array\<string\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/IO/ContributionsCsvIn.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\IO\\Csv\:\:hasUnclosedQuote\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -1695,18 +1593,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\IO\\CsvIn\:\:storeMembers\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/IO/CsvIn.php
-
-		-
-			message: '#^Offset 1 might not exist on array\<string\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/IO/CsvIn.php
-
-		-
-			message: '#^Offset 2 might not exist on array\<string\>\|null\.$#'
-			identifier: offsetAccess.notFound
 			count: 1
 			path: galette/lib/Galette/IO/CsvIn.php
 
@@ -1793,36 +1679,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/IO/ExternalScript.php
-
-		-
-			message: '#^Offset 0 might not exist on array\<resource\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: galette/lib/Galette/IO/ExternalScript.php
-
-		-
-			message: '#^Offset 1 might not exist on array\<resource\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: galette/lib/Galette/IO/ExternalScript.php
-
-		-
-			message: '#^Offset 2 might not exist on array\<resource\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: galette/lib/Galette/IO/ExternalScript.php
-
-		-
-			message: '#^Offset 1 might not exist on array\<string\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/IO/File.php
-
-		-
-			message: '#^Offset 2 might not exist on array\<string\>\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/IO/File.php
 
 		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
@@ -2133,12 +1989,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Updater\\AbstractUpdater\:\:restorePictures\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Updater/AbstractUpdater.php
-
-		-
-			message: '#^Offset string might not exist on array\<string, string\>\|null\.$#'
-			identifier: offsetAccess.notFound
 			count: 1
 			path: galette/lib/Galette/Updater/AbstractUpdater.php
 

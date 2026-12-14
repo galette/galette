@@ -1,0 +1,27 @@
+<?php
+
+namespace Safe;
+
+// Safe documents the by-reference arguments below as nullable, while PHP always
+// fills them with an array. Without a constant pattern for the regex shape,
+// every offset read on them would be reported as possibly missing.
+
+/**
+ * @param string[]|null $matches
+ * @param-out string[] $matches
+ */
+function preg_match(string $pattern, string $subject, ?array &$matches = null, int $flags = 0, int $offset = 0): int
+{
+}
+
+/**
+ * @param array<int, mixed> $descriptor_spec
+ * @param resource[]|null $pipes
+ * @param-out resource[] $pipes
+ * @param array<string, mixed>|null $env_vars
+ * @param array<string, mixed>|null $options
+ * @return resource
+ */
+function proc_open(string $command, array $descriptor_spec, ?array &$pipes, ?string $cwd = null, ?array $env_vars = null, ?array $options = null)
+{
+}

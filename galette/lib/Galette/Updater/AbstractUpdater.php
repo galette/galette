@@ -82,6 +82,8 @@ abstract class AbstractUpdater
 
     /**
      * Does upgrade have a SQL script to run
+     *
+     * @phpstan-assert-if-true !null $this->sql_scripts
      */
     private function hasSql(): bool
     {
@@ -127,7 +129,7 @@ abstract class AbstractUpdater
         }
 
         if ($this->hasSql()) {
-            $res = $this->sql($zdb, $installer);
+            $res = $this->sql($zdb, $installer, $this->sql_scripts[TYPE_DB]);
             if ($res !== true) {
                 throw new \RuntimeException(
                     'Fail executing SQL instructions'
@@ -164,11 +166,10 @@ abstract class AbstractUpdater
      *
      * @param Db      $zdb       Database instance
      * @param Install $installer Installer instance
+     * @param string  $script    Path to the SQL script
      */
-    private function sql(Db $zdb, Install $installer): bool
+    private function sql(Db $zdb, Install $installer, string $script): bool
     {
-        $script = $this->sql_scripts[TYPE_DB];
-
         $sql_query = @fread(
             @fopen($script, 'r'),
             @filesize($script)

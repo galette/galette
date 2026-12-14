@@ -16,6 +16,8 @@ parameters:
         - stubs/PsrContainer.stub
         # Laminas Db: query() may give a driver result, result set rows are ArrayObject
         - stubs/LaminasDb.stub
+        # by-reference arguments Safe documents as nullable
+        - stubs/Safe.stub
     paths:
         - bin/
         # extensionless, so not picked up by the directory above
