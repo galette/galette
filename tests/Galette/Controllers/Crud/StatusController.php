@@ -125,7 +125,9 @@ class StatusController extends GaletteRoutingTestCase
             ['success_detected' => ['Status #' . $id . ' has been successfully updated!']]
         );
         $this->assertSame($id, $this->getStatusId('Test status edited'));
-        $this->assertSame(60, (int)(new Status($this->zdb))->get($id)->priorite_statut);
+        $status = (new Status($this->zdb))->get($id);
+        $this->assertNotFalse($status);
+        $this->assertSame(60, (int)$status->priorite_statut);
 
         $request = $this->createRequest('doEditStatus', ['id' => (string)$id], 'POST')
             ->withParsedBody(['libelle_statut' => '', 'priorite_statut' => '60']);

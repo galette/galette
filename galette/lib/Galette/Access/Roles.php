@@ -646,7 +646,7 @@ class Roles
                 return null;
         }
 
-        return (int)$this->zdb->execute($select)->current()->count;
+        return (int)$this->zdb->executeRow($select)->count;
     }
 
     /**

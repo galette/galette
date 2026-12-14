@@ -648,7 +648,7 @@ class CsvIn extends GaletteTestCase
 
         $select = $this->zdb->select(DynamicField::TABLE);
         $select->columns(['num' => new \Laminas\Db\Sql\Expression('COUNT(1)')]);
-        $result = $this->zdb->execute($select)->current();
+        $result = $this->zdb->executeRow($select);
         $this->assertSame(1, (int)$result->num);
 
         $fields = ['nom_adh', 'ville_adh', 'dynfield_' . $df->getId(), 'fingerprint'];
@@ -780,7 +780,7 @@ class CsvIn extends GaletteTestCase
 
         $select = $this->zdb->select(DynamicField::TABLE);
         $select->columns(['num' => new \Laminas\Db\Sql\Expression('COUNT(1)')]);
-        $result = $this->zdb->execute($select)->current();
+        $result = $this->zdb->executeRow($select);
         $this->assertSame(2, (int)$result->num);
 
         $this->assertSame($values, $cdf->getValues());
@@ -845,7 +845,7 @@ class CsvIn extends GaletteTestCase
 
         $select = $this->zdb->select(DynamicField::TABLE);
         $select->columns(['num' => new \Laminas\Db\Sql\Expression('COUNT(1)')]);
-        $result = $this->zdb->execute($select)->current();
+        $result = $this->zdb->executeRow($select);
         $this->assertSame(3, (int)$result->num);
 
 

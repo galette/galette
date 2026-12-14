@@ -65,14 +65,13 @@ class TwoFactorSecret implements TwoFactorStore
         try {
             $select = $this->zdb->select(self::TABLE);
             $select->where([self::PK => $id_adh])->limit(1);
-            $results = $this->zdb->execute($select);
+            $row = $this->zdb->execute($select)->current();
 
-            if ($results->count() === 0) {
+            if ($row === null) {
                 Analog::log('Load second factor of member #' . $id_adh . ': none configured', Analog::DEBUG);
                 return false;
             }
 
-            $row = $results->current();
             $this->id_adh = (int)$row->{self::PK};
             $this->secret = (string)$row->secret;
             $this->enabled = (bool)$row->enabled;

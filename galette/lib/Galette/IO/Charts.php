@@ -138,8 +138,7 @@ class Charts
             ->where(['activite_adh' => new Expression('true')])
             ->where(['bool_exempt_adh' => new Expression('true')]);
 
-        $results = $this->zdb->execute($select);
-        $result = $results->current();
+        $result = $this->zdb->executeRow($select);
 
         $chart_labels[] = _T("Due free");
         $chart_data[] = (int)$result->cnt;
@@ -154,8 +153,7 @@ class Charts
             ->where(['bool_exempt_adh' => new Expression('false')])
             ->where('date_echeance IS NULL');
 
-        $results = $this->zdb->execute($select);
-        $result = $results->current();
+        $result = $this->zdb->executeRow($select);
 
         $chart_labels[] = _T("Never contribute");
         $chart_data[] = (int)$result->cnt;
@@ -176,8 +174,7 @@ class Charts
             ->where->lessThanOrEqualTo('date_echeance', $soon_date->format('Y-m-d'))
             ->greaterThanOrEqualTo('date_echeance', $now->format('Y-m-d'));
 
-        $results = $this->zdb->execute($select);
-        $result = $results->current();
+        $result = $this->zdb->executeRow($select);
 
         $chart_labels[] = _T("Impending due dates");
         $chart_data[] = (int)$result->cnt;
@@ -192,8 +189,7 @@ class Charts
             ->where(['bool_exempt_adh' => new Expression('false')])
             ->where->greaterThan('date_echeance', $now->format('Y-m-d'));
 
-        $results = $this->zdb->execute($select);
-        $result = $results->current();
+        $result = $this->zdb->executeRow($select);
 
         $chart_labels[] = _T("Up to date");
         $chart_data[] = (int)$result->cnt;
@@ -208,8 +204,7 @@ class Charts
             ->where(['bool_exempt_adh' => new Expression('false')])
             ->where->lessThan('date_echeance', $now->format('Y-m-d'));
 
-        $results = $this->zdb->execute($select);
-        $result = $results->current();
+        $result = $this->zdb->executeRow($select);
 
         $chart_labels[] = _T("Late");
         $chart_data[] = (int)$result->cnt;
@@ -251,7 +246,8 @@ class Charts
 
         $results = $this->zdb->execute($select1);
 
-        $result = $results->current();
+        //counts always give a row, the union drops the second one when equal
+        $result = $results->current() ?? throw new \LogicException('Members count did not return any row');
         $results->next();
         $next = $results->current();
 
@@ -359,7 +355,7 @@ class Charts
                     ['cnt' => new Expression('COUNT(DISTINCT mp.' . Members::PK . ')')]
                 );
                 $chart_labels[] = $period['label'];
-                $chart_data[] = (int)$this->zdb->execute($select)->current()->cnt;
+                $chart_data[] = (int)$this->zdb->executeRow($select)->cnt;
             }
         }
 

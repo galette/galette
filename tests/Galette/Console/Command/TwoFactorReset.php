@@ -143,7 +143,7 @@ class TwoFactorReset extends GaletteTestCase
         $select->where(['action_log' => 'Two-factor authentication reset for ' . $this->preferences->pref_admin_login]);
         $results = $this->zdb->execute($select);
         $this->assertCount(1, $results);
-        $this->assertSame($this->preferences->pref_admin_login, $results->current()->adh_log);
+        $this->assertSame($this->preferences->pref_admin_login, self::notNull($results->current())->adh_log);
     }
 
     /**

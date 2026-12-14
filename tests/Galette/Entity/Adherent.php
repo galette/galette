@@ -715,7 +715,7 @@ class Adherent extends GaletteTestCase
     {
         $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
         $select->columns([\Galette\Entity\Adherent::NAME_KEY])->where([\Galette\Entity\Adherent::PK => $id]);
-        return $this->zdb->execute($select)->current()->{\Galette\Entity\Adherent::NAME_KEY};
+        return $this->zdb->executeRow($select)->{\Galette\Entity\Adherent::NAME_KEY};
     }
 
     /**

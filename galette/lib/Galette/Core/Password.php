@@ -158,10 +158,9 @@ class Password extends AbstractPassword
                 [self::PK]
             )->where(['tmp_passwd' => self::hashToken($token)]);
 
-            $results = $this->zdb->execute($select);
+            $result = $this->zdb->execute($select)->current();
 
-            if ($results->count() > 0) {
-                $result = $results->current();
+            if ($result !== null) {
                 $pk = self::PK;
                 return (int)$result->$pk;
             } else {

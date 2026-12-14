@@ -950,8 +950,7 @@ class Adherent implements AccessManagementInterface
         $select = $zdb->select(self::TABLE);
         $select->where([self::PK => $id]);
 
-        $results = $zdb->execute($select);
-        $row = $results->current();
+        $row = $zdb->executeRow($select);
         return self::getNameWithCase(
             name: $row->nom_adh,
             surname: $row->prenom_adh,

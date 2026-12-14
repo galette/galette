@@ -156,8 +156,7 @@ class ContributionsTypes extends GaletteTestCase
         if ($this->zdb->isPostgres()) {
             $select = $this->zdb->select($this->zdb->getSequenceName($ctypes::TABLE, $ctypes::PK));
             $select->columns(['last_value']);
-            $results = $this->zdb->execute($select);
-            $result = $results->current();
+            $result = $this->zdb->executeRow($select);
             $this->assertGreaterThanOrEqual(7, $result->last_value, 'Incorrect contributions types sequence');
 
             $this->zdb->db->query(
@@ -175,8 +174,7 @@ class ContributionsTypes extends GaletteTestCase
         if ($this->zdb->isPostgres()) {
             $select = $this->zdb->select($this->zdb->getSequenceName($ctypes::TABLE, $ctypes::PK));
             $select->columns(['last_value']);
-            $results = $this->zdb->execute($select);
-            $result = $results->current();
+            $result = $this->zdb->executeRow($select);
             $this->assertGreaterThanOrEqual(7, $result->last_value, 'Incorrect contributions types sequence ' . $result->last_value);
         }
     }

@@ -2379,7 +2379,7 @@ class MembersController extends GaletteRoutingTestCase
 
         $rs = $this->adhOneExists();
         $this->assertNotFalse($rs);
-        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$rs->current()->id_adh]);
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)self::notNull($rs->current())->id_adh]);
         $this->assertNull($member->parent);
     }
 

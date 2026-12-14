@@ -550,8 +550,7 @@ class Transaction implements AccessManagementInterface
                 ]
             )->where([self::PK => $this->id]);
 
-            $results = $this->zdb->execute($select);
-            $result = $results->current();
+            $result = $this->zdb->executeRow($select);
             $dispatched_amount = $result->sum;
             return (float)$dispatched_amount;
         } catch (Throwable $e) {
@@ -604,8 +603,7 @@ class Transaction implements AccessManagementInterface
                 ]
             )->where([self::PK => $this->id]);
 
-            $results = $this->zdb->execute($select);
-            $result = $results->current();
+            $result = $this->zdb->executeRow($select);
             $dispatched_amount = $result->sum;
             return (float)$this->amount - (float)$dispatched_amount;
         } catch (Throwable $e) {

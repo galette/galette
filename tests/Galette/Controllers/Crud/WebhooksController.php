@@ -255,7 +255,7 @@ class WebhooksController extends GaletteRoutingTestCase
         ]));
         $select = $this->zdb->select(\Galette\Entity\Contribution::TABLE);
         $select->columns([\Galette\Entity\Contribution::PK])->where([\Galette\Entity\Adherent::PK => $member->id]);
-        $contribution_id = (int)$this->zdb->execute($select)->current()->{\Galette\Entity\Contribution::PK};
+        $contribution_id = (int)$this->zdb->executeRow($select)->{\Galette\Entity\Contribution::PK};
 
         $this->app->handle($this->createRequest('massstorecontributions', [], 'POST')->withParsedBody([
             'confirm' => 1,

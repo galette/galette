@@ -452,8 +452,7 @@ class Telemetry
         if ($where !== null) {
             $select->where($where);
         }
-        $results = $this->zdb->execute($select);
-        $result = $results->current();
+        $result = $this->zdb->executeRow($select);
         return (int)$result->cnt;
     }
 

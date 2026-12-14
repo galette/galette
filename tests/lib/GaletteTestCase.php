@@ -447,7 +447,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
         if ($rs === false) {
             $this->createMember($this->dataAdherentOne());
         } else {
-            $this->loadAdherent((int)$rs->current()->id_adh);
+            $this->loadAdherent((int)self::notNull($rs->current())->id_adh);
         }
         return $this->adh;
     }
@@ -461,7 +461,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
         if ($rs === false) {
             $this->createMember($this->dataAdherentTwo());
         } else {
-            $this->loadAdherent((int)$rs->current()->id_adh);
+            $this->loadAdherent((int)self::notNull($rs->current())->id_adh);
         }
         return $this->adh;
     }
@@ -686,7 +686,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
     {
         $select = $this->zdb->select(\Galette\Access\Roles::TABLE);
         $select->where(['role_key' => $role]);
-        return (int)$this->zdb->execute($select)->current()->{\Galette\Access\Roles::PK};
+        return (int)$this->zdb->executeRow($select)->{\Galette\Access\Roles::PK};
     }
 
     /**

@@ -211,8 +211,7 @@ class Db
                     ['version']
                 )->limit(1);
 
-                $results = $this->execute($select);
-                $result = $results->current();
+                $result = $this->executeRow($select);
                 return number_format(
                     num: (float)$result->version,
                     decimals: 3,
@@ -802,6 +801,23 @@ class Db
     }
 
     /**
+     * Execute a select that always returns a row: an aggregate without
+     * grouping, or a row known to exist
+     *
+     * @param Select $select Select query
+     *
+     * @return ArrayObject<string, mixed>
+     *
+     * @throws LogicException if the query did not return any row
+     * @throws Throwable
+     */
+    public function executeRow(Select $select): ArrayObject
+    {
+        return $this->execute($select)->current()
+            ?? throw new LogicException('Query did not return any row: ' . $this->getLoggableQuery($select)[0]);
+    }
+
+    /**
      * Query to log when it fails, with placeholders instead of values,
      * and those values, to keep them out of the logged error.
      * Values may hold passwords, tokens or personal data.
@@ -945,8 +961,7 @@ class Db
 
             $select = $this->select($seq);
             $select->columns(['last_value']);
-            $results = $this->execute($select);
-            $result = $results->current();
+            $result = $this->executeRow($select);
             if ($result->last_value < $expected) {
                 $this->db->query(
                     'SELECT setval(\'' . PREFIX_DB . $seq . '\', ' . $expected . ')',

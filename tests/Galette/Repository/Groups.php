@@ -156,7 +156,7 @@ class Groups extends GaletteTestCase
 
         $select = $this->zdb->select(\Galette\Entity\Group::TABLE);
         $select->where(['group_name' => 'Europe']);
-        $result = $this->zdb->execute($select)->current();
+        $result = $this->zdb->executeRow($select);
         $europe = (int)$result->{\Galette\Entity\Group::PK};
 
         $children_list = $groups->getList(full: false, id: $europe);
@@ -193,12 +193,12 @@ class Groups extends GaletteTestCase
 
         $select = $this->zdb->select(\Galette\Entity\Group::TABLE);
         $select->where(['group_name' => 'Europe']);
-        $result = $this->zdb->execute($select)->current();
+        $result = $this->zdb->executeRow($select);
         $europe = (int)$result->{\Galette\Entity\Group::PK};
 
         $select = $this->zdb->select(\Galette\Entity\Group::TABLE);
         $select->where(['group_name' => 'France']);
-        $result = $this->zdb->execute($select)->current();
+        $result = $this->zdb->executeRow($select);
         $france = (int)$result->{\Galette\Entity\Group::PK};
 
         //name already exists - not unique
@@ -227,7 +227,7 @@ class Groups extends GaletteTestCase
 
         $select = $this->zdb->select(\Galette\Entity\Group::TABLE);
         $select->where(['group_name' => 'Europe']);
-        $europe = (int)$this->zdb->execute($select)->current()->{\Galette\Entity\Group::PK};
+        $europe = (int)$this->zdb->executeRow($select)->{\Galette\Entity\Group::PK};
 
         $this->assertTrue(\Galette\Repository\Groups::exists($this->zdb, $europe));
         $this->assertFalse(\Galette\Repository\Groups::exists($this->zdb, $europe + 1000));
@@ -261,7 +261,7 @@ class Groups extends GaletteTestCase
         //same name under another parent
         $select = $this->zdb->select(\Galette\Entity\Group::TABLE);
         $select->where(['group_name' => 'Belgique']);
-        $belgique = (int)$this->zdb->execute($select)->current()->{\Galette\Entity\Group::PK};
+        $belgique = (int)$this->zdb->executeRow($select)->{\Galette\Entity\Group::PK};
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Nord');
         $group->setParentGroup($belgique);

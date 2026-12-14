@@ -36,9 +36,8 @@ trait PaymentTypesIdsFix
         foreach ($types as $type => $name) {
             $select = $this->zdb->select(PaymentType::TABLE);
             $select->where([PaymentType::PK => $type]);
-            $results = $this->zdb->execute($select);
-            if ($results->count() === 1) {
-                $result = $results->current();
+            $result = $this->zdb->execute($select)->current();
+            if ($result !== null) {
                 if (strtolower((string)$result->type_name) != $name) {
                     //existing type is not same as new one. Move it.
                     $toupdate[$type] = $result->type_name;
@@ -49,8 +48,7 @@ trait PaymentTypesIdsFix
         if (count($toupdate)) {
             $select_max = $this->zdb->select(PaymentType::TABLE);
             $select_max->columns(['max_id' => new Expression('MAX(' . PaymentType::PK . ')')]);
-            $results = $this->zdb->execute($select_max);
-            $result = $results->current();
+            $result = $this->zdb->executeRow($select_max);
             $max_id = $result->max_id;
             foreach ($toupdate as $type => $name) {
                 $update = $this->zdb->update(PaymentType::TABLE);

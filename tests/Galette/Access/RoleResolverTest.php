@@ -536,7 +536,7 @@ class RoleResolverTest extends GaletteTestCase
             $stored = function () use ($contribution): ?int {
                 $select = $this->zdb->select(\Galette\Entity\Contribution::TABLE);
                 $select->where([\Galette\Entity\Contribution::PK => $contribution->id]);
-                $trans_id = $this->zdb->execute($select)->current()->{\Galette\Entity\Transaction::PK};
+                $trans_id = $this->zdb->executeRow($select)->{\Galette\Entity\Transaction::PK};
                 return $trans_id === null ? null : (int)$trans_id;
             };
 

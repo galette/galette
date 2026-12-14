@@ -184,7 +184,7 @@ class MailingsController extends GaletteRoutingTestCase
         $this->zdb->execute($insert);
         $select = $this->zdb->select(\Galette\Core\MailingHistory::TABLE);
         $select->where(['mailing_subject' => 'Sent by an admin']);
-        $mailing_id = (int)$this->zdb->execute($select)->current()->mailing_id;
+        $mailing_id = (int)$this->zdb->executeRow($select)->mailing_id;
         $this->assertGreaterThan(0, $mailing_id);
 
         $this->logGroupManager();
@@ -255,7 +255,7 @@ class MailingsController extends GaletteRoutingTestCase
             $this->zdb->execute($insert);
             $select = $this->zdb->select(\Galette\Core\MailingHistory::TABLE);
             $select->where(['mailing_subject' => $subject]);
-            $mailing_ids[$subject] = (int)$this->zdb->execute($select)->current()->mailing_id;
+            $mailing_ids[$subject] = (int)$this->zdb->executeRow($select)->mailing_id;
         }
 
         //staff browses history and previews every mailing, sending is not required
@@ -811,7 +811,7 @@ class MailingsController extends GaletteRoutingTestCase
         $this->zdb->execute($insert);
         $select = $this->zdb->select(MailingHistory::TABLE);
         $select->where(['mailing_subject' => 'With attachments']);
-        $mailing_id = (int)$this->zdb->execute($select)->current()->mailing_id;
+        $mailing_id = (int)$this->zdb->executeRow($select)->mailing_id;
 
         //listed in alphabetical order
         $files = [

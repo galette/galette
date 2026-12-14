@@ -46,8 +46,7 @@ class Titles extends GaletteTestCase
         if ($this->zdb->isPostgres()) {
             $select = $this->zdb->select($this->zdb->getSequenceName(\Galette\Entity\PaymentType::TABLE, \Galette\Entity\PaymentType::PK));
             $select->columns(['last_value']);
-            $results = $this->zdb->execute($select);
-            $result = $results->current();
+            $result = $this->zdb->executeRow($select);
             $this->assertGreaterThanOrEqual(1, $result->last_value, 'Incorrect titles sequence');
         }
 
@@ -69,8 +68,7 @@ class Titles extends GaletteTestCase
         if ($this->zdb->isPostgres()) {
             $select = $this->zdb->select($this->zdb->getSequenceName(\Galette\Entity\PaymentType::TABLE, \Galette\Entity\PaymentType::PK));
             $select->columns(['last_value']);
-            $results = $this->zdb->execute($select);
-            $result = $results->current();
+            $result = $this->zdb->executeRow($select);
             $this->assertGreaterThanOrEqual(
                 1,
                 $result->last_value,

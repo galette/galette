@@ -80,7 +80,6 @@ parameters:
         - ArrayObject
     ignoreErrors:
         - '/Instantiated class XHProfRuns_Default not found/'
-        - '/Cannot access property .* on .*ArrayObject.*/'
         - '/Access to an undefined property Sabre\\VObject\\Component\\VCard.*/'
         - '/Parameter #3 \$right of class Laminas\\Db\\Sql\\Predicate\\Operator constructor expects bool\|float\|int\|string\|null, Laminas\\Db\\Sql\\Predicate\\Expression given./'
         - '/Function unserialize is unsafe to use./'
