@@ -640,12 +640,6 @@ parameters:
 			path: galette/lib/Galette/Controllers/Crud/MembersController.php
 
 		-
-			message: '#^Cannot call method toArray\(\) on array\<Galette\\Entity\\Adherent\>\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/MembersController.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -3541,12 +3535,6 @@ parameters:
 			path: tests/Galette/Access/RoleResolverTest.php
 
 		-
-			message: '#^Parameter \#1 \$member of method Galette\\Access\\Roles\:\:give\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Galette/Access/RolesTest.php
-
-		-
 			message: '#^Parameter \#1 \$inputs of method Symfony\\Component\\Console\\Tester\\CommandTester\:\:setInputs\(\) expects list\<string\>, array\<int, string\> given\.$#'
 			identifier: argument.type
 			count: 1
@@ -3637,39 +3625,9 @@ parameters:
 			path: tests/Galette/Console/Command/SuperAdminPassword.php
 
 		-
-			message: '#^Parameter \#1 \$id_adh of method Galette\\Core\\TwoFactorSecret\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Console/Command/TwoFactorReset.php
-
-		-
-			message: '#^Parameter \#1 \$id_adh of method Galette\\Tests\\Console\\Command\\TwoFactorReset\:\:enrolMember\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 3
-			path: tests/Galette/Console/Command/TwoFactorReset.php
-
-		-
 			message: '#^Parameter \#1 \$inputs of method Symfony\\Component\\Console\\Tester\\CommandTester\:\:setInputs\(\) expects list\<string\>, array\<int, string\> given\.$#'
 			identifier: argument.type
 			count: 1
-			path: tests/Galette/Console/Command/TwoFactorReset.php
-
-		-
-			message: '#^Parameter \#1 \$login of method Galette\\Core\\AuthThrottle\:\:getSecondFactorDelay\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Console/Command/TwoFactorReset.php
-
-		-
-			message: '#^Parameter \#1 \$login of method Galette\\Tests\\Console\\Command\\TwoFactorReset\:\:lockSecondFactor\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Console/Command/TwoFactorReset.php
-
-		-
-			message: '#^Parameter \#2 \$id_adh of method Galette\\Tests\\Console\\Command\\TwoFactorReset\:\:countRows\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 3
 			path: tests/Galette/Console/Command/TwoFactorReset.php
 
 		-
@@ -3697,82 +3655,10 @@ parameters:
 			path: tests/Galette/Controllers/Attributes/RouteTest.php
 
 		-
-			message: '#^Parameter \#1 \$id_adh of method Galette\\Core\\Password\:\:generateNewPassword\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Controllers/AuthControllerTest.php
-
-		-
-			message: '#^Parameter \#1 \$id_adh of method Galette\\Core\\TwoFactorSecret\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 13
-			path: tests/Galette/Controllers/AuthControllerTest.php
-
-		-
-			message: '#^Parameter \#1 \$id_adh of method Galette\\Tests\\Controllers\\AuthControllerTest\:\:enrol\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 12
-			path: tests/Galette/Controllers/AuthControllerTest.php
-
-		-
-			message: '#^Parameter \#1 \$id_adh of method Galette\\Tests\\Controllers\\AuthControllerTest\:\:suggestionCookie\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 4
-			path: tests/Galette/Controllers/AuthControllerTest.php
-
-		-
-			message: '#^Parameter \#1 \$login of method Galette\\Core\\AuthThrottle\:\:getRetryDelay\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Galette/Controllers/AuthControllerTest.php
-
-		-
-			message: '#^Parameter \#1 \$login of method Galette\\Tests\\Controllers\\AuthControllerTest\:\:loginRequest\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 18
-			path: tests/Galette/Controllers/AuthControllerTest.php
-
-		-
-			message: '#^Parameter \#1 \$user of method Galette\\Core\\Login\:\:logIn\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 10
-			path: tests/Galette/Controllers/AuthControllerTest.php
-
-		-
-			message: '#^Parameter \#2 \$identifier of method Galette\\Tests\\Controllers\\AuthControllerTest\:\:countFailures\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 6
-			path: tests/Galette/Controllers/AuthControllerTest.php
-
-		-
 			message: '#^Cannot call method format\(\) on Safe\\DateTime\|null\.$#'
 			identifier: method.nonObject
 			count: 5
 			path: tests/Galette/Controllers/Crud/ContributionsController.php
-
-		-
-			message: '#^Parameter \#1 \$field of method Galette\\Entity\\DynamicFieldsHandle\:\:getValues\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Galette/Controllers/Crud/ContributionsController.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_PRIVATE of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:StaffOnly$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Controllers/Crud/DocumentsController.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_PUBLIC of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:Everyone$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Controllers/Crud/DocumentsController.php
 
 		-
 			message: '#^Method Galette\\Tests\\Controllers\\Crud\\DynamicFieldsController\:\:createDynamicField\(\) should return int but returns int\|null\.$#'
@@ -3787,45 +3673,27 @@ parameters:
 			path: tests/Galette/Controllers/Crud/GroupsController.php
 
 		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Group\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 5
-			path: tests/Galette/Controllers/Crud/GroupsController.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Group\:\:setParentGroup\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 3
-			path: tests/Galette/Controllers/Crud/GroupsController.php
-
-		-
 			message: '#^Cannot access property \$current_step on Galette\\Core\\Mailing\|null\.$#'
 			identifier: property.nonObject
-			count: 4
+			count: 3
 			path: tests/Galette/Controllers/Crud/MailingsController.php
 
 		-
 			message: '#^Cannot access property \$recipients on Galette\\Core\\Mailing\|null\.$#'
 			identifier: property.nonObject
-			count: 6
+			count: 2
 			path: tests/Galette/Controllers/Crud/MailingsController.php
 
 		-
 			message: '#^Cannot access property \$subject on Galette\\Core\\Mailing\|null\.$#'
 			identifier: property.nonObject
-			count: 2
+			count: 1
 			path: tests/Galette/Controllers/Crud/MailingsController.php
 
 		-
 			message: '#^Cannot access property \$unreachables on Galette\\Core\\Mailing\|null\.$#'
 			identifier: property.nonObject
-			count: 4
-			path: tests/Galette/Controllers/Crud/MailingsController.php
-
-		-
-			message: '#^Property Galette\\Filters\\MembersList\:\:\$selected \(array\<int\>\) does not accept array\<int, int\|null\>\.$#'
-			identifier: assign.propertyType
-			count: 2
+			count: 1
 			path: tests/Galette/Controllers/Crud/MailingsController.php
 
 		-
@@ -3853,69 +3721,9 @@ parameters:
 			path: tests/Galette/Controllers/Crud/MembersController.php
 
 		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_PRIVATE of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:StaffOnly$#
-			'''
-			identifier: classConstant.deprecated
-			count: 4
-			path: tests/Galette/Controllers/Crud/MembersController.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_PUBLIC of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:Everyone$#
-			'''
-			identifier: classConstant.deprecated
-			count: 6
-			path: tests/Galette/Controllers/Crud/MembersController.php
-
-		-
-			message: '#^Parameter \#1 \$field of method Galette\\Entity\\DynamicFieldsHandle\:\:getValues\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Galette/Controllers/Crud/MembersController.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Adherent\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 26
-			path: tests/Galette/Controllers/Crud/MembersController.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Group\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Controllers/Crud/MembersController.php
-
-		-
-			message: '#^Parameter \#1 \$member of method Galette\\Access\\Roles\:\:give\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Controllers/Crud/MembersController.php
-
-		-
-			message: '#^Parameter \#1 \$needle of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 5
-			path: tests/Galette/Controllers/Crud/MembersController.php
-
-		-
-			message: '#^Parameter \#1 \$needle of method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Controllers/Crud/MembersController.php
-
-		-
 			message: '#^Parameter \#1 \$values of method Galette\\Tests\\Controllers\\MembersController\:\:storeDynamicValues\(\) expects array\<int, array\{int, int, int, string\}\>, array\{array\{int\|null, int, 1, ''A \<rather\> long…''\}, array\{int\|null, int, 1, ''0102030405''\}, array\{int\|null, int, 2, ''0607080910''\}, array\{int\|null, int, 1, ''1''\}, array\{int\|null, int, 1, ''1''\}, array\{int\|null, int, 1, "First\\nSecond"\}, array\{int\|null, int, 1, ''0''\}\} given\.$#'
 			identifier: argument.type
 			count: 1
-			path: tests/Galette/Controllers/Crud/MembersController.php
-
-		-
-			message: '#^Property Galette\\Filters\\MembersList\:\:\$selected \(array\<int\>\) does not accept array\<int, int\|null\>\.$#'
-			identifier: assign.propertyType
-			count: 6
 			path: tests/Galette/Controllers/Crud/MembersController.php
 
 		-
@@ -3925,62 +3733,14 @@ parameters:
 			path: tests/Galette/Controllers/Crud/MembersController.php
 
 		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\ScheduledPayment\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Controllers/Crud/ScheduledPaymentController.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Contribution\:\:isTransactionPartOf\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 8
-			path: tests/Galette/Controllers/Crud/TransactionsController.php
-
-		-
-			message: '#^Parameter \#1 \$trans_id of method Galette\\Entity\\Contribution\:\:setTransactionPart\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 4
-			path: tests/Galette/Controllers/Crud/TransactionsController.php
-
-		-
-			message: '#^Parameter \#1 \$trans_id of method Galette\\Entity\\Contribution\:\:unsetTransactionPart\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Controllers/Crud/TransactionsController.php
-
-		-
-			message: '#^Parameter \#1 \$member of method Galette\\Access\\Roles\:\:give\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Controllers/Crud/WebhooksController.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertNotFalse\(\) with int\<0, max\> will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 3
 			path: tests/Galette/Controllers/CsvController.php
 
 		-
-			message: '#^Parameter \#1 \$needle of method PHPUnit\\Framework\\Assert\:\:assertStringNotContainsString\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Controllers/CsvController.php
-
-		-
 			message: '#^Parameter \#1 \$values of method Galette\\Tests\\Controllers\\CsvController\:\:storeDynamicValues\(\) expects array\<int, array\{int, int, int, string\}\>, array\{array\{int\|null, int, 1, ''0102030405''\}, array\{int\|null, int, 2, ''0607080910''\}, array\{int\|null, int, 1, ''1''\}, array\{int\|null, int, 1, ''2026\-03\-01''\}, array\{int\|null, int, 1, ''1''\}, array\{int\|null, int, 1, "First line\\nSecond…"\}, array\{int\|null, int, 1, ''id\.pdf''\}, array\{int\|null, int, 1, ''secret''\}, \.\.\.\} given\.$#'
 			identifier: argument.type
-			count: 1
-			path: tests/Galette/Controllers/CsvController.php
-
-		-
-			message: '#^Property Galette\\Filters\\MembersList\:\:\$selected \(array\<int\>\) does not accept array\<int, int\|null\>\.$#'
-			identifier: assign.propertyType
-			count: 4
-			path: tests/Galette/Controllers/CsvController.php
-
-		-
-			message: '#^Property Galette\\Filters\\ScheduledPaymentsList\:\:\$selected \(array\<int\>\) does not accept array\<int, int\|null\>\.$#'
-			identifier: assign.propertyType
 			count: 1
 			path: tests/Galette/Controllers/CsvController.php
 
@@ -4009,61 +3769,10 @@ parameters:
 			path: tests/Galette/Controllers/GaletteController.php
 
 		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_HIDDEN of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:Hidden$#
-			'''
-			identifier: classConstant.deprecated
-			count: 2
-			path: tests/Galette/Controllers/GaletteController.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_INHERIT of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:Inherit$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Controllers/GaletteController.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_RESTRICTED of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:UpToDateMembers$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Controllers/GaletteController.php
-
-		-
 			message: '#^Offset 0 might not exist on array\<string\>\|null\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
 			path: tests/Galette/Controllers/GaletteController.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Adherent\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Galette/Controllers/GaletteController.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_PUBLIC of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:Everyone$#
-			'''
-			identifier: classConstant.deprecated
-			count: 2
-			path: tests/Galette/Controllers/MapsController.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_RESTRICTED of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:UpToDateMembers$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Controllers/MapsController.php
 
 		-
 			message: '#^Offset 1 might not exist on array\{\}\|array\{non\-falsy\-string, non\-empty\-string\}\.$#'
@@ -4076,84 +3785,6 @@ parameters:
 			identifier: offsetAccess.notFound
 			count: 2
 			path: tests/Galette/Controllers/MapsController.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Maps\\Coordinates\:\:get\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 7
-			path: tests/Galette/Controllers/MapsController.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Maps\\Coordinates\:\:set\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 9
-			path: tests/Galette/Controllers/MapsController.php
-
-		-
-			message: '#^Parameter \#2 \$id_adh of method Galette\\Tests\\Controllers\\MapsController\:\:expectCoordsRefused\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 3
-			path: tests/Galette/Controllers/MapsController.php
-
-		-
-			message: '#^Parameter \#2 \$id of method Galette\\Core\\Links\:\:generateNewLink\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Controllers/PdfController.php
-
-		-
-			message: '#^Property Galette\\Filters\\MembersList\:\:\$selected \(array\<int\>\) does not accept array\<int, int\|null\>\.$#'
-			identifier: assign.propertyType
-			count: 5
-			path: tests/Galette/Controllers/PdfController.php
-
-		-
-			message: '#^Parameter \#1 \$login of method Galette\\Core\\AuthThrottle\:\:getRecoveryDelay\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 4
-			path: tests/Galette/Core/AuthThrottleTest.php
-
-		-
-			message: '#^Parameter \#1 \$login of method Galette\\Core\\AuthThrottle\:\:getRetryDelay\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 13
-			path: tests/Galette/Core/AuthThrottleTest.php
-
-		-
-			message: '#^Parameter \#1 \$login of method Galette\\Core\\AuthThrottle\:\:recordFailure\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 8
-			path: tests/Galette/Core/AuthThrottleTest.php
-
-		-
-			message: '#^Parameter \#1 \$login of method Galette\\Core\\AuthThrottle\:\:recordRecovery\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 3
-			path: tests/Galette/Core/AuthThrottleTest.php
-
-		-
-			message: '#^Parameter \#1 \$login of method Galette\\Core\\AuthThrottle\:\:recordSuccess\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Core/AuthThrottleTest.php
-
-		-
-			message: '#^Parameter \#2 \$identifier of method Galette\\Tests\\Core\\AuthThrottleTest\:\:getFailures\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 3
-			path: tests/Galette/Core/AuthThrottleTest.php
-
-		-
-			message: '#^Parameter \#2 \$identifier of method Galette\\Tests\\Core\\AuthThrottleTest\:\:getRow\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Galette/Core/AuthThrottleTest.php
-
-		-
-			message: '#^Parameter \#2 \$identifier of method Galette\\Tests\\Core\\AuthThrottleTest\:\:getStoredDelay\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 4
-			path: tests/Galette/Core/AuthThrottleTest.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertArrayHasKey\(\) with ''replaced_by'' and array\{name\: string, defined\: bool, value\: string, description\: non\-falsy\-string, replaced_by\: string\|null\} will always evaluate to true\.$#'
@@ -4189,15 +3820,6 @@ parameters:
 			message: '#^Call to an undefined method Laminas\\Db\\Adapter\\Driver\\StatementInterface\|Laminas\\Db\\ResultSet\\ResultSet\:\:current\(\)\.$#'
 			identifier: method.notFound
 			count: 1
-			path: tests/Galette/Core/Db.php
-
-		-
-			message: '''
-				#^Call to deprecated method convertToUTF\(\) of class Galette\\Core\\Db\:
-				1\.2\.2 upgrading from 0\.6 will be discontinued\.$#
-			'''
-			identifier: method.deprecated
-			count: 2
 			path: tests/Galette/Core/Db.php
 
 		-
@@ -4339,22 +3961,10 @@ parameters:
 			path: tests/Galette/Core/Links.php
 
 		-
-			message: '#^Parameter \#2 \$id of method Galette\\Core\\Links\:\:generateNewLink\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Galette/Core/Links.php
-
-		-
 			message: '#^Property Galette\\Tests\\BaseGaletteTestCase\:\:\$expected_mysql_warnings \(array\<ArrayObject\<string, int\|string\>\>\) does not accept non\-empty\-array\<ArrayObject\<string, int\|string\>\|ArrayObject\<string, string\>\>\.$#'
 			identifier: assign.propertyType
 			count: 1
 			path: tests/Galette/Core/Links.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Core\\Login\:\:impersonate\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Core/Login.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Core\\\\MailingRecipient'' and Galette\\Core\\MailingRecipient will always evaluate to true\.$#'
@@ -4405,64 +4015,16 @@ parameters:
 			path: tests/Galette/Core/MailingHistory.php
 
 		-
-			message: '#^Parameter \#1 \$ids of method Galette\\Repository\\Members\:\:getArrayList\(\) expects array\<int\|string\>\|int, array\<int, int\|null\> given\.$#'
-			identifier: argument.type
-			count: 4
-			path: tests/Galette/Core/MailingHistory.php
-
-		-
 			message: '#^Parameter \#2 \$recipients of method Galette\\Core\\MailingQueue\:\:enqueue\(\) expects array\<int, Galette\\Core\\MailingRecipient\>, array\<int, ArrayObject\<string, int\|string\>\|Galette\\Entity\\Adherent\>\|false given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/Galette/Core/MailingHistory.php
 
 		-
-			message: '#^Property Galette\\Filters\\MembersList\:\:\$selected \(array\<int\>\) does not accept array\<int, int\|null\>\.$#'
-			identifier: assign.propertyType
-			count: 4
-			path: tests/Galette/Core/MailingHistory.php
-
-		-
-			message: '#^Parameter \#1 \$ids of method Galette\\Repository\\Members\:\:getArrayList\(\) expects array\<int\|string\>\|int, array\<int, int\|null\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Core/MailingQueue.php
-
-		-
-			message: '#^Property Galette\\Filters\\MembersList\:\:\$selected \(array\<int\>\) does not accept array\<int, int\|null\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: tests/Galette/Core/MailingQueue.php
-
-		-
 			message: '#^Parameter \#1 \$current of static method Galette\\Core\\Pagination\:\:getShowOptions\(\) expects int, bool\|int\|string given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/Galette/Core/PaginationTest.php
-
-		-
-			message: '#^Cannot call method generateNewPassword\(\) on Galette\\Core\\Password\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Galette/Core/Password.php
-
-		-
-			message: '#^Cannot call method getHash\(\) on Galette\\Core\\Password\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Galette/Core/Password.php
-
-		-
-			message: '#^Cannot call method getToken\(\) on Galette\\Core\\Password\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Galette/Core/Password.php
-
-		-
-			message: '#^Cannot call method isTokenValid\(\) on Galette\\Core\\Password\|null\.$#'
-			identifier: method.nonObject
-			count: 3
-			path: tests/Galette/Core/Password.php
 
 		-
 			message: '#^Cannot call method makeRandomLogin\(\) on Galette\\Core\\Password\|null\.$#'
@@ -4474,12 +4036,6 @@ parameters:
 			message: '#^Cannot call method makeUnusablePasswordHash\(\) on Galette\\Core\\Password\|null\.$#'
 			identifier: method.nonObject
 			count: 2
-			path: tests/Galette/Core/Password.php
-
-		-
-			message: '#^Cannot call method removeToken\(\) on Galette\\Core\\Password\|null\.$#'
-			identifier: method.nonObject
-			count: 1
 			path: tests/Galette/Core/Password.php
 
 		-
@@ -4525,105 +4081,9 @@ parameters:
 			path: tests/Galette/Core/Preferences.php
 
 		-
-			message: '''
-				#^Fetching deprecated class constant PHONE_NUMBER_FROM_PREFS of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use ContactSource\:\:Preferences$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Core/Preferences.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PHONE_NUMBER_FROM_STAFF of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use ContactSource\:\:StaffMember$#
-			'''
-			identifier: classConstant.deprecated
-			count: 2
-			path: tests/Galette/Core/Preferences.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PHONE_NUMBER_MOBILE_FROM_STAFF of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use ContactSource\:\:StaffMemberMobile$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Core/Preferences.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant POSTAL_ADDRESS_FROM_PREFS of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use ContactSource\:\:Preferences$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Core/Preferences.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant POSTAL_ADDRESS_FROM_STAFF of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use ContactSource\:\:StaffMember$#
-			'''
-			identifier: classConstant.deprecated
-			count: 2
-			path: tests/Galette/Core/Preferences.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_HIDDEN of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:Hidden$#
-			'''
-			identifier: classConstant.deprecated
-			count: 3
-			path: tests/Galette/Core/Preferences.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_INHERIT of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:Inherit$#
-			'''
-			identifier: classConstant.deprecated
-			count: 6
-			path: tests/Galette/Core/Preferences.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_PRIVATE of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:StaffOnly$#
-			'''
-			identifier: classConstant.deprecated
-			count: 2
-			path: tests/Galette/Core/Preferences.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_PUBLIC of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:Everyone$#
-			'''
-			identifier: classConstant.deprecated
-			count: 2
-			path: tests/Galette/Core/Preferences.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_RESTRICTED of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:UpToDateMembers$#
-			'''
-			identifier: classConstant.deprecated
-			count: 4
-			path: tests/Galette/Core/Preferences.php
-
-		-
 			message: '#^Offset ''asso_social_mastodon'' might not exist on array\<string, array\<string, string\>\>\|string\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
-			path: tests/Galette/Core/Preferences.php
-
-		-
-			message: '#^Parameter \#1 \$admin_login of method Galette\\Core\\Preferences\:\:storeAdminCredentials\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 2
 			path: tests/Galette/Core/Preferences.php
 
 		-
@@ -4649,12 +4109,6 @@ parameters:
 			identifier: offsetAccess.notFound
 			count: 1
 			path: tests/Galette/Core/PreferencesSchema.php
-
-		-
-			message: '#^Parameter \#1 \$identifier of method Slim\\Interfaces\\RouteCollectorInterface\:\:lookupRoute\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 4
-			path: tests/Galette/Core/Routing/RouteLoaderTest.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with 2 and 1 will always evaluate to false\.$#'
@@ -4699,42 +4153,6 @@ parameters:
 			path: tests/Galette/Core/TwoFactorAuthTest.php
 
 		-
-			message: '#^Parameter \#1 \$id_adh of method Galette\\Core\\TwoFactorSecret\:\:create\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Core/TwoFactorAuthTest.php
-
-		-
-			message: '#^Parameter \#1 \$user of method Galette\\Core\\Login\:\:logIn\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 4
-			path: tests/Galette/Core/TwoFactorAuthTest.php
-
-		-
-			message: '#^Parameter \#1 \$id_adh of method Galette\\Core\\TwoFactorSecret\:\:create\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 8
-			path: tests/Galette/Core/TwoFactorSecretTest.php
-
-		-
-			message: '#^Parameter \#1 \$id_adh of method Galette\\Core\\TwoFactorSecret\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 6
-			path: tests/Galette/Core/TwoFactorSecretTest.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\DynamicFields\\DynamicField\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 8
-			path: tests/Galette/DynamicFields/DynamicField.php
-
-		-
-			message: '#^Parameter \#2 \$id of static method Galette\\DynamicFields\\DynamicField\:\:loadFieldType\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 7
-			path: tests/Galette/DynamicFields/DynamicField.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Entity\\\\Adherent'' and Galette\\Entity\\Adherent will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 2
@@ -4759,54 +4177,6 @@ parameters:
 			path: tests/Galette/Entity/Adherent.php
 
 		-
-			message: '#^Parameter \#1 \$field of method Galette\\Entity\\DynamicFieldsHandle\:\:getValues\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 8
-			path: tests/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Parameter \#1 \$group_name of method Galette\\Entity\\Adherent\:\:isGroupMember\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 4
-			path: tests/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Parameter \#1 \$id of closure expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 21
-			path: tests/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Core\\Login\:\:setId\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Adherent\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 8
-			path: tests/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Adherent\:\:setParent\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Parameter \#2 \$id_adh of static method Galette\\Entity\\Adherent\:\:updatePassword\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Galette/Entity/Adherent.php
-
-		-
 			message: '#^Call to an undefined method Laminas\\Db\\Adapter\\Driver\\Pdo\\Result\|Laminas\\Db\\ResultSet\\ResultSet\:\:getGeneratedValue\(\)\.$#'
 			identifier: method.notFound
 			count: 1
@@ -4827,12 +4197,6 @@ parameters:
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Entity\\\\ContributionsTypes'' and 156 will always evaluate to false\.$#'
 			identifier: method.impossibleType
-			count: 1
-			path: tests/Galette/Entity/Contribution.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Adherent\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: tests/Galette/Entity/Contribution.php
 
@@ -4899,43 +4263,7 @@ parameters:
 		-
 			message: '#^Offset int\|null might not exist on array\<int, Galette\\DynamicFields\\DynamicField\>\.$#'
 			identifier: offsetAccess.notFound
-			count: 6
-			path: tests/Galette/Entity/DynamicFieldsHandle.php
-
-		-
-			message: '#^Parameter \#1 \$field of method Galette\\Entity\\DynamicFieldsHandle\:\:getValueIndexes\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Galette/Entity/DynamicFieldsHandle.php
-
-		-
-			message: '#^Parameter \#1 \$field of method Galette\\Entity\\DynamicFieldsHandle\:\:unsetValue\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 4
-			path: tests/Galette/Entity/DynamicFieldsHandle.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\DynamicFields\\File\:\:getFileName\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 12
-			path: tests/Galette/Entity/DynamicFieldsHandle.php
-
-		-
-			message: '#^Parameter \#1 \$ids of method Galette\\Repository\\Members\:\:removeMembers\(\) expects array\<int\>\|int, int\|null given\.$#'
-			identifier: argument.type
 			count: 1
-			path: tests/Galette/Entity/DynamicFieldsHandle.php
-
-		-
-			message: '#^Parameter \#2 \$field of method Galette\\Tests\\Entity\\DynamicFieldsHandle\:\:getStoredOccurrences\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 10
-			path: tests/Galette/Entity/DynamicFieldsHandle.php
-
-		-
-			message: '#^Parameter \$field of method Galette\\Entity\\DynamicFieldsHandle\:\:setValue\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 13
 			path: tests/Galette/Entity/DynamicFieldsHandle.php
 
 		-
@@ -4963,15 +4291,6 @@ parameters:
 			path: tests/Galette/Entity/Group.php
 
 		-
-			message: '''
-				#^Call to deprecated method getIndentName\(\) of class Galette\\Entity\\Group\:
-				1\.3\.2 will be removed in 1\.4\.0, use getFullName\(\) instead\.$#
-			'''
-			identifier: method.deprecated
-			count: 2
-			path: tests/Galette/Entity/Group.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with array\{array\{''group\.add'', ''An evented group''\}, array\{''group\.edit'', ''A renamed evented…''\}, array\{''group\.add'', ''An evented child…''\}, array\{''group\.remove'', ''An evented child…''\}, array\{''group\.remove'', ''A renamed evented…''\}\} and array\{\} will always evaluate to false\.$#'
 			identifier: method.impossibleType
 			count: 1
@@ -4981,18 +4300,6 @@ parameters:
 			message: '#^Cannot call method getId\(\) on Galette\\Entity\\Group\|null\.$#'
 			identifier: method.nonObject
 			count: 6
-			path: tests/Galette/Entity/Group.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Group\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 5
-			path: tests/Galette/Entity/Group.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Group\:\:setParentGroup\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 7
 			path: tests/Galette/Entity/Group.php
 
 		-
@@ -5032,12 +4339,6 @@ parameters:
 			path: tests/Galette/Entity/ScheduledPayment.php
 
 		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\ScheduledPayment\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Galette/Entity/ScheduledPayment.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Entity\\\\Social'' and Galette\\Entity\\Social will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 4
@@ -5048,42 +4349,6 @@ parameters:
 			identifier: property.private
 			count: 1
 			path: tests/Galette/Entity/Status.php
-
-		-
-			message: '#^Parameter \#1 \$id_adh of method Galette\\Core\\Password\:\:generateNewPassword\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Entity/Texts.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Adherent\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Entity/Transaction.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Contribution\:\:isTransactionPartOf\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Galette/Entity/Transaction.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Transaction\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 7
-			path: tests/Galette/Entity/Transaction.php
-
-		-
-			message: '#^Parameter \#1 \$trans_id of method Galette\\Entity\\Contribution\:\:setTransactionPart\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Entity/Transaction.php
-
-		-
-			message: '#^Parameter \#1 \$trans_id of method Galette\\Entity\\Contribution\:\:unsetTransactionPart\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Entity/Transaction.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with 0 and 0 will always evaluate to true\.$#'
@@ -5114,147 +4379,6 @@ parameters:
 			identifier: method.alreadyNarrowedType
 			count: 4
 			path: tests/Galette/Enums/PublicPageVisibilityTest.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PHONE_NUMBER_FROM_PREFS of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use ContactSource\:\:Preferences$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Enums/PublicPageVisibilityTest.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PHONE_NUMBER_FROM_STAFF of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use ContactSource\:\:StaffMember$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Enums/PublicPageVisibilityTest.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PHONE_NUMBER_MOBILE_FROM_STAFF of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use ContactSource\:\:StaffMemberMobile$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Enums/PublicPageVisibilityTest.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant POSTAL_ADDRESS_FROM_PREFS of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use ContactSource\:\:Preferences$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Enums/PublicPageVisibilityTest.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant POSTAL_ADDRESS_FROM_STAFF of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use ContactSource\:\:StaffMember$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Enums/PublicPageVisibilityTest.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_HIDDEN of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:Hidden$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Enums/PublicPageVisibilityTest.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_INHERIT of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:Inherit$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Enums/PublicPageVisibilityTest.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_PRIVATE of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:StaffOnly$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Enums/PublicPageVisibilityTest.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_PUBLIC of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:Everyone$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Enums/PublicPageVisibilityTest.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_RESTRICTED of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:UpToDateMembers$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Enums/PublicPageVisibilityTest.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PWD_MEDIUM of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PasswordStrength\:\:Medium$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Enums/PublicPageVisibilityTest.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PWD_NONE of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PasswordStrength\:\:None$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Enums/PublicPageVisibilityTest.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PWD_STRONG of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PasswordStrength\:\:Strong$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Enums/PublicPageVisibilityTest.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PWD_VERY_STRONG of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PasswordStrength\:\:VeryStrong$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Enums/PublicPageVisibilityTest.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PWD_WEAK of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PasswordStrength\:\:Weak$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Enums/PublicPageVisibilityTest.php
-
-		-
-			message: '#^Parameter \#1 \$needle of method PHPUnit\\Framework\\Assert\:\:assertStringContainsString\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Events/MemberListenerTest.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with array\{array\{group\: ''''\|decimal\-int\-string\}\} and array\{idx\: 0, group\: ''''\|decimal\-int\-string\} will always evaluate to false\.$#'
@@ -5317,27 +4441,9 @@ parameters:
 			path: tests/Galette/IO/ContributionsCsvIn.php
 
 		-
-			message: '#^Property Galette\\Tests\\IO\\ContributionsCsvIn\:\:\$one \(int\) does not accept int\|null\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: tests/Galette/IO/ContributionsCsvIn.php
-
-		-
-			message: '#^Property Galette\\Tests\\IO\\ContributionsCsvIn\:\:\$two \(int\) does not accept int\|null\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: tests/Galette/IO/ContributionsCsvIn.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Entity\\\\ImportModel'' and Galette\\Entity\\ImportModel will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 1
-			path: tests/Galette/IO/CsvIn.php
-
-		-
-			message: '#^Cannot call method count\(\) on array\<Galette\\Entity\\Adherent\>\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: method.nonObject
-			count: 2
 			path: tests/Galette/IO/CsvIn.php
 
 		-
@@ -5353,79 +4459,10 @@ parameters:
 			path: tests/Galette/IO/CsvIn.php
 
 		-
-			message: '#^Parameter \#1 \$field of method Galette\\Entity\\DynamicFieldsHandle\:\:getValues\(\) expects int, int\|null given\.$#'
+			message: '#^Parameter \#1 \$object_or_class of function property_exists expects object\|string, array\|ArrayObject\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/Galette/IO/CsvIn.php
-
-		-
-			message: '#^Parameter \#1 \$object_or_class of function property_exists expects object\|string, array\|ArrayObject\|Galette\\Entity\\Adherent\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/IO/CsvIn.php
-
-		-
-			message: '''
-				#^Access to constant on deprecated class Galette\\IO\\ExternalScript\:
-				1\.4\.0 Webhooks replace the post contribution script, removed in 1\.5$#
-			'''
-			identifier: classConstant.deprecatedClass
-			count: 1
-			path: tests/Galette/IO/ExternalScriptTest.php
-
-		-
-			message: '''
-				#^Call to method __construct\(\) of deprecated class Galette\\IO\\ExternalScript\:
-				1\.4\.0 Webhooks replace the post contribution script, removed in 1\.5$#
-			'''
-			identifier: method.deprecatedClass
-			count: 1
-			path: tests/Galette/IO/ExternalScriptTest.php
-
-		-
-			message: '''
-				#^Call to method getOutput\(\) of deprecated class Galette\\IO\\ExternalScript\:
-				1\.4\.0 Webhooks replace the post contribution script, removed in 1\.5$#
-			'''
-			identifier: method.deprecatedClass
-			count: 4
-			path: tests/Galette/IO/ExternalScriptTest.php
-
-		-
-			message: '''
-				#^Call to method send\(\) of deprecated class Galette\\IO\\ExternalScript\:
-				1\.4\.0 Webhooks replace the post contribution script, removed in 1\.5$#
-			'''
-			identifier: method.deprecatedClass
-			count: 5
-			path: tests/Galette/IO/ExternalScriptTest.php
-
-		-
-			message: '''
-				#^Instantiation of deprecated class Galette\\IO\\ExternalScript\:
-				1\.4\.0 Webhooks replace the post contribution script, removed in 1\.5$#
-			'''
-			identifier: new.deprecatedClass
-			count: 1
-			path: tests/Galette/IO/ExternalScriptTest.php
-
-		-
-			message: '''
-				#^Parameter \$script of method Galette\\Tests\\IO\\ExternalScriptTest\:\:getProperty\(\) has typehint with deprecated class Galette\\IO\\ExternalScript\:
-				1\.4\.0 Webhooks replace the post contribution script, removed in 1\.5$#
-			'''
-			identifier: parameter.deprecatedClass
-			count: 2
-			path: tests/Galette/IO/ExternalScriptTest.php
-
-		-
-			message: '''
-				#^Return type of method Galette\\Tests\\IO\\ExternalScriptTest\:\:getScript\(\) has typehint with deprecated class Galette\\IO\\ExternalScript\:
-				1\.4\.0 Webhooks replace the post contribution script, removed in 1\.5$#
-			'''
-			identifier: return.deprecatedClass
-			count: 1
-			path: tests/Galette/IO/ExternalScriptTest.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\IO\\\\News\\\\Post'' and Galette\\IO\\News\\Post will always evaluate to true\.$#'
@@ -5438,24 +4475,6 @@ parameters:
 			identifier: method.nonObject
 			count: 1
 			path: tests/Galette/IO/News.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Maps\\Coordinates\:\:get\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 5
-			path: tests/Galette/Maps/Coordinates.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Maps\\Coordinates\:\:remove\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Maps/Coordinates.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Maps\\Coordinates\:\:set\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 10
-			path: tests/Galette/Maps/Coordinates.php
 
 		-
 			message: '#^Parameter \#1 \$positions of method Galette\\Tests\\Maps\\Coordinates\:\:sorted\(\) expects array\<int, array\{string, string, bool\}\>, non\-empty\-array\<''''\|int, array\{''48\.856614'', ''2\.352222'', false\}\|array\{''50\.362038'', ''3\.472998'', false\}\> given\.$#'
@@ -5476,39 +4495,9 @@ parameters:
 			path: tests/Galette/Maps/Coordinates.php
 
 		-
-			message: '#^Parameter \$id_adh of method Galette\\Tests\\Maps\\Coordinates\:\:setVisibility\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 8
-			path: tests/Galette/Maps/Coordinates.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 1 and array\{\} will always evaluate to false\.$#'
 			identifier: method.impossibleType
 			count: 3
-			path: tests/Galette/Maps/Menus.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_PUBLIC of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:Everyone$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Maps/Menus.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_RESTRICTED of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:UpToDateMembers$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Maps/Menus.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Maps\\Coordinates\:\:set\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
 			path: tests/Galette/Maps/Menus.php
 
 		-
@@ -5521,24 +4510,6 @@ parameters:
 			message: '#^Call to an undefined method Laminas\\Db\\Adapter\\Driver\\Pdo\\Result\|Laminas\\Db\\ResultSet\\ResultSet\:\:toArray\(\)\.$#'
 			identifier: method.notFound
 			count: 1
-			path: tests/Galette/Maps/Positions.php
-
-		-
-			message: '#^Parameter \#1 \$ids of method Galette\\Repository\\Members\:\:removeMembers\(\) expects array\<int\>\|int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Maps/Positions.php
-
-		-
-			message: '#^Parameter \#2 \$id of method Galette\\Maps\\Positions\:\:get\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Galette/Maps/Positions.php
-
-		-
-			message: '#^Parameter \$id of method Galette\\Maps\\Positions\:\:set\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
 			path: tests/Galette/Maps/Positions.php
 
 		-
@@ -5602,30 +4573,6 @@ parameters:
 			path: tests/Galette/Repository/Contributions.php
 
 		-
-			message: '#^Parameter \#1 \$id of method Galette\\Core\\Login\:\:setId\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Galette/Repository/Contributions.php
-
-		-
-			message: '#^Parameter \#2 \$id of static method Galette\\Entity\\Adherent\:\:getSName\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Repository/Contributions.php
-
-		-
-			message: '#^Property Galette\\Filters\\ContributionsList\:\:\$filtre_cotis_children \(int\|false\) does not accept int\|null\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: tests/Galette/Repository/Contributions.php
-
-		-
-			message: '#^Property Galette\\Filters\\ContributionsList\:\:\$from_transaction \(int\|false\) does not accept int\|null\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: tests/Galette/Repository/Contributions.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertCount\(\) with 1 and array\{\} will always evaluate to false\.$#'
 			identifier: method.impossibleType
 			count: 3
@@ -5674,24 +4621,6 @@ parameters:
 			path: tests/Galette/Repository/Groups.php
 
 		-
-			message: '#^Parameter \#1 \$id of method Galette\\Core\\Login\:\:impersonate\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Galette/Repository/Groups.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Group\:\:setParentGroup\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 3
-			path: tests/Galette/Repository/Groups.php
-
-		-
-			message: '#^Parameter \#2 \$id of static method Galette\\Repository\\Groups\:\:removeMemberFromGroups\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Repository/Groups.php
-
-		-
 			message: '#^Access to an undefined property object\:\:\$id\.$#'
 			identifier: property.notFound
 			count: 1
@@ -5706,96 +4635,18 @@ parameters:
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Entity\\\\Adherent'' and Galette\\Entity\\Adherent will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
-			count: 2
-			path: tests/Galette/Repository/Members.php
-
-		-
-			message: '#^Cannot access offset 0 on array\<Galette\\Entity\\Adherent\>\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 5
-			path: tests/Galette/Repository/Members.php
-
-		-
-			message: '#^Cannot access offset 1 on array\<Galette\\Entity\\Adherent\>\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: tests/Galette/Repository/Members.php
-
-		-
-			message: '#^Cannot access offset 2 on array\<Galette\\Entity\\Adherent\>\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 4
-			path: tests/Galette/Repository/Members.php
-
-		-
-			message: '#^Cannot access offset 3 on array\<Galette\\Entity\\Adherent\>\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
 			count: 3
 			path: tests/Galette/Repository/Members.php
 
 		-
-			message: '#^Cannot access offset 4 on array\<Galette\\Entity\\Adherent\>\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
+			message: '#^Cannot access offset 2 on Laminas\\Db\\ResultSet\\ResultSet\.$#'
 			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Galette/Repository/Members.php
-
-		-
-			message: '#^Cannot access offset 5 on array\<Galette\\Entity\\Adherent\>\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Galette/Repository/Members.php
-
-		-
-			message: '#^Cannot access offset 6 on array\<Galette\\Entity\\Adherent\>\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Galette/Repository/Members.php
-
-		-
-			message: '#^Cannot access offset 7 on array\<Galette\\Entity\\Adherent\>\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Galette/Repository/Members.php
-
-		-
-			message: '#^Cannot access offset 8 on array\<Galette\\Entity\\Adherent\>\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Galette/Repository/Members.php
-
-		-
-			message: '#^Cannot access offset 9 on array\<Galette\\Entity\\Adherent\>\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Galette/Repository/Members.php
-
-		-
-			message: '#^Cannot access offset int\<0, 4\> on array\<Galette\\Entity\\Adherent\>\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: tests/Galette/Repository/Members.php
-
-		-
-			message: '#^Cannot access offset int\<5, 9\> on array\<Galette\\Entity\\Adherent\>\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
+			count: 2
 			path: tests/Galette/Repository/Members.php
 
 		-
 			message: '#^Cannot access property \$id on Galette\\Entity\\Adherent\|int\|null\.$#'
 			identifier: property.nonObject
-			count: 2
-			path: tests/Galette/Repository/Members.php
-
-		-
-			message: '#^Cannot call method count\(\) on array\<Galette\\Entity\\Adherent\>\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: method.nonObject
-			count: 81
-			path: tests/Galette/Repository/Members.php
-
-		-
-			message: '#^Cannot call method current\(\) on array\<Galette\\Entity\\Adherent\>\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: method.nonObject
 			count: 2
 			path: tests/Galette/Repository/Members.php
 
@@ -5812,12 +4663,6 @@ parameters:
 			path: tests/Galette/Repository/Members.php
 
 		-
-			message: '#^Cannot call method toArray\(\) on array\<Galette\\Entity\\Adherent\>\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: method.nonObject
-			count: 2
-			path: tests/Galette/Repository/Members.php
-
-		-
 			message: '#^Offset ''id_adh'' might not exist on array\|ArrayObject\|null\.$#'
 			identifier: offsetAccess.notFound
 			count: 2
@@ -5830,21 +4675,9 @@ parameters:
 			path: tests/Galette/Repository/Members.php
 
 		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Group\:\:setParentGroup\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Galette/Repository/Members.php
-
-		-
 			message: '#^Parameter \#1 \$ids of method Galette\\Repository\\Members\:\:removeMembers\(\) expects array\<int\>\|int, array\<int, int\|null\> given\.$#'
 			identifier: argument.type
 			count: 2
-			path: tests/Galette/Repository/Members.php
-
-		-
-			message: '#^Parameter \#1 \$ids of method Galette\\Repository\\Members\:\:removeMembers\(\) expects array\<int\>\|int, int\|null given\.$#'
-			identifier: argument.type
-			count: 3
 			path: tests/Galette/Repository/Members.php
 
 		-
@@ -5932,12 +4765,6 @@ parameters:
 			path: tests/Galette/Repository/Reminders.php
 
 		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Adherent\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 13
-			path: tests/Galette/Repository/Reminders.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Entity\\\\SavedSearch'' and Galette\\Entity\\SavedSearch will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 1
@@ -5952,30 +4779,6 @@ parameters:
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Repository/ScheduledPayments.php
-
-		-
-			message: '#^Cannot call method getContribution\(\) on array\|ArrayObject\|Galette\\Entity\\ScheduledPayment\|false\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Galette/Repository/ScheduledPayments.php
-
-		-
-			message: '#^Cannot call method getContribution\(\) on array\|ArrayObject\|Galette\\Entity\\ScheduledPayment\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Galette/Repository/ScheduledPayments.php
-
-		-
-			message: '#^Cannot call method getId\(\) on array\|ArrayObject\|Galette\\Entity\\ScheduledPayment\|false\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Galette/Repository/ScheduledPayments.php
-
-		-
-			message: '#^Cannot call method load\(\) on array\|ArrayObject\|Galette\\Entity\\ScheduledPayment\|false\|null\.$#'
-			identifier: method.nonObject
 			count: 1
 			path: tests/Galette/Repository/ScheduledPayments.php
 
@@ -5996,24 +4799,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: tests/Galette/Repository/ScheduledPayments.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Core\\Login\:\:setId\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Galette/Repository/Transactions.php
-
-		-
-			message: '#^Parameter \#1 \$ids of method Galette\\Repository\\Transactions\:\:remove\(\) expects array\<int\>\|int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Repository/Transactions.php
-
-		-
-			message: '#^Property Galette\\Filters\\TransactionsList\:\:\$filtre_cotis_children \(int\|false\) does not accept int\|null\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: tests/Galette/Repository/Transactions.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with array\{int, int, int\} and array\{\} will always evaluate to false\.$#'
@@ -6050,36 +4835,6 @@ parameters:
 			identifier: argument.type
 			count: 2
 			path: tests/Galette/Updates/MapsPositionsTakeOver.php
-
-		-
-			message: '#^Parameter \#2 \$id of method Galette\\Maps\\Positions\:\:get\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 3
-			path: tests/Galette/Updates/MapsPositionsTakeOver.php
-
-		-
-			message: '#^Parameter \$id of method Galette\\Maps\\Positions\:\:set\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/Galette/Updates/MapsPositionsTakeOver.php
-
-		-
-			message: '#^Cannot access constant TYPE_LOB on Laminas\\Db\\Adapter\\ParameterContainer\|null\.$#'
-			identifier: classConstant.nonObject
-			count: 1
-			path: tests/Galette/Updates/PicturesRestore.php
-
-		-
-			message: '#^Cannot call method offsetSet\(\) on Laminas\\Db\\Adapter\\ParameterContainer\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Galette/Updates/PicturesRestore.php
-
-		-
-			message: '#^Parameter \#1 \$parameterContainer of method Laminas\\Db\\Adapter\\StatementContainerInterface\:\:setParameterContainer\(\) expects Laminas\\Db\\Adapter\\ParameterContainer, Laminas\\Db\\Adapter\\ParameterContainer\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Updates/PicturesRestore.php
 
 		-
 			message: '#^Parameter \#1 \$pictures of method Galette\\Tests\\Updates\\PicturesRestore\:\:createPicturesTable\(\) expects array\<int, array\{string, string\}\>, non\-empty\-array\<''''\|int, array\{''in database''\|"logo\\000binary", ''png''\}\|array\{''print logo'', ''gif''\}\|array\{string, ''jpg''\}\> given\.$#'
@@ -6148,51 +4903,6 @@ parameters:
 			path: tests/Galette/Util/FilesizeTest.php
 
 		-
-			message: '''
-				#^Fetching deprecated class constant PWD_MEDIUM of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PasswordStrength\:\:Medium$#
-			'''
-			identifier: classConstant.deprecated
-			count: 6
-			path: tests/Galette/Util/Password.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PWD_NONE of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PasswordStrength\:\:None$#
-			'''
-			identifier: classConstant.deprecated
-			count: 1
-			path: tests/Galette/Util/Password.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PWD_STRONG of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PasswordStrength\:\:Strong$#
-			'''
-			identifier: classConstant.deprecated
-			count: 3
-			path: tests/Galette/Util/Password.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PWD_VERY_STRONG of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PasswordStrength\:\:VeryStrong$#
-			'''
-			identifier: classConstant.deprecated
-			count: 7
-			path: tests/Galette/Util/Password.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PWD_WEAK of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PasswordStrength\:\:Weak$#
-			'''
-			identifier: classConstant.deprecated
-			count: 12
-			path: tests/Galette/Util/Password.php
-
-		-
 			message: '#^Offset ''met'' might not exist on array\{label\: string, met\: bool\}\|null\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
@@ -6211,22 +4921,10 @@ parameters:
 			path: tests/Galette/Webhooks/Dispatcher.php
 
 		-
-			message: '#^Parameter \#1 \$unixtimestamp of method Safe\\DateTimeImmutable\:\:setTimestamp\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Webhooks/Dispatcher.php
-
-		-
 			message: '#^Property Galette\\Tests\\Webhooks\\Dispatcher\:\:\$requests \(ArrayObject\<int, array\<mixed\>\>\) does not accept array\|ArrayAccess\<int, array\>\.$#'
 			identifier: assign.propertyType
 			count: 1
 			path: tests/Galette/Webhooks/Dispatcher.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Group\:\:setParentGroup\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/Webhooks/Payload.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with 10 and 10 will always evaluate to true\.$#'
@@ -6271,27 +4969,6 @@ parameters:
 			path: tests/lib/GaletteTestCase.php
 
 		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Adherent\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/lib/GaletteTestCase.php
-
-		-
-			message: '#^Parameter \#2 \$id of static method Galette\\Entity\\Adherent\:\:getSName\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: tests/lib/GaletteTestCase.php
-
-		-
-			message: '''
-				#^Call to deprecated method isSubclassOf\(\) of class PHPStan\\Reflection\\ClassReflection\:
-				Use isSubclassOfClass instead\.$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: tests/lib/PHPStan/RequireEntityConstantRule.php
-
-		-
 			message: '#^Method Galette\\Tests\\PHPStan\\RequireEntityConstantRule\:\:processNode\(\) should return list\<PHPStan\\Rules\\IdentifierRuleError\> but returns array\{\}\|list\{0\: PHPStan\\Rules\\RuleError, 1\?\: PHPStan\\Rules\\RuleError, 2\?\: PHPStan\\Rules\\RuleError\}\.$#'
 			identifier: return.type
 			count: 1
@@ -6304,67 +4981,7 @@ parameters:
 			path: tests/lib/Rector/AddNamedArgumentsRector.php
 
 		-
-			message: '#^Parameter \#1 \$version of method Galette\\Updater\\AbstractUpdater\:\:setSqlScripts\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/plugins-installdb/plugin-db-upgrade/scripts/upgrade-to-0.3.php
-
-		-
-			message: '''
-				#^Call to deprecated method register\(\) of class Galette\\Core\\Plugins\:
-				1\.4\.0 Return a PluginDefinition from _define\.php$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: tests/plugins/plugin-db-noversion/_define.php
-
-		-
-			message: '''
-				#^Call to deprecated method register\(\) of class Galette\\Core\\Plugins\:
-				1\.4\.0 Return a PluginDefinition from _define\.php$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: tests/plugins/plugin-disabled/_define.php
-
-		-
-			message: '''
-				#^Call to deprecated method register\(\) of class Galette\\Core\\Plugins\:
-				1\.4\.0 Return a PluginDefinition from _define\.php$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: tests/plugins/plugin-noclass/_define.php
-
-		-
-			message: '''
-				#^Call to deprecated method register\(\) of class Galette\\Core\\Plugins\:
-				1\.4\.0 Return a PluginDefinition from _define\.php$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: tests/plugins/plugin-oldversion/_define.php
-
-		-
-			message: '''
-				#^Call to deprecated method register\(\) of class Galette\\Core\\Plugins\:
-				1\.4\.0 Return a PluginDefinition from _define\.php$#
-			'''
-			identifier: method.deprecated
-			count: 1
-			path: tests/plugins/plugin-unversionned/_define.php
-
-		-
 			message: '#^Parameter \#1 \$string of function urldecode expects string, string\|false\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/router_e2e.php
-
-		-
-			message: '''
-				#^Fetching deprecated class constant PUBLIC_PAGES_VISIBILITY_RESTRICTED of class Galette\\Core\\Preferences\:
-				1\.3\.0 Use PublicPageVisibility\:\:UpToDateMembers$#
-			'''
-			identifier: classConstant.deprecated
-			count: 8
-			path: tests/test_preferences_api.php

@@ -89,17 +89,17 @@ class Positions extends GaletteTestCase
         $positions = new MapsPositions($this->zdb);
         $positions->set(
             type: Coordinates::TYPE,
-            id: $member->id,
+            id: self::notNull($member->id),
             latitude: 48.856614,
             longitude: 2.352222
         );
-        $positions->set(type: self::OTHER, id: $member->id, latitude: 45.764043, longitude: 4.835659);
+        $positions->set(type: self::OTHER, id: self::notNull($member->id), latitude: 45.764043, longitude: 4.835659);
 
         $this->logSuperAdmin();
-        $this->assertTrue(($this->container->make(\Galette\Repository\Members::class))->removeMembers($member->id));
+        $this->assertTrue(($this->container->make(\Galette\Repository\Members::class))->removeMembers(self::notNull($member->id)));
         $this->login->logOut();
 
-        $this->assertNull($positions->get(Coordinates::TYPE, $member->id));
-        $this->assertNotNull($positions->get(self::OTHER, $member->id));
+        $this->assertNull($positions->get(Coordinates::TYPE, self::notNull($member->id)));
+        $this->assertNotNull($positions->get(self::OTHER, self::notNull($member->id)));
     }
 }

@@ -32,7 +32,7 @@ class GroupsController extends GaletteRoutingTestCase
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('A used group');
         $this->assertTrue($group->store());
-        $group_id = $group->getId();
+        $group_id = self::notNull($group->getId());
 
         $emitter = $this->container->get(\League\Event\EventDispatcher::class);
         $emitter->subscribeOnceTo(
@@ -421,11 +421,11 @@ class GroupsController extends GaletteRoutingTestCase
             $created[$name] = $this->container->make(\Galette\Entity\Group::class);
             $created[$name]->setName($name);
             if ($parent !== null) {
-                $created[$name]->setParentGroup(($created[$parent] ?? $group)->getId());
+                $created[$name]->setParentGroup(self::notNull(($created[$parent] ?? $group)->getId()));
             }
             $this->assertTrue($created[$name]->store());
         }
-        $group->setParentGroup($created['Scope parent']->getId());
+        $group->setParentGroup(self::notNull($created['Scope parent']->getId()));
         $this->assertTrue($group->store());
 
         $listed = function (string $body): array {
@@ -575,7 +575,7 @@ class GroupsController extends GaletteRoutingTestCase
             $this->assertTrue($other->store());
             $child = $this->container->make(\Galette\Entity\Group::class);
             $child->setName('Not managed child');
-            $child->setParentGroup($group->getId());
+            $child->setParentGroup(self::notNull($group->getId()));
             $this->assertTrue($child->store());
 
             $mdata = $this->dataAdherentOne();
@@ -603,9 +603,9 @@ class GroupsController extends GaletteRoutingTestCase
                     'Trying to remove group ' . $refused->getId() . ' without appropriate permissions'
                 );
                 $this->expectLogEntry(\Analog\Analog::ERROR, 'An error occurred on delete');
-                $this->assertTrue($this->container->make(\Galette\Entity\Group::class)->load($target->getId()));
+                $this->assertTrue($this->container->make(\Galette\Entity\Group::class)->load(self::notNull($target->getId())));
             }
-            $this->assertTrue($this->container->make(\Galette\Entity\Group::class)->load($child->getId()));
+            $this->assertTrue($this->container->make(\Galette\Entity\Group::class)->load(self::notNull($child->getId())));
 
             //without subgroups, managed group can be removed
             $this->assertTrue($child->remove());
@@ -614,7 +614,7 @@ class GroupsController extends GaletteRoutingTestCase
             $test_response = $this->app->handle($request);
             $this->assertSame(301, $test_response->getStatusCode());
             $this->expectFlashData(['success_detected' => ['Successfully deleted!']]);
-            $this->assertFalse($this->container->make(\Galette\Entity\Group::class)->load($group->getId()));
+            $this->assertFalse($this->container->make(\Galette\Entity\Group::class)->load(self::notNull($group->getId())));
         } finally {
             $this->revokeFromRole(\Galette\Access\Roles::MANAGER, 'group:delete');
             $this->login->logOut();

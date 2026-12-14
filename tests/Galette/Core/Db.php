@@ -600,7 +600,7 @@ class Db extends BaseGaletteTestCase
         $db = new \Galette\Core\Db();
         if ($db->isPostgres()) {
             //encoding cannot be changed: nothing is done but the log entry
-            $db->convertToUTF();
+            $db->convertToUTF(); // @phpstan-ignore method.deprecated (tests the deprecated API)
         } else {
             //converting Galette tables would drop collations of their own columns for next tests
             $table = PREFIX_DB . 'utf_conversion';
@@ -609,7 +609,7 @@ class Db extends BaseGaletteTestCase
                 \Laminas\Db\Adapter\Adapter::QUERY_MODE_EXECUTE
             );
             try {
-                $db->convertToUTF($table);
+                $db->convertToUTF($table); // @phpstan-ignore method.deprecated (tests the deprecated API)
                 $collation = $db->db->query(
                     'SELECT TABLE_COLLATION FROM information_schema.TABLES'
                     . ' WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ?',

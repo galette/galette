@@ -95,10 +95,10 @@ class RouteLoaderTest extends GaletteTestCase
         $collector = $this->app->getRouteCollector();
 
         $results = $resolver->computeRoutingResults('/plugins/plugdb', 'GET');
-        $this->assertSame('plugdb_root', $collector->lookupRoute($results->getRouteIdentifier())->getName());
+        $this->assertSame('plugdb_root', $collector->lookupRoute(self::notNull($results->getRouteIdentifier()))->getName());
 
         $results = $resolver->computeRoutingResults('/plugins/plugin2', 'GET');
-        $this->assertSame('pluginInfo', $collector->lookupRoute($results->getRouteIdentifier())->getName());
+        $this->assertSame('pluginInfo', $collector->lookupRoute(self::notNull($results->getRouteIdentifier()))->getName());
     }
 
     /**
@@ -132,11 +132,11 @@ class RouteLoaderTest extends GaletteTestCase
         $results = $resolver->computeRoutingResults('/plugins/plugin1/legacy', 'GET');
         $this->assertSame(
             'plugin1_legacy_plugin-test1',
-            $collector->lookupRoute($results->getRouteIdentifier())->getName()
+            $collector->lookupRoute(self::notNull($results->getRouteIdentifier()))->getName()
         );
 
         $results = $resolver->computeRoutingResults('/plugins/plugin1/other', 'GET');
-        $this->assertSame('plugin1_any_page', $collector->lookupRoute($results->getRouteIdentifier())->getName());
+        $this->assertSame('plugin1_any_page', $collector->lookupRoute(self::notNull($results->getRouteIdentifier()))->getName());
     }
 
     /**

@@ -218,7 +218,7 @@ class PdfController extends GaletteRoutingTestCase
 
         //test with filters
         $filters = new \Galette\Filters\MembersList($this->preferences);
-        $filters->selected = [$this->adh->id];
+        $filters->selected = [self::notNull($this->adh->id)];
         $controller = new \Galette\Controllers\PdfController($this->container);
         $this->session->{$controller->getFilterName('members')} = $filters;
 
@@ -267,7 +267,7 @@ class PdfController extends GaletteRoutingTestCase
         //add selected member to filters
         $test_response = null;
         $filters = new \Galette\Filters\MembersList($this->preferences);
-        $filters->selected = [$this->adh->id];
+        $filters->selected = [self::notNull($this->adh->id)];
         $this->session->{$controller->getFilterName('members')} = $filters;
 
         $test_response = $this->app->handle($request);
@@ -302,7 +302,7 @@ class PdfController extends GaletteRoutingTestCase
         //test again from filters
         $this->logSuperAdmin();
         $filters = new \Galette\Filters\MembersList($this->preferences);
-        $filters->selected = [$this->adh->id];
+        $filters->selected = [self::notNull($this->adh->id)];
         $this->session->{$controller->getFilterName('members')} = $filters;
 
         $test_response = $this->app->handle($request);
@@ -431,7 +431,7 @@ class PdfController extends GaletteRoutingTestCase
             $member_two = $this->getMemberTwo();
 
             $filters = new \Galette\Filters\MembersList($this->preferences);
-            $filters->selected = [$member_two->id];
+            $filters->selected = [self::notNull($member_two->id)];
             $this->session->{$controller->getFilterName('members')} = $filters;
 
             foreach (['pdf-members-cards', 'pdf-members-labels'] as $route_name) {
@@ -486,7 +486,7 @@ class PdfController extends GaletteRoutingTestCase
         $member_two = $this->getMemberTwo();
 
         $filters = new \Galette\Filters\MembersList($this->preferences);
-        $filters->selected = [$member_two->id];
+        $filters->selected = [self::notNull($member_two->id)];
         $this->session->{$controller->getFilterName('members')} = $filters;
 
         foreach (['pdf-members-cards', 'pdf-members-labels'] as $route_name) {
@@ -824,7 +824,7 @@ class PdfController extends GaletteRoutingTestCase
 
         //create a link
         $links = new \Galette\Core\Links($this->zdb);
-        $hash = $links->generateNewLink(\Galette\Core\Links::TARGET_MEMBERCARD, $member_one->id);
+        $hash = $links->generateNewLink(\Galette\Core\Links::TARGET_MEMBERCARD, self::notNull($member_one->id));
         $route_arguments = ['hash' => $hash];
         $request = $this->createRequest($route_name, $route_arguments, 'POST');
         $request = $request->withParsedBody(['email' => $member_one->email]);

@@ -51,7 +51,7 @@ class RequireEntityConstantRule implements Rule
         }
 
         // Check if class extends AbstractEntity
-        if (!$classReflection->isSubclassOf(AbstractEntity::class)) {
+        if (!in_array(AbstractEntity::class, $classReflection->getParentClassesNames(), strict: true)) {
             return [];
         }
 

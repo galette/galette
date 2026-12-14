@@ -362,7 +362,7 @@ class Login extends GaletteTestCase
         $this->createUser();
 
         $this->login->logAdmin('superadmin', $this->preferences);
-        $this->assertTrue($this->login->impersonate($this->adh->id));
+        $this->assertTrue($this->login->impersonate(self::notNull($this->adh->id)));
         $this->assertTrue($this->login->isImpersonated());
 
         $this->assertTrue($this->login->logIn($this->login_adh, $this->mdp_adh));

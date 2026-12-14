@@ -1446,9 +1446,9 @@ class TransactionsController extends GaletteRoutingTestCase
 
         //reload and check attachment
         $this->assertTrue($contribution_one->load($contribution_one->id));
-        $this->assertTrue($contribution_one->isTransactionPartOf($transaction_one->id));
+        $this->assertTrue($contribution_one->isTransactionPartOf(self::notNull($transaction_one->id)));
         //Detach and reload
-        $this->assertTrue($contribution_one->unsetTransactionPart($transaction_one->id));
+        $this->assertTrue($contribution_one->unsetTransactionPart(self::notNull($transaction_one->id)));
         $this->assertTrue($contribution_one->load($contribution_one->id));
         $this->assertFalse($contribution_one->isTransactionPart());
         $this->login->logOut();
@@ -1503,7 +1503,7 @@ class TransactionsController extends GaletteRoutingTestCase
         $fee = $this->contrib;
         $transaction_one = $this->createTransaction();
         $transaction_two = $this->createTransaction();
-        $this->assertTrue($fee->setTransactionPart($transaction_one->id));
+        $this->assertTrue($fee->setTransactionPart(self::notNull($transaction_one->id)));
 
         $donations = [];
         foreach ([100, 50, 50] as $amount) {
@@ -1535,7 +1535,7 @@ class TransactionsController extends GaletteRoutingTestCase
         $attach($transaction_two, $fee);
         $this->expectFlashData(['error_detected' => ['Unable to attach contribution to transaction']]);
         $this->assertTrue($fee->load($fee->id));
-        $this->assertTrue($fee->isTransactionPartOf($transaction_one->id));
+        $this->assertTrue($fee->isTransactionPartOf(self::notNull($transaction_one->id)));
 
         //contribution amount exceeds transaction amount
         $attach($transaction_two, $donations[0]);
@@ -1547,7 +1547,7 @@ class TransactionsController extends GaletteRoutingTestCase
         $attach($transaction_two, $donations[1]);
         $this->expectFlashData(['success_detected' => ['Contribution has been successfully attached to current transaction']]);
         $this->assertTrue($donations[1]->load($donations[1]->id));
-        $this->assertTrue($donations[1]->isTransactionPartOf($transaction_two->id));
+        $this->assertTrue($donations[1]->isTransactionPartOf(self::notNull($transaction_two->id)));
         $this->assertSame(42.0, $transaction_two->getMissingAmount());
 
         //contribution amount exceeds what remains to dispatch
@@ -1578,11 +1578,11 @@ class TransactionsController extends GaletteRoutingTestCase
         $contrib_data['id_type_cotis'] = 5; //annual fee or donation in money
         $contribution_two = $this->createContrib($contrib_data);
         $transaction_two = $this->createTransaction();
-        $this->assertTrue($contribution_two->setTransactionPart($transaction_two->id));
+        $this->assertTrue($contribution_two->setTransactionPart(self::notNull($transaction_two->id)));
         $this->createContribution();
         $contribution_one = $this->contrib;
         $transaction_one = $this->createTransaction();
-        $this->assertTrue($contribution_one->setTransactionPart($transaction_one->id));
+        $this->assertTrue($contribution_one->setTransactionPart(self::notNull($transaction_one->id)));
         $this->login->logOut();
 
         $route_name = 'detach_contribution';
@@ -1599,7 +1599,7 @@ class TransactionsController extends GaletteRoutingTestCase
         //reload and check attachment
         $this->logSuperAdmin();
         $this->assertTrue($contribution_one->load($contribution_one->id));
-        $this->assertTrue($contribution_one->isTransactionPartOf($transaction_one->id));
+        $this->assertTrue($contribution_one->isTransactionPartOf(self::notNull($transaction_one->id)));
         $this->login->logOut();
 
         //test with logged-in user
@@ -1616,11 +1616,11 @@ class TransactionsController extends GaletteRoutingTestCase
 
         //reload and check detachment
         $this->assertTrue($contribution_one->load($contribution_one->id));
-        $this->assertFalse($contribution_one->isTransactionPartOf($transaction_one->id));
+        $this->assertFalse($contribution_one->isTransactionPartOf(self::notNull($transaction_one->id)));
         //Attach and reload
-        $this->assertTrue($contribution_one->setTransactionPart($transaction_one->id));
+        $this->assertTrue($contribution_one->setTransactionPart(self::notNull($transaction_one->id)));
         $this->assertTrue($contribution_one->load($contribution_one->id));
-        $this->assertTrue($contribution_one->isTransactionPartOf($transaction_one->id));
+        $this->assertTrue($contribution_one->isTransactionPartOf(self::notNull($transaction_one->id)));
         $this->login->logOut();
 
         $route_arguments = [
@@ -1647,7 +1647,7 @@ class TransactionsController extends GaletteRoutingTestCase
         //reload and check attachment
         $this->logSuperAdmin();
         $this->assertTrue($contribution_two->load($contribution_two->id));
-        $this->assertTrue($contribution_two->isTransactionPartOf($transaction_two->id));
+        $this->assertTrue($contribution_two->isTransactionPartOf(self::notNull($transaction_two->id)));
         $this->login->logOut();
 
         //groups manager: refused from authenticate middleware
@@ -1671,7 +1671,7 @@ class TransactionsController extends GaletteRoutingTestCase
         //reload and check detachment
         $this->logSuperAdmin();
         $this->assertTrue($contribution_two->load($contribution_two->id));
-        $this->assertFalse($contribution_two->isTransactionPartOf($transaction_two->id));
+        $this->assertFalse($contribution_two->isTransactionPartOf(self::notNull($transaction_two->id)));
         $this->login->logOut();
     }
 }

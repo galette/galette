@@ -613,7 +613,7 @@ class Preferences extends GaletteTestCase
         ];
 
         foreach ($visibilities as $visibility) {
-            $this->preferences->$visibility = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED;
+            $this->preferences->$visibility = \Galette\Enums\PublicPageVisibility::UpToDateMembers->value;
         }
 
         $anon_login = new \Galette\Core\Login(
@@ -657,7 +657,7 @@ class Preferences extends GaletteTestCase
         }
 
         foreach ($visibilities as $visibility) {
-            $this->preferences->$visibility = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_PUBLIC;
+            $this->preferences->$visibility = \Galette\Enums\PublicPageVisibility::Everyone->value;
 
             $visible = $this->preferences->showPublicPage($anon_login, $visibility);
             $this->assertTrue($visible);
@@ -673,7 +673,7 @@ class Preferences extends GaletteTestCase
         }
 
         foreach ($visibilities as $visibility) {
-            $this->preferences->$visibility = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_PRIVATE;
+            $this->preferences->$visibility = \Galette\Enums\PublicPageVisibility::StaffOnly->value;
 
             $visible = $this->preferences->showPublicPage($anon_login, $visibility);
             $this->assertFalse($visible);
@@ -689,7 +689,7 @@ class Preferences extends GaletteTestCase
         }
 
         foreach ($visibilities as $visibility) {
-            $this->preferences->$visibility = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_HIDDEN;
+            $this->preferences->$visibility = \Galette\Enums\PublicPageVisibility::Hidden->value;
 
             $visible = $this->preferences->showPublicPage($anon_login, $visibility);
             $this->assertFalse($visible);
@@ -705,11 +705,11 @@ class Preferences extends GaletteTestCase
         }
 
         $this->assertSame(
-            \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED,
+            \Galette\Enums\PublicPageVisibility::UpToDateMembers->value,
             $this->preferences->pref_publicpages_visibility_generic
         );
         foreach ($visibilities as $visibility) {
-            $this->preferences->$visibility = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_INHERIT;
+            $this->preferences->$visibility = \Galette\Enums\PublicPageVisibility::Inherit->value;
 
             $visible = $this->preferences->showPublicPage($anon_login, $visibility);
             $this->assertFalse($visible);
@@ -724,9 +724,9 @@ class Preferences extends GaletteTestCase
             $this->assertTrue($visible);
         }
 
-        $this->preferences->pref_publicpages_visibility_generic = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_HIDDEN;
+        $this->preferences->pref_publicpages_visibility_generic = \Galette\Enums\PublicPageVisibility::Hidden->value;
         foreach ($visibilities as $visibility) {
-            $this->preferences->$visibility = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_INHERIT;
+            $this->preferences->$visibility = \Galette\Enums\PublicPageVisibility::Inherit->value;
 
             $visible = $this->preferences->showPublicPage($anon_login, $visibility);
             $this->assertFalse($visible);
@@ -765,12 +765,12 @@ class Preferences extends GaletteTestCase
         $this->assertFalse(
             $this->preferences->setValue(
                 'pref_publicpages_visibility_generic',
-                \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_INHERIT,
+                \Galette\Enums\PublicPageVisibility::Inherit->value,
                 $this->login
             )
         );
         $this->assertSame(
-            \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED,
+            \Galette\Enums\PublicPageVisibility::UpToDateMembers->value,
             $this->preferences->pref_publicpages_visibility_generic
         );
 
@@ -778,7 +778,7 @@ class Preferences extends GaletteTestCase
         $this->assertTrue(
             $this->preferences->setValue(
                 'pref_publicpages_visibility_documents',
-                \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_INHERIT,
+                \Galette\Enums\PublicPageVisibility::Inherit->value,
                 $this->login
             ),
             print_r($this->preferences->getErrors(), return: true)
@@ -793,17 +793,17 @@ class Preferences extends GaletteTestCase
     {
         $this->assertSame(
             [
-                \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_INHERIT => 'Inherit',
-                \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_HIDDEN => 'Hidden',
-                \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_PUBLIC => 'Everyone',
-                \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED => 'Up to date members',
-                \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_PRIVATE => 'Admin and staff only',
+                \Galette\Enums\PublicPageVisibility::Inherit->value => 'Inherit',
+                \Galette\Enums\PublicPageVisibility::Hidden->value => 'Hidden',
+                \Galette\Enums\PublicPageVisibility::Everyone->value => 'Everyone',
+                \Galette\Enums\PublicPageVisibility::UpToDateMembers->value => 'Up to date members',
+                \Galette\Enums\PublicPageVisibility::StaffOnly->value => 'Admin and staff only',
             ],
             \Galette\Enums\PublicPageVisibility::choices()
         );
 
         $this->assertArrayNotHasKey(
-            \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_INHERIT,
+            \Galette\Enums\PublicPageVisibility::Inherit->value,
             \Galette\Enums\PublicPageVisibility::choices(inherit: false)
         );
         $this->assertCount(4, \Galette\Enums\PublicPageVisibility::choices(inherit: false));
@@ -1751,13 +1751,13 @@ class Preferences extends GaletteTestCase
     {
         $preferences = $this->postedDefaults();
 
-        $post = array_merge($preferences, ['pref_postal_address' => \Galette\Core\Preferences::POSTAL_ADDRESS_FROM_PREFS]);
+        $post = array_merge($preferences, ['pref_postal_address' => \Galette\Enums\ContactSource::Preferences->value]);
         $this->assertTrue(
             $this->preferences->check($post, $this->login),
             print_r($this->preferences->getErrors(), return: true)
         );
 
-        $post = array_merge($preferences, ['pref_postal_address' => \Galette\Core\Preferences::POSTAL_ADDRESS_FROM_STAFF]);
+        $post = array_merge($preferences, ['pref_postal_address' => \Galette\Enums\ContactSource::StaffMember->value]);
         $this->assertFalse($this->preferences->check($post, $this->login));
         $this->assertSame(['You have to select a staff member to retrieve its address'], $this->preferences->getErrors());
 
@@ -1765,7 +1765,7 @@ class Preferences extends GaletteTestCase
         $post = array_merge(
             $preferences,
             [
-                'pref_postal_address' => \Galette\Core\Preferences::POSTAL_ADDRESS_FROM_STAFF,
+                'pref_postal_address' => \Galette\Enums\ContactSource::StaffMember->value,
                 'pref_postal_staff_member' => $memberOne->id
             ]
         );
@@ -1815,17 +1815,17 @@ class Preferences extends GaletteTestCase
     {
         $preferences = $this->postedDefaults();
 
-        $post = array_merge($preferences, ['pref_org_phone' => \Galette\Core\Preferences::PHONE_NUMBER_FROM_PREFS]);
+        $post = array_merge($preferences, ['pref_org_phone' => \Galette\Enums\ContactSource::Preferences->value]);
         $this->assertTrue(
             $this->preferences->check($post, $this->login),
             print_r($this->preferences->getErrors(), return: true)
         );
 
-        $post = array_merge($preferences, ['pref_org_phone' => \Galette\Core\Preferences::PHONE_NUMBER_FROM_STAFF]);
+        $post = array_merge($preferences, ['pref_org_phone' => \Galette\Enums\ContactSource::StaffMember->value]);
         $this->assertFalse($this->preferences->check($post, $this->login));
         $this->assertSame(['You have to select a staff member to retrieve its phone number'], $this->preferences->getErrors());
 
-        $post = array_merge($preferences, ['pref_org_phone' => \Galette\Core\Preferences::PHONE_NUMBER_MOBILE_FROM_STAFF]);
+        $post = array_merge($preferences, ['pref_org_phone' => \Galette\Enums\ContactSource::StaffMemberMobile->value]);
         $this->assertFalse($this->preferences->check($post, $this->login));
         $this->assertSame(['You have to select a staff member to retrieve its phone number'], $this->preferences->getErrors());
 
@@ -1833,7 +1833,7 @@ class Preferences extends GaletteTestCase
         $post = array_merge(
             $preferences,
             [
-                'pref_org_phone' => \Galette\Core\Preferences::PHONE_NUMBER_FROM_STAFF,
+                'pref_org_phone' => \Galette\Enums\ContactSource::StaffMember->value,
                 'pref_org_phone_staff_member' => $memberOne->id
             ]
         );
@@ -1870,7 +1870,7 @@ class Preferences extends GaletteTestCase
         }
 
         $memberOne = $this->getMemberOne();
-        $this->assertFalse($this->preferences->storeAdminCredentials($memberOne->login, '', $this->login));
+        $this->assertFalse($this->preferences->storeAdminCredentials(self::notNull($memberOne->login), '', $this->login));
         $this->assertSame(['- This username is already used by another member !'], $this->preferences->getErrors());
         $this->assertSame('admin', $this->preferences->pref_admin_login);
 
@@ -1896,7 +1896,7 @@ class Preferences extends GaletteTestCase
         $memberOne = $this->getMemberOne();
 
         $preferences = new \Galette\Core\Preferences($this->zdb);
-        $this->assertFalse($preferences->storeAdminCredentials($memberOne->login, '', $this->login));
+        $this->assertFalse($preferences->storeAdminCredentials(self::notNull($memberOne->login), '', $this->login));
         $this->assertContains(
             '- This username is already used by another member !',
             $preferences->getErrors()

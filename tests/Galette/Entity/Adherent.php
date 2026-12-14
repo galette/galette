@@ -320,13 +320,13 @@ class Adherent extends GaletteTestCase
         $this->checkMemberOneExpected();
 
         $newpass = 'aezrty';
-        \Galette\Entity\Adherent::updatePassword($this->zdb, $this->adh->id, $newpass);
+        \Galette\Entity\Adherent::updatePassword($this->zdb, self::notNull($this->adh->id), $newpass);
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id]);
         $pw_checked = password_verify($newpass, (string)$adh->password);
         $this->assertTrue($pw_checked);
 
         //reset original password
-        \Galette\Entity\Adherent::updatePassword($this->zdb, $this->adh->id, 'J^B-()f');
+        \Galette\Entity\Adherent::updatePassword($this->zdb, self::notNull($this->adh->id), 'J^B-()f');
     }
 
     /**
@@ -558,7 +558,7 @@ class Adherent extends GaletteTestCase
         $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
 
         //their own card does not
-        $manager->setId($member->id);
+        $manager->setId(self::notNull($member->id));
         $this->assertTrue($member->check([], [], []));
 
         //not even when the form posts back the groups they belong to,
@@ -594,7 +594,7 @@ class Adherent extends GaletteTestCase
         $this->assertTrue($member->check(['info_adh' => 'Admin note'], [], []));
         $this->assertTrue($member->check(['info_adh' => 'Staff note'], [], []));
         $this->assertSame('Staff note', $member->others_infos_admin);
-        $this->assertTrue($member->load($member->id));
+        $this->assertTrue($member->load(self::notNull($member->id)));
 
         //force admin information to be allowed for everyone
         $fc = $this->getMockBuilder(\Galette\Entity\FieldsConfig::class)
@@ -611,7 +611,7 @@ class Adherent extends GaletteTestCase
 
         //other members cannot change it
         $login = new \Galette\Core\Login($this->zdb, $this->i18n);
-        $login->setId($member->id);
+        $login->setId(self::notNull($member->id));
         $member = $this->container->make(\Galette\Entity\Adherent::class, ['current_login' => $login, 'args' => $member->id]);
         $this->assertTrue($member->check([], [], []));
         $this->assertTrue($member->check(['info_adh' => 'Admin note'], [], []));
@@ -1030,7 +1030,7 @@ class Adherent extends GaletteTestCase
 
         $adh->setDuplicate();
 
-        $this->assertStringContainsString('Duplicated from', $adh->others_infos_admin);
+        $this->assertStringContainsString('Duplicated from', self::notNull($adh->others_infos_admin));
         $this->assertNull($adh->email);
         $this->assertNull($adh->id);
         $this->assertNull($adh->login);
@@ -1112,7 +1112,7 @@ class Adherent extends GaletteTestCase
         $this->assertTrue($child->store());
         $this->assertNull($child->parent);
 
-        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->setParent($parent->id));
+        $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->setParent(self::notNull($parent->id)));
         $this->assertInstanceOf(\Galette\Entity\Adherent::class, $child->parent);
         $this->assertSame($parent->id, $child->parent->id);
     }
@@ -1141,22 +1141,22 @@ class Adherent extends GaletteTestCase
         );
 
         //a member other members are attached to cannot be attached
-        $member = $load($parent->id);
+        $member = $load(self::notNull($parent->id));
         $this->assertSame(
             ['A member other members are attached to cannot be attached to another one!'],
             $member->check(['attach' => true, 'parent_id' => $other->id], [], [])
         );
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a member');
-        $this->assertNull($load($parent->id)->parent);
+        $this->assertNull($load(self::notNull($parent->id))->parent);
 
         //a member cannot be attached to an attached member
-        $member = $load($other->id);
+        $member = $load(self::notNull($other->id));
         $this->assertSame(
             ['A member cannot be attached to a member who is attached to another one!'],
             $member->check(['attach' => true, 'parent_id' => $child->id], [], [])
         );
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a member');
-        $this->assertNull($load($other->id)->parent);
+        $this->assertNull($load(self::notNull($other->id))->parent);
 
         //nor can an attached member be the parent of a new one
         $member = $this->container->make(\Galette\Entity\Adherent::class);
@@ -1175,22 +1175,22 @@ class Adherent extends GaletteTestCase
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a member');
 
         //an attached member can still be saved, and moved to another parent
-        $member = $load($child->id);
+        $member = $load(self::notNull($child->id));
         $this->assertTrue($member->check(['attach' => true, 'parent_id' => $parent->id], [], []));
         $this->assertTrue($member->store());
-        $this->assertSame($parent->id, $load($child->id)->parent_id);
+        $this->assertSame($parent->id, $load(self::notNull($child->id))->parent_id);
 
-        $member = $load($child->id);
+        $member = $load(self::notNull($child->id));
         $this->assertTrue($member->check(['attach' => true, 'parent_id' => $other->id], [], []));
         $this->assertTrue($member->store());
-        $this->assertSame($other->id, $load($child->id)->parent_id);
+        $this->assertSame($other->id, $load(self::notNull($child->id))->parent_id);
 
         //existing chains can still be saved
         $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);
         $update->set(['parent_id' => $parent->id])->where([\Galette\Entity\Adherent::PK => $other->id]);
         $this->zdb->execute($update);
 
-        $member = $load($child->id);
+        $member = $load(self::notNull($child->id));
         $this->assertTrue($member->check(['attach' => true, 'parent_id' => $other->id], [], []));
         $this->assertTrue($member->store());
         $member = $load($other->id);
@@ -1229,10 +1229,10 @@ class Adherent extends GaletteTestCase
         $this->assertFalse($this->login->isAdmin());
         $this->assertFalse($this->login->isStaff());
 
-        $member = $load($other->id);
+        $member = $load(self::notNull($other->id));
         $this->assertTrue($member->check(['attach' => true, 'parent_id' => $parent->id], [], []));
         $this->assertTrue($member->store());
-        $this->assertNull($load($other->id)->parent);
+        $this->assertNull($load(self::notNull($other->id))->parent);
 
         //nor can it create an attached member
         $member = $this->container->make(\Galette\Entity\Adherent::class);
@@ -1248,7 +1248,7 @@ class Adherent extends GaletteTestCase
         );
         $this->assertTrue($check);
         $this->assertTrue($member->store());
-        $this->assertNull($load($member->id)->parent);
+        $this->assertNull($load(self::notNull($member->id))->parent);
         $this->login->logout();
 
         //a parent cannot detach its child
@@ -1256,21 +1256,21 @@ class Adherent extends GaletteTestCase
         $this->assertTrue($this->login->login($pdata['login_adh'], $pdata['mdp_adh']));
         $this->assertFalse($this->login->isStaff());
 
-        $member = $load($child->id);
+        $member = $load(self::notNull($child->id));
         $this->assertTrue($member->check(['detach_parent' => true], [], []));
         $this->assertTrue($member->store());
-        $this->assertSame($parent->id, $load($child->id)->parent_id);
+        $this->assertSame($parent->id, $load(self::notNull($child->id))->parent_id);
 
         //nor attach it to someone else
-        $member = $load($child->id);
+        $member = $load(self::notNull($child->id));
         $this->assertTrue($member->check(['attach' => true, 'parent_id' => $other->id], [], []));
         $this->assertTrue($member->store());
-        $this->assertSame($parent->id, $load($child->id)->parent_id);
+        $this->assertSame($parent->id, $load(self::notNull($child->id))->parent_id);
         $this->login->logout();
 
         //staff members can do both
         $this->logSuperAdmin();
-        $member = $load($other->id);
+        $member = $load(self::notNull($other->id));
         $this->assertTrue($member->check(['id_statut' => 1], [], []));
         $this->assertTrue($member->store());
         $this->login->logout();
@@ -1279,15 +1279,15 @@ class Adherent extends GaletteTestCase
         $this->assertFalse($this->login->isAdmin());
         $this->assertTrue($this->login->isStaff());
 
-        $member = $load($child->id);
+        $member = $load(self::notNull($child->id));
         $this->assertTrue($member->check(['detach_parent' => true], [], []));
         $this->assertTrue($member->store());
-        $this->assertNull($load($child->id)->parent);
+        $this->assertNull($load(self::notNull($child->id))->parent);
 
-        $member = $load($child->id);
+        $member = $load(self::notNull($child->id));
         $this->assertTrue($member->check(['attach' => true, 'parent_id' => $parent->id], [], []));
         $this->assertTrue($member->store());
-        $this->assertSame($parent->id, $load($child->id)->parent_id);
+        $this->assertSame($parent->id, $load(self::notNull($child->id))->parent_id);
     }
 
     /**
@@ -1381,7 +1381,7 @@ class Adherent extends GaletteTestCase
             'fingerprint' => 'FAKER' . $this->seed
         ];
         $child = $this->createMember($child_data);
-        $cid = $child->id;
+        $cid = self::notNull($child->id);
         $this->login->logOut();
 
         //load child from db
@@ -1560,7 +1560,7 @@ class Adherent extends GaletteTestCase
         }
         $this->assertTrue($check);
         $this->assertTrue($this->adh->store());
-        $this->assertTrue($this->adh->load($this->adh->id));
+        $this->assertTrue($this->adh->load(self::notNull($this->adh->id)));
     }
 
     /**
@@ -1605,7 +1605,7 @@ class Adherent extends GaletteTestCase
         ]);
 
         //member is up-to-date, close to be expired
-        $this->assertTrue($this->adh->load($this->adh->id));
+        $this->assertTrue($this->adh->load(self::notNull($this->adh->id)));
         $this->assertTrue($this->adh->isActive());
         $this->assertTrue($this->adh->isUp2Date());
         $this->assertSame(\Galette\Entity\Contribution::STATUS_IMPENDING, $this->adh->getDueStatus());
@@ -1643,7 +1643,7 @@ class Adherent extends GaletteTestCase
         ]);
 
         //member is late, but for less than 30 days, no reminder to send
-        $this->assertTrue($this->adh->load($this->adh->id));
+        $this->assertTrue($this->adh->load(self::notNull($this->adh->id)));
         $this->assertTrue($this->adh->isActive());
         $this->assertFalse($this->adh->isUp2Date());
         $this->assertSame(\Galette\Entity\Contribution::STATUS_LATE, $this->adh->getDueStatus());
@@ -1700,7 +1700,7 @@ class Adherent extends GaletteTestCase
         $this->login->logout();
 
         //member is up-to-date, close to be expired - still not sponsor
-        $this->assertTrue($this->adh->load($this->adh->id));
+        $this->assertTrue($this->adh->load(self::notNull($this->adh->id)));
         $this->assertTrue($this->adh->isActive());
         $this->assertTrue($this->adh->isUp2Date());
         $this->assertSame(\Galette\Entity\Contribution::STATUS_IMPENDING, $this->adh->getDueStatus());
@@ -1719,7 +1719,7 @@ class Adherent extends GaletteTestCase
         ]);
         $this->login->logout();
 
-        $this->assertTrue($this->adh->load($this->adh->id));
+        $this->assertTrue($this->adh->load(self::notNull($this->adh->id)));
         $this->assertTrue($this->adh->isSponsor());
     }
 
@@ -1777,7 +1777,7 @@ class Adherent extends GaletteTestCase
                     'is_new'        => true,
                 ]
             ],
-            $dynamics->getValues($dboolean->getId())
+            $dynamics->getValues(self::notNull($dboolean->getId()))
         );
 
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['dynamics' => true] + $this->adh->deps]);
@@ -1811,7 +1811,7 @@ class Adherent extends GaletteTestCase
                     'field_val'     => "1",
                 ]
             ],
-            $dynamics->getValues($dboolean->getId())
+            $dynamics->getValues(self::notNull($dboolean->getId()))
         );
 
         //remove boolean value
@@ -1846,7 +1846,7 @@ class Adherent extends GaletteTestCase
                     'is_new'        => true
                 ]
             ],
-            $dynamics->getValues($dboolean->getId())
+            $dynamics->getValues(self::notNull($dboolean->getId()))
         );
     }
 
@@ -1904,7 +1904,7 @@ class Adherent extends GaletteTestCase
                     'is_new'        => true,
                 ]
             ],
-            $dynamics->getValues($ddate->getId())
+            $dynamics->getValues(self::notNull($ddate->getId()))
         );
 
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $this->adh->id, 'deps' => ['dynamics' => true] + $this->adh->deps]);
@@ -1938,7 +1938,7 @@ class Adherent extends GaletteTestCase
                     'field_val'     => date('Y-m-d'),
                 ]
             ],
-            $dynamics->getValues($ddate->getId())
+            $dynamics->getValues(self::notNull($ddate->getId()))
         );
 
         //remove date value
@@ -1974,7 +1974,7 @@ class Adherent extends GaletteTestCase
                     'is_new'        => true
                 ]
             ],
-            $dynamics->getValues($ddate->getId())
+            $dynamics->getValues(self::notNull($ddate->getId()))
         );
 
         //test with wrong date format
@@ -2022,7 +2022,7 @@ class Adherent extends GaletteTestCase
                     'field_val'     => date('Y-m-d'),
                 ]
             ],
-            $dynamics->getValues($ddate->getId())
+            $dynamics->getValues(self::notNull($ddate->getId()))
         );
 
         //still localized, but using raw format is also OK
@@ -2057,7 +2057,7 @@ class Adherent extends GaletteTestCase
                     'field_val'     => date('Y-m-d'),
                 ]
             ],
-            $dynamics->getValues($ddate->getId())
+            $dynamics->getValues(self::notNull($ddate->getId()))
         );
 
         $this->i18n->changeLanguage('en_US');
@@ -2131,8 +2131,8 @@ class Adherent extends GaletteTestCase
 
         //do not load group dependency, to make sure loadGroups() is called
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $adh1->id, 'deps' => ['groups' => false]]);
-        $this->assertFalse($adh->isGroupMember($g1->getName()));
-        $this->assertTrue($adh->isGroupMember($g2->getName()));
+        $this->assertFalse($adh->isGroupMember(self::notNull($g1->getName())));
+        $this->assertTrue($adh->isGroupMember(self::notNull($g2->getName())));
         $this->assertFalse($adh->isGroupManager($g1->getName()));
         $this->assertFalse($adh->isGroupManager($g2->getName()));
         $this->assertFalse($adh->isGroupManager(group_name: null));
@@ -2156,8 +2156,8 @@ class Adherent extends GaletteTestCase
 
         //do not load group dependency, to make sure loadGroups() is called
         $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $adh2->id, 'deps' => ['groups' => false]]);
-        $this->assertFalse($adh->isGroupMember($g1->getName()));
-        $this->assertTrue($adh->isGroupMember($g2->getName()));
+        $this->assertFalse($adh->isGroupMember(self::notNull($g1->getName())));
+        $this->assertTrue($adh->isGroupMember(self::notNull($g2->getName())));
         $this->assertTrue($adh->isGroupManager($g1->getName()));
         $this->assertFalse($adh->isGroupManager($g2->getName()));
         $this->assertTrue($adh->isGroupManager(group_name: null));
@@ -2225,7 +2225,7 @@ class Adherent extends GaletteTestCase
         }
         $this->assertTrue($adh->store());
 
-        $this->assertTrue($adh->load($adh->id));
+        $this->assertTrue($adh->load(self::notNull($adh->id)));
         $this->assertNotEmpty($adh->login);
         $this->assertNotEquals($this->dataAdherentOne()['login_adh'], $adh->login);
 

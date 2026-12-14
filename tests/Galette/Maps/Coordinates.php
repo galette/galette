@@ -40,21 +40,21 @@ class Coordinates extends GaletteTestCase
     {
         $member = $this->getMemberOne();
         $coords = $this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]);
-        $this->assertNull($coords->get($member->id));
+        $this->assertNull($coords->get(self::notNull($member->id)));
         $this->assertSame([], $coords->listVisible());
 
         $this->logSuperAdmin();
-        $this->assertNull($coords->get($member->id));
+        $this->assertNull($coords->get(self::notNull($member->id)));
         $this->assertSame([], $coords->listVisible());
 
         //set coordinates for member one
-        $coords->set($member->id, 50.362038, 3.472998);
+        $coords->set(self::notNull($member->id), 50.362038, 3.472998);
         $this->assertSame(
             [
                 'latitude' => '50.362038',
                 'longitude' => '3.472998'
             ],
-            $coords->get($member->id)
+            $coords->get(self::notNull($member->id))
         );
         $this->assertEquals(
             [
@@ -71,11 +71,11 @@ class Coordinates extends GaletteTestCase
         );
 
         //update coordinates for member one
-        $coords->set($member->id, 51.362038, 3.572998);
+        $coords->set(self::notNull($member->id), 51.362038, 3.572998);
 
         //remove coordinates for member one
-        $coords->remove($member->id);
-        $this->assertNull($coords->get($member->id));
+        $coords->remove(self::notNull($member->id));
+        $this->assertNull($coords->get(self::notNull($member->id)));
     }
 
     /**
@@ -85,9 +85,9 @@ class Coordinates extends GaletteTestCase
     {
         $member = $this->getMemberOne();
         $coords = $this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]);
-        $coords->set($member->id, 50.362038, 3.472998);
-        $coords->set($member->id, 50.362038, 3.472998);
-        $this->assertSame(['latitude' => '50.362038', 'longitude' => '3.472998'], $coords->get($member->id));
+        $coords->set(self::notNull($member->id), 50.362038, 3.472998);
+        $coords->set(self::notNull($member->id), 50.362038, 3.472998);
+        $this->assertSame(['latitude' => '50.362038', 'longitude' => '3.472998'], $coords->get(self::notNull($member->id)));
     }
 
     /**
@@ -131,11 +131,11 @@ class Coordinates extends GaletteTestCase
         $member_one = $this->getMemberOne();
         $member_two = $this->getMemberTwo();
         $coords = $this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]);
-        $coords->set($member_one->id, 50.36, 3.47);
-        $coords->set($member_two->id, 48.85, 2.35);
+        $coords->set(self::notNull($member_one->id), 50.36, 3.47);
+        $coords->set(self::notNull($member_two->id), 48.85, 2.35);
 
-        $this->setVisibility(id_adh: $member_one->id, active: true, public: false, uptodate: false);
-        $this->setVisibility(id_adh: $member_two->id, active: true, public: true, uptodate: true);
+        $this->setVisibility(id_adh: self::notNull($member_one->id), active: true, public: false, uptodate: false);
+        $this->setVisibility(id_adh: self::notNull($member_two->id), active: true, public: true, uptodate: true);
         $this->assertSame([$member_two->id], $this->listedIds());
 
         $this->assertTrue($this->login->login($this->dataAdherentOne()['login_adh'], $this->dataAdherentOne()['mdp_adh']));
@@ -144,10 +144,10 @@ class Coordinates extends GaletteTestCase
         $this->assertSame($expected, $this->listedIds());
 
         //an inactive member is never listed, not even to itself
-        $this->setVisibility(id_adh: $member_one->id, active: false, public: false, uptodate: false);
+        $this->setVisibility(id_adh: self::notNull($member_one->id), active: false, public: false, uptodate: false);
         $this->assertSame([$member_two->id], $this->listedIds());
 
-        $this->setVisibility(id_adh: $member_two->id, active: false, public: true, uptodate: true);
+        $this->setVisibility(id_adh: self::notNull($member_two->id), active: false, public: true, uptodate: true);
         $this->assertSame([], $this->listedIds());
         $this->login->logout();
     }
@@ -191,10 +191,10 @@ class Coordinates extends GaletteTestCase
         $member_one = $this->getMemberOne();
         $member_two = $this->getMemberTwo();
         $coords = $this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]);
-        $coords->set($member_one->id, 50.362038, 3.472998);
-        $coords->set($member_two->id, 48.856614, 2.352222);
-        $this->setVisibility(id_adh: $member_one->id, active: true, public: true, uptodate: true);
-        $this->setVisibility(id_adh: $member_two->id, active: true, public: true, uptodate: true);
+        $coords->set(self::notNull($member_one->id), 50.362038, 3.472998);
+        $coords->set(self::notNull($member_two->id), 48.856614, 2.352222);
+        $this->setVisibility(id_adh: self::notNull($member_one->id), active: true, public: true, uptodate: true);
+        $this->setVisibility(id_adh: self::notNull($member_two->id), active: true, public: true, uptodate: true);
 
         $exact_one = ['50.362038', '3.472998', false];
         $exact_two = ['48.856614', '2.352222', false];
@@ -231,10 +231,10 @@ class Coordinates extends GaletteTestCase
         $member_one = $this->getMemberOne();
         $member_two = $this->getMemberTwo();
         $coords = $this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]);
-        $coords->set($member_one->id, 50.362038, 3.472998);
-        $coords->set($member_two->id, 48.856614, 2.352222);
-        $this->setVisibility(id_adh: $member_one->id, active: true, public: false, uptodate: false);
-        $this->setVisibility(id_adh: $member_two->id, active: true, public: true, uptodate: true);
+        $coords->set(self::notNull($member_one->id), 50.362038, 3.472998);
+        $coords->set(self::notNull($member_two->id), 48.856614, 2.352222);
+        $this->setVisibility(id_adh: self::notNull($member_one->id), active: true, public: false, uptodate: false);
+        $this->setVisibility(id_adh: self::notNull($member_two->id), active: true, public: true, uptodate: true);
 
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Maps scope group');

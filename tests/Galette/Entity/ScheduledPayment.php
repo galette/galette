@@ -274,7 +274,7 @@ class ScheduledPayment extends GaletteTestCase
         $this->assertTrue($check);
         $this->assertTrue($scheduledPayment->store());
 
-        $pid = $scheduledPayment->getId();
+        $pid = self::notNull($scheduledPayment->getId());
 
         $this->assertTrue($scheduledPayment->load($pid));
         $this->assertTrue($scheduledPayment->remove());

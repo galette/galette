@@ -73,7 +73,9 @@ class Dispatcher extends GaletteTestCase
              */
             public function now(): \DateTimeImmutable
             {
-                return (new DateTimeImmutable())->setTimestamp($this->time['now']);
+                return (new DateTimeImmutable())->setTimestamp(
+                    $this->time['now'] ?? throw new \LogicException('No current time set')
+                );
             }
         };
     }

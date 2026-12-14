@@ -175,7 +175,7 @@ class Members
      * @param bool           $count      true if we want to count members
      * @param bool           $limit      true to LIMIT query
      *
-     * @return Adherent[]|ResultSet
+     * @return ($as_members is true ? array<Adherent> : ResultSet)
      */
     public function getStaffMembersList(
         bool $as_members = false,
@@ -210,7 +210,7 @@ class Members
      * @param ?string        $permission Another permission members must be granted on,
      *                                   like member:export to export them
      *
-     * @return Adherent[]|ResultSet
+     * @return ($as_members is true ? array<Adherent> : ResultSet)
      */
     public function getVisibleMembersList(
         bool $as_members = false,
@@ -262,7 +262,7 @@ class Members
      * @param bool           $limit      true if we want records pagination
      * @param bool           $export     true if we are exporting
      *
-     * @return Adherent[]|ResultSet
+     * @return ($as_members is true ? array<Adherent> : ResultSet)
      */
     public function getMembersList(
         bool $as_members = false,
@@ -517,7 +517,7 @@ class Members
      *                                   an array. If null, all fields will be
      *                                   returned
      *
-     * @return Adherent[]|ResultSet
+     * @return ($as_members is true ? array<Adherent> : ResultSet)
      */
     public function getList(bool $as_members = false, ?array $fields = null): array|ResultSet
     {

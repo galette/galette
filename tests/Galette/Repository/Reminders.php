@@ -53,7 +53,7 @@ class Reminders extends GaletteTestCase
 
         //create member
         $this->getMemberTwo();
-        $id = $this->adh->id;
+        $id = self::notNull($this->adh->id);
 
         //create a contribution, just before being a close to be expired contribution
         $now = new DateTime();
@@ -415,7 +415,7 @@ class Reminders extends GaletteTestCase
 
         //create member
         $this->getMemberTwo();
-        $id = $this->adh->id;
+        $id = self::notNull($this->adh->id);
 
         //create a contribution, just before being a close to be expired contribution
         $now = new DateTime();

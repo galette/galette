@@ -10,9 +10,8 @@ declare(strict_types=1);
 
 namespace Galette\Tests\Util;
 
-use Galette\Tests\GaletteTestCase;
-use Galette\Core\Preferences;
 use Galette\Enums\PasswordStrength;
+use Galette\Tests\GaletteTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
@@ -31,34 +30,34 @@ class Password extends GaletteTestCase
     {
         return [
             // [strength, password, errors]
-            [Preferences::PWD_WEAK, 'weaker', ['A', '1', '@']],
-            [Preferences::PWD_WEAK, '123456', ['nl', '@']],
-            [Preferences::PWD_WEAK, '²²²²²²', ['nl', '@']],
-            [Preferences::PWD_WEAK, 'foobar', ['A', '1', '@']],
-            [Preferences::PWD_WEAK, 'ömgwat', ['A', '1', '@']],
-            [Preferences::PWD_WEAK, '!.!.!.', ['nl', '1']],
-            [Preferences::PWD_WEAK, '!.!.!﴾', ['nl', '1']],
-            [Preferences::PWD_WEAK, '7857375923752947', ['nl', '@']],
-            [Preferences::PWD_WEAK, 'FSDFJSLKFFSDFDSF', ['a', '1', '@']],
-            [Preferences::PWD_WEAK, 'FÜKFJSLKFFSDFDSF', ['a', '1', '@']],
-            [Preferences::PWD_WEAK, 'fjsfjdljfsjsjjlsj', ['A', '1', '@']],
+            [PasswordStrength::Weak->value, 'weaker', ['A', '1', '@']],
+            [PasswordStrength::Weak->value, '123456', ['nl', '@']],
+            [PasswordStrength::Weak->value, '²²²²²²', ['nl', '@']],
+            [PasswordStrength::Weak->value, 'foobar', ['A', '1', '@']],
+            [PasswordStrength::Weak->value, 'ömgwat', ['A', '1', '@']],
+            [PasswordStrength::Weak->value, '!.!.!.', ['nl', '1']],
+            [PasswordStrength::Weak->value, '!.!.!﴾', ['nl', '1']],
+            [PasswordStrength::Weak->value, '7857375923752947', ['nl', '@']],
+            [PasswordStrength::Weak->value, 'FSDFJSLKFFSDFDSF', ['a', '1', '@']],
+            [PasswordStrength::Weak->value, 'FÜKFJSLKFFSDFDSF', ['a', '1', '@']],
+            [PasswordStrength::Weak->value, 'fjsfjdljfsjsjjlsj', ['A', '1', '@']],
 
-            [Preferences::PWD_MEDIUM, 'wee6eak', ['A', '@']],
-            [Preferences::PWD_MEDIUM, 'foobar!', ['A', '1']],
-            [Preferences::PWD_MEDIUM, 'Foobar', ['1', '@']],
-            [Preferences::PWD_MEDIUM, '123456!', ['nl']],
-            [Preferences::PWD_MEDIUM, 'fjsfjdljfsjsjjls1', ['A', '@']],
-            [Preferences::PWD_MEDIUM, '785737592375294b', ['A', '@']],
+            [PasswordStrength::Medium->value, 'wee6eak', ['A', '@']],
+            [PasswordStrength::Medium->value, 'foobar!', ['A', '1']],
+            [PasswordStrength::Medium->value, 'Foobar', ['1', '@']],
+            [PasswordStrength::Medium->value, '123456!', ['nl']],
+            [PasswordStrength::Medium->value, 'fjsfjdljfsjsjjls1', ['A', '@']],
+            [PasswordStrength::Medium->value, '785737592375294b', ['A', '@']],
 
-            [Preferences::PWD_STRONG, 'Foobar﴾', ['1']],
-            [Preferences::PWD_STRONG, 'foo-b0r!', ['A']],
+            [PasswordStrength::Strong->value, 'Foobar﴾', ['1']],
+            [PasswordStrength::Strong->value, 'foo-b0r!', ['A']],
 
-            [Preferences::PWD_VERY_STRONG, 'Foobar!55!', []],
-            [Preferences::PWD_VERY_STRONG, 'Foobar$55', []],
-            [Preferences::PWD_VERY_STRONG, 'Foobar€55', []],
-            [Preferences::PWD_VERY_STRONG, 'Foobar€55', []],
-            [Preferences::PWD_VERY_STRONG, 'Foobar$55_4&F', []],
-            [Preferences::PWD_VERY_STRONG, 'L33RoyJ3Jenkins!', []],
+            [PasswordStrength::VeryStrong->value, 'Foobar!55!', []],
+            [PasswordStrength::VeryStrong->value, 'Foobar$55', []],
+            [PasswordStrength::VeryStrong->value, 'Foobar€55', []],
+            [PasswordStrength::VeryStrong->value, 'Foobar€55', []],
+            [PasswordStrength::VeryStrong->value, 'Foobar$55_4&F', []],
+            [PasswordStrength::VeryStrong->value, 'L33RoyJ3Jenkins!', []],
         ];
     }
 
@@ -93,7 +92,7 @@ class Password extends GaletteTestCase
             }
         }
 
-        if ($level < Preferences::PWD_VERY_STRONG) {
+        if ($level < PasswordStrength::VeryStrong->value) {
             $this->preferences->pref_password_strength = $level + 1;
             $password = new \Galette\Util\Password($this->preferences);
             $this->assertFalse($password->isValid($pass));
@@ -123,7 +122,7 @@ class Password extends GaletteTestCase
     public function testGetRules(): void
     {
         $this->preferences->pref_password_length = 6;
-        $this->preferences->pref_password_strength = Preferences::PWD_STRONG;
+        $this->preferences->pref_password_strength = PasswordStrength::Strong->value;
         $this->preferences->pref_password_blacklist = true;
 
         //valid with the strong policy, but without any special character
@@ -230,7 +229,7 @@ class Password extends GaletteTestCase
             'mynickname'
         ];
 
-        $this->preferences->pref_password_strength = Preferences::PWD_NONE;
+        $this->preferences->pref_password_strength = PasswordStrength::None->value;
         $password = new \Galette\Util\Password($this->preferences);
         $password->addPersonalInformation($infos);
         foreach ($infos as $info) {
@@ -238,7 +237,7 @@ class Password extends GaletteTestCase
             $this->assertSame([], $password->getErrors());
         }
 
-        $this->preferences->pref_password_strength = Preferences::PWD_WEAK;
+        $this->preferences->pref_password_strength = PasswordStrength::Weak->value;
         $password = new \Galette\Util\Password($this->preferences);
         $password->addPersonalInformation($infos);
         foreach ($infos as $info) {

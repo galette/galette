@@ -32,7 +32,7 @@ class Menus extends GaletteTestCase
     {
         $this->login->logout();
         $this->preferences->pref_maps_enabled = false;
-        $this->preferences->pref_publicpages_visibility_generic = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_RESTRICTED;
+        $this->preferences->pref_publicpages_visibility_generic = \Galette\Enums\PublicPageVisibility::UpToDateMembers->value;
         parent::tearDown();
     }
 
@@ -84,7 +84,7 @@ class Menus extends GaletteTestCase
     public function testMenus(): void
     {
         $this->getMemberOne();
-        $this->preferences->pref_publicpages_visibility_generic = \Galette\Core\Preferences::PUBLIC_PAGES_VISIBILITY_PUBLIC;
+        $this->preferences->pref_publicpages_visibility_generic = \Galette\Enums\PublicPageVisibility::Everyone->value;
 
         //disabled: settings only, to enable them
         $this->assertSame([], $this->getMapsRoutes());
@@ -176,7 +176,7 @@ class Menus extends GaletteTestCase
         //nothing to set, nothing to show; counted: PHPStan would keep the empty type
         $this->assertCount(0, $list());
 
-        ($this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]))->set($member_one->id, 48.85, 2.35);
+        ($this->container->make(\Galette\Maps\Coordinates::class, ['login' => $this->login]))->set(self::notNull($member_one->id), 48.85, 2.35);
         try {
             $actions = $list();
             $this->assertCount(1, $actions);

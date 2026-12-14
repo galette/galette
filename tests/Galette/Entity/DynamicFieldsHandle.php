@@ -127,7 +127,7 @@ class DynamicFieldsHandle extends GaletteTestCase
             repeat: null,
             perm: \Galette\Entity\FieldsConfig::STAFF
         );
-        $fid = $field->getId();
+        $fid = self::notNull($field->getId());
 
         $this->getMemberOne();
         $adh = $this->getMemberWithDynamics();
@@ -202,7 +202,7 @@ class DynamicFieldsHandle extends GaletteTestCase
         $this->assertTrue($field->isRepeatable());
 
         $this->getMemberOne();
-        $fid = $field->getId();
+        $fid = self::notNull($field->getId());
 
         $adh = $this->getMemberWithDynamics();
         $data = $this->dataAdherentOne() + [
@@ -262,7 +262,7 @@ class DynamicFieldsHandle extends GaletteTestCase
         ]));
 
         $this->getMemberOne();
-        $fid = $field->getId();
+        $fid = self::notNull($field->getId());
 
         //an empty extra occurrence does not make the field missing
         $adh = $this->getMemberWithDynamics();
@@ -306,7 +306,7 @@ class DynamicFieldsHandle extends GaletteTestCase
         $this->assertTrue($field->isMultiple());
 
         $this->getMemberOne();
-        $fid = $field->getId();
+        $fid = self::notNull($field->getId());
         $key = 'info_field_' . $fid . '_' . \Galette\DynamicFields\Choice::MULTIPLE_VALUES;
 
         //the empty marker and a value picked twice are left out, the order is kept
@@ -350,7 +350,7 @@ class DynamicFieldsHandle extends GaletteTestCase
             values: "Red\nGreen\nBlue"
         );
         $this->getMemberOne();
-        $fid = $field->getId();
+        $fid = self::notNull($field->getId());
         $key = 'info_field_' . $fid . '_' . \Galette\DynamicFields\Choice::MULTIPLE_VALUES;
 
         $adh = $this->getMemberWithDynamics();
@@ -379,7 +379,7 @@ class DynamicFieldsHandle extends GaletteTestCase
         $field = $this->createField(\Galette\DynamicFields\DynamicField::FILE, 'Deletable files', 2);
 
         $this->getMemberOne();
-        $fid = $field->getId();
+        $fid = self::notNull($field->getId());
 
         $adh = $this->getMemberWithDynamics();
         $dynamics = $adh->getDynamicFields();
@@ -389,8 +389,8 @@ class DynamicFieldsHandle extends GaletteTestCase
 
         /** @var \Galette\DynamicFields\File $stored_field */
         $stored_field = $dynamics->getFields()[$fid];
-        $first = GALETTE_FILES_PATH . $stored_field->getFileName($adh->id, 1);
-        $second = GALETTE_FILES_PATH . $stored_field->getFileName($adh->id, 2);
+        $first = GALETTE_FILES_PATH . $stored_field->getFileName(self::notNull($adh->id), 1);
+        $second = GALETTE_FILES_PATH . $stored_field->getFileName(self::notNull($adh->id), 2);
         $this->files = [$first, $second];
         file_put_contents($first, 'first');
         file_put_contents($second, 'second');
@@ -416,7 +416,7 @@ class DynamicFieldsHandle extends GaletteTestCase
         $this->assertTrue($field->isRepeatable());
 
         $this->getMemberOne();
-        $fid = $field->getId();
+        $fid = self::notNull($field->getId());
 
         $adh = $this->getMemberWithDynamics();
         $dynamics = $adh->getDynamicFields();
@@ -426,8 +426,8 @@ class DynamicFieldsHandle extends GaletteTestCase
 
         /** @var \Galette\DynamicFields\File $stored_field */
         $stored_field = $dynamics->getFields()[$fid];
-        $first = GALETTE_FILES_PATH . $stored_field->getFileName($adh->id, 1);
-        $second = GALETTE_FILES_PATH . $stored_field->getFileName($adh->id, 2);
+        $first = GALETTE_FILES_PATH . $stored_field->getFileName(self::notNull($adh->id), 1);
+        $second = GALETTE_FILES_PATH . $stored_field->getFileName(self::notNull($adh->id), 2);
         $this->files = [$first, $second];
         file_put_contents($first, 'first');
         file_put_contents($second, 'second');
@@ -458,7 +458,7 @@ class DynamicFieldsHandle extends GaletteTestCase
             repeat: null,
             required: true
         );
-        $fid = $field->getId();
+        $fid = self::notNull($field->getId());
         $key = 'info_field_' . $fid . '_1';
 
         $this->getMemberOne();
@@ -539,7 +539,7 @@ class DynamicFieldsHandle extends GaletteTestCase
         $this->getMemberOne();
         /** @var \Galette\DynamicFields\File $stored_field */
         $stored_field = $this->getMemberWithDynamics()->getDynamicFields()->getFields()[$fid];
-        $stored = GALETTE_FILES_PATH . $stored_field->getFileName($this->adh->id, 1);
+        $stored = GALETTE_FILES_PATH . $stored_field->getFileName(self::notNull($this->adh->id), 1);
         $this->files[] = $stored;
 
         //no allowed list: the files a web server could run are refused all the same
@@ -634,7 +634,7 @@ class DynamicFieldsHandle extends GaletteTestCase
     private function storeFile(object $object, \Galette\DynamicFields\File $field, int $index): string
     {
         $dynamics = new \Galette\Entity\DynamicFieldsHandle($this->zdb, $this->login, $object);
-        $dynamics->setValue(item: $object->id, field: $field->getId(), index: $index, value: 'file' . $index . '.txt');
+        $dynamics->setValue(item: $object->id, field: self::notNull($field->getId()), index: $index, value: 'file' . $index . '.txt');
         $this->assertTrue($dynamics->storeValues($object->id));
 
         $file = GALETTE_FILES_PATH . $field->getFileName($object->id, $index);
@@ -663,7 +663,7 @@ class DynamicFieldsHandle extends GaletteTestCase
         $this->assertStringContainsString('member_' . $one->id . '_field_', $first);
 
         $members = $this->container->make(\Galette\Repository\Members::class);
-        $this->assertTrue($members->removeMembers($one->id));
+        $this->assertTrue($members->removeMembers(self::notNull($one->id)));
 
         $this->assertFileDoesNotExist($first);
         $this->assertFileDoesNotExist($second);
@@ -798,7 +798,7 @@ class DynamicFieldsHandle extends GaletteTestCase
         $field = $this->createField(\Galette\DynamicFields\DynamicField::FILE, $name, 2);
 
         $this->getMemberOne();
-        $fid = $field->getId();
+        $fid = self::notNull($field->getId());
 
         $adh = $this->getMemberWithDynamics();
         $dynamics = $adh->getDynamicFields();
@@ -808,8 +808,8 @@ class DynamicFieldsHandle extends GaletteTestCase
 
         /** @var \Galette\DynamicFields\File $stored_field */
         $stored_field = $dynamics->getFields()[$fid];
-        $first = GALETTE_FILES_PATH . $stored_field->getFileName($adh->id, 1);
-        $second = GALETTE_FILES_PATH . $stored_field->getFileName($adh->id, 2);
+        $first = GALETTE_FILES_PATH . $stored_field->getFileName(self::notNull($adh->id), 1);
+        $second = GALETTE_FILES_PATH . $stored_field->getFileName(self::notNull($adh->id), 2);
         $this->files = [$first, $second];
         file_put_contents($first, 'first');
         file_put_contents($second, 'second');
@@ -863,7 +863,7 @@ class DynamicFieldsHandle extends GaletteTestCase
         $field = $this->createField(\Galette\DynamicFields\DynamicField::FILE, 'Failing occurrences', 3);
 
         $this->getMemberOne();
-        $fid = $field->getId();
+        $fid = self::notNull($field->getId());
 
         $adh = $this->getMemberWithDynamics();
         $dynamics = $adh->getDynamicFields();
@@ -875,9 +875,9 @@ class DynamicFieldsHandle extends GaletteTestCase
         /** @var \Galette\DynamicFields\File $stored_field */
         $stored_field = $dynamics->getFields()[$fid];
         //a directory cannot be unlinked
-        $first = GALETTE_FILES_PATH . $stored_field->getFileName($adh->id, 1);
-        $second = GALETTE_FILES_PATH . $stored_field->getFileName($adh->id, 2);
-        $third = GALETTE_FILES_PATH . $stored_field->getFileName($adh->id, 3);
+        $first = GALETTE_FILES_PATH . $stored_field->getFileName(self::notNull($adh->id), 1);
+        $second = GALETTE_FILES_PATH . $stored_field->getFileName(self::notNull($adh->id), 2);
+        $third = GALETTE_FILES_PATH . $stored_field->getFileName(self::notNull($adh->id), 3);
         $this->files = [$second, $third];
         mkdir($first);
         file_put_contents($second, 'second');
@@ -912,7 +912,7 @@ class DynamicFieldsHandle extends GaletteTestCase
         $field = $this->createField(\Galette\DynamicFields\DynamicField::FILE, 'Read-only occurrences', 2);
 
         $this->getMemberOne();
-        $fid = $field->getId();
+        $fid = self::notNull($field->getId());
 
         $adh = $this->getMemberWithDynamics();
         $dynamics = $adh->getDynamicFields();
@@ -922,8 +922,8 @@ class DynamicFieldsHandle extends GaletteTestCase
 
         /** @var \Galette\DynamicFields\File $stored_field */
         $stored_field = $dynamics->getFields()[$fid];
-        $first = GALETTE_FILES_PATH . $stored_field->getFileName($adh->id, 1);
-        $second = GALETTE_FILES_PATH . $stored_field->getFileName($adh->id, 2);
+        $first = GALETTE_FILES_PATH . $stored_field->getFileName(self::notNull($adh->id), 1);
+        $second = GALETTE_FILES_PATH . $stored_field->getFileName(self::notNull($adh->id), 2);
         $this->files = [$first, $second];
         file_put_contents($first, 'first');
         file_put_contents($second, 'second');

@@ -44,7 +44,7 @@ class MailingHistory extends GaletteTestCase
         $filters = new \Galette\Filters\MembersList($this->preferences);
         $adh1 = $this->getMemberOne();
         $adh2 = $this->getMemberTwo();
-        $filters->selected = [$adh1->id, $adh2->id];
+        $filters->selected = [self::notNull($adh1->id), self::notNull($adh2->id)];
 
         $m = $this->container->make(\Galette\Repository\Members::class);
         $members = $m->getArrayList($filters->selected);
@@ -184,7 +184,7 @@ class MailingHistory extends GaletteTestCase
         $this->zdb->execute($this->zdb->delete(\Galette\Core\MailingHistory::TABLE));
 
         $filters = new \Galette\Filters\MembersList($this->preferences);
-        $filters->selected = [$this->getMemberOne()->id, $this->getMemberTwo()->id];
+        $filters->selected = [self::notNull($this->getMemberOne()->id), self::notNull($this->getMemberTwo()->id)];
         $members = ($this->container->make(\Galette\Repository\Members::class))->getArrayList($filters->selected);
 
         $mailing = $this->container->make(\Galette\Core\Mailing::class, ['members' => $members]);
@@ -241,7 +241,7 @@ class MailingHistory extends GaletteTestCase
         $this->zdb->execute($this->zdb->delete(\Galette\Core\MailingHistory::TABLE));
 
         $filters = new \Galette\Filters\MembersList($this->preferences);
-        $filters->selected = [$this->getMemberOne()->id, $this->getMemberTwo()->id];
+        $filters->selected = [self::notNull($this->getMemberOne()->id), self::notNull($this->getMemberTwo()->id)];
         $members = ($this->container->make(\Galette\Repository\Members::class))->getArrayList($filters->selected);
 
         $ids = [];
@@ -321,7 +321,7 @@ class MailingHistory extends GaletteTestCase
         $this->zdb->execute($this->zdb->delete(\Galette\Core\MailingHistory::TABLE));
 
         $filters = new \Galette\Filters\MembersList($this->preferences);
-        $filters->selected = [$this->getMemberOne()->id];
+        $filters->selected = [self::notNull($this->getMemberOne()->id)];
         $members = ($this->container->make(\Galette\Repository\Members::class))->getArrayList($filters->selected);
 
         $mailing = $this->container->make(\Galette\Core\Mailing::class, ['members' => $members]);

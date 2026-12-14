@@ -91,6 +91,22 @@ parameters:
             identifier: theCodingMachineSafe.function
             path: tests/config/*/local_config.inc.php
             reportUnmatched: false
+        # these tests cover deprecated API on purpose, to keep it working
+        # until its removal
+        -
+            identifier: classConstant.deprecated
+            path: tests/Galette/Enums/PublicPageVisibilityTest.php
+        -
+            identifier: method.deprecated
+            path: tests/plugins/*/_define.php
+        -
+            identifiers:
+                - classConstant.deprecatedClass
+                - method.deprecatedClass
+                - new.deprecatedClass
+                - parameter.deprecatedClass
+                - return.deprecatedClass
+            path: tests/Galette/IO/ExternalScriptTest.php
         # phpstan 2.3.6 regression: $dyn_field is wrongly narrowed to false
         # once the field branches merge (2.3.5 is fine); drop once fixed upstream
         -

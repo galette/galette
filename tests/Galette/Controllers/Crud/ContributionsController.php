@@ -1786,7 +1786,7 @@ class ContributionsController extends GaletteRoutingTestCase
         //not posted boolean dynamic field is left untouched
         $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $this->assertTrue($contrib->load($contrib_one->id));
-        $values = $contrib->getDynamicFields()->getValues($df->getId());
+        $values = $contrib->getDynamicFields()->getValues(self::notNull($df->getId()));
         $this->assertSame('1', (string)$values[0]['field_val']);
 
         //boolean dynamic field can be mass unset
@@ -1800,7 +1800,7 @@ class ContributionsController extends GaletteRoutingTestCase
         $this->expectFlashData(['success_detected' => ['2 contributions have been changed successfully!']]);
         $contrib = $this->container->make(\Galette\Entity\Contribution::class);
         $this->assertTrue($contrib->load($contrib_one->id));
-        $values = $contrib->getDynamicFields()->getValues($df->getId());
+        $values = $contrib->getDynamicFields()->getValues(self::notNull($df->getId()));
         $this->assertSame('0', (string)$values[0]['field_val']);
 
         //payment type cannot be changed on a contribution with a scheduled payment

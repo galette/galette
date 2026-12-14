@@ -242,7 +242,7 @@ class Payload extends GaletteTestCase
         $this->assertTrue($parent->store());
         $group = $this->container->make(\Galette\Entity\Group::class);
         $group->setName('Payload child');
-        $group->setParentGroup($parent->getId());
+        $group->setParentGroup(self::notNull($parent->getId()));
         $this->assertTrue($group->store());
 
         $data = $this->getBuilder()->build(WebhookEvent::GroupCreated, $group, Authentication::ACCESS_MANAGER)->data;

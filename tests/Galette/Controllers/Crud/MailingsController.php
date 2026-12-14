@@ -88,7 +88,7 @@ class MailingsController extends GaletteRoutingTestCase
         $this->logSuperAdmin();
 
         $filters = new MembersList($this->preferences);
-        $filters->selected = [$member_one->id, $member_two->id];
+        $filters->selected = [self::notNull($member_one->id), self::notNull($member_two->id)];
         $this->session->{$this->getMailingFilterName()} = $filters;
         unset($this->session->mailing_draft);
 
@@ -326,7 +326,7 @@ class MailingsController extends GaletteRoutingTestCase
         $reminded = function () use ($member_two): bool {
             $request = $this->createRequest('mailing', query_params: ['reminder' => '1']);
             $this->expectOK($this->app->handle($request));
-            $mailing = $this->getKeptMailing();
+            $mailing = self::notNull($this->getKeptMailing());
             $ids = array_map(
                 fn($member) => $member->id,
                 array_merge($mailing->recipients, $mailing->unreachables)
@@ -345,7 +345,7 @@ class MailingsController extends GaletteRoutingTestCase
             $request = $this->createRequest('mailingRecipients', [], 'POST')
                 ->withParsedBody(['recipients' => [(string)$member_two->id]]);
             $this->assertSame(200, $this->app->handle($request)->getStatusCode());
-            $mailing = $this->getKeptMailing();
+            $mailing = self::notNull($this->getKeptMailing());
             $this->assertSame([], array_merge($mailing->recipients, $mailing->unreachables));
             $this->expectLogEntry(\Analog\Analog::WARNING, 'requested 1 member(s), only 0 are accessible or exist.');
         } finally {
@@ -413,7 +413,7 @@ class MailingsController extends GaletteRoutingTestCase
             ->withParsedBody(['recipients' => [(string)$member_one->id, (string)$member_two->id]]);
         $test_response = $this->app->handle($request);
         $this->expectOK($test_response);
-        $mailing = $this->getKeptMailing();
+        $mailing = self::notNull($this->getKeptMailing());
         $this->assertSame([$member_one->id], array_map(fn($member) => $member->id, $mailing->recipients));
         $this->assertSame([$member_two->id], array_map(fn($member) => $member->id, $mailing->unreachables));
         //the mailing in progress is kept in session as data: it must be serializable
@@ -510,7 +510,7 @@ class MailingsController extends GaletteRoutingTestCase
             $this->app->handle($this->mailingRequest('mailing_go')),
             $this->routeparser->urlFor('mailing')
         );
-        $mailing = $this->getKeptMailing();
+        $mailing = self::notNull($this->getKeptMailing());
         $this->assertSame(Mailing::STEP_PREVIEW, $mailing->current_step);
         $this->assertSame('Test mailing subject', $mailing->subject);
         $this->assertCount(2, $mailing->recipients);
@@ -746,7 +746,7 @@ class MailingsController extends GaletteRoutingTestCase
 
             //selection is gone, restore it
             $filters = new MembersList($this->preferences);
-            $filters->selected = [$this->getMemberOne()->id];
+            $filters->selected = [self::notNull($this->getMemberOne()->id)];
             $this->session->{$this->getMailingFilterName()} = $filters;
         }
         $this->assertSame([], $this->getRecordedMails());

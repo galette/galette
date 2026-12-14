@@ -98,7 +98,7 @@ class MemberListenerTest extends GaletteTestCase
         $this->assertSame([$member->getEmail()], $sent[0]['recipients']);
         $this->assertStringContainsString('Your identifiers', $sent[0]['subject']);
         //password link and username are set
-        $this->assertStringContainsString($member->login, $sent[0]['body']);
+        $this->assertStringContainsString(self::notNull($member->login), $sent[0]['body']);
         $this->assertStringNotContainsString('{CHG_PWD_URI}', $sent[0]['body']);
         $this->assertStringNotContainsString('{LINK_VALIDITY}', $sent[0]['body']);
 

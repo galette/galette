@@ -196,13 +196,13 @@ class Transactions extends GaletteTestCase
         $login->method('isStaff')->willReturn(false);
         $login->method('isAdmin')->willReturn(false);
         $login->method('isSuperAdmin')->willReturn(false);
-        $login->setId($this->adh->id);
+        $login->setId(self::notNull($this->adh->id));
         $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['login' => $login]);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(1, $list);
 
         $filters = new \Galette\Filters\TransactionsList($this->preferences);
-        $filters->filtre_cotis_children = $this->adh->id;
+        $filters->filtre_cotis_children = self::notNull($this->adh->id);
         $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['login' => $login, 'filters' => $filters]);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(1, $list);
@@ -217,7 +217,7 @@ class Transactions extends GaletteTestCase
         $login->method('isStaff')->willReturn(false);
         $login->method('isAdmin')->willReturn(false);
         $login->method('isSuperAdmin')->willReturn(false);
-        $login->setId($member2->id);
+        $login->setId(self::notNull($member2->id));
         $transactions = $this->container->make(\Galette\Repository\Transactions::class, ['login' => $login]);
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(0, $list);
@@ -322,7 +322,7 @@ class Transactions extends GaletteTestCase
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(1, $list);
 
-        $this->assertTrue($transactions->remove($this->transaction->id, $this->history));
+        $this->assertTrue($transactions->remove(self::notNull($this->transaction->id), $this->history));
 
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(0, $list);

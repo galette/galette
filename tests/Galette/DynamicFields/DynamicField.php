@@ -47,7 +47,7 @@ class DynamicField extends GaletteTestCase
         );
         $this->assertEquals(
             $df,
-            \Galette\DynamicFields\DynamicField::loadFieldType($this->zdb, $df->getId())
+            \Galette\DynamicFields\DynamicField::loadFieldType($this->zdb, self::notNull($df->getId()))
         );
         $this->assertSame('adh', $df->getForm());
         $this->assertSame(1, $df->getIndex());
@@ -64,7 +64,7 @@ class DynamicField extends GaletteTestCase
         );
         $this->assertEquals(
             $df,
-            \Galette\DynamicFields\DynamicField::loadFieldType($this->zdb, $df->getId())
+            \Galette\DynamicFields\DynamicField::loadFieldType($this->zdb, self::notNull($df->getId()))
         );
         $this->assertSame(2, $df->getIndex());
 
@@ -226,7 +226,7 @@ class DynamicField extends GaletteTestCase
             )
         );
 
-        $df->load($df->getId());
+        $df->load(self::notNull($df->getId()));
         $this->assertSame(['One', 'Two', 'Three'], $df->getValues());
         $this->assertSame("One\nTwo\nThree", $df->getValues(imploded: true));
         $this->assertSame(1, $df->getIndex());
@@ -467,10 +467,10 @@ class DynamicField extends GaletteTestCase
         );
         $this->assertEquals(
             $df,
-            \Galette\DynamicFields\DynamicField::loadFieldType($this->zdb, $df->getId())
+            \Galette\DynamicFields\DynamicField::loadFieldType($this->zdb, self::notNull($df->getId()))
         );
         $this->assertSame(1, $df->getIndex());
-        $df_id_1 = $df->getId();
+        $df_id_1 = self::notNull($df->getId());
 
         $df = \Galette\DynamicFields\DynamicField::getFieldType($this->zdb, $field_data['field_type']);
         $field_data['field_name'] = 'A second text field';
@@ -484,10 +484,10 @@ class DynamicField extends GaletteTestCase
         );
         $this->assertEquals(
             $df,
-            \Galette\DynamicFields\DynamicField::loadFieldType($this->zdb, $df->getId())
+            \Galette\DynamicFields\DynamicField::loadFieldType($this->zdb, self::notNull($df->getId()))
         );
         $this->assertSame(2, $df->getIndex());
-        $df_id_2 = $df->getId();
+        $df_id_2 = self::notNull($df->getId());
 
         $df = \Galette\DynamicFields\DynamicField::getFieldType($this->zdb, $field_data['field_type']);
         $field_data['field_name'] = 'A third text field';
@@ -501,10 +501,10 @@ class DynamicField extends GaletteTestCase
         );
         $this->assertEquals(
             $df,
-            \Galette\DynamicFields\DynamicField::loadFieldType($this->zdb, $df->getId())
+            \Galette\DynamicFields\DynamicField::loadFieldType($this->zdb, self::notNull($df->getId()))
         );
         $this->assertSame(3, $df->getIndex());
-        $df_id_3 = $df->getId();
+        $df_id_3 = self::notNull($df->getId());
 
         $this->assertTrue($df->move(\Galette\DynamicFields\DynamicField::MOVE_UP));
         $df->load($df_id_1);
@@ -555,7 +555,7 @@ class DynamicField extends GaletteTestCase
                 $df->getErrors() + $df->getWarnings()
             )
         );
-        $df_id = $df->getId();
+        $df_id = self::notNull($df->getId());
 
 
         $this->assertTrue($df->remove());
@@ -587,7 +587,7 @@ class DynamicField extends GaletteTestCase
         );
         $this->assertEquals(
             $df,
-            \Galette\DynamicFields\DynamicField::loadFieldType($this->zdb, $df->getId())
+            \Galette\DynamicFields\DynamicField::loadFieldType($this->zdb, self::notNull($df->getId()))
         );
 
         $this->assertSame('<p>This is an important information.</p><p>And here an xss...  <img src="img.png" alt="img.png" /></p>', $df->getInformation());

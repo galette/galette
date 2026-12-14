@@ -73,7 +73,7 @@ class AuthThrottleTest extends GaletteTestCase
      */
     public function testAccountAndAddressLocks(): void
     {
-        $login = $this->createMember($this->dataAdherentOne())->login;
+        $login = self::notNull($this->createMember($this->dataAdherentOne())->login);
         $threshold = $this->preferences->pref_throttle_account_ip_attempts;
 
         for ($i = 1; $i < $threshold; $i++) {
@@ -99,7 +99,7 @@ class AuthThrottleTest extends GaletteTestCase
      */
     public function testAnotherAddressIsNotDelayed(): void
     {
-        $login = $this->createMember($this->dataAdherentOne())->login;
+        $login = self::notNull($this->createMember($this->dataAdherentOne())->login);
 
         $attacker = $this->throttleFrom('192.0.2.66');
         for ($i = 0; $i < $this->preferences->pref_throttle_account_ip_attempts + 5; $i++) {
@@ -118,7 +118,7 @@ class AuthThrottleTest extends GaletteTestCase
      */
     public function testAccountScopeCatchesADistributedAttack(): void
     {
-        $login = $this->createMember($this->dataAdherentOne())->login;
+        $login = self::notNull($this->createMember($this->dataAdherentOne())->login);
         $threshold = $this->preferences->pref_throttle_account_attempts;
 
         for ($i = 1; $i <= $threshold; $i++) {
@@ -141,7 +141,7 @@ class AuthThrottleTest extends GaletteTestCase
      */
     public function testSuccessClearsAccountCounter(): void
     {
-        $login = $this->createMember($this->dataAdherentOne())->login;
+        $login = self::notNull($this->createMember($this->dataAdherentOne())->login);
 
         for ($i = 0; $i < 6; $i++) {
             $this->throttle->recordFailure($login);
@@ -167,7 +167,7 @@ class AuthThrottleTest extends GaletteTestCase
      */
     public function testUnknownLoginIsCountedLikeAnyOther(): void
     {
-        $known = $this->createMember($this->dataAdherentOne())->login;
+        $known = self::notNull($this->createMember($this->dataAdherentOne())->login);
         $unknown = 'no.such.member' . $this->seed;
         $threshold = $this->preferences->pref_throttle_account_ip_attempts;
 
@@ -254,7 +254,7 @@ class AuthThrottleTest extends GaletteTestCase
      */
     public function testRecoveryIsCountedApart(): void
     {
-        $login = $this->createMember($this->dataAdherentOne())->login;
+        $login = self::notNull($this->createMember($this->dataAdherentOne())->login);
         $threshold = $this->preferences->pref_throttle_recovery_attempts;
 
         for ($i = 1; $i < $threshold; $i++) {
@@ -290,7 +290,7 @@ class AuthThrottleTest extends GaletteTestCase
      */
     public function testSubscriptionsAreCountedOnTheAddress(): void
     {
-        $login = $this->createMember($this->dataAdherentOne())->login;
+        $login = self::notNull($this->createMember($this->dataAdherentOne())->login);
         $threshold = $this->preferences->pref_throttle_subscribe_attempts;
 
         for ($i = 1; $i < $threshold; $i++) {
@@ -319,7 +319,7 @@ class AuthThrottleTest extends GaletteTestCase
      */
     public function testAnythingElseCanCountItsOwn(): void
     {
-        $login = $this->createMember($this->dataAdherentOne())->login;
+        $login = self::notNull($this->createMember($this->dataAdherentOne())->login);
         $scope = 'plugin-payment';
 
         //the table is shared with whatever else ran against this database
@@ -405,7 +405,7 @@ class AuthThrottleTest extends GaletteTestCase
      */
     public function testCountersCannotBeDisabled(): void
     {
-        $login = $this->createMember($this->dataAdherentOne())->login;
+        $login = self::notNull($this->createMember($this->dataAdherentOne())->login);
 
         //the schema refuses them, a row edited by hand does not
         $this->setRawPreference('pref_throttle_account_ip_attempts', 0);
@@ -516,7 +516,7 @@ class AuthThrottleTest extends GaletteTestCase
      */
     public function testLocksAreListedAndLifted(): void
     {
-        $login = $this->createMember($this->dataAdherentOne())->login;
+        $login = self::notNull($this->createMember($this->dataAdherentOne())->login);
 
         //the table is shared with whatever else has run against this database,
         //and it is transient by nature: start from nothing

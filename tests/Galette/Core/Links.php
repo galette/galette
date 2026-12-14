@@ -45,7 +45,7 @@ class Links extends GaletteTestCase
     {
         $links = $this->links;
         $this->getMemberTwo();
-        $id = $this->adh->id;
+        $id = self::notNull($this->adh->id);
 
         $res = $links->generateNewLink(
             \Galette\Core\Links::TARGET_MEMBERCARD,
@@ -93,7 +93,7 @@ class Links extends GaletteTestCase
     {
         $links = $this->links;
         $this->getMemberTwo();
-        $id = $this->adh->id;
+        $id = self::notNull($this->adh->id);
 
         $res = $links->generateNewLink(
             \Galette\Core\Links::TARGET_MEMBERCARD,

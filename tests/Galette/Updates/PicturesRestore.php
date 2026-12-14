@@ -83,7 +83,7 @@ class PicturesRestore extends GaletteTestCase
         $insert = $this->zdb->insert(self::TABLE);
         $insert->values(['id_adh' => ':id_adh', 'picture' => ':picture', 'format' => ':format']);
         $stmt = $this->zdb->sql->prepareStatementForSqlObject($insert);
-        $container = $stmt->getParameterContainer();
+        $container = self::notNull($stmt->getParameterContainer());
         $container->offsetSet('picture', ':picture', $container::TYPE_LOB);
         $stmt->setParameterContainer($container);
         foreach ($pictures as $id => [$contents, $format]) {
