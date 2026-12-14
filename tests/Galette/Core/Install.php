@@ -609,4 +609,55 @@ class Install extends BaseGaletteTestCase
             $this->install->getDbInstallReport()
         );
     }
+
+    /**
+     * Test PHP update script that does not extend AbstractUpdater is reported as a failure
+     */
+    public function testExecuteScriptsNotAnUpdater(): void
+    {
+        $path = sys_get_temp_dir() . '/galette-update-report-' . uniqid();
+        mkdir($path . '/scripts', 0o755, true);
+        $script = $path . '/scripts/upgrade-to-9.97.php';
+        file_put_contents(
+            $script,
+            <<<'PHP'
+                <?php
+
+                declare(strict_types=1);
+
+                namespace Galette\Updates;
+
+                class UpgradeTo997
+                {
+                }
+                PHP
+        );
+
+        try {
+            $errors = [];
+            $this->install->setMode(\Galette\Core\Install::UPDATE);
+            $this->install->setDbType(TYPE_DB, $errors);
+            $this->assertSame([], $errors);
+            $this->install->setInstalledVersion('9.96');
+            $this->assertFalse($this->install->executeScripts($this->zdb, $path));
+        } finally {
+            unlink($script);
+            rmdir($path . '/scripts');
+            rmdir($path);
+        }
+
+        $this->assertSame(
+            [
+                [
+                    'message' => 'Unable to run 9.97 update script :(',
+                    'res' => false
+                ]
+            ],
+            $this->install->getDbInstallReport()
+        );
+        $this->expectLogEntry(
+            \Analog\Analog::ERROR,
+            'Unable to run 9.97 update script | Update class does not extend AbstractUpdater!'
+        );
+    }
 }
