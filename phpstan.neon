@@ -14,6 +14,8 @@ parameters:
         # container get()/make() return an instance of the class they are given
         - stubs/PhpDiContainer.stub
         - stubs/PsrContainer.stub
+        # Laminas Db: query() may give a driver result, result set rows are ArrayObject
+        - stubs/LaminasDb.stub
     paths:
         - bin/
         # extensionless, so not picked up by the directory above
@@ -74,10 +76,11 @@ parameters:
         - TYPE_DB
     universalObjectCratesClasses:
         - RKA\Session
+        # database rows, built by Laminas with ArrayObject::ARRAY_AS_PROPS
+        - ArrayObject
     ignoreErrors:
         - '/Instantiated class XHProfRuns_Default not found/'
         - '/Cannot access property .* on .*ArrayObject.*/'
-        - '/Access to an undefined property ArrayObject.*/'
         - '/Access to an undefined property Sabre\\VObject\\Component\\VCard.*/'
         - '/Parameter #3 \$right of class Laminas\\Db\\Sql\\Predicate\\Operator constructor expects bool\|float\|int\|string\|null, Laminas\\Db\\Sql\\Predicate\\Expression given./'
         - '/Function unserialize is unsafe to use./'

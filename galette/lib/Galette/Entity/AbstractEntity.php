@@ -19,6 +19,7 @@ use Galette\Entity\DTO\ColumnMapping;
 use Galette\Exception\EntityException;
 use ReflectionClass;
 use ReflectionNamedType;
+use RuntimeException;
 use Throwable;
 
 /**
@@ -167,7 +168,8 @@ abstract class AbstractEntity
             $select->limit(1)->where([static::PK => $id]);
 
             $results = $zdb->execute($select);
-            $res = $results->current();
+            $res = $results->current()
+                ?? throw new RuntimeException(sprintf('%s #%s does not exist', static::class, $id));
 
             $this->loadFromRS($res);
         } catch (Throwable $e) {

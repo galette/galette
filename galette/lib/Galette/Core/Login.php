@@ -132,15 +132,14 @@ class Login extends Authentication
                 $log_suffix .= ' X-Forwarded-For ' . $_SERVER['HTTP_X_FORWARDED_FOR'];
             }
 
-            if ($results->count() === 0) {
+            $row = $results->current();
+            if ($row === null) {
                 Analog::log(
                     'No entry found for login `' . $user . '`' . $log_suffix,
                     Analog::WARNING
                 );
                 return false;
             } else {
-                $row = $results->current();
-
                 //check if member is active
                 if (!$row->activite_adh) {
                     Analog::log(
@@ -322,7 +321,8 @@ class Login extends Authentication
             $select->where([Adherent::PK => $id]);
 
             $results = $this->zdb->execute($select);
-            if ($results->count() == 0) {
+            $row = $results->current();
+            if ($row === null) {
                 Analog::log(
                     'No entry found for id `' . $id . '`',
                     Analog::WARNING
@@ -331,7 +331,6 @@ class Login extends Authentication
             } else {
                 $this->impersonated = true;
                 $this->superadmin = false;
-                $row = $results->current();
                 $this->logUser($row);
                 return true;
             }

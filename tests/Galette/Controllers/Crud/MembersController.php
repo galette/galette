@@ -2537,7 +2537,7 @@ class MembersController extends GaletteRoutingTestCase
 
         $result = $this->zdb->execute($this->zdb->select(\Galette\Entity\Adherent::TABLE));
         $this->assertCount(1, $result);
-        $stored = $result->current();
+        $stored = self::notNull($result->current());
         $this->assertNotEmpty($stored['login_adh']);
         $this->assertNotSame($member_data['login_adh'], $stored['login_adh']);
         $this->assertSame($member_data['email_adh'], $stored['email_adh']);

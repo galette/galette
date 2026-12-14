@@ -163,7 +163,7 @@ class Links extends GaletteTestCase
         new \Galette\Core\Links($this->zdb, clean: true);
 
         $results = $this->zdb->execute($select);
-        $result = $results->current();
+        $result = self::notNull($results->current());
         $this->assertCount(1, $results);
         $this->assertSame('Not expired link', $result['hash']);
     }

@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Core;
 
+use ArrayObject;
 use Safe\DateTime;
 use Throwable;
 use Analog\Analog;
@@ -153,7 +154,7 @@ class History
     /**
      * Get the entire history list
      *
-     * @return array<int, object>
+     * @return array<int, ArrayObject<string, mixed>>
      */
     public function getHistory(): array
     {

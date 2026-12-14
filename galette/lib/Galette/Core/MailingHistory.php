@@ -75,7 +75,7 @@ class MailingHistory extends History
     /**
      * Get the entire history list
      *
-     * @return array<int, object>
+     * @return array<int, ArrayObject<string, mixed>>
      */
     public function getHistory(): array
     {
@@ -119,7 +119,7 @@ class MailingHistory extends History
                         }
                     }
                 }
-                $r['attachments'] = $attachments; //@phpstan-ignore offsetAssign.valueType (ArrayObject<string, string> does not accept int<0, max>. seems wrong guess)
+                $r['attachments'] = $attachments;
                 $ret[] = $r;
             }
 
@@ -139,7 +139,7 @@ class MailingHistory extends History
      * draft or one that failed. Asking the queue is what separates them, in a
      * single query for the whole page.
      *
-     * @param array<int, object> $logs History rows, flagged in place
+     * @param array<int, ArrayObject<string, mixed>> $logs History rows, flagged in place
      */
     private function flagSendings(array $logs): void
     {
@@ -534,7 +534,7 @@ class MailingHistory extends History
     /**
      * Handle mailing recipients
      *
-     * @param ArrayObject<string, string> $row ResultSet row
+     * @param ArrayObject<string, mixed> $row ResultSet row
      */
     private function handleRecipients(ArrayObject &$row): void
     {

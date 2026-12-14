@@ -346,7 +346,7 @@ class CsvIn extends GaletteTestCase
         //check created member
         $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
         $select->where(['fingerprint' => 'FAKER_DEF_STATUS']);
-        $result = $this->zdb->execute($select)->current();
+        $result = self::notNull($this->zdb->execute($select)->current());
         $this->assertSame(
             $this->preferences->pref_statut ?? \Galette\Entity\Status::DEFAULT_STATUS,
             (int)$result[\Galette\Entity\Status::PK]
@@ -457,7 +457,7 @@ class CsvIn extends GaletteTestCase
         //get created member
         $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
         $select->where(['fingerprint' => 'FAKER_MAIL_1']);
-        $result = $this->zdb->execute($select)->current();
+        $result = self::notNull($this->zdb->execute($select)->current());
         $this->assertSame('mail@domain.com', $result['email_adh']);
 
         $file_name = 'test-import-email-duplicate-again.csv';
@@ -563,7 +563,7 @@ class CsvIn extends GaletteTestCase
         //check created member
         $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
         $select->where(['fingerprint' => 'FAKER_DEF_LANG']);
-        $result = $this->zdb->execute($select)->current();
+        $result = self::notNull($this->zdb->execute($select)->current());
         $this->assertSame(
             $this->preferences->pref_lang,
             $result['pref_lang']

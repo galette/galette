@@ -683,7 +683,7 @@ class Members
      * @param ?string               $permission  Another permission members must be granted on,
      *                                           like member:export to export them
      *
-     * @return array <int,Adherent|ArrayObject<string, int|string>>|false
+     * @return ($as_members is true ? array<int, Adherent>|false : array<int, ArrayObject<string, mixed>>|false)
      */
     public function getArrayList(
         int|array $ids,

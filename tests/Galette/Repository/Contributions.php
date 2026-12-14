@@ -97,7 +97,6 @@ class Contributions extends GaletteTestCase
         $contributions = $this->container->make(\Galette\Repository\Contributions::class);
 
         $list = $contributions->getList(as_contrib: true, fields: null);
-        $this->assertIsArray($list);
         $this->assertCount(0, $list);
         $this->assertSame(0, $contributions->getCount());
         $this->assertSame(0.0, $contributions->getSum());
@@ -106,7 +105,6 @@ class Contributions extends GaletteTestCase
         $this->createContribution();
 
         $list = $contributions->getList(as_contrib: true);
-        $this->assertIsArray($list);
         $this->assertCount(1, $list);
         $this->assertSame(92.0, $contributions->getSum());
 
@@ -371,7 +369,7 @@ class Contributions extends GaletteTestCase
         $this->assertIsArray($list);
         $this->assertCount(1, $list);
         $contrib = array_pop($list);
-        $this->assertFalse($contrib instanceof \Galette\Entity\Contribution);
+        $this->assertSame($this->contrib->id, (int)$contrib[\Galette\Entity\Contribution::PK]);
 
         $this->assertFalse($contributions->getArrayList([]));
     }
@@ -407,7 +405,6 @@ class Contributions extends GaletteTestCase
         $contributions = $this->container->make(\Galette\Repository\Contributions::class);
 
         $list = $contributions->getList(as_contrib: true, fields: null);
-        $this->assertIsArray($list);
         $this->assertCount(0, $list);
         $this->assertSame(0, $contributions->getCount());
         $this->assertSame(0.0, $contributions->getSum());
@@ -415,7 +412,6 @@ class Contributions extends GaletteTestCase
         $this->createContribution();
 
         $list = $contributions->getList(as_contrib: true);
-        $this->assertIsArray($list);
         $this->assertCount(1, $list);
         $this->assertSame(92.0, $contributions->getSum());
 
@@ -435,7 +431,6 @@ class Contributions extends GaletteTestCase
             $filters->orderby = $order_field;
             $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
             $list = $contributions->getList(as_contrib: true);
-            $this->assertIsArray($list);
             $this->assertCount(1, $list);
             $this->assertSame(92.0, $contributions->getSum());
         }

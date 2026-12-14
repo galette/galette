@@ -64,40 +64,10 @@ parameters:
 			path: galette/install/scripts/upgrade-to-1.20.php
 
 		-
-			message: '#^Call to an undefined method Laminas\\Db\\Adapter\\Driver\\StatementInterface\|Laminas\\Db\\ResultSet\\ResultSet\:\:current\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: galette/install/scripts/upgrade-to-1.21.php
-
-		-
-			message: '#^Offset ''cnt'' might not exist on array\|ArrayObject\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/install/scripts/upgrade-to-1.21.php
-
-		-
-			message: '#^Call to an undefined method Laminas\\Db\\Adapter\\Driver\\StatementInterface\|Laminas\\Db\\ResultSet\\ResultSet\:\:current\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: galette/install/scripts/upgrade-to-1.30.php
-
-		-
-			message: '#^Offset ''cnt'' might not exist on array\|ArrayObject\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/install/scripts/upgrade-to-1.30.php
-
-		-
 			message: '#^Parameter \#1 \$version of method Galette\\Updater\\AbstractUpdater\:\:setSqlScripts\(\) expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: galette/install/scripts/upgrade-to-1.30.php
-
-		-
-			message: '#^Call to an undefined method Laminas\\Db\\Adapter\\Driver\\Pdo\\Result\|Laminas\\Db\\ResultSet\\ResultSet\:\:toArray\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: galette/install/scripts/upgrade-to-1.40.php
 
 		-
 			message: '#^Parameter \#1 \$version of method Galette\\Updater\\AbstractUpdater\:\:setSqlScripts\(\) expects string, string\|null given\.$#'
@@ -116,12 +86,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Access/RoleResolver.php
-
-		-
-			message: '#^Call to an undefined method Laminas\\Db\\Adapter\\Driver\\Pdo\\Result\|Laminas\\Db\\ResultSet\\ResultSet\:\:getAffectedRows\(\)\.$#'
-			identifier: method.notFound
-			count: 2
-			path: galette/lib/Galette/Access/Roles.php
 
 		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
@@ -544,12 +508,6 @@ parameters:
 			path: galette/lib/Galette/Controllers/Crud/GroupsController.php
 
 		-
-			message: '#^Method Galette\\Controllers\\Crud\\GroupsController\:\:getPostedPersons\(\) should return array\<int, Galette\\Entity\\Adherent\>\|false but returns array\<int, ArrayObject\<string, int\|string\>\|Galette\\Entity\\Adherent\>\|false\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/GroupsController.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -571,18 +529,6 @@ parameters:
 			message: '#^Cognitive complexity for "Galette\\Controllers\\Crud\\MailingsController\:\:filter\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
-			path: galette/lib/Galette/Controllers/Crud/MailingsController.php
-
-		-
-			message: '#^Parameter \#1 \$member of static method Galette\\Core\\MailingRecipient\:\:fromMember\(\) expects Galette\\Entity\\Adherent, ArrayObject\<string, int\|string\>\|Galette\\Entity\\Adherent given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/MailingsController.php
-
-		-
-			message: '#^Parameter \#1 \$members of method Galette\\Core\\Mailing\:\:setRecipients\(\) expects array\<int, Galette\\Core\\MailingRecipient\|Galette\\Entity\\Adherent\>, array\<int, ArrayObject\<string, int\|string\>\|Galette\\Entity\\Adherent\> given\.$#'
-			identifier: argument.type
-			count: 2
 			path: galette/lib/Galette/Controllers/Crud/MailingsController.php
 
 		-
@@ -784,12 +730,6 @@ parameters:
 			path: galette/lib/Galette/Controllers/CsvController.php
 
 		-
-			message: '#^Parameter \$rs of method Galette\\IO\\CsvOut\:\:export\(\) expects array\<int, mixed\>\|Laminas\\Db\\ResultSet\\ResultSet, Laminas\\Db\\Adapter\\Driver\\Pdo\\Result\|Laminas\\Db\\ResultSet\\ResultSet given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/CsvController.php
-
-		-
 			message: '#^Parameter \#1 \$request of method DebugBar\\AssetHandler\:\:handle\(\) expects array\{type\: ''css''\|''js''\}\|null, array given\.$#'
 			identifier: argument.type
 			count: 1
@@ -856,24 +796,6 @@ parameters:
 			path: galette/lib/Galette/Controllers/PdfController.php
 
 		-
-			message: '#^Parameter \#1 \$members of method Galette\\IO\\PdfAttendanceSheet\:\:drawSheet\(\) expects array\<Galette\\Entity\\Adherent\>, array\<int, ArrayObject\<string, int\|string\>\|Galette\\Entity\\Adherent\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/PdfController.php
-
-		-
-			message: '#^Parameter \#1 \$members of method Galette\\IO\\PdfMembersCards\:\:drawCards\(\) expects array\<Galette\\Entity\\Adherent\>, array\<int, ArrayObject\<string, int\|string\>\|Galette\\Entity\\Adherent\> given\.$#'
-			identifier: argument.type
-			count: 2
-			path: galette/lib/Galette/Controllers/PdfController.php
-
-		-
-			message: '#^Parameter \#1 \$members of method Galette\\IO\\PdfMembersLabels\:\:drawLabels\(\) expects array\<Galette\\Entity\\Adherent\>, array\<int, ArrayObject\<string, int\|string\>\|Galette\\Entity\\Adherent\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/PdfController.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Controllers\\PluginsController\:\:initPluginDb\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -928,18 +850,6 @@ parameters:
 			path: galette/lib/Galette/Core/Db.php
 
 		-
-			message: '#^Argument of an invalid type Laminas\\Db\\Adapter\\Driver\\StatementInterface\|Laminas\\Db\\ResultSet\\ResultSet supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: galette/lib/Galette/Core/Db.php
-
-		-
-			message: '#^Call to an undefined method Laminas\\Db\\Adapter\\Driver\\StatementInterface\|Laminas\\Db\\ResultSet\\ResultSet\:\:current\(\)\.$#'
-			identifier: method.notFound
-			count: 4
-			path: galette/lib/Galette/Core/Db.php
-
-		-
 			message: '#^Cannot cast array\<int, bool\>\|string to string\.$#'
 			identifier: cast.string
 			count: 1
@@ -954,60 +864,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Core\\Db\:\:grantCheck\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Core/Db.php
-
-		-
-			message: '#^Method Galette\\Core\\Db\:\:execute\(\) should return Laminas\\Db\\Adapter\\Driver\\Pdo\\Result\|Laminas\\Db\\ResultSet\\ResultSet but returns Laminas\\Db\\Adapter\\Driver\\StatementInterface\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Core/Db.php
-
-		-
-			message: '#^Method Galette\\Core\\Db\:\:getWarnings\(\) should return array\<ArrayObject\<string, int\|string\>\> but returns list\<array\|ArrayObject\|null\>\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Core/Db.php
-
-		-
-			message: '#^Method Galette\\Core\\Db\:\:selectAll\(\) should return Laminas\\Db\\ResultSet\\ResultSet but returns Laminas\\Db\\Adapter\\Driver\\StatementInterface\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Core/Db.php
-
-		-
-			message: '#^Offset ''dbsize'' might not exist on array\|ArrayObject\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/Core/Db.php
-
-		-
-			message: '#^Offset ''mode'' might not exist on array\|ArrayObject\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/Core/Db.php
-
-		-
-			message: '#^Offset ''pg_database_size'' might not exist on array\|ArrayObject\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/Core/Db.php
-
-		-
-			message: '#^Offset ''server_version'' might not exist on array\|ArrayObject\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/Core/Db.php
-
-		-
-			message: '#^Offset ''version'' might not exist on array\|ArrayObject\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/Core/Db.php
-
-		-
-			message: '#^Offset ''version_comment'' might not exist on array\|ArrayObject\|null\.$#'
-			identifier: offsetAccess.notFound
 			count: 1
 			path: galette/lib/Galette/Core/Db.php
 
@@ -1234,28 +1090,10 @@ parameters:
 			path: galette/lib/Galette/Core/Mailing.php
 
 		-
-			message: '#^Parameter \#1 \$members of method Galette\\Core\\Mailing\:\:setRecipients\(\) expects array\<int, Galette\\Core\\MailingRecipient\|Galette\\Entity\\Adherent\>, array\<int, ArrayObject\<string, int\|string\>\|Galette\\Entity\\Adherent\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Mailing.php
-
-		-
 			message: '#^Parameter \#2 \$replace of function str_replace expects array\<string\>\|string, int\|string given\.$#'
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Core/Mailing.php
-
-		-
-			message: '#^Cannot access offset ''mailing_id'' on object\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: galette/lib/Galette/Core/MailingHistory.php
-
-		-
-			message: '#^Cannot access offset ''mailing_sending'' on object\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 1
-			path: galette/lib/Galette/Core/MailingHistory.php
 
 		-
 			message: '#^Cannot access property \$history_id on Galette\\Core\\Mailing\|null\.$#'
@@ -2146,12 +1984,6 @@ parameters:
 			path: galette/lib/Galette/Entity/DynamicFieldsHandle.php
 
 		-
-			message: '#^Method Galette\\Entity\\DynamicFieldsHandle\:\:getCurrentFields\(\) should return Laminas\\Db\\ResultSet\\ResultSet but returns Laminas\\Db\\Adapter\\Driver\\Pdo\\Result\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Entity/DynamicFieldsHandle.php
-
-		-
 			message: '#^Parameter \#2 \$haystack of function array_search expects array, array\<string\>\|string\|false given\.$#'
 			identifier: argument.type
 			count: 1
@@ -2390,12 +2222,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Entity/SavedSearch.php
-
-		-
-			message: '#^Call to an undefined method Laminas\\Db\\Adapter\\Driver\\Pdo\\Result\|Laminas\\Db\\ResultSet\\ResultSet\:\:toArray\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: galette/lib/Galette/Entity/ScheduledPayment.php
 
 		-
 			message: '#^Cannot call method getTimestamp\(\) on Safe\\DateTime\|string\|null\.$#'
@@ -2713,7 +2539,7 @@ parameters:
 			path: galette/lib/Galette/Filters/TransactionsList.php
 
 		-
-			message: '#^Argument of an invalid type array\<int, Galette\\Entity\\Contribution\>\|false supplied for foreach, only iterables are supported\.$#'
+			message: '#^Argument of an invalid type array\<int, ArrayObject\<string, mixed\>\>\|false supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 1
 			path: galette/lib/Galette/IO/ContributionsCsv.php
@@ -2725,7 +2551,7 @@ parameters:
 			path: galette/lib/Galette/IO/ContributionsCsv.php
 
 		-
-			message: '#^Parameter \$rs of method Galette\\IO\\CsvOut\:\:export\(\) expects array\<int, mixed\>\|Laminas\\Db\\ResultSet\\ResultSet, array\<int, Galette\\Entity\\Contribution\>\|false given\.$#'
+			message: '#^Parameter \$rs of method Galette\\IO\\CsvOut\:\:export\(\) expects array\<int, mixed\>\|Laminas\\Db\\ResultSet\\ResultSet, array\<int, ArrayObject\<string, mixed\>\>\|false given\.$#'
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/IO/ContributionsCsv.php
@@ -2908,12 +2734,6 @@ parameters:
 			message: '#^Parameter \#1 \$value of function count expects array\|Countable, array\<SimpleXMLElement\>\|null given\.$#'
 			identifier: argument.type
 			count: 1
-			path: galette/lib/Galette/IO/CsvOut.php
-
-		-
-			message: '#^Parameter \$rs of method Galette\\IO\\CsvOut\:\:export\(\) expects array\<int, mixed\>\|Laminas\\Db\\ResultSet\\ResultSet, Laminas\\Db\\Adapter\\Driver\\StatementInterface\|Laminas\\Db\\ResultSet\\ResultSet given\.$#'
-			identifier: argument.type
-			count: 2
 			path: galette/lib/Galette/IO/CsvOut.php
 
 		-
@@ -3133,7 +2953,7 @@ parameters:
 			path: galette/lib/Galette/IO/PdfMembersLabels.php
 
 		-
-			message: '#^Argument of an invalid type array\<int, Galette\\Entity\\ScheduledPayment\>\|false supplied for foreach, only iterables are supported\.$#'
+			message: '#^Argument of an invalid type array\<int, ArrayObject\<string, mixed\>\>\|false supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 1
 			path: galette/lib/Galette/IO/ScheduledPaymentsCsv.php
@@ -3145,7 +2965,7 @@ parameters:
 			path: galette/lib/Galette/IO/ScheduledPaymentsCsv.php
 
 		-
-			message: '#^Parameter \$rs of method Galette\\IO\\CsvOut\:\:export\(\) expects array\<int, mixed\>\|Laminas\\Db\\ResultSet\\ResultSet, array\<int, Galette\\Entity\\ScheduledPayment\>\|false given\.$#'
+			message: '#^Parameter \$rs of method Galette\\IO\\CsvOut\:\:export\(\) expects array\<int, mixed\>\|Laminas\\Db\\ResultSet\\ResultSet, array\<int, ArrayObject\<string, mixed\>\>\|false given\.$#'
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/IO/ScheduledPaymentsCsv.php
@@ -3207,24 +3027,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Repository\\Contributions\:\:buildWhereClause\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Repository/Contributions.php
-
-		-
-			message: '#^Method Galette\\Repository\\Contributions\:\:getArrayList\(\) should return array\<int, Galette\\Entity\\Contribution\>\|false but returns list\<array\|ArrayObject\|Galette\\Entity\\Contribution\|null\>\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Repository/Contributions.php
-
-		-
-			message: '#^Method Galette\\Repository\\Contributions\:\:getList\(\) should return array\<int, Galette\\Entity\\Contribution\>\|Laminas\\Db\\ResultSet\\ResultSet but returns Laminas\\Db\\Adapter\\Driver\\Pdo\\Result\|Laminas\\Db\\ResultSet\\ResultSet\|list\<Galette\\Entity\\Contribution\>\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Repository/Contributions.php
-
-		-
-			message: '#^Method Galette\\Repository\\Contributions\:\:getListFromTransaction\(\) should return array\<Galette\\Entity\\Contribution\> but returns array\<int, Galette\\Entity\\Contribution\>\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: return.type
 			count: 1
 			path: galette/lib/Galette/Repository/Contributions.php
 
@@ -3297,12 +3099,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Repository\\Members\:\:removeMembers\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Repository/Members.php
-
-		-
-			message: '#^Method Galette\\Repository\\Members\:\:getMembersList\(\) should return array\<Galette\\Entity\\Adherent\>\|Laminas\\Db\\ResultSet\\ResultSet but returns Laminas\\Db\\Adapter\\Driver\\Pdo\\Result\|Laminas\\Db\\ResultSet\\ResultSet\|list\<Galette\\Entity\\Adherent\>\.$#'
-			identifier: return.type
 			count: 1
 			path: galette/lib/Galette/Repository/Members.php
 
@@ -3401,24 +3197,6 @@ parameters:
 			identifier: return.type
 			count: 1
 			path: galette/lib/Galette/Repository/SavedSearches.php
-
-		-
-			message: '#^Method Galette\\Repository\\SavedSearches\:\:getList\(\) should return array\<int, Galette\\Entity\\SavedSearch\>\|Laminas\\Db\\ResultSet\\ResultSet but returns Laminas\\Db\\Adapter\\Driver\\Pdo\\Result\|Laminas\\Db\\ResultSet\\ResultSet\|list\<Galette\\Entity\\SavedSearch\>\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Repository/SavedSearches.php
-
-		-
-			message: '#^Method Galette\\Repository\\ScheduledPayments\:\:getArrayList\(\) should return array\<int, Galette\\Entity\\ScheduledPayment\>\|false but returns list\<array\|ArrayObject\|Galette\\Entity\\ScheduledPayment\|null\>\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Repository/ScheduledPayments.php
-
-		-
-			message: '#^Method Galette\\Repository\\ScheduledPayments\:\:getList\(\) should return array\<int, Galette\\Entity\\ScheduledPayment\>\|Laminas\\Db\\ResultSet\\ResultSet but returns Laminas\\Db\\Adapter\\Driver\\Pdo\\Result\|Laminas\\Db\\ResultSet\\ResultSet\|list\<Galette\\Entity\\ScheduledPayment\>\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Repository/ScheduledPayments.php
 
 		-
 			message: '#^Parameter \#2 \$right of method Laminas\\Db\\Sql\\Predicate\\Predicate\:\:equalTo\(\) expects bool\|float\|int\|Laminas\\Db\\Sql\\Predicate\\Expression\|string, int\|null given\.$#'
@@ -3529,7 +3307,7 @@ parameters:
 			path: tests/Galette/Access/AccessControlTest.php
 
 		-
-			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertCount\(\) expects Countable\|iterable, array\<int, ArrayObject\<string, int\|string\>\|Galette\\Entity\\Adherent\>\|false given\.$#'
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertCount\(\) expects Countable\|iterable, array\<int, ArrayObject\<string, mixed\>\>\|false given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/Galette/Access/RoleResolverTest.php
@@ -3541,70 +3319,10 @@ parameters:
 			path: tests/Galette/Console/Command/FeatureCommands.php
 
 		-
-			message: '#^Call to an undefined method Laminas\\Db\\Adapter\\Driver\\Pdo\\Result\|Laminas\\Db\\ResultSet\\ResultSet\:\:toArray\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Galette/Console/Command/Plugins/PluginInstallDb.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with array\{array\{message\: ''Default data'', res\: false, debug\: ''Default data…''\}\} and array\<string, mixed\> will always evaluate to false\.$#'
 			identifier: method.impossibleType
 			count: 1
 			path: tests/Galette/Console/Command/Plugins/PluginInstallDb.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$attachments\.$#'
-			identifier: property.notFound
-			count: 1
-			path: tests/Galette/Console/Command/SeedFixtures.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$mailing_body\.$#'
-			identifier: property.notFound
-			count: 1
-			path: tests/Galette/Console/Command/SeedFixtures.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$mailing_date\.$#'
-			identifier: property.notFound
-			count: 1
-			path: tests/Galette/Console/Command/SeedFixtures.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$mailing_id\.$#'
-			identifier: property.notFound
-			count: 1
-			path: tests/Galette/Console/Command/SeedFixtures.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$mailing_recipients\.$#'
-			identifier: property.notFound
-			count: 2
-			path: tests/Galette/Console/Command/SeedFixtures.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$mailing_sender_address\.$#'
-			identifier: property.notFound
-			count: 1
-			path: tests/Galette/Console/Command/SeedFixtures.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$mailing_sender_name\.$#'
-			identifier: property.notFound
-			count: 2
-			path: tests/Galette/Console/Command/SeedFixtures.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$mailing_sent\.$#'
-			identifier: property.notFound
-			count: 3
-			path: tests/Galette/Console/Command/SeedFixtures.php
-
-		-
-			message: '#^Call to an undefined method Laminas\\Db\\Adapter\\Driver\\Pdo\\Result\|Laminas\\Db\\ResultSet\\ResultSet\:\:toArray\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Galette/Console/Command/SeedFixtures.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\Core\\\\Plugins\\\\FixturesContext'' and Galette\\Core\\Plugins\\FixturesContext will always evaluate to true\.$#'
@@ -3817,12 +3535,6 @@ parameters:
 			path: tests/Galette/Core/CheckModules.php
 
 		-
-			message: '#^Call to an undefined method Laminas\\Db\\Adapter\\Driver\\StatementInterface\|Laminas\\Db\\ResultSet\\ResultSet\:\:current\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Galette/Core/Db.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Laminas\\\\Db\\\\Adapter\\\\Adapter'' and Laminas\\Db\\Adapter\\Adapter will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 1
@@ -3837,12 +3549,6 @@ parameters:
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Laminas\\\\Db\\\\Sql\\\\Sql'' and Galette\\Core\\Db\\Sql will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
-			count: 1
-			path: tests/Galette/Core/Db.php
-
-		-
-			message: '#^Offset ''TABLE_COLLATION'' might not exist on array\|ArrayObject\|null\.$#'
-			identifier: offsetAccess.notFound
 			count: 1
 			path: tests/Galette/Core/Db.php
 
@@ -3925,12 +3631,6 @@ parameters:
 			path: tests/Galette/Core/Galette.php
 
 		-
-			message: '#^Access to an undefined property object\:\:\$action_log\.$#'
-			identifier: property.notFound
-			count: 1
-			path: tests/Galette/Core/History.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with ''id_log'' and ''id_log'' will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 1
@@ -3979,43 +3679,7 @@ parameters:
 			path: tests/Galette/Core/Mailing.php
 
 		-
-			message: '#^Access to an undefined property object\:\:\$attachments\.$#'
-			identifier: property.notFound
-			count: 3
-			path: tests/Galette/Core/MailingHistory.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$mailing_id\.$#'
-			identifier: property.notFound
-			count: 3
-			path: tests/Galette/Core/MailingHistory.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$mailing_recipients\.$#'
-			identifier: property.notFound
-			count: 5
-			path: tests/Galette/Core/MailingHistory.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$mailing_sending\.$#'
-			identifier: property.notFound
-			count: 3
-			path: tests/Galette/Core/MailingHistory.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$mailing_sent\.$#'
-			identifier: property.notFound
-			count: 5
-			path: tests/Galette/Core/MailingHistory.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$mailing_subject\.$#'
-			identifier: property.notFound
-			count: 5
-			path: tests/Galette/Core/MailingHistory.php
-
-		-
-			message: '#^Parameter \#2 \$recipients of method Galette\\Core\\MailingQueue\:\:enqueue\(\) expects array\<int, Galette\\Core\\MailingRecipient\>, array\<int, ArrayObject\<string, int\|string\>\|Galette\\Entity\\Adherent\>\|false given\.$#'
+			message: '#^Parameter \#2 \$recipients of method Galette\\Core\\MailingQueue\:\:enqueue\(\) expects array\<int, Galette\\Core\\MailingRecipient\>, array\<int, Galette\\Entity\\Adherent\>\|false given\.$#'
 			identifier: argument.type
 			count: 1
 			path: tests/Galette/Core/MailingHistory.php
@@ -4175,12 +3839,6 @@ parameters:
 			identifier: method.nonObject
 			count: 2
 			path: tests/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Call to an undefined method Laminas\\Db\\Adapter\\Driver\\Pdo\\Result\|Laminas\\Db\\ResultSet\\ResultSet\:\:getGeneratedValue\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Galette/Entity/Contribution.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''DateTime'' and null will always evaluate to false\.$#'
@@ -4459,12 +4117,6 @@ parameters:
 			path: tests/Galette/IO/CsvIn.php
 
 		-
-			message: '#^Parameter \#1 \$object_or_class of function property_exists expects object\|string, array\|ArrayObject\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: tests/Galette/IO/CsvIn.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\IO\\\\News\\\\Post'' and Galette\\IO\\News\\Post will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 1
@@ -4507,12 +4159,6 @@ parameters:
 			path: tests/Galette/Maps/NominatimTowns.php
 
 		-
-			message: '#^Call to an undefined method Laminas\\Db\\Adapter\\Driver\\Pdo\\Result\|Laminas\\Db\\ResultSet\\ResultSet\:\:toArray\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Galette/Maps/Positions.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''Galette\\\\IO\\\\News\\\\Entry'' and Galette\\IO\\News\\Entry will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 2
@@ -4523,12 +4169,6 @@ parameters:
 			identifier: method.alreadyNarrowedType
 			count: 2
 			path: tests/Galette/Navigation/NewsFeedTest.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertFalse\(\) with true will always evaluate to false\.$#'
-			identifier: method.impossibleType
-			count: 1
-			path: tests/Galette/Repository/Contributions.php
 
 		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true will always evaluate to true\.$#'
@@ -4543,33 +4183,9 @@ parameters:
 			path: tests/Galette/Repository/Contributions.php
 
 		-
-			message: '#^Cannot call method getMemberName\(\) on array\|ArrayObject\|Galette\\Entity\\Contribution\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Galette/Repository/Contributions.php
-
-		-
-			message: '#^Cannot call method hasSchedule\(\) on array\|ArrayObject\|Galette\\Entity\\Contribution\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Galette/Repository/Contributions.php
-
-		-
-			message: '#^Cannot call method isScheduleFullyAllocated\(\) on array\|ArrayObject\|Galette\\Entity\\Contribution\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: tests/Galette/Repository/Contributions.php
-
-		-
 			message: '#^Instanceof between Galette\\Entity\\Contribution and Galette\\Entity\\Contribution will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
-			count: 2
-			path: tests/Galette/Repository/Contributions.php
-
-		-
-			message: '#^Parameter \#1 \$array of function array_filter expects array, array\<int, Galette\\Entity\\Contribution\>\|Laminas\\Db\\ResultSet\\ResultSet given\.$#'
-			identifier: argument.type
-			count: 2
+			count: 1
 			path: tests/Galette/Repository/Contributions.php
 
 		-
@@ -4663,7 +4279,7 @@ parameters:
 			path: tests/Galette/Repository/Members.php
 
 		-
-			message: '#^Offset ''id_adh'' might not exist on array\|ArrayObject\|null\.$#'
+			message: '#^Offset ''id_adh'' might not exist on ArrayObject\<string, mixed\>\|null\.$#'
 			identifier: offsetAccess.notFound
 			count: 2
 			path: tests/Galette/Repository/Members.php
@@ -4687,13 +4303,13 @@ parameters:
 			path: tests/Galette/Repository/Members.php
 
 		-
-			message: '#^Parameter \#2 \$array of function array_map expects array, array\<int, ArrayObject\<string, int\|string\>\|Galette\\Entity\\Adherent\>\|false given\.$#'
+			message: '#^Parameter \#2 \$array of function array_map expects array, array\<int, Galette\\Entity\\Adherent\>\|false given\.$#'
 			identifier: argument.type
 			count: 2
 			path: tests/Galette/Repository/Members.php
 
 		-
-			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertCount\(\) expects Countable\|iterable, array\<int, ArrayObject\<string, int\|string\>\|Galette\\Entity\\Adherent\>\|false given\.$#'
+			message: '#^Parameter \#2 \$haystack of method PHPUnit\\Framework\\Assert\:\:assertCount\(\) expects Countable\|iterable, array\<int, Galette\\Entity\\Adherent\>\|false given\.$#'
 			identifier: argument.type
 			count: 5
 			path: tests/Galette/Repository/Members.php
@@ -4771,12 +4387,6 @@ parameters:
 			path: tests/Galette/Repository/SavedSearches.php
 
 		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertFalse\(\) with true will always evaluate to false\.$#'
-			identifier: method.impossibleType
-			count: 1
-			path: tests/Galette/Repository/ScheduledPayments.php
-
-		-
 			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertTrue\(\) with true will always evaluate to true\.$#'
 			identifier: method.alreadyNarrowedType
 			count: 1
@@ -4785,7 +4395,7 @@ parameters:
 		-
 			message: '#^Instanceof between Galette\\Entity\\ScheduledPayment and Galette\\Entity\\ScheduledPayment will always evaluate to true\.$#'
 			identifier: instanceof.alwaysTrue
-			count: 2
+			count: 1
 			path: tests/Galette/Repository/ScheduledPayments.php
 
 		-
@@ -4813,12 +4423,6 @@ parameters:
 			path: tests/Galette/Repository/Webhooks.php
 
 		-
-			message: '#^Call to an undefined method Laminas\\Db\\Adapter\\Driver\\Pdo\\Result\|Laminas\\Db\\ResultSet\\ResultSet\:\:toArray\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Galette/Updates/MapsPositionsTakeOver.php
-
-		-
 			message: '#^Parameter \#1 \$array of function array_values expects array\<string\>, array\<string, string\>\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -4841,60 +4445,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: tests/Galette/Updates/PicturesRestore.php
-
-		-
-			message: '#^Argument of an invalid type Laminas\\Db\\Adapter\\Driver\\StatementInterface\|Laminas\\Db\\ResultSet\\ResultSet supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 2
-			path: tests/Galette/Updates/ScheduledPaymentsFix.php
-
-		-
-			message: '#^Call to an undefined method Laminas\\Db\\Adapter\\Driver\\StatementInterface\|Laminas\\Db\\ResultSet\\ResultSet\:\:current\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: tests/Galette/Updates/ScheduledPaymentsFix.php
-
-		-
-			message: '#^Offset ''COLUMN_NAME'' might not exist on array\|ArrayObject\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: tests/Galette/Updates/ScheduledPaymentsFix.php
-
-		-
-			message: '#^Offset ''CONSTRAINT_NAME'' might not exist on array\|ArrayObject\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: tests/Galette/Updates/ScheduledPaymentsFix.php
-
-		-
-			message: '#^Offset ''DELETE_RULE'' might not exist on array\|ArrayObject\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: tests/Galette/Updates/ScheduledPaymentsFix.php
-
-		-
-			message: '#^Offset ''ENGINE'' might not exist on array\|ArrayObject\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: tests/Galette/Updates/ScheduledPaymentsFix.php
-
-		-
-			message: '#^Offset ''REFERENCED_COLUMN_NAME'' might not exist on array\|ArrayObject\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: tests/Galette/Updates/ScheduledPaymentsFix.php
-
-		-
-			message: '#^Offset ''REFERENCED_TABLE_NAME'' might not exist on array\|ArrayObject\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: tests/Galette/Updates/ScheduledPaymentsFix.php
-
-		-
-			message: '#^Offset ''UPDATE_RULE'' might not exist on array\|ArrayObject\|null\.$#'
-			identifier: offsetAccess.notFound
-			count: 1
-			path: tests/Galette/Updates/ScheduledPaymentsFix.php
 
 		-
 			message: '#^Parameter \#2 \$locale of function setlocale expects string\|null, string\|false given\.$#'
@@ -4953,18 +4503,6 @@ parameters:
 		-
 			message: '#^Cannot clone non\-object variable \$begin_date of type Safe\\DateTime\|null\.$#'
 			identifier: clone.nonObject
-			count: 1
-			path: tests/lib/GaletteTestCase.php
-
-		-
-			message: '#^Method Galette\\Tests\\GaletteTestCase\:\:adhOneExists\(\) should return Laminas\\Db\\ResultSet\\ResultSet\|false but returns Laminas\\Db\\Adapter\\Driver\\Pdo\\Result\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: return.type
-			count: 1
-			path: tests/lib/GaletteTestCase.php
-
-		-
-			message: '#^Method Galette\\Tests\\GaletteTestCase\:\:adhTwoExists\(\) should return Laminas\\Db\\ResultSet\\ResultSet\|false but returns Laminas\\Db\\Adapter\\Driver\\Pdo\\Result\|Laminas\\Db\\ResultSet\\ResultSet\.$#'
-			identifier: return.type
 			count: 1
 			path: tests/lib/GaletteTestCase.php
 

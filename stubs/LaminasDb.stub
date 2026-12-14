@@ -1,0 +1,93 @@
+<?php
+
+// Classes only referenced from these stubs are declared empty: PHPStan
+// validates stubs on their own, their real definitions are still used
+
+namespace Laminas\Db\Adapter\Driver {
+
+    interface ResultInterface
+    {
+    }
+
+    interface StatementInterface
+    {
+    }
+}
+
+namespace Laminas\Db\Adapter {
+
+    use Laminas\Db\Adapter\Driver\ResultInterface;
+    use Laminas\Db\Adapter\Driver\StatementInterface;
+    use Laminas\Db\ResultSet\ResultSet;
+    use Laminas\Db\ResultSet\ResultSetInterface;
+
+    class ParameterContainer
+    {
+    }
+
+    class Adapter
+    {
+        /**
+         * Laminas documents StatementInterface|ResultSet, but a query that
+         * does not return rows (INSERT, UPDATE, DDL...) gives its driver
+         * result; the statement is only returned when preparing without
+         * parameters.
+         *
+         * @param string                                  $sql
+         * @param string|array<mixed>|ParameterContainer $parametersOrQueryMode
+         * @return ($parametersOrQueryMode is 'prepare' ? StatementInterface : ResultSet|ResultInterface)
+         */
+        public function query(
+            $sql,
+            $parametersOrQueryMode = self::QUERY_MODE_PREPARE,
+            ?ResultSetInterface $resultPrototype = null
+        ) {
+        }
+    }
+}
+
+namespace Laminas\Db\ResultSet {
+
+    use ArrayObject;
+
+    interface ResultSetInterface
+    {
+    }
+
+    /**
+     * @template TRow
+     * @implements \Iterator<int, TRow>
+     */
+    abstract class AbstractResultSet implements \Iterator, ResultSetInterface
+    {
+        /**
+         * @return TRow|null
+         */
+        public function current()
+        {
+        }
+
+        /**
+         * @return list<array<string, mixed>>
+         */
+        public function toArray()
+        {
+        }
+    }
+
+    /**
+     * Galette only uses the default TYPE_ARRAYOBJECT return type, whose rows
+     * are ArrayObject instances built with ARRAY_AS_PROPS
+     *
+     * @extends AbstractResultSet<ArrayObject<string, mixed>>
+     */
+    class ResultSet extends AbstractResultSet
+    {
+        /**
+         * @return ArrayObject<string, mixed>|null
+         */
+        public function current()
+        {
+        }
+    }
+}
