@@ -20,6 +20,8 @@ use Safe\DateTime;
  */
 class AdvancedMembersList extends GaletteTestCase
 {
+    use \Galette\Tests\DynamicFieldsHelper;
+
     /**
      * Test relative date bounds
      */
@@ -319,6 +321,65 @@ class AdvancedMembersList extends GaletteTestCase
         $this->expectLogEntry(\Analog\Analog::WARNING, 'Group #999999 does not exists!');
         $this->expectLogEntry(\Analog\Analog::WARNING, 'Dynamic field dyn_999 does not exists!');
         $this->expectLogEntry(\Analog\Analog::WARNING, 'Contribution dynamic field #999 does not exists!');
+    }
+
+    /**
+     * Test dynamic contributions fields dates
+     */
+    public function testContribDynamicDates(): void
+    {
+        $date_id = $this->createDynamicField(
+            \Galette\DynamicFields\DynamicField::DATE,
+            'Contribution date field',
+            ['form_name' => 'contrib']
+        );
+        $line_id = $this->createDynamicField(
+            \Galette\DynamicFields\DynamicField::LINE,
+            'Contribution line field',
+            ['form_name' => 'contrib']
+        );
+
+        $cases = [
+            '2025-01-31' => [[], '2025-01-31'],
+            '@today' => [[], '@today'],
+            'not a date' => [['Contribution date field: invalid date "not a date"'], null],
+            '@tomorrow' => [['Contribution date field: invalid date "@tomorrow"'], null],
+        ];
+        foreach ($cases as $value => [$discarded, $kept]) {
+            $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
+            $filters->contrib_dynamic = [$date_id => $value, $line_id => 'not a date'];
+            $this->assertSame($discarded, $filters->validate($this->zdb, $this->preferences, $this->login));
+
+            $expected = [$date_id => $kept, $line_id => 'not a date'];
+            if ($kept === null) {
+                unset($expected[$date_id]);
+            }
+            $this->assertSame($expected, $filters->contrib_dynamic);
+        }
+
+        $this->expectLogEntry(
+            \Analog\Analog::WARNING,
+            'Incorrect date format for Contribution date field! was: not a date'
+        );
+        $this->expectLogEntry(
+            \Analog\Analog::WARNING,
+            'Invalid relative date `@tomorrow` for Contribution date field'
+        );
+    }
+
+    /**
+     * Test groups criteria get a placeholder row back once all have been discarded
+     */
+    public function testGroupsPlaceholder(): void
+    {
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
+        $filters->groups_search = ['idx' => 0, 'group' => '999999'];
+        $this->assertSame(
+            ['group #999999 no longer exists'],
+            $filters->validate($this->zdb, $this->preferences, $this->login)
+        );
+        $this->assertSame(['empty' => ['group' => '']], $filters->groups_search);
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Group #999999 does not exists!');
     }
 
     /**
