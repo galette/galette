@@ -836,7 +836,7 @@ class Picture
         foreach (new \DirectoryIterator(GALETTE_PHOTOS_PATH) as $file) {
             if (
                 $file->isFile()
-                && preg_match('/^(\d+)\.(?:jpg|png|gif|webp)$/', $file->getFilename(), $matches) === 1
+                && preg_match('/^(\d+)\.(?:jpg|png|gif|webp)$/', $file->getFilename(), $matches)
             ) {
                 $id = (int)$matches[1];
                 $ids[$id] = $id;

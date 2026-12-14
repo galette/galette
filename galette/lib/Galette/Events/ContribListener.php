@@ -160,7 +160,7 @@ class ContribListener implements ListenerSubscriber
         if (str_contains($mtxt->tbody, '{LINK_CONTRIBPDF}')) {
             //contribution receipt link is present in mail model, let's add it
             $links = new Links($this->zdb);
-            $ltype = $contrib->type->isExtension() ? Links::TARGET_INVOICE : Links::TARGET_RECEIPT;
+            $ltype = $contrib->isFee() ? Links::TARGET_INVOICE : Links::TARGET_RECEIPT;
             if ($hash = $links->generateNewLink($ltype, $contrib->id)) {
                 $link_pdf = $this->preferences->getURL()
                     . $this->routeparser->urlFor('directlink', ['hash' => $hash]);

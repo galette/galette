@@ -171,7 +171,7 @@ class Galette
             $git_dir = GALETTE_ROOT . '../.git';
             if (is_file($git_dir)) {
                 //a worktree: its .git is a file naming its git directory
-                if (preg_match('/^gitdir: (.+)$/m', file_get_contents($git_dir), $matches) !== 1) {
+                if (!preg_match('/^gitdir: (.+)$/m', file_get_contents($git_dir), $matches)) {
                     return null;
                 }
                 $git_dir = trim($matches[1]);

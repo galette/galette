@@ -29,6 +29,7 @@ use Galette\DynamicFields\DynamicField;
 use Analog\Analog;
 use NumberFormatter;
 use PHPMailer\PHPMailer\PHPMailer;
+use LogicException;
 use RuntimeException;
 use Slim\Routing\RouteParser;
 use DI\Attribute\Inject;
@@ -663,13 +664,17 @@ trait Replacements
     public function setContribution(Contribution $contrib): self
     {
         $formatter = new NumberFormatter($this->i18n->getID(), NumberFormatter::SPELLOUT);
+        //replacements are about a stored contribution
+        $type = $contrib->type ?? throw new LogicException('Contribution has no type');
+        $amount = $contrib->amount ?? throw new LogicException('Contribution has no amount');
+        $date = $contrib->raw_date ?? throw new LogicException('Contribution has no date');
 
         $c_replacements = [
-            'contrib_label'     => $contrib->type->libelle,
-            'contrib_amount'    => $contrib->amount,
-            'contrib_amount_letters' => $formatter->format($contrib->amount),
+            'contrib_label'     => $type->libelle,
+            'contrib_amount'    => $amount,
+            'contrib_amount_letters' => $formatter->format($amount),
             'contrib_date'      => $contrib->date,
-            'contrib_year'      => $contrib->raw_date->format('Y'),
+            'contrib_year'      => $date->format('Y'),
             'contrib_comment'   => $contrib->info,
             'contrib_bdate'     => $contrib->begin_date,
             'contrib_edate'     => $contrib->end_date,

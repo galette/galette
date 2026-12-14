@@ -124,7 +124,7 @@ final readonly class CachedGettextLoader implements FileLoaderInterface
         $data = $messages->getArrayCopy();
         //the Gettext loader keeps the plural rule, not the header it was built from;
         //a header line follows a new line, or the NUL ending the previous string
-        if (preg_match('/(?:^|\x00)Plural-Forms:([^\n\x00]+)/mi', file_get_contents($filename), $matches) === 1) {
+        if (preg_match('/(?:^|\x00)Plural-Forms:([^\n\x00]+)/mi', file_get_contents($filename), $matches)) {
             $data[''] = ['plural_forms' => trim($matches[1])];
         }
 

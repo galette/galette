@@ -13,6 +13,7 @@ namespace Galette\Webhooks\Payload;
 use Galette\Core\Authentication;
 use Galette\Entity\Transaction;
 use InvalidArgumentException;
+use LogicException;
 
 /**
  * Transactions normalizer
@@ -59,7 +60,7 @@ class TransactionNormalizer implements Normalizer
             'id' => $subject->id,
             'date' => $subject->getDate('date', translated: false),
             //as stored: the object keeps the amount as it has been posted
-            'amount' => round($subject->amount, 2),
+            'amount' => round($subject->amount ?? throw new LogicException('Transaction has no amount'), 2),
             'payment_type' => $subject->payment_type !== null
                 //original label: payloads must not depend on the language of whoever triggered the event
                 ? ['id' => (int)$subject->payment_type, 'label' => $subject->getPaymentType(translated: false)]
