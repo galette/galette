@@ -202,12 +202,6 @@ parameters:
 			path: galette/lib/Galette/Console/Command/SeedFixtures.php
 
 		-
-			message: '#^Cannot call method getArguments\(\) on Slim\\Interfaces\\RouteInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/Controllers/AbstractController.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Controllers\\AdminToolsController\:\:process\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -364,12 +358,6 @@ parameters:
 			path: galette/lib/Galette/Controllers/Crud/MembersController.php
 
 		-
-			message: '#^Cannot call method delete\(\) on Galette\\Core\\Picture\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/MembersController.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -518,12 +506,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Controllers/HistoryController.php
-
-		-
-			message: '#^Parameter \#2 \$picture of method Galette\\Controllers\\ImagesController\:\:sendResponse\(\) expects Galette\\Core\\Picture, Galette\\Core\\Picture\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/ImagesController.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Controllers\\MapsController\:\:doSettings\(\)" is \d+, keep it under 15$#'
@@ -974,24 +956,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Entity/AbstractEntity.php
-
-		-
-			message: '#^Cannot call method hasPicture\(\) on Galette\\Core\\Picture\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Cannot call method upload\(\) on Galette\\Core\\Picture\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Cannot call method uploadErrors\(\) on Galette\\Core\\Picture\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
 
 		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
@@ -1603,24 +1567,6 @@ parameters:
 			path: galette/lib/Galette/IO/Pdf.php
 
 		-
-			message: '#^Cannot call method getHeight\(\) on Galette\\Core\\Picture\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/IO/PdfAttendanceSheet.php
-
-		-
-			message: '#^Cannot call method getPath\(\) on Galette\\Core\\Picture\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/IO/PdfAttendanceSheet.php
-
-		-
-			message: '#^Cannot call method getWidth\(\) on Galette\\Core\\Picture\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/IO/PdfAttendanceSheet.php
-
-		-
 			message: '#^Parameter \#1 \$string of function mb_convert_case expects string, string\|false given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1655,12 +1601,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/IO/PdfGroups.php
-
-		-
-			message: '#^Cannot call method getPath\(\) on Galette\\Core\\Picture\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/IO/PdfMembersCards.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\IO\\PdfMembersCards\:\:drawCards\(\)" is \d+, keep it under 15$#'
@@ -1711,12 +1651,6 @@ parameters:
 			path: galette/lib/Galette/Maps/NominatimTowns.php
 
 		-
-			message: '#^Cannot call method getName\(\) on Slim\\Interfaces\\RouteInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/Middleware/Authenticate.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Middleware\\Authenticate\:\:__invoke\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -1727,18 +1661,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Middleware/Authenticate.php
-
-		-
-			message: '#^Cannot call method getArguments\(\) on Slim\\Interfaces\\RouteInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/Middleware/Language.php
-
-		-
-			message: '#^Cannot call method getName\(\) on Slim\\Interfaces\\RouteInterface\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/Middleware/Language.php
 
 		-
 			message: '#^Parameter \#1 \$routeName of method Slim\\Routing\\RouteParser\:\:urlFor\(\) expects string, string\|null given\.$#'
@@ -1895,12 +1817,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Updater/AbstractUpdater.php
-
-		-
-			message: '#^Cannot call method storeFile\(\) on Galette\\Core\\Picture\|null\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/lib/Galette/Util/FakeData.php
 
 		-
 			message: '#^Method Galette\\Util\\Password\:\:getStrenght\(\) should return int but returns int\|null\.$#'

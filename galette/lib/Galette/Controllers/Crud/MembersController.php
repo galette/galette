@@ -2009,7 +2009,7 @@ class MembersController extends CrudController
 
             //a new picture replaces the deleted one
             $new_photo = isset($files['photo']) && $files['photo']->getError() === UPLOAD_ERR_OK;
-            if (isset($post['del_photo']) && !$new_photo && !$member->picture->delete()) {
+            if (isset($post['del_photo']) && !$new_photo && !$member->getPicture()->delete()) {
                 $error_detected[] = _T("Delete failed");
                 $str_adh = $member->id . ' (' . $member->sname . ' ' . ')';
                 Analog::log(

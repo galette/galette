@@ -115,7 +115,7 @@ class Members extends GaletteTestCase
                     size: filesize($file),
                     error: UPLOAD_ERR_OK
                 );
-                $this->assertGreaterThan(0, (int)self::notNull($member->picture)->storeFile($uploaded_file));
+                $this->assertGreaterThan(0, (int)$member->getPicture()->storeFile($uploaded_file));
             }
         }
         $this->login->logOut();
@@ -1600,7 +1600,7 @@ class Members extends GaletteTestCase
         $this->assertTrue($adh->hasPicture());
 
         //listed from the picture file only
-        $this->assertTrue(self::notNull($adh->picture)->delete());
+        $this->assertTrue($adh->getPicture()->delete());
         $this->assertSame(1, $members->getFilters()->counter);
         $this->assertSame(['staff' => [], 'members' => []], $members->getPublicList(with_photos: true));
         $this->assertSame(0, $members->getCount());

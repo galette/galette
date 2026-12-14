@@ -21,6 +21,7 @@ use Analog\Analog;
 use RKA\Session;
 use RuntimeException;
 use Safe\Exceptions\PcreException;
+use Slim\Exception\HttpNotFoundException;
 use Slim\Flash\Messages;
 use Slim\Routing\RouteContext;
 use Slim\Routing\RouteParser;
@@ -90,7 +91,7 @@ class Authenticate
 
         //check for ACLs
         $routeContext = RouteContext::fromRequest($request);
-        $route = $routeContext->getRoute();
+        $route = $routeContext->getRoute() ?? throw new HttpNotFoundException($request);
         $cur_route = $route->getName();
 
         if ($this->mustEnrolSecondFactor((string)$cur_route)) {

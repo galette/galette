@@ -15,6 +15,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
 use RKA\Session;
+use Slim\Exception\HttpNotFoundException;
 use Slim\Routing\RouteContext;
 use Slim\Routing\RouteParser;
 
@@ -53,7 +54,7 @@ class Language
 
         if (isset($get['ui_pref_lang'])) {
             $routeContext = RouteContext::fromRequest($request);
-            $route = $routeContext->getRoute();
+            $route = $routeContext->getRoute() ?? throw new HttpNotFoundException($request);
 
             $route_name = $route->getName();
             $arguments = $route->getArguments();

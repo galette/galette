@@ -176,9 +176,7 @@ abstract class AbstractController
      */
     protected function getArgs(Request $request): array
     {
-        $routeContext = RouteContext::fromRequest($request);
-        $route = $routeContext->getRoute();
-        return $route->getArguments();
+        return $this->getRouteArguments($request);
     }
 
     /**

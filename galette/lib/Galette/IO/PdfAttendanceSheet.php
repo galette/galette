@@ -198,12 +198,13 @@ class PdfAttendanceSheet extends Pdf
         }
 
         // Set photo size to max width or max height 14 mm
-        $ratio = $m->picture->getWidth() / $m->picture->getHeight();
+        $picture = $m->getPicture();
+        $ratio = $picture->getWidth() / $picture->getHeight();
         $wphoto = $ratio < 1 ? 14 * $ratio : 14;
         $hphoto = $ratio < 1 ? 14 : 14 / $ratio;
         return sprintf(
             '<img src="%1$s" style="width:%2$.2Fmm;height:%3$.2Fmm;"/>',
-            self::getDataUri($m->picture->getPath()),
+            self::getDataUri($picture->getPath()),
             $wphoto,
             $hphoto
         );
