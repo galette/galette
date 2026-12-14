@@ -18,6 +18,7 @@ use Galette\Core\ObjectFactory;
 use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
 use Galette\Entity\ContributionsTypes;
+use Galette\Entity\PaymentType;
 use Galette\Repository\Contributions;
 use Galette\Filters\ContributionsList;
 use Galette\Repository\PaymentTypes;
@@ -91,55 +92,7 @@ class ContributionsCsv extends CsvOut
 
         foreach ($contributions_list as &$contribution) {
             /** @var ArrayObject<string, int|string> $contribution */
-            if (isset($contribution->type_paiement_cotis)) {
-                //add textual payment type
-                $contribution->type_paiement_cotis = $ptypes[$contribution->type_paiement_cotis];
-            }
-
-            //add textual type
-            $contribution->id_type_cotis = $ctype->getLabel((int)$contribution->id_type_cotis);
-
-            //handle dates
-            if (isset($contribution->date)) {
-                if (
-                    $contribution->date != ''
-                    && $contribution->date != '1901-01-01'
-                ) {
-                    $date = new DateTime($contribution->date);
-                    $contribution->date = $date->format(__("Y-m-d"));
-                } else {
-                    $contribution->date = '';
-                }
-            }
-
-            if (isset($contribution->date_debut_cotis)) {
-                if (
-                    $contribution->date_debut_cotis != ''
-                    && $contribution->date_debut_cotis != '1901-01-01'
-                ) {
-                    $date = new DateTime($contribution->date_debut_cotis);
-                    $contribution->date_debut_cotis = $date->format(__("Y-m-d"));
-                } else {
-                    $contribution->date_debut_cotis = '';
-                }
-            }
-
-            if (isset($contribution->date_fin_cotis)) {
-                if (
-                    $contribution->date_fin_cotis != ''
-                    && $contribution->date_fin_cotis != '1901-01-01'
-                ) {
-                    $date = new DateTime($contribution->date_fin_cotis);
-                    $contribution->date_fin_cotis = $date->format(__("Y-m-d"));
-                } else {
-                    $contribution->date_fin_cotis = '';
-                }
-            }
-
-            //member name
-            if (isset($contribution->{Adherent::PK})) {
-                $contribution->{Adherent::PK} = Adherent::getSName($this->zdb, (int)$contribution->{Adherent::PK});
-            }
+            $this->setReadableValues($contribution, $ptypes, $ctype);
         }
 
         try {
@@ -155,6 +108,53 @@ class ContributionsCsv extends CsvOut
         } catch (FilesystemException $e) {
             Logs::exception($e, 'Unable to write contributions CSV export to ' . $this->path, Analog::ERROR);
         }
+    }
+
+    /**
+     * Replace contribution values with readable ones
+     *
+     * @param ArrayObject<string, int|string> $contribution Contribution
+     * @param array<int, PaymentType>         $ptypes       Payment types
+     * @param ContributionsTypes              $ctype        Contributions types
+     */
+    private function setReadableValues(ArrayObject $contribution, array $ptypes, ContributionsTypes $ctype): void
+    {
+        if (isset($contribution->type_paiement_cotis)) {
+            //add textual payment type
+            $contribution->type_paiement_cotis = $ptypes[$contribution->type_paiement_cotis];
+        }
+
+        //add textual type
+        $contribution->id_type_cotis = $ctype->getLabel((int)$contribution->id_type_cotis);
+
+        //handle dates
+        foreach (['date', 'date_debut_cotis', 'date_fin_cotis'] as $date_field) {
+            if (isset($contribution->$date_field)) {
+                $contribution->$date_field = $this->getReadableDate($contribution->$date_field);
+            }
+        }
+
+        //member name
+        if (isset($contribution->{Adherent::PK})) {
+            $contribution->{Adherent::PK} = Adherent::getSName($this->zdb, (int)$contribution->{Adherent::PK});
+        }
+    }
+
+    /**
+     * Get readable date
+     *
+     * @param int|string $value Stored date
+     */
+    private function getReadableDate(int|string $value): string
+    {
+        if (
+            $value != ''
+            && $value != '1901-01-01'
+        ) {
+            $date = new DateTime((string)$value);
+            return $date->format(__("Y-m-d"));
+        }
+        return '';
     }
 
     /**

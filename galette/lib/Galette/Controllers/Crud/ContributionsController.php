@@ -515,65 +515,13 @@ class ContributionsController extends CrudController
             $filters = new $filter_class($this->preferences);
         }
 
-        //member id
-        if (isset($get[Adherent::PK]) && $get[Adherent::PK] > 0) {
-            $filters->filtre_cotis_adh = (int)$get[Adherent::PK];
-        }
-
-        if ($filters instanceof ContributionsList && isset($request->getQueryParams()['max_amount'])) {
-            $filters->filtre_transactions = true;
-            $filters->max_amount = (int)$request->getQueryParams()['max_amount'];
-        }
-
-        if ($filters instanceof ContributionsList && isset($get[Transaction::PK])) {
-            $filters->from_transaction = (int)$get[Transaction::PK];
-        }
-
-        switch ($option) {
-            case 'page':
-                $filters->current_page = (int)$value;
-                break;
-            case 'order':
-                $filters->orderby = self::optionValue($value);
-                break;
-            case 'member':
-                $filters->filtre_cotis_adh = ($value === 'all' ? null : (int)$value);
-                break;
-            default:
-                break;
-        }
+        $this->setListQueryFilters($filters, $get);
+        $this->setListOption($filters, $option, $value);
 
         $read = $raw_type === 'contributions' ? 'contribution:read' : 'transaction:read';
         if ($this->accessControl->getGroupScope($read) !== null && $value != $this->login->id) {
-            if ($value === 'all' || empty($value)) {
-                $value = $this->login->id;
-            } else {
-                $member = $this->factory->make(
-                    Adherent::class,
-                    [
-                        'args' => (int)$value,
-                        'deps' => [
-                            'picture' => false,
-                            'groups' => false,
-                            'dues' => false,
-                            'parent' => true
-                        ]
-                    ]
-                );
-                if (
-                    !($member->parent instanceof Adherent)
-                    || $member->parent->id != $this->login->id
-                ) {
-                    Analog::log(
-                        'Trying to display ' . $type . ' for member #' . $value
-                        . ' without appropriate ACLs',
-                        Analog::WARNING
-                    );
-                    $value = $this->login->id;
-                }
-            }
             //FIXME: children is set here even for no parent members
-            $filters->filtre_cotis_children = (int)$value;
+            $filters->filtre_cotis_children = $this->getAllowedMemberId($value, $type);
         }
 
         //any member lists their own, and their children's, contributions; others are filtered above
@@ -601,6 +549,122 @@ class ContributionsController extends CrudController
             'require_mass'      => $raw_type === 'contributions' && $ajax !== true
         ];
 
+        $tpl_vars = array_merge($tpl_vars, $this->getListMembersVars($filters));
+
+        // contribution types
+        $ct = new ContributionsTypes($this->zdb);
+        $contributions_types = $ct->getList();
+        $tpl_vars['type_cotis_options'] = $contributions_types;
+
+        // hide column action in ajax mode
+        if ($ajax === true) {
+            $tpl_vars['no_action'] = true;
+        }
+
+        // display page
+        $this->view->render(
+            $response,
+            'pages/' . $raw_type . '_list.html.twig',
+            $tpl_vars
+        );
+        return $response;
+    }
+
+    /**
+     * Set list filters from query parameters
+     *
+     * @param ContributionsList|TransactionsList $filters Filters
+     * @param array<string, mixed>               $get     Query parameters
+     */
+    private function setListQueryFilters(ContributionsList|TransactionsList $filters, array $get): void
+    {
+        //member id
+        if (isset($get[Adherent::PK]) && $get[Adherent::PK] > 0) {
+            $filters->filtre_cotis_adh = (int)$get[Adherent::PK];
+        }
+
+        if ($filters instanceof ContributionsList && isset($get['max_amount'])) {
+            $filters->filtre_transactions = true;
+            $filters->max_amount = (int)$get['max_amount'];
+        }
+
+        if ($filters instanceof ContributionsList && isset($get[Transaction::PK])) {
+            $filters->from_transaction = (int)$get[Transaction::PK];
+        }
+    }
+
+    /**
+     * Set list filters from route option
+     *
+     * @param ContributionsList|TransactionsList $filters Filters
+     * @param ?string                            $option  Option
+     * @param int|string|null                    $value   Option value
+     */
+    private function setListOption(ContributionsList|TransactionsList $filters, ?string $option, int|string|null $value): void
+    {
+        switch ($option) {
+            case 'page':
+                $filters->current_page = (int)$value;
+                break;
+            case 'order':
+                $filters->orderby = self::optionValue($value);
+                break;
+            case 'member':
+                $filters->filtre_cotis_adh = ($value === 'all' ? null : (int)$value);
+                break;
+            default:
+                break;
+        }
+    }
+
+    /**
+     * Get member whose list can be displayed: requested one if it is a child of current user, current user otherwise
+     *
+     * @param int|string|null $value Requested member
+     * @param ?string         $type  Requested list type
+     */
+    private function getAllowedMemberId(int|string|null $value, ?string $type): int
+    {
+        if ($value === 'all' || empty($value)) {
+            return (int)$this->login->id;
+        }
+
+        $member = $this->factory->make(
+            Adherent::class,
+            [
+                'args' => (int)$value,
+                'deps' => [
+                    'picture' => false,
+                    'groups' => false,
+                    'dues' => false,
+                    'parent' => true
+                ]
+            ]
+        );
+        if (
+            !($member->parent instanceof Adherent)
+            || $member->parent->id != $this->login->id
+        ) {
+            Analog::log(
+                'Trying to display ' . $type . ' for member #' . $value
+                . ' without appropriate ACLs',
+                Analog::WARNING
+            );
+            return (int)$this->login->id;
+        }
+        return (int)$value;
+    }
+
+    /**
+     * Get members displayed with the list
+     *
+     * @param ContributionsList|TransactionsList $filters Filters
+     *
+     * @return array<string, Adherent>
+     */
+    private function getListMembersVars(ContributionsList|TransactionsList $filters): array
+    {
+        $tpl_vars = [];
         if ($filters->filtre_cotis_adh != null) {
             $member = $this->factory->make(Adherent::class);
             $member->enableDep('children');
@@ -623,24 +687,7 @@ class ContributionsController extends CrudController
             );
             $tpl_vars['pmember'] = $member;
         }
-
-        // contribution types
-        $ct = new ContributionsTypes($this->zdb);
-        $contributions_types = $ct->getList();
-        $tpl_vars['type_cotis_options'] = $contributions_types;
-
-        // hide column action in ajax mode
-        if ($ajax === true) {
-            $tpl_vars['no_action'] = true;
-        }
-
-        // display page
-        $this->view->render(
-            $response,
-            'pages/' . $raw_type . '_list.html.twig',
-            $tpl_vars
-        );
-        return $response;
+        return $tpl_vars;
     }
 
     /**
@@ -712,56 +759,7 @@ class ContributionsController extends CrudController
         if (isset($post['clear_filter'])) {
             $filters->reinit($ajax);
         } else {
-            if (!isset($post['max_amount'])) {
-                $filters->max_amount = null;
-            }
-
-            if (isset($post['nbshow']) && is_numeric($post['nbshow'])) {
-                $filters->show = $post['nbshow'];
-            }
-
-            if (isset($post['date_field'])) {
-                $filters->date_field = $post['date_field'];
-            }
-
-            if (isset($post['end_date_filter']) || isset($post['start_date_filter'])) {
-                if (isset($post['start_date_filter'])) {
-                    $filters->start_date_filter = $post['start_date_filter'];
-                }
-                if (isset($post['end_date_filter'])) {
-                    $filters->end_date_filter = $post['end_date_filter'];
-                }
-            }
-
-            if (isset($post['payment_type_filter'])) {
-                $ptf = (int)$post['payment_type_filter'];
-                $ptypes = new PaymentTypes(
-                    $this->zdb,
-                    $this->preferences,
-                    $this->login
-                );
-                $ptlist = $ptypes->getList();
-                if (isset($ptlist[$ptf])) {
-                    $filters->payment_type_filter = $ptf;
-                } elseif ($ptf == -1) {
-                    $filters->payment_type_filter = null;
-                } else {
-                    $error_detected[] = _T("- Unknown payment type!");
-                }
-            }
-
-            if (isset($post['contrib_type_filter'])) {
-                $ctf = (int)$post['contrib_type_filter'];
-                $ct = new ContributionsTypes($this->zdb);
-                $ctlist = $ct->getList();
-                if (isset($ctlist[$ctf])) {
-                    $filters->contrib_type_filter = $ctf;
-                } elseif ($ctf == 0) {
-                    $filters->contrib_type_filter = null;
-                } else {
-                    $error_detected[] = _T("- Unknown contribution type!");
-                }
-            }
+            $error_detected = $this->setFilters($filters, $post);
         }
 
         $this->session->$filter_name = $filters;
@@ -771,6 +769,103 @@ class ContributionsController extends CrudController
             redirect_url: $this->routeparser->urlFor('contributions', ['type' => $type]),
             errors: $error_detected
         );
+    }
+
+    /**
+     * Set filters from posted data
+     *
+     * @param mixed                $filters Filters, as stored in session
+     * @param array<string, mixed> $post    Posted data
+     *
+     * @return array<string> Errors
+     */
+    private function setFilters(mixed $filters, array $post): array
+    {
+        $error_detected = [];
+        if (!isset($post['max_amount'])) {
+            $filters->max_amount = null;
+        }
+
+        if (isset($post['nbshow']) && is_numeric($post['nbshow'])) {
+            $filters->show = $post['nbshow'];
+        }
+
+        if (isset($post['date_field'])) {
+            $filters->date_field = $post['date_field'];
+        }
+
+        if (isset($post['end_date_filter']) || isset($post['start_date_filter'])) {
+            if (isset($post['start_date_filter'])) {
+                $filters->start_date_filter = $post['start_date_filter'];
+            }
+            if (isset($post['end_date_filter'])) {
+                $filters->end_date_filter = $post['end_date_filter'];
+            }
+        }
+
+        if (isset($post['payment_type_filter'])) {
+            $error_detected = array_merge(
+                $error_detected,
+                $this->setPaymentTypeFilter($filters, (int)$post['payment_type_filter'])
+            );
+        }
+
+        if (isset($post['contrib_type_filter'])) {
+            $error_detected = array_merge(
+                $error_detected,
+                $this->setContribTypeFilter($filters, (int)$post['contrib_type_filter'])
+            );
+        }
+
+        return $error_detected;
+    }
+
+    /**
+     * Set payment type filter
+     *
+     * @param mixed $filters Filters, as stored in session
+     * @param int   $ptf     Posted payment type
+     *
+     * @return array<string> Errors
+     */
+    private function setPaymentTypeFilter(mixed $filters, int $ptf): array
+    {
+        $ptypes = new PaymentTypes(
+            $this->zdb,
+            $this->preferences,
+            $this->login
+        );
+        $ptlist = $ptypes->getList();
+        if (isset($ptlist[$ptf])) {
+            $filters->payment_type_filter = $ptf;
+        } elseif ($ptf == -1) {
+            $filters->payment_type_filter = null;
+        } else {
+            return [_T("- Unknown payment type!")];
+        }
+        return [];
+    }
+
+    /**
+     * Set contribution type filter
+     *
+     * @param mixed $filters Filters, as stored in session
+     * @param int   $ctf     Posted contribution type
+     *
+     * @return array<string> Errors
+     */
+    private function setContribTypeFilter(mixed $filters, int $ctf): array
+    {
+        $ct = new ContributionsTypes($this->zdb);
+        $ctlist = $ct->getList();
+        if (isset($ctlist[$ctf])) {
+            $filters->contrib_type_filter = $ctf;
+        } elseif ($ctf == 0) {
+            $filters->contrib_type_filter = null;
+        } else {
+            return [_T("- Unknown contribution type!")];
+        }
+        return [];
     }
 
     /**
@@ -1222,21 +1317,10 @@ class ContributionsController extends CrudController
             unset($post['confirm'], $post['id'], $post['ajax']);
 
             $contribution = $this->factory->make(Contribution::class);
-            $dynamic_fields = [];
-            foreach ($contribution->getDynamicFields()->getFields() as $field) {
-                $dynamic_fields['info_field_' . $field->getId() . '_1'] = true;
-            }
+            $dynamic_fields = $this->getMassDynamicFields($contribution);
             $allowed = array_merge($this->getMassiveFields(), $dynamic_fields);
 
-            foreach (array_keys($post) as $key) {
-                if (!isset($allowed[$key])) {
-                    Analog::log(
-                        'Permission issue mass editing field ' . $key,
-                        Analog::WARNING
-                    );
-                    unset($post[$key]);
-                }
-            }
+            $post = $this->getAllowedMassValues($post, $allowed);
 
             if (!count($post)) {
                 $error_detected[] = _T("Nothing to do!");
@@ -1249,32 +1333,58 @@ class ContributionsController extends CrudController
                 $disabled = array_combine($disabled, $disabled);
 
                 foreach ($ids as $id) {
-                    $contrib = $this->factory->make(Contribution::class);
-                    $contrib->disableEvents();
-                    if (!$contrib->load((int)$id) || !$contrib->canEdit($this->login)) {
-                        continue;
-                    }
-
-                    $valid = $contrib->check($post, [], $disabled);
-                    if ($valid === true) {
-                        if ($contrib->store()) {
-                            $this->webhook_listener->enqueue(WebhookEvent::ContributionUpdated, $contrib);
-                        }
+                    $errors = $this->massChangeContribution($id, $post, $disabled);
+                    if ($errors === true) {
                         ++$mass;
-                    } else {
-                        foreach ($valid as $error) {
-                            $error_detected[] = sprintf(
-                                //TRANS: %1$s is the contribution id, %2$s the error message
-                                _T('Contribution #%1$s: %2$s'),
-                                $id,
-                                ltrim($error, '- ')
-                            );
-                        }
+                    } elseif (is_array($errors)) {
+                        $error_detected = array_merge($error_detected, $errors);
                     }
                 }
             }
         }
 
+        $error_detected = $this->flashMassChangeResult($mass, $error_detected);
+
+        if (!$this->isAjax($request)) {
+            return $response
+                ->withStatus(301)
+                ->withHeader('Location', $redirect_url);
+        } else {
+            return $this->withJson(
+                $response,
+                [
+                    'success' => count($error_detected) === 0
+                ]
+            );
+        }
+    }
+
+    /**
+     * Get dynamic fields that can be changed in mass
+     *
+     * @param Contribution $contribution Contribution
+     *
+     * @return array<string, true>
+     */
+    private function getMassDynamicFields(Contribution $contribution): array
+    {
+        $dynamic_fields = [];
+        foreach ($contribution->getDynamicFields()->getFields() as $field) {
+            $dynamic_fields['info_field_' . $field->getId() . '_1'] = true;
+        }
+        return $dynamic_fields;
+    }
+
+    /**
+     * Flash mass change result
+     *
+     * @param int           $mass           Number of changed contributions
+     * @param array<string> $error_detected Errors
+     *
+     * @return array<string> Flashed errors
+     */
+    private function flashMassChangeResult(int $mass, array $error_detected): array
+    {
         if ($mass !== 0) {
             $this->flash->addMessage(
                 'success_detected',
@@ -1299,18 +1409,66 @@ class ContributionsController extends CrudController
             );
         }
 
-        if (!$this->isAjax($request)) {
-            return $response
-                ->withStatus(301)
-                ->withHeader('Location', $redirect_url);
-        } else {
-            return $this->withJson(
-                $response,
-                [
-                    'success' => count($error_detected) === 0
-                ]
-            );
+        return $error_detected;
+    }
+
+    /**
+     * Keep only values of fields that can be changed in mass
+     *
+     * @param array<string, mixed> $post    Posted values
+     * @param array<string, mixed> $allowed Fields that can be changed
+     *
+     * @return array<string, mixed>
+     */
+    private function getAllowedMassValues(array $post, array $allowed): array
+    {
+        foreach (array_keys($post) as $key) {
+            if (!isset($allowed[$key])) {
+                Analog::log(
+                    'Permission issue mass editing field ' . $key,
+                    Analog::WARNING
+                );
+                unset($post[$key]);
+            }
         }
+        return $post;
+    }
+
+    /**
+     * Change a contribution in mass
+     *
+     * @param int|string            $id       Contribution id
+     * @param array<string, mixed>  $post     Changed values
+     * @param array<string, string> $disabled Fields left untouched
+     *
+     * @return bool|array<string> true when contribution has been changed, errors if any, false when skipped
+     */
+    private function massChangeContribution(int|string $id, array $post, array $disabled): bool|array
+    {
+        $contrib = $this->factory->make(Contribution::class);
+        $contrib->disableEvents();
+        if (!$contrib->load((int)$id) || !$contrib->canEdit($this->login)) {
+            return false;
+        }
+
+        $valid = $contrib->check($post, [], $disabled);
+        if ($valid !== true) {
+            $error_detected = [];
+            foreach ($valid as $error) {
+                $error_detected[] = sprintf(
+                    //TRANS: %1$s is the contribution id, %2$s the error message
+                    _T('Contribution #%1$s: %2$s'),
+                    $id,
+                    ltrim($error, '- ')
+                );
+            }
+            return $error_detected;
+        }
+
+        if ($contrib->store()) {
+            $this->webhook_listener->enqueue(WebhookEvent::ContributionUpdated, $contrib);
+        }
+        return true;
     }
 
     // /CRUD - Update

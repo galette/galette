@@ -319,15 +319,7 @@ class ContributionsCsvIn extends Csv
                 }
             }
 
-            if ($line >= $this->first_line && $this->hasUnclosedQuote($handle, $position)) {
-                //following lines have been read as part of that value
-                $this->addLineError($line, _T('a quoted value is not closed'));
-            }
-
-            if ($this->stats['rows'] === 0) {
-                //no data in file, just headers line
-                $this->addError(_T("File is empty!"));
-            }
+            $this->checkFileEnd($handle, $line, $position);
 
             $valid = count($this->getErrors()) === 0;
             if ($valid && !$dryrun) {
@@ -362,20 +354,51 @@ class ContributionsCsvIn extends Csv
         if (!$dryrun) {
             //events were held back until nothing can be rolled back anymore
             foreach ($created as $contrib) {
-                $contrib->activateEvents();
-                $event = $contrib->getAddEventName();
-                if ($event !== null) {
-                    //contributions are stored: a failing listener must not prevent other ones from being notified
-                    try {
-                        $this->emitter->dispatch(new GaletteEvent($event, $contrib));
-                    } catch (Throwable $e) {
-                        Logs::exception($e, 'Notification of imported contribution #' . $contrib->id . ' failed', Analog::ERROR);
-                    }
-                }
+                $this->notifyCreated($contrib);
             }
         }
 
         return true;
+    }
+
+    /**
+     * Check file has been read until its end
+     *
+     * @param resource $handle   File handle
+     * @param int      $line     Line of the last record read
+     * @param int      $position Position where the last record read begins
+     */
+    private function checkFileEnd($handle, int $line, int $position): void
+    {
+        if ($line >= $this->first_line && $this->hasUnclosedQuote($handle, $position)) {
+            //following lines have been read as part of that value
+            $this->addLineError($line, _T('a quoted value is not closed'));
+        }
+
+        if ($this->stats['rows'] === 0) {
+            //no data in file, just headers line
+            $this->addError(_T("File is empty!"));
+        }
+    }
+
+    /**
+     * Send event for an imported contribution
+     *
+     * @param Contribution $contrib Imported contribution
+     */
+    private function notifyCreated(Contribution $contrib): void
+    {
+        $contrib->activateEvents();
+        $event = $contrib->getAddEventName();
+        if ($event === null) {
+            return;
+        }
+        //contributions are stored: a failing listener must not prevent other ones from being notified
+        try {
+            $this->emitter->dispatch(new GaletteEvent($event, $contrib));
+        } catch (Throwable $e) {
+            Logs::exception($e, 'Notification of imported contribution #' . $contrib->id . ' failed', Analog::ERROR);
+        }
     }
 
     /**
@@ -389,27 +412,9 @@ class ContributionsCsvIn extends Csv
      */
     private function storeRow(array $header, array $data, int $line): ?Contribution
     {
-        if (count($data) !== count($header)) {
-            $this->addLineError(
-                $line,
-                sprintf(
-                    //TRANS: first parameter is the expected number of columns, second the number found
-                    _T('there should be %1$s columns, and there are %2$s'),
-                    (string)count($header),
-                    (string)count($data)
-                )
-            );
+        $row = $this->readRow($header, $data, $line);
+        if ($row === null) {
             return null;
-        }
-
-        $row = [];
-        foreach ($header as $index => $column) {
-            $value = trim((string)$data[$index]);
-            if (!mb_check_encoding($value, 'UTF-8')) {
-                $this->addLineError($line, _T('file must be encoded in UTF-8'));
-                return null;
-            }
-            $row[$column] = $value;
         }
 
         //resolve everything, to report all errors of the row at once
@@ -425,45 +430,19 @@ class ContributionsCsvIn extends Csv
             ['login' => $this->login, 'args' => ['type' => $type, 'adh' => $member]]
         );
         $is_fee = $contrib->isFee();
-        if (
-            ($row['duree_mois_cotis'] ?? '') !== ''
-            && (!$is_fee || !$contrib->hasMembershipExtension())
-        ) {
-            $this->addLineError(
-                $line,
-                _T('a duration can only be set for a membership fee, when memberships are extended by a number of months')
-            );
+        if (!$this->checkDuration($row, $contrib, $line)) {
             return null;
-        }
-        if (($row['duree_mois_cotis'] ?? '') !== '') {
-            if (preg_match('/^\d{1,3}\z/', $row['duree_mois_cotis']) !== 1 || (int)$row['duree_mois_cotis'] === 0) {
-                $this->addLineError($line, ltrim(_T("- The duration must be a positive integer!"), '- '));
-                return null;
-            }
-            if (($row['date_fin_cotis'] ?? '') !== '') {
-                $this->addLineError($line, _T('a duration and an end date cannot be both set'));
-                return null;
-            }
         }
         //events are sent once the whole file is stored; member is never notified by email
         $contrib->disableEvents();
 
-        $values = [
-            Adherent::PK            => $member,
-            ContributionsTypes::PK  => $type
-        ];
-        if ($payment_type !== null) {
-            $values['type_paiement_cotis'] = $payment_type;
-        }
-        foreach (['montant_cotis', 'date_enreg', 'date_debut_cotis', 'date_fin_cotis', 'duree_mois_cotis', 'info_cotis'] as $field) {
-            if (($row[$field] ?? '') !== '') {
-                $values[$field] = $row[$field];
-            }
-        }
-        if (!$is_fee && !isset($values['montant_cotis'])) {
-            //a donation may come without an amount
-            $values['montant_cotis'] = '0';
-        }
+        $values = $this->getContributionValues(
+            row: $row,
+            member: $member,
+            type: $type,
+            payment_type: $payment_type,
+            is_fee: $is_fee
+        );
         if (isset($values['date_debut_cotis']) && !isset($values['date_fin_cotis'])) {
             //end of membership follows its beginning, as in the form
             $contrib->setBeginDate($row['date_debut_cotis']);
@@ -492,6 +471,105 @@ class ContributionsCsvIn extends Csv
 
         $contrib->store();
         return $contrib;
+    }
+
+    /**
+     * Read a row values, by column
+     *
+     * @param array<int, string>  $header Columns
+     * @param array<int, ?string> $data   Row data
+     * @param int                 $line   Line number
+     *
+     * @return ?array<string, string> null when row is invalid
+     */
+    private function readRow(array $header, array $data, int $line): ?array
+    {
+        if (count($data) !== count($header)) {
+            $this->addLineError(
+                $line,
+                sprintf(
+                    //TRANS: first parameter is the expected number of columns, second the number found
+                    _T('there should be %1$s columns, and there are %2$s'),
+                    (string)count($header),
+                    (string)count($data)
+                )
+            );
+            return null;
+        }
+
+        $row = [];
+        foreach ($header as $index => $column) {
+            $value = trim((string)$data[$index]);
+            if (!mb_check_encoding($value, 'UTF-8')) {
+                $this->addLineError($line, _T('file must be encoded in UTF-8'));
+                return null;
+            }
+            $row[$column] = $value;
+        }
+        return $row;
+    }
+
+    /**
+     * Check membership duration
+     *
+     * @param array<string, string> $row     Row values
+     * @param Contribution          $contrib Contribution
+     * @param int                   $line    Line number
+     */
+    private function checkDuration(array $row, Contribution $contrib, int $line): bool
+    {
+        if (($row['duree_mois_cotis'] ?? '') === '') {
+            return true;
+        }
+
+        if (!$contrib->isFee() || !$contrib->hasMembershipExtension()) {
+            $this->addLineError(
+                $line,
+                _T('a duration can only be set for a membership fee, when memberships are extended by a number of months')
+            );
+            return false;
+        }
+        if (preg_match('/^\d{1,3}\z/', $row['duree_mois_cotis']) !== 1 || (int)$row['duree_mois_cotis'] === 0) {
+            $this->addLineError($line, ltrim(_T("- The duration must be a positive integer!"), '- '));
+            return false;
+        }
+        if (($row['date_fin_cotis'] ?? '') !== '') {
+            $this->addLineError($line, _T('a duration and an end date cannot be both set'));
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Get values to check and store
+     *
+     * @param array<string, string> $row          Row values
+     * @param int                   $member       Member id
+     * @param int                   $type         Contribution type id
+     * @param ?int                  $payment_type Payment type id
+     * @param bool                  $is_fee       Is contribution a membership fee
+     *
+     * @return array<string, mixed>
+     */
+    private function getContributionValues(array $row, int $member, int $type, ?int $payment_type, bool $is_fee): array
+    {
+        $values = [
+            Adherent::PK            => $member,
+            ContributionsTypes::PK  => $type
+        ];
+        if ($payment_type !== null) {
+            $values['type_paiement_cotis'] = $payment_type;
+        }
+        foreach (['montant_cotis', 'date_enreg', 'date_debut_cotis', 'date_fin_cotis', 'duree_mois_cotis', 'info_cotis'] as $field) {
+            if (($row[$field] ?? '') !== '') {
+                $values[$field] = $row[$field];
+            }
+        }
+        if (!$is_fee && !isset($values['montant_cotis'])) {
+            //a donation may come without an amount
+            $values['montant_cotis'] = '0';
+        }
+        return $values;
     }
 
     /**

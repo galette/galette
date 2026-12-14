@@ -377,52 +377,10 @@ class Members
             }
 
             //delete contributions, through entities so their events are dispatched
-            $select = $this->zdb->select(Contribution::TABLE);
-            $select->where->in(self::PK, $list);
-            foreach ($this->zdb->execute($select) as $row) {
-                $contribution = $this->factory->make(
-                    Contribution::class,
-                    ['login' => $this->login, 'args' => $row]
-                );
-                if (!$contribution->remove(transaction: false)) {
-                    throw new \Exception('Unable to remove contribution #' . $contribution->id);
-                }
-            }
+            $this->removeMembersContributions($list);
 
             //get transactions
-            $select = $this->zdb->select(Transaction::TABLE);
-            $select->where->in(self::PK, $list);
-            $transactions = [];
-            foreach ($this->zdb->execute($select) as $row) {
-                $transactions[] = $this->factory->make(
-                    Transaction::class,
-                    ['login' => $this->login, 'args' => $row]
-                );
-            }
-
-            if ($transactions !== []) {
-                //contributions left on members transactions belong to other members:
-                //unlink them, so removing transactions does not remove them
-                $update = $this->zdb->update(Contribution::TABLE);
-                $update->set([
-                    Transaction::PK => new Expression('NULL')
-                ])->where->in(
-                    Transaction::PK,
-                    array_map(
-                        fn(Transaction $transaction): int => $transaction->id
-                            ?? throw new \LogicException('Stored transaction has no id'),
-                        $transactions
-                    )
-                );
-                $this->zdb->execute($update);
-
-                //delete transactions, through entities so their events are dispatched
-                foreach ($transactions as $transaction) {
-                    if (!$transaction->remove($this->history, transaction: false)) {
-                        throw new \Exception('Unable to remove transaction #' . $transaction->id);
-                    }
-                }
-            }
+            $this->removeMembersTransactions($list);
 
             //delete groups membership/mamagmentship
             Groups::removeMembersFromGroups($this->zdb, $list);
@@ -461,21 +419,7 @@ class Members
             $this->zdb->execute($del_qry);
 
             //pictures are removed once the outermost transaction is committed: a rollback must not lose them
-            $this->zdb->afterCommit(function () use ($pictures): void {
-                foreach ($pictures as $str_adh => $picture) {
-                    if ($picture->delete()) {
-                        $this->history->add(
-                            _T("Member Picture deleted"),
-                            $str_adh
-                        );
-                    } else {
-                        Analog::log(
-                            'Unable to delete picture for member ' . $str_adh,
-                            Analog::ERROR
-                        );
-                    }
-                }
-            });
+            $this->zdb->afterCommit(fn() => $this->removeMembersPictures($pictures));
 
             //commit all changes
             $this->zdb->commit();
@@ -495,20 +439,105 @@ class Members
             if ($this->zdb->inTransaction()) {
                 $this->zdb->rollback();
             }
-            if ($this->zdb->isForeignKeyException($e)) {
-                Analog::log(
-                    'Member still have existing dependencies in the '
-                    . 'database, maybe a mailing or some content from a '
-                    . 'plugin. Please remove dependencies before trying '
-                    . 'to remove him.',
-                    Analog::ERROR
-                );
-                $this->errors[] = _T("Cannot remove a member who still have dependencies (mailings, ...)");
-            } else {
+            if (!$this->zdb->isForeignKeyException($e)) {
                 Logs::exception($e, 'Unable to delete selected member(s)', Analog::ERROR);
                 throw $e;
             }
+            Analog::log(
+                'Member still have existing dependencies in the '
+                . 'database, maybe a mailing or some content from a '
+                . 'plugin. Please remove dependencies before trying '
+                . 'to remove him.',
+                Analog::ERROR
+            );
+            $this->errors[] = _T("Cannot remove a member who still have dependencies (mailings, ...)");
             return false;
+        }
+    }
+
+    /**
+     * Remove contributions of members, through entities so their events are dispatched
+     *
+     * @param array<int> $list Members ids
+     */
+    private function removeMembersContributions(array $list): void
+    {
+        $select = $this->zdb->select(Contribution::TABLE);
+        $select->where->in(self::PK, $list);
+        foreach ($this->zdb->execute($select) as $row) {
+            $contribution = $this->factory->make(
+                Contribution::class,
+                ['login' => $this->login, 'args' => $row]
+            );
+            if (!$contribution->remove(transaction: false)) {
+                throw new \Exception('Unable to remove contribution #' . $contribution->id);
+            }
+        }
+    }
+
+    /**
+     * Remove transactions of members, through entities so their events are dispatched
+     *
+     * @param array<int> $list Members ids
+     */
+    private function removeMembersTransactions(array $list): void
+    {
+        $select = $this->zdb->select(Transaction::TABLE);
+        $select->where->in(self::PK, $list);
+        $transactions = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $transactions[] = $this->factory->make(
+                Transaction::class,
+                ['login' => $this->login, 'args' => $row]
+            );
+        }
+
+        if ($transactions === []) {
+            return;
+        }
+
+        //contributions left on members transactions belong to other members:
+        //unlink them, so removing transactions does not remove them
+        $update = $this->zdb->update(Contribution::TABLE);
+        $update->set([
+            Transaction::PK => new Expression('NULL')
+        ])->where->in(
+            Transaction::PK,
+            array_map(
+                fn(Transaction $transaction): int => $transaction->id
+                    ?? throw new \LogicException('Stored transaction has no id'),
+                $transactions
+            )
+        );
+        $this->zdb->execute($update);
+
+        //delete transactions, through entities so their events are dispatched
+        foreach ($transactions as $transaction) {
+            if (!$transaction->remove($this->history, transaction: false)) {
+                throw new \Exception('Unable to remove transaction #' . $transaction->id);
+            }
+        }
+    }
+
+    /**
+     * Remove pictures of removed members
+     *
+     * @param array<string, Picture> $pictures Pictures, by member description
+     */
+    private function removeMembersPictures(array $pictures): void
+    {
+        foreach ($pictures as $str_adh => $picture) {
+            if ($picture->delete()) {
+                $this->history->add(
+                    _T("Member Picture deleted"),
+                    $str_adh
+                );
+            } else {
+                Analog::log(
+                    'Unable to delete picture for member ' . $str_adh,
+                    Analog::ERROR
+                );
+            }
         }
     }
 
@@ -910,216 +939,13 @@ class Members
                 type: $select::JOIN_LEFT
             );
 
-            switch ($mode) {
-                case self::SHOW_STAFF:
-                case self::SHOW_LIST:
-                case self::SHOW_ARRAY_LIST:
-                case self::SHOW_PUBLIC_LIST:
-                case self::SHOW_STAFF_PUBLIC_LIST:
-                    if ($photos) {
-                        //callers return early when no picture is stored, avoiding an empty IN ()
-                        $select->where->in('a.' . self::PK, Picture::getStoredIds());
-                    }
+            $this->joinModeTables($select, $mode, $photos);
 
-                    $select->join(
-                        ['status' => PREFIX_DB . Status::TABLE],
-                        'a.' . Status::PK . '=status.' . Status::PK,
-                        ['priorite_statut']
-                    );
-                    break;
-                case self::SHOW_EXPORT:
-                    $select->join(
-                        ['status' => PREFIX_DB . Status::TABLE],
-                        'a.' . Status::PK . '=status.' . Status::PK,
-                        []
-                    );
-                    break;
-                case self::SHOW_MANAGED:
-                    $select->join(
-                        ['status' => PREFIX_DB . Status::TABLE],
-                        'a.' . Status::PK . '=status.' . Status::PK
-                    );
-                    if ($this->groups_scope !== null) {
-                        //same members as on their cards: themselves, their children, and members of the groups
-                        $select->where(
-                            $this->getAccessibleMembersPredicate($this->scope_login ?? $this->login, $this->groups_scope)
-                        );
-                    } else {
-                        $select->join(
-                            ['gr' => PREFIX_DB . Group::GROUPSUSERS_TABLE],
-                            'a.' . Adherent::PK . '=gr.' . Adherent::PK,
-                            []
-                        )->join(
-                            ['m' => PREFIX_DB . Group::GROUPSMANAGERS_TABLE],
-                            'gr.' . Group::PK . '=m.' . Group::PK,
-                            []
-                        )->where(['m.' . Adherent::PK => $this->login->id]);
-                    }
-                    break;
-            }
+            $this->joinFilteredDynamicFields($select);
 
-            //check for contributions filtering
-            if (
-                $this->filters instanceof AdvancedMembersList
-                && $this->filters->withinContributions()
-            ) {
-                $select->join(
-                    name: ['ct' => PREFIX_DB . Contribution::TABLE],
-                    on: 'ct.' . self::PK . '=a.' . self::PK,
-                    columns: [],
-                    type: $select::JOIN_LEFT
-                );
-            }
+            $this->joinOrderDynamicField($select);
 
-            //check if there are dynamic fields in filter
-            $hasDf = false;
-            $dfs = [];
-            if ($this->filters instanceof AdvancedMembersList && ((bool)count($this->filters->free_search) && !isset($this->filters->free_search['empty']))) {
-                $free_searches = $this->filters->free_search;
-                foreach ($free_searches as $fs) {
-                    if (str_starts_with((string)$fs['field'], 'dyn_')) {
-                        // simple dynamic fields
-                        $hasDf = true;
-                        $dfs[] = (int)str_replace('dyn_', '', (string)$fs['field']);
-                    }
-                }
-            }
-
-            //check if there are dynamic fields for contributions in filter
-            $hasDfc = false;
-
-            if ($this->filters instanceof AdvancedMembersList && $this->filters->withinContributions() && count($this->filters->contrib_dynamic) > 0) {
-                $hasDfc = true;
-            }
-
-            if ($hasDfc === true) {
-                $select->join(
-                    name: ['dfc' => PREFIX_DB . DynamicFieldsHandle::TABLE],
-                    on: 'dfc.item_id=ct.' . Contribution::PK,
-                    columns: [],
-                    type: $select::JOIN_LEFT
-                );
-            }
-
-            // simple dynamic fields
-            if ($hasDf === true) {
-                foreach ($dfs as $df) {
-                    $subselect = $this->zdb->select(DynamicFieldsHandle::TABLE, 'df');
-                    $subselect->columns(
-                        [
-                            'item_id'   => 'item_id',
-                            'val'       => 'field_val'
-                        ]
-                    );
-                    $subselect->where(['df.field_form' => 'adh']);
-                    $subselect->where(['df.field_id' => $df]);
-                    $select->join(
-                        name: ['df' . $df => $subselect],
-                        on: 'a.id_adh = df' . $df . '.item_id',
-                        columns: [],
-                        type: $select::JOIN_LEFT
-                    );
-                }
-            }
-
-            //order by a dynamic field: its value has to be selected, DISTINCT requires it on PostgreSQL
-            $this->order_dynamic = $this->getOrderDynamicField();
-            if ($this->order_dynamic !== null) {
-                $subselect = $this->zdb->select(DynamicFieldsHandle::TABLE, 'dfs');
-                $subselect->columns(
-                    [
-                        'item_id'   => 'item_id',
-                        'val'       => 'field_val'
-                    ]
-                );
-                $subselect->where([
-                    'dfs.field_form'    => 'adh',
-                    'dfs.field_id'      => $this->order_dynamic->getId(),
-                    'dfs.val_index'     => 1
-                ]);
-                $select->join(
-                    name: ['dfsort' => $subselect],
-                    on: 'a.id_adh = dfsort.item_id',
-                    columns: [
-                        //empty values last, whatever the direction and the database engine
-                        'dyn_sort_empty'    => new Expression(
-                            'CASE WHEN NULLIF(dfsort.val, \'\') IS NULL THEN 1 ELSE 0 END'
-                        ),
-                        'dyn_sort'          => new Expression('NULLIF(dfsort.val, \'\')')
-                    ],
-                    type: $select::JOIN_LEFT
-                );
-            }
-
-            if ($mode == self::SHOW_LIST || $mode == self::SHOW_MANAGED) {
-                $this->buildWhereClause($select);
-            } elseif ($mode == self::SHOW_PUBLIC_LIST) {
-                $select->where(
-                    [
-                        new PredicateSet(
-                            [
-                                new Operator(
-                                    'a.date_echeance',
-                                    '>=',
-                                    date('Y-m-d')
-                                ),
-                                new Operator(
-                                    'a.bool_exempt_adh',
-                                    '=',
-                                    new Expression('true')
-                                )
-                            ],
-                            PredicateSet::OP_OR
-                        ),
-                        new PredicateSet(
-                            [
-                                new Operator(
-                                    'a.bool_display_info',
-                                    '=',
-                                    new Expression('true')
-                                ),
-                                new Operator(
-                                    'a.activite_adh',
-                                    '=',
-                                    new Expression('true')
-                                )
-                            ],
-                            PredicateSet::OP_AND
-                        )
-                    ]
-                );
-            } elseif ($mode === self::SHOW_STAFF_PUBLIC_LIST) {
-                $select->where->equalTo('a.bool_display_info', right: true);
-
-                if ($this->preferences->pref_bool_groupsmanagers_are_staff) {
-                    $select->join(
-                        name: ['gr' => PREFIX_DB . Group::GROUPSMANAGERS_TABLE],
-                        on: 'a.' . Adherent::PK . '=gr.' . Adherent::PK,
-                        columns: [],
-                        type: $select::JOIN_LEFT
-                    );
-                    $select->where
-                        ->nest()
-                        ->lessThan(
-                            'status.priorite_statut',
-                            self::NON_STAFF_MEMBERS
-                        )
-                        ->or
-                        ->isNotNull('gr.' . Group::PK);
-                } else {
-                    $select->where->lessThan(
-                        'status.priorite_statut',
-                        self::NON_STAFF_MEMBERS
-                    );
-                }
-            }
-
-            if ($mode === self::SHOW_STAFF) {
-                $select->where->lessThan(
-                    'status.priorite_statut',
-                    self::NON_STAFF_MEMBERS
-                );
-            }
+            $this->buildModeWhereClause($select, $mode);
 
             if ($count) {
                 $this->proceedCount($select);
@@ -1131,6 +957,262 @@ class Members
         } catch (Throwable $e) {
             Logs::exception($e, 'Cannot build SELECT clause for members', Analog::WARNING);
             throw $e;
+        }
+    }
+
+    /**
+     * Join tables required by display mode
+     *
+     * @param Select $select Original select
+     * @param int    $mode   Display mode
+     * @param bool   $photos Only members with a picture
+     */
+    private function joinModeTables(Select $select, int $mode, bool $photos): void
+    {
+        switch ($mode) {
+            case self::SHOW_STAFF:
+            case self::SHOW_LIST:
+            case self::SHOW_ARRAY_LIST:
+            case self::SHOW_PUBLIC_LIST:
+            case self::SHOW_STAFF_PUBLIC_LIST:
+                if ($photos) {
+                    //callers return early when no picture is stored, avoiding an empty IN ()
+                    $select->where->in('a.' . self::PK, Picture::getStoredIds());
+                }
+
+                $select->join(
+                    ['status' => PREFIX_DB . Status::TABLE],
+                    'a.' . Status::PK . '=status.' . Status::PK,
+                    ['priorite_statut']
+                );
+                break;
+            case self::SHOW_EXPORT:
+                $select->join(
+                    ['status' => PREFIX_DB . Status::TABLE],
+                    'a.' . Status::PK . '=status.' . Status::PK,
+                    []
+                );
+                break;
+            case self::SHOW_MANAGED:
+                $select->join(
+                    ['status' => PREFIX_DB . Status::TABLE],
+                    'a.' . Status::PK . '=status.' . Status::PK
+                );
+                if ($this->groups_scope !== null) {
+                    //same members as on their cards: themselves, their children, and members of the groups
+                    $select->where(
+                        $this->getAccessibleMembersPredicate($this->scope_login ?? $this->login, $this->groups_scope)
+                    );
+                } else {
+                    $select->join(
+                        ['gr' => PREFIX_DB . Group::GROUPSUSERS_TABLE],
+                        'a.' . Adherent::PK . '=gr.' . Adherent::PK,
+                        []
+                    )->join(
+                        ['m' => PREFIX_DB . Group::GROUPSMANAGERS_TABLE],
+                        'gr.' . Group::PK . '=m.' . Group::PK,
+                        []
+                    )->where(['m.' . Adherent::PK => $this->login->id]);
+                }
+                break;
+        }
+    }
+
+    /**
+     * Join contributions and dynamic fields used in filters
+     *
+     * @param Select $select Original select
+     */
+    private function joinFilteredDynamicFields(Select $select): void
+    {
+        //check for contributions filtering
+        if (
+            $this->filters instanceof AdvancedMembersList
+            && $this->filters->withinContributions()
+        ) {
+            $select->join(
+                name: ['ct' => PREFIX_DB . Contribution::TABLE],
+                on: 'ct.' . self::PK . '=a.' . self::PK,
+                columns: [],
+                type: $select::JOIN_LEFT
+            );
+        }
+
+        //check if there are dynamic fields in filter
+        $hasDf = false;
+        $dfs = [];
+        if ($this->filters instanceof AdvancedMembersList && ((bool)count($this->filters->free_search) && !isset($this->filters->free_search['empty']))) {
+            $free_searches = $this->filters->free_search;
+            foreach ($free_searches as $fs) {
+                if (str_starts_with((string)$fs['field'], 'dyn_')) {
+                    // simple dynamic fields
+                    $hasDf = true;
+                    $dfs[] = (int)str_replace('dyn_', '', (string)$fs['field']);
+                }
+            }
+        }
+
+        //check if there are dynamic fields for contributions in filter
+        $hasDfc = false;
+
+        if ($this->filters instanceof AdvancedMembersList && $this->filters->withinContributions() && count($this->filters->contrib_dynamic) > 0) {
+            $hasDfc = true;
+        }
+
+        if ($hasDfc === true) {
+            $select->join(
+                name: ['dfc' => PREFIX_DB . DynamicFieldsHandle::TABLE],
+                on: 'dfc.item_id=ct.' . Contribution::PK,
+                columns: [],
+                type: $select::JOIN_LEFT
+            );
+        }
+
+        // simple dynamic fields
+        if ($hasDf === true) {
+            foreach ($dfs as $df) {
+                $subselect = $this->zdb->select(DynamicFieldsHandle::TABLE, 'df');
+                $subselect->columns(
+                    [
+                        'item_id'   => 'item_id',
+                        'val'       => 'field_val'
+                    ]
+                );
+                $subselect->where(['df.field_form' => 'adh']);
+                $subselect->where(['df.field_id' => $df]);
+                $select->join(
+                    name: ['df' . $df => $subselect],
+                    on: 'a.id_adh = df' . $df . '.item_id',
+                    columns: [],
+                    type: $select::JOIN_LEFT
+                );
+            }
+        }
+    }
+
+    /**
+     * Join dynamic field members are ordered by
+     *
+     * @param Select $select Original select
+     */
+    private function joinOrderDynamicField(Select $select): void
+    {
+        //order by a dynamic field: its value has to be selected, DISTINCT requires it on PostgreSQL
+        $this->order_dynamic = $this->getOrderDynamicField();
+        if ($this->order_dynamic !== null) {
+            $subselect = $this->zdb->select(DynamicFieldsHandle::TABLE, 'dfs');
+            $subselect->columns(
+                [
+                    'item_id'   => 'item_id',
+                    'val'       => 'field_val'
+                ]
+            );
+            $subselect->where([
+                'dfs.field_form'    => 'adh',
+                'dfs.field_id'      => $this->order_dynamic->getId(),
+                'dfs.val_index'     => 1
+            ]);
+            $select->join(
+                name: ['dfsort' => $subselect],
+                on: 'a.id_adh = dfsort.item_id',
+                columns: [
+                    //empty values last, whatever the direction and the database engine
+                    'dyn_sort_empty'    => new Expression(
+                        'CASE WHEN NULLIF(dfsort.val, \'\') IS NULL THEN 1 ELSE 0 END'
+                    ),
+                    'dyn_sort'          => new Expression('NULLIF(dfsort.val, \'\')')
+                ],
+                type: $select::JOIN_LEFT
+            );
+        }
+    }
+
+    /**
+     * Build where clause depending on display mode
+     *
+     * @param Select $select Original select
+     * @param int    $mode   Display mode
+     */
+    private function buildModeWhereClause(Select $select, int $mode): void
+    {
+        if ($mode == self::SHOW_LIST || $mode == self::SHOW_MANAGED) {
+            $this->buildWhereClause($select);
+        } elseif ($mode == self::SHOW_PUBLIC_LIST) {
+            $select->where(
+                [
+                    new PredicateSet(
+                        [
+                            new Operator(
+                                'a.date_echeance',
+                                '>=',
+                                date('Y-m-d')
+                            ),
+                            new Operator(
+                                'a.bool_exempt_adh',
+                                '=',
+                                new Expression('true')
+                            )
+                        ],
+                        PredicateSet::OP_OR
+                    ),
+                    new PredicateSet(
+                        [
+                            new Operator(
+                                'a.bool_display_info',
+                                '=',
+                                new Expression('true')
+                            ),
+                            new Operator(
+                                'a.activite_adh',
+                                '=',
+                                new Expression('true')
+                            )
+                        ],
+                        PredicateSet::OP_AND
+                    )
+                ]
+            );
+        } elseif ($mode === self::SHOW_STAFF_PUBLIC_LIST) {
+            $this->buildStaffPublicWhereClause($select);
+        }
+
+        if ($mode === self::SHOW_STAFF) {
+            $select->where->lessThan(
+                'status.priorite_statut',
+                self::NON_STAFF_MEMBERS
+            );
+        }
+    }
+
+    /**
+     * Build where clause for public staff list
+     *
+     * @param Select $select Original select
+     */
+    private function buildStaffPublicWhereClause(Select $select): void
+    {
+        $select->where->equalTo('a.bool_display_info', right: true);
+
+        if ($this->preferences->pref_bool_groupsmanagers_are_staff) {
+            $select->join(
+                name: ['gr' => PREFIX_DB . Group::GROUPSMANAGERS_TABLE],
+                on: 'a.' . Adherent::PK . '=gr.' . Adherent::PK,
+                columns: [],
+                type: $select::JOIN_LEFT
+            );
+            $select->where
+                ->nest()
+                ->lessThan(
+                    'status.priorite_statut',
+                    self::NON_STAFF_MEMBERS
+                )
+                ->or
+                ->isNotNull('gr.' . Group::PK);
+        } else {
+            $select->where->lessThan(
+                'status.priorite_statut',
+                self::NON_STAFF_MEMBERS
+            );
         }
     }
 

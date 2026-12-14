@@ -299,25 +299,9 @@ class Groups
         array|false|null $scope = false
     ): bool {
         //null means no restriction; an empty list means nothing to change
-        $managed_groups = null;
-        if ($scope !== false) {
-            $managed_groups = $scope === null ? null : array_map(intval(...), $scope);
-            if ($managed_groups === []) {
-                Analog::log(
-                    'Trying to change groups of member #' . $adh->id . ' out of allowed groups',
-                    Analog::WARNING
-                );
-                return true;
-            }
-        } elseif (!$this->login->isSuperAdmin() && !$this->login->isAdmin() && !$this->login->isStaff()) {
-            $managed_groups = $this->login->getManagedGroups();
-            if (count($managed_groups) === 0) {
-                Analog::log(
-                    'Trying to change groups of member #' . $adh->id . ' without managing any group',
-                    Analog::WARNING
-                );
-                return true;
-            }
+        $managed_groups = $this->getChangeableGroups($adh, $scope);
+        if ($managed_groups === []) {
+            return true;
         }
 
         try {
@@ -347,38 +331,13 @@ class Groups
 
             //we proceed, if groups has been specified
             if (count($groups)) {
-                $insert = $this->zdb->insert($table);
-                $insert->values(
-                    [
-                        Group::PK       => ':group',
-                        Adherent::PK    => ':adh'
-                    ]
+                $this->insertMemberGroups(
+                    table: $table,
+                    adh: $adh,
+                    groups: $groups,
+                    manager: $manager,
+                    managed_groups: $managed_groups
                 );
-                $stmt = $this->zdb->sql->prepareStatementForSqlObject($insert);
-
-                foreach (Group::parsePosted($groups) as $gid => $gname) {
-                    if ($managed_groups !== null && !in_array($gid, $managed_groups)) {
-                        continue;
-                    }
-
-                    //a failure throws, and the whole change is rolled back
-                    $stmt->execute(
-                        [
-                            'group' => $gid,
-                            'adh'   => $adh->id
-                        ]
-                    );
-
-                    $msg = 'Member `' . $adh->sname . '` attached to group `'
-                        . $gname . '` (' . $gid . ')';
-                    if ($manager === true) {
-                        $msg .= ' as a manager';
-                    }
-                    Analog::log(
-                        $msg,
-                        Analog::DEBUG
-                    );
-                }
             }
             if ($transaction === false) {
                 //commit all changes
@@ -396,6 +355,91 @@ class Groups
             }
             Logs::exception($e, $msg);
             throw $e;
+        }
+    }
+
+    /**
+     * Get groups whose members current user can change
+     *
+     * @param Adherent              $adh   Member
+     * @param array<int>|false|null $scope Groups that can be changed, as a permission
+     *
+     * @return ?array<int, Group|int> null when there is no restriction; an empty list means nothing to change
+     */
+    private function getChangeableGroups(Adherent $adh, array|false|null $scope): ?array
+    {
+        if ($scope !== false) {
+            $managed_groups = $scope === null ? null : array_map(intval(...), $scope);
+            if ($managed_groups === []) {
+                Analog::log(
+                    'Trying to change groups of member #' . $adh->id . ' out of allowed groups',
+                    Analog::WARNING
+                );
+            }
+            return $managed_groups;
+        }
+
+        if (!$this->login->isSuperAdmin() && !$this->login->isAdmin() && !$this->login->isStaff()) {
+            $managed_groups = $this->login->getManagedGroups();
+            if (count($managed_groups) === 0) {
+                Analog::log(
+                    'Trying to change groups of member #' . $adh->id . ' without managing any group',
+                    Analog::WARNING
+                );
+            }
+            return $managed_groups;
+        }
+
+        return null;
+    }
+
+    /**
+     * Attach a member to groups
+     *
+     * @param string                 $table          Members or managers groups table
+     * @param Adherent               $adh            Member
+     * @param array<string>          $groups         Posted groups
+     * @param bool                   $manager        Attach as manager
+     * @param ?array<int, Group|int> $managed_groups Groups that can be changed, null for all
+     */
+    private function insertMemberGroups(
+        string $table,
+        Adherent $adh,
+        array $groups,
+        bool $manager,
+        ?array $managed_groups
+    ): void {
+        $insert = $this->zdb->insert($table);
+        $insert->values(
+            [
+                Group::PK       => ':group',
+                Adherent::PK    => ':adh'
+            ]
+        );
+        $stmt = $this->zdb->sql->prepareStatementForSqlObject($insert);
+
+        foreach (Group::parsePosted($groups) as $gid => $gname) {
+            if ($managed_groups !== null && !in_array($gid, $managed_groups)) {
+                continue;
+            }
+
+            //a failure throws, and the whole change is rolled back
+            $stmt->execute(
+                [
+                    'group' => $gid,
+                    'adh'   => $adh->id
+                ]
+            );
+
+            $msg = 'Member `' . $adh->sname . '` attached to group `'
+                . $gname . '` (' . $gid . ')';
+            if ($manager === true) {
+                $msg .= ' as a manager';
+            }
+            Analog::log(
+                $msg,
+                Analog::DEBUG
+            );
         }
     }
 

@@ -280,43 +280,7 @@ class ScheduledPaymentController extends CrudController
         if (isset($post['clear_filter'])) {
             $filters->reinit($ajax);
         } else {
-            if (isset($post['nbshow']) && is_numeric($post['nbshow'])) {
-                $filters->show = $post['nbshow'];
-            }
-
-            if (isset($post['date_field'])) {
-                $filters->date_field = (int)$post['date_field'];
-            }
-
-            if (isset($post['end_date_filter']) || isset($post['start_date_filter'])) {
-                if (isset($post['start_date_filter'])) {
-                    $filters->start_date_filter = $post['start_date_filter'];
-                }
-                if (isset($post['end_date_filter'])) {
-                    $filters->end_date_filter = $post['end_date_filter'];
-                }
-            }
-
-            if (isset($post['payment_type_filter'])) {
-                $ptf = (int)$post['payment_type_filter'];
-                $ptypes = new PaymentTypes(
-                    $this->zdb,
-                    $this->preferences,
-                    $this->login
-                );
-                $ptlist = $ptypes->getList(schedulable: false);
-                if (isset($ptlist[$ptf])) {
-                    $filters->payment_type_filter = $ptf;
-                } elseif ($ptf == -1) {
-                    $filters->payment_type_filter = null;
-                } else {
-                    $error_detected[] = _T("- Unknown payment type!");
-                }
-            }
-
-            if (isset($post['paid_filter'])) {
-                $filters->paid = (int)$post['paid_filter'];
-            }
+            $error_detected = $this->setFilters($filters, $post);
         }
 
         $this->session->$filter_name = $filters;
@@ -326,6 +290,71 @@ class ScheduledPaymentController extends CrudController
             redirect_url: $this->routeparser->urlFor($this->show_mine ? 'myScheduledPayments' : 'scheduledPayments'),
             errors: $error_detected
         );
+    }
+
+    /**
+     * Set filters from posted data
+     *
+     * @param mixed                $filters Filters, as stored in session
+     * @param array<string, mixed> $post    Posted data
+     *
+     * @return array<string> Errors
+     */
+    private function setFilters(mixed $filters, array $post): array
+    {
+        $error_detected = [];
+        if (isset($post['nbshow']) && is_numeric($post['nbshow'])) {
+            $filters->show = $post['nbshow'];
+        }
+
+        if (isset($post['date_field'])) {
+            $filters->date_field = (int)$post['date_field'];
+        }
+
+        if (isset($post['end_date_filter']) || isset($post['start_date_filter'])) {
+            if (isset($post['start_date_filter'])) {
+                $filters->start_date_filter = $post['start_date_filter'];
+            }
+            if (isset($post['end_date_filter'])) {
+                $filters->end_date_filter = $post['end_date_filter'];
+            }
+        }
+
+        if (isset($post['payment_type_filter'])) {
+            $error_detected = $this->setPaymentTypeFilter($filters, (int)$post['payment_type_filter']);
+        }
+
+        if (isset($post['paid_filter'])) {
+            $filters->paid = (int)$post['paid_filter'];
+        }
+
+        return $error_detected;
+    }
+
+    /**
+     * Set payment type filter
+     *
+     * @param mixed $filters Filters, as stored in session
+     * @param int   $ptf     Posted payment type
+     *
+     * @return array<string> Errors
+     */
+    private function setPaymentTypeFilter(mixed $filters, int $ptf): array
+    {
+        $ptypes = new PaymentTypes(
+            $this->zdb,
+            $this->preferences,
+            $this->login
+        );
+        $ptlist = $ptypes->getList(schedulable: false);
+        if (isset($ptlist[$ptf])) {
+            $filters->payment_type_filter = $ptf;
+        } elseif ($ptf == -1) {
+            $filters->payment_type_filter = null;
+        } else {
+            return [_T("- Unknown payment type!")];
+        }
+        return [];
     }
 
     /**
