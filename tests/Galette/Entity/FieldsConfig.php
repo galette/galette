@@ -440,15 +440,12 @@ class FieldsConfig extends GaletteTestCase
         $elements = $fields_config->getDisplayElements($admin_login);
         $this->assertCount(3, $elements);
 
-        $this->assertInstanceOf('\stdClass', $elements[0]);
         $this->assertSame(1, $elements[0]->id);
         $this->assertCount(9, $elements[0]->elements);
 
-        $this->assertInstanceOf('\stdClass', $elements[1]);
         $this->assertSame(3, $elements[1]->id);
         $this->assertCount(10, $elements[1]->elements);
 
-        $this->assertInstanceOf('\stdClass', $elements[2]);
         $this->assertSame(2, $elements[2]->id);
         $this->assertCount(10, $elements[2]->elements);
         $this->assertTrue(isset($elements[2]->elements['info_adh']));
@@ -463,15 +460,12 @@ class FieldsConfig extends GaletteTestCase
         $elements = $fields_config->getDisplayElements($user_login);
         $this->assertCount(3, $elements);
 
-        $this->assertInstanceOf('\stdClass', $elements[0]);
         $this->assertSame(1, $elements[0]->id);
         $this->assertCount(8, $elements[0]->elements);
 
-        $this->assertInstanceOf('\stdClass', $elements[1]);
         $this->assertSame(3, $elements[1]->id);
         $this->assertCount(10, $elements[1]->elements);
 
-        $this->assertInstanceOf('\stdClass', $elements[2]);
         $this->assertSame(2, $elements[2]->id);
         $this->assertCount(4, $elements[2]->elements);
         $this->assertFalse(isset($elements[2]->elements['info_adh']));
@@ -499,15 +493,12 @@ class FieldsConfig extends GaletteTestCase
 
         $this->assertCount(3, $elements['fieldsets']);
 
-        $this->assertInstanceOf('\stdClass', $elements['fieldsets'][0]);
         $this->assertSame(1, $elements['fieldsets'][0]->id);
         $this->assertCount(13, $elements['fieldsets'][0]->elements);
 
-        $this->assertInstanceOf('\stdClass', $elements['fieldsets'][1]);
         $this->assertSame(3, $elements['fieldsets'][1]->id);
         $this->assertCount(10, $elements['fieldsets'][1]->elements);
 
-        $this->assertInstanceOf('\stdClass', $elements['fieldsets'][2]);
         $this->assertSame(2, $elements['fieldsets'][2]->id);
         $this->assertCount(10, $elements['fieldsets'][2]->elements);
         $this->assertTrue(isset($elements['fieldsets'][2]->elements['info_adh']));
@@ -527,18 +518,15 @@ class FieldsConfig extends GaletteTestCase
 
         $this->assertCount(3, $elements['fieldsets']);
 
-        $this->assertInstanceOf('\stdClass', $elements['fieldsets'][0]);
         $this->assertSame(1, $elements['fieldsets'][0]->id);
         $this->assertCount(12, $elements['fieldsets'][0]->elements);
 
-        $this->assertInstanceOf('\stdClass', $elements['fieldsets'][1]);
         $this->assertSame(3, $elements['fieldsets'][1]->id);
         $this->assertCount(10, $elements['fieldsets'][1]->elements);
 
         $mail = $elements['fieldsets'][1]->elements['email_adh'];
         $this->assertFalse($mail->required); //email is not required per default
 
-        $this->assertInstanceOf('\stdClass', $elements['fieldsets'][2]);
         $this->assertSame(2, $elements['fieldsets'][2]->id);
         $this->assertCount(4, $elements['fieldsets'][2]->elements);
         $this->assertFalse(isset($elements['fieldsets'][2]->elements['info_adh']));
@@ -562,18 +550,15 @@ class FieldsConfig extends GaletteTestCase
 
         $this->assertCount(3, $elements['fieldsets']);
 
-        $this->assertInstanceOf('\stdClass', $elements['fieldsets'][0]);
         $this->assertSame(1, $elements['fieldsets'][0]->id);
         $this->assertCount(12, $elements['fieldsets'][0]->elements);
 
-        $this->assertInstanceOf('\stdClass', $elements['fieldsets'][1]);
         $this->assertSame(3, $elements['fieldsets'][1]->id);
         $this->assertCount(10, $elements['fieldsets'][1]->elements);
 
         $mail = $elements['fieldsets'][1]->elements['email_adh'];
         $this->assertTrue($mail->required); //email is required for self subscription
 
-        $this->assertInstanceOf('\stdClass', $elements['fieldsets'][2]);
         $this->assertSame(2, $elements['fieldsets'][2]->id);
         $this->assertCount(4, $elements['fieldsets'][2]->elements);
         $this->assertFalse(isset($elements['fieldsets'][2]->elements['info_adh']));

@@ -250,7 +250,7 @@ class ListsConfig extends FieldsConfig
      *
      * @param Login $login Login instance
      *
-     * @return array<int,object>
+     * @return array<int,\stdClass>
      */
     public function getDisplayElements(Login $login): array
     {
@@ -303,9 +303,9 @@ class ListsConfig extends FieldsConfig
     /**
      * Handle list labels
      *
-     * @param object $field Field data
+     * @param \stdClass $field Field data
      */
-    private function handleLabel(object $field): void
+    private function handleLabel(\stdClass $field): void
     {
         switch ($field->field_id) {
             case 'bool_admin_adh':

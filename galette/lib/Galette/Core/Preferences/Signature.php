@@ -96,9 +96,9 @@ final readonly class Signature
      * A type nobody filled in is replaced by null rather than an empty string,
      * so that the line it sits on can be dropped altogether.
      *
-     * @param array<string, string> $core_types        Social types the association declares
-     * @param array<string, string> $done_replacements Replacements already computed, for the association name
-     * @param string                $website           Association website
+     * @param array<string, string>  $core_types        Social types the association declares
+     * @param array<string, ?string> $done_replacements Replacements already computed, for the association name
+     * @param string                 $website           Association website
      *
      * @return array<string, string|null>
      */

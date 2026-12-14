@@ -834,8 +834,8 @@ class MembersController extends CrudController
     /**
      * Get dynamic fields values displayed in members list
      *
-     * @param array<int,object> $galette_list List display elements
-     * @param array<Adherent>   $members      Displayed members
+     * @param array<int,\stdClass> $galette_list List display elements
+     * @param array<Adherent>      $members      Displayed members
      *
      * @return array<int, array<string, array{full: string, short: string}>> values per member id and list field
      */

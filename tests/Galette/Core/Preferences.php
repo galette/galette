@@ -585,8 +585,8 @@ class Preferences extends GaletteTestCase
         $footer = $this->preferences->pref_footer;
         $new_contrib_script = $this->preferences->pref_new_contrib_script;
 
-        $this->assertFalse($footer);
-        $this->assertFalse($new_contrib_script);
+        $this->assertFalse($footer); // @phpstan-ignore method.impossibleType (row deleted, load() alone does not restore it)
+        $this->assertFalse($new_contrib_script); // @phpstan-ignore method.impossibleType (row deleted, load() alone does not restore it)
 
         $prefs = new \Galette\Core\Preferences($this->zdb);
         $footer = $prefs->pref_footer;
