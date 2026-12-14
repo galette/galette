@@ -694,6 +694,145 @@ class Adherent extends GaletteTestCase
     }
 
     /**
+     * Get the name key stored for a member
+     *
+     * @param int $id Member identifier
+     */
+    private function getStoredNameKey(int $id): ?string
+    {
+        $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
+        $select->columns([\Galette\Entity\Adherent::NAME_KEY])->where([\Galette\Entity\Adherent::PK => $id]);
+        return $this->zdb->execute($select)->current()->{\Galette\Entity\Adherent::NAME_KEY};
+    }
+
+    /**
+     * Get a new member, not stored, with given values
+     *
+     * @param array<string, string> $values Values to check
+     */
+    private function getUnstoredMember(array $values): \Galette\Entity\Adherent
+    {
+        $member = $this->container->make(\Galette\Entity\Adherent::class);
+        $this->assertTrue($member->check($values, [], []));
+        return $member;
+    }
+
+    /**
+     * Test name key is stored, and members with the same name are found
+     */
+    public function testHomonyms(): void
+    {
+        $this->logSuperAdmin();
+        $member_one = $this->getMemberOne();
+        $mdata = $this->dataAdherentOne();
+        $this->assertSame('durand|rene', $this->getStoredNameKey((int)$member_one->id));
+
+        //a member is not its own homonym
+        $this->assertSame(['members' => [], 'hidden' => 0], $member_one->findHomonyms());
+
+        $expected = [
+            'id' => (int)$member_one->id,
+            'name' => 'DURAND René',
+            'birthdate' => (new DateTime($mdata['ddn_adh']))->format(__('Y-m-d')),
+            'same_birthdate' => false
+        ];
+        //accents and case do not matter, nor first and last names order
+        foreach ([['DURAND', 'rene'], ['René', 'Durand'], ['Du-Rand', 'René']] as [$name, $surname]) {
+            $member = $this->getUnstoredMember(['nom_adh' => $name, 'prenom_adh' => $surname]);
+            $this->assertSame(['members' => [$expected], 'hidden' => 0], $member->findHomonyms(), $name . ' ' . $surname);
+        }
+
+        $member = $this->getUnstoredMember(['nom_adh' => 'Durand', 'prenom_adh' => 'René', 'ddn_adh' => $mdata['ddn_adh']]);
+        $this->assertTrue($member->findHomonyms()['members'][0]['same_birthdate']);
+
+        $member = $this->getUnstoredMember(['nom_adh' => 'Durand', 'prenom_adh' => 'Renée']);
+        $this->assertSame(['members' => [], 'hidden' => 0], $member->findHomonyms());
+
+        //renaming changes the key
+        $this->assertTrue($member_one->check(['prenom_adh' => 'Jean-Noël'], [], []));
+        $this->assertTrue($member_one->store());
+        $this->assertSame('durand|jeannoel', $this->getStoredNameKey((int)$member_one->id));
+
+        //no name, no key
+        $this->assertTrue($member_one->check(['nom_adh' => '', 'prenom_adh' => ''], [], []));
+        $this->assertSame(['members' => [], 'hidden' => 0], $member_one->findHomonyms());
+
+        $this->login->logOut();
+        $this->cleanMembers();
+    }
+
+    /**
+     * Test members out of group managers scope are only counted
+     */
+    public function testHomonymsGroupScope(): void
+    {
+        $this->logSuperAdmin();
+        $outside = $this->createMember([
+            'nom_adh' => 'Outside',
+            'prenom_adh' => 'Member',
+            'login_adh' => 'outside.member' . $this->seed,
+            'fingerprint' => 'FAKER' . $this->seed
+        ]);
+        $this->assertNotNull($outside->id);
+        //scope is the one of the login searching
+        $inside_homonym = $this->getUnstoredMember(['nom_adh' => 'Hoarau', 'prenom_adh' => 'Lucas']);
+        $outside_homonym = $this->getUnstoredMember(['nom_adh' => 'OUTSIDE', 'prenom_adh' => 'member']);
+        $this->assertCount(1, $outside_homonym->findHomonyms()['members']);
+        $this->login->logOut();
+
+        $member_two = $this->getMemberTwo();
+        $group = $this->logGroupManager();
+        $this->assertTrue($group->setMembers([$member_two]));
+
+        $homonyms = $inside_homonym->findHomonyms();
+        $this->assertSame(0, $homonyms['hidden']);
+        $this->assertSame([(int)$member_two->id], array_column($homonyms['members'], 'id'));
+
+        $this->assertSame(['members' => [], 'hidden' => 1], $outside_homonym->findHomonyms());
+
+        //birth date restricted to staff is not shown, nor compared
+        $this->assertNotSame('', $homonyms['members'][0]['birthdate']);
+        $fields_config = $this->container->get(\Galette\Entity\FieldsConfig::class);
+        $fields = $fields_config->getCategorizedFields();
+        foreach ($fields as &$category) {
+            foreach ($category as &$field) {
+                if ($field['field_id'] === 'ddn_adh') {
+                    $field['visible'] = \Galette\Entity\FieldsConfig::STAFF;
+                }
+            }
+        }
+        unset($category, $field);
+        $this->assertTrue($fields_config->setFields($fields));
+        $fields_config->load();
+        $homonyms = $inside_homonym->findHomonyms();
+        $fields_config->installInit();
+        $this->assertSame('', $homonyms['members'][0]['birthdate']);
+        $this->assertFalse($homonyms['members'][0]['same_birthdate']);
+
+        $this->login->logOut();
+        $this->cleanMembers();
+    }
+
+    /**
+     * Test the birth date old versions stored when unknown is not shown
+     */
+    public function testHomonymsLegacyBirthdate(): void
+    {
+        $this->logSuperAdmin();
+        $member_one = $this->getMemberOne();
+        $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);
+        $update->set(['ddn_adh' => '1901-01-01'])->where([\Galette\Entity\Adherent::PK => $member_one->id]);
+        $this->zdb->execute($update);
+
+        $homonyms = $this->getUnstoredMember(['nom_adh' => 'Durand', 'prenom_adh' => 'René'])->findHomonyms();
+        $this->assertSame([(int)$member_one->id], array_column($homonyms['members'], 'id'));
+        $this->assertSame('', $homonyms['members'][0]['birthdate']);
+
+        $this->login->logOut();
+        $this->cleanMembers();
+    }
+
+    /**
      * Test picture
      */
     public function testPhoto(): void

@@ -155,6 +155,50 @@ class MemberListenerTest extends GaletteTestCase
     }
 
     /**
+     * Members with the same name are logged, and listed in administrators email,
+     * even when nobody is logged in, as on self registration
+     */
+    public function testMemberAddedWithHomonyms(): void
+    {
+        $member_one = $this->getMemberOne();
+        $homonym = $this->createMember([
+            'nom_adh' => 'DURAND',
+            'prenom_adh' => 'rene',
+            'login_adh' => 'homonym' . $this->seed,
+            'fingerprint' => 'FAKER' . $this->seed
+        ]);
+        $this->assertFalse($this->login->isLogged());
+        $history_entry = 'Members with the same name: #' . $member_one->id;
+        $member_url = $this->routeparser->urlFor('member', ['id' => (string)$member_one->id]);
+
+        //storing has already been notified
+        $this->zdb->execute($this->zdb->delete(\Galette\Core\History::TABLE));
+        $listener = $this->getListener();
+        $this->preferences->pref_bool_mailadh = true;
+        $listener->memberAdded($homonym);
+
+        $sent = $listener->getSentMessages();
+        $this->assertCount(1, $sent);
+        $this->assertStringContainsString('Members with the same name already exist', $sent[0]['body']);
+        $this->assertStringContainsString('- DURAND René (Birth date: ', $sent[0]['body']);
+        $this->assertStringContainsString($member_url, $sent[0]['body']);
+        $this->assertContains($history_entry, $this->getHistoryActions());
+
+        //nothing when turned off
+        $this->zdb->execute($this->zdb->delete(\Galette\Core\History::TABLE));
+        $this->preferences->pref_bool_dedup_check = false;
+        $listener = $this->getListener();
+        $this->preferences->pref_bool_mailadh = true;
+        $listener->memberAdded($homonym);
+        $this->preferences->pref_bool_dedup_check = true;
+
+        $sent = $listener->getSentMessages();
+        $this->assertCount(1, $sent);
+        $this->assertStringNotContainsString('Members with the same name', $sent[0]['body']);
+        $this->assertNotContains($history_entry, $this->getHistoryActions());
+    }
+
+    /**
      * Member gets an email when their account has been edited
      */
     public function testMemberEditedSendsEmail(): void

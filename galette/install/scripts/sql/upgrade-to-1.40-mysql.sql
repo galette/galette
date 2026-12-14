@@ -94,3 +94,7 @@ CREATE TABLE galette_webhooks_deliveries (
   KEY galette_webhooks_deliveries_last_attempt (last_attempt_at),
   FOREIGN KEY (id_webhook) REFERENCES galette_webhooks (id_webhook) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+
+-- members with the same name, whatever accents or case; filled by the update script
+ALTER TABLE galette_adherents ADD dedup_key varchar(255) COLLATE utf8mb4_bin DEFAULT NULL;
+ALTER TABLE galette_adherents ADD KEY galette_adherents_dedup_key (dedup_key);

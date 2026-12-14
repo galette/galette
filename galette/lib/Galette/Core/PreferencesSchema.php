@@ -715,6 +715,8 @@ final class PreferencesSchema
             'pref_bool_selfsubscribe' => ['type' => self::TYPE_BOOL, 'default' => true],
             'pref_member_form_grid' => ['type' => self::TYPE_STRING, 'default' => 'one'],
             'pref_bool_empty_form_link' => ['type' => self::TYPE_BOOL, 'default' => false],
+            //warn before storing a member named as another one
+            'pref_bool_dedup_check' => ['type' => self::TYPE_BOOL, 'default' => true],
             /* New contribution script */
             'pref_new_contrib_script' => ['type' => self::TYPE_STRING, 'default' => ''],
             'pref_bool_wrap_mails' => ['type' => self::TYPE_BOOL, 'default' => true, 'mailer' => true],

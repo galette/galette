@@ -63,6 +63,51 @@ class Text extends GaletteTestCase
     }
 
     /**
+     * Names to key provider
+     *
+     * @return array<string, array<string, string>>
+     */
+    public static function nameKeyProvider(): array
+    {
+        return [
+            'accents and hyphen' => ['name' => 'Cwiklinski', 'surname' => 'Jean-Noël', 'expected' => 'cwiklinski|jeannoel'],
+            'case and space' => ['name' => 'CWIKLINSKI', 'surname' => 'jean noel', 'expected' => 'cwiklinski|jeannoel'],
+            'apostrophe' => ['name' => 'D\'Artagnan', 'surname' => 'Charles', 'expected' => 'dartagnan|charles'],
+            'typographic apostrophe' => ['name' => 'O’Brien', 'surname' => 'Seán', 'expected' => 'obrien|sean'],
+            'ligatures' => ['name' => 'Straße', 'surname' => 'Ægir', 'expected' => 'strasse|aegir'],
+            'greek' => ['name' => 'Παπαδόπουλος', 'surname' => 'Γιώργος', 'expected' => 'papadopoulos|giorgos'],
+            'cyrillic' => ['name' => 'Иванов', 'surname' => 'Пётр', 'expected' => 'ivanov|petr'],
+            'han' => ['name' => '王', 'surname' => '小明', 'expected' => 'wang|xiaoming'],
+            'no first name' => ['name' => 'Company', 'surname' => '', 'expected' => 'company|'],
+            'separator matters' => ['name' => 'Marti', 'surname' => 'Ne', 'expected' => 'marti|ne'],
+            'empty' => ['name' => '', 'surname' => '', 'expected' => ''],
+            'punctuation only' => ['name' => ' -\' ', 'surname' => '.', 'expected' => ''],
+        ];
+    }
+
+    /**
+     * Test nameKey method
+     *
+     * @param string $name     Last name
+     * @param string $surname  First name
+     * @param string $expected Expected key
+     */
+    #[DataProvider('nameKeyProvider')]
+    public function testNameKey(string $name, string $surname, string $expected): void
+    {
+        $this->assertSame($expected, \Galette\Util\Text::nameKey($name, $surname));
+    }
+
+    /**
+     * Test nameKey fits its column
+     */
+    public function testNameKeyLength(): void
+    {
+        $key = \Galette\Util\Text::nameKey(str_repeat('ß', 255), str_repeat('a', 255));
+        $this->assertSame(\Galette\Util\Text::NAME_KEY_LENGTH, strlen($key));
+    }
+
+    /**
      * Test getRandomString method
      */
     public function testGetRandomString(): void

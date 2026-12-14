@@ -134,6 +134,7 @@ use function Safe\preg_replace;
  * @property      bool     $pref_bool_selfsubscribe
  * @property      bool     $pref_bool_empty_form_link
  * @property      string   $pref_member_form_grid
+ * @property      bool     $pref_bool_dedup_check                      Warn before storing a member named as another one
  * @property      string   $pref_mail_sign
  * @property      string   $pref_new_contrib_script
  * @property      bool     $pref_bool_wrap_mails
