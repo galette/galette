@@ -1006,6 +1006,43 @@ class CsvController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test contributions and scheduled payments CSV exports without selection
+     */
+    public function testExportsWithoutSelection(): void
+    {
+        $controller = $this->container->get(\Galette\Controllers\CsvController::class);
+        unset($this->session->{$controller->getFilterName('contributions', ['suffix' => 'csvexport'])});
+        unset($this->session->{$controller->getFilterName(
+            \Galette\Controllers\Crud\ScheduledPaymentController::getDefaultFilterName(),
+            ['suffix' => 'csvexport']
+        )});
+        $this->logSuperAdmin();
+
+        //nothing selected, as when the session that held the selection has expired
+        $exports = [
+            'csv-contributionslist' => ['filtered_contributionslist.csv', 'No contribution selected.'],
+            'csv-scheduledPaymentslist' => ['filtered_scheduledpaymentslist.csv', 'No scheduled payment selected.'],
+        ];
+        foreach ($exports as $route_name => [$filename, $log]) {
+            $test_response = $this->app->handle($this->createRequest($route_name, [], 'GET'));
+            $this->expectLogEntry(\Analog\Analog::INFO, $log);
+            $this->expectOK(
+                $test_response,
+                [
+                    'Content-Description' => ['File Transfer'],
+                    'Content-Type' => ['text/csv'],
+                    'Content-Disposition' => ['attachment;filename="' . $filename . '"'],
+                    'Pragma' => ['public'],
+                    'Content-Transfer-Encoding' => ['binary'],
+                    'Expires' => ['0'],
+                    'Cache-Control' => ['must-revalidate']
+                ]
+            );
+        }
+        $this->login->logOut();
+    }
+
+    /**
      * Test scheduled payment CSV export
      */
     public function testScheduledPaymentExport(): void
