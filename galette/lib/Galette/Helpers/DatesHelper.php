@@ -92,88 +92,30 @@ trait DatesHelper
      */
     protected function setFilterDate(string $field, string $value, bool $start): self
     {
-        $formats = [
-            __("Y"),
-            __("Y-m"),
-            __("Y-m-d"),
-        ];
+        $formats = $this->getFilterDateFormats();
 
         try {
-            if ($value !== '') {
-                //ISO format first, as stored in saved searches whatever the language
-                $iso = \DateTime::createFromFormat('!Y-m-d', $value);
-                if ($iso !== false && $iso->format('Y-m-d') === $value) {
-                    $this->$field = $value;
-                    return $this;
-                }
-
-                $y = \DateTime::createFromFormat(__("Y"), $value);
-                if ($y !== false) {
-                    $month = 1;
-                    $day = 1;
-                    if ($start === false) {
-                        $month = 12;
-                        $day = 31;
-                    }
-                    $y->setDate(
-                        (int)$y->format('Y'),
-                        $month,
-                        $day
-                    );
-                    $this->$field = $y->format('Y-m-d');
-                    return $this;
-                }
-
-                $ym = \DateTime::createFromFormat(__("Y-m"), $value);
-                if ($ym !== false) {
-                    $derrors = \DateTime::getLastErrors();
-                    if (!empty($derrors['warning_count'])) {
-                        Analog::log(
-                            'Invalid date: ' . implode("\n", $derrors['warnings']),
-                            Analog::ERROR
-                        );
-                    } else {
-                        $day = 1;
-                        if ($start === false) {
-                            $day = (int)$ym->format('t');
-                        }
-                        $ym->setDate(
-                            (int)$ym->format('Y'),
-                            (int)$ym->format('m'),
-                            $day
-                        );
-                        $this->$field = $ym->format('Y-m-d');
-                        return $this;
-                    }
-                }
-
-                $d = \DateTime::createFromFormat(__("Y-m-d"), $value);
-                if ($d !== false) {
-                    $derrors = \DateTime::getLastErrors();
-                    if (!empty($derrors['warning_count'])) {
-                        Analog::log(
-                            'Invalid date: ' . implode("\n", $derrors['warnings']),
-                            Analog::ERROR
-                        );
-                    } else {
-                        $this->$field = $d->format('Y-m-d');
-                        return $this;
-                    }
-                }
-
-                $label = $start === true ? _T("start date filter") : _T("end date filter");
-
-                throw new Exception(
-                    sprintf(
-                        //TRANS: %1$s is field name, %2$s is list of known date formats
-                        _T('Unknown date format for %1$s.<br/>Know formats are: %2$s'),
-                        $label,
-                        implode(', ', $formats)
-                    )
-                );
-            } else {
+            if ($value === '') {
                 $this->$field = null;
+                return $this;
             }
+
+            $date = $this->parseFilterDate($value, $start);
+            if ($date !== null) {
+                $this->$field = $date;
+                return $this;
+            }
+
+            $label = $start === true ? _T("start date filter") : _T("end date filter");
+
+            throw new Exception(
+                sprintf(
+                    //TRANS: %1$s is field name, %2$s is list of known date formats
+                    _T('Unknown date format for %1$s.<br/>Know formats are: %2$s'),
+                    $label,
+                    implode(', ', $formats)
+                )
+            );
         } catch (Throwable $e) {
             Analog::log(
                 'Wrong date format. field: ' . $field
@@ -193,8 +135,85 @@ trait DatesHelper
 
             throw $e;
         }
+    }
 
-        return $this;
+    /**
+     * Parse a date used for filtering
+     *
+     * A year or a month is expanded to its first day for a start date,
+     * to its last day for an end date.
+     *
+     * @param string $value Date to parse, ISO or in a localized format
+     * @param bool   $start Is a start date (or is a end date)
+     *
+     * @return ?string Date as Y-m-d, null if the value matches no known format
+     */
+    private function parseFilterDate(string $value, bool $start): ?string
+    {
+        //ISO format first, as stored in saved searches whatever the language
+        $iso = \DateTime::createFromFormat('!Y-m-d', $value);
+        if ($iso !== false && $iso->format('Y-m-d') === $value) {
+            return $value;
+        }
+
+        $y = \DateTime::createFromFormat(__("Y"), $value);
+        if ($y !== false) {
+            return $y->setDate(
+                (int)$y->format('Y'),
+                $start ? 1 : 12,
+                $start ? 1 : 31
+            )->format('Y-m-d');
+        }
+
+        $ym = $this->createValidFilterDate(__("Y-m"), $value);
+        if ($ym !== null) {
+            return $ym->setDate(
+                (int)$ym->format('Y'),
+                (int)$ym->format('m'),
+                $start ? 1 : (int)$ym->format('t')
+            )->format('Y-m-d');
+        }
+
+        return $this->createValidFilterDate(__("Y-m-d"), $value)?->format('Y-m-d');
+    }
+
+    /**
+     * Create a date from given format, rejecting (and logging) dates with warnings
+     *
+     * @param string $format Date format
+     * @param string $value  Date to parse
+     */
+    private function createValidFilterDate(string $format, string $value): ?\DateTime
+    {
+        $date = \DateTime::createFromFormat($format, $value);
+        if ($date === false) {
+            return null;
+        }
+
+        $derrors = \DateTime::getLastErrors();
+        if (!empty($derrors['warning_count'])) {
+            Analog::log(
+                'Invalid date: ' . implode("\n", $derrors['warnings']),
+                Analog::ERROR
+            );
+            return null;
+        }
+
+        return $date;
+    }
+
+    /**
+     * Localized date formats accepted for filtering
+     *
+     * @return string[]
+     */
+    private function getFilterDateFormats(): array
+    {
+        return [
+            __("Y"),
+            __("Y-m"),
+            __("Y-m-d"),
+        ];
     }
 
     /**
