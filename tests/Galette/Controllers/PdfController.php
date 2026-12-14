@@ -514,6 +514,42 @@ class PdfController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test attendanceSheet with a date that cannot be read
+     */
+    public function testAttendanceSheetInvalidDate(): void
+    {
+        $this->getMemberOne();
+        $this->logSuperAdmin();
+
+        $request = $this->createRequest(
+            route_name: 'attendance_sheet',
+            route_args: [],
+            method: 'POST',
+            content_type: 'application/json'
+        )->withParsedBody(
+            [
+                'selection' => [$this->adh->id],
+                'sheet_date' => 'not a date'
+            ]
+        );
+
+        //the date is ignored, the sheet is still generated
+        $this->expectOutputRegex($this->is_pdf_regexp);
+        $test_response = $this->app->handle($request);
+        $this->expectLogEntry(
+            \Analog\Analog::WARNING,
+            'Attendance sheet date is not in Y-m-d format, it is ignored.'
+        );
+        $this->expectOK(
+            $test_response,
+            [
+                'Content-type' => ['application/pdf'],
+                'Content-Disposition' => ['attachment;filename="attendance_sheet.pdf"']
+            ]
+        );
+    }
+
+    /**
      * Test attendanceSheetConfig
      */
     public function testAttendanceSheetConfig(): void
