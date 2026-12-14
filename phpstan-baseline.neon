@@ -514,18 +514,6 @@ parameters:
 			path: galette/lib/Galette/Entity/Contribution.php
 
 		-
-			message: '#^Call to an undefined method object\:\:getFormName\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: galette/lib/Galette/Entity/DynamicFieldsHandle.php
-
-		-
-			message: '#^Call to an undefined method object\:\:getID\(\)\.$#'
-			identifier: method.notFound
-			count: 1
-			path: galette/lib/Galette/Entity/DynamicFieldsHandle.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1

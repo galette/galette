@@ -292,6 +292,20 @@ Since Galette 1.3.3, `DynamicField::check()` requires a non blank
 `field_name` for every field type, separators included. A plugin creating dynamic fields from code must
 give them a name.
 
+`DynamicFieldsHandle` only loads values for a `Galette\Interfaces\DynamicsInterface`.
+A class using the `Galette\Features\Dynamics` trait must implement it; the trait
+already provides its `getFormName()` and `getID()` methods:
+
+```php
+use Galette\Features\Dynamics;
+use Galette\Interfaces\DynamicsInterface;
+
+class Auto implements DynamicsInterface
+{
+    use Dynamics;
+}
+```
+
 ## Uploaded files
 
 Since Galette 1.3.4, files a web server could run are refused on every upload

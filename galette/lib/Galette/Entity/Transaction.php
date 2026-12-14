@@ -15,6 +15,7 @@ use Galette\Access\AccessControl;
 use Galette\Access\MembersScope;
 use Galette\Events\GaletteEvent;
 use Galette\Interfaces\AccessManagementInterface;
+use Galette\Interfaces\DynamicsInterface;
 use Galette\Repository\PaymentTypes;
 use Psr\Http\Message\UploadedFileInterface;
 use Throwable;
@@ -44,7 +45,7 @@ use League\Event\EventDispatcher;
  * @property ?int    $member
  * @property ?int    $payment_type
  */
-class Transaction implements AccessManagementInterface
+class Transaction implements AccessManagementInterface, DynamicsInterface
 {
     use AccessControlled;
     use Dynamics;
