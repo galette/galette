@@ -523,8 +523,8 @@ class Db
     public function getColumns(string $table): array
     {
         $metadata = Factory::createSourceFromAdapter($this->db);
-        $table = $metadata->getTable(PREFIX_DB . $table);
-        return $table->getColumns();
+        //getTable() would also load constraints, very slow on PostgreSQL
+        return $metadata->getColumns(PREFIX_DB . $table);
     }
 
     /**
