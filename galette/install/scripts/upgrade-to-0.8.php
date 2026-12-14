@@ -95,93 +95,95 @@ class UpgradeTo08 extends AbstractUpdater
             'tempimages'
         ];
 
-        if (!in_array($dirname, $nomove)) {
-            $origdir = GALETTE_ROOT . $dirname . '/';
-            $destdir = GALETTE_DATA_PATH . $dirname . '/';
+        if (in_array($dirname, $nomove)) {
+            return;
+        }
 
-            $go = false;
-            //move directory contents
-            switch ($dirname) {
-                case 'logs':
-                    if (GALETTE_LOGS_PATH === $destdir && file_exists($origdir)) {
-                        $go = true;
-                    }
-                    break;
-                case 'exports':
-                    if (GALETTE_EXPORTS_PATH === $destdir && file_exists($origdir)) {
-                        $go = true;
-                    }
-                    break;
-                case 'imports':
-                    if (GALETTE_IMPORTS_PATH === $destdir && file_exists($origdir)) {
-                        $go = true;
-                    }
-                    break;
-                case 'photos':
-                    if (GALETTE_PHOTOS_PATH === $destdir && file_exists($origdir)) {
-                        $go = true;
-                    }
-                    break;
-                case 'attachments':
-                    if (GALETTE_ATTACHMENTS_PATH === $destdir && file_exists($origdir)) {
-                        $go = true;
-                    }
-                    break;
-                case 'files':
-                    if (GALETTE_FILES_PATH === $destdir && file_exists($origdir)) {
-                        $go = true;
-                    }
-                    break;
-            }
+        $origdir = GALETTE_ROOT . $dirname . '/';
+        $destdir = GALETTE_DATA_PATH . $dirname . '/';
 
-            if ($go) {
-                $moved = true;
-                foreach (\Safe\scandir($origdir) as $entry) {
-                    if ($entry != '.' && $entry != '..') {
-                        $moved = @rename($origdir . $entry, $destdir . $entry); //@phpstan-ignore theCodingMachineSafe.function
-                        if (!$moved) {
-                            $moved = false;
-                            $this->addError(
-                                sprintf(
-                                    _T('File %1$s has not been moved :-/'),
-                                    $entry
-                                )
-                            );
-                        }
-                    }
-                }
+        if (!$this->canMoveDataDir($dirname, $origdir, $destdir)) {
+            $this->addReportEntry(
+                sprintf(
+                    //TRANS: parameter is the directory
+                    _T('Directory %1$s is not in its original path and will not be moved.'),
+                    $dirname
+                ),
+                self::REPORT_WARNING
+            );
+            return;
+        }
 
-                if ($moved) {
-                    $this->addReportEntry(
-                        sprintf(
-                            //TRANS: parameter is the directory
-                            _T('Directory %1$s has been moved!'),
-                            $dirname
-                        ),
-                        self::REPORT_SUCCESS
-                    );
+        if ($this->moveDirContents($origdir, $destdir)) {
+            $this->addReportEntry(
+                sprintf(
+                    //TRANS: parameter is the directory
+                    _T('Directory %1$s has been moved!'),
+                    $dirname
+                ),
+                self::REPORT_SUCCESS
+            );
 
-                    //remove old directory?
-                    //maybe it would be done by the user
-                } else {
+            //remove old directory?
+            //maybe it would be done by the user
+        } else {
+            $this->addError(
+                sprintf(
+                    //TRANS: parameter is the directory
+                    _T('Directory %1$s has not been moved :('),
+                    $dirname
+                )
+            );
+        }
+    }
+
+    /**
+     * Can a data directory be moved: it must still be in its original path,
+     * and configured to its new one
+     *
+     * @param string $dirname Directory name
+     * @param string $origdir Original path
+     * @param string $destdir New path
+     */
+    private function canMoveDataDir(string $dirname, string $origdir, string $destdir): bool
+    {
+        $path = match ($dirname) {
+            'logs' => GALETTE_LOGS_PATH,
+            'exports' => GALETTE_EXPORTS_PATH,
+            'imports' => GALETTE_IMPORTS_PATH,
+            'photos' => GALETTE_PHOTOS_PATH,
+            'attachments' => GALETTE_ATTACHMENTS_PATH,
+            'files' => GALETTE_FILES_PATH,
+            default => null
+        };
+        return $path === $destdir && file_exists($origdir);
+    }
+
+    /**
+     * Move directory contents
+     *
+     * @param string $origdir Original path
+     * @param string $destdir New path
+     *
+     * @return bool Whether the last entry has been moved
+     */
+    private function moveDirContents(string $origdir, string $destdir): bool
+    {
+        $moved = true;
+        foreach (\Safe\scandir($origdir) as $entry) {
+            if ($entry != '.' && $entry != '..') {
+                $moved = @rename($origdir . $entry, $destdir . $entry); //@phpstan-ignore theCodingMachineSafe.function
+                if (!$moved) {
+                    $moved = false;
                     $this->addError(
                         sprintf(
-                            //TRANS: parameter is the directory
-                            _T('Directory %1$s has not been moved :('),
-                            $dirname
+                            _T('File %1$s has not been moved :-/'),
+                            $entry
                         )
                     );
                 }
-            } else {
-                $this->addReportEntry(
-                    sprintf(
-                        //TRANS: parameter is the directory
-                        _T('Directory %1$s is not in its original path and will not be moved.'),
-                        $dirname
-                    ),
-                    self::REPORT_WARNING
-                );
             }
         }
+        return $moved;
     }
 }
