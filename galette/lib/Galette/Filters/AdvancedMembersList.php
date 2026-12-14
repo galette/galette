@@ -709,6 +709,27 @@ class AdvancedMembersList extends MembersList
     {
         $discarded = parent::validate($zdb, $preferences, $login);
 
+        array_push($discarded, ...$this->validateDates($preferences));
+        array_push($discarded, ...$this->validateStatus($zdb));
+        array_push($discarded, ...$this->validateContributionsTypes($zdb));
+        array_push($discarded, ...$this->validatePaymentsTypes($zdb, $preferences, $login));
+        array_push($discarded, ...$this->validateFreeSearch($zdb, $preferences));
+        array_push($discarded, ...$this->validateContribDynamic($zdb, $preferences));
+        array_push($discarded, ...$this->validateGroupsSearch($zdb));
+
+        return $discarded;
+    }
+
+    /**
+     * Discard invalid relative dates criteria
+     *
+     * @param Preferences $preferences Preferences instance
+     *
+     * @return array<int, string> Discarded criteria
+     */
+    private function validateDates(Preferences $preferences): array
+    {
+        $discarded = [];
         $labels = [
             'birth_date' => _T('Birth date'),
             'creation_date' => _T('Creation date'),
@@ -735,6 +756,19 @@ class AdvancedMembersList extends MembersList
             }
         }
 
+        return $discarded;
+    }
+
+    /**
+     * Discard removed status
+     *
+     * @param Db $zdb Database instance
+     *
+     * @return array<int, string> Discarded criteria
+     */
+    private function validateStatus(Db $zdb): array
+    {
+        $discarded = [];
         $status = new Status($zdb);
         foreach ($this->status as $key => $id) {
             if ($status->get((int)$id) === false) {
@@ -746,6 +780,19 @@ class AdvancedMembersList extends MembersList
         }
         $this->status = array_values($this->status);
 
+        return $discarded;
+    }
+
+    /**
+     * Discard removed contributions types
+     *
+     * @param Db $zdb Database instance
+     *
+     * @return array<int, string> Discarded criteria
+     */
+    private function validateContributionsTypes(Db $zdb): array
+    {
+        $discarded = [];
         $ctypes = new ContributionsTypes($zdb);
         foreach ($this->contributions_types as $key => $id) {
             if ($ctypes->get((int)$id) === false) {
@@ -757,6 +804,21 @@ class AdvancedMembersList extends MembersList
         }
         $this->contributions_types = array_values($this->contributions_types);
 
+        return $discarded;
+    }
+
+    /**
+     * Discard removed payments types
+     *
+     * @param Db          $zdb         Database instance
+     * @param Preferences $preferences Preferences instance
+     * @param Login       $login       Login instance
+     *
+     * @return array<int, string> Discarded criteria
+     */
+    private function validatePaymentsTypes(Db $zdb, Preferences $preferences, Login $login): array
+    {
+        $discarded = [];
         if ($this->payments_types !== []) {
             $ptlist = (new PaymentTypes($zdb, $preferences, $login))->getList();
             foreach ($this->payments_types as $key => $id) {
@@ -770,6 +832,20 @@ class AdvancedMembersList extends MembersList
             $this->payments_types = array_values($this->payments_types);
         }
 
+        return $discarded;
+    }
+
+    /**
+     * Discard free search criteria on removed dynamic fields or with invalid relative dates
+     *
+     * @param Db          $zdb         Database instance
+     * @param Preferences $preferences Preferences instance
+     *
+     * @return array<int, string> Discarded criteria
+     */
+    private function validateFreeSearch(Db $zdb, Preferences $preferences): array
+    {
+        $discarded = [];
         foreach ($this->free_search as $key => $fs) {
             if ($key === 'empty') {
                 //placeholder for the form, not a criteria
@@ -794,6 +870,20 @@ class AdvancedMembersList extends MembersList
             }
         }
 
+        return $discarded;
+    }
+
+    /**
+     * Discard dynamic contributions fields criteria on removed fields or with invalid dates
+     *
+     * @param Db          $zdb         Database instance
+     * @param Preferences $preferences Preferences instance
+     *
+     * @return array<int, string> Discarded criteria
+     */
+    private function validateContribDynamic(Db $zdb, Preferences $preferences): array
+    {
+        $discarded = [];
         foreach ($this->contrib_dynamic as $id => $cd) {
             $dyn_field = DynamicField::loadFieldType($zdb, (int)$id);
             if ($dyn_field === false) {
@@ -825,6 +915,19 @@ class AdvancedMembersList extends MembersList
             }
         }
 
+        return $discarded;
+    }
+
+    /**
+     * Discard groups criteria on removed groups
+     *
+     * @param Db $zdb Database instance
+     *
+     * @return array<int, string> Discarded criteria
+     */
+    private function validateGroupsSearch(Db $zdb): array
+    {
+        $discarded = [];
         foreach ($this->groups_search as $key => $gs) {
             if ($key === 'empty') {
                 //placeholder for the form, not a criteria
