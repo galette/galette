@@ -764,7 +764,11 @@ class Install
         // load in the SQL parser
         include_once GALETTE_ROOT . 'includes/sql_parse.php';
 
-        $sql_query = str_replace('galette_', $this->db_prefix, $sql_query);
+        $sql_query = str_replace(
+            'galette_',
+            $this->db_prefix ?? throw new \LogicException('Tables prefix has not been set'),
+            $sql_query
+        );
         $sql_query = remove_remarks($sql_query);
 
         $sql_query = split_sql_file($sql_query, ';');

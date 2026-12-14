@@ -31,7 +31,7 @@ class PdfAttendanceSheet extends Pdf
     public const int SHEET_FONT = self::FONT_SIZE - 2;
     public const int ATT_SHEET_MODEL = 100;
 
-    public ?string $doc_title = null;
+    public string $doc_title;
     public ?string $sheet_title = null;
     public ?string $sheet_sub_title = null;
     public ?DateTime $sheet_date = null;
@@ -86,7 +86,7 @@ class PdfAttendanceSheet extends Pdf
         $model = $factory->make(PdfModel::getTypeClass(self::ATT_SHEET_MODEL));
 
         // Set document and model information
-        $this->doc_title = $data['doc_title'];
+        $this->doc_title = $data['doc_title'] ?? _T("Attendance sheet");
 
         if (isset($data['title']) && trim((string)$data['title']) != '') {
             $this->sheet_title = $data['title'];

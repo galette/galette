@@ -450,7 +450,7 @@ class MembersController extends CrudController
                 ->withStatus(301)
                 ->withHeader('Location', $this->routeparser->urlFor('slash'));
         }
-        return $this->show($response, $this->login->id);
+        return $this->show($response, $this->login->id ?? throw new \LogicException('Logged-in member has no id'));
     }
 
     /**
@@ -1310,7 +1310,9 @@ class MembersController extends CrudController
         }
 
         if ($action === 'edit') {
-            $route_params['navigate'] = $this->handleNavigationLinks($member->id);
+            $route_params['navigate'] = $this->handleNavigationLinks(
+                $member->id ?? throw new \LogicException('Edited member has no id')
+            );
         }
 
         if ($member->id && $this->preferences->pref_maps_enabled) {

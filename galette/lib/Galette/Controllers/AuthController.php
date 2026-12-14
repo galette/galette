@@ -475,7 +475,8 @@ class AuthController extends AbstractController
         }
 
         if ($from_admin) {
-            $login_adh = $adh->login;
+            //a stored member has a login, empty when none has been set
+            $login_adh = $adh->login ?? '';
         } else {
             $post = $this->getPostedData($request);
             $login_adh = htmlspecialchars((string)$post['login'], ENT_QUOTES);
