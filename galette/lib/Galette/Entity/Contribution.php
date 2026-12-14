@@ -220,10 +220,16 @@ class Contribution implements AccessManagementInterface
 
     /**
      * Sets end contribution date
+     *
+     * Nothing to do without a contribution type, which check() reports as missing.
      */
     private function retrieveEndDate(): void
     {
         global $preferences;
+
+        if ($this->type === null) {
+            return;
+        }
 
         $now = new DateTime();
         $begin_date = new DateTime($this->begin_date);
