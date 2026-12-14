@@ -11,12 +11,22 @@
  # inputs; adding one only reveals and enables it. Unchecked or disabled
  # checkboxes are not posted, so groups_adh[] and groups_managed_adh[] carry
  # exactly the memberships to store.
+ #
+ # A submission displayed again shows the posted boxes for the inputs the
+ # current user can change, stored ones elsewhere; data-member, data-manager
+ # and data-linked stay the stored ones, so changes are shown as such.
  #}
 {% set can_edit_members = login.isGroupManager() %}
 {% set can_edit_managers = can('member:manage') %}
 {% set member_gids = member.id ? member.getGroups()|map(g => g.getId()) : [] %}
 {% set manager_gids = member.id ? member.getManagedGroups()|map(g => g.getId()) : [] %}
 {% set sorted_groups = groups|sort((a, b) => a.getFullName() <=> b.getFullName()) %}
+{% set posted_gids = submitted_groups ?? null %}
+{% set posted_manager_gids = submitted_managed_groups ?? null %}
+{% set replay_members = posted_gids is not null and can_edit_members %}
+{% set replay_managers = posted_manager_gids is not null and can_edit_managers %}
+{# groups added before the submission was displayed again #}
+{% set added_gids = sorted_groups|filter(g => g.getId() not in member_gids and g.getId() not in manager_gids and ((replay_members and login.isGroupManager(g.getId()) and g.getId() in posted_gids) or (replay_managers and can('member:manage', g) and g.getId() in posted_manager_gids)))|map(g => g.getId()) %}
 {% set addable_groups = sorted_groups|filter(g => ((can_edit_members and login.isGroupManager(g.getId())) or (can_edit_managers and can('member:manage', g))) and g.getId() not in member_gids and g.getId() not in manager_gids) %}
 <div id="groups_field" class="ui styled fluid accordion field">
     <div class="active title">
@@ -42,9 +52,16 @@
     {% set linked = is_member or is_manager %}
     {% set row_editable = can_edit_members and login.isGroupManager(gid) %}
     {% set manager_editable = can_edit_managers and can('member:manage', group) %}
+    {% set posted_member = replay_members and row_editable ? gid in posted_gids : is_member %}
+    {% set posted_manager = replay_managers and manager_editable ? gid in posted_manager_gids : is_manager %}
+    {% set shown = linked or gid in added_gids %}
+    {# a removed row posts none of its boxes; without a remove button, unchecked boxes show it #}
+    {% set removed = linked and row_editable and (replay_members or replay_managers) and not posted_member and not posted_manager %}
+    {% set member_enabled = row_editable and shown and not removed %}
+    {% set manager_enabled = manager_editable and shown and not removed %}
     {% if linked or row_editable or manager_editable %}
         {% set full_name = group.getFullName() %}
-                <tr id="group_row_{{ gid }}" data-group="{{ gid }}" data-member="{{ is_member ? 1 : 0 }}" data-manager="{{ is_manager ? 1 : 0 }}" data-linked="{{ linked ? 1 : 0 }}"{% if not linked %} hidden{% endif %}>
+                <tr id="group_row_{{ gid }}" data-group="{{ gid }}" data-member="{{ is_member ? 1 : 0 }}" data-manager="{{ is_manager ? 1 : 0 }}" data-linked="{{ linked ? 1 : 0 }}"{% if removed %} data-removed="1"{% endif %}{% if not shown %} hidden{% endif %}>
                     <th scope="row" data-col-label="{{ _T("Group") }} :">
         {% for parent in group.getParents() %}
                         <span class="ui grey text">{{ parent }} /</span>
@@ -61,30 +78,30 @@
         {% endif %}
                     </th>
                     <td class="center aligned" data-col-label="{{ _T("Member of group") }} :">
-                        <div class="ui fitted toggle checkbox{% if not (row_editable and linked) %} disabled{% endif %}">
+                        <div class="ui fitted toggle checkbox{% if not member_enabled %} disabled{% endif %}">
                             <input
                                 type="checkbox"
                                 name="groups_adh[]"
                                 id="group_member_{{ gid }}"
                                 class="group-member"
                                 value="{{ gid }}|{{ group.getName() }}"
-                                {% if is_member %}checked="checked"{% endif %}
-                                {% if not (row_editable and linked) %}disabled="disabled"{% endif %}
+                                {% if posted_member %}checked="checked"{% endif %}
+                                {% if not member_enabled %}disabled="disabled"{% endif %}
                                 {% if row_editable %}data-editable="1"{% endif %}
                             />
                             <label for="group_member_{{ gid }}"><span class="visually-hidden">{{ _T("Member of group %1$s")|format(full_name) }}</span></label>
                         </div>
                     </td>
                     <td class="center aligned" data-col-label="{{ _T("Group manager") }} :">
-                        <div class="ui fitted toggle checkbox{% if not (manager_editable and linked) %} disabled{% endif %}">
+                        <div class="ui fitted toggle checkbox{% if not manager_enabled %} disabled{% endif %}">
                             <input
                                 type="checkbox"
                                 name="groups_managed_adh[]"
                                 id="group_manager_{{ gid }}"
                                 class="group-manager"
                                 value="{{ gid }}|{{ group.getName() }}"
-                                {% if is_manager %}checked="checked"{% endif %}
-                                {% if not (manager_editable and linked) %}disabled="disabled"{% endif %}
+                                {% if posted_manager %}checked="checked"{% endif %}
+                                {% if not manager_enabled %}disabled="disabled"{% endif %}
                                 {% if manager_editable %}data-editable="1"{% endif %}
                             />
                             <label for="group_manager_{{ gid }}"><span class="visually-hidden">{{ _T("Manager of group %1$s")|format(full_name) }}</span></label>
@@ -93,10 +110,10 @@
                     <td class="right aligned">
         {# a group added only as manager can be taken back before saving #}
         {% if row_editable or (manager_editable and not linked) %}
-                        <button type="button" class="ui mini basic red icon button group-remove" aria-label="{{ _T("Remove from group %1$s")|format(full_name) }}">
+                        <button type="button" class="ui mini basic red icon button group-remove{% if removed %} displaynone{% endif %}" aria-label="{{ _T("Remove from group %1$s")|format(full_name) }}">
                             <i class="times icon" aria-hidden="true"></i>
                         </button>
-                        <button type="button" class="ui mini basic labeled icon button group-undo displaynone" aria-label="{{ _T("Cancel removal from group %1$s")|format(full_name) }}">
+                        <button type="button" class="ui mini basic labeled icon button group-undo{% if not removed %} displaynone{% endif %}" aria-label="{{ _T("Cancel removal from group %1$s")|format(full_name) }}">
                             <i class="undo icon" aria-hidden="true"></i>
                             {{ _T("Cancel") }}
                         </button>
@@ -105,7 +122,7 @@
                 </tr>
     {% endif %}
 {% endfor %}
-                <tr id="member_groups_empty"{% if member_gids|length > 0 or manager_gids|length > 0 %} hidden{% endif %}>
+                <tr id="member_groups_empty"{% if member_gids|length > 0 or manager_gids|length > 0 or added_gids|length > 0 %} hidden{% endif %}>
                     <td colspan="4" class="emptylist">{{ _T("no group") }}</td>
                 </tr>
             </tbody>
@@ -118,7 +135,7 @@
                 <select id="group_add" class="ui search dropdown">
                     <option value="">{{ _T("Select a group") }}</option>
     {% for group in addable_groups %}
-                    <option value="{{ group.getId() }}">{{ group.getFullName() }}</option>
+                    <option value="{{ group.getId() }}"{% if group.getId() in added_gids %} disabled="disabled"{% endif %}>{{ group.getFullName() }}</option>
     {% endfor %}
                 </select>
             </div>

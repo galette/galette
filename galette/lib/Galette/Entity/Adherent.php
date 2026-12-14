@@ -1290,9 +1290,8 @@ class Adherent implements AccessManagementInterface
                 }
             } else {
                 $owned_group = false;
-                foreach ($values['groups_adh'] as $group) {
-                    [$gid] = explode('|', (string)$group);
-                    if ($this->current_login->isGroupManager((int)$gid)) {
+                foreach (array_keys(Group::parsePosted($values['groups_adh'])) as $gid) {
+                    if ($this->current_login->isGroupManager($gid)) {
                         $owned_group = true;
                     }
                 }

@@ -121,4 +121,7 @@
                         _refreshGroups();
                         $added.trigger('focus');
                     });
+
+                    //a submission displayed again may carry changes
+                    _refreshGroups();
                 }

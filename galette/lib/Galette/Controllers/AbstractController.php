@@ -28,6 +28,7 @@ use Galette\Entity\FieldsConfig;
 use Galette\Entity\ListsConfig;
 use Galette\Util\Text;
 use Psr\Container\ContainerInterface;
+use Psr\Http\Message\UploadedFileInterface;
 use RKA\Session;
 use Slim\Flash\Messages;
 use Slim\Psr7\Request;
@@ -294,12 +295,28 @@ abstract class AbstractController
      * Only values are kept: entities receive services that cannot be serialized,
      * the form page builds the entity again and checks these values.
      *
+     * Uploaded files are not kept, only their names, aside from the values that
+     * are checked again: the form page asks for them again, see pullFormFiles().
+     *
      * @param string               $form   Form name, with the identifier of the edited object
      * @param array<string, mixed> $values Submitted values
+     * @param array<string, mixed> $files  Uploaded files, as from the request
      */
-    protected function keepFormValues(string $form, array $values): void
+    protected function keepFormValues(string $form, array $values, array $files = []): void
     {
         $this->session->{'form_values_' . $form} = $values;
+
+        $names = [];
+        foreach ($files as $field => $file) {
+            if ($file instanceof UploadedFileInterface && $file->getError() === UPLOAD_ERR_OK) {
+                $names[$field] = (string)$file->getClientFilename();
+            }
+        }
+        if ($names !== []) {
+            $this->session->{'form_files_' . $form} = $names;
+        } else {
+            unset($this->session->{'form_files_' . $form});
+        }
     }
 
     /**
@@ -315,6 +332,51 @@ abstract class AbstractController
         $values = $this->session->{$key} ?? null;
         unset($this->session->{$key});
         return is_array($values) ? $values : null;
+    }
+
+    /**
+     * Get the names of the files that were sent with kept values, which are then forgotten
+     *
+     * Files are not kept: the form page warns they have to be selected again,
+     * see keptFilesWarnings().
+     *
+     * @param string $form Form name, with the identifier of the edited object
+     *
+     * @return array<string, string> File names, indexed by field
+     */
+    protected function pullFormFiles(string $form): array
+    {
+        $key = 'form_files_' . $form;
+        $names = $this->session->{$key} ?? [];
+        unset($this->session->{$key});
+        if (!is_array($names)) {
+            return [];
+        }
+
+        return array_map(strval(...), $names);
+    }
+
+    /**
+     * Warn files sent with a submission displayed again have to be selected again
+     *
+     * @param array<string, string> $names File names, see pullFormFiles()
+     *
+     * @return array<string> Warnings, for the warning_detected view variable
+     */
+    protected function keptFilesWarnings(array $names): array
+    {
+        if ($names === []) {
+            return [];
+        }
+
+        return [
+            sprintf(
+                //TRANS: %1$s is the list of the file names
+                _T('Files are not kept when a form is displayed again: select %1$s again.'),
+                //messages are displayed as HTML
+                htmlspecialchars(implode(', ', $names), ENT_QUOTES)
+            )
+        ];
     }
 
     /**

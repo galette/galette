@@ -12,6 +12,10 @@ namespace Galette\Tests\Controllers;
 
 use Galette\Tests\GaletteRoutingTestCase;
 
+use function Safe\file_put_contents;
+use function Safe\filesize;
+use function Safe\unlink;
+
 /**
  * Contributions controller tests
  *
@@ -975,6 +979,65 @@ class ContributionsController extends GaletteRoutingTestCase
             $this->assertNull($this->session->{'form_values_contribution_' . $key} ?? null);
         }
 
+        $this->login->logout();
+    }
+
+    /**
+     * Test controls the contribution does not carry are displayed as submitted, and files are asked again
+     */
+    public function testKeepSubmittedControls(): void
+    {
+        $this->getMemberTwo();
+        $this->logSuperAdmin();
+        $type = \Galette\Entity\Contribution::TYPE_FEE;
+        $mail_method = $this->preferences->pref_mail_method;
+        $mailowner = $this->preferences->pref_bool_mailowner;
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_PHPMAIL;
+        $this->preferences->pref_bool_mailowner = false;
+
+        $file = sys_get_temp_dir() . '/kept_receipt.pdf';
+        file_put_contents($file, '%PDF-1.4');
+        $uploaded = [
+            'info_field_42_1' => new \Slim\Psr7\UploadedFile(
+                fileNameOrStream: $file,
+                name: 'receipt.pdf',
+                type: 'application/pdf',
+                size: filesize($file),
+                error: UPLOAD_ERR_OK
+            )
+        ];
+        $values = ['date_enreg' => 'not a date', 'mail_confirm' => '1'] + $this->getContribData();
+        $test_response = $this->app->handle(
+            $this->createRequest('doAddContribution', ['type' => $type], 'POST')
+                ->withParsedBody($values)
+                ->withUploadedFiles($uploaded)
+        );
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been threw attempting to edit/store a contribution');
+        $this->expectFlashData(['error_detected' => ['- Wrong date format (Y-m-d) for Date!']]);
+        $this->assertSame(['info_field_42_1' => 'receipt.pdf'], $this->session->form_files_contribution_new);
+
+        $test_response = $this->app->handle($this->createRequest('addContribution', ['type' => $type]));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('id="mail_confirm" value="1" checked="checked"', $body);
+        $this->assertStringContainsString(
+            'Files are not kept when a form is displayed again: select receipt.pdf again.',
+            $body
+        );
+        $this->assertNull($this->session->form_files_contribution_new ?? null);
+
+        //an unchecked box stays unchecked, whatever the preference
+        $this->preferences->pref_bool_mailowner = true;
+        $this->session->form_values_contribution_new = $this->getContribData();
+        $test_response = $this->app->handle($this->createRequest('addContribution', ['type' => $type]));
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('id="mail_confirm" value="1"/>', $body);
+        $this->assertStringNotContainsString('Files are not kept', $body);
+
+        unlink($file);
+        $this->preferences->pref_mail_method = $mail_method;
+        $this->preferences->pref_bool_mailowner = $mailowner;
         $this->login->logout();
     }
 

@@ -150,7 +150,8 @@ class MembersController extends CrudController
         //mark as self membership
         $member->setSelfMembership();
 
-        $this->replayFormValues($member, 'member_subscribe');
+        $submitted = $this->replayFormValues($member, 'member_subscribe');
+        $kept_files = $this->pullFormFiles('member_subscribe');
 
         // flagging required fields
         $fc = $this->fields_config;
@@ -192,6 +193,9 @@ class MembersController extends CrudController
                 'titles_list'          => $titles->getList(),
                 'fieldsets'            => $form_elements['fieldsets'],
                 'hidden_elements'      => $form_elements['hiddens'],
+                'submitted'            => $submitted,
+                'kept_files'           => $kept_files,
+                'warning_detected'     => $this->keptFilesWarnings($kept_files),
                 //self_adh specific
                 'gaptcha'              => $gaptcha
             ] + $params
@@ -1238,7 +1242,8 @@ class MembersController extends CrudController
             $member->setParent((int)$this->login->id);
         }
 
-        $this->replayFormValues($member, 'member_' . ($id ?? 'new'));
+        $submitted = $this->replayFormValues($member, 'member_' . ($id ?? 'new'));
+        $kept_files = $this->pullFormFiles('member_' . ($id ?? 'new'));
         $homonyms = $this->pullFormValues('homonyms_member_' . ($id ?? 'new'));
         if ($homonyms !== null) {
             $route_params['homonyms'] = $homonyms;
@@ -1324,6 +1329,14 @@ class MembersController extends CrudController
             $route_params['groups_names'] = Groups::getSimpleList($this->zdb);
         }
 
+        //groups of a submission displayed again; inputs that could not be changed are not posted
+        if ($submitted !== null) {
+            $route_params['submitted_groups'] = array_keys(Group::parsePosted($submitted['groups_adh'] ?? []));
+            $route_params['submitted_managed_groups'] = array_keys(
+                Group::parsePosted($submitted['groups_managed_adh'] ?? [])
+            );
+        }
+
         // display page
         $this->view->render(
             $response,
@@ -1345,6 +1358,9 @@ class MembersController extends CrudController
                 'addchild'          => $this->isAddChild(),
                 'show_photo'        => $fc->isVisibleFor('photo', $this->login->getAccessLevel()),
                 'osocials'          => new Social($this->zdb),
+                'submitted'         => $submitted,
+                'kept_files'        => $kept_files,
+                'warning_detected'  => $this->keptFilesWarnings($kept_files),
                 'documentation'     => 'usermanual/adherents.html'
             ] + $route_params
         );
@@ -1885,7 +1901,7 @@ class MembersController extends CrudController
             //nothing stored: display the form again, with the homonyms to check
             unset($post['mdp_adh'], $post['mdp_adh2']);
             $form = 'member_' . ($member->id ?? 'new');
-            $this->keepFormValues($form, $post);
+            $this->keepFormValues($form, $post, $files);
             $this->keepFormValues('homonyms_' . $form, $homonyms);
             return $this->redirect(
                 response: $response,
@@ -2051,7 +2067,8 @@ class MembersController extends CrudController
             unset($post['mdp_adh'], $post['mdp_adh2']);
             $this->keepFormValues(
                 $this->isSelfMembership() ? 'member_subscribe' : 'member_' . ($member->id ?? 'new'),
-                $post
+                $post,
+                $files
             );
 
             if ($this->isSelfMembership()) {
@@ -2220,15 +2237,18 @@ class MembersController extends CrudController
      *
      * @param Adherent $member Member
      * @param string   $form   Form name, as given to keepFormValues()
+     *
+     * @return ?array<string, mixed> Submitted values, for the form controls the member does not carry
      */
-    private function replayFormValues(Adherent $member, string $form): void
+    private function replayFormValues(Adherent $member, string $form): ?array
     {
         $kept = $this->pullFormValues($form);
         if ($kept === null) {
-            return;
+            return null;
         }
 
         $member->check(values: $kept, required: [], disabled: [], quiet: true);
+        return $kept;
     }
 
     /**

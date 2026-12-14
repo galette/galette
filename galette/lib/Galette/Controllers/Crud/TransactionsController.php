@@ -152,6 +152,7 @@ class TransactionsController extends ContributionsController
 
         //values of a submission that could not be stored
         $kept = $this->pullFormValues('transaction_' . ($id ?? 'new'));
+        $kept_files = $this->pullFormFiles('transaction_' . ($id ?? 'new'));
         if ($kept !== null) {
             $trans->check(values: $kept, required: $required, disabled: [], quiet: true);
         }
@@ -178,6 +179,9 @@ class TransactionsController extends ContributionsController
             'page_title'        => $title,
             'required'          => $required,
             'transaction'       => $trans,
+            'submitted'         => $kept,
+            'kept_files'        => $kept_files,
+            'warning_detected'  => $this->keptFilesWarnings($kept_files),
             'documentation'     => 'usermanual/contributions.html#transactions'
         ];
 
@@ -300,7 +304,7 @@ class TransactionsController extends ContributionsController
             files: $request->getUploadedFiles()
         );
         if ($valid !== true) {
-            $this->keepFormValues('transaction_' . ($id ?? 'new'), $post);
+            $this->keepFormValues('transaction_' . ($id ?? 'new'), $post, $request->getUploadedFiles());
             return $this->redirectWithErrors(
                 $response,
                 $valid,
@@ -311,7 +315,7 @@ class TransactionsController extends ContributionsController
         //all goes well, we can proceed
         if (!$trans->store($this->history)) {
             //something went wrong :'(
-            $this->keepFormValues('transaction_' . ($id ?? 'new'), $post);
+            $this->keepFormValues('transaction_' . ($id ?? 'new'), $post, $request->getUploadedFiles());
             return $this->redirectWithErrors(
                 $response,
                 [_T("An error occurred while saving the transaction.")],

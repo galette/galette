@@ -6,7 +6,9 @@
 
 {% set required = required ?? false %}
 {% set disabled = disabled ?? false %}
-<div class="field ui items{% if required %} required{% endif %}">
+{# a submission displayed again has lost its picture, see AbstractController::pullFormFiles() #}
+{% set picture_unkept = (kept_files ?? [])['photo'] is defined %}
+<div class="field ui items{% if required %} required{% endif %}{% if picture_unkept %} warning{% endif %}">
     {% include "components/forms/max_size.html.twig" with {
         label: label ?? _T("Picture:"),
         max_size: preferences.pref_upload_size_images,

@@ -8,6 +8,8 @@
     {% set fields = object.getDynamicFields().getFields() %}
     {% set masschange = masschange ?? false %}
     {% set accordion = accordion ?? true %}
+    {# file fields of a submission displayed again, to be selected again #}
+    {% set kept_names = (kept_files ?? [])|keys %}
 
     {% if fields is not empty %}
 
@@ -205,13 +207,13 @@
                                 {% set required = field.isRequired() and (not repeatable or idx == 1) %}
                                 {# a stored file is dropped from its own occurrence, repeatable or not #}
                                 {% set removable = repeatable or (is_file and object.getID() is not null and field_data.field_val) %}
-                                <div class="field{% if removable %} removable{% endif %}{% if required %} required{% endif %}{% if is_file %} wide{% endif %}"{% if field_data.field_val %} data-filled="1"{% endif %}>
+                                <div class="field{% if removable %} removable{% endif %}{% if required %} required{% endif %}{% if is_file %} wide{% endif %}{% if is_file and ('info_field_' ~ field.getId() ~ '_' ~ idx) in kept_names %} warning{% endif %}"{% if field_data.field_val %} data-filled="1"{% endif %}>
                                     {{ _self.draw_field(field, field_data, disabled, idx, object, masschange, required and not masschange, removable) }}
                                 </div>
                             {% endfor %}
                             {% if values is not iterable or values|length == 0 %}
                                 {% set required = field.isRequired() %}
-                                <div class="field{% if repeatable %} removable{% endif %}{% if required %} required{% endif %}{% if is_file %} wide{% endif %}">
+                                <div class="field{% if repeatable %} removable{% endif %}{% if required %} required{% endif %}{% if is_file %} wide{% endif %}{% if is_file and ('info_field_' ~ field.getId() ~ '_' ~ 1) in kept_names %} warning{% endif %}">
                                     {{ _self.draw_field(field, {'field_val': ''}, disabled, 1, object, masschange, required and not masschange, repeatable) }}
                                 </div>
                             {% endif %}

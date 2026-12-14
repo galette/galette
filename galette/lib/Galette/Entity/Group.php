@@ -995,4 +995,21 @@ class Group
     {
         return 'group';
     }
+
+    /**
+     * Read groups posted by the member form, each one as "id|name"
+     *
+     * @param mixed $values Posted values
+     *
+     * @return array<int, string> Group names, by group id
+     */
+    public static function parsePosted(mixed $values): array
+    {
+        $groups = [];
+        foreach (array_filter(is_array($values) ? $values : [], is_scalar(...)) as $value) {
+            [$gid, $name] = array_pad(explode('|', (string)$value, 2), 2, '');
+            $groups[(int)$gid] = $name;
+        }
+        return array_filter($groups, fn(int $gid): bool => $gid > 0, ARRAY_FILTER_USE_KEY);
+    }
 }

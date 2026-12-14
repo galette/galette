@@ -70,14 +70,18 @@ class ContributionsController extends CrudController
      * Only a few things change in add and edit pages,
      * both methods will use this common one.
      *
-     * @param string       $type    Contribution type
-     * @param Contribution $contrib Contribution instance
+     * @param string                $type       Contribution type
+     * @param Contribution          $contrib    Contribution instance
+     * @param ?array<string, mixed> $submitted  Values of a submission that could not be stored
+     * @param array<string, string> $kept_files Names of the files sent with them, by field
      */
     public function addEditPage(
         Request $request,
         Response $response,
         string $type,
-        Contribution $contrib
+        Contribution $contrib,
+        ?array $submitted = null,
+        array $kept_files = []
     ): Response {
         $post = $this->getPostedData($request);
 
@@ -126,6 +130,9 @@ class ContributionsController extends CrudController
             'contribution'      => $contrib,
             'adh_selected'      => $contrib->member,
             'type'              => $type,
+            'submitted'         => $submitted,
+            'kept_files'        => $kept_files,
+            'warning_detected'  => $this->keptFilesWarnings($kept_files),
             'documentation'     => 'usermanual/contributions.html'
         ];
 
@@ -180,6 +187,7 @@ class ContributionsController extends CrudController
     {
         //values of a submission that could not be stored
         $kept = $this->pullFormValues('contribution_new');
+        $kept_files = $this->pullFormFiles('contribution_new');
         if ($kept !== null) {
             $contrib = $this->newFromValues($kept);
             $contrib->check(values: $kept, required: $contrib->getRequired(), disabled: [], quiet: true);
@@ -241,7 +249,14 @@ class ContributionsController extends CrudController
                 );
         }
 
-        return $this->addEditPage(request: $request, response: $response, type: $type, contrib: $contrib);
+        return $this->addEditPage(
+            request: $request,
+            response: $response,
+            type: $type,
+            contrib: $contrib,
+            submitted: $kept,
+            kept_files: $kept_files
+        );
     }
 
     /**
@@ -854,11 +869,19 @@ class ContributionsController extends CrudController
 
         //values of a submission that could not be stored
         $kept = $this->pullFormValues('contribution_' . $id);
+        $kept_files = $this->pullFormFiles('contribution_' . $id);
         if ($kept !== null) {
             $contrib->check(values: $kept, required: $contrib->getRequired(), disabled: [], quiet: true);
         }
 
-        return $this->addEditPage(request: $request, response: $response, type: $type, contrib: $contrib);
+        return $this->addEditPage(
+            request: $request,
+            response: $response,
+            type: $type,
+            contrib: $contrib,
+            submitted: $kept,
+            kept_files: $kept_files
+        );
     }
 
     /**
@@ -927,7 +950,7 @@ class ContributionsController extends CrudController
         $redirect_url = $this->routeparser->urlFor($action . 'Contribution', $url_args);
 
         if ($valid !== true) {
-            $this->keepFormValues('contribution_' . ($id ?? 'new'), $post);
+            $this->keepFormValues('contribution_' . ($id ?? 'new'), $post, $request->getUploadedFiles());
             return $this->redirectWithErrors(
                 $response,
                 $valid,
@@ -944,7 +967,7 @@ class ContributionsController extends CrudController
         $store = $contrib->store();
         if (!$store) {
             //something went wrong :'(
-            $this->keepFormValues('contribution_' . ($id ?? 'new'), $post);
+            $this->keepFormValues('contribution_' . ($id ?? 'new'), $post, $request->getUploadedFiles());
             return $this->redirectWithErrors(
                 $response,
                 [_T("An error occurred while saving the contribution.")],

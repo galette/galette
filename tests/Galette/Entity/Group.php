@@ -436,4 +436,17 @@ class Group extends GaletteTestCase
         $this->revokeFromRole(\Galette\Access\Roles::MANAGER, 'group:edit');
         $this->assertFalse($group->canEdit($manager));
     }
+
+    /**
+     * Test groups posted by the member form are read as names by id
+     */
+    public function testParsePosted(): void
+    {
+        $this->assertSame(
+            [3 => 'Group', 5 => 'With|pipe', 7 => ''],
+            \Galette\Entity\Group::parsePosted(['3|Group', '5|With|pipe', '7', '0|Zero', 'x|Nope', ['9|Array'], '3|Group'])
+        );
+        $this->assertSame([], \Galette\Entity\Group::parsePosted(values: null));
+        $this->assertSame([], \Galette\Entity\Group::parsePosted('3|Group'));
+    }
 }

@@ -13,6 +13,10 @@ namespace Galette\Tests\Controllers;
 use Safe\DateTime;
 use Galette\Tests\GaletteRoutingTestCase;
 
+use function Safe\file_put_contents;
+use function Safe\filesize;
+use function Safe\unlink;
+
 /**
  * Transactions controller tests
  *
@@ -1029,6 +1033,63 @@ class TransactionsController extends GaletteRoutingTestCase
             $this->assertNull($this->session->{'form_values_transaction_' . $key} ?? null);
         }
 
+        $this->login->logout();
+    }
+
+    /**
+     * Test controls the transaction does not carry are displayed as submitted, and files are asked again
+     */
+    public function testKeepSubmittedControls(): void
+    {
+        $this->getMemberTwo();
+        $this->logSuperAdmin();
+
+        $file = sys_get_temp_dir() . '/kept_receipt.pdf';
+        file_put_contents($file, '%PDF-1.4');
+        $uploaded = [
+            'info_field_42_1' => new \Slim\Psr7\UploadedFile(
+                fileNameOrStream: $file,
+                name: 'receipt.pdf',
+                type: 'application/pdf',
+                size: filesize($file),
+                error: UPLOAD_ERR_OK
+            )
+        ];
+        $values = [
+            'id_adh' => (string)$this->adh->id,
+            'trans_date' => 'not a date',
+            'trans_amount' => 4242,
+            'payment_type' => \Galette\Entity\PaymentType::CHECK,
+            'trans_desc' => 'Kept description',
+            'contrib_type' => \Galette\Entity\Contribution::TYPE_DONATION
+        ];
+        $test_response = $this->app->handle(
+            $this->createRequest('doAddTransaction', [], 'POST')
+                ->withParsedBody($values)
+                ->withUploadedFiles($uploaded)
+        );
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a transaction');
+        $this->expectFlashData(['error_detected' => ['- Wrong date format (Y-m-d) for Date!']]);
+        $this->assertSame(['info_field_42_1' => 'receipt.pdf'], $this->session->form_files_transaction_new);
+
+        $test_response = $this->app->handle($this->createRequest('addTransaction'));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertMatchesRegularExpression('/id="contrib_type_donation" value="donation" checked="checked"/', $body);
+        $this->assertDoesNotMatchRegularExpression('/id="contrib_type_fee" value="fee" checked="checked"/', $body);
+        $this->assertStringContainsString(
+            'Files are not kept when a form is displayed again: select receipt.pdf again.',
+            $body
+        );
+
+        //without a submission, no dispatch type is chosen
+        $test_response = $this->app->handle($this->createRequest('addTransaction'));
+        $body = (string)$test_response->getBody();
+        $this->assertStringNotContainsString('checked="checked" aria-describedby="contrib_type-tip"', $body);
+        $this->assertStringNotContainsString('Files are not kept', $body);
+
+        unlink($file);
         $this->login->logout();
     }
 

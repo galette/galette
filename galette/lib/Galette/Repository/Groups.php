@@ -356,9 +356,7 @@ class Groups
                 );
                 $stmt = $this->zdb->sql->prepareStatementForSqlObject($insert);
 
-                foreach ($groups as $group) {
-                    [$gid, $gname] = explode('|', $group);
-
+                foreach (Group::parsePosted($groups) as $gid => $gname) {
                     if ($managed_groups !== null && !in_array($gid, $managed_groups)) {
                         continue;
                     }

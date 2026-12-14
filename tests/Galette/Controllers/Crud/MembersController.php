@@ -2714,6 +2714,208 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test controls the member does not carry are displayed as submitted, and files are asked again
+     */
+    public function testKeepSubmittedControls(): void
+    {
+        $this->logSuperAdmin();
+        $group = $this->container->make(\Galette\Entity\Group::class);
+        $group->setName('Submitted group');
+        $this->assertTrue($group->store());
+
+        $mail_method = $this->preferences->pref_mail_method;
+        $mailowner = $this->preferences->pref_bool_mailowner;
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_PHPMAIL;
+        $this->preferences->pref_bool_mailowner = false;
+
+        //values as kept by store()
+        $this->session->form_values_member_new = [
+            'nom_adh' => 'Kept name',
+            'mail_confirm' => '1',
+            'redirect_on_create' => (string)\Galette\Entity\Adherent::AFTER_ADD_LIST,
+            'groups_adh' => [$group->getId() . '|' . $group->getName()]
+        ];
+        $this->session->form_files_member_new = ['photo' => '<b>me</b>.png'];
+
+        $test_response = $this->app->handle($this->createRequest('addMember'));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+
+        $this->assertStringContainsString('id="mail_confirm" value="1" checked="checked"', $body);
+        $this->assertStringContainsString(
+            'value="' . \Galette\Entity\Adherent::AFTER_ADD_LIST . '" selected="selected"',
+            $body
+        );
+        $this->assertStringNotContainsString(
+            'value="' . \Galette\Entity\Adherent::AFTER_ADD_DEFAULT . '" selected="selected"',
+            $body
+        );
+        //the group added before is displayed, checked, and cannot be added again
+        $this->assertMatchesRegularExpression(
+            '/<tr id="group_row_' . $group->getId() . '"[^>]*data-linked="0">/',
+            $body
+        );
+        $this->assertMatchesRegularExpression(
+            '/id="group_member_' . $group->getId() . '"\s+class="group-member"\s+value="[^"]+"\s+checked="checked"\s+data-editable="1"/',
+            $body
+        );
+        $this->assertStringContainsString('<option value="' . $group->getId() . '" disabled="disabled">', $body);
+        //the picture has to be selected again, its name is escaped
+        $this->assertStringContainsString(
+            'Files are not kept when a form is displayed again: select &lt;b&gt;me&lt;/b&gt;.png again.',
+            $body
+        );
+        $this->assertMatchesRegularExpression('/<div class="field ui items[^"]*warning">/', $body);
+        $this->assertNull($this->session->form_files_member_new ?? null);
+
+        //an unchecked box stays unchecked, whatever the preference
+        $this->preferences->pref_bool_mailowner = true;
+        $this->session->form_values_member_new = ['nom_adh' => 'Kept name'];
+        $test_response = $this->app->handle($this->createRequest('addMember'));
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('id="mail_confirm" value="1"/>', $body);
+        $this->assertStringNotContainsString('Files are not kept', $body);
+        $this->assertStringNotContainsString('<option value="' . $group->getId() . '" disabled="disabled">', $body);
+
+        //without a submission, the preference applies
+        $test_response = $this->app->handle($this->createRequest('addMember'));
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('id="mail_confirm" value="1" checked="checked"', $body);
+
+        $this->preferences->pref_mail_method = $mail_method;
+        $this->preferences->pref_bool_mailowner = $mailowner;
+        $this->login->logout();
+    }
+
+    /**
+     * Test a group manager gets the group they selected back, and nothing else
+     */
+    public function testKeepSubmittedGroupsForManager(): void
+    {
+        $member_two = $this->getMemberTwo();
+        $group = $this->logGroupManager();
+        $this->login->logOut();
+
+        $this->logSuperAdmin();
+        $not_managed = $this->container->make(\Galette\Entity\Group::class);
+        $not_managed->setName('Not managed by member one');
+        $this->assertTrue($not_managed->store());
+        $this->assertTrue($not_managed->setMembers([$member_two]));
+        //managers edit members of the groups they manage
+        $this->assertTrue($group->setMembers([$member_two]));
+        $this->login->logOut();
+
+        $this->grantToRole(\Galette\Access\Roles::MANAGER, 'member:create');
+        $this->grantToRole(\Galette\Access\Roles::MANAGER, 'member:edit');
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+
+        //new member: an error on another field keeps the selected group
+        $values = [
+            'nom_adh' => 'Kept by manager',
+            'email_adh' => 'not an email',
+            'groups_adh' => [$group->getId() . '|' . $group->getName()]
+        ];
+        $test_response = $this->app->handle(
+            $this->createRequest('doAddMember', [], 'POST')->withParsedBody($values)
+        );
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a member');
+        $this->flash_data = [];
+
+        $test_response = $this->app->handle($this->createRequest('addMember'));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertMatchesRegularExpression(
+            '/id="group_member_' . $group->getId() . '"\s+class="group-member"\s+value="[^"]+"\s+checked="checked"\s+data-editable="1"/',
+            $body
+        );
+        $this->assertStringNotContainsString('id="group_row_' . $not_managed->getId() . '"', $body);
+
+        //edition: a group that cannot be changed is not posted, it stays as stored
+        $edit_args = ['id' => (string)$member_two->id];
+        $this->session->{'form_values_member_' . $member_two->id} = [
+            'id_adh' => (string)$member_two->id,
+            'groups_adh' => [$group->getId() . '|' . $group->getName()]
+        ];
+        $test_response = $this->app->handle($this->createRequest('editMember', $edit_args));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertMatchesRegularExpression(
+            '/<tr id="group_row_' . $group->getId() . '"[^>]*data-linked="1">/',
+            $body
+        );
+        $this->assertMatchesRegularExpression(
+            '/id="group_member_' . $group->getId() . '"\s+class="group-member"\s+value="[^"]+"\s+checked="checked"\s+data-editable="1"/',
+            $body
+        );
+        $this->assertMatchesRegularExpression(
+            '/id="group_member_' . $not_managed->getId() . '"\s+class="group-member"\s+value="[^"]+"\s+checked="checked"\s+disabled="disabled"/',
+            $body
+        );
+
+        //a managed group taken back comes back as removed, the other one stays
+        $this->session->{'form_values_member_' . $member_two->id} = ['id_adh' => (string)$member_two->id];
+        $test_response = $this->app->handle($this->createRequest('editMember', $edit_args));
+        $body = (string)$test_response->getBody();
+        $this->assertMatchesRegularExpression(
+            '/<tr id="group_row_' . $group->getId() . '"[^>]*data-linked="1" data-removed="1">/',
+            $body
+        );
+        $this->assertMatchesRegularExpression(
+            '/id="group_member_' . $group->getId() . '"\s+class="group-member"\s+value="[^"]+"\s+disabled="disabled"\s+data-editable="1"/',
+            $body
+        );
+        $this->assertDoesNotMatchRegularExpression(
+            '/<tr id="group_row_' . $not_managed->getId() . '"[^>]*data-removed/',
+            $body
+        );
+
+        $this->revokeFromRole(\Galette\Access\Roles::MANAGER, 'member:create');
+        $this->revokeFromRole(\Galette\Access\Roles::MANAGER, 'member:edit');
+        $this->login->logout();
+    }
+
+    /**
+     * Test names of the files sent with a submission that could not be stored are kept, not the files
+     */
+    public function testKeepSubmittedFileNames(): void
+    {
+        $this->logSuperAdmin();
+
+        copy(GALETTE_TESTS_PATH . '/fixtures/galette_pro.png', sys_get_temp_dir() . '/galette_pro.png');
+        $request = $this->createRequest('doAddMember', [], 'POST')
+            ->withParsedBody(['nom_adh' => 'Kept name', 'email_adh' => 'not an email'])
+            ->withUploadedFiles([
+                'photo' => new \Slim\Psr7\UploadedFile(
+                    fileNameOrStream: sys_get_temp_dir() . '/galette_pro.png',
+                    name: 'galette_pro.png',
+                    type: 'image/png',
+                    size: filesize(sys_get_temp_dir() . '/galette_pro.png'),
+                    error: UPLOAD_ERR_OK
+                ),
+                'info_field_1_1' => new \Slim\Psr7\UploadedFile(
+                    fileNameOrStream: sys_get_temp_dir() . '/galette_pro.png',
+                    name: '',
+                    type: '',
+                    size: 0,
+                    error: UPLOAD_ERR_NO_FILE
+                )
+            ]);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a member');
+        $this->flash_data = [];
+
+        //files are not part of the values checked again
+        $this->assertArrayNotHasKey('photo', $this->session->form_values_member_new);
+        $this->assertSame(['photo' => 'galette_pro.png'], $this->session->form_files_member_new);
+        $this->assertIsArray(unserialize(serialize($_SESSION)));
+
+        $this->login->logout();
+    }
+
+    /**
      * Test members with the same name are to be confirmed as other persons
      */
     public function testHomonymsConfirmation(): void
