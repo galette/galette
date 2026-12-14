@@ -411,6 +411,10 @@ class Transaction implements AccessManagementInterface
             }
         }
 
+        //a transaction always belongs to a member, whatever the form requires
+        $required[Adherent::PK] = 1;
+        unset($disabled[Adherent::PK]);
+
         // missing required fields?
         foreach ($required as $key => $val) {
             if ($val === 1) {
@@ -455,9 +459,12 @@ class Transaction implements AccessManagementInterface
      * Store the transaction
      *
      * @param History $hist History
+     *
+     * @throws \LogicException when the transaction has no member
      */
     public function store(History $hist): bool
     {
+        $member = $this->member ?? throw new \LogicException('A transaction must belong to a member, check it first');
         try {
             $this->zdb->beginTransaction();
             $values = [];
@@ -481,7 +488,7 @@ class Transaction implements AccessManagementInterface
                     // logging
                     $hist->add(
                         _T("Transaction added"),
-                        Adherent::getSName($this->zdb, $this->member)
+                        Adherent::getSName($this->zdb, $member)
                     );
                     $event = 'transaction.add';
                 } else {
@@ -500,7 +507,7 @@ class Transaction implements AccessManagementInterface
                 if ($edit->count() > 0) {
                     $hist->add(
                         _T("Transaction updated"),
-                        Adherent::getSName($this->zdb, $this->member)
+                        Adherent::getSName($this->zdb, $member)
                     );
                 }
                 $event = 'transaction.edit';
