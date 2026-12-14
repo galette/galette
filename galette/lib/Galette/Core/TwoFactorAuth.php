@@ -362,19 +362,31 @@ class TwoFactorAuth
      *
      * @param string $secret    Shared secret
      * @param ?int   $timestamp Instant, now by default
+     *
+     * @throws \InvalidArgumentException when the instant is before the epoch
      */
     public function getCodeAt(string $secret, ?int $timestamp = null): string
     {
-        return $this->getTotp($secret)->at($timestamp ?? $this->clock->now()->getTimestamp());
+        $timestamp ??= $this->clock->now()->getTimestamp();
+        if ($timestamp < 0) {
+            throw new \InvalidArgumentException('Two-factor codes do not exist before the epoch.');
+        }
+        return $this->getTotp($secret)->at($timestamp);
     }
 
     /**
      * Build a TOTP handler over a secret
      *
      * @param string $secret Shared secret
+     *
+     * @throws \InvalidArgumentException when the secret is empty
      */
     private function getTotp(string $secret): TOTP
     {
+        if ($secret === '') {
+            throw new \InvalidArgumentException('Two-factor secret can not be empty.');
+        }
+
         //the clock is passed explicitly: leaving it out is deprecated since
         //otphp 11.3 and becomes an error in 12.0
         return TOTP::createFromSecret($secret, $this->clock);

@@ -135,13 +135,20 @@ trait Replacements
     /**
      * Set patterns
      *
-     * @param array<string,array<string,string>> $patterns Patterns to add
+     * Besides its pattern, a definition may restrict where it applies
+     * with a list (see Texts).
+     *
+     * @param array<string,array<string,list<string>|string>> $patterns Patterns to add
      */
     protected function setPatterns(array $patterns): self
     {
         $toset = [];
         foreach ($patterns as $key => $info) {
-            $toset[$key] = $info['pattern'];
+            $pattern = $info['pattern'] ?? null;
+            if (!is_string($pattern)) {
+                throw new \LogicException('No pattern defined for ' . $key);
+            }
+            $toset[$key] = $pattern;
         }
 
         $this->patterns = array_merge(

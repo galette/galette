@@ -159,6 +159,26 @@ class TwoFactorAuthTest extends GaletteTestCase
     }
 
     /**
+     * No code without a secret
+     */
+    public function testCodeRequiresSecret(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Two-factor secret can not be empty.');
+        $this->tfa->getCodeAt('', 0);
+    }
+
+    /**
+     * No code before the epoch
+     */
+    public function testCodeRequiresPositiveInstant(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('Two-factor codes do not exist before the epoch.');
+        $this->tfa->getCodeAt(self::RFC_SECRET, -1);
+    }
+
+    /**
      * The provisioning URI carries what an application needs to name the entry
      */
     public function testProvisioningUri(): void
