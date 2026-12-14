@@ -273,6 +273,26 @@ class Plugins extends GaletteTestCase
     }
 
     /**
+     * Test a missing plugins directory is ignored
+     */
+    public function testMissingDirectory(): void
+    {
+        $plugins = new \Galette\Core\Plugins();
+        $plugins
+            ->setContainer($this->container)
+            ->loadModules(
+                $this->preferences,
+                GALETTE_PLUGINS_PATH . 'missing-directory' . PATH_SEPARATOR . GALETTE_PLUGINS_PATH
+            );
+
+        $this->assertSame(
+            array_keys($this->plugins->getModules()),
+            array_keys($plugins->getModules())
+        );
+        $this->assertCount($this->active_modules, $plugins->getActiveModules());
+    }
+
+    /**
      * Test module root
      */
     public function testModuleRoot(): void

@@ -22,7 +22,6 @@ use League\Event\ListenerSubscriber;
 use Psr\Container\ContainerInterface;
 use ReflectionClass;
 use RuntimeException;
-use Safe\Exceptions\DirException;
 use Safe\Exceptions\FilesystemException;
 use Throwable;
 
@@ -254,12 +253,11 @@ class Plugins
                 $root .= '/';
             }
 
-            try {
-                $d = dir($root);
-            } catch (DirException) {
+            if (!is_dir($root)) {
                 // no log: missing plugins directory, nothing to load from there
                 continue;
             }
+            $d = dir($root);
 
             while (($entry = $d->read()) !== false) {
                 $full_entry = realpath($root . $entry);
