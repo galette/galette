@@ -771,7 +771,7 @@ class ContributionsCsvIn extends Csv
         $select->columns([Contribution::PK])
             ->where([
                 Adherent::PK            => $contrib->member,
-                ContributionsTypes::PK  => $contrib->type->id,
+                ContributionsTypes::PK  => ($contrib->type ?? throw new \LogicException('Contribution type has not been set'))->id,
                 'montant_cotis'         => number_format(
                     num: (float)$contrib->amount,
                     decimals: 2,

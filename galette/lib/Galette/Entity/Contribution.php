@@ -1177,10 +1177,12 @@ class Contribution implements AccessManagementInterface
 
     /**
      * Is current contribution part of transaction
+     *
+     * @phpstan-assert-if-true !null $this->transaction
      */
     public function isTransactionPart(): bool
     {
-        return $this->transaction != null;
+        return $this->transaction !== null;
     }
 
     /**
@@ -1241,6 +1243,7 @@ class Contribution implements AccessManagementInterface
             $voucher_path = $voucher->getPath();
         }
 
+        $type = $this->type ?? throw new \LogicException('Contribution type has not been set');
         $contrib = [
             'id'        => $this->id,
             'date'      => $this->date,
@@ -1248,8 +1251,8 @@ class Contribution implements AccessManagementInterface
             'amount'    => $this->amount,
             'voucher'   => $voucher_path,
             'category'  => [
-                'id'    => $this->type->id,
-                'label' => $this->type->libelle
+                'id'    => $type->id,
+                'label' => $type->libelle
             ],
             'payment'   => $payment
         ];

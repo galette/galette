@@ -107,7 +107,7 @@ class TransactionsController extends ContributionsController
 
         if ($action === 'edit') {
             // initialize transactions structure with database values
-            $trans->load($id);
+            $trans->load($id ?? throw new \LogicException('Transaction edit page needs an id'));
             if ($trans->id == '') {
                 //not possible to load transaction, exit
                 return $this->redirectWithErrors(
@@ -162,7 +162,7 @@ class TransactionsController extends ContributionsController
             $member = $this->factory->make(Adherent::class);
             $member
                 ->disableAllDeps()
-                ->load($trans->member);
+                ->load($trans->member ?? throw new \LogicException('Stored transaction has no member'));
 
             $title = sprintf(
                 "%s %s (%s, %s)",
