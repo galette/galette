@@ -1078,12 +1078,6 @@ parameters:
 			path: galette/lib/Galette/Core/Preferences.php
 
 		-
-			message: '#^Cognitive complexity for "Galette\\Core\\Preferences\:\:dynamicsCheck\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Core/Preferences.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Core\\Preferences\:\:setDynamicFields\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -1246,12 +1240,6 @@ parameters:
 			path: galette/lib/Galette/Entity/Adherent.php
 
 		-
-			message: '#^Cognitive complexity for "Galette\\Entity\\Adherent\:\:dynamicsCheck\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\Adherent\:\:getDues\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -1337,18 +1325,6 @@ parameters:
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\Contribution\:\:check\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Entity/Contribution.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Entity\\Contribution\:\:dynamicsCheck\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Entity/Contribution.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Entity\\Contribution\:\:setFilterDate\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Entity/Contribution.php
@@ -1648,12 +1624,6 @@ parameters:
 			path: galette/lib/Galette/Entity/ScheduledPayment.php
 
 		-
-			message: '#^Cognitive complexity for "Galette\\Entity\\ScheduledPayment\:\:setFilterDate\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Entity/ScheduledPayment.php
-
-		-
 			message: '#^Parameter \#1 \$amount of method Galette\\Entity\\ScheduledPayment\:\:setAmount\(\) expects float, float\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1744,18 +1714,6 @@ parameters:
 			path: galette/lib/Galette/Entity/Transaction.php
 
 		-
-			message: '#^Cognitive complexity for "Galette\\Entity\\Transaction\:\:dynamicsCheck\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Entity/Transaction.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Entity\\Transaction\:\:setFilterDate\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Entity/Transaction.php
-
-		-
 			message: '#^Parameter \#1 \$id of method Galette\\DynamicFields\\File\:\:getFileName\(\) expects int, int\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1801,18 +1759,6 @@ parameters:
 			path: galette/lib/Galette/Filters/AdvancedMembersList.php
 
 		-
-			message: '#^Cognitive complexity for "Galette\\Filters\\AdvancedMembersList\:\:__set\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Filters/AdvancedMembersList.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Filters\\AdvancedMembersList\:\:setFilterDate\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Filters/AdvancedMembersList.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Filters\\AdvancedMembersList\:\:validate\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -1841,42 +1787,6 @@ parameters:
 			identifier: assign.propertyType
 			count: 1
 			path: galette/lib/Galette/Filters/AdvancedMembersList.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Filters\\ContributionsList\:\:setFilterDate\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Filters/ContributionsList.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Filters\\DocumentsList\:\:setFilterDate\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Filters/DocumentsList.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Filters\\HistoryList\:\:setFilterDate\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Filters/HistoryList.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Filters\\MembersList\:\:__set\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Filters/MembersList.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Filters\\ScheduledPaymentsList\:\:setFilterDate\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Filters/ScheduledPaymentsList.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Filters\\TransactionsList\:\:setFilterDate\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Filters/TransactionsList.php
 
 		-
 			message: '#^Argument of an invalid type array\<int, ArrayObject\<string, mixed\>\>\|false supplied for foreach, only iterables are supported\.$#'
