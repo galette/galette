@@ -1144,18 +1144,15 @@ class GaletteController extends GaletteRoutingTestCase
 
         //impendings
         $ireminders = $this->container->make(\Galette\Repository\Reminders::class, ['selected' => [\Galette\Entity\Reminder::IMPENDING]]);
-        $due = $ireminders->getList();
-        $this->assertSame([], $due);
+        $this->assertSame([], $ireminders->getList());
 
         //lates
         $lreminders = $this->container->make(\Galette\Repository\Reminders::class, ['selected' => [\Galette\Entity\Reminder::LATE]]);
-        $due = $lreminders->getList();
-        $this->assertSame([], $due);
+        $this->assertSame([], $lreminders->getList());
 
         //all
         $reminders = $this->container->make(\Galette\Repository\Reminders::class);
-        $due = $reminders->getList();
-        $this->assertSame([], $due);
+        $this->assertSame([], $reminders->getList());
 
         //create member
         $member_one = $this->getMemberOne();

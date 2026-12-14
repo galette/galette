@@ -34,6 +34,7 @@ class Webhooks
      * Get all webhooks
      *
      * @return array<int, Webhook> Identifier as key
+     * @phpstan-impure reads the database
      */
     public function getList(): array
     {
@@ -46,6 +47,7 @@ class Webhooks
      * Get active webhooks
      *
      * @return array<int, Webhook> Identifier as key
+     * @phpstan-impure reads the database
      */
     public function getActive(): array
     {
