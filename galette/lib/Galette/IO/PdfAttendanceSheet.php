@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\IO;
 
+use Analog\Analog;
 use DateTime;
 use Galette\Core\ObjectFactory;
 use Galette\Core\Logo;
@@ -101,7 +102,14 @@ class PdfAttendanceSheet extends Pdf
                 $dformat,
                 $data['sheet_date']
             );
-            $this->sheet_date = $date;
+            if ($date !== false) {
+                $this->sheet_date = $date;
+            } else {
+                Analog::log(
+                    'Attendance sheet date is not in ' . $dformat . ' format, it is ignored.',
+                    Analog::WARNING
+                );
+            }
         }
 
         parent::__construct(preferences: $prefs, i18n: $i18n, logo: $logo, model: $model);
