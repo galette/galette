@@ -126,44 +126,12 @@ class Install extends BaseGaletteTestCase
             //table prefix differs
             $table_name = str_replace($latest_prefix, PREFIX_DB, $latest_table_name);
 
-            foreach ($latest_columns as $latest_column) {
-                try {
-                    $column = $metadata->getColumn($latest_column->getName(), $table_name);
-                } catch (\Exception $e) {
-                    $this->fail($latest_column->getName() . ' | ' . $e->getMessage());
-                }
-
-                //table name differs
-                $latest_column->setTableName($table_name);
-                if ($default = $column->getColumnDefault()) {
-                    $latest_column->setColumnDefault(str_replace($latest_prefix, PREFIX_DB, $default));
-                }
-                //position does not matter
-                $column->setOrdinalPosition($latest_column->getOrdinalPosition());
-
-                //Q&D fixes... :'(
-                if (
-                    !$db->isPostgres()
-                    && $table_name === 'galette_cotisations'
-                    && (
-                        $latest_column->getName() === 'id_type_cotis'
-                        || $latest_column->getName() === 'type_paiement_cotis'
-                    )
-                ) {
-                    //dunno why default is not correct, 1.15-mysql upgrade does contain the correct statement.
-                    $column->setColumnDefault(columnDefault: null);
-                }
-
-                $this->assertEquals(
-                    $latest_column,
-                    $column,
-                    sprintf(
-                        'Column %s.%s differs from latest version',
-                        $table_name,
-                        $latest_column->getName()
-                    )
-                );
-            }
+            $this->checkTableColumns(
+                latest_columns: $latest_columns,
+                metadata: $metadata,
+                table_name: $table_name,
+                is_postgres: $db->isPostgres()
+            );
 
             //check constraints
             $latest_constraints = $latest_metadata->getConstraints($latest_table_name);
@@ -175,104 +143,206 @@ class Install extends BaseGaletteTestCase
                 sprintf('Constraints count differs on %s!', $table_name) . print_r($constraints, return: true) . print_r($latest_constraints, return: true)
             );
 
-            //constraint naming in mysql is not explicit, so we can't rely on it
-            $install_constraints = [];
-            foreach ($latest_constraints as $latest_constraint) {
-                //not null postgresql constraints name may change - nullable is checked from DB column anyway.
-                if ($this->zdb->isPostgres() && str_ends_with($latest_constraint->getName(), '_not_null')) {
-                    continue;
-                }
-
-                $key = $this->buildConstraintKey($latest_constraint);
-                $this->assertArrayNotHasKey(
-                    $key,
-                    $install_constraints,
-                    sprintf(
-                        'Constraint %s already exists :/',
-                        $key
-                    )
-                );
-                $install_constraints[$key] = $latest_constraint;
-            }
-
-            $fail_mapping = [];
-            if ($this->zdb->isPostgres()) {
-                //query to retrieve FKEY from information schema fails on updated database (while everything is OK looking at "\d table" command... :/
-                $fail_mapping = [
-                    'FOREIGN KEY-galette_adherents-id_statut--' => 'FOREIGN KEY-galette_adherents-id_statut-galette_statuts-id_statut',
-                    'FOREIGN KEY-galette_adherents-parent_id--' => 'FOREIGN KEY-galette_adherents-parent_id-galette_adherents-id_adh',
-                    'FOREIGN KEY-galette_cotisations-id_adh--' => 'FOREIGN KEY-galette_cotisations-id_adh-galette_adherents-id_adh',
-                    'FOREIGN KEY-galette_cotisations-id_type_cotis--' => 'FOREIGN KEY-galette_cotisations-id_type_cotis-galette_types_cotisation-id_type_cotis',
-                    'FOREIGN KEY-galette_cotisations-trans_id--' => 'FOREIGN KEY-galette_cotisations-trans_id-galette_transactions-trans_id',
-                    'FOREIGN KEY-galette_dynamic_fields-field_id--' => 'FOREIGN KEY-galette_dynamic_fields-field_id-galette_field_types-field_id',
-                    'FOREIGN KEY-galette_groups_managers-id_adh--' => 'FOREIGN KEY-galette_groups_managers-id_adh-galette_adherents-id_adh',
-                    'FOREIGN KEY-galette_groups_members-id_adh--' => 'FOREIGN KEY-galette_groups_members-id_adh-galette_adherents-id_adh',
-                    'FOREIGN KEY-galette_mailing_history-mailing_sender--' => 'FOREIGN KEY-galette_mailing_history-mailing_sender-galette_adherents-id_adh',
-                    'FOREIGN KEY-galette_members_roles-id_adh--' => 'FOREIGN KEY-galette_members_roles-id_adh-galette_adherents-id_adh',
-                    'FOREIGN KEY-galette_payments_schedules-id_cotis--' => 'FOREIGN KEY-galette_payments_schedules-id_cotis-galette_cotisations-id_cotis',
-                    'FOREIGN KEY-galette_reminders-reminder_dest--' => 'FOREIGN KEY-galette_reminders-reminder_dest-galette_adherents-id_adh',
-                    'FOREIGN KEY-galette_searches-id_adh--' => 'FOREIGN KEY-galette_searches-id_adh-galette_adherents-id_adh',
-                    'FOREIGN KEY-galette_socials-id_adh--' => 'FOREIGN KEY-galette_socials-id_adh-galette_adherents-id_adh',
-                    'FOREIGN KEY-galette_tmppasswds-id_adh--' => 'FOREIGN KEY-galette_tmppasswds-id_adh-galette_adherents-id_adh',
-                    'FOREIGN KEY-galette_transactions-id_adh--' => 'FOREIGN KEY-galette_transactions-id_adh-galette_adherents-id_adh',
-                    'FOREIGN KEY-galette_twofactor-id_adh--' => 'FOREIGN KEY-galette_twofactor-id_adh-galette_adherents-id_adh',
-                    'FOREIGN KEY-galette_twofactor_codes-id_adh--' => 'FOREIGN KEY-galette_twofactor_codes-id_adh-galette_adherents-id_adh'
-                ];
-            }
-            $rules_fails = [];
-            if (!$this->zdb->isPostgres()) {
-                $rules_fails = [
-                    'FOREIGN KEY-galette_fields_config-id_field_category-galette_fields_categories-id_field_category', // galette_fields_config_ibfk_1
-                    'FOREIGN KEY-galette_groups-parent_group-galette_groups-id_group', // galette_groups_ibfk_1
-                    'FOREIGN KEY-galette_groups_managers-id_group-galette_groups-id_group', // galette_groups_managers_ibfk_2
-                    'FOREIGN KEY-galette_groups_members-id_group-galette_groups-id_group' // galette_groups_members_ibfk_2
-                ];
-            }
-            foreach ($constraints as $constraint) {
-                if ($this->zdb->isPostgres() && str_ends_with($constraint->getName(), '_not_null')) {
-                    continue;
-                }
-                $key = $this->buildConstraintKey($constraint);
-                if (isset($fail_mapping[$key])) {
-                    $key = $fail_mapping[$key];
-                }
-                $this->assertArrayHasKey(
-                    $key,
-                    $install_constraints,
-                    sprintf(
-                        'Constraint %s not found :/',
-                        $key
-                    )
-                );
-                $latest_constraint = $install_constraints[$key];
-                unset($install_constraints[$key]);
-
-                $this->assertSame($constraint->getType(), $latest_constraint->getType());
-                $this->assertSame($constraint->getColumns(), $latest_constraint->getColumns());
-
-                if (!in_array($key, $fail_mapping)) {
-                    $this->assertSame(
-                        $constraint->getReferencedTableName() ?? '', //@phpstan-ignore nullCoalesce.expr (Laminas docs lies)
-                        str_replace($latest_prefix, PREFIX_DB, $latest_constraint->getReferencedTableName() ?? ''), //@phpstan-ignore nullCoalesce.expr (Laminas docs lies)
-                        sprintf(
-                            'Constraint %1$s incorrect',
-                            $key
-                        )
-                    );
-                    $this->assertSame($constraint->getReferencedColumns(), $latest_constraint->getReferencedColumns());
-                }
-
-                if (in_array($key, $rules_fails)) {
-                    //with mysql, some constraints created in the same update process are not yet available
-                    //(not only in information_schema) when upgrading to 1.20... Key would be created twice.
-                    //see commented lines in upgrade-to-1.20-mysql.sql
-                    continue;
-                }
-
-                $this->checkFkeysRules($latest_constraint, $constraint, 'delete');
-                $this->checkFkeysRules($latest_constraint, $constraint, 'update');
-            }
+            $install_constraints = $this->getInstallConstraints($latest_constraints);
+            $this->checkTableConstraints($constraints, $install_constraints);
         }
+    }
+
+    /**
+     * Check updated table columns are the same as latest version ones
+     *
+     * @param array<\Laminas\Db\Metadata\Object\ColumnObject> $latest_columns Latest version columns
+     * @param \Laminas\Db\Metadata\MetadataInterface          $metadata       Updated database metadata
+     * @param string                                          $table_name     Updated table name
+     * @param bool                                            $is_postgres    Is updated database a PostgreSQL one?
+     */
+    private function checkTableColumns(
+        array $latest_columns,
+        \Laminas\Db\Metadata\MetadataInterface $metadata,
+        string $table_name,
+        bool $is_postgres
+    ): void {
+        $latest_prefix = $this->latest_prefix;
+        foreach ($latest_columns as $latest_column) {
+            try {
+                $column = $metadata->getColumn($latest_column->getName(), $table_name);
+            } catch (\Exception $e) {
+                $this->fail($latest_column->getName() . ' | ' . $e->getMessage());
+            }
+
+            //table name differs
+            $latest_column->setTableName($table_name);
+            if ($default = $column->getColumnDefault()) {
+                $latest_column->setColumnDefault(str_replace($latest_prefix, PREFIX_DB, $default));
+            }
+            //position does not matter
+            $column->setOrdinalPosition($latest_column->getOrdinalPosition());
+
+            //Q&D fixes... :'(
+            if (
+                !$is_postgres
+                && $table_name === 'galette_cotisations'
+                && (
+                    $latest_column->getName() === 'id_type_cotis'
+                    || $latest_column->getName() === 'type_paiement_cotis'
+                )
+            ) {
+                //dunno why default is not correct, 1.15-mysql upgrade does contain the correct statement.
+                $column->setColumnDefault(columnDefault: null);
+            }
+
+            $this->assertEquals(
+                $latest_column,
+                $column,
+                sprintf(
+                    'Column %s.%s differs from latest version',
+                    $table_name,
+                    $latest_column->getName()
+                )
+            );
+        }
+    }
+
+    /**
+     * Get latest version constraints, by key
+     *
+     * @param array<\Laminas\Db\Metadata\Object\ConstraintObject> $latest_constraints Latest version constraints
+     *
+     * @return array<string, \Laminas\Db\Metadata\Object\ConstraintObject>
+     */
+    private function getInstallConstraints(array $latest_constraints): array
+    {
+        //constraint naming in mysql is not explicit, so we can't rely on it
+        $install_constraints = [];
+        foreach ($latest_constraints as $latest_constraint) {
+            //not null postgresql constraints name may change - nullable is checked from DB column anyway.
+            if ($this->zdb->isPostgres() && str_ends_with($latest_constraint->getName(), '_not_null')) {
+                continue;
+            }
+
+            $key = $this->buildConstraintKey($latest_constraint);
+            $this->assertArrayNotHasKey(
+                $key,
+                $install_constraints,
+                sprintf(
+                    'Constraint %s already exists :/',
+                    $key
+                )
+            );
+            $install_constraints[$key] = $latest_constraint;
+        }
+
+        return $install_constraints;
+    }
+
+    /**
+     * Check updated table constraints are the same as latest version ones
+     *
+     * @param array<\Laminas\Db\Metadata\Object\ConstraintObject>         $constraints         Updated table constraints
+     * @param array<string, \Laminas\Db\Metadata\Object\ConstraintObject> $install_constraints Latest version constraints, by key
+     */
+    private function checkTableConstraints(array $constraints, array $install_constraints): void
+    {
+        $latest_prefix = $this->latest_prefix;
+        $fail_mapping = $this->getFkeysFailMapping();
+        $rules_fails = $this->getFkeysRulesFails();
+        foreach ($constraints as $constraint) {
+            if ($this->zdb->isPostgres() && str_ends_with($constraint->getName(), '_not_null')) {
+                continue;
+            }
+            $key = $this->buildConstraintKey($constraint);
+            if (isset($fail_mapping[$key])) {
+                $key = $fail_mapping[$key];
+            }
+            $this->assertArrayHasKey(
+                $key,
+                $install_constraints,
+                sprintf(
+                    'Constraint %s not found :/',
+                    $key
+                )
+            );
+            $latest_constraint = $install_constraints[$key];
+            unset($install_constraints[$key]);
+
+            $this->assertSame($constraint->getType(), $latest_constraint->getType());
+            $this->assertSame($constraint->getColumns(), $latest_constraint->getColumns());
+
+            if (!in_array($key, $fail_mapping)) {
+                $this->assertSame(
+                    $constraint->getReferencedTableName() ?? '', //@phpstan-ignore nullCoalesce.expr (Laminas docs lies)
+                    str_replace($latest_prefix, PREFIX_DB, $latest_constraint->getReferencedTableName() ?? ''), //@phpstan-ignore nullCoalesce.expr (Laminas docs lies)
+                    sprintf(
+                        'Constraint %1$s incorrect',
+                        $key
+                    )
+                );
+                $this->assertSame($constraint->getReferencedColumns(), $latest_constraint->getReferencedColumns());
+            }
+
+            if (in_array($key, $rules_fails)) {
+                //with mysql, some constraints created in the same update process are not yet available
+                //(not only in information_schema) when upgrading to 1.20... Key would be created twice.
+                //see commented lines in upgrade-to-1.20-mysql.sql
+                continue;
+            }
+
+            $this->checkFkeysRules($latest_constraint, $constraint, 'delete');
+            $this->checkFkeysRules($latest_constraint, $constraint, 'update');
+        }
+    }
+
+    /**
+     * Foreign keys that cannot be read from updated PostgreSQL database, with their expected key
+     *
+     * @return array<string, string>
+     */
+    private function getFkeysFailMapping(): array
+    {
+        $fail_mapping = [];
+        if ($this->zdb->isPostgres()) {
+            //query to retrieve FKEY from information schema fails on updated database (while everything is OK looking at "\d table" command... :/
+            $fail_mapping = [
+                'FOREIGN KEY-galette_adherents-id_statut--' => 'FOREIGN KEY-galette_adherents-id_statut-galette_statuts-id_statut',
+                'FOREIGN KEY-galette_adherents-parent_id--' => 'FOREIGN KEY-galette_adherents-parent_id-galette_adherents-id_adh',
+                'FOREIGN KEY-galette_cotisations-id_adh--' => 'FOREIGN KEY-galette_cotisations-id_adh-galette_adherents-id_adh',
+                'FOREIGN KEY-galette_cotisations-id_type_cotis--' => 'FOREIGN KEY-galette_cotisations-id_type_cotis-galette_types_cotisation-id_type_cotis',
+                'FOREIGN KEY-galette_cotisations-trans_id--' => 'FOREIGN KEY-galette_cotisations-trans_id-galette_transactions-trans_id',
+                'FOREIGN KEY-galette_dynamic_fields-field_id--' => 'FOREIGN KEY-galette_dynamic_fields-field_id-galette_field_types-field_id',
+                'FOREIGN KEY-galette_groups_managers-id_adh--' => 'FOREIGN KEY-galette_groups_managers-id_adh-galette_adherents-id_adh',
+                'FOREIGN KEY-galette_groups_members-id_adh--' => 'FOREIGN KEY-galette_groups_members-id_adh-galette_adherents-id_adh',
+                'FOREIGN KEY-galette_mailing_history-mailing_sender--' => 'FOREIGN KEY-galette_mailing_history-mailing_sender-galette_adherents-id_adh',
+                'FOREIGN KEY-galette_members_roles-id_adh--' => 'FOREIGN KEY-galette_members_roles-id_adh-galette_adherents-id_adh',
+                'FOREIGN KEY-galette_payments_schedules-id_cotis--' => 'FOREIGN KEY-galette_payments_schedules-id_cotis-galette_cotisations-id_cotis',
+                'FOREIGN KEY-galette_reminders-reminder_dest--' => 'FOREIGN KEY-galette_reminders-reminder_dest-galette_adherents-id_adh',
+                'FOREIGN KEY-galette_searches-id_adh--' => 'FOREIGN KEY-galette_searches-id_adh-galette_adherents-id_adh',
+                'FOREIGN KEY-galette_socials-id_adh--' => 'FOREIGN KEY-galette_socials-id_adh-galette_adherents-id_adh',
+                'FOREIGN KEY-galette_tmppasswds-id_adh--' => 'FOREIGN KEY-galette_tmppasswds-id_adh-galette_adherents-id_adh',
+                'FOREIGN KEY-galette_transactions-id_adh--' => 'FOREIGN KEY-galette_transactions-id_adh-galette_adherents-id_adh',
+                'FOREIGN KEY-galette_twofactor-id_adh--' => 'FOREIGN KEY-galette_twofactor-id_adh-galette_adherents-id_adh',
+                'FOREIGN KEY-galette_twofactor_codes-id_adh--' => 'FOREIGN KEY-galette_twofactor_codes-id_adh-galette_adherents-id_adh'
+            ];
+        }
+        return $fail_mapping;
+    }
+
+    /**
+     * Foreign keys whose rules cannot be checked on updated MySQL database
+     *
+     * @return array<string>
+     */
+    private function getFkeysRulesFails(): array
+    {
+        $rules_fails = [];
+        if (!$this->zdb->isPostgres()) {
+            $rules_fails = [
+                'FOREIGN KEY-galette_fields_config-id_field_category-galette_fields_categories-id_field_category', // galette_fields_config_ibfk_1
+                'FOREIGN KEY-galette_groups-parent_group-galette_groups-id_group', // galette_groups_ibfk_1
+                'FOREIGN KEY-galette_groups_managers-id_group-galette_groups-id_group', // galette_groups_managers_ibfk_2
+                'FOREIGN KEY-galette_groups_members-id_group-galette_groups-id_group' // galette_groups_members_ibfk_2
+            ];
+        }
+        return $rules_fails;
     }
 
     /**

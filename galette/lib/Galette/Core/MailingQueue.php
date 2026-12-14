@@ -661,23 +661,7 @@ class MailingQueue
         //build recipients for this chunk from the stored member ids. A member
         //deleted since it was queued yields an empty object: such a row can
         //never be delivered, and must not be silently counted as sent.
-        $members = [];
-        foreach ($rows as $row) {
-            $qid = (int)$row->mailing_queue_id;
-            if ($row->recipient_id === null) {
-                $this->markRow($qid, self::STATUS_FAILED, 'No recipient to send to');
-                $failed++;
-                continue;
-            }
-
-            $member = $this->factory->make(Adherent::class, ['args' => (int)$row->recipient_id, 'deps' => false]);
-            if ($member->id === null) {
-                $this->markRow($qid, self::STATUS_FAILED, 'Recipient does not exist anymore');
-                $failed++;
-                continue;
-            }
-            $members[$qid] = MailingRecipient::fromMember($member);
-        }
+        $members = $this->getRowsRecipients($rows, $failed);
 
         if (count($members) === 0) {
             return ['sent' => $sent, 'failed' => $failed];
@@ -693,16 +677,7 @@ class MailingQueue
         );
 
         //members without a usable address are not part of the message
-        $recipients = [];
-        foreach ($members as $qid => $member) {
-            if (in_array($member->id, $unreachable_ids, strict: true)) {
-                //no usable email address, do not retry
-                $this->markRow($qid, self::STATUS_FAILED, 'No valid email address');
-                $failed++;
-            } else {
-                $recipients[$qid] = $member;
-            }
-        }
+        $recipients = $this->getReachableRecipients($members, $unreachable_ids, $failed);
 
         if (count($recipients) === 0) {
             //a message with no recipient left would only reach the sender
@@ -724,19 +699,84 @@ class MailingQueue
             if (isset($delivered[$recipients[$qid]->email])) {
                 $this->markRow($qid, self::STATUS_SENT, error: null);
                 $sent++;
-            } else {
-                $attempts = (int)$row->attempts + 1;
-                $status = $attempts >= self::MAX_ATTEMPTS
-                    ? self::STATUS_FAILED
-                    : self::STATUS_PENDING;
-                $this->markRow(id: $qid, status: $status, error: $error, attempts: $attempts);
-                if ($status === self::STATUS_FAILED) {
-                    $failed++;
-                }
+            } elseif ($this->markUndelivered($qid, (int)$row->attempts + 1, $error)) {
+                $failed++;
             }
         }
 
         return ['sent' => $sent, 'failed' => $failed];
+    }
+
+    /**
+     * Get recipients of queue rows; rows without an existing recipient are marked as failed
+     *
+     * @param array<int, ArrayObject<string, mixed>> $rows   Pending queue rows
+     * @param int                                    $failed Failed rows count
+     *
+     * @return array<int, MailingRecipient> Recipients, per queue row id
+     */
+    private function getRowsRecipients(array $rows, int &$failed): array
+    {
+        $members = [];
+        foreach ($rows as $row) {
+            $qid = (int)$row->mailing_queue_id;
+            if ($row->recipient_id === null) {
+                $this->markRow($qid, self::STATUS_FAILED, 'No recipient to send to');
+                $failed++;
+                continue;
+            }
+
+            $member = $this->factory->make(Adherent::class, ['args' => (int)$row->recipient_id, 'deps' => false]);
+            if ($member->id === null) {
+                $this->markRow($qid, self::STATUS_FAILED, 'Recipient does not exist anymore');
+                $failed++;
+                continue;
+            }
+            $members[$qid] = MailingRecipient::fromMember($member);
+        }
+        return $members;
+    }
+
+    /**
+     * Get recipients with a usable address; the others are marked as failed
+     *
+     * @param array<int, MailingRecipient> $members         Recipients, per queue row id
+     * @param array<int>                   $unreachable_ids Identifiers of members without a usable address
+     * @param int                          $failed          Failed rows count
+     *
+     * @return array<int, MailingRecipient> Recipients, per queue row id
+     */
+    private function getReachableRecipients(array $members, array $unreachable_ids, int &$failed): array
+    {
+        $recipients = [];
+        foreach ($members as $qid => $member) {
+            if (in_array($member->id, $unreachable_ids, strict: true)) {
+                //no usable email address, do not retry
+                $this->markRow($qid, self::STATUS_FAILED, 'No valid email address');
+                $failed++;
+            } else {
+                $recipients[$qid] = $member;
+            }
+        }
+        return $recipients;
+    }
+
+    /**
+     * Mark a row that has not been delivered, to be retried until attempts are exhausted
+     *
+     * @param int    $qid      Queue row id
+     * @param int    $attempts Attempts count, this one included
+     * @param string $error    Sending error
+     *
+     * @return bool true when the row has failed for good
+     */
+    private function markUndelivered(int $qid, int $attempts, string $error): bool
+    {
+        $status = $attempts >= self::MAX_ATTEMPTS
+            ? self::STATUS_FAILED
+            : self::STATUS_PENDING;
+        $this->markRow(id: $qid, status: $status, error: $error, attempts: $attempts);
+        return $status === self::STATUS_FAILED;
     }
 
     /**

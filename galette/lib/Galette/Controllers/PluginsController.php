@@ -157,43 +157,8 @@ class PluginsController extends AbstractController
         $error_detected = [];
 
         $plugid = $id;
-        if (!$this->plugins->moduleExists($plugid)) {
-            Analog::log(
-                'Unable to load plugin `' . $plugid . '`!',
-                Analog::URGENT
-            );
-            throw new HttpNotFoundException($request);
-        }
-
+        $this->checkPluginDbInitAllowed($request, $plugid);
         $plugin = $this->plugins->getModule($plugid);
-
-        // Reject plugins that cannot be installed or updated due to missing files
-        // or incompatibility. Only plugins that are installable/upgradable should
-        // reach the database initialization step.
-        if (
-            $this->plugins->isDisabled($plugid)
-            && !in_array($this->plugins->getDisabledCause($plugid), [Plugins::DISABLED_NOT_INSTALLED, Plugins::DISABLED_NOT_UP2DATE], strict: true)
-        ) {
-            Analog::log(
-                'Plugin `' . $plugid . '` is disabled and cannot be initialized (reason: '
-                . $this->plugins->getDisabledCause($plugid) . ').',
-                Analog::WARNING
-            );
-
-            throw new HttpNotFoundException($request);
-        }
-
-        // If available, ensure the plugin actually uses a database before offering
-        // database initialization.
-        if (!$this->plugins->needsDatabase($plugid)) {
-            Analog::log(
-                'Database initialization requested for plugin `' . $plugid
-                . '` that does not require a database.',
-                Analog::WARNING
-            );
-
-            throw new HttpBadRequestException($request);
-        }
 
         $mdplugin = hash('xxh128', (string)$plugin['root']);
         if (
@@ -209,52 +174,10 @@ class PluginsController extends AbstractController
 
         $post = $this->getPostedData($request);
 
-        if (isset($post['stepback_btn'])) {
-            $install->atPreviousStep();
-        } elseif (isset($post['install_prefs_ok'])) {
-            $install->atEndStep();
-        } elseif (isset($post['install_dbwrite_ok'])) {
-            $install->atEndStep();
-        } elseif (isset($post['previous_version'])) {
-            $install->setInstalledVersion($post['previous_version']);
-            $install->atDbUpgradeStep();
-        } elseif (isset($post['install_dbperms_ok'])) {
-            if ($install->isInstall()) {
-                $install->atDbInstallStep();
-            } elseif ($install->isUpgrade()) {
-                $install->atVersionSelection();
-            }
-        } elseif (isset($post['install_type'])) {
-            $install->setMode($post['install_type']);
-            $install->atDbStep();
-        }
-
-        $step = 1;
-        $istep = 1;
-
+        $this->goToPostedStep($install, $post);
+        [$step, $istep] = $this->getSteps($post);
         if (isset($post['install_type'])) {
             $params['install_type'] = $post['install_type'];
-            $istep = 2;
-        }
-
-        if (isset($post['install_dbperms_ok'])) {
-            $istep = $post['install_type'] === PluginInstall::INSTALL ? 4 : 3;
-        }
-
-        if (isset($post['previous_version'])) {
-            $istep = 4;
-        }
-
-        if (isset($post['install_dbwrite_ok'])) {
-            $istep = 5;
-        }
-
-        if (isset($post['install_type'])) {
-            if ($post['install_type'] == PluginInstall::INSTALL) {
-                $step = 'i' . $istep;
-            } elseif ($istep > 1 && $post['install_type'] == PluginInstall::UPDATE) {
-                $step = 'u' . $istep;
-            }
         }
 
         switch ($step) {
@@ -316,6 +239,119 @@ class PluginsController extends AbstractController
             $params
         );
         return $response;
+    }
+
+    /**
+     * Check plugin database can be initialized
+     *
+     * @param Request $request PSR Request
+     * @param string  $plugid  Plugin identifier
+     */
+    private function checkPluginDbInitAllowed(Request $request, string $plugid): void
+    {
+        if (!$this->plugins->moduleExists($plugid)) {
+            Analog::log(
+                'Unable to load plugin `' . $plugid . '`!',
+                Analog::URGENT
+            );
+            throw new HttpNotFoundException($request);
+        }
+
+        // Reject plugins that cannot be installed or updated due to missing files
+        // or incompatibility. Only plugins that are installable/upgradable should
+        // reach the database initialization step.
+        if (
+            $this->plugins->isDisabled($plugid)
+            && !in_array($this->plugins->getDisabledCause($plugid), [Plugins::DISABLED_NOT_INSTALLED, Plugins::DISABLED_NOT_UP2DATE], strict: true)
+        ) {
+            Analog::log(
+                'Plugin `' . $plugid . '` is disabled and cannot be initialized (reason: '
+                . $this->plugins->getDisabledCause($plugid) . ').',
+                Analog::WARNING
+            );
+
+            throw new HttpNotFoundException($request);
+        }
+
+        // If available, ensure the plugin actually uses a database before offering
+        // database initialization.
+        if (!$this->plugins->needsDatabase($plugid)) {
+            Analog::log(
+                'Database initialization requested for plugin `' . $plugid
+                . '` that does not require a database.',
+                Analog::WARNING
+            );
+
+            throw new HttpBadRequestException($request);
+        }
+    }
+
+    /**
+     * Move installation to the step posted data lead to
+     *
+     * @param PluginInstall       $install Plugin installation
+     * @param array<string,mixed> $post    Posted data
+     */
+    private function goToPostedStep(PluginInstall $install, array $post): void
+    {
+        if (isset($post['stepback_btn'])) {
+            $install->atPreviousStep();
+        } elseif (isset($post['install_prefs_ok'])) {
+            $install->atEndStep();
+        } elseif (isset($post['install_dbwrite_ok'])) {
+            $install->atEndStep();
+        } elseif (isset($post['previous_version'])) {
+            $install->setInstalledVersion($post['previous_version']);
+            $install->atDbUpgradeStep();
+        } elseif (isset($post['install_dbperms_ok'])) {
+            if ($install->isInstall()) {
+                $install->atDbInstallStep();
+            } elseif ($install->isUpgrade()) {
+                $install->atVersionSelection();
+            }
+        } elseif (isset($post['install_type'])) {
+            $install->setMode($post['install_type']);
+            $install->atDbStep();
+        }
+    }
+
+    /**
+     * Get current step, and its number
+     *
+     * @param array<string,mixed> $post Posted data
+     *
+     * @return array{int|string, int} Step, and step number
+     */
+    private function getSteps(array $post): array
+    {
+        $step = 1;
+        $istep = 1;
+
+        if (isset($post['install_type'])) {
+            $istep = 2;
+        }
+
+        if (isset($post['install_dbperms_ok'])) {
+            $istep = $post['install_type'] === PluginInstall::INSTALL ? 4 : 3;
+        }
+
+        if (isset($post['previous_version'])) {
+            $istep = 4;
+        }
+
+        if (isset($post['install_dbwrite_ok'])) {
+            $istep = 5;
+        }
+
+        if (isset($post['install_type'])) {
+            if ($post['install_type'] == PluginInstall::INSTALL) {
+                $step = 'i' . $istep;
+            } elseif ($istep > 1 && $post['install_type'] == PluginInstall::UPDATE) {
+                $step = 'u' . $istep;
+            }
+        }
+
+        return [$step, $istep];
     }
 
     /**

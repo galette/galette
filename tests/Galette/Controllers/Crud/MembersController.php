@@ -4506,17 +4506,7 @@ class MembersController extends GaletteRoutingTestCase
             unset($data[$field]);
 
             $fc = $this->container->get(\Galette\Entity\FieldsConfig::class);
-            $categorized_fields = $orig_fields;
-            foreach ($categorized_fields as $fieldset_key => &$fieldset) {
-                foreach ($fieldset as $entry_key => &$entry) {
-                    if ($entry['field_id'] == $field) {
-                        $entry['visible'] = \Galette\Entity\FieldsConfig::NOBODY; //make sure fingerprint field is visible
-                    } else {
-                        $entry = $orig_fields[$fieldset_key][$entry_key];
-                    }
-                }
-            }
-            $fc->setFields($categorized_fields);
+            $fc->setFields($this->hideField($orig_fields, $field));
 
             $test_response = $this->app->handle($request);
             $this->expectOK($test_response);
@@ -4532,34 +4522,73 @@ class MembersController extends GaletteRoutingTestCase
             $this->assertTrue($adh->store());
 
             $this->assertTrue($adh->load(self::notNull($adh->id)));
-            if ($field === 'login_adh' || $field == 'mdp_adh') {
-                //login and password are mandatory, they takes an automatic value if not set
-                $this->assertNotEmpty($adh->login);
-            } elseif ($field === 'photo') {
-                //picture is stored apart
-                $this->assertFalse($adh->hasPicture());
-            } else {
-                //check for expected default values
-                $propname = $this->members_fields[$field]['propname'];
-                if (isset($expected_defaults[$propname])) {
-                    $this->assertSame($expected_defaults[$propname], $adh->$propname, 'Disabled field ' . $field);
-                    if (in_array($propname, array_keys($adh->getDeprecatedProperties()))) {
-                        $this->expectLogEntry(
-                            \Analog\Analog::WARNING,
-                            sprintf(
-                                'Calling property "%1$s" directly is discouraged.',
-                                $propname,
-                            )
-                        );
-                    }
-                }
-            }
+            $this->checkDisabledFieldValue($adh, $field, $expected_defaults);
         }
 
         //reset
         $fc->setFields($orig_fields);
 
         $this->login->logOut();
+    }
+
+    /**
+     * Get fields configuration with one field hidden to everyone
+     *
+     * @param array<int, array<int, array<string, mixed>>> $orig_fields Categorized fields
+     * @param string                                       $field       Field to hide
+     *
+     * @return array<int, array<int, array<string, mixed>>>
+     */
+    private function hideField(array $orig_fields, string $field): array
+    {
+        $categorized_fields = $orig_fields;
+        foreach ($orig_fields as $fieldset_key => $fieldset) {
+            foreach ($fieldset as $entry_key => $entry) {
+                if ($entry['field_id'] == $field) {
+                    $categorized_fields[$fieldset_key][$entry_key]['visible'] = \Galette\Entity\FieldsConfig::NOBODY;
+                }
+            }
+        }
+        return $categorized_fields;
+    }
+
+    /**
+     * Check value of a member field stored while disabled
+     *
+     * @param \Galette\Entity\Adherent $adh               Stored member
+     * @param string                   $field             Disabled field
+     * @param array<string, mixed>     $expected_defaults Default values
+     */
+    private function checkDisabledFieldValue(\Galette\Entity\Adherent $adh, string $field, array $expected_defaults): void
+    {
+        if ($field === 'login_adh' || $field == 'mdp_adh') {
+            //login and password are mandatory, they takes an automatic value if not set
+            $this->assertNotEmpty($adh->login);
+            return;
+        }
+
+        if ($field === 'photo') {
+            //picture is stored apart
+            $this->assertFalse($adh->hasPicture());
+            return;
+        }
+
+        //check for expected default values
+        $propname = $this->members_fields[$field]['propname'];
+        if (!isset($expected_defaults[$propname])) {
+            return;
+        }
+
+        $this->assertSame($expected_defaults[$propname], $adh->$propname, 'Disabled field ' . $field);
+        if (in_array($propname, array_keys($adh->getDeprecatedProperties()))) {
+            $this->expectLogEntry(
+                \Analog\Analog::WARNING,
+                sprintf(
+                    'Calling property "%1$s" directly is discouraged.',
+                    $propname,
+                )
+            );
+        }
     }
 
     /**

@@ -367,44 +367,22 @@ abstract class AbstractUpdater
                 continue;
             }
 
-            foreach ($extensions as $ext) {
-                if (file_exists($store_path . $name . '.' . $ext)) {
-                    continue 2;
-                }
+            if ($this->hasPictureFile($store_path, $name, $extensions)) {
+                continue;
             }
 
-            //written aside then renamed: an interrupted write must not look like a restored picture
-            $tmp_file = $store_path . $name . '.' . $format . '.tmp';
-            try {
-                if (!is_dir($store_path)) {
-                    mkdir($store_path, 0o755, recursive: true);
-                }
-                $picture = $row->picture;
-                if (is_resource($picture)) {
-                    //pgsql returns bytea as a stream
-                    $picture = stream_get_contents($picture);
-                }
-                file_put_contents($tmp_file, $picture);
-                rename($tmp_file, $store_path . $name . '.' . $format);
-                ++$restored;
-            } catch (Throwable $e) {
-                if (file_exists($tmp_file)) {
-                    try {
-                        unlink($tmp_file);
-                    } catch (Throwable) {
-                        // no log: the write failure is logged below; a leftover temporary file is never taken for a picture
-                    }
-                }
-                Logs::exception($e, 'Unable to restore picture ' . $name . ' from ' . $full_table);
-                $this->addError(
-                    sprintf(
-                        //TRANS: %1$s is the picture file path
-                        _T('Unable to write picture %1$s.'),
-                        $store_path . $name . '.' . $format
-                    )
-                );
+            if (
+                !$this->writePicture(
+                    store_path: $store_path,
+                    name: $name,
+                    format: $format,
+                    picture: $row->picture,
+                    full_table: $full_table
+                )
+            ) {
                 return false;
             }
+            ++$restored;
         }
 
         if ($restored > 0) {
@@ -420,6 +398,67 @@ abstract class AbstractUpdater
         }
 
         return true;
+    }
+
+    /**
+     * Is there already a picture file, whatever its format?
+     *
+     * @param string        $store_path Pictures directory
+     * @param string        $name       Picture file name, without extension
+     * @param array<string> $extensions Known extensions
+     */
+    private function hasPictureFile(string $store_path, string $name, array $extensions): bool
+    {
+        foreach ($extensions as $ext) {
+            if (file_exists($store_path . $name . '.' . $ext)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Write a picture from database to disk
+     *
+     * @param string $store_path Pictures directory
+     * @param string $name       Picture file name, without extension
+     * @param string $format     Picture format
+     * @param mixed  $picture    Picture contents, or a stream on them
+     * @param string $full_table Table pictures are restored from
+     */
+    private function writePicture(string $store_path, string $name, string $format, mixed $picture, string $full_table): bool
+    {
+        //written aside then renamed: an interrupted write must not look like a restored picture
+        $tmp_file = $store_path . $name . '.' . $format . '.tmp';
+        try {
+            if (!is_dir($store_path)) {
+                mkdir($store_path, 0o755, recursive: true);
+            }
+            if (is_resource($picture)) {
+                //pgsql returns bytea as a stream
+                $picture = stream_get_contents($picture);
+            }
+            file_put_contents($tmp_file, $picture);
+            rename($tmp_file, $store_path . $name . '.' . $format);
+            return true;
+        } catch (Throwable $e) {
+            if (file_exists($tmp_file)) {
+                try {
+                    unlink($tmp_file);
+                } catch (Throwable) {
+                    // no log: the write failure is logged below; a leftover temporary file is never taken for a picture
+                }
+            }
+            Logs::exception($e, 'Unable to restore picture ' . $name . ' from ' . $full_table);
+            $this->addError(
+                sprintf(
+                    //TRANS: %1$s is the picture file path
+                    _T('Unable to write picture %1$s.'),
+                    $store_path . $name . '.' . $format
+                )
+            );
+            return false;
+        }
     }
 
     /**
