@@ -690,8 +690,8 @@ class PdfController extends GaletteRoutingTestCase
         );
 
         //the date is ignored, the sheet is still generated
-        $this->expectOutputRegex($this->is_pdf_regexp);
         $test_response = $this->app->handle($request);
+        $this->assertMatchesRegularExpression($this->is_pdf_regexp, (string)$test_response->getBody());
         $this->expectLogEntry(
             \Analog\Analog::WARNING,
             'Attendance sheet date is not in Y-m-d format, it is ignored.'
