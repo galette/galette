@@ -127,8 +127,9 @@ class CsvOut extends Csv
         foreach ($results as $row) {
             $elts = [];
 
-            if (is_array($row) || is_object($row)) {
-                foreach ($row as $v) {
+            $values = $this->getRowValues($row);
+            if ($values !== null) {
+                foreach ($values as $v) {
                     $elts[] = $this->quote . str_replace(
                         $this->quote,
                         $this->escaped,
@@ -145,6 +146,20 @@ class CsvOut extends Csv
         }
         $this->write(last: true);
         return $this->result;
+    }
+
+    /**
+     * Get values of a row: arrays and result rows as they are,
+     * public properties of other objects
+     *
+     * @return ?iterable<mixed> null when the row is not a row
+     */
+    private function getRowValues(mixed $row): ?iterable
+    {
+        if (is_iterable($row)) {
+            return $row;
+        }
+        return is_object($row) ? get_object_vars($row) : null;
     }
 
     /**

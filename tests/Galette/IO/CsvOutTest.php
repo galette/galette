@@ -48,6 +48,32 @@ class CsvOutTest extends TestCase
     }
 
     /**
+     * Test every kind of row is exported: arrays, result rows and plain objects
+     */
+    public function testExportRows(): void
+    {
+        $csv = new CsvOut();
+        $result = $csv->export(
+            rs: [
+                ['name' => 'Durand', 'first_name' => 'Marie'],
+                new \ArrayObject(['name' => 'Martin', 'first_name' => 'Paul']),
+                (object)['name' => 'Petit', 'first_name' => 'Anne'],
+                'not a row'
+            ],
+            separator: Csv::DEFAULT_SEPARATOR,
+            quote: Csv::DEFAULT_QUOTE
+        );
+
+        $this->assertSame(
+            CsvOut::UTF8_BOM
+                . '"Durand";"Marie"' . Csv::NEWLINE
+                . '"Martin";"Paul"' . Csv::NEWLINE
+                . '"Petit";"Anne"' . Csv::NEWLINE,
+            $result
+        );
+    }
+
+    /**
      * Test inactive parameted exports are neither listed nor named
      */
     public function testInactiveParametedExports(): void
