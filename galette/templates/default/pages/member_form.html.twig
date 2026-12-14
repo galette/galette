@@ -7,7 +7,36 @@
 {% extends parent_tpl %}
 
 {% block content %}
-<form action="{% if self_adh %}{{ url_for("storeselfmembers") }}{% elseif not member.id %}{{ url_for(addchild is defined and addchild ? "doAddMemberChild" : "doAddMember") }}{% else %}{{ url_for("doEditMember", {"id": member.id}) }}{% endif %}" method="post" enctype="multipart/form-data" id="form" class="ui form{% if member.id %} edit-member{% endif %}">
+<form action="{% if self_adh %}{{ url_for("storeselfmembers") }}{% elseif not member.id %}{{ url_for(addchild is defined and addchild ? "doAddMemberChild" : "doAddMember") }}{% else %}{{ url_for("doEditMember", {"id": member.id}) }}{% endif %}" method="post" enctype="multipart/form-data" id="form" class="ui form{% if member.id %} edit-member{% endif %}{% if homonyms is defined %} warning{% endif %}">
+    {% if homonyms is defined %}
+    <div class="ui warning message" id="homonyms">
+        <div class="header">{{ _T("Members with the same name already exist") }}</div>
+        {% if homonyms.members|length > 0 %}
+        <ul class="list">
+            {% for homonym in homonyms.members %}
+            <li>
+                <a href="{{ url_for("member", {"id": homonym.id}) }}" target="_blank">{{ homonym.name }}</a>
+                {% if homonym.birthdate %}
+                    ({{ _T("Birth date:") }} {{ homonym.birthdate }})
+                {% endif %}
+                {% if homonym.same_birthdate %}
+                    <span class="ui orange mini label">{{ _T("Same birth date") }}</span>
+                {% endif %}
+            </li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+        {% if homonyms.hidden > 0 %}
+        <p>{{ _Tn("%1$d member you cannot display has the same name.", "%1$d members you cannot display have the same name.", homonyms.hidden)|format(homonyms.hidden) }}</p>
+        {% endif %}
+        <div class="field">
+            <div class="ui checkbox">
+                <input type="checkbox" name="confirm_homonym" id="confirm_homonym" value="1"/>
+                <label for="confirm_homonym">{{ _T("This is another person, store anyway") }}</label>
+            </div>
+        </div>
+    </div>
+    {% endif %}
     {% if member.id or not self_adh and members.list is defined and members.list|length > 0 %}
 <div class="ui stackable grid">
     <div class="row">

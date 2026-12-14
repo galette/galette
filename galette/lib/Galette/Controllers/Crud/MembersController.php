@@ -1241,6 +1241,10 @@ class MembersController extends CrudController
         }
 
         $this->replayFormValues($member, 'member_' . ($id ?? 'new'));
+        $homonyms = $this->pullFormValues('homonyms_member_' . ($id ?? 'new'));
+        if ($homonyms !== null) {
+            $route_params['homonyms'] = $homonyms;
+        }
 
         // flagging required fields
         $fc = $this->fields_config;
@@ -1786,6 +1790,8 @@ class MembersController extends CrudController
             //redirection should have been done before. Just deny access.
             throw new HttpForbiddenException($request, 'No right to store new member!');
         }
+        //name as stored, to warn about homonyms only when it changes
+        $stored_name_key = $member->id ? $member->getNameKey() : '';
 
         // flagging required fields
         $fc = $this->fields_config;
@@ -1872,6 +1878,23 @@ class MembersController extends CrudController
         );
         if ($valid !== true) {
             $error_detected = array_merge($error_detected, $valid);
+        }
+
+        $homonyms = count($error_detected) === 0
+            ? $this->getHomonymsToConfirm($member, $post, $stored_name_key)
+            : null;
+        if ($homonyms !== null) {
+            //nothing stored: display the form again, with the homonyms to check
+            unset($post['mdp_adh'], $post['mdp_adh2']);
+            $form = 'member_' . ($member->id ?? 'new');
+            $this->keepFormValues($form, $post);
+            $this->keepFormValues('homonyms_' . $form, $homonyms);
+            return $this->redirect(
+                response: $response,
+                redirect_url: $member->id
+                    ? $this->routeparser->urlFor('editMember', ['id' => (string)$member->id])
+                    : $this->routeparser->urlFor('addMember')
+            );
         }
 
         if (count($error_detected) == 0) {
@@ -2208,6 +2231,37 @@ class MembersController extends CrudController
         }
 
         $member->check(values: $kept, required: [], disabled: [], quiet: true);
+    }
+
+    /**
+     * Members with the same name, to be confirmed as other persons before storing
+     *
+     * Self registrations and children are stored without asking.
+     *
+     * @param Adherent            $member          Member to store, with submitted values
+     * @param array<string,mixed> $post            Submitted values
+     * @param string              $stored_name_key Name key of the member as stored, empty for a new one
+     *
+     * @return ?array{members: list<array{id: int, name: string, birthdate: string, same_birthdate: bool}>, hidden: int}
+     *         Null when there is nothing to confirm
+     */
+    private function getHomonymsToConfirm(Adherent $member, array $post, string $stored_name_key): ?array
+    {
+        if (
+            !$this->preferences->pref_bool_dedup_check
+            || $this->isSelfMembership()
+            || $this->isAddChild()
+            || isset($post['confirm_homonym'])
+            || $member->getNameKey() === $stored_name_key
+        ) {
+            return null;
+        }
+
+        $homonyms = $member->findHomonyms();
+        if ($homonyms['members'] === [] && $homonyms['hidden'] === 0) {
+            return null;
+        }
+        return $homonyms;
     }
 
     /**

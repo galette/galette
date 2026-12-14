@@ -45,8 +45,10 @@ CREATE TABLE galette_adherents (
   fingerprint varchar(255) DEFAULT NULL,
   parent_id int unsigned DEFAULT NULL,
   num_adh varchar(255) DEFAULT NULL,
+  dedup_key varchar(255) COLLATE utf8mb4_bin DEFAULT NULL,
   PRIMARY KEY (id_adh),
   UNIQUE (login_adh),
+  KEY galette_adherents_dedup_key (dedup_key),
   FOREIGN KEY (id_statut) REFERENCES galette_statuts (id_statut) ON DELETE RESTRICT ON UPDATE CASCADE,
   FOREIGN KEY (titre_adh) REFERENCES galette_titles (id_title) ON DELETE RESTRICT ON UPDATE CASCADE,
   FOREIGN KEY (parent_id) REFERENCES galette_adherents (id_adh) ON DELETE RESTRICT ON UPDATE CASCADE

@@ -92,7 +92,22 @@ class MemberListener implements ListenerSubscriber
             $this->sendMemberEmail($member, new: true);
         }
 
-        $this->sendAdminEmail($member, new: true);
+        $homonyms = $this->preferences->pref_bool_dedup_check
+            ? $member->findHomonyms(any_scope: true)['members']
+            : [];
+        if ($homonyms !== []) {
+            //confirmed from the member form, or stored without asking (self registrations, children): keep track
+            $this->history->add(
+                sprintf(
+                    //TRANS: %1$s is a list of members identifiers
+                    _T('Members with the same name: %1$s'),
+                    implode(', ', array_map(static fn(array $homonym): string => '#' . $homonym['id'], $homonyms))
+                ),
+                $member->sname
+            );
+        }
+
+        $this->sendAdminEmail($member, new: true, homonyms: $homonyms);
     }
 
     /**
@@ -212,10 +227,11 @@ class MemberListener implements ListenerSubscriber
     /**
      * Send account email to admin
      *
-     * @param Adherent $member Member
-     * @param bool     $new    New member or editing existing one
+     * @param Adherent                                                                    $member   Member
+     * @param bool                                                                        $new      New member or editing existing one
+     * @param list<array{id: int, name: string, birthdate: string, same_birthdate: bool}> $homonyms Members with the same name
      */
-    private function sendAdminEmail(Adherent $member, bool $new): void
+    private function sendAdminEmail(Adherent $member, bool $new, array $homonyms = []): void
     {
         if (
             $this->preferences->pref_mail_method == GaletteMail::METHOD_DISABLED
@@ -248,7 +264,7 @@ class MemberListener implements ListenerSubscriber
             $recipients[$pref_email] = $pref_email;
         }
         $mail->setRecipients($recipients);
-        $mail->setMessage($texts->getBody());
+        $mail->setMessage($texts->getBody() . $this->getHomonymsNotice($homonyms));
         $sent = $mail->send();
 
         if ($sent == GaletteMail::MAIL_SENT) {
@@ -278,6 +294,29 @@ class MemberListener implements ListenerSubscriber
                 $msg
             );
         }
+    }
+
+    /**
+     * Members with the same name, as text to append to an email
+     *
+     * @param list<array{id: int, name: string, birthdate: string, same_birthdate: bool}> $homonyms Members with the same name
+     */
+    private function getHomonymsNotice(array $homonyms): string
+    {
+        if ($homonyms === []) {
+            return '';
+        }
+
+        $notice = "\n\n" . _T('Members with the same name already exist') . "\n";
+        foreach ($homonyms as $homonym) {
+            $notice .= "\n- " . $homonym['name'];
+            if ($homonym['birthdate'] !== '') {
+                $notice .= ' (' . _T('Birth date:') . ' ' . $homonym['birthdate'] . ')';
+            }
+            $notice .= ' ' . $this->preferences->getURL()
+                . $this->routeparser->urlFor('member', ['id' => (string)$homonym['id']]);
+        }
+        return $notice;
     }
 
     /**

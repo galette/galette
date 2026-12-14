@@ -14,9 +14,11 @@ use Galette\Access\Permissions;
 use Galette\Access\Roles;
 use Galette\Core\L10n;
 use Galette\Core\Preferences;
+use Galette\Entity\Adherent;
 use Galette\Maps\Coordinates;
 use Galette\Maps\Positions;
 use Galette\Updater\AbstractUpdater;
+use Galette\Util\Text;
 use Laminas\Db\Adapter\Adapter;
 
 /**
@@ -97,6 +99,7 @@ class UpgradeTo140 extends AbstractUpdater
     protected function postUpdate(): bool
     {
         $this->takeOverMapsPositions();
+        $this->fillNameKeys();
 
         //system roles get what rights settings allowed; settings are then removed
         $rights = Roles::LEGACY_RIGHTS;
@@ -116,6 +119,34 @@ class UpgradeTo140 extends AbstractUpdater
         $this->addReportEntry(_T('System roles have been created.'), self::REPORT_SUCCESS);
 
         return true;
+    }
+
+    /**
+     * Compute the key members with the same name share, added by the SQL script
+     *
+     * Only members without one are keyed: an interrupted upgrade goes on where it stopped.
+     */
+    private function fillNameKeys(): void
+    {
+        $select = $this->zdb->select(Adherent::TABLE);
+        $select->columns([Adherent::PK, 'nom_adh', 'prenom_adh']);
+        $select->where->isNull(Adherent::NAME_KEY);
+        //compute all keys first: rows are changed while going through them
+        $keys = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $key = Text::nameKey((string)$row->nom_adh, (string)$row->prenom_adh);
+            if ($key !== '') {
+                $keys[(int)$row->{Adherent::PK}] = $key;
+            }
+        }
+
+        foreach ($keys as $id => $key) {
+            $update = $this->zdb->update(Adherent::TABLE);
+            $update
+                ->set([Adherent::NAME_KEY => $key])
+                ->where([Adherent::PK => $id]);
+            $this->zdb->execute($update);
+        }
     }
 
     /**

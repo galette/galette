@@ -19,6 +19,9 @@ use function Safe\preg_replace;
  */
 class Text
 {
+    /** Length of the name key column */
+    public const int NAME_KEY_LENGTH = 255;
+
     /**
      * Slugify a string
      *
@@ -38,6 +41,36 @@ class Text
             );
         }
         return $slug_string;
+    }
+
+    /**
+     * Key two people with the same name share, whatever its accents, case,
+     * hyphens, apostrophes or spaces: "Jean-Noël" and "jean noel" give the same one.
+     * Names in other scripts are transliterated to latin first.
+     *
+     * The key is broad on purpose: it only raises a warning, so a false alarm
+     * costs a click, while a missed duplicate goes unnoticed. "Jean, Noël" thus
+     * gets the same key as "Jean-Noël".
+     *
+     * @param string $name    Last name
+     * @param string $surname First name
+     *
+     * @return string Empty when both are empty once normalized
+     */
+    public static function nameKey(string $name, string $surname): string
+    {
+        $normalize = static function (string $part): string {
+            $part = (string)transliterator_transliterate('Any-Latin; Latin-ASCII; Lower()', $part);
+            return preg_replace('/[^a-z]/', '', $part);
+        };
+
+        $name = $normalize($name);
+        $surname = $normalize($surname);
+        if ($name === '' && $surname === '') {
+            return '';
+        }
+        //separator keeps "Martin E" apart from "Marti Ne"
+        return mb_substr($name . '|' . $surname, 0, self::NAME_KEY_LENGTH);
     }
 
     /**

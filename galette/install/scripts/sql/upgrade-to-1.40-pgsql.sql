@@ -88,3 +88,7 @@ CREATE TABLE galette_webhooks_deliveries (
 );
 CREATE INDEX galette_webhooks_deliveries_status_idx ON galette_webhooks_deliveries (status, next_attempt_at);
 CREATE INDEX galette_webhooks_deliveries_last_attempt_idx ON galette_webhooks_deliveries (last_attempt_at);
+
+-- members with the same name, whatever accents or case; filled by the update script
+ALTER TABLE galette_adherents ADD dedup_key character varying(255) DEFAULT NULL;
+CREATE INDEX galette_adherents_dedup_key_idx ON galette_adherents (dedup_key);

@@ -285,6 +285,12 @@
                             <option value="three"{% if pref.pref_member_form_grid == 'three' %} selected="selected"{% endif %}>3</option>
                         </select>
                     </div>
+                    <div class="field inline">
+                        <div class="ui right aligned toggle checkbox">
+                            <input type="checkbox" name="pref_bool_dedup_check" id="pref_bool_dedup_check" value="1"{% if pref.pref_bool_dedup_check %} checked="checked"{% endif %}/>
+                            <label for="pref_bool_dedup_check">{{ _T("Warn before storing a member with the same name as another one") }}</label>
+                        </div>
+                    </div>
                 </div>{# /column #}
                 <div class="column">
                     <div class="{% if required.pref_numrows is defined and required.pref_numrows == 1 %}required {% endif %}field">

@@ -2381,6 +2381,44 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Self registration of a member named as another one is stored, telling nothing to the visitor
+     */
+    public function testSelfSubscriptionHomonym(): void
+    {
+        $member_one = $this->getMemberOne();
+        $this->preferences->pref_bool_selfsubscribe = true;
+
+        $gaptcha = new \Galette\Core\Gaptcha(new \Galette\Core\I18n());
+        (new \ReflectionProperty($gaptcha, 'gaptcha'))->setValue($gaptcha, 8);
+        $this->session->gaptcha = $gaptcha;
+
+        $values = [
+            'nom_adh' => 'durand',
+            'prenom_adh' => 'RENE',
+            'login_adh' => 'self.homonym' . $this->seed,
+            'email_adh' => 'self.homonym' . $this->seed . '@example.com',
+            'adresse_adh' => 'A street',
+            'cp_adh' => '12345',
+            'ville_adh' => 'A town',
+            'fingerprint' => 'FAKER' . $this->seed,
+            'gaptcha' => 8
+        ];
+        $request = $this->createRequest('storeselfmembers', [], 'POST')->withParsedBody($values);
+        $test_response = $this->app->handle($request);
+        $this->preferences->pref_bool_selfsubscribe = false;
+
+        $this->assertSame(['Location' => [$this->routeparser->urlFor('login')]], $test_response->getHeaders());
+        $this->expectNoLogEntry();
+        $this->expectFlashData(['success_detected' => ['Your account has been created!']]);
+
+        $select = $this->zdb->select(\Galette\Core\History::TABLE);
+        $select->where(['action_log' => 'Members with the same name: #' . $member_one->id]);
+        $this->assertCount(1, $this->zdb->execute($select));
+
+        $this->cleanMembers();
+    }
+
+    /**
      * Subscribing is limited: the form is public, and each subscription
      * creates rows and sends mail
      */
@@ -2673,6 +2711,92 @@ class MembersController extends GaletteRoutingTestCase
         }
 
         $this->login->logout();
+    }
+
+    /**
+     * Test members with the same name are to be confirmed as other persons
+     */
+    public function testHomonymsConfirmation(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $this->logSuperAdmin();
+
+        $count_select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
+        $count_select->where(['login_adh' => 'homonym' . $this->seed]);
+        $values = [
+            'nom_adh' => 'DURAND',
+            'prenom_adh' => 'rene',
+            'login_adh' => 'homonym' . $this->seed,
+            'adresse_adh' => 'A street',
+            'cp_adh' => '12345',
+            'ville_adh' => 'Kept town',
+            'fingerprint' => 'FAKER' . $this->seed
+        ];
+        $store = $this->createRequest('doAddMember', [], 'POST');
+
+        //nothing stored, form is displayed again with members of the same name
+        $test_response = $this->app->handle($store->withParsedBody($values));
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->assertSame([$this->routeparser->urlFor('addMember')], $test_response->getHeader('Location'));
+        $this->assertCount(0, $this->zdb->execute($count_select));
+        $this->expectNoLogEntry();
+
+        $test_response = $this->app->handle($this->createRequest('addMember'));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('id="homonyms"', $body);
+        $this->assertStringContainsString(
+            'href="' . $this->routeparser->urlFor('member', ['id' => (string)$member_one->id]) . '"',
+            $body
+        );
+        $this->assertStringContainsString('DURAND René', $body);
+        $this->assertStringContainsString('name="confirm_homonym"', $body);
+        $this->assertStringContainsString('value="Kept town"', $body);
+        //shown once
+        $test_response = $this->app->handle($this->createRequest('addMember'));
+        $this->assertStringNotContainsString('id="homonyms"', (string)$test_response->getBody());
+
+        //confirmed as another person
+        $test_response = $this->app->handle($store->withParsedBody($values + ['confirm_homonym' => '1']));
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectFlashData(['success_detected' => ['New member has been successfully added.']]);
+        $this->assertCount(1, $this->zdb->execute($count_select));
+
+        //not checked when turned off
+        $this->preferences->pref_bool_dedup_check = false;
+        $values['login_adh'] = 'homonym.off' . $this->seed;
+        $test_response = $this->app->handle($store->withParsedBody($values));
+        $this->preferences->pref_bool_dedup_check = true;
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectFlashData(['success_detected' => ['New member has been successfully added.']]);
+
+        //editing a member is checked only when renamed
+        $edit = $this->createRequest('doEditMember', ['id' => (string)$member_two->id], 'POST');
+        $edit_values = [
+            \Galette\Entity\Adherent::PK => (string)$member_two->id,
+            'nom_adh' => 'Hoarau',
+            'prenom_adh' => 'Lucas',
+            'ville_adh' => 'Another town'
+        ];
+        $test_response = $this->app->handle($edit->withParsedBody($edit_values));
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+
+        $test_response = $this->app->handle($edit->withParsedBody(['prenom_adh' => 'René', 'nom_adh' => 'Durand'] + $edit_values));
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->assertSame(
+            [$this->routeparser->urlFor('editMember', ['id' => (string)$member_two->id])],
+            $test_response->getHeader('Location')
+        );
+        $this->assertTrue($member_two->load((int)$member_two->id));
+        $this->assertSame('Lucas', $member_two->surname);
+        $this->assertCount(3, $this->session->{'form_values_homonyms_member_' . $member_two->id}['members']);
+        unset($this->session->{'form_values_homonyms_member_' . $member_two->id});
+        unset($this->session->{'form_values_member_' . $member_two->id});
+
+        $this->login->logout();
+        $this->cleanMembers();
     }
 
     /**
