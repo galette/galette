@@ -222,6 +222,8 @@ trait DatesHelper
      * @param string $field      Field name to retrieve
      * @param bool   $formatted  Get formatted date, or DateTime object
      * @param bool   $translated Get translated or db value
+     *
+     * @return ($formatted is true ? ?string : ?\Safe\DateTime)
      */
     public function getDate(string $field, bool $formatted = true, bool $translated = true): string|\Safe\DateTime|null
     {
@@ -245,7 +247,7 @@ trait DatesHelper
                     'Bad date (' . $this->$fieldPropertyName . ')',
                     Analog::INFO
                 );
-                return $this->$fieldPropertyName;
+                return $formatted ? $this->$fieldPropertyName : null;
             }
         }
 
