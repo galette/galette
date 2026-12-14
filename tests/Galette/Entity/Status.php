@@ -105,6 +105,23 @@ class Status extends GaletteTestCase
     }
 
     /**
+     * Test magic getter and isset
+     */
+    public function testMagicProperties(): void
+    {
+        $status = new \Galette\Entity\Status($this->zdb, \Galette\Entity\Status::DEFAULT_STATUS);
+
+        $this->assertTrue(isset($status->libelle));
+        $this->assertSame('Non-member', $status->libelle);
+
+        //extension is a contributions types property, unknown for status
+        $this->assertFalse(isset($status->extension));
+        $this->assertFalse($status->extension); // @phpstan-ignore property.notFound (testing an unknown property)
+        $this->assertFalse(isset($status->unknown));
+        $this->assertFalse($status->unknown); // @phpstan-ignore property.notFound (testing an unknown property)
+    }
+
+    /**
      * Test getList
      */
     public function testGetList(): void

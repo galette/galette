@@ -499,7 +499,7 @@ class Status
     public function __get(string $name): mixed
     {
         $forbidden = [];
-        $virtuals = ['extension', 'libelle'];
+        $virtuals = ['libelle'];
         if (
             in_array($name, $virtuals)
             || !in_array($name, $forbidden)
@@ -523,7 +523,7 @@ class Status
     public function __isset(string $name): bool
     {
         $forbidden = [];
-        $virtuals = ['extension', 'libelle'];
+        $virtuals = ['libelle'];
         return in_array($name, $virtuals) || !in_array($name, $forbidden) && isset($this->$name);
     }
 
