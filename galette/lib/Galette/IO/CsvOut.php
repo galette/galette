@@ -179,7 +179,7 @@ class CsvOut extends Csv
         //check first in YAML configuration file
         $data = Yaml::parseFile($this->parameted_file);
         foreach ($data as $export) {
-            if (!isset($export['inactive']) || $export['inactive']) {
+            if (!($export['inactive'] ?? false)) {
                 $keys = array_keys($export);
                 $anid = array_shift($keys);
                 if ($anid == $id) {
@@ -228,7 +228,7 @@ class CsvOut extends Csv
         //then, load config from YAML file
         $data = Yaml::parseFile($this->parameted_file);
         foreach ($data as $export) {
-            if (!isset($export['inactive']) || $export['inactive']) {
+            if (!($export['inactive'] ?? false)) {
                 $keys = array_keys($export);
                 $id = array_shift($keys);
                 $parameted[$id] = [
