@@ -584,7 +584,8 @@ class TransactionsController extends GaletteRoutingTestCase
         $this->assertSame(
             [
                 '- Please select a member from a group you manage.',
-                //'- Mandatory field <a href="#id_adh">Contributor</a> empty.'
+                //a transaction always belongs to a member
+                '- Mandatory field <a href="#id_adh">Originator</a> empty.'
             ],
             $check
         );
