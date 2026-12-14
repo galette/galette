@@ -164,20 +164,7 @@ class PdfAttendanceSheet extends Pdf
             $mcount++;
             $cells = ['<td style="height:16mm;text-align:right;">' . $mcount . '</td>'];
             if ($this->wimages) {
-                $photo = '';
-                if ($m->hasPicture()) {
-                    // Set photo size to max width or max height 14 mm
-                    $ratio = $m->picture->getWidth() / $m->picture->getHeight();
-                    $wphoto = $ratio < 1 ? 14 * $ratio : 14;
-                    $hphoto = $ratio < 1 ? 14 : 14 / $ratio;
-                    $photo = sprintf(
-                        '<img src="%1$s" style="width:%2$.2Fmm;height:%3$.2Fmm;"/>',
-                        self::getDataUri($m->picture->getPath()),
-                        $wphoto,
-                        $hphoto
-                    );
-                }
-                $cells[] = '<td style="text-align:center;">' . $photo . '</td>';
+                $cells[] = '<td style="text-align:center;">' . $this->getMemberPhoto($m) . '</td>';
             }
             $cells[] = '<td style="text-align:' . $align . ';">' . self::escape($m->sname) . '</td>';
             $cells[] = '<td></td>';
@@ -195,6 +182,31 @@ class PdfAttendanceSheet extends Pdf
             row_attrs: 'nobr="true"'
         );
         $this->writeHTML($html);
+    }
+
+    /**
+     * Get member photo, as an HTML image
+     *
+     * @param Adherent $m Member
+     *
+     * @return string HTML image, empty if member has no picture
+     */
+    private function getMemberPhoto(Adherent $m): string
+    {
+        if (!$m->hasPicture()) {
+            return '';
+        }
+
+        // Set photo size to max width or max height 14 mm
+        $ratio = $m->picture->getWidth() / $m->picture->getHeight();
+        $wphoto = $ratio < 1 ? 14 * $ratio : 14;
+        $hphoto = $ratio < 1 ? 14 : 14 / $ratio;
+        return sprintf(
+            '<img src="%1$s" style="width:%2$.2Fmm;height:%3$.2Fmm;"/>',
+            self::getDataUri($m->picture->getPath()),
+            $wphoto,
+            $hphoto
+        );
     }
 
     /**

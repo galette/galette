@@ -258,27 +258,7 @@ class Contribution implements AccessManagementInterface
             $end_date = $begin_date->add($dext);
         } elseif ($this->preferences->pref_beg_membership != '') {
             //case beginning of membership
-            [$j, $m] = explode('/', (string)$this->preferences->pref_beg_membership);
-            $next_begin_date = new DateTime($begin_date->format('Y') . '-' . $m . '-' . $j);
-            while ($next_begin_date <= $begin_date) {
-                $next_begin_date->add(new DateInterval('P1Y'));
-            }
-
-            if ($this->preferences->pref_membership_offermonths > 0) {
-                //count days until next membership begin date
-                $diff1 = (int)$now->diff($next_begin_date)->format('%a');
-
-                //count days between next membership begin date and offered months
-                $tdate = clone $next_begin_date;
-                $tdate->sub(new DateInterval('P' . $this->preferences->pref_membership_offermonths . 'M'));
-                $diff2 = (int)$next_begin_date->diff($tdate)->format('%a');
-
-                //when number of days until next membership begin date is less than or equal to the offered months, it's free :)
-                if ($diff1 <= $diff2) {
-                    $next_begin_date->add(new DateInterval('P1Y'));
-                }
-            }
-
+            $next_begin_date = $this->getNextMembershipBeginDate($begin_date, $now);
             $end_date = clone $next_begin_date;
         } elseif ($this->hasMembershipExtension() && $this->preferences->pref_membership_ext != 0) {
             //case membership extension
@@ -303,6 +283,38 @@ class Contribution implements AccessManagementInterface
             $end_date->add(new DateInterval('P1Y'));
         }
         $this->end_date = $end_date->format('Y-m-d');
+    }
+
+    /**
+     * Get next membership begin date, according to pref_beg_membership and offered months
+     *
+     * @param DateTime $begin_date Contribution begin date
+     * @param DateTime $now        Date offered months are counted from
+     */
+    private function getNextMembershipBeginDate(DateTime $begin_date, DateTime $now): DateTime
+    {
+        [$j, $m] = explode('/', (string)$this->preferences->pref_beg_membership);
+        $next_begin_date = new DateTime($begin_date->format('Y') . '-' . $m . '-' . $j);
+        while ($next_begin_date <= $begin_date) {
+            $next_begin_date->add(new DateInterval('P1Y'));
+        }
+
+        if ($this->preferences->pref_membership_offermonths > 0) {
+            //count days until next membership begin date
+            $diff1 = (int)$now->diff($next_begin_date)->format('%a');
+
+            //count days between next membership begin date and offered months
+            $tdate = clone $next_begin_date;
+            $tdate->sub(new DateInterval('P' . $this->preferences->pref_membership_offermonths . 'M'));
+            $diff2 = (int)$next_begin_date->diff($tdate)->format('%a');
+
+            //when number of days until next membership begin date is less than or equal to the offered months, it's free :)
+            if ($diff1 <= $diff2) {
+                $next_begin_date->add(new DateInterval('P1Y'));
+            }
+        }
+
+        return $next_begin_date;
     }
 
     /**

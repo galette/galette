@@ -356,14 +356,7 @@ trait Dynamics
                 continue;
             }
 
-            if (
-                $file->getError() == UPLOAD_ERR_NO_FILE
-                && $file->getClientFilename() == ''
-            ) {
-                //not upload atempt.
-                continue;
-            } elseif ($file->getError() !== UPLOAD_ERR_OK) {
-                Analog::log("file upload error", Analog::ERROR);
+            if (!$this->isDynamicFileUploaded($file)) {
                 continue;
             }
 
@@ -372,42 +365,7 @@ trait Dynamics
                 continue;
             }
 
-            $extensions = UploadExtensions::get($this->getDynamicsPreferences());
-            if (!UploadExtensions::allows((string)$file->getClientFilename(), $extensions)) {
-                Analog::log('Refused file ' . $file->getClientFilename() . ', its extension is not allowed.', Analog::ERROR);
-                $this->errors[] = str_replace(
-                    '%s',
-                    implode(', ', $extensions),
-                    _T("File extension is not allowed, only %s files are.")
-                );
-                continue;
-            }
-
-            $uri = (string)$file->getStream()->getMetadata('uri');
-            if (
-                UnsafeFiles::hasUnsafeExtension((string)$file->getClientFilename())
-                || (is_file($uri) && UnsafeFiles::hasUnsafeContent($uri))
-            ) {
-                Analog::log(
-                    'Refused file ' . $file->getClientFilename() . ', a web server could run it.',
-                    Analog::ERROR
-                );
-                $this->errors[] = _T("File does not comply with requirements.");
-                continue;
-            }
-
-            //a field declaring no size of its own follows the preference
-            $max_size = $field->getSize() ?: UploadSize::DynamicFiles->get($this->getDynamicsPreferences());
-            if ($file->getSize() > $max_size * 1024) {
-                Analog::log(
-                    'file too large: ' . Filesize::fromBytes($file->getSize())
-                    . ', vs ' . Filesize::fromKilobytes($max_size) . ' allowed',
-                    Analog::ERROR
-                );
-                $this->errors[] = sprintf(
-                    _T('File is too big. Maximum allowed size is %1$s'),
-                    Filesize::fromKilobytes($max_size)
-                );
+            if (!$this->isDynamicFileAllowed($file, $field)) {
                 continue;
             }
 
@@ -422,6 +380,77 @@ trait Dynamics
         if ($store === true) {
             $this->dynamicsStore();
         }
+    }
+
+    /**
+     * Is there an uploaded file to handle?
+     *
+     * @param UploadedFileInterface $file Posted file
+     */
+    private function isDynamicFileUploaded(UploadedFileInterface $file): bool
+    {
+        if (
+            $file->getError() == UPLOAD_ERR_NO_FILE
+            && $file->getClientFilename() == ''
+        ) {
+            //not upload atempt.
+            return false;
+        } elseif ($file->getError() !== UPLOAD_ERR_OK) {
+            Analog::log("file upload error", Analog::ERROR);
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Check uploaded file extension, content and size; store errors if any
+     *
+     * @param UploadedFileInterface $file  Posted file
+     * @param File                  $field Dynamic file field
+     */
+    private function isDynamicFileAllowed(UploadedFileInterface $file, File $field): bool
+    {
+        $extensions = UploadExtensions::get($this->getDynamicsPreferences());
+        if (!UploadExtensions::allows((string)$file->getClientFilename(), $extensions)) {
+            Analog::log('Refused file ' . $file->getClientFilename() . ', its extension is not allowed.', Analog::ERROR);
+            $this->errors[] = str_replace(
+                '%s',
+                implode(', ', $extensions),
+                _T("File extension is not allowed, only %s files are.")
+            );
+            return false;
+        }
+
+        $uri = (string)$file->getStream()->getMetadata('uri');
+        if (
+            UnsafeFiles::hasUnsafeExtension((string)$file->getClientFilename())
+            || (is_file($uri) && UnsafeFiles::hasUnsafeContent($uri))
+        ) {
+            Analog::log(
+                'Refused file ' . $file->getClientFilename() . ', a web server could run it.',
+                Analog::ERROR
+            );
+            $this->errors[] = _T("File does not comply with requirements.");
+            return false;
+        }
+
+        //a field declaring no size of its own follows the preference
+        $max_size = $field->getSize() ?: UploadSize::DynamicFiles->get($this->getDynamicsPreferences());
+        if ($file->getSize() > $max_size * 1024) {
+            Analog::log(
+                'file too large: ' . Filesize::fromBytes($file->getSize())
+                . ', vs ' . Filesize::fromKilobytes($max_size) . ' allowed',
+                Analog::ERROR
+            );
+            $this->errors[] = sprintf(
+                _T('File is too big. Maximum allowed size is %1$s'),
+                Filesize::fromKilobytes($max_size)
+            );
+            return false;
+        }
+
+        return true;
     }
 
     /**

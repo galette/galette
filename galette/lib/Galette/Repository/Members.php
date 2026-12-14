@@ -625,37 +625,7 @@ class Members
             );
 
             $results = $this->zdb->execute($select);
-            $deps = [
-                'groups'    => false,
-                'dues'      => false,
-                'picture'   => $with_photos
-            ];
-
-            $staff = [];
-            $groups = [];
-            foreach ($results as $row) {
-                $member = $this->factory->make(Adherent::class, ['current_login' => $this->login, 'args' => $row, 'deps' => $deps]);
-                if ($member->isStaff()) {
-                    $staff[$member->id] = $member;
-                    continue 1;
-                }
-
-                if ($this->preferences->pref_bool_groupsmanagers_are_staff) {
-                    $managed_groups = $member->getManagedGroups();
-                    foreach ($managed_groups as $managed_group) {
-                        if ($with_photos) {
-                            $staff[$member->id] = $member;
-                        } else {
-                            $groups[$managed_group->getName()][$member->id] = $member;
-                        }
-                    }
-                }
-            }
-
-            return [
-                'staff' => $staff,
-                'groups' => $groups
-            ];
+            return $this->sortPublicStaff($results, $with_photos);
         } catch (Throwable $e) {
             Logs::exception(
                 $e,
@@ -665,6 +635,49 @@ class Members
             );
             throw $e;
         }
+    }
+
+    /**
+     * Sort public staff members: staff members, and groups managers
+     *
+     * @param ResultSet $results     Public staff query results
+     * @param bool      $with_photos Members with a photo only (for gallery)
+     *
+     * @return array<string, Adherent[]|array<string, Adherent[]>>
+     */
+    private function sortPublicStaff(ResultSet $results, bool $with_photos): array
+    {
+        $deps = [
+            'groups'    => false,
+            'dues'      => false,
+            'picture'   => $with_photos
+        ];
+
+        $staff = [];
+        $groups = [];
+        foreach ($results as $row) {
+            $member = $this->factory->make(Adherent::class, ['current_login' => $this->login, 'args' => $row, 'deps' => $deps]);
+            if ($member->isStaff()) {
+                $staff[$member->id] = $member;
+                continue 1;
+            }
+
+            if ($this->preferences->pref_bool_groupsmanagers_are_staff) {
+                $managed_groups = $member->getManagedGroups();
+                foreach ($managed_groups as $managed_group) {
+                    if ($with_photos) {
+                        $staff[$member->id] = $member;
+                    } else {
+                        $groups[$managed_group->getName()][$member->id] = $member;
+                    }
+                }
+            }
+        }
+
+        return [
+            'staff' => $staff,
+            'groups' => $groups
+        ];
     }
 
     /**

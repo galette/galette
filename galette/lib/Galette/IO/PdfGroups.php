@@ -109,28 +109,7 @@ class PdfGroups extends Pdf
             if ($first === false) {
                 $this->ln(5);
             }
-            $managers_list = $group->getManagers();
-            $managers = [];
-            foreach ($managers_list as $m) {
-                $managers[] = $m->sfullname;
-            }
-
-            //keep heading, managers line and table header row together
-            $this->setFont('', self::SHEET_FONT);
-            $this->checkPageBreak(4 + (count($managers) > 0 ? 4 : 0) + 3 + 2 * $this->getLineHeight());
-
-            $this->setFont('B', self::SHEET_FONT + 1);
-            $this->text(text: $group->getName(), h: 4, align: 'C');
-            $this->setFont('', self::SHEET_FONT);
-
-            if (count($managers) > 0) {
-                $this->text(
-                    text: _T("Managers:") . ' ' . implode(', ', $managers),
-                    h: 4,
-                    align: $this->i18n->isRTL() ? 'L' : 'R'
-                );
-            }
-            $this->ln(3);
+            $this->drawGroupHeading($group);
 
             $rows = [];
             foreach ($group->getMembers() as $m) {
@@ -154,5 +133,36 @@ class PdfGroups extends Pdf
             $this->writeHTML($html);
             $first = false;
         }
+    }
+
+    /**
+     * Draw group name and managers
+     *
+     * @param Group $group Group
+     */
+    private function drawGroupHeading(Group $group): void
+    {
+        $managers_list = $group->getManagers();
+        $managers = [];
+        foreach ($managers_list as $m) {
+            $managers[] = $m->sfullname;
+        }
+
+        //keep heading, managers line and table header row together
+        $this->setFont('', self::SHEET_FONT);
+        $this->checkPageBreak(4 + (count($managers) > 0 ? 4 : 0) + 3 + 2 * $this->getLineHeight());
+
+        $this->setFont('B', self::SHEET_FONT + 1);
+        $this->text(text: $group->getName(), h: 4, align: 'C');
+        $this->setFont('', self::SHEET_FONT);
+
+        if (count($managers) > 0) {
+            $this->text(
+                text: _T("Managers:") . ' ' . implode(', ', $managers),
+                h: 4,
+                align: $this->i18n->isRTL() ? 'L' : 'R'
+            );
+        }
+        $this->ln(3);
     }
 }

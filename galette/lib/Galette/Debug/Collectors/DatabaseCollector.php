@@ -21,6 +21,7 @@ use Galette\Debug\QueryProfiler;
  * SQL queries collector, fed by the Laminas profiler
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
+ * @phpstan-import-type Profile from QueryProfiler
  */
 class DatabaseCollector extends DataCollector implements Renderable, AssetProvider
 {
@@ -49,26 +50,12 @@ class DatabaseCollector extends DataCollector implements Renderable, AssetProvid
         $failed = 0;
 
         foreach ($this->profiler->getProfiles() as $profile) {
-            $finished = $profile['end'] !== null;
-            $success = $finished && $profile['error'] === null;
-            $duration = $finished ? $profile['end'] - $profile['start'] : 0.0;
-            $total += $duration;
-            if (!$success) {
+            $statement = $this->formatStatement($formatter, $profile);
+            $total += $statement['duration'];
+            if (!$statement['is_success']) {
                 ++$failed;
             }
-            $source = $profile['source'];
-
-            $statements[] = [
-                'sql' => $formatter->formatSql($profile['sql']),
-                'params' => (object)[],
-                'duration' => $duration,
-                'duration_str' => $finished ? $this->getDataFormatter()->formatDuration($duration) : 'n/a',
-                'is_success' => $success,
-                'error_message' => $success ? null : ($profile['error'] ?? 'Query failed, see messages'),
-                'filename' => $source !== null ? $formatter->formatSource((object)$source, short: true) : null,
-                'xdebug_link' => $source !== null ? $this->getXdebugLink($source['file'], $source['line']) : null,
-                'slow' => $duration >= self::SLOW_THRESHOLD,
-            ];
+            $statements[] = $statement;
 
             if ($this->hasTimeDataCollector()) {
                 $this->addTimeMeasure($profile['sql'], $profile['start'], $profile['end'] ?? $profile['start']);
@@ -81,6 +68,44 @@ class DatabaseCollector extends DataCollector implements Renderable, AssetProvid
             'accumulated_duration' => $total,
             'accumulated_duration_str' => $this->getDataFormatter()->formatDuration($total),
             'statements' => $statements,
+        ];
+    }
+
+    /**
+     * Format a recorded profile as a debugbar statement
+     *
+     * @param QueryFormatter $formatter Query formatter
+     * @param Profile        $profile   Recorded profile
+     *
+     * @return array{
+     *     sql: string,
+     *     params: object,
+     *     duration: float,
+     *     duration_str: string,
+     *     is_success: bool,
+     *     error_message: ?string,
+     *     filename: ?string,
+     *     xdebug_link: ?array{url: string, ajax: bool, filename: string, line: string},
+     *     slow: bool
+     * }
+     */
+    private function formatStatement(QueryFormatter $formatter, array $profile): array
+    {
+        $finished = $profile['end'] !== null;
+        $success = $finished && $profile['error'] === null;
+        $duration = $finished ? $profile['end'] - $profile['start'] : 0.0;
+        $source = $profile['source'];
+
+        return [
+            'sql' => $formatter->formatSql($profile['sql']),
+            'params' => (object)[],
+            'duration' => $duration,
+            'duration_str' => $finished ? $this->getDataFormatter()->formatDuration($duration) : 'n/a',
+            'is_success' => $success,
+            'error_message' => $success ? null : ($profile['error'] ?? 'Query failed, see messages'),
+            'filename' => $source !== null ? $formatter->formatSource((object)$source, short: true) : null,
+            'xdebug_link' => $source !== null ? $this->getXdebugLink($source['file'], $source['line']) : null,
+            'slow' => $duration >= self::SLOW_THRESHOLD,
         ];
     }
 

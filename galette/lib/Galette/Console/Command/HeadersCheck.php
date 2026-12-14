@@ -631,16 +631,30 @@ final class HeadersCheck extends AbstractCommand
             }
             if ($num === $append_line_num) {
                 // Append entire tag data
-                $pad = max(array_map(strlen(...), array_keys($data_to_append)));
-                foreach ($data_to_append as $tag_name => $tag_values) {
-                    foreach ($tag_values as $tag_value) {
-                        $result_lines[] = $line_prefix . sprintf('@%s %s', str_pad((string)$tag_name, $pad), $tag_value) . "\n";
-                    }
-                }
+                $result_lines = array_merge($result_lines, $this->formatTaggedData($data_to_append, $line_prefix));
             }
         }
 
         return $result_lines;
+    }
+
+    /**
+     * Format tagged data as header lines, tag names being aligned.
+     *
+     * @param array<string, array<int, mixed>> $tagged_data
+     *
+     * @return array<int, string>
+     */
+    private function formatTaggedData(array $tagged_data, ?string $line_prefix = null): array
+    {
+        $lines = [];
+        $pad = max(array_map(strlen(...), array_keys($tagged_data)));
+        foreach ($tagged_data as $tag_name => $tag_values) {
+            foreach ($tag_values as $tag_value) {
+                $lines[] = $line_prefix . sprintf('@%s %s', str_pad((string)$tag_name, $pad), $tag_value) . "\n";
+            }
+        }
+        return $lines;
     }
 
     /**

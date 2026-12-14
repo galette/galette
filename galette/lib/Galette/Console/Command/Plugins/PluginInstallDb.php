@@ -12,6 +12,7 @@ namespace Galette\Console\Command\Plugins;
 
 use Galette\Core\Db;
 use Galette\Core\I18n;
+use Galette\Core\PluginInstall;
 use Galette\Core\Plugins;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -64,7 +65,7 @@ class PluginInstallDb extends AbstractPlugins
         $failed = [];
 
         foreach ($selected as $module_id => $module) {
-            $install = new \Galette\Core\PluginInstall();
+            $install = new PluginInstall();
             $install
                 ->setDbType(TYPE_DB, $errors)
                 ->setDsn(
@@ -81,37 +82,69 @@ class PluginInstallDb extends AbstractPlugins
 
             $disabled_cause = $this->plugins->getDisabledCause($module_id);
 
-            if ($disabled_cause === Plugins::DISABLED_NOT_UP2DATE) {
-                $installed_version = $this->plugins->getInstalledDbVersion($module_id);
-                $install
-                    ->setMode($install::UPDATE)
-                    ->setInstalledVersion($installed_version)
-                ;
-                if (!$install->executeScripts($this->zdb, $module['root'])) {
-                    $failed[] = $module_id;
-                    $io->error(sprintf('Unable to upgrade database for plugin "%s"', $module_id));
-                    continue;
-                }
-                $install->setPluginInstalled($this->zdb, $this->plugins, $module_id);
-                $io->success(sprintf('Database for plugin "%s" upgraded', $module_id));
-            } else {
-                $install->setMode($install::INSTALL);
-                if (!$install->executeScripts($this->zdb, $module['root'])) {
-                    $failed[] = $module_id;
-                    $io->error(sprintf('Unable to install database for plugin "%s"', $module_id));
-                    continue;
-                }
-                if (!$install->initPlugin($this->plugins, $this->zdb)) {
-                    //tables are there: the plugin is usable, without its default data
-                    $failed[] = $module_id;
-                    $io->warning(sprintf('Unable to create default data for plugin "%s"', $module_id));
-                }
-                $install->setPluginInstalled($this->zdb, $this->plugins, $module_id);
-                $io->success(sprintf('Database for plugin "%s" installed', $module_id));
+            $done = $disabled_cause === Plugins::DISABLED_NOT_UP2DATE
+                ? $this->upgradePluginDb(install: $install, module_id: $module_id, root: $module['root'], io: $io)
+                : $this->installPluginDb(install: $install, module_id: $module_id, root: $module['root'], io: $io);
+            if (!$done) {
+                $failed[] = $module_id;
             }
         }
 
         return $failed === [] ? Command::SUCCESS : Command::FAILURE;
+    }
+
+    /**
+     * Upgrade database for a plugin
+     *
+     * @param PluginInstall $install   Installer
+     * @param string        $module_id Plugin id
+     * @param string        $root      Plugin root path
+     * @param SymfonyStyle  $io        Console output
+     *
+     * @return bool false if the upgrade has failed
+     */
+    private function upgradePluginDb(PluginInstall $install, string $module_id, string $root, SymfonyStyle $io): bool
+    {
+        $installed_version = $this->plugins->getInstalledDbVersion($module_id);
+        $install
+            ->setMode($install::UPDATE)
+            ->setInstalledVersion($installed_version)
+        ;
+        if (!$install->executeScripts($this->zdb, $root)) {
+            $io->error(sprintf('Unable to upgrade database for plugin "%s"', $module_id));
+            return false;
+        }
+        $install->setPluginInstalled($this->zdb, $this->plugins, $module_id);
+        $io->success(sprintf('Database for plugin "%s" upgraded', $module_id));
+        return true;
+    }
+
+    /**
+     * Install database for a plugin
+     *
+     * @param PluginInstall $install   Installer
+     * @param string        $module_id Plugin id
+     * @param string        $root      Plugin root path
+     * @param SymfonyStyle  $io        Console output
+     *
+     * @return bool false if the installation, or default data creation, has failed
+     */
+    private function installPluginDb(PluginInstall $install, string $module_id, string $root, SymfonyStyle $io): bool
+    {
+        $install->setMode($install::INSTALL);
+        if (!$install->executeScripts($this->zdb, $root)) {
+            $io->error(sprintf('Unable to install database for plugin "%s"', $module_id));
+            return false;
+        }
+        $done = true;
+        if (!$install->initPlugin($this->plugins, $this->zdb)) {
+            //tables are there: the plugin is usable, without its default data
+            $done = false;
+            $io->warning(sprintf('Unable to create default data for plugin "%s"', $module_id));
+        }
+        $install->setPluginInstalled($this->zdb, $this->plugins, $module_id);
+        $io->success(sprintf('Database for plugin "%s" installed', $module_id));
+        return $done;
     }
 
     /**

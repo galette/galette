@@ -631,64 +631,13 @@ class Install
         foreach ($update_scripts as $key => $val) {
             if (str_ends_with($val, '.sql')) {
                 //just a SQL script, run it
-                try {
-                    $script = fopen($scripts_path . $val, 'r');
-                } catch (FilesystemException $e) {
-                    throw new RuntimeException(
-                        'Unable to read SQL script from ' . $scripts_path . $val,
-                        0,
-                        $e
-                    );
-                }
-
-                $sql_query = @fread( //@phpstan-ignore theCodingMachineSafe.function
-                    $script,
-                    @filesize($scripts_path . $val) //@phpstan-ignore theCodingMachineSafe.function
-                ) . "\n";
-
-                $sql_res = $this->executeSql($zdb, $sql_query);
-                if (!$sql_res) {
-                    $fatal_error = true;
-                }
+                $done = $this->runSqlScript($zdb, $scripts_path . $val);
             } else {
                 //we got an update class
-                include_once $scripts_path . $val;
-                $className = $this->getUpdaterClass($key);
-                $ret = [
-                    'message'   => null,
-                    'res'       => false
-                ];
-                try {
-                    $updater = new $className();
-                    if ($updater instanceof \Galette\Updater\AbstractUpdater) {
-                        $updater->run($zdb, $this);
-                        $ret = $updater->getReport();
-                        $this->report = array_merge($this->report, $ret);
-                    } else {
-                        $fatal_error = true;
-                        Analog::log(
-                            'Update class does not extends AbstractUpdater!',
-                            Analog::ERROR
-                        );
-                    }
-
-                    $ret['message'] = sprintf(
-                        //TRANS: parameter is the update script version
-                        _T('%1$s script has been successfully executed :)'),
-                        $key
-                    );
-                    $ret['res'] = true;
-                    $this->report[] = $ret;
-                } catch (RuntimeException $e) {
-                    Logs::exception($e, 'Unable to run ' . $key . ' update script', Analog::ERROR);
-                    $ret['message'] = sprintf(
-                        //TRANS: parameter is the update script version
-                        _T('Unable to run %1$s update script :('),
-                        $key
-                    );
-                    $fatal_error = true;
-                    $this->report[] = $ret;
-                }
+                $done = $this->runUpdateScript($zdb, $scripts_path . $val, $key);
+            }
+            if (!$done) {
+                $fatal_error = true;
             }
 
             Analog::log(
@@ -698,6 +647,83 @@ class Install
         }
 
         return !$fatal_error;
+    }
+
+    /**
+     * Run a SQL script
+     *
+     * @param Db     $zdb         Database instance
+     * @param string $script_path Path to SQL script
+     */
+    private function runSqlScript(Db $zdb, string $script_path): bool
+    {
+        try {
+            $script = fopen($script_path, 'r');
+        } catch (FilesystemException $e) {
+            throw new RuntimeException(
+                'Unable to read SQL script from ' . $script_path,
+                0,
+                $e
+            );
+        }
+
+        $sql_query = @fread( //@phpstan-ignore theCodingMachineSafe.function
+            $script,
+            @filesize($script_path) //@phpstan-ignore theCodingMachineSafe.function
+        ) . "\n";
+
+        return $this->executeSql($zdb, $sql_query);
+    }
+
+    /**
+     * Run an update class script
+     *
+     * @param Db     $zdb         Database instance
+     * @param string $script_path Path to update class script
+     * @param string $key         Update script version
+     */
+    private function runUpdateScript(Db $zdb, string $script_path, string $key): bool
+    {
+        $done = true;
+        include_once $script_path;
+        $className = $this->getUpdaterClass($key);
+        $ret = [
+            'message'   => null,
+            'res'       => false
+        ];
+        try {
+            $updater = new $className();
+            if ($updater instanceof \Galette\Updater\AbstractUpdater) {
+                $updater->run($zdb, $this);
+                $ret = $updater->getReport();
+                $this->report = array_merge($this->report, $ret);
+            } else {
+                $done = false;
+                Analog::log(
+                    'Update class does not extends AbstractUpdater!',
+                    Analog::ERROR
+                );
+            }
+
+            $ret['message'] = sprintf(
+                //TRANS: parameter is the update script version
+                _T('%1$s script has been successfully executed :)'),
+                $key
+            );
+            $ret['res'] = true;
+            $this->report[] = $ret;
+        } catch (RuntimeException $e) {
+            Logs::exception($e, 'Unable to run ' . $key . ' update script', Analog::ERROR);
+            $ret['message'] = sprintf(
+                //TRANS: parameter is the update script version
+                _T('Unable to run %1$s update script :('),
+                $key
+            );
+            $done = false;
+            $this->report[] = $ret;
+        }
+
+        return $done;
     }
 
     /**

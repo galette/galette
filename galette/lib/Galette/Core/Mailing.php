@@ -451,36 +451,37 @@ class Mailing extends GaletteMail
             $to_remove = GALETTE_ATTACHMENTS_PATH . $this->id;
         }
 
-        if ($to_remove !== null) {
-            $to_remove .= '/' . $name;
-
-            if (!$this->attachments) {
-                $this->loadAttachments();
-            }
-
-            if (file_exists($to_remove)) {
-                $i = 0;
-                foreach ($this->attachments as $att) {
-                    if ($att->getFileName() == $name) {
-                        unset($this->attachments[$i]);
-                        unlink($to_remove);
-                        break;
-                    }
-                    $i++;
-                }
-            } else {
-                Analog::log(
-                    sprintf(
-                        'File %1$s does not exists and cannot be removed!',
-                        $name
-                    ),
-                    Analog::WARNING
-                );
-            }
-        } else {
+        if ($to_remove === null) {
             throw new \RuntimeException(
                 'Unable to get attachments path!'
             );
+        }
+
+        $to_remove .= '/' . $name;
+
+        if (!$this->attachments) {
+            $this->loadAttachments();
+        }
+
+        if (!file_exists($to_remove)) {
+            Analog::log(
+                sprintf(
+                    'File %1$s does not exists and cannot be removed!',
+                    $name
+                ),
+                Analog::WARNING
+            );
+            return;
+        }
+
+        $i = 0;
+        foreach ($this->attachments as $att) {
+            if ($att->getFileName() == $name) {
+                unset($this->attachments[$i]);
+                unlink($to_remove);
+                break;
+            }
+            $i++;
         }
     }
 

@@ -450,21 +450,7 @@ class ScheduledPaymentController extends CrudController
 
         if (!$scheduled->check($post)) {
             $this->keepFormValues('scheduled_payment_' . ($id ?? 'new'), $post);
-            if ($id === null) {
-                $redirect_uri = $this->routeparser->urlFor(
-                    'addScheduledPayment',
-                    [
-                        Contribution::PK => $post[Contribution::PK]
-                    ]
-                );
-            } else {
-                $redirect_uri = $this->routeparser->urlFor(
-                    'editScheduledPayment',
-                    [
-                        'id' => (string)$scheduled->getId()
-                    ]
-                );
-            }
+            $redirect_uri = $this->getStoreFormUri($scheduled, $id, $post);
             $error_detected = $scheduled->getErrors();
         } else {
             $res = $scheduled->store();
@@ -493,6 +479,32 @@ class ScheduledPaymentController extends CrudController
             redirect_url: $redirect_uri,
             successes: $success_detected,
             errors: $error_detected
+        );
+    }
+
+    /**
+     * Get the form URI to go back to when scheduled payment check fails
+     *
+     * @param ScheduledPayment    $scheduled Scheduled payment
+     * @param ?int                $id        Scheduled payment id
+     * @param array<string,mixed> $post      Posted data
+     */
+    private function getStoreFormUri(ScheduledPayment $scheduled, ?int $id, array $post): string
+    {
+        if ($id === null) {
+            return $this->routeparser->urlFor(
+                'addScheduledPayment',
+                [
+                    Contribution::PK => $post[Contribution::PK]
+                ]
+            );
+        }
+
+        return $this->routeparser->urlFor(
+            'editScheduledPayment',
+            [
+                'id' => (string)$scheduled->getId()
+            ]
         );
     }
 

@@ -217,42 +217,20 @@ trait FileTrait
             $reg .= "(.*)";
         }
         $reg .= "$/i";
-        if (preg_match($reg, (string)$this->name, $matches)) {
-            Analog::log(
-                '[' . $class . '] Filename and extension are OK, proceed.',
-                Analog::DEBUG
-            );
-            $this->name_wo_ext = $matches[1];
-            $this->extension = strtolower($matches[2]);
-            if ($this->extension == 'jpeg') {
-                //jpeg is an allowed extension,
-                //but we change it to jpg to reduce further tests :)
-                $this->extension = 'jpg';
-            }
-        } else {
-            $erreg = "/^([^" . implode('', $this->bad_chars) . "]+)\.(.*)/i";
-            $m = preg_match($erreg, (string)$this->name, $errmatches);
+        if (!preg_match($reg, (string)$this->name, $matches)) {
+            return $this->rejectFileName();
+        }
 
-            $err_msg = '[' . $class . '] ';
-            if ($m == 1) {
-                //ok, we got a good filename and an extension. Extension is bad :)
-                $err_msg .= 'Invalid extension for file ' . $this->name . '.';
-                $ret = self::INVALID_EXTENSION;
-            } else {
-                $err_msg = 'Invalid filename `' . $this->name . '` (Tip: ';
-                $err_msg .= str_replace(
-                    '%s',
-                    htmlentities($this->getBadChars()),
-                    "file name should not contain any of: %s). "
-                );
-                $ret = self::INVALID_FILENAME;
-            }
-
-            Analog::log(
-                $err_msg,
-                Analog::ERROR
-            );
-            return $ret;
+        Analog::log(
+            '[' . $class . '] Filename and extension are OK, proceed.',
+            Analog::DEBUG
+        );
+        $this->name_wo_ext = $matches[1];
+        $this->extension = strtolower($matches[2]);
+        if ($this->extension == 'jpeg') {
+            //jpeg is an allowed extension,
+            //but we change it to jpg to reduce further tests :)
+            $this->extension = 'jpg';
         }
 
         if (UnsafeFiles::hasUnsafeExtension((string)$this->name)) {
@@ -294,6 +272,40 @@ trait FileTrait
         }
 
         return $this->writeOnDisk($file);
+    }
+
+    /**
+     * Log why the uploaded file name is invalid
+     *
+     * @return int error code
+     */
+    private function rejectFileName(): int
+    {
+        $class = static::class;
+
+        $erreg = "/^([^" . implode('', $this->bad_chars) . "]+)\.(.*)/i";
+        $m = preg_match($erreg, (string)$this->name, $errmatches);
+
+        $err_msg = '[' . $class . '] ';
+        if ($m == 1) {
+            //ok, we got a good filename and an extension. Extension is bad :)
+            $err_msg .= 'Invalid extension for file ' . $this->name . '.';
+            $ret = self::INVALID_EXTENSION;
+        } else {
+            $err_msg = 'Invalid filename `' . $this->name . '` (Tip: ';
+            $err_msg .= str_replace(
+                '%s',
+                htmlentities($this->getBadChars()),
+                "file name should not contain any of: %s). "
+            );
+            $ret = self::INVALID_FILENAME;
+        }
+
+        Analog::log(
+            $err_msg,
+            Analog::ERROR
+        );
+        return $ret;
     }
 
     /**

@@ -773,14 +773,8 @@ class ContributionsController extends CrudController
     {
         $filter_name = $this->getFilterName($type);
         $post = $this->getPostedData($request);
-        $domain = $type === 'transactions' ? 'transaction' : 'contribution';
 
-        if (
-            //transactions cannot be exported, like they cannot be changed in mass
-            isset($post['csv']) && $type === 'contributions' && !$this->accessControl->can('contribution:export')
-            || isset($post['delete']) && !$this->accessControl->can($domain . ':delete')
-            || isset($post['masschange']) && !$this->accessControl->can($domain . ':edit')
-        ) {
+        if (!$this->canBatch($post, $type)) {
             return $this->redirectWithErrors(
                 response: $response,
                 errors: [_T("You do not have permission for requested URL.")],
@@ -822,6 +816,24 @@ class ContributionsController extends CrudController
                 redirect_url: $this->routeparser->urlFor('contributions', ['type' => $type])
             );
         }
+    }
+
+    /**
+     * Can current user run requested batch action?
+     *
+     * @param array<string,mixed> $post Posted data
+     * @param string              $type One of 'transactions' or 'contributions'
+     */
+    private function canBatch(array $post, string $type): bool
+    {
+        $domain = $type === 'transactions' ? 'transaction' : 'contribution';
+
+        return !(
+            //transactions cannot be exported, like they cannot be changed in mass
+            isset($post['csv']) && $type === 'contributions' && !$this->accessControl->can('contribution:export')
+            || isset($post['delete']) && !$this->accessControl->can($domain . ':delete')
+            || isset($post['masschange']) && !$this->accessControl->can($domain . ':edit')
+        );
     }
 
     // /CRUD - Read
@@ -1114,21 +1126,7 @@ class ContributionsController extends CrudController
             }
 
             //handle dynamic fields
-            $contribution = $this->factory->make(Contribution::class);
-            $dynamic_fields = $contribution->getDynamicFields()->getFields();
-            foreach ($dynamic_fields as $field) {
-                $mass_id = 'mass_info_field_' . $field->getId();
-                $field_id = 'info_field_' . $field->getId() . '_1';
-                if (
-                    isset($post[$mass_id])
-                    && (isset($post[$field_id]) || $field instanceof Boolean)
-                ) {
-                    $changes[$field_id] = [
-                        'label' => $field->getName(),
-                        'value' => $post[$field_id] ?? 0
-                    ];
-                }
-            }
+            $changes = array_merge($changes, $this->getDynamicMassChanges($post));
         }
 
         $filters = $this->session->{$this->getFilterName('contributions', ['suffix' => 'masschange'])} ?? new ContributionsList($this->preferences);
@@ -1155,6 +1153,34 @@ class ContributionsController extends CrudController
             ]
         );
         return $response;
+    }
+
+    /**
+     * Get dynamic fields massive changes
+     *
+     * @param array<string,mixed> $post Posted data
+     *
+     * @return array<string,array<string,mixed>>
+     */
+    private function getDynamicMassChanges(array $post): array
+    {
+        $changes = [];
+        $contribution = $this->factory->make(Contribution::class);
+        $dynamic_fields = $contribution->getDynamicFields()->getFields();
+        foreach ($dynamic_fields as $field) {
+            $mass_id = 'mass_info_field_' . $field->getId();
+            $field_id = 'info_field_' . $field->getId() . '_1';
+            if (
+                isset($post[$mass_id])
+                && (isset($post[$field_id]) || $field instanceof Boolean)
+            ) {
+                $changes[$field_id] = [
+                    'label' => $field->getName(),
+                    'value' => $post[$field_id] ?? 0
+                ];
+            }
+        }
+        return $changes;
     }
 
     /**
@@ -1384,18 +1410,30 @@ class ContributionsController extends CrudController
         }
 
         if ($is_transactions) {
-            $select = $this->zdb->select(Contribution::TABLE);
-            $select->where->in(Transaction::PK, $ids ?: [0]);
-            foreach ($this->zdb->execute($select) as $row) {
-                $contribution = $this->factory->make(Contribution::class, ['args' => $row]);
-                if (!$contribution->canDelete($this->login)) {
-                    Analog::log(
-                        'Trying to remove contribution #' . $contribution->id
-                            . ' attached to a transaction without appropriate permissions',
-                        Analog::WARNING
-                    );
-                    return false;
-                }
+            return $this->canDeleteAttachedContributions($ids);
+        }
+
+        return true;
+    }
+
+    /**
+     * Can current user delete every contribution attached to requested transactions?
+     *
+     * @param array<int> $ids Transactions identifiers to delete
+     */
+    private function canDeleteAttachedContributions(array $ids): bool
+    {
+        $select = $this->zdb->select(Contribution::TABLE);
+        $select->where->in(Transaction::PK, $ids ?: [0]);
+        foreach ($this->zdb->execute($select) as $row) {
+            $contribution = $this->factory->make(Contribution::class, ['args' => $row]);
+            if (!$contribution->canDelete($this->login)) {
+                Analog::log(
+                    'Trying to remove contribution #' . $contribution->id
+                        . ' attached to a transaction without appropriate permissions',
+                    Analog::WARNING
+                );
+                return false;
             }
         }
 

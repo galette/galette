@@ -92,7 +92,6 @@ class Logs
     public static function exception(Throwable $e, string $message = '', int $level = Analog::ERROR): void
     {
         DebugBar::addException($e);
-        self::$logged ??= new WeakMap();
 
         $chain = [];
         $current = $e;
@@ -112,15 +111,7 @@ class Logs
             return;
         }
 
-        $already_logged = false;
-        foreach ($chain as $current) {
-            if (isset(self::$logged[$current])) {
-                $already_logged = true;
-            }
-            self::$logged[$current] = true;
-        }
-
-        if ($already_logged) {
+        if (self::markLogged($chain)) {
             Analog::log(
                 $headline . ' (' . $e::class . ', details already logged)',
                 $level
@@ -167,6 +158,27 @@ class Logs
             }
         }
         self::$hidden[$e] = array_merge(self::$hidden[$e] ?? [], $strings);
+    }
+
+    /**
+     * Mark every exception of a chain as logged
+     *
+     * @param Throwable[] $chain Exceptions chain
+     *
+     * @return bool true if one of them was already logged
+     */
+    private static function markLogged(array $chain): bool
+    {
+        self::$logged ??= new WeakMap();
+
+        $already_logged = false;
+        foreach ($chain as $current) {
+            if (isset(self::$logged[$current])) {
+                $already_logged = true;
+            }
+            self::$logged[$current] = true;
+        }
+        return $already_logged;
     }
 
     /**
