@@ -114,10 +114,10 @@ class Group
             $select = $this->zdb->select(self::TABLE);
             $select->where([self::PK => $id]);
 
-            $results = $this->zdb->execute($select);
+            $row = $this->zdb->execute($select)->current();
 
-            if ($results->count() > 0) {
-                $this->loadFromRS($results->current());
+            if ($row !== null) {
+                $this->loadFromRS($row);
                 return true;
             } else {
                 Analog::log('Load group #' . $id . ': group not found', Analog::INFO);
@@ -140,10 +140,10 @@ class Group
             $select = $this->zdb->select(self::TABLE);
             $select->where(['group_name' => $group_name]);
 
-            $results = $this->zdb->execute($select);
+            $row = $this->zdb->execute($select)->current();
 
-            if ($results->count() > 0) {
-                $this->loadFromRS($results->current());
+            if ($row !== null) {
+                $this->loadFromRS($row);
                 return true;
             } else {
                 Analog::log('Load group `' . $group_name . '`: group not found', Analog::INFO);

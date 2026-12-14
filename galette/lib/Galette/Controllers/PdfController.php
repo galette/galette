@@ -34,6 +34,7 @@ use Galette\IO\PdfMembersLabels;
 use Galette\Repository\Members;
 use Galette\Repository\Groups;
 use Galette\Repository\PdfModels;
+use RuntimeException;
 
 /**
  * Galette PDF controller
@@ -650,7 +651,8 @@ class PdfController extends AbstractController
         $select = $this->zdb->select(Adherent::TABLE, 'a');
         $select->where(['email_adh' => $post['email']]);
         $results = $this->zdb->execute($select);
-        $row = $results->current();
+        $row = $results->current()
+            ?? throw new RuntimeException('No member found for direct link email');
 
         //create a new login instance, to not break current session if any
         //this will be passed directly to Contribution constructor

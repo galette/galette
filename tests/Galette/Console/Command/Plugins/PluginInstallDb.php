@@ -106,7 +106,7 @@ class PluginInstallDb extends GaletteTestCase
         if ($results->count() === 0) {
             return null;
         }
-        $row = $results->current();
+        $row = self::notNull($results->current());
         return $row['version'] !== null ? (string)(float)$row['version'] : null;
     }
 
@@ -131,7 +131,7 @@ class PluginInstallDb extends GaletteTestCase
      */
     private function fetchGaletteVersion(): string
     {
-        return (string)$this->zdb->execute($this->zdb->select('database'))->current()['version'];
+        return (string)self::notNull($this->zdb->execute($this->zdb->select('database'))->current())['version'];
     }
 
     /**

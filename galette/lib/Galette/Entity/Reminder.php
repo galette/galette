@@ -20,6 +20,7 @@ use Galette\Core\GaletteMail;
 use Galette\Core\Db;
 use Galette\Core\History;
 use Galette\Core\Preferences;
+use RuntimeException;
 use UnderflowException;
 use UnexpectedValueException;
 
@@ -87,7 +88,9 @@ class Reminder
                 ->where([self::PK => $id]);
 
             $results = $this->zdb->execute($select);
-            $this->loadFromRS($results->current());
+            $this->loadFromRS(
+                $results->current() ?? throw new RuntimeException('Reminder #' . $id . ' does not exist')
+            );
         } catch (Throwable $e) {
             Logs::exception($e, 'An error occurred loading reminder #' . $id);
             throw $e;

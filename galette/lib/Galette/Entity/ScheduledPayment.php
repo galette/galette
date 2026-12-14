@@ -512,7 +512,7 @@ class ScheduledPayment
     /**
      * Get not fully allocated scheduled payments
      *
-     * @return Contribution[]
+     * @return list<array<string, mixed>>
      */
     public function getNotFullyAllocated(): array
     {

@@ -103,7 +103,7 @@ class Contributions
      * @param ?array<string> $fields     field(s) name(s) to get. Should be a string or
      *                                   an array. If null, all fields will be returned
      *
-     * @return array<int, Contribution>|false
+     * @return ($as_contrib is true ? array<int, Contribution>|false : array<int, \ArrayObject<string, mixed>>|false)
      */
     public function getArrayList(array $ids, bool $as_contrib = false, ?array $fields = null): array|false
     {
@@ -129,7 +129,7 @@ class Contributions
      * @param ?array<string> $fields     field(s) name(s) to get. Should be a string or
      *                                   an array. If null, all fields will be returned
      *
-     * @return array<int, Contribution>|ResultSet
+     * @return ($as_contrib is true ? array<int, Contribution> : ResultSet)
      */
     public function getList(bool $as_contrib = false, ?array $fields = null): array|ResultSet
     {

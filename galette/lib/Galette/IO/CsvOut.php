@@ -17,7 +17,6 @@ use Symfony\Component\Yaml\Yaml;
 use Throwable;
 use Analog\Analog;
 use Galette\Core\Logs;
-use Laminas\Db\Adapter\Adapter;
 
 use function Safe\fclose;
 use function Safe\fopen;
@@ -260,9 +259,8 @@ class CsvOut extends Csv
         );
         $export = $xpath[0];
 
-        $results = $zdb->db->query(
-            str_replace('galette_', PREFIX_DB, (string)$export->query),
-            Adapter::QUERY_MODE_EXECUTE
+        $results = $zdb->queryRows(
+            str_replace('galette_', PREFIX_DB, (string)$export->query)
         );
 
         $filename = self::DEFAULT_DIRECTORY . $export['filename'];
@@ -326,9 +324,8 @@ class CsvOut extends Csv
             return null;
         }
 
-        $results = $zdb->db->query(
-            str_replace('galette_', PREFIX_DB, $export['query']),
-            Adapter::QUERY_MODE_EXECUTE
+        $results = $zdb->queryRows(
+            str_replace('galette_', PREFIX_DB, $export['query'])
         );
 
         $filename = self::DEFAULT_DIRECTORY . $export['filename'];

@@ -272,10 +272,36 @@ class Db
      */
     public function selectAll(string $table): ResultSet
     {
-        return $this->db->query(
-            'SELECT * FROM ' . PREFIX_DB . $table,
-            Adapter::QUERY_MODE_EXECUTE
-        );
+        return $this->queryRows('SELECT * FROM ' . PREFIX_DB . $table);
+    }
+
+    /**
+     * Execute a raw query that returns rows
+     *
+     * @param string $query Query string
+     *
+     * @throws LogicException if the query does not return rows
+     */
+    public function queryRows(string $query): ResultSet
+    {
+        $result = $this->db->query($query, Adapter::QUERY_MODE_EXECUTE);
+        if (!$result instanceof ResultSet) {
+            throw new LogicException('Query did not return a result set: ' . $query);
+        }
+        return $result;
+    }
+
+    /**
+     * Execute a raw query that returns exactly one row
+     *
+     * @param string $query Query string
+     *
+     * @return ArrayObject<string, mixed>
+     */
+    private function queryRow(string $query): ArrayObject
+    {
+        return $this->queryRows($query)->current()
+            ?? throw new LogicException('Query did not return any row: ' . $query);
     }
 
     /**
@@ -729,7 +755,12 @@ class Db
     /**
      * Execute query string
      *
+     * Selects return a result set of rows, inserts, updates and deletes
+     * return the driver result.
+     *
      * @param SqlInterface $sql SQL object
+     *
+     * @return ($sql is Select ? ResultSet : ($sql is Insert|Update|Delete ? Result : ResultSet|Result))
      *
      * @throws Throwable
      */
@@ -744,10 +775,15 @@ class Db
                 $table = $sql->getRawState('table');
                 RowsCache::forget($table instanceof TableIdentifier ? $table->getTable() : (string)$table);
             }
-            return $this->db->query(
+            $result = $this->db->query(
                 $query_string,
                 Adapter::QUERY_MODE_EXECUTE
             );
+            //Laminas gives a result set for queries returning rows, the driver result otherwise
+            if (!$result instanceof ResultSet && !$result instanceof Result) {
+                throw new LogicException('Unexpected ' . get_debug_type($result) . ' query result');
+            }
+            return $result;
         } catch (Throwable $e) {
             if (self::$profiler instanceof QueryProfiler) {
                 self::$profiler->profilerFailed($e->getMessage(), $profiler_mark);
@@ -861,18 +897,15 @@ class Db
         if ($this->isPostgres()) {
             $infos['engine'] = 'PostgreSQL';
             $sql = 'SHOW server_version';
-            $result = $this->db->query($sql, Adapter::QUERY_MODE_EXECUTE)
-                ->current();
+            $result = $this->queryRow($sql);
             $infos['version'] = $result['server_version'];
 
             $sql = 'SELECT pg_database_size(\'' . NAME_DB . '\')';
-            $result = $this->db->query($sql, Adapter::QUERY_MODE_EXECUTE)
-                ->current();
+            $result = $this->queryRow($sql);
             $infos['size'] = (string)round($result['pg_database_size'] / 1024 / 1024);
         } else {
             $sql = 'SELECT @@sql_mode as mode, @@version AS version, @@version_comment AS version_comment';
-            $result = $this->db->query($sql, Adapter::QUERY_MODE_EXECUTE)
-                ->current();
+            $result = $this->queryRow($sql);
 
             $infos['engine']    = $result['version_comment'];
             $infos['version']   = $result['version'];
@@ -880,8 +913,7 @@ class Db
 
             $size_sql = 'SELECT ROUND(SUM(data_length + index_length) / 1024 / 1024, 1) AS dbsize'
                 . ' FROM information_schema.tables WHERE table_schema="' . NAME_DB . '"';
-            $result = $this->db->query($size_sql, Adapter::QUERY_MODE_EXECUTE)
-                ->current();
+            $result = $this->queryRow($size_sql);
 
             $infos['size'] = $result['dbsize'];
         }
@@ -1041,7 +1073,7 @@ class Db
      */
     public function getWarnings(): array
     {
-        $results = $this->db->query('SHOW WARNINGS', Adapter::QUERY_MODE_EXECUTE);
+        $results = $this->queryRows('SHOW WARNINGS');
 
         $warnings = [];
         foreach ($results as $result) {

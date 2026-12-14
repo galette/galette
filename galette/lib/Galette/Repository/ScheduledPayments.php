@@ -76,7 +76,7 @@ class ScheduledPayments
      * @param ?array<string> $fields    field(s) name(s) to get. Should be a string or
      *                                  an array. If null, all fields will be returned
      *
-     * @return array<int, ScheduledPayment>|false
+     * @return ($as_object is true ? array<int, ScheduledPayment>|false : array<int, ArrayObject<string, mixed>>|false)
      */
     public function getArrayList(array $ids, bool $as_object = false, ?array $fields = null): array|false
     {

@@ -164,7 +164,7 @@ class Dispatcher extends GaletteTestCase
     {
         $select = $this->zdb->select(DeliveryQueue::TABLE);
         $select->where([DeliveryQueue::PK => $id]);
-        return $this->zdb->execute($select)->current();
+        return self::notNull($this->zdb->execute($select)->current());
     }
 
     /**

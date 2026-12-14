@@ -694,7 +694,7 @@ class Db extends BaseGaletteTestCase
         $select->where(['p.nom_pref' => 'azerty']);
         $results = $this->zdb->execute($select);
 
-        $this->assertInstanceOf(\Laminas\Db\ResultSet\ResultSet::class, $results);
+        $this->assertCount(0, $results);
     }
 
     /**

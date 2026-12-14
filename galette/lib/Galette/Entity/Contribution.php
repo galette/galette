@@ -351,9 +351,8 @@ class Contribution implements AccessManagementInterface
                     ->equalTo('c.' . self::PK, $id);
             }
 
-            $results = $this->zdb->execute($select);
-            if ($results->count() > 0) {
-                $row = $results->current();
+            $row = $this->zdb->execute($select)->current();
+            if ($row !== null) {
                 $this->loadFromRS($row);
                 return true;
             } else {
