@@ -177,56 +177,85 @@ class CsvIn extends GaletteTestCase
                 if (!isset($members_list[$member->fingerprint])) {
                     continue;
                 }
-                $created = $members_list[$member->fingerprint];
-                foreach ($fields as $field) {
-                    if (in_array($field, [\Galette\IO\CsvIn::GROUPS_FIELD, \Galette\IO\CsvIn::MANAGED_GROUPS_FIELD])) {
-                        //checked by the test itself
-                        continue;
-                    }
-                    if (property_exists($member, $field)) {
-                        if ($field === \Galette\Entity\Status::PK && $created[$field] === null) {
-                            $this->assertNotNull($member->$field);
-                        } elseif ($field === 'pref_lang' && $created[$field] === null) {
-                            $this->assertNotNull($member->$field);
-                        } else {
-                            $this->assertEquals($created[$field], $member->$field);
-                        }
-                    } else {
-                        //manage dynamic fields; a column may target an occurrence
-                        $matches = [];
-                        if (preg_match('/^dynfield_(\d+)(?:_(\d+))?$/', (string)$field, $matches)) {
-                            $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$member->id_adh, 'deps' => ['dynamics' => true]]);
-                            $val_index = (int)($matches[2] ?? 1);
-
-                            $stored = null;
-                            foreach ($adh->getDynamicFields()->getValues((int)$matches[1]) as $occurrence) {
-                                if ((int)$occurrence['val_index'] === $val_index) {
-                                    $stored = $occurrence;
-                                    break;
-                                }
-                            }
-
-                            $expected = [
-                                'item_id'       => $adh->id,
-                                'field_form'    => 'adh',
-                                'val_index'     => $val_index,
-                                'field_val'     => $created[$field]
-                            ];
-                            if (isset($stored['text_val'])) {
-                                //choice, add textual value
-                                $expected['text_val'] = $values[$created[$field]];
-                            }
-
-                            $this->assertEquals($expected, $stored);
-                        } else {
-                            throw new \RuntimeException("Unknown field $field");
-                        }
-                    }
-                }
+                $this->checkImportedMember(
+                    member: $member,
+                    created: $members_list[$member->fingerprint],
+                    fields: $fields,
+                    values: $values
+                );
             }
         }
 
         $this->login->logOut();
+    }
+
+    /**
+     * Check an imported member values
+     *
+     * @param mixed                               $member  Imported member, from members list
+     * @param array<string, string|int|bool|null> $created Imported values
+     * @param array<string>                       $fields  Imported fields
+     * @param string[]                            $values  Textual values for dynamic choices fields
+     */
+    private function checkImportedMember(mixed $member, array $created, array $fields, array $values): void
+    {
+        foreach ($fields as $field) {
+            if (in_array($field, [\Galette\IO\CsvIn::GROUPS_FIELD, \Galette\IO\CsvIn::MANAGED_GROUPS_FIELD])) {
+                //checked by the test itself
+                continue;
+            }
+            if (property_exists($member, $field)) {
+                if ($field === \Galette\Entity\Status::PK && $created[$field] === null) {
+                    $this->assertNotNull($member->$field);
+                } elseif ($field === 'pref_lang' && $created[$field] === null) {
+                    $this->assertNotNull($member->$field);
+                } else {
+                    $this->assertEquals($created[$field], $member->$field);
+                }
+            } else {
+                $this->checkImportedDynamicField(member: (int)$member->id_adh, field: $field, created: $created, values: $values);
+            }
+        }
+    }
+
+    /**
+     * Check an imported dynamic field value; a column may target an occurrence
+     *
+     * @param int                                 $member  Imported member id
+     * @param string                              $field   Imported field
+     * @param array<string, string|int|bool|null> $created Imported values
+     * @param string[]                            $values  Textual values for dynamic choices fields
+     */
+    private function checkImportedDynamicField(int $member, string $field, array $created, array $values): void
+    {
+        $matches = [];
+        if (!preg_match('/^dynfield_(\d+)(?:_(\d+))?$/', $field, $matches)) {
+            throw new \RuntimeException("Unknown field $field");
+        }
+
+        $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member, 'deps' => ['dynamics' => true]]);
+        $val_index = (int)($matches[2] ?? 1);
+
+        $stored = null;
+        foreach ($adh->getDynamicFields()->getValues((int)$matches[1]) as $occurrence) {
+            if ((int)$occurrence['val_index'] === $val_index) {
+                $stored = $occurrence;
+                break;
+            }
+        }
+
+        $expected = [
+            'item_id'       => $adh->id,
+            'field_form'    => 'adh',
+            'val_index'     => $val_index,
+            'field_val'     => $created[$field]
+        ];
+        if (isset($stored['text_val'])) {
+            //choice, add textual value
+            $expected['text_val'] = $values[$created[$field]];
+        }
+
+        $this->assertEquals($expected, $stored);
     }
 
     /**
