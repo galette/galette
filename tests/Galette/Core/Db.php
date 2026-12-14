@@ -374,9 +374,7 @@ class Db extends BaseGaletteTestCase
         $select = $this->zdb->select('titles', 't');
         $select->columns(['long_label']);
         $select->where($where);
-        $results = $this->zdb->execute($select);
-
-        $long_label = $results->current()->long_label;
+        $long_label = $this->zdb->executeRow($select)->long_label;
         $this->assertSame('Doctor', $long_label);
 
         $update->set($data);
@@ -387,7 +385,7 @@ class Db extends BaseGaletteTestCase
         $results = $this->zdb->execute($select);
         $this->assertCount(1, $results);
 
-        $long_label = $results->current()->long_label;
+        $long_label = self::notNull($results->current())->long_label;
         $this->assertSame('DoctorS', $long_label);
     }
 

@@ -47,9 +47,7 @@ class SuperAdminPassword extends GaletteTestCase
     {
         $select = $this->zdb->select(Preferences::TABLE);
         $select->columns(['val_pref'])->where(['nom_pref' => 'pref_admin_pass']);
-        $results = $this->zdb->execute($select);
-
-        return (string)$results->current()->val_pref;
+        return (string)$this->zdb->executeRow($select)->val_pref;
     }
 
     /**

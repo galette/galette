@@ -108,12 +108,12 @@ class TwoFactorReset extends AbstractCommand
             //login only: Adherent::loadFromLoginOrMail() also matches an email address
             $select = $zdb->select(Adherent::TABLE);
             $select->columns([Adherent::PK])->where(['login_adh' => $member_login])->limit(1);
-            $results = $zdb->execute($select);
-            if ($results->count() === 0) {
+            $row = $zdb->execute($select)->current();
+            if ($row === null) {
                 $this->io->error(sprintf('No member with login "%s".', $member_login));
                 return Command::FAILURE;
             }
-            $member = $this->factory->make(Adherent::class, ['args' => (int)$results->current()->{Adherent::PK}]);
+            $member = $this->factory->make(Adherent::class, ['args' => (int)$row->{Adherent::PK}]);
             $store = new TwoFactorSecret($zdb);
             $store->load($member->id ?? throw new \LogicException('Member found by login cannot be loaded'));
             $owner = $member->sname;

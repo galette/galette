@@ -47,8 +47,7 @@ class PdfModels extends GaletteTestCase
         if ($this->zdb->isPostgres()) {
             $select = $this->zdb->select($this->zdb->getSequenceName(\Galette\Entity\PdfModel::TABLE, \Galette\Entity\PdfModel::PK));
             $select->columns(['last_value']);
-            $results = $this->zdb->execute($select);
-            $result = $results->current();
+            $result = $this->zdb->executeRow($select);
             $this->assertGreaterThanOrEqual(
                 4,
                 $result->last_value,
@@ -65,8 +64,7 @@ class PdfModels extends GaletteTestCase
         if ($this->zdb->isPostgres()) {
             $select = $this->zdb->select($this->zdb->getSequenceName(\Galette\Entity\PdfModel::TABLE, \Galette\Entity\PdfModel::PK));
             $select->columns(['last_value']);
-            $results = $this->zdb->execute($select);
-            $result = $results->current();
+            $result = $this->zdb->executeRow($select);
             $this->assertGreaterThanOrEqual(
                 4,
                 $result->last_value,
@@ -95,11 +93,11 @@ class PdfModels extends GaletteTestCase
 
         $select = $this->zdb->select(\Galette\Entity\PdfModel::TABLE);
         $select->where([\Galette\Entity\PdfModel::PK => \Galette\Entity\PdfModel::MAIN_MODEL]);
-        $this->assertSame('My own footer', $this->zdb->execute($select)->current()->model_footer);
+        $this->assertSame('My own footer', $this->zdb->executeRow($select)->model_footer);
 
         //nothing missing
         $this->assertTrue($models->installInit());
         $this->assertCount(4, $models->getList());
-        $this->assertSame('My own footer', $this->zdb->execute($select)->current()->model_footer);
+        $this->assertSame('My own footer', $this->zdb->executeRow($select)->model_footer);
     }
 }

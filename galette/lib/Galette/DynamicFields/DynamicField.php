@@ -713,8 +713,7 @@ abstract class DynamicField
             ]
         );
         $select->where(['field_form' => $this->form]);
-        $results = $this->zdb->execute($select);
-        $result = $results->current();
+        $result = $this->zdb->executeRow($select);
         $idx = $result->idx;
         return (int)$idx;
     }
@@ -748,8 +747,7 @@ abstract class DynamicField
                 );
             }
 
-            $results = $this->zdb->execute($select);
-            $result = $results->current();
+            $result = $this->zdb->executeRow($select);
             $dup = $result->cnt;
             if (!$dup > 0) {
                 $duplicated = false;

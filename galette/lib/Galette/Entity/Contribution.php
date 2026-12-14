@@ -1074,8 +1074,7 @@ class Contribution implements AccessManagementInterface
             )
             ->where->notEqualTo('cotis_extension', ContributionsTypes::DONATION_TYPE);
 
-            $results = $zdb->execute($select);
-            $result = $results->current();
+            $result = $zdb->executeRow($select);
             $due_date = $result->max_date;
 
             //avoid bad dates in postgres and bad mysql return from zenddb

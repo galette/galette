@@ -118,7 +118,7 @@ class MailingQueue extends GaletteTestCase
         //mark one queued recipient as already sent, now
         $select = $this->zdb->select(\Galette\Core\MailingQueue::TABLE);
         $select->columns(['mailing_queue_id'])->order('mailing_queue_id ASC')->limit(1);
-        $first_id = (int)$this->zdb->execute($select)->current()->mailing_queue_id;
+        $first_id = (int)$this->zdb->executeRow($select)->mailing_queue_id;
 
         $update = $this->zdb->update(\Galette\Core\MailingQueue::TABLE);
         $update->set(
@@ -200,7 +200,7 @@ class MailingQueue extends GaletteTestCase
         //mark one queued recipient as already sent, now
         $select = $this->zdb->select(\Galette\Core\MailingQueue::TABLE);
         $select->columns(['mailing_queue_id'])->order('mailing_queue_id ASC')->limit(1);
-        $first_id = (int)$this->zdb->execute($select)->current()->mailing_queue_id;
+        $first_id = (int)$this->zdb->executeRow($select)->mailing_queue_id;
 
         $update = $this->zdb->update(\Galette\Core\MailingQueue::TABLE);
         $update->set(
@@ -265,7 +265,7 @@ class MailingQueue extends GaletteTestCase
         //the mailing is not flagged as sent while rows are in flight
         $select = $this->zdb->select(\Galette\Core\MailingHistory::TABLE);
         $select->columns(['mailing_sent'])->where(['mailing_id' => $mailing_id]);
-        $this->assertEmpty($this->zdb->execute($select)->current()->mailing_sent);
+        $this->assertEmpty($this->zdb->executeRow($select)->mailing_sent);
 
         //the worker never came back: the claim expires and rows are given back
         $update = $this->zdb->update(\Galette\Core\MailingQueue::TABLE);
@@ -317,7 +317,7 @@ class MailingQueue extends GaletteTestCase
             ->where(['mailing_id' => $mailing_id])
             ->order('mailing_queue_id ASC')
             ->limit(1);
-        $id = (int)$this->zdb->execute($select)->current()->mailing_queue_id;
+        $id = (int)$this->zdb->executeRow($select)->mailing_queue_id;
 
         $update = $this->zdb->update(\Galette\Core\MailingQueue::TABLE);
         $update->set(
@@ -419,7 +419,7 @@ class MailingQueue extends GaletteTestCase
         //the first one has been delivered
         $select = $this->zdb->select(\Galette\Core\MailingQueue::TABLE);
         $select->columns(['mailing_queue_id'])->order('mailing_queue_id ASC')->limit(1);
-        $first_id = (int)$this->zdb->execute($select)->current()->mailing_queue_id;
+        $first_id = (int)$this->zdb->executeRow($select)->mailing_queue_id;
         $update = $this->zdb->update(\Galette\Core\MailingQueue::TABLE);
         $update->set(
             [
@@ -583,7 +583,7 @@ class MailingQueue extends GaletteTestCase
         //a mailing that ends with failed recipients is not a sent one
         $select = $this->zdb->select(\Galette\Core\MailingHistory::TABLE);
         $select->columns(['mailing_sent'])->where(['mailing_id' => $mailing_id]);
-        $this->assertEmpty($this->zdb->execute($select)->current()->mailing_sent);
+        $this->assertEmpty($this->zdb->executeRow($select)->mailing_sent);
     }
 
     /**
@@ -696,7 +696,7 @@ class MailingQueue extends GaletteTestCase
 
         $select = $this->zdb->select(\Galette\Core\MailingQueue::TABLE);
         $select->columns(['c' => new \Laminas\Db\Sql\Expression('COUNT(*)')]);
-        $this->assertSame(0, (int)$this->zdb->execute($select)->current()->c);
+        $this->assertSame(0, (int)$this->zdb->executeRow($select)->c);
     }
 
     /**
@@ -715,7 +715,7 @@ class MailingQueue extends GaletteTestCase
         //mark one reminder row as already sent, now
         $select = $this->zdb->select(\Galette\Core\MailingQueue::TABLE);
         $select->columns(['mailing_queue_id'])->order('mailing_queue_id ASC')->limit(1);
-        $first_id = (int)$this->zdb->execute($select)->current()->mailing_queue_id;
+        $first_id = (int)$this->zdb->executeRow($select)->mailing_queue_id;
         $update = $this->zdb->update(\Galette\Core\MailingQueue::TABLE);
         $update->set(
             [
@@ -747,7 +747,7 @@ class MailingQueue extends GaletteTestCase
         $select = $this->zdb->select(\Galette\Core\MailingQueue::TABLE);
         $select->columns(['c' => new \Laminas\Db\Sql\Expression('COUNT(*)')]);
         $select->where->equalTo('kind', \Galette\Core\MailingQueue::KIND_DIRECT);
-        return (int)$this->zdb->execute($select)->current()->c;
+        return (int)$this->zdb->executeRow($select)->c;
     }
 
     /**
@@ -921,7 +921,7 @@ class MailingQueue extends GaletteTestCase
         //first recipient is gone, second one has no email address anymore
         $select = $this->zdb->select(\Galette\Core\MailingQueue::TABLE);
         $select->columns(['mailing_queue_id'])->order('mailing_queue_id ASC')->limit(1);
-        $first_id = (int)$this->zdb->execute($select)->current()->mailing_queue_id;
+        $first_id = (int)$this->zdb->executeRow($select)->mailing_queue_id;
         $update = $this->zdb->update(\Galette\Core\MailingQueue::TABLE);
         $update->set(['recipient_id' => null])->where(['mailing_queue_id' => $first_id]);
         $this->zdb->execute($update);

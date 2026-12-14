@@ -145,7 +145,7 @@ class SeedFixtures extends GaletteTestCase
         $results = $this->zdb->execute($select);
         $this->assertCount(1, $results);
 
-        $group_id = (int)$results->current()->id_group;
+        $group_id = (int)self::notNull($results->current())->id_group;
 
         // Check managers exist
         $select = $this->zdb->select(Group::GROUPSMANAGERS_TABLE);
@@ -514,7 +514,7 @@ class SeedFixtures extends GaletteTestCase
         $select->columns(['mailing_id']);
         $select->order('mailing_id DESC');
         $select->limit(1);
-        $last_mailing = (int)$this->zdb->execute($select)->current()->mailing_id;
+        $last_mailing = (int)$this->zdb->executeRow($select)->mailing_id;
 
         $tester = $this->runSeed(['fixtures' => ['mailings']]);
         $this->assertSame(Command::SUCCESS, $tester->getStatusCode());

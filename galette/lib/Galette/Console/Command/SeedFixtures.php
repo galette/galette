@@ -1033,7 +1033,7 @@ class SeedFixtures extends AbstractCommand
                 if ($group_name !== null) {
                     $select = $this->zdb->select(Group::TABLE);
                     $select->columns([Group::PK])->where(['group_name' => $group_name]);
-                    $group_id = (int)$this->zdb->execute($select)->current()->{Group::PK};
+                    $group_id = (int)$this->zdb->executeRow($select)->{Group::PK};
                 }
                 $roles->give($this->members[$login]->id ?? throw new \LogicException('Stored member has no identifier'), $role->getId(), $group_id);
             }

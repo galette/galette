@@ -124,8 +124,7 @@ class DynamicFieldsController extends GaletteRoutingTestCase
         //get new field id
         $select = $this->zdb->select(\Galette\DynamicFields\DynamicField::TABLE)
             ->where(['field_name' => $cfield_data['field_name']]);
-        $result = $this->zdb->execute($select);
-        $id = $result->current()->field_id;
+        $id = $this->zdb->executeRow($select)->field_id;
 
         $this->assertSame(
             ['Location' => [$this->routeparser->urlFor('editDynamicField', ['id' => (string)$id, 'form_name' => 'adh'])]],
@@ -532,10 +531,10 @@ class DynamicFieldsController extends GaletteRoutingTestCase
         //check positions
         $select = $this->zdb->select(\Galette\DynamicFields\DynamicField::TABLE)
             ->where(['field_id' => $field_id_1]);
-        $rank_1 = $this->zdb->execute($select)->current()->field_index;
+        $rank_1 = $this->zdb->executeRow($select)->field_index;
         $select = $this->zdb->select(\Galette\DynamicFields\DynamicField::TABLE)
             ->where(['field_id' => $field_id_2]);
-        $rank_2 = $this->zdb->execute($select)->current()->field_index;
+        $rank_2 = $this->zdb->executeRow($select)->field_index;
         $this->assertGreaterThan($rank_1, $rank_2);
 
         //login is required to access this page
@@ -559,10 +558,10 @@ class DynamicFieldsController extends GaletteRoutingTestCase
         //check new positions
         $select = $this->zdb->select(\Galette\DynamicFields\DynamicField::TABLE)
             ->where(['field_id' => $field_id_1]);
-        $new_rank_1 = $this->zdb->execute($select)->current()->field_index;
+        $new_rank_1 = $this->zdb->executeRow($select)->field_index;
         $select = $this->zdb->select(\Galette\DynamicFields\DynamicField::TABLE)
             ->where(['field_id' => $field_id_2]);
-        $new_rank_2 = $this->zdb->execute($select)->current()->field_index;
+        $new_rank_2 = $this->zdb->executeRow($select)->field_index;
         $this->assertNotEquals($new_rank_1, $rank_1);
         $this->assertNotEquals($new_rank_2, $rank_2);
         $this->assertGreaterThan($new_rank_2, $new_rank_1);

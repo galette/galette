@@ -123,8 +123,7 @@ class Status extends GaletteTestCase
         if ($this->zdb->isPostgres()) {
             $select = $this->zdb->select($this->zdb->getSequenceName($status::TABLE, $status::PK));
             $select->columns(['last_value']);
-            $results = $this->zdb->execute($select);
-            $result = $results->current();
+            $result = $this->zdb->executeRow($select);
             $this->assertGreaterThanOrEqual(10, $result->last_value, 'Incorrect status sequence');
 
             $this->zdb->db->query(
@@ -144,8 +143,7 @@ class Status extends GaletteTestCase
         if ($this->zdb->isPostgres()) {
             $select = $this->zdb->select($this->zdb->getSequenceName($status::TABLE, $status::PK));
             $select->columns(['last_value']);
-            $results = $this->zdb->execute($select);
-            $result = $results->current();
+            $result = $this->zdb->executeRow($select);
             $this->assertGreaterThanOrEqual(10, $result->last_value, 'Incorrect status sequence ' . $result->last_value);
         }
     }

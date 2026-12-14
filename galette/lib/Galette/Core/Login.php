@@ -289,9 +289,9 @@ class Login extends Authentication
         try {
             $select = $this->zdb->select(Preferences::TABLE);
             $select->columns(['val_pref'])->where(['nom_pref' => 'pref_2fa_suspended_until'])->limit(1);
-            $results = $this->zdb->execute($select);
-            if ($results->count() > 0) {
-                return (int)$results->current()->val_pref > time();
+            $result = $this->zdb->execute($select)->current();
+            if ($result !== null) {
+                return (int)$result->val_pref > time();
             }
         } catch (Throwable $e) {
             Logs::exception($e, 'Cannot read second factor suspension', Analog::WARNING);

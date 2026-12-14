@@ -86,7 +86,8 @@ final readonly class Identity
                 $prefs['pref_nom'],
                 $adh !== null ? (new Status($this->zdb))->getLabel((int)$adh->id_statut) : '',
             ) . "\n";
-            $_country = ($adh->pays_adh ?? '') != '' ? '- ' . $adh->pays_adh : '';
+            $_country = (string)($adh->pays_adh ?? '');
+            $_country = $_country != '' ? '- ' . $_country : '';
 
             $replacements = [
                 Adherent::getNameWithCase($adh->nom_adh ?? '', $adh->prenom_adh ?? '', $title) . "\n",

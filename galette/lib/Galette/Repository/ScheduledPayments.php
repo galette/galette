@@ -222,8 +222,7 @@ class ScheduledPayments
                 ]
             );
 
-            $results = $this->zdb->execute($countSelect);
-            $result = $results->current();
+            $result = $this->zdb->executeRow($countSelect);
 
             $k = self::PK;
             $this->count = (int)$result->$k;
@@ -251,8 +250,7 @@ class ScheduledPayments
                 ]
             );
 
-            $results = $this->zdb->execute($sumSelect);
-            $result = $results->current();
+            $result = $this->zdb->executeRow($sumSelect);
             if ($result->scheduledsum) {
                 $this->sum = round((float)$result->scheduledsum, 2);
             }

@@ -52,8 +52,7 @@ class Texts extends GaletteTestCase
         if ($this->zdb->isPostgres()) {
             $select = $this->zdb->select($this->zdb->getSequenceName($texts::TABLE, $texts::PK));
             $select->columns(['last_value']);
-            $results = $this->zdb->execute($select);
-            $result = $results->current();
+            $result = $this->zdb->executeRow($select);
             $this->assertGreaterThanOrEqual($count_texts, $result->last_value, 'Incorrect texts sequence ' . $result->last_value);
 
             $this->zdb->db->query(
@@ -71,8 +70,7 @@ class Texts extends GaletteTestCase
         if ($this->zdb->isPostgres()) {
             $select = $this->zdb->select($this->zdb->getSequenceName($texts::TABLE, $texts::PK));
             $select->columns(['last_value']);
-            $results = $this->zdb->execute($select);
-            $result = $results->current();
+            $result = $this->zdb->executeRow($select);
             $this->assertGreaterThanOrEqual(12, $result->last_value, 'Incorrect texts sequence ' . $result->last_value);
         }
     }
@@ -100,11 +98,11 @@ class Texts extends GaletteTestCase
 
         $select = $this->zdb->select($texts::TABLE);
         $select->where($where);
-        $this->assertSame('My own body', $this->zdb->execute($select)->current()->tbody);
+        $this->assertSame('My own body', $this->zdb->executeRow($select)->tbody);
 
         //nothing missing
         $this->assertTrue($texts->installInit());
-        $this->assertSame('My own body', $this->zdb->execute($select)->current()->tbody);
+        $this->assertSame('My own body', $this->zdb->executeRow($select)->tbody);
     }
 
     /**

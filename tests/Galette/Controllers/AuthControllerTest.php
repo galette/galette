@@ -1318,7 +1318,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
     {
         $select = $this->zdb->select(\Galette\Core\AuthThrottle::TABLE);
         $select->where(['scope' => $scope, 'identifier' => $identifier]);
-        $results = $this->zdb->execute($select);
-        return $results->count() === 0 ? 0 : (int)$results->current()->failures;
+        $row = $this->zdb->execute($select)->current();
+        return $row === null ? 0 : (int)$row->failures;
     }
 }

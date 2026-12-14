@@ -71,8 +71,7 @@ class PaymentTypes extends Repository
                     ]
                 );
 
-                $results = $this->zdb->execute($select);
-                $result = $results->current();
+                $result = $this->zdb->executeRow($select);
                 $count = $result->counter;
                 if ($count < count($this->defaults)) {
                     return $this->checkUpdate();

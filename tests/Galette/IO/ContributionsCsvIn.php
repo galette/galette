@@ -138,7 +138,7 @@ class ContributionsCsvIn extends GaletteTestCase
     {
         $select = $this->zdb->select(Adherent::TABLE);
         $select->columns(['date_echeance'])->where([Adherent::PK => $id]);
-        return $this->zdb->execute($select)->current()->date_echeance;
+        return $this->zdb->executeRow($select)->date_echeance;
     }
 
     /**

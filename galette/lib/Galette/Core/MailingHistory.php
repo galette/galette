@@ -287,8 +287,7 @@ class MailingHistory extends History
                 ]
             );
 
-            $results = $this->zdb->execute($countSelect);
-            $result = $results->current();
+            $result = $this->zdb->executeRow($countSelect);
 
             $k = self::PK;
             $this->count = (int)$result->$k;

@@ -73,7 +73,8 @@ class PaymentType implements \Stringable
     public function load(int $id): bool
     {
         try {
-            $res = RowsCache::get(zdb: $this->zdb, table: self::TABLE, pk: self::PK, id: $id);
+            $res = RowsCache::get(zdb: $this->zdb, table: self::TABLE, pk: self::PK, id: $id)
+                ?? throw new \RuntimeException('Unknown payment type #' . $id);
 
             $this->id = $id;
             $this->name = $res->type_name;

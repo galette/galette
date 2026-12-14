@@ -189,7 +189,7 @@ class DynamicFieldsHandle extends GaletteTestCase
         $this->assertTrue($adh->store());
         $select = $this->zdb->select(\Galette\Entity\DynamicFieldsHandle::TABLE);
         $select->where(['item_id' => $this->adh->id, 'field_id' => $fid]);
-        $this->assertSame('Hidden value', $this->zdb->execute($select)->current()->field_val);
+        $this->assertSame('Hidden value', $this->zdb->executeRow($select)->field_val);
     }
 
     /**

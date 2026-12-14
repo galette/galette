@@ -97,14 +97,12 @@ class Links
                 //get member id from contribution
                 $cselect = $this->zdb->select(Contribution::TABLE);
                 $cselect->columns([Adherent::PK])->where([Contribution::PK => $id]);
-                $cresults = $this->zdb->execute($cselect);
-                $cresult = $cresults->current();
+                $cresult = $this->zdb->executeRow($cselect);
                 $id_adh = $cresult->id_adh;
             }
 
             $select->where([Adherent::PK => $id_adh]);
-            $results = $this->zdb->execute($select);
-            $result = $results->current();
+            $result = $this->zdb->executeRow($select);
             $code = $result->email_adh;
             $hash = \Galette\Util\Password::hash((string)$code);
 
@@ -185,10 +183,9 @@ class Links
                 $date->format('Y-m-d')
             );
 
-            $results = $this->zdb->execute($select);
+            $result = $this->zdb->execute($select)->current();
 
-            if ($results->count() > 0) {
-                $result = $results->current();
+            if ($result !== null) {
                 if (password_verify($code, (string)$result->hash)) {
                     return [(int)$result->target, (int)$result->id];
                 }

@@ -1167,9 +1167,7 @@ class Members
                 }
             }
 
-            $results = $this->zdb->execute($countSelect);
-
-            $this->count = (int)$results->current()->count;
+            $this->count = (int)$this->zdb->executeRow($countSelect)->count;
             $this->filters->setCounter($this->count);
         } catch (Throwable $e) {
             Logs::exception($e, 'Cannot count members', Analog::WARNING);
@@ -2209,12 +2207,10 @@ class Members
             '(a.email_adh = \'\' OR a.email_adh IS NULL) AND (parent.email_adh = \'\' OR parent.email_adh IS NULL)'
         );
 
-        $results = $this->zdb->execute($select);
-        $res = $results->current();
+        $res = $this->zdb->executeRow($select);
         $reminders['impending'] = $res->cnt;
 
-        $results_wo_mail = $this->zdb->execute($select_wo_mail);
-        $res_wo_mail = $results_wo_mail->current();
+        $res_wo_mail = $this->zdb->executeRow($select_wo_mail);
         $reminders['nomail']['impending'] = $res_wo_mail->cnt;
 
         // Count late reminders
@@ -2248,12 +2244,10 @@ class Members
             '(a.email_adh = \'\' OR a.email_adh IS NULL) AND (parent.email_adh = \'\' OR parent.email_adh IS NULL)'
         );
 
-        $results = $this->zdb->execute($select);
-        $res = $results->current();
+        $res = $this->zdb->executeRow($select);
         $reminders['late'] = $res->cnt;
 
-        $results_wo_mail = $this->zdb->execute($select_wo_mail);
-        $res_wo_mail = $results_wo_mail->current();
+        $res_wo_mail = $this->zdb->executeRow($select_wo_mail);
         $reminders['nomail']['late'] = $res_wo_mail->cnt;
 
         return $reminders;

@@ -42,7 +42,7 @@ class JsonStorage extends GaletteTestCase
         // 1. Verify JSON column in database
         $select = $this->zdb->select(DynamicField::TABLE);
         $select->where([DynamicField::PK => $id]);
-        $result = $this->zdb->execute($select)->current();
+        $result = $this->zdb->executeRow($select);
 
         $this->assertNotEmpty($result->field_specifications);
         $spec = json_decode($result->field_specifications, associative: true);

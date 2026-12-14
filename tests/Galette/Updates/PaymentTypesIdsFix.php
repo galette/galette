@@ -100,7 +100,7 @@ class PaymentTypesIdsFix extends GaletteTestCase
         $select->where(['type_name' => 'Money transfer via owl']);
         $results = $this->zdb->execute($select);
         $this->assertCount(1, $results);
-        $moved_id = (int)$results->current()->{PaymentType::PK};
+        $moved_id = (int)self::notNull($results->current())->{PaymentType::PK};
         $this->assertSame(8, $moved_id);
 
         //...and contribution followed
@@ -108,7 +108,7 @@ class PaymentTypesIdsFix extends GaletteTestCase
         $select->where(['info_cotis' => 'FAKER' . $this->seed]);
         $this->assertSame(
             $moved_id,
-            (int)$this->zdb->execute($select)->current()->type_paiement_cotis
+            (int)$this->zdb->executeRow($select)->type_paiement_cotis
         );
 
         $report = $updater->getReport();
@@ -127,7 +127,7 @@ class PaymentTypesIdsFix extends GaletteTestCase
         $this->zdb->execute($insert);
         $select = $this->zdb->select(PaymentType::TABLE);
         $select->columns(['max_id' => new Expression('MAX(' . PaymentType::PK . ')')]);
-        $this->assertSame(9, (int)$this->zdb->execute($select)->current()->max_id);
+        $this->assertSame(9, (int)$this->zdb->executeRow($select)->max_id);
     }
 
     /**
@@ -151,7 +151,7 @@ class PaymentTypesIdsFix extends GaletteTestCase
         //system types are still at their place
         $select = $this->zdb->select(PaymentType::TABLE);
         $select->where([PaymentType::PK => PaymentType::SCHEDULED]);
-        $this->assertSame('Payment schedule', $this->zdb->execute($select)->current()->type_name);
+        $this->assertSame('Payment schedule', $this->zdb->executeRow($select)->type_name);
     }
 
     /**

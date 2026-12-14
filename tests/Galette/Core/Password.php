@@ -157,7 +157,7 @@ class Password extends GaletteTestCase
         $this->assertSame(hash('sha256', $token), $hash);
 
         $select = $this->zdb->select(\Galette\Core\Password::TABLE);
-        $stored = $this->zdb->execute($select)->current();
+        $stored = $this->zdb->executeRow($select);
         $this->assertSame($hash, $stored->tmp_passwd);
         $this->assertStringNotContainsString($token, $stored->tmp_passwd);
 

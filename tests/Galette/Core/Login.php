@@ -305,7 +305,7 @@ class Login extends GaletteTestCase
 
         $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
         $select->columns([\Galette\Entity\Adherent::PK])->where([\Galette\Core\Login::PK => $this->login_adh]);
-        $id_adh = (int)$this->zdb->execute($select)->current()->id_adh;
+        $id_adh = (int)$this->zdb->executeRow($select)->id_adh;
 
         $secret = new \Galette\Core\TwoFactorSecret($this->zdb);
         $secret->create($id_adh, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ');
@@ -494,7 +494,7 @@ class Login extends GaletteTestCase
 
         $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
         $select->columns([\Galette\Entity\Adherent::PK])->where([\Galette\Core\Login::PK => $this->login_adh]);
-        $id_adh = (int)$this->zdb->execute($select)->current()->id_adh;
+        $id_adh = (int)$this->zdb->executeRow($select)->id_adh;
 
         $secret = new \Galette\Core\TwoFactorSecret($this->zdb);
         $secret->create($id_adh, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ');
@@ -526,7 +526,7 @@ class Login extends GaletteTestCase
 
         $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
         $select->columns([\Galette\Entity\Adherent::PK])->where([\Galette\Core\Login::PK => $this->login_adh]);
-        $id_adh = (int)$this->zdb->execute($select)->current()->id_adh;
+        $id_adh = (int)$this->zdb->executeRow($select)->id_adh;
 
         $secret = new \Galette\Core\TwoFactorSecret($this->zdb);
         $secret->create($id_adh, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ');
@@ -555,7 +555,7 @@ class Login extends GaletteTestCase
 
         $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
         $select->columns([\Galette\Entity\Adherent::PK])->where([\Galette\Core\Login::PK => $this->login_adh]);
-        $id_adh = (int)$this->zdb->execute($select)->current()->id_adh;
+        $id_adh = (int)$this->zdb->executeRow($select)->id_adh;
 
         $secret = new \Galette\Core\TwoFactorSecret($this->zdb);
         $secret->create($id_adh, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ');
@@ -603,7 +603,7 @@ class Login extends GaletteTestCase
 
         $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
         $select->columns([\Galette\Entity\Adherent::PK])->where([\Galette\Core\Login::PK => $this->login_adh]);
-        $id_adh = (int)$this->zdb->execute($select)->current()->id_adh;
+        $id_adh = (int)$this->zdb->executeRow($select)->id_adh;
 
         $secret = new \Galette\Core\TwoFactorSecret($this->zdb);
         $secret->create($id_adh, 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ');

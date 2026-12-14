@@ -256,7 +256,7 @@ class MailingQueue
         $select->where->equalTo('recipient_id', $member_id);
         $select->where->equalTo('reminder_type', $type);
 
-        $row = $this->zdb->execute($select)->current();
+        $row = $this->zdb->executeRow($select);
         return (int)$row->c > 0;
     }
 
@@ -819,7 +819,7 @@ class MailingQueue
         $select->where->notEqualTo(self::PK, (int)$row->mailing_queue_id);
         $select->where->greaterThanOrEqualTo('sent_at', $row->scheduled_at);
 
-        $res = $this->zdb->execute($select)->current();
+        $res = $this->zdb->executeRow($select);
         return (int)$res->c > 0;
     }
 
@@ -1146,7 +1146,7 @@ class MailingQueue
             $select->where->greaterThanOrEqualTo('scheduled_at', $since);
         }
 
-        $row = $this->zdb->execute($select)->current();
+        $row = $this->zdb->executeRow($select);
         return (int)$row->c;
     }
 
@@ -1194,7 +1194,7 @@ class MailingQueue
         $select->where->equalTo('status', self::STATUS_SENT);
         $select->where->greaterThanOrEqualTo('sent_at', $since);
 
-        $row = $this->zdb->execute($select)->current();
+        $row = $this->zdb->executeRow($select);
         return (int)$row->c;
     }
 
