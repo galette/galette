@@ -658,13 +658,13 @@ class MailingsController extends CrudController
     /**
      * Set filters from posted data
      *
-     * @param MailingsList        $filters Filters
+     * @param mixed               $filters Filters, as stored in session
      * @param array<string,mixed> $post    Posted data
      */
-    private function setFilters(MailingsList $filters, array $post): void
+    private function setFilters(mixed $filters, array $post): void
     {
         if (isset($post['nbshow']) && is_numeric($post['nbshow'])) {
-            $filters->show = (int)$post['nbshow'];
+            $filters->show = $post['nbshow'];
         }
 
         $names = [
