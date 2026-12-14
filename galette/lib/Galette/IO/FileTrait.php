@@ -417,7 +417,15 @@ trait FileTrait
         $class = static::class;
 
         $finfo = finfo_open(FILEINFO_MIME_TYPE);
-        $mime = finfo_file($finfo, $file);
+        $mime = @finfo_file($finfo, $file);
+
+        if ($mime === false) {
+            Analog::log(
+                '[' . $class . '] Unable to find mimetype for file ' . $file . ', using a generic one',
+                Analog::WARNING
+            );
+            return 'application/octet-stream';
+        }
 
         Analog::log(
             '[' . $class . '] Found mimetype : ' . $mime . ' for file ' . $file,
