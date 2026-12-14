@@ -625,6 +625,239 @@ class AuthControllerTest extends GaletteRoutingTestCase
     }
 
     /**
+     * Use a recording mailer for every mail the application builds
+     *
+     * @return \ArrayObject<int, \Galette\Tests\Fixtures\RecordingGaletteMail> Built mailers
+     */
+    private function recordMails(bool $fail = false): \ArrayObject
+    {
+        //set in memory only, see testRecoveryAnswersTheSameForAnyLogin
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_PHPMAIL;
+        /** @var \ArrayObject<int, \Galette\Tests\Fixtures\RecordingGaletteMail> $mails */
+        $mails = new \ArrayObject();
+        $this->container->set(
+            \Galette\Core\GaletteMail::class,
+            \DI\factory(function () use ($mails, $fail) {
+                $mail = $this->container->make(\Galette\Tests\Fixtures\RecordingGaletteMail::class);
+                if ($fail) {
+                    $mail->fail_on = [1];
+                }
+                $mails[] = $mail;
+                return $mail;
+            })
+        );
+        return $mails;
+    }
+
+    /**
+     * Expected subject of a recovery mail
+     *
+     * @param int    $id_adh  Member id
+     * @param string $text_id Text reference
+     */
+    private function recoverySubject(int $id_adh, string $text_id): string
+    {
+        $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $id_adh]);
+        $texts = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
+        $texts->setMember($adh)->setNoContribution();
+        $texts->getTexts($text_id, $adh->language);
+        return $texts->getSubject();
+    }
+
+    /**
+     * Count history entries
+     *
+     * @param string $action Action, as stored
+     */
+    private function countHistory(string $action): int
+    {
+        $select = $this->zdb->select(\Galette\Core\History::TABLE);
+        $select->where(['action_log' => $action]);
+        return $this->zdb->execute($select)->count();
+    }
+
+    /**
+     * Staff sends a new password link to an active member
+     */
+    public function testRecoveryFromStaffSendsMail(): void
+    {
+        $mails = $this->recordMails();
+        $member = $this->createMember($this->dataAdherentOne());
+        $id_adh = self::notNull($member->id);
+
+        $this->logSuperAdmin();
+        $test_response = $this->app->handle(
+            $this->createRequest('retrieve-pass', [\Galette\Entity\Adherent::PK => (string)$id_adh])
+        );
+        $this->login->logout();
+
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('member', ['id' => (string)$id_adh])]],
+            $test_response->getHeaders()
+        );
+        $this->expectFlashData(['success_detected' => ['An email has been sent to the member.']]);
+
+        $this->assertCount(1, $mails);
+        $sent = self::notNull($mails[0])->recorder->sent;
+        $this->assertCount(1, $sent);
+        $this->assertSame([$member->email], $sent[0]['recipients']);
+        $this->assertSame($this->recoverySubject($id_adh, 'pwd'), $sent[0]['subject']);
+        $this->assertSame(
+            1,
+            $this->countHistory("Email sent to '" . $member->login . "' for password recovery.")
+        );
+
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
+    }
+
+    /**
+     * Staff asking a new password link for an inactive member: the member is told the account is inactive
+     */
+    public function testRecoveryFromStaffForInactiveMember(): void
+    {
+        $mails = $this->recordMails();
+        $member = $this->createMember($this->dataAdherentOne());
+        $id_adh = self::notNull($member->id);
+        $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);
+        $update->set(['activite_adh' => $this->zdb->isPostgres() ? 'false' : 0])
+            ->where([\Galette\Entity\Adherent::PK => $id_adh]);
+        $this->zdb->execute($update);
+
+        $this->logSuperAdmin();
+        $test_response = $this->app->handle(
+            $this->createRequest('retrieve-pass', [\Galette\Entity\Adherent::PK => (string)$id_adh])
+        );
+        $this->login->logout();
+
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectFlashData(['success_detected' => ['An email has been sent to the member.']]);
+
+        $this->assertCount(1, $mails);
+        $sent = self::notNull($mails[0])->recorder->sent;
+        $this->assertCount(1, $sent);
+        $this->assertSame($this->recoverySubject($id_adh, 'pwddisabled'), $sent[0]['subject']);
+
+        //no temporary password for an inactive account
+        $select = $this->zdb->select(\Galette\Core\Password::TABLE);
+        $select->where([\Galette\Core\Password::PK => $id_adh]);
+        $this->assertCount(0, $this->zdb->execute($select));
+
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
+    }
+
+    /**
+     * Staff gets an error when the recovery mail cannot be sent
+     */
+    public function testRecoveryFromStaffMailFailure(): void
+    {
+        $this->recordMails(fail: true);
+        $member = $this->createMember($this->dataAdherentOne());
+        $id_adh = self::notNull($member->id);
+
+        $this->logSuperAdmin();
+        $test_response = $this->app->handle(
+            $this->createRequest('retrieve-pass', [\Galette\Entity\Adherent::PK => (string)$id_adh])
+        );
+        $this->login->logout();
+
+        $this->assertSame(301, $test_response->getStatusCode());
+        $error = "A problem happened while sending password for account '" . $member->login . "'";
+        $this->expectFlashData(['error_detected' => [$error]]);
+        $this->assertSame(1, $this->countHistory($error));
+
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
+    }
+
+    /**
+     * Members get the same answer on recovery, mail sent or not; history tells what happened
+     */
+    public function testRecoveryFromMemberSendsMail(): void
+    {
+        $mails = $this->recordMails();
+        $member = $this->createMember($this->dataAdherentOne());
+
+        $request = $this->createRequest('retrieve-pass', method: 'POST')
+            ->withParsedBody(['login' => $member->login]);
+        $test_response = $this->app->handle($request);
+
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('slash')]],
+            $test_response->getHeaders()
+        );
+        $this->expectFlashData([
+            'success_detected' => [
+                'If an account matches, an email has been sent to its address.<br/>Please check your inbox and follow the instructions.'
+            ]
+        ]);
+        $this->assertCount(1, self::notNull($mails[0])->recorder->sent);
+        $this->assertSame(
+            1,
+            $this->countHistory("Email sent to '" . $member->login . "' for password recovery.")
+        );
+
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
+    }
+
+    /**
+     * An unknown email address is told apart from an unknown login, in history only
+     */
+    public function testRecoveryForUnknownAddress(): void
+    {
+        $mails = $this->recordMails();
+        foreach (
+            [
+                'nobody' . $this->seed . '@example.com' => 'Mails address %s does not exist',
+                'nobody' . $this->seed => 'Login %s does not exist'
+            ] as $login => $action
+        ) {
+            $request = $this->createRequest('retrieve-pass', method: 'POST')
+                ->withParsedBody(['login' => $login]);
+            $test_response = $this->app->handle($request);
+            $this->assertSame(301, $test_response->getStatusCode());
+            $this->assertSame(1, $this->countHistory(str_replace('%s', $login, $action)));
+        }
+        $this->assertCount(0, $mails);
+
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
+    }
+
+    /**
+     * Too many recovery requests are refused
+     */
+    public function testRecoveryIsThrottled(): void
+    {
+        $mails = $this->recordMails();
+        $member = $this->createMember($this->dataAdherentOne());
+        $login = self::notNull($member->login);
+
+        $throttle = new AuthThrottle($this->zdb, $this->preferences, clean: false);
+        for ($i = 0; $i < $this->preferences->pref_throttle_recovery_attempts; $i++) {
+            $throttle->recordRecovery($login);
+        }
+        $this->assertGreaterThan(0, $throttle->getRecoveryDelay($login));
+
+        $request = $this->createRequest('retrieve-pass', method: 'POST')
+            ->withParsedBody(['login' => $login]);
+        $test_response = $this->app->handle($request);
+
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('slash')]],
+            $test_response->getHeaders()
+        );
+        $this->expectFlashData(['error_detected' => ['Too many requests. Please try again later.']]);
+        $this->assertCount(0, $mails);
+
+        $select = $this->zdb->select(\Galette\Core\History::TABLE);
+        $select->where(['action_log' => 'Password recovery throttled', 'text_log' => $login]);
+        $this->assertCount(1, $this->zdb->execute($select));
+
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
+    }
+
+    /**
      * Build a second factor challenge request
      *
      * @param string $code Code to submit
