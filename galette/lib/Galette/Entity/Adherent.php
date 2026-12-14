@@ -753,10 +753,10 @@ class Adherent implements AccessManagementInterface
         $now = new DateTime();
         // To count the days remaining, the next begin date is required.
         if (!isset($this->due_date)) {
-            $this->due_date = $now->format('Y-m-d');
             $never_contributed = true;
         }
-        $due_date = new DateTime($this->due_date);
+        //a member who never contributed has no due date: count from today, without setting one
+        $due_date = new DateTime($this->due_date ?? $now->format('Y-m-d'));
         $next_begin_date = clone $due_date;
         $next_begin_date->add(new DateInterval('P1D'));
         $date_diff = $now->diff($next_begin_date);
