@@ -34,12 +34,6 @@ parameters:
 			path: galette/lib/Galette/Access/RoleResolver.php
 
 		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Access/Roles.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Console\\Command\\CacheClear\:\:execute\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -64,12 +58,6 @@ parameters:
 			path: galette/lib/Galette/Console/Command/FeatureStatus.php
 
 		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Console/Command/HeadersCheck.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Console\\Command\\HeadersCheck\:\:execute\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -82,22 +70,10 @@ parameters:
 			path: galette/lib/Galette/Console/Command/HeadersCheck.php
 
 		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Console/Command/Install.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Console\\Command\\Install\:\:execute\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Console/Command/Install.php
-
-		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Console/Command/SeedFixtures.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Console\\Command\\SeedFixtures\:\:createGroups\(\)" is \d+, keep it under 15$#'
@@ -118,12 +94,6 @@ parameters:
 			path: galette/lib/Galette/Controllers/AdminToolsController.php
 
 		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Controllers/AuthController.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Controllers\\AuthController\:\:doLogin\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -134,12 +104,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Controllers/AuthController.php
-
-		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/ContributionsController.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Controllers\\Crud\\ContributionsController\:\:addEditPage\(\)" is \d+, keep it under 15$#'
@@ -172,18 +136,6 @@ parameters:
 			path: galette/lib/Galette/Controllers/Crud/DocumentsController.php
 
 		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/GroupsController.php
-
-		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/MailingsController.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Controllers\\Crud\\MailingsController\:\:add\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -200,12 +152,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Controllers/Crud/MailingsController.php
-
-		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/MembersController.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Controllers\\Crud\\MembersController\:\:doMassChange\(\)" is \d+, keep it under 15$#'
@@ -244,12 +190,6 @@ parameters:
 			path: galette/lib/Galette/Controllers/Crud/ScheduledPaymentController.php
 
 		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Controllers/CsvController.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Controllers\\CsvController\:\:doExport\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -266,12 +206,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Controllers/DynamicTranslationsController.php
-
-		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Controllers/GaletteController.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Controllers\\GaletteController\:\:doReminders\(\)" is \d+, keep it under 15$#'
@@ -298,12 +232,6 @@ parameters:
 			path: galette/lib/Galette/Controllers/MapsController.php
 
 		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Controllers/PdfController.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Controllers\\PdfController\:\:membersCards\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -328,28 +256,10 @@ parameters:
 			path: galette/lib/Galette/Core/CheckModules.php
 
 		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Core/Db.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Core\\Db\:\:grantCheck\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Core/Db.php
-
-		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Core/GaletteMail.php
-
-		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Core/Install.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Core\\Install\:\:executeSql\(\)" is \d+, keep it under 15$#'
@@ -364,28 +274,10 @@ parameters:
 			path: galette/lib/Galette/Core/Install.php
 
 		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Core/Mailing.php
-
-		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Core/MailingQueue.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Core\\MailingQueue\:\:sendRows\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Core/MailingQueue.php
-
-		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Core/Picture.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Core\\Picture\:\:resizeImage\(\)" is \d+, keep it under 15$#'
@@ -394,22 +286,10 @@ parameters:
 			path: galette/lib/Galette/Core/Picture.php
 
 		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Core/Plugins.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Core\\Plugins\:\:parseModules\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Core/Plugins.php
-
-		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Core/Preferences.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Core\\Preferences\:\:__get\(\)" is \d+, keep it under 15$#'
@@ -430,22 +310,10 @@ parameters:
 			path: galette/lib/Galette/Core/Routing/RouteLoader.php
 
 		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/DynamicFields/DynamicField.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\DynamicFields\\DynamicField\:\:check\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/DynamicFields/DynamicField.php
-
-		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\Adherent\:\:__get\(\)" is \d+, keep it under 15$#'
@@ -484,12 +352,6 @@ parameters:
 			path: galette/lib/Galette/Entity/Adherent.php
 
 		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Entity/Contribution.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\Contribution\:\:__get\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -514,12 +376,6 @@ parameters:
 			path: galette/lib/Galette/Entity/Contribution.php
 
 		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Entity/DynamicFieldsHandle.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\DynamicFieldsHandle\:\:handleRemovals\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -532,12 +388,6 @@ parameters:
 			path: galette/lib/Galette/Entity/DynamicFieldsHandle.php
 
 		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Entity/FieldsConfig.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\FieldsConfig\:\:getDisplayElements\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -548,12 +398,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Entity/FieldsConfig.php
-
-		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Entity/Group.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\ListsConfig\:\:getDisplayElements\(\)" is \d+, keep it under 15$#'
@@ -592,12 +436,6 @@ parameters:
 			path: galette/lib/Galette/Entity/Texts.php
 
 		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Entity/Transaction.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\Transaction\:\:check\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -613,12 +451,6 @@ parameters:
 			path: galette/lib/Galette/Events/ContribListener.php
 
 		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Filters/AdvancedMembersList.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Filters\\AdvancedMembersList\:\:validate\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -629,12 +461,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/IO/ContributionsCsv.php
-
-		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/IO/ContributionsCsvIn.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\IO\\ContributionsCsvIn\:\:resolveMember\(\)" is \d+, keep it under 15$#'
@@ -661,12 +487,6 @@ parameters:
 			path: galette/lib/Galette/IO/Csv.php
 
 		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/IO/CsvIn.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\IO\\CsvIn\:\:check\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -691,12 +511,6 @@ parameters:
 			path: galette/lib/Galette/IO/ExternalScript.php
 
 		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/IO/MembersCsv.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\IO\\MembersCsv\:\:exportMembers\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -707,12 +521,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/IO/News.php
-
-		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/IO/Pdf.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\IO\\PdfMembersCards\:\:drawCards\(\)" is \d+, keep it under 15$#'
@@ -755,12 +563,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Repository/Groups.php
-
-		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: galette/lib/Galette/Repository/Members.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Repository\\Members\:\:buildAdvancedWhereClause\(\)" is \d+, keep it under 15$#'
@@ -815,12 +617,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: tests/Galette/Controllers/Crud/MembersController.php
-
-		-
-			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
-			identifier: complexity.classLike
-			count: 1
-			path: tests/Galette/IO/CsvIn.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Tests\\IO\\CsvIn\:\:doImportFileTest\(\)" is \d+, keep it under 15$#'
