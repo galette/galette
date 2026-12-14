@@ -16,6 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 use function Safe\fclose;
 use function Safe\file_get_contents;
+use function Safe\file_put_contents;
 use function Safe\fopen;
 use function Safe\tempnam;
 use function Safe\unlink;
@@ -44,6 +45,33 @@ class CsvOutTest extends TestCase
             CsvOut::UTF8_BOM . '"Član";"Name"' . Csv::NEWLINE . '"Ahčin";"Jože"' . Csv::NEWLINE,
             $result
         );
+    }
+
+    /**
+     * Test inactive parameted exports are neither listed nor named
+     */
+    public function testInactiveParametedExports(): void
+    {
+        $path = tempnam(sys_get_temp_dir(), 'galette-exports');
+        file_put_contents(
+            $path,
+            "- active:\n  name: Active\n  description: Active export\n"
+            . "- disabled:\n  name: Disabled\n  description: Disabled export\n  inactive: true\n"
+            . "- enabled:\n  name: Enabled\n  description: Explicitly enabled export\n  inactive: false\n"
+        );
+
+        try {
+            $csv = new CsvOut();
+            (new \ReflectionProperty($csv, 'parameted_file'))->setValue($csv, $path);
+            (new \ReflectionProperty($csv, 'legacy_parameted_file'))->setValue($csv, $path . '.xml');
+
+            $this->assertSame(['active', 'enabled'], array_keys($csv->getParametedExports()));
+            $this->assertSame('Active', $csv->getParamedtedExportName('active'));
+            $this->assertSame('Enabled', $csv->getParamedtedExportName('enabled'));
+            $this->assertNull($csv->getParamedtedExportName('disabled'));
+        } finally {
+            unlink($path);
+        }
     }
 
     /**
