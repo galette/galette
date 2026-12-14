@@ -426,6 +426,13 @@ class DynamicFieldsController extends CrudController
 
         $field_id = $id;
         $df = DynamicField::loadFieldType($this->zdb, $field_id);
+        if ($df === false) {
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [_T("Unable to retrieve field information.")],
+                redirect_url: $this->routeparser->urlFor('configureDynamicFields')
+            );
+        }
 
         try {
             $df->store($post);
