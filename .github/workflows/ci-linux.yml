@@ -105,6 +105,18 @@ jobs:
         run: |
           docker exec ${{ job.services.db.id }} bash -c "if [[ -n \$(command -v psql) ]]; then psql --version; else if [[ -n \$(command -v mysql) ]]; then mysql --version; else mariadb --version; fi fi"
 
+      # A throwaway database needs no durability: do not wait for disk syncs
+      - name: Tune PostgreSQL
+        env:
+          PGPASSWORD: g@l3tte
+        run: |
+          psql -v ON_ERROR_STOP=1 -h localhost -U galette_tests -d galette_tests \
+            -c "ALTER SYSTEM SET fsync = off" \
+            -c "ALTER SYSTEM SET synchronous_commit = off" \
+            -c "ALTER SYSTEM SET full_page_writes = off" \
+            -c "SELECT pg_reload_conf()"
+        if: startsWith(matrix.db-image, 'postgres')
+
       - name: Build Galette
         uses: galette/.github/actions/build-galette@main
         with:
