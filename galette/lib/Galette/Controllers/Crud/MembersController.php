@@ -159,7 +159,9 @@ class MembersController extends CrudController
 
         // members
         $m = $this->factory->make(Members::class);
-        $members = $m->getDropdownMembers($member->hasParent() ? $member->parent->id : null);
+        $members = $m->getDropdownMembers(
+            $member->parent instanceof Adherent ? $member->parent->id : $member->parent
+        );
 
         $params = [
             'members' => [
@@ -1073,7 +1075,7 @@ class MembersController extends CrudController
         $member
             ->disableAllDeps()
             ->enableDep('dynamics')
-            ->loadFromLoginOrMail($this->login->login);
+            ->loadFromLoginOrMail($this->login->login ?? '');
         $adh_dynamics = new DynamicFieldsHandle($this->zdb, $this->login, $member);
 
         $contrib = $this->factory->make(Contribution::class);
@@ -1808,8 +1810,6 @@ class MembersController extends CrudController
                     )
                 );
             }
-        } elseif ($member->id != '') {
-            $member->load($this->login->id);
         } elseif (!$this->isSelfMembership() && !$this->canCreate($member)) {
             //redirection should have been done before. Just deny access.
             throw new HttpForbiddenException($request, 'No right to store new member!');
@@ -2023,8 +2023,7 @@ class MembersController extends CrudController
 
         if (count($error_detected) > 0) {
             foreach ($error_detected as &$error) {
-                if (str_contains($error, '%member_url_')) {
-                    preg_match('/%member_url_(\d+)/', $error, $matches);
+                if (preg_match('/%member_url_(\d+)/', $error, $matches)) {
                     $url = $this->routeparser->urlFor('member', ['id' => $matches[1]]);
                     $error = str_replace(
                         '%member_url_' . $matches[1],
@@ -2371,11 +2370,8 @@ class MembersController extends CrudController
     {
         $navigate = [];
 
-        if (isset($this->session->{$this->getFilterName(static::getDefaultFilterName())})) {
-            $filters = clone $this->session->{$this->getFilterName(static::getDefaultFilterName())};
-        } else {
-            $filters = new MembersList($this->preferences);
-        }
+        $stored = $this->session->{$this->getFilterName(static::getDefaultFilterName())} ?? null;
+        $filters = $stored instanceof MembersList ? clone $stored : new MembersList($this->preferences);
         //we must navigate between all members
         $filters->show = 0;
 

@@ -202,24 +202,6 @@ parameters:
 			path: galette/lib/Galette/Controllers/Crud/MailingsController.php
 
 		-
-			message: '#^Access to an undefined property object\:\:\$counter\.$#'
-			identifier: property.notFound
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/MembersController.php
-
-		-
-			message: '#^Access to an undefined property object\:\:\$show\.$#'
-			identifier: property.notFound
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/MembersController.php
-
-		-
-			message: '#^Cannot access property \$id on Galette\\Entity\\Adherent\|int\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/MembersController.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -252,24 +234,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Controllers\\Crud\\MembersController\:\:validateMassChange\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/MembersController.php
-
-		-
-			message: '#^Offset 1 might not exist on array\{\}\|array\{non\-falsy\-string, numeric\-string\}\.$#'
-			identifier: offsetAccess.notFound
-			count: 2
-			path: galette/lib/Galette/Controllers/Crud/MembersController.php
-
-		-
-			message: '#^Parameter \#1 \$id of method Galette\\Entity\\Adherent\:\:load\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/MembersController.php
-
-		-
-			message: '#^Parameter \#1 \$login of method Galette\\Entity\\Adherent\:\:loadFromLoginOrMail\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Controllers/Crud/MembersController.php
 
@@ -478,18 +442,6 @@ parameters:
 			path: galette/lib/Galette/Core/Routing/RouteLoader.php
 
 		-
-			message: '#^Parameter \#1 \$input of method OTPHP\\TOTP\:\:at\(\) expects int\<0, max\>, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/TwoFactorAuth.php
-
-		-
-			message: '#^Parameter \#1 \$secret of static method OTPHP\\TOTP\:\:createFromSecret\(\) expects non\-empty\-string, string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/TwoFactorAuth.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -666,12 +618,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\Texts\:\:setDynamicFields\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Entity/Texts.php
-
-		-
-			message: '#^Parameter \#1 \$patterns of method Galette\\Entity\\Texts\:\:setPatterns\(\) expects array\<string, array\<string, string\>\>, array\<string, array\<string, list\<string\>\|string\>\> given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Entity/Texts.php
 
