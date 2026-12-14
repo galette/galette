@@ -691,12 +691,6 @@ parameters:
 			path: galette/lib/Galette/IO/CsvIn.php
 
 		-
-			message: '#^Argument of an invalid type array\<mixed, mixed\>\|object supplied for foreach, only iterables are supported\.$#'
-			identifier: foreach.nonIterable
-			count: 1
-			path: galette/lib/Galette/IO/CsvOut.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\IO\\CsvOut\:\:export\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
