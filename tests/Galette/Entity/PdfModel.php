@@ -276,6 +276,82 @@ class PdfModel extends GaletteTestCase
     }
 
     /**
+     * Test boolean and file dynamic fields replacements
+     */
+    public function testBooleanAndFileReplacements(): void
+    {
+        $bdf = $this->createDynamicField([
+            'form_name'         => 'adh',
+            'field_name'        => 'Dynamic boolean',
+            'field_perm'        => \Galette\Entity\FieldsConfig::USER_WRITE,
+            'field_type'        => DynamicField::BOOLEAN,
+            'field_required'    => 0,
+            'field_repeat'      => 1
+        ]);
+        $fdf = $this->createDynamicField([
+            'form_name'         => 'adh',
+            'field_name'        => 'Dynamic file',
+            'field_perm'        => \Galette\Entity\FieldsConfig::USER_WRITE,
+            'field_type'        => DynamicField::FILE,
+            'field_required'    => 0,
+            'field_repeat'      => 3
+        ]);
+
+        $pk = \Galette\Entity\PdfModel::PK;
+        $rs = new \ArrayObject([
+            $pk => 42,
+            'model_name' => 'Test model',
+            'model_title' => 'Boolean and file',
+            'model_subtitle' => 'The subtitle',
+            'model_header' => null,
+            'model_footer' => null,
+            'model_body' => 'bool: {DYNFIELD_' . $bdf->getId() . '_ADH} file: {DYNFIELD_' . $fdf->getId() . '_ADH}',
+            'model_styles' => null,
+            'model_parent' => \Galette\Entity\PdfModel::MAIN_MODEL
+        ], \ArrayObject::ARRAY_AS_PROPS);
+        $model = $this->container->make(\Galette\Entity\PdfAdhesionFormModel::class, ['args' => $rs]);
+
+        $this->createMember($this->dataAdherentOne() + [
+            'info_field_' . $bdf->getId() . '_1' => '1'
+        ]);
+        //files are stored by their upload; an empty occurrence is left out
+        foreach ([1 => 'first.pdf', 2 => '', 3 => 'third.pdf'] as $index => $name) {
+            $insert = $this->zdb->insert(\Galette\Entity\DynamicFieldsHandle::TABLE);
+            $insert->values([
+                'item_id' => $this->adh->id,
+                'field_id' => $fdf->getId(),
+                'field_form' => 'adh',
+                'val_index' => $index,
+                'field_val' => $name
+            ]);
+            $this->zdb->execute($insert);
+        }
+        $member = $this->container->make(\Galette\Entity\Adherent::class);
+        $this->assertTrue($member->load(self::notNull($this->adh->id)));
+        $model->setMember($member);
+
+        $links = '';
+        foreach ([1 => 'first.pdf', 3 => 'third.pdf'] as $index => $name) {
+            $links .= sprintf(
+                '<a href="%1$s%2$s">%3$s</a>',
+                $this->preferences->getURL(),
+                $this->routeparser->urlFor(
+                    'getDynamicFile',
+                    [
+                        'form_name' => 'adh',
+                        'id' => (string)$this->adh->id,
+                        'fid' => (string)$fdf->getId(),
+                        'pos' => (string)$index,
+                        'name' => $name
+                    ]
+                ),
+                $name
+            );
+        }
+        $this->assertSame('bool: Yes file: ' . $links, $model->hbody);
+    }
+
+    /**
      * Test model replacements
      */
     public function testReplacements(): void
