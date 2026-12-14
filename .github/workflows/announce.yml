@@ -1,26 +1,34 @@
 name: Announce
 
-# Triggered by the release being published, not by the tag being pushed: at tag
-# time the archive is not attached yet, so the announcement would link an empty
-# release and the website would name a download that does not exist. This works
-# whether the release is created by hand or by a future release workflow — it
-# presumes nothing about how the archive is produced.
+# Called by release.yml once the release is published and the website shows
+# its post: announcing earlier would link a download or a page that does not
+# exist yet. It is no longer triggered by the release being published, which
+# now happens before the website is updated. Run it by hand to announce again
+# or to rehearse: the toots and the discussion are only posted once.
 
 on:
-  release:
-    types: [published]
+  workflow_call:
+    inputs:
+      version:
+        description: 'Version to announce'
+        type: string
+        required: true
+      dry-run:
+        description: 'Compose everything, publish nothing'
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       version:
         description: 'Version to announce'
         required: true
       dry-run:
-        description: 'Compose everything, publish and dispatch nothing'
+        description: 'Compose everything, publish nothing'
         type: boolean
         default: true
 
 concurrency:
-  group: "announce-${{ github.event.release.tag_name || inputs.version }}"
+  group: "announce-${{ inputs.version }}"
   cancel-in-progress: false
 
 permissions:
@@ -29,9 +37,8 @@ permissions:
 jobs:
   announce:
     runs-on: ubuntu-latest
-    # A prerelease is never announced: release candidates are not news. Nightly
-    # builds are published by galette/nightly, never on this repository.
-    if: github.repository == 'galette/galette' && github.event.release.prerelease != true
+    # A rehearsal outside galette/galette may compose, never publish.
+    if: github.repository == 'galette/galette' || inputs.dry-run
 
     env:
       APP_ID: ${{ secrets.RELEASE_BOT_APP_ID }}
@@ -40,7 +47,7 @@ jobs:
       - name: Resolve the version
         id: version
         env:
-          VERSION: ${{ inputs.version || github.event.release.tag_name }}
+          VERSION: ${{ inputs.version }}
           DRY_RUN: ${{ inputs.dry-run || false }}
         run: |
           set -euo pipefail
@@ -51,48 +58,6 @@ jobs:
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
           echo "dry-run=${DRY_RUN}" >> "$GITHUB_OUTPUT"
           echo "Announcing Galette ${VERSION} (dry run: ${DRY_RUN})"
-
-      # Scoped to the two repositories it has to knock on. Without owner and
-      # repositories the action mints a token for this repository only, and the
-      # dispatches below would answer 404.
-      - name: Mint a token for website and galettedoc
-        id: app-token
-        if: env.APP_ID != '' && steps.version.outputs.dry-run != 'true'
-        uses: actions/create-github-app-token@v3
-        with:
-          app-id: ${{ secrets.RELEASE_BOT_APP_ID }}
-          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
-          owner: galette
-          repositories: |
-            website
-            galettedoc
-
-      # The token only rings the doorbell. Each repository opens its own pull
-      # request, with its own workflow, against its own branch.
-      - name: Ask website and galettedoc for their version bump
-        if: steps.app-token.outcome == 'success'
-        env:
-          GH_TOKEN: ${{ steps.app-token.outputs.token }}
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          set -uo pipefail
-          for repo in website galettedoc; do
-            # Warned about rather than fatal, and one by one: a repository that
-            # refuses the event must not cost the other one its pull request, nor
-            # the release its announcement.
-            if gh api --method POST "repos/galette/${repo}/dispatches" \
-                 -f event_type=galette-release \
-                 -f "client_payload[version]=${VERSION}" --silent; then
-              echo "galette/${repo} has been asked to bump to ${VERSION}."
-            else
-              echo "::warning::could not dispatch galette-release to galette/${repo}, see the error above. It may mean the app is not installed there, or that the token was not scoped to it. Its version bump will have to be done by hand, or the workflow run from the repository with the version as input."
-            fi
-          done
-
-      - name: Say why nothing was dispatched
-        if: env.APP_ID == '' && steps.version.outputs.dry-run != 'true'
-        run: |
-          echo "::warning::RELEASE_BOT_APP_ID is not set, so website and galettedoc were not asked to bump to ${{ steps.version.outputs.version }}."
 
       # A release may ship its own announcement, written in both languages, in
       # .github/announce/<version>.<lang>.txt. It is read from the tag, so what
