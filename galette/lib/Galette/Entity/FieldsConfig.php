@@ -610,6 +610,8 @@ class FieldsConfig
             $to_check = array_merge($to_check, array_keys($fieldset->elements));
         }
         $to_check = array_merge($to_check, array_keys($form_elements['hiddens']));
+        //array keys made of digits only would have become integers
+        $to_check = array_map(strval(...), $to_check);
 
         //fields stored apart are handled on their own
         return array_values(array_filter(

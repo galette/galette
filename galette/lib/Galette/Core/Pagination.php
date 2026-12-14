@@ -177,7 +177,8 @@ abstract class Pagination
      */
     public function setDirection(SQLOrder|string|null $direction): self
     {
-        if (($direction ?? $this->getDefaultDirection()) instanceof SQLOrder) {
+        $direction ??= $this->getDefaultDirection();
+        if ($direction instanceof SQLOrder) {
             $this->ordered = $direction;
             return $this;
         }

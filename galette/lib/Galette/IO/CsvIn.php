@@ -142,7 +142,7 @@ class CsvIn extends Csv
         $model = new ImportModel();
         //we go with default fields if model cannot be loaded
         if ($model->load($this->zdb)) {
-            $this->fields = $model->getFields();
+            $this->fields = $model->getFields() ?? $this->default_fields;
         }
     }
 
@@ -259,7 +259,7 @@ class CsvIn extends Csv
 
         foreach (array_keys($config_required) as $field) {
             if (in_array($field, $this->fields)) {
-                $this->required[$field] = $field;
+                $this->required[$field] = true;
             }
         }
 
@@ -307,7 +307,7 @@ class CsvIn extends Csv
 
                     //check required fields
                     if (
-                        in_array($this->fields[$col], $this->required)
+                        isset($this->required[$this->fields[$col]])
                         && empty($column)
                     ) {
                         $this->addError(
@@ -333,7 +333,8 @@ class CsvIn extends Csv
                     //if missing, set default one; if not check it does exist
                     if ($this->fields[$col] == Status::PK) {
                         if (empty($column)) {
-                            $column = $this->preferences->pref_statut ?? Status::DEFAULT_STATUS;
+                            //as any other CSV value, a string
+                            $column = (string)($this->preferences->pref_statut ?? Status::DEFAULT_STATUS);
                         } else {
                             if (!isset($this->statuses)) {
                                 //load existing status
@@ -422,17 +423,12 @@ class CsvIn extends Csv
                         }
                     }
 
-                    //passwords
-                    if ($this->fields[$col] == 'mdp_adh' && !empty($column)) {
-                        $this->fields['mdp_adh2'] = $column;
-                    }
-
                     if (str_starts_with((string)$this->fields[$col], 'dynfield_')) {
                         //dynamic field, keep to check later
                         $dfields[$this->getDynamicFieldKey((string)$this->fields[$col])] = $column;
                     } else {
-                        //standard field
-                        $member->validate($this->fields[$col], $column, $this->fields);
+                        //standard field; imported passwords are their own confirmation
+                        $member->validate($this->fields[$col], $column, ['mdp_adh2' => $column]);
                     }
                     $errors = $member->getErrors();
                     if (count($errors)) {

@@ -14,6 +14,7 @@ use DateInterval;
 use Galette\Core\Db;
 use Galette\Core\ObjectFactory;
 use Galette\Core\Preferences;
+use Galette\Entity\Adherent;
 use Galette\Entity\Reminder;
 use Galette\Filters\MembersList;
 use Laminas\Db\Adapter\Driver\StatementInterface;
@@ -33,7 +34,7 @@ class Reminders
 
     /** @var array<int> */
     private array $selected;
-    /** @var array<int, array<string,mixed>> */
+    /** @var array<int, array<int, Adherent>> Members to remind, by reminder type */
     private array $toremind;
     private StatementInterface $select_stmt;
 
@@ -110,7 +111,7 @@ class Reminders
             }
 
             if ($toremind === true) {
-                $this->toremind[Reminder::LATE][$member->id] = $member;
+                $this->toremind[Reminder::LATE][$member->id ?? throw new \LogicException('Stored member has no id')] = $member;
             }
         }
     }
@@ -169,7 +170,7 @@ class Reminders
             }
 
             if ($toremind === true) {
-                $this->toremind[Reminder::IMPENDING][$member->id] = $member;
+                $this->toremind[Reminder::IMPENDING][$member->id ?? throw new \LogicException('Stored member has no id')] = $member;
             }
         }
     }

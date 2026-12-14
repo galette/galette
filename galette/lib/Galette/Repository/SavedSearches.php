@@ -34,7 +34,7 @@ class SavedSearches
     public const string TABLE = SavedSearch::TABLE;
     public const string PK = SavedSearch::PK;
 
-    private ?int $count = null;
+    private int $count = 0;
     private readonly SavedSearchesList $filters;
 
     /**
