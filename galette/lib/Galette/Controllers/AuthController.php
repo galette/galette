@@ -471,7 +471,8 @@ class AuthController extends AbstractController
 
         if (($this->login->isAdmin() || $this->login->isStaff()) && $id_adh !== null) {
             $adh = new Adherent($this->zdb, $id_adh);
-            $login_adh = $adh->login;
+            //no login when the member does not exist: name it by its id in messages
+            $login_adh = $adh->login ?? (string)$id_adh;
         } else {
             $post = $request->getParsedBody();
             $login_adh = htmlspecialchars((string)$post['login'], ENT_QUOTES);
@@ -501,7 +502,7 @@ class AuthController extends AbstractController
 
         if ($adh->id != '') {
             //account has been found, proceed
-            if (GaletteMail::isValidEmail($adh->email)) {
+            if (GaletteMail::isValidEmail($adh->email ?? '')) {
                 $texts = new Texts($this->preferences, $this->routeparser);
                 $texts
                     ->setMember($adh)
