@@ -448,7 +448,7 @@ class Picture
             Shouldn't we want to stop the process here? */
             $this->resizeImage(
                 source: $this->buildDestPath(),
-                ext: $this->extension,
+                ext: $this->extension ?? throw new \LogicException('Stored picture has no extension.'),
                 dest: null,
                 cropping: $this->cropping
             );

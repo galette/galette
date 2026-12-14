@@ -92,9 +92,9 @@ class Authenticate
         //check for ACLs
         $routeContext = RouteContext::fromRequest($request);
         $route = $routeContext->getRoute() ?? throw new HttpNotFoundException($request);
-        $cur_route = $route->getName();
+        $cur_route = $route->getName() ?? '';
 
-        if ($this->mustEnrolSecondFactor((string)$cur_route)) {
+        if ($this->mustEnrolSecondFactor($cur_route)) {
             $this->flash->addMessage(
                 'warning_detected',
                 _T("Two-factor authentication is required. Please enable it to keep using your account.")

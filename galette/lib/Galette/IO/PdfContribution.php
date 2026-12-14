@@ -48,7 +48,9 @@ class PdfContribution extends Pdf
         Logo $logo,
         ObjectFactory $factory
     ) {
-        $this->model = $factory->make(PdfModel::getTypeClass($this->contrib->model));
+        $this->model = $factory->make(PdfModel::getTypeClass(
+            $this->contrib->model ?? throw new \LogicException('Contribution type is required to print it.')
+        ));
 
         $member = $factory->make(
             Adherent::class,

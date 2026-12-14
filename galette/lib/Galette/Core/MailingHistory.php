@@ -436,7 +436,8 @@ class MailingHistory extends History
         try {
             $update = $this->zdb->update(self::TABLE);
             $update->set($this->getPrepareValues());
-            $update->where([self::PK => $this->mailing->history_id]);
+            $mailing = $this->mailing ?? throw new \LogicException('No mailing to update.');
+            $update->where([self::PK => $mailing->history_id]);
             $this->zdb->execute($update);
             return true;
         } catch (Throwable $e) {

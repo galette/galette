@@ -723,10 +723,11 @@ class AdvancedMembersList extends MembersList
         foreach (self::DATES as $date) {
             foreach (['begin', 'end'] as $bound) {
                 $name = $date . '_' . $bound;
-                if (!RelativeDate::isRelative($this->$name)) {
+                $value = $this->$name;
+                if (!is_string($value) || !RelativeDate::isRelative($value)) {
                     continue;
                 }
-                $issue = $this->getRelativeDateIssue($this->$name, $labels[$date], $preferences);
+                $issue = $this->getRelativeDateIssue($value, $labels[$date], $preferences);
                 if ($issue !== null) {
                     $discarded[] = $issue;
                     $this->$name = null;

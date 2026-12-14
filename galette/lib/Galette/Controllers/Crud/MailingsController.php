@@ -847,7 +847,8 @@ class MailingsController extends CrudController
             throw new HttpNotFoundException($request);
         }
         $attachment = $attachments[$pos];
-        $filepath = $attachment->getDestDir() . $attachment->getFileName();
+        $filename = $attachment->getFileName() ?? throw new HttpNotFoundException($request);
+        $filepath = $attachment->getDestDir() . $filename;
         $mime = $attachment->getMimeType($filepath);
 
         $response = $response
@@ -857,7 +858,7 @@ class MailingsController extends CrudController
         if (!in_array($mime, self::INLINE_ATTACHMENT_TYPES, strict: true)) {
             $response = $response->withHeader(
                 'Content-Disposition',
-                "attachment; filename*=UTF-8''" . rawurlencode($attachment->getFileName())
+                "attachment; filename*=UTF-8''" . rawurlencode($filename)
             );
         }
 

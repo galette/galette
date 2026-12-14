@@ -498,10 +498,7 @@ class Contributions
      */
     public function remove(int|array $ids, History $hist, bool $transaction = true): bool
     {
-        $list = $ids;
-        if (!is_array($ids)) {
-            $list = [$ids];
-        }
+        $list = is_array($ids) ? $ids : [$ids];
 
         try {
             if ($transaction) {

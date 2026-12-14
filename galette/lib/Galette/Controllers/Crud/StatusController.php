@@ -208,7 +208,7 @@ class StatusController extends CrudController
 
         if ($label != '') {
             $ret = ($action === 'add' ? $status->add($label, $field) : $status->update(
-                id: $id,
+                id: $id ?? throw new \LogicException('A status id is required to update it.'),
                 label: $label,
                 extra: $field,
                 keep_translations: isset($post['keep_translations'])

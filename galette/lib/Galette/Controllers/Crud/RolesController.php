@@ -256,7 +256,10 @@ class RolesController extends CrudController
                 }
                 $role->setParentId($parent > 0 ? $parent : null);
             }
-            $role->setPermissions(array_keys($post['permissions'] ?? []), $this->permissions);
+            $role->setPermissions(
+                array_map(strval(...), array_keys($post['permissions'] ?? [])),
+                $this->permissions
+            );
             $stored = $role->save();
         } catch (Throwable $e) {
             Logs::exception($e, 'Unable to store role #' . $id, Analog::INFO);

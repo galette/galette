@@ -582,8 +582,8 @@ class GaletteMail
      * messages. This helps comply with mail servers that restrict the number
      * of recipients per message or the sending rate.
      *
-     * @param int $batch_size Maximum number of recipients (BCC) per message
-     * @param int $delay      Delay, in seconds, between two messages
+     * @param positive-int $batch_size Maximum number of recipients (BCC) per message
+     * @param int          $delay      Delay, in seconds, between two messages
      *
      * @return int GaletteMail::MAIL_SENT if every batch has been sent,
      *             GaletteMail::MAIL_PARTIAL if only some of them have,

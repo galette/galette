@@ -356,7 +356,7 @@ class Members
 
             $results = $this->zdb->execute($select);
 
-            $infos = null;
+            $infos = '';
             foreach ($results as $member) {
                 $str_adh = $member->id_adh . ' (' . $member->nom_adh . ' '
                     . $member->prenom_adh . ')';
@@ -1234,7 +1234,7 @@ class Members
                         $order[] = 'dyn_sort_empty ASC';
                         $order[] = 'dyn_sort ' . $this->filters->getDirection();
                     }
-                } elseif ($this->canOrderBy($this->filters->orderby, $fields)) {
+                } elseif ($this->canOrderBy((string)$this->filters->orderby, $fields)) {
                     $order[] = 'a.' . $this->filters->orderby . ' ' . $this->filters->getDirection();
                 }
                 break;
@@ -1784,7 +1784,7 @@ class Members
         if ($this->filters->status) {
             $select->where->in(
                 'a.id_statut',
-                $this->filters->status
+                is_array($this->filters->status) ? $this->filters->status : [$this->filters->status]
             );
         }
 

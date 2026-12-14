@@ -112,7 +112,9 @@ class ImportModel
     {
         try {
             $values = [
-                'model_fields'  => Galette::jsonEncode($this->fields)
+                'model_fields'  => Galette::jsonEncode(
+                    $this->fields ?? throw new \LogicException('Import model fields are required to store it.')
+                )
             ];
 
             if (!isset($this->id)) {

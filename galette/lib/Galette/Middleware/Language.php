@@ -56,7 +56,8 @@ class Language
             $routeContext = RouteContext::fromRequest($request);
             $route = $routeContext->getRoute() ?? throw new HttpNotFoundException($request);
 
-            $route_name = $route->getName();
+            $route_name = $route->getName()
+                ?? throw new \LogicException('Language can only be changed from a named route.');
             $arguments = $route->getArguments();
 
             $this->i18n->changeLanguage($get['ui_pref_lang']);

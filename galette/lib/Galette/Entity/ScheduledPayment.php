@@ -189,7 +189,7 @@ class ScheduledPayment
             ->setPaymentType((int)$data['id_paymenttype'])
             ->setCreationDate($data['creation_date'] ?? date('Y-m-d'))
             ->setScheduledDate($data['scheduled_date'])
-            ->setAmount(isset($data['amount']) ? (float)$data['amount'] : $this->contribution->amount)
+            ->setAmount(isset($data['amount']) ? (float)$data['amount'] : $this->getContributionAmount())
             ->setPaid(isset($data['paid']) ? (bool)$data['paid'] : false)
             ->setComment($data['comment'] ?? null);
 
@@ -401,6 +401,17 @@ class ScheduledPayment
     {
         $this->amount = $amount;
         return $this;
+    }
+
+    /**
+     * Get amount of the scheduled contribution, used when none is given
+     *
+     * @throws \LogicException when the contribution has no amount
+     */
+    private function getContributionAmount(): float
+    {
+        return $this->contribution->amount
+            ?? throw new \LogicException('Scheduled contribution has no amount.');
     }
 
     /**

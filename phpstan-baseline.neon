@@ -178,12 +178,6 @@ parameters:
 			path: galette/lib/Galette/Controllers/Crud/ContributionsController.php
 
 		-
-			message: '#^Parameter \$id of method Galette\\Entity\\ContributionsTypes\:\:update\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/ContributionsTypesController.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Controllers\\Crud\\DocumentsController\:\:filter\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -216,12 +210,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Controllers\\Crud\\MailingsController\:\:filter\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/MailingsController.php
-
-		-
-			message: '#^Parameter \#1 \$string of function rawurlencode expects string, string\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Controllers/Crud/MailingsController.php
 
@@ -298,34 +286,10 @@ parameters:
 			path: galette/lib/Galette/Controllers/Crud/MembersController.php
 
 		-
-			message: '#^Parameter \#1 \$permissions of method Galette\\Access\\Role\:\:setPermissions\(\) expects array\<string\>, list\<int\|string\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/RolesController.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Controllers\\Crud\\ScheduledPaymentController\:\:filter\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Controllers/Crud/ScheduledPaymentController.php
-
-		-
-			message: '#^Parameter \$successes of method Galette\\Controllers\\AbstractController\:\:redirect\(\) expects array\<string\>, list\<string\|null\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/ScheduledPaymentController.php
-
-		-
-			message: '#^Parameter \$id of method Galette\\Entity\\Status\:\:update\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/StatusController.php
-
-		-
-			message: '#^Parameter \#1 \.\.\.\$arg1 of function max expects non\-empty\-array, list\<int\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/WebhooksController.php
 
 		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
@@ -454,12 +418,6 @@ parameters:
 			path: galette/lib/Galette/Core/GaletteMail.php
 
 		-
-			message: '#^Parameter \#2 \$length of function array_chunk expects int\<1, max\>, int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/GaletteMail.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -482,12 +440,6 @@ parameters:
 			identifier: complexity.classLike
 			count: 1
 			path: galette/lib/Galette/Core/Mailing.php
-
-		-
-			message: '#^Cannot access property \$history_id on Galette\\Core\\Mailing\|null\.$#'
-			identifier: property.nonObject
-			count: 1
-			path: galette/lib/Galette/Core/MailingHistory.php
 
 		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
@@ -516,12 +468,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Core\\Picture\:\:resizeImage\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Core/Picture.php
-
-		-
-			message: '#^Parameter \$ext of method Galette\\Core\\Picture\:\:resizeImage\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Core/Picture.php
 
@@ -748,18 +694,6 @@ parameters:
 			path: galette/lib/Galette/Entity/Group.php
 
 		-
-			message: '#^Parameter \$name of static method Galette\\Repository\\Groups\:\:isUnique\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/Group.php
-
-		-
-			message: '#^Parameter \#1 \$data of static method Galette\\Core\\Galette\:\:jsonEncode\(\) expects array\<int\|string, mixed\>\|object, array\<string\>\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/ImportModel.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\ListsConfig\:\:getDisplayElements\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -772,32 +706,14 @@ parameters:
 			path: galette/lib/Galette/Entity/PdfModel.php
 
 		-
-			message: '#^Parameter \#1 \$source of method Galette\\Entity\\PdfModel\:\:proceedReplacements\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/PdfModel.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\SavedSearch\:\:__get\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Entity/SavedSearch.php
 
 		-
-			message: '#^Parameter \#1 \$parameters of method Galette\\Entity\\SavedSearch\:\:filterParameters\(\) expects array\<string, mixed\>, array\<int\|string, mixed\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/SavedSearch.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Entity\\ScheduledPayment\:\:check\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Entity/ScheduledPayment.php
-
-		-
-			message: '#^Parameter \#1 \$amount of method Galette\\Entity\\ScheduledPayment\:\:setAmount\(\) expects float, float\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Entity/ScheduledPayment.php
 
@@ -849,12 +765,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Filters\\AdvancedMembersList\:\:validate\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Filters/AdvancedMembersList.php
-
-		-
-			message: '#^Parameter \#1 \$value of method Galette\\Filters\\AdvancedMembersList\:\:getRelativeDateIssue\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Filters/AdvancedMembersList.php
 
@@ -967,12 +877,6 @@ parameters:
 			path: galette/lib/Galette/IO/Pdf.php
 
 		-
-			message: '#^Parameter \#1 \$type of static method Galette\\Entity\\PdfModel\:\:getTypeClass\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/IO/PdfContribution.php
-
-		-
 			message: '#^Parameter \$text of method Galette\\IO\\Pdf\:\:text\(\) expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -1003,18 +907,6 @@ parameters:
 			path: galette/lib/Galette/Middleware/Authenticate.php
 
 		-
-			message: '#^Parameter \#1 \$name of method Galette\\Middleware\\Authenticate\:\:getAclFor\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Middleware/Authenticate.php
-
-		-
-			message: '#^Parameter \#1 \$routeName of method Slim\\Routing\\RouteParser\:\:urlFor\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Middleware/Language.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Navigation\\MainMenu\:\:addPluginsMenus\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -1027,20 +919,8 @@ parameters:
 			path: galette/lib/Galette/Repository/Contributions.php
 
 		-
-			message: '#^Parameter \#2 \$valueSet of method Laminas\\Db\\Sql\\Predicate\\Predicate\:\:in\(\) expects array\|Laminas\\Db\\Sql\\Select\|null, array\<int\>\|int given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Repository/Contributions.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Repository\\Groups\:\:addMemberToGroups\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Repository/Groups.php
-
-		-
-			message: '#^Parameter \#2 \$id of static method Galette\\Repository\\Groups\:\:getMemberGroupIds\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Repository/Groups.php
 
@@ -1083,24 +963,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Repository\\Members\:\:removeMembers\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Repository/Members.php
-
-		-
-			message: '#^Parameter \#1 \$field_name of method Galette\\Repository\\Members\:\:canOrderBy\(\) expects string, int\|string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Repository/Members.php
-
-		-
-			message: '#^Parameter \#2 \$argument of method Galette\\Core\\History\:\:add\(\) expects string, string\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Repository/Members.php
-
-		-
-			message: '#^Parameter \#2 \$valueSet of method Laminas\\Db\\Sql\\Predicate\\Predicate\:\:in\(\) expects array\|Laminas\\Db\\Sql\\Select\|null, array\<int\>\|int\<min, \-1\>\|int\<1, max\> given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Repository/Members.php
 

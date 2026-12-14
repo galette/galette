@@ -54,7 +54,8 @@ class SavedSearch extends GaletteTestCase
                 'filter_account'    => 0,
                 'roup_filter'       => 0,
                 'email_filter'      => 5,
-                'nbshow'            => 10
+                'nbshow'            => 10,
+                0                   => 'unnamed'
             ],
             'form'          => 'Adherent',
             'name'          => 'Simple search'
@@ -69,6 +70,8 @@ class SavedSearch extends GaletteTestCase
         $this->assertTrue($saved->check($post));
         //pagination is not a search criteria
         $this->assertArrayNotHasKey('nbshow', $saved->parameters);
+        //search criteria are named
+        $this->assertArrayNotHasKey(0, $saved->parameters);
         $this->assertTrue($saved->store());
         $this->assertCount(1, $searches->getList(as_search: true));
 
