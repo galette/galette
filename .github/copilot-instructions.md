@@ -168,7 +168,7 @@ DB=mysql galette/vendor/bin/phpunit --test-suffix=.php tests/Galette/Core/Specif
 # Run with coverage (requires pcov extension) - for local development
 DB=mysql galette/vendor/bin/phpunit --test-suffix=.php --coverage-filter galette/lib --coverage-html tests/coverage tests/Galette/
 
-# Run with coverage for CI (clover format for Scrutinizer/Codecov)
+# Run with coverage for CI (clover format for Codecov)
 DB=mysql galette/vendor/bin/phpunit --test-suffix=.php --coverage-filter galette/lib --coverage-clover tests/clover.xml tests/Galette/
 ```
 
@@ -183,7 +183,7 @@ DB=mysql galette/vendor/bin/phpunit --test-suffix=.php --coverage-filter galette
 - **Code Coverage:** Galette uses **pcov** (not Xdebug) for coverage. Install with: `pecl install pcov`
   - Coverage is filtered to `galette/lib` directory only
   - Use `--coverage-html tests/coverage` for local HTML reports
-  - Use `--coverage-clover tests/clover.xml` for CI integration with Scrutinizer/Codecov
+  - Use `--coverage-clover tests/clover.xml` for CI integration with Codecov
 
 **Known Issues:**
 - Tests require a properly configured and initialized database - they will fail without it
