@@ -14,6 +14,8 @@ use Galette\Tests\GaletteTestCase;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function Safe\mkdir;
+use function Safe\rmdir;
 use function Safe\touch;
 use function Safe\unlink;
 
@@ -290,6 +292,38 @@ class Plugins extends GaletteTestCase
             array_keys($plugins->getModules())
         );
         $this->assertCount($this->active_modules, $plugins->getActiveModules());
+    }
+
+    /**
+     * Test plugins directory given without trailing slash, holding a directory without definition
+     */
+    public function testParseDirectories(): void
+    {
+        $root = sys_get_temp_dir() . '/galette-plugins-' . uniqid();
+        mkdir($root . '/plugin-nodefine', recursive: true);
+        touch($root . '/plugin-nodefine/README');
+        touch($root . '/not-a-directory');
+
+        try {
+            $plugins = new \Galette\Core\Plugins();
+            $plugins
+                ->setContainer($this->container)
+                ->loadModules($this->preferences, $root);
+
+            $this->assertSame(['plugin-nodefine'], array_keys($plugins->getModules()));
+            $this->assertTrue($plugins->isDisabled('plugin-nodefine'));
+            $this->assertSame(
+                \Galette\Core\Plugins::DISABLED_MISS,
+                $plugins->getDisabledCause('plugin-nodefine')
+            );
+            $this->assertSame([], $plugins->getActiveModules());
+            $this->expectLogEntry(\Analog\Analog::WARNING, 'Plugin "plugin-nodefine" is missing a _define.php file that is required.');
+        } finally {
+            unlink($root . '/plugin-nodefine/README');
+            unlink($root . '/not-a-directory');
+            rmdir($root . '/plugin-nodefine');
+            rmdir($root);
+        }
     }
 
     /**
