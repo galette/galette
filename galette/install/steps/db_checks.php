@@ -173,7 +173,7 @@ if ($db_connected !== true) {
     $conndb_ok = false;
     echo '<div class="ui red message">';
     echo '<div class="ui small header">' . _T("Unable to connect to the database") . '</div>';
-    echo '<p>' . $db_connected->getMessage() . '</p>';
+    echo '<p>' . ($db_connected instanceof Throwable ? $db_connected->getMessage() : '') . '</p>';
     echo '</div>';
 }
 

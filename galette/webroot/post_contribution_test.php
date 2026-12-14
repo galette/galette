@@ -66,9 +66,7 @@ if ($script_auth_token !== $json_args->auth_token) {
 
 if (defined('STDIN')) {
     //a successful script returns 0, we do not output anything
-    $fp = fopen(__DIR__ . '/../data/cache/galette_post_contrib_file.txt', 'w'); //@phpstan-ignore theCodingMachineSafe.function
-    fwrite($fp, $args); //@phpstan-ignore theCodingMachineSafe.function
-    fclose($fp); //@phpstan-ignore theCodingMachineSafe.function
+    file_put_contents(__DIR__ . '/../data/cache/galette_post_contrib_file.txt', $args); //@phpstan-ignore theCodingMachineSafe.function
 } else {
     echo json_encode($json_args, JSON_PRETTY_PRINT); //@phpstan-ignore theCodingMachineSafe.function
 }

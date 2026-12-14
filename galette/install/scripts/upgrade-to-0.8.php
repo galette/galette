@@ -136,8 +136,7 @@ class UpgradeTo08 extends AbstractUpdater
 
             if ($go) {
                 $moved = true;
-                $d = dir($origdir); //@phpstan-ignore theCodingMachineSafe.function
-                while (($entry = $d->read()) !== false) {
+                foreach (\Safe\scandir($origdir) as $entry) {
                     if ($entry != '.' && $entry != '..') {
                         $moved = @rename($origdir . $entry, $destdir . $entry); //@phpstan-ignore theCodingMachineSafe.function
                         if (!$moved) {
@@ -151,7 +150,6 @@ class UpgradeTo08 extends AbstractUpdater
                         }
                     }
                 }
-                $d->close();
 
                 if ($moved) {
                     $this->addReportEntry(

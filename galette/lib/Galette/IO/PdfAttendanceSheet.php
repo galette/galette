@@ -159,7 +159,7 @@ class PdfAttendanceSheet extends Pdf
             );
             $datetime = new DateTimeImmutable($this->sheet_date->format('Y-m-d'));
             $date = DateTime::createFromImmutable($datetime);
-            $date_fmt = mb_convert_case($formatter->format($date), MB_CASE_TITLE);
+            $date_fmt = mb_convert_case($formatter->format($date) ?: $date->format(__('Y-m-d')), MB_CASE_TITLE);
             $this->text(text: $date_fmt, h: 7, align: 'C');
         }
 

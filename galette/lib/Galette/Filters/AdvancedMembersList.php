@@ -58,10 +58,11 @@ use function Safe\preg_replace;
  * @property ?float              $contrib_max_amount
  * @property array<int, mixed>   $contrib_dynamic
  * @property array<mixed, mixed> $free_search
- * @property array<mixed, mixed> $groups_search
  * @property int                 $groups_search_log_op
  *
- * @property-read string[] $search_fields
+ * @property-read  string[]                               $search_fields
+ * @property-read  array<int|string, array<string,mixed>> $groups_search
+ * @property-write mixed                                  $groups_search Criteria as posted, normalized when set
  */
 
 class AdvancedMembersList extends MembersList
