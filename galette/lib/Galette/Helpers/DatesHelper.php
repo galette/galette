@@ -204,7 +204,7 @@ trait DatesHelper
      * @param bool   $formatted  Get formatted date, or DateTime object
      * @param bool   $translated Get translated or db value
      */
-    public function getDate(string $field, bool $formatted = true, bool $translated = true): string|DateTime|null
+    public function getDate(string $field, bool $formatted = true, bool $translated = true): string|\Safe\DateTime|null
     {
         //@phpstan-ignore-next-line function.alreadyNarrowedType
         $fieldPropertyName = method_exists($this, 'getFieldPropertyName') ? $this->getFieldPropertyName($field) : $field;

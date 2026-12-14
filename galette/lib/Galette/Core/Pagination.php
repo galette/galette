@@ -380,6 +380,10 @@ abstract class Pagination
             'value'     => (string)$page
         ];
 
+        if ($this->view === null || $this->routeparser === null) {
+            throw new \LogicException('Pagination view has not been set');
+        }
+
         if ($this->view->getEnvironment()->getGlobals()['cur_subroute']) {
             $args['type'] = $this->view->getEnvironment()->getGlobals()['cur_subroute'];
         }

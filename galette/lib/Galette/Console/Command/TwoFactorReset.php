@@ -115,9 +115,9 @@ class TwoFactorReset extends AbstractCommand
             }
             $member = $this->factory->make(Adherent::class, ['args' => (int)$results->current()->{Adherent::PK}]);
             $store = new TwoFactorSecret($zdb);
-            $store->load($member->id);
+            $store->load($member->id ?? throw new \LogicException('Member found by login cannot be loaded'));
             $owner = $member->sname;
-            $throttled = $member->login;
+            $throttled = $member->login ?? throw new \LogicException('Member found by login has no login');
         } else {
             $store = new TwoFactorSuperAdmin($preferences);
             $owner = $preferences->pref_admin_login;

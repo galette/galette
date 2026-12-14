@@ -65,7 +65,11 @@ class ContribListener implements ListenerSubscriber
         $acceptor->subscribeTo(
             'contribution.add',
             function (GaletteEvent $event): void {
-                $this->contributionAdded($event->getObject());
+                $contrib = $event->getObject();
+                if (!$contrib instanceof Contribution) {
+                    throw new \LogicException('contribution.add event must carry a contribution');
+                }
+                $this->contributionAdded($contrib);
             }
         );
     }
@@ -110,8 +114,9 @@ class ContribListener implements ListenerSubscriber
         }
 
         // Get member information
+        $member_id = $contrib->member ?? throw new \LogicException('Stored contribution has no member');
         $member = $this->factory->make(Adherent::class);
-        $member->load($contrib->member);
+        $member->load($member_id);
 
         if ($member->getEmail() == '' && !$member->self_adh) {
             $this->flash->addMessage(
@@ -144,7 +149,7 @@ class ContribListener implements ListenerSubscriber
         if (str_contains($mtxt->tbody, '{LINK_MEMBERCARD}')) {
             //member card link is present in mail model, let's add it
             $links = new Links($this->zdb);
-            if ($hash = $links->generateNewLink(Links::TARGET_MEMBERCARD, $contrib->member)) {
+            if ($hash = $links->generateNewLink(Links::TARGET_MEMBERCARD, $member_id)) {
                 $link_card = $this->preferences->getURL()
                     . $this->routeparser->urlFor('directlink', ['hash' => $hash]);
             }
@@ -209,8 +214,9 @@ class ContribListener implements ListenerSubscriber
         }
 
         // Get member information
+        $member_id = $contrib->member ?? throw new \LogicException('Stored contribution has no member');
         $member = $this->factory->make(Adherent::class);
-        $member->load($contrib->member);
+        $member->load($member_id);
 
         $texts = $this->factory->make(Texts::class, ['preferences' => $this->preferences, 'routeparser' => $this->routeparser]);
         $texts

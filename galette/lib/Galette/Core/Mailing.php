@@ -140,19 +140,22 @@ class Mailing extends GaletteMail
         }
 
         $this->id = $id;
-        $this->generateTmpPath($this->id);
-        return $this->id;
+        $this->generateTmpPath($id);
+        return $id;
     }
 
     /**
      * Generate temporary path
      *
      * @param ?string $id Random id, defaults to null
+     *
+     * @return string Generated temporary path
      */
-    private function generateTmpPath(?string $id = null): void
+    private function generateTmpPath(?string $id = null): string
     {
         $id ??= $this->generateNewId();
         $this->tmp_path = GALETTE_ATTACHMENTS_PATH . '/' . $id;
+        return $this->tmp_path;
     }
 
     /**
@@ -295,7 +298,7 @@ class Mailing extends GaletteMail
                 throw new \RuntimeException(
                     str_replace(
                         '%s',
-                        $this->id,
+                        (string)$this->id,
                         'Attachments directory already exists for mailing %s!'
                     )
                 );
@@ -374,24 +377,22 @@ class Mailing extends GaletteMail
      */
     public function storeFile(UploadedFileInterface $file): bool|int
     {
-        if ($this->tmp_path === null) {
-            $this->generateTmpPath();
-        }
+        $tmp_path = $this->tmp_path ?? $this->generateTmpPath();
 
-        if (!file_exists($this->tmp_path)) {
+        if (!file_exists($tmp_path)) {
             //directory does not exist, create it
-            mkdir($this->tmp_path);
+            mkdir($tmp_path);
         }
 
-        if (!is_dir($this->tmp_path)) {
+        if (!is_dir($tmp_path)) {
             throw new \RuntimeException(
-                $this->tmp_path . ' should be a directory!'
+                $tmp_path . ' should be a directory!'
             );
         }
 
         //store files
         $attachment = new File(
-            $this->tmp_path,
+            $tmp_path,
             extensions: $this->allowed_extensions,
             maxlength: $this->maxlength
         );

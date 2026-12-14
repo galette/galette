@@ -784,10 +784,9 @@ class Contribution implements AccessManagementInterface
     /**
      * Check that membership fees does not overlap
      *
-     * @return bool|string True if all is ok, false if error,
-     * error message if overlap
+     * @return true|string True if all is ok, error message if overlap
      */
-    public function checkOverlap(): bool|string
+    public function checkOverlap(): true|string
     {
         try {
             $select = $this->zdb->select(self::TABLE, 'c');
@@ -874,7 +873,7 @@ class Contribution implements AccessManagementInterface
                     // logging
                     $this->history->add(
                         _T("Contribution added"),
-                        Adherent::getSName($this->zdb, $this->member)
+                        Adherent::getSName($this->zdb, $this->member ?? throw new \LogicException('Stored contribution has no member'))
                     );
                     $event = $this->getAddEventName();
                 } else {
@@ -894,7 +893,7 @@ class Contribution implements AccessManagementInterface
                 if ($edit->count() > 0) {
                     $this->history->add(
                         _T("Contribution updated"),
-                        Adherent::getSName($this->zdb, $this->member)
+                        Adherent::getSName($this->zdb, $this->member ?? throw new \LogicException('Stored contribution has no member'))
                     );
                 }
 
@@ -917,7 +916,7 @@ class Contribution implements AccessManagementInterface
             $this->orig_member = $this->member;
 
             //send event at the end of process, once all has been stored
-            if ($this->areEventsEnabled()) {
+            if ($this->areEventsEnabled() && $event !== null) {
                 $this->emitter->dispatch(new GaletteEvent($event, $this));
             }
 
@@ -933,9 +932,9 @@ class Contribution implements AccessManagementInterface
     /**
      * Update member deadline
      *
-     * @param int $member_id Member ID
+     * @param ?int $member_id Member ID
      */
-    private function updateDeadline(int $member_id): bool
+    private function updateDeadline(?int $member_id): bool
     {
         try {
             $due_date = self::getDueDate($this->zdb, $member_id);
@@ -1156,11 +1155,7 @@ class Contribution implements AccessManagementInterface
      */
     public function isTransactionPartOf(int $id): bool
     {
-        if ($this->isTransactionPart()) {
-            return $id == $this->transaction->id;
-        } else {
-            return false;
-        }
+        return $this->transaction !== null && $id == $this->transaction->id;
     }
 
     /**
@@ -1710,7 +1705,7 @@ class Contribution implements AccessManagementInterface
         $this->setDate('date_debut_cotis', $value);
         if (count($this->errors) === $errors && $this->isFee()) {
             //offered months depend on when the membership begins, not on when it is recorded
-            $this->retrieveEndDate(new DateTime($this->begin_date));
+            $this->retrieveEndDate(new DateTime($this->begin_date ?? throw new \LogicException('Begin date has not been set')));
         }
 
         return $this;

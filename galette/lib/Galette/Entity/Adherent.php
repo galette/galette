@@ -494,13 +494,16 @@ class Adherent implements AccessManagementInterface
 
     /**
      * Load member parent
+     *
+     * @return ?Adherent Parent member, null if there is none
      */
-    private function loadParent(): void
+    private function loadParent(): ?Adherent
     {
         if (isset($this->parent) && !$this->parent instanceof Adherent) {
             $deps = array_fill_keys(array_keys($this->deps), value: false);
             $this->parent = $this->newMember((int)$this->parent, $deps);
         }
+        return $this->parent instanceof Adherent ? $this->parent : null;
     }
 
     /**
@@ -548,9 +551,10 @@ class Adherent implements AccessManagementInterface
      */
     public function loadGroups(): void
     {
+        $id = $this->id ?? throw new \LogicException('Cannot load groups of a member that is not stored');
         $groups = $this->factory->make(Groups::class, ['login' => $this->current_login]);
-        $this->groups = $groups->loadGroups($this->id);
-        $this->managed_groups = $groups->loadManagedGroups($this->id);
+        $this->groups = $groups->loadGroups($id);
+        $this->managed_groups = $groups->loadManagedGroups($id);
     }
 
     /**
@@ -865,7 +869,7 @@ class Adherent implements AccessManagementInterface
      */
     public function isSponsor(): bool
     {
-        return $this->is_sponsor ?? in_array($this->id, self::getSponsors($this->zdb, $this->preferences, [$this->id]), strict: true);
+        return $this->is_sponsor ?? ($this->id !== null && in_array($this->id, self::getSponsors($this->zdb, $this->preferences, [$this->id]), strict: true));
     }
 
     /**
@@ -1793,7 +1797,7 @@ class Adherent implements AccessManagementInterface
             $this->storeSocials($this->id);
 
             //send event at the end of process, once all has been stored
-            if ($this->areEventsEnabled()) {
+            if ($this->areEventsEnabled() && $event !== null) {
                 $this->emitter->dispatch(new GaletteEvent($event, $this));
             }
             return true;
@@ -1981,7 +1985,7 @@ class Adherent implements AccessManagementInterface
                     $status = new Status($this->zdb);
                     return $status->getLabel($this->status);
                 case 'sfullname':
-                    return static::getNameWithCase($this->name ?? '', $this->surname ?? '', ($this->title ?? false));
+                    return static::getNameWithCase($this->name ?? '', $this->surname ?? '', ($this->title instanceof Title ? $this->title : false));
                 case 'saddress':
                     return $this->address;
                 case 'sname':
@@ -2101,8 +2105,7 @@ class Adherent implements AccessManagementInterface
     {
         $email = $this->email ?? '';
         if (empty($email) && $this->hasParent()) {
-            $this->loadParent();
-            $email = $this->parent->email;
+            $email = $this->loadParent()?->email;
         }
 
         return $email ?? '';
@@ -2116,8 +2119,7 @@ class Adherent implements AccessManagementInterface
     {
         $address = $this->address;
         if (empty($address) && $this->hasParent()) {
-            $this->loadParent();
-            $address = $this->parent->address;
+            $address = $this->loadParent()?->address;
         }
 
         return $address ?? '';
@@ -2132,8 +2134,7 @@ class Adherent implements AccessManagementInterface
         $address = $this->address;
         $zip = $this->zipcode;
         if (empty($address) && $this->hasParent()) {
-            $this->loadParent();
-            $zip = $this->parent->zipcode;
+            $zip = $this->loadParent()?->zipcode;
         }
 
         return $zip ?? '';
@@ -2148,8 +2149,7 @@ class Adherent implements AccessManagementInterface
         $address = $this->address;
         $town = $this->town;
         if (empty($address) && $this->hasParent()) {
-            $this->loadParent();
-            $town = $this->parent->town;
+            $town = $this->loadParent()?->town;
         }
 
         return $town ?? '';
@@ -2164,8 +2164,7 @@ class Adherent implements AccessManagementInterface
         $address = $this->address;
         $region = $this->region;
         if (empty($address) && $this->hasParent()) {
-            $this->loadParent();
-            $region = $this->parent->region;
+            $region = $this->loadParent()?->region;
         }
 
         return $region ?? '';
@@ -2180,8 +2179,7 @@ class Adherent implements AccessManagementInterface
         $address = $this->address;
         $country = $this->country;
         if (empty($address) && $this->hasParent()) {
-            $this->loadParent();
-            $country = $this->parent->country;
+            $country = $this->loadParent()?->country;
         }
 
         return $country ?? '';

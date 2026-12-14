@@ -141,7 +141,7 @@ class ContributionsTypes
     /**
      * Get the amount
      */
-    public function getAmount(): float
+    public function getAmount(): ?float
     {
         return $this->amount;
     }

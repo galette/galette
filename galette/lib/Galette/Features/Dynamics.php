@@ -468,7 +468,11 @@ trait Dynamics
      */
     public function getFormName(): string
     {
-        return array_search(static::class, DynamicFieldsSet::getClasses());
+        $form_name = array_search(static::class, DynamicFieldsSet::getClasses(), strict: true);
+        if ($form_name === false) {
+            throw new \LogicException('No dynamic fields form for ' . static::class);
+        }
+        return $form_name;
     }
 
     /**

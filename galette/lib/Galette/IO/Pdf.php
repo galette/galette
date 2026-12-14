@@ -104,7 +104,7 @@ abstract class Pdf extends Tcpdf
         }
 
         if ($model !== null) {
-            $this->setTitle($this->model->htitle);
+            $this->setTitle($model->htitle);
         }
 
         $this->init();
@@ -831,45 +831,56 @@ abstract class Pdf extends Tcpdf
     }
 
     /**
+     * Get the model this PDF is drawn from
+     *
+     * @throws \LogicException when PDF has no model
+     */
+    private function getModel(): PdfModel
+    {
+        return $this->model ?? throw new \LogicException('This PDF is not drawn from a model');
+    }
+
+    /**
      * Draws models PDF page header
      *
      * @param ?string $title Additional title to display just after logo
      */
     protected function modelPageHeader(?string $title = null): void
     {
+        $model = $this->getModel();
         $html = '';
-        if (trim($this->model->hstyles) !== '') {
-            $html .= "<style>\n" . $this->model->hstyles . "\n</style>\n\n";
+        if (trim($model->hstyles) !== '') {
+            $html .= "<style>\n" . $model->hstyles . "\n</style>\n\n";
         }
-        $html .= "<div dir=\"" . ($this->i18n->isRTL() ? 'rtl' : 'ltr') . "\">" . $this->model->hheader . "</div>";
+        $html .= "<div dir=\"" . ($this->i18n->isRTL() ? 'rtl' : 'ltr') . "\">" . $model->hheader . "</div>";
         $this->writeHTML($html);
 
         if ($title !== null) {
             $this->writeHTML('<h2 style="text-align:center;">' . $title . '</h2>');
         }
 
-        if (trim($this->model->title) !== '') {
+        if (trim($model->title) !== '') {
             $htitle = '';
-            if (trim($this->model->hstyles) !== '') {
-                $htitle .= "<style>\n" . $this->model->hstyles
+            if (trim($model->hstyles) !== '') {
+                $htitle .= "<style>\n" . $model->hstyles
                     . "\n</style>\n\n";
             }
-            $htitle .= '<div id="pdf_title">' . $this->model->htitle . '</div>';
+            $htitle .= '<div id="pdf_title">' . $model->htitle . '</div>';
             $this->writeHTML($htitle);
         }
-        if (trim($this->model->subtitle) !== '') {
+        if (trim($model->subtitle) !== '') {
             $hsubtitle = '';
-            if (trim($this->model->hstyles) !== '') {
-                $hsubtitle .= "<style>\n" . $this->model->hstyles
+            if (trim($model->hstyles) !== '') {
+                $hsubtitle .= "<style>\n" . $model->hstyles
                     . "\n</style>\n\n";
             }
-            $hsubtitle .= '<div id="pdf_subtitle">' . $this->model->hsubtitle
+            $hsubtitle .= '<div id="pdf_subtitle">' . $model->hsubtitle
                 . '</div>';
             $this->writeHTML($hsubtitle);
         }
         if (
-            trim($this->model->title) !== ''
-            || trim($this->model->subtitle) !== ''
+            trim($model->title) !== ''
+            || trim($model->subtitle) !== ''
         ) {
             $this->ln(5);
         }
@@ -937,11 +948,12 @@ abstract class Pdf extends Tcpdf
      */
     public function PageBody(): void // phpcs:ignore PSR1.Methods.CamelCapsMethodName
     {
+        $model = $this->getModel();
         $hbody = '';
-        if (trim($this->model->hstyles) !== '') {
-            $hbody .= "<style>\n" . $this->model->hstyles . "\n</style>\n\n";
+        if (trim($model->hstyles) !== '') {
+            $hbody .= "<style>\n" . $model->hstyles . "\n</style>\n\n";
         }
-        $hbody .= $this->model->hbody;
+        $hbody .= $model->hbody;
         $this->writeHTML($hbody);
     }
 

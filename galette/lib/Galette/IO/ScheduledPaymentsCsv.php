@@ -67,8 +67,7 @@ class ScheduledPaymentsCsv extends CsvOut
         $labels = [];
 
         foreach ($fields as $f) {
-            $label = $f['label'];
-            $labels[] = $label;
+            $labels[] = $f['label'] ?? '';
         }
 
         $scheduleds = $this->factory->make(

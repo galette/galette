@@ -346,7 +346,7 @@ class Galette
     public static function jsonEncode(array|object $data): string
     {
         $encoded = \json_encode($data); // @phpstan-ignore theCodingMachineSafe.function
-        if (json_last_error() !== JSON_ERROR_NONE) {
+        if ($encoded === false || json_last_error() !== JSON_ERROR_NONE) {
             throw new RuntimeException('JSON encode error: ' . json_last_error_msg());
         }
 

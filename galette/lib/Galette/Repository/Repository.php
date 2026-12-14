@@ -28,6 +28,8 @@ abstract class Repository
     protected Pagination $filters;
     /** @var array<int|string,mixed> */
     protected array $defaults = [];
+    /** @var class-string Related entity class name */
+    protected string $entity;
 
     /**
      * Main constructor
@@ -43,7 +45,7 @@ abstract class Repository
         protected Db $zdb,
         protected Preferences $preferences,
         protected Login $login,
-        protected ?string $entity = null,
+        ?string $entity = null,
         ?string $ns = null,
         protected string $prefix = ''
     ) {
@@ -121,7 +123,7 @@ abstract class Repository
     /**
      * Load and get default values
      *
-     * @return array<string,mixed>
+     * @return array<int|string,mixed>
      */
     protected function loadDefaults(): array
     {

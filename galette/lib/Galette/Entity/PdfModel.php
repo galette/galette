@@ -31,22 +31,28 @@ use function Safe\preg_replace_callback;
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  *
- * @property      ?int     $id
- * @property      string   $name
- * @property      int      $type
- * @property      ?string  $header
- * @property-read string   $hheader
- * @property      ?string  $footer
- * @property-read string   $hfooter
- * @property      ?string  $title
- * @property-read string   $htitle
- * @property      ?string  $subtitle
- * @property-read string   $hsubtitle
- * @property      ?string  $body
- * @property-read string   $hbody
- * @property      ?string  $styles
- * @property      string   $hstyles
- * @property      ?PdfMain $parent
+ * @property       ?int     $id
+ * @property       string   $name
+ * @property       int      $type
+ * @property-read  string   $header
+ * @property-write ?string  $header
+ * @property-read  string   $hheader
+ * @property-read  string   $footer
+ * @property-write ?string  $footer
+ * @property-read  string   $hfooter
+ * @property-read  string   $title
+ * @property-write ?string  $title
+ * @property-read  string   $htitle
+ * @property-read  string   $subtitle
+ * @property-write ?string  $subtitle
+ * @property-read  string   $hsubtitle
+ * @property-read  string   $body
+ * @property-write ?string  $body
+ * @property-read  string   $hbody
+ * @property-read  string   $styles
+ * @property-write ?string  $styles
+ * @property       string   $hstyles
+ * @property       ?PdfMain $parent
  */
 
 abstract class PdfModel
