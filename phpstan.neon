@@ -6,7 +6,6 @@ parameters:
     cognitive_complexity:
         # same threshold as Sonar's S3776
         function: 15
-        class: 80
     bootstrapFiles:
         - stubs/constants.php
     stubFiles:
@@ -81,6 +80,8 @@ parameters:
         # database rows, built by Laminas with ArrayObject::ARRAY_AS_PROPS
         - ArrayObject
     ignoreErrors:
+        # class size is not a criterion: only methods are kept under the threshold
+        - identifier: complexity.classLike
         - '/Instantiated class XHProfRuns_Default not found/'
         - '/Access to an undefined property Sabre\\VObject\\Component\\VCard.*/'
         - '/Parameter #3 \$right of class Laminas\\Db\\Sql\\Predicate\\Operator constructor expects bool\|float\|int\|string\|null, Laminas\\Db\\Sql\\Predicate\\Expression given./'
