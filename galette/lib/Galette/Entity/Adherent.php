@@ -2028,48 +2028,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         }
 
         if (in_array($name, $this->getVirtualProperties())) {
-            switch ($name) {
-                case 'sadmin':
-                    return ($this->isAdmin()) ? _T("Yes") : _T("No");
-                case 'sdue_free':
-                    return ($this->isDueFree()) ? _T("Yes") : _T("No");
-                case 'sappears_in_list':
-                    return ($this->appearsInMembersList()) ? _T("Yes") : _T("No");
-                case 'sstaff':
-                    return ($this->isStaff()) ? _T("Yes") : _T("No");
-                case 'sactive':
-                    return ($this->isActive()) ? _T("Active") : _T("Inactive");
-                case 'stitle':
-                    if (isset($this->title) && $this->title instanceof Title) {
-                        return $this->title->tshort;
-                    } else {
-                        return null;
-                    }
-                    // no break - already returned
-                case 'sstatus':
-                    $status = new Status($this->zdb);
-                    return $status->getLabel($this->status);
-                case 'sfullname':
-                    return static::getNameWithCase($this->name ?? '', $this->surname ?? '', ($this->title instanceof Title ? $this->title : false));
-                case 'saddress':
-                    return $this->address;
-                case 'sname':
-                    return static::getNameWithCase($this->name ?? '', $this->surname ?? '');
-                case 'rbirthdate':
-                    return $this->birthdate ?? null;
-                case 'rdue_date':
-                    return $this->due_date ?? null;
-                case 'sgender':
-                    return match ($this->gender) {
-                        self::MAN => _T('Man'),
-                        self::WOMAN => _T('Woman'),
-                        default => _T('Unspecified'),
-                    };
-                case 'contribstatus':
-                    return $this->getDues();
-                default:
-                    throw new \RuntimeException("Virtual property '$name' not handled!");
-            }
+            return $this->getVirtualProperty($name);
         }
 
         //for backward compatibility
@@ -2098,21 +2057,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
             case 'creation_date':
             case 'modification_date':
             case 'due_date':
-                if (isset($this->$name) && $this->$name != '') {
-                    try {
-                        $d = new DateTime($this->$name);
-                        return $d->format(__("Y-m-d"));
-                    } catch (Throwable $e) {
-                        //oops, we've got a bad date :/
-                        Logs::exception(
-                            $e,
-                            'Bad date (' . $this->$name . ')',
-                            Analog::INFO
-                        );
-                        return $this->$name;
-                    }
-                }
-                return null;
+                return $this->getFormattedDate($name);
             case 'parent_id':
                 return ($this->parent instanceof Adherent) ? $this->parent->id : (int)$this->parent;
             default:
@@ -2126,6 +2071,78 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
                     return $this->$name ?? null;
                 }
         }
+    }
+
+    /**
+     * Get a virtual property
+     *
+     * @param string $name Property name, one of virtual properties
+     */
+    private function getVirtualProperty(string $name): mixed
+    {
+        return match ($name) {
+            'sadmin' => self::getYesNo($this->isAdmin()),
+            'sdue_free' => self::getYesNo($this->isDueFree()),
+            'sappears_in_list' => self::getYesNo($this->appearsInMembersList()),
+            'sstaff' => self::getYesNo($this->isStaff()),
+            'sactive' => ($this->isActive()) ? _T("Active") : _T("Inactive"),
+            'stitle' => (isset($this->title) && $this->title instanceof Title) ? $this->title->tshort : null,
+            'sstatus' => (new Status($this->zdb))->getLabel($this->status),
+            'sfullname' => static::getNameWithCase($this->name ?? '', $this->surname ?? '', ($this->title instanceof Title ? $this->title : false)),
+            'saddress' => $this->address,
+            'sname' => static::getNameWithCase($this->name ?? '', $this->surname ?? ''),
+            'rbirthdate' => $this->birthdate ?? null,
+            'rdue_date' => $this->due_date ?? null,
+            'sgender' => $this->getGenderLabel(),
+            'contribstatus' => $this->getDues(),
+            default => throw new \RuntimeException("Virtual property '$name' not handled!"),
+        };
+    }
+
+    /**
+     * Get a translated yes or no
+     *
+     * @param bool $value Value
+     */
+    private static function getYesNo(bool $value): string
+    {
+        return $value ? _T("Yes") : _T("No");
+    }
+
+    /**
+     * Get gender label
+     */
+    private function getGenderLabel(): string
+    {
+        return match ($this->gender) {
+            self::MAN => _T('Man'),
+            self::WOMAN => _T('Woman'),
+            default => _T('Unspecified'),
+        };
+    }
+
+    /**
+     * Get a date property, formatted
+     *
+     * @param string $name Property name
+     */
+    private function getFormattedDate(string $name): ?string
+    {
+        if (isset($this->$name) && $this->$name != '') {
+            try {
+                $d = new DateTime($this->$name);
+                return $d->format(__("Y-m-d"));
+            } catch (Throwable $e) {
+                //oops, we've got a bad date :/
+                Logs::exception(
+                    $e,
+                    'Bad date (' . $this->$name . ')',
+                    Analog::INFO
+                );
+                return $this->$name;
+            }
+        }
+        return null;
     }
 
     /**
