@@ -119,6 +119,7 @@ class Documents
      * @return array<int,Document>
      *
      * @throws Throwable
+     * @phpstan-impure reads the database
      */
     public function getList(?string $type = null, ?bool $filtered = true): array
     {
@@ -192,6 +193,7 @@ class Documents
      * @return array<int,Document>
      *
      * @throws Throwable
+     * @phpstan-impure reads the database
      */
     public function getReplaceableList(): array
     {

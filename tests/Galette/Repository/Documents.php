@@ -41,8 +41,7 @@ class Documents extends GaletteTestCase
         $document = $this->getDocumentInstance();
 
         // no document yet, list is empty
-        $list = $documents->getList();
-        $this->assertSame([], $list);
+        $this->assertSame([], $documents->getList());
 
         $uploaded_files = [
             'document_file' => new \Slim\Psr7\UploadedFile(
@@ -273,8 +272,7 @@ class Documents extends GaletteTestCase
     public function testGetReplaceableList(): void
     {
         $documents = new \Galette\Repository\Documents($this->zdb, $this->login);
-        $list = $documents->getReplaceableList();
-        $this->assertCount(0, $list);
+        $this->assertSame([], $documents->getReplaceableList());
 
         $rules = $this->createDocument('rules.pdf', \Galette\Repository\Documents::RULES, \Galette\Entity\FieldsConfig::USER_READ);
         $status = $this->createDocument('status.pdf', \Galette\Repository\Documents::STATUS, \Galette\Entity\FieldsConfig::ALL);
