@@ -383,249 +383,311 @@ class AdvancedMembersList extends MembersList
             || in_array($name, $this->memberslist_fields)
         ) {
             parent::__set($name, $value);
+            return;
+        }
+
+        Analog::log(
+            '[AdvancedMembersList] Setting property `' . $name . '`',
+            Analog::DEBUG
+        );
+
+        if ($this->isDateBound($name)) {
+            if (RelativeDate::isRelative($value)) {
+                //checked from validate()
+                $this->$name = $value;
+            } else {
+                $this->setFilterDate($name, (string)$value, str_contains($name, 'begin'));
+            }
+            return;
+        }
+
+        switch ($name) {
+            case 'contrib_min_amount':
+            case 'contrib_max_amount':
+                $this->setAmount($name, $value);
+                break;
+            case 'show_public_infos':
+                $this->setShowPublicInfos($value);
+                break;
+            case 'status':
+                $this->status = $this->keepNumericValues($value, 'status');
+                break;
+            case 'contributions_types':
+                $this->contributions_types = $this->keepNumericValues($value, 'contribution type');
+                break;
+            case 'payments_types':
+                $this->payments_types = $this->keepNumericValues($value, 'payment type');
+                break;
+            case 'free_search':
+                $this->setFreeSearch($value);
+                break;
+            case 'contrib_dynamic':
+                $this->setContribDynamic($value);
+                break;
+            case 'groups_search':
+                $this->setGroupsSearch($value);
+                break;
+            case 'groups_search_log_op':
+                $this->setGroupsSearchLogOp($value);
+                break;
+            default:
+                $this->setContribDynamicField($name, $value);
+                break;
+        }
+    }
+
+    /**
+     * Is given property a date bound (like birth_date_begin)?
+     *
+     * @param string $name Property name
+     */
+    private function isDateBound(string $name): bool
+    {
+        $date = preg_replace('/_(begin|end)$/', '', $name);
+        return $date !== $name && in_array($date, self::DATES, strict: true);
+    }
+
+    /**
+     * Set a contribution amount bound
+     *
+     * @param string $name  Property name
+     * @param mixed  $value Amount
+     */
+    private function setAmount(string $name, mixed $value): void
+    {
+        if (is_float($value)) {
+            $this->$name = $value;
+        } elseif ($value !== null) {
+            Analog::log(
+                'Incorrect amount for ' . $name . '! '
+                . 'Should be a float (' . gettype($value) . ' given)',
+                Analog::WARNING
+            );
+        }
+    }
+
+    /**
+     * Set public information filter
+     *
+     * @param mixed $value Value
+     */
+    private function setShowPublicInfos(mixed $value): void
+    {
+        if (is_numeric($value)) {
+            $this->show_public_infos = (int)$value;
         } else {
             Analog::log(
-                '[AdvancedMembersList] Setting property `' . $name . '`',
-                Analog::DEBUG
+                '[AdvancedMembersList] Value for property `show_public_infos'
+                . '` should be an integer (' . gettype($value) . ' given)',
+                Analog::WARNING
             );
+        }
+    }
 
-            switch ($name) {
-                case 'creation_date_begin':
-                case 'creation_date_end':
-                case 'modif_date_begin':
-                case 'modif_date_end':
-                case 'due_date_begin':
-                case 'due_date_end':
-                case 'birth_date_begin':
-                case 'birth_date_end':
-                case 'contrib_creation_date_begin':
-                case 'contrib_creation_date_end':
-                case 'contrib_begin_date_begin':
-                case 'contrib_begin_date_end':
-                case 'contrib_end_date_begin':
-                case 'contrib_end_date_end':
-                case 'membership_period_begin':
-                case 'membership_period_end':
-                case 'first_membership_date_begin':
-                case 'first_membership_date_end':
-                    if (RelativeDate::isRelative($value)) {
-                        //checked from validate()
-                        $this->$name = $value;
-                    } else {
-                        $this->setFilterDate($name, (string)$value, str_contains($name, 'begin'));
-                    }
-                    break;
-                case 'contrib_min_amount':
-                case 'contrib_max_amount':
-                    if (is_float($value)) {
-                        $this->$name = $value;
-                    } elseif ($value !== null) {
-                        Analog::log(
-                            'Incorrect amount for ' . $name . '! '
-                            . 'Should be a float (' . gettype($value) . ' given)',
-                            Analog::WARNING
-                        );
-                    }
-                    break;
-                case 'show_public_infos':
-                    if (is_numeric($value)) {
-                        $this->$name = (int)$value;
-                    } else {
-                        Analog::log(
-                            '[AdvancedMembersList] Value for property `' . $name
-                            . '` should be an integer (' . gettype($value) . ' given)',
-                            Analog::WARNING
-                        );
-                    }
-                    break;
-                case 'status':
-                    if (!is_array($value)) {
-                        $value = [$value];
-                    }
-                    $this->status = [];
-                    foreach ($value as $v) {
-                        if (is_numeric($v)) {
-                            $this->status[] = $v;
-                        } else {
-                            Analog::log(
-                                '[AdvancedMembersList] Value for status filter should be an '
-                                . 'integer (' . gettype($v) . ' given',
-                                Analog::WARNING
-                            );
-                        }
-                    }
-                    break;
-                case 'contributions_types':
-                    if (!is_array($value)) {
-                        $value = [$value];
-                    }
-                    $this->contributions_types = [];
-                    foreach ($value as $v) {
-                        if (is_numeric($v)) {
-                            $this->contributions_types[] = $v;
-                        } else {
-                            Analog::log(
-                                '[AdvancedMembersList] Value for contribution type '
-                                . 'filter should be an integer (' . gettype($v)
-                                . ' given',
-                                Analog::WARNING
-                            );
-                        }
-                    }
-                    break;
-                case 'payments_types':
-                    if (!is_array($value)) {
-                        $value = [$value];
-                    }
-                    $this->payments_types = [];
-                    foreach ($value as $v) {
-                        if (is_numeric($v)) {
-                            $this->payments_types[] = $v;
-                        } else {
-                            Analog::log(
-                                '[AdvancedMembersList] Value for payment type filter should be an '
-                                . 'integer (' . gettype($v) . ' given',
-                                Analog::WARNING
-                            );
-                        }
-                    }
-                    break;
-                case 'free_search':
-                    if (isset($this->free_search['empty']) && !isset($value['empty'])) {
-                        unset($this->free_search['empty']);
-                    }
-
-                    if (static::isValidFreeSearch($value)) {
-                        //should this happen?
-                        $values = [$value];
-                    } else {
-                        $values = $value;
-                    }
-
-                    foreach ($values as $key => $value) {
-                        if ($key === 'empty') {
-                            //placeholder for the form, not a criteria
-                            continue;
-                        }
-                        if (static::isValidFreeSearch($value)) {
-                            $id = $value['idx'];
-
-                            //handle value according to type
-                            switch ($value['type']) {
-                                case DynamicField::DATE:
-                                    if (
-                                        !RelativeDate::isRelative($value['search'])
-                                        && $value['search'] !== null
-                                        && trim((string)$value['search']) !== ''
-                                    ) {
-                                        try {
-                                            $value['search'] = $this->buildDate($value['search']);
-                                        } catch (Throwable) {
-                                            Analog::log(
-                                                'Incorrect date format for ' . $value['field']
-                                                . '! was: ' . $value['search'],
-                                                Analog::WARNING
-                                            );
-                                        }
-                                    }
-                                    break;
-                            }
-
-                            $this->free_search[$id] = $value;
-                        } else {
-                            Analog::log(
-                                '[AdvancedMembersList] bad construct for free filter',
-                                Analog::WARNING
-                            );
-                        }
-                    }
-                    break;
-                case 'contrib_dynamic':
-                    if (is_array($value)) {
-                        //fields existence and dates are checked from validate()
-                        $this->contrib_dynamic = $value;
-                    } else {
-                        Analog::log(
-                            '[AdvancedMembersList] Value for dynamic contribution fields filter should be an '
-                            . 'array (' . gettype($value) . ' given',
-                            Analog::WARNING
-                        );
-                    }
-                    break;
-                case 'groups_search':
-                    if (isset($this->groups_search['empty'])) {
-                        unset($this->groups_search['empty']);
-                    }
-                    if (is_array($value)) {
-                        if (isset($value['group']) && isset($value['idx'])) {
-                            $id = $value['idx'];
-                            unset($value['idx']);
-                            $value = [$id => $value];
-                        }
-
-                        //a whole list, as stored in saved searches
-                        $valid = $value !== [];
-                        foreach ($value as $gs) {
-                            $valid = $valid && is_array($gs) && isset($gs['group']);
-                        }
-
-                        if ($valid) {
-                            foreach ($value as $id => $gs) {
-                                if ($id === 'empty' || trim((string)$gs['group']) === '') {
-                                    //placeholder for the form, not a criteria
-                                    continue;
-                                }
-                                //existence is checked from validate()
-                                $this->groups_search[$id] = ['group' => $gs['group']];
-                            }
-                            if ($this->groups_search === []) {
-                                //form needs a first row to work on
-                                $this->groups_search = ['empty' => ['group' => '']];
-                            }
-                        } else {
-                            Analog::log(
-                                '[AdvancedMembersList] bad construct for group filter',
-                                Analog::WARNING
-                            );
-                        }
-                    } else {
-                        Analog::log(
-                            '[AdvancedMembersList] Value for group filter should be an '
-                            . 'array (' . gettype($value) . ' given',
-                            Analog::WARNING
-                        );
-                    }
-                    break;
-                case 'groups_search_log_op':
-                    if ($value == self::OP_AND || $value == self::OP_OR) {
-                        $this->groups_search_log_op = $value;
-                    } else {
-                        Analog::log(
-                            '[AdvancedMembersList] Value for group filter logical operator should be '
-                            . ' in [0,1] (' . gettype($value) . '-> ' . $value . ' given )',
-                            Analog::WARNING
-                        );
-                    }
-                    break;
-                default:
-                    if (
-                        str_starts_with($name, 'cds_')
-                        || str_starts_with($name, 'cdsc_')
-                    ) {
-                        if (is_array($value) || trim((string)$value) !== '') {
-                            $id = str_starts_with($name, 'cdsc_') ? substr($name, 5, strlen($name)) : substr($name, 4, strlen($name));
-                            //field existence and dates are checked from validate()
-                            $this->contrib_dynamic[$id] = $value;
-                        }
-                    } else {
-                        Analog::log(
-                            '[AdvancedMembersList] Unable to set property `'
-                            . $name . '`',
-                            Analog::WARNING
-                        );
-                    }
-                    break;
+    /**
+     * Keep numeric values only, logging the others
+     *
+     * @param mixed  $value A value or a list of values
+     * @param string $label Filter label, for the log message
+     *
+     * @return array<float|int|string>
+     */
+    private function keepNumericValues(mixed $value, string $label): array
+    {
+        if (!is_array($value)) {
+            $value = [$value];
+        }
+        $kept = [];
+        foreach ($value as $v) {
+            if (is_numeric($v)) {
+                $kept[] = $v;
+            } else {
+                Analog::log(
+                    '[AdvancedMembersList] Value for ' . $label . ' filter should be an '
+                    . 'integer (' . gettype($v) . ' given',
+                    Analog::WARNING
+                );
             }
+        }
+        return $kept;
+    }
+
+    /**
+     * Set free search criteria
+     *
+     * @param mixed $value One criteria, or a list of criteria
+     */
+    private function setFreeSearch(mixed $value): void
+    {
+        if (isset($this->free_search['empty']) && !isset($value['empty'])) {
+            unset($this->free_search['empty']);
+        }
+
+        if (static::isValidFreeSearch($value)) {
+            //should this happen?
+            $values = [$value];
+        } else {
+            $values = $value;
+        }
+
+        foreach ($values as $key => $criteria) {
+            if ($key === 'empty') {
+                //placeholder for the form, not a criteria
+                continue;
+            }
+            if (static::isValidFreeSearch($criteria)) {
+                $this->free_search[$criteria['idx']] = $this->buildFreeSearchDate($criteria);
+            } else {
+                Analog::log(
+                    '[AdvancedMembersList] bad construct for free filter',
+                    Analog::WARNING
+                );
+            }
+        }
+    }
+
+    /**
+     * Convert the searched value of a date free search criteria to ISO format
+     *
+     * @param array<string,mixed> $criteria Free search criteria
+     *
+     * @return array<string,mixed>
+     */
+    private function buildFreeSearchDate(array $criteria): array
+    {
+        if (
+            $criteria['type'] == DynamicField::DATE
+            && !RelativeDate::isRelative($criteria['search'])
+            && $criteria['search'] !== null
+            && trim((string)$criteria['search']) !== ''
+        ) {
+            try {
+                $criteria['search'] = $this->buildDate($criteria['search']);
+            } catch (Throwable) {
+                Analog::log(
+                    'Incorrect date format for ' . $criteria['field']
+                    . '! was: ' . $criteria['search'],
+                    Analog::WARNING
+                );
+            }
+        }
+        return $criteria;
+    }
+
+    /**
+     * Set dynamic contributions fields criteria
+     *
+     * @param mixed $value Criteria
+     */
+    private function setContribDynamic(mixed $value): void
+    {
+        if (is_array($value)) {
+            //fields existence and dates are checked from validate()
+            $this->contrib_dynamic = $value;
+        } else {
+            Analog::log(
+                '[AdvancedMembersList] Value for dynamic contribution fields filter should be an '
+                . 'array (' . gettype($value) . ' given',
+                Analog::WARNING
+            );
+        }
+    }
+
+    /**
+     * Set groups criteria
+     *
+     * @param mixed $value One criteria, or a list of criteria
+     */
+    private function setGroupsSearch(mixed $value): void
+    {
+        if (isset($this->groups_search['empty'])) {
+            unset($this->groups_search['empty']);
+        }
+        if (!is_array($value)) {
+            Analog::log(
+                '[AdvancedMembersList] Value for group filter should be an '
+                . 'array (' . gettype($value) . ' given',
+                Analog::WARNING
+            );
+            return;
+        }
+
+        if (isset($value['group']) && isset($value['idx'])) {
+            $id = $value['idx'];
+            unset($value['idx']);
+            $value = [$id => $value];
+        }
+
+        //a whole list, as stored in saved searches
+        $valid = $value !== [];
+        foreach ($value as $gs) {
+            $valid = $valid && is_array($gs) && isset($gs['group']);
+        }
+
+        if (!$valid) {
+            Analog::log(
+                '[AdvancedMembersList] bad construct for group filter',
+                Analog::WARNING
+            );
+            return;
+        }
+
+        foreach ($value as $id => $gs) {
+            if ($id === 'empty' || trim((string)$gs['group']) === '') {
+                //placeholder for the form, not a criteria
+                continue;
+            }
+            //existence is checked from validate()
+            $this->groups_search[$id] = ['group' => $gs['group']];
+        }
+        if ($this->groups_search === []) {
+            //form needs a first row to work on
+            $this->groups_search = ['empty' => ['group' => '']];
+        }
+    }
+
+    /**
+     * Set groups criteria logical operator
+     *
+     * @param mixed $value Operator
+     */
+    private function setGroupsSearchLogOp(mixed $value): void
+    {
+        if ($value == self::OP_AND || $value == self::OP_OR) {
+            $this->groups_search_log_op = $value;
+        } else {
+            Analog::log(
+                '[AdvancedMembersList] Value for group filter logical operator should be '
+                . ' in [0,1] (' . gettype($value) . '-> ' . $value . ' given )',
+                Analog::WARNING
+            );
+        }
+    }
+
+    /**
+     * Set a dynamic contribution field criteria (cds_* or cdsc_* properties)
+     *
+     * @param string $name  Property name
+     * @param mixed  $value Criteria
+     */
+    private function setContribDynamicField(string $name, mixed $value): void
+    {
+        if (
+            !str_starts_with($name, 'cds_')
+            && !str_starts_with($name, 'cdsc_')
+        ) {
+            Analog::log(
+                '[AdvancedMembersList] Unable to set property `'
+                . $name . '`',
+                Analog::WARNING
+            );
+            return;
+        }
+
+        if (is_array($value) || trim((string)$value) !== '') {
+            $id = str_starts_with($name, 'cdsc_') ? substr($name, 5, strlen($name)) : substr($name, 4, strlen($name));
+            //field existence and dates are checked from validate()
+            $this->contrib_dynamic[$id] = $value;
         }
     }
 
