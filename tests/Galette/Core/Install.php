@@ -515,7 +515,7 @@ class Install extends BaseGaletteTestCase
     public function testExecuteScriptsUpdaterReport(): void
     {
         $path = sys_get_temp_dir() . '/galette-update-report-' . uniqid();
-        mkdir($path . '/scripts', 0o755, true);
+        mkdir($path . '/scripts', 0o755, recursive: true);
         $script = $path . '/scripts/upgrade-to-9.99.php';
         file_put_contents(
             $script,
@@ -580,7 +580,7 @@ class Install extends BaseGaletteTestCase
     public function testExecuteScriptsNotAnUpdater(): void
     {
         $path = sys_get_temp_dir() . '/galette-update-report-' . uniqid();
-        mkdir($path . '/scripts', 0o755, true);
+        mkdir($path . '/scripts', 0o755, recursive: true);
         $script = $path . '/scripts/upgrade-to-9.97.php';
         file_put_contents(
             $script,
