@@ -99,6 +99,11 @@ class Transaction extends GaletteTestCase
     {
         $transaction = $this->transaction;
 
+        //a transaction always belongs to a member
+        $this->logSuperAdmin();
+        $this->getMemberOne();
+        $this->assertTrue($transaction->check(['id_adh' => $this->adh->id], [], []));
+
         //set a bad date
         $data = ['trans_date' => 'mypassword'];
         $expected = ['- Wrong date format (Y-m-d) for Date!'];
@@ -131,6 +136,35 @@ class Transaction extends GaletteTestCase
         $check = $transaction->check($data, [], []);
         $this->assertSame($expected, $check);
         $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
+        $this->login->logOut();
+    }
+
+    /**
+     * Test a transaction cannot be stored without member
+     */
+    public function testMemberRequired(): void
+    {
+        $data = [
+            'trans_date' => (new DateTime())->format('Y-m-d'),
+            'trans_amount' => 92,
+            'trans_desc' => 'FAKER' . $this->seed,
+        ];
+        //even when the form does not require it
+        $check = $this->transaction->check($data, [], []);
+        $this->assertSame(
+            [
+                sprintf(
+                    '- Mandatory field %1$s empty.',
+                    '<a href="#id_adh">' . $this->transaction->getFieldLabel('id_adh') . '</a>'
+                )
+            ],
+            $check
+        );
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a transaction');
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('A transaction must belong to a member, check it first');
+        $this->transaction->store($this->history);
     }
 
     /**

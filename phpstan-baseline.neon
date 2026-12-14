@@ -1720,12 +1720,6 @@ parameters:
 			path: galette/lib/Galette/Entity/Transaction.php
 
 		-
-			message: '#^Parameter \#2 \$id of static method Galette\\Entity\\Adherent\:\:getSName\(\) expects int, int\|null given\.$#'
-			identifier: argument.type
-			count: 2
-			path: galette/lib/Galette/Entity/Transaction.php
-
-		-
 			message: '#^Parameter \#2 \$right of method Laminas\\Db\\Sql\\Predicate\\Predicate\:\:equalTo\(\) expects bool\|float\|int\|Laminas\\Db\\Sql\\Predicate\\Expression\|string, int\|null given\.$#'
 			identifier: argument.type
 			count: 2
