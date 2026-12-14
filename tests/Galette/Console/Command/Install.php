@@ -1,0 +1,56 @@
+<?php
+
+/**
+ * This file is part of Galette (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace Galette\Tests\Console\Command;
+
+use Galette\Console\Command\Install as InstallCommand;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Install command tests class
+ *
+ * @author Johan Cwiklinski <johan@x-tnd.be>
+ */
+class Install extends TestCase
+{
+    /**
+     * Test errors are extracted from database installation report
+     */
+    public function testGetReportErrors(): void
+    {
+        $report = [
+            [
+                'message' => 'CREATE TABLE galette_ok',
+                'res' => true
+            ],
+            [
+                'message' => 'CREATE TABLE galette_ko',
+                'res' => false,
+                'debug' => 'Table already exists',
+                'query' => 'CREATE TABLE galette_ko'
+            ],
+            //failing update script entry has no debug information
+            [
+                'message' => 'Unable to run 9.99 update script :(',
+                'res' => false
+            ]
+        ];
+
+        $this->assertSame(
+            [
+                '<error>❌ Table already exists (CREATE TABLE galette_ko)</error>',
+                '<error>❌ Unable to run 9.99 update script :(</error>'
+            ],
+            InstallCommand::getReportErrors($report)
+        );
+
+        $this->assertSame([], InstallCommand::getReportErrors([]));
+    }
+}
