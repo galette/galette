@@ -89,7 +89,8 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v7
         with:
-          fetch-depth: 2
+          # SonarQube Cloud needs the whole history to tell new code
+          fetch-depth: ${{ matrix.coverage == 'pcov' && 0 || 2 }}
 
       - name: PHP
         uses: shivammathur/setup-php@v2
@@ -188,6 +189,18 @@ jobs:
           composer require phpunit/phpcov "phpunit/php-code-coverage:$PCC" -W --ignore-platform-reqs
           php vendor/bin/phpcov merge --clover ../tests/clover.xml ../tests/coverage
         if: matrix.coverage == 'pcov'
+
+      # secrets are not given to pull requests from forks: no analysis there
+      - name: Check SonarQube Cloud token
+        id: sonar
+        run: echo "enabled=${{ secrets.SONAR_TOKEN != '' }}" >> "$GITHUB_OUTPUT"
+        if: matrix.coverage == 'pcov'
+
+      - name: SonarQube Cloud analysis
+        uses: SonarSource/sonarqube-scan-action@v8
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        if: matrix.coverage == 'pcov' && steps.sonar.outputs.enabled == 'true'
 
       - name: Upload code coverage (codecov)
         uses: codecov/codecov-action@v7
