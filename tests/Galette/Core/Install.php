@@ -430,6 +430,28 @@ class Install extends BaseGaletteTestCase
     }
 
     /**
+     * Test loading existing config to prefill the database step, without any port
+     */
+    public function testLoadExistingConfigWithoutPort(): void
+    {
+        //configuration files written before Galette 0.7 have no port; a posted
+        //port is not read from the file either, which leaves it missing the same way
+        $errors = [];
+        $this->install->loadExistingConfig(['install_dbport' => '1'], $errors);
+        $this->assertCount(0, $errors);
+
+        $this->assertNotEmpty($this->install->getDbHost());
+        $this->assertNotEmpty($this->install->getDbUser());
+        $this->assertNotEmpty($this->install->getDbName());
+        $this->assertSame(
+            (string)($this->install->getDbType() === \Galette\Core\Db::PGSQL
+                ? \Galette\Core\Db::PGSQL_DEFAULT_PORT
+                : \Galette\Core\Db::MYSQL_DEFAULT_PORT),
+            $this->install->getDbPort()
+        );
+    }
+
+    /**
      * Test reading existing database password alone
      */
     public function testGetExistingDbPass(): void

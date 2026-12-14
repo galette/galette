@@ -952,6 +952,14 @@ class Install
     }
 
     /**
+     * Get default port of current database type
+     */
+    private function getDefaultDbPort(): string
+    {
+        return (string)($this->getDbType() === Db::PGSQL ? Db::PGSQL_DEFAULT_PORT : Db::MYSQL_DEFAULT_PORT);
+    }
+
+    /**
      * Load existing config
      *
      * @param array<string, string> $post_data      Data posted
@@ -968,12 +976,13 @@ class Install
 
             if (
                 $existing['db_host'] !== null
-                || $existing['db_user'] !== null
-                || $existing['db_name'] !== null
+                && $existing['db_user'] !== null
+                && $existing['db_name'] !== null
             ) {
                 $this->setDsn(
                     host: $existing['db_host'],
-                    port: $existing['db_port'],
+                    //configuration files written before Galette 0.7 have no port
+                    port: $existing['db_port'] ?? $this->getDefaultDbPort(),
                     name: $existing['db_name'],
                     user: $existing['db_user'],
                     pass: null
