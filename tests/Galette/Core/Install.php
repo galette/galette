@@ -14,7 +14,9 @@ use Galette\Tests\BaseGaletteTestCase;
 
 use function Safe\file_get_contents;
 use function Safe\file_put_contents;
+use function Safe\mkdir;
 use function Safe\realpath;
+use function Safe\rmdir;
 use function Safe\unlink;
 
 /**
@@ -541,5 +543,70 @@ class Install extends BaseGaletteTestCase
             $this->assertSame('Missing SQL scripts for version 0.9', $e->getMessage());
         }
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Unable to see SQL scripts.');
+    }
+
+    /**
+     * Test PHP update script report is merged, not nested
+     */
+    public function testExecuteScriptsUpdaterReport(): void
+    {
+        $path = sys_get_temp_dir() . '/galette-update-report-' . uniqid();
+        mkdir($path . '/scripts', 0o755, true);
+        $script = $path . '/scripts/upgrade-to-9.99.php';
+        file_put_contents(
+            $script,
+            <<<'PHP'
+                <?php
+
+                declare(strict_types=1);
+
+                namespace Galette\Updates;
+
+                class UpgradeTo999 extends \Galette\Updater\AbstractUpdater
+                {
+                    protected ?string $db_version = GALETTE_DB_VERSION;
+
+                    protected function update(): bool
+                    {
+                        $this->addReportEntry('First updater entry', self::REPORT_SUCCESS);
+                        $this->addReportEntry('Second updater entry', self::REPORT_WARNING);
+                        return true;
+                    }
+                }
+                PHP
+        );
+
+        try {
+            $errors = [];
+            $this->install->setMode(\Galette\Core\Install::UPDATE);
+            $this->install->setDbType(TYPE_DB, $errors);
+            $this->assertSame([], $errors);
+            $this->install->setInstalledVersion('9.98');
+            $this->assertTrue($this->install->executeScripts($this->zdb, $path));
+        } finally {
+            unlink($script);
+            rmdir($path . '/scripts');
+            rmdir($path);
+        }
+
+        $this->assertSame(
+            [
+                [
+                    'message' => 'First updater entry',
+                    'type' => \Galette\Updater\AbstractUpdater::REPORT_SUCCESS,
+                    'res' => true
+                ],
+                [
+                    'message' => 'Second updater entry',
+                    'type' => \Galette\Updater\AbstractUpdater::REPORT_WARNING,
+                    'res' => true
+                ],
+                [
+                    'message' => '9.99 script has been successfully executed :)',
+                    'res' => true
+                ]
+            ],
+            $this->install->getDbInstallReport()
+        );
     }
 }
