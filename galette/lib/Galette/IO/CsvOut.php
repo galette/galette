@@ -284,7 +284,7 @@ class CsvOut extends Csv
             //No title
             $title = false;
         } else {
-            $xpath = $export->xpath('headers/header');
+            $xpath = $export->xpath('headers/header') ?? [];
             if (count($xpath) > 0) {
                 //titles from array
                 foreach ($xpath as $header) {

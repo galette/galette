@@ -107,7 +107,7 @@ abstract class DynamicField
     {
         if (is_int($args)) {
             $this->load($args);
-        } elseif (is_object($args)) {
+        } elseif ($args instanceof ArrayObject) {
             $this->loadFromRS($args);
         }
     }
@@ -489,7 +489,7 @@ abstract class DynamicField
      *
      * @param bool $imploded Whether to implode values
      *
-     * @return array<string>|string|false
+     * @return ($imploded is true ? string|false : array<string>|false)
      */
     public function getValues(bool $imploded = false): array|string|false
     {

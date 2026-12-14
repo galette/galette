@@ -90,8 +90,12 @@ class DebugBarController
     )]
     public function assets(Request $request, Response $response): Response
     {
+        $type = $request->getQueryParams()['type'] ?? null;
+        if (!in_array($type, ['css', 'js'], strict: true)) {
+            throw new HttpNotFoundException($request);
+        }
         $bar = $this->getBar($request);
-        $content = (new AssetHandler($bar))->handle($request->getQueryParams(), echo: false);
+        $content = (new AssetHandler($bar))->handle(['type' => $type], echo: false);
         return $this->respond($bar, $response, $content);
     }
 

@@ -90,7 +90,7 @@ abstract class Pagination
             $name = end($parts);
             //private properties are prefixed with their class, protected ones with a star
             $class = count($parts) === 3 && $parts[1] !== '*' ? $parts[1] : static::class;
-            if (!is_a($this, $class) || !property_exists($class, $name)) {
+            if (!class_exists($class) || !is_a($this, $class) || !property_exists($class, $name)) {
                 Analog::log(
                     '[' . static::class . '|Pagination] Unknown property `' . $name . '` dropped from stored filter',
                     Analog::INFO

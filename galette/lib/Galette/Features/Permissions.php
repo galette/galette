@@ -63,7 +63,7 @@ trait Permissions
     public function getPermissionName(): string
     {
         $perms = self::getPermissionsList($this->can_public);
-        return $perms[$this->getPermission()];
+        return $perms[$this->getPermission() ?? self::NOBODY] ?? $perms[self::NOBODY];
     }
 
     /**

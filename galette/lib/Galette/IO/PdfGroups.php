@@ -153,7 +153,7 @@ class PdfGroups extends Pdf
         $this->checkPageBreak(4 + (count($managers) > 0 ? 4 : 0) + 3 + 2 * $this->getLineHeight());
 
         $this->setFont('B', self::SHEET_FONT + 1);
-        $this->text(text: $group->getName(), h: 4, align: 'C');
+        $this->text(text: $group->getName() ?? '', h: 4, align: 'C');
         $this->setFont('', self::SHEET_FONT);
 
         if (count($managers) > 0) {
