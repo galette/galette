@@ -203,7 +203,7 @@ class CsvOut extends Csv
     /**
      * Get al list of all parameted exports
      *
-     * @return array<string, mixed>
+     * @return array<int|string, array<string, mixed>>
      */
     public function getParametedExports(): array
     {

@@ -98,7 +98,7 @@ abstract class AbstractPassword
      */
     public function getHash(): string
     {
-        return $this->hash;
+        return $this->hash ?? throw new \LogicException('No hash has been generated');
     }
 
     /**

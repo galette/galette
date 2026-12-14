@@ -408,7 +408,11 @@ class Members
                     Transaction::PK => new Expression('NULL')
                 ])->where->in(
                     Transaction::PK,
-                    array_map(fn(Transaction $transaction): int => $transaction->id, $transactions)
+                    array_map(
+                        fn(Transaction $transaction): int => $transaction->id
+                            ?? throw new \LogicException('Stored transaction has no id'),
+                        $transactions
+                    )
                 );
                 $this->zdb->execute($update);
 

@@ -631,7 +631,7 @@ class Group
         $parents = [];
         $group = $this;
         while ($group = $group->getParentGroup()) {
-            array_unshift($parents, $group->getName());
+            array_unshift($parents, $group->getName() ?? throw new \LogicException('Stored group has no name'));
         }
         return $parents;
     }

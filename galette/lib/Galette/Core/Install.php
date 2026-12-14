@@ -100,8 +100,8 @@ class Install
      */
     public function getStepDetail(string $detail): string
     {
-        $step_title = null;
-        $step_documentation = null;
+        $step_title = '';
+        $step_documentation = '';
         switch ($this->step) {
             case self::STEP_CHECK:
                 //TRANS: installation step title, where the system requirements are verified
@@ -150,7 +150,7 @@ class Install
                 break;
         }
 
-        $step_detail = null;
+        $step_detail = '';
         if ($detail == 'title') {
             $step_detail = $step_title;
         }
@@ -443,7 +443,8 @@ class Install
      */
     public function getDbPass(): string
     {
-        return $this->db_pass;
+        //an empty password is valid
+        return $this->db_pass ?? '';
     }
 
     /**

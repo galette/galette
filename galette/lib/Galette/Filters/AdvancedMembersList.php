@@ -485,12 +485,12 @@ class AdvancedMembersList extends MembersList
     }
 
     /**
-     * Keep numeric values only, logging the others
+     * Keep integer values only, logging the others
      *
      * @param mixed  $value A value or a list of values
      * @param string $label Filter label, for the log message
      *
-     * @return array<float|int|string>
+     * @return array<int>
      */
     private function keepNumericValues(mixed $value, string $label): array
     {
@@ -499,8 +499,9 @@ class AdvancedMembersList extends MembersList
         }
         $kept = [];
         foreach ($value as $v) {
-            if (is_numeric($v)) {
-                $kept[] = $v;
+            $int = filter_var($v, FILTER_VALIDATE_INT);
+            if ($int !== false) {
+                $kept[] = $int;
             } else {
                 Analog::log(
                     '[AdvancedMembersList] Value for ' . $label . ' filter should be an '

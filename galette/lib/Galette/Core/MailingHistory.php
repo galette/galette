@@ -367,7 +367,8 @@ class MailingHistory extends History
                 $this->sender_name = $this->mailing->getSenderName();
                 $this->sender_address = $this->mailing->getSenderAddress();
             }
-            $this->sender = $this->login->id;
+            //0 (no member, as for superadmin) is stored as NULL
+            $this->sender = $this->login->id ?? 0;
             $this->subject = $this->mailing->subject;
             $this->message = $this->mailing->message;
             $this->recipients = $this->mailing->recipients;

@@ -41,7 +41,7 @@ class RequestCollector extends RequestDataCollector
     /**
      * Collect data
      *
-     * @return array<string, mixed>
+     * @return array<int|string, mixed>
      */
     public function collect(): array
     {

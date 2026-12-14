@@ -280,12 +280,6 @@ parameters:
 			path: galette/lib/Galette/Controllers/Crud/ContributionsController.php
 
 		-
-			message: '#^Property Galette\\Core\\Pagination\:\:\$orderby \(int\|string\) does not accept int\|string\|null\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/ContributionsController.php
-
-		-
 			message: '#^Parameter \$id of method Galette\\Entity\\ContributionsTypes\:\:update\(\) expects int, int\|null given\.$#'
 			identifier: argument.type
 			count: 1
@@ -538,12 +532,6 @@ parameters:
 			path: galette/lib/Galette/Controllers/PluginsController.php
 
 		-
-			message: '#^Method Galette\\Core\\AbstractPassword\:\:getHash\(\) should return string but returns string\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Core/AbstractPassword.php
-
-		-
 			message: '#^Offset 1 might not exist on array\{\}\|array\{non\-falsy\-string, non\-empty\-string\}\.$#'
 			identifier: offsetAccess.notFound
 			count: 1
@@ -622,12 +610,6 @@ parameters:
 			path: galette/lib/Galette/Core/GaletteMail.php
 
 		-
-			message: '#^Method Galette\\Core\\GalettePlugin\:\:getPublicMenuItems\(\) should return array\<int, array\<string, mixed\>\|string\> but returns array\<int\|string, array\<string, mixed\>\|string\>\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Core/GalettePlugin.php
-
-		-
 			message: '#^Parameter \#1 \$datetime of class Safe\\DateTime constructor expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 2
@@ -660,18 +642,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Core\\Install\:\:loadExistingConfigFile\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Core/Install.php
-
-		-
-			message: '#^Method Galette\\Core\\Install\:\:getDbPass\(\) should return string but returns string\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Core/Install.php
-
-		-
-			message: '#^Method Galette\\Core\\Install\:\:getStepDetail\(\) should return string but returns string\|null\.$#'
-			identifier: return.type
 			count: 1
 			path: galette/lib/Galette/Core/Install.php
 
@@ -724,12 +694,6 @@ parameters:
 			path: galette/lib/Galette/Core/MailingHistory.php
 
 		-
-			message: '#^Property Galette\\Core\\MailingHistory\:\:\$sender \(int\) does not accept int\|null\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: galette/lib/Galette/Core/MailingHistory.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -744,12 +708,6 @@ parameters:
 		-
 			message: '#^Parameter \#3 \$newScope of static method Closure\:\:bind\(\) expects ''static''\|class\-string\|object\|null, string given\.$#'
 			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Pagination.php
-
-		-
-			message: '#^Property Galette\\Core\\Pagination\:\:\$ordered \(Galette\\Enums\\SQLOrder\) does not accept Galette\\Enums\\SQLOrder\|string\|null\.$#'
-			identifier: assign.propertyType
 			count: 1
 			path: galette/lib/Galette/Core/Pagination.php
 
@@ -904,12 +862,6 @@ parameters:
 			path: galette/lib/Galette/Core/TwoFactorAuth.php
 
 		-
-			message: '#^Method Galette\\Debug\\Collectors\\RequestCollector\:\:collect\(\) should return array\<string, mixed\> but returns array\<int\|string, mixed\>\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Debug/Collectors/RequestCollector.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -1008,24 +960,6 @@ parameters:
 		-
 			message: '#^Parameter \#4 \$value of method Galette\\Entity\\DynamicFieldsHandle\:\:setValue\(\) expects int\|string, string\|null given\.$#'
 			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Property Galette\\Entity\\Adherent\:\:\$days_remaining \(int\|null\) does not accept int\<0, max\>\|false\.$#'
-			identifier: assign.propertyType
-			count: 2
-			path: galette/lib/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Property Galette\\Entity\\Adherent\:\:\$days_remaining \(int\|null\) does not accept int\|false\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: galette/lib/Galette/Entity/Adherent.php
-
-		-
-			message: '#^Property Galette\\Entity\\Adherent\:\:\$oldness \(int\) does not accept int\|false\.$#'
-			identifier: assign.propertyType
 			count: 1
 			path: galette/lib/Galette/Entity/Adherent.php
 
@@ -1144,20 +1078,8 @@ parameters:
 			path: galette/lib/Galette/Entity/FieldsConfig.php
 
 		-
-			message: '#^Method Galette\\Entity\\FieldsConfig\:\:getAllowedFields\(\) should return array\<string\> but returns list\<int\|string\>\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Entity/FieldsConfig.php
-
-		-
 			message: '#^Offset int\|null might not exist on array\<int, string\>\.$#'
 			identifier: offsetAccess.notFound
-			count: 1
-			path: galette/lib/Galette/Entity/FieldsConfig.php
-
-		-
-			message: '#^Parameter \#2 \$callback of function array_filter expects \(callable\(int\|string\)\: bool\)\|null, Closure\(string\)\: bool given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Entity/FieldsConfig.php
 
@@ -1168,31 +1090,13 @@ parameters:
 			path: galette/lib/Galette/Entity/Group.php
 
 		-
-			message: '#^Method Galette\\Entity\\Group\:\:getParents\(\) should return array\<int, string\> but returns list\<string\|null\>\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Entity/Group.php
-
-		-
 			message: '#^Parameter \$name of static method Galette\\Repository\\Groups\:\:isUnique\(\) expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Entity/Group.php
 
 		-
-			message: '#^Method Galette\\Entity\\ImportModel\:\:getCreationDate\(\) should return string but returns string\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Entity/ImportModel.php
-
-		-
 			message: '#^Parameter \#1 \$data of static method Galette\\Core\\Galette\:\:jsonEncode\(\) expects array\<int\|string, mixed\>\|object, array\<string\>\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Entity/ImportModel.php
-
-		-
-			message: '#^Parameter \#1 \$datetime of class Safe\\DateTime constructor expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Entity/ImportModel.php
@@ -1375,24 +1279,6 @@ parameters:
 			path: galette/lib/Galette/Filters/AdvancedMembersList.php
 
 		-
-			message: '#^Property Galette\\Filters\\AdvancedMembersList\:\:\$contributions_types \(array\<int\>\) does not accept array\<float\|int\|string\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: galette/lib/Galette/Filters/AdvancedMembersList.php
-
-		-
-			message: '#^Property Galette\\Filters\\AdvancedMembersList\:\:\$payments_types \(array\<int\>\) does not accept array\<float\|int\|string\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: galette/lib/Galette/Filters/AdvancedMembersList.php
-
-		-
-			message: '#^Property Galette\\Filters\\AdvancedMembersList\:\:\$status \(array\<int\>\) does not accept array\<float\|int\|string\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: galette/lib/Galette/Filters/AdvancedMembersList.php
-
-		-
 			message: '#^Argument of an invalid type array\<int, ArrayObject\<string, mixed\>\>\|false supplied for foreach, only iterables are supported\.$#'
 			identifier: foreach.nonIterable
 			count: 1
@@ -1459,50 +1345,8 @@ parameters:
 			path: galette/lib/Galette/IO/CsvIn.php
 
 		-
-			message: '#^Parameter \#1 \$field of method Galette\\Entity\\Adherent\:\:validate\(\) expects string, int\<min, \-1\>\|int\<1, max\>\|string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/IO/CsvIn.php
-
-		-
-			message: '#^Parameter \#1 \$field of method Galette\\IO\\CsvIn\:\:isGroupsField\(\) expects string, int\<min, \-1\>\|int\<1, max\>\|string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/IO/CsvIn.php
-
-		-
 			message: '#^Parameter \#1 \$string of function trim expects string, int\|string\|true given\.$#'
 			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/IO/CsvIn.php
-
-		-
-			message: '#^Parameter \#1 \$values of method Galette\\Entity\\Adherent\:\:dynamicsValidate\(\) expects array\<string\>, array\<string, int\|string\> given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/IO/CsvIn.php
-
-		-
-			message: '#^Property Galette\\IO\\CsvIn\:\:\$emails \(array\<string, int\>\) does not accept array\<int\|string, int\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: galette/lib/Galette/IO/CsvIn.php
-
-		-
-			message: '#^Property Galette\\IO\\CsvIn\:\:\$fields \(array\<string\>\) does not accept array\<int\|string\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: galette/lib/Galette/IO/CsvIn.php
-
-		-
-			message: '#^Property Galette\\IO\\CsvIn\:\:\$fields \(array\<string\>\) does not accept array\<string\>\|null\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: galette/lib/Galette/IO/CsvIn.php
-
-		-
-			message: '#^Property Galette\\IO\\CsvIn\:\:\$required \(array\<string, bool\>\) does not accept array\<string, bool\|string\>\.$#'
-			identifier: assign.propertyType
 			count: 1
 			path: galette/lib/Galette/IO/CsvIn.php
 
@@ -1521,12 +1365,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\IO\\CsvOut\:\:export\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/IO/CsvOut.php
-
-		-
-			message: '#^Method Galette\\IO\\CsvOut\:\:getParametedExports\(\) should return array\<string, mixed\> but returns array\<int\|string, array\<string, mixed\>\>\.$#'
-			identifier: return.type
 			count: 1
 			path: galette/lib/Galette/IO/CsvOut.php
 
@@ -1699,12 +1537,6 @@ parameters:
 			path: galette/lib/Galette/Repository/Groups.php
 
 		-
-			message: '#^Anonymous function should return int but returns int\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Repository/Members.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -1771,20 +1603,8 @@ parameters:
 			path: galette/lib/Galette/Repository/Reminders.php
 
 		-
-			message: '#^Property Galette\\Repository\\Reminders\:\:\$toremind \(array\<int, array\<string, mixed\>\>\) does not accept array\<int, array\<int\|string, mixed\>\>\.$#'
-			identifier: assign.propertyType
-			count: 2
-			path: galette/lib/Galette/Repository/Reminders.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Repository\\SavedSearches\:\:remove\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Repository/SavedSearches.php
-
-		-
-			message: '#^Method Galette\\Repository\\SavedSearches\:\:getCount\(\) should return int but returns int\|null\.$#'
-			identifier: return.type
 			count: 1
 			path: galette/lib/Galette/Repository/SavedSearches.php
 
@@ -1817,18 +1637,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Updater/AbstractUpdater.php
-
-		-
-			message: '#^Method Galette\\Util\\Password\:\:getStrenght\(\) should return int but returns int\|null\.$#'
-			identifier: return.type
-			count: 1
-			path: galette/lib/Galette/Util/Password.php
-
-		-
-			message: '#^Property Galette\\Util\\Password\:\:\$personal_infos \(array\<int, string\>\) does not accept list\<string\|null\>\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: galette/lib/Galette/Util/Password.php
 
 		-
 			message: '#^Parameter \#1 \$hostname of function gethostbyname expects string, string\|null given\.$#'

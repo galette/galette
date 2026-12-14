@@ -195,7 +195,7 @@ class Password
      */
     public function getStrenght(): int
     {
-        return $this->strength;
+        return $this->strength ?? throw new \LogicException('Password has not been checked');
     }
 
     /**
@@ -299,22 +299,15 @@ class Password
      *
      * @param array<int, ?string> $infos Personal information
      *
-     * @return array<int, ?string>
+     * @return array<int, string>
      */
     public function addPersonalInformation(array $infos): array
     {
-        $this->personal_infos = array_merge(
-            $this->personal_infos,
-            array_map(
-                function (?string $info) {
-                    if ($info !== null) {
-                        $info = mb_strtolower($info);
-                    }
-                    return $info;
-                },
-                array_values($infos)
-            )
-        );
+        foreach ($infos as $info) {
+            if ($info !== null) {
+                $this->personal_infos[] = mb_strtolower($info);
+            }
+        }
         return $this->personal_infos;
     }
 

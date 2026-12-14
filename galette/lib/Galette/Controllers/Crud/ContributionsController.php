@@ -534,7 +534,7 @@ class ContributionsController extends CrudController
                 $filters->current_page = (int)$value;
                 break;
             case 'order':
-                $filters->orderby = $value;
+                $filters->orderby = self::optionValue($value);
                 break;
             case 'member':
                 $filters->filtre_cotis_adh = ($value === 'all' ? null : (int)$value);
@@ -641,6 +641,16 @@ class ContributionsController extends CrudController
             $tpl_vars
         );
         return $response;
+    }
+
+    /**
+     * Value of a list option, that the route pattern makes mandatory
+     *
+     * @param int|string|null $value Route value
+     */
+    private static function optionValue(int|string|null $value): int|string
+    {
+        return $value ?? throw new \LogicException('List option has no value');
     }
 
     /**

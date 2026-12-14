@@ -60,11 +60,13 @@ abstract class GalettePlugin implements Plugins\InstallableInterface
      *
      * An entry with children is kept as long as one of them is.
      *
-     * @param array<int|string, string|array<string,mixed>> $items       Menu entries
-     * @param Preferences                                   $preferences Preferences instance
-     * @param Authentication                                $login       Authentication instance
+     * @template K of int|string
      *
-     * @return array<int|string, string|array<string,mixed>>
+     * @param array<K, string|array<string,mixed>> $items       Menu entries
+     * @param Preferences                          $preferences Preferences instance
+     * @param Authentication                       $login       Authentication instance
+     *
+     * @return ($items is list ? list<string|array<string,mixed>> : array<K, string|array<string,mixed>>)
      */
     private function filterPublicMenuItems(array $items, Preferences $preferences, Authentication $login): array
     {

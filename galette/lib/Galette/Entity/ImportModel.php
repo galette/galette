@@ -163,11 +163,12 @@ class ImportModel
      */
     public function getCreationDate(bool $formatted = true): string
     {
+        $creation_date = $this->creation_date ?? throw new \LogicException('Import model has not been stored');
         if ($formatted === true) {
-            $date = new DateTime($this->creation_date);
+            $date = new DateTime($creation_date);
             return $date->format(__("Y-m-d"));
         } else {
-            return $this->creation_date;
+            return $creation_date;
         }
     }
 

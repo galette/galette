@@ -574,15 +574,23 @@ class Adherent implements AccessManagementInterface
     }
 
     /**
+     * Number of days of an interval computed by DateTime::diff()
+     */
+    private static function getDays(DateInterval $interval): int
+    {
+        return $interval->days !== false
+            ? $interval->days
+            : throw new \LogicException('Date interval has not been computed from two dates');
+    }
+
+    /**
      * Check for dues status
      */
     private function checkDues(): void
     {
         //how many days since our beloved member has been created
         $now = new DateTime();
-        $this->oldness = $now->diff(
-            new DateTime($this->creation_date)
-        )->days;
+        $this->oldness = self::getDays($now->diff(new DateTime($this->creation_date)));
 
         $this->row_classes = '';
         if ($this->isDueFree()) {
@@ -599,10 +607,9 @@ class Adherent implements AccessManagementInterface
             $next_begin_date = clone $due_date;
             $next_begin_date->add(new DateInterval('P1D'));
             $date_diff = $now->diff($next_begin_date);
-            $this->days_remaining = $date_diff->days;
+            $this->days_remaining = self::getDays($date_diff);
             if ($date_diff->invert == 0 && $date_diff->days >= 0) {
                 // Active
-                $this->days_remaining = $date_diff->days;
                 if ($this->days_remaining <= 30) {
                     if ($date_diff->days == 0) {
                         $this->row_classes .= ' cotis-lastday';
@@ -615,7 +622,6 @@ class Adherent implements AccessManagementInterface
                 }
             } elseif ($date_diff->invert == 1 && $date_diff->days >= 0) {
                 // Expired
-                $this->days_remaining = $date_diff->days;
                 //check if member is still active
                 if ($this->isActive()) {
                     $this->row_classes .= ' cotis-late';
