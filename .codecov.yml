@@ -1,2 +1,49 @@
-# Codecov reports through its GitHub check only; no PR comment
-comment: false
+# Coverage is only measured on galette/lib (see the CI --coverage-filter)
+
+coverage:
+  status:
+    # figures for information only: they never fail a pull request
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        target: 80%
+        informational: true
+
+# one short comment, only when the pull request changes coverage
+comment:
+  layout: "condensed_header, condensed_files, condensed_footer"
+  require_changes: true
+
+# coverage per area on the Codecov pages, instead of a single figure
+component_management:
+  individual_components:
+    - component_id: core
+      name: Core
+      paths:
+        - galette/lib/Galette/Core/**
+    - component_id: controllers
+      name: Controllers
+      paths:
+        - galette/lib/Galette/Controllers/**
+        - galette/lib/Galette/Middleware/**
+    - component_id: entities
+      name: Entities
+      paths:
+        - galette/lib/Galette/Entity/**
+        - galette/lib/Galette/DynamicFields/**
+    - component_id: repositories
+      name: Repositories
+      paths:
+        - galette/lib/Galette/Repository/**
+        - galette/lib/Galette/Filters/**
+    - component_id: io
+      name: Import and export
+      paths:
+        - galette/lib/Galette/IO/**
+    - component_id: console
+      name: Console and updates
+      paths:
+        - galette/lib/Galette/Console/**
+        - galette/lib/Galette/Updater/**
