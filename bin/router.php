@@ -56,7 +56,7 @@ ini_set('session.save_path', $sessions_path); //@phpstan-ignore theCodingMachine
 $doc_root = realpath(__DIR__ . '/../galette/webroot'); //@phpstan-ignore theCodingMachineSafe.function
 
 // Requested path, without query string
-$uri = urldecode(parse_url((string)$_SERVER['REQUEST_URI'], PHP_URL_PATH)); //@phpstan-ignore theCodingMachineSafe.function
+$uri = urldecode(parse_url((string)$_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/'); //@phpstan-ignore theCodingMachineSafe.function
 
 // If the file exists in the webroot (static or specific PHP like installer.php)
 if ($uri !== '/' && file_exists($doc_root . $uri)) {

@@ -12,6 +12,7 @@ namespace Galette\IO;
 
 use Galette\Core\Db;
 use Laminas\Db\ResultSet\ResultSet;
+use RuntimeException;
 use Safe\Exceptions\FilesystemException;
 use Symfony\Component\Yaml\Yaml;
 use Throwable;
@@ -194,7 +195,7 @@ class CsvOut extends Csv
             $xpath = $xml->xpath(
                 '/exports/export[@id=\'' . $id . '\'][1]/@name'
             );
-            return (string)$xpath[0];
+            return isset($xpath[0]) ? (string)$xpath[0] : null;
         }
 
         return null;
@@ -257,7 +258,7 @@ class CsvOut extends Csv
         $xpath = $xml->xpath(
             '/exports/export[@id=\'' . $id . '\'][not(@inactive)][1]'
         );
-        $export = $xpath[0];
+        $export = $xpath[0] ?? throw new RuntimeException('Unknown parameted export ' . $id);
 
         $results = $zdb->queryRows(
             str_replace('galette_', PREFIX_DB, (string)$export->query)

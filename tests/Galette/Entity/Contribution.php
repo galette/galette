@@ -599,6 +599,8 @@ class Contribution extends GaletteTestCase
         $this->assertNull($contrib->begin_date);
 
         $contrib->begin_date = '2017-06-17';
+        //raw date is computed by the magic setter: read it again
+        $contrib = $this->contrib;
         $this->assertInstanceOf('DateTime', $contrib->raw_begin_date);
         $this->assertSame('2017-06-17', $contrib->begin_date);
 

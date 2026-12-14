@@ -20,7 +20,6 @@ use Laminas\Db\Adapter\Adapter;
 use function Safe\define;
 use function Safe\fclose;
 use function Safe\file_get_contents;
-use function Safe\fopen;
 use function Safe\fwrite;
 use function Safe\opendir;
 use function Safe\preg_match;
@@ -659,7 +658,7 @@ class Install
     private function runSqlScript(Db $zdb, string $script_path): bool
     {
         try {
-            $script = fopen($script_path, 'r');
+            $sql_query = file_get_contents($script_path) . "\n";
         } catch (FilesystemException $e) {
             throw new RuntimeException(
                 'Unable to read SQL script from ' . $script_path,
@@ -667,11 +666,6 @@ class Install
                 $e
             );
         }
-
-        $sql_query = @fread( //@phpstan-ignore theCodingMachineSafe.function
-            $script,
-            @filesize($script_path) //@phpstan-ignore theCodingMachineSafe.function
-        ) . "\n";
 
         return $this->executeSql($zdb, $sql_query);
     }

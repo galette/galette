@@ -26,6 +26,10 @@ use function Safe\fopen;
 use function Safe\fwrite;
 use function Safe\getimagesize;
 use function Safe\imagealphablending;
+use function Safe\imagecreatefromgif;
+use function Safe\imagecreatefromjpeg;
+use function Safe\imagecreatefrompng;
+use function Safe\imagecreatefromwebp;
 use function Safe\imagecreatetruecolor;
 use function Safe\imagesavealpha;
 use function Safe\imagecopyresampled;
@@ -658,10 +662,10 @@ class Picture
         $thumb = imagecreatetruecolor($w, $h);
 
         $image = match ($ext) {
-            'jpg' => imagecreatefromjpeg($source), // @phpstan-ignore theCodingMachineSafe.function
-            'png' => imagecreatefrompng($source), // @phpstan-ignore theCodingMachineSafe.function
-            'gif' => imagecreatefromgif($source), // @phpstan-ignore theCodingMachineSafe.function
-            'webp' => imagecreatefromwebp($source), // @phpstan-ignore theCodingMachineSafe.function
+            'jpg' => imagecreatefromjpeg($source),
+            'png' => imagecreatefrompng($source),
+            'gif' => imagecreatefromgif($source),
+            'webp' => imagecreatefromwebp($source),
             default => throw new UnhandledMatchError($ext),
         };
 

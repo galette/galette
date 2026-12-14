@@ -366,6 +366,17 @@ class I18n
     }
 
     /**
+     * Name of a language, displayed in another one; its code when unknown
+     *
+     * @param string $lang    Language code
+     * @param string $display Language to display the name in
+     */
+    private static function getDisplayLanguage(string $lang, string $display): string
+    {
+        return \Locale::getDisplayLanguage($lang, $display) ?: $lang;
+    }
+
+    /**
      * Read languages from the lang directory
      *
      * @return array<string,array<string,string>>
@@ -386,10 +397,7 @@ class I18n
                     $region = strtolower($parsed_lang['region']);
                 }
 
-                $longname = \Locale::getDisplayLanguage(
-                    $lang,
-                    $real_lang
-                );
+                $longname = self::getDisplayLanguage($lang, $real_lang);
 
                 $longname_region = \Locale::getDisplayRegion(
                     $lang,

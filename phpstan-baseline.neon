@@ -7,12 +7,6 @@ parameters:
 			path: bin/console
 
 		-
-			message: '#^Parameter \#1 \$string of function urldecode expects string, string\|false\|null given\.$#'
-			identifier: argument.type
-			count: 1
-			path: bin/router.php
-
-		-
 			message: '#^Cognitive complexity for "split_sql_file\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -32,18 +26,6 @@ parameters:
 			identifier: method.deprecated
 			count: 1
 			path: galette/install/scripts/upgrade-to-0.70.php
-
-		-
-			message: '#^Cannot call method close\(\) on Directory\|false\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/install/scripts/upgrade-to-0.8.php
-
-		-
-			message: '#^Cannot call method read\(\) on Directory\|false\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/install/scripts/upgrade-to-0.8.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Updates\\UpgradeTo08\:\:moveDataDir\(\)" is \d+, keep it under 15$#'
@@ -74,12 +56,6 @@ parameters:
 			identifier: argument.type
 			count: 1
 			path: galette/install/scripts/upgrade-to-1.40.php
-
-		-
-			message: '#^Cannot call method getMessage\(\) on Throwable\|false\.$#'
-			identifier: method.nonObject
-			count: 1
-			path: galette/install/steps/db_checks.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Access\\RoleResolver\:\:isGranted\(\)" is \d+, keep it under 15$#'
@@ -622,12 +598,6 @@ parameters:
 			path: galette/lib/Galette/Core/I18n.php
 
 		-
-			message: '#^Parameter \#1 \$string of function mb_convert_case expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/I18n.php
-
-		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
 			identifier: complexity.classLike
 			count: 1
@@ -642,12 +612,6 @@ parameters:
 		-
 			message: '#^Cognitive complexity for "Galette\\Core\\Install\:\:loadExistingConfigFile\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Core/Install.php
-
-		-
-			message: '#^Parameter \#2 \$length of function fread expects int\<1, max\>, int\<0, max\>\|false given\.$#'
-			identifier: argument.type
 			count: 1
 			path: galette/lib/Galette/Core/Install.php
 
@@ -730,27 +694,9 @@ parameters:
 			path: galette/lib/Galette/Core/Picture.php
 
 		-
-			message: '#^Parameter \#1 \$image of function Safe\\imagealphablending expects GdImage, GdImage\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Picture.php
-
-		-
-			message: '#^Parameter \#1 \$image of function Safe\\imagesavealpha expects GdImage, GdImage\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/Core/Picture.php
-
-		-
 			message: '#^Parameter \$ext of method Galette\\Core\\Picture\:\:resizeImage\(\) expects string, string\|null given\.$#'
 			identifier: argument.type
 			count: 1
-			path: galette/lib/Galette/Core/Picture.php
-
-		-
-			message: '#^Parameter \$src_image of function Safe\\imagecopyresampled expects GdImage, GdImage\|false given\.$#'
-			identifier: argument.type
-			count: 2
 			path: galette/lib/Galette/Core/Picture.php
 
 		-
@@ -1357,12 +1303,6 @@ parameters:
 			path: galette/lib/Galette/IO/CsvOut.php
 
 		-
-			message: '#^Cannot access offset 0 on array\<SimpleXMLElement\>\|false\|null\.$#'
-			identifier: offsetAccess.nonOffsetAccessible
-			count: 2
-			path: galette/lib/Galette/IO/CsvOut.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\IO\\CsvOut\:\:export\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -1403,12 +1343,6 @@ parameters:
 			identifier: complexity.classLike
 			count: 1
 			path: galette/lib/Galette/IO/Pdf.php
-
-		-
-			message: '#^Parameter \#1 \$string of function mb_convert_case expects string, string\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/lib/Galette/IO/PdfAttendanceSheet.php
 
 		-
 			message: '#^Parameter \#1 \$title of method Com\\Tecnick\\Pdf\\MetaInfo\:\:setTitle\(\) expects string, string\|null given\.$#'
@@ -1663,40 +1597,10 @@ parameters:
 			path: galette/webroot/post_contribution_test.php
 
 		-
-			message: '#^Parameter \#1 \$stream of function fclose expects resource, resource\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/webroot/post_contribution_test.php
-
-		-
-			message: '#^Parameter \#1 \$stream of function fwrite expects resource, resource\|false given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/webroot/post_contribution_test.php
-
-		-
-			message: '#^Parameter \#2 \$data of function fwrite expects string, array\<mixed\>\|string given\.$#'
-			identifier: argument.type
-			count: 1
-			path: galette/webroot/post_contribution_test.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\Tests\\Controllers\\MembersController\:\:testDisabledFields\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: tests/Galette/Controllers/Crud/MembersController.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertInstanceOf\(\) with ''DateTime'' and null will always evaluate to false\.$#'
-			identifier: method.impossibleType
-			count: 1
-			path: tests/Galette/Entity/Contribution.php
-
-		-
-			message: '#^Call to method PHPUnit\\Framework\\Assert\:\:assertSame\(\) with array\{array\{group\: ''''\|decimal\-int\-string\}\} and array\{idx\: 0, group\: ''''\|decimal\-int\-string\} will always evaluate to false\.$#'
-			identifier: method.impossibleType
-			count: 1
-			path: tests/Galette/Filters/AdvancedMembersList.php
 
 		-
 			message: '#^Class cognitive complexity is \d+, keep it under 80$#'
