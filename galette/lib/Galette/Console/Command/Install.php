@@ -403,14 +403,7 @@ class Install extends AbstractCommand
         $io->info('Installing database, please wait...');
         $installed = $install->executeScripts($zdb);
         if (!$installed) {
-            $report = $install->getDbInstallReport();
-            $install_messages = [];
-            foreach ($report as $entry) {
-                if ($entry['res'] !== true) {
-                    $install_messages[] = '<error>❌ ' . $entry['debug'] . ' (' . $entry['message'] . ')' . '</error>';
-                }
-            }
-            $io->listing($install_messages);
+            $io->listing(self::getReportErrors($install->getDbInstallReport()));
             $io->error('Database has not been installed');
             return Command::FAILURE;
         }
@@ -457,5 +450,27 @@ class Install extends AbstractCommand
 
         $io->success('Galette installation is complete!');
         return Command::SUCCESS;
+    }
+
+    /**
+     * Get error messages from database installation report
+     *
+     * @param array<string|int, mixed> $report Database installation report
+     *
+     * @return array<int, string>
+     */
+    public static function getReportErrors(array $report): array
+    {
+        $messages = [];
+        foreach ($report as $entry) {
+            if ($entry['res'] !== true) {
+                //only failing queries come with a debug message
+                $message = isset($entry['debug'])
+                    ? $entry['debug'] . ' (' . $entry['message'] . ')'
+                    : $entry['message'];
+                $messages[] = '<error>❌ ' . $message . '</error>';
+            }
+        }
+        return $messages;
     }
 }
