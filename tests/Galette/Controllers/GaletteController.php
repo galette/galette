@@ -381,7 +381,6 @@ class GaletteController extends GaletteRoutingTestCase
             preg_match('/<select name="' . $name . '".*?<\/select>/s', $body, $matches),
             $name . ' is not rendered'
         );
-        $this->assertIsArray($matches);
         $this->assertArrayHasKey(0, $matches);
         return $matches[0];
     }
