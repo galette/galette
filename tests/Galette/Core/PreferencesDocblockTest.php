@@ -87,7 +87,8 @@ class PreferencesDocblockTest extends GaletteTestCase
      * The documented type is the one __get() actually returns
      *
      * A preference absent from both cast lists is read as the string it is
-     * stored as, so it must be documented as one.
+     * stored as, so it must be documented as one. An empty value is not cast:
+     * a preference that can be left empty may be documented with `|''`.
      */
     public function testDocblockTypesMatchCasts(): void
     {
@@ -96,6 +97,9 @@ class PreferencesDocblockTest extends GaletteTestCase
 
         foreach (array_keys(\Galette\Core\PreferencesSchema::getCore()) as $name) {
             $expected = $casts[$name] ?? 'string';
+            if (isset($casts[$name]) && $documented[$name] === $expected . "|''") {
+                $expected .= "|''";
+            }
 
             $this->assertSame(
                 $expected,

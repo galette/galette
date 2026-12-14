@@ -117,7 +117,7 @@ class Contribution extends GaletteTestCase
         $beg_membership = new DateTime();
         $beg_membership->sub(new \DateInterval($interval));
         $this->preferences->pref_beg_membership = $beg_membership->format('01/m');
-        $this->preferences->pref_membership_ext = ''; //@phpstan-ignore assign.propertyType ('' means memberships start on a fixed date)
+        $this->preferences->pref_membership_ext = '';
 
         $this->assertTrue($this->preferences->store());
 
@@ -230,7 +230,7 @@ class Contribution extends GaletteTestCase
         $beg_membership = new DateTime();
         $beg_membership->sub(new \DateInterval($interval));
         $this->preferences->pref_beg_membership = $beg_membership->format('01/m');
-        $this->preferences->pref_membership_ext = ''; //@phpstan-ignore assign.propertyType ('' means memberships start on a fixed date)
+        $this->preferences->pref_membership_ext = '';
 
         $this->assertTrue($this->preferences->store());
 
@@ -435,7 +435,7 @@ class Contribution extends GaletteTestCase
         $expected_end->add(new \DateInterval('P1Y'));
         $expected_end->sub(new \DateInterval('P1D'));
         $this->preferences->pref_beg_membership = $beg_membership->format('01/m');
-        $this->preferences->pref_membership_ext = ''; //@phpstan-ignore assign.propertyType ('' means memberships start on a fixed date)
+        $this->preferences->pref_membership_ext = '';
 
         $this->assertTrue($this->preferences->store());
 
@@ -526,7 +526,7 @@ class Contribution extends GaletteTestCase
         $expected_end->add(new \DateInterval('P1Y'));
         $expected_end->sub(new \DateInterval('P1D'));
         $this->preferences->pref_beg_membership = $beg_membership->format('01/m');
-        $this->preferences->pref_membership_ext = ''; //@phpstan-ignore assign.propertyType ('' means memberships start on a fixed date)
+        $this->preferences->pref_membership_ext = '';
 
         $this->assertTrue($this->preferences->store());
 
@@ -1599,7 +1599,7 @@ class Contribution extends GaletteTestCase
         $begin_date->sub(new \DateInterval('P1Y'));
 
         $this->preferences->pref_beg_membership = $beg_membership->format('01/m');
-        $this->preferences->pref_membership_ext = ''; //@phpstan-ignore assign.propertyType ('' means memberships start on a fixed date)
+        $this->preferences->pref_membership_ext = '';
 
         //existing contribution covering the current period
         $contrib = $this->container->make(\Galette\Entity\Contribution::class);
@@ -1660,7 +1660,7 @@ class Contribution extends GaletteTestCase
         $beg_membership = new DateTime($beg_membership->format('Y-m-01'));
 
         $this->preferences->pref_beg_membership = $beg_membership->format('01/m');
-        $this->preferences->pref_membership_ext = ''; //@phpstan-ignore assign.propertyType ('' means memberships start on a fixed date)
+        $this->preferences->pref_membership_ext = '';
         $this->preferences->pref_membership_offermonths = 2;
 
         //the contribution always ends the day before the next membership begin
@@ -1784,7 +1784,7 @@ class Contribution extends GaletteTestCase
         $begin_date->sub(new \DateInterval('P1Y'));
 
         $this->preferences->pref_beg_membership = $next_begin_date->format('d/m');
-        $this->preferences->pref_membership_ext = ''; //@phpstan-ignore assign.propertyType ('' means memberships start on a fixed date)
+        $this->preferences->pref_membership_ext = '';
 
         //existing contribution covering the current period, ending today
         $contrib = $this->container->make(\Galette\Entity\Contribution::class);
@@ -1921,7 +1921,7 @@ class Contribution extends GaletteTestCase
         //end date is calculated, not the one sent
         $this->assertNotSame($contrib->end_date, $contrib_data['date_fin_cotis']);
         $this->preferences->pref_beg_membership = '01/09';
-        $this->preferences->pref_membership_ext = ''; //@phpstan-ignore assign.propertyType ('' means memberships start on a fixed date)
+        $this->preferences->pref_membership_ext = '';
 
         $this->assertTrue($this->preferences->store());
 

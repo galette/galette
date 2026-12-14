@@ -318,7 +318,7 @@ class ContributionsCsvIn extends GaletteTestCase
     public function testFeeDatesWithFixedBeginning(): void
     {
         $this->preferences->pref_beg_membership = '01/01';
-        $this->preferences->pref_membership_ext = ''; //@phpstan-ignore assign.propertyType ('' means memberships start on a fixed date)
+        $this->preferences->pref_membership_ext = '';
         $this->preferences->pref_membership_offermonths = 0;
 
         $year = (int)date('Y');
@@ -359,7 +359,7 @@ class ContributionsCsvIn extends GaletteTestCase
     public function testFeeDatesWithOfferedMonths(): void
     {
         $this->preferences->pref_beg_membership = '01/01';
-        $this->preferences->pref_membership_ext = ''; //@phpstan-ignore assign.propertyType ('' means memberships start on a fixed date)
+        $this->preferences->pref_membership_ext = '';
         $this->preferences->pref_membership_offermonths = 2;
 
         $year = (int)date('Y');

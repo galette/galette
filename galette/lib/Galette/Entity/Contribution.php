@@ -271,7 +271,7 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
         } elseif ($this->hasMembershipExtension() && $this->preferences->pref_membership_ext != 0) {
             //case membership extension
             if ($this->extension == null) {
-                $this->extension = $this->preferences->pref_membership_ext;
+                $this->extension = $this->getMembershipExtension();
             }
             $dext = new DateInterval('P' . $this->extension . 'M');
             // Caution : the end_date to retrieve is the day before the next_begin_date.
@@ -465,10 +465,16 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
      */
     public function hasMembershipExtension(): bool
     {
-        //documented as an int, as the schema casts it; but an empty value is not cast
-        /** @var int|'' $extension */
+        return $this->preferences->pref_membership_ext !== '';
+    }
+
+    /**
+     * Get membership extension, in months; 0 when memberships start on a fixed date
+     */
+    private function getMembershipExtension(): int
+    {
         $extension = $this->preferences->pref_membership_ext;
-        return $extension !== '';
+        return $extension === '' ? 0 : $extension;
     }
 
     /**
