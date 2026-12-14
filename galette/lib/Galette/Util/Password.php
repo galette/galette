@@ -51,7 +51,6 @@ class Password
      */
     protected array $other_errors = [];
     protected ?int $strength = null;
-    protected bool $blacklisted = false;
     /**
      * Personal information to check against
      *

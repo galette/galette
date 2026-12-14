@@ -383,14 +383,6 @@ abstract class Pdf extends Tcpdf
     }
 
     /**
-     * Get current font style
-     */
-    public function getFontStyle(): string
-    {
-        return $this->font_style;
-    }
-
-    /**
      * Push current font to the font stack, and to the current page if any
      */
     private function applyFont(): void

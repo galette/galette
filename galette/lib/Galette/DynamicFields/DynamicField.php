@@ -63,7 +63,6 @@ abstract class DynamicField
     public const string MOVE_DOWN = 'down';
 
     public const int DEFAULT_MAX_FILE_SIZE = 1024;
-    public const int VALUES_FIELD_LENGTH = 100;
 
     protected bool $has_data = false;
     protected bool $has_width = false;

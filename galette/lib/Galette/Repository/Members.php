@@ -194,35 +194,6 @@ class Members
     }
 
     /**
-     * Get managed members list (for groups managers)
-     *
-     * @param bool           $as_members return the results as an array of
-     *                                   Member object.
-     * @param ?array<string> $fields     field(s) name(s) to get. Should be a string or
-     *                                   an array. If null, all fields will be
-     *                                   returned
-     * @param bool           $count      true if we want to count members
-     * @param bool           $limit      true to LIMIT query
-     *
-     * @return Adherent[]|ResultSet
-     */
-    public function getManagedMembersList(
-        bool $as_members = false,
-        ?array $fields = null,
-        bool $count = true,
-        bool $limit = true
-    ): array|ResultSet {
-        return $this->getMembersList(
-            as_members: $as_members,
-            fields: $fields,
-            count: $count,
-            staff: false,
-            managed: true,
-            limit: $limit
-        );
-    }
-
-    /**
      * Get members current user is allowed to see in lists
      *
      * Everyone, or themselves, their children and members of the groups

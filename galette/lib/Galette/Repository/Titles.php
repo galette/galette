@@ -27,9 +27,6 @@ class Titles
     public const string TABLE = 'titles';
     public const string PK = 'id_title';
 
-    public const int MR = 1;
-    public const int MRS = 2;
-    public const int MISS = 3;
 
     /** @var array<array<string,mixed>> */
     private static array $defaults = [
