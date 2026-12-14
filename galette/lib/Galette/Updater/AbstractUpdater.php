@@ -17,9 +17,7 @@ use Galette\Core\Logs;
 use Safe\Exceptions\DirException;
 use Throwable;
 
-use function Safe\filesize;
-use function Safe\fopen;
-use function Safe\fread;
+use function Safe\file_get_contents;
 use function Safe\file_put_contents;
 use function Safe\mkdir;
 use function Safe\opendir;
@@ -78,6 +76,14 @@ abstract class AbstractUpdater
             );
             throw new \RuntimeException('Upgrade version can not be empty!');
         }
+    }
+
+    /**
+     * Get version the database is upgraded to
+     */
+    protected function getUpgradeVersion(): string
+    {
+        return $this->db_version ?? throw new \RuntimeException('Upgrade version can not be empty!');
     }
 
     /**
@@ -170,10 +176,7 @@ abstract class AbstractUpdater
      */
     private function sql(Db $zdb, Install $installer, string $script): bool
     {
-        $sql_query = @fread(
-            @fopen($script, 'r'),
-            @filesize($script)
-        ) . "\n";
+        $sql_query = file_get_contents($script) . "\n";
 
         if (trim($sql_query) !== '') {
             return $installer->executeSql($zdb, $sql_query);
@@ -425,6 +428,6 @@ abstract class AbstractUpdater
     private function updateDbVersion(): void
     {
         //a plugin version is stored once all its scripts have run
-        $this->installer->updateDbVersion($this->zdb, (string)$this->db_version);
+        $this->installer->updateDbVersion($this->zdb, $this->getUpgradeVersion());
     }
 }

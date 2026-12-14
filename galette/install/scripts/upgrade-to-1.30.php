@@ -35,7 +35,7 @@ class UpgradeTo130 extends AbstractUpdater
     public function __construct()
     {
         parent::__construct();
-        $this->setSqlScripts($this->db_version);
+        $this->setSqlScripts($this->getUpgradeVersion());
     }
 
     /**

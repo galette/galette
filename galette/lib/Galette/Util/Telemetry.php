@@ -311,7 +311,7 @@ class Telemetry
             return self::parseServerSoftware((string)$_SERVER['SERVER_SOFTWARE']);
         }
 
-        if (PHP_SAPI == 'cli' || !filter_var(gethostbyname(parse_url($this->prefs->getURL(), PHP_URL_HOST)), FILTER_VALIDATE_IP)) {
+        if (PHP_SAPI == 'cli' || !filter_var(gethostbyname(parse_url($this->prefs->getURL(), PHP_URL_HOST) ?? ''), FILTER_VALIDATE_IP)) {
             // Do not try to get headers if hostname cannot be resolved
             return $server;
         }
@@ -326,7 +326,8 @@ class Telemetry
         curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
         curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, value: false);
 
-        if ($response = curl_exec($ch)) {
+        $response = curl_exec($ch);
+        if (is_string($response)) {
             $headers = substr($response, 0, curl_getinfo($ch, CURLINFO_HEADER_SIZE));
             $header_matches = [];
             if (preg_match('/^Server: *(?<software>.+)$/im', $headers, $header_matches)) {
@@ -556,8 +557,12 @@ class Telemetry
         ];
 
         curl_setopt_array($ch, $opts);
-        $content = json_decode(json: curl_exec($ch), associative: null, depth: 512, flags: JSON_THROW_ON_ERROR);
+        $response = curl_exec($ch);
         $errstr = curl_error($ch);
+        //without any response, the error is reported below
+        $content = is_string($response)
+            ? json_decode(json: $response, associative: null, depth: 512, flags: JSON_THROW_ON_ERROR)
+            : null;
 
         if ($content && property_exists($content, 'message')) {
             if (property_exists($content, 'errors')) {

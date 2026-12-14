@@ -80,8 +80,8 @@ function remove_remarks(string $sql): string
  * split_sql_file will split an uploaded sql file into single sql statements.
  * Note: expects trim() to have already been run on $sql.
  *
- * @param string $sql       sql
- * @param string $delimiter delimiter
+ * @param string           $sql       sql
+ * @param non-empty-string $delimiter delimiter
  *
  * @return array<string>
  */

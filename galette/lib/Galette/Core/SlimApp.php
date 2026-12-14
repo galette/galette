@@ -38,8 +38,6 @@ use function Safe\parse_url;
  * Slim application
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
- *
- * @template TContainerInterface of (ContainerInterface|null)
  */
 class SlimApp
 {
@@ -50,7 +48,7 @@ class SlimApp
     /** Running from a cron task */
     public const string MODE_CRON = 'CRON';
 
-    /** @var App<TContainerInterface> */
+    /** @var App<ContainerInterface> */
     private readonly App $app;
     private readonly Container $container;
 
@@ -265,7 +263,7 @@ class SlimApp
     /**
      * Get Slim application
      *
-     * @return App<TContainerInterface>
+     * @return App<ContainerInterface>
      */
     public function getApp(): App
     {

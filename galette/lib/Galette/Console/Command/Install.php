@@ -346,7 +346,8 @@ class Install extends AbstractCommand
         //We delete the table if exists, no error at this time
         $zdb->dropTestTable();
 
-        $results = $zdb->grantCheck($install->getMode());
+        //the command only installs
+        $results = $zdb->grantCheck(\Galette\Core\Install::INSTALL);
         $sql_messages = [];
         $sql_error = false;
 
