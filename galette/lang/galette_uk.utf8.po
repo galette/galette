@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-13 21:53+0100\n"
+"POT-Creation-Date: 2026-12-14 09:16+0100\n"
 "PO-Revision-Date: 2026-12-11 23:09+0000\n"
 "Last-Translator: Johan Cwiklinski "
 "<trasher@users.noreply.hosted.weblate.org>\n"
@@ -1258,6 +1258,14 @@ msgid ""
 "You are not allowed to import groups managers; remove that column from the "
 "import model."
 msgstr ""
+
+#. TRANS: %1$d is a number of rows
+#, php-format
+msgid "%1$d row has been skipped."
+msgid_plural "%1$d rows have been skipped."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 msgid "An error occurred importing the file :("
 msgstr "Під час імпортування файлу сталася помилка :("
@@ -3026,6 +3034,11 @@ msgstr "Відомості про внески та вивід скриптів 
 msgid "Post contribution script has failed."
 msgstr "Помилка скрипту оприлюднення внеску."
 
+#. TRANS: %1$s is a list of members identifiers
+#, php-format
+msgid "Members with the same name: %1$s"
+msgstr ""
+
 #, php-format
 msgid "New account email sent to '%s'."
 msgstr "Нову е-пошту облікового запису надіслано на '%s'."
@@ -3060,6 +3073,9 @@ msgid "A problem happened while sending account email to admin"
 msgstr ""
 "Виникла проблема під час надсилання повідомлення е-пошти облікового запису "
 "адміністратору"
+
+msgid "Members with the same name already exist"
+msgstr ""
 
 #. TRANS: parameter is a field name
 #, php-format
@@ -3535,6 +3551,24 @@ msgstr "Адреса е-пошти %1$s вже використовується!
 msgid "A quoted value is not closed (row %1$s)"
 msgstr ""
 
+#. TRANS: %1$d is a number of members
+#, php-format
+msgid "%1$d member you cannot display"
+msgid_plural "%1$d members you cannot display"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+#. TRANS: %1$d is a row number in the imported file
+#, php-format
+msgid "row %1$d"
+msgstr ""
+
+#. TRANS: %1$d is the row number, %2$s the member name in that row, %3$s a list of members and rows
+#, php-format
+msgid "Row %1$d (%2$s) has the same name as: %3$s"
+msgstr ""
+
 #. TRANS: first parameter is a group name, second the row in error
 #, php-format
 msgid "Group \"%1$s\" does not exist (row %2$s)"
@@ -3559,6 +3593,11 @@ msgstr ""
 
 msgid "An error occurred while importing members"
 msgstr "Під час імпортування членів сталася помилка"
+
+msgid ""
+"Some rows have the same name as a member or as a previous row: choose to "
+"skip them, or to import them anyway."
+msgstr ""
 
 msgid ""
 "File name is invalid, it should not contain any special character or space."
@@ -6987,6 +7026,18 @@ msgstr "Наступні файли, здається, готові до імп�
 msgid "see"
 msgstr "переглянути"
 
+msgid "Rows with the same name as a member"
+msgstr ""
+
+msgid "Stop and list them"
+msgstr ""
+
+msgid "Skip them"
+msgstr ""
+
+msgid "Import them anyway"
+msgstr ""
+
 msgid "Run the import process, but do *not* store anything in the database"
 msgstr "Запустіть процес імпорту, але *не* зберігайте що-небудь у базі даних"
 
@@ -7303,6 +7354,19 @@ msgid ""
 msgstr ""
 
 msgid "No town found."
+msgstr ""
+
+msgid "Same birth date"
+msgstr ""
+
+#, php-format
+msgid "%1$d member you cannot display has the same name."
+msgid_plural "%1$d members you cannot display have the same name."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+
+msgid "This is another person, store anyway"
 msgstr ""
 
 msgid "Attached to:"
@@ -7735,6 +7799,9 @@ msgstr "Типова добірка облікового запису:"
 
 msgid "Number of columns on the member form"
 msgstr "Кількість стовпців у формі члена"
+
+msgid "Warn before storing a member with the same name as another one"
+msgstr ""
 
 msgid "Lines / Page:"
 msgstr "Рядки / Сторінка:"
