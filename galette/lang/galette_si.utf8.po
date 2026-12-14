@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-14 09:16+0100\n"
+"POT-Creation-Date: 2026-12-14 11:39+0100\n"
 "PO-Revision-Date: 2026-09-02 16:09+0000\n"
 "Last-Translator: Johan Cwiklinski <trasher@x-tnd.be>\n"
 "Language-Team: Sinhala <https://hosted.weblate.org/projects/galette/galette/"
@@ -242,6 +242,11 @@ msgstr ""
 #. TRANS: %1$s is a date and time
 #, php-format
 msgid "Two-factor authentication suspended until %1$s"
+msgstr ""
+
+#. TRANS: %1$s is the list of the file names
+#, php-format
+msgid "Files are not kept when a form is displayed again: select %1$s again."
 msgstr ""
 
 msgid "Authentication throttled"
@@ -5012,6 +5017,10 @@ msgid "All groups"
 msgstr ""
 
 msgctxt "member roles"
+msgid "added"
+msgstr ""
+
+msgctxt "member roles"
 msgid "will be removed"
 msgstr ""
 
@@ -5021,10 +5030,6 @@ msgstr ""
 
 #, php-format
 msgid "Cancel removal of role %1$s"
-msgstr ""
-
-msgctxt "member roles"
-msgid "added"
 msgstr ""
 
 msgid "Give role"

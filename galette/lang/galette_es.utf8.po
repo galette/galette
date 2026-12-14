@@ -48,7 +48,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-14 09:16+0100\n"
+"POT-Creation-Date: 2026-12-14 11:39+0100\n"
 "PO-Revision-Date: 2026-12-13 09:51+0000\n"
 "Last-Translator: bracodev <brayan262@gmail.com>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/galette/galette/"
@@ -290,6 +290,11 @@ msgstr "La autenticación de dos factores se ha reanudado"
 #, php-format
 msgid "Two-factor authentication suspended until %1$s"
 msgstr "La autenticación de dos factores se ha pausado hasta %1$s"
+
+#. TRANS: %1$s is the list of the file names
+#, php-format
+msgid "Files are not kept when a form is displayed again: select %1$s again."
+msgstr ""
 
 msgid "Authentication throttled"
 msgstr "Limitación de autenticación"
@@ -5346,6 +5351,10 @@ msgid "All groups"
 msgstr "Todos los grupos"
 
 msgctxt "member roles"
+msgid "added"
+msgstr "se ha añadido"
+
+msgctxt "member roles"
 msgid "will be removed"
 msgstr "serán eliminados"
 
@@ -5356,10 +5365,6 @@ msgstr "Retirar el rol %1$s"
 #, php-format
 msgid "Cancel removal of role %1$s"
 msgstr "Cancelar la retirada del rol %1$s"
-
-msgctxt "member roles"
-msgid "added"
-msgstr "se ha añadido"
 
 msgid "Give role"
 msgstr "Asignar el rol"
