@@ -26,6 +26,7 @@ use Galette\Features\Translatable;
 use Galette\Features\I18n;
 use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Predicate\Expression as PredicateExpression;
+use LogicException;
 
 use function Safe\json_encode;
 
@@ -655,7 +656,7 @@ abstract class DynamicField
 
         $isnew = (!isset($this->id));
         if ($this->old_name !== null) {
-            $this->renameTranslation($this->old_name, $this->name, !empty($values['keep_translations']));
+            $this->renameTranslation($this->old_name, $this->getTranslationKey(), !empty($values['keep_translations']));
         }
 
         try {
@@ -773,7 +774,7 @@ abstract class DynamicField
         try {
             $this->zdb->beginTransaction();
 
-            $old_rank = $this->index;
+            $old_rank = $this->index ?? throw new LogicException('Dynamic field has no rank');
 
             $direction = $action == self::MOVE_UP ? -1 : 1;
             $new_rank = $old_rank + $direction;
@@ -814,7 +815,7 @@ abstract class DynamicField
     {
         try {
             $this->zdb->beginTransaction();
-            $old_rank = $this->index;
+            $old_rank = $this->index ?? throw new LogicException('Dynamic field has no rank');
 
             $update = $this->zdb->update(self::TABLE);
             $update->set(
@@ -870,7 +871,7 @@ abstract class DynamicField
                 $this->zdb->execute($delete);
             }
 
-            $this->deleteTranslation($this->name);
+            $this->deleteTranslation($this->getTranslationKey());
 
             $this->zdb->commit();
 

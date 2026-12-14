@@ -29,6 +29,7 @@ use Galette\IO\UnsafeFiles;
 use Galette\IO\UploadExtensions;
 use Galette\IO\UploadSize;
 use Galette\Util\Filesize;
+use LogicException;
 
 use function Safe\preg_grep;
 
@@ -502,17 +503,30 @@ trait Dynamics
                 continue;
             }
 
-            $new_filename = $field->getFileName($this->getID(), (int)$val_index);
+            $new_filename = $field->getFileName($this->getStoredID(), (int)$val_index);
             Analog::log("new file: $new_filename", Analog::DEBUG);
 
             $file->moveTo(GALETTE_FILES_PATH . $new_filename);
-            $this->dynamics->setValue($this->getID(), (int)$field_id, (int)$val_index, $file->getClientFilename());
+            $this->dynamics->setValue(
+                $this->getStoredID(),
+                (int)$field_id,
+                (int)$val_index,
+                $file->getClientFilename() ?? basename($new_filename)
+            );
             $store = true;
         }
 
         if ($store === true) {
             $this->dynamicsStore();
         }
+    }
+
+    /**
+     * Get ID of the object dynamic files are stored for: their names are built from it
+     */
+    private function getStoredID(): int
+    {
+        return $this->getID() ?? throw new LogicException('Dynamic files can only be stored for a stored object');
     }
 
     /**

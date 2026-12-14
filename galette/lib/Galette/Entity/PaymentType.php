@@ -110,7 +110,7 @@ class PaymentType implements \Stringable
         try {
             if (isset($this->id) && $this->id > 0) {
                 if ($this->old_name !== null && $this->old_name !== $this->name) {
-                    $this->renameTranslation($this->old_name, $this->name, $keep_translations);
+                    $this->renameTranslation($this->old_name, $this->getTranslationKey(), $keep_translations);
                 }
 
                 $update = $this->zdb->update(self::TABLE);
@@ -127,7 +127,7 @@ class PaymentType implements \Stringable
 
                 $this->id = $this->zdb->getLastGeneratedValue($this);
 
-                $this->addTranslation($this->name);
+                $this->addTranslation($this->getTranslationKey());
             }
             return true;
         } catch (Throwable $e) {
@@ -150,7 +150,7 @@ class PaymentType implements \Stringable
             $delete = $this->zdb->delete(self::TABLE);
             $delete->where([self::PK => $id]);
             $this->zdb->execute($delete);
-            $this->deleteTranslation($this->name);
+            $this->deleteTranslation($this->getTranslationKey());
             Analog::log(
                 'Payment type #' . $id . ' (' . $this->name
                 . ') deleted successfully.',

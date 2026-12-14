@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace Galette\Features;
 
+use LogicException;
+
 /**
  * Translatable objects trait
  *
@@ -35,5 +37,13 @@ trait Translatable
         } else {
             return strip_tags($this->name);
         }
+    }
+
+    /**
+     * Get raw name, as translations are stored for
+     */
+    protected function getTranslationKey(): string
+    {
+        return $this->name ?? throw new LogicException('Name has not been set');
     }
 }

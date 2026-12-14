@@ -156,8 +156,8 @@ class Coordinates
         $public->and->equalTo('a.bool_display_info', right: true);
         $public->unnest();
         if ($this->login->isLogged()) {
-            $visible->or->equalTo('a.' . Adherent::PK, $this->login->id);
-            $visible->or->equalTo('a.parent_id', $this->login->id);
+            $visible->or->equalTo('a.' . Adherent::PK, $this->login->id ?? 0);
+            $visible->or->equalTo('a.parent_id', $this->login->id ?? 0);
         }
 
         $readable = [];

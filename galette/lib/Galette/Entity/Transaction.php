@@ -181,9 +181,9 @@ class Transaction implements AccessManagementInterface
                 //of the groups transactions can be displayed, attached or edited on
                 $members = $select->where
                     ->nest()
-                        ->equalTo('a.' . Adherent::PK, $this->login->id)
+                        ->equalTo('a.' . Adherent::PK, $this->login->id ?? 0)
                         ->or
-                        ->equalTo('a.parent_id', $this->login->id);
+                        ->equalTo('a.parent_id', $this->login->id ?? 0);
                 if (count($groups) > 0) {
                     $members
                         ->or
