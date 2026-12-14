@@ -567,7 +567,7 @@ class Groups
             return false;
         }
         if (!count($groups)) {
-            $groups = self::getMemberGroupIds($this->zdb, $this->login->id, managed: true);
+            $groups = self::getMemberGroupIds($this->zdb, $this->login->id ?? 0, managed: true);
         }
 
         $select = $this->zdb->select(Adherent::TABLE, 'adh');

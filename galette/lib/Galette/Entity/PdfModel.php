@@ -335,7 +335,7 @@ abstract class PdfModel
                     || $pname === 'header')
                     && trim($prop_value) === ''
                 ) {
-                    $prop_value = $this->parent->$pname;
+                    $prop_value = $this->parent->$pname ?? '';
                 }
 
                 return $this->proceedReplacements($prop_value);

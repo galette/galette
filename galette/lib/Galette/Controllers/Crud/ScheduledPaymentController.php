@@ -440,7 +440,6 @@ class ScheduledPaymentController extends CrudController
 
         $error_detected = [];
         $success_detected = [];
-        $msg = null;
 
         $redirect_uri = $this->redirectUri($this->getArgs($request));
         $scheduled = $this->factory->make(ScheduledPayment::class, ['args' => $id]);
@@ -464,14 +463,10 @@ class ScheduledPaymentController extends CrudController
                     $redirect_uri = $this->routeparser->urlFor('editScheduledPayment', ['id' => (string)$id]);
                 }
             } elseif ($id === null) {
-                $msg = _T("Scheduled payment has been successfully added.");
+                $success_detected[] = _T("Scheduled payment has been successfully added.");
             } else {
-                $msg = _T("Scheduled payment has been successfully modified.");
+                $success_detected[] = _T("Scheduled payment has been successfully modified.");
             }
-        }
-
-        if (count($error_detected) === 0) {
-            $success_detected[] = $msg;
         }
 
         return $this->redirect(

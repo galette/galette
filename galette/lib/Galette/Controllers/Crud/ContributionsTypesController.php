@@ -266,7 +266,7 @@ class ContributionsTypesController extends CrudController
         }
 
         return ($action === 'add' ? $ctype->add(label: $label, description: $description, amount: $amount, extension: $field) : $ctype->update(
-            id: $id,
+            id: $id ?? throw new \LogicException('A contribution type id is required to update it.'),
             label: $label,
             description: $description,
             amount: $amount,

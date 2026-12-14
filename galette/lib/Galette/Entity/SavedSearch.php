@@ -137,13 +137,19 @@ class SavedSearch
     /**
      * Remove parameters that are not search criteria
      *
-     * @param array<string, mixed> $parameters Parameters
+     * Search criteria are named: parameters without a name are dropped.
+     *
+     * @param array<mixed> $parameters Parameters
      *
      * @return array<string, mixed>
      */
     private function filterParameters(array $parameters): array
     {
-        return array_diff_key($parameters, array_flip(self::IGNORED_PARAMETERS));
+        return array_filter(
+            $parameters,
+            fn(int|string $name): bool => is_string($name) && !in_array($name, self::IGNORED_PARAMETERS, strict: true),
+            ARRAY_FILTER_USE_KEY
+        );
     }
 
     /**

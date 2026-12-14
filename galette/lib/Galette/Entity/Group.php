@@ -472,7 +472,7 @@ class Group
         if (
             !Groups::isUnique(
                 zdb: $this->zdb,
-                name: $this->getName(),
+                name: $this->getName() ?? throw new \LogicException('A group name is required to store it.'),
                 parent: $parent_group,
                 current: $this->id ?? null
             )
