@@ -884,80 +884,12 @@ trait Replacements
             }
             if (preg_match("/^{(INPUT_|VALUE_)?DYNFIELD_([0-9]+)_$uform_name}$/", $pattern, $match)) {
                 /** dynamic field value */
-                $capacity = trim($match[1], '_');
-                $field_id    = (int)$match[2];
-                $field_name  = self::escape($dynamic_fields[$field_id]->getName());
-                $field_type  = $dynamic_fields[$field_id]->getType();
-                //an ordered list, so that two occurrences sharing a value both show up
-                $field_values = [];
-                if ($object !== null) {
-                    $all_values = $object->getDynamicFields()->getValues($field_id);
-                    foreach ($all_values as $field_value) {
-                        $field_values[] = [
-                            'val_index' => (int)$field_value['val_index'],
-                            'field_val' => $field_value['field_val'],
-                            //a choice occurrence shows its label, not its index
-                            'display'   => $field_value['text_val'] ?? $field_value['field_val']
-                        ];
-                    }
-                }
-
-                switch ($field_type) {
-                    case DynamicField::CHOICE:
-                        $choice_values = $dynamic_fields[$field_id]->getValues();
-                        if ($capacity === 'INPUT') {
-                            $selected = array_column($field_values, 'field_val');
-                            foreach ($choice_values as $choice_idx => $choice_value) {
-                                $value .= '<input type="radio" class="box" name="' . $field_name . '" value="' . $field_id . '"';
-                                if (in_array($choice_idx, $selected)) {
-                                    $value .= ' checked="checked"';
-                                }
-                                $value .= ' disabled="disabled">' . self::escape($choice_value) . '&nbsp;';
-                            }
-                        } else {
-                            //a choice label is plain text, unlike stored values
-                            $value .= implode('', array_map(self::escape(...), array_column($field_values, 'display')));
-                        }
-                        break;
-                    case DynamicField::BOOLEAN:
-                        foreach ($field_values as $field_value) {
-                            $value .= ($field_value['field_val'] ? _T("Yes") : _T("No"));
-                        }
-                        break;
-                    case DynamicField::FILE:
-                        foreach ($field_values as $field_value) {
-                            if (empty($field_value['field_val'])) {
-                                continue;
-                            }
-                            $spattern = (
-                                ($this instanceof Texts)
-                                ? '%3$s (%1$s%2$s)'
-                                : '<a href="%1$s%2$s">%3$s</a>'
-                            );
-                            $value .= sprintf(
-                                $spattern,
-                                $this->preferences->getURL(),
-                                $this->routeparser->urlFor(
-                                    'getDynamicFile',
-                                    [
-                                        'form_name' => $form_name,
-                                        'id' => (string)$object->getID(),
-                                        'fid' => (string)$field_id,
-                                        //the file on disk is named after the value index
-                                        'pos' => (string)$field_value['val_index'],
-                                        'name' => (string)$field_value['field_val']
-                                    ]
-                                ),
-                                $field_value['field_val']
-                            );
-                        }
-                        break;
-                    case DynamicField::TEXT:
-                    case DynamicField::LINE:
-                    case DynamicField::DATE:
-                        $value .= implode('<br/>', array_column($field_values, 'display'));
-                        break;
-                }
+                $value .= $this->getDynamicFieldReplacement(
+                    $form_name,
+                    $dynamic_fields[(int)$match[2]],
+                    $object,
+                    trim($match[1], '_')
+                );
             }
 
             $this->setReplacements([$key => $value]);
@@ -965,6 +897,144 @@ trait Replacements
         }
 
         return $this;
+    }
+
+    /**
+     * Get replacement for a dynamic field value
+     *
+     * @param string                                 $form_name Form name
+     * @param DynamicField                           $field     Dynamic field
+     * @param Adherent|Contribution|Preferences|null $object    Object values belong to
+     * @param string                                 $capacity  Requested capacity: INPUT, VALUE or none
+     */
+    private function getDynamicFieldReplacement(
+        string $form_name,
+        DynamicField $field,
+        Adherent|Contribution|Preferences|null $object,
+        string $capacity
+    ): string {
+        $field_id = (int)$field->getId();
+        $field_values = $this->getDynamicFieldOccurrences($field_id, $object);
+
+        $value = '';
+        switch ($field->getType()) {
+            case DynamicField::CHOICE:
+                $value .= $this->getChoiceReplacement($field, $field_values, $capacity);
+                break;
+            case DynamicField::BOOLEAN:
+                foreach ($field_values as $field_value) {
+                    $value .= ($field_value['field_val'] ? _T("Yes") : _T("No"));
+                }
+                break;
+            case DynamicField::FILE:
+                $value .= $this->getFileReplacement($form_name, $field_id, $field_values, $object);
+                break;
+            case DynamicField::TEXT:
+            case DynamicField::LINE:
+            case DynamicField::DATE:
+                $value .= implode('<br/>', array_column($field_values, 'display'));
+                break;
+        }
+        return $value;
+    }
+
+    /**
+     * Get dynamic field occurrences of an object
+     *
+     * @param int                                    $field_id Dynamic field id
+     * @param Adherent|Contribution|Preferences|null $object   Object values belong to
+     *
+     * @return array<int, array{val_index: int, field_val: mixed, display: mixed}>
+     */
+    private function getDynamicFieldOccurrences(int $field_id, Adherent|Contribution|Preferences|null $object): array
+    {
+        //an ordered list, so that two occurrences sharing a value both show up
+        $field_values = [];
+        if ($object !== null) {
+            $all_values = $object->getDynamicFields()->getValues($field_id);
+            foreach ($all_values as $field_value) {
+                $field_values[] = [
+                    'val_index' => (int)$field_value['val_index'],
+                    'field_val' => $field_value['field_val'],
+                    //a choice occurrence shows its label, not its index
+                    'display'   => $field_value['text_val'] ?? $field_value['field_val']
+                ];
+            }
+        }
+        return $field_values;
+    }
+
+    /**
+     * Get replacement for a choice dynamic field
+     *
+     * @param DynamicField                                                        $field        Dynamic field
+     * @param array<int, array{val_index: int, field_val: mixed, display: mixed}> $field_values Occurrences
+     * @param string                                                              $capacity     Requested capacity
+     */
+    private function getChoiceReplacement(DynamicField $field, array $field_values, string $capacity): string
+    {
+        $field_id = $field->getId();
+        $field_name = self::escape($field->getName());
+        $choice_values = $field->getValues();
+        $value = '';
+        if ($capacity === 'INPUT') {
+            $selected = array_column($field_values, 'field_val');
+            foreach ($choice_values as $choice_idx => $choice_value) {
+                $value .= '<input type="radio" class="box" name="' . $field_name . '" value="' . $field_id . '"';
+                if (in_array($choice_idx, $selected)) {
+                    $value .= ' checked="checked"';
+                }
+                $value .= ' disabled="disabled">' . self::escape($choice_value) . '&nbsp;';
+            }
+        } else {
+            //a choice label is plain text, unlike stored values
+            $value .= implode('', array_map(self::escape(...), array_column($field_values, 'display')));
+        }
+        return $value;
+    }
+
+    /**
+     * Get replacement for a file dynamic field: links to stored files
+     *
+     * @param string                                                              $form_name    Form name
+     * @param int                                                                 $field_id     Dynamic field id
+     * @param array<int, array{val_index: int, field_val: mixed, display: mixed}> $field_values Occurrences
+     * @param Adherent|Contribution|Preferences|null                              $object       Object files belong to
+     */
+    private function getFileReplacement(
+        string $form_name,
+        int $field_id,
+        array $field_values,
+        Adherent|Contribution|Preferences|null $object
+    ): string {
+        $value = '';
+        foreach ($field_values as $field_value) {
+            if (empty($field_value['field_val'])) {
+                continue;
+            }
+            $spattern = (
+                ($this instanceof Texts)
+                ? '%3$s (%1$s%2$s)'
+                : '<a href="%1$s%2$s">%3$s</a>'
+            );
+            $value .= sprintf(
+                $spattern,
+                $this->preferences->getURL(),
+                $this->routeparser->urlFor(
+                    'getDynamicFile',
+                    [
+                        'form_name' => $form_name,
+                        'id' => (string)$object->getID(),
+                        'fid' => (string)$field_id,
+                        //the file on disk is named after the value index
+                        'pos' => (string)$field_value['val_index'],
+                        'name' => (string)$field_value['field_val']
+                    ]
+                ),
+                $field_value['field_val']
+            );
+        }
+        return $value;
     }
 
     /**
