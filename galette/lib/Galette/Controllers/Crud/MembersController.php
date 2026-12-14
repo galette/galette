@@ -1327,6 +1327,14 @@ class MembersController extends CrudController
                 fn(Role $role): bool => !$role->isSystem()
             );
             $route_params['groups_names'] = Groups::getSimpleList($this->zdb);
+            if (isset($submitted['roles_sent'])) {
+                $route_params['member_roles'] = $this->replayGivenRoles(
+                    member_roles: $route_params['member_roles'],
+                    assignable: $route_params['assignable_roles'],
+                    group_names: $route_params['groups_names'],
+                    posted: $submitted['roles_adh'] ?? []
+                );
+            }
         }
 
         //groups of a submission displayed again; inputs that could not be changed are not posted
@@ -1952,11 +1960,7 @@ class MembersController extends CrudController
                 }
                 if ($member->id && isset($post['roles_sent']) && $this->accessControl->can('role:manage')) {
                     //given roles
-                    $wanted = [];
-                    foreach ($post['roles_adh'] ?? [] as $given) {
-                        [$role, $group] = array_pad(explode('|', (string)$given), 2, '');
-                        $wanted[] = [(int)$role, (int)$group > 0 ? (int)$group : null];
-                    }
+                    $wanted = array_values($this->parsePostedRoles($post['roles_adh'] ?? []));
                     $changes = $this->roles->setGiven((int)$member->id, $wanted);
                     if ($changes['added'] + $changes['removed'] > 0) {
                         $this->history->add(
@@ -2280,6 +2284,78 @@ class MembersController extends CrudController
             return null;
         }
         return $homonyms;
+    }
+
+    /**
+     * Read roles posted by the member form, each one as "role|group"
+     *
+     * @param mixed $values Posted values
+     *
+     * @return array<string, array{0: int, 1: ?int}> Role and group identifiers, by posted value
+     */
+    private function parsePostedRoles(mixed $values): array
+    {
+        $roles = [];
+        foreach (is_array($values) ? $values : [] as $value) {
+            if (!is_scalar($value)) {
+                continue;
+            }
+            [$role, $group] = array_pad(explode('|', (string)$value, 2), 2, '');
+            $group = (int)$group > 0 ? (int)$group : null;
+            $roles[(int)$role . '|' . ($group ?? '')] = [(int)$role, $group];
+        }
+        return $roles;
+    }
+
+    /**
+     * Given roles of a submission displayed again: stored ones that were taken back are
+     * marked as removed, posted ones that are not stored yet as added.
+     *
+     * Nothing is granted here: storing checks the permission again.
+     *
+     * @param array<array<string, mixed>> $member_roles Roles of the member, see Roles::getRolesOf()
+     * @param array<Role>                 $assignable   Roles that can be given
+     * @param array<int, string>          $group_names  Group names, by id
+     * @param mixed                       $posted       Posted roles
+     *
+     * @return array<array<string, mixed>>
+     */
+    private function replayGivenRoles(array $member_roles, array $assignable, array $group_names, mixed $posted): array
+    {
+        $wanted = $this->parsePostedRoles($posted);
+
+        $roles = [];
+        foreach ($member_roles as $member_role) {
+            $key = $member_role['given'] === true && $member_role['role'] instanceof Role
+                ? $member_role['role']->getId() . '|' . ($member_role['id_group'] ?? '')
+                : null;
+            if ($key !== null && !isset($wanted[$key])) {
+                $member_role['state'] = 'removed';
+            }
+            unset($wanted[$key ?? '']);
+            $roles[] = $member_role;
+        }
+
+        $assignable_by_id = array_combine(
+            array_map(fn(Role $role): int => $role->getId(), $assignable),
+            $assignable
+        );
+        foreach ($wanted as [$role_id, $group_id]) {
+            $role = $assignable_by_id[$role_id] ?? null;
+            if ($role === null || ($group_id !== null && !isset($group_names[$group_id]))) {
+                continue;
+            }
+            $roles[] = [
+                'role' => $role,
+                'group' => $group_id === null ? null : $group_names[$group_id],
+                'id_group' => $group_id,
+                'given' => true,
+                'assignment' => null,
+                'state' => 'added'
+            ];
+        }
+
+        return $roles;
     }
 
     /**

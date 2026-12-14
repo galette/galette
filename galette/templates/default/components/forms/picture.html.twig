@@ -8,6 +8,7 @@
 {% set disabled = disabled ?? false %}
 {# a submission displayed again has lost its picture, see AbstractController::pullFormFiles() #}
 {% set picture_unkept = (kept_files ?? [])['photo'] is defined %}
+{% set crop_focus = (submitted ?? [])['crop_focus'] ?? 'center' %}
 <div class="field ui items{% if required %} required{% endif %}{% if picture_unkept %} warning{% endif %}">
     {% include "components/forms/max_size.html.twig" with {
         label: label ?? _T("Picture:"),
@@ -45,11 +46,11 @@
                         html: true
                     } only %}
                     <select name="crop_focus" id="crop_focus" class="ui dropdown" aria-describedby="crop_focus-tip">
-                        <option value="center">{{ _T("Center") }}</option>
-                        <option value="top">{{ _T("Top") }}</option>
-                        <option value="bottom">{{ _T("Bottom") }}</option>
-                        <option value="left">{{ _T("Left") }}</option>
-                        <option value="right">{{ _T("Right") }}</option>
+                        <option value="center"{% if crop_focus == 'center' %} selected="selected"{% endif %}>{{ _T("Center") }}</option>
+                        <option value="top"{% if crop_focus == 'top' %} selected="selected"{% endif %}>{{ _T("Top") }}</option>
+                        <option value="bottom"{% if crop_focus == 'bottom' %} selected="selected"{% endif %}>{{ _T("Bottom") }}</option>
+                        <option value="left"{% if crop_focus == 'left' %} selected="selected"{% endif %}>{{ _T("Left") }}</option>
+                        <option value="right"{% if crop_focus == 'right' %} selected="selected"{% endif %}>{{ _T("Right") }}</option>
                     </select>
                 </div>
             </div>

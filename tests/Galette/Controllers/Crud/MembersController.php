@@ -2877,6 +2877,70 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test given roles of a submission displayed again
+     */
+    public function testKeepSubmittedRoles(): void
+    {
+        $member_one = $this->getMemberOne();
+        $roles = $this->container->get(\Galette\Access\Roles::class);
+        $kept = $this->container->make(\Galette\Access\Role::class);
+        $kept->setName('Kept role');
+        $this->assertTrue($kept->save());
+        $taken = $this->container->make(\Galette\Access\Role::class);
+        $taken->setName('Taken back role');
+        $this->assertTrue($taken->save());
+        $added = $this->container->make(\Galette\Access\Role::class);
+        $added->setName('Added role');
+        $this->assertTrue($added->save());
+        $group = $this->container->make(\Galette\Entity\Group::class);
+        $group->setName('Role group');
+        $this->assertTrue($group->store());
+        $this->assertTrue($roles->give((int)$member_one->id, $kept->getId(), null));
+        $this->assertTrue($roles->give((int)$member_one->id, $taken->getId(), null));
+
+        $this->logSuperAdmin();
+        $edit_args = ['id' => (string)$member_one->id];
+        $this->session->{'form_values_member_' . $member_one->id} = [
+            'id_adh' => (string)$member_one->id,
+            'roles_sent' => '1',
+            'roles_adh' => [
+                $kept->getId() . '|',
+                $added->getId() . '|' . $group->getId(),
+                //system, unknown roles and groups are ignored
+                '3|',
+                '999|',
+                $added->getId() . '|999'
+            ]
+        ];
+        $test_response = $this->app->handle($this->createRequest('editMember', $edit_args));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+
+        $this->assertStringContainsString('<tr data-role="' . $kept->getId() . '|" data-linked="1">', $body);
+        $this->assertStringContainsString(
+            '<tr data-role="' . $taken->getId() . '|" data-linked="1" data-removed="1">',
+            $body
+        );
+        $this->assertStringContainsString(
+            'name="roles_adh[]" value="' . $taken->getId() . '|" disabled="disabled"/>',
+            $body
+        );
+        $this->assertStringContainsString(
+            '<tr data-role="' . $added->getId() . '|' . $group->getId() . '" data-linked="0">',
+            $body
+        );
+        $this->assertStringNotContainsString('<tr data-role="3|"', $body);
+        $this->assertStringNotContainsString('<tr data-role="999|"', $body);
+        $this->assertStringNotContainsString('|999"', $body);
+
+        //nothing has been stored
+        $this->assertCount(0, $roles->getMembersOf($added->getId()));
+        $this->assertCount(1, $roles->getMembersOf($taken->getId()));
+
+        $this->login->logout();
+    }
+
+    /**
      * Test names of the files sent with a submission that could not be stored are kept, not the files
      */
     public function testKeepSubmittedFileNames(): void

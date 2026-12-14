@@ -10,6 +10,9 @@
  # Computed roles are displayed only, with where they come from. Each given
  # role posts a roles_adh[] "role|group" value, disabled once removed;
  # roles_sent tells the list has been posted, even empty.
+ #
+ # A submission displayed again marks given roles as "added" or "removed",
+ # see MembersController::replayGivenRoles().
  #}
 <div id="roles_field" class="ui styled fluid accordion field">
     <div class="active title">
@@ -52,21 +55,28 @@
     {% set label = member_role.role.getLabel() %}
     {% set scope = member_role.group ?? _T("All groups") %}
     {% set value = member_role.role.getId() ~ '|' ~ (member_role.id_group ?? '') %}
-                <tr data-role="{{ value }}" data-linked="1">
+    {% set state = member_role.state ?? null %}
+                <tr data-role="{{ value }}" data-linked="{{ state == 'added' ? 0 : 1 }}"{% if state == 'removed' %} data-removed="1"{% endif %}>
                     <th scope="row" data-col-label="{{ _T("Role") }} :">
                         {{ label }}
-                        <input type="hidden" name="roles_adh[]" value="{{ value }}"/>
+                        <input type="hidden" name="roles_adh[]" value="{{ value }}"{% if state == 'removed' %} disabled="disabled"{% endif %}/>
+    {% if state == 'added' %}
+                        <span class="ui mini orange basic label role-state" data-state="added">{{ _Tx("member roles", "added") }}</span>
+    {% else %}
                         <span class="ui mini orange basic label role-state displaynone" data-state="removed">{{ _Tx("member roles", "will be removed") }}</span>
+    {% endif %}
                     </th>
                     <td data-col-label="{{ _T("Group") }} :">{{ scope }}</td>
                     <td class="right aligned">
-                        <button type="button" class="ui mini basic red icon button role-remove" aria-label="{{ _T("Take role %1$s back")|format(label) }}">
+                        <button type="button" class="ui mini basic red icon button role-remove{% if state == 'removed' %} displaynone{% endif %}" aria-label="{{ _T("Take role %1$s back")|format(label) }}">
                             <i class="times icon" aria-hidden="true"></i>
                         </button>
-                        <button type="button" class="ui mini basic labeled icon button role-undo displaynone" aria-label="{{ _T("Cancel removal of role %1$s")|format(label) }}">
+    {% if state != 'added' %}
+                        <button type="button" class="ui mini basic labeled icon button role-undo{% if state != 'removed' %} displaynone{% endif %}" aria-label="{{ _T("Cancel removal of role %1$s")|format(label) }}">
                             <i class="undo icon" aria-hidden="true"></i>
                             {{ _T("Cancel") }}
                         </button>
+    {% endif %}
                     </td>
                 </tr>
 {% endfor %}
