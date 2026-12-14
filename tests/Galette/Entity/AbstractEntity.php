@@ -128,4 +128,17 @@ class AbstractEntity extends GaletteTestCase
         $data = $method->invoke($entity, \Galette\Entity\DTO\ColumnMapping::SCOPE_INSERT);
         $this->assertSame($this->zdb->isPostgres() ? 'true' : 1, $data['flag']);
     }
+
+    /**
+     * Test a property typed with a class cannot be mapped to a column
+     */
+    public function testObjectColumnRejected(): void
+    {
+        $entity = new \Galette\Tests\Fixtures\ObjectColumnEntity($this->zdb);
+        $method = new \ReflectionMethod(\Galette\Entity\AbstractEntity::class, 'toColumnData');
+
+        $this->expectException(\Galette\Exception\EntityException::class);
+        $this->expectExceptionMessage('Property type DateTimeImmutable is not a column type');
+        $method->invoke($entity, \Galette\Entity\DTO\ColumnMapping::SCOPE_INSERT);
+    }
 }

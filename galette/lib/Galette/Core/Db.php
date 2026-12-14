@@ -1087,9 +1087,31 @@ class Db
         // @phpstan-ignore arguments.count (laminas does not respect its own interfaces)
         return (int)$this->driver->getLastGeneratedValue(
             $this->isPostgres()
-                ? $this->getSequenceName($entity::TABLE, $entity::PK, prefixed: true)
+                ? $this->getSequenceName(
+                    $this->getEntityConstant($entity, 'TABLE'),
+                    $this->getEntityConstant($entity, 'PK'),
+                    prefixed: true
+                )
                 : null
         );
+    }
+
+    /**
+     * Get a table description constant of an entity
+     *
+     * @param object $entity Entity instance
+     * @param string $name   Constant name
+     *
+     * @throws \LogicException when the entity does not describe its table
+     */
+    private function getEntityConstant(object $entity, string $name): string
+    {
+        $constant = $entity::class . '::' . $name;
+        $value = defined($constant) ? constant($constant) : null;
+        if (!is_string($value)) {
+            throw new \LogicException($constant . ' must be defined as a string.');
+        }
+        return $value;
     }
 
     /**

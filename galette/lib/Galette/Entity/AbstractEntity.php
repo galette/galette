@@ -361,8 +361,7 @@ abstract class AbstractEntity
 
             /** @var ReflectionNamedType $php_type */
             $php_type = $prop->getType();
-            $type = $php_type->getName();
-            $this->validateColumnType($column, $type);
+            $type = $this->getColumnType($column, $php_type->getName());
 
             $data[$prop->getName()] = new ColumnMapping(
                 propertyName: $prop->getName(),
@@ -389,9 +388,13 @@ abstract class AbstractEntity
     }
 
     /**
-     * Validate that column type matches property type
+     * Get column type, validating that it matches property type
+     *
+     * @return Column::TYPE_*
+     *
+     * @throws EntityException when types do not match, or are not a column type
      */
-    private function validateColumnType(Column $column, string $type): void
+    private function getColumnType(Column $column, string $type): string
     {
         $column_type = $column->getType() ?? $type;
         if ($column_type !== $type) {
@@ -403,6 +406,18 @@ abstract class AbstractEntity
                 )
             );
         }
+
+        return match ($type) {
+            Column::TYPE_STRING,
+            Column::TYPE_INT,
+            Column::TYPE_BOOL,
+            Column::TYPE_DATE,
+            Column::TYPE_DATETIME,
+            Column::TYPE_TIMESTAMP,
+            Column::TYPE_FLOAT,
+            Column::TYPE_JSON => $type,
+            default => throw new EntityException(sprintf('Property type %s is not a column type', $type)),
+        };
     }
 
     /**
