@@ -2945,6 +2945,7 @@ class MembersController extends GaletteRoutingTestCase
      */
     public function testKeepSubmittedFileNames(): void
     {
+        $this->getMemberOne();
         $this->logSuperAdmin();
 
         copy(GALETTE_TESTS_PATH . '/fixtures/galette_pro.png', sys_get_temp_dir() . '/galette_pro.png');
@@ -2975,6 +2976,27 @@ class MembersController extends GaletteRoutingTestCase
         $this->assertArrayNotHasKey('photo', $this->session->form_values_member_new);
         $this->assertSame(['photo' => 'galette_pro.png'], $this->session->form_files_member_new);
         $this->assertIsArray(unserialize(serialize($_SESSION)));
+        unset($this->session->form_values_member_new, $this->session->form_files_member_new);
+
+        //displayed again for members with the same name: files are asked again as well
+        $test_response = $this->app->handle($request->withParsedBody([
+            'nom_adh' => 'DURAND',
+            'prenom_adh' => 'rene',
+            'login_adh' => 'homonym.file' . $this->seed,
+            'adresse_adh' => 'A street',
+            'cp_adh' => '12345',
+            'ville_adh' => 'Kept town',
+            'fingerprint' => 'FAKER' . $this->seed
+        ]));
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->assertSame([$this->routeparser->urlFor('addMember')], $test_response->getHeader('Location'));
+        $this->assertSame(['photo' => 'galette_pro.png'], $this->session->form_files_member_new);
+        $this->assertArrayNotHasKey('confirm_homonym', $this->session->form_values_member_new);
+        unset(
+            $this->session->form_values_member_new,
+            $this->session->form_files_member_new,
+            $this->session->form_values_homonyms_member_new
+        );
 
         $this->login->logout();
     }
