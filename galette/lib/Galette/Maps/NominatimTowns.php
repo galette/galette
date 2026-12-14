@@ -86,6 +86,55 @@ class NominatimTowns
             return $cached;
         }
 
+        $places = $this->query($town, $country);
+
+        $results = [];
+        foreach ($places as $place) {
+            $full_name = $this->getTownName($place);
+            if ($full_name === null) {
+                Analog::log(
+                    'Nominatim result "' . ($place['display_name'] ?? '') . '" is not a town',
+                    Analog::INFO
+                );
+                continue;
+            }
+
+            $latitude = (string)$place['lat'];
+            $longitude = (string)$place['lon'];
+            if (
+                $this->isAlreadyListed(
+                    results: $results,
+                    full_name: $full_name,
+                    latitude: $latitude,
+                    longitude: $longitude
+                )
+            ) {
+                continue;
+            }
+
+            $results[] = [
+                'full_name' => $full_name,
+                'latitude'  => $latitude,
+                'longitude' => $longitude
+            ];
+        }
+
+        $this->writeCache($cache_file, $results);
+        return $results;
+    }
+
+    /**
+     * Query nominatim for a town
+     *
+     * @param string  $town    Town name
+     * @param ?string $country Country name (optional)
+     *
+     * @return array<mixed> Nominatim results
+     *
+     * @throws \RuntimeException when the service cannot be queried
+     */
+    private function query(string $town, ?string $country): array
+    {
         $query = [
             'format'            => 'jsonv2',
             'addressdetails'    => '1',
@@ -120,43 +169,34 @@ class NominatimTowns
             throw new \RuntimeException('Unexpected nominatim answer for "' . $town . '"');
         }
 
-        $results = [];
-        foreach ($places as $place) {
-            $full_name = $this->getTownName($place);
-            if ($full_name === null) {
-                Analog::log(
-                    'Nominatim result "' . ($place['display_name'] ?? '') . '" is not a town',
-                    Analog::INFO
-                );
-                continue;
-            }
+        return $places;
+    }
 
-            $latitude = (string)$place['lat'];
-            $longitude = (string)$place['lon'];
-            foreach ($results as $elt) {
-                if ($elt['latitude'] === $latitude && $elt['longitude'] === $longitude) {
-                    Analog::log('Town is already in list, ignore.', Analog::INFO);
-                    continue 2;
-                }
-                //same town returned twice, as a place node and as its boundary
-                if (
-                    $elt['full_name'] === $full_name
-                    && $this->getDistance($elt, $latitude, $longitude) < self::SAME_TOWN_DISTANCE
-                ) {
-                    Analog::log('Town "' . $full_name . '" is already in list nearby, ignore.', Analog::INFO);
-                    continue 2;
-                }
+    /**
+     * Is a town already in the list, at the same place or nearby
+     *
+     * @param array<int, array<string, string>> $results   Listed towns
+     * @param string                            $full_name Town name
+     * @param string                            $latitude  Latitude
+     * @param string                            $longitude Longitude
+     */
+    private function isAlreadyListed(array $results, string $full_name, string $latitude, string $longitude): bool
+    {
+        foreach ($results as $elt) {
+            if ($elt['latitude'] === $latitude && $elt['longitude'] === $longitude) {
+                Analog::log('Town is already in list, ignore.', Analog::INFO);
+                return true;
             }
-
-            $results[] = [
-                'full_name' => $full_name,
-                'latitude'  => $latitude,
-                'longitude' => $longitude
-            ];
+            //same town returned twice, as a place node and as its boundary
+            if (
+                $elt['full_name'] === $full_name
+                && $this->getDistance($elt, $latitude, $longitude) < self::SAME_TOWN_DISTANCE
+            ) {
+                Analog::log('Town "' . $full_name . '" is already in list nearby, ignore.', Analog::INFO);
+                return true;
+            }
         }
-
-        $this->writeCache($cache_file, $results);
-        return $results;
+        return false;
     }
 
     /**

@@ -188,36 +188,55 @@ abstract class Csv
         fseek($handle, $end);
 
         //as fgetcsv() does, a quote opens a value only at the beginning of a field
-        $quoted = false;
         $field_start = true;
         $length = strlen($record);
         for ($i = 0; $i < $length; $i++) {
             $char = $record[$i];
-            if ($quoted) {
-                if ($char === self::DEFAULT_ESCAPE) {
-                    //an escaped character never closes a value
-                    $i++;
-                } elseif ($char === self::DEFAULT_QUOTE) {
-                    if (($record[$i + 1] ?? '') === self::DEFAULT_QUOTE) {
-                        //a quote within a value is doubled
-                        $i++;
-                    } else {
-                        $quoted = false;
-                    }
-                }
-            } elseif ($char === self::DEFAULT_SEPARATOR || $char === "\n" || $char === "\r") {
+            if ($char === self::DEFAULT_SEPARATOR || $char === "\n" || $char === "\r") {
                 $field_start = true;
             } elseif ($field_start && ($char === ' ' || $char === "\t")) {
                 //leading spaces are ignored
                 continue;
             } elseif ($field_start && $char === self::DEFAULT_QUOTE) {
-                $quoted = true;
+                $closing = $this->findClosingQuote($record, $i + 1);
+                if ($closing === null) {
+                    return true;
+                }
+                $i = $closing;
                 $field_start = false;
             } else {
                 $field_start = false;
             }
         }
 
-        return $quoted;
+        return false;
+    }
+
+    /**
+     * Find the quote closing a quoted value
+     *
+     * @param string $record Record contents
+     * @param int    $start  Position following the opening quote
+     *
+     * @return int|null Position of the closing quote, null if the value is left open
+     */
+    private function findClosingQuote(string $record, int $start): ?int
+    {
+        $length = strlen($record);
+        for ($i = $start; $i < $length; $i++) {
+            $char = $record[$i];
+            if ($char === self::DEFAULT_ESCAPE) {
+                //an escaped character never closes a value
+                $i++;
+            } elseif ($char === self::DEFAULT_QUOTE) {
+                if (($record[$i + 1] ?? '') !== self::DEFAULT_QUOTE) {
+                    return $i;
+                }
+                //a quote within a value is doubled
+                $i++;
+            }
+        }
+
+        return null;
     }
 }

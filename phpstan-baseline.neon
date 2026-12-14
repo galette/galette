@@ -1,12 +1,6 @@
 parameters:
 	ignoreErrors:
 		-
-			message: '#^Cognitive complexity for "split_sql_file\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/includes/sql_parse.php
-
-		-
 			message: '''
 				#^Call to deprecated method convertToUTF\(\) of class Galette\\Core\\Db\:
 				1\.2\.2 upgrading from 0\.6 will be discontinued\.$#
@@ -20,24 +14,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/install/scripts/upgrade-to-0.8.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Updates\\UpgradeTo110\:\:postUpdate\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/install/scripts/upgrade-to-1.10.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Access\\RoleResolver\:\:isGranted\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Access/RoleResolver.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Console\\Command\\CacheClear\:\:execute\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Console/Command/CacheClear.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Console\\Command\\CheckRoutes\:\:__invoke\(\)" is \d+, keep it under 15$#'
@@ -74,18 +50,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Console/Command/Install.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Console\\Command\\SeedFixtures\:\:createGroups\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Console/Command/SeedFixtures.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Console\\Command\\SeedFixtures\:\:execute\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Console/Command/SeedFixtures.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Controllers\\AdminToolsController\:\:process\(\)" is \d+, keep it under 15$#'
@@ -248,12 +212,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/Controllers/PluginsController.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Core\\CheckModules\:\:doCheck\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Core/CheckModules.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Core\\Db\:\:grantCheck\(\)" is \d+, keep it under 15$#'
@@ -463,12 +421,6 @@ parameters:
 			path: galette/lib/Galette/IO/ContributionsCsv.php
 
 		-
-			message: '#^Cognitive complexity for "Galette\\IO\\ContributionsCsvIn\:\:resolveMember\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/IO/ContributionsCsvIn.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\IO\\ContributionsCsvIn\:\:storeContributions\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
@@ -479,12 +431,6 @@ parameters:
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/IO/ContributionsCsvIn.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\IO\\Csv\:\:hasUnclosedQuote\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/IO/Csv.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\IO\\CsvIn\:\:check\(\)" is \d+, keep it under 15$#'
@@ -499,52 +445,16 @@ parameters:
 			path: galette/lib/Galette/IO/CsvIn.php
 
 		-
-			message: '#^Cognitive complexity for "Galette\\IO\\CsvOut\:\:export\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/IO/CsvOut.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\IO\\ExternalScript\:\:send\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/IO/ExternalScript.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\IO\\MembersCsv\:\:exportMembers\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/IO/MembersCsv.php
 
 		-
-			message: '#^Cognitive complexity for "Galette\\IO\\News\:\:parseFeed\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/IO/News.php
-
-		-
 			message: '#^Cognitive complexity for "Galette\\IO\\PdfMembersCards\:\:drawCards\(\)" is \d+, keep it under 15$#'
 			identifier: complexity.functionLike
 			count: 1
 			path: galette/lib/Galette/IO/PdfMembersCards.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\IO\\ScheduledPaymentsCsv\:\:exportScheduledPayments\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/IO/ScheduledPaymentsCsv.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Maps\\NominatimTowns\:\:search\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Maps/NominatimTowns.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Middleware\\Authenticate\:\:__invoke\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Middleware/Authenticate.php
 
 		-
 			message: '#^Cognitive complexity for "Galette\\Navigation\\MainMenu\:\:addPluginsMenus\(\)" is \d+, keep it under 15$#'

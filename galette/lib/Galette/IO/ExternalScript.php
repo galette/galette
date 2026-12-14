@@ -123,96 +123,14 @@ class ExternalScript
             throw new \RuntimeException(__METHOD__ . ': parameters are mandatory.');
         }
 
-        $uri = $this->uri;
-
-        switch ($this->method) {
-            case 'get':
-                $ch = curl_init();
-                if ($this->as_json === true) {
-                    $uri .= '?params=' . json_encode($params);
-                } else {
-                    $url_params = http_build_query($params, 'galette_');
-                    $uri .= '?' . $url_params;
-                }
-                curl_setopt($ch, CURLOPT_URL, $uri);
-                curl_setopt($ch, CURLOPT_RETURNTRANSFER, value: true);
-                $result = $this->execute($ch);
-                break;
-            case 'galette':
-            case 'post':
-                $ch = curl_init();
-                curl_setopt($ch, CURLOPT_URL, $this->uri);
-                curl_setopt($ch, CURLOPT_POST, (bool)count($params));
-                curl_setopt($ch, CURLOPT_RETURNTRANSFER, value: true);
-                if ($this->as_json === true) {
-                    curl_setopt(
-                        $ch,
-                        CURLOPT_POSTFIELDS,
-                        [
-                            'params' => json_encode($params)
-                        ]
-                    );
-                } else {
-                    curl_setopt($ch, CURLOPT_POSTFIELDS, $params);
-                }
-                $result = $this->execute($ch);
-                break;
-            case 'file':
-                $this->output = '';
-                if ($this->as_json === true) {
-                    $params = json_encode($params);
-                } else {
-                    $imploded = '';
-                    foreach ($params as $k => $v) {
-                        $imploded .= ' ' . $k . '=' . $v;
-                    }
-                    $params = $imploded;
-                }
-
-                $descriptors = [
-                    0   => ['pipe', 'r'],
-                    1   => ['pipe', 'w'],
-                    2   => ['pipe', 'w']
-                ];
-
-                $process = proc_open(
-                    $uri,
-                    $descriptors,
-                    $pipes
-                );
-                try {
-                    fwrite($pipes[0], $params);
-                } catch (\Throwable $e) {
-                    //a script that does not read its parameters may exit before
-                    //they are written: what it said still tells how it went
-                    Logs::exception($e, 'Parameters have not been sent to script ' . $uri, Analog::INFO);
-                }
-                fclose($pipes[0]);
-
-                //get stdout, if any
-                $output = stream_get_contents($pipes[1]);
-                if (trim($output) !== '') {
-                    $this->output .= "\n\nStdOut:\n" . $output;
-                }
-
-                //get stderr, if any
-                $errors = stream_get_contents($pipes[2]);
-                if (trim($errors) !== '') {
-                    $this->output .= "\n\nStdErr:\n" . $errors;
-                }
-
-                //closes pipes and process
-                fclose($pipes[1]);
-                fclose($pipes[2]);
-                proc_close($process);
-
-                $result = trim($this->output) === '';
-                break;
-            default:
-                throw new \RuntimeException(
-                    __METHOD__ . ': unknown method ' . $this->method
-                );
-        }
+        $result = match ($this->method) {
+            'get' => $this->sendGet($params),
+            'galette', 'post' => $this->sendPost($params),
+            'file' => $this->sendToFile($params),
+            default => throw new \RuntimeException(
+                __METHOD__ . ': unknown method ' . $this->method
+            ),
+        };
 
         Analog::log(
             __METHOD__ . ' result: ' . $result . "output:\n" . $this->output,
@@ -220,6 +138,110 @@ class ExternalScript
         );
 
         return $result;
+    }
+
+    /**
+     * Send data as GET request parameters
+     *
+     * @param array<string,mixed> $params Array of params to send
+     */
+    private function sendGet(array $params): bool
+    {
+        $uri = $this->uri;
+        $ch = curl_init();
+        if ($this->as_json === true) {
+            $uri .= '?params=' . json_encode($params);
+        } else {
+            $url_params = http_build_query($params, 'galette_');
+            $uri .= '?' . $url_params;
+        }
+        curl_setopt($ch, CURLOPT_URL, $uri);
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, value: true);
+        return $this->execute($ch);
+    }
+
+    /**
+     * Send data as POST request fields
+     *
+     * @param array<string,mixed> $params Array of params to send
+     */
+    private function sendPost(array $params): bool
+    {
+        $ch = curl_init();
+        curl_setopt($ch, CURLOPT_URL, $this->uri);
+        curl_setopt($ch, CURLOPT_POST, (bool)count($params));
+        curl_setopt($ch, CURLOPT_RETURNTRANSFER, value: true);
+        if ($this->as_json === true) {
+            curl_setopt(
+                $ch,
+                CURLOPT_POSTFIELDS,
+                [
+                    'params' => json_encode($params)
+                ]
+            );
+        } else {
+            curl_setopt($ch, CURLOPT_POSTFIELDS, $params);
+        }
+        return $this->execute($ch);
+    }
+
+    /**
+     * Send data to a script standard input
+     *
+     * @param array<string,mixed> $params Array of params to send
+     */
+    private function sendToFile(array $params): bool
+    {
+        $uri = $this->uri;
+        $this->output = '';
+        if ($this->as_json === true) {
+            $params = json_encode($params);
+        } else {
+            $imploded = '';
+            foreach ($params as $k => $v) {
+                $imploded .= ' ' . $k . '=' . $v;
+            }
+            $params = $imploded;
+        }
+
+        $descriptors = [
+            0   => ['pipe', 'r'],
+            1   => ['pipe', 'w'],
+            2   => ['pipe', 'w']
+        ];
+
+        $process = proc_open(
+            $uri,
+            $descriptors,
+            $pipes
+        );
+        try {
+            fwrite($pipes[0], $params);
+        } catch (\Throwable $e) {
+            //a script that does not read its parameters may exit before
+            //they are written: what it said still tells how it went
+            Logs::exception($e, 'Parameters have not been sent to script ' . $uri, Analog::INFO);
+        }
+        fclose($pipes[0]);
+
+        //get stdout, if any
+        $output = stream_get_contents($pipes[1]);
+        if (trim($output) !== '') {
+            $this->output .= "\n\nStdOut:\n" . $output;
+        }
+
+        //get stderr, if any
+        $errors = stream_get_contents($pipes[2]);
+        if (trim($errors) !== '') {
+            $this->output .= "\n\nStdErr:\n" . $errors;
+        }
+
+        //closes pipes and process
+        fclose($pipes[1]);
+        fclose($pipes[2]);
+        proc_close($process);
+
+        return trim($this->output) === '';
     }
 
     /**

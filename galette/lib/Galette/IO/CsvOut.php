@@ -97,17 +97,29 @@ class CsvOut extends Csv
         $this->file = $file;
         $this->current_line = 0;
 
+        $this->writeTitles($results, $titles);
+
+        foreach ($results as $row) {
+            $this->writeRow($row);
+        }
+        $this->write(last: true);
+        return $this->result;
+    }
+
+    /**
+     * Add column titles line, if requested
+     *
+     * @param array<int,mixed>   $results Results
+     * @param array<string>|bool $titles  does export shows column titles or not.
+     */
+    private function writeTitles(array $results, array|bool $titles): void
+    {
         $fields = [];
         if ($titles === true) {
             $row = $results[0];
             foreach (array_keys((array)$row) as $field) {
-                $fields[] = $this->quote . str_replace(
-                    $this->quote,
-                    $this->escaped,
-                    (string)$field
-                ) . $this->quote;
+                $fields[] = $this->quoteValue((string)$field);
             }
-            $this->result .= implode($this->separator, $fields) . self::NEWLINE;
         } elseif (is_array($titles) && count($titles) > 1) {
             foreach ($titles as $field) {
                 $field = str_replace(
@@ -115,37 +127,50 @@ class CsvOut extends Csv
                     '',
                     $field
                 );
-                $fields[] = $this->quote . str_replace(
-                    $this->quote,
-                    $this->escaped,
-                    $field
-                ) . $this->quote;
+                $fields[] = $this->quoteValue($field);
             }
-            $this->result .= implode($this->separator, $fields) . self::NEWLINE;
+        } else {
+            return;
+        }
+        $this->result .= implode($this->separator, $fields) . self::NEWLINE;
+    }
+
+    /**
+     * Add a result line, if row is a row
+     *
+     * @param mixed $row Result row
+     */
+    private function writeRow(mixed $row): void
+    {
+        $values = $this->getRowValues($row);
+        if ($values === null) {
+            return;
         }
 
-        foreach ($results as $row) {
-            $elts = [];
-
-            $values = $this->getRowValues($row);
-            if ($values !== null) {
-                foreach ($values as $v) {
-                    $elts[] = $this->quote . str_replace(
-                        $this->quote,
-                        $this->escaped,
-                        (string)($v ?? '')
-                    ) . $this->quote;
-                }
-
-                $this->result .= implode($this->separator, $elts) . self::NEWLINE;
-
-                $this->current_line += 1;
-
-                $this->write();
-            }
+        $elts = [];
+        foreach ($values as $v) {
+            $elts[] = $this->quoteValue((string)($v ?? ''));
         }
-        $this->write(last: true);
-        return $this->result;
+
+        $this->result .= implode($this->separator, $elts) . self::NEWLINE;
+
+        $this->current_line += 1;
+
+        $this->write();
+    }
+
+    /**
+     * Quote a value, dubbing quotes it contains
+     *
+     * @param string $value Value to quote
+     */
+    private function quoteValue(string $value): string
+    {
+        return $this->quote . str_replace(
+            $this->quote,
+            $this->escaped,
+            $value
+        ) . $this->quote;
     }
 
     /**

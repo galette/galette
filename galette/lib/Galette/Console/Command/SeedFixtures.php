@@ -126,11 +126,7 @@ class SeedFixtures extends AbstractCommand
         $definitions = $this->getFixtureDefinitions();
 
         if ($input->getOption('list')) {
-            $rows = [];
-            foreach ($definitions as $name => $definition) {
-                $rows[] = [$name, implode(', ', $definition['requires']), $definition['description']];
-            }
-            $io->table(['Name', 'Requires', 'Description'], $rows);
+            $this->listFixtures($io, $definitions);
             return Command::SUCCESS;
         }
 
@@ -152,43 +148,91 @@ class SeedFixtures extends AbstractCommand
         // Log in as superadmin for all operations
         $this->login->logAdmin('superadmin', $this->preferences);
 
-        if ($requested === []) {
-            // Clean before seeding for idempotence
-            $this->cleanAll($io);
-            if ($input->getOption('clean')) {
-                $io->success('All E2E fixtures removed.');
-                return Command::SUCCESS;
-            }
-            $selected = array_keys($definitions);
-        } else {
-            // Fixtures depending on the requested ones would reference removed data
-            $selected = $this->resolveDependents($requested, $definitions);
-            $dependents = array_diff($selected, $requested);
-            if ($dependents !== []) {
-                $io->text(sprintf('Dependent fixtures processed as well: %s', implode(', ', $dependents)));
-            }
-
-            foreach (array_reverse($selected) as $name) {
-                $definitions[$name]['clean']();
-            }
-            $io->text(sprintf('Cleaned fixtures: %s', implode(', ', array_reverse($selected))));
-
-            if ($input->getOption('clean')) {
-                $io->success(sprintf('E2E fixtures removed: %s.', implode(', ', $selected)));
-                return Command::SUCCESS;
-            }
-
-            $missing = $this->resolveMissingRequirements($selected, $definitions);
-            if ($missing !== []) {
-                $io->text(sprintf('Missing required fixtures seeded as well: %s', implode(', ', $missing)));
-            }
-            $selected = array_values(array_intersect(array_keys($definitions), [...$selected, ...$missing]));
+        $selected = $this->cleanFixtures(
+            io: $io,
+            requested: $requested,
+            definitions: $definitions,
+            clean_only: (bool)$input->getOption('clean')
+        );
+        if ($selected === null) {
+            return Command::SUCCESS;
         }
 
         foreach ($selected as $name) {
             $definitions[$name]['seed']($io);
         }
 
+        $io->success($this->getSeededMessage($selected));
+
+        return Command::SUCCESS;
+    }
+
+    /**
+     * Display available fixtures
+     *
+     * @param array<string, array{description: string, requires: list<string>}> $definitions Sets definitions
+     */
+    private function listFixtures(SymfonyStyle $io, array $definitions): void
+    {
+        $rows = [];
+        foreach ($definitions as $name => $definition) {
+            $rows[] = [$name, implode(', ', $definition['requires']), $definition['description']];
+        }
+        $io->table(['Name', 'Requires', 'Description'], $rows);
+    }
+
+    /**
+     * Clean requested fixtures (all when none is requested)
+     *
+     * @param list<string>                                                                                     $requested   Requested sets
+     * @param array<string, array{requires: list<string>, clean: callable(): void, exists?: callable(): bool}> $definitions Sets definitions
+     * @param bool                                                                                             $clean_only  Only remove fixtures
+     *
+     * @return list<string>|null Sets to seed, in definitions order; null when only cleaning
+     */
+    private function cleanFixtures(SymfonyStyle $io, array $requested, array $definitions, bool $clean_only): ?array
+    {
+        if ($requested === []) {
+            // Clean before seeding for idempotence
+            $this->cleanAll($io);
+            if ($clean_only) {
+                $io->success('All E2E fixtures removed.');
+                return null;
+            }
+            return array_keys($definitions);
+        }
+
+        // Fixtures depending on the requested ones would reference removed data
+        $selected = $this->resolveDependents($requested, $definitions);
+        $dependents = array_diff($selected, $requested);
+        if ($dependents !== []) {
+            $io->text(sprintf('Dependent fixtures processed as well: %s', implode(', ', $dependents)));
+        }
+
+        foreach (array_reverse($selected) as $name) {
+            $definitions[$name]['clean']();
+        }
+        $io->text(sprintf('Cleaned fixtures: %s', implode(', ', array_reverse($selected))));
+
+        if ($clean_only) {
+            $io->success(sprintf('E2E fixtures removed: %s.', implode(', ', $selected)));
+            return null;
+        }
+
+        $missing = $this->resolveMissingRequirements($selected, $definitions);
+        if ($missing !== []) {
+            $io->text(sprintf('Missing required fixtures seeded as well: %s', implode(', ', $missing)));
+        }
+        return array_values(array_intersect(array_keys($definitions), [...$selected, ...$missing]));
+    }
+
+    /**
+     * Get the message summarizing seeded fixtures
+     *
+     * @param list<string> $selected Seeded sets
+     */
+    private function getSeededMessage(array $selected): string
+    {
         $message = sprintf('Fixtures seeded: %s.', implode(', ', $selected));
         $counts = [];
         if (in_array('members', $selected, strict: true)) {
@@ -200,9 +244,7 @@ class SeedFixtures extends AbstractCommand
         if ($counts !== []) {
             $message .= ' ' . ucfirst(implode(', ', $counts)) . '.';
         }
-        $io->success($message);
-
-        return Command::SUCCESS;
+        return $message;
     }
 
     /**
@@ -970,23 +1012,13 @@ class SeedFixtures extends AbstractCommand
             $created_groups[$group_def['name']] = $group;
 
             // Set managers
-            $managers = [];
-            foreach ($group_def['managers'] as $login) {
-                if (isset($this->members[$login])) {
-                    $managers[] = $this->members[$login];
-                }
-            }
+            $managers = $this->getMembersByLogin($group_def['managers']);
             if (count($managers) > 0) {
                 $group->setManagers($managers);
             }
 
             // Set members
-            $group_members = [];
-            foreach ($group_def['members'] as $login) {
-                if (isset($this->members[$login])) {
-                    $group_members[] = $this->members[$login];
-                }
-            }
+            $group_members = $this->getMembersByLogin($group_def['members']);
             if (count($group_members) > 0) {
                 $group->setMembers($group_members);
             }
@@ -998,6 +1030,24 @@ class SeedFixtures extends AbstractCommand
                 count($group_members)
             ));
         }
+    }
+
+    /**
+     * Get created members from their logins, unknown ones are skipped
+     *
+     * @param array<string> $logins Members logins
+     *
+     * @return list<Adherent>
+     */
+    private function getMembersByLogin(array $logins): array
+    {
+        $members = [];
+        foreach ($logins as $login) {
+            if (isset($this->members[$login])) {
+                $members[] = $this->members[$login];
+            }
+        }
+        return $members;
     }
 
     /**

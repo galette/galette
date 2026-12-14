@@ -95,8 +95,20 @@ class RoleResolver implements PermissionResolverInterface
             return false;
         }
 
+        return $this->isGrantedOnGroups($grants['groups'], $permission, $subject);
+    }
+
+    /**
+     * Is permission granted on a group of the subject?
+     *
+     * @param array<int, array<string, true>> $groups_grants Permissions granted, per group
+     * @param Permission                      $permission    Permission
+     * @param mixed                           $subject       Object the permission applies to, if any
+     */
+    private function isGrantedOnGroups(array $groups_grants, Permission $permission, mixed $subject): bool
+    {
         $subject_groups = false;
-        foreach ($grants['groups'] as $group_id => $permissions) {
+        foreach ($groups_grants as $group_id => $permissions) {
             if (!isset($permissions[$permission->name])) {
                 continue;
             }

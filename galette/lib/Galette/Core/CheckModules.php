@@ -70,31 +70,50 @@ class CheckModules
         $string = ($translated ? _T("'%s' module") : "'%s' module");
         foreach ($this->modules as $name => $required) {
             if ($name == 'pdo') {
-                //one of mysql or pgsql driver must be present
-                $mstring = "either 'mysql' or 'pgsql' PDO driver";
-                if ($translated) {
-                    $mstring = _T("either 'mysql' or 'pgsql' PDO driver");
-                }
-                if (
-                    !$this->isExtensionLoaded('pdo_mysql')
-                    && !$this->isExtensionLoaded('pdo_pgsql')
-                ) {
-                    $this->missing[] = $mstring;
-                } else {
-                    $this->good[$name] = $mstring;
-                }
+                $this->checkPdo($translated);
             } else {
-                $mstring = str_replace('%s', $name, $string);
-                if (!$this->isExtensionLoaded($name)) {
-                    if ($required) {
-                        $this->missing[] = $mstring;
-                    } else {
-                        $this->should[] = $mstring;
-                    }
-                } else {
-                    $this->good[$name] = str_replace('%s', $name, $string);
-                }
+                $this->checkModule($name, $required, $string);
             }
+        }
+    }
+
+    /**
+     * Check one of mysql or pgsql PDO driver is present
+     *
+     * @param bool $translated Use translations
+     */
+    private function checkPdo(bool $translated): void
+    {
+        $mstring = "either 'mysql' or 'pgsql' PDO driver";
+        if ($translated) {
+            $mstring = _T("either 'mysql' or 'pgsql' PDO driver");
+        }
+        if (
+            !$this->isExtensionLoaded('pdo_mysql')
+            && !$this->isExtensionLoaded('pdo_pgsql')
+        ) {
+            $this->missing[] = $mstring;
+        } else {
+            $this->good['pdo'] = $mstring;
+        }
+    }
+
+    /**
+     * Check a module is present
+     *
+     * @param string $name     Module name
+     * @param bool   $required Is module required
+     * @param string $string   Module label, %s being replaced with its name
+     */
+    private function checkModule(string $name, bool $required, string $string): void
+    {
+        $mstring = str_replace('%s', $name, $string);
+        if ($this->isExtensionLoaded($name)) {
+            $this->good[$name] = $mstring;
+        } elseif ($required) {
+            $this->missing[] = $mstring;
+        } else {
+            $this->should[] = $mstring;
         }
     }
 
