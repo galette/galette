@@ -1423,12 +1423,6 @@ parameters:
 			path: galette/lib/Galette/IO/PdfAttendanceSheet.php
 
 		-
-			message: '#^Property Galette\\IO\\PdfAttendanceSheet\:\:\$sheet_date \(DateTime\|null\) does not accept DateTime\|false\.$#'
-			identifier: assign.propertyType
-			count: 1
-			path: galette/lib/Galette/IO/PdfAttendanceSheet.php
-
-		-
 			message: '#^Parameter \#1 \$type of static method Galette\\Entity\\PdfModel\:\:getTypeClass\(\) expects int, int\|null given\.$#'
 			identifier: argument.type
 			count: 1
