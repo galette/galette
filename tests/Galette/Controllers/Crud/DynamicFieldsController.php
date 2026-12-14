@@ -271,6 +271,36 @@ class DynamicFieldsController extends GaletteRoutingTestCase
                 ]
             ]
         );
+
+        //test non-existing field
+        $request = $this->createRequest(
+            route_name: 'editDynamicField',
+            route_args: ['id' => (string)($field_id + 1), 'form_name' => 'adh'],
+            method: 'POST',
+            content_type: 'application/json'
+        );
+        $request = $request->withParsedBody(
+            [
+                'store' => true,
+                'field_id' => $field_id + 1,
+                'field_name' => 'Dynamic test field (edited)',
+                'field_perm' => (string)\Galette\Entity\FieldsConfig::STAFF,
+                'field_type' => (string)\Galette\DynamicFields\Line::LINE,
+                'field_required' => '0',
+                'form_name' => 'adh'
+            ]
+        );
+        $this->logSuperAdmin();
+        $test_response = $this->app->handle($request);
+        $this->login->logout();
+
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('configureDynamicFields')]],
+            $test_response->getHeaders()
+        );
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectNoLogEntry();
+        $this->expectFlashData(['error_detected' => ['Unable to retrieve field information.']]);
     }
 
     /**
