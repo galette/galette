@@ -25,16 +25,17 @@ class InstallDbChecksTest extends TestCase
     /**
      * Run the database checks step with given SQL operations check results
      *
-     * @param array<string, mixed> $grants SQL operations check results
+     * @param array<string, mixed> $grants  SQL operations check results
+     * @param bool                 $upgrade Whether Galette is upgraded
      *
      * @return array{0: array<int, array<string, mixed>>, 1: bool} Displayed results, and whether permissions are OK
      */
-    private function runStep(array $grants): array
+    private function runStep(array $grants, bool $upgrade = false): array
     {
         $install = $this->createStub(\Galette\Core\Install::class);
         $install->method('testDbConnexion')->willReturn(true);
-        $install->method('getMode')->willReturn(\Galette\Core\Install::INSTALL);
-        $install->method('isUpgrade')->willReturn(false);
+        $install->method('getMode')->willReturn($upgrade ? \Galette\Core\Install::UPDATE : \Galette\Core\Install::INSTALL);
+        $install->method('isUpgrade')->willReturn($upgrade);
 
         $zdb = $this->createStub(\Galette\Core\Db::class);
         $zdb->method('isEngineSUpported')->willReturn(true);
@@ -122,5 +123,43 @@ class InstallDbChecksTest extends TestCase
             ['insert exception', 'select error'],
             array_values(array_filter(array_column($result, 'debug')))
         );
+    }
+
+    /**
+     * Test ALTER operation is checked on upgrade
+     */
+    public function testUpgrade(): void
+    {
+        $grants = [
+            'create' => true,
+            'insert' => true,
+            'select' => true,
+            'update' => true,
+            'delete' => true,
+            'drop'   => true,
+            'alter'  => new \Exception('alter exception')
+        ];
+
+        [$result, $permsdb_ok] = $this->runStep($grants, upgrade: true);
+
+        $this->assertFalse($permsdb_ok);
+        $this->assertSame(
+            [
+                'CREATE operation allowed' => true,
+                'INSERT operation allowed' => true,
+                'UPDATE operation allowed' => true,
+                'SELECT operation allowed' => true,
+                'DELETE operation allowed' => true,
+                'DROP operation allowed' => true,
+                'ALTER operation not allowed' => false
+            ],
+            array_column($result, 'res', 'message')
+        );
+
+        $grants['alter'] = true;
+        [$result, $permsdb_ok] = $this->runStep($grants, upgrade: true);
+        $this->assertTrue($permsdb_ok);
+        $this->assertCount(7, $result);
+        $this->assertSame(['message' => 'ALTER operation allowed', 'res' => true], end($result));
     }
 }

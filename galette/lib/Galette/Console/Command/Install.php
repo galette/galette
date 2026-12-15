@@ -542,12 +542,11 @@ class Install extends AbstractCommand
         $sql_messages = [];
         $sql_error = false;
 
-        //test returned values
-        foreach (['create', 'insert', 'update', 'select', 'delete', 'drop'] as $operation) {
-            if ($results[$operation] instanceof Throwable) {
+        foreach (\Galette\Core\Install::getGrantsResults($results) as $operation => $grant) {
+            if ($grant instanceof Throwable) {
                 $sql_messages[] = '<error>❌ ' . strtoupper($operation) . ' operation not allowed</error>';
                 $sql_error = true;
-            } elseif ($results[$operation] != '') {
+            } else {
                 $sql_messages[] = '<info>✔️ ' . strtoupper($operation) . ' operation allowed</info>';
             }
         }
