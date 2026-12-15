@@ -10,7 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Console\Command;
 
-use Exception;
+use Throwable;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\TableSeparator;
@@ -364,42 +364,42 @@ class Install extends AbstractCommand
         $sql_error = false;
 
         //test returned values
-        if ($results['create'] instanceof Exception) {
+        if ($results['create'] instanceof Throwable) {
             $sql_messages[] = '<error>❌ CREATE operation not allowed</error>';
             $sql_error = true;
         } elseif ($results['create'] != '') {
             $sql_messages[] = '<info>✔️ CREATE operation allowed</info>';
         }
 
-        if ($results['insert'] instanceof Exception) {
+        if ($results['insert'] instanceof Throwable) {
             $sql_messages[] = '<error>❌ INSERT operation not allowed</error>';
             $sql_error = true;
         } elseif ($results['insert'] != '') {
             $sql_messages[] = '<info>✔️ INSERT operation allowed</info>';
         }
 
-        if ($results['update'] instanceof Exception) {
+        if ($results['update'] instanceof Throwable) {
             $sql_messages[] = '<error>❌ UPDATE operation not allowed</error>';
             $sql_error = true;
         } elseif ($results['update'] != '') {
             $sql_messages[] = '<info>✔️ UPDATE operation allowed</info>';
         }
 
-        if ($results['select'] instanceof Exception) {
+        if ($results['select'] instanceof Throwable) {
             $sql_messages[] = '<error>❌ SELECT operation not allowed</error>';
             $sql_error = true;
         } elseif ($results['select'] != '') {
             $sql_messages[] = '<info>✔️ SELECT operation allowed</info>';
         }
 
-        if ($results['delete'] instanceof Exception) {
+        if ($results['delete'] instanceof Throwable) {
             $sql_messages[] = '<error>❌ DELETE operation not allowed</error>';
             $sql_error = true;
         } elseif ($results['delete'] != '') {
             $sql_messages[] = '<info>✔️ DELETE operation allowed</info>';
         }
 
-        if ($results['drop'] instanceof Exception) {
+        if ($results['drop'] instanceof Throwable) {
             $sql_messages[] = '<error>❌ DROP operation not allowed</error>';
             $sql_error = true;
         } elseif ($results['drop'] != '') {

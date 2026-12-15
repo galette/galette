@@ -43,7 +43,7 @@ if ($db_connected === true) {
         $error = false;
 
         //test returned values
-        if ($results['create'] instanceof Exception) {
+        if ($results['create'] instanceof Throwable) {
             $result[] = [
                 'message' => _T("CREATE operation not allowed"),
                 'debug' => $results['create']->getMessage(),
@@ -57,7 +57,7 @@ if ($db_connected === true) {
             ];
         }
 
-        if ($results['insert'] instanceof Exception) {
+        if ($results['insert'] instanceof Throwable) {
             $result[] = [
                 'message' => _T("INSERT operation not allowed"),
                 'debug' => $results['insert']->getMessage(),
@@ -71,7 +71,7 @@ if ($db_connected === true) {
             ];
         }
 
-        if ($results['update'] instanceof Exception) {
+        if ($results['update'] instanceof Throwable) {
             $result[] = [
                 'message' => _T("UPDATE operation not allowed"),
                 'debug' => $results['update']->getMessage(),
@@ -85,7 +85,7 @@ if ($db_connected === true) {
             ];
         }
 
-        if ($results['select'] instanceof Exception) {
+        if ($results['select'] instanceof Throwable) {
             $result[] = [
                 'message' => _T("SELECT operation not allowed"),
                 'debug' => $results['select']->getMessage(),
@@ -99,7 +99,7 @@ if ($db_connected === true) {
             ];
         }
 
-        if ($results['delete'] instanceof Exception) {
+        if ($results['delete'] instanceof Throwable) {
             $result[] = [
                 'message' => _T("DELETE operation not allowed"),
                 'debug' => $results['delete']->getMessage(),
@@ -113,7 +113,7 @@ if ($db_connected === true) {
             ];
         }
 
-        if ($results['drop'] instanceof Exception) {
+        if ($results['drop'] instanceof Throwable) {
             $result[] = [
                 'message' => _T("DROP operation not allowed"),
                 'debug' => $results['drop']->getMessage(),
@@ -128,7 +128,7 @@ if ($db_connected === true) {
         }
 
         if ($install->isUpgrade()) {
-            if ($results['alter'] instanceof Exception) {
+            if ($results['alter'] instanceof Throwable) {
                 $result[] = [
                     'message' => _T("ALTER operation not allowed"),
                     'debug' => $results['alter']->getMessage(),
