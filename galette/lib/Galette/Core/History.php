@@ -15,7 +15,7 @@ use Galette\Helpers\SqlDatesHelper;
 use Throwable;
 use Analog\Analog;
 use Galette\Filters\HistoryList;
-use Laminas\Db\Sql\Expression;
+use Galette\Helpers\ListTotalsHelper;
 use Laminas\Db\Adapter\Adapter;
 use Laminas\Db\Sql\Select;
 
@@ -31,6 +31,10 @@ use function Safe\preg_split;
 
 class History
 {
+    use ListTotalsHelper {
+        countRows as protected;
+    }
+
     public const string TABLE = 'logs';
     public const string PK = 'id_log';
 
@@ -165,7 +169,8 @@ class History
             if ($this->with_lists === true) {
                 $this->buildLists($select);
             }
-            $this->proceedCount($select);
+            $this->count = $this->countRows(select: $select, pk: $this->getPk(), label: 'history', reset_joins: true);
+            $this->filters->setCounter($this->count);
             //add limits to retrieve only relavant rows
             $this->filters->setLimits($select);
             $results = $this->zdb->execute($select);
@@ -290,36 +295,6 @@ class History
             }
         } catch (Throwable $e) {
             Logs::exception($e, __METHOD__, Analog::WARNING);
-            throw $e;
-        }
-    }
-
-    /**
-     * Count history entries from the query
-     *
-     * @param Select $select Original select
-     */
-    private function proceedCount(Select $select): void
-    {
-        try {
-            $countSelect = clone $select;
-            $countSelect->reset($countSelect::COLUMNS);
-            $countSelect->reset($countSelect::JOINS);
-            $countSelect->reset($countSelect::ORDER);
-            $countSelect->columns(
-                [
-                    $this->getPk() => new Expression('COUNT(' . $this->getPk() . ')')
-                ]
-            );
-
-            $results = $this->zdb->execute($countSelect);
-            $result = $results->current();
-
-            $k = $this->getPk();
-            $this->count = (int)$result->$k;
-            $this->filters->setCounter($this->count);
-        } catch (Throwable $e) {
-            Logs::exception($e, 'Cannot count history', Analog::WARNING);
             throw $e;
         }
     }
