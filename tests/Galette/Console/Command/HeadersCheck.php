@@ -13,6 +13,7 @@ namespace Galette\Tests\Console\Command;
 use Galette\Console\Command\HeadersCheck as HeadersCheckCommand;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Tester\CommandTester;
 
 use function Safe\file_get_contents;
@@ -228,12 +229,64 @@ class HeadersCheck extends TestCase
     }
 
     /**
+     * Test headers of each file type
+     */
+    public function testFixesHeadersPerFileType(): void
+    {
+        $directory = $this->makeTempDir();
+        $files = [
+            $directory . '/schema.sql' => "CREATE TABLE test;\n",
+            $directory . '/style.css' => "/**\n * Old header\n */\n\nbody {}\n",
+            $directory . '/page.html.twig' => "{% block content %}{% endblock %}\n",
+            $directory . '/bin/tool' => "#!/usr/bin/perl\nprint 'tool';\n",
+        ];
+        foreach ($files as $filename => $contents) {
+            $this->writeFile($filename, $contents);
+        }
+
+        $tester = $this->runCommand($directory, ['--fix' => true], verbose: true);
+        $display = $tester->getDisplay();
+
+        $this->assertSame(Command::SUCCESS, $tester->getStatusCode());
+        $this->assertStringContainsString('HEADER path: ' . $directory . '/.licence-header', $display);
+        $this->assertStringContainsString(sprintf('Processing "%s".', $directory . '/schema.sql'), $display);
+        $this->assertStringContainsString('Fixed 3 files without header and 1 file with outdated header.', $display);
+
+        $header = [
+            'This file is part of Test Project (https://example.org).',
+            'SPDX-FileCopyrightText: Copyright © 2020-2026 Test Owner',
+            'SPDX-License-Identifier: GPL-3.0-or-later',
+        ];
+        $this->assertSame(
+            "--\n-- " . implode("\n-- ", $header) . "\n--\n\nCREATE TABLE test;\n",
+            $this->readFile($directory . '/schema.sql')
+        );
+        $this->assertSame(
+            "/*!\n * " . implode("\n * ", $header) . "\n */\n\nbody {}\n",
+            $this->readFile($directory . '/style.css')
+        );
+        $this->assertSame(
+            "{#\n # " . implode("\n # ", $header) . "\n #}\n\n{% block content %}{% endblock %}\n",
+            $this->readFile($directory . '/page.html.twig')
+        );
+        $this->assertSame(
+            "#!/usr/bin/perl\n\n#\n# " . implode("\n# ", $header) . "\n#\n\nprint 'tool';\n",
+            $this->readFile($directory . '/bin/tool')
+        );
+
+        $tester = $this->runCommand($directory);
+        $this->assertSame(Command::SUCCESS, $tester->getStatusCode());
+        $this->assertStringContainsString('Files headers are valid.', $tester->getDisplay());
+    }
+
+    /**
      * Run the headers check command on a temporary directory.
      *
      * @param string                     $directory Directory to inspect
      * @param array<string, bool|string> $options   Additional command options
+     * @param bool                       $verbose   Run in verbose mode
      */
-    private function runCommand(string $directory, array $options = []): CommandTester
+    private function runCommand(string $directory, array $options = [], bool $verbose = false): CommandTester
     {
         $command = new HeadersCheckCommand('');
         $tester = new CommandTester($command);
@@ -249,7 +302,8 @@ class HeadersCheck extends TestCase
                     '--end-year' => '2026',
                 ],
                 $options
-            )
+            ),
+            $verbose ? ['verbosity' => OutputInterface::VERBOSITY_VERBOSE] : []
         );
         return $tester;
     }
