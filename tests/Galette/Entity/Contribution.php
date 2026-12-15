@@ -2234,4 +2234,44 @@ class Contribution extends GaletteTestCase
             $this->grantToRole(\Galette\Access\Roles::MANAGER, 'transaction:attach');
         }
     }
+
+    /**
+     * Test errors on posted values
+     */
+    public function testCheckErrors(): void
+    {
+        $this->logSuperAdmin();
+        $this->getMemberOne();
+        $contribution = $this->container->make(\Galette\Entity\Contribution::class, ['args' => ['type' => 1]]);
+        $data = [
+            \Galette\Entity\ContributionsTypes::PK => 1,
+            'montant_cotis' => ' not an amount ',
+            'type_paiement_cotis' => 6,
+            'date_debut_cotis' => (new DateTime())->format('Y-m-d'),
+        ];
+        $check = $contribution->check($data, $contribution->getRequired(), []);
+        $this->assertSame(
+            [
+                '- The amount must be an integer!',
+                sprintf(
+                    '- Mandatory field %1$s empty.',
+                    '<a href="#id_adh">' . $contribution->getFieldLabel('id_adh') . '</a>'
+                ),
+            ],
+            $check
+        );
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been threw attempting to edit/store a contribution');
+
+        //values checked again only log an information
+        $check = $contribution->check($data, $contribution->getRequired(), [], quiet: true);
+        $this->assertIsArray($check);
+        $this->assertCount(2, $check);
+        $this->expectLogEntry(\Analog\Analog::INFO, 'Some errors has been threw attempting to edit/store a contribution');
+
+        $data['montant_cotis'] = ' 12,5 ';
+        $data['id_adh'] = $this->adh->id;
+        $this->assertTrue($contribution->check($data, $contribution->getRequired(), []));
+        $this->assertSame(12.5, $contribution->amount);
+        $this->login->logOut();
+    }
 }

@@ -17,6 +17,7 @@ use Galette\Core\Db;
 use Galette\Entity\Attributes\Column;
 use Galette\Entity\DTO\ColumnMapping;
 use Galette\Exception\EntityException;
+use Galette\Helpers\ChecksHelper;
 use ReflectionClass;
 use ReflectionNamedType;
 use RuntimeException;
@@ -29,6 +30,8 @@ use Throwable;
  */
 abstract class AbstractEntity
 {
+    use ChecksHelper;
+
     /**
      * Database table name
      * MUST be overridden in child classes
@@ -43,6 +46,9 @@ abstract class AbstractEntity
 
     //must be declared in child class with the appropriate Column attribute
     protected int $id;
+
+    /** @var array<string> */
+    protected array $errors = [];
 
     /**
      * Constructor

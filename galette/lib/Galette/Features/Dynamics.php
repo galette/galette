@@ -25,6 +25,7 @@ use Galette\DynamicFields\Boolean;
 use Galette\DynamicFields\Choice;
 use Galette\Entity\DynamicFieldsHandle;
 use Galette\Entity\FieldsConfig;
+use Galette\Helpers\ChecksHelper;
 use Galette\IO\UnsafeFiles;
 use Galette\IO\UploadExtensions;
 use Galette\IO\UploadSize;
@@ -41,6 +42,7 @@ use function Safe\preg_grep;
 
 trait Dynamics
 {
+    use ChecksHelper;
     use Dependencies;
 
     protected string $name_pattern = 'info_field_';
@@ -611,16 +613,6 @@ trait Dynamics
             $this->loadDynamicFields();
         }
         return $this->dynamics->removeValues($this->getID(), $transaction);
-    }
-
-    /**
-     * Get errors
-     *
-     * @return array<string>
-     */
-    public function getErrors(): array
-    {
-        return $this->errors;
     }
 
     /**

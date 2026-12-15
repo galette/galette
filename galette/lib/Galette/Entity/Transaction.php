@@ -342,7 +342,7 @@ class Transaction implements AccessManagementInterface, DynamicsInterface
         foreach ($fields as $key) {
             //first, let's sanitize values
             $key = strtolower($key);
-            $value = $this->getSanitizedValue($values, $key);
+            $value = $this->getPostedValue($key, $values);
 
             // if the field is enabled, check it
             // now, check validity
@@ -368,39 +368,11 @@ class Transaction implements AccessManagementInterface, DynamicsInterface
 
         $this->dynamicsCheck(post: $values, required: $required, disabled: $disabled, files: $files);
 
-        if (count($this->errors) > 0) {
-            Analog::log(
-                'Some errors has been thew attempting to edit/store a transaction'
-                . print_r($this->errors, return: true),
-                $quiet ? Analog::INFO : Analog::ERROR
-            );
-            return $this->errors;
-        } else {
-            Analog::log(
-                'Transaction checked successfully.',
-                Analog::DEBUG
-            );
-            return true;
-        }
-    }
-
-    /**
-     * Get a posted value, trimmed
-     *
-     * @param array<string, mixed> $values Posted values
-     * @param string               $key    Field name
-     */
-    private function getSanitizedValue(array $values, string $key): mixed
-    {
-        if (isset($values[$key])) {
-            $value = $values[$key];
-            if (is_string($value)) {
-                $value = trim($value);
-            }
-        } else {
-            $value = null;
-        }
-        return $value;
+        return $this->getCheckResult(
+            quiet: $quiet,
+            errors_log: 'Some errors has been thew attempting to edit/store a transaction',
+            success_log: 'Transaction checked successfully.'
+        );
     }
 
     /**
@@ -499,11 +471,7 @@ class Transaction implements AccessManagementInterface, DynamicsInterface
             if ($val === 1) {
                 $prop = $this->fields[$key]['propname'];
                 if (!isset($disabled[$key]) && !isset($this->$prop)) {
-                    $this->errors[] = sprintf(
-                        //TRANS: parameter is an hTML link to the field with its name
-                        _T('- Mandatory field %1$s empty.'),
-                        '<a href="#' . $key . '">' . $this->getFieldLabel($key) . '</a>',
-                    );
+                    $this->errors[] = $this->mandatoryFieldError($this->getFieldLabel($key), $key);
                 }
             }
         }
