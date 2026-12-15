@@ -141,6 +141,40 @@ class GaletteController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test menu map route
+     */
+    public function testMenuMap(): void
+    {
+        $request = $this->createRequest('menuMap');
+
+        //Refused from authenticate middleware
+        $test_response = $this->app->handle($request);
+        $this->expectLogin($test_response);
+
+        $this->logSuperAdmin();
+        $test_response = $this->app->handle($request);
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+
+        //one titled block per menu, reachable from the list at the top
+        $this->assertStringContainsString('href="#menu-map-1"', $body);
+        $this->assertStringContainsString('id="menu-map-1-title"', $body);
+        //sections are headings, entries come with their description and shortcuts
+        $this->assertStringContainsString('<h3 class="ui small header">Reference lists</h3>', $body);
+        $this->assertStringContainsString(
+            'href="' . $this->routeparser->urlFor('preferences') . '"',
+            $body
+        );
+        $this->assertStringContainsString(
+            'href="' . $this->routeparser->urlFor('preferences', [], ['tab' => 'mail']) . '"',
+            $body
+        );
+        $this->assertStringContainsString('Manage payment types', $body);
+        //the menu leads to it
+        $this->assertStringContainsString('href="' . $this->routeparser->urlFor('menuMap') . '"', $body);
+    }
+
+    /**
      * Test the super administrator is warned while script protection is turned off
      */
     public function testDashboardCspWarning(): void

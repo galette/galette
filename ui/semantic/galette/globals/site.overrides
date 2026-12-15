@@ -711,3 +711,54 @@ tfoot .note-editor .note-editable,
     display: none !important;
   }
 }
+
+/*----------------------------------------------------------
+    Menu map: every entry of the main menu on one page
+-----------------------------------------------------------*/
+.menu-map-toc.ui.list {
+  margin-bottom: 1.5em;
+  & > .item {
+    padding: .3em 0;
+  }
+}
+.menu-map-menu.ui.segment {
+  scroll-margin-top: 4em;
+}
+.menu-map-entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1em 2em;
+  margin: 0 0 1em;
+  padding: 0;
+  list-style: none;
+  & > li > a {
+    font-weight: bold;
+  }
+}
+.menu-map-description {
+  margin: .2em 0 0;
+  font-size: .9em;
+}
+.menu-map-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .3em;
+  margin: .4em 0 0;
+  padding: 0;
+  list-style: none;
+  & > li > a {
+    display: inline-block;
+    padding: .1em .5em;
+    font-size: .85em;
+    border: 1px solid @borderColor;
+    border-radius: @defaultBorderRadius;
+  }
+}
+.menu-map-section {
+  margin-top: 1em;
+  padding-top: .5em;
+  border-top: 1px solid @internalBorderColor;
+}
+.menu-map-menu.ui.segment > h2.ui.header > .icon {
+  font-size: 1em;
+}

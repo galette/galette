@@ -104,6 +104,27 @@ class GaletteController extends AbstractController
     }
 
     /**
+     * Menu map: every entry of the main menu on one page, another way
+     * than the menu itself to reach each page
+     */
+    #[Route(
+        name: 'menuMap',
+        pattern: '/menu-map',
+        methods: ['GET']
+    )]
+    public function menuMap(Response $response): Response
+    {
+        $this->view->render(
+            $response,
+            'pages/menu_map.html.twig',
+            [
+                'page_title'    => _T("Menu map")
+            ]
+        );
+        return $response;
+    }
+
+    /**
      * Dashboard page
      */
     #[Route(

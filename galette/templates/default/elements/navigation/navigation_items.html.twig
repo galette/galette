@@ -29,3 +29,22 @@
 {% for menu in menus %}
     {{ menus_macros.renderMenu(menu.title, menu.icon, menu.items, mode) }}
 {% endfor %}
+
+{% if login.isLogged() %}
+        <a href="{{ url_for('menuMap') }}"
+            title="{{ _T("Every page of the menu, with what it is for") }}"
+            class="{% if cur_route == "menuMap" %}active {% endif %}item menu-map-link"
+            data-position="right center"
+        >
+        {% if mode != "compact" %}
+            <div class="image header title">
+        {% endif %}
+                <i class="sitemap icon" aria-hidden="true"></i>
+        {% if mode != "compact" %}
+                {{ _T("Menu map") }}
+            </div>
+        {% else %}
+                <span class="visually-hidden">{{ _T("Menu map") }}</span>
+        {% endif %}
+        </a>
+{% endif %}
