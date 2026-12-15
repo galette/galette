@@ -561,6 +561,121 @@ class Adherent extends GaletteTestCase
     }
 
     /**
+     * Test check errors on dates, uniqueness and parents
+     */
+    public function testCheckMoreErrors(): void
+    {
+        $this->logSuperAdmin();
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $adh = $this->container->make(\Galette\Entity\Adherent::class);
+
+        $data = ['ddn_adh' => (new DateTime('+1 year'))->format('Y-m-d')];
+        $expected = ['- Birthdate must be set in the past!'];
+        $this->assertSame($expected, $adh->check($data, [], []));
+        $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
+
+        $data = ['ddn_adh' => (new DateTime('-250 years'))->format('Y-m-d')];
+        $expected = ['- Members must be less than 200 years old (currently 250)!'];
+        $this->assertSame($expected, $adh->check($data, [], []));
+        $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
+
+        //a date that does not exist
+        $data = ['ddn_adh' => '2020-02-31'];
+        $expected = ['- Wrong date format (Y-m-d) for Birth date!'];
+        $this->assertSame($expected, $adh->check($data, [], []));
+        $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
+
+        $data = ['ddn_adh' => '', 'email_adh' => $member_one->email];
+        $expected = ['- This E-Mail address is already used by another member!'];
+        $this->assertSame($expected, $adh->check($data, [], []));
+        $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
+
+        $expected = ['- This username is already in use, please choose another one!'];
+        foreach ([$member_one->login, $this->preferences->pref_admin_login] as $login) {
+            $data = ['email_adh' => '', 'login_adh' => $login];
+            $this->assertSame($expected, $adh->check($data, [], []));
+            $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
+        }
+
+        $data = ['login_adh' => '', 'sexe_adh' => '5'];
+        $expected = ['Gender 5 does not exists!'];
+        $this->assertSame($expected, $adh->check($data, [], []));
+        $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
+
+        //empty boolean, duplication trace
+        $data = ['sexe_adh' => '0', 'bool_display_info' => '', 'duplicate' => '1'];
+        $this->assertTrue($adh->check($data, [], []));
+        $this->assertFalse($adh->appearsInMembersList());
+        $this->assertTrue($adh->isDuplicate());
+
+        //an existing member: parent is ignored when the attach checkbox is unchecked
+        $adh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_one->id]);
+        $this->assertTrue($adh->check(['parent_id' => $member_two->id], [], []));
+        $this->assertFalse($adh->hasParent());
+
+        $data = ['attach' => '1', 'parent_id' => $member_one->id];
+        $expected = ['A member cannot be its own parent!'];
+        $this->assertSame($expected, $adh->check($data, [], []));
+        $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
+        $this->assertFalse($adh->hasParent());
+    }
+
+    /**
+     * Test password check on self subscription
+     *
+     * The self subscription form shows a captcha instead of the password: only a crafted request posts one.
+     */
+    public function testCheckSelfSubscriptionPassword(): void
+    {
+        $adh = $this->container->make(\Galette\Entity\Adherent::class);
+        $adh->setSelfMembership();
+
+        $data = ['mdp_adh' => 'mypassword', 'mdp_adh2' => 'another one', 'mdp_crypt' => ''];
+        $expected = ['Password misrepeated: '];
+        $this->assertSame($expected, $adh->check($data, [], []));
+        $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
+
+        //repeated password is not checked
+        $adh = $this->container->make(\Galette\Entity\Adherent::class);
+        $adh->setSelfMembership();
+        $data = ['mdp_adh' => 'mypassword', 'mdp_adh2' => 'another one', 'mdp_crypt' => 'any'];
+        $this->assertTrue($adh->check($data, [], []));
+        $this->assertTrue(password_verify('mypassword', self::notNull($adh->password)));
+    }
+
+    /**
+     * Test a member that cannot be stored
+     */
+    public function testStoreFailure(): void
+    {
+        $this->logSuperAdmin();
+        $adh = $this->container->make(\Galette\Entity\Adherent::class);
+        $data = ['nom_adh' => str_repeat('a', 300)];
+        $this->assertTrue($adh->check($data, [], []));
+
+        $exception_thrown = false;
+        try {
+            $adh->store();
+        } catch (\Throwable) {
+            $exception_thrown = true;
+        }
+        $this->assertTrue($exception_thrown, 'No exception has been thrown');
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Query error: INSERT INTO');
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'An error occurred storing member #new');
+        $this->assertNull($adh->id);
+
+        //MariaDB reports the failed insert as a warning as well
+        /** @var \ArrayObject<string, int|string> $warning */
+        $warning = new \ArrayObject([
+            'Level' => 'Error',
+            'Code'  => 1406,
+            'Message' => "Data too long for column 'nom_adh' at row 1"
+        ]);
+        $this->expected_mysql_warnings[] = $warning;
+    }
+
+    /**
      * Test a group manager checking their own card
      *
      * @see https://bugs.galette.eu/issues/2032
