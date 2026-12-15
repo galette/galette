@@ -46,24 +46,6 @@ parameters:
 			path: galette/lib/Galette/Controllers/Crud/MembersController.php
 
 		-
-			message: '#^Cognitive complexity for "Galette\\DynamicFields\\DynamicField\:\:check\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/DynamicFields/DynamicField.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Entity\\Contribution\:\:check\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Entity/Contribution.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Entity\\FieldsConfig\:\:getFormElements\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Entity/FieldsConfig.php
-
-		-
 			message: '''
 				#^Call to deprecated method callPostContributionScript\(\) of class Galette\\Events\\ContribListener\:
 				1\.4\.0 Webhooks replace the post contribution script, removed in 1\.5$#
