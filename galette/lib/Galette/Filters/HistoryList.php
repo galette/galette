@@ -11,8 +11,7 @@ declare(strict_types=1);
 namespace Galette\Filters;
 
 use Galette\Enums\SQLOrder;
-use Galette\Helpers\DatesHelper;
-use Analog\Analog;
+use Galette\Helpers\DatesFilterHelper;
 use Galette\Core\Pagination;
 
 /**
@@ -30,7 +29,7 @@ use Galette\Core\Pagination;
 
 class HistoryList extends Pagination
 {
-    use DatesHelper;
+    use DatesFilterHelper;
 
     public const int ORDERBY_DATE = 0;
     public const int ORDERBY_IP = 1;
@@ -52,6 +51,9 @@ class HistoryList extends Pagination
         'user_filter',
         'action_filter'
     ];
+
+    /** @var array<string> */
+    protected array $virtuals_list_fields = [];
 
     /**
      * Returns the field we want to default set order to
@@ -79,73 +81,5 @@ class HistoryList extends Pagination
         $this->end_date_filter = null;
         $this->user_filter = null;
         $this->action_filter = null;
-    }
-
-    /**
-     * Global getter method
-     *
-     * @param string $name name of the property we want to retrieve
-     *
-     * @return mixed the called property
-     */
-    public function __get(string $name): mixed
-    {
-        if (in_array($name, $this->pagination_fields)) {
-            return parent::__get($name);
-        } elseif (in_array($name, $this->list_fields)) {
-            return match ($name) {
-                'raw_start_date_filter' => $this->getDate('start_date_filter', formatted: true, translated: false),
-                'raw_end_date_filter' => $this->getDate('end_date_filter', formatted: true, translated: false),
-                'start_date_filter', 'end_date_filter' => $this->getDate($name),
-                default => $this->$name,
-            };
-        }
-
-        throw new \RuntimeException(
-            sprintf(
-                'Unable to get property "%s::%s"!',
-                static::class,
-                $name
-            )
-        );
-    }
-
-    /**
-     * Global isset method
-     * Required for twig to access properties via __get
-     *
-     * @param string $name name of the property we want to retrieve
-     */
-    public function __isset(string $name): bool
-    {
-        return in_array($name, $this->pagination_fields) || in_array($name, $this->list_fields);
-    }
-
-    /**
-     * Global setter method
-     *
-     * @param string $name  name of the property we want to assign a value to
-     * @param mixed  $value a relevant value for the property
-     */
-    public function __set(string $name, mixed $value): void
-    {
-        if (in_array($name, $this->pagination_fields)) {
-            parent::__set($name, $value);
-        } else {
-            Analog::log(
-                '[' . static::class . '] Setting property `' . $name . '`',
-                Analog::DEBUG
-            );
-
-            switch ($name) {
-                case 'start_date_filter':
-                case 'end_date_filter':
-                    $this->setFilterDate($name, $value, $name === 'start_date_filter');
-                    break;
-                default:
-                    $this->$name = $value;
-                    break;
-            }
-        }
     }
 }
