@@ -14,7 +14,6 @@ use DI\Attribute\Inject;
 use Galette\Entity\PaymentType;
 use Galette\Entity\ScheduledPayment;
 use Analog\Analog;
-use Galette\DynamicFields\Boolean;
 use Galette\Controllers\Attributes\Route;
 use Galette\Controllers\CrudController;
 use Galette\Filters\ContributionsList;
@@ -31,6 +30,7 @@ use Galette\Repository\Transactions;
 use Galette\Events\WebhookListener;
 use Galette\Webhooks\WebhookEvent;
 use Galette\Helpers\ListFiltersHelper;
+use Galette\Helpers\MassChangesHelper;
 
 /**
  * Galette contributions controller
@@ -59,6 +59,7 @@ use Galette\Helpers\ListFiltersHelper;
 class ContributionsController extends CrudController
 {
     use ListFiltersHelper;
+    use MassChangesHelper;
 
     /** Mass changes disable events, mails would be sent for each of them: webhooks are notified on their own */
     #[Inject]
@@ -1220,7 +1221,11 @@ class ContributionsController extends CrudController
             }
 
             //handle dynamic fields
-            $changes = array_merge($changes, $this->getDynamicMassChanges($post));
+            $contribution = $this->factory->make(Contribution::class);
+            $changes = array_merge(
+                $changes,
+                $this->getDynamicFieldsMassChanges($contribution->getDynamicFields()->getFields(), $post)
+            );
         }
 
         $filters = $this->session->{$this->getFilterName('contributions', ['suffix' => 'masschange'])} ?? new ContributionsList($this->preferences);
@@ -1250,34 +1255,6 @@ class ContributionsController extends CrudController
     }
 
     /**
-     * Get dynamic fields massive changes
-     *
-     * @param array<string,mixed> $post Posted data
-     *
-     * @return array<string,array<string,mixed>>
-     */
-    private function getDynamicMassChanges(array $post): array
-    {
-        $changes = [];
-        $contribution = $this->factory->make(Contribution::class);
-        $dynamic_fields = $contribution->getDynamicFields()->getFields();
-        foreach ($dynamic_fields as $field) {
-            $mass_id = 'mass_info_field_' . $field->getId();
-            $field_id = 'info_field_' . $field->getId() . '_1';
-            if (
-                isset($post[$mass_id])
-                && (isset($post[$field_id]) || $field instanceof Boolean)
-            ) {
-                $changes[$field_id] = [
-                    'label' => $field->getName(),
-                    'value' => $post[$field_id] ?? 0
-                ];
-            }
-        }
-        return $changes;
-    }
-
-    /**
      * Do massive changes
      */
     #[Route(
@@ -1300,7 +1277,7 @@ class ContributionsController extends CrudController
             unset($post['confirm'], $post['id'], $post['ajax']);
 
             $contribution = $this->factory->make(Contribution::class);
-            $dynamic_fields = $this->getMassDynamicFields($contribution);
+            $dynamic_fields = $this->getDynamicFieldsMassKeys($contribution->getDynamicFields()->getFields());
             $allowed = array_merge($this->getMassiveFields(), $dynamic_fields);
 
             $post = $this->getAllowedMassValues($post, $allowed);
@@ -1326,73 +1303,26 @@ class ContributionsController extends CrudController
             }
         }
 
-        $error_detected = $this->flashMassChangeResult($mass, $error_detected);
-
-        if (!$this->isAjax($request)) {
-            return $response
-                ->withStatus(301)
-                ->withHeader('Location', $redirect_url);
-        } else {
-            return $this->withJson(
-                $response,
-                [
-                    'success' => count($error_detected) === 0
-                ]
-            );
-        }
-    }
-
-    /**
-     * Get dynamic fields that can be changed in mass
-     *
-     * @param Contribution $contribution Contribution
-     *
-     * @return array<string, true>
-     */
-    private function getMassDynamicFields(Contribution $contribution): array
-    {
-        $dynamic_fields = [];
-        foreach ($contribution->getDynamicFields()->getFields() as $field) {
-            $dynamic_fields['info_field_' . $field->getId() . '_1'] = true;
-        }
-        return $dynamic_fields;
-    }
-
-    /**
-     * Flash mass change result
-     *
-     * @param int           $mass           Number of changed contributions
-     * @param array<string> $error_detected Errors
-     *
-     * @return array<string> Flashed errors
-     */
-    private function flashMassChangeResult(int $mass, array $error_detected): array
-    {
-        if ($mass !== 0) {
-            $this->flash->addMessage(
-                'success_detected',
-                sprintf(
-                    //TRANS: first parameter is the number of edited contributions
-                    _Tn(
-                        '%1$s contribution has been changed successfully!',
-                        '%1$s contributions have been changed successfully!',
-                        $mass
-                    ),
+        $error_detected = $this->flashMassChangeResult(
+            $mass,
+            $error_detected,
+            sprintf(
+                //TRANS: first parameter is the number of edited contributions
+                _Tn(
+                    '%1$s contribution has been changed successfully!',
+                    '%1$s contributions have been changed successfully!',
                     $mass
-                )
-            );
-        } elseif (!count($error_detected)) {
-            $error_detected[] = _T('Something went wrong during mass edition!');
-        }
+                ),
+                $mass
+            )
+        );
 
-        foreach ($error_detected as $error) {
-            $this->flash->addMessage(
-                'error_detected',
-                $error
-            );
-        }
-
-        return $error_detected;
+        return $this->getMassChangeResponse(
+            request: $request,
+            response: $response,
+            redirect_url: $redirect_url,
+            errors: $error_detected
+        );
     }
 
     /**
