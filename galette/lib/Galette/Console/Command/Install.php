@@ -141,114 +141,74 @@ class Install extends AbstractCommand
         }
 
         //check before touching the database, the config file could not be written afterwards
-        if (
-            $input->getOption('write-config')
-            && !file_exists(GALETTE_CONFIG_PATH . 'config.inc.php')
-            && !is_writable(GALETTE_CONFIG_PATH)
-        ) {
-            $io->error(sprintf(
-                'Configuration directory %s is not writable by the current user.',
-                GALETTE_CONFIG_PATH
-            ));
+        if (!$this->checkConfigWritable($input, $io)) {
             return Command::FAILURE;
         }
 
-        $db_type = $input->getOption('dbtype');
-        if ($db_type === null) {
-            if ($use_config && $install->getDbType() !== null) {
-                $io->writeln(
-                    '<comment>Using existing configuration for database type</comment>',
-                    OutputInterface::VERBOSITY_VERBOSE
-                );
-                $db_type = (string)$install->getDbType();
-            } else {
-                $db_type = (string)$io->choice(
-                    'Database type',
-                    $this->db_types
-                );
-            }
-        }
-
-        $db_name = $input->getOption('dbname');
-        if ($db_name === null) {
-            if ($use_config && $install->getDbName() !== null) {
-                $io->writeln(
-                    '<comment>Using existing configuration for database name</comment>',
-                    OutputInterface::VERBOSITY_VERBOSE
-                );
-                $db_name = (string)$install->getDbName();
-            } else {
-                $db_name = (string)$io->ask('Database name', 'galette');
-            }
-        }
-
-        $db_prefix = $input->getOption('dbprefix');
-        if ($db_prefix === null) {
-            if ($use_config && $install->getTablesPrefix() !== null) {
-                $io->writeln(
-                    '<comment>Using existing configuration for database prefix</comment>',
-                    OutputInterface::VERBOSITY_VERBOSE
-                );
-                $db_prefix = (string)$install->getTablesPrefix();
-            } else {
-                $db_prefix = (string)$io->ask('Database prefix', 'galette_');
-            }
-        }
+        $db_type = $this->getDbOption(
+            input: $input,
+            io: $io,
+            option: 'dbtype',
+            use_config: $use_config,
+            existing: $install->getDbType(),
+            label: 'type',
+            ask: fn() => (string)$io->choice(
+                'Database type',
+                $this->db_types
+            )
+        );
+        $db_name = $this->getDbOption(
+            input: $input,
+            io: $io,
+            option: 'dbname',
+            use_config: $use_config,
+            existing: $install->getDbName(),
+            label: 'name',
+            ask: fn() => (string)$io->ask('Database name', 'galette')
+        );
+        $db_prefix = $this->getDbOption(
+            input: $input,
+            io: $io,
+            option: 'dbprefix',
+            use_config: $use_config,
+            existing: $install->getTablesPrefix(),
+            label: 'prefix',
+            ask: fn() => (string)$io->ask('Database prefix', 'galette_')
+        );
 
         if ($db_prefix === '') {
             throw new \RuntimeException('Database table prefix cannot be empty.');
         }
 
-        $db_host = $input->getOption('dbhost');
-        if ($db_host === null) {
-            if ($use_config && $install->getDbHost() !== null) {
-                $io->writeln(
-                    '<comment>Using existing configuration for database host</comment>',
-                    OutputInterface::VERBOSITY_VERBOSE
-                );
-                $db_host = (string)$install->getDbHost();
-            } else {
-                $db_host = (string)$io->ask('Database host', 'localhost');
-            }
-        }
+        $db_host = $this->getDbOption(
+            input: $input,
+            io: $io,
+            option: 'dbhost',
+            use_config: $use_config,
+            existing: $install->getDbHost(),
+            label: 'host',
+            ask: fn() => (string)$io->ask('Database host', 'localhost')
+        );
+        $db_port = $this->getDbOption(
+            input: $input,
+            io: $io,
+            option: 'dbport',
+            use_config: $use_config,
+            existing: $install->getDbPort(),
+            label: 'port',
+            ask: fn() => (string)$io->ask('Database port', $db_type === 'mysql' ? '3306' : '5432')
+        );
+        $db_user = $this->getDbOption(
+            input: $input,
+            io: $io,
+            option: 'dbuser',
+            use_config: $use_config,
+            existing: $install->getDbUser(),
+            label: 'user',
+            ask: fn() => (string)$io->ask('Database user', 'galette')
+        );
 
-        $db_port = $input->getOption('dbport');
-        if ($db_port === null) {
-            if ($use_config && $install->getDbPort() !== null) {
-                $io->writeln(
-                    '<comment>Using existing configuration for database port</comment>',
-                    OutputInterface::VERBOSITY_VERBOSE
-                );
-                $db_port = (string)$install->getDbPort();
-            } else {
-                $db_port = (string)$io->ask('Database port', $db_type === 'mysql' ? '3306' : '5432');
-            }
-        }
-
-        $db_user = $input->getOption('dbuser');
-        if ($db_user === null) {
-            if ($use_config && $install->getDbUser() !== null) {
-                $io->writeln(
-                    '<comment>Using existing configuration for database user</comment>',
-                    OutputInterface::VERBOSITY_VERBOSE
-                );
-                $db_user = (string)$install->getDbUser();
-            } else {
-                $db_user = (string)$io->ask('Database user', 'galette');
-            }
-        }
-
-        $db_pass = $input->getOption('dbpass');
-        if ($db_pass === null && $use_config && $config_exists) {
-            $db_pass = $install->getExistingDbPass();
-            if ($db_pass !== null) {
-                $io->writeln(
-                    '<comment>Using existing configuration for database password</comment>',
-                    OutputInterface::VERBOSITY_VERBOSE
-                );
-            }
-        }
-        $db_pass ??= $io->askHidden('Database password');
+        $db_pass = $this->getDbPassword(input: $input, io: $io, install: $install, use_existing: $use_config && $config_exists);
 
         $displayed_db_pass = 'None';
         if ($db_pass !== null) {
@@ -258,30 +218,10 @@ class Install extends AbstractCommand
         $galette_sa = $input->getOption('admin');
         $galette_sa ??= $io->ask('Superadmin name', 'admin');
 
-        $galette_sa_pass = $input->getOption('password');
-        if ($galette_sa_pass === null) {
-            if ($input->getOption('no-interaction')) {
-                throw new \RuntimeException('Superadmin password is required.');
-            }
-            $galette_sa_pass = $io->askHidden(
-                'Superadmin password',
-                function (?string $password) {
-                    if ($password === null) {
-                        throw new \RuntimeException('Galette super user password cannot be empty.');
-                    }
-                    return $password;
-                }
-            );
-        }
+        $galette_sa_pass = $this->getSuperAdminPassword($input, $io);
 
         $displayed_sa_pass = str_pad('', mb_strlen($galette_sa_pass), '*');
-        //only a warning: automated installs (CI, demo, tests) rely on short passwords
-        if (mb_strlen($galette_sa_pass) < \Galette\Core\Install::getAdminPasswordMinLength()) {
-            $io->warning(sprintf(
-                'Superadmin password is shorter than %1$s characters; web installer would have refused it.',
-                \Galette\Core\Install::getAdminPasswordMinLength()
-            ));
-        }
+        $this->warnShortPassword($io, $galette_sa_pass);
 
         $io->definitionList(
             'Database information',
@@ -304,12 +244,9 @@ class Install extends AbstractCommand
             && $install->getDbHost() == $db_host
             && $install->getDbPort() == $db_port
             && !$input->getOption('no-interaction')
+            && !$this->confirmOverwrite($io)
         ) {
-            $io->warning("Configuration file already exists and matches the provided database information.\nAll existing data will be lost if you continue.");
-            if (!$io->confirm('Do you want to continue?', default: false)) {
-                $io->writeln('Aborted.');
-                return Command::FAILURE;
-            }
+            return Command::FAILURE;
         }
 
         $install
@@ -346,84 +283,138 @@ class Install extends AbstractCommand
         //We delete the table if exists, no error at this time
         $zdb->dropTestTable();
 
-        //the command only installs
-        $results = $zdb->grantCheck(\Galette\Core\Install::INSTALL);
-        $sql_messages = [];
-        $sql_error = false;
-
-        //test returned values
-        if ($results['create'] instanceof Exception) {
-            $sql_messages[] = '<error>❌ CREATE operation not allowed</error>';
-            $sql_error = true;
-        } elseif ($results['create'] != '') {
-            $sql_messages[] = '<info>✔️ CREATE operation allowed</info>';
-        }
-
-        if ($results['insert'] instanceof Exception) {
-            $sql_messages[] = '<error>❌ INSERT operation not allowed</error>';
-            $sql_error = true;
-        } elseif ($results['insert'] != '') {
-            $sql_messages[] = '<info>✔️ INSERT operation allowed</info>';
-        }
-
-        if ($results['update'] instanceof Exception) {
-            $sql_messages[] = '<error>❌ UPDATE operation not allowed</error>';
-            $sql_error = true;
-        } elseif ($results['update'] != '') {
-            $sql_messages[] = '<info>✔️ UPDATE operation allowed</info>';
-        }
-
-        if ($results['select'] instanceof Exception) {
-            $sql_messages[] = '<error>❌ SELECT operation not allowed</error>';
-            $sql_error = true;
-        } elseif ($results['select'] != '') {
-            $sql_messages[] = '<info>✔️ SELECT operation allowed</info>';
-        }
-
-        if ($results['delete'] instanceof Exception) {
-            $sql_messages[] = '<error>❌ DELETE operation not allowed</error>';
-            $sql_error = true;
-        } elseif ($results['delete'] != '') {
-            $sql_messages[] = '<info>✔️ DELETE operation allowed</info>';
-        }
-
-        if ($results['drop'] instanceof Exception) {
-            $sql_messages[] = '<error>❌ DROP operation not allowed</error>';
-            $sql_error = true;
-        } elseif ($results['drop'] != '') {
-            $sql_messages[] = '<info>✔️ DROP operation allowed</info>';
-        }
-
-        $io->listing($sql_messages);
-
-        if ($sql_error) {
-            $io->error('SQL operations check failed :/');
-            return Command::FAILURE;
-        }
-
-        $io->info('Installing database, please wait...');
-        $installed = $install->executeScripts($zdb);
-        if (!$installed) {
-            $io->listing(self::getReportErrors($install->getDbInstallReport()));
-            $io->error('Database has not been installed');
+        if (!$this->installDatabase(io: $io, install: $install, zdb: $zdb)) {
             return Command::FAILURE;
         }
 
         $install->initDbConstants();
 
-        $config_file_ok = true;
-        if ($input->getOption('write-config')) {
-            $io->info('Writing configuration, please wait...');
-            $config_file_ok = $install->writeConfFile();
-            if (!$config_file_ok) {
-                $io->warning('Configuration file could not be written :(');
-                $io->info('Please copy the following content to config/config.inc.php:');
-                $io->block($install->getConfigFileContents());
-            }
-        }
+        $config_file_ok = !$input->getOption('write-config') || $this->writeConfig($io, $install);
 
         $install->setAdminInfos($galette_sa, $galette_sa_pass);
 
+        $init_ok = $this->initData(io: $io, install: $install, zdb: $zdb);
+
+        if (!$config_file_ok || !$init_ok) {
+            $io->error('Galette installation is incomplete.');
+            return Command::FAILURE;
+        }
+
+        $io->success('Galette installation is complete!');
+        return Command::SUCCESS;
+    }
+
+    /**
+     * Get a database option: from command line, from existing configuration, or asked
+     *
+     * @param InputInterface    $input      Input
+     * @param SymfonyStyle      $io         IO
+     * @param string            $option     Option name
+     * @param bool              $use_config Use existing configuration
+     * @param ?string           $existing   Value from existing configuration
+     * @param string            $label      Option label
+     * @param callable():string $ask        Ask the value
+     */
+    private function getDbOption(
+        InputInterface $input,
+        SymfonyStyle $io,
+        string $option,
+        bool $use_config,
+        ?string $existing,
+        string $label,
+        callable $ask
+    ): mixed {
+        $value = $input->getOption($option);
+        if ($value !== null) {
+            return $value;
+        }
+
+        if ($use_config && $existing !== null) {
+            $io->writeln(
+                '<comment>Using existing configuration for database ' . $label . '</comment>',
+                OutputInterface::VERBOSITY_VERBOSE
+            );
+            return $existing;
+        }
+
+        return $ask();
+    }
+
+    /**
+     * Check configuration directory is writable when configuration is to be written
+     *
+     * @param InputInterface $input Input
+     * @param SymfonyStyle   $io    IO
+     */
+    private function checkConfigWritable(InputInterface $input, SymfonyStyle $io): bool
+    {
+        if (
+            $input->getOption('write-config')
+            && !file_exists(GALETTE_CONFIG_PATH . 'config.inc.php')
+            && !is_writable(GALETTE_CONFIG_PATH)
+        ) {
+            $io->error(sprintf(
+                'Configuration directory %s is not writable by the current user.',
+                GALETTE_CONFIG_PATH
+            ));
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Get database password: from command line, from existing configuration, or asked
+     *
+     * @param InputInterface        $input        Input
+     * @param SymfonyStyle          $io           IO
+     * @param \Galette\Core\Install $install      Installer
+     * @param bool                  $use_existing Use existing configuration
+     */
+    private function getDbPassword(
+        InputInterface $input,
+        SymfonyStyle $io,
+        \Galette\Core\Install $install,
+        bool $use_existing
+    ): mixed {
+        $db_pass = $input->getOption('dbpass');
+        if ($db_pass === null && $use_existing) {
+            $db_pass = $install->getExistingDbPass();
+            if ($db_pass !== null) {
+                $io->writeln(
+                    '<comment>Using existing configuration for database password</comment>',
+                    OutputInterface::VERBOSITY_VERBOSE
+                );
+            }
+        }
+        return $db_pass ?? $io->askHidden('Database password');
+    }
+
+    /**
+     * Warn about a short superadmin password;
+     * only a warning: automated installs (CI, demo, tests) rely on short passwords
+     *
+     * @param SymfonyStyle $io       IO
+     * @param string       $password Superadmin password
+     */
+    private function warnShortPassword(SymfonyStyle $io, string $password): void
+    {
+        if (mb_strlen($password) < \Galette\Core\Install::getAdminPasswordMinLength()) {
+            $io->warning(sprintf(
+                'Superadmin password is shorter than %1$s characters; web installer would have refused it.',
+                \Galette\Core\Install::getAdminPasswordMinLength()
+            ));
+        }
+    }
+
+    /**
+     * Initialize data, then disable web installer
+     *
+     * @param SymfonyStyle          $io      IO
+     * @param \Galette\Core\Install $install Installer
+     * @param \Galette\Core\Db      $zdb     Database instance
+     */
+    private function initData(SymfonyStyle $io, \Galette\Core\Install $install, \Galette\Core\Db $zdb): bool
+    {
         $io->info('Initializing data, please wait...');
         if (!defined('GALETTE_INSTALLER')) {
             define('GALETTE_INSTALLER', value: true);
@@ -443,14 +434,122 @@ class Install extends AbstractCommand
         if ($init_ok && !$install->disableInstaller()) {
             $io->warning('Could not remove the installer enable file (' . $install->getEnableInstallFilePath() . ').');
         }
+        return $init_ok;
+    }
 
-        if (!$config_file_ok || !$init_ok) {
-            $io->error('Galette installation is incomplete.');
-            return Command::FAILURE;
+    /**
+     * Get superadmin password, from command line or asked
+     *
+     * @param InputInterface $input Input
+     * @param SymfonyStyle   $io    IO
+     */
+    private function getSuperAdminPassword(InputInterface $input, SymfonyStyle $io): mixed
+    {
+        $galette_sa_pass = $input->getOption('password');
+        if ($galette_sa_pass !== null) {
+            return $galette_sa_pass;
         }
 
-        $io->success('Galette installation is complete!');
-        return Command::SUCCESS;
+        if ($input->getOption('no-interaction')) {
+            throw new \RuntimeException('Superadmin password is required.');
+        }
+        return $io->askHidden(
+            'Superadmin password',
+            function (?string $password) {
+                if ($password === null) {
+                    throw new \RuntimeException('Galette super user password cannot be empty.');
+                }
+                return $password;
+            }
+        );
+    }
+
+    /**
+     * Confirm existing data can be lost
+     *
+     * @param SymfonyStyle $io IO
+     */
+    private function confirmOverwrite(SymfonyStyle $io): bool
+    {
+        $io->warning("Configuration file already exists and matches the provided database information.\nAll existing data will be lost if you continue.");
+        if (!$io->confirm('Do you want to continue?', default: false)) {
+            $io->writeln('Aborted.');
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Check SQL operations, then install database
+     *
+     * @param SymfonyStyle          $io      IO
+     * @param \Galette\Core\Install $install Installer
+     * @param \Galette\Core\Db      $zdb     Database instance
+     */
+    private function installDatabase(SymfonyStyle $io, \Galette\Core\Install $install, \Galette\Core\Db $zdb): bool
+    {
+        //the command only installs
+        $results = $zdb->grantCheck(\Galette\Core\Install::INSTALL);
+        [$sql_messages, $sql_error] = $this->getGrantsMessages($results);
+
+        $io->listing($sql_messages);
+
+        if ($sql_error) {
+            $io->error('SQL operations check failed :/');
+            return false;
+        }
+
+        $io->info('Installing database, please wait...');
+        $installed = $install->executeScripts($zdb);
+        if (!$installed) {
+            $io->listing(self::getReportErrors($install->getDbInstallReport()));
+            $io->error('Database has not been installed');
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Get SQL operations check messages
+     *
+     * @param array<string, mixed> $results SQL operations check results
+     *
+     * @return array{0: array<string>, 1: bool} Messages, and whether an operation is not allowed
+     */
+    private function getGrantsMessages(array $results): array
+    {
+        $sql_messages = [];
+        $sql_error = false;
+
+        //test returned values
+        foreach (['create', 'insert', 'update', 'select', 'delete', 'drop'] as $operation) {
+            if ($results[$operation] instanceof Exception) {
+                $sql_messages[] = '<error>❌ ' . strtoupper($operation) . ' operation not allowed</error>';
+                $sql_error = true;
+            } elseif ($results[$operation] != '') {
+                $sql_messages[] = '<info>✔️ ' . strtoupper($operation) . ' operation allowed</info>';
+            }
+        }
+
+        return [$sql_messages, $sql_error];
+    }
+
+    /**
+     * Write configuration file
+     *
+     * @param SymfonyStyle          $io      IO
+     * @param \Galette\Core\Install $install Installer
+     */
+    private function writeConfig(SymfonyStyle $io, \Galette\Core\Install $install): bool
+    {
+        $io->info('Writing configuration, please wait...');
+        $config_file_ok = $install->writeConfFile();
+        if (!$config_file_ok) {
+            $io->warning('Configuration file could not be written :(');
+            $io->info('Please copy the following content to config/config.inc.php:');
+            $io->block($install->getConfigFileContents());
+        }
+        return $config_file_ok;
     }
 
     /**
