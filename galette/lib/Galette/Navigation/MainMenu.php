@@ -422,37 +422,35 @@ class MainMenu
             ? count($this->releases->getPluginsUpdates())
             : 0;
 
-        //the most used entry stays out of the sections, always visible
+        //everyday settings stay out of the sections, always visible
         $settings = $this->granted([
             ['config:preferences', new MenuEntry(
                 label: _T("Settings"),
                 route: new RouteTarget('preferences'),
                 title: _T("Set applications preferences (address, website, member's cards configuration, ...)"),
                 shortcuts: $this->getPreferencesShortcuts()
-            )]
-        ]);
-        $general = [];
-        if ($this->login->isSuperAdmin()) {
-            $general[] = new MenuEntry(
-                label: _T("Advanced configuration"),
-                route: new RouteTarget('advancedConfig'),
-                title: _T("Edit every setting, including those the settings form does not show")
-            );
-        }
-        array_push($general, ...$this->granted([
+            )],
             //listed even when maps are disabled: they are enabled from there
             ['config:preferences', new MenuEntry(
                 label: _T("Maps settings"),
                 route: new RouteTarget('mapsSettings'),
                 title: _T("Display members positions on maps, and choose the background map")
             )]
-        ]));
+        ]);
+        $administration = [];
         if ($this->login->isSuperAdmin()) {
-            $general[] = new MenuEntry(
-                label: _T("Administration tools"),
-                route: new RouteTarget('adminTools'),
-                title: _T("Various administrative tools")
-            );
+            $administration = [
+                new MenuEntry(
+                    label: _T("Advanced configuration"),
+                    route: new RouteTarget('advancedConfig'),
+                    title: _T("Edit every setting, including those the settings form does not show")
+                ),
+                new MenuEntry(
+                    label: _T("Administration tools"),
+                    route: new RouteTarget('adminTools'),
+                    title: _T("Various administrative tools")
+                )
+            ];
         }
 
         $dynamic_forms = [];
@@ -465,7 +463,8 @@ class MainMenu
 
         return [
             ...$settings,
-            ...$this->section(_T("General"), $general),
+            //TRANS: title of the section of the configuration menu reserved to the super administrator
+            ...$this->section(_T("Administration"), $administration),
             ...$this->section(
                 //TRANS: title of a section of the configuration menu: fields and lists of the forms
                 _T("Forms and lists"),
