@@ -514,31 +514,11 @@ abstract class DynamicField
         $this->errors = [];
         $this->warnings = [];
 
-        if (!isset($values['field_name']) || trim((string)$values['field_name']) === '') {
-            $this->errors[] = _T('Missing required field name!');
-        } else {
-            if ($this->old_name === null && $this->name !== null && $this->name != $values['field_name']) {
-                $this->old_name = $this->name;
-            }
-            $this->name = $values['field_name'];
-        }
-
-        if (!isset($values['field_perm']) || $values['field_perm'] === '') {
-            $this->errors[] = _T('Missing required field permissions!');
-        } elseif (in_array($values['field_perm'], array_keys(self::getPermissionsList()))) {
-            $this->permission = (int)$values['field_perm'];
-        } else {
-            $this->errors[] = _T('Unknown permission!');
-        }
+        $this->checkName($values);
+        $this->checkPermission($values);
 
         if (!isset($this->id)) {
-            if (!isset($values['form_name']) || $values['form_name'] == '') {
-                $this->errors[] = _T('Missing required form!');
-            } elseif (in_array($values['form_name'], array_keys(self::getFormsNames()))) {
-                $this->form = $values['form_name'];
-            } else {
-                $this->errors[] = _T('Unknown form!');
-            }
+            $this->checkForm($values);
         }
 
         $this->required = isset($values['field_required']) ? $values['field_required'] == 1 : false;
@@ -549,60 +529,10 @@ abstract class DynamicField
             $this->errors[] = _T("- Field name already used.");
         }
 
-        if ($this->hasWidth()) {
-            if (empty($values['field_width']) && !is_numeric($values['field_width'] ?? null)) {
-                $this->width = null;
-            } elseif (!is_numeric($values['field_width']) || $values['field_width'] <= 0) {
-                $this->errors[] = _T("- Width must be a positive integer!");
-            } elseif (!empty($values['field_width'])) {
-                $this->width = (int)$values['field_width'];
-            }
-        }
-
-        if ($this->hasHeight()) {
-            if (empty($values['field_height']) && !is_numeric($values['field_height'] ?? null)) {
-                $this->height = null;
-            } elseif (!is_numeric($values['field_height']) || $values['field_height'] <= 0) {
-                $this->errors[] = _T("- Height must be a positive integer!");
-            } else {
-                $this->height = (int)$values['field_height'];
-            }
-        }
-
-        if ($this->hasSize()) {
-            if (empty($values['field_size']) && !is_numeric($values['field_size'] ?? null)) {
-                $this->size = null;
-            } elseif (!is_numeric($values['field_size']) || $values['field_size'] <= 0) {
-                $this->errors[] = _T("- Size must be a positive integer!");
-            } else {
-                $this->size = (int)$values['field_size'];
-            }
-        }
-
-        if ($this->hasMinSize()) {
-            if (empty($values['field_min_size']) && !is_numeric($values['field_min_size'] ?? null)) {
-                $this->min_size = null;
-            } elseif (!is_numeric($values['field_min_size']) || $values['field_min_size'] <= 0) {
-                $this->errors[] = _T("- Min size must be a positive integer!");
-            } elseif (!empty($values['field_min_size'])) {
-                $this->min_size = (int)$values['field_min_size'];
-            }
-        }
-
-        if (
-            $this->hasMinSize() && $this->min_size !== null && $this->hasSize() && $this->size !== null && $this->min_size > $this->size
-        ) {
-            $this->errors[] = _T("- Min size must be lower than size!");
-        }
+        $this->checkDimensions($values);
 
         if ($this->isMultiValued()) {
-            if (!isset($values['field_repeat']) || trim((string)$values['field_repeat']) === '') {
-                $this->repeat = null;
-            } elseif (!is_numeric($values['field_repeat'])) {
-                $this->errors[] = _T("- Repeat must be an integer!");
-            } else {
-                $this->repeat = (int)$values['field_repeat'];
-            }
+            $this->checkRepeat($values);
         }
 
         if (isset($values['field_information']) && trim((string)$values['field_information']) != '') {
@@ -612,23 +542,7 @@ abstract class DynamicField
         $this->information_above = (bool)($values['field_information_above'] ?? false);
 
         if ($this->hasFixedValues() && isset($values['fixed_values'])) {
-            $fixed_values = [];
-            foreach (explode("\n", (string)$values['fixed_values']) as $val) {
-                $val = trim($val);
-                $len = mb_strlen($val);
-                if ($len > 0) {
-                    $fixed_values[] = $val;
-                    if ($len > $this->size) {
-                        $this->old_size ??= $this->size;
-                        $this->size = $len;
-                    }
-                }
-            }
-
-            $this->values = $fixed_values;
-            if ($this->specifications instanceof ChoiceSpecifications) {
-                $this->specifications->setChoices($fixed_values);
-            }
+            $this->setFixedValues((string)$values['fixed_values']);
         }
 
         if (!isset($this->id)) {
@@ -636,6 +550,147 @@ abstract class DynamicField
         }
 
         return count($this->errors) === 0;
+    }
+
+    /**
+     * Check field name
+     *
+     * @param array<string,mixed> $values All values to check
+     */
+    private function checkName(array $values): void
+    {
+        if (!isset($values['field_name']) || trim((string)$values['field_name']) === '') {
+            $this->errors[] = _T('Missing required field name!');
+            return;
+        }
+
+        if ($this->old_name === null && $this->name !== null && $this->name != $values['field_name']) {
+            $this->old_name = $this->name;
+        }
+        $this->name = $values['field_name'];
+    }
+
+    /**
+     * Check field permission
+     *
+     * @param array<string,mixed> $values All values to check
+     */
+    private function checkPermission(array $values): void
+    {
+        if (!isset($values['field_perm']) || $values['field_perm'] === '') {
+            $this->errors[] = _T('Missing required field permissions!');
+        } elseif (in_array($values['field_perm'], array_keys(self::getPermissionsList()))) {
+            $this->permission = (int)$values['field_perm'];
+        } else {
+            $this->errors[] = _T('Unknown permission!');
+        }
+    }
+
+    /**
+     * Check form of a new field
+     *
+     * @param array<string,mixed> $values All values to check
+     */
+    private function checkForm(array $values): void
+    {
+        if (!isset($values['form_name']) || $values['form_name'] == '') {
+            $this->errors[] = _T('Missing required form!');
+        } elseif (in_array($values['form_name'], array_keys(self::getFormsNames()))) {
+            $this->form = $values['form_name'];
+        } else {
+            $this->errors[] = _T('Unknown form!');
+        }
+    }
+
+    /**
+     * Check dimensions the field type has
+     *
+     * @param array<string,mixed> $values All values to check
+     */
+    private function checkDimensions(array $values): void
+    {
+        if ($this->hasWidth()) {
+            $this->checkDimension($values, 'width', _T("- Width must be a positive integer!"));
+        }
+
+        if ($this->hasHeight()) {
+            $this->checkDimension($values, 'height', _T("- Height must be a positive integer!"));
+        }
+
+        if ($this->hasSize()) {
+            $this->checkDimension($values, 'size', _T("- Size must be a positive integer!"));
+        }
+
+        if ($this->hasMinSize()) {
+            $this->checkDimension($values, 'min_size', _T("- Min size must be a positive integer!"));
+        }
+
+        if (
+            $this->hasMinSize() && $this->min_size !== null && $this->hasSize() && $this->size !== null && $this->min_size > $this->size
+        ) {
+            $this->errors[] = _T("- Min size must be lower than size!");
+        }
+    }
+
+    /**
+     * Check a dimension: empty, or a positive integer
+     *
+     * @param array<string,mixed>                $values All values to check
+     * @param 'width'|'height'|'size'|'min_size' $prop   Property name; posted as field_ followed by its name
+     * @param string                             $error  Error message when not a positive integer
+     */
+    private function checkDimension(array $values, string $prop, string $error): void
+    {
+        $key = 'field_' . $prop;
+        if (empty($values[$key]) && !is_numeric($values[$key] ?? null)) {
+            $this->$prop = null;
+        } elseif (!is_numeric($values[$key]) || $values[$key] <= 0) {
+            $this->errors[] = $error;
+        } else {
+            $this->$prop = (int)$values[$key];
+        }
+    }
+
+    /**
+     * Check repeat
+     *
+     * @param array<string,mixed> $values All values to check
+     */
+    private function checkRepeat(array $values): void
+    {
+        if (!isset($values['field_repeat']) || trim((string)$values['field_repeat']) === '') {
+            $this->repeat = null;
+        } elseif (!is_numeric($values['field_repeat'])) {
+            $this->errors[] = _T("- Repeat must be an integer!");
+        } else {
+            $this->repeat = (int)$values['field_repeat'];
+        }
+    }
+
+    /**
+     * Set fixed values, one per line; size grows to fit the longest one
+     *
+     * @param string $posted Posted fixed values
+     */
+    private function setFixedValues(string $posted): void
+    {
+        $fixed_values = [];
+        foreach (explode("\n", $posted) as $val) {
+            $val = trim($val);
+            $len = mb_strlen($val);
+            if ($len > 0) {
+                $fixed_values[] = $val;
+                if ($len > $this->size) {
+                    $this->old_size ??= $this->size;
+                    $this->size = $len;
+                }
+            }
+        }
+
+        $this->values = $fixed_values;
+        if ($this->specifications instanceof ChoiceSpecifications) {
+            $this->specifications->setChoices($fixed_values);
+        }
     }
 
     /**
