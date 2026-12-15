@@ -116,8 +116,9 @@ jobs:
         uses: galette/.github/actions/build-release@main
         with:
           version: ${{ needs.plan.outputs.version }}
-          # attestations need a public repository, a rehearsal copy is private
-          attest: ${{ vars.RELEASE_REHEARSAL != 'true' }}
+          # attestations need a public repository: a private rehearsal copy
+          # goes without
+          attest: ${{ github.event.repository.private != true }}
 
       # A draft: nothing can be downloaded nor announced before the approval.
       - name: Draft the release
@@ -150,7 +151,7 @@ jobs:
       # The repositories default to the galette ones; a rehearsal points them
       # to its own copies (RELEASE_*_REPO, RELEASE_PROJECT_NUMBER) and sets
       # RELEASE_REHEARSAL to true: nothing is waited for online, nothing is
-      # attested nor announced.
+      # announced.
       REHEARSAL: ${{ vars.RELEASE_REHEARSAL || 'false' }}
       WEBSITE_REPO: ${{ github.repository_owner }}/${{ vars.RELEASE_WEBSITE_REPO || 'website' }}
       DOC_REPO: ${{ github.repository_owner }}/${{ vars.RELEASE_DOC_REPO || 'galettedoc' }}
