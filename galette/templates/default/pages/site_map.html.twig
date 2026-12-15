@@ -1,0 +1,61 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # Every entry of the main menu, with what it is for and the tabs or
+ # forms it leads to: another way than the menu to reach each page.
+ #}
+{% extends 'page.html.twig' %}
+
+{% macro entries(items, level) %}
+    {% set leaves = items|filter(item => item.route is not null) %}
+    {% if leaves is not empty %}
+        <ul class="site-map-entries">
+        {% for item in leaves %}
+            <li>
+                <a href="{{ url_for(item.route.name, item.route.args, item.route.query) }}"{% if cur_route == item.route.name %} aria-current="page"{% endif %}>{{ item.label }}</a>
+            {% if item.title %}
+                <p class="site-map-description">{{ item.title }}</p>
+            {% endif %}
+            {% if item.shortcuts is not empty %}
+                <ul class="site-map-shortcuts" aria-label="{{ _T("Direct access to %1$s")|format(item.label) }}">
+                {% for shortcut in item.shortcuts %}
+                    <li><a href="{{ url_for(shortcut.route.name, shortcut.route.args, shortcut.route.query) }}">{{ shortcut.label }}</a></li>
+                {% endfor %}
+                </ul>
+            {% endif %}
+            </li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+    {% for section in items|filter(item => item.route is null) %}
+        <div class="site-map-section">
+            <h{{ level }} class="ui small header">{{ section.label }}</h{{ level }}>
+            {{ _self.entries(section.children, level + 1) }}
+        </div>
+    {% endfor %}
+{% endmacro %}
+
+{% block content %}
+    {% set menus = main_menus() %}
+    <nav class="ui horizontal link list site-map-toc" aria-label="{{ _T("Menus") }}">
+    {% for menu in menus %}
+        <a class="item" href="#site-map-{{ loop.index }}">
+            <i class="{{ menu.icon }} icon" aria-hidden="true"></i>
+            {{ menu.title }}
+        </a>
+    {% endfor %}
+    </nav>
+    {% for menu in menus %}
+        <section class="ui segment site-map-menu" id="site-map-{{ loop.index }}" aria-labelledby="site-map-{{ loop.index }}-title">
+            <h2 class="ui header" id="site-map-{{ loop.index }}-title">
+                <i class="{{ menu.icon }} icon" aria-hidden="true"></i>
+                <span class="content">{{ menu.title }}</span>
+            </h2>
+            {{ _self.entries(menu.items, 3) }}
+        </section>
+    {% endfor %}
+{% endblock %}

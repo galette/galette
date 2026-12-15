@@ -104,6 +104,27 @@ class GaletteController extends AbstractController
     }
 
     /**
+     * Site map: every entry of the main menu on one page, another way
+     * than the menu itself to reach each page
+     */
+    #[Route(
+        name: 'siteMap',
+        pattern: '/site-map',
+        methods: ['GET']
+    )]
+    public function siteMap(Response $response): Response
+    {
+        $this->view->render(
+            $response,
+            'pages/site_map.html.twig',
+            [
+                'page_title'    => _T("Site map")
+            ]
+        );
+        return $response;
+    }
+
+    /**
      * Dashboard page
      */
     #[Route(

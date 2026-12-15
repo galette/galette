@@ -711,3 +711,56 @@ tfoot .note-editor .note-editable,
     display: none !important;
   }
 }
+
+/*----------------------------------------------------------
+    Site map: every entry of the main menu on one page
+-----------------------------------------------------------*/
+.site-map-toc.ui.list {
+  margin-bottom: 1.5em;
+  & > .item {
+    padding: .3em 0;
+  }
+}
+.site-map-menu.ui.segment {
+  scroll-margin-top: 4em;
+}
+.site-map-entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1em 2em;
+  margin: 0 0 1em;
+  padding: 0;
+  list-style: none;
+  & > li > a {
+    font-weight: bold;
+  }
+}
+.site-map-description {
+  margin: .2em 0 0;
+  font-size: .9em;
+}
+.site-map-shortcuts {
+  margin: .4em 0 0;
+  padding: 0 0 0 .7em;
+  list-style: none;
+  border-left: 2px solid @internalBorderColor;
+  font-size: .9em;
+  line-height: 1.6;
+  & > li {
+    display: inline;
+    white-space: nowrap;
+  }
+  & > li:not(:last-child)::after {
+    content: "\00B7";
+    margin: 0 .2em 0 .45em;
+    color: @mutedTextColor;
+  }
+}
+.site-map-section {
+  margin-top: 1em;
+  padding-top: .5em;
+  border-top: 1px solid @internalBorderColor;
+}
+.site-map-menu.ui.segment > h2.ui.header > .icon {
+  font-size: 1em;
+}
