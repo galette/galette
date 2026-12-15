@@ -312,6 +312,80 @@ class MailingHistory extends GaletteTestCase
     }
 
     /**
+     * Test the date filters include the whole days they are given.
+     */
+    public function testDatesFilter(): void
+    {
+        $this->logSuperAdmin();
+
+        $this->zdb->execute($this->zdb->delete(\Galette\Core\MailingQueue::TABLE));
+        $this->zdb->execute($this->zdb->delete(\Galette\Core\MailingHistory::TABLE));
+
+        $filters = new \Galette\Filters\MembersList();
+        $filters->selected = [$this->getMemberOne()->id];
+        $members = (new \Galette\Repository\Members())->getArrayList($filters->selected);
+
+        $dates = [
+            'Early one' => '2025-03-10 00:00:00',
+            'Afternoon one' => '2025-03-10 14:30:00',
+            'Late one' => '2025-03-10 23:59:59',
+            'Next day one' => '2025-03-11 00:00:00',
+        ];
+        foreach ($dates as $subject => $date) {
+            $mailing = new \Galette\Core\Mailing($this->preferences, $members);
+            $mailing->subject = $subject;
+            $mailing->message = 'Body of ' . $subject;
+            $mailing->current_step = \Galette\Core\Mailing::STEP_SEND;
+
+            $mh = new \Galette\Core\MailingHistory(
+                zdb: $this->zdb,
+                login: $this->login,
+                preferences: $this->preferences,
+                filters: null,
+                mailing: $mailing
+            );
+            $this->assertTrue($mh->storeMailing(sent: true));
+
+            $update = $this->zdb->update(\Galette\Core\MailingHistory::TABLE);
+            $update->set(['mailing_date' => $date]);
+            $update->where([\Galette\Core\MailingHistory::PK => (int)$mailing->id]);
+            $this->zdb->execute($update);
+        }
+
+        $list_filters = new \Galette\Filters\MailingsList();
+        $mh = new \Galette\Core\MailingHistory(
+            zdb: $this->zdb,
+            login: $this->login,
+            preferences: $this->preferences,
+            filters: $list_filters
+        );
+
+        $subjects = function (string $start, string $end) use ($mh, $list_filters): array {
+            $list_filters->start_date_filter = $start;
+            $list_filters->end_date_filter = $end;
+            /** @var array<int, string> $found */
+            $found = [];
+            foreach ($mh->getHistory() as $entry) {
+                $found[] = (string)$entry->mailing_subject;
+            }
+            sort($found);
+            return $found;
+        };
+
+        //a mailing sent on the last day of the period is in it
+        $this->assertSame(
+            ['Afternoon one', 'Early one', 'Late one'],
+            $subjects('2025-03-10', '2025-03-10')
+        );
+        $this->assertSame(['Next day one'], $subjects('2025-03-11', '2025-03-11'));
+        $this->assertSame(
+            ['Afternoon one', 'Early one', 'Late one'],
+            $subjects('', '2025-03-10')
+        );
+        $this->assertSame(['Next day one'], $subjects('2025-03-11', ''));
+    }
+
+    /**
      * Test sender stored in history is only used for display, never for sending.
      */
     public function testStoredSender(): void

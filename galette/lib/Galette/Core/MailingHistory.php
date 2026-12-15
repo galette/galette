@@ -207,17 +207,20 @@ class MailingHistory extends History
         try {
             if ($this->filters->start_date_filter != null) {
                 $d = new DateTime($this->filters->raw_start_date_filter);
+                $d->setTime(0, 0, 0);
                 $select->where->greaterThanOrEqualTo(
                     'mailing_date',
-                    $d->format('Y-m-d')
+                    $d->format('Y-m-d H:i:s')
                 );
             }
 
             if ($this->filters->end_date_filter != null) {
                 $d = new DateTime($this->filters->raw_end_date_filter);
+                //mailing_date is a datetime: the whole last day is in the period
+                $d->setTime(23, 59, 59);
                 $select->where->lessThanOrEqualTo(
                     'mailing_date',
-                    $d->format('Y-m-d')
+                    $d->format('Y-m-d H:i:s')
                 );
             }
 

@@ -6,6 +6,7 @@ Changes
 - Advanced search with groups criteria logged a warning about the groups logical operator
 - Advanced search on a yes/no dynamic field found no member on PostgreSQL
 - Command line installer failed with an error, instead of a message, on a missing or unknown database type
+- Mailings history filtered on dates left out the mailings sent on the last day of the period
 
 1.3.4 -> 1.3.5
 
