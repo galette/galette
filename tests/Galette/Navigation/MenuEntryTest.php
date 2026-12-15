@@ -72,8 +72,50 @@ class MenuEntryTest extends TestCase
         ]);
 
         $this->assertNull($entry->route);
+        $this->assertTrue($entry->isSection());
         $this->assertCount(2, $entry->children);
         $this->assertSame(['terms', 'privacy', 'privacyEdit'], $entry->getRouteNames());
+    }
+
+    /**
+     * Entries carry words and shortcuts only the menu search uses
+     */
+    public function testSearchData(): void
+    {
+        $entry = MenuEntry::fromArray([
+            'label' => 'Settings',
+            'route' => ['name' => 'preferences'],
+            'keywords' => ['SMTP', 42, 'logo'],
+            'shortcuts' => [
+                [
+                    'label' => 'E-Mail',
+                    'route' => ['name' => 'preferences', 'query' => ['tab' => 'mail', 'page' => 2, 'bad' => []]]
+                ],
+                'not an entry'
+            ]
+        ]);
+
+        $this->assertEquals(
+            new MenuEntry(
+                label: 'Settings',
+                route: new RouteTarget('preferences'),
+                keywords: ['SMTP', 'logo'],
+                shortcuts: [
+                    new MenuEntry('E-Mail', new RouteTarget('preferences', query: ['tab' => 'mail', 'page' => '2']))
+                ]
+            ),
+            $entry
+        );
+        //shortcuts are not displayed: they do not make the entry the current one
+        $this->assertSame(['preferences'], $entry->getRouteNames());
+        $this->assertFalse($entry->isSection());
+
+        $renamed = $entry->withLabel('Paypal');
+        $this->assertSame('Paypal', $renamed->label);
+        $this->assertSame('Settings', $entry->label);
+        $this->assertSame($entry->shortcuts, $renamed->shortcuts);
+        $this->assertSame($entry->keywords, $renamed->keywords);
+        $this->assertSame(['SMTP', 'logo', 'Settings'], $entry->withLabel('Paypal', keyword: 'Settings')->keywords);
     }
 
     /**
@@ -121,6 +163,16 @@ class MenuEntryTest extends TestCase
         $this->assertSame('users', $more->icon);
         $this->assertSame(['List', 'Map'], array_column($more->items, 'label'));
         $this->assertSame(['members', 'member', 'maps_map'], $more->getRouteNames());
+
+        //entries added to a menu with sections go before them, not under their title
+        $sectioned = (new Menu('Management', 'cog', [
+            new MenuEntry('Groups', new RouteTarget('groups')),
+            new MenuEntry('Data', children: [new MenuEntry('Exports', new RouteTarget('export'))])
+        ]))->withItems(
+            new MenuEntry('Events', new RouteTarget('events')),
+            new MenuEntry('Cars', children: [new MenuEntry('Colors', new RouteTarget('colorsList'))])
+        );
+        $this->assertSame(['Groups', 'Events', 'Data', 'Cars'], array_column($sectioned->items, 'label'));
     }
 
     /**

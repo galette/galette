@@ -54,6 +54,7 @@ class NavigationExtension extends AbstractExtension
     {
         return [
             new TwigFunction('main_menus', $this->mainMenu->getAllMenus(...)),
+            new TwigFunction('menu_search_index', $this->mainMenu->getSearchIndex(...)),
             new TwigFunction('public_menus', $this->publicMenu->getMenus(...)),
             new TwigFunction('dashboards', $this->dashboards->getEntries(...)),
             new TwigFunction('my_dashboards', $this->dashboards->getMyEntries(...)),

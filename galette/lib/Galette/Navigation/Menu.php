@@ -34,11 +34,22 @@ final readonly class Menu
     /**
      * Get a copy of the menu, with more entries
      *
+     * Sections stay last: an entry added after one would otherwise be displayed
+     * under its title.
+     *
      * @param MenuEntry ...$items Entries to append
      */
     public function withItems(MenuEntry ...$items): self
     {
-        return new self($this->title, $this->icon, [...$this->items, ...array_values($items)]);
+        $all = [...$this->items, ...array_values($items)];
+        return new self(
+            $this->title,
+            $this->icon,
+            [
+                ...array_filter($all, fn(MenuEntry $item): bool => !$item->isSection()),
+                ...array_filter($all, fn(MenuEntry $item): bool => $item->isSection())
+            ]
+        );
     }
 
     /**

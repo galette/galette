@@ -28,9 +28,18 @@
                 <i class="dropdown icon" aria-hidden="true"></i>
             </div>
             <div class="content{% if cur_route in my_routes %} active{% endif %}">
-                {% for item in items %}
+                {% for item in items|filter(item => item.route is not null) %}
                     {{ _self.renderMenuItem(item.label, item.title ?? null, item.route ?? null, item.icon ?? null, null, null, mode, item.children ?? null, item.badge ?? null) }}
                 {% endfor %}
+                {# sections share one accordion: opening one folds the others #}
+                {% set sections = items|filter(item => item.route is null) %}
+                {% if sections is not empty %}
+                    <div class="accordion menu-sections">
+                    {% for item in sections %}
+                        {{ _self.renderMenuItem(item.label, item.title ?? null, null, item.icon ?? null, null, null, mode, item.children, item.badge ?? null) }}
+                    {% endfor %}
+                    </div>
+                {% endif %}
             </div>
         </div>
     {% endif %}
@@ -50,7 +59,7 @@
     {% endif %}
     {% if children is empty %}
         <a
-                href="{{ url_for(route.name, route.args|default([])) }}"
+                href="{{ url_for(route.name, route.args|default([]), route.query|default([])) }}"
                 class="{{ class }}"
                 {# the class the macro just computed is what tells a screen reader
                    which entry of the menu is the page being read #}
@@ -69,10 +78,36 @@
         {% endif %}
         </a>
     {% elseif (mode != 'topbar') and login.isLogged() %}
+        {# a section: a title, folding the entries it groups #}
+        {% set section_routes = [] %}
         {% for item in children %}
-            {% set icon = mode == "compact" ? null : item.icon %}
-            {{ _self.renderMenuItem(item.label, item.title ?? null, item.route, icon, null, item.tips_position ?? null, mode, null, item.badge ?? null) }}
+            {% set section_routes = section_routes|merge(item.getRouteNames()) %}
         {% endfor %}
+        {% set section_open = cur_route in section_routes %}
+        {% if mode == 'compact' %}
+            <div class="item menu-section{{ section_open ? ' active-section' }}">
+                <i class="dropdown icon" aria-hidden="true"></i>
+                <span class="text">{{ label }}</span>
+                <div class="menu">
+                {% for item in children %}
+                    {{ _self.renderMenuItem(item.label, item.title ?? null, item.route, null, null, 'right center', mode, item.children ?? null, item.badge ?? null) }}
+                {% endfor %}
+                </div>
+            </div>
+        {% else %}
+            <div class="title menu-section{{ section_open ? ' active' }}" data-fold="fold-section-{{ label|lower|replace({' ': '-'})|e('html_attr') }}" tabindex="0">
+            {% if icon %}
+                <i class="{{ icon }} icon" aria-hidden="true"></i>
+            {% endif %}
+                {{ label }}
+                <i class="dropdown icon" aria-hidden="true"></i>
+            </div>
+            <div class="content{{ section_open ? ' active' }}">
+            {% for item in children %}
+                {{ _self.renderMenuItem(item.label, item.title ?? null, item.route, item.icon, null, item.tips_position ?? null, mode, item.children ?? null, item.badge ?? null) }}
+            {% endfor %}
+            </div>
+        {% endif %}
     {% else %}
         {{ _self.renderMenuDropdown(label, title ?? null, icon ?? null, tips_position ?? null, mode, children) }}
     {% endif %}
