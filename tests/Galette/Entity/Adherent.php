@@ -229,7 +229,7 @@ class Adherent extends GaletteTestCase
             $this->assertSame($label, $adh->sgender);
         }
 
-        //dues are computed on another instance: computing them sets a due date
+        //dues are computed on another instance, to compare with the virtual property
         $fresh = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $adh->id]);
         $this->assertNull($fresh->rdue_date);
         $this->assertSame($fresh->getDues(), $adh->contribstatus);
