@@ -275,10 +275,9 @@ var _bindMenuSearch = function() {
         var _target = event.target;
         var _editing = _target.isContentEditable
             || ['INPUT', 'TEXTAREA', 'SELECT'].includes(_target.tagName);
-        if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
-            event.preventDefault();
-            _focusMenuSearch();
-        } else if (event.key === '/' && !_editing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        var _shortcut = (event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k';
+        var _slash = event.key === '/' && !_editing && !event.ctrlKey && !event.metaKey && !event.altKey;
+        if (_shortcut || _slash) {
             event.preventDefault();
             _focusMenuSearch();
         }
