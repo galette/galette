@@ -422,7 +422,8 @@ class MainMenu
             ? count($this->releases->getPluginsUpdates())
             : 0;
 
-        $general = $this->granted([
+        //the most used entry stays out of the sections, always visible
+        $settings = $this->granted([
             ['config:preferences', new MenuEntry(
                 label: _T("Settings"),
                 route: new RouteTarget('preferences'),
@@ -430,6 +431,7 @@ class MainMenu
                 shortcuts: $this->getPreferencesShortcuts()
             )]
         ]);
+        $general = [];
         if ($this->login->isSuperAdmin()) {
             $general[] = new MenuEntry(
                 label: _T("Advanced configuration"),
@@ -462,6 +464,7 @@ class MainMenu
         }
 
         return [
+            ...$settings,
             ...$this->section(_T("General"), $general),
             ...$this->section(
                 //TRANS: title of a section of the configuration menu: fields and lists of the forms

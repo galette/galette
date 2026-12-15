@@ -51,7 +51,10 @@ var _bindFomanticComponents = function() {
     $dropdownNav.dropdown({
         // Set default action : simply open the link selected.
         action: function(text, value, element) {
-            location.href = element[0].href;
+            /* a menu section only opens its entries */
+            if (element && element[0] && element[0].href) {
+                location.href = element[0].href;
+            }
         }
     });
 

@@ -47,10 +47,20 @@
 .ui.search.menu-search > .results {
   width: 100%;
 }
-.ui.horizontal.category.search.menu-search > .results .category > .name {
-  width: auto;
-  white-space: normal;
-  padding-bottom: .2em;
-  font-size: .8em;
-  opacity: .7;
+.ui.search.menu-search .ui.input > .prompt {
+  border-radius: @defaultBorderRadius;
+}
+.ui.horizontal.category.search.menu-search > .results .category {
+  & > .name {
+    width: auto;
+    white-space: normal;
+    margin: 0;
+    padding: .4em 1em;
+    font-size: .85em;
+    background: lighten(@primaryColor, 25%);
+    color: darken(@primaryColor, 45%);
+  }
+  & > .results {
+    border-left: none;
+  }
 }

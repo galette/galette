@@ -128,7 +128,8 @@ class MainMenuTest extends GaletteTestCase
 
         $this->assertSame(
             [
-                ['General' => ['preferences', 'mapsSettings']],
+                'preferences',
+                ['General' => ['mapsSettings']],
                 ['Forms and lists' => [
                     'configureCoreFields',
                     'configureListFields',
@@ -213,8 +214,8 @@ class MainMenuTest extends GaletteTestCase
         $this->assertArrayHasKey('configuration', $menus);
         $this->assertArrayHasKey('public', $menus);
         $this->assertSame(
-            ['General' => ['preferences', 'advancedConfig', 'mapsSettings', 'adminTools']],
-            $this->outline($menus['configuration'])[0]
+            ['preferences', ['General' => ['advancedConfig', 'mapsSettings', 'adminTools']]],
+            array_slice($this->outline($menus['configuration']), 0, 2)
         );
 
         //the super administrator holds a second factor of its own, kept in
@@ -342,14 +343,14 @@ class MainMenuTest extends GaletteTestCase
         //plugins sections go along core ones, other entries in the "Extensions" section;
         //a generic settings entry is named after the plugin
         $configuration = $this->outline($menus['configuration']);
-        $this->assertSame(['Cars' => ['colorsList']], $configuration[5]);
-        $this->assertSame(['Extensions' => ['paypal_preferences', 'objectslend_categories']], $configuration[6]);
+        $this->assertSame(['Cars' => ['colorsList']], $configuration[6]);
+        $this->assertSame(['Extensions' => ['paypal_preferences', 'objectslend_categories']], $configuration[7]);
         $this->assertSame(
             ['Paypal', 'Object categories'],
-            array_column($menus['configuration']->items[6]->children, 'label')
+            array_column($menus['configuration']->items[7]->children, 'label')
         );
         //the former label still finds it
-        $this->assertSame(['Settings'], $menus['configuration']->items[6]->children[0]->keywords);
+        $this->assertSame(['Settings'], $menus['configuration']->items[7]->children[0]->keywords);
     }
 
     /**
@@ -426,16 +427,16 @@ class MainMenuTest extends GaletteTestCase
             $by_path[$entry['path'] . ' / ' . $entry['label']] = $entry;
         }
 
-        $settings = $by_path['Configuration › General / Settings'];
+        $settings = $by_path['Configuration / Settings'];
         $this->assertSame('preferences', $settings['route']->name);
         $this->assertSame([], $settings['route']->query);
 
-        $mail = $by_path['Configuration › General › Settings / E-Mail'];
+        $mail = $by_path['Configuration › Settings / E-Mail'];
         $this->assertSame('preferences', $mail['route']->name);
         $this->assertSame(['tab' => 'mail'], $mail['route']->query);
         $this->assertContains('SMTP', $mail['keywords']);
         //the settings page shows this tab to administrators only
-        $this->assertArrayHasKey('Configuration › General › Settings / Security parameters', $by_path);
+        $this->assertArrayHasKey('Configuration › Settings / Security parameters', $by_path);
 
         $contributions_dynamic = $by_path['Configuration › Forms and lists › Dynamic fields / Contributions'];
         $this->assertSame(['form_name' => 'contrib'], $contributions_dynamic['route']->args);

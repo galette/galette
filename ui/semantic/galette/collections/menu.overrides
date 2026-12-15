@@ -92,20 +92,55 @@
     }
   }
 
-  /* Titles of the sections of the main menu: they group entries, they lead nowhere */
-  .ui.vertical.menu .item > .content > .menu-section.header.item {
-    padding-top: 1em;
-    padding-bottom: .3em;
-    font-size: .8em;
-    text-transform: uppercase;
-    letter-spacing: .04em;
-    opacity: .7;
-    cursor: default;
-    &:first-child {
-      padding-top: .5em;
+  /* Sections of the main menu: folding titles, one open at a time */
+  .ui.vertical.menu .item > .content > .accordion.menu-sections {
+    margin: .3em 0 0;
+    & > .title.menu-section {
+      display: flex;
+      align-items: center;
+      gap: .4em;
+      margin: 0;
+      padding: .55em .5em;
+      font-size: .95em;
+      font-weight: bold;
+      border-radius: @defaultBorderRadius;
+      cursor: pointer;
+      &:hover,
+      &:focus-visible {
+        background: @subtleTransparentBlack;
+      }
+      & > .dropdown.icon {
+        order: -1;
+        float: none;
+        margin: 0;
+        transform: none;
+        opacity: .7;
+      }
+      &.active > .dropdown.icon {
+        transform: rotate(90deg);
+      }
     }
-    &:hover {
-      background: transparent;
+    & > .content {
+      margin: 0 0 .4em .9em;
+      padding: 0 0 0 .5em;
+      border-left: 1px solid @borderColor;
+      & > .item {
+        padding: .55em .8em;
+        border: none;
+        border-radius: @defaultBorderRadius;
+        &::before {
+          display: none;
+        }
+      }
+    }
+  }
+  /* compact mode: a section opens its entries on the side */
+  .ui.vertical.menu .dropdown.item .menu > .item.menu-section {
+    &.active-section {
+      font-weight: bold;
+    }
+    & > .dropdown.icon {
+      float: right;
     }
   }
 }
