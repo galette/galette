@@ -11,12 +11,17 @@ declare(strict_types=1);
 namespace Galette\IO;
 
 use Analog\Analog;
+use Galette\Core\Logs;
 use Galette\Util\Filesize;
+use Safe\Exceptions\FilesystemException;
 
 use function Safe\filemtime;
 use function Safe\filesize;
+use function Safe\fopen;
+use function Safe\fread;
 use function Safe\ftell;
 use function Safe\glob;
+use function Safe\rewind;
 use function Safe\stream_get_contents;
 
 /**
@@ -136,6 +141,68 @@ abstract class Csv
         return $filename === basename($filename)
             && is_file($this->default_directory . '/' . $filename)
             && is_readable($this->default_directory . '/' . $filename);
+    }
+
+    /**
+     * Open a file to import, from the default directory
+     *
+     * @param string $filename File name; a path is always refused
+     *
+     * @return resource|null File handle at its first record, null if it cannot be read (an error is added)
+     */
+    protected function openImportFile(string $filename)
+    {
+        if ($this->isReadableFile($filename)) {
+            try {
+                $handle = fopen($this->default_directory . '/' . $filename, 'r');
+                $this->rewindImportFile($handle);
+                return $handle;
+            } catch (FilesystemException $e) {
+                Logs::exception($e, 'File ' . $filename . ' cannot be open!', Analog::ERROR);
+            }
+        }
+
+        $this->addError(
+            sprintf(
+                //TRANS: parameter is the name of the file to import
+                _T('File %1$s cannot be open!'),
+                htmlspecialchars($filename)
+            )
+        );
+        return null;
+    }
+
+    /**
+     * Go back to the first record of a file to import
+     *
+     * @param resource $handle File handle
+     */
+    protected function rewindImportFile($handle): void
+    {
+        rewind($handle);
+        //spreadsheets, and Galette exports, begin UTF-8 files with a byte order mark
+        if (fread($handle, strlen(CsvOut::UTF8_BOM)) !== CsvOut::UTF8_BOM) {
+            rewind($handle);
+        }
+    }
+
+    /**
+     * Read next record of a file to import
+     *
+     * @param resource $handle File handle
+     *
+     * @return array<int, ?string>|false Record values, false at end of file
+     */
+    protected function readRecord($handle): array|false
+    {
+        //no length: a record is never split, however long it is
+        return fgetcsv( //@phpstan-ignore theCodingMachineSafe.function
+            stream: $handle,
+            length: null,
+            separator: self::DEFAULT_SEPARATOR,
+            enclosure: self::DEFAULT_QUOTE,
+            escape: self::DEFAULT_ESCAPE
+        );
     }
 
     /**

@@ -22,15 +22,11 @@ use Galette\Entity\ContributionsTypes;
 use Galette\Events\GaletteEvent;
 use Galette\Repository\PaymentTypes;
 use League\Event\EventDispatcher;
-use Safe\Exceptions\FilesystemException;
 use Throwable;
 
 use function Safe\fclose;
-use function Safe\fopen;
-use function Safe\fread;
 use function Safe\ftell;
 use function Safe\preg_match;
-use function Safe\rewind;
 
 /**
  * Contributions CSV imports
@@ -127,28 +123,8 @@ class ContributionsCsvIn extends Csv
         $this->stats = ['rows' => 0, 'created' => 0];
 
         //only files from the imports directory can be imported
-        if (!$this->isReadableFile($filename)) {
-            $this->addError(
-                sprintf(
-                    //TRANS: parameter is the name of the file to import
-                    _T('File %1$s cannot be open!'),
-                    htmlspecialchars($filename)
-                )
-            );
-            return self::INVALID_FILE;
-        }
-
-        try {
-            $handle = fopen(self::DEFAULT_DIRECTORY . '/' . $filename, 'r');
-        } catch (FilesystemException $e) {
-            Logs::exception($e, 'File ' . $filename . ' cannot be open!', Analog::ERROR);
-            $this->addError(
-                sprintf(
-                    //TRANS: parameter is the name of the file to import
-                    _T('File %1$s cannot be open!'),
-                    htmlspecialchars($filename)
-                )
-            );
+        $handle = $this->openImportFile($filename);
+        if ($handle === null) {
             return self::INVALID_FILE;
         }
 
@@ -175,24 +151,6 @@ class ContributionsCsvIn extends Csv
     }
 
     /**
-     * Read next CSV record
-     *
-     * @param resource $handle File handle
-     *
-     * @return array<int, ?string>|false
-     */
-    private function readRecord($handle): array|false
-    {
-        return fgetcsv( //@phpstan-ignore theCodingMachineSafe.function
-            stream: $handle,
-            length: null,
-            separator: self::DEFAULT_SEPARATOR,
-            enclosure: self::DEFAULT_QUOTE,
-            escape: self::DEFAULT_ESCAPE
-        );
-    }
-
-    /**
      * Count lines a record spans, quoted values may contain new lines
      *
      * @param array<int, ?string> $data Record
@@ -208,17 +166,12 @@ class ContributionsCsvIn extends Csv
     /**
      * Read and check header line
      *
-     * @param resource $handle File handle
+     * @param resource $handle File handle, at its first record
      *
      * @return ?array<int, string> Column names, null if header is invalid
      */
     private function readHeader($handle): ?array
     {
-        //spreadsheets, and Galette exports, begin UTF-8 files with a byte order mark
-        if (fread($handle, strlen(CsvOut::UTF8_BOM)) !== CsvOut::UTF8_BOM) {
-            rewind($handle);
-        }
-
         $data = $this->readRecord($handle);
         if ($data === false || $data === [null]) {
             $this->addError(_T("File is empty!"));
