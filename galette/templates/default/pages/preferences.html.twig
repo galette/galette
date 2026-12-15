@@ -749,8 +749,8 @@
                     </div>
                 </div>{# /column #}
                 <div class="column">
-                    <div id="emailing_method" class="grouped fields">
-                        <label>{{ _T("Emailing method:") }}</label>
+                    <div id="emailing_method" class="grouped fields" role="radiogroup" aria-labelledby="emailing_method_title">
+                        <span class="field-label" id="emailing_method_title">{{ _T("Emailing method:") }}</span>
                         <div class="field">
                             <div class="ui radio checkbox">
                                 <input type="radio" name="pref_mail_method" id="no" value="{{ constant('Galette\\Core\\GaletteMail::METHOD_DISABLED') }}" {% if pref.pref_mail_method == constant('Galette\\Core\\GaletteMail::METHOD_DISABLED') %}checked="checked"{% endif %}/><label for="no">{{ _T("Emailing disabled") }}</label>

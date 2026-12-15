@@ -14,13 +14,13 @@
             <div class="ui basic segments form">
                 <div class="ui segment">
                     <div class="inline field">
-                        <label>{{ _T("From:") }}</label>
+                        <span class="field-label">{{ _T("From:") }}</span>
                         <span>{{ sender }}</span>
                     </div>
                 </div>
                 <div class="ui segment">
                     <div class="inline field">
-                        <label>{{ _T("To:") }}</label>
+                        <span class="field-label">{{ _T("To:") }}</span>
                         <div class="ui horizontal bulleted link list">
     {% for recipient in recipients %}
                             <a href="mailto:{{ recipient.email }}" class="item">{{ recipient.name }} &lt;{{ recipient.email }}&gt;</a>
@@ -30,13 +30,13 @@
                 </div>
                 <div class="ui segment">
                     <div class="inline field">
-                        <label>{{ _T("Subject:") }}</label>
+                        <span class="field-label">{{ _T("Subject:") }}</span>
                         <span>{{ mailing.subject }}</span>
                     </div>
                 </div>
                 <div class="ui segment">
                     <div class="inline field">
-                        <label>{{ _T("Attachments:") }}</label>
+                        <span class="field-label">{{ _T("Attachments:") }}</span>
                         <div class="ui horizontal bulleted link list">
     {% for attachment in attachments %}
                             <a target="_blank" href="{{ url_for("previewAttachment", {"id": mailing_id, "pos": loop.index0}) }}" class="item"><i class="ui paperclip icon" aria-hidden="true"></i>{{ attachment.getFileName() }}</a>

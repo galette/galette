@@ -174,14 +174,24 @@ var _bindRequiredDropdowns = function() {
 /* Required for keyboard navigation accessibility.
  */
 var _keyboardNavigation = function() {
-    // Accordion menus
+    // Accordion menus: their titles act as buttons, opened with Enter or
+    // Space, and tell whether their section is expanded
     var _folds = document.querySelectorAll('[data-fold^="fold-"]');
     _folds.forEach(item => {
         item.addEventListener('keydown', event => {
-            if (event.keyCode == 13) {
-                event.target.click();
+            if (event.target === item && (event.key === 'Enter' || event.key === ' ')) {
+                event.preventDefault();
+                item.click();
             }
-        })
+        });
+        if (item.getAttribute('role') !== 'button') {
+            return;
+        }
+        var _syncExpanded = function() {
+            item.setAttribute('aria-expanded', item.classList.contains('active') ? 'true' : 'false');
+        };
+        _syncExpanded();
+        new MutationObserver(_syncExpanded).observe(item, { attributes: true, attributeFilter: ['class'] });
     });
     // Mobile menu trigger. Opening it is the business of the button, which
     // answers to Enter and to Space on its own; what is left to do here is to

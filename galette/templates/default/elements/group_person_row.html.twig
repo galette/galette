@@ -97,9 +97,10 @@
                                     <button type="button" class="ui mini basic icon button person-remove" aria-label="{{ _T("Remove %1$s from the group")|format(person.sname) }}">
                                         <i class="times icon" aria-hidden="true"></i>
                                     </button>
-                                    <button type="button" class="ui mini basic labeled icon button person-undo displaynone" aria-label="{{ _T("Keep %1$s in the group")|format(person.sname) }}">
+                                    <button type="button" class="ui mini basic labeled icon button person-undo displaynone">
                                         <i class="undo icon" aria-hidden="true"></i>
                                         {{ _T("Cancel") }}
+                                        <span class="visually-hidden">({{ _T("Keep %1$s in the group")|format(person.sname) }})</span>
                                     </button>
     {% endif %}
                                 </td>

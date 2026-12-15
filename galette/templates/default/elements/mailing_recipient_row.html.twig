@@ -29,9 +29,10 @@
                                     <button type="button" class="ui mini basic icon button recipient-remove" aria-label="{{ _T("Remove %1$s from recipients")|format(person.name) }}">
                                         <i class="times icon" aria-hidden="true"></i>
                                     </button>
-                                    <button type="button" class="ui mini basic labeled icon button recipient-undo displaynone" aria-label="{{ _T("Keep %1$s in recipients")|format(person.name) }}">
+                                    <button type="button" class="ui mini basic labeled icon button recipient-undo displaynone">
                                         <i class="undo icon" aria-hidden="true"></i>
                                         {{ _T("Cancel") }}
+                                        <span class="visually-hidden">({{ _T("Keep %1$s in recipients")|format(person.name) }})</span>
                                     </button>
                                 </td>
                             </tr>
