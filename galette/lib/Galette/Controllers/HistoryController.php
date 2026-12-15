@@ -18,6 +18,7 @@ use Galette\Core\History;
 use Galette\Filters\HistoryList;
 use Analog\Analog;
 use Galette\Core\Logs;
+use Galette\Helpers\ListFiltersHelper;
 
 /**
  * Galette history controller
@@ -27,6 +28,8 @@ use Galette\Core\Logs;
 
 class HistoryController extends AbstractController
 {
+    use ListFiltersHelper;
+
     /**
      * History page
      *
@@ -125,16 +128,8 @@ class HistoryController extends AbstractController
      */
     private function setFilters(HistoryList $filters, array $post): void
     {
-        if (isset($post['nbshow']) && is_numeric($post['nbshow'])) {
-            $filters->show = (int)$post['nbshow'];
-        }
-
-        if (isset($post['start_date_filter'])) {
-            $filters->start_date_filter = $post['start_date_filter'];
-        }
-        if (isset($post['end_date_filter'])) {
-            $filters->end_date_filter = $post['end_date_filter'];
-        }
+        $this->setShownRows($filters, $post);
+        $this->setPeriod($filters, $post);
 
         if (isset($post['user_filter'])) {
             $filters->user_filter = $post['user_filter'];

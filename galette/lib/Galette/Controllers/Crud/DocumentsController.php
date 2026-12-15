@@ -23,6 +23,7 @@ use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 use Analog\Analog;
 use Galette\Core\Logs;
+use Galette\Helpers\ListFiltersHelper;
 
 use function Safe\file_get_contents;
 use function Safe\fopen;
@@ -49,6 +50,8 @@ use function Safe\rewind;
 )]
 class DocumentsController extends CrudController
 {
+    use ListFiltersHelper;
+
     // CRUD - Create
 
     /**
@@ -272,18 +275,9 @@ class DocumentsController extends CrudController
      */
     private function setFilters(mixed $filters, array $post): void
     {
-        if (isset($post['nbshow']) && is_numeric($post['nbshow'])) {
-            $filters->show = $post['nbshow'];
-        }
+        $this->setShownRows($filters, $post);
 
-        if (isset($post['end_date_filter']) || isset($post['start_date_filter'])) {
-            if (isset($post['start_date_filter'])) {
-                $filters->start_date_filter = $post['start_date_filter'];
-            }
-            if (isset($post['end_date_filter'])) {
-                $filters->end_date_filter = $post['end_date_filter'];
-            }
-        }
+        $this->setPeriod($filters, $post);
 
         if (isset($post['filename_filter']) && $post['filename_filter'] !== '') {
             $filters->filename_filter = $post['filename_filter'];
