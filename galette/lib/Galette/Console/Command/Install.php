@@ -116,6 +116,18 @@ class Install extends AbstractCommand
     }
 
     /**
+     * Check database tables prefix is not empty
+     *
+     * @param mixed $db_prefix Database tables prefix
+     */
+    private function checkDbPrefix(mixed $db_prefix): void
+    {
+        if ($db_prefix === '') {
+            throw new \RuntimeException('Database table prefix cannot be empty.');
+        }
+    }
+
+    /**
      * Command execution
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -157,6 +169,17 @@ class Install extends AbstractCommand
                 $this->db_types
             )
         );
+
+        //non-interactive choice without default gives an empty type
+        if (!in_array($db_type, $this->db_types, strict: true)) {
+            $io->error(sprintf(
+                'Unknown database type "%1$s", expected one of: %2$s.',
+                $db_type,
+                implode(', ', $this->db_types)
+            ));
+            return Command::FAILURE;
+        }
+
         $db_name = $this->getDbOption(
             input: $input,
             io: $io,
@@ -176,9 +199,7 @@ class Install extends AbstractCommand
             ask: fn() => (string)$io->ask('Database prefix', 'galette_')
         );
 
-        if ($db_prefix === '') {
-            throw new \RuntimeException('Database table prefix cannot be empty.');
-        }
+        $this->checkDbPrefix($db_prefix);
 
         $db_host = $this->getDbOption(
             input: $input,
