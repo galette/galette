@@ -17,15 +17,16 @@
 {% endif %}
 
 <div class="{{ component_classes }}{% if i18n.isRtl() %} rtl{% endif %}">
+{% set header_tag = ui == 'item' ? 'button' : 'div' %}
 {% if header == true %}
-    <div class="image header title"{% if ui == 'item'%} data-fold="fold-language" tabindex="0" role="button" aria-expanded="false"{% endif %}>
+    <{{ header_tag }} class="image header title"{% if ui == 'item'%} type="button" data-fold="fold-language" aria-expanded="false"{% endif %}>
 {% endif %}
         <i class="icon language" aria-hidden="true"></i>
         <span class="visually-hidden">{{ _T("Choose your language") }}</span>
         <span>{{ i18n.getName() }}</span>
         <i class="dropdown icon" aria-hidden="true"></i>
 {% if header == true %}
-    </div>
+    </{{ header_tag }}>
 {% endif %}
     <div class="{{ content_classes }}">
 {% for glang in languages %}
