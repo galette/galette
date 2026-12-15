@@ -738,6 +738,26 @@ and wildcards alone are refused: invalid sources are logged and ignored.
 
 Declared sources are added on all pages.
 
+An origin only known while handling a request, or needed on one page only,
+is added from the controller with `Galette\Core\Csp::addSource()`, before the
+page is rendered. Browsers apply `form-action` to the redirections that follow
+a form submission too: a form posting to Galette, which redirects to another
+site, needs that site in `form-action`.
+
+```php
+use DI\Attribute\Inject;
+use Galette\Core\Csp;
+
+#[Inject]
+protected Csp $csp;
+
+//origin of a redirect URI the plugin already validated
+$this->csp->addSource('form-action', 'https://client.example.org');
+```
+
+Unlike declared sources, these are not checked: only add origins the plugin
+trusts, never one taken as is from the request.
+
 ### Checking a plugin
 
 Open the browser console on the plugin pages: each violation is reported
@@ -847,3 +867,14 @@ protected function update(): bool
 A file is written only if none exists for that id, whatever its extension.
 A fourth argument builds the file name from the id, when it is not the id
 itself. A missing table is ignored.
+
+`Picture::upload()` applies the pictures size limit of the administrator
+(`UploadSize::Images`), replacing the one given to the constructor. A
+subclass with a limit of its own overrides `setUploadLimits()` to keep it:
+
+```php
+public function setUploadLimits(int $maxlength, ?array $extensions = null): void
+{
+    parent::setUploadLimits($this->plugin_maxlength ?? $maxlength, $extensions);
+}
+```
