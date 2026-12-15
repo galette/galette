@@ -823,6 +823,175 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test members filters resets, simple criteria and saved search
+     */
+    public function testFilterCriteria(): void
+    {
+        $controller = new \Galette\Controllers\Crud\MembersController($this->container);
+        $filter_name = $controller->getFilterName($controller::getDefaultFilterName());
+        $filterroute_name = 'filter-memberslist';
+        $this->logSuperAdmin();
+
+        //reset filters
+        $filters = new \Galette\Filters\MembersList($this->preferences);
+        $filters->filter_str = 'something';
+        $this->session->$filter_name = $filters;
+        $request = $this->createRequest($filterroute_name, [], 'POST')
+            ->withParsedBody(['clear_filter' => '1', 'filter_str' => 'ignored']);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(['Location' => [$this->routeparser->urlFor('members')]], $test_response->getHeaders());
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->assertNull($this->session->$filter_name->filter_str);
+
+        //reset advanced filters, and go to advanced search
+        foreach (['clear_adv_filter' => false, 'adv_criteria' => true] as $key => $kept) {
+            $this->session->$filter_name = $filters;
+            $request = $this->createRequest($filterroute_name, [], 'POST')->withParsedBody([$key => '1']);
+            $test_response = $this->app->handle($request);
+            $this->assertSame(
+                ['Location' => [$this->routeparser->urlFor('advanced-search')]],
+                $test_response->getHeaders()
+            );
+            $this->assertSame(301, $test_response->getStatusCode());
+            $this->assertSame($kept, isset($this->session->$filter_name));
+        }
+
+        //simple criteria
+        unset($this->session->$filter_name);
+        $request = $this->createRequest($filterroute_name, [], 'POST')->withParsedBody([
+            'filter_str' => 'Durand',
+            'field_filter' => (string)\Galette\Repository\Members::FILTER_NAME,
+            'membership_filter' => (string)\Galette\Repository\Members::MEMBERSHIP_UP2DATE,
+            'filter_account' => (string)\Galette\Repository\Members::ACTIVE_ACCOUNT,
+            'email_filter' => (string)\Galette\Repository\Members::FILTER_W_EMAIL,
+            'group_filter' => '-42',
+            'nbshow' => '20',
+        ]);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(['Location' => [$this->routeparser->urlFor('members')]], $test_response->getHeaders());
+        $this->expectNoLogEntry();
+        $this->expectFlashData([]);
+        $filters = $this->session->$filter_name;
+        $this->assertInstanceOf(\Galette\Filters\MembersList::class, $filters);
+        $this->assertSame('Durand', $filters->filter_str);
+        $this->assertSame(\Galette\Repository\Members::FILTER_NAME, $filters->field_filter);
+        $this->assertSame(\Galette\Repository\Members::MEMBERSHIP_UP2DATE, $filters->membership_filter);
+        $this->assertSame(\Galette\Repository\Members::ACTIVE_ACCOUNT, $filters->filter_account);
+        $this->assertSame(\Galette\Repository\Members::FILTER_W_EMAIL, $filters->email_filter);
+        $this->assertNull($filters->group_filter);
+        $this->assertSame(20, $filters->show);
+
+        //non numeric values are ignored
+        $request = $this->createRequest($filterroute_name, [], 'POST')->withParsedBody([
+            'field_filter' => 'name',
+            'membership_filter' => 'up2date',
+            'filter_account' => 'active',
+        ]);
+        $this->app->handle($request);
+        $filters = $this->session->$filter_name;
+        $this->assertSame(\Galette\Repository\Members::FILTER_NAME, $filters->field_filter);
+        $this->assertSame(\Galette\Repository\Members::MEMBERSHIP_UP2DATE, $filters->membership_filter);
+        $this->assertSame(\Galette\Repository\Members::ACTIVE_ACCOUNT, $filters->filter_account);
+
+        //save search
+        $post = ['filter_str' => 'Durand', 'savesearch' => '1'];
+        $request = $this->createRequest($filterroute_name, [], 'POST')->withParsedBody($post);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('saveSearch', $post)]],
+            $test_response->getHeaders()
+        );
+        $this->assertSame(301, $test_response->getStatusCode());
+    }
+
+    /**
+     * Test members advanced filters
+     */
+    public function testFilterAdvancedCriteria(): void
+    {
+        $controller = new \Galette\Controllers\Crud\MembersController($this->container);
+        $filter_name = $controller->getFilterName($controller::getDefaultFilterName());
+        $filterroute_name = 'filter-memberslist';
+        $this->logSuperAdmin();
+
+        $group = $this->container->make(\Galette\Entity\Group::class);
+        $group->setName('Filtered');
+        $this->assertTrue($group->store());
+
+        unset($this->session->$filter_name);
+        $request = $this->createRequest($filterroute_name, [], 'POST')->withParsedBody([
+            'advanced_filtering' => '1',
+            //posted criteria are all set on advanced filters
+            'filter_str' => 'Durand',
+            'free_field' => ['nom_adh', 'ville_adh', 'email_adh', ''],
+            'free_query_operator' => [
+                (string)\Galette\Filters\AdvancedMembersList::OP_CONTAINS,
+                (string)\Galette\Filters\AdvancedMembersList::OP_CONTAINS,
+                (string)\Galette\Filters\AdvancedMembersList::OP_IS_EMPTY,
+                (string)\Galette\Filters\AdvancedMembersList::OP_CONTAINS,
+            ],
+            'free_text' => ['Dur', ' ', '', 'any'],
+            'free_logical_operator' => ['0', '0', '1', '0'],
+            'free_type' => ['0', '0', '0', '0'],
+            'free_search_extra' => 'any',
+            'groups_logical_operator' => (string)\Galette\Filters\AdvancedMembersList::OP_OR,
+            'groups_search' => [(string)$group->getId(), ''],
+            'contrib_min_amount' => '12.5',
+            'contrib_max_amount' => ' ',
+            'show_public_infos' => '1',
+        ]);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(['Location' => [$this->routeparser->urlFor('members')]], $test_response->getHeaders());
+        $this->assertSame(301, $test_response->getStatusCode());
+        //groups logical operator is also set as a property
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Unable to set property `groups_logical_operator`');
+        $this->expectFlashData([]);
+
+        $filters = $this->session->$filter_name;
+        $this->assertInstanceOf(\Galette\Filters\AdvancedMembersList::class, $filters);
+        $this->assertSame('Durand', $filters->filter_str);
+        $this->assertSame(
+            [
+                0 => [
+                    'idx' => 0,
+                    'field' => 'nom_adh',
+                    'type' => 0,
+                    'search' => 'Dur',
+                    'log_op' => 0,
+                    'qry_op' => \Galette\Filters\AdvancedMembersList::OP_CONTAINS
+                ],
+                2 => [
+                    'idx' => 2,
+                    'field' => 'email_adh',
+                    'type' => 0,
+                    'search' => '',
+                    'log_op' => 1,
+                    'qry_op' => \Galette\Filters\AdvancedMembersList::OP_IS_EMPTY
+                ],
+            ],
+            $filters->free_search
+        );
+        $this->assertSame(\Galette\Filters\AdvancedMembersList::OP_OR, $filters->groups_search_log_op);
+        $this->assertSame([0 => ['group' => (string)$group->getId()]], $filters->groups_search);
+        $this->assertSame(12.5, $filters->contrib_min_amount);
+        $this->assertNull($filters->contrib_max_amount);
+        $this->assertSame(1, $filters->show_public_infos);
+
+        //discarded criteria
+        $request = $this->createRequest($filterroute_name, [], 'POST')->withParsedBody([
+            'advanced_filtering' => '1',
+            'status' => ['999'],
+        ]);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(['Location' => [$this->routeparser->urlFor('members')]], $test_response->getHeaders());
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Status #999 does not exists!');
+        $this->expectFlashData(['warning_detected' => ['Some search criteria have been ignored: status #999 no longer exists']]);
+        $this->assertSame([], $this->session->$filter_name->status);
+
+        $this->assertTrue($group->remove());
+    }
+
+    /**
      * Test public members list filters
      */
     public function testPublicMembersListFilter(): void
