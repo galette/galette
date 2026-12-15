@@ -93,7 +93,7 @@ class Dispatcher
             )
             ->where([
                 'd.status' => DeliveryQueue::STATUS_PENDING,
-                'w.active' => $this->zdb->isPostgres() ? 'true' : 1,
+                'w.active' => $this->zdb->boolValue(value: true),
             ])
             ->order(['d.next_attempt_at', 'd.' . DeliveryQueue::PK])
             ->limit($limit);
@@ -306,7 +306,7 @@ class Dispatcher
         $update = $this->zdb->update(Webhook::TABLE);
         $update
             ->set([
-                'active' => $this->zdb->isPostgres() ? 'false' : 0,
+                'active' => $this->zdb->boolValue(value: false),
                 'modification_date' => $this->now(),
             ])
             ->where([
@@ -395,7 +395,7 @@ class Dispatcher
             $active = $this->zdb->select(Webhook::TABLE);
             $active
                 ->columns([Webhook::PK])
-                ->where(['active' => $this->zdb->isPostgres() ? 'true' : 1]);
+                ->where(['active' => $this->zdb->boolValue(value: true)]);
             $update->where
                 ->lessThanOrEqualTo('next_attempt_at', $this->now())
                 ->in(Webhook::PK, $active);

@@ -474,9 +474,6 @@ abstract class AbstractEntity
         if (!is_bool($value)) {
             return $value;
         }
-        if ($this->zdb->isPostgres()) {
-            return $value ? 'true' : 'false';
-        }
-        return (int)$value;
+        return $this->zdb->boolValue($value);
     }
 }
