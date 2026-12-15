@@ -1,0 +1,98 @@
+<?php
+
+/**
+ * This file is part of Galette (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace Galette\Tests\Core;
+
+use PHPUnit\Framework\TestCase;
+
+use function Safe\ob_end_clean;
+use function Safe\ob_start;
+
+/**
+ * Installer database checks step tests
+ *
+ * @author Johan Cwiklinski <johan@x-tnd.be>
+ */
+class InstallDbChecksTest extends TestCase
+{
+    /**
+     * Run the database checks step with given SQL operations check results
+     *
+     * @param array<string, mixed> $grants SQL operations check results
+     *
+     * @return array{0: array<int, array<string, mixed>>, 1: bool} Displayed results, and whether permissions are OK
+     */
+    private function runStep(array $grants): array
+    {
+        $install = $this->createStub(\Galette\Core\Install::class);
+        $install->method('testDbConnexion')->willReturn(true);
+        $install->method('getMode')->willReturn(\Galette\Core\Install::INSTALL);
+        $install->method('isUpgrade')->willReturn(false);
+
+        $zdb = $this->createStub(\Galette\Core\Db::class);
+        $zdb->method('isEngineSUpported')->willReturn(true);
+        $zdb->method('grantCheck')->willReturn($grants);
+
+        $i18n = $this->createStub(\Galette\Core\I18n::class);
+
+        return (static function (
+            \Galette\Core\Install $install,
+            \Galette\Core\Db $zdb,
+            \Galette\Core\I18n $i18n
+        ): array {
+            //both set by the step
+            $result = [];
+            $permsdb_ok = false;
+
+            ob_start();
+            try {
+                include GALETTE_ROOT . 'install/steps/db_checks.php';
+            } finally {
+                ob_end_clean();
+            }
+
+            return [$result, $permsdb_ok];
+        })($install, $zdb, $i18n);
+    }
+
+    /**
+     * Test any error returned by the SQL operations check is reported
+     */
+    public function testErrorsAreReported(): void
+    {
+        $grants = [
+            'create' => true,
+            'insert' => new \Exception('insert exception'),
+            'select' => new \TypeError('select error'),
+            'update' => true,
+            'delete' => true,
+            'drop'   => true
+        ];
+
+        [$result, $permsdb_ok] = $this->runStep($grants);
+
+        $this->assertFalse($permsdb_ok);
+        $this->assertSame(
+            [
+                'CREATE operation allowed' => true,
+                'INSERT operation not allowed' => false,
+                'UPDATE operation allowed' => true,
+                'SELECT operation not allowed' => false,
+                'DELETE operation allowed' => true,
+                'DROP operation allowed' => true
+            ],
+            array_column($result, 'res', 'message')
+        );
+        $this->assertSame(
+            ['insert exception', 'select error'],
+            array_values(array_filter(array_column($result, 'debug')))
+        );
+    }
+}
