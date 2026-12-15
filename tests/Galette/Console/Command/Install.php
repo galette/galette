@@ -12,6 +12,8 @@ namespace Galette\Tests\Console\Command;
 
 use Galette\Console\Command\Install as InstallCommand;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * Install command tests class
@@ -52,5 +54,26 @@ class Install extends TestCase
         );
 
         $this->assertSame([], InstallCommand::getReportErrors([]));
+    }
+
+    /**
+     * Test unknown or missing database type is refused before installation
+     */
+    public function testRefusesUnknownDbType(): void
+    {
+        $command = new InstallCommand(GALETTE_ROOT);
+        foreach (['oracle' => ['--dbtype' => 'oracle'], '' => []] as $type => $options) {
+            $tester = new CommandTester($command);
+            $tester->execute(
+                $options + ['--ignore-config' => true, '--password' => 'Str0ng!Passw0rd'],
+                ['interactive' => false]
+            );
+
+            $this->assertSame(Command::FAILURE, $tester->getStatusCode());
+            $this->assertStringContainsString(
+                sprintf('Unknown database type "%1$s"', $type),
+                $tester->getDisplay()
+            );
+        }
     }
 }

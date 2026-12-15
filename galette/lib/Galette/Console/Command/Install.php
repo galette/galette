@@ -171,6 +171,16 @@ class Install extends AbstractCommand
             }
         }
 
+        //non-interactive choice without default gives an empty type
+        if (!in_array($db_type, $this->db_types, strict: true)) {
+            $io->error(sprintf(
+                'Unknown database type "%1$s", expected one of: %2$s.',
+                $db_type,
+                implode(', ', $this->db_types)
+            ));
+            return Command::FAILURE;
+        }
+
         $db_name = $input->getOption('dbname');
         if ($db_name === null) {
             if ($use_config && $install->getDbName() !== null) {
