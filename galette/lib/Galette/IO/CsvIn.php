@@ -246,22 +246,7 @@ class CsvIn extends Csv
         }
 
         $cnt_fields = count($this->fields);
-
-        //check required fields
-        $fc = new FieldsConfig(
-            zdb: $this->zdb,
-            table: Adherent::TABLE,
-            defaults: $this->members_fields,
-            cats_defaults: $this->members_fields_cats
-        );
-        $config_required = $fc->getRequired();
-        $this->required = [];
-
-        foreach (array_keys($config_required) as $field) {
-            if (in_array($field, $this->fields)) {
-                $this->required[$field] = true;
-            }
-        }
+        $this->setRequired();
 
         $member = $this->factory->make(Adherent::class);
         $dfields = [];
@@ -299,161 +284,13 @@ class CsvIn extends Csv
                 return false;
             }
 
-            if ($row > 0) {
-                //header line is the first one. Here comes data
-                $col = 0;
-                foreach ($data as $column) {
-                    $column = trim((string)$column);
+            //header line is the first one. Here comes data
+            if ($row > 0 && !$this->checkRow(member: $member, data: $data, row: $row, dfields: $dfields)) {
+                return false;
+            }
 
-                    //check required fields
-                    if (
-                        isset($this->required[$this->fields[$col]])
-                        && empty($column)
-                    ) {
-                        $this->addError(
-                            sprintf(
-                                //TRANS: first parameter is a field name, second the row in error
-                                _T('Field %1$s is required, but missing in row %2$s'),
-                                $this->fields[$col],
-                                (string)$row
-                            )
-                        );
-                        return false;
-                    }
-
-                    if ($this->isGroupsField($this->fields[$col])) {
-                        if ($this->resolveGroups($column, $row) === false) {
-                            return false;
-                        }
-                        $col++;
-                        continue;
-                    }
-
-                    //check for statuses
-                    //if missing, set default one; if not check it does exist
-                    if ($this->fields[$col] == Status::PK) {
-                        if (empty($column)) {
-                            //as any other CSV value, a string
-                            $column = (string)($this->preferences->pref_statut ?? Status::DEFAULT_STATUS);
-                        } else {
-                            if (!isset($this->statuses)) {
-                                //load existing status
-                                $this->statuses = $this->status->getList();
-                            }
-                            if (!isset($this->statuses[(int)$column])) {
-                                $this->addError(
-                                    sprintf(
-                                        //TRANS: parameter is the status
-                                        _T('Status %1$s does not exists!'),
-                                        $column
-                                    )
-                                );
-                                return false;
-                            }
-                        }
-                    }
-
-                    //check for title
-                    if ($this->fields[$col] == 'titre_adh' && !empty($column)) {
-                        if (!isset($this->titles)) {
-                            //load existing titles
-                            $titles = new Titles($this->zdb);
-                            $this->titles = $titles->getList();
-                        }
-                        if (!isset($this->titles[$column])) {
-                            $this->addError(
-                                sprintf(
-                                    //TRANS: parameter is the title
-                                    _T('Title %1$s does not exists!'),
-                                    $column
-                                )
-                            );
-                            return false;
-                        }
-                    }
-
-                    //check for email unicity
-                    if ($this->fields[$col] == 'email_adh' && !empty($column)) {
-                        if (!isset($this->emails)) {
-                            //load existing emails
-                            $this->emails = Members::getEmails($this->zdb);
-                        }
-                        if (isset($this->emails[$column])) {
-                            $existing = $this->emails[$column];
-                            $extra = (
-                                $existing == -1
-                                ? _T("from another member in import")
-                                : sprintf(
-                                    //TRANS: parameter is the member identifier
-                                    _T('from member %1$s'),
-                                    $existing
-                                )
-                            );
-                            $this->addError(
-                                sprintf(
-                                    //TRANS: first parameter is the email address, second tells where it is already used
-                                    _T('Email address %1$s is already used! (%2$s)'),
-                                    $column,
-                                    $extra
-                                )
-                            );
-                            return false;
-                        } else {
-                            //add email to list
-                            $this->emails[$column] = -1;
-                        }
-                    }
-
-                    //check for language
-                    if ($this->fields[$col] == 'pref_lang') {
-                        if (!isset($this->langs)) {
-                            //load existing titles
-                            $this->langs = $this->i18n->getArrayList();
-                        }
-                        if (empty($column)) {
-                            $column = $this->preferences->pref_lang;
-                        } elseif (!isset($this->langs[$column])) {
-                            $this->addError(
-                                sprintf(
-                                    _T('Unknown lang (%1$s)'),
-                                    $column
-                                )
-                            );
-                            return false;
-                        }
-                    }
-
-                    if (str_starts_with((string)$this->fields[$col], 'dynfield_')) {
-                        //dynamic field, keep to check later
-                        $dfields[$this->getDynamicFieldKey((string)$this->fields[$col])] = $column;
-                    } else {
-                        //standard field; imported passwords are their own confirmation
-                        $member->validate($this->fields[$col], $column, ['mdp_adh2' => $column]);
-                    }
-                    $errors = $member->getErrors();
-                    if (count($errors)) {
-                        foreach ($errors as $error) {
-                            $this->addError($error);
-                        }
-                        return false;
-                    }
-
-                    $col++;
-                }
-
-                //check dynamic fields
-                $member->dynamicsValidate($dfields);
-                $errors = $member->getErrors();
-                if (count($errors)) {
-                    foreach ($errors as $error) {
-                        $this->addError($error);
-                    }
-                    return false;
-                }
-
-                if ($check_homonyms) {
-                    $this->checkHomonyms($member, $row, $names);
-                }
+            if ($row > 0 && $check_homonyms) {
+                $this->checkHomonyms($member, $row, $names);
             }
 
             $row++;
@@ -481,6 +318,249 @@ class CsvIn extends Csv
         }
 
         return true;
+    }
+
+    /**
+     * Set required fields that are part of the import
+     */
+    private function setRequired(): void
+    {
+        $fc = new FieldsConfig(
+            zdb: $this->zdb,
+            table: Adherent::TABLE,
+            defaults: $this->members_fields,
+            cats_defaults: $this->members_fields_cats
+        );
+        $config_required = $fc->getRequired();
+        $this->required = [];
+
+        foreach (array_keys($config_required) as $field) {
+            if (in_array($field, $this->fields)) {
+                $this->required[$field] = true;
+            }
+        }
+    }
+
+    /**
+     * Check a data row
+     *
+     * @param Adherent               $member  Member checked from the rows
+     * @param array<int,string|null> $data    Row values
+     * @param int                    $row     Row number
+     * @param array<string,mixed>    $dfields Dynamic fields values, kept from a row to another
+     */
+    private function checkRow(Adherent $member, array $data, int $row, array &$dfields): bool
+    {
+        foreach ($data as $col => $column) {
+            $column = trim((string)$column);
+            if (!$this->checkColumn(member: $member, field: $this->fields[$col], column: $column, row: $row, dfields: $dfields)) {
+                return false;
+            }
+        }
+
+        //check dynamic fields
+        $member->dynamicsValidate($dfields);
+        return $this->checkMemberErrors($member);
+    }
+
+    /**
+     * Check a column value
+     *
+     * @param Adherent            $member  Member checked from the row
+     * @param string              $field   Column field
+     * @param string              $column  Column value
+     * @param int                 $row     Row number
+     * @param array<string,mixed> $dfields Dynamic fields values
+     */
+    private function checkColumn(Adherent $member, string $field, string $column, int $row, array &$dfields): bool
+    {
+        //check required fields
+        if (isset($this->required[$field]) && empty($column)) {
+            $this->addError(
+                sprintf(
+                    //TRANS: first parameter is a field name, second the row in error
+                    _T('Field %1$s is required, but missing in row %2$s'),
+                    $field,
+                    (string)$row
+                )
+            );
+            return false;
+        }
+
+        if ($this->isGroupsField($field)) {
+            return $this->resolveGroups($column, $row) !== false;
+        }
+
+        $column = match ($field) {
+            Status::PK => $this->checkStatus($column),
+            'titre_adh' => $this->checkTitle($column),
+            'email_adh' => $this->checkEmail($column),
+            'pref_lang' => $this->checkLang($column),
+            default => $column,
+        };
+        if ($column === null) {
+            return false;
+        }
+
+        if (str_starts_with($field, 'dynfield_')) {
+            //dynamic field, keep to check later
+            $dfields[$this->getDynamicFieldKey($field)] = $column;
+        } else {
+            //standard field; imported passwords are their own confirmation
+            $member->validate($field, $column, ['mdp_adh2' => $column]);
+        }
+        return $this->checkMemberErrors($member);
+    }
+
+    /**
+     * Report member errors
+     *
+     * @param Adherent $member Member checked from the row
+     */
+    private function checkMemberErrors(Adherent $member): bool
+    {
+        $errors = $member->getErrors();
+        if (count($errors)) {
+            foreach ($errors as $error) {
+                $this->addError($error);
+            }
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Check status: if missing, set default one; if not check it does exist
+     *
+     * @param string $column Column value
+     *
+     * @return ?string Status, null if it does not exist
+     */
+    private function checkStatus(string $column): ?string
+    {
+        if (empty($column)) {
+            //as any other CSV value, a string
+            return (string)($this->preferences->pref_statut ?? Status::DEFAULT_STATUS);
+        }
+
+        if (!isset($this->statuses)) {
+            //load existing status
+            $this->statuses = $this->status->getList();
+        }
+        if (!isset($this->statuses[(int)$column])) {
+            $this->addError(
+                sprintf(
+                    //TRANS: parameter is the status
+                    _T('Status %1$s does not exists!'),
+                    $column
+                )
+            );
+            return null;
+        }
+        return $column;
+    }
+
+    /**
+     * Check title does exist
+     *
+     * @param string $column Column value
+     *
+     * @return ?string Title, null if it does not exist
+     */
+    private function checkTitle(string $column): ?string
+    {
+        if (empty($column)) {
+            return $column;
+        }
+
+        if (!isset($this->titles)) {
+            //load existing titles
+            $titles = new Titles($this->zdb);
+            $this->titles = $titles->getList();
+        }
+        if (!isset($this->titles[$column])) {
+            $this->addError(
+                sprintf(
+                    //TRANS: parameter is the title
+                    _T('Title %1$s does not exists!'),
+                    $column
+                )
+            );
+            return null;
+        }
+        return $column;
+    }
+
+    /**
+     * Check email unicity
+     *
+     * @param string $column Column value
+     *
+     * @return ?string Email, null if it is already used
+     */
+    private function checkEmail(string $column): ?string
+    {
+        if (empty($column)) {
+            return $column;
+        }
+
+        if (!isset($this->emails)) {
+            //load existing emails
+            $this->emails = Members::getEmails($this->zdb);
+        }
+        if (isset($this->emails[$column])) {
+            $existing = $this->emails[$column];
+            $extra = (
+                $existing == -1
+                ? _T("from another member in import")
+                : sprintf(
+                    //TRANS: parameter is the member identifier
+                    _T('from member %1$s'),
+                    $existing
+                )
+            );
+            $this->addError(
+                sprintf(
+                    //TRANS: first parameter is the email address, second tells where it is already used
+                    _T('Email address %1$s is already used! (%2$s)'),
+                    $column,
+                    $extra
+                )
+            );
+            return null;
+        }
+
+        //add email to list
+        $this->emails[$column] = -1;
+        return $column;
+    }
+
+    /**
+     * Check language; defaults to the instance one
+     *
+     * @param string $column Column value
+     *
+     * @return ?string Language, null if it is unknown
+     */
+    private function checkLang(string $column): ?string
+    {
+        if (!isset($this->langs)) {
+            //load existing titles
+            $this->langs = $this->i18n->getArrayList();
+        }
+        if (empty($column)) {
+            return $this->preferences->pref_lang;
+        }
+        if (!isset($this->langs[$column])) {
+            $this->addError(
+                sprintf(
+                    _T('Unknown lang (%1$s)'),
+                    $column
+                )
+            );
+            return null;
+        }
+        return $column;
     }
 
     /**
