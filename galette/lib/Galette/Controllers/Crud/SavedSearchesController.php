@@ -260,9 +260,7 @@ class SavedSearchesController extends CrudController
         $post = $this->getPostedData($request);
 
         if (isset($post['cancel'])) {
-            return $response
-                ->withStatus(301)
-                ->withHeader('Location', $this->routeparser->urlFor('searches'));
+            return $this->redirectToCancelUri($request, $response);
         }
 
         try {

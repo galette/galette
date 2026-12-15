@@ -398,10 +398,7 @@ class WebhooksController extends CrudController
         $is_new = $webhook->isNew();
 
         if (isset($post['cancel'])) {
-            return $this->redirect(
-                response: $response,
-                redirect_url: $this->cancelUri($this->getArgs($request))
-            );
+            return $this->redirectToCancelUri($request, $response);
         }
 
         $stored_url = $is_new ? null : $webhook->getUrl();

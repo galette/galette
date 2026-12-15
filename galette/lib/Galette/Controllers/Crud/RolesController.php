@@ -243,7 +243,7 @@ class RolesController extends CrudController
         $edit_uri = $this->routeparser->urlFor('editRole', ['id' => (string)$id]);
 
         if (isset($post['cancel'])) {
-            return $this->redirect(response: $response, redirect_url: $this->routeparser->urlFor('roles'));
+            return $this->redirectToCancelUri($request, $response);
         }
 
         try {

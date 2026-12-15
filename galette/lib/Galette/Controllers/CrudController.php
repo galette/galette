@@ -181,6 +181,20 @@ abstract class CrudController extends AbstractController
     }
 
     /**
+     * Redirect to the cancel URI, once a form has been cancelled
+     *
+     * @param Request  $request  PSR Request
+     * @param Response $response PSR Response
+     */
+    protected function redirectToCancelUri(Request $request, Response $response): Response
+    {
+        return $this->redirect(
+            response: $response,
+            redirect_url: $this->cancelUri($this->getArgs($request))
+        );
+    }
+
+    /**
      * Get form URI
      *
      * @param array<string,mixed> $args Route arguments
