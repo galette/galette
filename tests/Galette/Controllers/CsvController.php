@@ -699,6 +699,70 @@ class CsvController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test members CSV export values
+     */
+    public function testMembersExportValues(): void
+    {
+        $fc = $this->container->get(\Galette\Entity\FieldsConfig::class);
+        $fc->installInit();
+        $controller = $this->container->get(\Galette\Controllers\CsvController::class);
+        $filter_name = $controller->getFilterName(\Galette\Controllers\Crud\MembersController::getDefaultFilterName());
+        unset($this->session->$filter_name);
+
+        $titles = (new \Galette\Repository\Titles($this->zdb))->getList();
+        $title = array_key_first($titles);
+        $woman = $this->createMember([
+            'nom_adh' => 'Exported',
+            'prenom_adh' => 'Woman',
+            'titre_adh' => $title,
+            'sexe_adh' => \Galette\Entity\Adherent::WOMAN,
+            'fingerprint' => 'FAKER' . $this->seed
+        ]);
+        $man = $this->createMember([
+            'nom_adh' => 'Exported',
+            'prenom_adh' => 'Man',
+            'sexe_adh' => \Galette\Entity\Adherent::MAN,
+            'fingerprint' => 'FAKER' . $this->seed
+        ]);
+        //dates set to the default value, and a due date
+        $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);
+        $update->set([
+            'date_crea_adh' => '1901-01-01',
+            'ddn_adh' => '1901-01-01',
+            'date_echeance' => '2027-02-03'
+        ])->where([\Galette\Entity\Adherent::PK => $woman->id]);
+        $this->zdb->execute($update);
+
+        $this->logSuperAdmin();
+        $filters = new \Galette\Filters\MembersList($this->preferences);
+        $filters->selected = [self::notNull($woman->id), self::notNull($man->id)];
+        $this->session->$filter_name = $filters;
+
+        $test_response = $this->app->handle($this->createRequest('csv-memberslist', [], 'POST'));
+        $this->assertSame(200, $test_response->getStatusCode());
+        $lines = array_values(array_filter(explode("\r\n", substr((string)$test_response->getBody(), strlen(CsvOut::UTF8_BOM)))));
+        $this->assertCount(3, $lines);
+        $labels = str_getcsv(string: $lines[0], separator: ';', enclosure: '"', escape: '');
+        $rows = [];
+        foreach (array_slice($lines, 1) as $line) {
+            $row = array_combine($labels, str_getcsv(string: $line, separator: ';', enclosure: '"', escape: ''));
+            $rows[$row['First name']] = $row;
+        }
+
+        $this->assertSame($titles[$title]->short, $rows['Woman']['Title']);
+        $this->assertSame('Woman', $rows['Woman']['Gender']);
+        $this->assertSame('', $rows['Woman']['Creation date']);
+        $this->assertSame('', $rows['Woman']['Birth date']);
+        $this->assertSame('2027-02-03', $rows['Woman']['Due date']);
+        $this->assertSame('', $rows['Man']['Title']);
+        $this->assertSame('Man', $rows['Man']['Gender']);
+        $this->assertSame('', $rows['Man']['Due date']);
+
+        unset($this->session->$filter_name);
+        $this->login->logOut();
+    }
+
+    /**
      * Test members CSV export without any member selected
      */
     public function testMembersExportWithoutSelection(): void
