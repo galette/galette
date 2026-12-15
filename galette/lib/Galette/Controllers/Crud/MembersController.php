@@ -902,112 +902,22 @@ class MembersController extends CrudController
         //reinitialize filters
         if (isset($post['clear_filter'])) {
             $filters = new MembersList($this->preferences);
-        } elseif (isset($post['clear_adv_filter'])) {
-            $this->session->{$this->getFilterName(static::getDefaultFilterName())} = null;
-            unset($this->session->{$this->getFilterName(static::getDefaultFilterName())});
+        } elseif (isset($post['clear_adv_filter']) || isset($post['adv_criteria'])) {
+            if (isset($post['clear_adv_filter'])) {
+                $this->session->{$this->getFilterName(static::getDefaultFilterName())} = null;
+                unset($this->session->{$this->getFilterName(static::getDefaultFilterName())});
+            }
 
-            return $response
-                ->withStatus(301)
-                ->withHeader('Location', $this->routeparser->urlFor('advanced-search'));
-        } elseif (isset($post['adv_criteria'])) {
             return $response
                 ->withStatus(301)
                 ->withHeader('Location', $this->routeparser->urlFor('advanced-search'));
         } else {
-            //string to filter
-            if (isset($post['filter_str'])) { //filter search string
-                $filters->filter_str = $post['filter_str'];
-            }
-            //field to filter
-            if (isset($post['field_filter']) && is_numeric($post['field_filter'])) {
-                $filters->field_filter = $post['field_filter'];
-            }
-            //membership to filter
-            if (isset($post['membership_filter']) && is_numeric($post['membership_filter'])) {
-                $filters->membership_filter = $post['membership_filter'];
-            }
-            //account status to filter
-            if (isset($post['filter_account']) && is_numeric($post['filter_account'])) {
-                $filters->filter_account = $post['filter_account'];
-            }
-            //email filter
-            if (isset($post['email_filter'])) {
-                $filters->email_filter = (int)$post['email_filter'];
-            }
-            //group filter
-            if (isset($post['group_filter'])) {
-                $group_filter = (int)$post['group_filter'];
-                $filters->group_filter = $group_filter > 0 || $group_filter === Members::GROUP_NONE
-                    ? $group_filter
-                    : null;
-            }
-            //number of rows to show
-            if (isset($post['nbshow'])) {
-                $filters->show = (int)$post['nbshow'];
-            }
+            $this->setSimpleFilters($filters, $post);
 
             if (isset($post['advanced_filtering'])) {
                 //Advanced filters
-                $filters = new AdvancedMembersList($this->preferences);
                 unset($post['advanced_filtering']);
-                $freed = false;
-                foreach ($post as $k => $v) {
-                    if (str_starts_with($k, 'free_')) {
-                        if (!$freed) {
-                            $i = 0;
-                            foreach ($post['free_field'] as $f) {
-                                $qry_op = (int)$post['free_query_operator'][$i];
-                                //emptiness operators do not need any value
-                                $no_value = in_array(
-                                    $qry_op,
-                                    [AdvancedMembersList::OP_IS_EMPTY, AdvancedMembersList::OP_IS_NOT_EMPTY],
-                                    strict: true
-                                );
-                                if (
-                                    trim((string)$f) !== ''
-                                    && ($no_value || trim((string)($post['free_text'][$i] ?? '')) !== '')
-                                ) {
-                                    $fs_search = $no_value ? '' : (string)$post['free_text'][$i];
-                                    $log_op
-                                        = (int)$post['free_logical_operator'][$i];
-                                    $type = (int)$post['free_type'][$i];
-                                    $fs = [
-                                        'idx'       => $i,
-                                        'field'     => $f,
-                                        'type'      => $type,
-                                        'search'    => $fs_search,
-                                        'log_op'    => $log_op,
-                                        'qry_op'    => $qry_op
-                                    ];
-                                    $filters->free_search = $fs;
-                                }
-                                $i++;
-                            }
-                            $freed = true;
-                        }
-                    } elseif ($k == 'groups_search') {
-                        $i = 0;
-                        $filters->groups_search_log_op = (int)$post['groups_logical_operator'];
-                        foreach ($post['groups_search'] as $g) {
-                            if (trim((string)$g) !== '') {
-                                $gs = [
-                                    'idx'       => $i,
-                                    'group'     => $g
-                                ];
-                                $filters->groups_search = $gs;
-                            }
-                            $i++;
-                        }
-                    } else {
-                        switch ($k) {
-                            case 'contrib_min_amount':
-                            case 'contrib_max_amount':
-                                $v = trim($v) !== '' ? (float)$v : null;
-                                break;
-                        }
-                        $filters->$k = $v;
-                    }
-                }
+                $filters = $this->getAdvancedFilters($post);
             }
         }
 
@@ -1041,6 +951,150 @@ class MembersController extends CrudController
         return $response
             ->withStatus(301)
             ->withHeader('Location', $this->routeparser->urlFor('members'));
+    }
+
+    /**
+     * Set simple filters from posted values
+     *
+     * @param MembersList         $filters Filters to set
+     * @param array<string,mixed> $post    Posted values
+     */
+    private function setSimpleFilters(MembersList $filters, array $post): void
+    {
+        //string to filter
+        if (isset($post['filter_str'])) { //filter search string
+            $filters->filter_str = $post['filter_str'];
+        }
+        //field to filter
+        if (isset($post['field_filter']) && is_numeric($post['field_filter'])) {
+            $filters->field_filter = (int)$post['field_filter'];
+        }
+        //membership to filter
+        if (isset($post['membership_filter']) && is_numeric($post['membership_filter'])) {
+            $filters->membership_filter = (int)$post['membership_filter'];
+        }
+        //account status to filter
+        if (isset($post['filter_account']) && is_numeric($post['filter_account'])) {
+            $filters->filter_account = (int)$post['filter_account'];
+        }
+        //email filter
+        if (isset($post['email_filter'])) {
+            $filters->email_filter = (int)$post['email_filter'];
+        }
+        //group filter
+        if (isset($post['group_filter'])) {
+            $group_filter = (int)$post['group_filter'];
+            $filters->group_filter = $group_filter > 0 || $group_filter === Members::GROUP_NONE
+                ? $group_filter
+                : null;
+        }
+        //number of rows to show
+        if (isset($post['nbshow'])) {
+            $filters->show = (int)$post['nbshow'];
+        }
+    }
+
+    /**
+     * Advanced filters from posted values
+     *
+     * @param array<string,mixed> $post Posted values
+     */
+    private function getAdvancedFilters(array $post): AdvancedMembersList
+    {
+        $filters = new AdvancedMembersList($this->preferences);
+        $freed = false;
+        foreach ($post as $k => $v) {
+            if (str_starts_with($k, 'free_')) {
+                if (!$freed) {
+                    $this->setFreeSearch($filters, $post);
+                    $freed = true;
+                }
+            } elseif ($k == 'groups_search') {
+                $this->setGroupsSearch($filters, $post);
+            } else {
+                $this->setAdvancedFilter($filters, $k, $v);
+            }
+        }
+        return $filters;
+    }
+
+    /**
+     * Set an advanced filter from its posted value
+     *
+     * @param AdvancedMembersList $filters Filters to set
+     * @param string              $k       Filter name
+     * @param mixed               $v       Posted value
+     */
+    private function setAdvancedFilter(AdvancedMembersList $filters, string $k, mixed $v): void
+    {
+        switch ($k) {
+            case 'contrib_min_amount':
+            case 'contrib_max_amount':
+                $v = trim($v) !== '' ? (float)$v : null;
+                break;
+        }
+        $filters->$k = $v;
+    }
+
+    /**
+     * Set free search criteria from posted values
+     *
+     * @param AdvancedMembersList $filters Filters to set
+     * @param array<string,mixed> $post    Posted values
+     */
+    private function setFreeSearch(AdvancedMembersList $filters, array $post): void
+    {
+        $i = 0;
+        foreach ($post['free_field'] as $f) {
+            $qry_op = (int)$post['free_query_operator'][$i];
+            //emptiness operators do not need any value
+            $no_value = in_array(
+                $qry_op,
+                [AdvancedMembersList::OP_IS_EMPTY, AdvancedMembersList::OP_IS_NOT_EMPTY],
+                strict: true
+            );
+            if (
+                trim((string)$f) !== ''
+                && ($no_value || trim((string)($post['free_text'][$i] ?? '')) !== '')
+            ) {
+                $fs_search = $no_value ? '' : (string)$post['free_text'][$i];
+                $log_op
+                    = (int)$post['free_logical_operator'][$i];
+                $type = (int)$post['free_type'][$i];
+                $fs = [
+                    'idx'       => $i,
+                    'field'     => $f,
+                    'type'      => $type,
+                    'search'    => $fs_search,
+                    'log_op'    => $log_op,
+                    'qry_op'    => $qry_op
+                ];
+                $filters->free_search = $fs;
+            }
+            $i++;
+        }
+    }
+
+    /**
+     * Set groups search criteria from posted values
+     *
+     * @param AdvancedMembersList $filters Filters to set
+     * @param array<string,mixed> $post    Posted values
+     */
+    private function setGroupsSearch(AdvancedMembersList $filters, array $post): void
+    {
+        $i = 0;
+        $filters->groups_search_log_op = (int)$post['groups_logical_operator'];
+        foreach ($post['groups_search'] as $g) {
+            if (trim((string)$g) !== '') {
+                $gs = [
+                    'idx'       => $i,
+                    'group'     => $g
+                ];
+                $filters->groups_search = $gs;
+            }
+            $i++;
+        }
     }
 
     /**
