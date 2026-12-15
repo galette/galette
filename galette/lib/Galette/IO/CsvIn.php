@@ -725,108 +725,8 @@ class CsvIn extends Csv
                 )) !== false
             ) {
                 $skip = $this->homonyms_mode === self::HOMONYMS_SKIP && isset($this->homonyms[$row]);
-                if ($row > 0 && !$skip) {
-                    $col = 0;
-                    $values = [];
-                    $groups = [self::GROUPS_FIELD => [], self::MANAGED_GROUPS_FIELD => []];
-                    foreach ($data as $column) {
-                        if ($this->isGroupsField($this->fields[$col])) {
-                            //already checked, cannot fail
-                            $groups[$this->fields[$col]] += $this->resolveGroups((string)$column, $row) ?: [];
-                            $col++;
-                            continue;
-                        }
-
-                        if (str_starts_with($this->fields[$col], 'dynfield_')) {
-                            //dynamic field, keep to check later
-                            $key = $this->getDynamicFieldKey($this->fields[$col]);
-                            $values[str_replace('dynfield_', 'info_field_', $key)] = $column;
-                            $col++;
-                            continue;
-                        }
-
-                        $values[$this->fields[$col]] = $column;
-                        if ($this->fields[$col] === 'societe_adh') {
-                            $values['is_company'] = true;
-                        }
-                        //check for booleans
-                        if (
-                            ($this->fields[$col] == 'bool_admin_adh'
-                            || $this->fields[$col] == 'bool_exempt_adh'
-                            || $this->fields[$col] == 'bool_display_info'
-                            || $this->fields[$col] == 'activite_adh')
-                            && ($column == null || trim($column) == '')
-                        ) {
-                            $values[$this->fields[$col]] = 0; //defaults to 0 as in Adherent
-                        }
-
-                        if ($this->fields[$col] == Status::PK && empty(trim((string)$column))) {
-                            $values[Status::PK] = $this->preferences->pref_statut ?? Status::DEFAULT_STATUS;
-                        }
-
-                        if ($this->fields[$col] == 'pref_lang' && empty(trim((string)$column))) {
-                            $values[$this->fields[$col]] = $this->preferences->pref_lang;
-                        }
-
-                        $col++;
-                    }
-                    //import member itself
-                    $member = $this->factory->make(Adherent::class);
-                    //check for empty creation date
-                    if (isset($values['date_crea_adh']) && is_string($values['date_crea_adh']) && trim($values['date_crea_adh']) === '') {
-                        unset($values['date_crea_adh']);
-                    }
-                    if (isset($values['mdp_adh'])) {
-                        $values['mdp_adh2'] = $values['mdp_adh'];
-                    }
-                    //imported rows are always new members
-                    unset($values['id_adh']);
-
-                    $valid = $member->check($values, $this->required, []);
-                    if ($valid === true) {
-                        if ($this->dryrun === false) {
-                            $store = $member->store();
-                            if ($store !== true) {
-                                $this->addError(
-                                    sprintf(
-                                        //TRANS: first parameter is row, second member name
-                                        _T('An error occurred storing member at row %1$s (%2$s):'),
-                                        (string)$row,
-                                        $member->sname
-                                    )
-                                );
-                                $this->zdb->rollback();
-                                return false;
-                            }
-
-                            if (!$this->storeGroups($member, $groups)) {
-                                $this->addError(
-                                    sprintf(
-                                        //TRANS: first parameter is row, second member name
-                                        _T('An error occurred attaching member at row %1$s (%2$s) to its groups'),
-                                        (string)$row,
-                                        $member->sname
-                                    )
-                                );
-                                $this->zdb->rollback();
-                                return false;
-                            }
-                        }
-                    } else {
-                        $this->addError(
-                            sprintf(
-                                //TRANS: first parameter is row, second member name
-                                _T('An error occurred storing member at row %1$s (%2$s):'),
-                                (string)$row,
-                                $member->sname
-                            )
-                        );
-                        foreach ($valid as $e) {
-                            $this->addError($e);
-                        }
-                        $this->zdb->rollback();
-                        return false;
-                    }
+                if ($row > 0 && !$skip && !$this->storeRow($data, $row)) {
+                    return false;
                 }
                 $row++;
             }
@@ -843,6 +743,155 @@ class CsvIn extends Csv
         }
 
         return false;
+    }
+
+    /**
+     * Store member from a data row
+     *
+     * @param array<int,string|null> $data Row values
+     * @param int                    $row  Row number
+     */
+    private function storeRow(array $data, int $row): bool
+    {
+        [$values, $groups] = $this->getRowValues($data, $row);
+
+        //import member itself
+        $member = $this->factory->make(Adherent::class);
+        //check for empty creation date
+        if (isset($values['date_crea_adh']) && is_string($values['date_crea_adh']) && trim($values['date_crea_adh']) === '') {
+            unset($values['date_crea_adh']);
+        }
+        if (isset($values['mdp_adh'])) {
+            $values['mdp_adh2'] = $values['mdp_adh'];
+        }
+        //imported rows are always new members
+        unset($values['id_adh']);
+
+        $valid = $member->check($values, $this->required, []);
+        if ($valid !== true) {
+            return $this->failRow(
+                sprintf(
+                    //TRANS: first parameter is row, second member name
+                    _T('An error occurred storing member at row %1$s (%2$s):'),
+                    (string)$row,
+                    $member->sname
+                ),
+                $valid
+            );
+        }
+
+        if ($this->dryrun !== false) {
+            return true;
+        }
+
+        if ($member->store() !== true) {
+            return $this->failRow(
+                sprintf(
+                    //TRANS: first parameter is row, second member name
+                    _T('An error occurred storing member at row %1$s (%2$s):'),
+                    (string)$row,
+                    $member->sname
+                )
+            );
+        }
+
+        if (!$this->storeGroups($member, $groups)) {
+            return $this->failRow(
+                sprintf(
+                    //TRANS: first parameter is row, second member name
+                    _T('An error occurred attaching member at row %1$s (%2$s) to its groups'),
+                    (string)$row,
+                    $member->sname
+                )
+            );
+        }
+
+        return true;
+    }
+
+    /**
+     * Report a row that cannot be stored, and roll back
+     *
+     * @param string        $error   Error message
+     * @param array<string> $details Error details
+     */
+    private function failRow(string $error, array $details = []): false
+    {
+        $this->addError($error);
+        foreach ($details as $e) {
+            $this->addError($e);
+        }
+        $this->zdb->rollback();
+        return false;
+    }
+
+    /**
+     * Get member values and groups from a data row
+     *
+     * @param array<int,string|null> $data Row values
+     * @param int                    $row  Row number
+     *
+     * @return array{0: array<string,mixed>, 1: array<string,array<int,string>>}
+     */
+    private function getRowValues(array $data, int $row): array
+    {
+        $values = [];
+        $groups = [self::GROUPS_FIELD => [], self::MANAGED_GROUPS_FIELD => []];
+        foreach ($data as $col => $column) {
+            $field = $this->fields[$col];
+            if ($this->isGroupsField($field)) {
+                //already checked, cannot fail
+                $groups[$field] += $this->resolveGroups((string)$column, $row) ?: [];
+                continue;
+            }
+
+            if (str_starts_with($field, 'dynfield_')) {
+                //dynamic field, keep to check later
+                $key = $this->getDynamicFieldKey($field);
+                $values[str_replace('dynfield_', 'info_field_', $key)] = $column;
+                continue;
+            }
+
+            $values = $this->setRowValue($values, $field, $column);
+        }
+        return [$values, $groups];
+    }
+
+    /**
+     * Set a member value from a column
+     *
+     * @param array<string,mixed> $values Member values
+     * @param string              $field  Column field
+     * @param ?string             $column Column value
+     *
+     * @return array<string,mixed>
+     */
+    private function setRowValue(array $values, string $field, ?string $column): array
+    {
+        $values[$field] = $column;
+        if ($field === 'societe_adh') {
+            $values['is_company'] = true;
+        }
+        //check for booleans
+        if (
+            ($field == 'bool_admin_adh'
+            || $field == 'bool_exempt_adh'
+            || $field == 'bool_display_info'
+            || $field == 'activite_adh')
+            && ($column == null || trim($column) == '')
+        ) {
+            $values[$field] = 0; //defaults to 0 as in Adherent
+        }
+
+        if ($field == Status::PK && empty(trim((string)$column))) {
+            $values[Status::PK] = $this->preferences->pref_statut ?? Status::DEFAULT_STATUS;
+        }
+
+        if ($field == 'pref_lang' && empty(trim((string)$column))) {
+            $values[$field] = $this->preferences->pref_lang;
+        }
+
+        return $values;
     }
 
     /**
