@@ -9,6 +9,7 @@ Changes
 - Mailings history filtered on dates left out the mailings sent on the last day of the period
 - Documents list kept filtering on a file name or a type once the field was emptied
 - Members mass change review failed with an error when the selection was lost from the session
+- Members import split lines longer than 1000 characters, and could hide the actual error when it failed
 
 1.3.4 -> 1.3.5
 
