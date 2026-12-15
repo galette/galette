@@ -1,0 +1,30 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # Field of the menu search. The entries it finds are those of the
+ # "menu-search-index" script, which the side menu renders once.
+ #}
+{% set menu_search_label = _T("Search in menu") %}
+<div
+    class="ui fluid horizontal category scrolling search menu-search"
+    role="search"
+    data-no-results-header="{{ _T("No result")|e('html_attr') }}"
+    data-no-results="{{ _T("No menu entry matches your search.")|e('html_attr') }}"
+>
+    <div class="ui fluid icon input">
+        <input
+            class="prompt"
+            type="search"
+            placeholder="{{ menu_search_label }}"
+            aria-label="{{ menu_search_label }}"
+            aria-keyshortcuts="/ Control+K Meta+K"
+            autocomplete="off"
+        >
+        <i class="search icon" aria-hidden="true"></i>
+    </div>
+    <div class="results"></div>
+</div>

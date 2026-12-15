@@ -29,6 +29,10 @@ final readonly class MenuEntry
      * @param int|null         $badge      Count displayed on the entry
      * @param list<MenuEntry>  $children   Children entries
      * @param string|null      $extraClass Additional CSS class
+     * @param list<string>     $keywords   Other words the menu search finds the entry with;
+     *                                     never displayed
+     * @param list<MenuEntry>  $shortcuts  Entries the menu search finds, but the menu
+     *                                     does not display (a tab of the page, for example)
      */
     public function __construct(
         public string $label,
@@ -37,7 +41,9 @@ final readonly class MenuEntry
         public ?string $icon = null,
         public ?int $badge = null,
         public array $children = [],
-        public ?string $extraClass = null
+        public ?string $extraClass = null,
+        public array $keywords = [],
+        public array $shortcuts = []
     ) {
         if ($route === null && $children === []) {
             throw new \InvalidArgumentException(sprintf('Navigation entry "%s" leads nowhere', $label));
@@ -48,7 +54,8 @@ final readonly class MenuEntry
      * Build from an array, as plugins provide them
      *
      * @param array<string, mixed> $data Entry, with the same keys as the constructor
-     *                                   parameters; "extra_class" for $extraClass
+     *                                   parameters; "extra_class" for $extraClass.
+     *                                   "children" and "shortcuts" are lists of entries
      *
      * @throws \InvalidArgumentException when entry is invalid
      */
@@ -58,12 +65,10 @@ final readonly class MenuEntry
             throw new \InvalidArgumentException('A navigation entry must have a label');
         }
 
-        $children = [];
-        foreach (is_array($data['children'] ?? null) ? $data['children'] : [] as $child) {
-            if (is_array($child)) {
-                $children[] = self::fromArray($child);
-            }
-        }
+        $keywords = array_values(array_filter(
+            is_array($data['keywords'] ?? null) ? $data['keywords'] : [],
+            is_string(...)
+        ));
 
         return new self(
             label: $data['label'],
@@ -71,8 +76,10 @@ final readonly class MenuEntry
             title: self::stringOrNull($data['title'] ?? null),
             icon: self::stringOrNull($data['icon'] ?? null),
             badge: is_int($data['badge'] ?? null) ? $data['badge'] : null,
-            children: $children,
-            extraClass: self::stringOrNull($data['extra_class'] ?? null)
+            children: self::listFromArray(is_array($data['children'] ?? null) ? $data['children'] : []),
+            extraClass: self::stringOrNull($data['extra_class'] ?? null),
+            keywords: $keywords,
+            shortcuts: self::listFromArray(is_array($data['shortcuts'] ?? null) ? $data['shortcuts'] : [])
         );
     }
 
@@ -95,8 +102,39 @@ final readonly class MenuEntry
     }
 
     /**
+     * Is the entry a section, titling the entries it groups?
+     */
+    public function isSection(): bool
+    {
+        return $this->route === null;
+    }
+
+    /**
+     * Get a copy of the entry, with another label
+     *
+     * @param string      $label   Label
+     * @param string|null $keyword A word to find the entry with in the menu search; the former label, for example
+     */
+    public function withLabel(string $label, ?string $keyword = null): self
+    {
+        return new self(
+            label: $label,
+            route: $this->route,
+            title: $this->title,
+            icon: $this->icon,
+            badge: $this->badge,
+            children: $this->children,
+            extraClass: $this->extraClass,
+            keywords: $keyword === null ? $this->keywords : [...$this->keywords, $keyword],
+            shortcuts: $this->shortcuts
+        );
+    }
+
+    /**
      * Get the names of the routes for which the entry, or one of its children,
-     * is the current one
+     * is the current one.
+     *
+     * Shortcuts are left out: the menu does not display them.
      *
      * @return list<string>
      */

@@ -20,21 +20,23 @@ final readonly class RouteTarget
     /**
      * Constructor
      *
-     * @param string               $name    Route name
-     * @param array<string, mixed> $args    Route arguments
-     * @param list<string>         $aliases Other routes for which the entry is the current one
+     * @param string                $name    Route name
+     * @param array<string, mixed>  $args    Route arguments
+     * @param list<string>          $aliases Other routes for which the entry is the current one
+     * @param array<string, string> $query   Query string parameters, such as a tab to open
      */
     public function __construct(
         public string $name,
         public array $args = [],
-        public array $aliases = []
+        public array $aliases = [],
+        public array $query = []
     ) {
     }
 
     /**
      * Build from an array, as plugins provide them
      *
-     * @param array<string, mixed> $data Route name, and optional args and aliases
+     * @param array<string, mixed> $data Route name, and optional args, aliases and query
      *
      * @throws \InvalidArgumentException when route name is missing
      */
@@ -56,7 +58,14 @@ final readonly class RouteTarget
             is_string(...)
         ));
 
-        return new self($data['name'], $args, $aliases);
+        $query = [];
+        foreach (is_array($data['query'] ?? null) ? $data['query'] : [] as $key => $value) {
+            if (is_string($key) && (is_string($value) || is_int($value))) {
+                $query[$key] = (string)$value;
+            }
+        }
+
+        return new self(name: $data['name'], args: $args, aliases: $aliases, query: $query);
     }
 
     /**

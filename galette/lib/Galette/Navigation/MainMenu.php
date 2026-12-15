@@ -14,6 +14,7 @@ use Galette\Access\AccessControl;
 use Galette\Core\Login;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
+use Galette\DynamicFields\DynamicField;
 use Galette\Entity\Contribution;
 
 /**
@@ -23,6 +24,11 @@ use Galette\Entity\Contribution;
  */
 class MainMenu
 {
+    /**
+     * Separator of the levels of the path of an entry, as the menu search shows it
+     */
+    public const string PATH_SEPARATOR = ' › ';
+
     /**
      * Constructor
      *
@@ -63,6 +69,7 @@ class MainMenu
     public function getMenus(bool $public = false): array
     {
         $menus = [];
+        $plugins_menus = $this->getPluginsMenus();
 
         if ($this->login->isLogged()) {
             $menus = [
@@ -71,16 +78,22 @@ class MainMenu
                 'contributions' => $this->getContributionsMenu(),
                 'management' => $this->getManagementMenu()
             ];
-            $configuration = $this->getConfigurationMenu();
-            if ($configuration !== null) {
-                $menus['configuration'] = $configuration;
-            }
         }
 
-        $menus = $this->addPluginsMenus($menus);
+        //core entries need a logged in user; plugins decide who can see theirs
+        $configuration = $this->getConfigurationMenu(
+            $plugins_menus['configuration'] ?? [],
+            core: $this->login->isLogged()
+        );
+        if ($configuration !== null) {
+            $menus['configuration'] = $configuration;
+        }
+        unset($plugins_menus['configuration']);
 
-        //cleanup empty menus
-        $menus = array_filter($menus, fn(Menu $menu): bool => $menu->items !== []);
+        $menus = $this->addPluginsMenus($menus, $plugins_menus);
+
+        //cleanup empty menus; a menu with a single section does not need its title
+        $menus = array_map($this->flatten(...), array_filter($menus, fn(Menu $menu): bool => $menu->items !== []));
 
         if ($public) {
             //never empty
@@ -88,6 +101,46 @@ class MainMenu
         }
 
         return $menus;
+    }
+
+    /**
+     * Get the entries the menu search finds: those of the menus, sections
+     * unfolded, and their shortcuts the menus do not display
+     *
+     * @param array<string, Menu>|null $menus Menus already built for the page; built when null
+     *
+     * @return list<array{label: string, path: string, route: RouteTarget, description: ?string, keywords: list<string>}>
+     */
+    public function getSearchIndex(?array $menus = null): array
+    {
+        $index = [];
+        foreach ($menus ?? $this->getMenus() as $menu) {
+            $this->indexEntries($menu->items, [$menu->title], $index);
+        }
+        return $index;
+    }
+
+    /**
+     * Add entries to the menu search index
+     *
+     * @param list<MenuEntry>                                                                                            $entries Entries
+     * @param list<string>                                                                                               $path    Labels of the menu and sections the entries are in
+     * @param list<array{label: string, path: string, route: RouteTarget, description: ?string, keywords: list<string>}> $index   Index
+     */
+    private function indexEntries(array $entries, array $path, array &$index): void
+    {
+        foreach ($entries as $entry) {
+            if ($entry->route !== null) {
+                $index[] = [
+                    'label' => $entry->label,
+                    'path' => implode(self::PATH_SEPARATOR, $path),
+                    'route' => $entry->route,
+                    'description' => $entry->title,
+                    'keywords' => $entry->keywords
+                ];
+            }
+            $this->indexEntries([...$entry->children, ...$entry->shortcuts], [...$path, $entry->label], $index);
+        }
     }
 
     /**
@@ -266,157 +319,356 @@ class MainMenu
      */
     private function getManagementMenu(): Menu
     {
-        return new Menu(_T("Management"), 'dharmachakra', $this->granted([
-            ['group:read', new MenuEntry(
-                label: _T("Groups"),
-                route: new RouteTarget('groups', aliases: ['editGroup']),
-                title: _T("View and manage groups")
-            )],
-            ['document:manage', new MenuEntry(
-                label: _T("Documents"),
-                route: new RouteTarget('documentsList', aliases: ['editDocument', 'addDocument']),
-                title: _T("Add documents to share related to your association (status, rules of procedure, ...)")
-            )],
-            ['mailing:history', new MenuEntry(
-                label: _T("Mailings"),
-                route: new RouteTarget('mailings'),
-                title: _T("Manage mailings that has been sent")
-            )],
-            ['system:info', new MenuEntry(
-                label: _T("Charts"),
-                route: new RouteTarget('charts'),
-                title: _T("Various charts")
-            )],
-            ['data:export', new MenuEntry(
-                label: _T("Exports"),
-                route: new RouteTarget('export'),
-                title: _T("Export some data in various formats")
-            )],
-            ['member:import|contribution:import', new MenuEntry(
-                label: _T("Imports"),
-                route: new RouteTarget('import', aliases: ['importModel']),
-                title: _T("Import members or contributions from CSV files")
-            )],
-            ['security:manage', new MenuEntry(
-                label: _T("Authentication attempts"),
-                route: new RouteTarget('authAttempts'),
-                title: _T("See what is being refused after repeated failures, and lift it")
-            )],
-            ['history:manage', new MenuEntry(
-                label: _T("Logs"),
-                route: new RouteTarget('history'),
-                title: _T("View application's logs")
-            )]
-        ]));
+        return new Menu(_T("Management"), 'dharmachakra', [
+            ...$this->granted([
+                ['group:read', new MenuEntry(
+                    label: _T("Groups"),
+                    route: new RouteTarget('groups', aliases: ['editGroup']),
+                    title: _T("View and manage groups")
+                )],
+                ['document:manage', new MenuEntry(
+                    label: _T("Documents"),
+                    route: new RouteTarget('documentsList', aliases: ['editDocument', 'addDocument']),
+                    title: _T("Add documents to share related to your association (status, rules of procedure, ...)")
+                )],
+                ['mailing:history', new MenuEntry(
+                    label: _T("Mailings"),
+                    route: new RouteTarget('mailings'),
+                    title: _T("Manage mailings that has been sent")
+                )],
+                ['system:info', new MenuEntry(
+                    label: _T("Charts"),
+                    route: new RouteTarget('charts'),
+                    title: _T("Various charts")
+                )]
+            ]),
+            ...$this->section(
+                //TRANS: title of a section of the management menu: exports and imports
+                _T("Data"),
+                $this->granted([
+                    ['data:export', new MenuEntry(
+                        label: _T("Exports"),
+                        route: new RouteTarget('export'),
+                        title: _T("Export some data in various formats")
+                    )],
+                    ['member:import|contribution:import', new MenuEntry(
+                        label: _T("Imports"),
+                        route: new RouteTarget('import', aliases: ['importModel']),
+                        title: _T("Import members or contributions from CSV files")
+                    )]
+                ])
+            ),
+            ...$this->section(
+                //TRANS: title of a section of the management menu: logs and authentication attempts
+                _T("Monitoring"),
+                $this->granted([
+                    ['security:manage', new MenuEntry(
+                        label: _T("Authentication attempts"),
+                        route: new RouteTarget('authAttempts'),
+                        title: _T("See what is being refused after repeated failures, and lift it")
+                    )],
+                    ['history:manage', new MenuEntry(
+                        label: _T("Logs"),
+                        route: new RouteTarget('history'),
+                        title: _T("View application's logs")
+                    )]
+                ])
+            )
+        ]);
     }
 
     /**
      * Get configuration menu, if any entry is granted
+     *
+     * @param list<array{title: ?string, items: list<MenuEntry>}> $extensions Entries plugins add, with the
+     *                                                                        title of the menu they declared
+     * @param bool                                                $core       Include core entries
      */
-    private function getConfigurationMenu(): ?Menu
+    private function getConfigurationMenu(array $extensions = [], bool $core = true): ?Menu
+    {
+        $items = $core ? $this->getCoreConfigurationEntries() : [];
+
+        //plugins sections are kept as they come, other entries are grouped
+        $extended = [];
+        foreach ($extensions as $extension) {
+            foreach ($extension['items'] as $item) {
+                if ($item->isSection()) {
+                    $items[] = $item;
+                    continue;
+                }
+                //"Settings" would not tell which plugin it is about
+                $extended[] = $extension['title'] !== null && $this->isSettingsLabel($item->label)
+                    ? $item->withLabel($extension['title'], keyword: $item->label)
+                    : $item;
+            }
+        }
+        array_push(
+            $items,
+            //TRANS: title of the section of the configuration menu that holds plugins settings
+            ...$this->section(_T("Extensions"), $extended)
+        );
+
+        return $items === [] ? null : new Menu(_T("Configuration"), 'tools', $items);
+    }
+
+    /**
+     * Get core configuration entries granted to login, in sections
+     *
+     * @return list<MenuEntry>
+     */
+    private function getCoreConfigurationEntries(): array
     {
         $plugins_updates = $this->access->can('plugin:manage', login: $this->login)
             ? count($this->releases->getPluginsUpdates())
             : 0;
 
-        $items = $this->granted([
+        //everyday settings stay out of the sections, always visible
+        $settings = $this->granted([
             ['config:preferences', new MenuEntry(
                 label: _T("Settings"),
                 route: new RouteTarget('preferences'),
-                title: _T("Set applications preferences (address, website, member's cards configuration, ...)")
+                title: _T("Set applications preferences (address, website, member's cards configuration, ...)"),
+                shortcuts: $this->getPreferencesShortcuts()
             )],
             //listed even when maps are disabled: they are enabled from there
             ['config:preferences', new MenuEntry(
                 label: _T("Maps settings"),
                 route: new RouteTarget('mapsSettings'),
                 title: _T("Display members positions on maps, and choose the background map")
-            )],
-            ['plugin:manage', new MenuEntry(
-                label: _T("Plugins"),
-                route: new RouteTarget('plugins'),
-                title: $plugins_updates > 0
-                    ? sprintf(
-                        //TRANS: %1$d is the number of plugins that have a new release
-                        _Tn('%1$d plugin has a new release available', '%1$d plugins have a new release available', $plugins_updates),
-                        $plugins_updates
-                    ) : _T("Information about available plugins"),
-                badge: $plugins_updates > 0 ? $plugins_updates : null
-            )],
-            ['webhook:manage', new MenuEntry(
-                label: _T("Webhooks"),
-                route: new RouteTarget('webhooks', aliases: ['addWebhook', 'editWebhook', 'webhookDeliveries']),
-                title: _T("Notify external services when data changes")
-            )],
-            ['config:fields', new MenuEntry(
-                label: _T("Core lists"),
-                route: new RouteTarget('configureListFields', ['table' => 'adherents']),
-                title: _T("Customize lists fields and order")
-            )],
-            ['config:fields', new MenuEntry(
-                label: _T("Core fields"),
-                route: new RouteTarget('configureCoreFields'),
-                title: _T("Customize fields order, set which are required, and for who they're visibles")
-            )],
-            ['config:fields', new MenuEntry(
-                label: _T("Dynamic fields"),
-                route: new RouteTarget('configureDynamicFields', aliases: ['editDynamicField']),
-                title: _T("Manage additional fields for various forms")
-            )],
-            ['config:references', new MenuEntry(
-                label: _T("Contributions types"),
-                route: new RouteTarget('contributionsTypes', aliases: ['editContributionType']),
-                title: _T("Manage contributions types")
-            )],
-            ['config:references', new MenuEntry(
-                label: _T("Payment types"),
-                route: new RouteTarget('paymentTypes', aliases: ['editPaymentType']),
-                title: _T("Manage payment types")
-            )],
-            ['config:references', new MenuEntry(
-                label: _T("User statuses"),
-                route: new RouteTarget('status', aliases: ['editStatus'])
-            )],
-            ['config:references', new MenuEntry(
-                label: _T("Titles"),
-                route: new RouteTarget('titles', aliases: ['editTitle']),
-                title: _T("Manage titles")
-            )],
-            ['config:templates', new MenuEntry(
-                label: _T("PDF models"),
-                route: new RouteTarget('pdfModels'),
-                title: _T("Manage PDF models")
-            )],
-            ['config:templates', new MenuEntry(
-                label: _T("Emails content"),
-                route: new RouteTarget('texts'),
-                title: _T("Manage emails texts and subjects")
-            )],
-            ['config:references', new MenuEntry(
-                label: _T("Labels translation"),
-                route: new RouteTarget('dynamicTranslations', aliases: ['dynamicTranslation']),
-                title: _T("Manage translatable labels")
-            )],
-            ['role:manage', new MenuEntry(
-                label: _T("Roles"),
-                route: new RouteTarget('roles', aliases: ['editRole']),
-                title: _T("Manage roles and their permissions")
             )]
         ]);
-
+        $administration = [];
         if ($this->login->isSuperAdmin()) {
-            $items[] = new MenuEntry(
-                label: _T("Administration tools"),
-                route: new RouteTarget('adminTools'),
-                title: _T("Various administrative tools")
-            );
-            $items[] = new MenuEntry(
-                label: _T("Advanced configuration"),
-                route: new RouteTarget('advancedConfig'),
-                title: _T("Edit every setting, including those the settings form does not show")
+            $administration = [
+                new MenuEntry(
+                    label: _T("Advanced configuration"),
+                    route: new RouteTarget('advancedConfig'),
+                    title: _T("Edit every setting, including those the settings form does not show")
+                ),
+                new MenuEntry(
+                    label: _T("Administration tools"),
+                    route: new RouteTarget('adminTools'),
+                    title: _T("Various administrative tools")
+                )
+            ];
+        }
+
+        $dynamic_forms = [];
+        foreach (DynamicField::getFormsNames() as $form_name => $form_label) {
+            $dynamic_forms[] = new MenuEntry(
+                label: $form_label,
+                route: new RouteTarget('configureDynamicFields', ['form_name' => $form_name])
             );
         }
 
-        return $items === [] ? null : new Menu(_T("Configuration"), 'tools', $items);
+        return [
+            ...$settings,
+            //TRANS: title of the section of the configuration menu reserved to the super administrator
+            ...$this->section(_T("Administration"), $administration),
+            ...$this->section(
+                //TRANS: title of a section of the configuration menu: fields and lists of the forms
+                _T("Forms and lists"),
+                $this->granted([
+                    ['config:fields', new MenuEntry(
+                        label: _T("Core fields"),
+                        route: new RouteTarget('configureCoreFields'),
+                        title: _T("Customize fields order, set which are required, and for who they're visibles")
+                    )],
+                    ['config:fields', new MenuEntry(
+                        label: _T("Core lists"),
+                        route: new RouteTarget('configureListFields', ['table' => 'adherents']),
+                        title: _T("Customize lists fields and order")
+                    )],
+                    ['config:fields', new MenuEntry(
+                        label: _T("Dynamic fields"),
+                        route: new RouteTarget('configureDynamicFields', aliases: ['editDynamicField']),
+                        title: _T("Manage additional fields for various forms"),
+                        shortcuts: $dynamic_forms
+                    )],
+                    ['config:references', new MenuEntry(
+                        label: _T("Labels translation"),
+                        route: new RouteTarget('dynamicTranslations', aliases: ['dynamicTranslation']),
+                        title: _T("Manage translatable labels")
+                    )]
+                ])
+            ),
+            ...$this->section(
+                //TRANS: title of a section of the configuration menu: contributions types, titles, statuses...
+                _T("Reference lists"),
+                $this->granted([
+                    ['config:references', new MenuEntry(
+                        label: _T("Contributions types"),
+                        route: new RouteTarget('contributionsTypes', aliases: ['editContributionType']),
+                        title: _T("Manage contributions types"),
+                        keywords: [_T("Membership fee"), _T("Donation")]
+                    )],
+                    ['config:references', new MenuEntry(
+                        label: _T("Payment types"),
+                        route: new RouteTarget('paymentTypes', aliases: ['editPaymentType']),
+                        title: _T("Manage payment types")
+                    )],
+                    ['config:references', new MenuEntry(
+                        label: _T("User statuses"),
+                        route: new RouteTarget('status', aliases: ['editStatus'])
+                    )],
+                    ['config:references', new MenuEntry(
+                        label: _T("Titles"),
+                        route: new RouteTarget('titles', aliases: ['editTitle']),
+                        title: _T("Manage titles")
+                    )]
+                ])
+            ),
+            ...$this->section(
+                //TRANS: title of a section of the configuration menu: PDF models and emails contents
+                _T("Templates"),
+                $this->granted([
+                    ['config:templates', new MenuEntry(
+                        label: _T("PDF models"),
+                        route: new RouteTarget('pdfModels'),
+                        title: _T("Manage PDF models")
+                    )],
+                    ['config:templates', new MenuEntry(
+                        label: _T("Emails content"),
+                        route: new RouteTarget('texts'),
+                        title: _T("Manage emails texts and subjects")
+                    )]
+                ])
+            ),
+            ...$this->section(
+                //TRANS: title of a section of the configuration menu: roles, webhooks and plugins
+                _T("Access and integrations"),
+                $this->granted([
+                    ['role:manage', new MenuEntry(
+                        label: _T("Roles"),
+                        route: new RouteTarget('roles', aliases: ['editRole']),
+                        title: _T("Manage roles and their permissions")
+                    )],
+                    ['webhook:manage', new MenuEntry(
+                        label: _T("Webhooks"),
+                        route: new RouteTarget('webhooks', aliases: ['addWebhook', 'editWebhook', 'webhookDeliveries']),
+                        title: _T("Notify external services when data changes")
+                    )],
+                    ['plugin:manage', new MenuEntry(
+                        label: _T("Plugins"),
+                        route: new RouteTarget('plugins'),
+                        title: $plugins_updates > 0
+                            ? sprintf(
+                                //TRANS: %1$d is the number of plugins that have a new release
+                                _Tn('%1$d plugin has a new release available', '%1$d plugins have a new release available', $plugins_updates),
+                                $plugins_updates
+                            ) : _T("Information about available plugins"),
+                        badge: $plugins_updates > 0 ? $plugins_updates : null
+                    )]
+                ])
+            )
+        ];
+    }
+
+    /**
+     * Get shortcuts to the tabs of the settings page
+     *
+     * @return list<MenuEntry>
+     */
+    private function getPreferencesShortcuts(): array
+    {
+        $tabs = [
+            'general' => [_T("General"), []],
+            'social' => [_T("Social networks"), []],
+            'parameters' => [_T("Parameters"), []],
+            'rights' => [_T("Rights"), []],
+            //"e-mail" is understood in most languages, even when the tab is named otherwise
+            'mail' => [_T("E-Mail"), ['SMTP', 'e-mail', _T("Mail")]],
+            'labels' => [_T("Labels"), []],
+            'cards' => [_T("Cards"), []],
+            'dyn_fields' => [_T("Dynamic fields"), []]
+        ];
+        //the settings page shows this tab to administrators only
+        if ($this->login->isAdmin()) {
+            $tabs['security'] = [_T("Security parameters"), []];
+        }
+
+        $shortcuts = [];
+        foreach ($tabs as $tab => [$label, $keywords]) {
+            $shortcuts[] = new MenuEntry(
+                label: $label,
+                route: new RouteTarget('preferences', query: ['tab' => $tab]),
+                keywords: $keywords
+            );
+        }
+        return $shortcuts;
+    }
+
+    /**
+     * Get a section, titling the entries it groups
+     *
+     * @param string          $label   Section title
+     * @param list<MenuEntry> $entries Entries
+     *
+     * @return list<MenuEntry> The section, or nothing when there is no entry
+     */
+    private function section(string $label, array $entries): array
+    {
+        return $entries === [] ? [] : [new MenuEntry(label: $label, children: $entries)];
+    }
+
+    /**
+     * Get a menu without the title of its only section, which would only repeat
+     * the menu one
+     *
+     * @param Menu $menu Menu
+     */
+    private function flatten(Menu $menu): Menu
+    {
+        if (count($menu->items) === 1 && $menu->items[0]->isSection()) {
+            return new Menu($menu->title, $menu->icon, $menu->items[0]->children);
+        }
+        return $menu;
+    }
+
+    /**
+     * Does a label name a generic settings page?
+     *
+     * @param string $label Label
+     */
+    private function isSettingsLabel(string $label): bool
+    {
+        $generic = [
+            'settings',
+            'preferences',
+            mb_strtolower(_T("Settings")),
+            //TRANS: generic label of the settings page of a plugin
+            mb_strtolower(_T("Preferences"))
+        ];
+        return in_array(mb_strtolower(trim($label)), $generic, strict: true);
+    }
+
+    /**
+     * Get menus declared by plugins
+     *
+     * Plugins declare menus of their own, or add entries to core ones, using
+     * their keys: "myaccount", "members", "contributions", "management" and
+     * "configuration". Entries a plugin adds to "configuration" are not added
+     * at its end: sections go along core ones, other entries are grouped in
+     * the "Extensions" section.
+     *
+     * @return array<string, list<array{title: ?string, icon: ?string, items: list<MenuEntry>}>>
+     */
+    private function getPluginsMenus(): array
+    {
+        $menus = [];
+        foreach ($this->plugins->getProviders(Plugins\MenuProviderInterface::class) as $plugin) {
+            foreach ($plugin->getMenus() as $key => $menu) {
+                if (!is_array($menu)) {
+                    continue;
+                }
+                $menus[$key][] = [
+                    'title' => is_string($menu['title'] ?? null) ? $menu['title'] : null,
+                    'icon' => is_string($menu['icon'] ?? null) ? $menu['icon'] : null,
+                    'items' => MenuEntry::listFromArray(is_array($menu['items'] ?? null) ? $menu['items'] : [])
+                ];
+            }
+        }
+        return $menus;
     }
 
     /**
@@ -424,18 +676,18 @@ class MainMenu
      *
      * Plugins add entries to existing menus, or new menus.
      *
-     * @param array<string, Menu> $menus Core menus
+     * @param array<string, Menu>                                                               $menus         Core menus
+     * @param array<string, list<array{title: ?string, icon: ?string, items: list<MenuEntry>}>> $plugins_menus Plugins menus
      *
      * @return array<string, Menu>
      */
-    private function addPluginsMenus(array $menus): array
+    private function addPluginsMenus(array $menus, array $plugins_menus): array
     {
-        foreach ($this->plugins->getProviders(Plugins\MenuProviderInterface::class) as $plugin) {
-            foreach ($plugin->getMenus() as $key => $menu) {
-                if (!is_array($menu)) {
-                    continue;
-                }
-                $menus[$key] = $this->getPluginMenu($menus[$key] ?? null, $menu);
+        foreach ($plugins_menus as $key => $declared) {
+            foreach ($declared as $menu) {
+                $menus[$key] = isset($menus[$key])
+                    ? $menus[$key]->withItems(...$menu['items'])
+                    : new Menu($menu['title'] ?? '', $menu['icon'] ?? '', $menu['items']);
             }
         }
 
@@ -446,22 +698,6 @@ class MainMenu
         }
 
         return $menus;
-    }
-
-    /**
-     * Get a menu declared by a plugin, merged with the existing one if any
-     *
-     * @param ?Menu               $existing Existing menu with the same key
-     * @param array<mixed, mixed> $menu     Menu declared by plugin
-     */
-    private function getPluginMenu(?Menu $existing, array $menu): Menu
-    {
-        $items = MenuEntry::listFromArray(is_array($menu['items'] ?? null) ? $menu['items'] : []);
-        return $existing?->withItems(...$items) ?? new Menu(
-            is_string($menu['title'] ?? null) ? $menu['title'] : '',
-            is_string($menu['icon'] ?? null) ? $menu['icon'] : '',
-            $items
-        );
     }
 
     /**
