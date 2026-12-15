@@ -29,7 +29,7 @@ $telemetry = new \Galette\Util\Telemetry(
         <div class="ui stackable equal width grid">
             <div class="column">
                 <div class="ui toggle checkbox tooltip" title="<?php echo _T("Send anonymous and imprecise data about your Galette instance"); ?>">
-                    <input type="checkbox" name="send_telemetry" tabindex="0" class="hidden" checked="checked"/>
+                    <input type="checkbox" name="send_telemetry" id="send_telemetry" tabindex="0" class="hidden" checked="checked"/>
                     <label for="send_telemetry"><?php echo _T("Send telemetry information"); ?></label>
                 </div>
             </div>

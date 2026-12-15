@@ -104,12 +104,12 @@
                             <tfoot>
                                 <tr>
                                     <th scope="row" class="right bgfree" colspan="{% if can_attach %}7{% else %}5{% endif %}">{{ _T("Dispatched amount:") }}</th>
-                                    <th class="right bgfree">{{ transaction.getDispatchedAmount() }}</th>
+                                    <td class="right bgfree"><strong>{{ transaction.getDispatchedAmount() }}</strong></td>
                                     <td></td>
                                 </tr>
                                 <tr>
                                     <th scope="row" class="right bgfree" colspan="{% if can_attach %}7{% else %}5{% endif %}">{{ _T("Not dispatched amount:") }}</th>
-                                    <th class="right bgfree">{{ transaction.getMissingAmount() }}</th>
+                                    <td class="right bgfree"><strong>{{ transaction.getMissingAmount() }}</strong></td>
                                     <td></td>
                                 </tr>
             {% if transaction.getMissingAmount() > 0 %}
