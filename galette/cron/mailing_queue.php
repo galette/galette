@@ -6,58 +6,15 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
-use Galette\Core\Galette;
-use Galette\Core\SlimApp;
-use Galette\Core\Login;
 use Galette\Core\MailingQueue;
 use Galette\Core\ObjectFactory;
-use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 
-use function Safe\define;
-use function Safe\session_start;
-
+$cron_needs_url = true;
 /** @ignore */
-require_once __DIR__ . '/../includes/galette.inc.php';
+require_once __DIR__ . '/../includes/cron.inc.php';
 
-/** @var Plugins $plugins */
-
-session_start();
-$gapp = new SlimApp(
-    plugins: $plugins,
-    mode: SlimApp::MODE_CRON,
-    zdb: $zdb ?? null,
-    preferences: $preferences ?? null
-);
-$app = $gapp->getApp();
-
-if (isset($needs_update) && $needs_update === true) {
-    echo _T("Your Galette database is not present, or not up to date.");
-    die(1);
-}
-
-$container = $app->getContainer();
-
-Galette::loadRoutes(app: $app, cron: true);
-$cron = (PHP_SAPI === 'cli');
-if ($cron) {
-    $container->get(Login::class)->logCron(
-        basename($argv[0], '.php'),
-        $container->get(Preferences::class)
-    );
-    define('GALETTE_CRON', value: true);
-}
-
-if (!$container->get(Login::class)->isCron()) {
-    die(1);
-}
-
-//a cron run has no incoming request to guess the instance URL from: it has to
-//be configured, either as a preference or as the legacy constant
-if ($cron && empty($container->get(Preferences::class)->getConfigValue('pref_galette_url'))) {
-    echo _T('Please set your instance URL from the advanced configuration, or define the "GALETTE_URI" constant.') . "\n";
-    die(1);
-}
+/** @var \Psr\Container\ContainerInterface $container */
 
 $preferences = $container->get(Preferences::class);
 //this is the generic drainer: it may encounter reminder rows too
