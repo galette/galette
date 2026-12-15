@@ -472,17 +472,9 @@ class FieldsConfig
         try {
             foreach ($categories as $c) {
                 $cpk = FieldsCategories::PK;
-                $cat_label = null;
-                foreach ($this->cats_defaults as $conf_cat) {
-                    if ($conf_cat['id'] == $c->$cpk) {
-                        $cat_label = $conf_cat['category'];
-                        break;
-                    }
-                }
-                $cat_label ??= $c->category;
                 $cat = (object)[
                     'id'        => (int)$c->$cpk,
-                    'label'     => $cat_label,
+                    'label'     => $this->getCategoryLabel($c),
                     'elements'  => []
                 ];
 
@@ -493,90 +485,15 @@ class FieldsConfig
                     $o = (object)$elt;
                     $o->readonly = false;
 
-                    if ($o->field_id == 'id_adh') {
+                    if ($o->field_id == 'id_adh' && $new === true || $o->field_id == 'parent_id') {
                         // ignore access control, as member ID is always needed
-                        if ($new === true) {
-                            $hidden_elements[$o->field_id] = $o;
-                        } else {
-                            $o->type = self::TYPE_STR;
-                            $o->readonly = true;
-                            $cat->elements[$o->field_id] = $o;
-                        }
-                    } elseif ($o->field_id == 'parent_id') {
                         $hidden_elements[$o->field_id] = $o;
-                    } else {
-                        // skip fields blacklisted for edition
-                        if (
-                            in_array($o->field_id, $this->non_form_elements)
-                            || $selfs && $this->isSelfExcluded($o->field_id)
-                        ) {
-                            continue;
-                        }
-
-                        // enforce access control on admin only visible fields
-                        if (
-                            $o->visible !== self::NOBODY
-                            && in_array($o->field_id, $this->admin_fields)
-                        ) {
-                            $o->visible = self::ADMIN;
-                        }
-
-                        // skip fields according to access control, except mandatory ones for self subscription
-                        if (
-                            !self::isGranted((int)$o->visible, $access_level)
-                            && !($selfs && in_array($o->field_id, $this->self_shown_fields))
-                        ) {
-                            continue;
-                        }
-
-                        if (preg_match('/date/', (string)$o->field_id)) {
-                            $o->type = self::TYPE_DATE;
-                        } elseif (preg_match('/bool/', (string)$o->field_id)) {
-                            $o->type = self::TYPE_BOOL;
-                        } elseif (
-                            $o->field_id == 'titre_adh'
-                            || $o->field_id == 'pref_lang'
-                            || $o->field_id == 'id_statut'
-                        ) {
-                            $o->type = self::TYPE_SELECT;
-                        } elseif ($o->field_id == 'sexe_adh') {
-                            $o->type = self::TYPE_RADIO;
-                        } elseif ($o->field_id == 'photo') {
-                            $o->type = self::TYPE_PICTURE;
-                        } else {
-                            $o->type = self::TYPE_STR;
-                        }
-
-                        //retrieve field information from DB
-                        foreach ($columns as $k => $column) {
-                            if ($column->getName() === $o->field_id) {
-                                $o->max_length
-                                    = $column->getCharacterMaximumLength();
-                                $o->default = $column->getColumnDefault();
-                                $o->datatype = $column->getDataType();
-                                unset($columns[$k]);
-                                break;
-                            }
-                        }
-
-                        // disabled field according to access control
-                        if (
-                            $o->visible == self::USER_READ
-                                && $access_level == Authentication::ACCESS_USER
-                        ) {
-                            $o->disabled = true;
-                        } else {
-                            $o->disabled = false;
-                        }
-
-                        if ($selfs === true) {
-                            //email and login are always required for self subscription
-                            $srequireds = ['email_adh', 'login_adh'];
-                            if (in_array($o->field_id, $srequireds)) {
-                                $o->required = true;
-                            }
-                        }
+                    } elseif ($o->field_id == 'id_adh') {
+                        $o->type = self::TYPE_STR;
+                        $o->readonly = true;
                         $cat->elements[$o->field_id] = $o;
+                    } elseif ($this->isFormElement($o, $access_level, $selfs)) {
+                        $cat->elements[$o->field_id] = $this->describeFormElement(o: $o, columns: $columns, access_level: $access_level, selfs: $selfs);
                     }
                 }
 
@@ -592,6 +509,105 @@ class FieldsConfig
             Logs::exception($e, 'An error occurred getting form elements');
             throw $e;
         }
+    }
+
+    /**
+     * Whether a field is shown in form; enforces admin visibility of admin only fields
+     *
+     * @param \stdClass $o            Field
+     * @param int       $access_level Access level of current login
+     * @param bool      $selfs        True if we're called from self subscription page
+     */
+    private function isFormElement(\stdClass $o, int $access_level, bool $selfs): bool
+    {
+        // skip fields blacklisted for edition
+        if (
+            in_array($o->field_id, $this->non_form_elements)
+            || $selfs && $this->isSelfExcluded($o->field_id)
+        ) {
+            return false;
+        }
+
+        // enforce access control on admin only visible fields
+        if (
+            $o->visible !== self::NOBODY
+            && in_array($o->field_id, $this->admin_fields)
+        ) {
+            $o->visible = self::ADMIN;
+        }
+
+        // skip fields according to access control, except mandatory ones for self subscription
+        return self::isGranted((int)$o->visible, $access_level)
+            || $selfs && in_array($o->field_id, $this->self_shown_fields);
+    }
+
+    /**
+     * Describe a form element: type, database information, disabled and required states
+     *
+     * @param \stdClass                $o            Field
+     * @param array<int|string, mixed> $columns      Columns descriptions; found one is removed
+     * @param int                      $access_level Access level of current login
+     * @param bool                     $selfs        True if we're called from self subscription page
+     */
+    private function describeFormElement(\stdClass $o, array &$columns, int $access_level, bool $selfs): \stdClass
+    {
+        $o->type = $this->getFormElementType((string)$o->field_id);
+
+        //retrieve field information from DB
+        foreach ($columns as $k => $column) {
+            if ($column->getName() === $o->field_id) {
+                $o->max_length
+                    = $column->getCharacterMaximumLength();
+                $o->default = $column->getColumnDefault();
+                $o->datatype = $column->getDataType();
+                unset($columns[$k]);
+                break;
+            }
+        }
+
+        // disabled field according to access control
+        if (
+            $o->visible == self::USER_READ
+                && $access_level == Authentication::ACCESS_USER
+        ) {
+            $o->disabled = true;
+        } else {
+            $o->disabled = false;
+        }
+
+        if ($selfs === true) {
+            //email and login are always required for self subscription
+            $srequireds = ['email_adh', 'login_adh'];
+            if (in_array($o->field_id, $srequireds)) {
+                $o->required = true;
+            }
+        }
+        return $o;
+    }
+
+    /**
+     * Form element type of a field
+     *
+     * @param string $field_id Field name
+     */
+    private function getFormElementType(string $field_id): int
+    {
+        if (preg_match('/date/', $field_id)) {
+            return self::TYPE_DATE;
+        } elseif (preg_match('/bool/', $field_id)) {
+            return self::TYPE_BOOL;
+        } elseif (
+            $field_id == 'titre_adh'
+            || $field_id == 'pref_lang'
+            || $field_id == 'id_statut'
+        ) {
+            return self::TYPE_SELECT;
+        } elseif ($field_id == 'sexe_adh') {
+            return self::TYPE_RADIO;
+        } elseif ($field_id == 'photo') {
+            return self::TYPE_PICTURE;
+        }
+        return self::TYPE_STR;
     }
 
     /**
