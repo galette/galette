@@ -424,6 +424,44 @@ class DocumentsController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test list filters can be emptied
+     */
+    #[AllowMockObjectsWithoutExpectations]
+    public function testListFilter(): void
+    {
+        $this->logSuperAdmin();
+
+        $controller = new \Galette\Controllers\Crud\DocumentsController($this->container);
+        $filter_name = $controller->getFilterName($controller->getDefaultFilterName());
+        unset($this->session->$filter_name);
+
+        $post = function (array $body) use ($filter_name): \Galette\Filters\DocumentsList {
+            $request = $this->createRequest('documentsFilter', [], 'POST');
+            $request = $request->withParsedBody($body);
+            $test_response = $this->app->handle($request);
+            $this->assertSame(['Location' => [$this->routeparser->urlFor('documentsList')]], $test_response->getHeaders());
+            $this->assertSame(301, $test_response->getStatusCode());
+            $this->expectNoLogEntry();
+            $this->expectFlashData([]);
+
+            $filter = $this->session->$filter_name;
+            $this->assertInstanceOf(\Galette\Filters\DocumentsList::class, $filter);
+            return $filter;
+        };
+
+        $filter = $post(['filename_filter' => 'statuts', 'type_filter' => 'statutes']);
+        $this->assertSame('statuts', $filter->filename_filter);
+        $this->assertSame('statutes', $filter->type_filter);
+
+        //emptied fields no longer filter the list
+        $filter = $post(['filename_filter' => '', 'type_filter' => '']);
+        $this->assertNull($filter->filename_filter);
+        $this->assertNull($filter->type_filter);
+
+        unset($this->session->$filter_name);
+    }
+
+    /**
      * Test remove document page
      */
     #[AllowMockObjectsWithoutExpectations]
