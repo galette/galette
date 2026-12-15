@@ -1731,7 +1731,6 @@ class MembersController extends CrudController
         $redirect_url = $post['redirect_uri'] ?? $this->redirectUri([]);
         $error_detected = [];
         $mass = 0;
-        $dynamic_fields = null;
 
         unset($post['redirect_uri']);
         if (!isset($post['confirm'])) {
@@ -1741,141 +1740,13 @@ class MembersController extends CrudController
             $ids = $post['id'] ?? [];
             unset($post['id']);
 
-            $fc = $this->fields_config;
-            $form_elements = $fc->getMassiveFormElements($this->members_fields, $this->login);
-            $disabled = $this->members_fields;
-            foreach (array_keys($post) as $key) {
-                $found = false;
-                foreach ($form_elements['fieldsets'] as $fieldset) {
-                    if (isset($fieldset->elements[$key])) {
-                        $found = true;
-                        break;
-                    }
-                }
-
-                if (!$found && ($key == 'group_to_add' || $key == 'group_to_remove')) {
-                    //try to check group to add or remove
-                    $post[$key] = (int)$post[$key];
-                    if ($post[$key] === 0) {
-                        //no group has been selected, nothing to do
-                        unset($post[$key]);
-                        continue;
-                    }
-                    if ($this->login->isGroupManager($post[$key])) {
-                        $found = true;
-                    }
-                }
-
-                if (!$found) {
-                    //try on dynamic fields
-                    if ($dynamic_fields === null) {
-                        //handle dynamic fields
-                        $member = $this->factory->make(Adherent::class);
-                        $member
-                            ->enableAllDeps();
-                        $dynamic_fields = $member->getDynamicFields()->getFields();
-                    }
-                    foreach ($dynamic_fields as $field) {
-                        $field_id = 'info_field_' . $field->getId() . '_1';
-                        if ($key == $field_id) {
-                            $found = true;
-                            break;
-                        }
-                    }
-                }
-
-                if (!$found) {
-                    Analog::log(
-                        'Permission issue mass editing field ' . $key,
-                        Analog::WARNING
-                    );
-                    unset($post[$key]);
-                } else {
-                    unset($disabled[$key]);
-                }
-            }
-
-            //dynamic fields that have not been posted must be left untouched
-            if ($dynamic_fields === null) {
-                $member = $this->factory->make(Adherent::class);
-                $member
-                    ->enableAllDeps();
-                $dynamic_fields = $member->getDynamicFields()->getFields();
-            }
-            foreach ($dynamic_fields as $field) {
-                $field_id = 'info_field_' . $field->getId() . '_1';
-                if (!isset($post[$field_id])) {
-                    //value is the key as well: Adherent::check() looks for values, dynamics for keys
-                    $disabled[$field_id] = $field_id;
-                }
-            }
+            [$post, $disabled] = $this->getMassChangedValues($post);
 
             if (!count($post)) {
                 $error_detected[] = _T("Nothing to do!");
             } else {
-                $is_manager = $this->login->isGroupManager();
-                foreach ($ids as $id) {
-                    $member = $this->factory->make(Adherent::class);
-                    $member
-                        ->disableAllDeps()
-                        ->disableEvents();
-                    if ($is_manager) {
-                        $member->enableDep('groups');
-                    }
-                    $member->load((int)$id);
-                    if (!$member->canEdit($this->login)) {
-                        continue;
-                    }
-
-                    $valid = $member->check($post, [], $disabled);
-                    if ($valid === true) {
-                        $done = $member->store();
-                        if (!$done) {
-                            $error_detected[] = _T("An error occurred while saving the member.");
-                        } else {
-                            $this->webhook_listener->enqueue(WebhookEvent::MemberUpdated, $member);
-                            if (
-                                isset($post['group_to_add'])
-                                && $this->login->isGroupManager((int)$post['group_to_add'])
-                                || isset($post['group_to_remove'])
-                                && $this->login->isGroupManager((int)$post['group_to_remove'])
-                            ) {
-                                $current_groups = $member->getGroups();
-                                $groups_adh = [];
-                                foreach ($current_groups as $group) {
-                                    if (
-                                        (
-                                            !isset($post['group_to_remove'])
-                                            || $group->getId() !== (int)$post['group_to_remove']
-                                        )
-                                        && (
-                                            !isset($post['group_to_add'])
-                                            || $group->getId() !== (int)$post['group_to_add']
-                                        )
-                                    ) {
-                                        $groups_adh[] = $group->getId() . '|' . $group->getName();
-                                    }
-                                }
-
-                                if (isset($post['group_to_add'])) {
-                                    $new_group = $this->factory->make(Group::class, ['args' => (int)$post['group_to_add']]);
-                                    $groups_adh[] = $new_group->getId() . '|' . $new_group->getName();
-                                }
-
-                                $add_groups = $this->factory->make(Groups::class)->addMemberToGroups(
-                                    $member,
-                                    $groups_adh
-                                );
-                                if (!$add_groups) {
-                                    $error_detected[] = _T("An error occurred adding member to its groups.");
-                                }
-                            }
-                            ++$mass;
-                        }
-                    } else {
-                        $error_detected = array_merge($error_detected, $valid);
-                    }
-                }
+                [$mass, $errors] = $this->massChangeMembers($ids, $post, $disabled);
+                array_push($error_detected, ...$errors);
             }
         }
 
@@ -1896,13 +1767,11 @@ class MembersController extends CrudController
             $error_detected[] = _T('Something went wrong during mass edition!');
         }
 
-        if (count($error_detected) > 0) {
-            foreach ($error_detected as $error) {
-                $this->flash->addMessage(
-                    'error_detected',
-                    $error
-                );
-            }
+        foreach ($error_detected as $error) {
+            $this->flash->addMessage(
+                'error_detected',
+                $error
+            );
         }
 
         if (!$this->isAjax($request)) {
@@ -1917,6 +1786,217 @@ class MembersController extends CrudController
                 ]
             );
         }
+    }
+
+    /**
+     * Posted values current login can mass change, and fields to leave untouched
+     *
+     * @param array<string,mixed> $post Posted values
+     *
+     * @return array{0: array<string,mixed>, 1: array<string,mixed>} Values to change, disabled fields
+     */
+    private function getMassChangedValues(array $post): array
+    {
+        $fc = $this->fields_config;
+        $form_elements = $fc->getMassiveFormElements($this->members_fields, $this->login);
+        $disabled = $this->members_fields;
+        $dynamic_fields = null;
+        foreach (array_keys($post) as $key) {
+            $found = $this->isMassFormElement($form_elements, $key);
+
+            if (!$found && ($key == 'group_to_add' || $key == 'group_to_remove')) {
+                //try to check group to add or remove
+                $post[$key] = (int)$post[$key];
+                if ($post[$key] === 0) {
+                    //no group has been selected, nothing to do
+                    unset($post[$key]);
+                    continue;
+                }
+                $found = $this->login->isGroupManager($post[$key]);
+            }
+
+            if (!$found) {
+                //try on dynamic fields
+                $dynamic_fields ??= $this->getMembersDynamicFields();
+                $found = $this->isDynamicFieldKey($dynamic_fields, $key);
+            }
+
+            if (!$found) {
+                Analog::log(
+                    'Permission issue mass editing field ' . $key,
+                    Analog::WARNING
+                );
+                unset($post[$key]);
+            } else {
+                unset($disabled[$key]);
+            }
+        }
+
+        //dynamic fields that have not been posted must be left untouched
+        $dynamic_fields ??= $this->getMembersDynamicFields();
+        $disabled = $this->disableUnpostedDynamicFields($dynamic_fields, $post, $disabled);
+
+        return [$post, $disabled];
+    }
+
+    /**
+     * Disable dynamic fields that have not been posted
+     *
+     * @param array<int,\Galette\DynamicFields\DynamicField> $dynamic_fields Dynamic fields
+     * @param array<string,mixed>                            $post           Values to change
+     * @param array<string,mixed>                            $disabled       Disabled fields
+     *
+     * @return array<string,mixed>
+     */
+    private function disableUnpostedDynamicFields(array $dynamic_fields, array $post, array $disabled): array
+    {
+        foreach ($dynamic_fields as $field) {
+            $field_id = 'info_field_' . $field->getId() . '_1';
+            if (!isset($post[$field_id])) {
+                //value is the key as well: Adherent::check() looks for values, dynamics for keys
+                $disabled[$field_id] = $field_id;
+            }
+        }
+        return $disabled;
+    }
+
+    /**
+     * Whether a field is one of the mass change form elements
+     *
+     * @param array<string,mixed> $form_elements Mass change form elements
+     * @param string              $key           Field name
+     */
+    private function isMassFormElement(array $form_elements, string $key): bool
+    {
+        foreach ($form_elements['fieldsets'] as $fieldset) {
+            if (isset($fieldset->elements[$key])) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Members dynamic fields
+     *
+     * @return array<int,\Galette\DynamicFields\DynamicField>
+     */
+    private function getMembersDynamicFields(): array
+    {
+        $member = $this->factory->make(Adherent::class);
+        $member
+            ->enableAllDeps();
+        return $member->getDynamicFields()->getFields();
+    }
+
+    /**
+     * Whether a posted key is the value of one of the dynamic fields
+     *
+     * @param array<int,\Galette\DynamicFields\DynamicField> $dynamic_fields Dynamic fields
+     * @param string                                         $key            Posted key
+     */
+    private function isDynamicFieldKey(array $dynamic_fields, string $key): bool
+    {
+        foreach ($dynamic_fields as $field) {
+            $field_id = 'info_field_' . $field->getId() . '_1';
+            if ($key == $field_id) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Change members
+     *
+     * @param array<int|string>   $ids      Members identifiers
+     * @param array<string,mixed> $post     Values to change
+     * @param array<string,mixed> $disabled Fields to leave untouched
+     *
+     * @return array{0: int, 1: array<string>} Number of changed members, errors
+     */
+    private function massChangeMembers(array $ids, array $post, array $disabled): array
+    {
+        $mass = 0;
+        $errors = [];
+        $is_manager = $this->login->isGroupManager();
+        foreach ($ids as $id) {
+            $member = $this->factory->make(Adherent::class);
+            $member
+                ->disableAllDeps()
+                ->disableEvents();
+            if ($is_manager) {
+                $member->enableDep('groups');
+            }
+            $member->load((int)$id);
+            if (!$member->canEdit($this->login)) {
+                continue;
+            }
+
+            $valid = $member->check($post, [], $disabled);
+            if ($valid !== true) {
+                $errors = array_merge($errors, $valid);
+                continue;
+            }
+
+            $done = $member->store();
+            if (!$done) {
+                $errors[] = _T("An error occurred while saving the member.");
+                continue;
+            }
+
+            $this->webhook_listener->enqueue(WebhookEvent::MemberUpdated, $member);
+            if (!$this->massChangeGroups($member, $post)) {
+                $errors[] = _T("An error occurred adding member to its groups.");
+            }
+            ++$mass;
+        }
+        return [$mass, $errors];
+    }
+
+    /**
+     * Add member to, or remove it from, the posted group
+     *
+     * @param Adherent            $member Member
+     * @param array<string,mixed> $post   Values to change
+     */
+    private function massChangeGroups(Adherent $member, array $post): bool
+    {
+        if (
+            !(isset($post['group_to_add'])
+            && $this->login->isGroupManager((int)$post['group_to_add'])
+            || isset($post['group_to_remove'])
+            && $this->login->isGroupManager((int)$post['group_to_remove']))
+        ) {
+            return true;
+        }
+
+        $current_groups = $member->getGroups();
+        $groups_adh = [];
+        foreach ($current_groups as $group) {
+            if (
+                (
+                    !isset($post['group_to_remove'])
+                    || $group->getId() !== (int)$post['group_to_remove']
+                )
+                && (
+                    !isset($post['group_to_add'])
+                    || $group->getId() !== (int)$post['group_to_add']
+                )
+            ) {
+                $groups_adh[] = $group->getId() . '|' . $group->getName();
+            }
+        }
+
+        if (isset($post['group_to_add'])) {
+            $new_group = $this->factory->make(Group::class, ['args' => (int)$post['group_to_add']]);
+            $groups_adh[] = $new_group->getId() . '|' . $new_group->getName();
+        }
+
+        return $this->factory->make(Groups::class)->addMemberToGroups(
+            $member,
+            $groups_adh
+        );
     }
 
     /**
