@@ -75,4 +75,39 @@ class PaymentTypes extends GaletteTestCase
             );
         }
     }
+
+    /**
+     * Test installInit keeps existing payment types when it checks first
+     */
+    public function testInstallInitKeepsExistingTypes(): void
+    {
+        global $i18n; // globals :(
+        $i18n = $this->i18n;
+
+        $type = new \Galette\Entity\PaymentType($this->zdb);
+        $type->name = 'Custom payment type';
+        $this->assertTrue($type->store());
+        $custom_id = $type->id;
+
+        //a missing default type
+        $delete = $this->zdb->delete(\Galette\Entity\PaymentType::TABLE);
+        $delete->where([\Galette\Entity\PaymentType::PK => \Galette\Entity\PaymentType::CHECK]);
+        $this->zdb->execute($delete);
+
+        $types = new \Galette\Repository\PaymentTypes($this->zdb, $this->preferences, $this->login);
+        $this->assertTrue($types->installInit());
+
+        $this->logSuperadmin();
+        $list = $types->getList();
+        $this->login->logout();
+        $this->assertCount(10, $list);
+        $this->assertArrayHasKey($custom_id, $list);
+        $this->assertArrayHasKey(\Galette\Entity\PaymentType::CHECK, $list);
+
+        //nothing to add: installInit does not change anything
+        $this->assertTrue($types->installInit());
+        $this->logSuperadmin();
+        $this->assertCount(10, $types->getList());
+        $this->login->logout();
+    }
 }
