@@ -48,6 +48,7 @@ final class Relations
         $this->checkMail($insert_values, $held_secrets);
         $this->checkMembershipDates($insert_values);
         $this->checkOfferedMonths($insert_values);
+        $this->checkContinuity($insert_values);
         $this->checkRequiredValues($values, $required);
         $this->checkStaffMemberSource(
             insert_values: $insert_values,
@@ -173,6 +174,26 @@ final class Relations
             && $insert_values['pref_membership_ext'] != ''
         ) {
             $this->errors[] = _T("- Offering months is only compatible with beginning of membership.");
+        }
+    }
+
+    /**
+     * Membership continuity only makes sense along a membership extension
+     *
+     * With a fixed beginning of membership, a late renewal already starts
+     * at the beginning of the current membership period.
+     *
+     * @param array<string, mixed> $insert_values Complete set of values
+     */
+    private function checkContinuity(array $insert_values): void
+    {
+        if (
+            isset($insert_values['pref_membership_continuity'])
+            && (int)$insert_values['pref_membership_continuity'] > 0
+            && isset($insert_values['pref_beg_membership'])
+            && $insert_values['pref_beg_membership'] != ''
+        ) {
+            $this->errors[] = _T("- Membership continuity is only compatible with membership extension.");
         }
     }
 

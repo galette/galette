@@ -106,6 +106,7 @@ final class PreferencesSchema
     public const string ERR_CARD_WIDTH = 'card_width';
     public const string ERR_MEMBERSHIP_EXT = 'membership_ext';
     public const string ERR_OFFERMONTHS = 'offermonths';
+    public const string ERR_CONTINUITY = 'continuity';
     public const string ERR_LOGIN_LENGTH = 'login_length';
     public const string ERR_LOGIN_EXISTS = 'login_exists';
     public const string ERR_BEG_MEMBERSHIP_FORMAT = 'beg_membership_format';
@@ -628,6 +629,12 @@ final class PreferencesSchema
                 'default' => 0,
                 'min' => 0,
                 'error' => self::ERR_OFFERMONTHS,
+            ],
+            'pref_membership_continuity' => [
+                'type' => self::TYPE_INT,
+                'default' => 0,
+                'min' => 0,
+                'error' => self::ERR_CONTINUITY,
             ],
             'pref_email_reply_to' => [
                 'type' => self::TYPE_EMAIL,
@@ -1249,6 +1256,7 @@ final class PreferencesSchema
             self::ERR_CARD_WIDTH => _T("- The card width have to be an integer between 70 and 95!"),
             self::ERR_MEMBERSHIP_EXT => _T("- Invalid number of months of membership extension."),
             self::ERR_OFFERMONTHS => _T("- Invalid number of offered months."),
+            self::ERR_CONTINUITY => _T("- Invalid number of months late for membership continuity."),
             self::ERR_LOGIN_LENGTH => _T("- The username must be composed of at least 4 characters!"),
             self::ERR_LOGIN_EXISTS => _T("- This username is already used by another member !"),
             self::ERR_BEG_MEMBERSHIP_FORMAT => _T("- Invalid format of beginning of membership."),

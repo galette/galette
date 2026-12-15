@@ -1372,6 +1372,20 @@ class Preferences extends GaletteTestCase
             $this->preferences->check($post, $this->login),
             print_r($this->preferences->getErrors(), return: true)
         );
+
+        $post = array_merge($preferences, ['pref_membership_ext' => '10', 'pref_beg_membership' => null, 'pref_membership_continuity' => -1]);
+        $this->assertFalse($this->preferences->check($post, $this->login));
+        $this->assertSame(['- Invalid number of months late for membership continuity.'], $this->preferences->getErrors());
+
+        $post = array_merge($preferences, ['pref_membership_ext' => null, 'pref_beg_membership' => '01/01', 'pref_membership_continuity' => 2]);
+        $this->assertFalse($this->preferences->check($post, $this->login));
+        $this->assertSame(['- Membership continuity is only compatible with membership extension.'], $this->preferences->getErrors());
+
+        $post = array_merge($preferences, ['pref_membership_ext' => '10', 'pref_beg_membership' => null, 'pref_membership_continuity' => 2]);
+        $this->assertTrue(
+            $this->preferences->check($post, $this->login),
+            print_r($this->preferences->getErrors(), return: true)
+        );
     }
 
     /**

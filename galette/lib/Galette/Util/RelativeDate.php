@@ -292,7 +292,7 @@ class RelativeDate
      * @param DateTimeImmutable $date   Date
      * @param int               $months Months to add, may be negative
      */
-    private static function addMonths(DateTimeImmutable $date, int $months): DateTimeImmutable
+    public static function addMonths(DateTimeImmutable $date, int $months): DateTimeImmutable
     {
         $total = (int)$date->format('Y') * 12 + (int)$date->format('n') - 1 + $months;
         $first = $date->setDate(intdiv($total, 12), $total % 12 + 1, 1);

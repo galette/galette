@@ -86,6 +86,7 @@ use function Safe\preg_replace;
  * @property      int|''   $pref_membership_ext
  * @property      string   $pref_beg_membership
  * @property      int      $pref_membership_offermonths
+ * @property      int      $pref_membership_continuity
  * @property      string   $pref_email_reply_to
  * @property      string   $pref_website
  * @property      int      $pref_etiq_marges_v

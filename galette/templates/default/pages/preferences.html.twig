@@ -359,6 +359,22 @@
                                 </div>
                             </div>
                         </div>
+                        <div class="field">
+                            {% set continuity_tip %}{{ _T("When using the membership extension option; a late renewal can continue the previous membership instead of starting on the payment date.") }}<br/>{{ _T("Let's say you set 2 months, and a membership ended on 31th of March. A contribution paid on 15th of May will start on 1st of April; paid in July, it will start on the payment date.") }}{% endset %}
+                            {% include "components/forms/tip.html.twig" with {
+                                tip: continuity_tip,
+                                id: "pref_membership_continuity",
+                                label: _T("Membership continuity:"),
+                                for: "pref_membership_continuity",
+                                html: true
+                            } only %}
+                            <div class="ui right labeled input">
+                                <input type="number" name="pref_membership_continuity" min="0" id="pref_membership_continuity" aria-describedby="pref_membership_continuity-tip" value="{{ pref.pref_membership_continuity }}" maxlength="2"/>
+                                <div class="ui basic label">
+                                    {{ _T("(Months late)") }}
+                                </div>
+                            </div>
+                        </div>
                     </div>
                     <div class="one wide column">
                         <div class="ui vertical divider">{{ __('or') }}</div>

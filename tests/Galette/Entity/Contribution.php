@@ -1893,6 +1893,147 @@ class Contribution extends GaletteTestCase
     }
 
     /**
+     * Months of continuity and lateness, with expected continuity of membership
+     *
+     * @return array<string, array{int, string, bool}>
+     */
+    public static function lateRenewalProvider(): array
+    {
+        return [
+            'no continuity' => [0, 'P1M', false],
+            'within continuity' => [2, 'P1M', true],
+            'beyond continuity' => [2, 'P3M', false],
+            'on time, no continuity' => [0, 'P0D', true],
+        ];
+    }
+
+    /**
+     * A late renewal with a membership extension continues the previous
+     * membership when paid within the continuity months, and starts on the
+     * payment date otherwise
+     *
+     * @param int    $months     Months late for membership continuity
+     * @param string $late       Time since the end of membership
+     * @param bool   $continuous Whether the renewal continues the previous membership
+     */
+    #[DataProvider('lateRenewalProvider')]
+    public function testLateRenewalWithExtension(int $months, string $late, bool $continuous): void
+    {
+        $this->logSuperAdmin();
+        $this->getMemberOne();
+        $this->preferences->pref_membership_continuity = $months;
+
+        $today = new DateTime((new DateTime())->format('Y-m-d'));
+        $due_date = clone $today;
+        $due_date->sub(new \DateInterval($late));
+        $begin_date = clone $due_date;
+        $begin_date->sub(new \DateInterval('P6M'));
+
+        //existing contribution, ended $late ago
+        $insert = $this->zdb->insert(\Galette\Entity\Contribution::TABLE);
+        $insert->values(
+            [
+                'id_adh' => $this->adh->id,
+                'id_type_cotis' => 1, //contribution
+                'montant_cotis' => 100,
+                'type_paiement_cotis' => 3,
+                'info_cotis' => 'FAKER' . $this->seed,
+                'date_enreg' => $begin_date->format('Y-m-d'),
+                'date_debut_cotis' => $begin_date->format('Y-m-d'),
+                'date_fin_cotis' => $due_date->format('Y-m-d')
+            ]
+        );
+        $add = $this->zdb->execute($insert);
+        $this->assertCount(1, $add);
+
+        if ($continuous) {
+            $expected_begin = clone $due_date;
+            $expected_begin->add(new \DateInterval('P1D'));
+        } else {
+            $expected_begin = clone $today;
+        }
+        $expected_end = clone $expected_begin;
+        $expected_end->add(new \DateInterval('P12M'));
+        $expected_end->sub(new \DateInterval('P1D'));
+
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => 1, 'adh' => $this->adh->id, 'payment_type' => 1]]
+        );
+        $this->preferences->pref_membership_continuity = $this->preferences->getDefaults()['pref_membership_continuity'];
+
+        $this->assertSame($expected_begin->format('Y-m-d'), $contrib->begin_date);
+        $this->assertSame($expected_end->format('Y-m-d'), $contrib->end_date);
+    }
+
+    /**
+     * End of membership, continuity months, payment date, and expected continuity
+     *
+     * @return array<string, array{string, int, string, bool}>
+     */
+    public static function continuityBoundsProvider(): array
+    {
+        return [
+            'month end, last continuity day' => ['2026-12-31', 2, '2027-02-28', true],
+            'month end, no overflow' => ['2026-12-31', 2, '2027-03-01', false],
+            'leap year, last continuity day' => ['2027-12-31', 2, '2028-02-29', true],
+            'leap year, no overflow' => ['2027-12-31', 2, '2028-03-01', false],
+            'clamped day, last continuity day' => ['2026-01-30', 1, '2026-02-28', true],
+            'clamped day, no overflow' => ['2026-01-30', 1, '2026-03-01', false],
+            'short month end stays an end' => ['2026-02-28', 1, '2026-03-31', true],
+            'mid month, last continuity day' => ['2026-04-15', 1, '2026-05-15', true],
+            'mid month, day after' => ['2026-04-15', 1, '2026-05-16', false],
+        ];
+    }
+
+    /**
+     * Continuity months are added calendar-wise, without overflowing into the next month
+     *
+     * @param string $due_date   End of the previous membership
+     * @param int    $months     Months late for membership continuity
+     * @param string $now        Payment date
+     * @param bool   $continuous Whether the renewal continues the previous membership
+     */
+    #[DataProvider('continuityBoundsProvider')]
+    public function testLateRenewalContinuityBounds(string $due_date, int $months, string $now, bool $continuous): void
+    {
+        $this->setFakeTime($now . ' 12:00:00');
+
+        $this->logSuperAdmin();
+        $this->getMemberOne();
+        $this->preferences->pref_membership_continuity = $months;
+
+        $due = new DateTime($due_date);
+        $begin_date = clone $due;
+        $begin_date->sub(new \DateInterval('P6M'));
+
+        $insert = $this->zdb->insert(\Galette\Entity\Contribution::TABLE);
+        $insert->values(
+            [
+                'id_adh' => $this->adh->id,
+                'id_type_cotis' => 1, //contribution
+                'montant_cotis' => 100,
+                'type_paiement_cotis' => 3,
+                'info_cotis' => 'FAKER' . $this->seed,
+                'date_enreg' => $begin_date->format('Y-m-d'),
+                'date_debut_cotis' => $begin_date->format('Y-m-d'),
+                'date_fin_cotis' => $due->format('Y-m-d')
+            ]
+        );
+        $add = $this->zdb->execute($insert);
+        $this->assertCount(1, $add);
+
+        $contrib = $this->container->make(
+            \Galette\Entity\Contribution::class,
+            ['args' => ['type' => 1, 'adh' => $this->adh->id, 'payment_type' => 1]]
+        );
+        $this->preferences->pref_membership_continuity = $this->preferences->getDefaults()['pref_membership_continuity'];
+
+        $expected_begin = $continuous ? $due->add(new \DateInterval('P1D'))->format('Y-m-d') : $now;
+        $this->assertSame($expected_begin, $contrib->begin_date);
+    }
+
+    /**
      * Test contribution end date is set after start date - when relevant
      */
     public function testEndDateBeforeStartDate(): void

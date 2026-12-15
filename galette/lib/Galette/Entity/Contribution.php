@@ -14,6 +14,8 @@ use ArrayObject;
 use DateInterval;
 use Galette\Entity\Attributes\Column;
 use Safe\DateTime;
+use Safe\DateTimeImmutable;
+use Galette\Util\RelativeDate;
 use Galette\Events\GaletteEvent;
 use Galette\Access\AccessControl;
 use Galette\Access\MembersScope;
@@ -555,16 +557,43 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
             $now = new DateTime();
             $now->setTime(0, 0);
             $due_date = new DateTime($due_date);
-            if ($due_date < $now) {
+            if ($due_date < $now && !$this->continuesMembership($due_date, $now)) {
                 // Member didn't renew on time
                 $this->begin_date = $now->format('Y-m-d');
             } else {
+                // Member is up to date, or renews late within the continuity months:
+                // the new membership continues the previous one.
                 // Caution : the next_begin_date is the day after the due_date.
                 $next_begin_date = clone $due_date;
                 $next_begin_date->add(new DateInterval('P1D'));
                 $this->begin_date = $next_begin_date->format('Y-m-d');
             }
         }
+    }
+
+    /**
+     * Does a late renewal still continue the previous membership?
+     *
+     * Continuity months are added calendar-wise, without overflowing into
+     * the next month; a membership ending on the last day of a month
+     * continues until the last day of a month: December 31st plus two months
+     * is February 28th or 29th, not March 3rd.
+     *
+     * @param DateTime $due_date Current end of membership, already passed
+     * @param DateTime $now      Today, at midnight
+     */
+    private function continuesMembership(DateTime $due_date, DateTime $now): bool
+    {
+        $months = (int)$this->preferences->pref_membership_continuity;
+        if ($months <= 0) {
+            return false;
+        }
+        $due = new DateTimeImmutable($due_date->format('Y-m-d'));
+        $continuity_end = RelativeDate::addMonths($due, $months);
+        if ($due->format('j') === $due->format('t')) {
+            $continuity_end = $continuity_end->modify('last day of this month');
+        }
+        return $now <= $continuity_end;
     }
 
     /**
