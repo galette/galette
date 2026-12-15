@@ -12,6 +12,7 @@ namespace Galette\Entity;
 
 use ArrayObject;
 use Safe\DateTime;
+use Galette\Helpers\ChecksHelper;
 use Galette\Helpers\EntityHelper;
 use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Predicate\IsNull;
@@ -33,6 +34,7 @@ use Galette\Core\Logs;
 
 class ScheduledPayment
 {
+    use ChecksHelper;
     use EntityHelper;
 
     public const string TABLE = 'payments_schedules';
@@ -186,7 +188,7 @@ class ScheduledPayment
      */
     private function checkAmount(mixed $amount): void
     {
-        if (!is_numeric($amount) || $amount <= 0) {
+        if (!$this->isPositiveNumber($amount)) {
             $this->errors[] = _T('Amount must be a positive number');
             return;
         }
@@ -588,16 +590,6 @@ class ScheduledPayment
         $results = $this->zdb->execute($select);
 
         return $results->toArray();
-    }
-
-    /**
-     * Get errors
-     *
-     * @return string[]
-     */
-    public function getErrors(): array
-    {
-        return $this->errors;
     }
 
     /**

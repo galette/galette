@@ -21,6 +21,8 @@ class ExposedChecks
 {
     use ChecksHelper {
         getPostedValue as public;
+        getPostedAmount as public;
+        isPositiveNumber as public;
         mandatoryFieldError as public;
         getCheckResult as public;
     }

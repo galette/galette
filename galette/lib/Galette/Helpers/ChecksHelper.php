@@ -52,6 +52,27 @@ trait ChecksHelper
     }
 
     /**
+     * Posted amount, with a dot as decimal separator
+     *
+     * @param mixed $value Posted value
+     */
+    protected function getPostedAmount(mixed $value): string
+    {
+        //FIXME: this is a hack to allow comma as decimal separator
+        return strtr((string)$value, ',', '.');
+    }
+
+    /**
+     * Whether a posted value is a number greater than zero
+     *
+     * @param mixed $value Posted value
+     */
+    protected function isPositiveNumber(mixed $value): bool
+    {
+        return is_numeric($value) && $value > 0;
+    }
+
+    /**
      * Error for a mandatory field left empty
      *
      * @param string $label  Field label
