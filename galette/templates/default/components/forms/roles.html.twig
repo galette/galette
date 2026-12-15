@@ -72,9 +72,10 @@
                             <i class="times icon" aria-hidden="true"></i>
                         </button>
     {% if state != 'added' %}
-                        <button type="button" class="ui mini basic labeled icon button role-undo{% if state != 'removed' %} displaynone{% endif %}" aria-label="{{ _T("Cancel removal of role %1$s")|format(label) }}">
+                        <button type="button" class="ui mini basic labeled icon button role-undo{% if state != 'removed' %} displaynone{% endif %}">
                             <i class="undo icon" aria-hidden="true"></i>
                             {{ _T("Cancel") }}
+                            <span class="visually-hidden">({{ _T("Cancel removal of role %1$s")|format(label) }})</span>
                         </button>
     {% endif %}
                     </td>

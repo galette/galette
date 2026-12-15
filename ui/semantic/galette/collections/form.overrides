@@ -254,3 +254,33 @@ fieldset {
         width: 14em;
     }
 }
+
+/* Title of a group of fields, or of a value that is only shown: styled as a
+ * field label, but not a <label>, which must name a single control. */
+.ui.form .field > .field-label {
+    display: block;
+    margin: @labelMargin;
+    font-size: @labelFontSize;
+    font-weight: @labelFontWeight;
+    text-transform: @labelTextTransform;
+    color: @labelColor;
+}
+.ui.form .grouped.fields > .field-label {
+    display: block;
+    margin: @groupedLabelMargin;
+    color: @groupedLabelColor;
+    font-size: @groupedLabelFontSize;
+    font-weight: @groupedLabelFontWeight;
+    text-transform: @groupedLabelTextTransform;
+}
+.ui.form .inline.field > .field-label {
+    display: inline-block;
+    width: auto;
+    margin-top: 0;
+    margin-bottom: 0;
+    vertical-align: baseline;
+    font-size: @inlineLabelFontSize;
+    font-weight: @inlineLabelFontWeight;
+    color: @inlineLabelColor;
+    text-transform: @inlineLabelTextTransform;
+}

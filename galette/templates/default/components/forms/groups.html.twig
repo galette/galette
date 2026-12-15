@@ -113,9 +113,10 @@
                         <button type="button" class="ui mini basic red icon button group-remove{% if removed %} displaynone{% endif %}" aria-label="{{ _T("Remove from group %1$s")|format(full_name) }}">
                             <i class="times icon" aria-hidden="true"></i>
                         </button>
-                        <button type="button" class="ui mini basic labeled icon button group-undo{% if not removed %} displaynone{% endif %}" aria-label="{{ _T("Cancel removal from group %1$s")|format(full_name) }}">
+                        <button type="button" class="ui mini basic labeled icon button group-undo{% if not removed %} displaynone{% endif %}">
                             <i class="undo icon" aria-hidden="true"></i>
                             {{ _T("Cancel") }}
+                            <span class="visually-hidden">({{ _T("Cancel removal from group %1$s")|format(full_name) }})</span>
                         </button>
         {% endif %}
                     </td>

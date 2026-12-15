@@ -61,9 +61,10 @@
                                 <input type="hidden" name="login" value="{{ account.login }}"/>
                                 <input type="hidden" name="password" value="{{ account.password }}"/>
                                 <input type="hidden" name="ident" value="1"/>
-                                <button type="submit" class="ui small primary button" aria-label="{{ _T("Log in as %s")|replace({'%s': account.label}) }}">
+                                <button type="submit" class="ui small primary button">
                                     <i class="sign in alternate icon" aria-hidden="true"></i>
                                     {{ _T("Login") }}
+                                    <span class="visually-hidden">({{ _T("Log in as %s")|replace({'%s': account.label}) }})</span>
                                 </button>
                             </form>
                             <div class="content">
