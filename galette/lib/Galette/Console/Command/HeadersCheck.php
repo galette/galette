@@ -126,6 +126,46 @@ final class HeadersCheck extends AbstractCommand
     {
         $project_dir = dirname(__DIR__, 5);
 
+        $header_file_path = $this->getHeaderFilePath($project_dir);
+
+        if ($this->io->isVerbose()) {
+            $this->io->info(sprintf('HEADER path: %s', $header_file_path));
+        }
+
+        $target_dir = $input->getOption('directory') ?? $project_dir;
+        $files = $this->getFilesToParse($target_dir);
+
+        if ($this->io->isVerbose()) {
+            $this->io->info(sprintf('%s files to process in %s.', count($files), $target_dir));
+        }
+
+        $counts = [
+            'missing_found'   => 0,
+            'missing_errors'  => 0,
+            'outdated_found'  => 0,
+            'outdated_errors' => 0,
+        ];
+
+        /** @var string $filename */
+        foreach ($files as $filename) {
+            $this->checkFile(filename: $filename, header_file_path: $header_file_path, counts: $counts);
+        }
+
+        return $this->report(
+            missing_found: $counts['missing_found'],
+            missing_errors: $counts['missing_errors'],
+            outdated_found: $counts['outdated_found'],
+            outdated_errors: $counts['outdated_errors']
+        );
+    }
+
+    /**
+     * Get header file path, from command line or project files
+     *
+     * @param string $project_dir Project directory
+     */
+    private function getHeaderFilePath(string $project_dir): string
+    {
         /** @var string|null $header_file_path */
         $header_file_path = $this->input->getOption('header-file');
         if (!$header_file_path) {
@@ -141,194 +181,293 @@ final class HeadersCheck extends AbstractCommand
         if (!$header_file_path) {
             throw new \RuntimeException('No header path defined.');
         }
+        return $header_file_path;
+    }
 
+    /**
+     * Check, and fix if requested, a file header
+     *
+     * @param string             $filename         File name
+     * @param string             $header_file_path Header file path
+     * @param array<string, int> $counts           Missing and outdated headers found, and errors fixing them
+     */
+    private function checkFile(string $filename, string $header_file_path, array &$counts): void
+    {
         if ($this->io->isVerbose()) {
-            $this->io->info(sprintf('HEADER path: %s', $header_file_path));
+            $this->io->text('<comment>' . sprintf('Processing "%s".', $filename) . '</comment>');
         }
 
-        $target_dir = $input->getOption('directory') ?? $project_dir;
-        $files = $this->getFilesToParse($target_dir);
-
-        if ($this->io->isVerbose()) {
-            $this->io->info(sprintf('%s files to process in %s.', count($files), $target_dir));
+        try {
+            $file_lines = file($filename);
+        } catch (FilesystemException $e) {
+            throw new Exception(sprintf('Unable to read file "%s".', $filename), $e->getCode(), $e);
         }
 
-        $missing_found   = 0;
-        $missing_errors  = 0;
-        $outdated_found  = 0;
-        $outdated_errors = 0;
+        $style = $this->getHeaderStyle($this->getFileExtension($filename, $file_lines));
+        [$header_missing, $pre_header_lines, $current_header_lines, $post_header_lines] = $this->splitHeader(
+            file_lines: $file_lines,
+            header_start_pattern: $style['start'],
+            header_end_pattern: $style['end'],
+            header_content_pattern: $style['content']
+        );
 
-        /** @var string $filename */
-        foreach ($files as $filename) {
-            if ($this->io->isVerbose()) {
-                $this->io->text('<comment>' . sprintf('Processing "%s".', $filename) . '</comment>');
-            }
+        $updated_header_lines = $this->getLicenceHeaderLines(
+            header_file_path: $header_file_path,
+            line_prefix: $style['prefix'],
+            prepend_line: $style['prepend'],
+            append_line: $style['append'],
+            //$preserved_tagged_data
+        );
 
-            try {
-                $file_lines = file($filename);
-            } catch (FilesystemException $e) {
-                throw new Exception(sprintf('Unable to read file "%s".', $filename), $e->getCode(), $e);
-            }
+        $sliced_header_lines = array_slice($updated_header_lines, 1, -1);
+        $header_outdated = $sliced_header_lines !== array_slice($current_header_lines, 1, -1);
 
-            $header_start_pattern   = null;
-            $header_end_pattern     = null;
-            $header_content_pattern = null;
+        if (!$header_missing && !$header_outdated) {
+            return;
+        }
 
-            $extension = pathinfo($filename, PATHINFO_EXTENSION);
-            if ($extension === '') {
-                // No extension, file is probably a binary.
-                // Try to compute extension from shebang.
-                $first_line = $file_lines[0];
-                if (preg_match('/^#!/', $first_line)) {
-                    $shebang_matches = [];
-                    if (
-                        // `#!/usr/bin/env php [options]` format
-                        preg_match('/^#!\/usr\/bin\/env\s+(?<binary>[^\s]+)(\s+.*)?$/', $first_line, $shebang_matches)
-                        // `#!/bin/bash [options]` format
-                        || preg_match('/^#!(.{0}|\/([^\/]+\/)*(?<binary>[^\/\s]+))(\s+.*)?$/', $first_line, $shebang_matches)
-                    ) {
-                        $binary = $shebang_matches['binary'] ?? '';
-                        $extension = match ($binary) {
-                            'bash' => 'sh',
-                            'perl' => 'pl',
-                            'python', 'python3' => 'py',
-                            default => $binary,
-                        };
-                    }
-                }
-            }
-            switch ($extension) {
-                case 'pl':
-                case 'py':
-                case 'sh':
-                case 'yaml':
-                case 'yml':
-                    $header_line_prefix     = '# ';
-                    $header_prepend_line    = "#\n";
-                    $header_append_line     = "#\n";
-                    $header_start_pattern   = '/^#[^!]/'; // Any commented line except shebang (#!)
-                    $header_content_pattern = '/^#/';
-                    break;
-                case 'sql':
-                    $header_line_prefix     = '-- ';
-                    $header_prepend_line    = "--\n";
-                    $header_append_line     = "--\n";
-                    $header_content_pattern = '/^(--|#)/'; // older headers were prefixed by "#"
-                    break;
-                case 'css':
-                case 'scss':
-                    $header_line_prefix     = ' * ';
-                    $header_prepend_line    = "/*!\n";
-                    $header_append_line     = " */\n";
-                    $header_start_pattern   = '/^\/\*([!*])?$/'; // older headers were starting by "/**" or "/*!"
-                    $header_end_pattern     = '/\*\//';
-                    break;
-                case 'twig':
-                    $header_line_prefix     = ' # ';
-                    $header_prepend_line    = "{#\n";
-                    $header_append_line     = " #}\n";
-                    $header_start_pattern   = '/^\{#$/';
-                    $header_end_pattern     = '/#}/';
-                    break;
-                default:
-                    $header_line_prefix     = ' * ';
-                    $header_prepend_line    = "/**\n";
-                    $header_append_line     = " */\n";
-                    $header_start_pattern   = '/^\/\*([!*])?$/'; // accept "/*", "/**" and "/*!"
-                    $header_end_pattern     = '/\*\//';
-                    break;
-            }
+        if ($header_missing) {
+            $this->io->writeln(sprintf('<fg=red>Missing licence header in file "%s".</>', $filename));
+            $counts['missing_found']++;
+        } else {
+            $this->io->writeln(sprintf('<fg=yellow>Licence header outdated in file "%s".</>', $filename));
+            $counts['outdated_found']++;
+        }
 
+        if (
+            $this->input->getOption('fix')
+            && !$this->writeHeader(
+                filename: $filename,
+                pre_header_lines: $pre_header_lines,
+                header_lines: $updated_header_lines,
+                post_header_lines: $post_header_lines
+            )
+        ) {
+            $counts[$header_missing ? 'missing_errors' : 'outdated_errors']++;
+        }
+    }
+
+    /**
+     * Get file extension; for files without extension, computed from shebang
+     *
+     * @param string        $filename   File name
+     * @param array<string> $file_lines File lines
+     */
+    private function getFileExtension(string $filename, array $file_lines): string
+    {
+        $extension = pathinfo($filename, PATHINFO_EXTENSION);
+        if ($extension !== '') {
+            return $extension;
+        }
+
+        // No extension, file is probably a binary.
+        // Try to compute extension from shebang.
+        $first_line = $file_lines[0];
+        if (!preg_match('/^#!/', $first_line)) {
+            return $extension;
+        }
+
+        $shebang_matches = [];
+        if (
+            // `#!/usr/bin/env php [options]` format
+            preg_match('/^#!\/usr\/bin\/env\s+(?<binary>[^\s]+)(\s+.*)?$/', $first_line, $shebang_matches)
+            // `#!/bin/bash [options]` format
+            || preg_match('/^#!(.{0}|\/([^\/]+\/)*(?<binary>[^\/\s]+))(\s+.*)?$/', $first_line, $shebang_matches)
+        ) {
+            $binary = $shebang_matches['binary'] ?? '';
+            $extension = match ($binary) {
+                'bash' => 'sh',
+                'perl' => 'pl',
+                'python', 'python3' => 'py',
+                default => $binary,
+            };
+        }
+        return $extension;
+    }
+
+    /**
+     * Get header style for a file extension
+     *
+     * @param string $extension File extension
+     *
+     * @return array{prefix: string, prepend: string, append: string, start: string, end: ?string, content: ?string}
+     */
+    private function getHeaderStyle(string $extension): array
+    {
+        $header_start_pattern   = null;
+        $header_end_pattern     = null;
+        $header_content_pattern = null;
+
+        switch ($extension) {
+            case 'pl':
+            case 'py':
+            case 'sh':
+            case 'yaml':
+            case 'yml':
+                $header_line_prefix     = '# ';
+                $header_prepend_line    = "#\n";
+                $header_append_line     = "#\n";
+                $header_start_pattern   = '/^#[^!]/'; // Any commented line except shebang (#!)
+                $header_content_pattern = '/^#/';
+                break;
+            case 'sql':
+                $header_line_prefix     = '-- ';
+                $header_prepend_line    = "--\n";
+                $header_append_line     = "--\n";
+                $header_content_pattern = '/^(--|#)/'; // older headers were prefixed by "#"
+                break;
+            case 'css':
+            case 'scss':
+                $header_line_prefix     = ' * ';
+                $header_prepend_line    = "/*!\n";
+                $header_append_line     = " */\n";
+                $header_start_pattern   = '/^\/\*([!*])?$/'; // older headers were starting by "/**" or "/*!"
+                $header_end_pattern     = '/\*\//';
+                break;
+            case 'twig':
+                $header_line_prefix     = ' # ';
+                $header_prepend_line    = "{#\n";
+                $header_append_line     = " #}\n";
+                $header_start_pattern   = '/^\{#$/';
+                $header_end_pattern     = '/#}/';
+                break;
+            default:
+                $header_line_prefix     = ' * ';
+                $header_prepend_line    = "/**\n";
+                $header_append_line     = " */\n";
+                $header_start_pattern   = '/^\/\*([!*])?$/'; // accept "/*", "/**" and "/*!"
+                $header_end_pattern     = '/\*\//';
+                break;
+        }
+
+        return [
+            'prefix'  => $header_line_prefix,
+            'prepend' => $header_prepend_line,
+            'append'  => $header_append_line,
             //every file type has a start or a content pattern
-            $header_start_pattern ??= $header_content_pattern ?? throw new \LogicException('No header pattern');
+            'start'   => $header_start_pattern ?? $header_content_pattern ?? throw new \LogicException('No header pattern'),
+            'end'     => $header_end_pattern,
+            'content' => $header_content_pattern,
+        ];
+    }
 
-            $header_found         = false;
-            $header_missing       = false;
-            $is_header_line       = false;
-            $is_last_header_line  = false;
-            $pre_header_lines     = [];
-            $current_header_lines = [];
-            $post_header_lines    = [];
+    /**
+     * Split file lines around its header
+     *
+     * @param array<string> $file_lines             File lines
+     * @param string        $header_start_pattern   Header start pattern
+     * @param ?string       $header_end_pattern     Header end pattern
+     * @param ?string       $header_content_pattern Header content pattern
+     *
+     * @return array{0: bool, 1: array<string>, 2: array<string>, 3: array<string>} Whether header is missing,
+     *                                                                              lines before, in and after header
+     */
+    private function splitHeader(
+        array $file_lines,
+        string $header_start_pattern,
+        ?string $header_end_pattern,
+        ?string $header_content_pattern
+    ): array {
+        $header_found         = false;
+        $header_missing       = false;
+        $is_header_line       = false;
+        $is_last_header_line  = false;
+        $lines                = ['pre' => [], 'header' => [], 'post' => []];
 
-            foreach ($file_lines as $line) {
-                if (!$header_found && !$header_missing) {
-                    if (preg_match($header_start_pattern, $line)) {
-                        // Line matches header opening line
-                        $header_found = true;
-                        $is_header_line = true;
-                    } elseif (!$this->shouldLineBeLocatedBeforeHeader($line)) {
-                        // Line does not match allowed lines before header,
-                        // consider that header is missing.
-                        $header_missing = true;
-                    }
-                } elseif ($is_last_header_line) {
-                    // Previous line was "last header line", so current line is the first line after license header
-                    $is_last_header_line = false;
-                    $is_header_line = false;
-                } elseif ($is_header_line && $header_end_pattern !== null && preg_match($header_end_pattern, $line)) {
-                    // Line matches header end pattern
-                    $is_last_header_line = true;
-                } elseif ($is_header_line && $header_content_pattern !== null && !preg_match($header_content_pattern, $line)) {
-                    // Line does not match header, so it is the first line after license header
-                    $is_header_line = false;
+        foreach ($file_lines as $line) {
+            if (!$header_found && !$header_missing) {
+                if (preg_match($header_start_pattern, $line)) {
+                    // Line matches header opening line
+                    $header_found = true;
+                    $is_header_line = true;
+                } elseif (!$this->shouldLineBeLocatedBeforeHeader($line)) {
+                    // Line does not match allowed lines before header,
+                    // consider that header is missing.
+                    $header_missing = true;
                 }
-
-                if ($header_missing || ($header_found && !$is_header_line)) {
-                    $post_header_lines[] = $line;
-                } elseif ($is_header_line) {
-                    $current_header_lines[] = $line;
-                } else {
-                    $pre_header_lines[] = $line;
-                }
+            } elseif ($is_last_header_line) {
+                // Previous line was "last header line", so current line is the first line after license header
+                $is_last_header_line = false;
+                $is_header_line = false;
+            } elseif ($is_header_line && $header_end_pattern !== null && preg_match($header_end_pattern, $line)) {
+                // Line matches header end pattern
+                $is_last_header_line = true;
+            } elseif ($is_header_line && $header_content_pattern !== null && !preg_match($header_content_pattern, $line)) {
+                // Line does not match header, so it is the first line after license header
+                $is_header_line = false;
             }
 
-            $updated_header_lines = $this->getLicenceHeaderLines(
-                header_file_path: $header_file_path,
-                line_prefix: $header_line_prefix,
-                prepend_line: $header_prepend_line,
-                append_line: $header_append_line,
-                //$preserved_tagged_data
-            );
-
-            $sliced_header_lines = array_slice($updated_header_lines, 1, -1);
-            $header_outdated = $sliced_header_lines !== array_slice($current_header_lines, 1, -1);
-
-            if (!$header_missing && !$header_outdated) {
-                continue;
-            }
-
-            if ($header_missing) {
-                $this->io->writeln(sprintf('<fg=red>Missing licence header in file "%s".</>', $filename));
-                $missing_found++;
-            } else {
-                $this->io->writeln(sprintf('<fg=yellow>Licence header outdated in file "%s".</>', $filename));
-                $outdated_found++;
-            }
-
-            if ($this->input->getOption('fix')) {
-                $pre_header_lines  = $this->stripEmptyLines($pre_header_lines, strip_top_lines: false, strip_bottom_lines: true);
-                $post_header_lines = $this->stripEmptyLines($post_header_lines, strip_top_lines: true, strip_bottom_lines: false);
-
-                $file_contents = '';
-                if ($pre_header_lines !== []) {
-                    $file_contents .= implode('', $pre_header_lines) . "\n";
-                }
-                $file_contents .= implode('', $updated_header_lines);
-                if ($post_header_lines !== []) {
-                    $file_contents .= "\n" . implode('', $post_header_lines);
-                }
-
-                if (strlen($file_contents) !== file_put_contents($filename, $file_contents)) {
-                    $this->io->error(sprintf('Unable to update licence header in file "%s".', $filename));
-                    if ($header_missing) {
-                        $missing_errors++;
-                    } else {
-                        $outdated_errors++;
-                    }
-                }
-            }
+            $lines[$this->getLinePart($header_missing, $header_found, $is_header_line)][] = $line;
         }
 
+        return [$header_missing, $lines['pre'], $lines['header'], $lines['post']];
+    }
+
+    /**
+     * Get the part of the file a line belongs to
+     *
+     * @param bool $header_missing Header is missing
+     * @param bool $header_found   Header has been found
+     * @param bool $is_header_line Line is a header one
+     *
+     * @return string One of pre, header or post
+     */
+    private function getLinePart(bool $header_missing, bool $header_found, bool $is_header_line): string
+    {
+        if ($header_missing || ($header_found && !$is_header_line)) {
+            return 'post';
+        }
+        if ($is_header_line) {
+            return 'header';
+        }
+        return 'pre';
+    }
+
+    /**
+     * Write file with its updated header
+     *
+     * @param string        $filename          File name
+     * @param array<string> $pre_header_lines  Lines before header
+     * @param array<string> $header_lines      Header lines
+     * @param array<string> $post_header_lines Lines after header
+     */
+    private function writeHeader(
+        string $filename,
+        array $pre_header_lines,
+        array $header_lines,
+        array $post_header_lines
+    ): bool {
+        $pre_header_lines  = $this->stripEmptyLines($pre_header_lines, strip_top_lines: false, strip_bottom_lines: true);
+        $post_header_lines = $this->stripEmptyLines($post_header_lines, strip_top_lines: true, strip_bottom_lines: false);
+
+        $file_contents = '';
+        if ($pre_header_lines !== []) {
+            $file_contents .= implode('', $pre_header_lines) . "\n";
+        }
+        $file_contents .= implode('', $header_lines);
+        if ($post_header_lines !== []) {
+            $file_contents .= "\n" . implode('', $post_header_lines);
+        }
+
+        if (strlen($file_contents) !== file_put_contents($filename, $file_contents)) {
+            $this->io->error(sprintf('Unable to update licence header in file "%s".', $filename));
+            return false;
+        }
+        return true;
+    }
+
+    /**
+     * Report check results
+     *
+     * @param int $missing_found   Missing headers found
+     * @param int $missing_errors  Missing headers that could not be fixed
+     * @param int $outdated_found  Outdated headers found
+     * @param int $outdated_errors Outdated headers that could not be fixed
+     *
+     * @return int Command exit code
+     */
+    private function report(int $missing_found, int $missing_errors, int $outdated_found, int $outdated_errors): int
+    {
         if ($missing_found === 0 && $outdated_found === 0) {
             $this->io->success('Files headers are valid.');
             return 0; // Success
