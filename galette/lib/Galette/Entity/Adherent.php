@@ -1967,138 +1967,14 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         }
 
         try {
-            $values = [];
-            $fields = $this->getDbFields();
-
-            foreach ($fields as $field) {
-                if (!isset($this->fields[$field])) {
-                    //computed columns, written below
-                    continue;
-                }
-                if (
-                    $field !== 'date_modif_adh'
-                    || empty($this->id)
-                ) {
-                    $prop = $this->fields[$field]['propname'];
-                    if ($field === 'parent_id') {
-                        //handle parents
-                        if (!isset($this->parent)) {
-                            $values['parent_id'] = new Expression('NULL');
-                        } elseif ($this->parent instanceof Adherent) {
-                            $values['parent_id'] = $this->parent->id;
-                        } else {
-                            $values['parent_id'] = $this->parent;
-                        }
-                    } elseif (isset($this->$prop)) {
-                        $values[$field] = $this->$prop;
-                    }
-                }
-            }
-
-            //an empty value will cause date to be set to 1901-01-01, a null
-            //will result in 0000-00-00. We want a database NULL value here.
-            if (!($this->birthdate ?? null)) {
-                $values['ddn_adh'] = new Expression('NULL');
-            }
-            if (empty($this->due_date)) {
-                $values['date_echeance'] = new Expression('NULL');
-            }
-
-            if (($this->title ?? null) instanceof Title) {
-                $values['titre_adh'] = $this->title->id;
-            } else {
-                $values['titre_adh'] = new Expression('NULL');
-            }
-
-            if (!($this->parent ?? null)) {
-                $values['parent_id'] = new Expression('NULL');
-            }
-
-            if (!($this->number ?? null)) {
-                $values['num_adh'] = new Expression('NULL');
-            }
-
-            $name_key = $this->getNameKey();
-            $values[self::NAME_KEY] = $name_key !== '' ? $name_key : new Expression('NULL');
+            $values = $this->getStoredValues();
 
             if (empty($this->id)) {
                 //we're inserting a new member
-                unset($values[self::PK]);
-                //set modification date
-                $this->modification_date = date('Y-m-d');
-                $values['date_modif_adh'] = $this->modification_date;
-
-                //required fields with no default in database (among others)
-                foreach ($this->getDefaultValues() as $prop => $value) {
-                    foreach ($this->fields as $mkey => $mfield) {
-                        if ($mfield['propname'] == $prop) {
-                            if (!isset($values[$mkey]) && $value !== null && FieldsConfig::isColumn($mfield)) {
-                                $values[$mkey] = $value;
-                            }
-                            break;
-                        }
-                    }
-                }
-
-                $values['mdp_adh'] ??= (new Password($this->zdb))->makeUnusablePasswordHash();
-
-                $insert = $this->zdb->insert(self::TABLE);
-                $insert->values($values);
-                $add = $this->zdb->execute($insert);
-                if ($add->count() > 0) {
-                    $this->id = $this->zdb->getLastGeneratedValue($this);
-                    $this->picture = new Picture($this->id);
-                    // logging
-                    if ($this->self_adh) {
-                        $this->history->add(
-                            _T("Self registration as a member:")
-                            . static::getNameWithCase($this->name, $this->surname),
-                            $this->sname
-                        );
-                    } else {
-                        $this->history->add(
-                            _T("Member card added"),
-                            $this->sname
-                        );
-                    }
-
-                    $event = $this->getAddEventName();
-                } else {
-                    $this->history->add(_T("Fail to add new member."));
-                    throw new \Exception(
-                        'An error occurred inserting new member!'
-                    );
-                }
+                $event = $this->insertMember($values);
             } else {
                 //we're editing an existing member
-                if (!$this->isDueFree()) {
-                    // deadline
-                    $due_date = Contribution::getDueDate($this->zdb, $this->id);
-                    if ($due_date) {
-                        $values['date_echeance'] = $due_date;
-                    }
-                }
-
-                if (!$this->password) {
-                    unset($values['mdp_adh']);
-                }
-
-                $update = $this->zdb->update(self::TABLE);
-                $update->set($values);
-                $update->where([self::PK => $this->id]);
-
-                $edit = $this->zdb->execute($update);
-
-                //edit == 0 does not mean there were an error, but that there
-                //were nothing to change
-                if ($edit->count() > 0) {
-                    $this->updateModificationDate();
-                    $this->history->add(
-                        _T("Member card updated"),
-                        $this->sname
-                    );
-                }
-                $event = $this->getEditEventName();
+                $event = $this->updateMember($values);
             }
 
             //dynamic fields
@@ -2114,6 +1990,197 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
             Logs::exception($e, 'An error occurred storing member #' . ($this->id ?? 'new'));
             throw $e;
         }
+    }
+
+    /**
+     * Values to store in database
+     *
+     * @return array<string,mixed>
+     */
+    private function getStoredValues(): array
+    {
+        $values = [];
+        $fields = $this->getDbFields();
+
+        foreach ($fields as $field) {
+            if (!isset($this->fields[$field])) {
+                //computed columns, written below
+                continue;
+            }
+            if ($field === 'date_modif_adh' && !empty($this->id)) {
+                continue;
+            }
+            $prop = $this->fields[$field]['propname'];
+            if ($field === 'parent_id') {
+                //handle parents
+                $values['parent_id'] = $this->getStoredParent();
+            } elseif (isset($this->$prop)) {
+                $values[$field] = $this->$prop;
+            }
+        }
+
+        return $this->setStoredNulls($values);
+    }
+
+    /**
+     * Store database NULL for empty values
+     *
+     * @param array<string,mixed> $values Values to store
+     *
+     * @return array<string,mixed>
+     */
+    private function setStoredNulls(array $values): array
+    {
+        //an empty value will cause date to be set to 1901-01-01, a null
+        //will result in 0000-00-00. We want a database NULL value here.
+        if (!($this->birthdate ?? null)) {
+            $values['ddn_adh'] = new Expression('NULL');
+        }
+        if (empty($this->due_date)) {
+            $values['date_echeance'] = new Expression('NULL');
+        }
+
+        if (($this->title ?? null) instanceof Title) {
+            $values['titre_adh'] = $this->title->id;
+        } else {
+            $values['titre_adh'] = new Expression('NULL');
+        }
+
+        if (!($this->parent ?? null)) {
+            $values['parent_id'] = new Expression('NULL');
+        }
+
+        if (!($this->number ?? null)) {
+            $values['num_adh'] = new Expression('NULL');
+        }
+
+        $name_key = $this->getNameKey();
+        $values[self::NAME_KEY] = $name_key !== '' ? $name_key : new Expression('NULL');
+
+        return $values;
+    }
+
+    /**
+     * Parent value to store in database
+     */
+    private function getStoredParent(): mixed
+    {
+        if (!isset($this->parent)) {
+            return new Expression('NULL');
+        }
+        if ($this->parent instanceof Adherent) {
+            return $this->parent->id;
+        }
+        return $this->parent;
+    }
+
+    /**
+     * Insert a new member
+     *
+     * @param array<string,mixed> $values Values to store
+     *
+     * @return ?string Name of the event to send
+     */
+    private function insertMember(array $values): ?string
+    {
+        unset($values[self::PK]);
+        //set modification date
+        $this->modification_date = date('Y-m-d');
+        $values['date_modif_adh'] = $this->modification_date;
+
+        //required fields with no default in database (among others)
+        $values = $this->addDefaultStoredValues($values);
+
+        $values['mdp_adh'] ??= (new Password($this->zdb))->makeUnusablePasswordHash();
+
+        $insert = $this->zdb->insert(self::TABLE);
+        $insert->values($values);
+        $add = $this->zdb->execute($insert);
+        if ($add->count() === 0) {
+            $this->history->add(_T("Fail to add new member."));
+            throw new \Exception(
+                'An error occurred inserting new member!'
+            );
+        }
+
+        $this->id = $this->zdb->getLastGeneratedValue($this);
+        $this->picture = new Picture($this->id);
+        // logging
+        if ($this->self_adh) {
+            $this->history->add(
+                _T("Self registration as a member:")
+                . static::getNameWithCase($this->name, $this->surname),
+                $this->sname
+            );
+        } else {
+            $this->history->add(
+                _T("Member card added"),
+                $this->sname
+            );
+        }
+
+        return $this->getAddEventName();
+    }
+
+    /**
+     * Add default values of columns that are not set
+     *
+     * @param array<string,mixed> $values Values to store
+     *
+     * @return array<string,mixed>
+     */
+    private function addDefaultStoredValues(array $values): array
+    {
+        foreach ($this->getDefaultValues() as $prop => $value) {
+            foreach ($this->fields as $mkey => $mfield) {
+                if ($mfield['propname'] == $prop) {
+                    if (!isset($values[$mkey]) && $value !== null && FieldsConfig::isColumn($mfield)) {
+                        $values[$mkey] = $value;
+                    }
+                    break;
+                }
+            }
+        }
+        return $values;
+    }
+
+    /**
+     * Update an existing member
+     *
+     * @param array<string,mixed> $values Values to store
+     *
+     * @return ?string Name of the event to send
+     */
+    private function updateMember(array $values): ?string
+    {
+        if (!$this->isDueFree()) {
+            // deadline
+            $due_date = Contribution::getDueDate($this->zdb, $this->id);
+            if ($due_date) {
+                $values['date_echeance'] = $due_date;
+            }
+        }
+
+        if (!$this->password) {
+            unset($values['mdp_adh']);
+        }
+
+        $update = $this->zdb->update(self::TABLE);
+        $update->set($values);
+        $update->where([self::PK => $this->id]);
+
+        $edit = $this->zdb->execute($update);
+
+        //edit == 0 does not mean there were an error, but that there
+        //were nothing to change
+        if ($edit->count() > 0) {
+            $this->updateModificationDate();
+            $this->history->add(
+                _T("Member card updated"),
+                $this->sname
+            );
+        }
+        return $this->getEditEventName();
     }
 
     /**
