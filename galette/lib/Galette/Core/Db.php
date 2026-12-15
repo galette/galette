@@ -685,6 +685,31 @@ class Db
     }
 
     /**
+     * Get a boolean as the database engine expects it in a query
+     *
+     * @param bool $value Boolean value
+     */
+    public function boolValue(bool $value): string|int
+    {
+        if ($this->isPostgres()) {
+            return $value ? 'true' : 'false';
+        }
+        return (int)$value;
+    }
+
+    /**
+     * Get a column as text, to compare it to a string whatever its type
+     *
+     * PostgreSQL does not compare a number or a date to a string.
+     *
+     * @param string $column Column name or expression
+     */
+    public function castToText(string $column): string
+    {
+        return $this->isPostgres() ? 'CAST(' . $column . ' AS TEXT)' : $column;
+    }
+
+    /**
      * Instanciate a select query
      *
      * @param string  $table Table name, without prefix

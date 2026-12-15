@@ -2305,7 +2305,7 @@ class Members
     ): ?PredicateInterface {
         if ($qop === '') {
             //NULL or empty string, whatever the column type
-            $field = $this->zdb->isPostgres() ? 'CAST(' . $column . ' AS TEXT)' : $column;
+            $field = $this->zdb->castToText($column);
             return new Expression(
                 'COALESCE(' . $field . ', \'\') '
                 . ($fs['qry_op'] === AdvancedMembersList::OP_IS_EMPTY ? '=' : '!=')
@@ -2328,7 +2328,7 @@ class Members
             return new Expression($column . ' ' . $qop . ' ?', [$fs['search']]);
         }
 
-        $field = $this->zdb->isPostgres() ? 'CAST(' . $column . ' AS TEXT)' : $column;
+        $field = $this->zdb->castToText($column);
         return new Expression(
             'LOWER(' . $field . ') ' . $qop . ' ?',
             [$fs['search']]

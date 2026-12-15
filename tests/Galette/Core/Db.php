@@ -265,6 +265,32 @@ class Db extends BaseGaletteTestCase
     }
 
     /**
+     * Test booleans and texts as the database engine expects them
+     */
+    public function testEngineValues(): void
+    {
+        match (TYPE_DB) {
+            'pgsql' => $this->assertSame(
+                ['true', 'false', 'CAST(id_adh AS TEXT)'],
+                [$this->zdb->boolValue(value: true), $this->zdb->boolValue(value: false), $this->zdb->castToText('id_adh')]
+            ),
+            default => $this->assertSame(
+                [1, 0, 'id_adh'],
+                [$this->zdb->boolValue(value: true), $this->zdb->boolValue(value: false), $this->zdb->castToText('id_adh')]
+            ),
+        };
+
+        //both are accepted by the database engine, on a boolean and on an integer column
+        $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
+        $select->columns(['count' => new \Laminas\Db\Sql\Expression('COUNT(*)')]);
+        $select->where([
+            'bool_admin_adh' => $this->zdb->boolValue(value: false),
+            new \Laminas\Db\Sql\Predicate\Expression($this->zdb->castToText('id_adh') . ' LIKE ?', ['%']),
+        ]);
+        $this->assertNotNull($this->zdb->execute($select)->current());
+    }
+
+    /**
      * Test getters
      */
     public function testGetters(): void

@@ -108,7 +108,7 @@ class DeliveryQueue
             )
             ->where([
                 'd.status' => self::STATUS_PENDING,
-                'w.active' => $this->zdb->isPostgres() ? 'true' : 1,
+                'w.active' => $this->zdb->boolValue(value: true),
             ]);
         $select->where
             ->lessThanOrEqualTo('w.access_level', $max_level)

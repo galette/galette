@@ -53,7 +53,7 @@ class Webhooks
     {
         $select = $this->zdb->select(Webhook::TABLE);
         $select
-            ->where(['active' => $this->zdb->isPostgres() ? 'true' : 1])
+            ->where(['active' => $this->zdb->boolValue(value: true)])
             ->order(Webhook::PK);
         return $this->hydrate($this->zdb->execute($select));
     }
