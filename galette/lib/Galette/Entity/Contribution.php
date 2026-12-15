@@ -621,123 +621,11 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
         foreach ($fields as $key) {
             //first, let's sanitize values
             $key = strtolower($key);
-            $prop = $this->fields[$key]['propname'];
-
-            if (isset($values[$key])) {
-                $value = $values[$key];
-                if (is_string($value)) {
-                    $value = trim($value);
-                }
-            } else {
-                $value = null;
-            }
+            $value = $this->getCheckedValue($key, $values);
 
             // if the field is enabled, check it
             if (!isset($disabled[$key])) {
-                // fill up the contribution structure
-
-                // now, check validity
-                switch ($key) {
-                    // dates
-                    case 'date_enreg':
-                    case 'date_debut_cotis':
-                    case 'date_fin_cotis':
-                        if ($value != '') {
-                            $this->setDate($key, $value);
-                        }
-                        break;
-                    case Adherent::PK:
-                        if ($value != '') {
-                            $member = $this->factory->make(Adherent::class, ['current_login' => $this->login, 'args' => (int)$value, 'deps' => false]);
-                            if (
-                                $this->checklogin
-                                && !$this->isGrantedOnMemberGroups(
-                                    !isset($this->id) ? 'contribution:create' : 'contribution:edit',
-                                    $this->login,
-                                    $member
-                                )
-                            ) {
-                                $this->errors[] = _T("- Please select a member from a group you manage.");
-                                unset($this->member);
-                            } else {
-                                $this->member = (int)$value;
-                            }
-                        }
-                        break;
-                    case ContributionsTypes::PK:
-                        if ($value != '') {
-                            $this->setContributionType((int)$value);
-                        }
-                        break;
-                    case 'montant_cotis':
-                        //FIXME: this is a hack to allow comma as decimal separator
-                        $value = strtr((string)$value, ',', '.');
-                        if (!empty($value) || $value === '0') {
-                            $this->amount = (float)$value;
-                        }
-                        if (!is_numeric($value) && $value !== '') {
-                            $this->errors[] = _T("- The amount must be an integer!");
-                        }
-                        break;
-                    case 'type_paiement_cotis':
-                        if ($value != '') {
-                            $this->setPaymentType((int)$value);
-                        }
-                        break;
-                    case 'info_cotis':
-                        $this->info = $value;
-                        break;
-                    case Transaction::PK:
-                        if ($value != '') {
-                            if ($this->isHiddenTransactionPart()) {
-                                if ((int)$value === $this->transaction_id) {
-                                    //current transaction is hidden from current user: keep it as is
-                                    break;
-                                }
-                                //current transaction is hidden from current user: it cannot be detached
-                                Analog::log(
-                                    'Trying to detach a contribution from hidden transaction #' . $this->transaction_id,
-                                    Analog::WARNING
-                                );
-                                $this->errors[] = _T("- You are not allowed to attach a contribution to this transaction!");
-                                break;
-                            }
-                            $transaction = $this->newTransaction((int)$value);
-                            //attaching to another transaction is granted on that transaction;
-                            //a transaction that cannot be loaded is never attached
-                            if (
-                                $transaction->id === null
-                                || (
-                                    $transaction->id !== $this->transaction?->id
-                                    && !$transaction->canAttachAndDetach($this->login)
-                                )
-                            ) {
-                                Analog::log(
-                                    'Trying to attach a contribution to transaction #' . $value
-                                        . ' without appropriate permissions',
-                                    Analog::WARNING
-                                );
-                                $this->errors[] = _T("- You are not allowed to attach a contribution to this transaction!");
-                                break;
-                            }
-                            $this->transaction = $transaction;
-                            $this->transaction_id = $transaction->id;
-                            if (!isset($values['type_paiement_cotis']) && isset($this->transaction->payment_type)) {
-                                $this->payment_type = $this->transaction->payment_type;
-                            }
-                        }
-                        break;
-                    case 'duree_mois_cotis':
-                        if ($this->hasMembershipExtension() && $value != '') {
-                            if (!is_numeric($value) || $value <= 0) {
-                                $this->errors[] = _T("- The duration must be a positive integer!");
-                            } else {
-                                $this->$prop = (int)$value;
-                                $this->retrieveEndDate();
-                            }
-                        }
-                        break;
-                }
+                $this->checkField($key, $value, $values);
             }
         }
 
@@ -750,8 +638,233 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
             $this->errors[] = _T("- The end date must be after the start date!");
         }
 
-
         // missing required fields?
+        $this->checkRequired($required, $disabled);
+        $this->checkTransactionAmount();
+
+        if ($this->isFee() && count($this->errors) == 0) {
+            $overlap = $this->checkOverlap();
+            if ($overlap !== true) {
+                //method directly return error message
+                $this->errors[] = $overlap;
+            }
+        }
+
+        $this->dynamicsCheck(post: $values, required: $required, disabled: $disabled, files: $files);
+
+        return $this->getCheckResult($quiet);
+    }
+
+    /**
+     * Posted value of a field, trimmed
+     *
+     * @param string              $key    Field name
+     * @param array<string,mixed> $values All values to check
+     */
+    private function getCheckedValue(string $key, array $values): mixed
+    {
+        if (!isset($values[$key])) {
+            return null;
+        }
+        $value = $values[$key];
+        if (is_string($value)) {
+            $value = trim($value);
+        }
+        return $value;
+    }
+
+    /**
+     * Check validity of a field, and fill up the contribution structure
+     *
+     * @param string              $key    Field name
+     * @param mixed               $value  Value to check
+     * @param array<string,mixed> $values All values to check
+     */
+    private function checkField(string $key, mixed $value, array $values): void
+    {
+        match ($key) {
+            'date_enreg', 'date_debut_cotis', 'date_fin_cotis' => $this->checkDate($key, $value),
+            Adherent::PK => $this->checkMember($value),
+            ContributionsTypes::PK => $this->checkType($value),
+            'montant_cotis' => $this->checkAmount($value),
+            'type_paiement_cotis' => $this->checkPaymentType($value),
+            'info_cotis' => $this->info = $value,
+            Transaction::PK => $this->checkTransaction($value, $values),
+            'duree_mois_cotis' => $this->checkDuration($value),
+            default => null,
+        };
+    }
+
+    /**
+     * Check a date
+     *
+     * @param string $key   Field name
+     * @param mixed  $value Value to check
+     */
+    private function checkDate(string $key, mixed $value): void
+    {
+        if ($value != '') {
+            $this->setDate($key, $value);
+        }
+    }
+
+    /**
+     * Check member
+     *
+     * @param mixed $value Value to check
+     */
+    private function checkMember(mixed $value): void
+    {
+        if ($value == '') {
+            return;
+        }
+
+        $member = $this->factory->make(Adherent::class, ['current_login' => $this->login, 'args' => (int)$value, 'deps' => false]);
+        if (
+            $this->checklogin
+            && !$this->isGrantedOnMemberGroups(
+                !isset($this->id) ? 'contribution:create' : 'contribution:edit',
+                $this->login,
+                $member
+            )
+        ) {
+            $this->errors[] = _T("- Please select a member from a group you manage.");
+            unset($this->member);
+        } else {
+            $this->member = (int)$value;
+        }
+    }
+
+    /**
+     * Check contribution type
+     *
+     * @param mixed $value Value to check
+     */
+    private function checkType(mixed $value): void
+    {
+        if ($value != '') {
+            $this->setContributionType((int)$value);
+        }
+    }
+
+    /**
+     * Check amount
+     *
+     * @param mixed $value Value to check
+     */
+    private function checkAmount(mixed $value): void
+    {
+        //FIXME: this is a hack to allow comma as decimal separator
+        $value = strtr((string)$value, ',', '.');
+        if (!empty($value) || $value === '0') {
+            $this->amount = (float)$value;
+        }
+        if (!is_numeric($value) && $value !== '') {
+            $this->errors[] = _T("- The amount must be an integer!");
+        }
+    }
+
+    /**
+     * Check payment type
+     *
+     * @param mixed $value Value to check
+     */
+    private function checkPaymentType(mixed $value): void
+    {
+        if ($value != '') {
+            $this->setPaymentType((int)$value);
+        }
+    }
+
+    /**
+     * Check transaction
+     *
+     * @param mixed               $value  Value to check
+     * @param array<string,mixed> $values All values to check
+     */
+    private function checkTransaction(mixed $value, array $values): void
+    {
+        if ($value == '') {
+            return;
+        }
+
+        if ($this->isHiddenTransactionPart()) {
+            $this->checkHiddenTransaction($value);
+            return;
+        }
+
+        $transaction = $this->newTransaction((int)$value);
+        //attaching to another transaction is granted on that transaction;
+        //a transaction that cannot be loaded is never attached
+        if (
+            $transaction->id === null
+            || (
+                $transaction->id !== $this->transaction?->id
+                && !$transaction->canAttachAndDetach($this->login)
+            )
+        ) {
+            Analog::log(
+                'Trying to attach a contribution to transaction #' . $value
+                    . ' without appropriate permissions',
+                Analog::WARNING
+            );
+            $this->errors[] = _T("- You are not allowed to attach a contribution to this transaction!");
+            return;
+        }
+        $this->transaction = $transaction;
+        $this->transaction_id = $transaction->id;
+        if (!isset($values['type_paiement_cotis']) && isset($this->transaction->payment_type)) {
+            $this->payment_type = $this->transaction->payment_type;
+        }
+    }
+
+    /**
+     * Check transaction when current one is hidden from current user
+     *
+     * @param mixed $value Value to check
+     */
+    private function checkHiddenTransaction(mixed $value): void
+    {
+        if ((int)$value === $this->transaction_id) {
+            //current transaction is hidden from current user: keep it as is
+            return;
+        }
+        //current transaction is hidden from current user: it cannot be detached
+        Analog::log(
+            'Trying to detach a contribution from hidden transaction #' . $this->transaction_id,
+            Analog::WARNING
+        );
+        $this->errors[] = _T("- You are not allowed to attach a contribution to this transaction!");
+    }
+
+    /**
+     * Check duration
+     *
+     * @param mixed $value Value to check
+     */
+    private function checkDuration(mixed $value): void
+    {
+        $prop = $this->fields['duree_mois_cotis']['propname'];
+        if (!$this->hasMembershipExtension() || $value == '') {
+            return;
+        }
+
+        if (!is_numeric($value) || $value <= 0) {
+            $this->errors[] = _T("- The duration must be a positive integer!");
+        } else {
+            $this->$prop = (int)$value;
+            $this->retrieveEndDate();
+        }
+    }
+
+    /**
+     * Check required fields are not empty
+     *
+     * @param array<string,int> $required Array of required fields
+     * @param array<string>     $disabled Array of disabled fields
+     */
+    private function checkRequired(array $required, array $disabled): void
+    {
         foreach ($required as $key => $val) {
             if ($val == 0) {
                 continue;
@@ -766,7 +879,13 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
                 );
             }
         }
+    }
 
+    /**
+     * Check amount against transaction
+     */
+    private function checkTransactionAmount(): void
+    {
         if ($this->isHiddenTransactionPart()) {
             //transaction cannot be loaded: its balance must not be disclosed, amount cannot change
             if ($this->amount !== null && $this->amount != $this->orig_amount) {
@@ -780,17 +899,17 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
                 $this->errors[] = _T("- Sum of all contributions exceed corresponding transaction amount.");
             }
         }
+    }
 
-        if ($this->isFee() && count($this->errors) == 0) {
-            $overlap = $this->checkOverlap();
-            if ($overlap !== true) {
-                //method directly return error message
-                $this->errors[] = $overlap;
-            }
-        }
-
-        $this->dynamicsCheck(post: $values, required: $required, disabled: $disabled, files: $files);
-
+    /**
+     * Log and return check result
+     *
+     * @param bool $quiet Do not log errors as such
+     *
+     * @return true|array<string>
+     */
+    private function getCheckResult(bool $quiet): bool|array
+    {
         if (count($this->errors) > 0) {
             Analog::log(
                 'Some errors has been threw attempting to edit/store a contribution'
@@ -798,13 +917,13 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
                 $quiet ? Analog::INFO : Analog::ERROR
             );
             return $this->errors;
-        } else {
-            Analog::log(
-                'Contribution checked successfully.',
-                Analog::DEBUG
-            );
-            return true;
         }
+
+        Analog::log(
+            'Contribution checked successfully.',
+            Analog::DEBUG
+        );
+        return true;
     }
 
     /**
