@@ -61,19 +61,27 @@ class Install extends TestCase
      */
     public function testRefusesUnknownDbType(): void
     {
-        $command = new InstallCommand(GALETTE_ROOT);
-        foreach (['oracle' => ['--dbtype' => 'oracle'], '' => []] as $type => $options) {
-            $tester = new CommandTester($command);
-            $tester->execute(
-                $options + ['--ignore-config' => true, '--password' => 'Str0ng!Passw0rd'],
-                ['interactive' => false]
-            );
+        //command flags the installer context, which disables database translations lookups
+        global $installer;
+        $previous_installer = $installer;
 
-            $this->assertSame(Command::FAILURE, $tester->getStatusCode());
-            $this->assertStringContainsString(
-                sprintf('Unknown database type "%1$s"', $type),
-                $tester->getDisplay()
-            );
+        $command = new InstallCommand(GALETTE_ROOT);
+        try {
+            foreach (['oracle' => ['--dbtype' => 'oracle'], '' => []] as $type => $options) {
+                $tester = new CommandTester($command);
+                $tester->execute(
+                    $options + ['--ignore-config' => true, '--password' => 'Str0ng!Passw0rd'],
+                    ['interactive' => false]
+                );
+
+                $this->assertSame(Command::FAILURE, $tester->getStatusCode());
+                $this->assertStringContainsString(
+                    sprintf('Unknown database type "%1$s"', $type),
+                    $tester->getDisplay()
+                );
+            }
+        } finally {
+            $installer = $previous_installer;
         }
     }
 }
