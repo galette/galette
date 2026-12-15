@@ -13,9 +13,10 @@ require_once GALETTE_ROOT . 'includes/sys_config/versions.inc.php';
 require_once GALETTE_ROOT . 'includes/sys_config/paths.inc.php';
 
 $phpok = !version_compare(PHP_VERSION, GALETTE_PHP_MIN, '<');
-$php_message = PHP_VERSION;
+//PHP version is only displayed when it is not supported: this page is public
+$php_message = '';
 if (!$phpok) {
-    $php_message .= sprintf(' (%s minimum required)', GALETTE_PHP_MIN);
+    $php_message = sprintf('%s (%s minimum required)', PHP_VERSION, GALETTE_PHP_MIN);
 } else {
     require_once GALETTE_ROOT . '/vendor/autoload.php';
     $cm = new Galette\Core\CheckModules(do: false);
