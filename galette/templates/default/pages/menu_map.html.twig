@@ -41,7 +41,6 @@
 
 {% block content %}
     {% set menus = main_menus() %}
-    <p>{{ _T("Every page you can reach, arranged as in the main menu, with what it is for.") }}</p>
     <nav class="ui horizontal link list menu-map-toc" aria-label="{{ _T("Menus") }}">
     {% for menu in menus %}
         <a class="item" href="#menu-map-{{ loop.index }}">
