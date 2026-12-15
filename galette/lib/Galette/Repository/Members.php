@@ -1707,10 +1707,8 @@ class Members
                     );
                 } elseif ($dyn_field instanceof \Galette\DynamicFields\Boolean) {
                     if ($fs['search'] != 0) {
-                        $predicate = new Expression(
-                            $column . ' ' . $qop . ' ?',
-                            [$zdb->isPostgres() ? ($fs['search'] == 1 ? 'true' : 'false') : $fs['search']]
-                        );
+                        //stored as text, whatever the database engine
+                        $predicate = new Expression($column . ' ' . $qop . ' ?', [$fs['search']]);
                     } else {
                         $predicate = new IsNull($column);
                     }

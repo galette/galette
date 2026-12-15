@@ -876,6 +876,36 @@ class Members extends GaletteTestCase
     }
 
     /**
+     * Test free search on a dynamic boolean
+     */
+    public function testFreeSearchDynamicBoolean(): void
+    {
+        $this->logSuperAdmin();
+
+        $boolean = $this->createDynamicField(\Galette\DynamicFields\DynamicField::BOOLEAN, 'Volunteer');
+        $this->storeDynamicValues([[$this->mids[0], $boolean, 1, '1']]);
+
+        foreach (['1' => 1, '0' => 9] as $search => $expected) {
+            $filters = new \Galette\Filters\AdvancedMembersList();
+            $filters->free_search = [
+                'idx' => 1,
+                'field' => 'dyn_' . $boolean,
+                'type' => \Galette\DynamicFields\DynamicField::BOOLEAN,
+                'search' => (string)$search,
+                'log_op' => $filters::OP_AND,
+                'qry_op' => $filters::OP_EQUALS
+            ];
+            $list = (new \Galette\Repository\Members($filters))->getList();
+            $this->assertCount($expected, $list, (string)$search);
+            if ($search === 1) {
+                $row = $list->current();
+                $this->assertNotNull($row);
+                $this->assertSame($this->mids[0], (int)$row->id_adh);
+            }
+        }
+    }
+
+    /**
      * Count members whose field is empty, or not
      *
      * @param string $field  Field name

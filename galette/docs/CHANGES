@@ -4,6 +4,7 @@ Changes
 1.3.5 -> 1.3.6
 
 - Advanced search with groups criteria logged a warning about the groups logical operator
+- Advanced search on a yes/no dynamic field found no member on PostgreSQL
 
 1.3.4 -> 1.3.5
 
