@@ -13,7 +13,6 @@ namespace Galette\Repository;
 use Throwable;
 use Analog\Analog;
 use Galette\Core\Logs;
-use Laminas\Db\Sql\Expression;
 use Galette\Entity\PaymentType;
 
 /**
@@ -61,21 +60,10 @@ class PaymentTypes extends Repository
     {
         try {
             $ent = $this->entity;
-            //first of all, let's check if data seem to have already
-            //been initialized
+            //already initialized: only add missing entries, keep existing ones
             if ($check_first === true) {
-                $select = $this->zdb->select(PaymentType::TABLE);
-                $select->columns(
-                    [
-                        'counter' => new Expression('COUNT(' . $ent::PK . ')')
-                    ]
-                );
-
-                $result = $this->zdb->executeRow($select);
-                $count = $result->counter;
-                if ($count < count($this->defaults)) {
-                    return $this->checkUpdate();
-                }
+                $this->checkUpdate();
+                return true;
             }
 
             $this->zdb->beginTransaction();
