@@ -740,18 +740,20 @@ tfoot .note-editor .note-editable,
   font-size: .9em;
 }
 .menu-map-shortcuts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .3em;
   margin: .4em 0 0;
-  padding: 0;
+  padding: 0 0 0 .7em;
   list-style: none;
-  & > li > a {
-    display: inline-block;
-    padding: .1em .5em;
-    font-size: .85em;
-    border: 1px solid @borderColor;
-    border-radius: @defaultBorderRadius;
+  border-left: 2px solid @internalBorderColor;
+  font-size: .9em;
+  line-height: 1.6;
+  & > li {
+    display: inline;
+    white-space: nowrap;
+  }
+  & > li:not(:last-child)::after {
+    content: "\00B7";
+    margin: 0 .2em 0 .45em;
+    color: @mutedTextColor;
   }
 }
 .menu-map-section {
