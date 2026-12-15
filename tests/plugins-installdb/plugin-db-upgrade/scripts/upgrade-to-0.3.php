@@ -43,7 +43,7 @@ class UpgradeTo03 extends AbstractUpdater
      */
     protected function postUpdate(): bool
     {
-        $insert = $this->zdb->insert('plugin_db_upgrade_detail_test');
+        $insert = $this->zdb->insert(PLUGDBUPGRADE_PREFIX . 'detail_test');
         $insert->values([
             'upgrade_id'    => 1,
             'note'          => _T('Upgraded note', 'plugdbupgrade'),

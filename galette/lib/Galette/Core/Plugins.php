@@ -329,14 +329,15 @@ class Plugins
             $this->setDisabled(self::DISABLED_EXPLICIT);
             return false;
         }
+        if (file_exists($full_entry . '/_config.inc.php')) {
+            //include plugin configuration file if exists; it often declares constants that may be used in self::check(),
+            //and by update scripts of plugins that are not up to date
+            require_once $full_entry . '/_config.inc.php';
+        }
         $this->postRegistrationChecks();
 
         if ($this->isDisabled($entry)) {
             return false;
-        }
-        if (file_exists($full_entry . '/_config.inc.php')) {
-            //include plugin configuration file if exists; it often declares constants that may be used in self::check()
-            require_once $full_entry . '/_config.inc.php';
         }
         $this->check();
         return true;
