@@ -27,10 +27,10 @@ use Galette\Entity\Transaction;
 use Galette\Repository\Contributions;
 use Galette\Repository\Members;
 use Galette\Entity\ContributionsTypes;
-use Galette\Repository\PaymentTypes;
 use Galette\Repository\Transactions;
 use Galette\Events\WebhookListener;
 use Galette\Webhooks\WebhookEvent;
+use Galette\Helpers\ListFiltersHelper;
 
 /**
  * Galette contributions controller
@@ -58,6 +58,8 @@ use Galette\Webhooks\WebhookEvent;
 )]
 class ContributionsController extends CrudController
 {
+    use ListFiltersHelper;
+
     /** Mass changes disable events, mails would be sent for each of them: webhooks are notified on their own */
     #[Inject]
     protected WebhookListener $webhook_listener;
@@ -802,22 +804,13 @@ class ContributionsController extends CrudController
             $filters->max_amount = null;
         }
 
-        if (isset($post['nbshow']) && is_numeric($post['nbshow'])) {
-            $filters->show = $post['nbshow'];
-        }
+        $this->setShownRows($filters, $post);
 
         if (isset($post['date_field'])) {
             $filters->date_field = $post['date_field'];
         }
 
-        if (isset($post['end_date_filter']) || isset($post['start_date_filter'])) {
-            if (isset($post['start_date_filter'])) {
-                $filters->start_date_filter = $post['start_date_filter'];
-            }
-            if (isset($post['end_date_filter'])) {
-                $filters->end_date_filter = $post['end_date_filter'];
-            }
-        }
+        $this->setPeriod($filters, $post);
 
         if (isset($post['payment_type_filter'])) {
             $error_detected = array_merge(
@@ -834,32 +827,6 @@ class ContributionsController extends CrudController
         }
 
         return $error_detected;
-    }
-
-    /**
-     * Set payment type filter
-     *
-     * @param mixed $filters Filters, as stored in session
-     * @param int   $ptf     Posted payment type
-     *
-     * @return array<string> Errors
-     */
-    private function setPaymentTypeFilter(mixed $filters, int $ptf): array
-    {
-        $ptypes = new PaymentTypes(
-            $this->zdb,
-            $this->preferences,
-            $this->login
-        );
-        $ptlist = $ptypes->getList();
-        if (isset($ptlist[$ptf])) {
-            $filters->payment_type_filter = $ptf;
-        } elseif ($ptf == -1) {
-            $filters->payment_type_filter = null;
-        } else {
-            return [_T("- Unknown payment type!")];
-        }
-        return [];
     }
 
     /**

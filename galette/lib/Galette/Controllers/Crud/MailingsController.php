@@ -26,6 +26,7 @@ use Slim\Exception\HttpNotFoundException;
 use Analog\Analog;
 use Galette\Core\Logs;
 use Throwable;
+use Galette\Helpers\ListFiltersHelper;
 
 use function Safe\file_get_contents;
 
@@ -49,6 +50,8 @@ use function Safe\file_get_contents;
 )]
 class MailingsController extends CrudController
 {
+    use ListFiltersHelper;
+
     /**
      * Attachment types shown in the browser; any other one is downloaded.
      *
@@ -762,13 +765,10 @@ class MailingsController extends CrudController
      */
     private function setFilters(mixed $filters, array $post): void
     {
-        if (isset($post['nbshow']) && is_numeric($post['nbshow'])) {
-            $filters->show = $post['nbshow'];
-        }
+        $this->setShownRows($filters, $post);
+        $this->setPeriod($filters, $post);
 
         $names = [
-            'start_date_filter',
-            'end_date_filter',
             'sender_filter',
             'sent_filter',
             'subject_filter'
