@@ -21,7 +21,7 @@ test.describe('Advanced Search', () => {
       await page.goto('/members');
 
       // Look for search input
-      const searchInput = page.locator('input[name="filter_str"], input[type="search"]').first();
+      const searchInput = page.locator('#filter_str');
 
       if (await searchInput.count() > 0) {
         await expect(searchInput).toBeVisible();

@@ -214,7 +214,7 @@ var _bindMenuSearch = function() {
     var _source;
     try {
         _source = JSON.parse(_index.textContent);
-    } catch (e) {
+    } catch {
         return;
     }
 

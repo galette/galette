@@ -41,7 +41,7 @@
         {% endif %}
         {% set menu_search_entries = menu_search_entries|merge([menu_search_entry]) %}
     {% endfor %}
-    <script type="application/json" id="menu-search-index">{{ menu_search_entries|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
+    <script nonce="{{ csp_nonce() }}" type="application/json" id="menu-search-index">{{ menu_search_entries|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
 
 {% if login.getCompactMenu() %}
     <div class="ui vertical tiny icon fluid menu">

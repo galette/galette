@@ -65,7 +65,7 @@ final readonly class RouteTarget
             }
         }
 
-        return new self($data['name'], $args, $aliases, $query);
+        return new self(name: $data['name'], args: $args, aliases: $aliases, query: $query);
     }
 
     /**

@@ -639,7 +639,7 @@ class MainMenu
             //TRANS: generic label of the settings page of a plugin
             mb_strtolower(_T("Preferences"))
         ];
-        return in_array(mb_strtolower(trim($label)), $generic, true);
+        return in_array(mb_strtolower(trim($label)), $generic, strict: true);
     }
 
     /**

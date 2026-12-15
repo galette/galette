@@ -118,15 +118,15 @@ final readonly class MenuEntry
     public function withLabel(string $label, ?string $keyword = null): self
     {
         return new self(
-            $label,
-            $this->route,
-            $this->title,
-            $this->icon,
-            $this->badge,
-            $this->children,
-            $this->extraClass,
-            $keyword === null ? $this->keywords : [...$this->keywords, $keyword],
-            $this->shortcuts
+            label: $label,
+            route: $this->route,
+            title: $this->title,
+            icon: $this->icon,
+            badge: $this->badge,
+            children: $this->children,
+            extraClass: $this->extraClass,
+            keywords: $keyword === null ? $this->keywords : [...$this->keywords, $keyword],
+            shortcuts: $this->shortcuts
         );
     }
 
