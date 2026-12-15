@@ -1395,6 +1395,50 @@ class CsvIn extends GaletteTestCase
     }
 
     /**
+     * Test values completed when members are stored
+     */
+    public function testImportStoredValues(): void
+    {
+        $fields = ['nom_adh', 'login_adh', 'societe_adh', 'date_crea_adh', 'mdp_adh', 'bool_admin_adh', 'activite_adh', 'fingerprint'];
+        $file_name = 'test-import-stored-values.csv';
+        //keys do not match fingerprints: imported values are checked here, not compared one by one
+        $members_list = [
+            'stored' => [
+                'nom_adh' => 'Stored',
+                'login_adh' => 'stored_login',
+                'societe_adh' => 'Stored company',
+                'date_crea_adh' => ' ',
+                'mdp_adh' => 'Imported password 1!',
+                'bool_admin_adh' => '',
+                'activite_adh' => '',
+                'fingerprint' => 'FAKER_STORED'
+            ]
+        ];
+        $flash_messages = [
+            'success_detected' => ["File '$file_name' has been successfully imported :)"]
+        ];
+
+        $this->doImportFileTest(
+            fields: $fields,
+            file_name: $file_name,
+            flash_messages: $flash_messages,
+            members_list: $members_list
+        );
+
+        $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
+        $select->where(['login_adh' => 'stored_login']);
+        $row = $this->zdb->execute($select)->current();
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$row->id_adh]);
+
+        $this->assertSame('Stored company', $member->company_name);
+        $this->assertTrue($member->isCompany());
+        $this->assertTrue(password_verify('Imported password 1!', $row->mdp_adh));
+        $this->assertSame((new \DateTime())->format('Y-m-d'), $row->date_crea_adh);
+        $this->assertFalse($member->isAdmin());
+        $this->assertFalse($member->isActive());
+    }
+
+    /**
      * Test rows with the same name as a member, or as a previous row
      */
     public function testImportHomonyms(): void
