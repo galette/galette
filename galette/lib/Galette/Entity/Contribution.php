@@ -650,7 +650,7 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
         foreach ($fields as $key) {
             //first, let's sanitize values
             $key = strtolower($key);
-            $value = $this->getCheckedValue($key, $values);
+            $value = $this->getPostedValue($key, $values);
 
             // if the field is enabled, check it
             if (!isset($disabled[$key])) {
@@ -681,25 +681,11 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
 
         $this->dynamicsCheck(post: $values, required: $required, disabled: $disabled, files: $files);
 
-        return $this->getCheckResult($quiet);
-    }
-
-    /**
-     * Posted value of a field, trimmed
-     *
-     * @param string              $key    Field name
-     * @param array<string,mixed> $values All values to check
-     */
-    private function getCheckedValue(string $key, array $values): mixed
-    {
-        if (!isset($values[$key])) {
-            return null;
-        }
-        $value = $values[$key];
-        if (is_string($value)) {
-            $value = trim($value);
-        }
-        return $value;
+        return $this->getCheckResult(
+            quiet: $quiet,
+            errors_log: 'Some errors has been threw attempting to edit/store a contribution',
+            success_log: 'Contribution checked successfully.'
+        );
     }
 
     /**
@@ -901,11 +887,7 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
             $prop = $this->fields[$key]['propname'];
 
             if (!isset($disabled[$key]) && (!isset($this->$prop) || $this->$prop == '')) {
-                $this->errors[] = sprintf(
-                    //TRANS: parameter is an hTML link to the field with its name
-                    _T('- Mandatory field %1$s empty.'),
-                    '<a href="#' . $key . '">' . $this->getFieldLabel($key) . '</a>',
-                );
+                $this->errors[] = $this->mandatoryFieldError($this->getFieldLabel($key), $key);
             }
         }
     }
@@ -928,31 +910,6 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
                 $this->errors[] = _T("- Sum of all contributions exceed corresponding transaction amount.");
             }
         }
-    }
-
-    /**
-     * Log and return check result
-     *
-     * @param bool $quiet Do not log errors as such
-     *
-     * @return true|array<string>
-     */
-    private function getCheckResult(bool $quiet): bool|array
-    {
-        if (count($this->errors) > 0) {
-            Analog::log(
-                'Some errors has been threw attempting to edit/store a contribution'
-                . print_r($this->errors, return: true),
-                $quiet ? Analog::INFO : Analog::ERROR
-            );
-            return $this->errors;
-        }
-
-        Analog::log(
-            'Contribution checked successfully.',
-            Analog::DEBUG
-        );
-        return true;
     }
 
     /**
