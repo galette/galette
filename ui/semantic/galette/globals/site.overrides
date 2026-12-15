@@ -764,3 +764,17 @@ tfoot .note-editor .note-editable,
 .site-map-menu.ui.segment > h2.ui.header > .icon {
   font-size: 1em;
 }
+
+/* Folding titles of the main menu are buttons: drop what browsers give a
+ * button, the menu styles them as it does any title */
+:where(button[data-fold]) {
+    appearance: none;
+    width: 100%;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+}

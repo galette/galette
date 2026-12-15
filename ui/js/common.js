@@ -174,17 +174,16 @@ var _bindRequiredDropdowns = function() {
 /* Required for keyboard navigation accessibility.
  */
 var _keyboardNavigation = function() {
-    // Accordion menus: their titles act as buttons, opened with Enter or
-    // Space, and tell whether their section is expanded
+    // Accordion menus: their titles are buttons, which tell whether their
+    // section is expanded; other titles open with Enter
     var _folds = document.querySelectorAll('[data-fold^="fold-"]');
     _folds.forEach(item => {
-        item.addEventListener('keydown', event => {
-            if (event.target === item && (event.key === 'Enter' || event.key === ' ')) {
-                event.preventDefault();
-                item.click();
-            }
-        });
-        if (item.getAttribute('role') !== 'button') {
+        if (item.tagName !== 'BUTTON') {
+            item.addEventListener('keydown', event => {
+                if (event.keyCode == 13) {
+                    event.target.click();
+                }
+            });
             return;
         }
         var _syncExpanded = function() {

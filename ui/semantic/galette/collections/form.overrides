@@ -284,3 +284,15 @@ fieldset {
     color: @inlineLabelColor;
     text-transform: @inlineLabelTextTransform;
 }
+
+/* A group of fields drawn as a fieldset: no browser frame around it, its
+ * legend reads as the field labels around it */
+.ui.form fieldset.field {
+    min-width: 0;
+    border: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+}
+.ui.form fieldset.field > legend.field-label {
+    padding: 0;
+}
