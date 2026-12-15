@@ -34,6 +34,7 @@ use Galette\Core\Logs;
 use Laminas\Db\Sql\Predicate\Expression;
 use Laminas\Db\Sql\Select;
 use Laminas\Db\Sql\Predicate\PredicateSet;
+use Laminas\Db\Sql\Predicate\PredicateInterface;
 use Laminas\Db\Sql\Predicate\Operator;
 use Galette\Entity\Adherent;
 use Galette\Entity\FieldsConfig;
@@ -1777,82 +1778,154 @@ class Members
             return;
         }
 
-        // Search members who belong to any (OR) or all (AND) listed groups.
-        // Idea is to build an array of members ID that fits groups selection
-        // we will use in the final query.
-        // The OR case is quite simple, AND is a bit more complex; since we must
-        // check each member do belongs to all listed groups.
+        $filters = $this->filters;
+        $this->buildGroupsWhereClause($select, $filters);
+        $this->buildDatesWhereClause($select, $filters);
+        $this->buildMembershipDatesWhereClause($select, $filters);
+        $this->buildMemberInfosWhereClause($select, $filters);
+        $this->buildContributionsWhereClause($select, $filters);
+
+        foreach ($filters->contrib_dynamic as $k => $cd) {
+            $this->addContribDynamicCriteria(select: $select, filters: $filters, k: $k, cd: $cd);
+        }
+
         if (
-            count($this->filters->groups_search) > 0
-            && !isset($this->filters->groups_search['empty'])
+            count($filters->free_search) > 0
+            && !isset($filters->free_search['empty'])
         ) {
-            $wheregroups = [];
+            $allowed = $this->getAllowedSearchFields();
 
-            foreach ($this->filters->groups_search as $gs) { // then add a row for each group
-                $wheregroups[] = $gs['group'];
+            foreach ($filters->free_search as $fs) {
+                $this->addFreeSearchCriteria(select: $select, filters: $filters, fs: $fs, allowed: $allowed);
             }
+        }
+    }
 
-            $gselect = $this->zdb->select(Group::GROUPSUSERS_TABLE, 'gu');
-            $gselect->columns(
-                ['id_adh']
-            )->join(
-                name: ['g' => PREFIX_DB . Group::TABLE],
-                on: 'gu.id_group=g.' . Group::PK,
-                columns: [],
-                type: $select::JOIN_LEFT
-            )->where(
+    /**
+     * Builds where clause on groups for advanced filtering
+     *
+     * Search members who belong to any (OR) or all (AND) listed groups.
+     * Idea is to build an array of members ID that fits groups selection
+     * we will use in the final query.
+     *
+     * @param Select              $select  Original select
+     * @param AdvancedMembersList $filters Filters
+     */
+    private function buildGroupsWhereClause(Select $select, AdvancedMembersList $filters): void
+    {
+        if (
+            count($filters->groups_search) === 0
+            || isset($filters->groups_search['empty'])
+        ) {
+            return;
+        }
+
+        $mids = $this->getGroupsMembers($filters);
+        if (count($mids)) {
+            //limit on found members
+            $select->where->in('a.id_adh', $mids);
+        } else {
+            //no match in groups, end of game.
+            $select->where('false = true');
+        }
+    }
+
+    /**
+     * Get members matching groups search
+     *
+     * The OR case is quite simple, AND is a bit more complex; since we must
+     * check each member do belongs to all listed groups.
+     *
+     * @param AdvancedMembersList $filters Filters
+     *
+     * @return array<int|string,mixed>
+     */
+    private function getGroupsMembers(AdvancedMembersList $filters): array
+    {
+        $wheregroups = [];
+
+        foreach ($filters->groups_search as $gs) { // then add a row for each group
+            $wheregroups[] = $gs['group'];
+        }
+
+        $gselect = $this->zdb->select(Group::GROUPSUSERS_TABLE, 'gu');
+        $gselect->columns(
+            ['id_adh']
+        )->join(
+            name: ['g' => PREFIX_DB . Group::TABLE],
+            on: 'gu.id_group=g.' . Group::PK,
+            columns: [],
+            type: $gselect::JOIN_LEFT
+        )->where(
+            [
+                'g.id_group'        => ':group',
+                'g.parent_group'    => ':pgroup'
+            ],
+            PredicateSet::OP_OR
+        );
+        $gselect->group(['gu.id_adh']);
+
+        $stmt = $this->zdb->sql->prepareStatementForSqlObject($gselect);
+
+        $mids = [];
+        $ids = [];
+        foreach ($filters->groups_search as $gs) { // then add a row for each ig/searched group pair
+            $gresults = $stmt->execute(
                 [
-                    'g.id_group'        => ':group',
-                    'g.parent_group'    => ':pgroup'
-                ],
-                PredicateSet::OP_OR
+                    'group'    => $gs['group'],
+                    'pgroup'   => $gs['group']
+                ]
             );
-            $gselect->group(['gu.id_adh']);
+            $this->addGroupResults(
+                gresults: $gresults,
+                log_op: $filters->groups_search_log_op,
+                ids: $ids,
+                mids: $mids
+            );
+        }
 
-            $stmt = $this->zdb->sql->prepareStatementForSqlObject($gselect);
-
-            $mids = [];
-            $ids = [];
-            foreach ($this->filters->groups_search as $gs) { // then add a row for each ig/searched group pair
-                $gresults = $stmt->execute(
-                    [
-                        'group'    => $gs['group'],
-                        'pgroup'   => $gs['group']
-                    ]
-                );
-
-                switch ($this->filters->groups_search_log_op) {
-                    case AdvancedMembersList::OP_AND:
-                        foreach ($gresults as $gresult) {
-                            $ids[$gresult['id_adh']] ??= 0;
-                            $ids[$gresult['id_adh']] += 1;
-                        }
-                        break;
-                    case AdvancedMembersList::OP_OR:
-                        foreach ($gresults as $gresult) {
-                            $mids[$gresult['id_adh']] = $gresult['id_adh'];
-                        }
-                        break;
-                }
-            }
-
-            if (count($ids)) {
-                foreach ($ids as $id_adh => $count) {
-                    if ($count == count($wheregroups)) {
-                        $mids[$id_adh] = $id_adh;
-                    }
-                }
-            }
-
-            if (count($mids)) {
-                //limit on found members
-                $select->where->in('a.id_adh', $mids);
-            } else {
-                //no match in groups, end of game.
-                $select->where('false = true');
+        foreach ($ids as $id_adh => $count) {
+            if ($count == count($wheregroups)) {
+                $mids[$id_adh] = $id_adh;
             }
         }
 
+        return $mids;
+    }
+
+    /**
+     * Add members found in a group
+     *
+     * @param iterable<array<string,mixed>> $gresults Group members
+     * @param int                           $log_op   Logical operator
+     * @param array<int|string,int>         $ids      Number of groups each member is in, for AND operator
+     * @param array<int|string,mixed>       $mids     Found members, for OR operator
+     */
+    private function addGroupResults(iterable $gresults, int $log_op, array &$ids, array &$mids): void
+    {
+        switch ($log_op) {
+            case AdvancedMembersList::OP_AND:
+                foreach ($gresults as $gresult) {
+                    $ids[$gresult['id_adh']] ??= 0;
+                    $ids[$gresult['id_adh']] += 1;
+                }
+                break;
+            case AdvancedMembersList::OP_OR:
+                foreach ($gresults as $gresult) {
+                    $mids[$gresult['id_adh']] = $gresult['id_adh'];
+                }
+                break;
+        }
+    }
+
+    /**
+     * Builds where clause on dates for advanced filtering
+     *
+     * @param Select              $select  Original select
+     * @param AdvancedMembersList $filters Filters
+     */
+    private function buildDatesWhereClause(Select $select, AdvancedMembersList $filters): void
+    {
         $dates = [
             'a.ddn_adh'               => 'birth_date',
             'a.date_crea_adh'         => 'creation_date',
@@ -1864,7 +1937,7 @@ class Members
         ];
 
         foreach ($dates as $field => $property) {
-            $begin = $this->filters->getResolvedDate($property . '_begin', $this->preferences);
+            $begin = $filters->getResolvedDate($property . '_begin', $this->preferences);
             if ($begin) {
                 $d = new DateTime($begin);
                 $select->where->greaterThanOrEqualTo(
@@ -1872,7 +1945,7 @@ class Members
                     $d->format('Y-m-d')
                 );
             }
-            $end = $this->filters->getResolvedDate($property . '_end', $this->preferences);
+            $end = $filters->getResolvedDate($property . '_end', $this->preferences);
             if ($end) {
                 $d = new DateTime($end);
                 $select->where->lessThanOrEqualTo(
@@ -1881,9 +1954,18 @@ class Members
                 );
             }
         }
+    }
 
-        $period_begin = $this->filters->getResolvedDate('membership_period_begin', $this->preferences);
-        $period_end = $this->filters->getResolvedDate('membership_period_end', $this->preferences);
+    /**
+     * Builds where clause on membership period and first membership for advanced filtering
+     *
+     * @param Select              $select  Original select
+     * @param AdvancedMembersList $filters Filters
+     */
+    private function buildMembershipDatesWhereClause(Select $select, AdvancedMembersList $filters): void
+    {
+        $period_begin = $filters->getResolvedDate('membership_period_begin', $this->preferences);
+        $period_end = $filters->getResolvedDate('membership_period_end', $this->preferences);
         if ($period_begin || $period_end) {
             $select->where->in(
                 'a.' . self::PK,
@@ -1895,8 +1977,8 @@ class Members
             );
         }
 
-        $first_begin = $this->filters->getResolvedDate('first_membership_date_begin', $this->preferences);
-        $first_end = $this->filters->getResolvedDate('first_membership_date_end', $this->preferences);
+        $first_begin = $filters->getResolvedDate('first_membership_date_begin', $this->preferences);
+        $first_end = $filters->getResolvedDate('first_membership_date_end', $this->preferences);
         if ($first_begin || $first_end) {
             $select->where->in(
                 'a.' . self::PK,
@@ -1907,9 +1989,18 @@ class Members
                 )
             );
         }
+    }
 
-        if ($this->filters->show_public_infos) {
-            switch ($this->filters->show_public_infos) {
+    /**
+     * Builds where clause on public information and status for advanced filtering
+     *
+     * @param Select              $select  Original select
+     * @param AdvancedMembersList $filters Filters
+     */
+    private function buildMemberInfosWhereClause(Select $select, AdvancedMembersList $filters): void
+    {
+        if ($filters->show_public_infos) {
+            switch ($filters->show_public_infos) {
                 case self::FILTER_W_PUBINFOS:
                     $select->where('a.bool_display_info = true');
                     break;
@@ -1922,261 +2013,393 @@ class Members
             }
         }
 
-        if ($this->filters->status) {
+        if ($filters->status) {
             $select->where->in(
                 'a.id_statut',
-                is_array($this->filters->status) ? $this->filters->status : [$this->filters->status]
+                is_array($filters->status) ? $filters->status : [$filters->status]
+            );
+        }
+    }
+
+    /**
+     * Builds where clause on contributions for advanced filtering
+     *
+     * @param Select              $select  Original select
+     * @param AdvancedMembersList $filters Filters
+     */
+    private function buildContributionsWhereClause(Select $select, AdvancedMembersList $filters): void
+    {
+        if ($filters->contrib_min_amount) {
+            $select->where->greaterThanOrEqualTo(
+                'ct.montant_cotis',
+                $filters->contrib_min_amount
+            );
+        }
+        if ($filters->contrib_max_amount) {
+            $select->where->lessThanOrEqualTo(
+                'ct.montant_cotis',
+                $filters->contrib_max_amount
             );
         }
 
-        if (
-            $this->filters->contrib_min_amount
-            || $this->filters->contrib_max_amount
-        ) {
-            if ($this->filters->contrib_min_amount) {
-                $select->where->greaterThanOrEqualTo(
-                    'ct.montant_cotis',
-                    $this->filters->contrib_min_amount
-                );
-            }
-            if ($this->filters->contrib_max_amount) {
-                $select->where->lessThanOrEqualTo(
-                    'ct.montant_cotis',
-                    $this->filters->contrib_max_amount
-                );
-            }
-        }
-
-        if ($this->filters->contributions_types) {
+        if ($filters->contributions_types) {
             $select->where->in(
                 'ct.id_type_cotis',
-                $this->filters->contributions_types
+                $filters->contributions_types
             );
         }
 
-        if ($this->filters->payments_types) {
+        if ($filters->payments_types) {
             $select->where->in(
                 'ct.type_paiement_cotis',
-                $this->filters->payments_types
+                $filters->payments_types
+            );
+        }
+    }
+
+    /**
+     * Add a contributions dynamic field criteria for advanced filtering
+     *
+     * @param Select              $select  Original select
+     * @param AdvancedMembersList $filters Filters
+     * @param int|string          $k       Dynamic field id
+     * @param mixed               $cd      Searched value
+     */
+    private function addContribDynamicCriteria(
+        Select $select,
+        AdvancedMembersList $filters,
+        int|string $k,
+        mixed $cd
+    ): void {
+        $dyn_field = DynamicField::loadFieldType($this->zdb, (int)$k);
+        if (!$this->canSearchDynamicField($dyn_field, 'contrib')) {
+            Analog::log(
+                'Advanced search on unknown or forbidden contribution dynamic field `'
+                . $k . '`, criteria has been discarded.',
+                Analog::WARNING
+            );
+            return;
+        }
+
+        if (RelativeDate::isRelative($cd)) {
+            $cd = $filters->resolveDate($cd, $this->preferences);
+            if ($cd === null) {
+                return;
+            }
+        }
+
+        if (is_array($cd)) {
+            //dynamic choice spotted!
+            $select->where
+                ->equalTo('dfc.field_form', 'contrib')
+                ->equalTo('dfc.field_id', $k)
+                ->in('dfc.field_val', $cd);
+            return;
+        }
+
+        //dynamic field spotted!
+        $select->where
+            ->equalTo('dfc.field_form', 'contrib')
+            ->equalTo('dfc.field_id', $k);
+        $this->addContribDynamicValue($select, $dyn_field, $cd);
+    }
+
+    /**
+     * Add searched value of a contributions dynamic field
+     *
+     * @param Select             $select    Original select
+     * @param DynamicField|false $dyn_field Dynamic field
+     * @param mixed              $cd        Searched value
+     */
+    private function addContribDynamicValue(Select $select, DynamicField|false $dyn_field, mixed $cd): void
+    {
+        $qop = ' LIKE ';
+        $prefix = 'dfc.';
+        $field = 'field_val';
+
+        if ($dyn_field instanceof \Galette\DynamicFields\Boolean) {
+            if ($cd == 1) {
+                $select->where->equalTo($field, (int)$cd);
+            }
+        } elseif ($dyn_field instanceof \Galette\DynamicFields\Date) {
+            $select->where->equalTo($prefix . $field, $cd);
+        } else {
+            $select->where(
+                new Expression(
+                    'LOWER(' . $prefix . $field . ')' . $qop . '?',
+                    ['%' . mb_strtolower((string)$cd) . '%']
+                )
+            );
+        }
+    }
+
+    /**
+     * Add a free search criteria for advanced filtering
+     *
+     * @param Select               $select  Original select
+     * @param AdvancedMembersList  $filters Filters
+     * @param array<string,mixed>  $fs      Free search criteria
+     * @param array<string,string> $allowed Allowed fields
+     */
+    private function addFreeSearchCriteria(
+        Select $select,
+        AdvancedMembersList $filters,
+        array $fs,
+        array $allowed
+    ): void {
+        $fs['search'] = mb_strtolower((string)$fs['search']);
+        $qop = $this->getFreeSearchOperator($fs);
+
+        //resolve the requested field to the column to filter on.
+        //Whatever is not a real, searchable field gets discarded, so
+        //no field name from the request ever reaches the query as SQL.
+        $field = (string)$fs['field'];
+        $dyn_field = false;
+        if (str_starts_with($field, 'dyn_')) {
+            // simple dynamic field spotted!
+            $dyn_field = DynamicField::loadFieldType($this->zdb, (int)str_replace('dyn_', '', $field));
+        } elseif (str_starts_with($field, 'socials_') && $qop === '') {
+            $this->addFreeSearchPredicate($select, $this->getSocialsEmptinessPredicate($fs), $fs['log_op']);
+            return;
+        }
+        $column = $this->getFreeSearchColumn(select: $select, field: $field, dyn_field: $dyn_field, allowed: $allowed);
+
+        if ($column === null) {
+            Analog::log(
+                'Advanced search on unknown or forbidden field `'
+                . $fs['field'] . '`, criteria has been discarded.',
+                Analog::WARNING
+            );
+            return;
+        }
+
+        if (RelativeDate::isRelative($fs['search'])) {
+            $fs['search'] = $filters->resolveDate($fs['search'], $this->preferences);
+            if ($fs['search'] === null) {
+                return;
+            }
+        }
+
+        $predicate = $this->getFreeSearchPredicate(column: $column, qop: $qop, fs: $fs, dyn_field: $dyn_field);
+        if ($predicate !== null) {
+            $this->addFreeSearchPredicate($select, $predicate, $fs['log_op']);
+        }
+    }
+
+    /**
+     * Get SQL operator of a free search criteria, and adapt searched value
+     *
+     * @param array<string,mixed> $fs Free search criteria
+     */
+    private function getFreeSearchOperator(array &$fs): string
+    {
+        switch ($fs['qry_op']) {
+            case AdvancedMembersList::OP_EQUALS:
+                $qop = '=';
+                break;
+            case AdvancedMembersList::OP_CONTAINS:
+                $qop = 'LIKE';
+                $fs['search'] = '%' . $fs['search'] . '%';
+                break;
+            case AdvancedMembersList::OP_NOT_EQUALS:
+                $qop = '!=';
+                break;
+            case AdvancedMembersList::OP_NOT_CONTAINS:
+                $qop = 'NOT LIKE';
+                $fs['search'] = '%' . $fs['search'] . '%';
+                break;
+            case AdvancedMembersList::OP_STARTS_WITH:
+                $qop = 'LIKE';
+                $fs['search'] .= '%';
+                break;
+            case AdvancedMembersList::OP_ENDS_WITH:
+                $qop = 'LIKE';
+                $fs['search'] = '%' . $fs['search'];
+                break;
+            case AdvancedMembersList::OP_BEFORE:
+                $qop = '<';
+                break;
+            case AdvancedMembersList::OP_AFTER:
+                $qop = '>';
+                break;
+            case AdvancedMembersList::OP_IS_EMPTY:
+            case AdvancedMembersList::OP_IS_NOT_EMPTY:
+                //no value to compare with, predicate is built below
+                $qop = '';
+                break;
+            default:
+                Analog::log(
+                    'Unknown query operator: ' . $fs['qry_op']
+                    . ' (will fallback to equals)',
+                    Analog::WARNING
+                );
+                $qop = '=';
+                break;
+        }
+        return $qop;
+    }
+
+    /**
+     * Get the column a free search criteria filters on
+     *
+     * @param Select               $select    Original select
+     * @param string               $field     Requested field
+     * @param DynamicField|false   $dyn_field Dynamic field, if requested
+     * @param array<string,string> $allowed   Allowed fields
+     *
+     * @return ?string Column, null if field is not searchable
+     */
+    private function getFreeSearchColumn(
+        Select $select,
+        string $field,
+        DynamicField|false $dyn_field,
+        array $allowed
+    ): ?string {
+        if (str_starts_with($field, 'dyn_')) {
+            if (
+                $this->canSearchDynamicField($dyn_field, 'adh')
+                && !$dyn_field instanceof Separator
+                && !$dyn_field instanceof File
+            ) {
+                //field does exist, current user can see it and it is searchable, alias is set in buildSelect()
+                return 'df' . (int)str_replace('dyn_', '', $field) . '.val';
+            }
+            return null;
+        }
+
+        if (str_starts_with($field, 'socials_')) {
+            //social networks: type is filtered as a value, search runs on the URL
+            $select->where(['so.type' => str_replace('socials_', '', $field)]);
+            return 'so.url';
+        }
+
+        return $allowed[$field] ?? null;
+    }
+
+    /**
+     * Get predicate for an emptiness search on social networks
+     *
+     * Members without any social network have no type at all,
+     * look for members that do have one of the requested type instead
+     *
+     * @param array<string,mixed> $fs Free search criteria
+     */
+    private function getSocialsEmptinessPredicate(array $fs): PredicateInterface
+    {
+        $social_type = str_replace('socials_', '', (string)$fs['field']);
+        $socials = $this->zdb->select(Social::TABLE, 'se');
+        $socials->columns([Adherent::PK]);
+        $socials->where(['se.type' => $social_type]);
+        $socials->where(new Operator('se.url', Operator::OP_NE, ''));
+        return $fs['qry_op'] === AdvancedMembersList::OP_IS_EMPTY
+            ? new NotIn('a.' . self::PK, $socials)
+            : new In('a.' . self::PK, $socials);
+    }
+
+    /**
+     * Get predicate of a free search criteria
+     *
+     * @param string              $column    Column to filter on
+     * @param string              $qop       SQL operator
+     * @param array<string,mixed> $fs        Free search criteria
+     * @param DynamicField|false  $dyn_field Dynamic field, if requested
+     *
+     * @return ?PredicateInterface Predicate, null if criteria is discarded
+     */
+    private function getFreeSearchPredicate(
+        string $column,
+        string $qop,
+        array $fs,
+        DynamicField|false $dyn_field
+    ): ?PredicateInterface {
+        if ($qop === '') {
+            //NULL or empty string, whatever the column type
+            $field = $this->zdb->isPostgres() ? 'CAST(' . $column . ' AS TEXT)' : $column;
+            return new Expression(
+                'COALESCE(' . $field . ', \'\') '
+                . ($fs['qry_op'] === AdvancedMembersList::OP_IS_EMPTY ? '=' : '!=')
+                . ' \'\''
             );
         }
 
-        if (
-            count($this->filters->contrib_dynamic) > 0
-        ) {
-            foreach ($this->filters->contrib_dynamic as $k => $cd) {
-                $qop = ' LIKE ';
+        if ($dyn_field instanceof \Galette\DynamicFields\Boolean) {
+            return $this->getDynamicBooleanPredicate($column, $qop, $fs['search']);
+        }
 
-                $dyn_field = DynamicField::loadFieldType($this->zdb, (int)$k);
-                if (!$this->canSearchDynamicField($dyn_field, 'contrib')) {
-                    Analog::log(
-                        'Advanced search on unknown or forbidden contribution dynamic field `'
-                        . $k . '`, criteria has been discarded.',
-                        Analog::WARNING
-                    );
-                    continue;
-                }
-
-                if (RelativeDate::isRelative($cd)) {
-                    $cd = $this->filters->resolveDate($cd, $this->preferences);
-                    if ($cd === null) {
-                        continue;
-                    }
-                }
-
-                if (is_array($cd)) {
-                    //dynamic choice spotted!
-                    $select->where
-                        ->equalTo('dfc.field_form', 'contrib')
-                        ->equalTo('dfc.field_id', $k)
-                        ->in('dfc.field_val', $cd);
-                } else {
-                    //dynamic field spotted!
-                    $prefix = 'dfc.';
-                    $field = 'field_val';
-
-                    $select->where
-                        ->equalTo('dfc.field_form', 'contrib')
-                        ->equalTo('dfc.field_id', $k);
-
-                    if ($dyn_field instanceof \Galette\DynamicFields\Boolean) {
-                        if ($cd == 1) {
-                            $select->where->equalTo($field, (int)$cd);
-                        }
-                    } elseif ($dyn_field instanceof \Galette\DynamicFields\Date) {
-                        $select->where->equalTo($prefix . $field, $cd);
-                    } else {
-                        $select->where(
-                            new Expression(
-                                'LOWER(' . $prefix . $field . ')' . $qop . '?',
-                                ['%' . mb_strtolower((string)$cd) . '%']
-                            )
-                        );
-                    }
-                }
-            }
+        if (!strncmp((string)$fs['field'], 'bool_', strlen('bool_'))) {
+            return $this->getBooleanPredicate($column, $qop, $fs);
         }
 
         if (
-            count($this->filters->free_search) > 0
-            && !isset($this->filters->free_search['empty'])
+            $fs['qry_op'] === AdvancedMembersList::OP_BEFORE
+            || $fs['qry_op'] === AdvancedMembersList::OP_AFTER
         ) {
-            $allowed = $this->getAllowedSearchFields();
+            return new Expression($column . ' ' . $qop . ' ?', [$fs['search']]);
+        }
 
-            foreach ($this->filters->free_search as $fs) {
-                $fs['search'] = mb_strtolower((string)$fs['search']);
-                switch ($fs['qry_op']) {
-                    case AdvancedMembersList::OP_EQUALS:
-                        $qop = '=';
-                        break;
-                    case AdvancedMembersList::OP_CONTAINS:
-                        $qop = 'LIKE';
-                        $fs['search'] = '%' . $fs['search'] . '%';
-                        break;
-                    case AdvancedMembersList::OP_NOT_EQUALS:
-                        $qop = '!=';
-                        break;
-                    case AdvancedMembersList::OP_NOT_CONTAINS:
-                        $qop = 'NOT LIKE';
-                        $fs['search'] = '%' . $fs['search'] . '%';
-                        break;
-                    case AdvancedMembersList::OP_STARTS_WITH:
-                        $qop = 'LIKE';
-                        $fs['search'] .= '%';
-                        break;
-                    case AdvancedMembersList::OP_ENDS_WITH:
-                        $qop = 'LIKE';
-                        $fs['search'] = '%' . $fs['search'];
-                        break;
-                    case AdvancedMembersList::OP_BEFORE:
-                        $qop = '<';
-                        break;
-                    case AdvancedMembersList::OP_AFTER:
-                        $qop = '>';
-                        break;
-                    case AdvancedMembersList::OP_IS_EMPTY:
-                    case AdvancedMembersList::OP_IS_NOT_EMPTY:
-                        //no value to compare with, predicate is built below
-                        $qop = '';
-                        break;
-                    default:
-                        Analog::log(
-                            'Unknown query operator: ' . $fs['qry_op']
-                            . ' (will fallback to equals)',
-                            Analog::WARNING
-                        );
-                        $qop = '=';
-                        break;
-                }
+        $field = $this->zdb->isPostgres() ? 'CAST(' . $column . ' AS TEXT)' : $column;
+        return new Expression(
+            'LOWER(' . $field . ') ' . $qop . ' ?',
+            [$fs['search']]
+        );
+    }
 
-                //resolve the requested field to the column to filter on.
-                //Whatever is not a real, searchable field gets discarded, so
-                //no field name from the request ever reaches the query as SQL.
-                $dyn_field = false;
-                $column = null;
-                if (str_starts_with((string)$fs['field'], 'dyn_')) {
-                    // simple dynamic field spotted!
-                    $index = (int)str_replace('dyn_', '', (string)$fs['field']);
-                    $dyn_field = DynamicField::loadFieldType($this->zdb, $index);
-                    if (
-                        $this->canSearchDynamicField($dyn_field, 'adh')
-                        && !$dyn_field instanceof Separator
-                        && !$dyn_field instanceof File
-                    ) {
-                        //field does exist, current user can see it and it is searchable, alias is set in buildSelect()
-                        $column = 'df' . $index . '.val';
-                    }
-                } elseif (str_starts_with((string)$fs['field'], 'socials_')) {
-                    //social networks: type is filtered as a value, search runs on the URL
-                    $social_type = str_replace('socials_', '', (string)$fs['field']);
-                    if ($qop === '') {
-                        //members without any social network have no type at all,
-                        //look for members that do have one of the requested type instead
-                        $socials = $this->zdb->select(Social::TABLE, 'se');
-                        $socials->columns([Adherent::PK]);
-                        $socials->where(['se.type' => $social_type]);
-                        $socials->where(new Operator('se.url', Operator::OP_NE, ''));
-                        $predicate = $fs['qry_op'] === AdvancedMembersList::OP_IS_EMPTY
-                            ? new NotIn('a.' . self::PK, $socials)
-                            : new In('a.' . self::PK, $socials);
-                        if ($fs['log_op'] === AdvancedMembersList::OP_AND) {
-                            $select->where($predicate);
-                        } elseif ($fs['log_op'] === AdvancedMembersList::OP_OR) {
-                            $select->where($predicate, PredicateSet::OP_OR);
-                        }
-                        continue;
-                    }
-                    $select->where(['so.type' => $social_type]);
-                    $column = 'so.url';
-                } else {
-                    $column = $allowed[(string)$fs['field']] ?? null;
-                }
+    /**
+     * Get predicate of a free search criteria on a dynamic boolean
+     *
+     * @param string $column Column to filter on
+     * @param string $qop    SQL operator
+     * @param mixed  $search Searched value
+     */
+    private function getDynamicBooleanPredicate(string $column, string $qop, mixed $search): PredicateInterface
+    {
+        if ($search != 0) {
+            return new Expression(
+                $column . ' ' . $qop . ' ?',
+                [$this->zdb->isPostgres() ? ($search == 1 ? 'true' : 'false') : $search]
+            );
+        }
+        return new IsNull($column);
+    }
 
-                if ($column === null) {
-                    Analog::log(
-                        'Advanced search on unknown or forbidden field `'
-                        . $fs['field'] . '`, criteria has been discarded.',
-                        Analog::WARNING
-                    );
-                    continue;
-                }
+    /**
+     * Get predicate of a free search criteria on a real boolean column
+     *
+     * Anything else than a boolean is meaningless, and PostgreSQL rejects it outright
+     *
+     * @param string              $column Column to filter on
+     * @param string              $qop    SQL operator
+     * @param array<string,mixed> $fs     Free search criteria
+     *
+     * @return ?PredicateInterface Predicate, null if criteria is discarded
+     */
+    private function getBooleanPredicate(string $column, string $qop, array $fs): ?PredicateInterface
+    {
+        $bool = filter_var($fs['search'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        if ($bool === null) {
+            Analog::log(
+                'Advanced search on `' . $fs['field'] . '` expects a boolean, `'
+                . $fs['search'] . '` given, criteria has been discarded.',
+                Analog::WARNING
+            );
+            return null;
+        }
+        return new Expression($column . ' ' . $qop . ' ?', [(int)$bool]);
+    }
 
-                if (RelativeDate::isRelative($fs['search'])) {
-                    $fs['search'] = $this->filters->resolveDate($fs['search'], $this->preferences);
-                    if ($fs['search'] === null) {
-                        continue;
-                    }
-                }
-
-                if ($qop === '') {
-                    //NULL or empty string, whatever the column type
-                    $field = $this->zdb->isPostgres() ? 'CAST(' . $column . ' AS TEXT)' : $column;
-                    $predicate = new Expression(
-                        'COALESCE(' . $field . ', \'\') '
-                        . ($fs['qry_op'] === AdvancedMembersList::OP_IS_EMPTY ? '=' : '!=')
-                        . ' \'\''
-                    );
-                } elseif ($dyn_field instanceof \Galette\DynamicFields\Boolean) {
-                    if ($fs['search'] != 0) {
-                        $predicate = new Expression(
-                            $column . ' ' . $qop . ' ?',
-                            [$this->zdb->isPostgres() ? ($fs['search'] == 1 ? 'true' : 'false') : $fs['search']]
-                        );
-                    } else {
-                        $predicate = new IsNull($column);
-                    }
-                } elseif (!strncmp((string)$fs['field'], 'bool_', strlen('bool_'))) {
-                    //a real boolean column: anything else than a boolean is
-                    //meaningless, and PostgreSQL rejects it outright
-                    $bool = filter_var($fs['search'], FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
-                    if ($bool === null) {
-                        Analog::log(
-                            'Advanced search on `' . $fs['field'] . '` expects a boolean, `'
-                            . $fs['search'] . '` given, criteria has been discarded.',
-                            Analog::WARNING
-                        );
-                        continue;
-                    }
-                    $predicate = new Expression($column . ' ' . $qop . ' ?', [(int)$bool]);
-                } elseif (
-                    $fs['qry_op'] === AdvancedMembersList::OP_BEFORE
-                    || $fs['qry_op'] === AdvancedMembersList::OP_AFTER
-                ) {
-                    $predicate = new Expression($column . ' ' . $qop . ' ?', [$fs['search']]);
-                } else {
-                    $field = $this->zdb->isPostgres() ? 'CAST(' . $column . ' AS TEXT)' : $column;
-                    $predicate = new Expression(
-                        'LOWER(' . $field . ') ' . $qop . ' ?',
-                        [$fs['search']]
-                    );
-                }
-
-                if ($fs['log_op'] === AdvancedMembersList::OP_AND) {
-                    $select->where($predicate);
-                } elseif ($fs['log_op'] === AdvancedMembersList::OP_OR) {
-                    $select->where($predicate, PredicateSet::OP_OR);
-                }
-            }
+    /**
+     * Add a free search predicate, with its logical operator
+     *
+     * @param Select             $select    Original select
+     * @param PredicateInterface $predicate Predicate
+     * @param mixed              $log_op    Logical operator
+     */
+    private function addFreeSearchPredicate(Select $select, PredicateInterface $predicate, mixed $log_op): void
+    {
+        if ($log_op === AdvancedMembersList::OP_AND) {
+            $select->where($predicate);
+        } elseif ($log_op === AdvancedMembersList::OP_OR) {
+            $select->where($predicate, PredicateSet::OP_OR);
         }
     }
 
