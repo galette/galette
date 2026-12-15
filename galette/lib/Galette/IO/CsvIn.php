@@ -260,7 +260,7 @@ class CsvIn extends Csv
         while (
             ($data = fgetcsv( //@phpstan-ignore theCodingMachineSafe.function
                 stream: $handle,
-                length: 1000,
+                length: null,
                 separator: self::DEFAULT_SEPARATOR,
                 enclosure: self::DEFAULT_QUOTE,
                 escape: self::DEFAULT_ESCAPE
@@ -718,7 +718,7 @@ class CsvIn extends Csv
             while (
                 ($data = fgetcsv( //@phpstan-ignore theCodingMachineSafe.function
                     stream: $handle,
-                    length: 1000,
+                    length: null,
                     separator: self::DEFAULT_SEPARATOR,
                     enclosure: self::DEFAULT_QUOTE,
                     escape: self::DEFAULT_ESCAPE
@@ -733,7 +733,9 @@ class CsvIn extends Csv
             $this->zdb->commit();
             return true;
         } catch (Throwable $e) {
-            $this->zdb->rollback();
+            if ($this->zdb->inTransaction()) {
+                $this->zdb->rollback();
+            }
             Logs::exception(
                 $e,
                 'Members import from ' . $filename . ' failed, changes have been rolled back',

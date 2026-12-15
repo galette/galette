@@ -2269,4 +2269,95 @@ class CsvIn extends GaletteTestCase
         $data['FAKER_5']['nom_adh'] = '';
         return $data;
     }
+
+    /**
+     * Test a line longer than 1000 bytes is read as a single row
+     */
+    public function testImportLongLine(): void
+    {
+        $this->logSuperAdmin();
+        $this->getModel(['nom_adh', 'info_public_adh', 'fingerprint']);
+        $file_name = 'test-import-long-line.csv';
+        $info = str_repeat('Lorem ipsum dolor sit amet. ', 60);
+        file_put_contents(
+            GALETTE_IMPORTS_PATH . $file_name,
+            '"nom_adh";"info_public_adh";"fingerprint"' . "\r\n"
+            . 'Durand;' . $info . ';FAKER_LONG' . "\r\n"
+        );
+
+        try {
+            $cin = $this->container->make(\Galette\IO\CsvIn::class);
+            $this->assertTrue(
+                $cin->import(
+                    $file_name,
+                    $this->members_fields,
+                    $this->members_fields_cats,
+                    false
+                )
+            );
+            $this->assertSame([], $cin->getErrors());
+
+            $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
+            $select->where(['nom_adh' => 'Durand']);
+            $results = $this->zdb->execute($select);
+            $this->assertCount(1, $results);
+            $this->assertSame(trim($info), trim($this->notNull($results->current())->info_public_adh));
+        } finally {
+            unlink(GALETTE_IMPORTS_PATH . $file_name);
+        }
+    }
+
+    /**
+     * Test an error once the transaction has ended is reported, not hidden by another rollback
+     */
+    public function testImportErrorAfterCommit(): void
+    {
+        $this->logSuperAdmin();
+        $file_name = 'test-import-after-commit.csv';
+
+        //a database whose transaction ends before its commit fails; on its own connection,
+        //it does not see the tests transaction: the import uses default fields
+        $zdb = new class extends \Galette\Core\Db {
+            /**
+             * End the transaction, then fail as an after commit callback would
+             */
+            public function commit(): void
+            {
+                $this->rollback();
+                throw new \RuntimeException('Commit callback failed');
+            }
+        };
+
+        try {
+            $cin = $this->container->make(\Galette\IO\CsvIn::class, ['zdb' => $zdb]);
+            $fields = $cin->getDefaultFields();
+            $row = array_fill_keys($fields, '');
+            $row['nom_adh'] = 'Durand';
+            $row['adresse_adh'] = '1 rue de la Paix';
+            $row['cp_adh'] = '75000';
+            $row['ville_adh'] = 'Paris';
+            $row['login_adh'] = 'durand_import';
+            file_put_contents(
+                GALETTE_IMPORTS_PATH . $file_name,
+                implode(';', $fields) . "\r\n" . implode(';', $row) . "\r\n"
+            );
+
+            $res = $cin->import(
+                $file_name,
+                $this->members_fields,
+                $this->members_fields_cats,
+                false
+            );
+            $this->assertSame(['Commit callback failed'], $cin->getErrors());
+            $this->assertSame(\Galette\IO\CsvIn::DATA_IMPORT_ERROR, $res);
+            $this->assertFalse($zdb->inTransaction());
+            $this->expectLogEntry(
+                \Analog\Analog::ERROR,
+                'Members import from ' . $file_name . ' failed, changes have been rolled back'
+            );
+            $this->expectLogEntry(\Analog\Analog::ERROR, '[Galette\IO\CsvIn] Commit callback failed');
+        } finally {
+            unlink(GALETTE_IMPORTS_PATH . $file_name);
+        }
+    }
 }
