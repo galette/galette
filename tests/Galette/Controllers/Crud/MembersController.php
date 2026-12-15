@@ -2906,6 +2906,25 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test mass change validation page without any selection in session
+     */
+    public function testValidateMassChangeWithoutSelection(): void
+    {
+        $controller = new \Galette\Controllers\Crud\MembersController($this->container);
+        unset($this->session->{$controller->getFilterName($controller->getDefaultFilterName(), ['suffix' => 'masschange'])});
+
+        $this->logSuperAdmin();
+        $request = $this->createRequest('masschangeMembersReview', [], 'POST');
+        $request = $request->withParsedBody(['confirm' => 1]);
+        $test_response = $this->app->handle($request);
+
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('Review mass change 0 members', $body);
+        $this->assertStringContainsString('No changes selected', $body);
+    }
+
+    /**
      * Test mass change action
      */
     public function testDoMassChanges(): void
