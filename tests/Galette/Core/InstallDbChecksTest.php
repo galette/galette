@@ -42,6 +42,34 @@ class InstallDbChecksTest extends TestCase
 
         $i18n = $this->createStub(\Galette\Core\I18n::class);
 
+        //_T() relies on the global translator, that previous tests may have unset
+        $translator = $this->createStub(\Galette\Core\Translator::class);
+        $translator->method('translationExists')->willReturn(true);
+        $translator->method('translate')->willReturnArgument(0);
+
+        $previous_translator = $GLOBALS['translator'] ?? null;
+        $GLOBALS['translator'] = $translator;
+        try {
+            return $this->includeStep($install, $zdb, $i18n);
+        } finally {
+            $GLOBALS['translator'] = $previous_translator;
+        }
+    }
+
+    /**
+     * Include the database checks step with given stubs
+     *
+     * @param \Galette\Core\Install $install Installer stub
+     * @param \Galette\Core\Db      $zdb     Database stub
+     * @param \Galette\Core\I18n    $i18n    I18n stub
+     *
+     * @return array{0: array<int, array<string, mixed>>, 1: bool} Displayed results, and whether permissions are OK
+     */
+    private function includeStep(
+        \Galette\Core\Install $install,
+        \Galette\Core\Db $zdb,
+        \Galette\Core\I18n $i18n
+    ): array {
         return (static function (
             \Galette\Core\Install $install,
             \Galette\Core\Db $zdb,
