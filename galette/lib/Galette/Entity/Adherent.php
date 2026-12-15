@@ -1227,6 +1227,51 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
 
         $this->errors = [];
 
+        $values = $this->sanitizeCheckedValues($values);
+        $fields = $this->getFields($this->self_adh);
+        $values = $this->normalizeCheckedValues($values);
+
+        foreach ($fields as $key) {
+            $this->checkField(strtolower($key), $values, $required, $disabled);
+        }
+
+        //password checks need data to be previously set
+        if (isset($values['mdp_adh'])) {
+            $this->validate('mdp_adh', $values['mdp_adh'], $values);
+        }
+
+        if (empty($this->id) && !isset($this->password)) {
+            //no password provided; the account gets a hash nothing can match,
+            //which also satisfies the mandatory password check below
+            $this->password = (new Password($this->zdb))->makeUnusablePasswordHash();
+        }
+
+        // missing required fields?
+        $this->checkRequiredFields($required, $disabled);
+        $this->checkRequiredPicture($values, $required, $disabled, $files);
+
+        //attach to/detach from parent
+        if (isset($values['detach_parent'])) {
+            $this->parent = null;
+        }
+
+        $this->checkManagedGroup($values);
+
+        $this->dynamicsCheck(post: $values, required: $required, disabled: $disabled, files: $files);
+        $this->checkSocials($values);
+
+        return $this->getCheckResult($quiet);
+    }
+
+    /**
+     * Drop parent values current login cannot post, and strip tags from posted strings
+     *
+     * @param array<string,mixed> $values Posted values
+     *
+     * @return array<string,mixed>
+     */
+    private function sanitizeCheckedValues(array $values): array
+    {
         //only those who manage members can attach a member to a parent, or detach it.
         //Silently ignored: the form to add a child legitimately posts its parent.
         if (!$this->isGranted('member:manage', $this->current_login)) {
@@ -1240,8 +1285,18 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
             }
         }
 
-        $fields = $this->getFields($this->self_adh);
+        return $values;
+    }
 
+    /**
+     * Reset company name and parent when their checkbox is unchecked, keep a trace of duplication
+     *
+     * @param array<string,mixed> $values Posted values
+     *
+     * @return array<string,mixed>
+     */
+    private function normalizeCheckedValues(array $values): array
+    {
         //reset company name if needed
         if (!isset($values['is_company'])) {
             unset($values['is_company']);
@@ -1262,63 +1317,90 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
             $this->duplicate = true;
         }
 
-        foreach ($fields as $key) {
-            //first, let's sanitize values
-            $key = strtolower($key);
-            $prop = $this->fields[$key]['propname'];
+        return $values;
+    }
 
-            if (isset($values[$key])) {
-                $value = $values[$key];
-                if (is_string($value)) {
-                    $value = trim($value);
-                }
-            } elseif (empty($this->id)) {
-                $value = match ($key) {
-                    'bool_admin_adh', 'bool_exempt_adh', 'bool_display_info' => false,
-                    //values that are set at object instantiation
-                    'activite_adh' => true,
-                    //values that are set at object instantiation
-                    'date_crea_adh', 'sexe_adh', 'titre_adh', 'id_statut', 'pref_lang', 'parent_id' => $this->$prop,
-                    self::PK => null,
-                    default => '',
-                };
-            } elseif ($prop != 'password' || isset($values['mdp_adh']) && isset($values['mdp_adh2'])) {
-                //keep stored value on update
-                $value = $this->$prop;
-            } else {
-                $value = null;
+    /**
+     * Check one field, if it is enabled
+     *
+     * @param string              $key      Field name
+     * @param array<string,mixed> $values   All values to check
+     * @param array<string,bool>  $required Array of required fields
+     * @param array<string>       $disabled Array of disabled fields
+     */
+    private function checkField(string $key, array $values, array $required, array $disabled): void
+    {
+        $value = $this->getCheckedValue($key, $values);
+
+        // if the field is enabled, check it
+        if (in_array($key, $disabled)) {
+            return;
+        }
+
+        // fill up the adherent structure
+        if (is_string($value)) {
+            $value = stripslashes($value);
+        }
+
+        // now, check validity
+        if ($key === 'mdp_adh') {
+            //mdp_adh is handled after all data has been set
+            return;
+        }
+
+        if (empty($this->id) && empty($value) && $key == 'login_adh' && !isset($required[$key])) {
+            $p = new Password($this->zdb);
+            $value = $p->makeRandomLogin();
+        }
+        $this->validate($key, $value, $values);
+    }
+
+    /**
+     * Value to check for a field: posted one, default one for a new member, or stored one
+     *
+     * @param string              $key    Field name
+     * @param array<string,mixed> $values All values to check
+     */
+    private function getCheckedValue(string $key, array $values): mixed
+    {
+        $prop = $this->fields[$key]['propname'];
+
+        if (isset($values[$key])) {
+            $value = $values[$key];
+            if (is_string($value)) {
+                $value = trim($value);
             }
-
-            // if the field is enabled, check it
-            if (!in_array($key, $disabled)) {
-                // fill up the adherent structure
-                if (is_string($value)) {
-                    $value = stripslashes($value);
-                }
-
-                // now, check validity
-                if ($key !== 'mdp_adh') { //mdp_adh is handled after all data has been set
-                    if (empty($this->id) && empty($value) && $key == 'login_adh' && !isset($required[$key])) {
-                        $p = new Password($this->zdb);
-                        $value = $p->makeRandomLogin();
-                    }
-                    $this->validate($key, $value, $values);
-                }
-            }
+            return $value;
         }
 
-        //password checks need data to be previously set
-        if (isset($values['mdp_adh'])) {
-            $this->validate('mdp_adh', $values['mdp_adh'], $values);
+        if (empty($this->id)) {
+            return match ($key) {
+                'bool_admin_adh', 'bool_exempt_adh', 'bool_display_info' => false,
+                //values that are set at object instantiation
+                'activite_adh' => true,
+                //values that are set at object instantiation
+                'date_crea_adh', 'sexe_adh', 'titre_adh', 'id_statut', 'pref_lang', 'parent_id' => $this->$prop,
+                self::PK => null,
+                default => '',
+            };
         }
 
-        if (empty($this->id) && !isset($this->password)) {
-            //no password provided; the account gets a hash nothing can match,
-            //which also satisfies the mandatory password check below
-            $this->password = (new Password($this->zdb))->makeUnusablePasswordHash();
+        if ($prop != 'password' || isset($values['mdp_adh']) && isset($values['mdp_adh2'])) {
+            //keep stored value on update
+            return $this->$prop;
         }
 
-        // missing required fields?
+        return null;
+    }
+
+    /**
+     * Check required fields are not empty
+     *
+     * @param array<string,bool> $required Array of required fields
+     * @param array<string>      $disabled Array of disabled fields
+     */
+    private function checkRequiredFields(array $required, array $disabled): void
+    {
         foreach (array_keys($required) as $key) {
             if ($key === 'photo') {
                 //stored apart, checked against files
@@ -1334,7 +1416,18 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
                 );
             }
         }
+    }
 
+    /**
+     * Check a required picture is sent, or kept
+     *
+     * @param array<string,mixed>                  $values   All values to check
+     * @param array<string,bool>                   $required Array of required fields
+     * @param array<string>                        $disabled Array of disabled fields
+     * @param ?array<string,UploadedFileInterface> $files    Uploaded files
+     */
+    private function checkRequiredPicture(array $values, array $required, array $disabled, ?array $files): void
+    {
         if (
             isset($required['photo'])
             && $files !== null
@@ -1347,45 +1440,73 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
                 '<a href="#photo_new">' . $this->getFieldLabel('photo') . '</a>',
             );
         }
+    }
 
-        //attach to/detach from parent
-        if (isset($values['detach_parent'])) {
-            $this->parent = null;
-        }
-
-        //group managers must attach the members they create or edit to a group
-        //they own; their own card, and their children's, are not concerned.
+    /**
+     * Group managers must attach the members they create or edit to a group they own;
+     * their own card, and their children's, are not concerned.
+     *
+     * @param array<string,mixed> $values All values to check
+     */
+    private function checkManagedGroup(array $values): void
+    {
         $own_card = $this->id !== null && $this->id === $this->current_login->id;
         $child_card = $this->parent_id === $this->current_login->id;
 
-        if ($this->current_login->isGroupManager() && !$this->current_login->isAdmin() && !$this->current_login->isStaff() && !$own_card && !$child_card) {
-            if (!isset($values['groups_adh'])) {
-                $owned_group = false;
-                //when editing an existing member, check in his existing groups
-                if ($this->id) {
-                    foreach ($this->groups as $group) {
-                        if ($this->current_login->isGroupManager((int)$group->getId())) {
-                            $owned_group = true;
-                            break;
-                        }
-                    }
-                }
-            } else {
-                $owned_group = false;
-                foreach (array_keys(Group::parsePosted($values['groups_adh'])) as $gid) {
-                    if ($this->current_login->isGroupManager($gid)) {
-                        $owned_group = true;
-                    }
-                }
-            }
-            if ($owned_group === false) {
-                $this->errors[] = _T('You have to select a group you own!');
-            }
+        if (!($this->current_login->isGroupManager() && !$this->current_login->isAdmin() && !$this->current_login->isStaff() && !$own_card && !$child_card)) {
+            return;
         }
 
-        $this->dynamicsCheck(post: $values, required: $required, disabled: $disabled, files: $files);
-        $this->checkSocials($values);
+        $owned_group = isset($values['groups_adh'])
+            ? $this->ownsPostedGroup($values['groups_adh'])
+            : $this->ownsCurrentGroup();
+        if ($owned_group === false) {
+            $this->errors[] = _T('You have to select a group you own!');
+        }
+    }
 
+    /**
+     * Whether current login manages one of the posted groups
+     *
+     * @param mixed $groups Posted groups
+     */
+    private function ownsPostedGroup(mixed $groups): bool
+    {
+        $owned_group = false;
+        foreach (array_keys(Group::parsePosted($groups)) as $gid) {
+            if ($this->current_login->isGroupManager($gid)) {
+                $owned_group = true;
+            }
+        }
+        return $owned_group;
+    }
+
+    /**
+     * Whether current login manages one of the existing groups of the member
+     */
+    private function ownsCurrentGroup(): bool
+    {
+        //when editing an existing member, check in his existing groups
+        if (!$this->id) {
+            return false;
+        }
+        foreach ($this->groups as $group) {
+            if ($this->current_login->isGroupManager((int)$group->getId())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Log and return check result
+     *
+     * @param bool $quiet Log errors as information
+     *
+     * @return true|array<string>
+     */
+    private function getCheckResult(bool $quiet): bool|array
+    {
         if (count($this->errors) > 0) {
             Analog::log(
                 'Some errors has been thew attempting to edit/store a member' . "\n"
@@ -1393,15 +1514,15 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
                 $quiet ? Analog::INFO : Analog::ERROR
             );
             return $this->errors;
-        } else {
-            $this->checkDues();
-
-            Analog::log(
-                'Member checked successfully.',
-                Analog::DEBUG
-            );
-            return true;
         }
+
+        $this->checkDues();
+
+        Analog::log(
+            'Member checked successfully.',
+            Analog::DEBUG
+        );
+        return true;
     }
 
     /**
