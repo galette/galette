@@ -2354,10 +2354,8 @@ class Members
     private function getDynamicBooleanPredicate(string $column, string $qop, mixed $search): PredicateInterface
     {
         if ($search != 0) {
-            return new Expression(
-                $column . ' ' . $qop . ' ?',
-                [$this->zdb->isPostgres() ? ($search == 1 ? 'true' : 'false') : $search]
-            );
+            //stored as text, whatever the database engine
+            return new Expression($column . ' ' . $qop . ' ?', [$search]);
         }
         return new IsNull($column);
     }
