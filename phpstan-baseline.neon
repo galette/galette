@@ -10,24 +10,6 @@ parameters:
 			path: galette/install/scripts/upgrade-to-0.70.php
 
 		-
-			message: '#^Cognitive complexity for "Galette\\Console\\Command\\HeadersCheck\:\:execute\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Console/Command/HeadersCheck.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Console\\Command\\Install\:\:execute\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Console/Command/Install.php
-
-		-
-			message: '#^Cognitive complexity for "Galette\\Controllers\\Crud\\MailingsController\:\:doAdd\(\)" is \d+, keep it under 15$#'
-			identifier: complexity.functionLike
-			count: 1
-			path: galette/lib/Galette/Controllers/Crud/MailingsController.php
-
-		-
 			message: '''
 				#^Call to deprecated method callPostContributionScript\(\) of class Galette\\Events\\ContribListener\:
 				1\.4\.0 Webhooks replace the post contribution script, removed in 1\.5$#
