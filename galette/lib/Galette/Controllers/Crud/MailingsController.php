@@ -101,10 +101,7 @@ class MailingsController extends CrudController
 
         $params = [];
 
-        if (
-            $this->preferences->pref_mail_method == Mailing::METHOD_DISABLED
-            && !Galette::isDemo()
-        ) {
+        if ($this->isMailingDisabled()) {
             $this->history->add(
                 _T("Trying to load mailing while email is disabled in preferences.")
             );
@@ -280,10 +277,7 @@ class MailingsController extends CrudController
         $success_detected = [];
 
         $redirect_url = $this->session->redirect_mailing ?? $this->routeparser->urlFor('members');
-        //senders who cannot browse history go back where they came from
-        $history_url = $this->accessControl->can('mailing:history')
-            ? $this->routeparser->urlFor('mailings')
-            : $redirect_url;
+        $history_url = $this->getHistoryUrl($redirect_url);
         $goto = $history_url;
 
         //We're done :-)
@@ -291,251 +285,73 @@ class MailingsController extends CrudController
             isset($post['mailing_done'])
             || isset($post['mailing_cancel'])
         ) {
-            //check for temporary attachments to remove
-            $this->getKeptMailing()?->removeAttachments(true);
-            $this->forgetMailing();
-            $this->session->redirect_mailing = null;
-            unset($this->session->redirect_mailing);
-            $this->session->{$this->getFilterName($this->getDefaultFilterName())} = null;
-            unset($this->session->{$this->getFilterName($this->getDefaultFilterName())});
-
-            return $response
-                ->withStatus(301)
-                ->withHeader('Location', $redirect_url);
+            return $this->endMailing($response, $redirect_url);
         }
 
-        if (
-            $this->preferences->pref_mail_method == Mailing::METHOD_DISABLED
-            && !Galette::isDemo()
-        ) {
+        if ($this->isMailingDisabled()) {
             $this->history->add(
                 _T("Trying to load mailing while email is disabled in preferences.")
             );
-            $error_detected[] = _T("Trying to load mailing while email is disabled in preferences.");
-            $goto = $this->routeparser->urlFor('slash');
-        } else {
-            $filters = $this->session->{$this->getFilterName($this->getDefaultFilterName())} ?? new MembersList($this->preferences);
+            return $this->redirect(
+                response: $response,
+                redirect_url: $this->routeparser->urlFor('slash'),
+                successes: $success_detected,
+                errors: [_T("Trying to load mailing while email is disabled in preferences.")]
+            );
+        }
 
-            $mailing = $this->getKeptMailing();
-            if ($mailing === null) {
-                if (count($filters->selected) == 0) {
-                    Analog::log(
-                        '[Mailings] No member selected for mailing',
-                        Analog::WARNING
-                    );
+        $mailing = $this->getComposedMailing();
+        if ($mailing === null) {
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [_T('No member selected for mailing!')],
+                redirect_url: $redirect_url
+            );
+        }
 
-                    return $this->redirectWithErrors(
-                        response: $response,
-                        errors: [_T('No member selected for mailing!')],
-                        redirect_url: $redirect_url
-                    );
-                }
-                $m = $this->factory->make(Members::class);
-                $members = $m->getArrayList($filters->selected, permission: 'mailing:send');
-                $mailing = $this->factory->make(Mailing::class, ['members' => ($members !== false) ? $members : []]);
+        if ($this->isComposing($post)) {
+            $error_detected = $this->composeMailing(request: $request, mailing: $mailing, post: $post);
+            //until mail is sent (above), we redirect to mailing page
+            $goto = $this->routeparser->urlFor('mailing');
+        }
+
+        if (isset($post['mailing_confirm']) && Galette::isDemo()) {
+            //a demo shows how a mailing is composed, it never sends nor queues it
+            $error_detected[] = _T("Application runs under demo mode. This functionnality is not enabled, sorry.");
+            $mailing->current_step = Mailing::STEP_PREVIEW;
+        } elseif (isset($post['mailing_confirm']) && count($error_detected) == 0) {
+            $this->restrictRecipients($mailing);
+            $mailing->current_step = Mailing::STEP_SEND;
+
+            //when hourly/daily limits are set, sending must be spread over
+            //time: store the mailing and queue its recipients instead of
+            //sending synchronously
+            $queue = $this->factory->make(MailingQueue::class);
+
+            if ($queue->mustQueue()) {
+                return $this->queueMailing(response: $response, mailing: $mailing, queue: $queue);
             }
 
-            if (
-                isset($post['mailing_go'])
-                || isset($post['mailing_reset'])
-                || isset($post['mailing_confirm'])
-                || isset($post['mailing_save'])
-            ) {
-                if (trim((string)$post['mailing_objet']) == '') {
-                    $error_detected[] = _T("Please type an object for the message.");
-                } else {
-                    $mailing->subject = $post['mailing_objet'];
-                }
+            $goto = $this->sendMailing(
+                mailing: $mailing,
+                errors: $error_detected,
+                successes: $success_detected,
+                urls: ['goto' => $goto, 'history' => $history_url, 'redirect' => $redirect_url]
+            );
+        }
 
-                if (trim((string)$post['mailing_corps']) == '') {
-                    $error_detected[] = _T("Please enter a message.");
-                } else {
-                    $mailing->message = $post['mailing_corps'];
-                }
+        if ($mailing->current_step !== Mailing::STEP_SENT) {
+            $this->keepMailing($mailing);
+        }
 
-                $mailing->html = isset($post['mailing_html']);
+        $post = $this->setEditorState($post);
 
-                //handle attachments
-                $res = $mailing->upload($request->getUploadedFiles(), 'attachment');
-                if (!$res) {
-                    $error_detected = array_merge($error_detected, $mailing->uploadErrors());
-                }
-
-                if (
-                    count($error_detected) == 0
-                    && !isset($post['mailing_reset'])
-                    && !isset($post['mailing_save'])
-                ) {
-                    $mailing->current_step = Mailing::STEP_PREVIEW;
-                } else {
-                    $mailing->current_step = Mailing::STEP_START;
-                }
-                //until mail is sent (above), we redirect to mailing page
-                $goto = $this->routeparser->urlFor('mailing');
-            }
-
-            if (isset($post['mailing_confirm']) && Galette::isDemo()) {
-                //a demo shows how a mailing is composed, it never sends nor queues it
-                $error_detected[] = _T("Application runs under demo mode. This functionnality is not enabled, sorry.");
-                $mailing->current_step = Mailing::STEP_PREVIEW;
-            } elseif (isset($post['mailing_confirm']) && count($error_detected) == 0) {
-                $this->restrictRecipients($mailing);
-                $mailing->current_step = Mailing::STEP_SEND;
-
-                //when hourly/daily limits are set, sending must be spread over
-                //time: store the mailing and queue its recipients instead of
-                //sending synchronously
-                $queue = $this->factory->make(MailingQueue::class);
-
-                if ($queue->mustQueue()) {
-                    //the stored mailing and its recipients are one thing: a
-                    //history entry whose queue is half filled would be drained
-                    //by a cron job and reach only some of the members, with no
-                    //way to tell it apart from a complete one
-                    try {
-                        $this->zdb->beginTransaction();
-                        $mlh = new MailingHistory(
-                            zdb: $this->zdb,
-                            login: $this->login,
-                            preferences: $this->preferences,
-                            filters: null,
-                            mailing: $mailing
-                        );
-                        $mlh->storeMailing(sent: false);
-                        $nb = $queue->enqueue((int)$mailing->id, $mailing->recipients);
-                        $this->zdb->commit();
-                    } catch (Throwable $e) {
-                        $this->zdb->rollback();
-                        Logs::exception($e, '[Mailings] Unable to queue mailing', Analog::ERROR);
-                        $error_detected[] = _T("The mailing could not be queued, nothing has been sent.");
-                        $mailing->current_step = Mailing::STEP_START;
-                        //what has been composed is kept, so it can be sent again
-                        $this->keepMailing($mailing);
-                        return $this->redirect(
-                            response: $response,
-                            redirect_url: $this->routeparser->urlFor('mailing'),
-                            errors: $error_detected
-                        );
-                    }
-
-                    Analog::log(
-                        '[Mailings] ' . $nb . ' recipient(s) queued for mailing #' . $mailing->id,
-                        Analog::INFO
-                    );
-                    //cleanup and redirect to the progress page
-                    unset(
-                        $this->session->{$this->getFilterName($this->getDefaultFilterName())},
-                        $this->session->redirect_mailing
-                    );
-                    $this->forgetMailing();
-                    return $response
-                        ->withStatus(301)
-                        ->withHeader(
-                            'Location',
-                            $this->routeparser->urlFor('mailingQueue', ['id' => (string)$mailing->id])
-                        );
-                }
-
-                //ok... let's go for fun
-                $sent = $mailing->send();
-                if ($sent == Mailing::MAIL_PARTIAL) {
-                    //some of the messages have left and cannot be taken back:
-                    //offering the very same form again would send them twice.
-                    //Store what happened and send the user to the history.
-                    $mlh = new MailingHistory(
-                        zdb: $this->zdb,
-                        login: $this->login,
-                        preferences: $this->preferences,
-                        filters: null,
-                        mailing: $mailing
-                    );
-                    $mlh->storeMailing(sent: false);
-                    Analog::log(
-                        '[Mailings] Message was only partly sent, to '
-                        . count($mailing->getSentRecipients()) . ' of '
-                        . count($mailing->recipients) . ' recipient(s). Errors: '
-                        . print_r($mailing->errors, return: true),
-                        Analog::ERROR
-                    );
-                    foreach ($mailing->errors as $e) {
-                        $error_detected[] = $e;
-                    }
-                    $error_detected[] = sprintf(
-                        //TRANS: first parameter is the number of recipients reached, second the total
-                        _T('The mailing has only been sent to %1$s recipient(s) out of %2$s. It has been stored, unsent, so you can check what has been delivered before sending it again.'),
-                        count($mailing->getSentRecipients()),
-                        count($mailing->recipients)
-                    );
-                    $mailing->current_step = Mailing::STEP_SENT;
-                    //cleanup
-                    unset(
-                        $this->session->{$this->getFilterName($this->getDefaultFilterName())},
-                        $this->session->redirect_mailing
-                    );
-                    $this->forgetMailing();
-                    $goto = $history_url;
-                } elseif ($sent == Mailing::MAIL_ERROR) {
-                    $mailing->current_step = Mailing::STEP_START;
-                    Analog::log(
-                        '[Mailings] Message was not sent. Errors: '
-                        . print_r($mailing->errors, return: true),
-                        Analog::ERROR
-                    );
-                    foreach ($mailing->errors as $e) {
-                        $error_detected[] = $e;
-                    }
-                } else {
-                    $mlh = new MailingHistory(
-                        zdb: $this->zdb,
-                        login: $this->login,
-                        preferences: $this->preferences,
-                        filters: null,
-                        mailing: $mailing
-                    );
-                    $mlh->storeMailing(sent: true);
-                    Analog::log(
-                        '[Mailings] Message has been sent.',
-                        Analog::INFO
-                    );
-                    $mailing->current_step = Mailing::STEP_SENT;
-                    //cleanup
-                    unset(
-                        $this->session->{$this->getFilterName($this->getDefaultFilterName())},
-                        $this->session->redirect_mailing
-                    );
-                    $this->forgetMailing();
-                    $success_detected[] = _T("Mailing has been successfully sent!");
-                    $goto = $redirect_url;
-                }
-            }
-
-            if ($mailing->current_step !== Mailing::STEP_SENT) {
-                $this->keepMailing($mailing);
-            }
-
-            if (
-                !isset($post['html_editor_active'])
-                || trim($post['html_editor_active']) == ''
-            ) {
-                $post['html_editor_active'] = $this->preferences->pref_editor_enabled;
-            }
-
-            if (isset($post['mailing_save'])) {
-                //user requested to save the mailing
-                $histo = new MailingHistory(
-                    zdb: $this->zdb,
-                    login: $this->login,
-                    preferences: $this->preferences,
-                    filters: null,
-                    mailing: $mailing
-                );
-                if ($histo->storeMailing() !== false) {
-                    $success_detected[] = _T("Mailing has been successfully saved.");
-                    $this->forgetMailing();
-                    $this->session->redirect_mailing = null;
-                    $goto = $history_url;
-                }
-            }
+        //user requested to save the mailing
+        if (isset($post['mailing_save']) && $this->getMailingHistory($mailing)->storeMailing() !== false) {
+            $success_detected[] = _T("Mailing has been successfully saved.");
+            $this->forgetMailing();
+            $this->session->redirect_mailing = null;
+            $goto = $history_url;
         }
 
         return $this->redirect(
@@ -545,6 +361,289 @@ class MailingsController extends CrudController
             errors: $error_detected
         );
     }
+
+    /**
+     * Get history URL; senders who cannot browse history go back where they came from
+     *
+     * @param string $redirect_url Redirection URL
+     */
+    private function getHistoryUrl(string $redirect_url): string
+    {
+        return $this->accessControl->can('mailing:history')
+            ? $this->routeparser->urlFor('mailings')
+            : $redirect_url;
+    }
+
+    /**
+     * Is mailing disabled? It never is on demo
+     */
+    private function isMailingDisabled(): bool
+    {
+        return $this->preferences->pref_mail_method == Mailing::METHOD_DISABLED
+            && !Galette::isDemo();
+    }
+
+    /**
+     * Mailing is done or cancelled: cleanup and go back
+     *
+     * @param Response $response     PSR Response
+     * @param string   $redirect_url Redirection URL
+     */
+    private function endMailing(Response $response, string $redirect_url): Response
+    {
+        //check for temporary attachments to remove
+        $this->getKeptMailing()?->removeAttachments(true);
+        $this->forgetMailing();
+        $this->session->redirect_mailing = null;
+        unset($this->session->redirect_mailing);
+        $this->session->{$this->getFilterName($this->getDefaultFilterName())} = null;
+        unset($this->session->{$this->getFilterName($this->getDefaultFilterName())});
+
+        return $response
+            ->withStatus(301)
+            ->withHeader('Location', $redirect_url);
+    }
+
+    /**
+     * Get mailing being composed, or a new one for selected members
+     *
+     * @return ?Mailing Mailing, null when no member is selected
+     */
+    private function getComposedMailing(): ?Mailing
+    {
+        $filters = $this->session->{$this->getFilterName($this->getDefaultFilterName())} ?? new MembersList($this->preferences);
+
+        $mailing = $this->getKeptMailing();
+        if ($mailing !== null) {
+            return $mailing;
+        }
+
+        if (count($filters->selected) == 0) {
+            Analog::log(
+                '[Mailings] No member selected for mailing',
+                Analog::WARNING
+            );
+            return null;
+        }
+        $m = $this->factory->make(Members::class);
+        $members = $m->getArrayList($filters->selected, permission: 'mailing:send');
+        return $this->factory->make(Mailing::class, ['members' => ($members !== false) ? $members : []]);
+    }
+
+    /**
+     * Is mailing being composed?
+     *
+     * @param array<string,mixed> $post Posted values
+     */
+    private function isComposing(array $post): bool
+    {
+        return isset($post['mailing_go'])
+            || isset($post['mailing_reset'])
+            || isset($post['mailing_confirm'])
+            || isset($post['mailing_save']);
+    }
+
+    /**
+     * Set HTML editor state, defaults to preferences
+     *
+     * @param array<string,mixed> $post Posted values
+     *
+     * @return array<string,mixed>
+     */
+    private function setEditorState(array $post): array
+    {
+        if (
+            !isset($post['html_editor_active'])
+            || trim($post['html_editor_active']) == ''
+        ) {
+            $post['html_editor_active'] = $this->preferences->pref_editor_enabled;
+        }
+        return $post;
+    }
+
+    /**
+     * Compose mailing from posted values
+     *
+     * @param Request             $request PSR Request
+     * @param Mailing             $mailing Mailing
+     * @param array<string,mixed> $post    Posted values
+     *
+     * @return array<string> Errors
+     */
+    private function composeMailing(Request $request, Mailing $mailing, array $post): array
+    {
+        $error_detected = [];
+        if (trim((string)$post['mailing_objet']) == '') {
+            $error_detected[] = _T("Please type an object for the message.");
+        } else {
+            $mailing->subject = $post['mailing_objet'];
+        }
+
+        if (trim((string)$post['mailing_corps']) == '') {
+            $error_detected[] = _T("Please enter a message.");
+        } else {
+            $mailing->message = $post['mailing_corps'];
+        }
+
+        $mailing->html = isset($post['mailing_html']);
+
+        //handle attachments
+        $res = $mailing->upload($request->getUploadedFiles(), 'attachment');
+        if (!$res) {
+            $error_detected = array_merge($error_detected, $mailing->uploadErrors());
+        }
+
+        if (
+            count($error_detected) == 0
+            && !isset($post['mailing_reset'])
+            && !isset($post['mailing_save'])
+        ) {
+            $mailing->current_step = Mailing::STEP_PREVIEW;
+        } else {
+            $mailing->current_step = Mailing::STEP_START;
+        }
+        return $error_detected;
+    }
+
+    /**
+     * Store mailing and queue its recipients
+     *
+     * @param Response     $response PSR Response
+     * @param Mailing      $mailing  Mailing
+     * @param MailingQueue $queue    Mailing queue
+     */
+    private function queueMailing(Response $response, Mailing $mailing, MailingQueue $queue): Response
+    {
+        //the stored mailing and its recipients are one thing: a
+        //history entry whose queue is half filled would be drained
+        //by a cron job and reach only some of the members, with no
+        //way to tell it apart from a complete one
+        try {
+            $this->zdb->beginTransaction();
+            $this->getMailingHistory($mailing)->storeMailing(sent: false);
+            $nb = $queue->enqueue((int)$mailing->id, $mailing->recipients);
+            $this->zdb->commit();
+        } catch (Throwable $e) {
+            $this->zdb->rollback();
+            Logs::exception($e, '[Mailings] Unable to queue mailing', Analog::ERROR);
+            $mailing->current_step = Mailing::STEP_START;
+            //what has been composed is kept, so it can be sent again
+            $this->keepMailing($mailing);
+            return $this->redirect(
+                response: $response,
+                redirect_url: $this->routeparser->urlFor('mailing'),
+                errors: [_T("The mailing could not be queued, nothing has been sent.")]
+            );
+        }
+
+        Analog::log(
+            '[Mailings] ' . $nb . ' recipient(s) queued for mailing #' . $mailing->id,
+            Analog::INFO
+        );
+        //cleanup and redirect to the progress page
+        $this->forgetSentMailing();
+        return $response
+            ->withStatus(301)
+            ->withHeader(
+                'Location',
+                $this->routeparser->urlFor('mailingQueue', ['id' => (string)$mailing->id])
+            );
+    }
+
+    /**
+     * Send mailing
+     *
+     * @param Mailing              $mailing   Mailing
+     * @param array<string>        $errors    Errors
+     * @param array<string>        $successes Successes
+     * @param array<string,string> $urls      Current, history and redirection URLs
+     *
+     * @return string URL to go to
+     */
+    private function sendMailing(Mailing $mailing, array &$errors, array &$successes, array $urls): string
+    {
+        //ok... let's go for fun
+        $sent = $mailing->send();
+        if ($sent == Mailing::MAIL_PARTIAL) {
+            //some of the messages have left and cannot be taken back:
+            //offering the very same form again would send them twice.
+            //Store what happened and send the user to the history.
+            $this->getMailingHistory($mailing)->storeMailing(sent: false);
+            Analog::log(
+                '[Mailings] Message was only partly sent, to '
+                . count($mailing->getSentRecipients()) . ' of '
+                . count($mailing->recipients) . ' recipient(s). Errors: '
+                . print_r($mailing->errors, return: true),
+                Analog::ERROR
+            );
+            foreach ($mailing->errors as $e) {
+                $errors[] = $e;
+            }
+            $errors[] = sprintf(
+                //TRANS: first parameter is the number of recipients reached, second the total
+                _T('The mailing has only been sent to %1$s recipient(s) out of %2$s. It has been stored, unsent, so you can check what has been delivered before sending it again.'),
+                count($mailing->getSentRecipients()),
+                count($mailing->recipients)
+            );
+            $mailing->current_step = Mailing::STEP_SENT;
+            //cleanup
+            $this->forgetSentMailing();
+            return $urls['history'];
+        }
+
+        if ($sent == Mailing::MAIL_ERROR) {
+            $mailing->current_step = Mailing::STEP_START;
+            Analog::log(
+                '[Mailings] Message was not sent. Errors: '
+                . print_r($mailing->errors, return: true),
+                Analog::ERROR
+            );
+            foreach ($mailing->errors as $e) {
+                $errors[] = $e;
+            }
+            return $urls['goto'];
+        }
+
+        $this->getMailingHistory($mailing)->storeMailing(sent: true);
+        Analog::log(
+            '[Mailings] Message has been sent.',
+            Analog::INFO
+        );
+        $mailing->current_step = Mailing::STEP_SENT;
+        //cleanup
+        $this->forgetSentMailing();
+        $successes[] = _T("Mailing has been successfully sent!");
+        return $urls['redirect'];
+    }
+
+    /**
+     * Get mailing history for a mailing
+     *
+     * @param Mailing $mailing Mailing
+     */
+    private function getMailingHistory(Mailing $mailing): MailingHistory
+    {
+        return new MailingHistory(
+            zdb: $this->zdb,
+            login: $this->login,
+            preferences: $this->preferences,
+            filters: null,
+            mailing: $mailing
+        );
+    }
+
+    /**
+     * Forget mailing once sent or queued, with its members selection
+     */
+    private function forgetSentMailing(): void
+    {
+        unset(
+            $this->session->{$this->getFilterName($this->getDefaultFilterName())},
+            $this->session->redirect_mailing
+        );
+        $this->forgetMailing();
+    }
+
 
     // /CRUD - Create
     // CRUD - Read
