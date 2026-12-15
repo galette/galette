@@ -41,7 +41,7 @@ jobs:
     if: github.repository == 'galette/galette' || inputs.dry-run
 
     env:
-      APP_ID: ${{ secrets.RELEASE_BOT_APP_ID }}
+      CLIENT_ID: ${{ vars.RELEASE_BOT_CLIENT_ID }}
 
     steps:
       - name: Resolve the version
@@ -134,11 +134,11 @@ jobs:
       # to fail: the toots are out already, the discussion step below warns.
       - name: Mint a token for the Discussions
         id: discussions-token
-        if: env.APP_ID != '' && steps.version.outputs.dry-run != 'true'
+        if: env.CLIENT_ID != '' && steps.version.outputs.dry-run != 'true'
         continue-on-error: true
         uses: actions/create-github-app-token@v3
         with:
-          app-id: ${{ secrets.RELEASE_BOT_APP_ID }}
+          client-id: ${{ vars.RELEASE_BOT_CLIENT_ID }}
           private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
           owner: galette
           repositories: galette
@@ -188,7 +188,7 @@ jobs:
           fi
 
           if [ -z "${GH_TOKEN}" ]; then
-            echo "::warning::no release bot token, see the step above: RELEASE_BOT_APP_ID may be unset, or the app not installed on galette/galette with the Discussions permission. ${VERSION} will have to be announced in the Discussions by hand."
+            echo "::warning::no release bot token, see the step above: RELEASE_BOT_CLIENT_ID may be unset, or the app not installed on galette/galette with the Discussions permission. ${VERSION} will have to be announced in the Discussions by hand."
             exit 0
           fi
 
