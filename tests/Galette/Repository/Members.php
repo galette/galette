@@ -1151,6 +1151,178 @@ class Members extends GaletteTestCase
     }
 
     /**
+     * Get sorted names of members found with free search criteria
+     *
+     * @param array<int,array{0:string,1:int,2:string,3?:int}> $criteria field, query operator, search and logical operator
+     *
+     * @return array<int,string>
+     */
+    private function getFreeSearchNames(array $criteria): array
+    {
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
+        foreach ($criteria as $idx => $criterion) {
+            $filters->free_search = [
+                'idx' => $idx + 1,
+                'field' => $criterion[0],
+                'type' => \Galette\DynamicFields\DynamicField::LINE,
+                'search' => $criterion[2],
+                'log_op' => $criterion[3] ?? $filters::OP_AND,
+                'qry_op' => $criterion[1]
+            ];
+        }
+        return $this->getNames($filters);
+    }
+
+    /**
+     * Get sorted names of members found with filters
+     *
+     * @param \Galette\Filters\AdvancedMembersList $filters Filters
+     *
+     * @return array<int,string>
+     */
+    private function getNames(\Galette\Filters\AdvancedMembersList $filters): array
+    {
+        $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
+        $names = [];
+        foreach ($members->getList() as $member) {
+            $names[] = (string)$member->nom_adh;
+        }
+        sort($names);
+        return $names;
+    }
+
+    /**
+     * Get name of a member
+     *
+     * @param int $id Member id
+     */
+    private function getMemberName(int $id): string
+    {
+        $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
+        $select->columns(['nom_adh'])->where([\Galette\Entity\Adherent::PK => $id]);
+        return (string)self::notNull($this->zdb->execute($select)->current())->nom_adh;
+    }
+
+    /**
+     * Test free search operators
+     */
+    public function testFreeSearchOperators(): void
+    {
+        $this->logSuperAdmin();
+        $filters = \Galette\Filters\AdvancedMembersList::class;
+
+        $this->assertSame(
+            ['De Volder', 'Doe', 'Dupont'],
+            $this->getFreeSearchNames([['nom_adh', $filters::OP_STARTS_WITH, 'D']])
+        );
+        $this->assertSame(
+            ['Doe', 'Veule'],
+            $this->getFreeSearchNames([['nom_adh', $filters::OP_ENDS_WITH, 'E']])
+        );
+        $this->assertSame(
+            ['Bertrand', 'Smith', 'Veule'],
+            $this->getFreeSearchNames([['nom_adh', $filters::OP_NOT_CONTAINS, 'o']])
+        );
+        //unknown operator falls back to equals
+        $this->assertSame(
+            ['Doe'],
+            $this->getFreeSearchNames([['nom_adh', 99, 'doe']])
+        );
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Unknown query operator: 99 (will fallback to equals)');
+        //logical or between criteria
+        $this->assertSame(
+            ['Lecoq', 'Smith'],
+            $this->getFreeSearchNames([
+                ['nom_adh', $filters::OP_EQUALS, 'smith'],
+                ['nom_adh', $filters::OP_EQUALS, 'lecoq', $filters::OP_OR]
+            ])
+        );
+        //unresolvable relative date discards the criteria
+        $this->assertCount(
+            10,
+            $this->getFreeSearchNames([['nom_adh', $filters::OP_EQUALS, '@unknown']])
+        );
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Unable to resolve date `@unknown`');
+    }
+
+    /**
+     * Test free search on social networks and dynamic booleans
+     */
+    public function testFreeSearchSocialsAndBooleans(): void
+    {
+        $this->logSuperAdmin();
+        $filters = \Galette\Filters\AdvancedMembersList::class;
+
+        $social = new \Galette\Entity\Social($this->zdb);
+        $this->assertTrue(
+            $social
+                ->setType(\Galette\Entity\Social::MASTODON)
+                ->setUrl('https://galette.eu/mastodon')
+                ->setLinkedMember(id: $this->mids[0])
+                ->store()
+        );
+        $mastodon = 'socials_' . \Galette\Entity\Social::MASTODON;
+        $this->assertSame(
+            [$this->getMemberName($this->mids[0])],
+            $this->getFreeSearchNames([[$mastodon, $filters::OP_CONTAINS, 'galette.eu']])
+        );
+        $this->assertSame(
+            [],
+            $this->getFreeSearchNames([[$mastodon, $filters::OP_CONTAINS, 'nothere']])
+        );
+
+        $boolean = $this->createDynamicField(\Galette\DynamicFields\DynamicField::BOOLEAN, 'Volunteer');
+        $this->storeDynamicValues([[$this->mids[0], $boolean, 1, '1']]);
+        $names = $this->getFreeSearchNames([['dyn_' . $boolean, $filters::OP_EQUALS, '1']]);
+        //PostgreSQL compares stored value with 'true', and finds nothing
+        $this->assertSame(
+            $this->zdb->isPostgres() ? [] : [$this->getMemberName($this->mids[0])],
+            $names
+        );
+        $this->assertCount(
+            9,
+            $this->getFreeSearchNames([['dyn_' . $boolean, $filters::OP_EQUALS, '0']])
+        );
+    }
+
+    /**
+     * Test criteria matching nothing, or discarded, on groups and contributions dynamic fields
+     */
+    public function testAdvancedSearchUnmatchedCriteria(): void
+    {
+        $this->logSuperAdmin();
+
+        //a group without any member
+        $group = $this->container->make(\Galette\Entity\Group::class);
+        $group->setName('Nobody');
+        $this->assertTrue($group->store());
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
+        $filters->groups_search = ['idx' => 1, 'group' => $group->getId()];
+        $this->assertSame([], $this->getNames($filters));
+
+        //contributions dynamic boolean set, without any contribution
+        $boolean = $this->createDynamicField(
+            \Galette\DynamicFields\DynamicField::BOOLEAN,
+            'Paid by card',
+            ['form_name' => 'contrib']
+        );
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
+        $filters->contrib_dynamic = [$boolean => 1];
+        $this->assertSame([], $this->getNames($filters));
+
+        //unresolvable relative date discards the contributions criteria
+        $date = $this->createDynamicField(
+            \Galette\DynamicFields\DynamicField::DATE,
+            'Paid on',
+            ['form_name' => 'contrib']
+        );
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
+        $filters->contrib_dynamic = [$date => '@unknown'];
+        $this->assertCount(10, $this->getNames($filters));
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Unable to resolve date `@unknown`');
+    }
+
+    /**
      * Test getList with contribution dynamic fields
      */
     public function testGetListContributionDynamics(): void
