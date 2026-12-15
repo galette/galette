@@ -91,6 +91,23 @@
       margin: 0 .5em 0 0;
     }
   }
+
+  /* Titles of the sections of the main menu: they group entries, they lead nowhere */
+  .ui.vertical.menu .item > .content > .menu-section.header.item {
+    padding-top: 1em;
+    padding-bottom: .3em;
+    font-size: .8em;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    opacity: .7;
+    cursor: default;
+    &:first-child {
+      padding-top: .5em;
+    }
+    &:hover {
+      background: transparent;
+    }
+  }
 }
 
 /*--------------------------

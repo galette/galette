@@ -23,6 +23,9 @@
             mode: "sidebar"
     } %}
 {% else %}
+        <div class="item">
+            {% include "elements/navigation/menu_search.html.twig" %}
+        </div>
     {% include "elements/navigation/navigation_items.html.twig" with {
             mode: "default"
     } %}

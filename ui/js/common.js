@@ -196,6 +196,92 @@ var _keyboardNavigation = function() {
     }
 }
 
+/* Menu search: finds the entries of the main menu, and the ones the menu does
+ * not display (tabs of the settings page, forms of the dynamic fields...).
+ * Entries come from the "menu-search-index" script the side menu renders,
+ * already limited to what the user may reach.
+ */
+var _bindMenuSearch = function() {
+    var _index = document.getElementById('menu-search-index');
+    var $searches = $('.ui.search.menu-search');
+    if (!_index || !$searches.length) {
+        return;
+    }
+
+    var _source;
+    try {
+        _source = JSON.parse(_index.textContent);
+    } catch (e) {
+        return;
+    }
+
+    $searches.each(function() {
+        var $search = $(this);
+        $search.search({
+            type: 'category',
+            source: _source,
+            searchFields: ['title', 'keywords', 'description', 'category'],
+            fullTextSearch: 'exact',
+            ignoreDiacritics: true,
+            selectFirstResult: true,
+            preserveHTML: false,
+            maxResults: 15,
+            error: {
+                noResultsHeader: $search.data('no-results-header'),
+                noResults: $search.data('no-results')
+            }
+        });
+    });
+
+    var $modal = $('.ui.modal.menu-search-modal');
+    $modal.modal({
+        onVisible: function() {
+            $modal.find('.prompt').trigger('focus');
+        }
+    });
+    $('.menu-search-open').on('click', function() {
+        $modal.modal('show');
+    });
+    /* The search keeps Escape to itself; once its results are hidden, Escape
+     * closes the modal. Captured, so it runs before the search hides them. */
+    $modal.each(function() {
+        this.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape' && !$modal.find('.results').hasClass('visible')) {
+                $modal.modal('hide');
+            }
+        }, true);
+    });
+
+    /* Give focus to the search field of the menu on screen */
+    var _focusMenuSearch = function() {
+        var $visible = $('.menu-search .prompt:visible').not('.menu-search-modal *');
+        if ($visible.length) {
+            $visible.first().trigger('focus').trigger('select');
+            return;
+        }
+        if ($('.menu-search-open:visible').length) {
+            $modal.modal('show');
+            return;
+        }
+        /* mobile: the field is in the sidebar menu */
+        $('.ui.sidebar').sidebar('show');
+        $('#sidebarmenu .menu-search .prompt').trigger('focus');
+    };
+
+    document.addEventListener('keydown', function(event) {
+        var _target = event.target;
+        var _editing = _target.isContentEditable
+            || ['INPUT', 'TEXTAREA', 'SELECT'].includes(_target.tagName);
+        if ((event.ctrlKey || event.metaKey) && !event.altKey && event.key.toLowerCase() === 'k') {
+            event.preventDefault();
+            _focusMenuSearch();
+        } else if (event.key === '/' && !_editing && !event.ctrlKey && !event.metaKey && !event.altKey) {
+            event.preventDefault();
+            _focusMenuSearch();
+        }
+    });
+};
+
 var _bind_check = function(boxelt) {
     if (boxelt === undefined) {
         boxelt = 'entries_sel'
@@ -338,6 +424,8 @@ $(function() {
     _dropdownA11y.install();
 
     _keyboardNavigation();
+
+    _bindMenuSearch();
 
     _bindRequiredDropdowns();
 

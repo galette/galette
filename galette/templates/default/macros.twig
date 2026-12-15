@@ -50,7 +50,7 @@
     {% endif %}
     {% if children is empty %}
         <a
-                href="{{ url_for(route.name, route.args|default([])) }}"
+                href="{{ url_for(route.name, route.args|default([]), route.query|default([])) }}"
                 class="{{ class }}"
                 {# the class the macro just computed is what tells a screen reader
                    which entry of the menu is the page being read #}
@@ -69,9 +69,11 @@
         {% endif %}
         </a>
     {% elseif (mode != 'topbar') and login.isLogged() %}
+        {# a section: its title, then the entries it groups #}
+        <div class="{{ mode == 'compact' ? 'header' : 'menu-section header item' }}">{{ label }}</div>
         {% for item in children %}
             {% set icon = mode == "compact" ? null : item.icon %}
-            {{ _self.renderMenuItem(item.label, item.title ?? null, item.route, icon, null, item.tips_position ?? null, mode, null, item.badge ?? null) }}
+            {{ _self.renderMenuItem(item.label, item.title ?? null, item.route, icon, null, item.tips_position ?? null, mode, item.children ?? null, item.badge ?? null) }}
         {% endfor %}
     {% else %}
         {{ _self.renderMenuDropdown(label, title ?? null, icon ?? null, tips_position ?? null, mode, children) }}

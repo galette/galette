@@ -25,10 +25,47 @@
     </div>
 {% endif %}
 
+    {% set menus = main_menus() %}
+    {# entries the menu search finds, for both side and mobile menus #}
+    {% set menu_search_entries = [] %}
+    {% for entry in menu_search_index(menus) %}
+        {% set menu_search_entry = {
+            title: entry.label,
+            category: entry.path,
+            keywords: entry.keywords|join(' '),
+            url: url_for(entry.route.name, entry.route.args, entry.route.query)
+        } %}
+        {# the search would display a missing description as "null" #}
+        {% if entry.description is not null %}
+            {% set menu_search_entry = menu_search_entry|merge({description: entry.description}) %}
+        {% endif %}
+        {% set menu_search_entries = menu_search_entries|merge([menu_search_entry]) %}
+    {% endfor %}
+    <script type="application/json" id="menu-search-index">{{ menu_search_entries|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP') b-or constant('JSON_UNESCAPED_UNICODE'))|raw }}</script>
+
+{% if login.getCompactMenu() %}
+    <div class="ui vertical tiny icon fluid menu">
+        <button type="button" class="item menu-search-open icon-only">
+            <i class="search icon" aria-hidden="true"></i>
+            <span class="visually-hidden">{{ _T("Search in menu") }}</span>
+        </button>
+    </div>
+    <div class="ui tiny modal menu-search-modal">
+        <div class="content">
+            {% include "elements/navigation/menu_search.html.twig" %}
+        </div>
+    </div>
+{% else %}
+    <div class="ui basic fitted segment menu-search-segment">
+        {% include "elements/navigation/menu_search.html.twig" %}
+    </div>
+{% endif %}
+
     <nav class="ui vertical{% if not login.getCompactMenu() %} accordion compact{% else %} tiny icon{% endif %} fluid menu" aria-label="{{ _T('Main menu') }}">
         {% set mode = login.getCompactMenu() ? "compact" : "default" %}
         {% include "elements/navigation/navigation_items.html.twig" with {
-                mode: mode
+                mode: mode,
+                menus: menus
         } %}
     </nav>
 
