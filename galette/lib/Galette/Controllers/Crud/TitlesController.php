@@ -156,10 +156,7 @@ class TitlesController extends CrudController
         $post = $this->getPostedData($request);
 
         if (isset($post['cancel'])) {
-            return $this->redirect(
-                response: $response,
-                redirect_url: $this->cancelUri($this->getArgs($request))
-            );
+            return $this->redirectToCancelUri($request, $response);
         }
 
         $error_detected = [];

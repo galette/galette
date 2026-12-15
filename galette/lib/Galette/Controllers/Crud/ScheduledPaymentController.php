@@ -429,9 +429,7 @@ class ScheduledPaymentController extends CrudController
         $post = $this->getPostedData($request);
 
         if (isset($post['cancel'])) {
-            return $response
-                ->withStatus(301)
-                ->withHeader('Location', $this->cancelUri($this->getArgs($request)));
+            return $this->redirectToCancelUri($request, $response);
         }
 
         $error_detected = [];

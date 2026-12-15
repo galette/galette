@@ -107,9 +107,7 @@ class DynamicFieldsController extends CrudController
         $success_detected = [];
 
         if (isset($post['cancel'])) {
-            return $response
-                ->withStatus(301)
-                ->withHeader('Location', $this->cancelUri($this->getArgs($request)));
+            return $this->redirectToCancelUri($request, $response);
         }
 
         $df = DynamicField::getFieldType($this->zdb, (int)$post['field_type']);
@@ -417,9 +415,7 @@ class DynamicFieldsController extends CrudController
         $post['form_name'] = $form_name;
 
         if (isset($post['cancel'])) {
-            return $response
-                ->withStatus(301)
-                ->withHeader('Location', $this->cancelUri($this->getArgs($request)));
+            return $this->redirectToCancelUri($request, $response);
         }
 
         $success_detected = [];
