@@ -13,7 +13,6 @@ namespace Galette\IO;
 use Galette\Core\ObjectFactory;
 use Galette\Core\I18n;
 use Galette\Entity\Title;
-use Safe\Exceptions\FilesystemException;
 use Throwable;
 use Analog\Analog;
 use Galette\Core\Logs;
@@ -28,7 +27,6 @@ use Galette\Repository\Titles;
 use Galette\Repository\Members;
 
 use function Safe\fclose;
-use function Safe\fopen;
 use function Safe\ftell;
 
 /**
@@ -173,18 +171,47 @@ class CsvIn extends Csv
         bool $dryrun,
         string $homonyms = self::HOMONYMS_STOP
     ): bool|int {
-        //only files from the imports directory can be imported
-        if (!$this->isReadableFile($filename)) {
-            $this->addError(
-                sprintf(
-                    _T('File %1$s cannot be open!'),
-                    $filename
-                )
-            );
+        $this->resetErrors();
+        $this->homonyms = [];
 
+        //only files from the imports directory can be imported
+        $handle = $this->openImportFile($filename);
+        if ($handle === null) {
             return self::INVALID_FILE;
         }
 
+        try {
+            return $this->importFile(
+                handle: $handle,
+                filename: $filename,
+                members_fields: $members_fields,
+                members_fields_cats: $members_fields_cats,
+                dryrun: $dryrun,
+                homonyms: $homonyms
+            );
+        } finally {
+            fclose($handle);
+        }
+    }
+
+    /**
+     * Check and import members from an open CSV file
+     *
+     * @param resource                       $handle              File handle, at its first record
+     * @param string                         $filename            CSV filename
+     * @param array<string,mixed>            $members_fields      Members fields
+     * @param array<int,array<string,mixed>> $members_fields_cats Members fields categories
+     * @param bool                           $dryrun              Run in dry run mode (do not store in database)
+     * @param string                         $homonyms            What to do with homonyms, one of the HOMONYMS_* constants
+     */
+    private function importFile(
+        $handle,
+        string $filename,
+        array $members_fields,
+        array $members_fields_cats,
+        bool $dryrun,
+        string $homonyms
+    ): bool|int {
         $this->dryrun = $dryrun;
         $this->homonyms_mode = in_array($homonyms, [self::HOMONYMS_SKIP, self::HOMONYMS_IMPORT], strict: true)
             ? $homonyms
@@ -194,7 +221,7 @@ class CsvIn extends Csv
         $this->members_fields = $members_fields;
         $this->members_fields_cats = $members_fields_cats;
 
-        if (!$this->check($filename)) {
+        if (!$this->check($handle)) {
             //the file has to be fixed first
             $this->homonyms = [];
             return self::INVALID_FILE;
@@ -205,7 +232,8 @@ class CsvIn extends Csv
             return self::HOMONYMS_FOUND;
         }
 
-        if (!$this->storeMembers($filename)) {
+        $this->rewindImportFile($handle);
+        if (!$this->storeMembers($handle, $filename)) {
             return self::DATA_IMPORT_ERROR;
         }
 
@@ -215,30 +243,15 @@ class CsvIn extends Csv
     /**
      * Check if input file meet requirements
      *
-     * @param string $filename File name
+     * @param resource $handle File handle, at its first record
      */
-    private function check(string $filename): bool
+    private function check($handle): bool
     {
-        $this->resetErrors();
-        $this->homonyms = [];
         unset($this->emails);
         unset($this->groups);
-        try {
-            $handle = fopen(self::DEFAULT_DIRECTORY . '/' . $filename, 'r');
-        } catch (FilesystemException $e) {
-            Logs::exception($e, 'File ' . $filename . ' cannot be open!', Analog::ERROR);
-            $this->addError(
-                sprintf(
-                    _T('File %1$s cannot be open!'),
-                    $filename
-                )
-            );
-            return false;
-        }
 
         //existing members must never be updated from an import
         if (in_array('id_adh', $this->fields, strict: true)) {
-            fclose($handle);
             $this->addError(
                 _T('Import model cannot contain the member identifier, existing members cannot be updated by an import.')
             );
@@ -257,15 +270,7 @@ class CsvIn extends Csv
         $row = 0;
         $next_position = ftell($handle);
         $position = $next_position;
-        while (
-            ($data = fgetcsv( //@phpstan-ignore theCodingMachineSafe.function
-                stream: $handle,
-                length: null,
-                separator: self::DEFAULT_SEPARATOR,
-                enclosure: self::DEFAULT_QUOTE,
-                escape: self::DEFAULT_ESCAPE
-            )) !== false
-        ) {
+        while (($data = $this->readRecord($handle)) !== false) {
             //where the last record read begins
             $position = $next_position;
             $next_position = ftell($handle);
@@ -297,7 +302,6 @@ class CsvIn extends Csv
         }
 
         if ($row > 0 && $this->hasUnclosedQuote($handle, $position)) {
-            fclose($handle);
             $this->addError(
                 sprintf(
                     //TRANS: parameter is a row number
@@ -307,7 +311,6 @@ class CsvIn extends Csv
             );
             return false;
         }
-        fclose($handle);
 
         if ($row <= 1) {
             //no data in file, just headers line
@@ -705,25 +708,16 @@ class CsvIn extends Csv
     /**
      * Store members in database
      *
-     * @param string $filename CSV filename
+     * @param resource $handle   File handle, at its first record
+     * @param string   $filename CSV filename
      */
-    private function storeMembers(string $filename): bool
+    private function storeMembers($handle, string $filename): bool
     {
-        $handle = fopen(self::DEFAULT_DIRECTORY . '/' . $filename, 'r');
-
         $row = 0;
 
         try {
             $this->zdb->beginTransaction();
-            while (
-                ($data = fgetcsv( //@phpstan-ignore theCodingMachineSafe.function
-                    stream: $handle,
-                    length: null,
-                    separator: self::DEFAULT_SEPARATOR,
-                    enclosure: self::DEFAULT_QUOTE,
-                    escape: self::DEFAULT_ESCAPE
-                )) !== false
-            ) {
+            while (($data = $this->readRecord($handle)) !== false) {
                 $skip = $this->homonyms_mode === self::HOMONYMS_SKIP && isset($this->homonyms[$row]);
                 if ($row > 0 && !$skip && !$this->storeRow($data, $row)) {
                     return false;

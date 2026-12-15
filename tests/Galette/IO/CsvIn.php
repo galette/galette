@@ -1043,6 +1043,59 @@ class CsvIn extends GaletteTestCase
             \Analog\Analog::ERROR,
             '[Galette\IO\CsvIn] File non-existing-file.csv cannot be open!'
         );
+
+        //file name is escaped, errors are displayed as HTML
+        $this->assertSame(
+            $cin::INVALID_FILE,
+            $cin->import(
+                '<b>missing</b>.csv',
+                $this->members_fields,
+                $this->members_fields_cats,
+                true
+            )
+        );
+        $this->assertSame(
+            ['File &lt;b&gt;missing&lt;/b&gt;.csv cannot be open!'],
+            $cin->getErrors()
+        );
+        $this->expectLogEntry(
+            \Analog\Analog::ERROR,
+            '[Galette\IO\CsvIn] File &lt;b&gt;missing&lt;/b&gt;.csv cannot be open!'
+        );
+    }
+
+    /**
+     * Test a file beginning with a byte order mark
+     */
+    public function testImportByteOrderMark(): void
+    {
+        $this->logSuperAdmin();
+        $this->getModel(['nom_adh', 'ville_adh', 'fingerprint']);
+        $file_name = 'test-import-bom.csv';
+        file_put_contents(
+            GALETTE_IMPORTS_PATH . $file_name,
+            \Galette\IO\CsvOut::UTF8_BOM . '"nom_adh";"ville_adh";"fingerprint"' . "\r\n"
+            . '"Durand";"Paris";"FAKER_BOM"' . "\r\n"
+        );
+
+        try {
+            $cin = $this->container->make(\Galette\IO\CsvIn::class);
+            $this->assertTrue(
+                $cin->import(
+                    $file_name,
+                    $this->members_fields,
+                    $this->members_fields_cats,
+                    false
+                )
+            );
+            $this->assertSame([], $cin->getErrors());
+
+            $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
+            $select->where(['nom_adh' => 'Durand', 'ville_adh' => 'Paris']);
+            $this->assertCount(1, $this->zdb->execute($select));
+        } finally {
+            unlink(GALETTE_IMPORTS_PATH . $file_name);
+        }
     }
 
     /**
