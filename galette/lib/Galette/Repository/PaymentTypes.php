@@ -14,6 +14,7 @@ use Throwable;
 use Analog\Analog;
 use Galette\Core\Logs;
 use Galette\Entity\PaymentType;
+use Galette\Helpers\RepositoryDefaultsHelper;
 
 /**
  * Payment types
@@ -22,6 +23,8 @@ use Galette\Entity\PaymentType;
  */
 class PaymentTypes extends Repository
 {
+    use RepositoryDefaultsHelper;
+
     /**
      * Get list
      *
@@ -58,35 +61,7 @@ class PaymentTypes extends Repository
      */
     public function installInit(bool $check_first = true): bool
     {
-        try {
-            $ent = $this->entity;
-            //already initialized: only add missing entries, keep existing ones
-            if ($check_first === true) {
-                $this->checkUpdate();
-                return true;
-            }
-
-            $this->zdb->beginTransaction();
-
-            //first, we drop all values
-            $delete = $this->zdb->delete($ent::TABLE);
-            $this->zdb->execute($delete);
-
-            $this->zdb->handleSequence(
-                $ent::TABLE,
-                $ent::PK,
-                count($this->defaults)
-            );
-            $this->insert($ent::TABLE, $this->defaults);
-
-            $this->zdb->commit();
-            return true;
-        } catch (Throwable $e) {
-            if ($this->zdb->inTransaction()) {
-                $this->zdb->rollback();
-            }
-            throw $e;
-        }
+        return $this->initDefaults($check_first);
     }
 
     /**
@@ -94,63 +69,17 @@ class PaymentTypes extends Repository
      */
     public function checkUpdate(): bool
     {
-        try {
-            $ent = $this->entity;
-            $select = $this->zdb->select($ent::TABLE);
-            $list = $this->zdb->execute($select);
-            $list->buffer();
-
-            $missing = [];
-            foreach ($this->defaults as $key => $value) {
-                $exists = false;
-                foreach ($list as $type) {
-                    if ($type->type_id == $key) {
-                        $exists = true;
-                        break;
-                    }
-                }
-
-                if ($exists === false) {
-                    //model does not exists in database, insert it.
-                    $missing[$key] = $value;
-                }
-            }
-
-            if (count($missing) > 0) {
-                $this->zdb->beginTransaction();
-                $this->insert($ent::TABLE, $missing);
-                Analog::log(
-                    'Missing payment types were successfully stored into database.',
-                    Analog::INFO
-                );
-
-                $this->zdb->handleSequence(
-                    $ent::TABLE,
-                    $ent::PK,
-                    count($this->defaults)
-                );
-
-                $this->zdb->commit();
-                return true;
-            }
-        } catch (Throwable $e) {
-            if ($this->zdb->inTransaction()) {
-                $this->zdb->rollback();
-            }
-            throw $e;
-        }
-        return false;
+        return $this->addMissingDefaults();
     }
 
     /**
-     * Insert values in database
+     * Insert default payment types
      *
-     * @param string                    $table  Table name
-     * @param array<int|string, string> $values Payment types names, by identifier
+     * @param array<int|string,mixed> $values Payment types names, by identifier
      */
-    private function insert(string $table, array $values): void
+    protected function insertDefaults(array $values): void
     {
-        $insert = $this->zdb->insert($table);
+        $insert = $this->zdb->insert(PaymentType::TABLE);
         $insert->values(
             [
                 'type_id'   => ':type_id',
@@ -166,6 +95,17 @@ class PaymentTypes extends Repository
             ];
             $stmt->execute($value);
         }
+    }
+
+    /**
+     * Identifier of a default payment type
+     *
+     * @param int|string $key     Key of the payment type in $defaults
+     * @param mixed      $default Payment type name
+     */
+    protected function getDefaultId(int|string $key, mixed $default): int|string
+    {
+        return $key;
     }
 
     /**
