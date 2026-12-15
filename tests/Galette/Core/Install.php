@@ -682,4 +682,52 @@ class Install extends BaseGaletteTestCase
             'Unable to run 9.97 update script | Update class does not extend AbstractUpdater!'
         );
     }
+
+    /**
+     * Test database rights check results
+     */
+    public function testGetGrantsResults(): void
+    {
+        $insert_error = new \Exception('insert exception');
+        $select_error = new \TypeError('select error');
+
+        //operations that have not been checked are left out, as well as unknown ones
+        $this->assertSame(
+            [
+                'create' => true,
+                'insert' => $insert_error,
+                'select' => $select_error
+            ],
+            \Galette\Core\Install::getGrantsResults([
+                'unknown' => true,
+                'select' => $select_error,
+                'create' => true,
+                'insert' => $insert_error,
+                'update' => false,
+                'delete' => false,
+                'drop' => false
+            ])
+        );
+
+        $this->assertSame(
+            [
+                'create' => true,
+                'insert' => true,
+                'update' => true,
+                'select' => true,
+                'delete' => true,
+                'drop' => true,
+                'alter' => true
+            ],
+            \Galette\Core\Install::getGrantsResults([
+                'alter' => true,
+                'drop' => true,
+                'delete' => true,
+                'select' => true,
+                'update' => true,
+                'insert' => true,
+                'create' => true
+            ])
+        );
+    }
 }

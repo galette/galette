@@ -41,103 +41,27 @@ if ($db_connected === true) {
         $results = $zdb->grantCheck($install->getMode());
 
         $error = false;
+        $messages = [
+            'create' => [_T("CREATE operation allowed"), _T("CREATE operation not allowed")],
+            'insert' => [_T("INSERT operation allowed"), _T("INSERT operation not allowed")],
+            'update' => [_T("UPDATE operation allowed"), _T("UPDATE operation not allowed")],
+            'select' => [_T("SELECT operation allowed"), _T("SELECT operation not allowed")],
+            'delete' => [_T("DELETE operation allowed"), _T("DELETE operation not allowed")],
+            'drop' => [_T("DROP operation allowed"), _T("DROP operation not allowed")],
+            'alter' => [_T("ALTER operation allowed"), _T("ALTER operation not allowed")]
+        ];
 
-        //test returned values
-        if ($results['create'] instanceof Throwable) {
-            $result[] = [
-                'message' => _T("CREATE operation not allowed"),
-                'debug' => $results['create']->getMessage(),
-                'res' => false
-            ];
-            $error = true;
-        } elseif ($results['create'] != '') {
-            $result[] = [
-                'message' => _T("CREATE operation allowed"),
-                'res' => true
-            ];
-        }
-
-        if ($results['insert'] instanceof Throwable) {
-            $result[] = [
-                'message' => _T("INSERT operation not allowed"),
-                'debug' => $results['insert']->getMessage(),
-                'res' => false
-            ];
-            $error = true;
-        } elseif ($results['insert'] != '') {
-            $result[] = [
-                'message' => _T("INSERT operation allowed"),
-                'res' => true
-            ];
-        }
-
-        if ($results['update'] instanceof Throwable) {
-            $result[] = [
-                'message' => _T("UPDATE operation not allowed"),
-                'debug' => $results['update']->getMessage(),
-                'res' => false
-            ];
-            $error = true;
-        } elseif ($results['update'] != '') {
-            $result[] = [
-                'message' => _T("UPDATE operation allowed"),
-                'res' => true
-            ];
-        }
-
-        if ($results['select'] instanceof Throwable) {
-            $result[] = [
-                'message' => _T("SELECT operation not allowed"),
-                'debug' => $results['select']->getMessage(),
-                'res' => false
-            ];
-            $error = true;
-        } elseif ($results['select'] != '') {
-            $result[] = [
-                'message' => _T("SELECT operation allowed"),
-                'res' => true
-            ];
-        }
-
-        if ($results['delete'] instanceof Throwable) {
-            $result[] = [
-                'message' => _T("DELETE operation not allowed"),
-                'debug' => $results['delete']->getMessage(),
-                'res' => false
-            ];
-            $error = true;
-        } elseif ($results['delete'] != '') {
-            $result[] = [
-                'message' => _T("DELETE operation allowed"),
-                'res' => true
-            ];
-        }
-
-        if ($results['drop'] instanceof Throwable) {
-            $result[] = [
-                'message' => _T("DROP operation not allowed"),
-                'debug' => $results['drop']->getMessage(),
-                'res' => false
-            ];
-            $error = true;
-        } elseif ($results['drop'] != '') {
-            $result[] = [
-                'message' => _T("DROP operation allowed"),
-                'res' => true
-            ];
-        }
-
-        if ($install->isUpgrade()) {
-            if ($results['alter'] instanceof Throwable) {
+        foreach (\Galette\Core\Install::getGrantsResults($results) as $operation => $grant) {
+            if ($grant instanceof Throwable) {
                 $result[] = [
-                    'message' => _T("ALTER operation not allowed"),
-                    'debug' => $results['alter']->getMessage(),
+                    'message' => $messages[$operation][1],
+                    'debug' => $grant->getMessage(),
                     'res' => false
                 ];
                 $error = true;
-            } elseif ($results['alter'] != '') {
+            } else {
                 $result[] = [
-                    'message' => _T("ALTER operation allowed"),
+                    'message' => $messages[$operation][0],
                     'res' => true
                 ];
             }

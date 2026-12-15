@@ -934,6 +934,27 @@ class Install
     }
 
     /**
+     * Results of the database rights check, in display order
+     *
+     * Operations that have not been checked are left out.
+     *
+     * @param array<string, mixed> $results Results of Db::grantCheck()
+     *
+     * @return array<string, true|Throwable> Result by operation: true when allowed, the error otherwise
+     */
+    public static function getGrantsResults(array $results): array
+    {
+        $grants = [];
+        foreach (['create', 'insert', 'update', 'select', 'delete', 'drop', 'alter'] as $operation) {
+            $result = $results[$operation] ?? false;
+            if ($result instanceof Throwable || $result === true) {
+                $grants[$operation] = $result;
+            }
+        }
+        return $grants;
+    }
+
+    /**
      * Set super administrator information
      *
      * @param string $login Login
