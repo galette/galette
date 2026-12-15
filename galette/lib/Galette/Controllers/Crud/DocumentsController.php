@@ -251,12 +251,13 @@ class DocumentsController extends CrudController
                 }
             }
 
-            if (isset($post['filename_filter']) && $post['filename_filter'] !== '') {
-                $filters->filename_filter = $post['filename_filter'];
+            //an emptied field no longer filters the list
+            if (isset($post['filename_filter'])) {
+                $filters->filename_filter = $post['filename_filter'] !== '' ? $post['filename_filter'] : null;
             }
 
-            if (isset($post['type_filter']) && $post['type_filter'] !== '') {
-                $filters->type_filter = $post['type_filter'];
+            if (isset($post['type_filter'])) {
+                $filters->type_filter = $post['type_filter'] !== '' ? $post['type_filter'] : null;
             }
 
             if (isset($post['visibility_filter']) && $post['visibility_filter'] !== 'none') {
