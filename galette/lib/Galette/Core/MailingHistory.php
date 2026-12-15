@@ -211,7 +211,8 @@ class MailingHistory extends History
                 select: $select,
                 field: 'mailing_date',
                 start: $this->filters->raw_start_date_filter,
-                end: $this->filters->raw_end_date_filter
+                end: $this->filters->raw_end_date_filter,
+                datetime: true
             );
 
             if ($this->filters->sender_filter) {
