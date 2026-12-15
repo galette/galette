@@ -11,13 +11,13 @@ declare(strict_types=1);
 namespace Galette\Repository;
 
 use Galette\Core\Db;
+use Galette\Helpers\ListTotalsHelper;
 use Galette\Core\Authentication;
 use Galette\Core\Login;
 use Galette\Entity\Document;
 use Galette\Entity\FieldsConfig;
 use Galette\Enums\SQLOrder;
 use Galette\Filters\DocumentsList;
-use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Select;
 use Galette\Helpers\SqlDatesHelper;
 use Throwable;
@@ -32,6 +32,8 @@ use Galette\Core\Logs;
  */
 class Documents
 {
+    use ListTotalsHelper;
+
     public const string TABLE = Document::TABLE;
     public const string PK = Document::PK;
 
@@ -233,39 +235,12 @@ class Documents
             $this->buildWhereClause($select);
             $select->order(self::buildOrderClause());
 
-            $this->proceedCount($select);
+            $this->count = $this->countRows($select, self::PK, 'documents');
+            $this->filters?->setCounter($this->count);
 
             return $select;
         } catch (Throwable $e) {
             Logs::exception($e, 'Cannot build SELECT clause for documents', Analog::WARNING);
-            throw $e;
-        }
-    }
-
-    /**
-     * Count documents from the query
-     *
-     * @param Select $select Original select
-     */
-    private function proceedCount(Select $select): void
-    {
-        try {
-            $countSelect = clone $select;
-            $countSelect->reset($countSelect::COLUMNS);
-            $countSelect->reset($countSelect::ORDER);
-            $countSelect->columns(
-                [
-                    self::PK => new Expression('COUNT(' . self::PK . ')')
-                ]
-            );
-
-            $result = $this->zdb->executeRow($countSelect);
-
-            $k = self::PK;
-            $this->count = (int)$result->$k;
-            $this->filters?->setCounter($this->count);
-        } catch (Throwable $e) {
-            Logs::exception($e, 'Cannot count documents', Analog::WARNING);
             throw $e;
         }
     }

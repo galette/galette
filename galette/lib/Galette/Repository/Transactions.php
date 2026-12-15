@@ -30,6 +30,7 @@ use Galette\Core\Login;
 use Galette\Core\ObjectFactory;
 use Galette\Core\History;
 use Galette\Filters\TransactionsList;
+use Galette\Helpers\ListTotalsHelper;
 use Galette\Helpers\SqlDatesHelper;
 
 /**
@@ -40,6 +41,7 @@ use Galette\Helpers\SqlDatesHelper;
 class Transactions
 {
     use AccessControlled;
+    use ListTotalsHelper;
 
     public const string TABLE = Transaction::TABLE;
     public const string PK = Transaction::PK;
@@ -169,39 +171,12 @@ class Transactions
             $this->buildWhereClause($select);
             $select->order(self::buildOrderClause());
 
-            $this->proceedCount($select);
+            $this->count = $this->countRows($select, self::PK, 'transactions');
+            $this->filters->setCounter($this->count);
 
             return $select;
         } catch (Throwable $e) {
             Logs::exception($e, 'Cannot build SELECT clause for transactions', Analog::WARNING);
-            throw $e;
-        }
-    }
-
-    /**
-     * Count transactions from the query
-     *
-     * @param Select $select Original select
-     */
-    private function proceedCount(Select $select): void
-    {
-        try {
-            $countSelect = clone $select;
-            $countSelect->reset($countSelect::COLUMNS);
-            $countSelect->reset($countSelect::ORDER);
-            $countSelect->columns(
-                [
-                    self::PK => new Expression('COUNT(' . self::PK . ')')
-                ]
-            );
-
-            $result = $this->zdb->executeRow($countSelect);
-
-            $k = self::PK;
-            $this->count = (int)$result->$k;
-            $this->filters->setCounter($this->count);
-        } catch (Throwable $e) {
-            Logs::exception($e, 'Cannot count transactions', Analog::WARNING);
             throw $e;
         }
     }

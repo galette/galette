@@ -15,8 +15,8 @@ use Laminas\Db\Sql\Select;
 use Throwable;
 use Analog\Analog;
 use Galette\Core\Logs;
-use Laminas\Db\Sql\Expression;
 use Galette\Core\Db;
+use Galette\Helpers\ListTotalsHelper;
 use Galette\Core\Login;
 use Galette\Core\Preferences;
 use Galette\Core\History;
@@ -31,6 +31,8 @@ use Galette\Entity\Adherent;
  */
 class SavedSearches
 {
+    use ListTotalsHelper;
+
     public const string TABLE = SavedSearch::TABLE;
     public const string PK = SavedSearch::PK;
 
@@ -112,7 +114,8 @@ class SavedSearches
 
             $select->order(self::buildOrderClause());
 
-            $this->proceedCount($select);
+            $this->count = $this->countRows(select: $select, pk: self::PK, label: 'saved searches', reset_joins: true);
+            $this->filters->setCounter($this->count);
 
             return $select;
         } catch (Throwable $e) {
@@ -132,35 +135,6 @@ class SavedSearches
             $select->where->isNull(Adherent::PK);
         } else {
             $select->where([Adherent::PK => $this->login->id]);
-        }
-    }
-
-    /**
-     * Count searches from the query
-     *
-     * @param Select $select Original select
-     */
-    private function proceedCount(Select $select): void
-    {
-        try {
-            $countSelect = clone $select;
-            $countSelect->reset($countSelect::COLUMNS);
-            $countSelect->reset($countSelect::JOINS);
-            $countSelect->reset($countSelect::ORDER);
-            $countSelect->columns(
-                [
-                    self::PK => new Expression('COUNT(' . self::PK . ')')
-                ]
-            );
-
-            $result = $this->zdb->executeRow($countSelect);
-
-            $k = self::PK;
-            $this->count = (int)$result->$k;
-            $this->filters->setCounter($this->count);
-        } catch (Throwable $e) {
-            Logs::exception($e, 'Cannot count saved searches', Analog::WARNING);
-            throw $e;
         }
     }
 

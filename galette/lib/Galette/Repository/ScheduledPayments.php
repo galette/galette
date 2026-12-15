@@ -16,11 +16,11 @@ use ArrayObject;
 use Galette\Entity\ScheduledPayment;
 use Galette\Features\AccessControlled;
 use Galette\Filters\ScheduledPaymentsList;
+use Galette\Helpers\ListTotalsHelper;
 use Laminas\Db\ResultSet\ResultSet;
 use Throwable;
 use Analog\Analog;
 use Galette\Core\Logs;
-use Laminas\Db\Sql\Expression;
 use Galette\Core\Db;
 use Galette\Core\Login;
 use Galette\Core\ObjectFactory;
@@ -38,6 +38,7 @@ use Galette\Helpers\SqlDatesHelper;
 class ScheduledPayments
 {
     use AccessControlled;
+    use ListTotalsHelper;
 
     public const string TABLE = ScheduledPayment::TABLE;
     public const string PK = ScheduledPayment::PK;
@@ -194,68 +195,14 @@ class ScheduledPayments
             $this->buildWhereClause($select);
             $select->order(self::buildOrderClause());
 
-            $this->calculateSum($select);
+            $this->sum = $this->sumColumn($select, 'amount', 'scheduled payments');
 
-            $this->proceedCount($select);
+            $this->count = $this->countRows($select, self::PK, 'scheduled payments');
+            $this->filters->setCounter($this->count);
 
             return $select;
         } catch (Throwable $e) {
             Logs::exception($e, 'Cannot build SELECT clause for scheduled payments', Analog::WARNING);
-            throw $e;
-        }
-    }
-
-    /**
-     * Count scheduled payments from the query
-     *
-     * @param Select $select Original select
-     */
-    private function proceedCount(Select $select): void
-    {
-        try {
-            $countSelect = clone $select;
-            $countSelect->reset($countSelect::COLUMNS);
-            $countSelect->reset($countSelect::ORDER);
-            $countSelect->columns(
-                [
-                    self::PK => new Expression('COUNT(' . self::PK . ')')
-                ]
-            );
-
-            $result = $this->zdb->executeRow($countSelect);
-
-            $k = self::PK;
-            $this->count = (int)$result->$k;
-            $this->filters->setCounter($this->count);
-        } catch (Throwable $e) {
-            Logs::exception($e, 'Cannot count scheduled payments', Analog::WARNING);
-            throw $e;
-        }
-    }
-
-    /**
-     * Calculate sum of all selected scheduled payments
-     *
-     * @param Select $select Original select
-     */
-    private function calculateSum(Select $select): void
-    {
-        try {
-            $sumSelect = clone $select;
-            $sumSelect->reset($sumSelect::COLUMNS);
-            $sumSelect->reset($sumSelect::ORDER);
-            $sumSelect->columns(
-                [
-                    'scheduledsum' => new Expression('SUM(amount)')
-                ]
-            );
-
-            $result = $this->zdb->executeRow($sumSelect);
-            if ($result->scheduledsum) {
-                $this->sum = round((float)$result->scheduledsum, 2);
-            }
-        } catch (Throwable $e) {
-            Logs::exception($e, 'Cannot calculate scheduled payments sum', Analog::WARNING);
             throw $e;
         }
     }

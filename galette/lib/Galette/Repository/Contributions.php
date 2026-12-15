@@ -14,6 +14,7 @@ use Laminas\Db\ResultSet\ResultSet;
 use Throwable;
 use Analog\Analog;
 use Galette\Core\Logs;
+use Galette\Helpers\ListTotalsHelper;
 use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Predicate\Expression as PredicateExpression;
 use Galette\Core\Db;
@@ -40,6 +41,7 @@ use Galette\Helpers\SqlDatesHelper;
 class Contributions
 {
     use AccessControlled;
+    use ListTotalsHelper;
 
     public const string TABLE = Contribution::TABLE;
     public const string PK = Contribution::PK;
@@ -225,74 +227,14 @@ class Contributions
             $this->buildWhereClause($select);
             $select->order(self::buildOrderClause());
 
-            $this->calculateSum($select);
+            $this->sum = $this->sumColumn($select, 'montant_cotis', 'contributions');
 
-            $this->proceedCount($select);
+            $this->count = $this->countRows($select, self::PK, 'contributions');
+            $this->filters->setCounter($this->count);
 
             return $select;
         } catch (Throwable $e) {
             Logs::exception($e, 'Cannot build SELECT clause for contributions', Analog::WARNING);
-            throw $e;
-        }
-    }
-
-    /**
-     * Count contributions from the query
-     *
-     * @param Select $select Original select
-     */
-    private function proceedCount(Select $select): void
-    {
-        try {
-            $countSelect = clone $select;
-            $countSelect->reset($countSelect::COLUMNS);
-            $countSelect->reset($countSelect::ORDER);
-            $countSelect->columns(
-                [
-                    self::PK => new Expression('COUNT(' . self::PK . ')')
-                ]
-            );
-
-            $results = $this->zdb->execute($countSelect);
-            $result = $results->current();
-
-            if (!$result) {
-                return;
-            }
-
-            $k = self::PK;
-            $this->count = (int)$result->$k;
-            $this->filters->setCounter($this->count);
-        } catch (Throwable $e) {
-            Logs::exception($e, 'Cannot count contributions', Analog::WARNING);
-            throw $e;
-        }
-    }
-
-    /**
-     * Calculate sum of all selected contributions
-     *
-     * @param Select $select Original select
-     */
-    private function calculateSum(Select $select): void
-    {
-        try {
-            $sumSelect = clone $select;
-            $sumSelect->reset($sumSelect::COLUMNS);
-            $sumSelect->reset($sumSelect::ORDER);
-            $sumSelect->columns(
-                [
-                    'contribsum' => new Expression('SUM(montant_cotis)')
-                ]
-            );
-
-            $results = $this->zdb->execute($sumSelect);
-            $result = $results->current();
-            if ($result && $result->contribsum) {
-                $this->sum = round((float)$result->contribsum, 2);
-            }
-        } catch (Throwable $e) {
-            Logs::exception($e, 'Cannot calculate contributions sum', Analog::WARNING);
             throw $e;
         }
     }
