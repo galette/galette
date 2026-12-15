@@ -742,7 +742,7 @@ class CsvController extends GaletteRoutingTestCase
         $this->assertSame(200, $test_response->getStatusCode());
         $lines = array_values(array_filter(explode("\r\n", substr((string)$test_response->getBody(), strlen(CsvOut::UTF8_BOM)))));
         $this->assertCount(3, $lines);
-        $labels = str_getcsv(string: $lines[0], separator: ';', enclosure: '"', escape: '');
+        $labels = array_map(strval(...), str_getcsv(string: $lines[0], separator: ';', enclosure: '"', escape: ''));
         $rows = [];
         foreach (array_slice($lines, 1) as $line) {
             $row = array_combine($labels, str_getcsv(string: $line, separator: ';', enclosure: '"', escape: ''));

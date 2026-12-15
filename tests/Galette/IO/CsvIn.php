@@ -1427,13 +1427,13 @@ class CsvIn extends GaletteTestCase
 
         $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
         $select->where(['login_adh' => 'stored_login']);
-        $row = $this->zdb->execute($select)->current();
+        $row = self::notNull($this->zdb->execute($select)->current());
         $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => (int)$row->id_adh]);
 
         $this->assertSame('Stored company', $member->company_name);
         $this->assertTrue($member->isCompany());
         $this->assertTrue(password_verify('Imported password 1!', $row->mdp_adh));
-        $this->assertSame((new \DateTime())->format('Y-m-d'), $row->date_crea_adh);
+        $this->assertSame((new \Safe\DateTime())->format('Y-m-d'), $row->date_crea_adh);
         $this->assertFalse($member->isAdmin());
         $this->assertFalse($member->isActive());
     }
