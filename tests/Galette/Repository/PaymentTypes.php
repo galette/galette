@@ -107,5 +107,13 @@ class PaymentTypes extends GaletteTestCase
         $this->logSuperadmin();
         $this->assertCount(10, $types->getList());
         $this->login->logout();
+
+        //without checking first, only default types are kept
+        $this->assertTrue($types->installInit(check_first: false));
+        $this->logSuperadmin();
+        $list = $types->getList();
+        $this->login->logout();
+        $this->assertCount(9, $list);
+        $this->assertArrayNotHasKey($custom_id, $list);
     }
 }

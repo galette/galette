@@ -17,6 +17,7 @@ use Throwable;
 use Analog\Analog;
 use Galette\Core\Logs;
 use Galette\Entity\PdfModel;
+use Galette\Helpers\RepositoryDefaultsHelper;
 
 /**
  * PDF models
@@ -25,6 +26,8 @@ use Galette\Entity\PdfModel;
  */
 class PdfModels extends Repository
 {
+    use RepositoryDefaultsHelper;
+
     //only set when built from the container, installation does not list models
     #[Inject]
     protected ObjectFactory $factory;
@@ -60,40 +63,7 @@ class PdfModels extends Repository
      */
     public function installInit(bool $check_first = true): bool
     {
-        try {
-            $ent = $this->entity;
-            //already initialized (update): only add missing entries, keep existing ones
-            if ($check_first === true) {
-                $this->checkUpdate();
-                return true;
-            }
-
-            $this->zdb->beginTransaction();
-
-            //first, we drop all values
-            $update = $this->zdb->update($ent::TABLE);
-            $update->set(['model_parent' => null]);
-            $this->zdb->execute($update);
-
-            $delete = $this->zdb->delete($ent::TABLE);
-            $this->zdb->execute($delete);
-
-            $this->zdb->handleSequence(
-                $ent::TABLE,
-                $ent::PK,
-                count($this->defaults)
-            );
-
-            $this->insert($ent::TABLE, $this->defaults);
-
-            $this->zdb->commit();
-            return true;
-        } catch (Throwable $e) {
-            if ($this->zdb->inTransaction()) {
-                $this->zdb->rollback();
-            }
-            throw $e;
-        }
+        return $this->initDefaults($check_first);
     }
 
     /**
@@ -101,63 +71,31 @@ class PdfModels extends Repository
      */
     protected function checkUpdate(): bool
     {
-        try {
-            $ent = $this->entity;
-            $select = $this->zdb->select($ent::TABLE);
-            $list = $this->zdb->execute($select);
-            $list->buffer();
-
-            $missing = [];
-            foreach ($this->defaults as $key => $default) {
-                $exists = false;
-                foreach ($list as $model) {
-                    if ($model->model_id == $default['model_id']) {
-                        $exists = true;
-                        break;
-                    }
-                }
-
-                if ($exists === false) {
-                    //model does not exist in database, insert it.
-                    $missing[$key] = $default;
-                }
-            }
-
-            if (count($missing) > 0) {
-                $this->zdb->beginTransaction();
-                $this->insert($ent::TABLE, $missing);
-
-                $this->zdb->handleSequence(
-                    $ent::TABLE,
-                    $ent::PK,
-                    count($this->defaults)
-                );
-
-                Analog::log(
-                    'Missing texts were successfully stored into database.',
-                    Analog::INFO
-                );
-                $this->zdb->commit();
-                return true;
-            }
-        } catch (Throwable $e) {
-            if ($this->zdb->inTransaction()) {
-                $this->zdb->rollback();
-            }
-            throw $e;
-        }
-        return false;
+        return $this->addMissingDefaults();
     }
 
     /**
-     * Insert values in database
-     *
-     * @param string                                $table  Table name
-     * @param array<int|string,array<string,mixed>> $values Models to insert
+     * Remove all models, before default ones are inserted again
      */
-    private function insert(string $table, array $values): void
+    protected function emptyDefaultsTable(): void
     {
-        $insert = $this->zdb->insert($table);
+        //models are linked to their parent one
+        $update = $this->zdb->update(PdfModel::TABLE);
+        $update->set(['model_parent' => null]);
+        $this->zdb->execute($update);
+
+        $delete = $this->zdb->delete(PdfModel::TABLE);
+        $this->zdb->execute($delete);
+    }
+
+    /**
+     * Insert default models
+     *
+     * @param array<int|string,mixed> $values Models to insert
+     */
+    protected function insertDefaults(array $values): void
+    {
+        $insert = $this->zdb->insert(PdfModel::TABLE);
         $insert->values(
             [
                 'model_id'      => ':model_id',
@@ -176,6 +114,17 @@ class PdfModels extends Repository
         foreach ($values as $value) {
             $stmt->execute($value);
         }
+    }
+
+    /**
+     * Identifier of a default model
+     *
+     * @param int|string $key     Key of the model in $defaults
+     * @param mixed      $default Model
+     */
+    protected function getDefaultId(int|string $key, mixed $default): int|string
+    {
+        return $default['model_id'];
     }
 
     /**
