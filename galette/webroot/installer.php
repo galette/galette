@@ -519,12 +519,7 @@ if ($install_disabled) {
                         <nav class="ui horizontal bulleted link list">
                             <a id="copyright" href="https://galette.eu/" class="item">
                                 <i class="icon cookie bite"></i>
-                                Galette<?php
-                                //version is not disclosed while installer is disabled: this page is public
-                                if (!$install_disabled) {
-                                    echo ' ' . Galette::gitVersion(time: false);
-                                }
-                                ?>
+                                Galette<?php echo $install_disabled ? '' : ' ' . Galette::gitVersion(time: false); ?>
                             </a>
                             <a href="https://doc.galette.eu" class="item">
                                 <i class="icon book"></i>
