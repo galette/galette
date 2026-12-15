@@ -19,6 +19,8 @@ use Galette\Core\ObjectFactory;
 use Galette\Entity\Status;
 use Galette\Entity\Adherent;
 use Galette\Entity\Group;
+use Galette\Entity\Title;
+use Galette\DynamicFields\DynamicField;
 use Galette\Repository\DynamicFieldsSet;
 use Galette\Features\AccessControlled;
 use Galette\Repository\Groups;
@@ -87,73 +89,14 @@ class MembersCsv extends CsvOut
      */
     public function exportMembers(MembersList $filters): void
     {
-        $export_fields = null;
-        if (file_exists(GALETTE_CONFIG_PATH . 'local_export_fields.inc.php')) {
-            include_once GALETTE_CONFIG_PATH . 'local_export_fields.inc.php';
-            //@phpstan-ignore variable.undefined
-            $export_fields = $fields;
-        }
+        $export_fields = $this->getExportFields();
 
-        // fields visibility
-        $fc = $this->fields_config;
-        $visibles = $fc->getVisibilities();
-        //hack for id_adh and parent_id
-        $hacks = ['id_adh', 'parent_id'];
-        foreach ($hacks as $hack) {
-            if ($visibles[$hack] == FieldsConfig::NOBODY) {
-                $visibles[$hack] = FieldsConfig::MANAGER;
-            }
-        }
-        $access_level = $this->login->getAccessLevel();
-        $fields = [];
-        $labels = [];
-        foreach ($this->members_fields as $k => $f) {
-            // skip fields blacklisted for export
-            if (
-                $k === 'mdp_adh'
-                || !FieldsConfig::isColumn($f)
-                || ($export_fields !== null
-                    && (is_array($export_fields) && !in_array($k, $export_fields)))
-            ) {
-                continue;
-            }
+        [$fields, $labels] = $this->getMembersColumns($export_fields);
 
-            // skip fields according to access control
-            if (!FieldsConfig::isGranted((int)$visibles[$k], $access_level)) {
-                continue;
-            }
+        $groups_fields = $this->getGroupsFields($export_fields, $labels);
 
-            $fields[] = $k;
-            $labels[] = $f['label'];
-        }
-
-        //groups pseudo fields, same names and format as import
-        $groups_fields = [];
-        $groups_columns = [
-            CsvIn::GROUPS_FIELD         => [Group::GROUPSUSERS_TABLE, _T('Groups')],
-            CsvIn::MANAGED_GROUPS_FIELD => [Group::GROUPSMANAGERS_TABLE, _T('Managed groups')]
-        ];
-        foreach ($groups_columns as $k => [$table, $label]) {
-            if ($export_fields !== null && is_array($export_fields) && !in_array($k, $export_fields)) {
-                continue;
-            }
-            $groups_fields[$k] = $table;
-            $labels[] = $label;
-        }
-
-        //dynamic fields the current user can see, same names as import
-        $dynamic_fields = [];
         $fieldset = new DynamicFieldsSet($this->zdb, $this->login);
-        foreach ($fieldset->getList('adh') as $field) {
-            if (
-                !$field->hasData()
-                || ($export_fields !== null && is_array($export_fields)
-                    && !in_array('dynfield_' . $field->getId(), $export_fields))
-            ) {
-                continue;
-            }
-            $dynamic_fields[(int)$field->getId()] = $field;
-        }
+        $dynamic_fields = $this->getDynamicFields($fieldset, $export_fields);
 
         $members = $this->factory->make(Members::class, ['login' => $this->login, 'filters' => $filters]);
         $members_list = $members->getArrayList(
@@ -174,26 +117,7 @@ class MembersCsv extends CsvOut
         $members_groups = $this->getMembersGroups($ids, $groups_fields);
         $members_dynamics = $fieldset->getValuesFor('adh', $ids, array_keys($dynamic_fields));
 
-        //one column per occurrence of repeatable fields, as many as the exported members use
-        $dynamic_columns = [];
-        foreach ($dynamic_fields as $fid => $field) {
-            $label = __($field->getName());
-            if (!$field->isRepeatable()) {
-                $dynamic_columns['dynfield_' . $fid] = [$field, 0];
-                $labels[] = $label;
-                continue;
-            }
-
-            $occurrences = max([1, ...array_map(count(...), $members_dynamics[$fid] ?? [])]);
-            if ($field->getRepeat() > 0) {
-                $occurrences = min($occurrences, $field->getRepeat());
-            }
-            for ($i = 1; $i <= $occurrences; $i++) {
-                $dynamic_columns['dynfield_' . $fid . '_' . $i] = [$field, $i - 1];
-                //TRANS: %1$s is a dynamic field name, %2$s the occurrence number
-                $labels[] = sprintf(_T('%1$s (occurrence %2$s)'), $label, (string)$i);
-            }
-        }
+        $dynamic_columns = $this->getDynamicColumns($dynamic_fields, $members_dynamics, $labels);
 
         $statuses = $this->status->getList();
 
@@ -201,97 +125,7 @@ class MembersCsv extends CsvOut
         $titles = $t->getList();
 
         foreach ($members_list as &$member) {
-            if (isset($member->id_statut)) {
-                //add textual status
-                $member->id_statut = $statuses[$member->id_statut];
-            }
-
-            if (isset($member->titre_adh)) {
-                //add textuel title
-                $member->titre_adh = $titles[$member->titre_adh]->short;
-            }
-
-            //handle dates
-            if (isset($member->date_crea_adh)) {
-                if (
-                    $member->date_crea_adh != ''
-                    && $member->date_crea_adh != '1901-01-01'
-                ) {
-                    $dcrea = new DateTime($member->date_crea_adh);
-                    $member->date_crea_adh = $dcrea->format(__("Y-m-d"));
-                } else {
-                    $member->date_crea_adh = '';
-                }
-            }
-
-            if (isset($member->date_modif_adh)) {
-                if (
-                    $member->date_modif_adh != ''
-                    && $member->date_modif_adh != '1901-01-01'
-                ) {
-                    $dmodif = new DateTime($member->date_modif_adh);
-                    $member->date_modif_adh = $dmodif->format(__("Y-m-d"));
-                } else {
-                    $member->date_modif_adh = '';
-                }
-            }
-
-            if (isset($member->date_echeance)) {
-                if (
-                    $member->date_echeance != ''
-                    && $member->date_echeance != '1901-01-01'
-                ) {
-                    $dech = new DateTime($member->date_echeance);
-                    $member->date_echeance = $dech->format(__("Y-m-d"));
-                } else {
-                    $member->date_echeance = '';
-                }
-            }
-
-            if (isset($member->ddn_adh)) {
-                if (
-                    $member->ddn_adh != ''
-                    && $member->ddn_adh != '1901-01-01'
-                ) {
-                    $ddn = new DateTime($member->ddn_adh);
-                    $member->ddn_adh = $ddn->format(__("Y-m-d"));
-                } else {
-                    $member->ddn_adh = '';
-                }
-            }
-
-            if (isset($member->sexe_adh)) {
-                //handle gender
-                switch ($member->sexe_adh) {
-                    case Adherent::MAN:
-                        $member->sexe_adh = _T("Man");
-                        break;
-                    case Adherent::WOMAN:
-                        $member->sexe_adh = _T("Woman");
-                        break;
-                    case Adherent::NC:
-                        $member->sexe_adh = _T("Unspecified");
-                        break;
-                }
-            }
-
-            //handle booleans
-            if (isset($member->activite_adh)) {
-                $member->activite_adh
-                    = ($member->activite_adh) ? _T("Yes") : _T("No");
-            }
-            if (isset($member->bool_admin_adh)) {
-                $member->bool_admin_adh
-                    = ($member->bool_admin_adh) ? _T("Yes") : _T("No");
-            }
-            if (isset($member->bool_exempt_adh)) {
-                $member->bool_exempt_adh
-                    = ($member->bool_exempt_adh) ? _T("Yes") : _T("No");
-            }
-            if (isset($member->bool_display_info)) {
-                $member->bool_display_info
-                    = ($member->bool_display_info) ? _T("Yes") : _T("No");
-            }
+            $this->setExportedValues(member: $member, statuses: $statuses, titles: $titles);
 
             foreach (array_keys($groups_fields) as $k) {
                 $member->$k = implode(
@@ -319,6 +153,211 @@ class MembersCsv extends CsvOut
         } catch (FilesystemException $e) {
             Logs::exception($e, 'Unable to write members CSV export to ' . $this->path, Analog::ERROR);
         }
+    }
+
+    /**
+     * Get fields to export from local configuration, if any
+     */
+    private function getExportFields(): mixed
+    {
+        $export_fields = null;
+        if (file_exists(GALETTE_CONFIG_PATH . 'local_export_fields.inc.php')) {
+            include_once GALETTE_CONFIG_PATH . 'local_export_fields.inc.php';
+            //@phpstan-ignore variable.undefined
+            $export_fields = $fields;
+        }
+        return $export_fields;
+    }
+
+    /**
+     * Is a field excluded from export by local configuration?
+     *
+     * @param mixed  $export_fields Fields to export from local configuration
+     * @param string $field         Field name
+     */
+    private function isNotExported(mixed $export_fields, string $field): bool
+    {
+        return $export_fields !== null && is_array($export_fields) && !in_array($field, $export_fields);
+    }
+
+    /**
+     * Get members fields to export, and their labels
+     *
+     * @param mixed $export_fields Fields to export from local configuration
+     *
+     * @return array{0: array<string>, 1: array<string>}
+     */
+    private function getMembersColumns(mixed $export_fields): array
+    {
+        // fields visibility
+        $fc = $this->fields_config;
+        $visibles = $fc->getVisibilities();
+        //hack for id_adh and parent_id
+        $hacks = ['id_adh', 'parent_id'];
+        foreach ($hacks as $hack) {
+            if ($visibles[$hack] == FieldsConfig::NOBODY) {
+                $visibles[$hack] = FieldsConfig::MANAGER;
+            }
+        }
+        $access_level = $this->login->getAccessLevel();
+        $fields = [];
+        $labels = [];
+        foreach ($this->members_fields as $k => $f) {
+            // skip fields blacklisted for export
+            if (
+                $k === 'mdp_adh'
+                || !FieldsConfig::isColumn($f)
+                || $this->isNotExported($export_fields, $k)
+            ) {
+                continue;
+            }
+
+            // skip fields according to access control
+            if (!FieldsConfig::isGranted((int)$visibles[$k], $access_level)) {
+                continue;
+            }
+
+            $fields[] = $k;
+            $labels[] = $f['label'];
+        }
+        return [$fields, $labels];
+    }
+
+    /**
+     * Get groups pseudo fields to export, same names and format as import
+     *
+     * @param mixed         $export_fields Fields to export from local configuration
+     * @param array<string> $labels        Columns labels
+     *
+     * @return array<string, string> Groups tables, per pseudo field
+     */
+    private function getGroupsFields(mixed $export_fields, array &$labels): array
+    {
+        $groups_fields = [];
+        $groups_columns = [
+            CsvIn::GROUPS_FIELD         => [Group::GROUPSUSERS_TABLE, _T('Groups')],
+            CsvIn::MANAGED_GROUPS_FIELD => [Group::GROUPSMANAGERS_TABLE, _T('Managed groups')]
+        ];
+        foreach ($groups_columns as $k => [$table, $label]) {
+            if ($this->isNotExported($export_fields, $k)) {
+                continue;
+            }
+            $groups_fields[$k] = $table;
+            $labels[] = $label;
+        }
+        return $groups_fields;
+    }
+
+    /**
+     * Get dynamic fields the current user can see, same names as import
+     *
+     * @param DynamicFieldsSet $fieldset      Dynamic fields set
+     * @param mixed            $export_fields Fields to export from local configuration
+     *
+     * @return array<int, DynamicField>
+     */
+    private function getDynamicFields(DynamicFieldsSet $fieldset, mixed $export_fields): array
+    {
+        $dynamic_fields = [];
+        foreach ($fieldset->getList('adh') as $field) {
+            if (!$field->hasData() || $this->isNotExported($export_fields, 'dynfield_' . $field->getId())) {
+                continue;
+            }
+            $dynamic_fields[(int)$field->getId()] = $field;
+        }
+        return $dynamic_fields;
+    }
+
+    /**
+     * Get dynamic fields columns: one column per occurrence of repeatable fields,
+     * as many as the exported members use
+     *
+     * @param array<int, DynamicField>                   $dynamic_fields   Exported dynamic fields
+     * @param array<int, array<int, array<int, string>>> $members_dynamics Dynamic fields values of exported members
+     * @param array<string>                              $labels           Columns labels
+     *
+     * @return array<string, array{0: DynamicField, 1: int}>
+     */
+    private function getDynamicColumns(array $dynamic_fields, array $members_dynamics, array &$labels): array
+    {
+        $dynamic_columns = [];
+        foreach ($dynamic_fields as $fid => $field) {
+            $label = __($field->getName());
+            if (!$field->isRepeatable()) {
+                $dynamic_columns['dynfield_' . $fid] = [$field, 0];
+                $labels[] = $label;
+                continue;
+            }
+
+            $occurrences = max([1, ...array_map(count(...), $members_dynamics[$fid] ?? [])]);
+            if ($field->getRepeat() > 0) {
+                $occurrences = min($occurrences, $field->getRepeat());
+            }
+            for ($i = 1; $i <= $occurrences; $i++) {
+                $dynamic_columns['dynfield_' . $fid . '_' . $i] = [$field, $i - 1];
+                //TRANS: %1$s is a dynamic field name, %2$s the occurrence number
+                $labels[] = sprintf(_T('%1$s (occurrence %2$s)'), $label, (string)$i);
+            }
+        }
+        return $dynamic_columns;
+    }
+
+    /**
+     * Set textual values of an exported member: status, title, dates, gender and booleans
+     *
+     * @param object             $member   Exported member
+     * @param array<int, string> $statuses Statuses
+     * @param array<int, Title>  $titles   Titles
+     */
+    private function setExportedValues(object $member, array $statuses, array $titles): void
+    {
+        if (isset($member->id_statut)) {
+            //add textual status
+            $member->id_statut = $statuses[$member->id_statut];
+        }
+
+        if (isset($member->titre_adh)) {
+            //add textuel title
+            $member->titre_adh = $titles[$member->titre_adh]->short;
+        }
+
+        //handle dates
+        foreach (['date_crea_adh', 'date_modif_adh', 'date_echeance', 'ddn_adh'] as $date) {
+            if (isset($member->$date)) {
+                $member->$date = $this->getExportedDate($member->$date);
+            }
+        }
+
+        if (isset($member->sexe_adh)) {
+            //handle gender; unknown values are kept
+            $gender = $member->sexe_adh;
+            $member->sexe_adh = match (true) {
+                $gender == Adherent::MAN => _T("Man"),
+                $gender == Adherent::WOMAN => _T("Woman"),
+                $gender == Adherent::NC => _T("Unspecified"),
+                default => $gender,
+            };
+        }
+
+        //handle booleans
+        foreach (['activite_adh', 'bool_admin_adh', 'bool_exempt_adh', 'bool_display_info'] as $bool) {
+            if (isset($member->$bool)) {
+                $member->$bool = ($member->$bool) ? _T("Yes") : _T("No");
+            }
+        }
+    }
+
+    /**
+     * Get exported date; empty when not set
+     *
+     * @param mixed $date Date value
+     */
+    private function getExportedDate(mixed $date): string
+    {
+        if ($date != '' && $date != '1901-01-01') {
+            return (new DateTime($date))->format(__("Y-m-d"));
+        }
+        return '';
     }
 
     /**
