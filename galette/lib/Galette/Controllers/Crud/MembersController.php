@@ -2017,112 +2017,20 @@ class MembersController extends CrudController
             ->enableAllDeps();
 
         $success_detected = [];
-        $error_detected = [];
-
-        if ($this->isSelfMembership() && !isset($post[Adherent::PK])) {
-            //mark as self membership
-            $member->setSelfMembership();
-
-            //check captcha
-            /** @var Gaptcha $gaptcha */
-            $gaptcha = $this->session->gaptcha;
-            if (!isset($post['gaptcha']) || !$gaptcha->check((int)$post['gaptcha'])) {
-                $error_detected[] = _T('Invalid captcha');
-            }
-        }
+        $error_detected = $this->checkSelfSubscription($member, $post);
 
         //if adding a child, force parent here
         if ($this->isAddChild()) {
             $member->setParent((int)$this->login->id);
         }
 
-        // new or edit
-        if (isset($post['id_adh'])) {
-            $member->load((int)$post['id_adh']);
-            if (!$member->canEdit($this->login)) {
-                //redirection should have been done before. Just deny access.
-                throw new HttpForbiddenException(
-                    $request,
-                    str_replace(
-                        '%id',
-                        (string)$member->id,
-                        'No right to store member #%id'
-                    )
-                );
-            }
-        } elseif (!$this->isSelfMembership() && !$this->canCreate($member)) {
-            //redirection should have been done before. Just deny access.
-            throw new HttpForbiddenException($request, 'No right to store new member!');
-        }
+        $this->loadStoredMember($request, $member, $post);
         //name as stored, to warn about homonyms only when it changes
         $stored_name_key = $member->id ? $member->getNameKey() : '';
 
-        // flagging required fields
-        $fc = $this->fields_config;
+        [$post, $required, $disabled, $photo_editable] = $this->getStoredFields($member, $post);
 
-        // password required if we create a new member but not from self subscription
-        if ($member->id != '' || $this->isSelfMembership()) {
-            $fc->setNotRequired('mdp_adh');
-        }
-
-        if (
-            $member->hasParent() && !isset($post['detach_parent'])
-            || isset($post['parent_id']) && !empty($post['parent_id'])
-        ) {
-            $parent_fields = $member->getParentFields();
-            foreach ($parent_fields as $field) {
-                if ($fc->isRequired($field)) {
-                    $fc->setNotRequired($field);
-                }
-            }
-        }
-
-        // flagging required fields invisible to members
-        if ($this->accessControl->can('member:manage')) {
-            $fc->setNotRequired('activite_adh');
-            $fc->setNotRequired('id_statut');
-        }
-
-        $form_elements = $fc->getFormElements(
-            $this->login,
-            $member->id == '',
-            $this->isSelfMembership()
-        );
-        $fieldsets     = $form_elements['fieldsets'];
-        $required      = [];
-        $disabled      = [];
-        $photo_editable = false;
-
-        foreach ($fieldsets as $category) {
-            if (isset($category->elements['photo']) && !$category->elements['photo']->disabled) {
-                $photo_editable = true;
-            }
-            foreach ($category->elements as $field) {
-                if ($field->required) {
-                    $required[$field->field_id] = true;
-                }
-                if ($field->disabled) {
-                    $disabled[] = $field->field_id;
-                } elseif (!isset($post[$field->field_id])) {
-                    switch ($field->field_id) {
-                        //unchecked booleans are not sent from form
-                        case 'bool_admin_adh':
-                        case 'bool_exempt_adh':
-                        case 'bool_display_info':
-                            $post[$field->field_id] = false;
-                            break;
-                    }
-                }
-            }
-        }
-
-        // send email to member; on self subscription, only when emailing is enabled
-        if (
-            $this->isSelfMembership() && $this->preferences->pref_mail_method > GaletteMail::METHOD_DISABLED
-            || isset($post['mail_confirm']) && $post['mail_confirm'] == '1'
-        ) {
-            $member->setSendmail(); //flag to send creation email
-        }
+        $this->flagSendmail($member, $post);
 
         // Validation
         $redirect_url = $this->routeparser->urlFor('member', ['id' => (string)$member->id]);
@@ -2148,184 +2056,24 @@ class MembersController extends CrudController
             ? $this->getHomonymsToConfirm($member, $post, $stored_name_key)
             : null;
         if ($homonyms !== null) {
-            //nothing stored: display the form again, with the homonyms to check
-            unset($post['mdp_adh'], $post['mdp_adh2']);
-            $form = 'member_' . ($member->id ?? 'new');
-            $this->keepFormValues($form, $post, $files);
-            $this->keepFormValues('homonyms_' . $form, $homonyms);
-            return $this->redirect(
-                response: $response,
-                redirect_url: $member->id
-                    ? $this->routeparser->urlFor('editMember', ['id' => (string)$member->id])
-                    : $this->routeparser->urlFor('addMember')
-            );
+            return $this->redirectToHomonyms(response: $response, member: $member, post: $post, files: $files, homonyms: $homonyms);
         }
 
         if (count($error_detected) == 0) {
             //all goes well, we can proceed
-
-            $new = false;
-            if ($member->id == '') {
-                $new = true;
-            }
-
-            $store = $member->store();
-            if ($store === true) {
-                //member has been stored :)
-                if ($new) {
-                    if ($this->isSelfMembership()) {
-                        $success_detected[] = _T("Your account has been created!");
-                        if (
-                            $this->preferences->pref_mail_method > GaletteMail::METHOD_DISABLED
-                            && $member->getEmail() != ''
-                        ) {
-                            $success_detected[] = _T("An email has been sent to you, check your inbox.");
-                        }
-                    } else {
-                        $success_detected[] = _T("New member has been successfully added.");
-                    }
-                } else {
-                    $success_detected[] = _T("Member account has been modified.");
-                }
-
-                if ($this->login->isGroupManager()) {
-                    //add/remove user from groups
-                    $groups_adh = $post['groups_adh'] ?? [];
-                    $add_groups = $this->factory->make(Groups::class)->addMemberToGroups(
-                        $member,
-                        $groups_adh
-                    );
-
-                    if ($add_groups === false) {
-                        $error_detected[] = _T("An error occurred adding member to its groups.");
-                    }
-                }
-                if ($member->id && isset($post['roles_sent']) && $this->accessControl->can('role:manage')) {
-                    //given roles
-                    $wanted = array_values($this->parsePostedRoles($post['roles_adh'] ?? []));
-                    $changes = $this->roles->setGiven((int)$member->id, $wanted);
-                    if ($changes['added'] + $changes['removed'] > 0) {
-                        $this->history->add(
-                            sprintf(
-                                //TRANS: %1$d is the number of roles given, %2$d the number taken back, %3$d the member identifier
-                                _T('%1$d role(s) given, %2$d taken back for member #%3$d'),
-                                $changes['added'],
-                                $changes['removed'],
-                                $member->id
-                            )
-                        );
-                    }
-                }
-                if ($this->accessControl->can('member:manage')) {
-                    //add/remove manager from groups member:manage is granted on, as from groups pages;
-                    //others are kept as they are
-                    $add_groups = $this->factory->make(Groups::class)->addMemberToGroups(
-                        adh: $member,
-                        groups: $post['groups_managed_adh'] ?? [],
-                        manager: true,
-                        scope: $this->accessControl->getGroupScope('member:manage')
-                    );
-                    $member->loadGroups();
-
-                    if ($add_groups === false) {
-                        $error_detected[] = _T("An error occurred adding member to its groups as manager.");
-                    }
-                }
-            } else {
-                //something went wrong :'(
-                $error_detected[] = _T("An error occurred while saving the member.");
-            }
+            [$success_detected, $error_detected] = $this->storeMember($member, $post);
         }
 
         if (count($error_detected) === 0) {
-            $cropping = null;
-            if ($this->preferences->pref_force_picture_ratio == 1) {
-                $cropping = [];
-                $cropping['ratio'] = $this->preferences->pref_member_picture_ratio ?? 'square_ratio';
-                $cropping['focus'] = $post['crop_focus'] ?? 'center';
-            }
-            $files_res = $member->handleFiles($files, $cropping);
-            if (is_array($files_res)) {
-                $error_detected = array_merge($error_detected, $files_res);
-            }
-
-            //a new picture replaces the deleted one
-            $new_photo = isset($files['photo']) && $files['photo']->getError() === UPLOAD_ERR_OK;
-            if (isset($post['del_photo']) && !$new_photo && !$member->getPicture()->delete()) {
-                $error_detected[] = _T("Delete failed");
-                $str_adh = $member->id . ' (' . $member->sname . ' ' . ')';
-                Analog::log(
-                    'Unable to delete picture for member ' . $str_adh,
-                    Analog::ERROR
-                );
-            }
+            $error_detected = $this->storeMemberFiles($member, $post, $files);
         }
 
-        if (count($error_detected) > 0) {
-            foreach ($error_detected as &$error) {
-                if (preg_match('/%member_url_(\d+)/', $error, $matches)) {
-                    $url = $this->routeparser->urlFor('member', ['id' => $matches[1]]);
-                    $error = str_replace(
-                        '%member_url_' . $matches[1],
-                        $url,
-                        $error
-                    );
-                }
-            }
-        }
+        $error_detected = $this->replaceMembersUrls($error_detected);
 
         if (count($error_detected) === 0) {
-            if ($this->isSelfMembership()) {
-                $redirect_url = $this->routeparser->urlFor('login');
-            } elseif (
-                isset($post['redirect_on_create'])
-                && $post['redirect_on_create'] > Adherent::AFTER_ADD_DEFAULT
-            ) {
-                switch ($post['redirect_on_create']) {
-                    case Adherent::AFTER_ADD_TRANS:
-                        $redirect_url = $this->routeparser->urlFor('addTransaction');
-                        break;
-                    case Adherent::AFTER_ADD_NEW:
-                        //members allowed to create children only cannot reach the members form
-                        $redirect_url = $this->routeparser->urlFor($this->isAddChild() ? 'addMemberChild' : 'addMember');
-                        break;
-                    case Adherent::AFTER_ADD_SHOW:
-                        $redirect_url = $this->routeparser->urlFor('member', ['id' => (string)$member->id]);
-                        break;
-                    case Adherent::AFTER_ADD_LIST:
-                        $redirect_url = $this->routeparser->urlFor('members');
-                        break;
-                    case Adherent::AFTER_ADD_HOME:
-                        $redirect_url = $this->routeparser->urlFor('slash');
-                        break;
-                }
-            } elseif (!isset($post['id_adh']) && !$member->isDueFree()) {
-                $redirect_url = $this->routeparser->urlFor(
-                    'addContribution',
-                    ['type' => 'fee']
-                ) . '?id_adh=' . $member->id;
-            } else {
-                $redirect_url = $this->routeparser->urlFor('member', ['id' => (string)$member->id]);
-            }
+            $redirect_url = $this->getStoredRedirectUrl($member, $post, $redirect_url);
         } else {
-            //keep submitted values, passwords aside, to display the form again
-            unset($post['mdp_adh'], $post['mdp_adh2']);
-            $this->keepFormValues(
-                $this->isSelfMembership() ? 'member_subscribe' : 'member_' . ($member->id ?? 'new'),
-                $post,
-                $files
-            );
-
-            if ($this->isSelfMembership()) {
-                $redirect_url = $this->routeparser->urlFor('subscribe');
-            } elseif ($member->id) {
-                $redirect_url = $this->routeparser->urlFor(
-                    'editMember',
-                    ['id'    => (string)$member->id]
-                );
-            } else {
-                $redirect_url = $this->routeparser->urlFor((isset($post['addchild']) ? 'addMemberChild' : 'addMember'));
-            }
+            $redirect_url = $this->keepFailedStore($member, $post, $files);
         }
 
         return $this->redirect(
@@ -2336,6 +2084,432 @@ class MembersController extends CrudController
         );
     }
 
+    /**
+     * Send email to member; on self subscription, only when emailing is enabled
+     *
+     * @param Adherent            $member Member
+     * @param array<string,mixed> $post   Posted values
+     */
+    private function flagSendmail(Adherent $member, array $post): void
+    {
+        if (
+            $this->isSelfMembership() && $this->preferences->pref_mail_method > GaletteMail::METHOD_DISABLED
+            || isset($post['mail_confirm']) && $post['mail_confirm'] == '1'
+        ) {
+            $member->setSendmail(); //flag to send creation email
+        }
+    }
+
+    /**
+     * Mark self subscription, and check its captcha
+     *
+     * @param Adherent            $member Member
+     * @param array<string,mixed> $post   Posted values
+     *
+     * @return array<string> Errors
+     */
+    private function checkSelfSubscription(Adherent $member, array $post): array
+    {
+        $errors = [];
+        if ($this->isSelfMembership() && !isset($post[Adherent::PK])) {
+            //mark as self membership
+            $member->setSelfMembership();
+
+            //check captcha
+            /** @var Gaptcha $gaptcha */
+            $gaptcha = $this->session->gaptcha;
+            if (!isset($post['gaptcha']) || !$gaptcha->check((int)$post['gaptcha'])) {
+                $errors[] = _T('Invalid captcha');
+            }
+        }
+        return $errors;
+    }
+
+    /**
+     * Nothing stored: display the form again, with the homonyms to check
+     *
+     * @param Response                                                                                                 $response PSR Response
+     * @param Adherent                                                                                                 $member   Member
+     * @param array<string,mixed>                                                                                      $post     Posted values
+     * @param array<string,\Psr\Http\Message\UploadedFileInterface>                                                    $files    Uploaded files
+     * @param array{members: list<array{id: int, name: string, birthdate: string, same_birthdate: bool}>, hidden: int} $homonyms Homonyms to check
+     */
+    private function redirectToHomonyms(Response $response, Adherent $member, array $post, array $files, array $homonyms): Response
+    {
+        unset($post['mdp_adh'], $post['mdp_adh2']);
+        $form = 'member_' . ($member->id ?? 'new');
+        $this->keepFormValues($form, $post, $files);
+        $this->keepFormValues('homonyms_' . $form, $homonyms);
+        return $this->redirect(
+            response: $response,
+            redirect_url: $member->id
+                ? $this->routeparser->urlFor('editMember', ['id' => (string)$member->id])
+                : $this->routeparser->urlFor('addMember')
+        );
+    }
+
+    /**
+     * Load the edited member, or check a new member can be created
+     *
+     * @param Request             $request PSR Request
+     * @param Adherent            $member  Member
+     * @param array<string,mixed> $post    Posted values
+     *
+     * @throws HttpForbiddenException
+     */
+    private function loadStoredMember(Request $request, Adherent $member, array $post): void
+    {
+        // new or edit
+        if (isset($post['id_adh'])) {
+            $member->load((int)$post['id_adh']);
+            if (!$member->canEdit($this->login)) {
+                //redirection should have been done before. Just deny access.
+                throw new HttpForbiddenException(
+                    $request,
+                    str_replace(
+                        '%id',
+                        (string)$member->id,
+                        'No right to store member #%id'
+                    )
+                );
+            }
+        } elseif (!$this->isSelfMembership() && !$this->canCreate($member)) {
+            //redirection should have been done before. Just deny access.
+            throw new HttpForbiddenException($request, 'No right to store new member!');
+        }
+    }
+
+    /**
+     * Flag fields that are not required when storing a member
+     *
+     * @param Adherent            $member Member
+     * @param array<string,mixed> $post   Posted values
+     */
+    private function flagNotRequiredFields(Adherent $member, array $post): void
+    {
+        $fc = $this->fields_config;
+
+        // password required if we create a new member but not from self subscription
+        if ($member->id != '' || $this->isSelfMembership()) {
+            $fc->setNotRequired('mdp_adh');
+        }
+
+        if (
+            $member->hasParent() && !isset($post['detach_parent'])
+            || isset($post['parent_id']) && !empty($post['parent_id'])
+        ) {
+            $parent_fields = $member->getParentFields();
+            foreach ($parent_fields as $field) {
+                if ($fc->isRequired($field)) {
+                    $fc->setNotRequired($field);
+                }
+            }
+        }
+
+        // flagging required fields invisible to members
+        if ($this->accessControl->can('member:manage')) {
+            $fc->setNotRequired('activite_adh');
+            $fc->setNotRequired('id_statut');
+        }
+    }
+
+    /**
+     * Required and disabled fields of the stored member form
+     *
+     * @param Adherent            $member Member
+     * @param array<string,mixed> $post   Posted values
+     *
+     * @return array{0: array<string,mixed>, 1: array<string,bool>, 2: array<int,string>, 3: bool}
+     *     Posted values with unchecked booleans, required fields, disabled fields, whether picture is editable
+     */
+    private function getStoredFields(Adherent $member, array $post): array
+    {
+        // flagging required fields
+        $this->flagNotRequiredFields($member, $post);
+
+        $form_elements = $this->fields_config->getFormElements(
+            $this->login,
+            $member->id == '',
+            $this->isSelfMembership()
+        );
+        $fieldsets     = $form_elements['fieldsets'];
+        $required      = [];
+        $disabled      = [];
+        $photo_editable = false;
+
+        foreach ($fieldsets as $category) {
+            if (isset($category->elements['photo']) && !$category->elements['photo']->disabled) {
+                $photo_editable = true;
+            }
+            foreach ($category->elements as $field) {
+                if ($field->required) {
+                    $required[$field->field_id] = true;
+                }
+                if ($field->disabled) {
+                    $disabled[] = $field->field_id;
+                } elseif (
+                    !isset($post[$field->field_id])
+                    && in_array($field->field_id, ['bool_admin_adh', 'bool_exempt_adh', 'bool_display_info'], strict: true)
+                ) {
+                    //unchecked booleans are not sent from form
+                    $post[$field->field_id] = false;
+                }
+            }
+        }
+
+        return [$post, $required, $disabled, $photo_editable];
+    }
+
+    /**
+     * Store member, its groups and roles
+     *
+     * @param Adherent            $member Member
+     * @param array<string,mixed> $post   Posted values
+     *
+     * @return array{0: array<string>, 1: array<string>} Successes, errors
+     */
+    private function storeMember(Adherent $member, array $post): array
+    {
+        $new = false;
+        if ($member->id == '') {
+            $new = true;
+        }
+
+        $store = $member->store();
+        if ($store !== true) {
+            //something went wrong :'(
+            return [[], [_T("An error occurred while saving the member.")]];
+        }
+
+        //member has been stored :)
+        $successes = $this->getStoredMessages($member, $new);
+        $errors = [];
+
+        if ($this->login->isGroupManager()) {
+            //add/remove user from groups
+            $groups_adh = $post['groups_adh'] ?? [];
+            $add_groups = $this->factory->make(Groups::class)->addMemberToGroups(
+                $member,
+                $groups_adh
+            );
+
+            if ($add_groups === false) {
+                $errors[] = _T("An error occurred adding member to its groups.");
+            }
+        }
+        if ($member->id && isset($post['roles_sent']) && $this->accessControl->can('role:manage')) {
+            $this->storeGivenRoles($member, $post);
+        }
+        if ($this->accessControl->can('member:manage')) {
+            //add/remove manager from groups member:manage is granted on, as from groups pages;
+            //others are kept as they are
+            $add_groups = $this->factory->make(Groups::class)->addMemberToGroups(
+                adh: $member,
+                groups: $post['groups_managed_adh'] ?? [],
+                manager: true,
+                scope: $this->accessControl->getGroupScope('member:manage')
+            );
+            $member->loadGroups();
+
+            if ($add_groups === false) {
+                $errors[] = _T("An error occurred adding member to its groups as manager.");
+            }
+        }
+
+        return [$successes, $errors];
+    }
+
+    /**
+     * Success messages once member has been stored
+     *
+     * @param Adherent $member Member
+     * @param bool     $new    Whether member has been added
+     *
+     * @return array<string>
+     */
+    private function getStoredMessages(Adherent $member, bool $new): array
+    {
+        if (!$new) {
+            return [_T("Member account has been modified.")];
+        }
+
+        if (!$this->isSelfMembership()) {
+            return [_T("New member has been successfully added.")];
+        }
+
+        $successes = [_T("Your account has been created!")];
+        if (
+            $this->preferences->pref_mail_method > GaletteMail::METHOD_DISABLED
+            && $member->getEmail() != ''
+        ) {
+            $successes[] = _T("An email has been sent to you, check your inbox.");
+        }
+        return $successes;
+    }
+
+    /**
+     * Store roles given to member
+     *
+     * @param Adherent            $member Member
+     * @param array<string,mixed> $post   Posted values
+     */
+    private function storeGivenRoles(Adherent $member, array $post): void
+    {
+        //given roles
+        $wanted = array_values($this->parsePostedRoles($post['roles_adh'] ?? []));
+        $changes = $this->roles->setGiven((int)$member->id, $wanted);
+        if ($changes['added'] + $changes['removed'] > 0) {
+            $this->history->add(
+                sprintf(
+                    //TRANS: %1$d is the number of roles given, %2$d the number taken back, %3$d the member identifier
+                    _T('%1$d role(s) given, %2$d taken back for member #%3$d'),
+                    $changes['added'],
+                    $changes['removed'],
+                    $member->id
+                )
+            );
+        }
+    }
+
+    /**
+     * Store member files, and delete its picture if requested
+     *
+     * @param Adherent                                              $member Member
+     * @param array<string,mixed>                                   $post   Posted values
+     * @param array<string,\Psr\Http\Message\UploadedFileInterface> $files  Uploaded files
+     *
+     * @return array<string> Errors
+     */
+    private function storeMemberFiles(Adherent $member, array $post, array $files): array
+    {
+        $errors = [];
+        $cropping = null;
+        if ($this->preferences->pref_force_picture_ratio == 1) {
+            $cropping = [];
+            $cropping['ratio'] = $this->preferences->pref_member_picture_ratio ?? 'square_ratio';
+            $cropping['focus'] = $post['crop_focus'] ?? 'center';
+        }
+        $files_res = $member->handleFiles($files, $cropping);
+        if (is_array($files_res)) {
+            $errors = array_merge($errors, $files_res);
+        }
+
+        //a new picture replaces the deleted one
+        $new_photo = isset($files['photo']) && $files['photo']->getError() === UPLOAD_ERR_OK;
+        if (isset($post['del_photo']) && !$new_photo && !$member->getPicture()->delete()) {
+            $errors[] = _T("Delete failed");
+            $str_adh = $member->id . ' (' . $member->sname . ' ' . ')';
+            Analog::log(
+                'Unable to delete picture for member ' . $str_adh,
+                Analog::ERROR
+            );
+        }
+        return $errors;
+    }
+
+    /**
+     * Replace members URLs placeholders in errors
+     *
+     * @param array<string> $errors Errors
+     *
+     * @return array<string>
+     */
+    private function replaceMembersUrls(array $errors): array
+    {
+        foreach ($errors as &$error) {
+            if (preg_match('/%member_url_(\d+)/', $error, $matches)) {
+                $url = $this->routeparser->urlFor('member', ['id' => $matches[1]]);
+                $error = str_replace(
+                    '%member_url_' . $matches[1],
+                    $url,
+                    $error
+                );
+            }
+        }
+        return $errors;
+    }
+
+    /**
+     * Where to go once member has been stored
+     *
+     * @param Adherent            $member       Member
+     * @param array<string,mixed> $post         Posted values
+     * @param string              $redirect_url Default URL
+     */
+    private function getStoredRedirectUrl(Adherent $member, array $post, string $redirect_url): string
+    {
+        if ($this->isSelfMembership()) {
+            return $this->routeparser->urlFor('login');
+        }
+
+        if (
+            isset($post['redirect_on_create'])
+            && $post['redirect_on_create'] > Adherent::AFTER_ADD_DEFAULT
+        ) {
+            //posted value is a string: compare loosely
+            $redirect = $post['redirect_on_create'];
+            return match (true) {
+                $redirect == Adherent::AFTER_ADD_TRANS => $this->routeparser->urlFor('addTransaction'),
+                //members allowed to create children only cannot reach the members form
+                $redirect == Adherent::AFTER_ADD_NEW => $this->routeparser->urlFor($this->isAddChild() ? 'addMemberChild' : 'addMember'),
+                $redirect == Adherent::AFTER_ADD_SHOW => $this->routeparser->urlFor('member', ['id' => (string)$member->id]),
+                $redirect == Adherent::AFTER_ADD_LIST => $this->routeparser->urlFor('members'),
+                $redirect == Adherent::AFTER_ADD_HOME => $this->routeparser->urlFor('slash'),
+                default => $redirect_url,
+            };
+        }
+
+        if (!isset($post['id_adh']) && !$member->isDueFree()) {
+            return $this->routeparser->urlFor(
+                'addContribution',
+                ['type' => 'fee']
+            ) . '?id_adh=' . $member->id;
+        }
+
+        return $this->routeparser->urlFor('member', ['id' => (string)$member->id]);
+    }
+
+    /**
+     * Keep submitted values, passwords aside, to display the form again
+     *
+     * @param Adherent                                              $member Member
+     * @param array<string,mixed>                                   $post   Posted values
+     * @param array<string,\Psr\Http\Message\UploadedFileInterface> $files  Uploaded files
+     *
+     * @return string URL of the form
+     */
+    private function keepFailedStore(Adherent $member, array $post, array $files): string
+    {
+        unset($post['mdp_adh'], $post['mdp_adh2']);
+        $this->keepFormValues(
+            $this->isSelfMembership() ? 'member_subscribe' : 'member_' . ($member->id ?? 'new'),
+            $post,
+            $files
+        );
+        return $this->getStoreFailedRedirectUrl($member, $post);
+    }
+
+    /**
+     * Where to go when member has not been stored
+     *
+     * @param Adherent            $member Member
+     * @param array<string,mixed> $post   Posted values
+     */
+    private function getStoreFailedRedirectUrl(Adherent $member, array $post): string
+    {
+        if ($this->isSelfMembership()) {
+            return $this->routeparser->urlFor('subscribe');
+        }
+
+        if ($member->id) {
+            return $this->routeparser->urlFor(
+                'editMember',
+                ['id'    => (string)$member->id]
+            );
+        }
+
+        return $this->routeparser->urlFor((isset($post['addchild']) ? 'addMemberChild' : 'addMember'));
+    }
 
     // /CRUD - Update
     // CRUD - Delete
