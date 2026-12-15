@@ -992,6 +992,56 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test redirections after a member has been added, and forced picture ratio
+     */
+    public function testStoreRedirections(): void
+    {
+        $remove_members = $this->zdb->delete(\Galette\Entity\Adherent::TABLE);
+        $remove_members->where(['nom_adh' => 'Redirected']);
+        $this->logSuperAdmin();
+
+        $cases = [
+            \Galette\Entity\Adherent::AFTER_ADD_TRANS => $this->routeparser->urlFor('addTransaction'),
+            \Galette\Entity\Adherent::AFTER_ADD_NEW => $this->routeparser->urlFor('addMember'),
+            \Galette\Entity\Adherent::AFTER_ADD_SHOW => null,
+            \Galette\Entity\Adherent::AFTER_ADD_LIST => $this->routeparser->urlFor('members'),
+            \Galette\Entity\Adherent::AFTER_ADD_HOME => $this->routeparser->urlFor('slash'),
+        ];
+        $this->preferences->pref_force_picture_ratio = true;
+        try {
+            foreach ($cases as $redirect => $expected) {
+                $request = $this->createRequest('doAddMember', [], 'POST')->withParsedBody([
+                    'nom_adh' => 'Redirected',
+                    //distinct names: homonyms would have to be confirmed
+                    'prenom_adh' => ['', 'Alice', 'Bob', 'Carol', 'Dave', 'Eve'][$redirect],
+                    'login_adh' => 'redirected.member' . $redirect,
+                    'adresse_adh' => 'A street',
+                    'cp_adh' => '12345',
+                    'ville_adh' => 'A town',
+                    'redirect_on_create' => (string)$redirect,
+                ]);
+                $test_response = $this->app->handle($request);
+                $this->assertSame(301, $test_response->getStatusCode());
+                $this->expectNoLogEntry();
+                $this->expectFlashData(['success_detected' => ['New member has been successfully added.']]);
+
+                $location = $test_response->getHeaderLine('Location');
+                if ($expected === null) {
+                    $stored = $this->zdb->execute(
+                        $this->zdb->select(\Galette\Entity\Adherent::TABLE)
+                            ->where(['login_adh' => 'redirected.member' . $redirect])
+                    )->current();
+                    $expected = $this->routeparser->urlFor('member', ['id' => (string)self::notNull($stored)->id_adh]);
+                }
+                $this->assertSame($expected, $location);
+            }
+        } finally {
+            $this->preferences->pref_force_picture_ratio = false;
+            $this->zdb->execute($remove_members);
+        }
+    }
+
+    /**
      * Test public members list filters
      */
     public function testPublicMembersListFilter(): void
