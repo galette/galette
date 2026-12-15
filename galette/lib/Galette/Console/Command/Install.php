@@ -11,7 +11,7 @@ declare(strict_types=1);
 namespace Galette\Console\Command;
 
 use Galette\Core\Translation;
-use Exception;
+use Throwable;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Helper\TableSeparator;
@@ -544,7 +544,7 @@ class Install extends AbstractCommand
 
         //test returned values
         foreach (['create', 'insert', 'update', 'select', 'delete', 'drop'] as $operation) {
-            if ($results[$operation] instanceof Exception) {
+            if ($results[$operation] instanceof Throwable) {
                 $sql_messages[] = '<error>❌ ' . strtoupper($operation) . ' operation not allowed</error>';
                 $sql_error = true;
             } elseif ($results[$operation] != '') {
