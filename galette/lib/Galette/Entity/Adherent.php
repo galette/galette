@@ -1260,7 +1260,15 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $this->dynamicsCheck(post: $values, required: $required, disabled: $disabled, files: $files);
         $this->checkSocials($values);
 
-        return $this->getCheckResult($quiet);
+        if (count($this->errors) === 0) {
+            $this->checkDues();
+        }
+
+        return $this->getCheckResult(
+            quiet: $quiet,
+            errors_log: 'Some errors has been thew attempting to edit/store a member' . "\n",
+            success_log: 'Member checked successfully.'
+        );
     }
 
     /**
@@ -1366,11 +1374,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $prop = $this->fields[$key]['propname'];
 
         if (isset($values[$key])) {
-            $value = $values[$key];
-            if (is_string($value)) {
-                $value = trim($value);
-            }
-            return $value;
+            return $this->getPostedValue($key, $values);
         }
 
         if (empty($this->id)) {
@@ -1409,11 +1413,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
             $prop = $this->fields[$key]['propname'];
 
             if (!in_array($key, $disabled) && (!isset($this->$prop) || $this->$prop == '' || $key === 'titre_adh' && $this->$prop == '-1')) {
-                $this->errors[] = sprintf(
-                    //TRANS: parameter is an HTML link to the field with its name
-                    _T('- Mandatory field %1$s empty.'),
-                    '<a href="#' . $key . '">' . $this->getFieldLabel($key) . '</a>',
-                );
+                $this->errors[] = $this->mandatoryFieldError($this->getFieldLabel($key), $key);
             }
         }
     }
@@ -1434,11 +1434,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
             && !in_array('photo', $disabled)
             && !$this->keepsPicture($values, $files)
         ) {
-            $this->errors[] = sprintf(
-                //TRANS: parameter is an HTML link to the field with its name
-                _T('- Mandatory field %1$s empty.'),
-                '<a href="#photo_new">' . $this->getFieldLabel('photo') . '</a>',
-            );
+            $this->errors[] = $this->mandatoryFieldError($this->getFieldLabel('photo'), 'photo_new');
         }
     }
 
@@ -1496,33 +1492,6 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
             }
         }
         return false;
-    }
-
-    /**
-     * Log and return check result
-     *
-     * @param bool $quiet Log errors as information
-     *
-     * @return true|array<string>
-     */
-    private function getCheckResult(bool $quiet): bool|array
-    {
-        if (count($this->errors) > 0) {
-            Analog::log(
-                'Some errors has been thew attempting to edit/store a member' . "\n"
-                . print_r($this->errors, return: true),
-                $quiet ? Analog::INFO : Analog::ERROR
-            );
-            return $this->errors;
-        }
-
-        $this->checkDues();
-
-        Analog::log(
-            'Member checked successfully.',
-            Analog::DEBUG
-        );
-        return true;
     }
 
     /**
@@ -2707,16 +2676,6 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $this->admin = false;
         //not due free
         $this->due_free = false;
-    }
-
-    /**
-     * Get current errors
-     *
-     * @return array<string>
-     */
-    public function getErrors(): array
-    {
-        return $this->errors;
     }
 
     /**
