@@ -1011,7 +1011,8 @@ class MembersController extends CrudController
                 }
             } elseif ($k == 'groups_search') {
                 $this->setGroupsSearch($filters, $post);
-            } else {
+            } elseif ($k !== 'groups_logical_operator') {
+                //groups logical operator is set along with groups searched
                 $this->setAdvancedFilter($filters, $k, $v);
             }
         }
