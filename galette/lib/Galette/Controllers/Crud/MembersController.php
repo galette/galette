@@ -15,7 +15,6 @@ use Galette\Access\Role;
 use Galette\Access\Roles;
 use Galette\Controllers\Attributes\Route;
 use Galette\Controllers\CrudController;
-use Galette\DynamicFields\Boolean;
 use Slim\Exception\HttpForbiddenException;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
@@ -33,6 +32,7 @@ use Galette\Entity\Status;
 use Galette\Entity\FieldsConfig;
 use Galette\Entity\ListsConfig;
 use Galette\Entity\Social;
+use Galette\Helpers\MassChangesHelper;
 use Galette\Filters\AdvancedMembersList;
 use Galette\Util\RelativeDate;
 use Galette\Filters\MembersList;
@@ -75,6 +75,8 @@ use function Safe\preg_replace;
 )]
 class MembersController extends CrudController
 {
+    use MassChangesHelper;
+
     private bool $is_self_membership = false;
     private bool $add_child = false;
 
@@ -1588,7 +1590,7 @@ class MembersController extends CrudController
             $changes = array_merge(
                 $this->getMassFieldsChanges($post),
                 $this->getMassGroupsChanges($post),
-                $this->getMassDynamicFieldsChanges($post)
+                $this->getDynamicFieldsMassChanges($this->getMembersDynamicFields(), $post)
             );
         }
 
@@ -1687,38 +1689,6 @@ class MembersController extends CrudController
     }
 
     /**
-     * Get dynamic fields mass changes
-     *
-     * @param array<string, mixed> $post Posted data
-     *
-     * @return array<string, array<string, mixed>>
-     */
-    private function getMassDynamicFieldsChanges(array $post): array
-    {
-        $changes = [];
-        //handle dynamic fields
-        $member = $this->factory->make(Adherent::class);
-        $member
-            ->enableAllDeps();
-        $dynamic_fields = $member->getDynamicFields()->getFields();
-        foreach ($dynamic_fields as $field) {
-            $mass_id = 'mass_info_field_' . $field->getId();
-            $field_id = 'info_field_' . $field->getId() . '_1';
-            if (
-                isset($post[$mass_id])
-                && (isset($post[$field_id]) || $field instanceof Boolean)
-            ) {
-                $changes[$field_id] = [
-                    'label' => $field->getName(),
-                    'value' => $post[$field_id] ?? 0
-                ];
-            }
-        }
-
-        return $changes;
-    }
-
-    /**
      * Do massive changes
      */
     #[Route(
@@ -1751,42 +1721,26 @@ class MembersController extends CrudController
             }
         }
 
-        if ($mass !== 0) {
-            $this->flash->addMessage(
-                'success_detected',
-                sprintf(
-                    //TRANS: first parameter is the number of edited members
-                    _Tn(
-                        '%1$s member has been changed successfully!',
-                        '%1$s members has been changed successfully!',
-                        $mass
-                    ),
+        $error_detected = $this->flashMassChangeResult(
+            $mass,
+            $error_detected,
+            sprintf(
+                //TRANS: first parameter is the number of edited members
+                _Tn(
+                    '%1$s member has been changed successfully!',
+                    '%1$s members has been changed successfully!',
                     $mass
-                )
-            );
-        } elseif (!count($error_detected)) {
-            $error_detected[] = _T('Something went wrong during mass edition!');
-        }
+                ),
+                $mass
+            )
+        );
 
-        foreach ($error_detected as $error) {
-            $this->flash->addMessage(
-                'error_detected',
-                $error
-            );
-        }
-
-        if (!$this->isAjax($request)) {
-            return $response
-                ->withStatus(301)
-                ->withHeader('Location', $redirect_url);
-        } else {
-            return $this->withJson(
-                $response,
-                [
-                    'success' => count($error_detected) === 0
-                ]
-            );
-        }
+        return $this->getMassChangeResponse(
+            request: $request,
+            response: $response,
+            redirect_url: $redirect_url,
+            errors: $error_detected
+        );
     }
 
     /**
@@ -1801,7 +1755,7 @@ class MembersController extends CrudController
         $fc = $this->fields_config;
         $form_elements = $fc->getMassiveFormElements($this->members_fields, $this->login);
         $disabled = $this->members_fields;
-        $dynamic_fields = null;
+        $dynamic_keys = null;
         foreach (array_keys($post) as $key) {
             $found = $this->isMassFormElement($form_elements, $key);
 
@@ -1818,8 +1772,8 @@ class MembersController extends CrudController
 
             if (!$found) {
                 //try on dynamic fields
-                $dynamic_fields ??= $this->getMembersDynamicFields();
-                $found = $this->isDynamicFieldKey($dynamic_fields, $key);
+                $dynamic_keys ??= $this->getDynamicFieldsMassKeys($this->getMembersDynamicFields());
+                $found = isset($dynamic_keys[$key]);
             }
 
             if (!$found) {
@@ -1834,31 +1788,13 @@ class MembersController extends CrudController
         }
 
         //dynamic fields that have not been posted must be left untouched
-        $dynamic_fields ??= $this->getMembersDynamicFields();
-        $disabled = $this->disableUnpostedDynamicFields($dynamic_fields, $post, $disabled);
+        $dynamic_keys ??= $this->getDynamicFieldsMassKeys($this->getMembersDynamicFields());
+        foreach (array_keys(array_diff_key($dynamic_keys, $post)) as $field_id) {
+            //value is the key as well: Adherent::check() looks for values, dynamics for keys
+            $disabled[$field_id] = $field_id;
+        }
 
         return [$post, $disabled];
-    }
-
-    /**
-     * Disable dynamic fields that have not been posted
-     *
-     * @param array<int,\Galette\DynamicFields\DynamicField> $dynamic_fields Dynamic fields
-     * @param array<string,mixed>                            $post           Values to change
-     * @param array<string,mixed>                            $disabled       Disabled fields
-     *
-     * @return array<string,mixed>
-     */
-    private function disableUnpostedDynamicFields(array $dynamic_fields, array $post, array $disabled): array
-    {
-        foreach ($dynamic_fields as $field) {
-            $field_id = 'info_field_' . $field->getId() . '_1';
-            if (!isset($post[$field_id])) {
-                //value is the key as well: Adherent::check() looks for values, dynamics for keys
-                $disabled[$field_id] = $field_id;
-            }
-        }
-        return $disabled;
     }
 
     /**
@@ -1888,23 +1824,6 @@ class MembersController extends CrudController
         $member
             ->enableAllDeps();
         return $member->getDynamicFields()->getFields();
-    }
-
-    /**
-     * Whether a posted key is the value of one of the dynamic fields
-     *
-     * @param array<int,\Galette\DynamicFields\DynamicField> $dynamic_fields Dynamic fields
-     * @param string                                         $key            Posted key
-     */
-    private function isDynamicFieldKey(array $dynamic_fields, string $key): bool
-    {
-        foreach ($dynamic_fields as $field) {
-            $field_id = 'info_field_' . $field->getId() . '_1';
-            if ($key == $field_id) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /**
