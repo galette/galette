@@ -124,6 +124,19 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     /** Column of the key members with the same name share, see Text::nameKey() */
     public const string NAME_KEY = 'dedup_key';
 
+    /** @var list<string> Fields stored as integers */
+    private const array INT_FIELDS = [
+        self::PK,
+        'titre_adh',
+    ];
+    /** @var list<string> Fields stored as booleans */
+    private const array BOOL_FIELDS = [
+        'bool_admin_adh',
+        'bool_exempt_adh',
+        'bool_display_info',
+        'activite_adh'
+    ];
+
     public const int NC = 0;
     public const int MAN = 1;
     public const int WOMAN = 2;
@@ -1404,311 +1417,421 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
 
         $prop = $this->fields[$field]['propname'];
 
-        $types = [
-            'int' => [
-                self::PK,
-                'titre_adh',
-            ],
-            'bool' => [
-                'bool_admin_adh',
-                'bool_exempt_adh',
-                'bool_display_info',
-                'activite_adh'
-            ]
-        ];
-
         if ($value === null || (is_string($value) && trim($value) == '')) {
             //empty values are OK
-            if ($field == 'parent_id') {
-                //parent_id cannot be a string
-                $value = null;
-            }
-
-            if (in_array($field, $types['bool']) && $value !== null) {
-                $value = false;
-            }
-
-            if (in_array($field, $types['int']) && $value !== null) {
-                $value = null;
-            }
-
-            $this->$prop = $value;
+            $this->$prop = $this->getEmptyValue($field, $value);
             return;
         }
 
-        switch ($field) {
-            // dates
-            case 'date_crea_adh':
-            case 'date_modif_adh_':
-            case 'ddn_adh':
-            case 'date_echeance':
-                try {
-                    $d = \DateTime::createFromFormat(__("Y-m-d"), $value);
-                    if ($d === false) {
-                        //try with non localized date
-                        $d = \DateTime::createFromFormat("Y-m-d", $value);
-                        if ($d === false) {
-                            throw new \Exception('Incorrect format');
-                        }
-                    }
-                    $derrors = DateTime::getLastErrors();
-                    if (!empty($derrors['warning_count'])) {
-                        throw new \Exception(implode("\n", $derrors['warnings']));
-                    }
+        match ($field) {
+            'date_crea_adh', 'date_modif_adh_', 'ddn_adh', 'date_echeance' => $this->validateDate($field, $prop, $value),
+            'titre_adh' => $this->validateTitle($prop, $value),
+            'email_adh' => $this->validateEmail($field, $prop, $value),
+            'login_adh' => $this->validateLogin($prop, $value),
+            'mdp_adh' => $this->validatePassword($prop, $value, $values),
+            'id_statut' => $this->validateStatus($prop, $value),
+            'sexe_adh' => $this->validateGender($prop, $value),
+            'parent_id' => $this->validateParent($prop, $value),
+            'bool_admin_adh' => $this->validateAdminFlag($prop, $value),
+            'info_adh' => $this->validateAdminInfo($prop, $value),
+            default => $this->validateTyped($field, $prop, $value),
+        };
+    }
 
-                    if ($field === 'ddn_adh') {
-                        $now = new DateTime();
-                        $now->setTime(0, 0, 0);
-                        $d->setTime(0, 0, 0);
-
-                        $diff = $now->diff($d);
-                        $days = (int)$diff->format('%R%a');
-                        if ($days >= 0) {
-                            $this->errors[] = _T('- Birthdate must be set in the past!');
-                        }
-
-                        $years = (int)$diff->format('%R%Y');
-                        if ($years <= -200) {
-                            $this->errors[] = sprintf(
-                                //TRANS: parameter is the computed age
-                                _T('- Members must be less than 200 years old (currently %1$s)!'),
-                                ($years * -1)
-                            );
-                        }
-                    }
-                    $this->$prop = $d->format('Y-m-d');
-                } catch (Throwable $e) {
-                    Logs::exception(
-                        $e,
-                        'Wrong date format. field: ' . $field
-                        . ', value: ' . $value . ', expected fmt: '
-                        . __("Y-m-d"),
-                        Analog::INFO
-                    );
-                    $this->errors[] = sprintf(
-                        //TRANS %1$s is the expected dat format, %2$s the field label
-                        _T('- Wrong date format (%1$s) for %2$s!'),
-                        __("Y-m-d"),
-                        $this->getFieldLabel($field)
-                    );
-                }
-                break;
-            case 'titre_adh':
-                if ($value !== '') {
-                    if ($value == '-1') {
-                        $this->$prop = null;
-                    } elseif (!$value instanceof Title) {
-                        $this->$prop = new Title($this->zdb, (int)$value);
-                    }
-                } else {
-                    $this->$prop = null;
-                }
-                break;
-            case 'email_adh':
-                $this->$prop = $value;
-                if (!GaletteMail::isValidEmail($value)) {
-                    $this->errors[] = _T("- Non-valid E-Mail address!")
-                        . ' (' . $this->getFieldLabel($field) . ')';
-                }
-
-                try {
-                    $select = $this->zdb->select(self::TABLE);
-                    $select->columns(
-                        [self::PK]
-                    )->where(['email_adh' => $value]);
-                    if (!empty($this->id)) {
-                        $select->where->notEqualTo(
-                            self::PK,
-                            $this->id
-                        );
-                    }
-
-                    $results = $this->zdb->execute($select);
-                    if ($results->count() !== 0) {
-                        $this->errors[] = _T("- This E-Mail address is already used by another member!");
-                    }
-                } catch (Throwable $e) {
-                    Logs::exception($e, 'An error occurred checking member email uniqueness.');
-                    $this->errors[] = _T("An error has occurred while looking if login already exists.");
-                }
-                break;
-            case 'login_adh':
-                $this->$prop = $value;
-                /** FIXME: add a preference for login length */
-                if (strlen((string)$value) < 2) {
-                    $this->errors[] = sprintf(
-                        //TRANS: parameter is the minimum number of characters
-                        _T('- The username must be composed of at least %1$s characters!'),
-                        '2'
-                    );
-                } elseif (str_contains((string)$value, '@')) {
-                    //check if login does not contain the @ character
-                    $this->errors[] = _T("- The username cannot contain the @ character");
-                } else {
-                    //check if login is already taken
-                    try {
-                        $select = $this->zdb->select(self::TABLE);
-                        $select->columns(
-                            [self::PK]
-                        )->where(['login_adh' => $value]);
-                        if (!empty($this->id)) {
-                            $select->where->notEqualTo(
-                                self::PK,
-                                $this->id
-                            );
-                        }
-
-                        $results = $this->zdb->execute($select);
-                        if (
-                            $results->count() !== 0
-                            || $value == $this->preferences->pref_admin_login
-                        ) {
-                            $this->errors[] = _T("- This username is already in use, please choose another one!");
-                        }
-                    } catch (Throwable $e) {
-                        Logs::exception($e, 'An error occurred checking member login uniqueness.');
-                        $this->errors[] = _T("An error has occurred while looking if login already exists.");
-                    }
-                }
-                break;
-            case 'mdp_adh':
-                if (
-                    $this->self_adh !== true
-                    && (!isset($values['mdp_adh2'])
-                    || $values['mdp_adh2'] != $value)
-                ) {
-                    $this->errors[] = _T("- The passwords don't match!");
-                } elseif (
-                    $this->self_adh === true
-                    && !crypt((string)$value, (string)$values['mdp_crypt']) == $values['mdp_crypt']
-                ) {
-                    $this->errors[] = _T("Password misrepeated: ");
-                } else {
-                    $pinfos = password_get_info($value);
-                    //check if value is already a hash
-                    if ($pinfos['algo'] == 0) {
-                        $this->$prop = \Galette\Util\Password::hash((string)$value);
-
-                        $pwcheck = new \Galette\Util\Password($this->preferences);
-                        $pwcheck->setAdherent($this);
-                        if (!$pwcheck->isValid($value)) {
-                            $this->errors = array_merge(
-                                $this->errors,
-                                $pwcheck->getErrors()
-                            );
-                        }
-                    }
-                }
-                break;
-            case 'id_statut':
-                try {
-                    $value = (int)$value;
-                    //check if status exists
-                    $select = $this->zdb->select(Status::TABLE);
-                    $select->where([Status::PK => $value]);
-
-                    $results = $this->zdb->execute($select);
-                    $result = $results->current();
-                    if (!$result) {
-                        $this->errors[] = sprintf(
-                            //TRANS: parameter is the status identifier
-                            _T('Status #%1$s does not exists in database.'),
-                            $value
-                        );
-                        break;
-                    }
-
-                    if (
-                        $value !== $this->$prop
-                        && !$this->canChangeStatus($this->current_login, (int)$result->priorite_statut)
-                    ) {
-                        Analog::log(
-                            sprintf(
-                                'Non allowed user %1$s attempting to change member %2$s status',
-                                $this->current_login->id,
-                                $this->id
-                            ),
-                            Analog::CRITICAL
-                        );
-                        throw new \RuntimeException('No right to store member #' . $this->id);
-                    }
-                    $this->$prop = $value;
-                } catch (Throwable $e) {
-                    Logs::exception($e, 'An error occurred checking status existence');
-                    throw $e;
-                }
-                break;
-            case 'sexe_adh':
-                if (in_array($value, [self::NC, self::MAN, self::WOMAN])) {
-                    $this->$prop = (int)$value;
-                } else {
-                    $this->errors[] = sprintf(
-                        //TRANS: parameter is the gender
-                        _T('Gender %1$s does not exists!'),
-                        $value
-                    );
-                }
-                break;
-            case 'parent_id':
-                $pid = ($value instanceof Adherent) ? (int)$value->id : (int)$value;
-                $current = $this->parent instanceof Adherent ? (int)$this->parent->id : $this->parent;
-                if ($pid === $this->id) {
-                    $this->errors[] = _T("A member cannot be its own parent!");
-                    $this->$prop = null;
-                } elseif ($pid > 0 && $pid !== $current && $this->countAttached(['parent_id' => $this->id]) > 0) {
-                    //members are attached on a single level; existing chains are left as they are
-                    $this->errors[] = _T("A member other members are attached to cannot be attached to another one!");
-                } elseif (
-                    $pid > 0
-                    && $pid !== $current
-                    && $this->countAttached([self::PK => $pid, new IsNotNull('parent_id')]) > 0
-                ) {
-                    $this->errors[] = _T("A member cannot be attached to a member who is attached to another one!");
-                } else {
-                    $this->$prop = $pid;
-                    $this->loadParent();
-                }
-                break;
-            case 'bool_admin_adh':
-                $value = (bool)$value;
-                if ($value !== $this->$prop && !$this->isGranted('member:grant-admin', $this->current_login)) {
-                    Analog::log(
-                        sprintf(
-                            'Non allowed user %1$s attempting to change member %2$s admin flag',
-                            $this->current_login->id,
-                            $this->id
-                        ),
-                        Analog::CRITICAL
-                    );
-                    throw new \RuntimeException('No right to store member #' . $this->id);
-                }
-                $this->$prop = $value;
-                break;
-            case 'info_adh':
-                if ($value !== $this->$prop && !$this->isGranted('member:manage', $this->current_login)) {
-                    Analog::log(
-                        sprintf(
-                            'Non allowed user %1$s attempting to change member %2$s admin information',
-                            $this->current_login->id,
-                            $this->id
-                        ),
-                        Analog::CRITICAL
-                    );
-                    throw new \RuntimeException('No right to store member #' . $this->id);
-                }
-                $this->$prop = $value;
-                break;
-            default:
-                if (in_array($field, $types['int'])) {
-                    $value = (int)$value;
-                }
-                if (in_array($field, $types['bool'])) {
-                    $value = (bool)$value;
-                }
-
-                $this->$prop = $value;
-                break;
+    /**
+     * Value to set for an empty value
+     *
+     * @param string $field Field name
+     * @param mixed  $value Empty value
+     */
+    private function getEmptyValue(string $field, mixed $value): mixed
+    {
+        if ($field == 'parent_id') {
+            //parent_id cannot be a string
+            $value = null;
         }
+
+        if (in_array($field, self::BOOL_FIELDS) && $value !== null) {
+            $value = false;
+        }
+
+        if (in_array($field, self::INT_FIELDS) && $value !== null) {
+            $value = null;
+        }
+
+        return $value;
+    }
+
+    /**
+     * Validate a date
+     *
+     * @param string $field Field name
+     * @param string $prop  Property name
+     * @param mixed  $value Value we want to set
+     */
+    private function validateDate(string $field, string $prop, mixed $value): void
+    {
+        try {
+            $d = \DateTime::createFromFormat(__("Y-m-d"), $value);
+            if ($d === false) {
+                //try with non localized date
+                $d = \DateTime::createFromFormat("Y-m-d", $value);
+                if ($d === false) {
+                    throw new \Exception('Incorrect format');
+                }
+            }
+            $derrors = DateTime::getLastErrors();
+            if (!empty($derrors['warning_count'])) {
+                throw new \Exception(implode("\n", $derrors['warnings']));
+            }
+
+            if ($field === 'ddn_adh') {
+                $this->checkBirthdate($d);
+            }
+            $this->$prop = $d->format('Y-m-d');
+        } catch (Throwable $e) {
+            Logs::exception(
+                $e,
+                'Wrong date format. field: ' . $field
+                . ', value: ' . $value . ', expected fmt: '
+                . __("Y-m-d"),
+                Analog::INFO
+            );
+            $this->errors[] = sprintf(
+                //TRANS %1$s is the expected dat format, %2$s the field label
+                _T('- Wrong date format (%1$s) for %2$s!'),
+                __("Y-m-d"),
+                $this->getFieldLabel($field)
+            );
+        }
+    }
+
+    /**
+     * Check a birthdate is in the past, and not too far
+     *
+     * @param \DateTime $d Birthdate
+     */
+    private function checkBirthdate(\DateTime $d): void
+    {
+        $now = new DateTime();
+        $now->setTime(0, 0, 0);
+        $d->setTime(0, 0, 0);
+
+        $diff = $now->diff($d);
+        $days = (int)$diff->format('%R%a');
+        if ($days >= 0) {
+            $this->errors[] = _T('- Birthdate must be set in the past!');
+        }
+
+        $years = (int)$diff->format('%R%Y');
+        if ($years <= -200) {
+            $this->errors[] = sprintf(
+                //TRANS: parameter is the computed age
+                _T('- Members must be less than 200 years old (currently %1$s)!'),
+                ($years * -1)
+            );
+        }
+    }
+
+    /**
+     * Validate title
+     *
+     * @param string $prop  Property name
+     * @param mixed  $value Value we want to set
+     */
+    private function validateTitle(string $prop, mixed $value): void
+    {
+        if ($value !== '') {
+            if ($value == '-1') {
+                $this->$prop = null;
+            } elseif (!$value instanceof Title) {
+                $this->$prop = new Title($this->zdb, (int)$value);
+            }
+        } else {
+            $this->$prop = null;
+        }
+    }
+
+    /**
+     * Validate email address
+     *
+     * @param string $field Field name
+     * @param string $prop  Property name
+     * @param mixed  $value Value we want to set
+     */
+    private function validateEmail(string $field, string $prop, mixed $value): void
+    {
+        $this->$prop = $value;
+        if (!GaletteMail::isValidEmail($value)) {
+            $this->errors[] = _T("- Non-valid E-Mail address!")
+                . ' (' . $this->getFieldLabel($field) . ')';
+        }
+
+        try {
+            $results = $this->zdb->execute($this->selectOthersWith('email_adh', $value));
+            if ($results->count() !== 0) {
+                $this->errors[] = _T("- This E-Mail address is already used by another member!");
+            }
+        } catch (Throwable $e) {
+            Logs::exception($e, 'An error occurred checking member email uniqueness.');
+            $this->errors[] = _T("An error has occurred while looking if login already exists.");
+        }
+    }
+
+    /**
+     * Validate login
+     *
+     * @param string $prop  Property name
+     * @param mixed  $value Value we want to set
+     */
+    private function validateLogin(string $prop, mixed $value): void
+    {
+        $this->$prop = $value;
+        /** FIXME: add a preference for login length */
+        if (strlen((string)$value) < 2) {
+            $this->errors[] = sprintf(
+                //TRANS: parameter is the minimum number of characters
+                _T('- The username must be composed of at least %1$s characters!'),
+                '2'
+            );
+            return;
+        }
+
+        if (str_contains((string)$value, '@')) {
+            //check if login does not contain the @ character
+            $this->errors[] = _T("- The username cannot contain the @ character");
+            return;
+        }
+
+        //check if login is already taken
+        try {
+            $results = $this->zdb->execute($this->selectOthersWith('login_adh', $value));
+            if (
+                $results->count() !== 0
+                || $value == $this->preferences->pref_admin_login
+            ) {
+                $this->errors[] = _T("- This username is already in use, please choose another one!");
+            }
+        } catch (Throwable $e) {
+            Logs::exception($e, 'An error occurred checking member login uniqueness.');
+            $this->errors[] = _T("An error has occurred while looking if login already exists.");
+        }
+    }
+
+    /**
+     * Select other members having the same value for a column
+     *
+     * @param string $column Column name
+     * @param mixed  $value  Value to look for
+     */
+    private function selectOthersWith(string $column, mixed $value): \Laminas\Db\Sql\Select
+    {
+        $select = $this->zdb->select(self::TABLE);
+        $select->columns(
+            [self::PK]
+        )->where([$column => $value]);
+        if (!empty($this->id)) {
+            $select->where->notEqualTo(
+                self::PK,
+                $this->id
+            );
+        }
+        return $select;
+    }
+
+    /**
+     * Validate password
+     *
+     * @param string              $prop   Property name
+     * @param mixed               $value  Value we want to set
+     * @param array<string,mixed> $values All values, for some references
+     */
+    private function validatePassword(string $prop, mixed $value, array $values): void
+    {
+        if (
+            $this->self_adh !== true
+            && (!isset($values['mdp_adh2'])
+            || $values['mdp_adh2'] != $value)
+        ) {
+            $this->errors[] = _T("- The passwords don't match!");
+            return;
+        }
+
+        if (
+            $this->self_adh === true
+            && !crypt((string)$value, (string)$values['mdp_crypt']) == $values['mdp_crypt']
+        ) {
+            $this->errors[] = _T("Password misrepeated: ");
+            return;
+        }
+
+        $pinfos = password_get_info($value);
+        //check if value is already a hash
+        if ($pinfos['algo'] == 0) {
+            $this->$prop = \Galette\Util\Password::hash((string)$value);
+
+            $pwcheck = new \Galette\Util\Password($this->preferences);
+            $pwcheck->setAdherent($this);
+            if (!$pwcheck->isValid($value)) {
+                $this->errors = array_merge(
+                    $this->errors,
+                    $pwcheck->getErrors()
+                );
+            }
+        }
+    }
+
+    /**
+     * Validate status
+     *
+     * @param string $prop  Property name
+     * @param mixed  $value Value we want to set
+     */
+    private function validateStatus(string $prop, mixed $value): void
+    {
+        try {
+            $value = (int)$value;
+            //check if status exists
+            $select = $this->zdb->select(Status::TABLE);
+            $select->where([Status::PK => $value]);
+
+            $results = $this->zdb->execute($select);
+            $result = $results->current();
+            if (!$result) {
+                $this->errors[] = sprintf(
+                    //TRANS: parameter is the status identifier
+                    _T('Status #%1$s does not exists in database.'),
+                    $value
+                );
+                return;
+            }
+
+            if (
+                $value !== $this->$prop
+                && !$this->canChangeStatus($this->current_login, (int)$result->priorite_statut)
+            ) {
+                $this->denyChange('status');
+            }
+            $this->$prop = $value;
+        } catch (Throwable $e) {
+            Logs::exception($e, 'An error occurred checking status existence');
+            throw $e;
+        }
+    }
+
+    /**
+     * Log and refuse a change current login is not allowed to make
+     *
+     * @param string $what What was attempted to change
+     *
+     * @throws \RuntimeException
+     */
+    private function denyChange(string $what): never
+    {
+        Analog::log(
+            sprintf(
+                'Non allowed user %1$s attempting to change member %2$s ' . $what,
+                $this->current_login->id,
+                $this->id
+            ),
+            Analog::CRITICAL
+        );
+        throw new \RuntimeException('No right to store member #' . $this->id);
+    }
+
+    /**
+     * Validate gender
+     *
+     * @param string $prop  Property name
+     * @param mixed  $value Value we want to set
+     */
+    private function validateGender(string $prop, mixed $value): void
+    {
+        if (in_array($value, [self::NC, self::MAN, self::WOMAN])) {
+            $this->$prop = (int)$value;
+        } else {
+            $this->errors[] = sprintf(
+                //TRANS: parameter is the gender
+                _T('Gender %1$s does not exists!'),
+                $value
+            );
+        }
+    }
+
+    /**
+     * Validate parent
+     *
+     * @param string $prop  Property name
+     * @param mixed  $value Value we want to set
+     */
+    private function validateParent(string $prop, mixed $value): void
+    {
+        $pid = ($value instanceof Adherent) ? (int)$value->id : (int)$value;
+        $current = $this->parent instanceof Adherent ? (int)$this->parent->id : $this->parent;
+        if ($pid === $this->id) {
+            $this->errors[] = _T("A member cannot be its own parent!");
+            $this->$prop = null;
+        } elseif ($pid > 0 && $pid !== $current && $this->countAttached(['parent_id' => $this->id]) > 0) {
+            //members are attached on a single level; existing chains are left as they are
+            $this->errors[] = _T("A member other members are attached to cannot be attached to another one!");
+        } elseif (
+            $pid > 0
+            && $pid !== $current
+            && $this->countAttached([self::PK => $pid, new IsNotNull('parent_id')]) > 0
+        ) {
+            $this->errors[] = _T("A member cannot be attached to a member who is attached to another one!");
+        } else {
+            $this->$prop = $pid;
+            $this->loadParent();
+        }
+    }
+
+    /**
+     * Validate admin flag
+     *
+     * @param string $prop  Property name
+     * @param mixed  $value Value we want to set
+     */
+    private function validateAdminFlag(string $prop, mixed $value): void
+    {
+        $value = (bool)$value;
+        if ($value !== $this->$prop && !$this->isGranted('member:grant-admin', $this->current_login)) {
+            $this->denyChange('admin flag');
+        }
+        $this->$prop = $value;
+    }
+
+    /**
+     * Validate admin information
+     *
+     * @param string $prop  Property name
+     * @param mixed  $value Value we want to set
+     */
+    private function validateAdminInfo(string $prop, mixed $value): void
+    {
+        if ($value !== $this->$prop && !$this->isGranted('member:manage', $this->current_login)) {
+            $this->denyChange('admin information');
+        }
+        $this->$prop = $value;
+    }
+
+    /**
+     * Validate any other field, cast to its type
+     *
+     * @param string $field Field name
+     * @param string $prop  Property name
+     * @param mixed  $value Value we want to set
+     */
+    private function validateTyped(string $field, string $prop, mixed $value): void
+    {
+        if (in_array($field, self::INT_FIELDS)) {
+            $value = (int)$value;
+        }
+        if (in_array($field, self::BOOL_FIELDS)) {
+            $value = (bool)$value;
+        }
+
+        $this->$prop = $value;
     }
 
     /**
