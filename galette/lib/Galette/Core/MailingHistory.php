@@ -11,7 +11,7 @@ declare(strict_types=1);
 namespace Galette\Core;
 
 use ArrayObject;
-use Safe\DateTime;
+use Galette\Helpers\SqlDatesHelper;
 use Laminas\Db\Sql\Select;
 use Throwable;
 use Analog\Analog;
@@ -207,21 +207,12 @@ class MailingHistory extends History
     protected function buildWhereClause(Select $select): void
     {
         try {
-            if ($this->filters->start_date_filter != null) {
-                $d = new DateTime($this->filters->raw_start_date_filter);
-                $select->where->greaterThanOrEqualTo(
-                    'mailing_date',
-                    $d->format('Y-m-d')
-                );
-            }
-
-            if ($this->filters->end_date_filter != null) {
-                $d = new DateTime($this->filters->raw_end_date_filter);
-                $select->where->lessThanOrEqualTo(
-                    'mailing_date',
-                    $d->format('Y-m-d')
-                );
-            }
+            SqlDatesHelper::addDateRange(
+                select: $select,
+                field: 'mailing_date',
+                start: $this->filters->raw_start_date_filter,
+                end: $this->filters->raw_end_date_filter
+            );
 
             if ($this->filters->sender_filter) {
                 $sender = $this->filters->sender_filter;

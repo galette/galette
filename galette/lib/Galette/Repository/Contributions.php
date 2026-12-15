@@ -30,7 +30,7 @@ use Galette\Entity\ContributionsTypes;
 use Galette\Entity\ScheduledPayment;
 use Galette\Filters\ContributionsList;
 use Laminas\Db\Sql\Select;
-use Safe\DateTime;
+use Galette\Helpers\SqlDatesHelper;
 
 /**
  * Contributions class for galette
@@ -432,21 +432,12 @@ class Contributions
             default => 'date_debut_cotis',
         };
 
-        if ($this->filters->start_date_filter != null) {
-            $d = new DateTime($this->filters->rstart_date_filter);
-            $select->where->greaterThanOrEqualTo(
-                $field,
-                $d->format('Y-m-d')
-            );
-        }
-
-        if ($this->filters->end_date_filter != null) {
-            $d = new DateTime($this->filters->rend_date_filter);
-            $select->where->lessThanOrEqualTo(
-                $field,
-                $d->format('Y-m-d')
-            );
-        }
+        SqlDatesHelper::addDateRange(
+            select: $select,
+            field: $field,
+            start: $this->filters->rstart_date_filter,
+            end: $this->filters->rend_date_filter
+        );
     }
 
     /**

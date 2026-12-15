@@ -53,6 +53,7 @@ use Galette\Core\Db;
 use Galette\Maps\Coordinates;
 use Galette\Maps\Positions;
 use Safe\DateTime;
+use Galette\Helpers\SqlDatesHelper;
 use ArrayObject;
 
 /**
@@ -1937,22 +1938,12 @@ class Members
         ];
 
         foreach ($dates as $field => $property) {
-            $begin = $filters->getResolvedDate($property . '_begin', $this->preferences);
-            if ($begin) {
-                $d = new DateTime($begin);
-                $select->where->greaterThanOrEqualTo(
-                    $field,
-                    $d->format('Y-m-d')
-                );
-            }
-            $end = $filters->getResolvedDate($property . '_end', $this->preferences);
-            if ($end) {
-                $d = new DateTime($end);
-                $select->where->lessThanOrEqualTo(
-                    $field,
-                    $d->format('Y-m-d')
-                );
-            }
+            SqlDatesHelper::addDateRange(
+                select: $select,
+                field: $field,
+                start: $filters->getResolvedDate($property . '_begin', $this->preferences),
+                end: $filters->getResolvedDate($property . '_end', $this->preferences)
+            );
         }
     }
 

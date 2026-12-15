@@ -11,7 +11,7 @@ declare(strict_types=1);
 namespace Galette\Core;
 
 use ArrayObject;
-use Safe\DateTime;
+use Galette\Helpers\SqlDatesHelper;
 use Throwable;
 use Analog\Analog;
 use Galette\Filters\HistoryList;
@@ -264,25 +264,13 @@ class History
     protected function buildWhereClause(Select $select): void
     {
         try {
-            $start_date = $this->filters->raw_start_date_filter;
-            if ($start_date != null) {
-                $d = new DateTime($start_date);
-                $d->setTime(0, 0, 0);
-                $select->where->greaterThanOrEqualTo(
-                    'date_log',
-                    $d->format('Y-m-d H:i:s')
-                );
-            }
-
-            $end_date = $this->filters->raw_end_date_filter;
-            if ($end_date != null) {
-                $d = new DateTime($end_date);
-                $d->setTime(23, 59, 59);
-                $select->where->lessThanOrEqualTo(
-                    'date_log',
-                    $d->format('Y-m-d H:i:s')
-                );
-            }
+            SqlDatesHelper::addDateRange(
+                select: $select,
+                field: 'date_log',
+                start: $this->filters->raw_start_date_filter,
+                end: $this->filters->raw_end_date_filter,
+                datetime: true
+            );
 
             if ($this->filters->user_filter !== null && $this->filters->user_filter != '0') {
                 if ($this->filters->user_filter === _T('None')) {

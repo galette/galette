@@ -19,7 +19,7 @@ use Galette\Enums\SQLOrder;
 use Galette\Filters\DocumentsList;
 use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Select;
-use Safe\DateTime;
+use Galette\Helpers\SqlDatesHelper;
 use Throwable;
 use Analog\Analog;
 use Galette\Core\Logs;
@@ -316,23 +316,13 @@ class Documents
         }
 
         try {
-            if ($this->filters->start_date_filter !== null) {
-                $d = new DateTime($this->filters->raw_start_date_filter);
-                $d->setTime(0, 0, 0);
-                $select->where->greaterThanOrEqualTo(
-                    'creation_date',
-                    $d->format('Y-m-d H:i:s')
-                );
-            }
-
-            if ($this->filters->end_date_filter !== null) {
-                $d = new DateTime($this->filters->raw_end_date_filter);
-                $d->setTime(23, 59, 59);
-                $select->where->lessThanOrEqualTo(
-                    'creation_date',
-                    $d->format('Y-m-d H:i:s')
-                );
-            }
+            SqlDatesHelper::addDateRange(
+                select: $select,
+                field: 'creation_date',
+                start: $this->filters->raw_start_date_filter,
+                end: $this->filters->raw_end_date_filter,
+                datetime: true
+            );
 
             if ($this->filters->filename_filter !== null) {
                 $select->where->like(

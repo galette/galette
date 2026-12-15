@@ -30,7 +30,7 @@ use Galette\Core\Login;
 use Galette\Core\ObjectFactory;
 use Galette\Core\History;
 use Galette\Filters\TransactionsList;
-use Safe\DateTime;
+use Galette\Helpers\SqlDatesHelper;
 
 /**
  * Transactions class for galette
@@ -248,21 +248,12 @@ class Transactions
     private function buildWhereClause(Select $select): void
     {
         try {
-            if ($this->filters->start_date_filter != null) {
-                $d = new DateTime($this->filters->rstart_date_filter);
-                $select->where->greaterThanOrEqualTo(
-                    'trans_date',
-                    $d->format('Y-m-d')
-                );
-            }
-
-            if ($this->filters->end_date_filter != null) {
-                $d = new DateTime($this->filters->rend_date_filter);
-                $select->where->lessThanOrEqualTo(
-                    'trans_date',
-                    $d->format('Y-m-d')
-                );
-            }
+            SqlDatesHelper::addDateRange(
+                select: $select,
+                field: 'trans_date',
+                start: $this->filters->rstart_date_filter,
+                end: $this->filters->rend_date_filter
+            );
 
             $scope = new MembersScope(
                 $this->zdb,
