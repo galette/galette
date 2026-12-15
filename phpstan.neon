@@ -112,12 +112,6 @@ parameters:
                 - parameter.deprecatedClass
                 - return.deprecatedClass
             path: tests/Galette/IO/ExternalScriptTest.php
-        # phpstan 2.3.6 regression: $dyn_field is wrongly narrowed to false
-        # once the field branches merge (2.3.5 is fine); drop once fixed upstream
-        -
-            identifier: instanceof.alwaysFalse
-            path: galette/lib/Galette/Repository/Members.php
-            count: 1
 includes:
     - galette/vendor/thecodingmachine/phpstan-safe-rule/phpstan-safe-rule.neon
     - galette/vendor/phpstan/phpstan-deprecation-rules/rules.neon
