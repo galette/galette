@@ -63,6 +63,7 @@ $core_acls = [
     'testEmail'                         => 'config:preferences',
     'testEmailConnection'               => 'config:preferences',
     'dashboard'                         => 'member',
+    'siteMap'                           => 'member',
     'ajaxNews'                          => 'member', //dashboard news, displayed to whoever the dashboard is
     //every member manages their own second factor
     'two-factor-manage'                 => 'member',

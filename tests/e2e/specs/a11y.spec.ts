@@ -97,6 +97,15 @@ test.describe('Accessibility', () => {
     expect(results.violations, formatViolations(results.violations)).toEqual([]);
   });
 
+  // Site map
+  test('A11y - Site map page', async ({ loggedInPage: page }) => {
+    await page.goto('/site-map');
+    await page.locator('#site-map-1').waitFor({ state: 'visible' });
+
+    const results = await axeBuilder(page).analyze();
+    expect(results.violations, formatViolations(results.violations)).toEqual([]);
+  });
+
   // Members
   test('A11y - Members list page', async ({ loggedInPage: page }) => {
     const listPage = new MemberListPage(page);
