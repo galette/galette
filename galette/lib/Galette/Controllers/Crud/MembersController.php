@@ -883,7 +883,8 @@ class MembersController extends CrudController
                             }
                             $i++;
                         }
-                    } else {
+                    } elseif ($k !== 'groups_logical_operator') {
+                        //groups logical operator is set along with groups searched
                         switch ($k) {
                             case 'contrib_min_amount':
                             case 'contrib_max_amount':

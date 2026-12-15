@@ -601,6 +601,39 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test advanced filters on groups
+     */
+    public function testAdvancedFilterGroups(): void
+    {
+        $controller = new \Galette\Controllers\Crud\MembersController($this->container);
+        $filter_name = $controller->getFilterName($controller::getDefaultFilterName());
+        $this->logSuperAdmin();
+
+        $group = $this->container->make(\Galette\Entity\Group::class);
+        $group->setName('Filtered');
+        $this->assertTrue($group->store());
+
+        unset($this->session->$filter_name);
+        $request = $this->createRequest('filter-memberslist', [], 'POST')->withParsedBody([
+            'advanced_filtering' => '1',
+            'groups_logical_operator' => (string)\Galette\Filters\AdvancedMembersList::OP_OR,
+            'groups_search' => [(string)$group->getId()],
+        ]);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(['Location' => [$this->routeparser->urlFor('members')]], $test_response->getHeaders());
+        $this->assertSame(301, $test_response->getStatusCode());
+        //simple filters, not counted yet, are copied into advanced ones
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Value for field `counter` should be a positive integer');
+        $this->expectNoLogEntry();
+
+        $filters = $this->session->$filter_name;
+        $this->assertSame(\Galette\Filters\AdvancedMembersList::OP_OR, $filters->groups_search_log_op);
+        $this->assertSame([0 => ['group' => (string)$group->getId()]], $filters->groups_search);
+
+        $this->assertTrue($group->remove());
+    }
+
+    /**
      * Test members filters
      */
     public function testListFilter(): void
