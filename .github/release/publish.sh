@@ -19,7 +19,8 @@
 # the release bot one for the others); OWNER, the organisation; WEBSITE_REPO,
 # DOC_REPO, DOCKER_REPO (owner/name); PROJECT_NUMBER; BOT_SLUG, the release
 # bot, for the commits; ARCHIVE and NOTES for draft; DOC_URL, the published
-# changelog of the documentation.
+# changelog of the documentation; REHEARSAL, true outside galette/galette
+# to rehearse a release with copies of the repositories.
 #
 
 # GraphQL queries are single-quoted on purpose: $variables are theirs.
@@ -46,10 +47,21 @@ LABEL="release:$VERSION"
 WORK="${RUNNER_TEMP:-/tmp}/release-$VERSION"
 mkdir -p "$WORK"
 
+# A rehearsal publishes nothing anybody can reach: no documentation, website
+# nor download goes online, there is nothing to wait for.
+REHEARSAL="${REHEARSAL:-false}"
+if [[ $REHEARSAL == true && ${GITHUB_REPOSITORY:-} == galette/galette ]]; then
+    fail "RELEASE_REHEARSAL is set on galette/galette: a real release cannot be a rehearsal"
+fi
+
 # Wait until a URL answers 200 (after redirections), and its body holds a
 # string when one is given. wait_for <url> <minutes> [<string>]
 wait_for() {
     local url="$1" minutes="$2" needle="${3:-}" deadline body
+    if [[ $REHEARSAL == true ]]; then
+        notice "rehearsal: $url is not waited for"
+        return 0
+    fi
     deadline=$((SECONDS + minutes * 60))
     while :; do
         if body="$(curl -fsSL --max-time 30 "$url" 2>/dev/null)"; then
@@ -244,7 +256,7 @@ step_site() {
     # The website links the archive through galette.eu/download, which
     # redirects to the release: its link checker fails until it answers.
     local download="https://galette.eu/download/$ARCHIVE_NAME" post
-    curl -fsIL --max-time 60 "$download" >/dev/null \
+    [[ $REHEARSAL == true ]] || curl -fsIL --max-time 60 "$download" >/dev/null \
         || fail "$download does not answer: the release must be published, and galette.eu must redirect to it"
 
     complete_pr "$WEBSITE_REPO" "$(gh api "repos/$WEBSITE_REPO" --jq .default_branch)" bump_site
