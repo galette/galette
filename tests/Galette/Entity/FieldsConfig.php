@@ -567,6 +567,40 @@ class FieldsConfig extends GaletteTestCase
     }
 
     /**
+     * Test form elements members can only read
+     */
+    #[AllowMockObjectsWithoutExpectations]
+    public function testGetFormElementsReadOnly(): void
+    {
+        $update = $this->zdb->update(\Galette\Entity\FieldsConfig::TABLE);
+        $update
+            ->set(['visible' => \Galette\Entity\FieldsConfig::USER_READ])
+            ->where([
+                'field_id' => 'pseudo_adh',
+                'table_name' => \Galette\Entity\Adherent::TABLE
+            ]);
+        $this->zdb->execute($update);
+        $fields_config = new \Galette\Entity\FieldsConfig(
+            zdb: $this->zdb,
+            table: \Galette\Entity\Adherent::TABLE,
+            defaults: $this->members_fields,
+            cats_defaults: $this->members_fields_cats
+        );
+
+        $user_login = $this->getMockBuilder(\Galette\Core\Login::class)
+            ->setConstructorArgs([$this->zdb, new \Galette\Core\I18n()])
+            ->onlyMethods(['isLogged'])
+            ->getMock();
+        $user_login->method('isLogged')->willReturn(true);
+
+        $elements = $fields_config->getFormElements($user_login, new: false);
+        $this->assertTrue($elements['fieldsets'][0]->elements['pseudo_adh']->disabled);
+        $this->assertFalse($elements['fieldsets'][0]->elements['nom_adh']->disabled);
+
+        $fields_config->installInit();
+    }
+
+    /**
      * Test permissions list
      */
     public function testGetPermissionsList(): void
