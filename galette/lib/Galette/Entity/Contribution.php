@@ -769,8 +769,7 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
      */
     private function checkAmount(mixed $value): void
     {
-        //FIXME: this is a hack to allow comma as decimal separator
-        $value = strtr((string)$value, ',', '.');
+        $value = $this->getPostedAmount($value);
         if (!empty($value) || $value === '0') {
             $this->amount = (float)$value;
         }
@@ -864,7 +863,7 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
             return;
         }
 
-        if (!is_numeric($value) || $value <= 0) {
+        if (!$this->isPositiveNumber($value)) {
             $this->errors[] = _T("- The duration must be a positive integer!");
         } else {
             $this->$prop = (int)$value;

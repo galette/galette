@@ -394,8 +394,7 @@ class Transaction implements AccessManagementInterface, DynamicsInterface
                 }
                 break;
             case 'trans_amount':
-                //FIXME: this is a hack to allow comma as decimal separator
-                $value = strtr((string)$value, ',', '.');
+                $value = $this->getPostedAmount($value);
                 $this->amount = (float)$value;
                 if (!is_numeric($value)) {
                     $this->errors[] = _T("- The amount must be an integer!");

@@ -24,6 +24,7 @@ use Galette\Entity\FieldsConfig;
 use Galette\Entity\ListsConfig;
 use Galette\Features\Translatable;
 use Galette\Features\I18n;
+use Galette\Helpers\ChecksHelper;
 use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Predicate\Expression as PredicateExpression;
 use LogicException;
@@ -38,6 +39,7 @@ use function Safe\json_encode;
 
 abstract class DynamicField
 {
+    use ChecksHelper;
     use Translatable;
     use I18n;
     use Permissions;
@@ -644,7 +646,7 @@ abstract class DynamicField
         $key = 'field_' . $prop;
         if (empty($values[$key]) && !is_numeric($values[$key] ?? null)) {
             $this->$prop = null;
-        } elseif (!is_numeric($values[$key]) || $values[$key] <= 0) {
+        } elseif (!$this->isPositiveNumber($values[$key])) {
             $this->errors[] = $error;
         } else {
             $this->$prop = (int)$values[$key];
@@ -957,16 +959,6 @@ abstract class DynamicField
             self::BOOLEAN   => _T("boolean"),
             self::FILE      => _T("file")
         ];
-    }
-
-    /**
-     * Get errors
-     *
-     * @return array<string>
-     */
-    public function getErrors(): array
-    {
-        return $this->errors;
     }
 
     /**

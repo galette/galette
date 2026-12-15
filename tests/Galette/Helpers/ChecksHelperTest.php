@@ -12,6 +12,7 @@ namespace Galette\Tests\Helpers;
 
 use Galette\Tests\Fixtures\ExposedChecks;
 use Galette\Tests\GaletteTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Shared checks helper tests
@@ -40,6 +41,50 @@ class ChecksHelperTest extends GaletteTestCase
         $this->assertSame('', $checked->getPostedValue('empty', $values));
         $this->assertNull($checked->getPostedValue('null', $values));
         $this->assertNull($checked->getPostedValue('missing', $values));
+    }
+
+    /**
+     * Test posted amounts reading
+     */
+    public function testGetPostedAmount(): void
+    {
+        $checked = new ExposedChecks();
+        $this->assertSame('12.5', $checked->getPostedAmount('12,5'));
+        $this->assertSame('12.5', $checked->getPostedAmount('12.5'));
+        $this->assertSame('42', $checked->getPostedAmount(42));
+        $this->assertSame('', $checked->getPostedAmount(value: null));
+    }
+
+    /**
+     * Positive numbers
+     *
+     * @return array<string, array{mixed, bool}>
+     */
+    public static function positiveNumbersProvider(): array
+    {
+        return [
+            'integer' => [3, true],
+            'numeric string' => ['3', true],
+            'decimal' => ['0.5', true],
+            'zero' => [0, false],
+            'zero string' => ['0', false],
+            'negative' => [-1, false],
+            'empty' => ['', false],
+            'text' => ['three', false],
+            'null' => [null, false],
+        ];
+    }
+
+    /**
+     * Test positive numbers
+     *
+     * @param mixed $value    Posted value
+     * @param bool  $expected Expected result
+     */
+    #[DataProvider('positiveNumbersProvider')]
+    public function testIsPositiveNumber(mixed $value, bool $expected): void
+    {
+        $this->assertSame($expected, (new ExposedChecks())->isPositiveNumber($value));
     }
 
     /**
