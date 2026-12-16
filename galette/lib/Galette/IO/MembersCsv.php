@@ -11,7 +11,6 @@ declare(strict_types=1);
 namespace Galette\IO;
 
 use Galette\Access\AccessControl;
-use Safe\DateTime;
 use DI\Attribute\Inject;
 use Galette\Core\Db;
 use Galette\Core\Login;
@@ -28,12 +27,6 @@ use Galette\Repository\Titles;
 use Galette\Repository\Members;
 use Galette\Entity\FieldsConfig;
 use Galette\Filters\MembersList;
-use Safe\Exceptions\FilesystemException;
-use Analog\Analog;
-use Galette\Core\Logs;
-
-use function Safe\fclose;
-use function Safe\fopen;
 
 /**
  * Members CSV exports
@@ -44,9 +37,6 @@ use function Safe\fopen;
 class MembersCsv extends CsvOut
 {
     use AccessControlled;
-
-    private readonly string $filename;
-    private readonly string $path;
 
     /**
      * Default constructor
@@ -69,9 +59,8 @@ class MembersCsv extends CsvOut
         private readonly ObjectFactory $factory,
         private readonly AccessControl $accessControl
     ) {
-        $this->filename = __('filtered_memberslist') . '.csv';
-        $this->path = self::DEFAULT_DIRECTORY . $this->filename;
         parent::__construct();
+        $this->setExportFileName(__('filtered_memberslist') . '.csv');
     }
 
     /**
@@ -140,19 +129,7 @@ class MembersCsv extends CsvOut
             }
         }
 
-        try {
-            $fp = fopen($this->path, 'w');
-            $this->export(
-                rs: $members_list,
-                separator: self::DEFAULT_SEPARATOR,
-                quote: self::DEFAULT_QUOTE,
-                titles: $labels,
-                file: $fp
-            );
-            fclose($fp);
-        } catch (FilesystemException $e) {
-            Logs::exception($e, 'Unable to write members CSV export to ' . $this->path, Analog::ERROR);
-        }
+        $this->writeExport($members_list, $labels, 'members');
     }
 
     /**
@@ -348,19 +325,6 @@ class MembersCsv extends CsvOut
     }
 
     /**
-     * Get exported date; empty when not set
-     *
-     * @param mixed $date Date value
-     */
-    private function getExportedDate(mixed $date): string
-    {
-        if ($date != '' && $date != '1901-01-01') {
-            return (new DateTime($date))->format(__("Y-m-d"));
-        }
-        return '';
-    }
-
-    /**
      * Get groups full names of members, limited to groups current user manages
      * if they are not admin nor staff
      *
@@ -403,21 +367,5 @@ class MembersCsv extends CsvOut
         }
 
         return $members_groups;
-    }
-
-    /**
-     * Get file path on disk
-     */
-    public function getPath(): string
-    {
-        return $this->path;
-    }
-
-    /**
-     * Get file name
-     */
-    public function getFileName(): string
-    {
-        return $this->filename;
     }
 }

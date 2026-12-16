@@ -11,7 +11,6 @@ declare(strict_types=1);
 namespace Galette\IO;
 
 use ArrayObject;
-use Safe\DateTime;
 use Galette\Core\Db;
 use Galette\Core\Login;
 use Galette\Core\ObjectFactory;
@@ -22,12 +21,6 @@ use Galette\Entity\PaymentType;
 use Galette\Repository\Contributions;
 use Galette\Filters\ContributionsList;
 use Galette\Repository\PaymentTypes;
-use Safe\Exceptions\FilesystemException;
-use Analog\Analog;
-use Galette\Core\Logs;
-
-use function Safe\fclose;
-use function Safe\fopen;
 
 /**
  * Contributions CSV exports
@@ -37,9 +30,6 @@ use function Safe\fopen;
 
 class ContributionsCsv extends CsvOut
 {
-    private readonly string $filename;
-    private readonly string $path;
-
     /**
      * Default constructor
      *
@@ -52,13 +42,12 @@ class ContributionsCsv extends CsvOut
         private readonly Login $login,
         private readonly ObjectFactory $factory
     ) {
-        $this->filename = 'filtered_contributionslist.csv';
-        $this->path = self::DEFAULT_DIRECTORY . $this->filename;
         parent::__construct();
+        $this->setExportFileName('filtered_contributionslist.csv');
     }
 
     /**
-     * Export members CSV
+     * Export contributions CSV
      *
      * @param ContributionsList $filters Current filters
      */
@@ -95,19 +84,7 @@ class ContributionsCsv extends CsvOut
             $this->setReadableValues($contribution, $ptypes, $ctype);
         }
 
-        try {
-            $fp = fopen($this->path, 'w');
-            $this->export(
-                rs: $contributions_list,
-                separator: self::DEFAULT_SEPARATOR,
-                quote: self::DEFAULT_QUOTE,
-                titles: $labels,
-                file: $fp
-            );
-            fclose($fp);
-        } catch (FilesystemException $e) {
-            Logs::exception($e, 'Unable to write contributions CSV export to ' . $this->path, Analog::ERROR);
-        }
+        $this->writeExport($contributions_list, $labels, 'contributions');
     }
 
     /**
@@ -130,7 +107,7 @@ class ContributionsCsv extends CsvOut
         //handle dates
         foreach (['date', 'date_debut_cotis', 'date_fin_cotis'] as $date_field) {
             if (isset($contribution->$date_field)) {
-                $contribution->$date_field = $this->getReadableDate($contribution->$date_field);
+                $contribution->$date_field = $this->getExportedDate($contribution->$date_field);
             }
         }
 
@@ -138,38 +115,5 @@ class ContributionsCsv extends CsvOut
         if (isset($contribution->{Adherent::PK})) {
             $contribution->{Adherent::PK} = Adherent::getSName($this->zdb, (int)$contribution->{Adherent::PK});
         }
-    }
-
-    /**
-     * Get readable date
-     *
-     * @param int|string $value Stored date
-     */
-    private function getReadableDate(int|string $value): string
-    {
-        if (
-            $value != ''
-            && $value != '1901-01-01'
-        ) {
-            $date = new DateTime((string)$value);
-            return $date->format(__("Y-m-d"));
-        }
-        return '';
-    }
-
-    /**
-     * Get file path on disk
-     */
-    public function getPath(): string
-    {
-        return $this->path;
-    }
-
-    /**
-     * Get file name
-     */
-    public function getFileName(): string
-    {
-        return $this->filename;
     }
 }

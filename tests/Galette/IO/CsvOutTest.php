@@ -12,6 +12,8 @@ namespace Galette\Tests\IO;
 
 use Galette\IO\Csv;
 use Galette\IO\CsvOut;
+use Galette\Tests\Fixtures\ExposedCsvOut;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 use function Safe\fclose;
@@ -130,6 +132,57 @@ class CsvOutTest extends TestCase
             $this->assertSame(Csv::BUFLINES + 11, substr_count($contents, Csv::NEWLINE));
         } finally {
             unlink($path);
+        }
+    }
+
+    /**
+     * Exported dates provider
+     *
+     * @return array<string, array{0: mixed, 1: string}>
+     */
+    public static function exportedDatesProvider(): array
+    {
+        return [
+            'empty' => ['', ''],
+            'not set' => ['1901-01-01', ''],
+            'date' => ['2026-12-16', '2026-12-16'],
+            'datetime' => ['2026-12-16 10:42:00', '2026-12-16'],
+        ];
+    }
+
+    /**
+     * Test exported dates
+     *
+     * @param mixed  $date     Stored date
+     * @param string $expected Exported date
+     */
+    #[DataProvider('exportedDatesProvider')]
+    public function testExportedDate(mixed $date, string $expected): void
+    {
+        $this->assertSame($expected, (new ExposedCsvOut())->publicGetExportedDate($date));
+    }
+
+    /**
+     * Test a list export is written to its file in the exports directory
+     */
+    public function testWriteExport(): void
+    {
+        $csv = new ExposedCsvOut();
+        $this->assertSame('', $csv->getFileName());
+
+        $filename = 'galette-test-' . uniqid() . '.csv';
+        $csv->publicSetExportFileName($filename);
+        $this->assertSame($filename, $csv->getFileName());
+        $this->assertSame(CsvOut::DEFAULT_DIRECTORY . $filename, $csv->getPath());
+
+        try {
+            $csv->publicWriteExport([['name' => 'Durand', 'first_name' => 'Marie']], ['Name', 'First name'], 'test');
+            $this->assertSame(
+                CsvOut::UTF8_BOM . '"Name";"First name"' . Csv::NEWLINE . '"Durand";"Marie"' . Csv::NEWLINE,
+                file_get_contents($csv->getPath())
+            );
+        } finally {
+            unlink($csv->getPath());
         }
     }
 }
