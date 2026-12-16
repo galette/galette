@@ -77,6 +77,7 @@ $core_acls = [
     'plugins'                           => 'plugin:manage',
     'pluginsActivation'                 => 'plugin:manage',
     'pluginInitDb'                      => 'plugin:manage',
+    'pluginsUpdateAllDb'                => 'plugin:manage',
     'pluginInfo'                        => 'plugin:manage',
     'mapsLocalizeMe'                    => 'member',
     'mapsLocalizeMember'                => 'member', //rights on the member are checked by the controller

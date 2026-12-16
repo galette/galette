@@ -287,6 +287,7 @@ class AccessControlTest extends GaletteTestCase
             'authAttempts' => 'security:manage',
             'plugins' => 'plugin:manage',
             'pluginInitDb' => 'plugin:manage',
+            'pluginsUpdateAllDb' => 'plugin:manage',
             'roles' => 'role:manage',
             'giveRole' => 'role:manage',
             'removeScheduledPayment' => 'contribution:schedule',
