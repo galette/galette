@@ -44,13 +44,14 @@
 # Brayan Rincon <brayan262@gmail.com>, 2026.
 # Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
 # bracodev <brayan262@gmail.com>, 2026.
+# Arka Khorchidian <arkakhorchidianbrand@gmail.com>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-14 11:39+0100\n"
-"PO-Revision-Date: 2026-12-13 09:51+0000\n"
-"Last-Translator: bracodev <brayan262@gmail.com>\n"
+"PO-Revision-Date: 2026-12-16 19:51+0000\n"
+"Last-Translator: Arka Khorchidian <arkakhorchidianbrand@gmail.com>\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/galette/galette/"
 "es/>\n"
 "Language: es\n"
@@ -163,7 +164,7 @@ msgid "Export contributions as CSV"
 msgstr "Exportar cotizaciones como CSV"
 
 msgid "Import contributions"
-msgstr ""
+msgstr "Importar contribuciones"
 
 msgid "Manage scheduled payments"
 msgstr "Administrar pagos programados"
@@ -885,7 +886,7 @@ msgstr "Lista de miembros"
 #. TRANS: %1$s is the list of ignored criteria
 #, php-format
 msgid "Some search criteria have been ignored: %1$s"
-msgstr ""
+msgstr "Se han ignorado algunos criterios de búsqueda: %1$s"
 
 msgid "Advanced search"
 msgstr "Búsqueda avanzada"
@@ -947,7 +948,7 @@ msgstr "Se ha modificado el miembro de la cuenta."
 #. TRANS: %1$d is the number of roles given, %2$d the number taken back, %3$d the member identifier
 #, php-format
 msgid "%1$d role(s) given, %2$d taken back for member #%3$d"
-msgstr ""
+msgstr "%1$d rol(es) asignado(s), %2$d retirado(s) para el miembro #%3$d"
 
 msgid "An error occurred adding member to its groups as manager."
 msgstr ""
@@ -2226,6 +2227,8 @@ msgstr ""
 #, php-format
 msgid "- '%1$s' cannot allow %2$s: a web server could run such files."
 msgstr ""
+"- '%1$s' no puede permitir %2$s: un servidor web podría ejecutar esos "
+"archivos."
 
 msgid "Member id:"
 msgstr "Id de miembro:"
@@ -2700,9 +2703,11 @@ msgstr "¡Un miembro no puede ser su propio padre!"
 msgid ""
 "A member other members are attached to cannot be attached to another one!"
 msgstr ""
+"¡Un miembro al que están vinculados otros miembros no puede vincularse a "
+"otro!"
 
 msgid "A member cannot be attached to a member who is attached to another one!"
-msgstr ""
+msgstr "¡Un miembro no puede vincularse a un miembro que está vinculado a otro!"
 
 msgid "Self registration as a member:"
 msgstr "Suscripción como miembro:"
@@ -3425,10 +3430,10 @@ msgid "Contribution end date"
 msgstr "Fecha de fin de la cotización"
 
 msgid "Membership over a period"
-msgstr ""
+msgstr "Afiliación durante un período"
 
 msgid "First membership date"
-msgstr ""
+msgstr "Fecha de la primera afiliación"
 
 #. TRANS: %1$s is the status identifier
 #, php-format
@@ -3544,12 +3549,12 @@ msgstr "¡El archivo está vacío!"
 #. TRANS: parameter is a column name from the first line of an imported file
 #, php-format
 msgid "Column \"%1$s\" is not known."
-msgstr ""
+msgstr "La columna \"%1$s\" es desconocida."
 
 #. TRANS: parameter is a column name from the first line of an imported file
 #, php-format
 msgid "Column \"%1$s\" is present several times."
-msgstr ""
+msgstr "La columna \"%1$s\" aparece varias veces."
 
 #. TRANS: nom_adh and prenom_adh are column names, do not translate them
 msgid "Columns \"nom_adh\" and \"prenom_adh\" come together."
