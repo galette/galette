@@ -116,14 +116,16 @@ class Db extends BaseGaletteTestCase
      */
     public function testDropTestTable(): void
     {
-        $this->zdb->db->query(
+        //own connection: DDL would commit the test transaction on MySQL
+        $db = new \Galette\Core\Db();
+        $db->db->query(
             'CREATE TABLE galette_test (test_id INTEGER NOT NULL, test_text VARCHAR(20))',
             \Laminas\Db\Adapter\Adapter::QUERY_MODE_EXECUTE
         );
-        $this->assertContains('galette_test', $this->zdb->getTables());
+        $this->assertContains('galette_test', $db->getTables());
 
-        $this->zdb->dropTestTable();
-        $this->assertNotContains('galette_test', $this->zdb->getTables());
+        $db->dropTestTable();
+        $this->assertNotContains('galette_test', $db->getTables());
     }
 
     /**
