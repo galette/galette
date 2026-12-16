@@ -50,5 +50,50 @@ export default defineConfig([
         languageOptions: {
             sourceType: 'commonjs'
         }
+    },
+    // Plugins, linted from here by their CI: npx eslint galette/plugins/plugin-xxx
+    {
+        ignores: [
+            'galette/plugins/*/node_modules/',
+            'galette/plugins/*/vendor/',
+            'galette/plugins/*/tests/',
+            // bundled dependencies
+            'galette/plugins/*/webroot/js/',
+            'galette/plugins/*/webroot/**/*.min.js'
+        ]
+    },
+    {
+        // plain scripts, loaded by the plugin templates
+        files: ['galette/plugins/*/webroot/**/*.js'],
+        extends: [js.configs.recommended],
+        languageOptions: {
+            sourceType: 'script',
+            globals: {
+                ...globals.browser,
+                ...globals.jquery
+            }
+        },
+        rules: {
+            // top-level functions are called from the templates
+            'no-unused-vars': ['error', { vars: 'local' }]
+        }
+    },
+    {
+        // sources of the plugin bundles
+        files: ['galette/plugins/*/js/**/*.js'],
+        extends: [js.configs.recommended],
+        languageOptions: {
+            sourceType: 'module',
+            globals: globals.browser
+        }
+    },
+    {
+        // build tools
+        files: ['galette/plugins/*/*.config.js', 'galette/plugins/*/gulpfile.js'],
+        extends: [js.configs.recommended],
+        languageOptions: {
+            sourceType: 'commonjs',
+            globals: globals.node
+        }
     }
 ]);

@@ -22,6 +22,7 @@
 /.codecov.yml export-ignore
 /CLAUDE.md export-ignore
 /.licence-header export-ignore
+/.php-cs-fixer.common.php export-ignore
 /.php-cs-fixer.dist.php export-ignore
 /composer-dependency-analyser.php export-ignore
 /eslint.config.mjs export-ignore

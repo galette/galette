@@ -823,6 +823,62 @@ Sources are `lang/<domain>.pot` and `lang/<domain>_<locale>.utf8.po`; MO files
 are compiled by `bin/console galette:compile-locales` and are not
 versioned.
 
+## Code quality {#plugins_quality}
+
+A plugin is checked with the core tools and rules, from its directory under
+`galette/plugins/`; the core development dependencies must be installed.
+
+- PHP_CodeSniffer finds the core `.phpcs.xml` from the plugin directory: a
+  plugin has no configuration of its own;
+- Rector is run from the core root, with the core `rector.php` and the
+  plugin paths;
+- ESLint is run from the core root, whose `eslint.config.mjs` knows the
+  plugin layout: `npx eslint galette/plugins/plugin-myplugin`;
+- php-cs-fixer and PHPStan read the core configuration from the plugin one:
+
+```php
+<?php
+
+// .php-cs-fixer.dist.php
+$finder = (new PhpCsFixer\Finder())
+    ->in([
+        __DIR__ . '/lib',
+        __DIR__ . '/tests',
+    ])
+;
+
+/** @var PhpCsFixer\Config $config */
+$config = require __DIR__ . '/../../../.php-cs-fixer.common.php';
+
+return $config
+    ->setCacheFile(sys_get_temp_dir() . '/php-cs-fixer.plugin-myplugin.cache')
+    ->setFinder($finder)
+;
+```
+
+```neon
+# phpstan.neon
+parameters:
+    level: 6
+    paths:
+        - lib/
+        - tests/
+    scanFiles:
+        - _config.inc.php
+includes:
+    - ../../../phpstan-plugins.neon
+```
+
+`phpstan-plugins.neon` brings the core stubs and extensions (Safe functions,
+deprecations, PHPUnit, cognitive complexity). Errors that cannot be fixed
+right away go in a baseline, generated with
+`../../vendor/bin/phpstan analyze --generate-baseline` and included from
+`phpstan.neon`.
+
+The `plugin-lint.yml` reusable workflow of
+[galette/.github](https://github.com/galette/.github) runs all these checks,
+plus Twig CS and the headers check, on a plugin repository.
+
 ## Disabling a plugin
 
 Plugins are enabled and disabled from the plugins management interface,

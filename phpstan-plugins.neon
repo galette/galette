@@ -1,0 +1,8 @@
+# Configuration for plugins, which include it from their own phpstan.neon
+# and set their level and paths there; see galette/docs/plugins.md.
+# Relative paths are resolved from this file, wherever the plugin lives.
+parameters:
+    scanDirectories:
+        - galette/lib/
+includes:
+    - phpstan-common.neon
