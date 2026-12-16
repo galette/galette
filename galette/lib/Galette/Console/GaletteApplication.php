@@ -10,8 +10,11 @@ declare(strict_types=1);
 
 namespace Galette\Console;
 
+use Analog\Analog;
 use DI\Container;
 use Galette\Core\Galette;
+use Galette\Core\Plugins;
+use Galette\Core\Plugins\ConsoleCommandsProviderInterface;
 use Psr\Container\ContainerInterface;
 use Slim\App;
 use Slim\Interfaces\RouteCollectorInterface;
@@ -79,11 +82,51 @@ class GaletteApplication extends Application
                 $this->make($container, Command\ProcessMailingQueue::class),
                 $this->make($container, Command\ProcessWebhooks::class)
             ]);
+            $this->addPluginsCommands($container, $container->get(Plugins::class));
         }
         $this->addCommand($this->make($container, Command\CacheClear::class));
         $this->addCommand($this->make($container, Command\MakeTwigCache::class));
         $this->addCommand($this->make($container, Command\TwigPotReferences::class));
         $this->addCommand($this->make($container, Command\CompileLocales::class));
+    }
+
+    /**
+     * Add commands of active plugins
+     *
+     * A command is ignored if its name does not start with the plugin route
+     * and a colon, or if it is already used: a plugin cannot replace a
+     * command of Galette or of another plugin.
+     *
+     * @param Container $container Container instance
+     * @param Plugins   $plugins   Plugins instance
+     */
+    public function addPluginsCommands(Container $container, Plugins $plugins): void
+    {
+        foreach ($plugins->getActiveModules() as $id => $module) {
+            $plugin = $plugins->getPlugin($id);
+            if (!$plugin instanceof ConsoleCommandsProviderInterface || !$plugin->isInstalled()) {
+                continue;
+            }
+
+            $prefix = $module['route'] . ':';
+            foreach ($plugin->getConsoleCommands() as $class) {
+                $command = $this->make($container, $class);
+                $name = (string)$command->getName();
+                if (!str_starts_with($name, $prefix) || $this->has($name)) {
+                    Analog::log(
+                        sprintf(
+                            'Command "%1$s" of plugin "%2$s" is ignored: its name must start with "%3$s", and not be used already.',
+                            $name,
+                            $id,
+                            $prefix
+                        ),
+                        Analog::WARNING
+                    );
+                    continue;
+                }
+                $this->addCommand($command);
+            }
+        }
     }
 
     /**
