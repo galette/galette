@@ -18,6 +18,13 @@ use Throwable;
  * Galette plugin installation
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
+ *
+ * @phpstan-type PluginRunResult array{
+ *     upgrade: bool,
+ *     success: bool,
+ *     installed: bool,
+ *     report: list<array{message: ?string, res: bool, debug?: string, query?: string, error?: string, type?: int}>
+ * }
  */
 class PluginInstall extends Install
 {
@@ -179,6 +186,34 @@ class PluginInstall extends Install
         $this->setPluginInstalled($zdb, $plugins, $id);
         $this->marked_installed = true;
         return $done;
+    }
+
+    /**
+     * Install or update database of several plugins, each one from its current state
+     *
+     * A failing plugin does not prevent others to be processed.
+     *
+     * @param Db           $zdb     Database instance
+     * @param Plugins      $plugins Plugins manager
+     * @param I18n         $i18n    Current language
+     * @param list<string> $ids     Plugins identifiers
+     *
+     * @return array<string, PluginRunResult>
+     */
+    public static function runAll(Db $zdb, Plugins $plugins, I18n $i18n, array $ids): array
+    {
+        $results = [];
+        foreach ($ids as $id) {
+            $install = (new self())->prepareFor($plugins, $id, $i18n);
+            $success = $install->run($zdb, $plugins, $id);
+            $results[$id] = [
+                'upgrade' => $install->isUpgrade(),
+                'success' => $success,
+                'installed' => $install->isPluginMarkedInstalled(),
+                'report' => $install->getDbInstallReport(),
+            ];
+        }
+        return $results;
     }
 
     /**

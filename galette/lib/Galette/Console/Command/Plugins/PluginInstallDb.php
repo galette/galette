@@ -25,6 +25,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  * @phpstan-import-type Modules from Plugins
+ * @phpstan-import-type PluginRunResult from PluginInstall
  */
 #[AsCommand(
     name: 'galette:plugins:install-db',
@@ -61,23 +62,11 @@ class PluginInstallDb extends AbstractPlugins
         $selected = $input->getArgument('plugins');
         $selected = $selected === [self::ALL] ? $this->getRelevantPlugins($io) : $this->getSelectedModules($io, $selected);
 
-        $errors = [];
+        $results = PluginInstall::runAll($this->zdb, $this->plugins, $this->i18n, array_keys($selected));
+
         $failed = [];
-
-        foreach (array_keys($selected) as $module_id) {
-            $install = new PluginInstall();
-            $install
-                ->prepareFor($this->plugins, $module_id, $this->i18n, $errors)
-                ->setDsn(
-                    host: HOST_DB,
-                    port: PORT_DB,
-                    name: NAME_DB,
-                    user: USER_DB,
-                    pass: PWD_DB
-                )
-            ;
-
-            if (!$this->runPluginInstall($install, $module_id, $io)) {
+        foreach ($results as $module_id => $result) {
+            if (!$this->reportPluginInstall($module_id, $result, $io)) {
                 $failed[] = $module_id;
             }
         }
@@ -86,23 +75,23 @@ class PluginInstallDb extends AbstractPlugins
     }
 
     /**
-     * Install or upgrade database for a plugin, and report the result
+     * Report the result of a plugin database installation or upgrade
      *
-     * @param PluginInstall $install   Installer, prepared for the plugin
-     * @param string        $module_id Plugin id
-     * @param SymfonyStyle  $io        Console output
+     * @param string          $module_id Plugin id
+     * @param PluginRunResult $result    Installation result
+     * @param SymfonyStyle    $io        Console output
      *
      * @return bool false if scripts, or default data creation, have failed
      */
-    private function runPluginInstall(PluginInstall $install, string $module_id, SymfonyStyle $io): bool
+    private function reportPluginInstall(string $module_id, array $result, SymfonyStyle $io): bool
     {
-        $upgrade = $install->isUpgrade();
-        if ($install->run($this->zdb, $this->plugins, $module_id)) {
+        $upgrade = $result['upgrade'];
+        if ($result['success']) {
             $io->success(sprintf('Database for plugin "%s" %s', $module_id, $upgrade ? 'upgraded' : 'installed'));
             return true;
         }
 
-        if ($install->isPluginMarkedInstalled()) {
+        if ($result['installed']) {
             //tables are there: the plugin is usable, without its default data
             $io->warning(sprintf('Unable to create default data for plugin "%s"', $module_id));
             $io->success(sprintf('Database for plugin "%s" installed', $module_id));
@@ -110,7 +99,7 @@ class PluginInstallDb extends AbstractPlugins
         }
 
         $failures = array_filter(
-            $install->getDbInstallReport(),
+            $result['report'],
             fn(array $entry): bool => $entry['res'] === false
         );
         $io->error(array_merge(

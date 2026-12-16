@@ -68,6 +68,7 @@ class PluginsController extends AbstractController
                 'plugins_disabled_list' => $disabled_plugins,
                 'plugins_updates'       => $plugins_updates,
                 'plugins_releases_status' => $plugins_releases_status,
+                'pending_db_updates'    => $plugins->getPendingDatabaseUpdates(),
                 'documentation'         => 'plugins/#plugins-management-interface'
             ]
         );
@@ -150,19 +151,79 @@ class PluginsController extends AbstractController
             throw new HttpForbiddenException($request);
         }
 
+        $this->checkPluginDbInitAllowed($request, $id);
+        $plugin = $this->plugins->getModule($id);
+
+        return $this->initPluginsDb(
+            request: $request,
+            response: $response,
+            ids: [$id],
+            form_url: $this->routeparser->urlFor('pluginInitDb', ['id' => $id]),
+            page_title: sprintf(_T('Plugin database initialization: %1$s'), $plugin['name'])
+        );
+    }
+
+    /**
+     * Update database of all plugins that are not up to date
+     */
+    #[Route(
+        name: 'pluginsUpdateAllDb',
+        pattern: '/plugins/update-db',
+        methods: ['GET', 'POST']
+    )]
+    public function updateAllPluginsDb(Request $request, Response $response): Response
+    {
+        if (Galette::isDemo()) {
+            Analog::log(
+                'Trying to access plugins database update in DEMO mode.',
+                Analog::WARNING
+            );
+            throw new HttpForbiddenException($request);
+        }
+
+        $ids = $this->plugins->getPendingDatabaseUpdates();
+        if ($ids === []) {
+            Analog::log('No plugin database to update.', Analog::WARNING);
+            throw new HttpNotFoundException($request);
+        }
+
+        return $this->initPluginsDb(
+            request: $request,
+            response: $response,
+            ids: $ids,
+            form_url: $this->routeparser->urlFor('pluginsUpdateAllDb'),
+            page_title: _T('Plugins database update')
+        );
+    }
+
+    /**
+     * Confirm, check permissions, then install or update database of plugins
+     *
+     * Each plugin is installed or updated depending on its current state.
+     *
+     * @param Request      $request    PSR Request
+     * @param Response     $response   PSR Response
+     * @param list<string> $ids        Plugins identifiers, already checked
+     * @param string       $form_url   URL the confirmation is posted to
+     * @param string       $page_title Page title
+     */
+    private function initPluginsDb(
+        Request $request,
+        Response $response,
+        array $ids,
+        string $form_url,
+        string $page_title
+    ): Response {
         $params = [];
-        $error_detected = [];
-
-        $plugid = $id;
-        $this->checkPluginDbInitAllowed($request, $plugid);
-        $plugin = $this->plugins->getModule($plugid);
-
-        $install = (new PluginInstall())->prepareFor($this->plugins, $plugid, $this->i18n, $error_detected);
+        [$items, $checker] = $this->preparePluginsDb($ids);
+        if ($checker === null) {
+            throw new HttpNotFoundException($request);
+        }
 
         $step = 'confirm';
         $post = $this->getPostedData($request);
         if ($request->getMethod() === 'POST' && isset($post['confirm'])) {
-            $db_checks = $install->checkDbPermissions($this->zdb);
+            $db_checks = $checker->checkDbPermissions($this->zdb);
             if (!$db_checks['ok']) {
                 $step = 'perms';
                 $params['db_checks'] = $db_checks;
@@ -171,20 +232,18 @@ class PluginsController extends AbstractController
                 }
             } else {
                 $step = 'done';
-                $params['success'] = $install->run($this->zdb, $this->plugins, $plugid);
-                $params['report'] = $install->getDbInstallReport();
+                $params['results'] = PluginInstall::runAll($this->zdb, $this->plugins, $this->i18n, $ids);
             }
         }
 
         $params += [
-            'page_title'    => sprintf(_T('Plugin database initialization: %1$s'), $plugin['name']),
+            'page_title'    => $page_title,
             'step'          => $step,
-            'installed_version' => $install->isUpgrade() ? $this->plugins->getInstalledDbVersion($plugid) : null,
-            'plugid'        => $plugid,
-            'plugin'        => $plugin,
+            'items'         => $items,
+            'upgrade'       => $checker->isUpgrade(),
+            'form_url'      => $form_url,
             'mode'          => (($this->isAjax($request)) ? 'ajax' : ''),
-            'error_detected' => $error_detected,
-            'install' => $install,
+            'install'       => $checker,
         ];
 
         // display page
@@ -194,6 +253,35 @@ class PluginsController extends AbstractController
             $params
         );
         return $response;
+    }
+
+    /**
+     * Prepare database installation of plugins
+     *
+     * @param list<string> $ids Plugins identifiers
+     *
+     * @return array{array<string, array{name: string, upgrade: bool, installed_version: ?string, dbversion: ?float}>, ?PluginInstall}
+     *         Plugins to display, and installation to check database permissions with
+     */
+    private function preparePluginsDb(array $ids): array
+    {
+        $items = [];
+        $checker = null;
+        foreach ($ids as $plugid) {
+            $install = (new PluginInstall())->prepareFor($this->plugins, $plugid, $this->i18n);
+            $module = $this->plugins->getModule($plugid);
+            $items[$plugid] = [
+                'name' => $module['name'],
+                'upgrade' => $install->isUpgrade(),
+                'installed_version' => $install->isUpgrade() ? $this->plugins->getInstalledDbVersion($plugid) : null,
+                'dbversion' => $module['dbversion'],
+            ];
+            //updates require more permissions (ALTER) than installations
+            if ($checker === null || $install->isUpgrade()) {
+                $checker = $install;
+            }
+        }
+        return [$items, $checker];
     }
 
     /**

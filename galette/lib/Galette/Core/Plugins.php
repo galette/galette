@@ -982,6 +982,22 @@ class Plugins
     }
 
     /**
+     * Identifiers of plugins whose database must be updated
+     *
+     * Plugins that are not installed yet are not part of it: installing them
+     * is a choice made plugin by plugin.
+     *
+     * @return list<string>
+     */
+    public function getPendingDatabaseUpdates(): array
+    {
+        return array_keys(array_filter(
+            $this->disabled,
+            fn(int $cause): bool => $cause === self::DISABLED_NOT_UP2DATE
+        ));
+    }
+
+    /**
      * Get installed database version for a plugin
      *
      * Returns the version stored in the database for the given plugin ID,

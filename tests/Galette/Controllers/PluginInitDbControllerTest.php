@@ -63,6 +63,7 @@ class PluginInitDbControllerTest extends GaletteRoutingTestCase
         $delete = $this->zdb->delete(Plugins::TABLE);
         $delete->where->in('plugin_id', [self::PLUGIN_INSTALL_ID, self::PLUGIN_UPGRADE_ID, self::PLUGIN_BROKEN_ID]);
         $this->zdb->execute($delete);
+        \GaletteDbUpgradePlugin\PluginGalettePlugdbupgrade::$upgrade_fails = false;
 
         parent::tearDown();
     }
@@ -201,5 +202,95 @@ class PluginInitDbControllerTest extends GaletteRoutingTestCase
         $this->assertStringNotContainsString('has been successfully installed!', $body);
         $this->assertNull($this->fetchStoredVersion(self::PLUGIN_BROKEN_ID));
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Error executing query');
+    }
+
+    /**
+     * Plugins to install are not pending updates
+     */
+    public function testPendingDatabaseUpdates(): void
+    {
+        $this->loadTestPlugins();
+        $this->assertSame([], $this->plugins->getPendingDatabaseUpdates());
+    }
+
+    /**
+     * Plugins to update are pending
+     */
+    public function testPendingDatabaseUpdatesOutdated(): void
+    {
+        $this->seedVersion(self::PLUGIN_UPGRADE_ID, '0.1');
+        $this->loadTestPlugins();
+        $this->assertSame([self::PLUGIN_UPGRADE_ID], $this->plugins->getPendingDatabaseUpdates());
+    }
+
+    /**
+     * Without any plugin to update, there is nothing to confirm nor to announce
+     */
+    public function testUpdateAllWithoutPending(): void
+    {
+        $this->loadTestPlugins();
+        $this->logSuperAdmin();
+
+        $request = $this->createRequest('pluginsUpdateAllDb');
+        $test_response = $this->app->handle($request);
+        $this->assertSame(404, $test_response->getStatusCode());
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'No plugin database to update.');
+
+        $request = $this->createRequest('plugins');
+        $test_response = $this->app->handle($request);
+        $this->assertSame(200, $test_response->getStatusCode());
+        $this->assertStringNotContainsString('pending_db_updates', (string)$test_response->getBody());
+    }
+
+    /**
+     * All outdated plugins are updated at once; a failing one does not prevent others to be updated
+     */
+    public function testUpdateAll(): void
+    {
+        $this->seedVersion(self::PLUGIN_UPGRADE_ID, '0.1');
+        $this->seedVersion(self::PLUGIN_INSTALL_ID, '0.05');
+        $this->loadTestPlugins();
+        $this->logSuperAdmin();
+        \GaletteDbUpgradePlugin\PluginGalettePlugdbupgrade::$upgrade_fails = true;
+
+        $pending = $this->plugins->getPendingDatabaseUpdates();
+        sort($pending);
+        $this->assertSame([self::PLUGIN_INSTALL_ID, self::PLUGIN_UPGRADE_ID], $pending);
+
+        //plugins page announces them
+        $request = $this->createRequest('plugins');
+        $test_response = $this->app->handle($request);
+        $this->assertSame(200, $test_response->getStatusCode());
+        $body = html_entity_decode((string)$test_response->getBody(), ENT_QUOTES);
+        $this->assertStringContainsString('2 plugins have a database to update.', $body);
+        $this->assertStringContainsString('id="initdb_all"', $body);
+
+        //confirmation lists them all
+        $request = $this->createRequest('pluginsUpdateAllDb');
+        $test_response = $this->app->handle($request);
+        $this->assertSame(200, $test_response->getStatusCode());
+        $body = html_entity_decode((string)$test_response->getBody(), ENT_QUOTES);
+        $this->assertStringContainsString(
+            "Database of plugin 'Galette Db Upgrade Plugin' will be upgraded from version 0.1 to version 0.3.",
+            $body
+        );
+        $this->assertStringContainsString(
+            "Database of plugin 'Galette Db Install Plugin' will be upgraded from version 0.05 to version 0.1.",
+            $body
+        );
+
+        $request = $this->createRequest('pluginsUpdateAllDb', [], 'POST')
+            ->withParsedBody(['confirm' => '1']);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(200, $test_response->getStatusCode());
+        $body = html_entity_decode((string)$test_response->getBody(), ENT_QUOTES);
+        $this->assertStringContainsString("Plugin 'Galette Db Install Plugin' has been successfully updated!", $body);
+        $this->assertStringNotContainsString("Plugin 'Galette Db Upgrade Plugin' has been successfully updated!", $body);
+        $this->assertStringContainsString('Your database is maybe not usable', $body);
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Unable to run 0.3 update script');
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Plugin "Galette Db Install Plugin" database needs to be updated.');
+
+        $this->assertSame('0.1', $this->fetchStoredVersion(self::PLUGIN_INSTALL_ID));
+        $this->assertSame('0.1', $this->fetchStoredVersion(self::PLUGIN_UPGRADE_ID));
     }
 }

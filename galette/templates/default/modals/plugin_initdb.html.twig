@@ -8,24 +8,37 @@
 
 {% if step == 'perms' %}
     {% set approve_text = _T("Retry") %}
-{% elseif install.isUpgrade() %}
+{% elseif upgrade %}
     {% set approve_text = _T("Update") %}
 {% else %}
     {% set approve_text = _T("Install") %}
 {% endif %}
 
+{% macro plugin_action(item) %}
+    {%- if item.upgrade -%}
+        {{ _T("Database of plugin '%1$s' will be upgraded from version %2$s to version %3$s.")|format(item.name, item.installed_version, item.dbversion) }}
+    {%- else -%}
+        {{ _T("Database of plugin '%1$s' will be installed.")|format(item.name) }}
+    {%- endif -%}
+{% endmacro %}
+
 {% block content %}
+    {% import _self as initdb %}
     <div id="plugins_initdb_ajax">
-        <form action="{{ url_for('pluginInitDb', {'id': plugid}) }}" id="plugins_initdb_form" method="post" class="ui form" data-approve="{{ approve_text }}">
+        <form action="{{ form_url }}" id="plugins_initdb_form" method="post" class="ui form" data-approve="{{ approve_text }}">
             {% if mode != 'ajax' %}<h2>{{ page_title }}</h2>{% endif %}
             {% if mode == 'ajax' %}
                 {% include 'elements/messages_inline.html.twig' with {standalone: true} %}
             {% endif %}
     {% if step == 'confirm' %}
-        {% if install.isUpgrade() %}
-            <p>{{ _T("Database of plugin '%1$s' will be upgraded from version %2$s to version %3$s.")|format(plugin.name, installed_version, plugin.dbversion) }}</p>
+        {% if items|length == 1 %}
+            <p>{{ initdb.plugin_action(items|first) }}</p>
         {% else %}
-            <p>{{ _T("Database of plugin '%1$s' will be installed.")|format(plugin.name) }}</p>
+            <ul class="ui list">
+            {% for item in items %}
+                <li>{{ initdb.plugin_action(item) }}</li>
+            {% endfor %}
+            </ul>
         {% endif %}
             <div class="ui icon yellow message">
                 <i class="exclamation triangle icon" aria-hidden="true"></i>
@@ -39,7 +52,7 @@
         {% if not db_checks.supported %}
                 <p>{{ _T("Incompatible database version.") }}</p>
                 <p>{{ unsupported_message }}</p>
-        {% elseif install.isUpgrade() %}
+        {% elseif upgrade %}
                 <p>{{ _T("GALETTE hasn't got enough permissions on the database to continue the update.") }}</p>
         {% else %}
                 <p>{{ _T("GALETTE hasn't got enough permissions on the database to continue the installation.") }}</p>
@@ -57,32 +70,39 @@
         {% endif %}
     {% endif %}
     {% if step == 'done' %}
-        {% if success %}
+        {% for plugid, result in results %}
+            {% set item = items[plugid] %}
+            {% if result.success %}
             <div class="ui green message">
-            {% if install.isUpgrade() %}
-                {{ _T("Plugin '%1$s' has been successfully updated!")|format(plugin.name) }}
+                {% if result.upgrade %}
+                    {{ _T("Plugin '%1$s' has been successfully updated!")|format(item.name) }}
+                {% else %}
+                    {{ _T("Plugin '%1$s' has been successfully installed!")|format(item.name) }}
+                {% endif %}
+            </div>
+            {% elseif result.installed %}
+            <div class="ui yellow message">
+                <p>{{ _T("Plugin '%1$s' has been installed, but its default data could not be created.")|format(item.name) }}</p>
+            </div>
             {% else %}
-                {{ _T("Plugin '%1$s' has been successfully installed!")|format(plugin.name) }}
-            {% endif %}
-            </div>
-        {% else %}
             <div class="ui red message">
+                {% if items|length > 1 %}<div class="header">{{ item.name }}</div>{% endif %}
                 <p>{{ _T("The tables have not been totally created, it may be a permission problem.") }}</p>
-            {% if install.isUpgrade() %}
+                {% if result.upgrade %}
                 <p>{{ _T("Your database is maybe not usable, try to restore the older version.") }}</p>
-            {% endif %}
+                {% endif %}
             </div>
-        {% endif %}
-        {% if report|length > 0 %}
+            {% endif %}
+            {% if result.report|length > 0 %}
             <div class="ui styled fluid accordion">
-                <div class="{% if not success %}active {% endif %}title">
+                <div class="{% if not result.success %}active {% endif %}title">
                     <i class="icon dropdown" aria-hidden="true"></i>
-                    {{ _T("Details") }}
+                    {% if items|length > 1 %}{{ _T("Details: %1$s")|format(item.name) }}{% else %}{{ _T("Details") }}{% endif %}
                 </div>
-                <div class="{% if not success %}active {% endif %}content">
+                <div class="{% if not result.success %}active {% endif %}content">
                     <p>{{ _T("(Errors on DROP and RENAME operations can be ignored)") }}</p>
                     <ul class="leaders">
-                    {% for entry in report %}
+                    {% for entry in result.report %}
                         <li>
                             <span>
                                 {{ entry.message }}
@@ -94,7 +114,8 @@
                     </ul>
                 </div>
             </div>
-        {% endif %}
+            {% endif %}
+        {% endfor %}
     {% endif %}
             <div class="ui basic fitted right aligned segment form-actions">
     {% if step != 'done' %}

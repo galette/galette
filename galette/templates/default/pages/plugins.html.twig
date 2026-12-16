@@ -83,6 +83,7 @@
                         href="{{ url_for("pluginInitDb", {"id": name}) }}"
                         id="initdb_{{ name }}"
                         class="initdb action"
+                        data-title="{{ _T("Plugin database initialization: %1$s")|format(plugin.name) }}"
                     >
                         <i class="ui database blue icon tooltip" aria-hidden="true"></i>
                         <span class="ui special popup">
@@ -110,6 +111,23 @@
 {% endmacro %}
 
 {% block content %}
+    {% if pending_db_updates|length > 0 and not callstatic('\\Galette\\Core\\Galette', 'isDemo') %}
+    <div class="ui info icon message" id="pending_db_updates">
+        <i class="database icon" aria-hidden="true"></i>
+        <div class="content">
+            <p>{{ _Tn("%1$d plugin has a database to update.", "%1$d plugins have a database to update.", pending_db_updates|length)|format(pending_db_updates|length) }}</p>
+        </div>
+        <a
+            href="{{ url_for("pluginsUpdateAllDb") }}"
+            id="initdb_all"
+            class="ui primary labeled icon button initdb"
+            data-title="{{ _T("Plugins database update") }}"
+        >
+            <i class="sync alternate icon" aria-hidden="true"></i>
+            {{ _T("Update all") }}
+        </a>
+    </div>
+    {% endif %}
     <table class="listing ui celled striped table">
         <thead>
             <tr>
@@ -165,14 +183,14 @@
             {# Plugin init popup #}
             var _btninitdb_mapping = function(){
                 $('.initdb').click(function(){
-                    var _plugin = this.id.substring(7);
+                    var _title = $(this).data('title');
                     var _url = $(this).attr('href');
                     $.ajax({
                         url: _url,
                         type: "GET",
                         {% include "elements/js/loader.js.twig" %},
                         success: function(res){
-                            _initdb_dialog(res, _plugin);
+                            _initdb_dialog(res, _title);
                         },
                         error: function() {
                             {% include "elements/js/modal.js.twig" with {
@@ -190,10 +208,9 @@
             }
             _btninitdb_mapping();
 
-            var _initdb_dialog = function(res, plugin) {
-                var _title = '{{ _T("Plugin database initialization: %1$s")|e('js') }}';
+            var _initdb_dialog = function(res, title) {
                 {% include "elements/js/modal.js.twig" with {
-                    modal_title: "_title.replace('%1$s', plugin)",
+                    modal_title: "title",
                     modal_content: "res",
                     modal_class: "initdb-modal large",
                     modal_content_class: "scrolling",
@@ -207,10 +224,10 @@
                     modal_approve_icon: "database",
                     modal_cancel_text: _T("Close")|e("js")
                 } %}
-                _initdb_bindings(res, plugin);
+                _initdb_bindings();
             };
 
-            var _initdb_bindings = function(res, plugin){
+            var _initdb_bindings = function(){
                 var _approve = $('#plugins_initdb_form').data('approve');
                 if (_approve) {
                     //replace label only, keeping button icon
@@ -237,7 +254,7 @@
                             if (!$.trim($('#plugins_initdb_form .form-actions').html())){
                                 $('.initdb-modal .approve').remove();
                             }
-                            _initdb_bindings(res);
+                            _initdb_bindings();
                         },
                         error: function() {
                             {% include "elements/js/modal.js.twig" with {
