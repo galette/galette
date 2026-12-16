@@ -88,11 +88,12 @@ export default defineConfig([
         }
     },
     {
-        // build tools
+        // build tools; parsed as ES modules, which reads CommonJS too, as the
+        // Node globals provide require() and module
         files: ['galette/plugins/*/*.config.js', 'galette/plugins/*/gulpfile.js'],
         extends: [js.configs.recommended],
         languageOptions: {
-            sourceType: 'commonjs',
+            sourceType: 'module',
             globals: globals.node
         }
     }
