@@ -291,6 +291,7 @@ class Transactions
             }
         } catch (Throwable $e) {
             Logs::exception($e, __METHOD__, Analog::WARNING);
+            throw $e;
         }
     }
 
