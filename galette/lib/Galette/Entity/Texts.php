@@ -24,6 +24,8 @@ use Throwable;
 use Analog\Analog;
 use Galette\Core\Logs;
 use Galette\Core\Password;
+use Galette\Core\Plugins;
+use Galette\Core\Plugins\TextsProviderInterface;
 use Galette\Core\Preferences;
 use Galette\Util\Html;
 
@@ -49,6 +51,9 @@ class Texts
     /** @var array<int, mixed> */
     private array $defaults;
     private ?string $current = null;
+    private ?Plugins $plugins;
+    /** @var ?array<string, array{name: string, provider: TextsProviderInterface}> */
+    private ?array $providers = null;
 
     /**
      * Main constructor
@@ -61,6 +66,7 @@ class Texts
      * @param Login            $login       Login instance
      * @param I18n             $i18n        I18n instance
      * @param RouteParser|null $routeparser RouteParser instance
+     * @param Plugins|null     $plugins     Plugins, whose texts are added to core ones
      */
     public function __construct(
         Db $zdb,
@@ -68,9 +74,12 @@ class Texts
         Login $login,
         I18n $i18n,
         #[Inject(RouteParser::class)]
-        ?RouteParser $routeparser = null
+        ?RouteParser $routeparser = null,
+        #[Inject(Plugins::class)]
+        ?Plugins $plugins = null
     ) {
         $this->preferences = $preferences;
+        $this->plugins = $plugins;
         if ($routeparser !== null) {
             $this->routeparser = $routeparser;
         }
@@ -87,6 +96,7 @@ class Texts
                 + $this->getMemberPatterns()
                 + $this->getContributionPatterns()
                 + $this->getDocumentsPatterns()
+                + $this->getPluginsPatterns()
             );
 
         if (!defined('GALETTE_INSTALLER') || GALETTE_INSTALLER !== true) {
@@ -296,6 +306,35 @@ class Texts
     }
 
     /**
+     * Add texts of a language missing from the database
+     *
+     * A plugin enabled after Galette has been installed brings new texts.
+     *
+     * @param string $lang Language
+     */
+    private function addMissingTexts(string $lang): void
+    {
+        try {
+            $select = $this->zdb->select(self::TABLE);
+            $select->columns(['tref'])->where(['tlang' => $lang]);
+            $existing = [];
+            foreach ($this->zdb->execute($select) as $row) {
+                $existing[] = $row->tref;
+            }
+
+            $missing = array_filter(
+                $this->getDefaultTexts($lang),
+                static fn(array $text): bool => !in_array($text['tref'], $existing, strict: true)
+            );
+            if ($missing !== []) {
+                $this->insert($missing);
+            }
+        } catch (Throwable $e) {
+            Logs::exception($e, 'Unable to add missing texts for lang `' . $lang . '`', Analog::WARNING);
+        }
+    }
+
+    /**
      * Add a missing text from defaults
      *
      * @param string $ref  Reference of text to add
@@ -386,16 +425,22 @@ class Texts
      */
     public function getRefs(string $lang = I18n::DEFAULT_LANG): array
     {
+        $this->addMissingTexts($lang);
         try {
             $select = $this->zdb->select(self::TABLE);
             $select->columns(
                 ['tref', 'tcomment']
             )->where(['tlang' => $lang]);
 
+            //texts of plugins that have been disabled or removed stay in the
+            //database, but are of no use: they are not listed
+            $known = array_column($this->getDefaultTexts($lang), 'tref');
             $refs = [];
             $results = $this->zdb->execute($select);
             foreach ($results as $result) {
-                $refs[] = $result;
+                if (in_array($result->tref, $known, strict: true)) {
+                    $refs[] = $result;
+                }
             }
             return $refs;
         } catch (Throwable $e) {
@@ -576,6 +621,32 @@ class Texts
             $texts[] = $text_field;
         }
 
+        $refs = array_column($texts, 'tref');
+        foreach ($this->getTextsProviders() as $id => $plugin) {
+            foreach ($plugin['provider']->getTexts() as $text_field) {
+                $ref = $text_field['tref'];
+                if (mb_strlen($ref) > 20 || in_array($ref, $refs, strict: true)) {
+                    Analog::log(
+                        sprintf(
+                            'Text "%1$s" of plugin "%2$s" is ignored: its reference is longer than 20 characters, or already used.',
+                            $ref,
+                            $id
+                        ),
+                        Analog::WARNING
+                    );
+                    continue;
+                }
+                $refs[] = $ref;
+                $texts[] = [
+                    'tref'      => $ref,
+                    'tsubject'  => $text_field['tsubject'],
+                    'tbody'     => $text_field['tbody'],
+                    'tlang'     => $lang,
+                    'tcomment'  => $text_field['tcomment']
+                ];
+            }
+        }
+
         //reset to current lang
         $this->i18n->changeLanguage($current_lang);
         return $texts;
@@ -602,6 +673,16 @@ class Texts
             ];
         }
 
+        foreach ($this->getTextsProviders() as $plugin) {
+            $refs = array_column($plugin['provider']->getTexts(), 'tref');
+            if ($this->current !== null && in_array($this->current, $refs, strict: true)) {
+                $legend['plugin'] = [
+                    'title'     => $plugin['name'],
+                    'patterns'  => $plugin['provider']->getTextsPatterns()
+                ];
+            }
+        }
+
         $patterns = $this->getMailPatterns();
         $legend['mail'] = [
             'title'     => _T('Mail specific'),
@@ -625,6 +706,44 @@ class Texts
             }
         }
         $this->trait_setReplacements($replaces);
+    }
+
+    /**
+     * Get active plugins providing texts
+     *
+     * @return array<string, array{name: string, provider: TextsProviderInterface}> Indexed by module id
+     */
+    private function getTextsProviders(): array
+    {
+        if ($this->providers === null) {
+            $this->providers = [];
+            if ($this->plugins !== null) {
+                foreach ($this->plugins->getActiveModules() as $id => $module) {
+                    $plugin = $this->plugins->getPlugin($id);
+                    if ($plugin instanceof TextsProviderInterface && $plugin->isInstalled()) {
+                        $this->providers[$id] = [
+                            'name'      => (string)$module['name'],
+                            'provider'  => $plugin
+                        ];
+                    }
+                }
+            }
+        }
+        return $this->providers;
+    }
+
+    /**
+     * Get patterns of active plugins texts
+     *
+     * @return array<string, array{title: string, pattern: string}>
+     */
+    private function getPluginsPatterns(): array
+    {
+        $patterns = [];
+        foreach ($this->getTextsProviders() as $plugin) {
+            $patterns += $plugin['provider']->getTextsPatterns();
+        }
+        return $patterns;
     }
 
     /**

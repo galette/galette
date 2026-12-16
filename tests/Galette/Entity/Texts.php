@@ -28,6 +28,9 @@ class Texts extends GaletteTestCase
      */
     public function tearDown(): void
     {
+        $delete = $this->zdb->delete(\Galette\Entity\Texts::TABLE);
+        $delete->where->like('tref', 'fake_%');
+        $this->zdb->execute($delete);
         $this->cleanMembers();
         parent::tearDown();
     }
@@ -204,5 +207,120 @@ class Texts extends GaletteTestCase
             'Tom &amp; Jerry|Notes & co|R & D|Bed &amp; breakfast',
             $texts->getBody()
         );
+    }
+
+    /**
+     * Test texts of plugins are stored, listed and sent like core ones
+     */
+    public function testPluginTexts(): void
+    {
+        $plugin = new class extends \Galette\Core\GalettePlugin implements \Galette\Core\Plugins\TextsProviderInterface {
+            /**
+             * Is the plugin installed?
+             */
+            public function isInstalled(): bool
+            {
+                return true;
+            }
+
+            /**
+             * Get default texts
+             *
+             * @return list<array{tref: string, tsubject: string, tbody: string, tcomment: string}>
+             */
+            public function getTexts(): array
+            {
+                return [
+                    [
+                        'tref'      => 'fake_lent',
+                        'tsubject'  => '[{ASSO_NAME}] {OBJECT_NAME} lent',
+                        'tbody'     => 'Hello {NAME_ADH},{NEWLINE}give back {OBJECT_NAME}.',
+                        'tcomment'  => 'Object lent'
+                    ],
+                    [
+                        'tref'      => 'fake_with_a_reference_too_long',
+                        'tsubject'  => 'Ignored',
+                        'tbody'     => 'Ignored',
+                        'tcomment'  => 'Ignored'
+                    ],
+                    [
+                        'tref'      => 'sub',
+                        'tsubject'  => 'Ignored',
+                        'tbody'     => 'Ignored',
+                        'tcomment'  => 'Ignored'
+                    ]
+                ];
+            }
+
+            /**
+             * Get patterns
+             *
+             * @return array<string, array{title: string, pattern: string}>
+             */
+            public function getTextsPatterns(): array
+            {
+                return [
+                    'object_name' => [
+                        'title'     => 'Object name',
+                        'pattern'   => '/{OBJECT_NAME}/'
+                    ]
+                ];
+            }
+        };
+
+        $plugins = $this->createStub(\Galette\Core\Plugins::class);
+        $plugins->method('getActiveModules')->willReturn(['fake' => ['name' => 'Fake plugin']]);
+        $plugins->method('getPlugin')->willReturn($plugin);
+
+        $texts = $this->container->make(
+            \Galette\Entity\Texts::class,
+            ['preferences' => $this->preferences, 'plugins' => $plugins]
+        );
+        $texts->installInit(check_first: false);
+        $without = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
+        $core_count = count($without->getRefs(\Galette\Core\I18n::DEFAULT_LANG));
+
+        //plugin text is listed, invalid ones are left out; core text is kept
+        $refs = array_column($texts->getRefs(\Galette\Core\I18n::DEFAULT_LANG), 'tref');
+        $this->assertCount($core_count + 1, $refs);
+        $this->assertContains('fake_lent', $refs);
+        $this->assertNotContains('fake_with_a_reference_too_long', $refs);
+        $mtxt = $texts->getTexts('sub', \Galette\Core\I18n::DEFAULT_LANG);
+        $this->assertNotSame('Ignored', $mtxt->tsubject);
+
+        //a plugin enabled later has its texts added when listing them
+        $delete = $this->zdb->delete(\Galette\Entity\Texts::TABLE);
+        $delete->where(['tref' => 'fake_lent']);
+        $this->zdb->execute($delete);
+        $this->assertContains(
+            'fake_lent',
+            array_column($texts->getRefs(\Galette\Core\I18n::DEFAULT_LANG), 'tref')
+        );
+
+        //texts of a disabled plugin are not listed anymore
+        $this->assertNotContains(
+            'fake_lent',
+            array_column($without->getRefs(\Galette\Core\I18n::DEFAULT_LANG), 'tref')
+        );
+
+        //plugin patterns are shown in legend and replaced
+        $texts->setCurrent('fake_lent');
+        $legend = $texts->getLegend();
+        $this->assertSame('Fake plugin', $legend['plugin']['title']);
+        $this->assertArrayHasKey('object_name', $legend['plugin']['patterns']);
+
+        $texts
+            ->setMember($this->getMemberOne())
+            ->setNoContribution();
+        $texts->getTexts('fake_lent', \Galette\Core\I18n::DEFAULT_LANG);
+        $texts->setReplacements(['object_name' => 'Drill & bits']);
+        $this->assertSame('[Galette] Drill & bits lent', $texts->getSubject());
+        $this->assertSame(
+            "Hello " . $this->getMemberOne()->sname . ",\r\n\r\ngive back Drill & bits.",
+            $texts->getBody()
+        );
+
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Text "fake_with_a_reference_too_long" of plugin "fake" is ignored');
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Text "sub" of plugin "fake" is ignored');
     }
 }
