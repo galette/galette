@@ -372,7 +372,7 @@ class Db
     public function dropTestTable(): void
     {
         try {
-            $this->db->query('DROP TABLE IF EXISTS galette_test');
+            $this->db->query('DROP TABLE IF EXISTS galette_test', Adapter::QUERY_MODE_EXECUTE);
             Analog::log('Test table successfully dropped.', Analog::DEBUG);
         } catch (Throwable $e) {
             Logs::exception($e, 'Cannot drop test table!', Analog::WARNING);

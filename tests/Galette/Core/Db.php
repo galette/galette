@@ -112,6 +112,21 @@ class Db extends BaseGaletteTestCase
     }
 
     /**
+     * Test a test table left by a previous grants check is dropped
+     */
+    public function testDropTestTable(): void
+    {
+        $this->zdb->db->query(
+            'CREATE TABLE galette_test (test_id INTEGER NOT NULL, test_text VARCHAR(20))',
+            \Laminas\Db\Adapter\Adapter::QUERY_MODE_EXECUTE
+        );
+        $this->assertContains('galette_test', $this->zdb->getTables());
+
+        $this->zdb->dropTestTable();
+        $this->assertNotContains('galette_test', $this->zdb->getTables());
+    }
+
+    /**
      * Test database grants that throws an exception
      */
     #[AllowMockObjectsWithoutExpectations]

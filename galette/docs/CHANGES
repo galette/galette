@@ -70,6 +70,7 @@ Plugins and development
 - Members mass change review failed with an error when the selection was lost from the session
 - Members import split lines longer than 1000 characters, and could hide the actual error when it failed
 - Stricter access checks on the transactions list
+- Installer database checks kept failing on CREATE once DROP had been refused, even after granting it
 
 1.3.4 -> 1.3.5
 
