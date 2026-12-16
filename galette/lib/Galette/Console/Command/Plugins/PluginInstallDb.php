@@ -62,7 +62,12 @@ class PluginInstallDb extends AbstractPlugins
         $selected = $input->getArgument('plugins');
         $selected = $selected === [self::ALL] ? $this->getRelevantPlugins($io) : $this->getSelectedModules($io, $selected);
 
-        $results = PluginInstall::runAll($this->zdb, $this->plugins, $this->i18n, array_keys($selected));
+        $results = PluginInstall::runAll(
+            zdb: $this->zdb,
+            plugins: $this->plugins,
+            i18n: $this->i18n,
+            ids: array_keys($selected)
+        );
 
         $failed = [];
         foreach ($results as $module_id => $result) {

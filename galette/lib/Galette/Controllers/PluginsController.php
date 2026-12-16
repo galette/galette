@@ -91,7 +91,12 @@ class PluginsController extends AbstractController
         $redirect_url = $this->routeparser->urlFor('plugins');
 
         if (!Galette::isDemo()) {
-            $done = $this->switchPlugin($action, $module_id, $success_detected, $error_detected);
+            $done = $this->switchPlugin(
+                action: $action,
+                module_id: $module_id,
+                successes: $success_detected,
+                errors: $error_detected
+            );
             $db_warning = $done && $action == 'activate' ? $this->getPendingDbInitMessage($module_id) : null;
             if ($db_warning !== null) {
                 //plugin is not enabled yet: its database comes first
@@ -270,7 +275,12 @@ class PluginsController extends AbstractController
                 }
             } else {
                 $step = 'done';
-                $params['results'] = PluginInstall::runAll($this->zdb, $this->plugins, $this->i18n, $ids);
+                $params['results'] = PluginInstall::runAll(
+                    zdb: $this->zdb,
+                    plugins: $this->plugins,
+                    i18n: $this->i18n,
+                    ids: $ids
+                );
             }
         }
 
