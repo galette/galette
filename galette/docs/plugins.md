@@ -329,6 +329,36 @@ used, is ignored and logged.
 A command runs without a logged in member, and without a request to guess
 the instance URL from: check `pref_galette_url` is set before sending links.
 
+### TextsProviderInterface
+
+Adds emails of the plugin to the "Emails content" page: they are stored in
+the texts table for each language, edited, and sent through
+`Galette\Entity\Texts` like core ones.
+
+- `getTexts()` returns the default texts, translated in the current
+  language: `tref`, `tsubject`, `tbody` and `tcomment` (its label on the
+  page). References are 20 characters at most, and are prefixed with
+  something of the plugin so they collide with no other; a text whose
+  reference is too long or taken is ignored and logged. Never change a
+  reference once released.
+- `getTextsPatterns()` returns the patterns the plugin texts may use besides
+  core ones, keyed by replacement key: `['object_name' => ['title' => ...,
+  'pattern' => '/{OBJECT_NAME}/']]`. They are shown in the variables legend
+  of the plugin texts.
+
+Texts are added to the database when the emails content page or the text is
+first read; texts of a disabled plugin stay in the database, unlisted. To
+send one:
+
+```php
+$texts = $this->factory->make(Texts::class, ['preferences' => $this->preferences]);
+$texts->setMember($member)->setNoContribution();
+$texts->getTexts('myplugin_done', $member->language);
+$texts->setReplacements(['object_name' => $object->name]);
+$mail->setSubject($texts->getSubject());
+$mail->setMessage($texts->getBody());
+```
+
 ### FixturesProviderInterface
 
 Lets `galette:seed-fixtures` create sample data tied to core fixture members
