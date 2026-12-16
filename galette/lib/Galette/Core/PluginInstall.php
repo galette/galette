@@ -29,15 +29,6 @@ class PluginInstall extends Install
     private bool $marked_installed = false;
 
     /**
-     * Main constructor
-     */
-    public function __construct()
-    {
-        parent::__construct();
-        $this->atTypeStep();
-    }
-
-    /**
      * Test database connection
      */
     public function testDbConnexion(): bool
@@ -92,8 +83,8 @@ class PluginInstall extends Install
     {
         $this
             ->setDbType(TYPE_DB, $errors)
-            ->setTablesPrefix(PREFIX_DB)
-            ->setPlugin($plugins, $id, $i18n);
+            ->setTablesPrefix(PREFIX_DB);
+        $this->setPlugin($plugins, $id, $i18n);
 
         if ($plugins->isDisabled($id) && $plugins->getDisabledCause($id) === Plugins::DISABLED_NOT_UP2DATE) {
             $this

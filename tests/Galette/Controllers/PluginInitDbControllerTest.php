@@ -98,7 +98,7 @@ class PluginInitDbControllerTest extends GaletteRoutingTestCase
         if ($results->count() === 0) {
             return null;
         }
-        $row = $results->current();
+        $row = self::notNull($results->current());
         return $row['version'] !== null ? (string)(float)$row['version'] : null;
     }
 
@@ -157,14 +157,14 @@ class PluginInitDbControllerTest extends GaletteRoutingTestCase
 
         $body = $this->getPage(self::PLUGIN_UPGRADE_ID);
         $this->assertStringContainsString(
-            "Database of plugin 'Galette Db Upgrade Plugin' will be upgraded from version 0.1 to version 0.2.",
+            "Database of plugin 'Galette Db Upgrade Plugin' will be upgraded from version 0.1 to version 0.3.",
             $body
         );
         $this->assertStringNotContainsString('previous_version', $body);
 
         $body = $this->postConfirm(self::PLUGIN_UPGRADE_ID);
         $this->assertStringContainsString("Plugin 'Galette Db Upgrade Plugin' has been successfully updated!", $body);
-        $this->assertSame('0.2', $this->fetchStoredVersion(self::PLUGIN_UPGRADE_ID));
+        $this->assertSame('0.3', $this->fetchStoredVersion(self::PLUGIN_UPGRADE_ID));
     }
 
     /**
@@ -172,7 +172,7 @@ class PluginInitDbControllerTest extends GaletteRoutingTestCase
      */
     public function testUpToDateRefused(): void
     {
-        $this->seedVersion(self::PLUGIN_UPGRADE_ID, '0.2');
+        $this->seedVersion(self::PLUGIN_UPGRADE_ID, '0.3');
         $this->loadTestPlugins();
         $this->logSuperAdmin();
         $this->assertFalse($this->plugins->isDisabled(self::PLUGIN_UPGRADE_ID));

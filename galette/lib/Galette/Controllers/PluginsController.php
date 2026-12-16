@@ -160,7 +160,7 @@ class PluginsController extends AbstractController
         $install = (new PluginInstall())->prepareFor($this->plugins, $plugid, $this->i18n, $error_detected);
 
         $step = 'confirm';
-        $post = $request->getParsedBody();
+        $post = $this->getPostedData($request);
         if ($request->getMethod() === 'POST' && isset($post['confirm'])) {
             $db_checks = $install->checkDbPermissions($this->zdb);
             if (!$db_checks['ok']) {

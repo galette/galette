@@ -8,15 +8,16 @@
 
 declare(strict_types=1);
 
-/** @var \Galette\Core\Plugins $this */
-$this->register(
-    name: 'Galette Db Broken Plugin',    //Name
-    desc: 'Test db broken plugin',       //Short description
-    author: 'Johan Cwiklinski',          //Author
-    version: '1.0',                      //Version
-    compver: GALETTE_COMPAT_VERSION,     //Galette compatible version
-    route: 'plugdbbroken',               //routing name
-    date: '2026-01-01',                  //release date
-    acls: [],                            //Permissions needed
-    dbver: 0.1,                          //DB version
+use Galette\Core\Plugins\PluginDefinition;
+
+return new PluginDefinition(
+    name: 'Galette Db Broken Plugin',
+    desc: 'Test db broken plugin',
+    author: 'Johan Cwiklinski',
+    version: '1.0',
+    compver: GALETTE_COMPAT_VERSION,
+    route: 'plugdbbroken',
+    date: '2026-01-01',
+    acls: [],
+    dbver: 0.1
 );
