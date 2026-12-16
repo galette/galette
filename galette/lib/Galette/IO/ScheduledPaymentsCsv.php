@@ -19,25 +19,15 @@ use Galette\Entity\ScheduledPayment;
 use Galette\Filters\ScheduledPaymentsList;
 use Galette\Repository\PaymentTypes;
 use Galette\Repository\ScheduledPayments;
-use Safe\DateTime;
-use Safe\Exceptions\FilesystemException;
-use Analog\Analog;
-use Galette\Core\Logs;
-
-use function Safe\fclose;
-use function Safe\fopen;
 
 /**
- * Contributions CSV exports
+ * Scheduled payments CSV exports
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 
 class ScheduledPaymentsCsv extends CsvOut
 {
-    private readonly string $filename;
-    private readonly string $path;
-
     /**
      * Default constructor
      *
@@ -50,13 +40,12 @@ class ScheduledPaymentsCsv extends CsvOut
         private readonly Login $login,
         private readonly ObjectFactory $factory
     ) {
-        $this->filename = 'filtered_scheduledpaymentslist.csv';
-        $this->path = self::DEFAULT_DIRECTORY . $this->filename;
         parent::__construct();
+        $this->setExportFileName('filtered_scheduledpaymentslist.csv');
     }
 
     /**
-     * Export members CSV
+     * Export scheduled payments CSV
      *
      * @param ScheduledPaymentsList $filters Current filters
      */
@@ -86,11 +75,11 @@ class ScheduledPaymentsCsv extends CsvOut
 
             //handle dates
             if (isset($scheduled->date)) {
-                $scheduled->date = $this->formatDate($scheduled->date);
+                $scheduled->date = $this->getExportedDate($scheduled->date);
             }
 
             if (isset($scheduled->scheduled_date)) {
-                $scheduled->scheduled_date = $this->formatDate($scheduled->scheduled_date);
+                $scheduled->scheduled_date = $this->getExportedDate($scheduled->scheduled_date);
             }
 
             //member name
@@ -99,48 +88,6 @@ class ScheduledPaymentsCsv extends CsvOut
             }
         }
 
-        try {
-            $fp = fopen($this->path, 'w');
-            $this->export(
-                rs: $scheduled_list,
-                separator: self::DEFAULT_SEPARATOR,
-                quote: self::DEFAULT_QUOTE,
-                titles: $labels,
-                file: $fp
-            );
-            fclose($fp);
-        } catch (FilesystemException $e) {
-            Logs::exception($e, 'Unable to write scheduled payments CSV export to ' . $this->path, Analog::ERROR);
-        }
-    }
-
-    /**
-     * Format a date for export, empty if not set
-     *
-     * @param int|string $date Raw date
-     */
-    private function formatDate(int|string $date): string
-    {
-        if ($date != '' && $date != '1901-01-01') {
-            $date = new DateTime((string)$date);
-            return $date->format(__("Y-m-d"));
-        }
-        return '';
-    }
-
-    /**
-     * Get file path on disk
-     */
-    public function getPath(): string
-    {
-        return $this->path;
-    }
-
-    /**
-     * Get file name
-     */
-    public function getFileName(): string
-    {
-        return $this->filename;
+        $this->writeExport($scheduled_list, $labels, 'scheduled payments');
     }
 }

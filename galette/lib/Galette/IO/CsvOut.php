@@ -13,6 +13,7 @@ namespace Galette\IO;
 use Galette\Core\Db;
 use Laminas\Db\ResultSet\ResultSet;
 use RuntimeException;
+use Safe\DateTime;
 use Safe\Exceptions\FilesystemException;
 use Symfony\Component\Yaml\Yaml;
 use Throwable;
@@ -38,6 +39,7 @@ class CsvOut extends Csv
 
     private string $legacy_parameted_file = 'exports.xml';
     private string $parameted_file = 'exports.yaml';
+    private string $export_filename = '';
 
     /**
      * Default constructor
@@ -51,6 +53,69 @@ class CsvOut extends Csv
             $this->parameted_file = GALETTE_SYSCONFIG_PATH . $this->parameted_file;
         }
         $this->legacy_parameted_file = GALETTE_CONFIG_PATH . $this->legacy_parameted_file;
+    }
+
+    /**
+     * Set the file name of a list export, written in the exports directory
+     *
+     * @param string $filename File name
+     */
+    protected function setExportFileName(string $filename): void
+    {
+        $this->export_filename = $filename;
+    }
+
+    /**
+     * Get file path on disk
+     */
+    public function getPath(): string
+    {
+        return self::DEFAULT_DIRECTORY . $this->export_filename;
+    }
+
+    /**
+     * Get file name
+     */
+    public function getFileName(): string
+    {
+        return $this->export_filename;
+    }
+
+    /**
+     * Get exported date; empty when not set
+     *
+     * @param mixed $date Stored date
+     */
+    protected function getExportedDate(mixed $date): string
+    {
+        if ($date != '' && $date != '1901-01-01') {
+            return (new DateTime((string)$date))->format(__("Y-m-d"));
+        }
+        return '';
+    }
+
+    /**
+     * Write a list export to its file, with default separator and quote
+     *
+     * @param ResultSet|array<int,mixed> $rows   Exported rows
+     * @param array<string>              $labels Columns labels
+     * @param string                     $what   What is exported, for the log
+     */
+    protected function writeExport(ResultSet|array $rows, array $labels, string $what): void
+    {
+        try {
+            $fp = fopen($this->getPath(), 'w');
+            $this->export(
+                rs: $rows,
+                separator: self::DEFAULT_SEPARATOR,
+                quote: self::DEFAULT_QUOTE,
+                titles: $labels,
+                file: $fp
+            );
+            fclose($fp);
+        } catch (FilesystemException $e) {
+            Logs::exception($e, 'Unable to write ' . $what . ' CSV export to ' . $this->getPath(), Analog::ERROR);
+        }
     }
 
     /**
