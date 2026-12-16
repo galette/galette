@@ -65,7 +65,7 @@ jobs:
 
     services:
       db:
-        image: ${{ matrix.db-image }}
+        image: public.ecr.aws/docker/library/${{ matrix.db-image }}
         env:
           POSTGRES_USER: galette_tests
           POSTGRES_PASSWORD: g@l3tte
@@ -231,7 +231,7 @@ jobs:
 
     services:
       db:
-        image: ${{ matrix.db-image }}
+        image: public.ecr.aws/docker/library/${{ matrix.db-image }}
         env:
           POSTGRES_USER: galette_tests
           POSTGRES_PASSWORD: g@l3tte
