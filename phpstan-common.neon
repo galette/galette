@@ -1,0 +1,76 @@
+# Shared by Galette and its plugins: environment (constants, stubs, files
+# defining the core globals) and extensions. Plugins include
+# phpstan-plugins.neon, not this file directly.
+parameters:
+    parallel:
+        maximumNumberOfProcesses: 2
+    cognitive_complexity:
+        # same threshold as Sonar's S3776
+        function: 15
+    bootstrapFiles:
+        - stubs/constants.php
+    stubFiles:
+        - stubs/SlimFlashMessages.stub
+        # container get()/make() return an instance of the class they are given
+        - stubs/PhpDiContainer.stub
+        - stubs/PsrContainer.stub
+        # Laminas Db: query() may give a driver result, result set rows are ArrayObject
+        - stubs/LaminasDb.stub
+        # by-reference arguments Safe documents as nullable
+        - stubs/Safe.stub
+    scanFiles:
+        - galette/includes/sys_config/paths.inc.php
+        - galette/includes/sys_config/versions.inc.php
+        - galette/config/config.inc.php.dist
+    scanDirectories:
+        - galette/includes/
+    dynamicConstantNames:
+        - GALETTE_BASE_PATH
+        - GALETTE_ROOT
+        - GALETTE_CONFIG_PATH
+        - GALETTE_PLUGINS_PATH
+        - GALETTE_DATA_PATH
+        - GALETTE_THEMES_PATH
+        - GALETTE_LOGS_PATH
+        - GALETTE_CACHE_DIR
+        - GALETTE_EXPORTS_PATH
+        - GALETTE_IMPORTS_PATH
+        - GALETTE_PHOTOS_PATH
+        - GALETTE_DOCUMENTS_PATH
+        - GALETTE_ATTACHMENTS_PATH
+        - GALETTE_FILES_PATH
+        - GALETTE_TEMPIMAGES_PATH
+        - GALETTE_TELEMETRY_URI
+        - GALETTE_TPL_THEME_DIR
+        - GALETTE_DOWNLOADS_URI
+        - GALETTE_RELEASES_API_URI
+        - GALETTE_ENV
+        - GALETTE_CRON
+        - GALETTE_INSTALLER
+        - GALETTE_LOGGER_CHECKED
+        - GALETTE_MODE
+        - GALETTE_DEBUG
+        - GALETTE_LOG_LVL
+        - GALETTE_THEME
+        - GALETTE_TIMEOUT
+        - GALETTE_NIGHTLY
+        - GALETTE_PHP_MIN
+        - _CURRENT_THEME_PATH
+        - GALETTE_TESTS_PATH
+        - GALETTE_TESTS
+        - GALETTE_FEATURE_FLAGS
+        # set by the installer in config.inc.php, its .dist sample says pgsql
+        - TYPE_DB
+    universalObjectCratesClasses:
+        - RKA\Session
+        # database rows, built by Laminas with ArrayObject::ARRAY_AS_PROPS
+        - ArrayObject
+    ignoreErrors:
+        # class size is not a criterion: only methods are kept under the threshold
+        - identifier: complexity.classLike
+includes:
+    - galette/vendor/thecodingmachine/phpstan-safe-rule/phpstan-safe-rule.neon
+    - galette/vendor/phpstan/phpstan-deprecation-rules/rules.neon
+    - galette/vendor/phpstan/phpstan-phpunit/extension.neon
+    - galette/vendor/phpstan/phpstan-phpunit/rules.neon
+    - galette/vendor/tomasvotruba/cognitive-complexity/config/extension.neon
