@@ -78,6 +78,7 @@ export default defineConfig({
         'tests/e2e/specs/two-factor.spec.ts',
         'tests/e2e/specs/roles-changes.spec.ts',
         'tests/e2e/specs/maps.spec.ts',
+        'tests/e2e/specs/plugins-db.spec.ts',
       ],
       use: { ...devices['Desktop Chrome'] },
     },
@@ -129,6 +130,18 @@ export default defineConfig({
     {
       name: 'maps',
       testMatch: 'tests/e2e/specs/maps.spec.ts',
+      fullyParallel: false,
+      workers: 1,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    // ── Plugins database tests ──
+    // Those specs install and update test plugins: their tables, menus and
+    // activation are shared by the whole instance, which has to be served
+    // with those plugins. They get a project of their own, which CI runs as
+    // its own job against its own instance, and a single worker.
+    {
+      name: 'plugins-db',
+      testMatch: 'tests/e2e/specs/plugins-db.spec.ts',
       fullyParallel: false,
       workers: 1,
       use: { ...devices['Desktop Chrome'] },
