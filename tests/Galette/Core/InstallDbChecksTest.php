@@ -32,10 +32,17 @@ class InstallDbChecksTest extends TestCase
      */
     private function runStep(array $grants, bool $upgrade = false): array
     {
-        $install = $this->createStub(\Galette\Core\Install::class);
-        $install->method('testDbConnexion')->willReturn(true);
-        $install->method('getMode')->willReturn($upgrade ? \Galette\Core\Install::UPDATE : \Galette\Core\Install::INSTALL);
-        $install->method('isUpgrade')->willReturn($upgrade);
+        //real installer, the step relies on its permissions check
+        $install = new class extends \Galette\Core\Install {
+            /**
+             * Database is always reachable
+             */
+            public function testDbConnexion(): bool
+            {
+                return true;
+            }
+        };
+        $install->setMode($upgrade ? \Galette\Core\Install::UPDATE : \Galette\Core\Install::INSTALL);
 
         $zdb = $this->createStub(\Galette\Core\Db::class);
         $zdb->method('isEngineSUpported')->willReturn(true);
@@ -60,7 +67,7 @@ class InstallDbChecksTest extends TestCase
     /**
      * Include the database checks step with given stubs
      *
-     * @param \Galette\Core\Install $install Installer stub
+     * @param \Galette\Core\Install $install Installer
      * @param \Galette\Core\Db      $zdb     Database stub
      * @param \Galette\Core\I18n    $i18n    I18n stub
      *
