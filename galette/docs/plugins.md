@@ -518,6 +518,35 @@ is not granted at all. The `permission_scope()` Twig function does the
 same. Objects can use the `Galette\Features\AccessControlled` trait, which
 provides `isGranted()` and `getGroupScope()`.
 
+`Galette\Access\MembersScope` applies that scope to a list of objects
+belonging to members:
+
+```php
+use Galette\Access\MembersScope;
+
+$scope = new MembersScope(
+    $this->zdb,
+    $this->login,
+    $this->accessControl->getGroupScope('myplugin:read')
+);
+
+$select = $this->zdb->select('myplugin_items', 'i');
+if ($member_filter !== null) {
+    // Falls back to the current member, and logs, when the filtered
+    // member is out of scope
+    $select->where(['i.id_adh' => $scope->filteredMember($member_filter, 'items')]);
+} else {
+    // Members the permission is granted on, and the current member
+    $scope->restrict($select, 'i.id_adh');
+}
+```
+
+`allows()` tells if a single member is in scope, the current member's
+children included. `restrict()` lists the children of the member passed as
+third parameter, as the contributions list filtered on children does: they
+are added to the members in scope, and are the only ones listed when the
+permission is granted on every member.
+
 Core permissions are listed on the roles administration page; among them
 `member:read`, `member:edit`, `member:export`, `member:print`,
 `contribution:read`, `contribution:create`, `group:read`, `mailing:send`.
@@ -705,6 +734,10 @@ $insert->values(['name' => $name, 'id_adh' => $id_adh]);
 $this->zdb->execute($insert);
 $id = $this->zdb->getLastGeneratedValue($this);  // From the entity
 ```
+
+Store a date that is not set as `NULL`. Data written by old versions may
+hold `Galette\Core\Db::UNSET_DATE` (`1901-01-01`) instead: compare to the
+constant rather than to the literal when reading it.
 
 ### AbstractEntity
 
