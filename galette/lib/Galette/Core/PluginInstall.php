@@ -204,13 +204,20 @@ class PluginInstall extends Install
     {
         $results = [];
         foreach ($ids as $id) {
-            $install = (new self())->prepareFor($plugins, $id, $i18n);
-            $success = $install->run($zdb, $plugins, $id);
+            $install = null;
+            try {
+                $install = (new self())->prepareFor($plugins, $id, $i18n);
+                $success = $install->run($zdb, $plugins, $id);
+            } catch (Throwable $e) {
+                //scripts may not be readable, version may not be stored: others are still processed
+                Logs::exception($e, sprintf('Database installation of plugin "%s" failed', $id));
+                $success = false;
+            }
             $results[$id] = [
-                'upgrade' => $install->isUpgrade(),
+                'upgrade' => $install?->isUpgrade() ?? false,
                 'success' => $success,
-                'installed' => $install->isPluginMarkedInstalled(),
-                'report' => $install->getDbInstallReport(),
+                'installed' => $install?->isPluginMarkedInstalled() ?? false,
+                'report' => $install?->getDbInstallReport() ?? [],
             ];
         }
         return $results;
