@@ -237,6 +237,33 @@ class PluginInitDbControllerTest extends GaletteRoutingTestCase
     }
 
     /**
+     * A database newer than the plugin, once downgraded, is neither updated nor used
+     */
+    public function testNewerDatabaseDisablesPlugin(): void
+    {
+        $this->seedVersion(self::PLUGIN_UPGRADE_ID, '0.5');
+        $this->loadTestPlugins();
+        $this->logSuperAdmin();
+
+        $this->assertSame(Plugins::DISABLED_COMPAT, $this->plugins->getDisabledCause(self::PLUGIN_UPGRADE_ID));
+        $this->assertSame([], $this->plugins->getPendingDatabaseUpdates());
+        $this->expectLogEntry(
+            \Analog\Analog::ERROR,
+            'Plugin "Galette Db Upgrade Plugin" database version 0.5 is newer than the one it supports (0.3), it has been disabled.'
+        );
+
+        //no way to "update" it to an older version
+        $request = $this->createRequest('pluginInitDb', ['id' => self::PLUGIN_UPGRADE_ID]);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(404, $test_response->getStatusCode());
+        $this->assertSame('0.5', $this->fetchStoredVersion(self::PLUGIN_UPGRADE_ID));
+        $this->expectLogEntry(
+            \Analog\Analog::WARNING,
+            'Plugin `plugin-db-upgrade` is disabled and cannot be initialized (reason: 0).'
+        );
+    }
+
+    /**
      * Without any plugin to update, there is nothing to confirm nor to announce
      */
     public function testUpdateAllWithoutPending(): void

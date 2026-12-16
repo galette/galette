@@ -19,6 +19,7 @@ Improvements
 - Installing or updating a plugin database only asks for a confirmation: installation mode and installed version are detected, database permissions are shown only when they are insufficient, and an up to date plugin can no longer be reinstalled over its data
 - Databases of all outdated plugins can be updated at once, from a message of the plugins page
 - Activating a plugin whose database is missing or outdated opens its installation or update right away; plugins list shows Install and Update buttons instead of an icon
+- A plugin whose database is newer than the version it supports, once the plugin has been downgraded, is disabled as incompatible instead of being offered an update
 - PDF are generated with tc-lib-pdf instead of TCPDF; default PDF models use standard HTML
 - Fewer database queries: one connection per request, reference data (statuses, titles, contribution and payment types, fields configuration, dynamic translations) read once, members, contributions, transactions, scheduled payments and roles lists no longer query each of their rows
 - Two-factor authentication is always available: every member can turn it on from their account, nobody has to

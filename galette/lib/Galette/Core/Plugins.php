@@ -703,6 +703,25 @@ class Plugins
         if (
             $this->needsDatabase($id)
             && isset($this->db_existing[$id])
+            && $this->modules[$id]['dbversion'] < $this->db_existing[$id]
+        ) {
+            //plugin has been downgraded: its code does not know its database
+            Analog::log(
+                sprintf(
+                    'Plugin "%1$s" database version %2$s is newer than the one it supports (%3$s), it has been disabled.',
+                    $this->modules[$id]['name'],
+                    $this->db_existing[$id],
+                    $this->modules[$id]['dbversion']
+                ),
+                Analog::ERROR
+            );
+            $this->setDisabled(self::DISABLED_COMPAT);
+            return;
+        }
+
+        if (
+            $this->needsDatabase($id)
+            && isset($this->db_existing[$id])
             && $this->modules[$id]['dbversion'] != $this->db_existing[$id]
         ) {
             //plugin database needs an update
