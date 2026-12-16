@@ -120,6 +120,9 @@
             <div class="ui basic fitted right aligned segment form-actions">
     {% if step != 'done' %}
                 <input type="hidden" name="confirm" value="1"/>
+        {% for plugid in items|keys %}
+                <input type="hidden" name="plugins[]" value="{{ plugid }}"/>
+        {% endfor %}
         {% if mode != 'ajax' %}
                 <button id="next" class="ui labeled icon primary button" type="submit"><i class="forward icon" aria-hidden="true"></i> {{ approve_text }}</button>
         {% endif %}

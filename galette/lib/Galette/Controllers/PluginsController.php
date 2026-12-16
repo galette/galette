@@ -225,6 +225,11 @@ class PluginsController extends AbstractController
         }
 
         $ids = $this->plugins->getPendingDatabaseUpdates();
+        if ($request->getMethod() === 'POST') {
+            //only plugins that were displayed for confirmation, not those that became outdated meanwhile
+            $confirmed = array_map(strval(...), (array)($this->getPostedData($request)['plugins'] ?? []));
+            $ids = array_values(array_intersect($ids, $confirmed));
+        }
         if ($ids === []) {
             Analog::log('No plugin database to update.', Analog::WARNING);
             throw new HttpNotFoundException($request);

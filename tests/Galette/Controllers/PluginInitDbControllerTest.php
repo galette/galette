@@ -293,7 +293,7 @@ class PluginInitDbControllerTest extends GaletteRoutingTestCase
         );
 
         $request = $this->createRequest('pluginsUpdateAllDb', [], 'POST')
-            ->withParsedBody(['confirm' => '1']);
+            ->withParsedBody(['confirm' => '1', 'plugins' => [self::PLUGIN_UPGRADE_ID, self::PLUGIN_INSTALL_ID]]);
         $test_response = $this->app->handle($request);
         $this->assertSame(200, $test_response->getStatusCode());
         $body = html_entity_decode((string)$test_response->getBody(), ENT_QUOTES);
@@ -305,6 +305,64 @@ class PluginInitDbControllerTest extends GaletteRoutingTestCase
 
         $this->assertSame('0.1', $this->fetchStoredVersion(self::PLUGIN_INSTALL_ID));
         $this->assertSame('0.1', $this->fetchStoredVersion(self::PLUGIN_UPGRADE_ID));
+    }
+
+    /**
+     * A plugin that throws does not prevent others to be processed
+     */
+    public function testRunAllContinuesAfterException(): void
+    {
+        $this->loadTestPlugins();
+
+        $results = \Galette\Core\PluginInstall::runAll(
+            zdb: $this->zdb,
+            plugins: $this->plugins,
+            i18n: $this->i18n,
+            ids: ['plugin-missing', self::PLUGIN_INSTALL_ID]
+        );
+
+        $this->assertFalse($results['plugin-missing']['success']);
+        $this->assertSame([], $results['plugin-missing']['report']);
+        $this->assertTrue($results[self::PLUGIN_INSTALL_ID]['success']);
+        $this->assertSame('0.1', $this->fetchStoredVersion(self::PLUGIN_INSTALL_ID));
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Database installation of plugin "plugin-missing" failed');
+    }
+
+    /**
+     * Only plugins that were displayed for confirmation are updated
+     */
+    public function testUpdateAllOnlyConfirmed(): void
+    {
+        $this->seedVersion(self::PLUGIN_UPGRADE_ID, '0.1');
+        $this->seedVersion(self::PLUGIN_INSTALL_ID, '0.05');
+        $this->loadTestPlugins();
+        $this->logSuperAdmin();
+
+        //confirmation form carries displayed plugins
+        $request = $this->createRequest('pluginsUpdateAllDb');
+        $test_response = $this->app->handle($request);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('name="plugins[]" value="' . self::PLUGIN_UPGRADE_ID . '"', $body);
+        $this->assertStringContainsString('name="plugins[]" value="' . self::PLUGIN_INSTALL_ID . '"', $body);
+
+        //a plugin that was not displayed is left as is
+        $request = $this->createRequest('pluginsUpdateAllDb', [], 'POST')
+            ->withParsedBody(['confirm' => '1', 'plugins' => [self::PLUGIN_INSTALL_ID]]);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(200, $test_response->getStatusCode());
+        $body = html_entity_decode((string)$test_response->getBody(), ENT_QUOTES);
+        $this->assertStringContainsString("Plugin 'Galette Db Install Plugin' has been successfully updated!", $body);
+        $this->assertStringNotContainsString('Galette Db Upgrade Plugin', $body);
+        $this->assertSame('0.1', $this->fetchStoredVersion(self::PLUGIN_INSTALL_ID));
+        $this->assertSame('0.1', $this->fetchStoredVersion(self::PLUGIN_UPGRADE_ID));
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Plugin "Galette Db Install Plugin" database needs to be updated.');
+
+        //nothing displayed is still pending
+        $request = $this->createRequest('pluginsUpdateAllDb', [], 'POST')
+            ->withParsedBody(['confirm' => '1', 'plugins' => ['plugin-missing']]);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(404, $test_response->getStatusCode());
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'No plugin database to update.');
     }
 
     /**
