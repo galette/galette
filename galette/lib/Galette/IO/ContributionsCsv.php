@@ -14,7 +14,6 @@ use ArrayObject;
 use Galette\Core\Db;
 use Galette\Core\Login;
 use Galette\Core\ObjectFactory;
-use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
 use Galette\Entity\ContributionsTypes;
 use Galette\Entity\PaymentType;
@@ -83,6 +82,7 @@ class ContributionsCsv extends CsvOut
             /** @var ArrayObject<string, int|string> $contribution */
             $this->setReadableValues($contribution, $ptypes, $ctype);
         }
+        $this->setMembersNames($this->zdb, $contributions_list);
 
         $this->writeExport($contributions_list, $labels, 'contributions');
     }
@@ -109,11 +109,6 @@ class ContributionsCsv extends CsvOut
             if (isset($contribution->$date_field)) {
                 $contribution->$date_field = $this->getExportedDate($contribution->$date_field);
             }
-        }
-
-        //member name
-        if (isset($contribution->{Adherent::PK})) {
-            $contribution->{Adherent::PK} = Adherent::getSName($this->zdb, (int)$contribution->{Adherent::PK});
         }
     }
 }
