@@ -727,8 +727,8 @@ class CsvController extends GaletteRoutingTestCase
         //dates set to the default value, and a due date
         $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);
         $update->set([
-            'date_crea_adh' => '1901-01-01',
-            'ddn_adh' => '1901-01-01',
+            'date_crea_adh' => \Galette\Core\Db::UNSET_DATE,
+            'ddn_adh' => \Galette\Core\Db::UNSET_DATE,
             'date_echeance' => '2027-02-03'
         ])->where([\Galette\Entity\Adherent::PK => $woman->id]);
         $this->zdb->execute($update);

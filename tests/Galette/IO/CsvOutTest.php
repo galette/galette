@@ -144,7 +144,7 @@ class CsvOutTest extends TestCase
     {
         return [
             'empty' => ['', ''],
-            'not set' => ['1901-01-01', ''],
+            'not set' => [\Galette\Core\Db::UNSET_DATE, ''],
             'date' => ['2026-12-16', '2026-12-16'],
             'datetime' => ['2026-12-16 10:42:00', '2026-12-16'],
         ];

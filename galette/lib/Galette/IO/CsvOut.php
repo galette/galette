@@ -90,7 +90,7 @@ class CsvOut extends Csv
      */
     protected function getExportedDate(mixed $date): string
     {
-        if ($date != '' && $date != '1901-01-01') {
+        if ($date != '' && $date != Db::UNSET_DATE) {
             return (new DateTime((string)$date))->format(__("Y-m-d"));
         }
         return '';
