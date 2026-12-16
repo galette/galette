@@ -238,7 +238,9 @@ class PluginInstallDb extends GaletteTestCase
             'CREATE TABLE ' . PREFIX_DB . "plugin_db_install_ref_test ($id, test_id int NOT NULL, FOREIGN KEY (test_id) REFERENCES $table (id))",
             Adapter::QUERY_MODE_EXECUTE
         );
-        //its table exists, but the plugin has not been installed
+        //its table exists, but the plugin has not been installed; plugins autoloader is not registered yet
+        require_once self::PLUGINS_PATH . self::PLUGIN_INSTALL_ID
+            . '/lib/GaletteDbInstallPlugin/PluginGalettePlugdbinstall.php';
         \GaletteDbInstallPlugin\PluginGalettePlugdbinstall::$ignore_tables = true;
         $this->loadTestPlugins();
 
