@@ -113,7 +113,8 @@ fieldset {
       Filters' fields
 --------------------------*/
 .filters .yellow.segment {
-  padding-bottom: 0;
+  /* with the buttons bottom margin, as much space as above the fields */
+  padding-bottom: .25em;
 
   & > .last-child {
     margin-bottom: 0;
