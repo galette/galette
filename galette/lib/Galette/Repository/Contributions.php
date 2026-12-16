@@ -331,24 +331,18 @@ class Contributions
                     $this->login
                 )
             );
-            $member_clause = $this->getMemberClause($scope);
-
-            if ($this->filters->filtre_cotis_adh == null && $scope->hasGroups()) {
-                //limit to members of the groups permission is granted on
-                $select->where->nest()
-                    ->in('c.' . Adherent::PK, $scope->getGroupsMembersSelect())
-                    ->or
-                    ->in('c.' . Adherent::PK, $member_clause);
-
-                //member clause is already handled, reset it
-                $member_clause = null;
-            }
-
-            if ($member_clause !== null) {
-                $select->where(
-                    [
-                        'c.' . Adherent::PK => $member_clause
-                    ]
+            if ($this->filters->filtre_cotis_adh != null) {
+                //list is filtered on a single member
+                $this->filters->filtre_cotis_adh = $scope->filteredMember(
+                    $this->filters->filtre_cotis_adh,
+                    'contributions'
+                );
+                $select->where(['c.' . Adherent::PK => $this->filters->filtre_cotis_adh]);
+            } else {
+                $scope->restrict(
+                    $select,
+                    'c.' . Adherent::PK,
+                    $this->filters->filtre_cotis_children === false ? null : $this->filters->filtre_cotis_children
                 );
             }
 
@@ -380,54 +374,6 @@ class Contributions
             start: $this->filters->rstart_date_filter,
             end: $this->filters->rend_date_filter
         );
-    }
-
-    /**
-     * Get members contributions are restricted to
-     *
-     * @param MembersScope $scope Members current login is allowed to see
-     *
-     * @return ?array<int|string|null> null for no restriction
-     */
-    private function getMemberClause(MembersScope $scope): ?array
-    {
-        $member_clause = null;
-        if (!$scope->isGlobal()) {
-            //default case, only display contributions for current member
-            $member_clause = [$this->login->id];
-        }
-        if ($this->filters->filtre_cotis_adh != null) {
-            //handle case when list is filtered on a single member id
-            if (!$scope->allows((int)$this->filters->filtre_cotis_adh)) {
-                Analog::log(
-                    'Trying to display contributions for member #' . $this->filters->filtre_cotis_adh
-                    . ' without appropriate ACLs',
-                    Analog::WARNING
-                );
-                $this->filters->filtre_cotis_adh = $this->login->id;
-            }
-            $member_clause = [$this->filters->filtre_cotis_adh];
-        } elseif ($this->filters->filtre_cotis_children !== false) {
-            //handle children case
-            $member = $this->factory->make(
-                Adherent::class,
-                [
-                    'current_login' => $this->login,
-                    'args' => (int)$this->filters->filtre_cotis_children,
-                    'deps' => [
-                        'picture'   => false,
-                        'groups'    => false,
-                        'dues'      => false,
-                        'children'  => true
-                    ]
-                ]
-            );
-            foreach ($member->children as $child) {
-                $member_clause[] = $child->id;
-            }
-        }
-
-        return $member_clause;
     }
 
     /**
