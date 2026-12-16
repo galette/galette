@@ -982,7 +982,7 @@ class Adherent extends GaletteTestCase
         $this->logSuperAdmin();
         $member_one = $this->getMemberOne();
         $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);
-        $update->set(['ddn_adh' => '1901-01-01'])->where([\Galette\Entity\Adherent::PK => $member_one->id]);
+        $update->set(['ddn_adh' => \Galette\Core\Db::UNSET_DATE])->where([\Galette\Entity\Adherent::PK => $member_one->id]);
         $this->zdb->execute($update);
 
         $homonyms = $this->getUnstoredMember(['nom_adh' => 'Durand', 'prenom_adh' => 'René'])->findHomonyms();

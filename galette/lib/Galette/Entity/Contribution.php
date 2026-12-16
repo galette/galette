@@ -434,7 +434,7 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
         //strange date? don't know :(
         if (
             $end_date !== '0000-00-00'
-            && $end_date !== '1901-01-01'
+            && $end_date !== Db::UNSET_DATE
             && $end_date !== '0001-01-01 BC'
         ) {
             $this->end_date = $r->date_fin_cotis;
@@ -1240,7 +1240,7 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
             $due_date = $result->max_date;
 
             //avoid bad dates in postgres and bad mysql return from zenddb
-            if ($due_date == '0001-01-01 BC' || $due_date == '1901-01-01') {
+            if ($due_date == '0001-01-01 BC' || $due_date == Db::UNSET_DATE) {
                 $due_date = '';
             }
             return $due_date;

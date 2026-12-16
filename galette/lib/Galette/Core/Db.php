@@ -84,6 +84,9 @@ class Db
 
     public const int MYSQL_DEFAULT_PORT = 3306;
     public const int PGSQL_DEFAULT_PORT = 5432;
+
+    /** Date old versions stored when a date was not set */
+    public const string UNSET_DATE = '1901-01-01';
     private bool $log_execute = true;
     private static ?ProfilerInterface $profiler = null;
 

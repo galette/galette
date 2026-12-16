@@ -434,7 +434,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $this->name = $r->nom_adh;
         $this->surname = $r->prenom_adh;
         $this->nickname = $r->pseudo_adh;
-        if ($r->ddn_adh != '1901-01-01') {
+        if ($r->ddn_adh != Db::UNSET_DATE) {
             $this->birthdate = $r->ddn_adh;
         }
         $this->birth_place = $r->lieu_naissance;
@@ -467,7 +467,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $this->login = $r->login_adh;
         $this->password = $r->mdp_adh;
         $this->creation_date = $r->date_crea_adh;
-        $this->modification_date = $r->date_modif_adh != '1901-01-01' ? $r->date_modif_adh : $this->creation_date;
+        $this->modification_date = $r->date_modif_adh != Db::UNSET_DATE ? $r->date_modif_adh : $this->creation_date;
         $this->due_date = $r->date_echeance;
         $this->others_infos = $r->info_public_adh;
         $this->others_infos_admin = $r->info_adh;
@@ -2000,7 +2000,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
      */
     private function setStoredNulls(array $values): array
     {
-        //an empty value will cause date to be set to 1901-01-01, a null
+        //an empty value will cause date to be set to Db::UNSET_DATE, a null
         //will result in 0000-00-00. We want a database NULL value here.
         if (!($this->birthdate ?? null)) {
             $values['ddn_adh'] = new Expression('NULL');
@@ -2213,8 +2213,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
                 ++$found['hidden'];
                 continue;
             }
-            //1901-01-01 is how old versions stored an unknown birth date
-            $row_birthdate = $show_birthdate && $row->ddn_adh && $row->ddn_adh !== '1901-01-01' ? $row->ddn_adh : null;
+            $row_birthdate = $show_birthdate && $row->ddn_adh && $row->ddn_adh !== Db::UNSET_DATE ? $row->ddn_adh : null;
             $found['members'][] = [
                 'id' => (int)$row->id_adh,
                 'name' => trim(static::getNameWithCase($row->nom_adh, $row->prenom_adh)),
