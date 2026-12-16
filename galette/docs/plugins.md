@@ -317,6 +317,18 @@ settings page next to the core public pages.
 Declaring a page does not protect it: its routes still need the
 `Galette\Middleware\PublicPages` middleware.
 
+### ConsoleCommandsProviderInterface
+
+Adds commands of the plugin to `bin/console`, to be run from a cron job for
+instance. `getConsoleCommands()` returns the commands classes, which extend
+`Galette\Console\Command\AbstractCommand` and are built from the container.
+Their names start with the plugin route and a colon, as
+`myplugin:reminders`; a command named otherwise, or whose name is already
+used, is ignored and logged.
+
+A command runs without a logged in member, and without a request to guess
+the instance URL from: check `pref_galette_url` is set before sending links.
+
 ### FixturesProviderInterface
 
 Lets `galette:seed-fixtures` create sample data tied to core fixture members
