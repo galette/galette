@@ -10,6 +10,7 @@ Changes
 - Documents list kept filtering on a file name or a type once the field was emptied
 - Members mass change review failed with an error when the selection was lost from the session
 - Members import split lines longer than 1000 characters, and could hide the actual error when it failed
+- Stricter access checks on the transactions list
 
 1.3.4 -> 1.3.5
 
