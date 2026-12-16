@@ -10,14 +10,15 @@ declare(strict_types=1);
 
 namespace GaletteDbInstallPlugin;
 
+use DI\Attribute\Inject;
 use Galette\Core\Db;
 use Galette\Core\GalettePlugin;
 use Galette\Core\Plugins\InstallInitInterface;
 
 /**
  * Plugin class for fresh-install tests.
- * isInstalled() intentionally returns false to simulate a plugin whose
- * database has never been set up (DISABLED_NOT_INSTALLED state).
+ * isInstalled() looks for the plugin table, as real plugins do: the plugin
+ * stays in DISABLED_NOT_INSTALLED state until its SQL script has run.
  *
  * Class name follows Galette convention: 'PluginGalette' + ucfirst(route).
  * Route is 'plugdbinstall' → class is 'PluginGalettePlugdbinstall'.
@@ -29,13 +30,24 @@ class PluginGalettePlugdbinstall extends GalettePlugin implements InstallInitInt
     /** Error default data creation fails with */
     public static ?\Throwable $init_error = null;
 
+    /** Seen as not installed, whatever tables exist */
+    public static bool $ignore_tables = false;
+
+    #[Inject]
+    protected Db $zdb;
+
     /**
-     * Always returns false so the plugin stays in DISABLED_NOT_INSTALLED state
-     * until the install command runs its SQL script.
+     * Plugin is installed once its table exists
+     *
+     * Tables list is read rather than the table itself: a query on a missing
+     * table would abort the running transaction on PostgreSQL.
      */
     public function isInstalled(): bool
     {
-        return false;
+        if (self::$ignore_tables) {
+            return false;
+        }
+        return in_array(PREFIX_DB . 'plugin_db_install_test', $this->zdb->getTables(), strict: true);
     }
 
     /**
