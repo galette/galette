@@ -255,6 +255,44 @@ class Transactions extends GaletteTestCase
     }
 
     /**
+     * Test a failure while building the where clause is not ignored,
+     * the list would not be restricted to allowed members otherwise
+     */
+    public function testGetListWhereFailure(): void
+    {
+        $this->logSuperAdmin();
+        $filters = new class extends \Galette\Filters\TransactionsList {
+            /**
+             * Return an invalid start date
+             *
+             * @param string $name name of the property we want to retrieve
+             */
+            public function __get(string $name): mixed
+            {
+                return match ($name) {
+                    'start_date_filter' => '2026-12-16',
+                    'rstart_date_filter' => 'not a date',
+                    default => parent::__get($name),
+                };
+            }
+        };
+        $transactions = new \Galette\Repository\Transactions($this->zdb, $this->login, $filters);
+
+        $thrown = null;
+        try {
+            $transactions->getList(as_trans: true);
+        } catch (\Exception $e) {
+            $thrown = $e;
+        }
+        $this->assertInstanceOf(\Exception::class, $thrown);
+        $this->assertStringContainsString('not a date', $thrown->getMessage());
+
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Galette\\Repository\\Transactions::buildWhereClause');
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Cannot build SELECT clause for transactions');
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Cannot list transactions');
+    }
+
+    /**
      * Test remove
      */
     public function testRemove(): void
