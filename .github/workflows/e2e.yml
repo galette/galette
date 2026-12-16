@@ -40,6 +40,7 @@ jobs:
             - { project: "two-factor", browser: "chromium" }
             - { project: "roles", browser: "chromium" }
             - { project: "maps", browser: "chromium" }
+            - { project: "plugins-db", browser: "chromium" }
 
     services:
       # Label used to access the service container
@@ -114,6 +115,14 @@ jobs:
 
       - name: Seed E2E fixtures
         run: bin/console galette:seed-fixtures -v
+
+      # Served instead of tests/plugins, for this job only
+      - name: Gather test plugins with a database
+        if: matrix.project == 'plugins-db'
+        run: |
+          mkdir -p tests/tests-data/plugins-db
+          cp -r tests/plugins-installdb/* tests/plugins-installdb-broken/* tests/tests-data/plugins-db/
+          echo "GALETTE_PLUGINS_PATH=$PWD/tests/tests-data/plugins-db" >> "$GITHUB_ENV"
 
       - name: Start PHP built-in server
         run: |

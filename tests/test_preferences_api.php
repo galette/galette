@@ -37,6 +37,7 @@ declare(strict_types=1);
 
 use Galette\Core\Db;
 use Galette\Core\GaletteMail;
+use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 use Galette\Entity\Adherent;
 use Galette\Entity\Webhook;
@@ -50,10 +51,13 @@ use GuzzleHttp\Client;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
+use Laminas\Db\Adapter\Adapter;
 
 use function Safe\file_get_contents;
 use function Safe\json_decode;
 use function Safe\json_encode;
+use function Safe\preg_match;
+use function Safe\unlink;
 
 // Define constants for Galette
 if (!defined('GALETTE_ROOT')) {
@@ -256,6 +260,47 @@ try {
                 $update->set(['val_pref' => ''])->where(['nom_pref' => 'pref_registration_date']);
                 $zdb->execute($update);
                 echo json_encode(['success' => true, 'message' => 'Registration reset']);
+                break;
+
+            case 'set_plugin_db_version':
+                //version stored for a plugin database; none means not installed
+                $plugin = (string)($input['plugin'] ?? '');
+                if ($plugin === '') {
+                    throw new \RuntimeException('plugin is required');
+                }
+                $delete = $zdb->delete(Plugins::TABLE)->where([Plugins::PK => $plugin]);
+                $zdb->execute($delete);
+                if (isset($input['version'])) {
+                    $insert = $zdb->insert(Plugins::TABLE);
+                    $insert->values([Plugins::PK => $plugin, 'version' => (string)$input['version']]);
+                    $zdb->execute($insert);
+                }
+                echo json_encode(['success' => true, 'message' => "Database version set for {$plugin}"]);
+                break;
+
+            case 'reset_plugins_db':
+                //back to plugins never installed nor disabled: their tables,
+                //stored versions and explicit deactivation are removed
+                $plugins = (array)($input['plugins'] ?? []);
+                $tables = (array)($input['tables'] ?? []);
+                foreach ($tables as $table) {
+                    if (preg_match('/^[a-z0-9_]+$/', (string)$table) !== 1) {
+                        throw new \RuntimeException('Invalid table name');
+                    }
+                    $zdb->db->query('DROP TABLE IF EXISTS ' . PREFIX_DB . $table, Adapter::QUERY_MODE_EXECUTE);
+                }
+                foreach ($plugins as $plugin) {
+                    if (preg_match('/^[a-zA-Z0-9_-]+$/', (string)$plugin) !== 1) {
+                        throw new \RuntimeException('Invalid plugin id');
+                    }
+                    $delete = $zdb->delete(Plugins::TABLE)->where([Plugins::PK => $plugin]);
+                    $zdb->execute($delete);
+                    $disabled = sprintf('%1$s/plugin_%2$s_disabled', GALETTE_PLUGINS_DATA_PATH, $plugin);
+                    if (file_exists($disabled)) {
+                        unlink($disabled);
+                    }
+                }
+                echo json_encode(['success' => true, 'message' => 'Plugins databases reset']);
                 break;
 
             default:
