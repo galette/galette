@@ -136,7 +136,9 @@ class PluginsController extends AbstractController
             return false;
         }
 
-        //plugins have to be reloaded once one has been (de)activated
+        //plugins have to be reloaded once one has been (de)activated,
+        //from scratch: their previous disabled causes are outdated
+        $this->plugins->resetModulesList();
         $this->plugins->loadModules($this->preferences, GALETTE_PLUGINS_PATH, $this->i18n->getLongID());
         return true;
     }

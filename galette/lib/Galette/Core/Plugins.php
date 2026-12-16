@@ -762,11 +762,12 @@ class Plugins
     }
 
     /**
-     * Reset modules list
+     * Reset modules list, along with their disabled causes
      */
     public function resetModulesList(): void
     {
         $this->modules = [];
+        $this->disabled = [];
         PreferencesSchema::reset();
     }
 

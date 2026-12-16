@@ -38,7 +38,7 @@ table.listing {
         line-height:1.5em;
         padding:.1em .2em;
 
-        a:not(.icon-only) {
+        a:not(.icon-only):not(.button) {
             text-decoration: underline
         }
     }
@@ -128,7 +128,7 @@ td.emptylist {
 .ui.ui.table.listing tbody tr.cotis-give > td {
     background-color: @cotisLateBackgroundColor;
 }
-.ui.ui.table.listing tbody tr:not(.cotis-never) > td a {
+.ui.ui.table.listing tbody tr:not(.cotis-never) > td a:not(.button) {
     color: darken(@linkColor, 5);
 }
 @media only screen and (max-width: @largestMobileScreen) {
