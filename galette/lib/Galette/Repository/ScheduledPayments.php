@@ -290,19 +290,9 @@ class ScheduledPayments
                 );
             }
 
-            $scope = $this->getMembersScope();
-            if (!$scope->isGlobal() && $this->filters->member_filter == null) {
-                //current member, and members of the groups permission is granted on;
-                //a member filter is already restricted by buildMemberWhereClause()
-                $members = $select->where
-                    ->nest()
-                        ->equalTo('a.' . Adherent::PK, $this->login->id ?? 0);
-                if ($scope->hasGroups()) {
-                    $members
-                        ->or
-                        ->in('a.' . Adherent::PK, $scope->getGroupsMembersSelect());
-                }
-                $members->unnest();
+            if ($this->filters->member_filter == null) {
+                //a member filter is restricted by buildMemberWhereClause()
+                $this->getMembersScope()->restrict($select, 'a.' . Adherent::PK);
             }
 
             if ($this->filters->paid != ScheduledPaymentsList::PAID_DC) {
@@ -325,15 +315,11 @@ class ScheduledPayments
             return;
         }
 
-        //handle case when list is filtered on a single member id
-        if (!$this->getMembersScope()->allows((int)$this->filters->member_filter)) {
-            Analog::log(
-                'Trying to display scheduled payments for member #' . $this->filters->member_filter
-                . ' without appropriate ACLs',
-                Analog::WARNING
-            );
-            $this->filters->member_filter = $this->login->id;
-        }
+        //list is filtered on a single member
+        $this->filters->member_filter = $this->getMembersScope()->filteredMember(
+            $this->filters->member_filter,
+            'scheduled payments'
+        );
         $select->where(
             [
                 'a.' . Adherent::PK => $this->filters->member_filter

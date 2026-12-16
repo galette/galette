@@ -235,58 +235,18 @@ class Transactions
                 $this->login,
                 $this->getGroupScope('transaction:read', $this->login)
             );
-            $member_clause = null;
-            if (!$scope->isGlobal()) {
-                //default case, only display transactions for current member
-                $member_clause = [$this->login->id];
-            }
             if ($this->filters->filtre_cotis_adh != null) {
-                //handle case when list is filtered on a single member id
-                if (!$scope->allows((int)$this->filters->filtre_cotis_adh)) {
-                    Analog::log(
-                        'Trying to display transactions for member #' . $this->filters->filtre_cotis_adh
-                        . ' without appropriate ACLs',
-                        Analog::WARNING
-                    );
-                    $this->filters->filtre_cotis_adh = $this->login->id;
-                }
-                $member_clause = [$this->filters->filtre_cotis_adh];
-            } elseif ($this->filters->filtre_cotis_children !== false) {
-                //handle children case
-                $member = $this->factory->make(
-                    Adherent::class,
-                    [
-                        'current_login' => $this->login,
-                        'args' => (int)$this->filters->filtre_cotis_children,
-                        'deps' => [
-                            'picture' => false,
-                            'groups' => false,
-                            'dues' => false,
-                            'children' => true
-                        ]
-                    ]
+                //list is filtered on a single member
+                $this->filters->filtre_cotis_adh = $scope->filteredMember(
+                    $this->filters->filtre_cotis_adh,
+                    'transactions'
                 );
-                foreach ($member->children as $child) {
-                    $member_clause[] = $child->id;
-                }
-            }
-
-            if ($this->filters->filtre_cotis_adh == null && $scope->hasGroups()) {
-                //limit to members of the groups permission is granted on
-                $select->where->nest()
-                    ->in('t.' . Adherent::PK, $scope->getGroupsMembersSelect())
-                    ->or
-                    ->in('t.' . Adherent::PK, $member_clause);
-
-                //member clause is already handled, reset it
-                $member_clause = null;
-            }
-
-            if ($member_clause !== null) {
-                $select->where(
-                    [
-                        't.' . Adherent::PK => $member_clause
-                    ]
+                $select->where(['t.' . Adherent::PK => $this->filters->filtre_cotis_adh]);
+            } else {
+                $scope->restrict(
+                    $select,
+                    't.' . Adherent::PK,
+                    $this->filters->filtre_cotis_children === false ? null : $this->filters->filtre_cotis_children
                 );
             }
         } catch (Throwable $e) {

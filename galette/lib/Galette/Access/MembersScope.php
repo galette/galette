@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Access;
 
+use Analog\Analog;
 use Galette\Core\Db;
 use Galette\Core\Login;
 use Galette\Entity\Adherent;
@@ -86,6 +87,58 @@ final readonly class MembersScope
         $select->columns([Adherent::PK])->where([Adherent::PK => $id_adh]);
         $select->where->in(Group::PK, $this->groups);
         return $this->zdb->execute($select)->count() > 0;
+    }
+
+    /**
+     * Member a list is filtered on when permission is granted on them,
+     * current user otherwise
+     *
+     * @param int    $id_adh Member the list is filtered on
+     * @param string $list   What is listed, for the log
+     */
+    public function filteredMember(int $id_adh, string $list): ?int
+    {
+        if ($this->allows($id_adh)) {
+            return $id_adh;
+        }
+
+        Analog::log(
+            'Trying to display ' . $list . ' for member #' . $id_adh . ' without appropriate ACLs',
+            Analog::WARNING
+        );
+        return $this->login->id;
+    }
+
+    /**
+     * Restrict a list to the members permission is granted on
+     *
+     * @param Select $select Select to restrict
+     * @param string $column Member identifier column, with its table alias
+     * @param ?int   $parent Member whose children are listed as well, null for none
+     */
+    public function restrict(Select $select, string $column, ?int $parent = null): void
+    {
+        $members = null;
+        if (!$this->isGlobal()) {
+            $members = [$this->login->id ?? 0];
+        }
+        if ($parent !== null) {
+            $children = $this->zdb->select(Adherent::TABLE);
+            $children->columns([Adherent::PK])->where(['parent_id' => $parent]);
+            foreach ($this->zdb->execute($children) as $child) {
+                $members[] = (int)$child->{Adherent::PK};
+            }
+        }
+
+        if ($this->hasGroups()) {
+            $select->where->nest()
+                ->in($column, $this->getGroupsMembersSelect())
+                ->or
+                ->in($column, $members ?? [])
+                ->unnest();
+        } elseif ($members !== null) {
+            $select->where([$column => $members]);
+        }
     }
 
     /**
