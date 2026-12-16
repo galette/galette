@@ -340,7 +340,7 @@ class Transactions extends GaletteTestCase
         $this->assertInstanceOf(\Exception::class, $thrown);
         $this->assertStringContainsString('not a date', $thrown->getMessage());
 
-        $this->expectLogEntry(\Analog\Analog::WARNING, 'Galette\\Repository\\Transactions::buildWhereClause');
+        $this->expectLogEntry(\Analog\Analog::WARNING, \Galette\Repository\Transactions::class . '::buildWhereClause');
         $this->expectLogEntry(\Analog\Analog::WARNING, 'Cannot build SELECT clause for transactions');
         $this->expectLogEntry(\Analog\Analog::WARNING, 'Cannot list transactions');
     }
