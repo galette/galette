@@ -553,7 +553,7 @@ its `title` and `icon` are only used for a menu of its own.
 The configuration menu is now made of titled sections, and a menu search
 finds its entries. Settings pages of a plugin belong there rather than in a
 menu of its own, which is best kept for what the plugin manages: add them to
-the `configuration` key. Entries with a `route` go to the "Extensions"
+the `configuration` key. Entries with a `route` go to the "Plugin settings"
 section; an entry with `children` and no `route` becomes a section of its
 own. Name the entries after the plugin: an entry labelled just "Settings" or
 "Preferences" is renamed after the `title` given with the key, if any.

@@ -405,7 +405,7 @@ class MainMenu
         array_push(
             $items,
             //TRANS: title of the section of the configuration menu that holds plugins settings
-            ...$this->section(_T("Extensions"), $extended)
+            ...$this->section(_T("Plugin settings"), $extended)
         );
 
         return $items === [] ? null : new Menu(_T("Configuration"), 'tools', $items);
@@ -649,7 +649,7 @@ class MainMenu
      * their keys: "myaccount", "members", "contributions", "management" and
      * "configuration". Entries a plugin adds to "configuration" are not added
      * at its end: sections go along core ones, other entries are grouped in
-     * the "Extensions" section.
+     * the "Plugin settings" section.
      *
      * @return array<string, list<array{title: ?string, icon: ?string, items: list<MenuEntry>}>>
      */
