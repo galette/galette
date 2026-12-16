@@ -87,48 +87,84 @@ class PluginsController extends AbstractController
     {
         $error_detected = [];
         $success_detected = [];
+        $warning_detected = [];
+        $redirect_url = $this->routeparser->urlFor('plugins');
 
         if (!Galette::isDemo()) {
-            $plugins = $this->plugins;
-            $reload_plugins = false;
-            if ($action == 'activate') {
-                try {
-                    $plugins->activateModule($module_id);
-                    $success_detected[] = sprintf(
-                        _T('Plugin %1$s has been enabled'),
-                        $module_id
-                    );
-                    $reload_plugins = true;
-                } catch (Throwable $e) {
-                    Logs::exception($e, 'Unable to activate plugin ' . $module_id, Analog::ERROR);
-                    $error_detected[] = $e->getMessage();
-                }
-            } elseif ($action == 'deactivate') {
-                try {
-                    $plugins->deactivateModule($module_id);
-                    $success_detected[] = sprintf(
-                        _T('Plugin %1$s has been disabled'),
-                        $module_id
-                    );
-                    $reload_plugins = true;
-                } catch (Throwable $e) {
-                    Logs::exception($e, 'Unable to deactivate plugin ' . $module_id, Analog::ERROR);
-                    $error_detected[] = $e->getMessage();
-                }
-            }
-
-            //If some plugins have been (de)activated, we have to reload
-            if ($reload_plugins === true) {
-                $plugins->loadModules($this->preferences, GALETTE_PLUGINS_PATH, $this->i18n->getLongID());
+            $done = $this->switchPlugin($action, $module_id, $success_detected, $error_detected);
+            $db_warning = $done && $action == 'activate' ? $this->getPendingDbInitMessage($module_id) : null;
+            if ($db_warning !== null) {
+                //plugin is not enabled yet: its database comes first
+                $success_detected = [];
+                $warning_detected[] = $db_warning;
+                $redirect_url .= '?' . http_build_query(['initdb' => $module_id]);
             }
         }
 
         return $this->redirect(
             response: $response,
-            redirect_url: $this->routeparser->urlFor('plugins'),
+            redirect_url: $redirect_url,
             successes: $success_detected,
+            warnings: $warning_detected,
             errors: $error_detected
         );
+    }
+
+    /**
+     * Activate or deactivate a plugin, then reload plugins
+     *
+     * @param string   $action    Either activate or deactivate
+     * @param string   $module_id Plugin identifier
+     * @param string[] $successes Successes to report
+     * @param string[] $errors    Errors to report
+     *
+     * @return bool true if plugin has been activated or deactivated
+     */
+    private function switchPlugin(string $action, string $module_id, array &$successes, array &$errors): bool
+    {
+        try {
+            if ($action == 'activate') {
+                $this->plugins->activateModule($module_id);
+                $successes[] = sprintf(_T('Plugin %1$s has been enabled'), $module_id);
+            } else {
+                $this->plugins->deactivateModule($module_id);
+                $successes[] = sprintf(_T('Plugin %1$s has been disabled'), $module_id);
+            }
+        } catch (Throwable $e) {
+            Logs::exception($e, sprintf('Unable to %1$s plugin %2$s', $action, $module_id), Analog::ERROR);
+            $errors[] = $e->getMessage();
+            return false;
+        }
+
+        //plugins have to be reloaded once one has been (de)activated
+        $this->plugins->loadModules($this->preferences, GALETTE_PLUGINS_PATH, $this->i18n->getLongID());
+        return true;
+    }
+
+    /**
+     * Message explaining a plugin database must be installed or updated before it can be used
+     *
+     * @param string $module_id Plugin identifier
+     *
+     * @return ?string null if plugin database does not need to be installed nor updated
+     */
+    private function getPendingDbInitMessage(string $module_id): ?string
+    {
+        if (!$this->plugins->moduleExists($module_id) || !$this->plugins->isDisabled($module_id)) {
+            return null;
+        }
+
+        return match ($this->plugins->getDisabledCause($module_id)) {
+            Plugins::DISABLED_NOT_INSTALLED => sprintf(
+                _T('Plugin %1$s database must be installed before it can be used.'),
+                $module_id
+            ),
+            Plugins::DISABLED_NOT_UP2DATE => sprintf(
+                _T('Plugin %1$s database must be updated before it can be used.'),
+                $module_id
+            ),
+            default => null,
+        };
     }
 
     /**

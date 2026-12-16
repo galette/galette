@@ -88,6 +88,19 @@ class PluginInitDbControllerTest extends GaletteRoutingTestCase
     }
 
     /**
+     * Store a version for a plugin in galette_plugins, or remove it
+     */
+    private function setStoredVersion(string $plugin_id, ?string $version): void
+    {
+        $delete = $this->zdb->delete(Plugins::TABLE);
+        $delete->where([Plugins::PK => $plugin_id]);
+        $this->zdb->execute($delete);
+        if ($version !== null) {
+            $this->seedVersion($plugin_id, $version);
+        }
+    }
+
+    /**
      * Read the version stored in galette_plugins for the given plugin.
      */
     private function fetchStoredVersion(string $plugin_id): ?string
@@ -292,5 +305,56 @@ class PluginInitDbControllerTest extends GaletteRoutingTestCase
 
         $this->assertSame('0.1', $this->fetchStoredVersion(self::PLUGIN_INSTALL_ID));
         $this->assertSame('0.1', $this->fetchStoredVersion(self::PLUGIN_UPGRADE_ID));
+    }
+
+    /**
+     * Activating a plugin whose database is outdated leads to its update,
+     * not to a misleading success message
+     */
+    public function testActivationProposesUpdate(): void
+    {
+        $plugin_id = 'plugin-db';
+        $stored_version = $this->fetchStoredVersion($plugin_id);
+        $this->setStoredVersion($plugin_id, '0.05');
+        $this->plugins->resetModulesList();
+        $this->plugins->loadModules($this->preferences, GALETTE_PLUGINS_PATH);
+        $this->logSuperAdmin();
+
+        $this->plugins->deactivateModule($plugin_id);
+        $disabled_file = $this->plugins->getDisabledPath($plugin_id);
+        try {
+            $this->plugins->resetModulesList();
+            $this->plugins->loadModules($this->preferences, GALETTE_PLUGINS_PATH);
+            $this->assertTrue($this->plugins->isDisabled($plugin_id));
+
+            $request = $this->createRequest('pluginsActivation', ['action' => 'activate', 'module_id' => $plugin_id]);
+            $test_response = $this->app->handle($request);
+
+            $this->assertSame(301, $test_response->getStatusCode());
+            $this->assertSame(
+                $this->routeparser->urlFor('plugins') . '?initdb=' . $plugin_id,
+                $test_response->getHeaderLine('Location')
+            );
+            $flash = $this->flash_data['slimFlash'] ?? [];
+            $this->assertSame(
+                ['Plugin plugin-db database must be updated before it can be used.'],
+                $flash['warning_detected'] ?? null
+            );
+            $this->assertArrayNotHasKey('success_detected', $flash);
+
+            //plugins page offers to update it
+            $request = $this->createRequest('plugins');
+            $test_response = $this->app->handle($request);
+            $body = (string)$test_response->getBody();
+            $this->assertStringContainsString('id="initdb_' . $plugin_id . '"', $body);
+            $this->assertStringContainsString("get('initdb')", $body);
+        } finally {
+            if (file_exists($disabled_file)) {
+                \Safe\unlink($disabled_file);
+            }
+            $this->setStoredVersion($plugin_id, $stored_version);
+            $this->plugins->resetModulesList();
+            $this->plugins->loadModules($this->preferences, GALETTE_PLUGINS_PATH);
+        }
     }
 }
