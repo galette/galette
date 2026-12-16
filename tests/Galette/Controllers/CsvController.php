@@ -1070,6 +1070,38 @@ class CsvController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test contributions CSV export names each contribution's member
+     */
+    public function testContributionsExportMembersNames(): void
+    {
+        $controller = $this->container->get(\Galette\Controllers\CsvController::class);
+        $filter_name = $controller->getFilterName('contributions', ['suffix' => 'csvexport']);
+
+        $this->logSuperAdmin();
+        $names = [];
+        $ids = [];
+        foreach (['getMemberOne', 'getMemberTwo'] as $getter) {
+            $member = $this->$getter();
+            //donations in money: no membership period to overlap
+            $contrib = $this->createContrib(['id_type_cotis' => 5] + $this->getContribData());
+            $ids[] = $contrib->id;
+            $names[$contrib->id] = \Galette\Entity\Adherent::getNameWithCase($member->name, $member->surname);
+        }
+        $this->assertNotSame($names[$ids[0]], $names[$ids[1]]);
+
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
+        $filters->selected = $ids;
+        $this->session->$filter_name = $filters;
+
+        $test_response = $this->app->handle($this->createRequest('csv-contributionslist', [], 'POST'));
+        $this->assertSame(200, $test_response->getStatusCode());
+        $body = (string)$test_response->getBody();
+        foreach ($names as $id => $name) {
+            $this->assertStringContainsString('"' . $id . '";"' . $name . '";', $body);
+        }
+    }
+
+    /**
      * Test contributions and scheduled payments CSV exports without selection
      */
     public function testExportsWithoutSelection(): void

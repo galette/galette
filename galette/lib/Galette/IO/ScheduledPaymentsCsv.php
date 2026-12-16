@@ -14,7 +14,6 @@ use ArrayObject;
 use Galette\Core\Db;
 use Galette\Core\Login;
 use Galette\Core\ObjectFactory;
-use Galette\Entity\Adherent;
 use Galette\Entity\ScheduledPayment;
 use Galette\Filters\ScheduledPaymentsList;
 use Galette\Repository\PaymentTypes;
@@ -81,12 +80,8 @@ class ScheduledPaymentsCsv extends CsvOut
             if (isset($scheduled->scheduled_date)) {
                 $scheduled->scheduled_date = $this->getExportedDate($scheduled->scheduled_date);
             }
-
-            //member name
-            if (isset($scheduled->{Adherent::PK})) {
-                $scheduled->{Adherent::PK} = Adherent::getSName($this->zdb, $scheduled->{Adherent::PK});
-            }
         }
+        $this->setMembersNames($this->zdb, $scheduled_list);
 
         $this->writeExport($scheduled_list, $labels, 'scheduled payments');
     }

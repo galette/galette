@@ -10,7 +10,9 @@ declare(strict_types=1);
 
 namespace Galette\IO;
 
+use ArrayObject;
 use Galette\Core\Db;
+use Galette\Entity\Adherent;
 use Laminas\Db\ResultSet\ResultSet;
 use RuntimeException;
 use Safe\DateTime;
@@ -92,6 +94,29 @@ class CsvOut extends Csv
             return (new DateTime((string)$date))->format(__("Y-m-d"));
         }
         return '';
+    }
+
+    /**
+     * Replace members identifiers of exported rows with their names, read at once
+     *
+     * @param Db                                     $zdb  Database instance
+     * @param array<int, ArrayObject<string, mixed>> $rows Exported rows
+     */
+    protected function setMembersNames(Db $zdb, array $rows): void
+    {
+        $ids = [];
+        foreach ($rows as $row) {
+            if (isset($row->{Adherent::PK})) {
+                $ids[] = (int)$row->{Adherent::PK};
+            }
+        }
+
+        $names = Adherent::getSNames($zdb, $ids);
+        foreach ($rows as $row) {
+            if (isset($row->{Adherent::PK})) {
+                $row->{Adherent::PK} = $names[(int)$row->{Adherent::PK}] ?? '';
+            }
+        }
     }
 
     /**
