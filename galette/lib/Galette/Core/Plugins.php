@@ -703,6 +703,25 @@ class Plugins
         if (
             $this->needsDatabase($id)
             && isset($this->db_existing[$id])
+            && $this->modules[$id]['dbversion'] < $this->db_existing[$id]
+        ) {
+            //plugin has been downgraded: its code does not know its database
+            Analog::log(
+                sprintf(
+                    'Plugin "%1$s" database version %2$s is newer than the one it supports (%3$s), it has been disabled.',
+                    $this->modules[$id]['name'],
+                    $this->db_existing[$id],
+                    $this->modules[$id]['dbversion']
+                ),
+                Analog::ERROR
+            );
+            $this->setDisabled(self::DISABLED_COMPAT);
+            return;
+        }
+
+        if (
+            $this->needsDatabase($id)
+            && isset($this->db_existing[$id])
             && $this->modules[$id]['dbversion'] != $this->db_existing[$id]
         ) {
             //plugin database needs an update
@@ -762,11 +781,12 @@ class Plugins
     }
 
     /**
-     * Reset modules list
+     * Reset modules list, along with their disabled causes
      */
     public function resetModulesList(): void
     {
         $this->modules = [];
+        $this->disabled = [];
         PreferencesSchema::reset();
     }
 
@@ -979,6 +999,22 @@ class Plugins
     public function getDisabledModules(): array
     {
         return array_filter($this->modules, $this->isDisabled(...), ARRAY_FILTER_USE_KEY);
+    }
+
+    /**
+     * Identifiers of plugins whose database must be updated
+     *
+     * Plugins that are not installed yet are not part of it: installing them
+     * is a choice made plugin by plugin.
+     *
+     * @return list<string>
+     */
+    public function getPendingDatabaseUpdates(): array
+    {
+        return array_keys(array_filter(
+            $this->disabled,
+            fn(int $cause): bool => $cause === self::DISABLED_NOT_UP2DATE
+        ));
     }
 
     /**
