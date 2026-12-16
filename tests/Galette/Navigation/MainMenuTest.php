@@ -340,11 +340,11 @@ class MainMenuTest extends GaletteTestCase
             $this->outline($menus['management'])
         );
 
-        //plugins sections go along core ones, other entries in the "Extensions" section;
+        //plugins sections go along core ones, other entries in the "Plugin settings" section;
         //a generic settings entry is named after the plugin
         $configuration = $this->outline($menus['configuration']);
         $this->assertSame(['Cars' => ['colorsList']], $configuration[7]);
-        $this->assertSame(['Extensions' => ['paypal_preferences', 'objectslend_categories']], $configuration[8]);
+        $this->assertSame(['Plugin settings' => ['paypal_preferences', 'objectslend_categories']], $configuration[8]);
         $this->assertSame(
             ['Paypal', 'Object categories'],
             array_column($menus['configuration']->items[8]->children, 'label')
