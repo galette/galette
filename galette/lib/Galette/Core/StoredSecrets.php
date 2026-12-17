@@ -13,6 +13,8 @@ namespace Galette\Core;
 use Galette\Core\Preferences\Storage;
 use Galette\Entity\Webhook;
 
+use function Safe\fileperms;
+
 /**
  * Secrets stored in database, and how they are stored
  *
@@ -46,7 +48,7 @@ final readonly class StoredSecrets
      *
      * Never creates the key.
      *
-     * @return array{key_file: string, key_exists: bool, key_id: ?string, native: bool, clear: array{preferences: int, twofactor: int, webhooks: int}, unreadable: array{preferences: int, twofactor: int, webhooks: int}}
+     * @return array{key_file: string, key_exists: bool, key_id: ?string, native: bool, clear: array{preferences: int, twofactor: int, webhooks: int}, unreadable: array{preferences: int, twofactor: int, webhooks: int}, provided: list<string>, exposed: list<string>}
      */
     public function status(): array
     {
@@ -57,7 +59,40 @@ final readonly class StoredSecrets
             'native' => SecretBox::isNative(),
             'clear' => $this->countClear(),
             'unreadable' => $this->countUnreadable(),
+            'provided' => array_values(array_filter(
+                [ProvidedSecret::DATABASE_PASSWORD, ProvidedSecret::SMTP_PASSWORD],
+                ProvidedSecret::isProvided(...)
+            )),
+            'exposed' => self::exposedFiles([
+                GALETTE_CONFIG_PATH . 'config.inc.php',
+                $this->secret_box->getKeyFile(),
+            ]),
         ];
+    }
+
+    /**
+     * Files any user of the server can read, among those holding secrets
+     *
+     * Only told: permissions that suit a server depend on how it runs PHP.
+     * Windows has no such permissions, PHP makes them up there.
+     *
+     * @param list<string> $files Paths
+     *
+     * @return list<string>
+     */
+    public static function exposedFiles(array $files): array
+    {
+        if (PHP_OS_FAMILY === 'Windows') {
+            return [];
+        }
+
+        return array_values(array_filter(
+            $files,
+            //a file is out of reach when its directory cannot be entered
+            fn(string $file): bool => file_exists($file)
+                && (fileperms($file) & 0o004) !== 0
+                && (fileperms(dirname($file)) & 0o001) !== 0
+        ));
     }
 
     /**

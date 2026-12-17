@@ -44,6 +44,7 @@ Improvements
 - Contribution types are either membership fees or donations, chosen first; the default membership extension is named after the preferences it follows, a number of months or the end of the membership period
 - The contributions list can be filtered on all membership fees or all donations, and its contribution types are grouped by kind
 - Secrets Galette has to read back, such as the SMTP password, are stored encrypted, with a key created in the configuration directory (to be backed up along with the database); galette:secrets:status console command and system information tell how they are stored, galette:secrets:encrypt encrypts those still in clear
+- galette:secrets:status and system information warn when any user of the server can read the configuration file or the encryption key
 - SMTP and database passwords can be provided by the server environment instead of being stored, from the GALETTE_SMTP_PASSWORD and GALETTE_DB_PASSWORD variables, or from the files GALETTE_SMTP_PASSWORD_FILE and GALETTE_DB_PASSWORD_FILE give the path of
 
 Removals and requirements

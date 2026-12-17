@@ -52,6 +52,7 @@ class SecretsStatus extends AbstractCommand
         $this->io->definitionList(
             ['Encryption key' => $key],
             ['Sodium' => $status['native'] ? 'extension' : 'polyfill, slower'],
+            ['Provided by environment' => $status['provided'] === [] ? 'none' : implode(', ', $status['provided'])],
         );
 
         $labels = [
@@ -77,6 +78,13 @@ class SecretsStatus extends AbstractCommand
         if (array_sum($status['unreadable']) > 0) {
             $this->io->warning(
                 'Some secrets were encrypted with another key: restore that key, or enter them again.'
+            );
+        }
+
+        if ($status['exposed'] !== []) {
+            //not a failure: usual on many hosts, where it cannot always be changed
+            $this->io->warning(
+                'Any user of the server can read files holding secrets: ' . implode(', ', $status['exposed'])
             );
         }
 
