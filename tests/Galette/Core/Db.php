@@ -1386,7 +1386,7 @@ class Db extends BaseGaletteTestCase
         $this->assertSame('rows-1', self::notNull($rows->current())->short_label);
         $this->assertSame(
             ['Written with Laminas', 'Written with DBAL'],
-            array_map(fn(\ArrayObject $row): string => $row->long_label, iterator_to_array($rows, false))
+            array_map(fn(\ArrayObject $row): string => $row->long_label, iterator_to_array($rows, preserve_keys: false))
         );
 
         $rows = $this->zdb->rows(
@@ -1415,7 +1415,7 @@ class Db extends BaseGaletteTestCase
                 ['short_label' => 'cached', 'long_label' => 'Not cached yet']
             );
         } finally {
-            \Galette\Core\Db::setProfiler(null);
+            \Galette\Core\Db::setProfiler(profiler: null);
         }
 
         //writes forget cached rows
