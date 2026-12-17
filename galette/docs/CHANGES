@@ -41,6 +41,7 @@ Improvements
 - Screen readers announce the label of a few more fields: groups and search filters of members lists, document comment and telemetry choice at install; transaction totals are no longer read as table headers
 - Screen readers name groups of fields (dates and amounts of the advanced search, emailing method, mailing recipients), say whether main menu sections are expanded and open them with Space too; Cancel buttons keep their visible name for voice control
 - Contribution types are either membership fees or donations, chosen first; the default membership extension is named after the preferences it follows, a number of months or the end of the membership period
+- The contributions list can be filtered on all membership fees or all donations, and its contribution types are grouped by kind
 
 Removals and requirements
 

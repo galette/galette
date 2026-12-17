@@ -412,6 +412,59 @@ class ContributionsController extends GaletteRoutingTestCase
             sprintf('<input type="hidden" name="contrib_id" value="%1$s"/>', $contrib_one->id),
             $body
         );
+
+        //all donations: the membership fee is not listed
+        $request = $this->createRequest($filterroute_name, $filterroute_arguments, 'POST');
+        $request = $request->withParsedBody([
+            'payment_type_filter' => '-1',
+            'contrib_type_filter' => \Galette\Entity\Contribution::TYPE_DONATION
+        ]);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectNoLogEntry();
+        $this->expectFlashData([]);
+
+        $request = $this->createRequest($route_name, $route_arguments);
+        $test_response = $this->app->handle($request);
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringNotContainsString(
+            sprintf('<input type="hidden" name="contrib_id" value="%1$s"/>', $contrib_one->id),
+            $body
+        );
+        $this->assertStringContainsString('<option value="donation" selected="selected">', $body);
+
+        //all membership fees: it is listed
+        $request = $this->createRequest($filterroute_name, $filterroute_arguments, 'POST');
+        $request = $request->withParsedBody(['contrib_type_filter' => \Galette\Entity\Contribution::TYPE_FEE]);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectNoLogEntry();
+        $this->expectFlashData([]);
+
+        $request = $this->createRequest($route_name, $route_arguments);
+        $test_response = $this->app->handle($request);
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString(
+            sprintf('<input type="hidden" name="contrib_id" value="%1$s"/>', $contrib_one->id),
+            $body
+        );
+        $this->assertStringContainsString('<option value="fee" selected="selected">', $body);
+        $this->assertStringContainsString('<optgroup label="Donations">', $body);
+
+        //one contribution type replaces the kind
+        $request = $this->createRequest($filterroute_name, $filterroute_arguments, 'POST');
+        $request = $request->withParsedBody(['contrib_type_filter' => '1']);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(301, $test_response->getStatusCode());
+
+        $request = $this->createRequest($route_name, $route_arguments);
+        $test_response = $this->app->handle($request);
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringNotContainsString('<option value="fee" selected="selected">', $body);
+        $this->assertStringContainsString('<option value="1" selected="selected">', $body);
     }
 
     /**
