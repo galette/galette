@@ -22,9 +22,9 @@
     {% endif %}
             <form action="{{ form_url }}" method="post" class="ui form">
                 <div class="inline field">
-                    <label for="type">{{ _T("Contribution type") }}</label>
+                    <label for="type">{{ _T("Type") }}</label>
                     <select name="type" id="type" class="ui dropdown">
-                        <option value="{{ constant('Galette\\Entity\\Contribution::TYPE_FEE') }}">{{ _T("Membership") }}</option>
+                        <option value="{{ constant('Galette\\Entity\\Contribution::TYPE_FEE') }}">{{ _T("Membership fee") }}</option>
                         <option value="{{ constant('Galette\\Entity\\Contribution::TYPE_DONATION') }}">{{ _T("Donation") }}</option>
                     </select>
                 </div>
