@@ -32,6 +32,8 @@ quick_gen_project_*
 !/galette/config/config.inc.php.dist
 /galette/config/local_*
 /galette/config/behavior.inc.php
+/galette/config/encryption.key
+/tests/config/*/encryption.key
 /tests/config/mysql/local_config.inc.php
 /tests/config/pgsql/local_config.inc.php
 
