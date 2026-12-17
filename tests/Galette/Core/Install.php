@@ -14,9 +14,11 @@ use Galette\Tests\BaseGaletteTestCase;
 
 use function Safe\file_get_contents;
 use function Safe\file_put_contents;
+use function Safe\json_decode;
 use function Safe\mkdir;
 use function Safe\realpath;
 use function Safe\rmdir;
+use function Safe\shell_exec;
 use function Safe\unlink;
 
 /**
@@ -458,6 +460,88 @@ class Install extends BaseGaletteTestCase
         $errors = [];
         $this->install->loadExistingConfigForUpdate($errors);
         $this->assertSame($this->install->getDbPass(), $this->install->getExistingDbPass());
+    }
+
+    /**
+     * Passwords that need care once written in a PHP file
+     *
+     * @return array<string, array{string}>
+     */
+    public static function configPasswordsProvider(): array
+    {
+        return [
+            'simple' => ['g@l3tte'],
+            'empty' => [''],
+            'quote' => ["it's"],
+            'double quote' => ['a"b'],
+            'backslash' => ['a\b'],
+            'two backslashes' => ['a\\\\b'],
+            'trailing backslash' => ['ab\\'],
+            'backslash and quote' => ["a\\'b"],
+            'dollar' => ['$ab{$c}$1'],
+            'end of statement' => ["a'); echo 'b"],
+        ];
+    }
+
+    /**
+     * Test configuration file is valid PHP, and read back as it was written
+     *
+     * @param string $password Database password
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('configPasswordsProvider')]
+    public function testWriteConfFile(string $password): void
+    {
+        $conffile = GALETTE_CONFIG_PATH . 'config.inc.php';
+        $backup = file_get_contents($conffile);
+
+        try {
+            $errors = [];
+            $this->install->setDbType(TYPE_DB, $errors);
+            $this->install->setDsn(host: 'localhost', port: '1234', name: 'db_name', user: "o'user", pass: $password);
+            $this->install->setTablesPrefix('galette_');
+            $this->assertTrue($this->install->writeConfFile());
+
+            //constants are already defined in current process
+            $output = shell_exec(
+                escapeshellarg(PHP_BINARY)
+                . ' -r ' . escapeshellarg('require $argv[1]; echo json_encode([USER_DB, PWD_DB, PREFIX_DB]);')
+                . ' -- ' . escapeshellarg($conffile)
+            );
+            $this->assertSame(["o'user", $password, 'galette_'], json_decode($output, associative: true));
+
+            $install = new \Galette\Core\Install();
+            $this->assertTrue($install->loadExistingConfigForUpdate($errors), implode(', ', $errors));
+            $this->assertSame("o'user", $install->getDbUser());
+            $this->assertSame($password, $install->getDbPass());
+            $this->assertSame($password, $install->getExistingDbPass());
+        } finally {
+            file_put_contents($conffile, $backup);
+        }
+    }
+
+    /**
+     * Test an invalid configuration file, from an unescaped password, is written again
+     */
+    public function testWriteConfFileReplacesInvalid(): void
+    {
+        $conffile = GALETTE_CONFIG_PATH . 'config.inc.php';
+        $backup = file_get_contents($conffile);
+
+        try {
+            $errors = [];
+            $this->install->setDbType(TYPE_DB, $errors);
+            $this->install->setDsn(host: 'localhost', port: '1234', name: 'db_name', user: 'user', pass: "it's");
+            $this->install->setTablesPrefix('galette_');
+
+            $expected = $this->install->getConfigFileContents();
+            file_put_contents($conffile, str_replace("it\\'s", "it's", $expected));
+            $this->assertNull($this->install->getExistingDbPass());
+
+            $this->assertTrue($this->install->writeConfFile());
+            $this->assertSame($expected, file_get_contents($conffile));
+        } finally {
+            file_put_contents($conffile, $backup);
+        }
     }
 
     /**

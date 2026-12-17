@@ -24,6 +24,7 @@ use function Safe\fopen;
 use function Safe\fwrite;
 use function Safe\opendir;
 use function Safe\preg_match;
+use function Safe\preg_replace;
 use function Safe\realpath;
 use function Safe\unlink;
 
@@ -1009,77 +1010,24 @@ class Install
         if (file_exists(GALETTE_CONFIG_PATH . 'config.inc.php')) {
             try {
                 $conf = file_get_contents(GALETTE_CONFIG_PATH . 'config.inc.php');
-                if (!isset($post_data['install_dbtype'])) {
-                    preg_match(
-                        '/TYPE_DB["\'], ["\'](.*)["\']\);/',
-                        $conf,
-                        $matches
-                    );
-                    if (isset($matches[1])) {
-                        $existing['db_type'] = $matches[1];
-                    }
-                }
-                if (!isset($post_data['install_dbhost'])) {
-                    preg_match(
-                        '/HOST_DB["\'], ["\'](.*)["\']\);/',
-                        $conf,
-                        $matches
-                    );
-                    if (isset($matches[1])) {
-                        $existing['db_host'] = $matches[1];
-                    }
-                }
-                if (!isset($post_data['install_dbport'])) {
-                    preg_match(
-                        '/PORT_DB["\'], ["\'](.*)["\']\);/',
-                        $conf,
-                        $matches
-                    );
-                    if (isset($matches[1])) {
-                        $existing['db_port'] = $matches[1];
-                    }
-                }
-                if (!isset($post_data['install_dbuser'])) {
-                    preg_match(
-                        '/USER_DB["\'], ["\'](.*)["\']\);/',
-                        $conf,
-                        $matches
-                    );
-                    if (isset($matches[1])) {
-                        $existing['db_user'] = $matches[1];
-                    }
-                }
-                if (!isset($post_data['install_dbname'])) {
-                    preg_match(
-                        '/NAME_DB["\'], ["\'](.*)["\']\);/',
-                        $conf,
-                        $matches
-                    );
-                    if (isset($matches[1])) {
-                        $existing['db_name'] = $matches[1];
-                    }
-                }
-
-
-                if (!isset($post_data['install_dbprefix'])) {
-                    preg_match(
-                        '/PREFIX_DB["\'], ["\'](.*)["\']\);/',
-                        $conf,
-                        $matches
-                    );
-                    if (isset($matches[1])) {
-                        $existing['prefix'] = $matches[1];
+                $fields = [
+                    'db_type'   => ['install_dbtype', 'TYPE_DB'],
+                    'db_host'   => ['install_dbhost', 'HOST_DB'],
+                    'db_port'   => ['install_dbport', 'PORT_DB'],
+                    'db_user'   => ['install_dbuser', 'USER_DB'],
+                    'db_name'   => ['install_dbname', 'NAME_DB'],
+                    'prefix'    => ['install_dbprefix', 'PREFIX_DB']
+                ];
+                foreach ($fields as $key => [$post_key, $constant]) {
+                    if (!isset($post_data[$post_key])) {
+                        $existing[$key] = $this->readConfigValue($conf, $constant) ?? $existing[$key];
                     }
                 }
 
                 if ($pass === true) {
-                    preg_match(
-                        '/PWD_DB["\'], ["\'](.*)["\']\);/',
-                        $conf,
-                        $matches
-                    );
-                    if (isset($matches[1])) {
-                        $existing['pwd_db'] = $matches[1];
+                    $pwd = $this->readConfigValue($conf, 'PWD_DB');
+                    if ($pwd !== null) {
+                        $existing['pwd_db'] = $pwd;
                     }
                 }
             } catch (FilesystemException $e) {
@@ -1089,6 +1037,28 @@ class Install
         }
 
         return $existing;
+    }
+
+    /**
+     * Read a constant value from a configuration file contents
+     *
+     * @param string $conf     Configuration file contents
+     * @param string $constant Constant name
+     *
+     * @return ?string null when the constant is not found, or its value is not a valid PHP string
+     */
+    private function readConfigValue(string $conf, string $constant): ?string
+    {
+        preg_match(
+            '/' . $constant . '["\'], (["\'])((?:\\\\.|(?!\1)[^\\\\])*)\1\);/s',
+            $conf,
+            $matches
+        );
+        if (!isset($matches[2])) {
+            return null;
+        }
+        //only backslashes and the surrounding quote are escaped, see getConfigFileContents()
+        return preg_replace('/\\\\([\\\\' . $matches[1] . '])/', '$1', $matches[2]);
     }
 
     /**
@@ -1163,15 +1133,25 @@ class Install
      */
     public function getConfigFileContents(): string
     {
-        return "<?php
-define('TYPE_DB', '" . $this->db_type . "');
-define('HOST_DB', '" . $this->db_host . "');
-define('PORT_DB', '" . $this->db_port . "');
-define('USER_DB', '" . $this->db_user . "');
-define('PWD_DB', '" . $this->db_pass . "');
-define('NAME_DB', '" . $this->db_name . "');
-define('PREFIX_DB', '" . $this->db_prefix . "');
-";
+        $constants = [
+            'TYPE_DB'   => $this->db_type,
+            'HOST_DB'   => $this->db_host,
+            'PORT_DB'   => $this->db_port,
+            'USER_DB'   => $this->db_user,
+            'PWD_DB'    => $this->db_pass,
+            'NAME_DB'   => $this->db_name,
+            'PREFIX_DB' => $this->db_prefix
+        ];
+
+        $contents = "<?php\n";
+        foreach ($constants as $name => $value) {
+            $contents .= sprintf(
+                "define('%s', '%s');\n",
+                $name,
+                addcslashes((string)$value, "'\\")
+            );
+        }
+        return $contents;
     }
 
     /**
