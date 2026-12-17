@@ -10,6 +10,22 @@
 
 {% block content %}
     <div class="ui grid">
+{% if mails_need_url %}
+        <div class="sixteen wide column">
+            <div class="ui orange message">
+                <div class="header">{{ _T("Galette base URL is not set") }}</div>
+                <p>
+                    {{ _T("Emails triggered from public pages, such as password recovery, online subscription or online payments, are not sent until the Galette base URL is set in the preferences.") }}
+                </p>
+    {% if login.isAdmin() %}
+                <a class="ui orange button" href="{{ url_for('preferences') }}">
+                    <i class="cogs icon" aria-hidden="true"></i>
+                    {{ _T("Settings") }}
+                </a>
+    {% endif %}
+            </div>
+        </div>
+{% endif %}
 {% if not hide_telemetry and not callstatic('\\Galette\\Core\\Galette', 'isDemo') %}
         <div class="sixteen wide column" id="telemetry_share">
             <div class="ui yellow message">

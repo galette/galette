@@ -20,6 +20,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
  */
 class GaletteMail extends GaletteTestCase
 {
+    use \Galette\Tests\Fixtures\RecordsMails;
+
     /**
      * Data provider for testIsURL
      *
@@ -244,5 +246,54 @@ class GaletteMail extends GaletteTestCase
         $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
         $this->preferences->pref_mail_smtp_host = '';
         $this->preferences->pref_mail_smtp_port = 0;
+    }
+
+    /**
+     * Without an instance URL, links in mails come from the Host header of the
+     * request: nothing leaves on an anonymous one
+     */
+    public function testAnonymousRequestNeedsInstanceURL(): void
+    {
+        if (defined('GALETTE_URI')) {
+            $this->markTestSkipped('GALETTE_URI is defined in this environment');
+        }
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_PHPMAIL;
+        $this->preferences->pref_galette_url = '';
+        $this->recordMails();
+
+        $send = function (): \Galette\Core\GaletteMail {
+            $mail = new \Galette\Core\GaletteMail($this->preferences);
+            $mail->setSubject('Subject');
+            $mail->setMessage('Body');
+            $mail->setRecipients(['member@example.org' => 'Member']);
+            $mail->send();
+            return $mail;
+        };
+
+        //anonymous request, no URL: refused
+        \Galette\Core\GaletteMail::trustRequest(trusted: false);
+        $this->assertFalse(\Galette\Core\GaletteMail::canBuildLinks($this->preferences));
+        $mail = $send();
+        $this->assertSame(['Email cannot be sent. Please contact an administrator.'], $mail->getErrors());
+        $this->assertCount(0, $this->getRecordedMails());
+        $this->expectLogEntry(
+            \Analog\Analog::WARNING,
+            'Email not sent: Galette base URL is not set and the request is anonymous.'
+        );
+
+        //URL set: sent
+        $this->preferences->pref_galette_url = 'https://galette.example.org';
+        $this->assertTrue(\Galette\Core\GaletteMail::canBuildLinks($this->preferences));
+        $this->assertSame([], $send()->getErrors());
+        $this->assertCount(1, $this->getRecordedMails());
+
+        //no URL, but a logged in user: sent
+        $this->preferences->pref_galette_url = '';
+        \Galette\Core\GaletteMail::trustRequest();
+        $this->assertTrue(\Galette\Core\GaletteMail::canBuildLinks($this->preferences));
+        $this->assertSame([], $send()->getErrors());
+        $this->assertCount(2, $this->getRecordedMails());
+
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
     }
 }

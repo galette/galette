@@ -12,7 +12,8 @@
 
 {% block content %}
                 <form action="{{ block('form_url') }}" method="post" class="ui form">
-    {% if preferences.pref_mail_method != constant('\\Galette\\Core\\GaletteMail::METHOD_DISABLED') %}
+    {% set recovery = preferences.pref_mail_method != constant('\\Galette\\Core\\GaletteMail::METHOD_DISABLED') and preferences.hasConfiguredURL() %}
+    {% if recovery %}
                     <div class="ui segments">
     {% endif %}
                         <div class="ui segment">
@@ -31,7 +32,7 @@
                             <input type="submit" class="ui fluid large primary submit button" value="{{ _T("Login") }}"/>
                             <input type="hidden" name="ident" value="1" />
                         </div>
-    {% if preferences.pref_mail_method != constant('\\Galette\\Core\\GaletteMail::METHOD_DISABLED') %}
+    {% if recovery %}
                         <div class="ui center aligned secondary segment">
                             <a
                                 href="{{ url_for('password-lost') }}"

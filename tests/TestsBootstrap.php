@@ -47,6 +47,10 @@ require_once GALETTE_BASE_PATH . 'includes/main.inc.php';
 //the mandatory second factor policies are behind a feature flag; the suite
 //exercises them, and cannot turn debug mode on to declare the flag for real
 \Galette\Core\TwoFactorAuth::forceRequiredAvailable(available: true);
+//most tests send mails without going through the authentication middleware,
+//which trusts requests from logged in users to build links; tests on
+//anonymous requests withdraw that trust themselves
+\Galette\Core\GaletteMail::trustRequest();
 /** @var \Galette\Core\SlimApp $gapp - declared in main.inc.php */
 /** @var \DI\Container $container */
 $container = $gapp->getContainer();
