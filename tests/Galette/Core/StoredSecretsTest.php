@@ -249,7 +249,7 @@ class StoredSecretsTest extends GaletteTestCase
 
         //without a key, nothing can be read, and no key is created
         $dir = GALETTE_CACHE_DIR . 'nokey-' . $this->seed;
-        mkdir($dir, 0700);
+        mkdir($dir, 0o700);
         try {
             $status = (new StoredSecrets($this->zdb, new SecretBox($dir . '/' . SecretBox::KEY_FILE)))->status();
             $this->assertFalse($status['key_exists']);
