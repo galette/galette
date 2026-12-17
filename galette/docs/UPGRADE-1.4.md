@@ -690,6 +690,10 @@ can switch its queries to DBAL without changing how it reads results.
 DBAL queries go to the SQL debug log and to the debug bar like the others; a failing one is
 logged, bound values hidden. A write with DBAL forgets cached rows of its table (see below).
 
+Tests no longer set `PDO::ATTR_STRINGIFY_FETCHES`: integers are read as integers, as they are
+in production. A plugin test comparing an id with `assertSame('12', ...)` must compare with an
+integer.
+
 DBAL errors are typed (`Doctrine\DBAL\Exception\UniqueConstraintViolationException`,
 `ForeignKeyConstraintViolationException`, `TableNotFoundException`), and
 `Db::isDuplicateException()`, `Db::isForeignKeyException()` and `Db::isMissingTableException()`

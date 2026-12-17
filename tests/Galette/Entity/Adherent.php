@@ -1972,9 +1972,9 @@ class Adherent extends GaletteTestCase
         $this->assertSame(
             [
                 0 => [
-                    'item_id'       => "$adh->id",
+                    'item_id'       => $adh->id,
                     'field_form'    => 'adh',
-                    'val_index'     => "1",
+                    'val_index'     => 1,
                     'field_val'     => "1",
                 ]
             ],
@@ -2099,9 +2099,9 @@ class Adherent extends GaletteTestCase
         $this->assertSame(
             [
                 0 => [
-                    'item_id'       => "$adh->id",
+                    'item_id'       => $adh->id,
                     'field_form'    => 'adh',
-                    'val_index'     => "1",
+                    'val_index'     => 1,
                     'field_val'     => date('Y-m-d'),
                 ]
             ],
@@ -2183,9 +2183,9 @@ class Adherent extends GaletteTestCase
         $this->assertSame(
             [
                 0 => [
-                    'item_id'       => "$adh->id",
+                    'item_id'       => $adh->id,
                     'field_form'    => 'adh',
-                    'val_index'     => "1",
+                    'val_index'     => 1,
                     'field_val'     => date('Y-m-d'),
                 ]
             ],
@@ -2218,9 +2218,9 @@ class Adherent extends GaletteTestCase
         $this->assertSame(
             [
                 0 => [
-                    'item_id'       => "$adh->id",
+                    'item_id'       => $adh->id,
                     'field_form'    => 'adh',
-                    'val_index'     => "1",
+                    'val_index'     => 1,
                     'field_val'     => date('Y-m-d'),
                 ]
             ],
