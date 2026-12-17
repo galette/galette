@@ -20,6 +20,7 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use function Safe\define;
 use function Safe\file_put_contents;
 use function Safe\preg_replace;
+use function Safe\putenv;
 use function Safe\unlink;
 
 /**
@@ -1625,6 +1626,44 @@ class Preferences extends GaletteTestCase
         $update = $this->zdb->update(\Galette\Core\Preferences\Storage::TABLE);
         $update->set(['val_pref' => $value])->where(['nom_pref' => $name]);
         $this->zdb->execute($update);
+    }
+
+    /**
+     * A SMTP password provided by the environment is neither asked for nor stored
+     */
+    public function testProvidedSmtpPassword(): void
+    {
+        $this->logSuperAdmin();
+        $post = array_merge(
+            $this->postedDefaults(),
+            [
+                'pref_mail_method' => \Galette\Core\GaletteMail::METHOD_SMTP,
+                'pref_email_nom' => 'G@l3tt3',
+                'pref_email' => 'test@galette.eu',
+                'pref_mail_smtp_host' => 'smtp.galette.eu',
+                'pref_mail_smtp_auth' => 1,
+                'pref_mail_smtp_user' => 'galette',
+            ]
+        );
+        //a disabled field is not posted
+        unset($post['pref_mail_smtp_password']);
+
+        $this->assertFalse($this->preferences->check($post, $this->login));
+        $this->assertContains(
+            '- You must provide a password for SMTP authentication.',
+            $this->preferences->getErrors()
+        );
+
+        putenv(\Galette\Core\ProvidedSecret::SMTP_PASSWORD . '=provided');
+        try {
+            $this->assertTrue(
+                $this->preferences->check($post, $this->login),
+                print_r($this->preferences->getErrors(), return: true)
+            );
+            $this->assertSame('', $this->preferences->pref_mail_smtp_password);
+        } finally {
+            putenv(\Galette\Core\ProvidedSecret::SMTP_PASSWORD);
+        }
     }
 
     /**

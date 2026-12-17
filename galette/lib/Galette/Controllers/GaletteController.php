@@ -29,6 +29,7 @@ use Galette\Core\MailingQueue;
 use Galette\Core\Pagination;
 use Galette\Core\Preferences;
 use Galette\Core\PreferencesSchema;
+use Galette\Core\ProvidedSecret;
 use Galette\Core\SysInfos;
 use Galette\Core\TwoFactorAuth;
 use Galette\Entity\FieldsCategories;
@@ -270,6 +271,7 @@ class GaletteController extends AbstractController
                 'staff_members'         => $m->getStaffMembersList(as_members: true),
                 'time'                  => time(),
                 'pref'                  => $pref,
+                'smtp_password_provided' => ProvidedSecret::isProvided(ProvidedSecret::SMTP_PASSWORD),
                 'visibility_choices'    => PublicPageVisibility::choices(),
                 'default_visibility_choices' => PublicPageVisibility::choices(inherit: false),
                 'plugin_public_pages'   => $this->plugins->getPublicPages(),

@@ -222,7 +222,8 @@ class GaletteMail
         // SMTP account username
         $this->mail->Username   = $this->preferences->pref_mail_smtp_user;
         // SMTP account password
-        $this->mail->Password   = $this->preferences->pref_mail_smtp_password;
+        $this->mail->Password   = ProvidedSecret::get(ProvidedSecret::SMTP_PASSWORD)
+            ?? $this->preferences->pref_mail_smtp_password;
         //keep the SMTP connection open across messages (mailing batches)
         $this->mail->SMTPKeepAlive = (bool)$this->preferences->pref_mail_smtp_keepalive;
     }

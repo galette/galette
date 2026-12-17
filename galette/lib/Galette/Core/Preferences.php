@@ -557,7 +557,7 @@ class Preferences implements DynamicsInterface
     }
 
     /**
-     * Secrets already stored.
+     * Secrets already stored, or provided by the environment.
      *
      * Their field is never rendered, so a form sends it back empty: a relation
      * asking for one has to read that as "keep what is held", or saving the
@@ -573,6 +573,10 @@ class Preferences implements DynamicsInterface
             if (PreferencesSchema::isSensitive($name) && !empty($this->prefs[$name])) {
                 $held[] = $name;
             }
+        }
+
+        if (ProvidedSecret::isProvided(ProvidedSecret::SMTP_PASSWORD)) {
+            $held[] = 'pref_mail_smtp_password';
         }
 
         return $held;
