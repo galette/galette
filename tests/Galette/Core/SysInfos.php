@@ -46,5 +46,7 @@ class SysInfos extends GaletteTestCase
         $this->assertStringContainsString('PHP loaded modules:', $rdata);
         $this->assertStringContainsString('Plugins:', $rdata);
         $this->assertStringContainsString('Mailing queue:', $rdata);
+        $this->assertStringContainsString('Secrets:', $rdata);
+        $this->assertStringContainsString('  Sodium: ' . (\Galette\Core\SecretBox::isNative() ? 'extension' : 'polyfill'), $rdata);
     }
 }
