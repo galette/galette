@@ -124,6 +124,12 @@ class ListMembers extends GaletteApiTestCase
         $this->assertCount(1, $body['data']);
         $this->assertSame(['total' => count($all), 'page' => 2, 'per_page' => 1], $body['meta']);
 
+        //a page past the last one is empty, not the last one again
+        $page = (string)(count($all) + 1);
+        $body = $this->decode($this->apiRequest('/members', $token, query: ['per_page' => '1', 'page' => $page]));
+        $this->assertSame([], $body['data']);
+        $this->assertSame(['total' => count($all), 'page' => (int)$page, 'per_page' => 1], $body['meta']);
+
         $body = $this->decode($this->apiRequest('/members', $token, query: ['q' => 'Hoarau']));
         $this->assertSame([(int)$two->id], $this->getIds($body));
     }
