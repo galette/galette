@@ -92,3 +92,6 @@ CREATE INDEX galette_webhooks_deliveries_last_attempt_idx ON galette_webhooks_de
 -- members with the same name, whatever accents or case; filled by the update script
 ALTER TABLE galette_adherents ADD dedup_key character varying(255) DEFAULT NULL;
 CREATE INDEX galette_adherents_dedup_key_idx ON galette_adherents (dedup_key);
+
+-- members second factor secrets are stored encrypted, which makes them longer
+ALTER TABLE galette_twofactor ALTER COLUMN secret TYPE character varying(255);

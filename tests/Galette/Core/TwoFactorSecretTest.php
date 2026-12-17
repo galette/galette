@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Tests\Core;
 
+use Galette\Core\SecretBox;
 use Galette\Core\TwoFactorSecret;
 use Galette\Tests\GaletteTestCase;
 
@@ -201,5 +202,63 @@ class TwoFactorSecretTest extends GaletteTestCase
                 $this->assertStringContainsString('second factor', $e->getMessage());
             }
         }
+    }
+
+    /**
+     * Read a member's secret as it is stored
+     *
+     * @param int $id_adh Member identifier
+     */
+    private function storedSecret(int $id_adh): string
+    {
+        $select = $this->zdb->select(TwoFactorSecret::TABLE);
+        $select->where([TwoFactorSecret::PK => $id_adh]);
+        return (string)self::notNull($this->zdb->execute($select)->current())->secret;
+    }
+
+    /**
+     * Write a member's secret as it is stored
+     *
+     * @param int    $id_adh Member identifier
+     * @param string $value  Raw value
+     */
+    private function storeRawSecret(int $id_adh, string $value): void
+    {
+        $update = $this->zdb->update(TwoFactorSecret::TABLE);
+        $update->set(['secret' => $value])->where([TwoFactorSecret::PK => $id_adh]);
+        $this->zdb->execute($update);
+    }
+
+    /**
+     * The shared secret is stored encrypted, and bound to its member
+     */
+    public function testSecretIsStoredEncrypted(): void
+    {
+        $member = $this->createMember($this->dataAdherentOne());
+        $id_adh = self::notNull($member->id);
+        $state = new TwoFactorSecret($this->zdb);
+        $this->assertTrue($state->create($id_adh, self::SECRET));
+
+        $stored = $this->storedSecret($id_adh);
+        $this->assertTrue(SecretBox::isSealed($stored));
+        $this->assertStringNotContainsString(self::SECRET, $stored);
+
+        $reloaded = new TwoFactorSecret($this->zdb);
+        $this->assertTrue($reloaded->load($id_adh));
+        $this->assertSame(self::SECRET, $reloaded->getSecret());
+
+        //copied to another member, it does not decrypt
+        $other = $this->createMember($this->dataAdherentTwo());
+        $other_id = self::notNull($other->id);
+        $this->assertTrue((new TwoFactorSecret($this->zdb))->create($other_id, 'MFRGGZDFMZTWQ2LKNNWG23TPOBYXE43U'));
+        $this->storeRawSecret($other_id, $stored);
+        $this->assertTrue($reloaded->load($other_id));
+        $this->assertSame('', $reloaded->getSecret());
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Secret for twofactor/' . $other_id . ' cannot be decrypted');
+
+        //a secret stored before encryption existed is still read
+        $this->storeRawSecret($id_adh, self::SECRET);
+        $this->assertTrue($reloaded->load($id_adh));
+        $this->assertSame(self::SECRET, $reloaded->getSecret());
     }
 }
