@@ -70,6 +70,10 @@ foreach ($files_need_rw as $label => $file) {
 // encryption key, created here: secrets are never stored in clear
 $secret_box = \Galette\Core\SecretBox::fromConfig();
 $key_ok = $perms_ok && $secret_box->isAvailable();
+//displayed paths are directories ones, they end with a separator
+$key_path = fn(bool $full = false): string => htmlspecialchars(
+    $install->getDisplayPath(dirname($secret_box->getKeyFile()), full: $full) . basename($secret_box->getKeyFile())
+);
 ?>
     <h2><?php echo _T("Welcome to the Galette Install!"); ?></h2>
 <?php
@@ -115,7 +119,7 @@ foreach ($files_status as $label => $status) {
 }
 ?>
         <li>
-            <span><?php echo _T("Encryption key"); ?> <code><?php echo htmlspecialchars($install->getDisplayPath($secret_box->getKeyFile())); ?></code></span>
+            <span><?php echo _T("Encryption key"); ?> <code><?php echo $key_path(); ?></code></span>
             <span><?php echo $install->getValidationImage($key_ok); ?></span>
         </li>
     </ul>
@@ -124,7 +128,7 @@ if ($perms_ok && !$key_ok) {
     $key_message = sprintf(
         //TRANS: %1$s is the path of the encryption key file
         _T('Encryption key %1$s is not valid. Restore it from a backup; or remove it for a new one to be created, the secrets it encrypted (such as the SMTP password) will then have to be entered again.'),
-        '<code>' . htmlspecialchars($install->getDisplayPath($secret_box->getKeyFile(), full: true)) . '</code>'
+        '<code>' . $key_path(full: true) . '</code>'
     );
     echo '<p class="ui red message">' . $key_message . '</p>';
 }
