@@ -28,6 +28,8 @@ use function Safe\file_get_contents;
  */
 final class ProvidedSecret
 {
+    /** Database password */
+    public const string DATABASE_PASSWORD = 'GALETTE_DB_PASSWORD';
     /** SMTP password */
     public const string SMTP_PASSWORD = 'GALETTE_SMTP_PASSWORD';
 
