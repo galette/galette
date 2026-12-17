@@ -12,6 +12,7 @@ New features
 - Caches can be inspected and cleared from a new tab of the advanced configuration, which also resets OPcache, or with the galette:cache:clear command
 - Webhooks (experimental): external services are notified with signed requests when members, contributions, transactions or groups change, sent at the end of the request or by a cron task; managed from the configuration menu, with a deliveries log
 - Contributions can be imported from a CSV file: columns are named by its first line, members are found from their identifier, member number, email or name
+- REST API (experimental, behind the "api" feature flag): members are read under /api/v1 with personal access tokens, created, listed and revoked with the galette:api:token:* console commands
 
 Improvements
 

@@ -98,3 +98,18 @@ CREATE TABLE galette_webhooks_deliveries (
 -- members with the same name, whatever accents or case; filled by the update script
 ALTER TABLE galette_adherents ADD dedup_key varchar(255) COLLATE utf8mb4_bin DEFAULT NULL;
 ALTER TABLE galette_adherents ADD KEY galette_adherents_dedup_key (dedup_key);
+
+-- table for API personal access tokens; only a hash of the token is stored
+CREATE TABLE galette_api_tokens (
+  id_token int unsigned NOT NULL auto_increment,
+  id_adh int unsigned NOT NULL,
+  name varchar(100) COLLATE utf8mb4_unicode_520_ci NOT NULL,
+  token_hash char(64) COLLATE utf8mb4_bin NOT NULL,
+  scopes varchar(255) COLLATE utf8mb4_bin NOT NULL,
+  creation_date datetime NOT NULL,
+  last_used_date datetime DEFAULT NULL,
+  expiration_date datetime DEFAULT NULL,
+  PRIMARY KEY (id_token),
+  UNIQUE KEY galette_api_tokens_hash (token_hash),
+  FOREIGN KEY (id_adh) REFERENCES galette_adherents (id_adh) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
