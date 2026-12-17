@@ -280,6 +280,27 @@ class Contributions
     }
 
     /**
+     * Restrict to membership fees or donations, from the kind of their contribution type
+     *
+     * @param Select $select Original select
+     */
+    private function buildKindClause(Select $select): void
+    {
+        if ($this->filters->contrib_kind_filter === null) {
+            return;
+        }
+
+        $types = $this->zdb->select(ContributionsTypes::TABLE);
+        $types->columns([ContributionsTypes::PK]);
+        if ($this->filters->contrib_kind_filter === Contribution::TYPE_DONATION) {
+            $types->where->equalTo('cotis_extension', ContributionsTypes::DONATION_TYPE);
+        } else {
+            $types->where->notEqualTo('cotis_extension', ContributionsTypes::DONATION_TYPE);
+        }
+        $select->where->in('c.' . ContributionsTypes::PK, $types);
+    }
+
+    /**
      * Builds where clause, for filtering on simple list mode
      *
      * @param Select $select Original select
@@ -306,6 +327,8 @@ class Contributions
                     $this->filters->contrib_type_filter
                 );
             }
+
+            $this->buildKindClause($select);
 
             if ($this->filters->from_transaction !== false) {
                 $select->where->equalTo(

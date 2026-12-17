@@ -178,6 +178,20 @@ class Contributions extends GaletteTestCase
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(1, $list);
 
+        //all membership fees, or all donations
+        $is_fee = self::notNull($this->contrib->type)->isExtension();
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
+        $filters->contrib_kind_filter = \Galette\Entity\Contribution::TYPE_FEE;
+        $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
+        $list = $contributions->getList(as_contrib: true);
+        $this->assertCount($is_fee ? 1 : 0, $list);
+
+        $filters = new \Galette\Filters\ContributionsList($this->preferences);
+        $filters->contrib_kind_filter = \Galette\Entity\Contribution::TYPE_DONATION;
+        $contributions = $this->container->make(\Galette\Repository\Contributions::class, ['filters' => $filters]);
+        $list = $contributions->getList(as_contrib: true);
+        $this->assertCount($is_fee ? 0 : 1, $list);
+
         //create a transaction
         $date = new DateTime();
         $data = [

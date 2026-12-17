@@ -145,9 +145,22 @@
             <div class="field">
                 <label for="contrib_type_filter">{{ _T("Contribution type:") }}</label>
                 <select id="contrib_type_filter" name="contrib_type_filter" class="ui search dropdown">
+                    {% set fee = constant('Galette\\Entity\\Contribution::TYPE_FEE') %}
+                    {% set donation = constant('Galette\\Entity\\Contribution::TYPE_DONATION') %}
                     <option value="0">{{ _T('Select') }}</option>
-                    {% for key, values in type_cotis_options %}
-                        <option value="{{ key }}"{% if key == filters.contrib_type_filter %} selected="selected"{% endif %}>{{ values.label }}</option>
+                    <option value="{{ fee }}"{% if filters.contrib_kind_filter == fee %} selected="selected"{% endif %}>{{ _T("All membership fees") }}</option>
+                    <option value="{{ donation }}"{% if filters.contrib_kind_filter == donation %} selected="selected"{% endif %}>{{ _T("All donations") }}</option>
+                    {% set donation_type = constant('Galette\\Entity\\ContributionsTypes::DONATION_TYPE') %}
+                    {% set groups = {
+                        (_T("Membership fees")): type_cotis_options|filter(values => values.extension != donation_type),
+                        (_T("Donations")): type_cotis_options|filter(values => values.extension == donation_type)
+                    } %}
+                    {% for group, types in groups|filter(types => types|length > 0) %}
+                        <optgroup label="{{ group }}">
+                            {% for key, values in types %}
+                                <option value="{{ key }}"{% if key == filters.contrib_type_filter %} selected="selected"{% endif %}>{{ values.label }}</option>
+                            {% endfor %}
+                        </optgroup>
                     {% endfor %}
                 </select>
             </div>

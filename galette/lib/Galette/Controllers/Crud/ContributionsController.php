@@ -823,7 +823,7 @@ class ContributionsController extends CrudController
         if (isset($post['contrib_type_filter'])) {
             $error_detected = array_merge(
                 $error_detected,
-                $this->setContribTypeFilter($filters, (int)$post['contrib_type_filter'])
+                $this->setContribTypeFilter($filters, (string)$post['contrib_type_filter'])
             );
         }
 
@@ -831,22 +831,29 @@ class ContributionsController extends CrudController
     }
 
     /**
-     * Set contribution type filter
+     * Set contribution type filter: a contribution type, or all membership fees or donations
      *
-     * @param mixed $filters Filters, as stored in session
-     * @param int   $ctf     Posted contribution type
+     * @param mixed  $filters Filters, as stored in session
+     * @param string $ctf     Posted contribution type, or kind
      *
      * @return array<string> Errors
      */
-    private function setContribTypeFilter(mixed $filters, int $ctf): array
+    private function setContribTypeFilter(mixed $filters, string $ctf): array
     {
+        $filters->contrib_type_filter = null;
+        $filters->contrib_kind_filter = null;
+
+        if ($ctf === Contribution::TYPE_FEE || $ctf === Contribution::TYPE_DONATION) {
+            $filters->contrib_kind_filter = $ctf;
+            return [];
+        }
+
+        $ctf = (int)$ctf;
         $ct = new ContributionsTypes($this->zdb);
         $ctlist = $ct->getList();
         if (isset($ctlist[$ctf])) {
             $filters->contrib_type_filter = $ctf;
-        } elseif ($ctf == 0) {
-            $filters->contrib_type_filter = null;
-        } else {
+        } elseif ($ctf !== 0) {
             return [_T("- Unknown contribution type!")];
         }
         return [];

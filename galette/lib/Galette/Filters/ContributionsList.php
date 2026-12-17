@@ -26,6 +26,7 @@ use Galette\Core\Pagination;
  * @property int       $date_field
  * @property ?int      $payment_type_filter
  * @property ?int      $contrib_type_filter
+ * @property ?string   $contrib_kind_filter
  * @property bool      $filtre_transactions
  * @property int|false $from_transaction
  * @property ?int      $max_amount
@@ -57,6 +58,7 @@ class ContributionsList extends Pagination
     private ?string $end_date_filter = null;
     private ?int $payment_type_filter = null;
     private ?int $contrib_type_filter = null;
+    private ?string $contrib_kind_filter = null;
 
     private ?int $filtre_cotis_adh = null;
     private int|false $filtre_cotis_children = false;
@@ -76,6 +78,7 @@ class ContributionsList extends Pagination
         'date_field',
         'payment_type_filter',
         'contrib_type_filter',
+        'contrib_kind_filter',
         'filtre_transactions',
         'from_transaction',
         'max_amount',
@@ -117,6 +120,7 @@ class ContributionsList extends Pagination
         $this->end_date_filter = null;
         $this->payment_type_filter = null;
         $this->contrib_type_filter = null;
+        $this->contrib_kind_filter = null;
         $this->filtre_cotis_adh = null;
         $this->filtre_cotis_children = false;
         $this->from_transaction = false;
