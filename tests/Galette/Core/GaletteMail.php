@@ -13,6 +13,8 @@ namespace Galette\Tests\Core;
 use Galette\Tests\GaletteTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function Safe\putenv;
+
 /**
  * Mailing tests class
  *
@@ -246,6 +248,36 @@ class GaletteMail extends GaletteTestCase
         $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
         $this->preferences->pref_mail_smtp_host = '';
         $this->preferences->pref_mail_smtp_port = 0;
+    }
+
+    /**
+     * A SMTP password provided by the environment wins over the stored one
+     */
+    public function testProvidedSmtpPassword(): void
+    {
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_SMTP;
+        $this->preferences->pref_mail_smtp_host = '127.0.0.1';
+        $this->preferences->pref_mail_smtp_port = 1;
+        $this->preferences->pref_mail_smtp_auth = true;
+        $this->preferences->pref_mail_smtp_password = 'stored';
+
+        $password = function (): string {
+            $mail = $this->container->make(\Galette\Core\GaletteMail::class);
+            return (new \ReflectionMethod($mail, 'getPhpMailer'))->invoke($mail)->Password;
+        };
+
+        try {
+            $this->assertSame('stored', $password());
+            putenv(\Galette\Core\ProvidedSecret::SMTP_PASSWORD . '=provided');
+            $this->assertSame('provided', $password());
+        } finally {
+            putenv(\Galette\Core\ProvidedSecret::SMTP_PASSWORD);
+            $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
+            $this->preferences->pref_mail_smtp_host = '';
+            $this->preferences->pref_mail_smtp_port = 0;
+            $this->preferences->pref_mail_smtp_auth = false;
+            $this->preferences->pref_mail_smtp_password = '';
+        }
     }
 
     /**

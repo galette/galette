@@ -180,7 +180,7 @@
                         </div>
                         <div class="field">
                             <label for="pref_mail_smtp_password">{{ _T("SMTP password:") }}</label>
-                            <input type="password" name="pref_mail_smtp_password" id="pref_mail_smtp_password" value="" autocomplete="off" maxlength="100" size="30" placeholder="{{ _T("Leave empty to keep the current one") }}"/>
+                            <input type="password" name="pref_mail_smtp_password" id="pref_mail_smtp_password" value="" autocomplete="off" maxlength="100" size="30"{% if smtp_password_provided %} disabled="disabled" placeholder="{{ _T("Provided by the server environment") }}"{% else %} placeholder="{{ _T("Leave empty to keep the current one") }}"{% endif %}/>
                         </div>
                     </div>
         {% set mail_off = pref.pref_mail_method == constant('Galette\\Core\\GaletteMail::METHOD_DISABLED') %}

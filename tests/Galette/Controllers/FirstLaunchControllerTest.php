@@ -14,10 +14,12 @@ use Galette\Core\Db;
 use Galette\Core\FirstLaunch;
 use Galette\Core\Preferences;
 use Galette\Core\Preferences\Storage;
+use Galette\Core\ProvidedSecret;
 use Galette\Entity\ContributionsTypes;
 use Galette\Tests\GaletteRoutingTestCase;
 
 use function Safe\json_decode;
+use function Safe\putenv;
 
 /**
  * First launch assistant controller tests
@@ -280,6 +282,26 @@ class FirstLaunchControllerTest extends GaletteRoutingTestCase
         $test_response = $this->app->handle($this->createRequest('firstLaunchSummary'));
         $this->assertSame(200, $test_response->getStatusCode());
         $this->assertStringContainsString('id="first_launch_summary"', (string)$test_response->getBody());
+    }
+
+    /**
+     * The SMTP password is not asked for when the server environment provides it
+     */
+    public function testProvidedSmtpPassword(): void
+    {
+        $this->logSuperAdmin();
+
+        putenv(ProvidedSecret::SMTP_PASSWORD . '=provided');
+        try {
+            $test_response = $this->app->handle($this->createRequest('firstLaunch', ['step' => 'mail']));
+            $this->assertSame(200, $test_response->getStatusCode());
+            $this->assertMatchesRegularExpression(
+                '/<input[^>]+id="pref_mail_smtp_password"[^>]+disabled="disabled"/',
+                (string)$test_response->getBody()
+            );
+        } finally {
+            putenv(ProvidedSecret::SMTP_PASSWORD);
+        }
     }
 
     /**
