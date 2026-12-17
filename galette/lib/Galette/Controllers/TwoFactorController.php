@@ -13,6 +13,7 @@ namespace Galette\Controllers;
 use Analog\Analog;
 use Galette\Controllers\Attributes\Route;
 use Galette\Core\AuthThrottle;
+use Galette\Core\SecretBox;
 use Galette\Core\TwoFactorAuth;
 use Galette\Entity\Adherent;
 use Galette\Core\TwoFactorSecret;
@@ -189,6 +190,14 @@ class TwoFactorController extends AbstractController
         //a pending secret is reused, so reloading the page does not invalidate
         //a QR code the member has just scanned
         if (!$secret->isLoaded()) {
+            //secrets are never stored in clear
+            if (!SecretBox::fromConfig()->isAvailable()) {
+                $this->flash->addMessage(
+                    'error_detected',
+                    _T("Two-factor authentication cannot be enabled: secrets cannot be encrypted on this instance. Please contact your administrator.")
+                );
+                return $this->redirectTo($response, 'two-factor-manage');
+            }
             if ($secret instanceof TwoFactorSuperAdmin) {
                 $secret->create($tfa->createSecret());
             } else {

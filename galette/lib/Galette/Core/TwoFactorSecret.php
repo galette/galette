@@ -44,13 +44,17 @@ class TwoFactorSecret implements TwoFactorStore
     private bool $enabled = false;
     private ?int $last_timeslice = null;
 
+    private readonly SecretBox $secret_box;
+
     /**
      * Default constructor
      *
-     * @param Db $zdb Database instance
+     * @param Db         $zdb        Database instance
+     * @param ?SecretBox $secret_box Secrets encryption, the configured one by default
      */
-    public function __construct(private readonly Db $zdb)
+    public function __construct(private readonly Db $zdb, ?SecretBox $secret_box = null)
     {
+        $this->secret_box = $secret_box ?? SecretBox::fromConfig();
     }
 
     /**
@@ -73,7 +77,7 @@ class TwoFactorSecret implements TwoFactorStore
             }
 
             $this->id_adh = (int)$row->{self::PK};
-            $this->secret = (string)$row->secret;
+            $this->secret = $this->secret_box->open((string)$row->secret, self::encryptionContext($this->id_adh));
             $this->enabled = (bool)$row->enabled;
             $this->last_timeslice = $row->last_timeslice === null ? null : (int)$row->last_timeslice;
             return true;
@@ -101,7 +105,7 @@ class TwoFactorSecret implements TwoFactorStore
             $insert->values(
                 [
                     self::PK    => $id_adh,
-                    'secret'    => $secret,
+                    'secret'    => $this->secret_box->seal($secret, self::encryptionContext($id_adh)),
                     'enabled'   => false,
                     'date_crea' => date('Y-m-d H:i:s')
                 ]
@@ -368,5 +372,15 @@ class TwoFactorSecret implements TwoFactorStore
         $this->secret = '';
         $this->enabled = false;
         $this->last_timeslice = null;
+    }
+
+    /**
+     * Encryption context of a member's secret: it cannot be moved to another member
+     *
+     * @param int $id_adh Member identifier
+     */
+    public static function encryptionContext(int $id_adh): string
+    {
+        return self::TABLE . '/' . $id_adh;
     }
 }

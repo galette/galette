@@ -193,7 +193,7 @@ DROP TABLE IF EXISTS galette_twofactor_codes CASCADE;
 DROP TABLE IF EXISTS galette_twofactor CASCADE;
 CREATE TABLE galette_twofactor (
   id_adh integer REFERENCES galette_adherents (id_adh) ON DELETE CASCADE ON UPDATE CASCADE,
-  secret character varying(64) NOT NULL,
+  secret character varying(255) NOT NULL,
   enabled boolean DEFAULT false NOT NULL,
   date_crea timestamp NOT NULL,
   date_confirm timestamp DEFAULT NULL,
