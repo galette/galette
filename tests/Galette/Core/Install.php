@@ -16,6 +16,7 @@ use function Safe\file_get_contents;
 use function Safe\file_put_contents;
 use function Safe\json_decode;
 use function Safe\mkdir;
+use function Safe\putenv;
 use function Safe\realpath;
 use function Safe\rmdir;
 use function Safe\shell_exec;
@@ -542,6 +543,106 @@ class Install extends BaseGaletteTestCase
             $this->assertSame($expected, file_get_contents($conffile));
         } finally {
             file_put_contents($conffile, $backup);
+        }
+    }
+
+    /**
+     * A password provided by the environment wins, and is not written to the configuration file
+     */
+    public function testProvidedDbPass(): void
+    {
+        $this->install->setMode(\Galette\Core\Install::UPDATE);
+        $name = \Galette\Core\ProvidedSecret::DATABASE_PASSWORD;
+        putenv($name . '=from-environment');
+        try {
+            $this->assertSame('from-environment', $this->install->getExistingDbPass());
+
+            $errors = [];
+            $this->assertTrue($this->install->loadExistingConfigForUpdate($errors));
+            $this->assertSame('from-environment', $this->install->getDbPass());
+
+            $contents = $this->install->getConfigFileContents();
+            $this->assertStringNotContainsString('from-environment', $contents);
+            $this->assertStringNotContainsString("define('PWD_DB'", $contents);
+            $this->assertStringContainsString("define('USER_DB'", $contents);
+        } finally {
+            putenv($name);
+        }
+    }
+
+    /**
+     * The database uses the provided password, not the configured one
+     */
+    public function testDbUsesProvidedPass(): void
+    {
+        $name = \Galette\Core\ProvidedSecret::DATABASE_PASSWORD;
+        putenv($name . '=from-environment');
+        try {
+            new \Galette\Core\Db();
+            $this->fail('Connected with a wrong password');
+        } catch (\Doctrine\DBAL\Exception\ConnectionException) {
+            $this->expectLogEntry(\Analog\Analog::ALERT, '[Db] Error (');
+        } finally {
+            putenv($name);
+        }
+    }
+
+    /**
+     * An upgrade keeps a password the configuration file reads from elsewhere,
+     * instead of writing it in clear
+     */
+    public function testComputedDbPassIsKept(): void
+    {
+        $conffile = GALETTE_CONFIG_PATH . 'config.inc.php';
+        $original = file_get_contents($conffile);
+        $config = "<?php
+define('TYPE_DB', '" . TYPE_DB . "');
+define('HOST_DB', '" . HOST_DB . "');
+define('PORT_DB', '" . PORT_DB . "');
+define('USER_DB', '" . USER_DB . "');
+define('PWD_DB', trim(file_get_contents('/run/secrets/db')));
+define('NAME_DB', '" . NAME_DB . "');
+define('PREFIX_DB', '" . PREFIX_DB . "');
+";
+
+        $errors = [];
+        $this->install->setDbType(TYPE_DB, $errors);
+        $this->install->setDsn(host: HOST_DB, port: PORT_DB, name: NAME_DB, user: USER_DB, pass: 'typed');
+        $this->install->setTablesPrefix(PREFIX_DB);
+
+        try {
+            file_put_contents($conffile, $config);
+
+            $this->install->setMode(\Galette\Core\Install::UPDATE);
+            $this->assertTrue($this->install->writeConfFile());
+            $this->assertSame($config, file_get_contents($conffile));
+
+            //anything else that changed is written, the password is still kept
+            $this->install->setDsn(host: 'elsewhere', port: PORT_DB, name: NAME_DB, user: USER_DB, pass: 'typed');
+            $this->assertTrue($this->install->writeConfFile());
+            $this->assertSame(
+                str_replace("'HOST_DB', '" . HOST_DB . "'", "'HOST_DB', 'elsewhere'", $config),
+                file_get_contents($conffile)
+            );
+
+            //variables of the file are not kept: an expression relying on them would be broken
+            file_put_contents(
+                $conffile,
+                str_replace("trim(file_get_contents('/run/secrets/db'))", '$password', $config)
+            );
+            $this->assertStringContainsString("define('PWD_DB', 'typed');", $this->install->getConfigFileContents());
+            $environment = "\$_ENV['DB_PASSWORD']";
+            file_put_contents(
+                $conffile,
+                str_replace("trim(file_get_contents('/run/secrets/db'))", $environment, $config)
+            );
+            $this->assertStringContainsString("define('PWD_DB', " . $environment . ");", $this->install->getConfigFileContents());
+
+            //a new installation has its own password
+            $this->install->setMode(\Galette\Core\Install::INSTALL);
+            $this->assertStringContainsString("define('PWD_DB', 'typed');", $this->install->getConfigFileContents());
+        } finally {
+            file_put_contents($conffile, $original);
         }
     }
 
