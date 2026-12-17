@@ -1,0 +1,726 @@
+openapi: 3.1.0
+info:
+  title: Galette REST API
+  version: 1.0.0
+  summary: Read members, contributions, transactions and groups of a Galette instance.
+  description: |
+    **Experimental**: the API is only available once the `api` feature flag has been enabled;
+    until then, every URL answers 404.
+
+    ## Authentication
+
+    Requests are authenticated with a personal access token, sent as a bearer token:
+
+    ```
+    Authorization: Bearer gal_...
+    ```
+
+    Members create and revoke their tokens from their account ("API tokens" page);
+    administrators can also use the `galette:api:token:*` console commands.
+    A token is only shown once, at its creation.
+
+    A request is made on behalf of the token owner: it sees what the owner sees on the web
+    interface, within the scopes of the token. Version 1 only knows the `read` scope.
+
+    Invalid tokens are counted by address: too many of them lead to 429 answers
+    for some time.
+
+    ## Lists
+
+    Lists are paginated with `page` (from 1) and `per_page` (from 1 to 100, 20 by default).
+    A page past the last one is empty.
+
+    ## Errors
+
+    Errors are described with `application/problem+json` documents (RFC 9457).
+  license:
+    name: GPL-3.0-or-later
+    identifier: GPL-3.0-or-later
+  contact:
+    name: Galette
+    url: https://galette.eu
+
+servers:
+  - url: /api/v1
+    description: Relative to the Galette instance root
+
+security:
+  - token: []
+
+tags:
+  - name: account
+    description: Token owner
+  - name: members
+    description: Members
+  - name: contributions
+    description: Contributions (memberships and donations)
+  - name: transactions
+    description: Transactions
+  - name: groups
+    description: Groups
+  - name: specification
+    description: This document
+
+paths:
+  /me:
+    get:
+      operationId: getMe
+      tags: [account]
+      summary: Token owner
+      description: The member who owns the token, and the token itself.
+      responses:
+        '200':
+          description: Token owner
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                additionalProperties: false
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Member'
+                  meta:
+                    type: object
+                    required: [token]
+                    additionalProperties: false
+                    properties:
+                      token:
+                        $ref: '#/components/schemas/Token'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /members:
+    get:
+      operationId: listMembers
+      tags: [members]
+      summary: List members
+      description: |
+        Members the token owner is allowed to see: all of them for staff members,
+        those of the groups they manage for group managers.
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/per_page'
+        - name: q
+          in: query
+          description: Simple search, as from the search box of the members list.
+          schema:
+            type: string
+      responses:
+        '200':
+          description: A page of members
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Member'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /members/{id}:
+    get:
+      operationId: getMember
+      tags: [members]
+      summary: Get a member
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Member
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                additionalProperties: false
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Member'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /contributions:
+    get:
+      operationId: listContributions
+      tags: [contributions]
+      summary: List contributions
+      description: |
+        Contributions the token owner is allowed to see: their own, those of their children,
+        and those of the members they manage.
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/per_page'
+        - $ref: '#/components/parameters/member'
+      responses:
+        '200':
+          description: A page of contributions
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Contribution'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /contributions/{id}:
+    get:
+      operationId: getContribution
+      tags: [contributions]
+      summary: Get a contribution
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Contribution
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                additionalProperties: false
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Contribution'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /transactions:
+    get:
+      operationId: listTransactions
+      tags: [transactions]
+      summary: List transactions
+      description: |
+        Transactions the token owner is allowed to see: their own, those of their children,
+        and those of the members they manage.
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/per_page'
+        - $ref: '#/components/parameters/member'
+      responses:
+        '200':
+          description: A page of transactions
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Transaction'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /transactions/{id}:
+    get:
+      operationId: getTransaction
+      tags: [transactions]
+      summary: Get a transaction
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Transaction
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                additionalProperties: false
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Transaction'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /groups:
+    get:
+      operationId: listGroups
+      tags: [groups]
+      summary: List groups
+      description: Groups the token owner is allowed to see. The list is not paginated.
+      responses:
+        '200':
+          description: Groups
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Group'
+                  meta:
+                    type: object
+                    required: [total]
+                    additionalProperties: false
+                    properties:
+                      total:
+                        type: integer
+                        minimum: 0
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /groups/{id}:
+    get:
+      operationId: getGroup
+      tags: [groups]
+      summary: Get a group
+      parameters:
+        - $ref: '#/components/parameters/id'
+      responses:
+        '200':
+          description: Group
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                additionalProperties: false
+                properties:
+                  data:
+                    $ref: '#/components/schemas/Group'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /openapi.json:
+    get:
+      operationId: getSpecification
+      tags: [specification]
+      summary: OpenAPI description
+      description: This document, with the URL of the instance as server. No token is needed.
+      security: []
+      responses:
+        '200':
+          description: OpenAPI description
+          content:
+            application/json:
+              schema:
+                type: object
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+components:
+  securitySchemes:
+    token:
+      type: http
+      scheme: bearer
+      description: Personal access token, starting with `gal_`.
+
+  parameters:
+    id:
+      name: id
+      in: path
+      required: true
+      description: Identifier
+      schema:
+        type: integer
+        minimum: 1
+    page:
+      name: page
+      in: query
+      description: Page, from 1.
+      schema:
+        type: integer
+        minimum: 1
+        default: 1
+    per_page:
+      name: per_page
+      in: query
+      description: Entries per page.
+      schema:
+        type: integer
+        minimum: 1
+        maximum: 100
+        default: 20
+    member:
+      name: member
+      in: query
+      description: |
+        Only entries of this member. A member the token owner is not allowed to see
+        leads to a 404 answer.
+      schema:
+        type: integer
+        minimum: 1
+
+  responses:
+    BadRequest:
+      description: Invalid parameters
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unauthorized:
+      description: Missing, invalid or expired token, or token owner who cannot log in
+      headers:
+        WWW-Authenticate:
+          description: Bearer challenge
+          schema:
+            type: string
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: Token owner not allowed, or token without the needed scope
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: Unknown, not visible to the token owner, or API disabled
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    TooManyRequests:
+      description: Too many invalid tokens from this address
+      headers:
+        Retry-After:
+          description: Seconds to wait
+          schema:
+            type: integer
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+
+  schemas:
+    Problem:
+      type: object
+      description: Problem details (RFC 9457)
+      required: [type, title, status]
+      additionalProperties: false
+      properties:
+        type:
+          type: string
+          example: about:blank
+        title:
+          type: string
+          example: Not Found
+        status:
+          type: integer
+          example: 404
+        detail:
+          type: string
+          example: Member not found.
+
+    PageMeta:
+      type: object
+      required: [total, page, per_page]
+      additionalProperties: false
+      properties:
+        total:
+          type: integer
+          minimum: 0
+          description: Entries of the whole list
+        page:
+          type: integer
+          minimum: 1
+        per_page:
+          type: integer
+          minimum: 1
+          maximum: 100
+
+    Token:
+      type: object
+      required: [id, name, scopes, expiration_date]
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        scopes:
+          type: array
+          items:
+            type: string
+            enum: [read]
+        expiration_date:
+          type: [string, 'null']
+          description: Last moment the token is valid, null when it never expires.
+
+    Label:
+      type: object
+      description: Identifier and original (untranslated) label
+      required: [id, label]
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        label:
+          type: string
+
+    MemberSummary:
+      type: object
+      description: Member, as embedded in other objects. Fields follow the member ones.
+      required: [id]
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        name:
+          type: [string, 'null']
+        surname:
+          type: [string, 'null']
+        company_name:
+          type: [string, 'null']
+        email:
+          type: [string, 'null']
+
+    Member:
+      type: object
+      description: |
+        Only fields the token owner is allowed to see are sent, as configured on the
+        "Core fields" page of the instance; the password never is.
+      required: [id, parent]
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        number:
+          type: [string, 'null']
+          description: Member number
+        status:
+          oneOf:
+            - $ref: '#/components/schemas/Label'
+            - type: 'null'
+        title:
+          oneOf:
+            - $ref: '#/components/schemas/Label'
+            - type: 'null'
+        name:
+          type: [string, 'null']
+          description: Last name
+        surname:
+          type: [string, 'null']
+          description: First name
+        company_name:
+          type: [string, 'null']
+        nickname:
+          type: [string, 'null']
+        birthdate:
+          type: [string, 'null']
+          format: date
+        birth_place:
+          type: [string, 'null']
+        gender:
+          type: [integer, 'null']
+          description: 0 unspecified, 1 man, 2 woman
+        job:
+          type: [string, 'null']
+        address:
+          type: [string, 'null']
+        zipcode:
+          type: [string, 'null']
+        town:
+          type: [string, 'null']
+        region:
+          type: [string, 'null']
+        country:
+          type: [string, 'null']
+        phone:
+          type: [string, 'null']
+        gsm:
+          type: [string, 'null']
+        email:
+          type: [string, 'null']
+        gnupgid:
+          type: [string, 'null']
+        fingerprint:
+          type: [string, 'null']
+        language:
+          type: [string, 'null']
+          example: fr_FR
+        login:
+          type: [string, 'null']
+        others_infos:
+          type: [string, 'null']
+          description: Other information, shown to the member
+        others_infos_admin:
+          type: [string, 'null']
+          description: Other information, for staff members only
+        active:
+          type: [boolean, 'null']
+        admin:
+          type: [boolean, 'null']
+        due_free:
+          type: [boolean, 'null']
+          description: Exempt from membership fees
+        appears_in_list:
+          type: [boolean, 'null']
+          description: Shown on the public members list
+        creation_date:
+          type: [string, 'null']
+          format: date
+        modification_date:
+          type: [string, 'null']
+          format: date
+        due_date:
+          type: [string, 'null']
+          format: date
+          description: End of the membership
+        parent:
+          type: [integer, 'null']
+          description: Parent member identifier
+
+    Contribution:
+      type: object
+      required: [id, kind, type, amount, payment_type, date, begin_date, end_date, transaction_id, member]
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        kind:
+          type: string
+          enum: [membership, donation]
+        type:
+          oneOf:
+            - $ref: '#/components/schemas/Label'
+            - type: 'null'
+        amount:
+          type: [number, 'null']
+        payment_type:
+          $ref: '#/components/schemas/Label'
+        date:
+          type: [string, 'null']
+          format: date
+          description: Recording date
+        begin_date:
+          type: [string, 'null']
+          format: date
+        end_date:
+          type: [string, 'null']
+          format: date
+          description: End of the membership, null for donations
+        transaction_id:
+          type: [integer, 'null']
+        member:
+          oneOf:
+            - $ref: '#/components/schemas/MemberSummary'
+            - type: 'null'
+        info:
+          type: [string, 'null']
+          description: Comments, for staff members only
+
+    Transaction:
+      type: object
+      required: [id, date, amount, payment_type, member]
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        date:
+          type: [string, 'null']
+          format: date
+        amount:
+          type: number
+        payment_type:
+          oneOf:
+            - $ref: '#/components/schemas/Label'
+            - type: 'null'
+        member:
+          oneOf:
+            - $ref: '#/components/schemas/MemberSummary'
+            - type: 'null'
+        description:
+          type: [string, 'null']
+          description: For staff members only
+
+    Group:
+      type: object
+      required: [id, name, parent_id, creation_date]
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        parent_id:
+          type: [integer, 'null']
+        creation_date:
+          type: string
+          example: '2026-12-17 10:00:00'
