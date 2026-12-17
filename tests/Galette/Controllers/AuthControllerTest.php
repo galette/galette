@@ -662,7 +662,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
         //no token was ever issued
         $select = $this->zdb->select(\Galette\Core\Password::TABLE);
         $select->where([\Galette\Entity\Adherent::PK => $member->id]);
-        $this->assertSame(0, $this->zdb->execute($select)->count());
+        $this->assertCount(0, $this->zdb->execute($select));
 
         //the form page is not reachable either, and the login page has no link to it
         $test_response = $this->app->handle($this->createRequest('password-lost'));
