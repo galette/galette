@@ -420,6 +420,15 @@ class AuthController extends AbstractController
         if ($this->preferences->pref_mail_method === GaletteMail::METHOD_DISABLED) {
             throw new \RuntimeException('Mailing disabled.');
         }
+        if (!GaletteMail::canBuildLinks($this->preferences)) {
+            $this->flash->addMessage(
+                'error_detected',
+                _T("Password recovery is not available. Please contact an administrator.")
+            );
+            return $response
+                ->withStatus(301)
+                ->withHeader('Location', $this->routeparser->urlFor('slash'));
+        }
         // display page
         $this->view->render(
             $response,
@@ -451,6 +460,8 @@ class AuthController extends AbstractController
         if (($this->login->isAdmin() || $this->login->isStaff()) && $id_adh !== null) {
             $from_admin = true;
             $redirect_url = $this->routeparser->urlFor('member', ['id' => (string)$id_adh]);
+            //a public route, the authentication middleware did not trust it
+            GaletteMail::trustRequest();
         }
 
         if (
@@ -464,6 +475,24 @@ class AuthController extends AbstractController
                     _T("Email sent is disabled in the preferences. Ask galette admin")
                 );
             }
+            return $response
+                ->withStatus(301)
+                ->withHeader('Location', $redirect_url);
+        }
+
+        //the link in the mail would be built on the Host header of this
+        //anonymous request, which is whatever its sender chose: the token would
+        //go to their server. GaletteMail refuses to send it anyway, but only
+        //once the account has been found: refuse before, for any login.
+        if (!GaletteMail::canBuildLinks($this->preferences)) {
+            Analog::log(
+                'Password recovery refused: Galette base URL is not set.',
+                Analog::WARNING
+            );
+            $this->flash->addMessage(
+                'error_detected',
+                _T("Password recovery is not available. Please contact an administrator.")
+            );
             return $response
                 ->withStatus(301)
                 ->withHeader('Location', $redirect_url);

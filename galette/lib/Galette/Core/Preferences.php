@@ -1164,6 +1164,18 @@ class Preferences
     }
 
     /**
+     * Is the instance URL set, from the preferences or the GALETTE_URI constant?
+     *
+     * When it is not, getURL() guesses it from the Host header of the request,
+     * which is whatever the client sent: fine for links shown to that same
+     * client, not for links mailed to somebody else on an anonymous request.
+     */
+    public function hasConfiguredURL(): bool
+    {
+        return !empty($this->getConfigValue('pref_galette_url'));
+    }
+
+    /**
      * Get default URL (when neither preference nor constant is set)
      */
     public function getDefaultURL(): string

@@ -199,6 +199,8 @@ abstract class BaseGaletteTestCase extends TestCase
         \Galette\Core\PreferencesSchema::reset();
         //a later test must not record mails instead of sending them
         \Galette\Core\GaletteMail::setMailerFactory(factory: null);
+        //mails are sent without going through the authentication middleware: trusted
+        \Galette\Core\GaletteMail::trustRequest();
 
         if ($this->db_transactions && $this->zdb->inTransaction()) {
             $this->zdb->rollback();
