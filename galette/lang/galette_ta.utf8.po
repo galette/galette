@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-14 11:39+0100\n"
+"POT-Creation-Date: 2026-12-17 22:18+0100\n"
 "PO-Revision-Date: 2026-12-12 06:10+0000\n"
 "Last-Translator: தமிழ்நேரம் <tamilneram247@gmail.com>\n"
 "Language-Team: Tamil <https://hosted.weblate.org/projects/galette/galette/ta/"
@@ -366,6 +366,15 @@ msgstr "புகுபதிவு"
 msgid "You must provide both login and password."
 msgstr "நீங்கள் உள்நுழைவு மற்றும் கடவுச்சொல் இரண்டையும் வழங்க வேண்டும்."
 
+msgid "Your password is too weak! Please consider updating it."
+msgstr "உங்கள் கடவுச்சொல் மிகவும் பலவீனமாக உள்ளது! அதைப் புதுப்பிப்பதைக் கவனியுங்கள்."
+
+msgid "Login failed."
+msgstr "உள்நுழைவு தோல்வியடைந்தது."
+
+msgid "Authentication failed"
+msgstr "ஏற்பு தோல்வியடைந்தது"
+
 msgid "A new Galette release is available."
 msgstr "புதிய கேலட் வெளியீடு கிடைக்கிறது."
 
@@ -379,15 +388,6 @@ msgid "%1$d plugin has a new release available"
 msgid_plural "%1$d plugins have a new release available"
 msgstr[0] ""
 msgstr[1] ""
-
-msgid "Your password is too weak! Please consider updating it."
-msgstr "உங்கள் கடவுச்சொல் மிகவும் பலவீனமாக உள்ளது! அதைப் புதுப்பிப்பதைக் கவனியுங்கள்."
-
-msgid "Login failed."
-msgstr "உள்நுழைவு தோல்வியடைந்தது."
-
-msgid "Authentication failed"
-msgstr "ஏற்பு தோல்வியடைந்தது"
 
 msgid "Log off"
 msgstr "உள்நுழைக"
@@ -408,17 +408,35 @@ msgstr ""
 msgid "Impersonating ended"
 msgstr "ஆள்மாறாட்டம் முடிந்தது"
 
+msgid "Password recovery is not available. Please contact an administrator."
+msgstr ""
+
 msgid "Password recovery"
 msgstr "கடவுச்சொல் மீட்பு"
 
 msgid "Email sent is disabled in the preferences. Ask galette admin"
 msgstr "அனுப்பப்பட்ட மின்னஞ்சல் விருப்பங்களில் முடக்கப்பட்டுள்ளது. கேலட் நிர்வாகியைக் கேளுங்கள்"
 
+msgid ""
+"If an account matches, an email has been sent to its address.<br/>Please "
+"check your inbox and follow the instructions."
+msgstr ""
+
 msgid "Too many requests. Please try again later."
 msgstr ""
 
 msgid "Password recovery throttled"
 msgstr ""
+
+#, php-format
+msgid "Your account (%s) do not contain any valid email address"
+msgstr "உங்கள் கணக்கில் (%s) எந்த சரியான மின்னஞ்சல் முகவரியும் இல்லை"
+
+#, php-format
+msgid ""
+"An error occurred storing temporary password for %s. Please inform an admin."
+msgstr ""
+"%s க்கு தற்காலிக கடவுச்சொல்லை சேமிப்பதில் பிழை ஏற்பட்டது. ஒரு நிர்வாகிக்கு தெரிவிக்கவும்."
 
 #, php-format
 msgid "Email sent to '%s' for password recovery."
@@ -432,27 +450,12 @@ msgid "A problem happened while sending password for account '%s'"
 msgstr "'%s' கணக்கில் கடவுச்சொல்லை அனுப்பும்போது ஒரு சிக்கல் நடந்தது"
 
 #, php-format
-msgid ""
-"An error occurred storing temporary password for %s. Please inform an admin."
-msgstr ""
-"%s க்கு தற்காலிக கடவுச்சொல்லை சேமிப்பதில் பிழை ஏற்பட்டது. ஒரு நிர்வாகிக்கு தெரிவிக்கவும்."
-
-#, php-format
-msgid "Your account (%s) do not contain any valid email address"
-msgstr "உங்கள் கணக்கில் (%s) எந்த சரியான மின்னஞ்சல் முகவரியும் இல்லை"
-
-#, php-format
 msgid "Mails address %s does not exist"
 msgstr "%s மின்னஞ்சல் முகவரி இல்லை"
 
 #, php-format
 msgid "Login %s does not exist"
 msgstr "உள்நுழைவு %s இல்லை"
-
-msgid ""
-"If an account matches, an email has been sent to its address.<br/>Please "
-"check your inbox and follow the instructions."
-msgstr ""
 
 msgid ""
 "This link is no longer valid. You should ask to retrieve your password again."
@@ -494,6 +497,12 @@ msgstr ""
 msgid "Nothing to lift; it may have expired on its own."
 msgstr ""
 
+msgid "New membership fee"
+msgstr "புதிய உறுப்பினர் கட்டணம்"
+
+msgid "New donation"
+msgstr "புதிய நன்கொடை"
+
 msgid "Membership fee"
 msgstr "உறுப்பினர் கட்டணம்"
 
@@ -503,12 +512,6 @@ msgstr "நன்கொடை"
 #. TRANS: see https://www.php.net/manual/datetime.format.php
 msgid "Y-m-d"
 msgstr "Y-m-d"
-
-msgid "New membership fee"
-msgstr "புதிய உறுப்பினர் கட்டணம்"
-
-msgid "New donation"
-msgstr "புதிய நன்கொடை"
 
 msgid "No related contribution type available, please create a new one."
 msgstr ""
@@ -523,9 +526,6 @@ msgstr "பங்களிப்புகளின் பட்டியல்"
 
 msgid "List of transactions"
 msgstr "பரிவர்த்தனைகளின் பட்டியல்"
-
-msgid "- Unknown payment type!"
-msgstr "- தெரியாத கட்டண வகை!"
 
 msgid "- Unknown contribution type!"
 msgstr "- அறியப்படாத பங்களிப்பு வகை!"
@@ -573,19 +573,16 @@ msgstr ""
 msgid "Nothing to do!"
 msgstr "செய்ய எதுவும் இல்லை!"
 
-#. TRANS: %1$s is the contribution id, %2$s the error message
-#, php-format
-msgid "Contribution #%1$s: %2$s"
-msgstr ""
-
 #, php-format
 msgid "%1$s contribution has been changed successfully!"
 msgid_plural "%1$s contributions have been changed successfully!"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Something went wrong during mass edition!"
-msgstr "வெகுசன பதிப்பின் போது ஏதோ தவறு ஏற்பட்டது!"
+#. TRANS: %1$s is the contribution id, %2$s the error message
+#, php-format
+msgid "Contribution #%1$s: %2$s"
+msgstr ""
 
 #, php-format
 msgid "Remove %1$s %2$s"
@@ -631,6 +628,22 @@ msgstr "பங்களிப்பு வகை வெற்றிகரமா�
 #, php-format
 msgid "Contribution type #%1$s has been successfully updated!"
 msgstr "பங்களிப்பு வகை #%1$s வெற்றிகரமாக புதுப்பிக்கப்பட்டுள்ளது!"
+
+#. TRANS: parameter is the last day of the membership period, as dd/mm
+#, php-format
+msgid "Until the end of the membership period (%1$s)"
+msgstr ""
+
+#. TRANS: parameter is a number of months, such as "12 months"
+#, php-format
+msgid "As set in preferences (%1$s)"
+msgstr ""
+
+#, php-format
+msgid "%1$s month"
+msgid_plural "%1$s months"
+msgstr[0] "%1$s மாதம்"
+msgstr[1] "%1$s மாதங்கள்"
 
 #. TRANS: parameter is the contribution type label
 #, php-format
@@ -735,22 +748,25 @@ msgstr ""
 msgid "Trying to load mailing while email is disabled in preferences."
 msgstr "மின்னஞ்சல் விருப்பங்களை முடக்கும்போது அஞ்சலை ஏற்ற முயற்சிக்கிறது."
 
+msgid "Mailing"
+msgstr "அஞ்சல்"
+
 msgid "No member selected for mailing!"
 msgstr "எந்த உறுப்பினரும் அஞ்சலுக்கு தேர்ந்தெடுக்கப்படவில்லை!"
 
-msgid "Mailing"
-msgstr "அஞ்சல்"
+msgid ""
+"Application runs under demo mode. This functionnality is not enabled, sorry."
+msgstr ""
+"பயன்பாடு டெமோ பயன்முறையின் கீழ் இயங்குகிறது. இந்த செயல்பாடு இயக்கப்படவில்லை, மன்னிக்கவும்."
+
+msgid "Mailing has been successfully saved."
+msgstr "அஞ்சல் வெற்றிகரமாக சேமிக்கப்பட்டுள்ளது."
 
 msgid "Please type an object for the message."
 msgstr "செய்திக்கு ஒரு பொருளைத் தட்டச்சு செய்க."
 
 msgid "Please enter a message."
 msgstr "தயவுசெய்து ஒரு செய்தியை உள்ளிடவும்."
-
-msgid ""
-"Application runs under demo mode. This functionnality is not enabled, sorry."
-msgstr ""
-"பயன்பாடு டெமோ பயன்முறையின் கீழ் இயங்குகிறது. இந்த செயல்பாடு இயக்கப்படவில்லை, மன்னிக்கவும்."
 
 msgid "The mailing could not be queued, nothing has been sent."
 msgstr ""
@@ -765,9 +781,6 @@ msgstr ""
 
 msgid "Mailing has been successfully sent!"
 msgstr "அஞ்சல் வெற்றிகரமாக அனுப்பப்பட்டுள்ளது!"
-
-msgid "Mailing has been successfully saved."
-msgstr "அஞ்சல் வெற்றிகரமாக சேமிக்கப்பட்டுள்ளது."
 
 #, php-format
 msgid "Remove mailing #%1$s"
@@ -838,6 +851,10 @@ msgstr "புதிய உறுப்பினர்"
 msgid "Mass change %1$s members"
 msgstr "வெகுசன மாற்றம் %1$s உறுப்பினர்கள்"
 
+#, php-format
+msgid "Review mass change %1$s members"
+msgstr "வெகுசன மாற்றம் %1$s உறுப்பினர்களை மதிப்பாய்வு செய்யவும்"
+
 msgid "Add to group"
 msgstr "குழுவில் சேர்க்கவும்"
 
@@ -845,8 +862,10 @@ msgid "Remove from group"
 msgstr "குழுவிலிருந்து அகற்று"
 
 #, php-format
-msgid "Review mass change %1$s members"
-msgstr "வெகுசன மாற்றம் %1$s உறுப்பினர்களை மதிப்பாய்வு செய்யவும்"
+msgid "%1$s member has been changed successfully!"
+msgid_plural "%1$s members has been changed successfully!"
+msgstr[0] "%1$s உறுப்பினர் வெற்றிகரமாக மாற்றப்பட்டார்!"
+msgstr[1] "%1$s உறுப்பினர்கள் வெற்றிகரமாக மாற்றப்பட்டனர்!"
 
 msgid "An error occurred while saving the member."
 msgstr "உறுப்பினரை சேமிக்கும் போது பிழை ஏற்பட்டது."
@@ -854,17 +873,20 @@ msgstr "உறுப்பினரை சேமிக்கும் போத�
 msgid "An error occurred adding member to its groups."
 msgstr "அதன் குழுக்களில் உறுப்பினரைச் சேர்ப்பது பிழை ஏற்பட்டது."
 
-#, php-format
-msgid "%1$s member has been changed successfully!"
-msgid_plural "%1$s members has been changed successfully!"
-msgstr[0] "%1$s உறுப்பினர் வெற்றிகரமாக மாற்றப்பட்டார்!"
-msgstr[1] "%1$s உறுப்பினர்கள் வெற்றிகரமாக மாற்றப்பட்டனர்!"
-
 msgid "Login required"
 msgstr "உள்நுழைவு தேவை"
 
 msgid "Invalid captcha"
 msgstr "தவறான கேப்ட்சா"
+
+msgid "An error occurred adding member to its groups as manager."
+msgstr "மேலாளராக அதன் குழுக்களில் உறுப்பினரைச் சேர்ப்பது பிழை ஏற்பட்டது."
+
+msgid "Member account has been modified."
+msgstr "உறுப்பினர் கணக்கு மாற்றியமைக்கப்பட்டுள்ளது."
+
+msgid "New member has been successfully added."
+msgstr "புதிய உறுப்பினர் வெற்றிகரமாக சேர்க்கப்பட்டுள்ளது."
 
 msgid "Your account has been created!"
 msgstr "உங்கள் கணக்கு உருவாக்கப்பட்டது!"
@@ -872,19 +894,10 @@ msgstr "உங்கள் கணக்கு உருவாக்கப்ப�
 msgid "An email has been sent to you, check your inbox."
 msgstr "உங்களுக்கு ஒரு மின்னஞ்சல் அனுப்பப்பட்டுள்ளது, உங்கள் இன்பாக்சை சரிபார்க்கவும்."
 
-msgid "New member has been successfully added."
-msgstr "புதிய உறுப்பினர் வெற்றிகரமாக சேர்க்கப்பட்டுள்ளது."
-
-msgid "Member account has been modified."
-msgstr "உறுப்பினர் கணக்கு மாற்றியமைக்கப்பட்டுள்ளது."
-
 #. TRANS: %1$d is the number of roles given, %2$d the number taken back, %3$d the member identifier
 #, php-format
 msgid "%1$d role(s) given, %2$d taken back for member #%3$d"
 msgstr ""
-
-msgid "An error occurred adding member to its groups as manager."
-msgstr "மேலாளராக அதன் குழுக்களில் உறுப்பினரைச் சேர்ப்பது பிழை ஏற்பட்டது."
 
 msgid "Delete failed"
 msgstr "நீக்கு தோல்வியுற்றது"
@@ -1344,13 +1357,16 @@ msgstr "'%s' என்று மொழிபெயர்க்கவும்"
 msgid "Label `%1$s` is translated by Galette, it cannot be translated here."
 msgstr ""
 
+msgid "Labels has been successfully translated!"
+msgstr "சிட்டை வெற்றிகரமாக மொழிபெயர்க்கப்பட்டுள்ளது!"
+
 #. TRANS: first parameter is the label, second parameter is the language ID
 #, php-format
 msgid "An error occurred saving label `%1$s` for language `%2$s`"
 msgstr "மொழி `%2$s` லேபிள் `%1$s` சேமிக்கும் பிழை ஏற்பட்டது"
 
-msgid "Labels has been successfully translated!"
-msgstr "சிட்டை வெற்றிகரமாக மொழிபெயர்க்கப்பட்டுள்ளது!"
+msgid "Site map"
+msgstr ""
 
 msgid "Dashboard"
 msgstr "முகப்புப்பெட்டி"
@@ -1572,6 +1588,21 @@ msgstr "சொருகி %1$s இயக்கப்பட்டது"
 msgid "Plugin %1$s has been disabled"
 msgstr "சொருகி %1$s முடக்கப்பட்டுள்ளது"
 
+#, php-format
+msgid "Plugin %1$s database must be installed before it can be used."
+msgstr ""
+
+#, php-format
+msgid "Plugin %1$s database must be updated before it can be used."
+msgstr ""
+
+#, php-format
+msgid "Plugin database initialization: %1$s"
+msgstr "சொருகி தரவுத்தள துவக்கம்: %1$s"
+
+msgid "Plugins database update"
+msgstr ""
+
 msgid "Emails content"
 msgstr "மின்னஞ்சல்கள் உள்ளடக்கம்"
 
@@ -1715,6 +1746,9 @@ msgstr "சரி"
 msgid "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
 msgstr "%1$s எஞ்சினுக்கான குறைந்தபட்ச பதிப்பு %2$s, %1$s %3$s என்பது காணப்படுகிறது!"
 
+msgid "Email cannot be sent. Please contact an administrator."
+msgstr ""
+
 #, php-format
 msgid "Unknown emailing method '%s'."
 msgstr ""
@@ -1822,6 +1856,48 @@ msgstr "முடிவு!"
 
 msgid "Database type unknown"
 msgstr "தரவுத்தள வகை தெரியவில்லை"
+
+msgid "CREATE operation allowed"
+msgstr "அனுமதிக்கப்பட்ட செயல்பாட்டை உருவாக்கு"
+
+msgid "CREATE operation not allowed"
+msgstr "செயல்பாட்டை உருவாக்கு அனுமதிக்கப்படவில்லை"
+
+msgid "INSERT operation allowed"
+msgstr "அனுமதிக்கப்பட்ட செயல்பாட்டை செருகவும்"
+
+msgid "INSERT operation not allowed"
+msgstr "செயல்பாடு அனுமதிக்கப்படவில்லை"
+
+msgid "UPDATE operation allowed"
+msgstr "புதுப்பிப்பு செயல்பாடு அனுமதிக்கப்படுகிறது"
+
+msgid "UPDATE operation not allowed"
+msgstr "புதுப்பிப்பு செயல்பாடு அனுமதிக்கப்படவில்லை"
+
+msgid "SELECT operation allowed"
+msgstr "அனுமதிக்கப்பட்ட செயல்பாட்டைத் தேர்ந்தெடுக்கவும்"
+
+msgid "SELECT operation not allowed"
+msgstr "செயல்பாடு அனுமதிக்கப்படவில்லை என்பதைத் தேர்ந்தெடுக்கவும்"
+
+msgid "DELETE operation allowed"
+msgstr "செயல்பாட்டை நீக்கு அனுமதிக்கப்படுகிறது"
+
+msgid "DELETE operation not allowed"
+msgstr "செயல்பாட்டை நீக்கு அனுமதிக்கப்படவில்லை"
+
+msgid "DROP operation allowed"
+msgstr "துளி செயல்பாடு அனுமதிக்கப்படுகிறது"
+
+msgid "DROP operation not allowed"
+msgstr "துளி செயல்பாடு அனுமதிக்கப்படவில்லை"
+
+msgid "ALTER operation allowed"
+msgstr "செயல்பாடு அனுமதிக்கப்பட்டது"
+
+msgid "ALTER operation not allowed"
+msgstr "மாற்று செயல்பாடு அனுமதிக்கப்படவில்லை"
 
 #. TRANS: parameter is the update script version
 #, php-format
@@ -1992,11 +2068,11 @@ msgstr "- இயல்புநிலை உறுப்பினர் நீ�
 msgid "- Offering months is only compatible with beginning of membership."
 msgstr "- மாதங்கள் வழங்குவது உறுப்பினரின் தொடக்கத்துடன் மட்டுமே ஒத்துப்போகும்."
 
+msgid "- Membership continuity is only compatible with membership extension."
+msgstr ""
+
 #. TRANS: parameter is a field name
 #. TRANS: parameter is an HTML link to the field with its name
-#. TRANS: parameter is an hTML link to the field with its name
-#. TRANS: parameter is a field name
-#. TRANS: parameter is an hTML link to the field with its name
 #, php-format
 msgid "- Mandatory field %1$s empty."
 msgstr "- கட்டாய புலம் %1$s காலியாக உள்ளது."
@@ -2015,6 +2091,9 @@ msgstr "- உறுப்பினர் நீட்டிப்பின் �
 
 msgid "- Invalid number of offered months."
 msgstr "- வழங்கப்பட்ட மாதங்களின் தவறான எண்ணிக்கை."
+
+msgid "- Invalid number of months late for membership continuity."
+msgstr ""
 
 msgid "- The username must be composed of at least 4 characters!"
 msgstr "- பயனர்பெயர் குறைந்தது 4 எழுத்துக்களால் ஆனதாக இருக்க வேண்டும்!"
@@ -2373,6 +2452,9 @@ msgstr ""
 msgid "Lost password email (disabled)"
 msgstr "இழந்த கடவுச்சொல் மின்னஞ்சல் (முடக்கப்பட்டது)"
 
+msgid "- Field name already used."
+msgstr "- ஏற்கனவே பயன்படுத்தப்பட்ட புல பெயர்."
+
 msgid "Missing required field name!"
 msgstr "தேவையான புல பெயரைக் காணவில்லை!"
 
@@ -2387,9 +2469,6 @@ msgstr "தேவையான படிவத்தைக் காணவில�
 
 msgid "Unknown form!"
 msgstr "தெரியாத வடிவம்!"
-
-msgid "- Field name already used."
-msgstr "- ஏற்கனவே பயன்படுத்தப்பட்ட புல பெயர்."
 
 msgid "- Width must be a positive integer!"
 msgstr "- அகலம் ஒரு நேர்மறையான முழு எண்ணாக இருக்க வேண்டும்!"
@@ -2436,15 +2515,6 @@ msgstr "கோப்பு"
 msgid "Freed of dues"
 msgstr "நிலுவைத் தொகையிலிருந்து விடுபடுகிறது"
 
-#. TRANS: first parameter is number of late days, second is registration date
-#, php-format
-msgid "Never contributed: Registered %1$s days ago (since %2$s)"
-msgstr ""
-"ஒருபோதும் பங்களிக்கவில்லை: %1$s நாட்களுக்கு முன்பு பதிவு செய்யப்பட்டது (%2$s முதல்)"
-
-msgid "Never contributed"
-msgstr "ஒருபோதும் பங்களிக்கவில்லை"
-
 msgid "Last day!"
 msgstr "கடைசி நாள்!"
 
@@ -2456,16 +2526,32 @@ msgstr "இன்று முதல் தாமதமாக!"
 msgid "%1$s days remaining (ending on %2$s)"
 msgstr "%1$s நாட்கள் மீதமுள்ளன (%2$s அன்று முடிவடையும்)"
 
+msgid "Never contributed"
+msgstr "ஒருபோதும் பங்களிக்கவில்லை"
+
+#. TRANS: first parameter is number of late days, second is registration date
+#, php-format
+msgid "Never contributed: Registered %1$s days ago (since %2$s)"
+msgstr ""
+"ஒருபோதும் பங்களிக்கவில்லை: %1$s நாட்களுக்கு முன்பு பதிவு செய்யப்பட்டது (%2$s முதல்)"
+
+msgid "No longer member"
+msgstr "இனி உறுப்பினர் இல்லை"
+
 #. TRANS: first parameter is number of late days, second is end membership date
 #, php-format
 msgid "Late of %1$s days (since %2$s)"
 msgstr "%1$s நாட்கள் நேரந்தவறுகை (%2$s முதல்)"
 
-msgid "No longer member"
-msgstr "இனி உறுப்பினர் இல்லை"
-
 msgid "You have to select a group you own!"
 msgstr "உங்களுக்கு சொந்தமான ஒரு குழுவைத் தேர்ந்தெடுக்க வேண்டும்!"
+
+#. TRANS %1$s is the expected dat format, %2$s the field label
+#. TRANS: %1$s date format, %2$s is the field name
+#. TRANS: %1$s is the date format, %2$s is the field name
+#, php-format
+msgid "- Wrong date format (%1$s) for %2$s!"
+msgstr "- %2$s க்கு தவறான தேதி வடிவம் ( %1$s)!"
 
 msgid "- Birthdate must be set in the past!"
 msgstr "- பிறந்த தேதி கடந்த காலத்தில் அமைக்கப்பட வேண்டும்!"
@@ -2474,13 +2560,6 @@ msgstr "- பிறந்த தேதி கடந்த காலத்தி�
 #, php-format
 msgid "- Members must be less than 200 years old (currently %1$s)!"
 msgstr "- உறுப்பினர்கள் 200 வயதுக்கு குறைவாக இருக்க வேண்டும் (தற்போது %1$s)!"
-
-#. TRANS %1$s is the expected dat format, %2$s the field label
-#. TRANS: %1$s date format, %2$s is the field name
-#. TRANS: %1$s is the date format, %2$s is the field name
-#, php-format
-msgid "- Wrong date format (%1$s) for %2$s!"
-msgstr "- %2$s க்கு தவறான தேதி வடிவம் ( %1$s)!"
 
 msgid "- Non-valid E-Mail address!"
 msgstr "-செல்லுபடியாகாத மின்னஞ்சல் முகவரி!"
@@ -2525,14 +2604,14 @@ msgstr ""
 msgid "A member cannot be attached to a member who is attached to another one!"
 msgstr ""
 
+msgid "Fail to add new member."
+msgstr "புதிய உறுப்பினரைச் சேர்க்கத் தவறிவிட்டது."
+
 msgid "Self registration as a member:"
 msgstr "உறுப்பினராக சுய_சப்ச்கிரிப்சன்:"
 
 msgid "Member card added"
 msgstr "உறுப்பினர் அட்டை சேர்க்கப்பட்டது"
-
-msgid "Fail to add new member."
-msgstr "புதிய உறுப்பினரைச் சேர்க்கத் தவறிவிட்டது."
 
 msgid "Member card updated"
 msgstr "உறுப்பினர் அட்டை புதுப்பிக்கப்பட்டது"
@@ -2592,6 +2671,9 @@ msgstr "பரிவர்த்தனை ஐடி"
 msgid "Membership extension:"
 msgstr "உறுப்பினர் நீட்டிப்பு:"
 
+msgid "- The end date must be after the start date!"
+msgstr "- இறுதித் தேதி தொடக்கத் தேதிக்குப் பிறகு இருக்க வேண்டும்!"
+
 msgid "- Please select a member from a group you manage."
 msgstr "- நீங்கள் நிர்வகிக்கும் குழுவிலிருந்து ஒரு உறுப்பினரைத் தேர்ந்தெடுக்கவும்."
 
@@ -2603,9 +2685,6 @@ msgstr ""
 
 msgid "- The duration must be a positive integer!"
 msgstr "- காலம் ஒரு நேர்மறையான முழு எண்ணாக இருக்க வேண்டும்!"
-
-msgid "- The end date must be after the start date!"
-msgstr "- இறுதித் தேதி தொடக்கத் தேதிக்குப் பிறகு இருக்க வேண்டும்!"
 
 msgid ""
 "- You are not allowed to change the amount of a contribution attached to a "
@@ -2777,23 +2856,23 @@ msgstr "பங்களிப்பு தேவை"
 msgid "Unable to load contribution"
 msgstr "பங்களிப்பை ஏற்ற முடியவில்லை"
 
+msgid "Payment type for contribution must be set to scheduled"
+msgstr "பங்களிப்புக்கான கட்டண வகை திட்டமிடப்பட வேண்டும்"
+
+msgid "Scheduled date is required"
+msgstr "திட்டமிடப்பட்ட தேதி தேவை"
+
 msgid "Amount must be a positive number"
 msgstr "தொகை நேர்மறை எண்ணாக இருக்க வேண்டும்"
 
 msgid "Amount cannot be greater than non allocated amount"
 msgstr "ஒதுக்கப்படாத தொகையை விட தொகை அதிகமாக இருக்க முடியாது"
 
-msgid "Payment type for contribution must be set to scheduled"
-msgstr "பங்களிப்புக்கான கட்டண வகை திட்டமிடப்பட வேண்டும்"
-
 msgid "Payment type is required"
 msgstr "கட்டண வகை தேவை"
 
 msgid "Cannot schedule a scheduled payment!"
 msgstr "திட்டமிடப்பட்ட கட்டணத்தை திட்டமிட முடியாது!"
-
-msgid "Scheduled date is required"
-msgstr "திட்டமிடப்பட்ட தேதி தேவை"
 
 msgid "Unable to load payment type"
 msgstr "கட்டண வகையை ஏற்ற முடியவில்லை"
@@ -3295,12 +3374,6 @@ msgstr "நிர்வாகிகள்"
 msgid "Non members"
 msgstr "உறுப்பினர்கள் அல்லாதவர்கள்"
 
-msgid "Y"
-msgstr "Y"
-
-msgid "Y-m"
-msgstr "Y-m"
-
 msgid "start date filter"
 msgstr "தொடக்க தேதி வடிகட்டி"
 
@@ -3311,6 +3384,18 @@ msgstr "இறுதி தேதி வடிகட்டி"
 #, php-format
 msgid "Unknown date format for %1$s.<br/>Know formats are: %2$s"
 msgstr "%1$s க்கான அறியப்படாத தேதி வடிவம். <br> வடிவங்கள்: %2$s"
+
+msgid "Y"
+msgstr "Y"
+
+msgid "Y-m"
+msgstr "Y-m"
+
+msgid "- Unknown payment type!"
+msgstr "- தெரியாத கட்டண வகை!"
+
+msgid "Something went wrong during mass edition!"
+msgstr "வெகுசன பதிப்பின் போது ஏதோ தவறு ஏற்பட்டது!"
 
 msgid "Due free"
 msgstr "சரியான இலவச"
@@ -3332,11 +3417,6 @@ msgstr "தனிநபர்கள்"
 
 msgid "Companies"
 msgstr "நிறுவனங்கள்"
-
-#. TRANS: parameter is the name of the file to import
-#, php-format
-msgid "File %1$s cannot be open!"
-msgstr "கோப்பு %1$s திறந்திருக்க முடியாது!"
 
 msgid "File is empty!"
 msgstr "கோப்பு காலியாக உள்ளது!"
@@ -3365,12 +3445,15 @@ msgstr ""
 msgid "Column \"%1$s\" is required."
 msgstr ""
 
-msgid "a quoted value is not closed"
-msgstr ""
-
 #. TRANS: parameter is a line number
 #, php-format
 msgid "An error occurred storing contribution at line %1$s."
+msgstr ""
+
+msgid "a quoted value is not closed"
+msgstr ""
+
+msgid "this contribution already exists"
 msgstr ""
 
 #. TRANS: first parameter is the expected number of columns, second the number found
@@ -3389,12 +3472,17 @@ msgstr ""
 msgid "a duration and an end date cannot be both set"
 msgstr ""
 
-msgid "this contribution already exists"
-msgstr ""
-
 #. TRANS: first parameter is a line number, second the error found on that line
 #, php-format
 msgid "Line %1$s: %2$s"
+msgstr ""
+
+msgid "nothing to find the member from"
+msgstr ""
+
+#. TRANS: parameters are column names
+#, php-format
+msgid "%1$s and %2$s are not those of the same member"
 msgstr ""
 
 #. TRANS: first parameter is a column name, second its value
@@ -3405,14 +3493,6 @@ msgstr ""
 #. TRANS: first parameter is a column name, second its value
 #, php-format
 msgid "several members found with %1$s \"%2$s\", use another column instead"
-msgstr ""
-
-msgid "nothing to find the member from"
-msgstr ""
-
-#. TRANS: parameters are column names
-#, php-format
-msgid "%1$s and %2$s are not those of the same member"
 msgstr ""
 
 msgid "contribution type is missing"
@@ -3444,6 +3524,11 @@ msgstr ""
 msgid "An error occurred while importing contributions"
 msgstr ""
 
+#. TRANS: parameter is the name of the file to import
+#, php-format
+msgid "File %1$s cannot be open!"
+msgstr "கோப்பு %1$s திறந்திருக்க முடியாது!"
+
 msgid ""
 "Import model cannot contain the member identifier, existing members cannot "
 "be updated by an import."
@@ -3456,6 +3541,11 @@ msgid ""
 msgstr ""
 "புலங்கள் பொருந்தாத தன்மையை எண்ணுகின்றன ... %1$s வேண்டிய_கவுண்ட் புலங்கள் இருக்க வேண்டும் "
 "மற்றும் %2$s (வரிசை %3$s) இருக்க வேண்டும்"
+
+#. TRANS: parameter is a row number
+#, php-format
+msgid "A quoted value is not closed (row %1$s)"
+msgstr ""
 
 #. TRANS: first parameter is a field name, second the row in error
 #, php-format
@@ -3484,11 +3574,6 @@ msgstr "உறுப்பினரிடமிருந்து %1$s"
 #, php-format
 msgid "Email address %1$s is already used! (%2$s)"
 msgstr "மின்னஞ்சல் முகவரி %1$s ஏற்கனவே பயன்படுத்தப்பட்டுள்ளது! (%2$s)"
-
-#. TRANS: parameter is a row number
-#, php-format
-msgid "A quoted value is not closed (row %1$s)"
-msgstr ""
 
 #. TRANS: %1$d is a number of members
 #, php-format
@@ -3848,10 +3933,18 @@ msgstr "உங்கள் சங்கம் தொடர்பான பகி
 msgid "Various charts"
 msgstr "பல்வேறு விளக்கப்படங்கள்"
 
+#. TRANS: title of a section of the management menu: exports and imports
+msgid "Data"
+msgstr ""
+
 msgid "Export some data in various formats"
 msgstr "சில தரவை பல்வேறு வடிவங்களில் ஏற்றுமதி செய்யுங்கள்"
 
 msgid "Import members or contributions from CSV files"
+msgstr ""
+
+#. TRANS: title of a section of the management menu: logs and authentication attempts
+msgid "Monitoring"
 msgstr ""
 
 msgid "See what is being refused after repeated failures, and lift it"
@@ -3860,14 +3953,26 @@ msgstr ""
 msgid "View application's logs"
 msgstr "பயன்பாட்டின் பதிவுகளைக் காண்க"
 
+#. TRANS: title of the section of the configuration menu that holds plugins settings
+msgid "Plugin settings"
+msgstr ""
+
 msgid "Display members positions on maps, and choose the background map"
 msgstr ""
 
-msgid "Notify external services when data changes"
+msgid "Edit every setting, including those the settings form does not show"
 msgstr ""
 
-msgid "Customize lists fields and order"
-msgstr "பட்டியல்கள் புலங்கள் மற்றும் ஆர்டர் தனிப்பயனாக்கவும்"
+msgid "Various administrative tools"
+msgstr "பல்வேறு நிர்வாக கருவிகள்"
+
+#. TRANS: title of the section of the configuration menu reserved to the super administrator
+msgid "Administration"
+msgstr ""
+
+#. TRANS: title of a section of the configuration menu: fields and lists of the forms
+msgid "Forms and lists"
+msgstr ""
 
 msgid ""
 "Customize fields order, set which are required, and for who they're visibles"
@@ -3875,8 +3980,18 @@ msgstr ""
 "ஃபீல்ட்ச் ஆர்டர், தேவைப்படும் தொகுப்பு, மற்றும் அவை யாரைக் காணக்கூடியவை என்பதைத் "
 "தனிப்பயனாக்குங்கள்"
 
+msgid "Customize lists fields and order"
+msgstr "பட்டியல்கள் புலங்கள் மற்றும் ஆர்டர் தனிப்பயனாக்கவும்"
+
 msgid "Manage additional fields for various forms"
 msgstr "பல்வேறு வடிவங்களுக்கான கூடுதல் புலங்களை நிர்வகிக்கவும்"
+
+msgid "Manage translatable labels"
+msgstr "மொழிபெயர்க்கக்கூடிய லேபிள்களை நிர்வகிக்கவும்"
+
+#. TRANS: title of a section of the configuration menu: contributions types, titles, statuses...
+msgid "Reference lists"
+msgstr ""
 
 msgid "Manage contributions types"
 msgstr "பங்களிப்பு வகைகளை நிர்வகிக்கவும்"
@@ -3887,19 +4002,43 @@ msgstr "கட்டண வகைகளை நிர்வகிக்கவு�
 msgid "Manage titles"
 msgstr "தலைப்புகளை நிர்வகிக்கவும்"
 
+#. TRANS: title of a section of the configuration menu: PDF models and emails contents
+msgid "Templates"
+msgstr ""
+
 msgid "Manage PDF models"
 msgstr "PDF மாதிரிகளை நிர்வகிக்கவும்"
 
 msgid "Manage emails texts and subjects"
 msgstr "மின்னஞ்சல்கள் உரைகள் மற்றும் பாடங்களை நிர்வகிக்கவும்"
 
-msgid "Manage translatable labels"
-msgstr "மொழிபெயர்க்கக்கூடிய லேபிள்களை நிர்வகிக்கவும்"
+#. TRANS: title of a section of the configuration menu: roles, webhooks and plugins
+msgid "Access and integrations"
+msgstr ""
 
-msgid "Various administrative tools"
-msgstr "பல்வேறு நிர்வாக கருவிகள்"
+msgid "Notify external services when data changes"
+msgstr ""
 
-msgid "Edit every setting, including those the settings form does not show"
+msgid "General"
+msgstr "பொது"
+
+msgid "Parameters"
+msgstr "அளவுருக்கள்"
+
+msgid "Rights"
+msgstr "உரிமைகள்"
+
+msgid "E-Mail"
+msgstr "மின்னஞ்சல்"
+
+msgid "Mail"
+msgstr "அஞ்சல்"
+
+msgid "Security parameters"
+msgstr "பாதுகாப்பு அளவுருக்கள்"
+
+#. TRANS: generic label of the settings page of a plugin
+msgid "Preferences"
 msgstr ""
 
 #. TRANS: parameter is the member name
@@ -3946,9 +4085,6 @@ msgstr "வெகுசன சேர்க்க பங்களிப்பு�
 
 msgid "Delete"
 msgstr "நீக்கு"
-
-msgid "Mail"
-msgstr "அஞ்சல்"
 
 msgid "Generate labels"
 msgstr "லேபிள்களை உருவாக்குங்கள்"
@@ -4011,14 +4147,14 @@ msgid ""
 "first"
 msgstr ""
 
-msgid "Member Picture deleted"
-msgstr "உறுப்பினர் படம் நீக்கப்பட்டது"
-
 msgid "Delete members cards, transactions and dues"
 msgstr "உறுப்பினர்களின் அட்டைகள், பரிவர்த்தனைகள் மற்றும் நிலுவைத் தொகையை நீக்கு"
 
 msgid "Cannot remove a member who still have dependencies (mailings, ...)"
 msgstr "இன்னும் சார்புகளைக் கொண்ட ஒரு உறுப்பினரை அகற்ற முடியாது (அஞ்சல்கள், ...)"
+
+msgid "Member Picture deleted"
+msgstr "உறுப்பினர் படம் நீக்கப்பட்டது"
 
 #. TRANS: parameter is the list of deleted searches
 #, php-format
@@ -4039,17 +4175,17 @@ msgstr "YYYY-MM-DD"
 msgid "Picture %1$s has an unknown format (%2$s), it has not been restored."
 msgstr ""
 
-#. TRANS: %1$s is the picture file path
-#, php-format
-msgid "Unable to write picture %1$s."
-msgstr ""
-
 #. TRANS: %1$d is a number of files, %2$s a directory
 #, php-format
 msgid "%1$d picture has been written to %2$s."
 msgid_plural "%1$d pictures have been written to %2$s."
 msgstr[0] ""
 msgstr[1] ""
+
+#. TRANS: %1$s is the picture file path
+#, php-format
+msgid "Unable to write picture %1$s."
+msgstr ""
 
 #, php-format
 msgid "Table %1$s has been converted to InnoDB/utf8mb4."
@@ -4130,12 +4266,6 @@ msgid "%1$s week"
 msgid_plural "%1$s weeks"
 msgstr[0] ""
 msgstr[1] ""
-
-#, php-format
-msgid "%1$s month"
-msgid_plural "%1$s months"
-msgstr[0] "%1$s மாதம்"
-msgstr[1] "%1$s மாதங்கள்"
 
 #, php-format
 msgid "%1$s year"
@@ -4468,9 +4598,10 @@ msgstr "%1$sயில் முதன்மையான டேட்டாடர
 msgid "Unable to create datadir in %1$s!"
 msgstr "%1$s இல் டேட்டாடரை உருவாக்க முடியவில்லை!"
 
+#. TRANS: parameter is the directory
 #, php-format
-msgid "File %1$s has not been moved :-/"
-msgstr "%1$s கோப்பு நகர்த்தப்படவில்லை :-/"
+msgid "Directory %1$s is not in its original path and will not be moved."
+msgstr "அடைவு %1$s அதன் அசல் பாதையில் இல்லை, நகர்த்தப்படாது."
 
 #. TRANS: parameter is the directory
 #, php-format
@@ -4482,10 +4613,9 @@ msgstr "அடைவு %1$s நகர்த்தப்பட்டது!"
 msgid "Directory %1$s has not been moved :("
 msgstr "அடைவு %1$s நகர்த்தப்படவில்லை :("
 
-#. TRANS: parameter is the directory
 #, php-format
-msgid "Directory %1$s is not in its original path and will not be moved."
-msgstr "அடைவு %1$s அதன் அசல் பாதையில் இல்லை, நகர்த்தப்படாது."
+msgid "File %1$s has not been moved :-/"
+msgstr "%1$s கோப்பு நகர்த்தப்படவில்லை :-/"
 
 #, php-format
 msgid "Choices for field %d have been migrated."
@@ -4654,48 +4784,6 @@ msgstr "(உங்கள் கேலட் அட்டவணைகளின்
 
 msgid "Back"
 msgstr "பின்"
-
-msgid "CREATE operation not allowed"
-msgstr "செயல்பாட்டை உருவாக்கு அனுமதிக்கப்படவில்லை"
-
-msgid "CREATE operation allowed"
-msgstr "அனுமதிக்கப்பட்ட செயல்பாட்டை உருவாக்கு"
-
-msgid "INSERT operation not allowed"
-msgstr "செயல்பாடு அனுமதிக்கப்படவில்லை"
-
-msgid "INSERT operation allowed"
-msgstr "அனுமதிக்கப்பட்ட செயல்பாட்டை செருகவும்"
-
-msgid "UPDATE operation not allowed"
-msgstr "புதுப்பிப்பு செயல்பாடு அனுமதிக்கப்படவில்லை"
-
-msgid "UPDATE operation allowed"
-msgstr "புதுப்பிப்பு செயல்பாடு அனுமதிக்கப்படுகிறது"
-
-msgid "SELECT operation not allowed"
-msgstr "செயல்பாடு அனுமதிக்கப்படவில்லை என்பதைத் தேர்ந்தெடுக்கவும்"
-
-msgid "SELECT operation allowed"
-msgstr "அனுமதிக்கப்பட்ட செயல்பாட்டைத் தேர்ந்தெடுக்கவும்"
-
-msgid "DELETE operation not allowed"
-msgstr "செயல்பாட்டை நீக்கு அனுமதிக்கப்படவில்லை"
-
-msgid "DELETE operation allowed"
-msgstr "செயல்பாட்டை நீக்கு அனுமதிக்கப்படுகிறது"
-
-msgid "DROP operation not allowed"
-msgstr "துளி செயல்பாடு அனுமதிக்கப்படவில்லை"
-
-msgid "DROP operation allowed"
-msgstr "துளி செயல்பாடு அனுமதிக்கப்படுகிறது"
-
-msgid "ALTER operation not allowed"
-msgstr "மாற்று செயல்பாடு அனுமதிக்கப்படவில்லை"
-
-msgid "ALTER operation allowed"
-msgstr "செயல்பாடு அனுமதிக்கப்பட்டது"
 
 msgid "Check of the database"
 msgstr "தரவுத்தளத்தின் சோதனை"
@@ -5124,6 +5212,17 @@ msgstr ""
 
 msgid "Not supplied"
 msgstr "வழங்கப்படவில்லை"
+
+msgid "Kind"
+msgstr ""
+
+msgid "Membership extension"
+msgstr "உறுப்பினர் நீட்டிப்பு"
+
+msgid ""
+"Membership extension given by a fee of this type. The default one is set in "
+"the preferences, \"Parameters\" tab."
+msgstr ""
 
 #, php-format
 msgid "Open '%s' in a new window"
@@ -5607,9 +5706,6 @@ msgstr "%1$s தகவலுடன் புதிய உறுப்பின�
 msgid "Duplicate"
 msgstr "நகல்"
 
-msgid "Picture"
-msgstr "படம்"
-
 msgid "Download VCard"
 msgstr "VCard ஐப் பதிவிறக்கவும்"
 
@@ -5656,6 +5752,15 @@ msgstr "முந்தைய"
 msgid "Next"
 msgstr "அடுத்தது"
 
+msgid "Search in menu"
+msgstr ""
+
+msgid "No result"
+msgstr ""
+
+msgid "No menu entry matches your search."
+msgstr ""
+
 msgid "Main menu"
 msgstr "பட்டியல் விளையாடுங்கள்"
 
@@ -5664,6 +5769,9 @@ msgstr "சிறிய பட்டியல்"
 
 msgid "Go to Galette's dashboard"
 msgstr "கேலட்டின் டாச்போர்டுக்குச் செல்லுங்கள்"
+
+msgid "Every page of the menu, with what it is for"
+msgstr ""
 
 msgid "Mobile main menu"
 msgstr "மொபைல் முதன்மை பட்டியல்"
@@ -5787,37 +5895,24 @@ msgstr "புகைப்படங்களுடன்?"
 msgid "Generate"
 msgstr "உருவாக்கு"
 
-msgid "New installation"
-msgstr "புதிய நிறுவல்"
-
-#, php-format
-msgid "you're installing %1$s for the first time"
-msgstr "நீங்கள் முதல் முறையாக %1$s நிறுவுகிறீர்கள்"
-
-#, php-format
-msgid "you wish to erase an older version of of %1$s without keeping your data"
-msgstr "உங்கள் தரவை வைத்திருக்காமல் %1$s பழைய பதிப்பை அழிக்க விரும்புகிறீர்கள்"
-
-#, php-format
-msgid ""
-"you already have installed %1$s, and you want to upgrade to the latest "
-"version"
+msgid "Install"
 msgstr ""
-"நீங்கள் ஏற்கனவே %1$s நிறுவியுள்ளீர்கள், மேலும் அண்மைக் கால பதிப்பிற்கு மேம்படுத்த "
-"விரும்புகிறீர்கள்"
 
 msgid "Warning: Don't forget to backup your current database."
 msgstr "எச்சரிக்கை: உங்கள் தற்போதைய தரவுத்தளத்தை காப்புப் பிரதி எடுக்க மறக்காதீர்கள்."
 
 #, php-format
-msgid "You current %1$s version is..."
-msgstr "நீங்கள் தற்போதைய %1$s பதிப்பு ..."
+msgid "Plugin '%1$s' has been successfully updated!"
+msgstr "சொருகி '%1$s' வெற்றிகரமாக புதுப்பிக்கப்பட்டுள்ளது!"
 
-msgid "(Errors on DROP and RENAME operations can be ignored)"
-msgstr "(துளி மற்றும் மறுபெயரிடு செயல்பாடுகளில் உள்ள பிழைகள் புறக்கணிக்கப்படலாம்)"
+#, php-format
+msgid "Plugin '%1$s' has been successfully installed!"
+msgstr "சொருகி '%1$s' வெற்றிகரமாக நிறுவப்பட்டுள்ளது!"
 
-msgid "The tables are not totally created, it may be a permission problem."
-msgstr "அட்டவணைகள் முற்றிலும் உருவாக்கப்படவில்லை, இது இசைவு சிக்கலாக இருக்கலாம்."
+#, php-format
+msgid ""
+"Plugin '%1$s' has been installed, but its default data could not be created."
+msgstr ""
 
 msgid ""
 "The tables have not been totally created, it may be a permission problem."
@@ -5827,18 +5922,26 @@ msgid "Your database is maybe not usable, try to restore the older version."
 msgstr "உங்கள் தரவுத்தளம் பயன்படுத்த முடியாதது, பழைய பதிப்பை மீட்டெடுக்க முயற்சிக்கவும்."
 
 #, php-format
-msgid "Plugin '%1$s' has been successfully installed!"
-msgstr "சொருகி '%1$s' வெற்றிகரமாக நிறுவப்பட்டுள்ளது!"
+msgid "Details: %1$s"
+msgstr ""
 
-#, php-format
-msgid "Plugin '%1$s' has been successfully updated!"
-msgstr "சொருகி '%1$s' வெற்றிகரமாக புதுப்பிக்கப்பட்டுள்ளது!"
+msgid "Details"
+msgstr "விவரங்கள்"
+
+msgid "(Errors on DROP and RENAME operations can be ignored)"
+msgstr "(துளி மற்றும் மறுபெயரிடு செயல்பாடுகளில் உள்ள பிழைகள் புறக்கணிக்கப்படலாம்)"
 
 msgid "Back to plugins management page"
 msgstr "சொருகி மேலாண்மை பக்கத்திற்குத் திரும்பு"
 
-msgid "Access permissions to database"
-msgstr "தரவுத்தளத்திற்கு அணுகல் அனுமதிகள்"
+#, php-format
+msgid ""
+"Database of plugin '%1$s' will be upgraded from version %2$s to version %3$s."
+msgstr ""
+
+#, php-format
+msgid "Database of plugin '%1$s' will be installed."
+msgstr ""
 
 msgid "Existing variables"
 msgstr "தற்போதுள்ள மாறிகள்"
@@ -5889,9 +5992,6 @@ msgstr "மன்னிக்கவும், நீங்கள் தேடு
 
 msgid "Application error"
 msgstr "பயன்பாட்டு பிழை"
-
-msgid "Details"
-msgstr "விவரங்கள்"
 
 msgid "Type:"
 msgstr "தட்டச்சு:"
@@ -6659,9 +6759,6 @@ msgstr "பங்களிப்பு தொகை %1$s விட அதிக�
 msgid "An error occurred displaying scheduled payments :("
 msgstr "திட்டமிடப்பட்ட கொடுப்பனவுகளைக் காண்பிப்பதில் பிழை ஏற்பட்டது :("
 
-msgid "Membership extension"
-msgstr "உறுப்பினர் நீட்டிப்பு"
-
 msgid "No contribution selected"
 msgstr "பங்களிப்பு எதுவும் தேர்ந்தெடுக்கப்படவில்லை"
 
@@ -6691,6 +6788,18 @@ msgstr "முதல்"
 
 msgid "until"
 msgstr "வரை"
+
+msgid "All membership fees"
+msgstr ""
+
+msgid "All donations"
+msgstr ""
+
+msgid "Membership fees"
+msgstr ""
+
+msgid "Donations"
+msgstr ""
 
 msgid "Apply filters"
 msgstr "வடிப்பான்களைப் பயன்படுத்துங்கள்"
@@ -6747,12 +6856,6 @@ msgstr "பங்களிப்பு இல்லை"
 msgid "Reading the list"
 msgstr "பட்டியலைப் படித்தல்"
 
-msgid "Contribution"
-msgstr "பங்களிப்பு"
-
-msgid "Gift"
-msgstr "பரிசு"
-
 msgid "Deletion"
 msgstr "நீக்குதல்"
 
@@ -6764,6 +6867,15 @@ msgstr "தொடர்புடைய உறுப்பினரை வடி�
 
 msgid "New contribution type"
 msgstr "புதிய பங்களிப்பு வகை"
+
+msgid "Galette base URL is not set"
+msgstr ""
+
+msgid ""
+"Emails triggered from public pages, such as password recovery, online "
+"subscription or online payments, are not sent until the Galette base URL is "
+"set in the preferences."
+msgstr ""
 
 msgid "Help us know about you!"
 msgstr "உங்களைப் பற்றி அறிய எங்களுக்கு உதவுங்கள்!"
@@ -7517,6 +7629,15 @@ msgstr "ACLS இல்லை!"
 msgid "Raw information"
 msgstr "மூல செய்தி"
 
+#, php-format
+msgid "%1$d plugin has a database to update."
+msgid_plural "%1$d plugins have a database to update."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Update all"
+msgstr ""
+
 msgid "Author"
 msgstr "நூலாசிரியர்"
 
@@ -7541,10 +7662,6 @@ msgstr "செயலற்ற சொருகி இல்லை."
 msgid ""
 "An error occurred displaying plugin database initialization interface :("
 msgstr "சொருகி தரவுத்தள துவக்க இடைமுகத்தைக் காண்பிக்கும் பிழை ஏற்பட்டது :("
-
-#, php-format
-msgid "Plugin database initialization: %1$s"
-msgstr "சொருகி தரவுத்தள துவக்கம்: %1$s"
 
 msgid "An error occurred on plugin database initialization :("
 msgstr "செருகுநிரல் தரவுத்தள துவக்கத்தில் பிழை ஏற்பட்டது :("
@@ -7581,27 +7698,8 @@ msgid "Click here to deactivate plugin '%1$s'"
 msgstr "சொருகி '%1$s' ஐ செயலிழக்க இங்கே சொடுக்கு செய்க"
 
 #, php-format
-msgid "Initialize '%1$s' database"
-msgstr "'%1$s' தரவுத்தளத்தைத் தொடங்கவும்"
-
-#, php-format
 msgid "Activate plugin '%1$s'"
 msgstr "சொருகி '%1$s' செயல்படுத்தவும்"
-
-msgid "General"
-msgstr "பொது"
-
-msgid "Parameters"
-msgstr "அளவுருக்கள்"
-
-msgid "Rights"
-msgstr "உரிமைகள்"
-
-msgid "E-Mail"
-msgstr "மின்னஞ்சல்"
-
-msgid "Security parameters"
-msgstr "பாதுகாப்பு அளவுருக்கள்"
 
 msgid "Name of the association:"
 msgstr "சங்கத்தின் பெயர்:"
@@ -7730,6 +7828,23 @@ msgstr "இயல்புநிலை உறுப்பினர் நீட�
 
 msgid "(Months)"
 msgstr "(மாதங்கள்)"
+
+msgid ""
+"When using the membership extension option; a late renewal can continue the "
+"previous membership instead of starting on the payment date."
+msgstr ""
+
+msgid ""
+"Let's say you set 2 months, and a membership ended on 31th of March. A "
+"contribution paid on 15th of May will start on 1st of April; paid in July, "
+"it will start on the payment date."
+msgstr ""
+
+msgid "Membership continuity:"
+msgstr ""
+
+msgid "(Months late)"
+msgstr ""
 
 msgid "Beginning of membership:"
 msgstr "உறுப்பினர் ஆரம்பம்:"
@@ -8430,6 +8545,13 @@ msgstr "திட்டமிடப்பட்ட கட்டணத்தை �
 msgid "No scheduled payment"
 msgstr "திட்டமிடப்பட்ட கட்டணம் இல்லை"
 
+msgid "Menus"
+msgstr ""
+
+#, php-format
+msgid "Direct access to %1$s"
+msgstr ""
+
 msgid "Priority:"
 msgstr "முன்னுரிமை:"
 
@@ -8767,6 +8889,49 @@ msgstr[1] ""
 
 msgid "Public page content"
 msgstr "பொது பக்க உள்ளடக்கம்"
+
+#~ msgid "Picture"
+#~ msgstr "படம்"
+
+#~ msgid "New installation"
+#~ msgstr "புதிய நிறுவல்"
+
+#, php-format
+#~ msgid "you're installing %1$s for the first time"
+#~ msgstr "நீங்கள் முதல் முறையாக %1$s நிறுவுகிறீர்கள்"
+
+#, php-format
+#~ msgid ""
+#~ "you wish to erase an older version of of %1$s without keeping your data"
+#~ msgstr "உங்கள் தரவை வைத்திருக்காமல் %1$s பழைய பதிப்பை அழிக்க விரும்புகிறீர்கள்"
+
+#, php-format
+#~ msgid ""
+#~ "you already have installed %1$s, and you want to upgrade to the latest "
+#~ "version"
+#~ msgstr ""
+#~ "நீங்கள் ஏற்கனவே %1$s நிறுவியுள்ளீர்கள், மேலும் அண்மைக் கால பதிப்பிற்கு மேம்படுத்த "
+#~ "விரும்புகிறீர்கள்"
+
+#, php-format
+#~ msgid "You current %1$s version is..."
+#~ msgstr "நீங்கள் தற்போதைய %1$s பதிப்பு ..."
+
+#~ msgid "The tables are not totally created, it may be a permission problem."
+#~ msgstr "அட்டவணைகள் முற்றிலும் உருவாக்கப்படவில்லை, இது இசைவு சிக்கலாக இருக்கலாம்."
+
+#~ msgid "Access permissions to database"
+#~ msgstr "தரவுத்தளத்திற்கு அணுகல் அனுமதிகள்"
+
+#~ msgid "Contribution"
+#~ msgstr "பங்களிப்பு"
+
+#~ msgid "Gift"
+#~ msgstr "பரிசு"
+
+#, php-format
+#~ msgid "Initialize '%1$s' database"
+#~ msgstr "'%1$s' தரவுத்தளத்தைத் தொடங்கவும்"
 
 #~ msgid "Import members from CSV files"
 #~ msgstr "காபிம கோப்புகளிலிருந்து உறுப்பினர்களை இறக்குமதி செய்யுங்கள்"
