@@ -17,6 +17,12 @@ if (extension_loaded('Zend OPcache')) {
     $config->ignoreErrorsOnExtension('ext-zend-opcache', [ErrorType::SHADOW_DEPENDENCY]);
 }
 
+// Optional, paragonie/sodium_compat provides it where it is missing
+if (extension_loaded('sodium')) {
+    $config->ignoreErrorsOnExtension('ext-sodium', [ErrorType::SHADOW_DEPENDENCY]);
+    $config->ignoreErrorsOnPackage('paragonie/sodium_compat', [ErrorType::UNUSED_DEPENDENCY]);
+}
+
 return $config
     ->addPathsToScan([
         'galette/includes',
