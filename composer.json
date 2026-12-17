@@ -78,6 +78,8 @@
         "league/html-to-markdown": "^5.1",
         "php-di/php-di": "^7.1",
         "psr/http-server-handler": "^1.0",
+        "psr/http-server-middleware": "^1.0",
+        "fig/http-message-util": "^1.1",
         "thecodingmachine/safe": "^3.5",
         "spomky-labs/otphp": "^11.5",
         "psr/clock": "^1.0",
