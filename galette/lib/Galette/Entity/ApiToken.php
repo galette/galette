@@ -1,0 +1,358 @@
+<?php
+
+/**
+ * This file is part of Galette (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace Galette\Entity;
+
+use ArrayObject;
+use DateTimeInterface;
+use Galette\Core\Db;
+use Galette\Core\Logs;
+use Galette\Entity\Attributes\Column;
+use Galette\Util\Html;
+use Safe\DateTimeImmutable;
+use Throwable;
+
+use function Safe\preg_match;
+
+/**
+ * API personal access token
+ *
+ * A token acts on behalf of the member it belongs to, within its scopes. Only
+ * a hash of it is stored: the token itself is shown once, when it is created.
+ *
+ * @author Johan Cwiklinski <johan@x-tnd.be>
+ */
+class ApiToken extends AbstractEntity
+{
+    public const string TABLE = 'api_tokens';
+    public const string PK = 'id_token';
+
+    /** Tokens prefix, so that a leaked one can be recognized */
+    public const string PREFIX = 'gal_';
+    /** Read members and their data */
+    public const string SCOPE_READ = 'read';
+    /** Known scopes */
+    public const array SCOPES = [self::SCOPE_READ];
+    public const int NAME_MAX_LENGTH = 100;
+
+    /** Seconds between two writes of the last use date */
+    private const int TOUCH_INTERVAL = 60;
+    private const string DATETIME_FORMAT = 'Y-m-d H:i:s';
+    /** Prefix followed by 32 random bytes, base64url encoded without padding */
+    private const string FORMAT = '/^' . self::PREFIX . '[A-Za-z0-9_-]{43}$/';
+
+    #[Column(self::PK)]
+    protected int $id;
+    #[Column(Adherent::PK, updatable: false)]
+    private int $id_adh;
+    #[Column('name')]
+    private string $name = '';
+    /** Only set at creation: the token cannot be changed afterwards */
+    #[Column('token_hash', updatable: false)]
+    private string $token_hash = '';
+    /** Space separated scopes */
+    #[Column('scopes')]
+    private string $scopes = self::SCOPE_READ;
+    #[Column('creation_date', updatable: false)]
+    private string $creation_date;
+    #[Column('last_used_date')]
+    private ?string $last_used_date = null;
+    #[Column('expiration_date')]
+    private ?string $expiration_date = null;
+
+    /** Token itself, only known right after its creation */
+    private ?string $token = null;
+
+    /**
+     * Main constructor
+     *
+     * @param Db                                 $zdb  Database instance
+     * @param int|ArrayObject<string,mixed>|null $args Token id, or database row
+     */
+    public function __construct(Db $zdb, int|ArrayObject|null $args = null)
+    {
+        parent::__construct($zdb);
+        if (is_int($args)) {
+            $this->load($args);
+        } elseif ($args instanceof ArrayObject) {
+            $this->loadFromRS($args);
+        }
+    }
+
+    /**
+     * Find the valid token matching a presented one
+     *
+     * @param Db     $zdb   Database instance
+     * @param string $token Token presented by the client
+     *
+     * @return ?self null when the token is unknown, malformed or expired
+     */
+    public static function findByToken(Db $zdb, string $token): ?self
+    {
+        $api_token = self::findByTokenEvenExpired($zdb, $token);
+        return $api_token?->isExpired() === false ? $api_token : null;
+    }
+
+    /**
+     * Find the token matching a presented one, that may have expired
+     *
+     * @param Db     $zdb   Database instance
+     * @param string $token Token presented by the client
+     *
+     * @return ?self null when the token is unknown or malformed
+     */
+    public static function findByTokenEvenExpired(Db $zdb, string $token): ?self
+    {
+        if (preg_match(self::FORMAT, $token) !== 1) {
+            return null;
+        }
+
+        $select = $zdb->select(self::TABLE);
+        $select->where(['token_hash' => self::hash($token)])->limit(1);
+        $row = $zdb->execute($select)->current();
+        return $row instanceof ArrayObject ? new self($zdb, $row) : null;
+    }
+
+    /**
+     * Get tokens, of one member or of all of them
+     *
+     * @param Db   $zdb    Database instance
+     * @param ?int $id_adh Member id, null for all members
+     *
+     * @return array<int, self>
+     */
+    public static function getList(Db $zdb, ?int $id_adh = null): array
+    {
+        $select = $zdb->select(self::TABLE);
+        if ($id_adh !== null) {
+            $select->where([Adherent::PK => $id_adh]);
+        }
+        $select->order([Adherent::PK, self::PK]);
+
+        $tokens = [];
+        foreach ($zdb->execute($select) as $row) {
+            $token = new self($zdb, $row);
+            $tokens[$token->getId()] = $token;
+        }
+        return $tokens;
+    }
+
+    /**
+     * Hash a token for storage and lookup
+     *
+     * Tokens are long random strings: a fast hash is enough, there is
+     * nothing to guess from it. A cryptographic one is still required, since
+     * it stands in for a secret.
+     *
+     * @param string $token Token
+     */
+    public static function hash(string $token): string
+    {
+        return hash('sha256', $token);
+    }
+
+    /**
+     * Generate the token before storing it
+     */
+    protected function preInsert(): bool
+    {
+        if ($this->token_hash === '') {
+            $this->token = self::PREFIX . rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+            $this->token_hash = self::hash($this->token);
+        }
+        $this->creation_date = date(self::DATETIME_FORMAT);
+        return true;
+    }
+
+    /**
+     * Validate token data
+     *
+     * @return array<string> Errors
+     */
+    public function validate(): array
+    {
+        $errors = [];
+        if (!isset($this->id_adh)) {
+            $errors[] = _T('A token must belong to a member.');
+        }
+        if (trim($this->name) === '') {
+            $errors[] = _T('Name is mandatory.');
+        } elseif (mb_strlen($this->name) > self::NAME_MAX_LENGTH) {
+            $errors[] = sprintf(
+                //TRANS: %1$d is the maximum number of characters
+                _T('Name must not exceed %1$d characters.'),
+                self::NAME_MAX_LENGTH
+            );
+        }
+        $scopes = $this->getScopes();
+        if ($scopes === [] || array_diff($scopes, self::SCOPES) !== []) {
+            $errors[] = _T('Invalid scopes.');
+        }
+        if ($this->expiration_date !== null && $this->isExpired()) {
+            $errors[] = _T('Expiration date must be in the future.');
+        }
+        return $errors;
+    }
+
+    /**
+     * Record the token has been used
+     *
+     * Written at most once a minute: a client calling the API in a loop must
+     * not turn every read into a write.
+     */
+    public function touch(): void
+    {
+        $now = new DateTimeImmutable();
+        if (
+            $this->last_used_date !== null
+            && $now->getTimestamp() - (new DateTimeImmutable($this->last_used_date))->getTimestamp() < self::TOUCH_INTERVAL
+        ) {
+            return;
+        }
+
+        $this->last_used_date = $now->format(self::DATETIME_FORMAT);
+        try {
+            $update = $this->zdb->update(self::TABLE);
+            $update->set(['last_used_date' => $this->last_used_date])->where([self::PK => $this->id]);
+            $this->zdb->execute($update);
+        } catch (Throwable $e) {
+            //the request goes on: the last use date is informative only
+            Logs::exception($e, 'Cannot record API token #' . $this->id . ' last use');
+        }
+    }
+
+    /**
+     * Has the token expired?
+     */
+    public function isExpired(): bool
+    {
+        return $this->expiration_date !== null
+            && new DateTimeImmutable($this->expiration_date) <= new DateTimeImmutable();
+    }
+
+    /**
+     * Is a scope granted to the token?
+     *
+     * @param string $scope Scope
+     */
+    public function hasScope(string $scope): bool
+    {
+        return in_array($scope, $this->getScopes(), strict: true);
+    }
+
+    /**
+     * Get the token itself
+     *
+     * @return ?string null but right after its creation
+     */
+    public function getToken(): ?string
+    {
+        return $this->token;
+    }
+
+    /**
+     * Get the id of the member the token belongs to
+     */
+    public function getMemberId(): int
+    {
+        return $this->id_adh;
+    }
+
+    /**
+     * Set the member the token belongs to
+     *
+     * @param int $id_adh Member id
+     */
+    public function setMemberId(int $id_adh): self
+    {
+        $this->id_adh = $id_adh;
+        return $this;
+    }
+
+    /**
+     * Get name
+     */
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    /**
+     * Set name
+     *
+     * @param string $name Name, to recognize the token
+     */
+    public function setName(string $name): self
+    {
+        $this->name = trim(Html::strip($name));
+        return $this;
+    }
+
+    /**
+     * Get scopes
+     *
+     * @return array<string>
+     */
+    public function getScopes(): array
+    {
+        return array_values(array_filter(explode(' ', $this->scopes)));
+    }
+
+    /**
+     * Set scopes
+     *
+     * @param array<string> $scopes Scopes
+     */
+    public function setScopes(array $scopes): self
+    {
+        $this->scopes = implode(' ', array_unique($scopes));
+        return $this;
+    }
+
+    /**
+     * Get creation date
+     */
+    public function getCreationDate(): string
+    {
+        return $this->creation_date;
+    }
+
+    /**
+     * Get last use date
+     */
+    public function getLastUsedDate(): ?string
+    {
+        return $this->last_used_date;
+    }
+
+    /**
+     * Get expiration date
+     */
+    public function getExpirationDate(): ?string
+    {
+        return $this->expiration_date;
+    }
+
+    /**
+     * Set expiration date
+     *
+     * @param ?DateTimeInterface $date Expiration date, null for a token that never expires
+     */
+    public function setExpirationDate(?DateTimeInterface $date): self
+    {
+        //stored without its time zone: in the one it will be read back with
+        $this->expiration_date = $date === null
+            ? null
+            : (new DateTimeImmutable('@' . $date->getTimestamp()))
+                ->setTimezone((new DateTimeImmutable())->getTimezone())
+                ->format(self::DATETIME_FORMAT);
+        return $this;
+    }
+}

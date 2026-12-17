@@ -694,4 +694,37 @@ class Login extends GaletteTestCase
         $this->expectExceptionMessage('Not authorized!');
         $this->login->logCron('filename', $this->preferences);
     }
+
+    /**
+     * A login from an API token that fails halfway leaves nobody logged in
+     */
+    #[AllowMockObjectsWithoutExpectations]
+    public function testFailedApiTokenLogin(): void
+    {
+        $id = self::notNull($this->getMemberOne()->id);
+        $calls = 0;
+        $zdb = $this->getMockBuilder(\Galette\Core\Db::class)
+            ->onlyMethods(['execute'])
+            ->getMock();
+        $zdb->method('execute')->willReturnCallback(
+            function ($sql) use (&$calls) {
+                //the member, then the groups they manage
+                if (++$calls > 1) {
+                    throw new \RuntimeException('Groups cannot be read');
+                }
+                return $this->zdb->execute($sql);
+            }
+        );
+
+        $login = new \Galette\Core\Login($zdb, $this->i18n);
+        $this->assertFalse($login->logFromApiToken($id));
+        $this->assertSame(2, $calls);
+        $this->assertFalse($login->isLogged());
+        $this->assertNull($login->id);
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Groups cannot be read');
+
+        $login = new \Galette\Core\Login($this->zdb, $this->i18n);
+        $this->assertTrue($login->logFromApiToken($id));
+        $this->assertTrue($login->isLogged());
+    }
 }

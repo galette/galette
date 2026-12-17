@@ -9,6 +9,10 @@ RewriteEngine On
 #
 # RewriteBase /mygalette/
 
+# Apache does not always give PHP the credentials sent to the API
+RewriteCond %{HTTP:Authorization} .
+RewriteRule ^ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
 RewriteCond %{REQUEST_FILENAME} !-d
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^ index.php [QSA,L]
