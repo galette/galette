@@ -82,7 +82,8 @@
         "psr/clock": "^1.0",
         "psr/log": "^3.0",
         "tecnickcom/tc-lib-pdf": "^8.84",
-        "doctrine/dbal": "^4"
+        "doctrine/dbal": "^4",
+        "paragonie/sodium_compat": "^2.1"
     },
     "require-dev": {
         "squizlabs/php_codesniffer": "^4.0",
