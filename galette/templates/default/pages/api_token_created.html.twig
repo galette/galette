@@ -1,0 +1,29 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+{% extends 'page.html.twig' %}
+
+{% block content %}
+        <div class="ui warning message">
+            <div class="header">{{ _T("Copy this token now") }}</div>
+            <p>{{ _T("It is shown this once and cannot be displayed again. Should you lose it, revoke it and create another one.") }}</p>
+        </div>
+
+        <div class="ui form">
+            <div class="field">
+                <label for="api_token">{{ _T("Token %1$s")|format(token.getName()) }}</label>
+                <div class="ui action input">
+                    <input type="text" id="api_token" value="{{ token.getToken() }}" readonly="readonly" autocomplete="off"/>
+                    {% include "components/copy_button.html.twig" with {target: "#api_token", label: _T("Copy the token")} only %}
+                </div>
+            </div>
+        </div>
+        <p>{{ _T("Send it in the Authorization header of each request:") }} <code>Authorization: Bearer …</code></p>
+
+        <a href="{{ url_for('apiTokens') }}" class="ui primary button">
+            <i class="check icon" aria-hidden="true"></i>
+            {{ _T("I have copied it") }}
+        </a>
+{% endblock %}
