@@ -142,7 +142,9 @@ if ($install_disabled) {
     if (empty($_POST['install_dbuser'])) {
         $error_detected[] = _T("No user name");
     }
-    if (empty($_POST['install_dbpass'])) {
+    $install_dbpass = \Galette\Core\ProvidedSecret::get(\Galette\Core\ProvidedSecret::DATABASE_PASSWORD)
+        ?? $_POST['install_dbpass'] ?? '';
+    if (empty($install_dbpass)) {
         $error_detected[] = _T("No password");
     }
     if (empty($_POST['install_dbname'])) {
@@ -158,7 +160,7 @@ if ($install_disabled) {
             $_POST['install_dbport'],
             $_POST['install_dbname'],
             $_POST['install_dbuser'],
-            $_POST['install_dbpass']
+            $install_dbpass
         );
         $install->setTablesPrefix(
             $_POST['install_dbprefix']

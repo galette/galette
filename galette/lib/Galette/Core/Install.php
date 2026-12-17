@@ -1121,11 +1121,12 @@ class Install
     }
 
     /**
-     * Get database password stored in existing config file, if any
+     * Get database password provided by the environment, or stored in existing config file, if any
      */
     public function getExistingDbPass(): ?string
     {
-        return $this->loadExistingConfigFile([], pass: true)['pwd_db'] ?? null;
+        return ProvidedSecret::get(ProvidedSecret::DATABASE_PASSWORD)
+            ?? $this->loadExistingConfigFile([], pass: true)['pwd_db'] ?? null;
     }
 
     /**
@@ -1221,7 +1222,8 @@ class Install
                 }
 
                 if ($pass === true) {
-                    $pwd = $this->readConfigValue($conf, 'PWD_DB');
+                    $pwd = ProvidedSecret::get(ProvidedSecret::DATABASE_PASSWORD)
+                        ?? $this->readConfigValue($conf, 'PWD_DB');
                     if ($pwd !== null) {
                         $existing['pwd_db'] = $pwd;
                     }
@@ -1254,6 +1256,29 @@ class Install
     }
 
     /**
+     * Get how the existing configuration file computes the database password, if it does
+     *
+     * The file is PHP: the password may be read from elsewhere rather than
+     * written there. An upgrade must not replace that with the password itself.
+     *
+     * @return ?string PHP expression, null when the password is a mere string
+     */
+    private function getDbPassExpression(): ?string
+    {
+        $conffile = GALETTE_CONFIG_PATH . 'config.inc.php';
+        if (!$this->isUpgrade() || !is_readable($conffile)) {
+            return null;
+        }
+
+        preg_match(
+            '/^\s*define\(\s*["\']PWD_DB["\']\s*,\s*([^"\'\s].*)\)\s*;/m',
+            file_get_contents($conffile),
+            $matches
+        );
+        return $matches[1] ?? null;
+    }
+
+    /**
      * Write configuration file to disk
      */
     public function writeConfFile(): bool
@@ -1276,8 +1301,10 @@ class Install
             && $existing['db_port'] == $this->db_port
             && isset($existing['db_user'])
             && $existing['db_user'] == $this->db_user
-            && isset($existing['pwd_db'])
-            && $existing['pwd_db'] == $this->db_pass
+            && (
+                $this->getDbPassExpression() !== null
+                || isset($existing['pwd_db']) && $existing['pwd_db'] == $this->db_pass
+            )
             && isset($existing['db_name'])
             && $existing['db_name'] == $this->db_name
             && isset($existing['prefix'])
@@ -1296,12 +1323,13 @@ class Install
         }
 
         $conffile = GALETTE_CONFIG_PATH . 'config.inc.php';
+        //built from the existing file, before it is emptied
+        $data = $this->getConfigFileContents();
         if (
             is_writable(GALETTE_CONFIG_PATH)
             && (!file_exists($conffile) || is_writable($conffile))
             && $fd = @\fopen($conffile, 'w') //@phpstan-ignore theCodingMachineSafe.function
         ) {
-            $data = $this->getConfigFileContents();
             fwrite($fd, $data);
             fclose($fd);
             $ret['res'] = true;
@@ -1322,15 +1350,22 @@ class Install
 
     /**
      * Get configuration file contents
+     *
+     * A database password provided by the environment is not written.
      */
     public function getConfigFileContents(): string
     {
+        $pass = "define('PWD_DB', " . ($this->getDbPassExpression() ?? "'" . $this->db_pass . "'") . ");";
+        if (ProvidedSecret::isProvided(ProvidedSecret::DATABASE_PASSWORD)) {
+            $pass = '//PWD_DB is provided by the server environment, see ' . ProvidedSecret::DATABASE_PASSWORD;
+        }
+
         return "<?php
 define('TYPE_DB', '" . $this->db_type . "');
 define('HOST_DB', '" . $this->db_host . "');
 define('PORT_DB', '" . $this->db_port . "');
 define('USER_DB', '" . $this->db_user . "');
-define('PWD_DB', '" . $this->db_pass . "');
+" . $pass . "
 define('NAME_DB', '" . $this->db_name . "');
 define('PREFIX_DB', '" . $this->db_prefix . "');
 ";

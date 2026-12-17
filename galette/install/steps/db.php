@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 use Galette\Core\Install as GaletteInstall;
 use Galette\Core\Db as GaletteDb;
+use Galette\Core\ProvidedSecret;
 
 /**
  * @var GaletteInstall $install
@@ -57,10 +58,23 @@ if ($install->isUpgrade()) {
                 <label for="install_dbuser"><?php echo _T("User:"); ?></label>
                 <input type="text" name="install_dbuser" id="install_dbuser" value="<?php echo $install->getDbUser(); ?>" required/>
             </div>
+<?php
+if (ProvidedSecret::isProvided(ProvidedSecret::DATABASE_PASSWORD)) {
+    ?>
+            <div class="inline field">
+                <label for="install_dbpass"><?php echo _T("Password:"); ?></label>
+                <input type="password" name="install_dbpass" id="install_dbpass" value="" placeholder="<?php echo _T("Provided by the server environment"); ?>" disabled/>
+            </div>
+    <?php
+} else {
+    ?>
             <div class="inline required field">
                 <label for="install_dbpass"><?php echo _T("Password:"); ?></label>
                 <input type="password" name="install_dbpass" id="install_dbpass" value="" required/>
             </div>
+    <?php
+}
+?>
             <div class="inline required field">
                 <label for="install_dbname"><?php echo _T("Database:"); ?></label>
                 <input type="text" name="install_dbname" id="install_dbname" value="<?php echo $install->getDbName(); ?>" required/>

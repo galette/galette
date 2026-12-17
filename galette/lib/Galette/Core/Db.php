@@ -111,7 +111,7 @@ class Db
             $_host_db = HOST_DB;
             $_port_db = PORT_DB;
             $_user_db = USER_DB;
-            $_pwd_db = PWD_DB;
+            $_pwd_db = ProvidedSecret::get(ProvidedSecret::DATABASE_PASSWORD) ?? PWD_DB;
             $_name_db = NAME_DB;
         }
 

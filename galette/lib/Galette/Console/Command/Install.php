@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Console\Command;
 
+use Galette\Core\ProvidedSecret;
 use Galette\Core\SecretBox;
 use Galette\Core\Translation;
 use Throwable;
@@ -396,7 +397,9 @@ class Install extends AbstractCommand
     }
 
     /**
-     * Get database password: from command line, from existing configuration, or asked
+     * Get database password: from environment, from command line, from existing configuration, or asked
+     *
+     * The environment comes first, as Galette uses it whatever is configured.
      *
      * @param InputInterface        $input        Input
      * @param SymfonyStyle          $io           IO
@@ -409,6 +412,12 @@ class Install extends AbstractCommand
         \Galette\Core\Install $install,
         bool $use_existing
     ): mixed {
+        $provided = ProvidedSecret::get(ProvidedSecret::DATABASE_PASSWORD);
+        if ($provided !== null) {
+            $io->writeln('<comment>Using database password provided by the environment</comment>');
+            return $provided;
+        }
+
         $db_pass = $input->getOption('dbpass');
         if ($db_pass === null && $use_existing) {
             $db_pass = $install->getExistingDbPass();
