@@ -12,6 +12,7 @@ namespace Galette\Updates;
 
 use Galette\Access\Permissions;
 use Galette\Access\Roles;
+use Galette\Core\StoredSecrets;
 use Galette\Core\L10n;
 use Galette\Core\Preferences;
 use Galette\Entity\Adherent;
@@ -98,6 +99,8 @@ class UpgradeTo140 extends AbstractUpdater
      */
     protected function postUpdate(): bool
     {
+        //after the SQL script, which makes room for encrypted second factors
+        $this->encryptSecrets();
         $this->takeOverMapsPositions();
         $this->fillNameKeys();
 
@@ -119,6 +122,30 @@ class UpgradeTo140 extends AbstractUpdater
         $this->addReportEntry(_T('System roles have been created.'), self::REPORT_SUCCESS);
 
         return true;
+    }
+
+    /**
+     * Encrypt the secrets stored in clear until now, such as the SMTP password
+     */
+    private function encryptSecrets(): void
+    {
+        $encrypted = (new StoredSecrets($this->zdb))->encrypt();
+        if ($encrypted === null) {
+            $this->addReportEntry(
+                sprintf(
+                    //TRANS: %1$s is a file path, %2$s a command
+                    _T('Secrets such as the SMTP password are still stored in clear: encryption key %1$s cannot be created. Make its directory writable, then run %2$s.'),
+                    GALETTE_CONFIG_PATH . \Galette\Core\SecretBox::KEY_FILE,
+                    'bin/console galette:secrets:encrypt'
+                ),
+                self::REPORT_WARNING
+            );
+            return;
+        }
+
+        if (array_sum($encrypted) > 0) {
+            $this->addReportEntry(_T('Stored secrets have been encrypted.'), self::REPORT_SUCCESS);
+        }
     }
 
     /**
