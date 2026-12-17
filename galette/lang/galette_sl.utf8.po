@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-14 11:39+0100\n"
+"POT-Creation-Date: 2026-12-17 22:18+0100\n"
 "PO-Revision-Date: 2026-12-16 19:51+0000\n"
 "Last-Translator: Weblate Translation Memory <noreply-mt-weblate-translation-"
 "memory@weblate.org>\n"
@@ -381,6 +381,15 @@ msgstr "Prijava"
 msgid "You must provide both login and password."
 msgstr "Navesti morate tako prijavo kot geslo."
 
+msgid "Your password is too weak! Please consider updating it."
+msgstr "Vaše geslo je prešibko! Prosimo, razmislite o njegovi posodobitvi."
+
+msgid "Login failed."
+msgstr "Prijava ni uspela."
+
+msgid "Authentication failed"
+msgstr "Preverjanje pristnosti ni uspelo"
+
 msgid "A new Galette release is available."
 msgstr "Na voljo je nova izdaja Galette."
 
@@ -396,15 +405,6 @@ msgstr[0] "Za vtičnik %1$d je na voljo nova različica"
 msgstr[1] "Za vtičnik %1$d je na voljo nova različica"
 msgstr[2] "Za vtičnik %1$d je na voljo nova različica"
 msgstr[3] "Za vtičnike %1$d je na voljo nova različica"
-
-msgid "Your password is too weak! Please consider updating it."
-msgstr "Vaše geslo je prešibko! Prosimo, razmislite o njegovi posodobitvi."
-
-msgid "Login failed."
-msgstr "Prijava ni uspela."
-
-msgid "Authentication failed"
-msgstr "Preverjanje pristnosti ni uspelo"
 
 msgid "Log off"
 msgstr "Odjava"
@@ -425,6 +425,9 @@ msgstr "Poskusite se ukiniti poosebljanja iz seje brez poosebljanja"
 msgid "Impersonating ended"
 msgstr "Končano lažno predstavljanje"
 
+msgid "Password recovery is not available. Please contact an administrator."
+msgstr ""
+
 msgid "Password recovery"
 msgstr "Obnovitev gesla"
 
@@ -432,11 +435,29 @@ msgid "Email sent is disabled in the preferences. Ask galette admin"
 msgstr ""
 "Pošiljanje e-pošte je v nastavitvah onemogočeno. Vprašajte skrbnika galete"
 
+msgid ""
+"If an account matches, an email has been sent to its address.<br/>Please "
+"check your inbox and follow the instructions."
+msgstr ""
+"Če se račun ujema, je bilo na njegov naslov poslano e-poštno sporočilo."
+"<br>Preverite svoj nabiralnik in sledite navodilom."
+
 msgid "Too many requests. Please try again later."
 msgstr "Preveč zahtev. Poskusite znova pozneje."
 
 msgid "Password recovery throttled"
 msgstr "Obnovitev gesla je zavrnjena"
+
+#, php-format
+msgid "Your account (%s) do not contain any valid email address"
+msgstr "Vaš račun (%s) ne vsebuje veljavnega e-poštnega naslova"
+
+#, php-format
+msgid ""
+"An error occurred storing temporary password for %s. Please inform an admin."
+msgstr ""
+"Pri shranjevanju začasnega gesla za %s je prišlo do napake. Prosimo, "
+"obvestite skrbnika."
 
 #, php-format
 msgid "Email sent to '%s' for password recovery."
@@ -450,30 +471,12 @@ msgid "A problem happened while sending password for account '%s'"
 msgstr "Pri pošiljanju gesla za račun '%s' je prišlo do težave"
 
 #, php-format
-msgid ""
-"An error occurred storing temporary password for %s. Please inform an admin."
-msgstr ""
-"Pri shranjevanju začasnega gesla za %s je prišlo do napake. Prosimo, "
-"obvestite skrbnika."
-
-#, php-format
-msgid "Your account (%s) do not contain any valid email address"
-msgstr "Vaš račun (%s) ne vsebuje veljavnega e-poštnega naslova"
-
-#, php-format
 msgid "Mails address %s does not exist"
 msgstr "Vaš račun (%s) ne vsebuje veljavnega e-poštnega naslova"
 
 #, php-format
 msgid "Login %s does not exist"
 msgstr "Prijava %s ne obstaja"
-
-msgid ""
-"If an account matches, an email has been sent to its address.<br/>Please "
-"check your inbox and follow the instructions."
-msgstr ""
-"Če se račun ujema, je bilo na njegov naslov poslano e-poštno sporočilo."
-"<br>Preverite svoj nabiralnik in sledite navodilom."
 
 msgid ""
 "This link is no longer valid. You should ask to retrieve your password again."
@@ -513,6 +516,12 @@ msgstr "Števci za preverjanje pristnosti so umaknjeni"
 msgid "Nothing to lift; it may have expired on its own."
 msgstr "Nič za dvig; morda je potekel sam od sebe."
 
+msgid "New membership fee"
+msgstr "Nova članarina"
+
+msgid "New donation"
+msgstr "Nova donacija"
+
 msgid "Membership fee"
 msgstr "Članarina"
 
@@ -522,12 +531,6 @@ msgstr "Donacija"
 #. TRANS: see https://www.php.net/manual/datetime.format.php
 msgid "Y-m-d"
 msgstr "d.m.Y"
-
-msgid "New membership fee"
-msgstr "Nova članarina"
-
-msgid "New donation"
-msgstr "Nova donacija"
 
 msgid "No related contribution type available, please create a new one."
 msgstr "Ni sorodne vrste prispevka, ustvarite novega."
@@ -541,9 +544,6 @@ msgstr "Seznam prispevkov"
 
 msgid "List of transactions"
 msgstr "Seznam transakcij"
-
-msgid "- Unknown payment type!"
-msgstr "- Neznana vrsta plačila!"
 
 msgid "- Unknown contribution type!"
 msgstr "- Neznana vrsta prispevka!"
@@ -590,11 +590,6 @@ msgstr "Preglejte skupinske spremembe prispevkov %1$s"
 msgid "Nothing to do!"
 msgstr "Nič za početi!"
 
-#. TRANS: %1$s is the contribution id, %2$s the error message
-#, php-format
-msgid "Contribution #%1$s: %2$s"
-msgstr "Prispevki #%1$s:%2$s"
-
 #, php-format
 msgid "%1$s contribution has been changed successfully!"
 msgid_plural "%1$s contributions have been changed successfully!"
@@ -603,8 +598,10 @@ msgstr[1] "Prispevka %1$s sta bila uspešno spremenjena!"
 msgstr[2] "Prispevki %1$s so bili uspešno spremenjeni!"
 msgstr[3] "Prispevki %1$s so bili uspešno spremenjeni!"
 
-msgid "Something went wrong during mass edition!"
-msgstr "Med skupinsko izdajo je šlo nekaj narobe!"
+#. TRANS: %1$s is the contribution id, %2$s the error message
+#, php-format
+msgid "Contribution #%1$s: %2$s"
+msgstr "Prispevki #%1$s:%2$s"
 
 #, php-format
 msgid "Remove %1$s %2$s"
@@ -650,6 +647,24 @@ msgstr "Vrsta prispevka je bila uspešno dodana!"
 #, php-format
 msgid "Contribution type #%1$s has been successfully updated!"
 msgstr "Vrsta prispevka #%1$s je bila uspešno posodobljena!"
+
+#. TRANS: parameter is the last day of the membership period, as dd/mm
+#, php-format
+msgid "Until the end of the membership period (%1$s)"
+msgstr ""
+
+#. TRANS: parameter is a number of months, such as "12 months"
+#, php-format
+msgid "As set in preferences (%1$s)"
+msgstr ""
+
+#, php-format
+msgid "%1$s month"
+msgid_plural "%1$s months"
+msgstr[0] "%1$s mesec"
+msgstr[1] "%1$s meseca"
+msgstr[2] "%1$s mesecev"
+msgstr[3] "%1$s mesecev"
 
 #. TRANS: parameter is the contribution type label
 #, php-format
@@ -756,21 +771,24 @@ msgid "Trying to load mailing while email is disabled in preferences."
 msgstr ""
 "Poskus nalaganja pošte, medtem ko je e-pošta v nastavitvah onemogočena."
 
+msgid "Mailing"
+msgstr "Pošiljanje"
+
 msgid "No member selected for mailing!"
 msgstr "Za pošiljanje pošte ni izbran noben član!"
 
-msgid "Mailing"
-msgstr "Pošiljanje"
+msgid ""
+"Application runs under demo mode. This functionnality is not enabled, sorry."
+msgstr "Aplikacija deluje v demo načinu. Ta funkcionalnost žal ni omogočena."
+
+msgid "Mailing has been successfully saved."
+msgstr "Pošiljanje je bilo uspešno shranjeno."
 
 msgid "Please type an object for the message."
 msgstr "Vnesite predmet za sporočilo."
 
 msgid "Please enter a message."
 msgstr "Prosimo, vnesite sporočilo."
-
-msgid ""
-"Application runs under demo mode. This functionnality is not enabled, sorry."
-msgstr "Aplikacija deluje v demo načinu. Ta funkcionalnost žal ni omogočena."
 
 msgid "The mailing could not be queued, nothing has been sent."
 msgstr ""
@@ -789,9 +807,6 @@ msgstr ""
 
 msgid "Mailing has been successfully sent!"
 msgstr "Pošiljka je bila uspešno poslana!"
-
-msgid "Mailing has been successfully saved."
-msgstr "Pošiljanje je bilo uspešno shranjeno."
 
 #, php-format
 msgid "Remove mailing #%1$s"
@@ -860,21 +875,15 @@ msgstr "Nov član"
 msgid "Mass change %1$s members"
 msgstr "Skupinska sprememba %1$s članov"
 
+#, php-format
+msgid "Review mass change %1$s members"
+msgstr "Skupinska sprememba pregleda %1$s članov"
+
 msgid "Add to group"
 msgstr "Dodaj v skupino"
 
 msgid "Remove from group"
 msgstr "Odstrani iz skupine"
-
-#, php-format
-msgid "Review mass change %1$s members"
-msgstr "Skupinska sprememba pregleda %1$s članov"
-
-msgid "An error occurred while saving the member."
-msgstr "Pri shranjevanju člana je prišlo do napake."
-
-msgid "An error occurred adding member to its groups."
-msgstr "Pri dodajanju člana v njegove skupine je prišlo do napake."
 
 #, php-format
 msgid "%1$s member has been changed successfully!"
@@ -884,11 +893,27 @@ msgstr[1] "Število članov %1$s je bilo uspešno spremenjeno!"
 msgstr[2] "Število članov %1$s je bilo uspešno spremenjeno!"
 msgstr[3] "Število članov %1$s je bilo uspešno spremenjeno!"
 
+msgid "An error occurred while saving the member."
+msgstr "Pri shranjevanju člana je prišlo do napake."
+
+msgid "An error occurred adding member to its groups."
+msgstr "Pri dodajanju člana v njegove skupine je prišlo do napake."
+
 msgid "Login required"
 msgstr "Zahtevana prijava"
 
 msgid "Invalid captcha"
 msgstr "Neveljavna captcha"
+
+msgid "An error occurred adding member to its groups as manager."
+msgstr ""
+"Pri dodajanju člana v njegove skupine kot upravitelja je prišlo do napake."
+
+msgid "Member account has been modified."
+msgstr "Račun člana je bil spremenjen."
+
+msgid "New member has been successfully added."
+msgstr "Nov član je bil uspešno dodan."
 
 msgid "Your account has been created!"
 msgstr "Vaš račun je bil ustvarjen!"
@@ -896,20 +921,10 @@ msgstr "Vaš račun je bil ustvarjen!"
 msgid "An email has been sent to you, check your inbox."
 msgstr "Poslali smo vam e-pošto, preverite svoj nabiralnik."
 
-msgid "New member has been successfully added."
-msgstr "Nov član je bil uspešno dodan."
-
-msgid "Member account has been modified."
-msgstr "Račun člana je bil spremenjen."
-
 #. TRANS: %1$d is the number of roles given, %2$d the number taken back, %3$d the member identifier
 #, php-format
 msgid "%1$d role(s) given, %2$d taken back for member #%3$d"
 msgstr "Članu št. %3$d dodeljena(-e) je/so %1$d vloga(-e), odvzeta(-e) pa %2$d"
-
-msgid "An error occurred adding member to its groups as manager."
-msgstr ""
-"Pri dodajanju člana v njegove skupine kot upravitelja je prišlo do napake."
 
 msgid "Delete failed"
 msgstr "Brisanje ni uspelo"
@@ -1401,13 +1416,16 @@ msgstr "Prevedi '%s'"
 msgid "Label `%1$s` is translated by Galette, it cannot be translated here."
 msgstr "Oznako `%1$s` je prevedla Galette, tukaj je ni mogoče prevesti."
 
+msgid "Labels has been successfully translated!"
+msgstr "Oznake so bile uspešno prevedene!"
+
 #. TRANS: first parameter is the label, second parameter is the language ID
 #, php-format
 msgid "An error occurred saving label `%1$s` for language `%2$s`"
 msgstr "Pri shranjevanju etikete »%1$s« za jezik »%2$s« je prišlo do napake"
 
-msgid "Labels has been successfully translated!"
-msgstr "Oznake so bile uspešno prevedene!"
+msgid "Site map"
+msgstr ""
 
 msgid "Dashboard"
 msgstr "Nadzorna plošča"
@@ -1638,6 +1656,21 @@ msgstr "Vtičnik %1$s je bil omogočen"
 msgid "Plugin %1$s has been disabled"
 msgstr "Vtičnik %1$s je bil onemogočen"
 
+#, php-format
+msgid "Plugin %1$s database must be installed before it can be used."
+msgstr ""
+
+#, php-format
+msgid "Plugin %1$s database must be updated before it can be used."
+msgstr ""
+
+#, php-format
+msgid "Plugin database initialization: %1$s"
+msgstr "Inicializacija baze podatkov vtičnikov: %1$s"
+
+msgid "Plugins database update"
+msgstr ""
+
 msgid "Emails content"
 msgstr "Vsebina e-poštnih sporočil"
 
@@ -1800,6 +1833,9 @@ msgstr "V redu"
 msgid "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
 msgstr "Najmanjša različica za iskalnik %1$s je %2$s, najdenih je %1$s %3$s!"
 
+msgid "Email cannot be sent. Please contact an administrator."
+msgstr ""
+
 #, php-format
 msgid "Unknown emailing method '%s'."
 msgstr "Neznan način pošiljanja e-pošte '%s'."
@@ -1907,6 +1943,48 @@ msgstr "Konec!"
 
 msgid "Database type unknown"
 msgstr "Vrsta baze podatkov neznana"
+
+msgid "CREATE operation allowed"
+msgstr "Operacija CREATE je dovoljena"
+
+msgid "CREATE operation not allowed"
+msgstr "Operacija CREATE ni dovoljena"
+
+msgid "INSERT operation allowed"
+msgstr "Operacija INSERT je dovoljena"
+
+msgid "INSERT operation not allowed"
+msgstr "Operacija INSERT ni dovoljena"
+
+msgid "UPDATE operation allowed"
+msgstr "Operacija POSODOBITVE je dovoljena"
+
+msgid "UPDATE operation not allowed"
+msgstr "Operacija POSODOBITVE ni dovoljena"
+
+msgid "SELECT operation allowed"
+msgstr "Operacija SELECT je dovoljena"
+
+msgid "SELECT operation not allowed"
+msgstr "Operacija SELECT ni dovoljena"
+
+msgid "DELETE operation allowed"
+msgstr "Operacija DELETE je dovoljena"
+
+msgid "DELETE operation not allowed"
+msgstr "Operacija DELETE ni dovoljena"
+
+msgid "DROP operation allowed"
+msgstr "Operacija DROP je dovoljena"
+
+msgid "DROP operation not allowed"
+msgstr "Operacija DROP ni dovoljena"
+
+msgid "ALTER operation allowed"
+msgstr "Operacija ALTER je dovoljena"
+
+msgid "ALTER operation not allowed"
+msgstr "Operacija ALTER ni dovoljena"
 
 #. TRANS: parameter is the update script version
 #, php-format
@@ -2084,11 +2162,11 @@ msgstr ""
 msgid "- Offering months is only compatible with beginning of membership."
 msgstr "- Ponudba mesecev je združljiva le z začetkom članstva."
 
+msgid "- Membership continuity is only compatible with membership extension."
+msgstr ""
+
 #. TRANS: parameter is a field name
 #. TRANS: parameter is an HTML link to the field with its name
-#. TRANS: parameter is an hTML link to the field with its name
-#. TRANS: parameter is a field name
-#. TRANS: parameter is an hTML link to the field with its name
 #, php-format
 msgid "- Mandatory field %1$s empty."
 msgstr "- Obvezno polje %1$s je prazno."
@@ -2107,6 +2185,9 @@ msgstr "- Neveljavno število mesecev podaljšanja članstva."
 
 msgid "- Invalid number of offered months."
 msgstr "- Neveljavno število ponujenih mesecev."
+
+msgid "- Invalid number of months late for membership continuity."
+msgstr ""
 
 msgid "- The username must be composed of at least 4 characters!"
 msgstr "- Uporabniško ime mora biti sestavljeno iz vsaj 4 znakov!"
@@ -2510,6 +2591,9 @@ msgstr ""
 msgid "Lost password email (disabled)"
 msgstr "E-poštno sporočilo za izgubljeno geslo (onemogočeno)"
 
+msgid "- Field name already used."
+msgstr "- Ime polja je že uporabljeno."
+
 msgid "Missing required field name!"
 msgstr "Manjka ime obveznega polja!"
 
@@ -2524,9 +2608,6 @@ msgstr "Manjka zahtevani obrazec!"
 
 msgid "Unknown form!"
 msgstr "Neznana oblika!"
-
-msgid "- Field name already used."
-msgstr "- Ime polja je že uporabljeno."
 
 msgid "- Width must be a positive integer!"
 msgstr "- Širina mora biti pozitivno celo število!"
@@ -2573,14 +2654,6 @@ msgstr "datoteka"
 msgid "Freed of dues"
 msgstr "Oproščen plačila dajatev"
 
-#. TRANS: first parameter is number of late days, second is registration date
-#, php-format
-msgid "Never contributed: Registered %1$s days ago (since %2$s)"
-msgstr "Nikoli ni prispeval: Registriran pred %1$s dnevi (od %2$s)"
-
-msgid "Never contributed"
-msgstr "Nikoli nisem prispeval/a"
-
 msgid "Last day!"
 msgstr "Zadnji dan!"
 
@@ -2592,16 +2665,31 @@ msgstr "Z zamudo od danes!"
 msgid "%1$s days remaining (ending on %2$s)"
 msgstr "Preostane še %1$s dni (konča se %2$s)"
 
+msgid "Never contributed"
+msgstr "Nikoli nisem prispeval/a"
+
+#. TRANS: first parameter is number of late days, second is registration date
+#, php-format
+msgid "Never contributed: Registered %1$s days ago (since %2$s)"
+msgstr "Nikoli ni prispeval: Registriran pred %1$s dnevi (od %2$s)"
+
+msgid "No longer member"
+msgstr "Ni več član"
+
 #. TRANS: first parameter is number of late days, second is end membership date
 #, php-format
 msgid "Late of %1$s days (since %2$s)"
 msgstr "Zamuja %1$s dni (od %2$s)"
 
-msgid "No longer member"
-msgstr "Ni več član"
-
 msgid "You have to select a group you own!"
 msgstr "Izbrati moraš skupino, ki jo imaš v lasti!"
+
+#. TRANS %1$s is the expected dat format, %2$s the field label
+#. TRANS: %1$s date format, %2$s is the field name
+#. TRANS: %1$s is the date format, %2$s is the field name
+#, php-format
+msgid "- Wrong date format (%1$s) for %2$s!"
+msgstr "- Napačna oblika datuma (%1$s) za %2$s!"
 
 msgid "- Birthdate must be set in the past!"
 msgstr "- Datum rojstva mora biti nastavljen v preteklosti!"
@@ -2610,13 +2698,6 @@ msgstr "- Datum rojstva mora biti nastavljen v preteklosti!"
 #, php-format
 msgid "- Members must be less than 200 years old (currently %1$s)!"
 msgstr "- Člani morajo biti mlajši od 200 let (trenutno %1$s)!"
-
-#. TRANS %1$s is the expected dat format, %2$s the field label
-#. TRANS: %1$s date format, %2$s is the field name
-#. TRANS: %1$s is the date format, %2$s is the field name
-#, php-format
-msgid "- Wrong date format (%1$s) for %2$s!"
-msgstr "- Napačna oblika datuma (%1$s) za %2$s!"
 
 msgid "- Non-valid E-Mail address!"
 msgstr "- Neveljaven e-poštni naslov!"
@@ -2664,14 +2745,14 @@ msgid "A member cannot be attached to a member who is attached to another one!"
 msgstr ""
 "Element ne more biti pritrjen na element, ki je pritrjen na nekega drugega!"
 
+msgid "Fail to add new member."
+msgstr "Dodajanje novega člana ni uspelo."
+
 msgid "Self registration as a member:"
 msgstr "Samonaročnina kot član:"
 
 msgid "Member card added"
 msgstr "Dodana članska izkaznica"
-
-msgid "Fail to add new member."
-msgstr "Dodajanje novega člana ni uspelo."
 
 msgid "Member card updated"
 msgstr "Posodobljena članska izkaznica"
@@ -2731,6 +2812,9 @@ msgstr "ID transakcije"
 msgid "Membership extension:"
 msgstr "Podaljšanje članstva:"
 
+msgid "- The end date must be after the start date!"
+msgstr "- Končni datum mora biti po začetnem datumu!"
+
 msgid "- Please select a member from a group you manage."
 msgstr "- Izberite člana iz skupine, ki jo upravljate."
 
@@ -2742,9 +2826,6 @@ msgstr "- Tej transakciji ne smete dodati prispevka!"
 
 msgid "- The duration must be a positive integer!"
 msgstr "- Trajanje mora biti pozitivno celo število!"
-
-msgid "- The end date must be after the start date!"
-msgstr "- Končni datum mora biti po začetnem datumu!"
 
 msgid ""
 "- You are not allowed to change the amount of a contribution attached to a "
@@ -2921,23 +3002,23 @@ msgstr "Prispevek je potreben"
 msgid "Unable to load contribution"
 msgstr "Prispevka ni mogoče naložiti"
 
+msgid "Payment type for contribution must be set to scheduled"
+msgstr "Vrsta plačila za prispevek mora biti nastavljena na načrtovano"
+
+msgid "Scheduled date is required"
+msgstr "Načrtovani datum je obvezen"
+
 msgid "Amount must be a positive number"
 msgstr "Znesek mora biti pozitivno število"
 
 msgid "Amount cannot be greater than non allocated amount"
 msgstr "Znesek ne more biti večji od nedodeljenega zneska"
 
-msgid "Payment type for contribution must be set to scheduled"
-msgstr "Vrsta plačila za prispevek mora biti nastavljena na načrtovano"
-
 msgid "Payment type is required"
 msgstr "Vrsta plačila je obvezna"
 
 msgid "Cannot schedule a scheduled payment!"
 msgstr "Načrtovanje načrtovanega plačila ni mogoče!"
-
-msgid "Scheduled date is required"
-msgstr "Načrtovani datum je obvezen"
 
 msgid "Unable to load payment type"
 msgstr "Vrste plačila ni mogoče naložiti"
@@ -3439,12 +3520,6 @@ msgstr "Skrbniki"
 msgid "Non members"
 msgstr "Nečlani"
 
-msgid "Y"
-msgstr "Y"
-
-msgid "Y-m"
-msgstr "Y-m"
-
 msgid "start date filter"
 msgstr "filter začetnega datuma"
 
@@ -3455,6 +3530,18 @@ msgstr "filter končnega datuma"
 #, php-format
 msgid "Unknown date format for %1$s.<br/>Know formats are: %2$s"
 msgstr "Neznana oblika datuma za %1$s.<br/>Znane oblike so: %2$s"
+
+msgid "Y"
+msgstr "Y"
+
+msgid "Y-m"
+msgstr "Y-m"
+
+msgid "- Unknown payment type!"
+msgstr "- Neznana vrsta plačila!"
+
+msgid "Something went wrong during mass edition!"
+msgstr "Med skupinsko izdajo je šlo nekaj narobe!"
 
 msgid "Due free"
 msgstr "Brezplačno"
@@ -3476,11 +3563,6 @@ msgstr "Posamezniki"
 
 msgid "Companies"
 msgstr "Podjetja"
-
-#. TRANS: parameter is the name of the file to import
-#, php-format
-msgid "File %1$s cannot be open!"
-msgstr "Datoteka %1$s se ne more odpreti!"
 
 msgid "File is empty!"
 msgstr "Datoteka je prazna!"
@@ -3511,13 +3593,16 @@ msgstr ""
 msgid "Column \"%1$s\" is required."
 msgstr "Stolpec »%1$s« je obvezen."
 
-msgid "a quoted value is not closed"
-msgstr "vrednost v narekovajih ni zaključena"
-
 #. TRANS: parameter is a line number
 #, php-format
 msgid "An error occurred storing contribution at line %1$s."
 msgstr "Pri shranjevanju prispevka v vrstici %1$s je prišlo do napake."
+
+msgid "a quoted value is not closed"
+msgstr "vrednost v narekovajih ni zaključena"
+
+msgid "this contribution already exists"
+msgstr "ta prispevek že obstaja"
 
 #. TRANS: first parameter is the expected number of columns, second the number found
 #, php-format
@@ -3537,13 +3622,18 @@ msgstr ""
 msgid "a duration and an end date cannot be both set"
 msgstr "ni mogoče določiti hkrati trajanja in končnega datuma"
 
-msgid "this contribution already exists"
-msgstr "ta prispevek že obstaja"
-
 #. TRANS: first parameter is a line number, second the error found on that line
 #, php-format
 msgid "Line %1$s: %2$s"
 msgstr "Vrstica %1$s: %2$s"
+
+msgid "nothing to find the member from"
+msgstr "ničesar za najti pri članu"
+
+#. TRANS: parameters are column names
+#, php-format
+msgid "%1$s and %2$s are not those of the same member"
+msgstr "%1$s in %2$s ne pripadata istemu članu"
 
 #. TRANS: first parameter is a column name, second its value
 #, php-format
@@ -3555,14 +3645,6 @@ msgstr "ni najdenega člana z %1$s »%2$s«"
 msgid "several members found with %1$s \"%2$s\", use another column instead"
 msgstr ""
 "najdenih je več članov z %1$s »%2$s«; namesto tega uporabite drug stolpec"
-
-msgid "nothing to find the member from"
-msgstr "ničesar za najti pri članu"
-
-#. TRANS: parameters are column names
-#, php-format
-msgid "%1$s and %2$s are not those of the same member"
-msgstr "%1$s in %2$s ne pripadata istemu članu"
 
 msgid "contribution type is missing"
 msgstr "manjka vrsta prispevka"
@@ -3595,6 +3677,11 @@ msgstr ""
 msgid "An error occurred while importing contributions"
 msgstr "Pri uvozu prispevkov je prišlo do napake"
 
+#. TRANS: parameter is the name of the file to import
+#, php-format
+msgid "File %1$s cannot be open!"
+msgstr "Datoteka %1$s se ne more odpreti!"
+
 msgid ""
 "Import model cannot contain the member identifier, existing members cannot "
 "be updated by an import."
@@ -3609,6 +3696,11 @@ msgid ""
 msgstr ""
 "Neujemanje števila polj ... Število polj bi moralo biti %1$s, število polj "
 "pa je %2$s(row %3$s)"
+
+#. TRANS: parameter is a row number
+#, php-format
+msgid "A quoted value is not closed (row %1$s)"
+msgstr "Vrednost v narekovajih ni zaključena (vrstica %1$s)"
 
 #. TRANS: first parameter is a field name, second the row in error
 #, php-format
@@ -3637,11 +3729,6 @@ msgstr "od člana %1$s"
 #, php-format
 msgid "Email address %1$s is already used! (%2$s)"
 msgstr "E-poštni naslov %1$s je že uporabljen! (%2$s)"
-
-#. TRANS: parameter is a row number
-#, php-format
-msgid "A quoted value is not closed (row %1$s)"
-msgstr "Vrednost v narekovajih ni zaključena (vrstica %1$s)"
 
 #. TRANS: %1$d is a number of members
 #, php-format
@@ -4015,11 +4102,19 @@ msgstr ""
 msgid "Various charts"
 msgstr "Različni grafikoni"
 
+#. TRANS: title of a section of the management menu: exports and imports
+msgid "Data"
+msgstr ""
+
 msgid "Export some data in various formats"
 msgstr "Izvozite nekatere podatke v različnih oblikah"
 
 msgid "Import members or contributions from CSV files"
 msgstr "Uvozite člane ali prispevke iz datotek CSV"
+
+#. TRANS: title of a section of the management menu: logs and authentication attempts
+msgid "Monitoring"
+msgstr ""
 
 msgid "See what is being refused after repeated failures, and lift it"
 msgstr "Poglejte, kaj je zavrnjeno po ponavljajočih se napakah, in to dvignite"
@@ -4027,22 +4122,46 @@ msgstr "Poglejte, kaj je zavrnjeno po ponavljajočih se napakah, in to dvignite"
 msgid "View application's logs"
 msgstr "Ogled dnevnikov aplikacije"
 
+#. TRANS: title of the section of the configuration menu that holds plugins settings
+msgid "Plugin settings"
+msgstr ""
+
 msgid "Display members positions on maps, and choose the background map"
 msgstr "Prikažite položaje članov na zemljevidih in izberite zemljevid ozadja"
 
-msgid "Notify external services when data changes"
-msgstr "Obvesti zunanje storitve, ko se podatki spremenijo"
+msgid "Edit every setting, including those the settings form does not show"
+msgstr ""
+"Uredite vse nastavitve, vključno s tistimi, ki jih obrazec za nastavitve ne "
+"prikaže"
 
-msgid "Customize lists fields and order"
-msgstr "Prilagodite polja seznamov in vrstni red"
+msgid "Various administrative tools"
+msgstr "Različna skrbniška orodja"
+
+#. TRANS: title of the section of the configuration menu reserved to the super administrator
+msgid "Administration"
+msgstr ""
+
+#. TRANS: title of a section of the configuration menu: fields and lists of the forms
+msgid "Forms and lists"
+msgstr ""
 
 msgid ""
 "Customize fields order, set which are required, and for who they're visibles"
 msgstr ""
 "Prilagodite vrstni red polj, nastavite, katera so obvezna in komu so vidna"
 
+msgid "Customize lists fields and order"
+msgstr "Prilagodite polja seznamov in vrstni red"
+
 msgid "Manage additional fields for various forms"
 msgstr "Upravljajte dodatna polja za različne obrazce"
+
+msgid "Manage translatable labels"
+msgstr "Upravljanje prevedljivih oznak"
+
+#. TRANS: title of a section of the configuration menu: contributions types, titles, statuses...
+msgid "Reference lists"
+msgstr ""
 
 msgid "Manage contributions types"
 msgstr "Upravljanje vrst prispevkov"
@@ -4053,22 +4172,44 @@ msgstr "Upravljanje vrst plačil"
 msgid "Manage titles"
 msgstr "Upravljanje naslovov"
 
+#. TRANS: title of a section of the configuration menu: PDF models and emails contents
+msgid "Templates"
+msgstr ""
+
 msgid "Manage PDF models"
 msgstr "Upravljanje modelov PDF"
 
 msgid "Manage emails texts and subjects"
 msgstr "Upravljanje besedil in zadev e-poštnih sporočil"
 
-msgid "Manage translatable labels"
-msgstr "Upravljanje prevedljivih oznak"
-
-msgid "Various administrative tools"
-msgstr "Različna skrbniška orodja"
-
-msgid "Edit every setting, including those the settings form does not show"
+#. TRANS: title of a section of the configuration menu: roles, webhooks and plugins
+msgid "Access and integrations"
 msgstr ""
-"Uredite vse nastavitve, vključno s tistimi, ki jih obrazec za nastavitve ne "
-"prikaže"
+
+msgid "Notify external services when data changes"
+msgstr "Obvesti zunanje storitve, ko se podatki spremenijo"
+
+msgid "General"
+msgstr "Splošno"
+
+msgid "Parameters"
+msgstr "Parametri"
+
+msgid "Rights"
+msgstr "Pravice"
+
+msgid "E-Mail"
+msgstr "E-pošta"
+
+msgid "Mail"
+msgstr "Pošta"
+
+msgid "Security parameters"
+msgstr "Varnostni parametri"
+
+#. TRANS: generic label of the settings page of a plugin
+msgid "Preferences"
+msgstr ""
 
 #. TRANS: parameter is the member name
 #, php-format
@@ -4114,9 +4255,6 @@ msgstr "Prispevki, skupinsko dodajanje"
 
 msgid "Delete"
 msgstr "Izbriši"
-
-msgid "Mail"
-msgstr "Pošta"
 
 msgid "Generate labels"
 msgstr "Ustvari etikete"
@@ -4181,15 +4319,15 @@ msgstr ""
 "Ni mogoče odstraniti člana, na katerega so vezani drugi člani: najprej jih "
 "odvežite ali odstranite"
 
-msgid "Member Picture deleted"
-msgstr "Slika člana je izbrisana"
-
 msgid "Delete members cards, transactions and dues"
 msgstr "Izbriši članske kartice, transakcije in članarine"
 
 msgid "Cannot remove a member who still have dependencies (mailings, ...)"
 msgstr ""
 "Ne morem odstraniti člana, ki ima še vedno odvisnosti (poštna sporočila, ...)"
+
+msgid "Member Picture deleted"
+msgstr "Slika člana je izbrisana"
 
 #. TRANS: parameter is the list of deleted searches
 #, php-format
@@ -4210,11 +4348,6 @@ msgstr "DD.MM.YYYY"
 msgid "Picture %1$s has an unknown format (%2$s), it has not been restored."
 msgstr "Slika %1$s je neznanega formata (%2$s), zato ni bila obnovljena."
 
-#. TRANS: %1$s is the picture file path
-#, php-format
-msgid "Unable to write picture %1$s."
-msgstr "Slike %1$s ni mogoče zapisati."
-
 #. TRANS: %1$d is a number of files, %2$s a directory
 #, php-format
 msgid "%1$d picture has been written to %2$s."
@@ -4223,6 +4356,11 @@ msgstr[0] "Slika %1$d je bila zapisana v %2$s."
 msgstr[1] "%1$d sliki sta bili zapisani na %2$s."
 msgstr[2] "%1$d slike so bile zapisane na %2$s."
 msgstr[3] "%1$d slik je bilo zapisano na %2$s."
+
+#. TRANS: %1$s is the picture file path
+#, php-format
+msgid "Unable to write picture %1$s."
+msgstr "Slike %1$s ni mogoče zapisati."
 
 #, php-format
 msgid "Table %1$s has been converted to InnoDB/utf8mb4."
@@ -4307,14 +4445,6 @@ msgstr[0] "%1$s teden"
 msgstr[1] "%1$s tedena"
 msgstr[2] "%1$s tedeni"
 msgstr[3] "%1$s tedenov"
-
-#, php-format
-msgid "%1$s month"
-msgid_plural "%1$s months"
-msgstr[0] "%1$s mesec"
-msgstr[1] "%1$s meseca"
-msgstr[2] "%1$s mesecev"
-msgstr[3] "%1$s mesecev"
 
 #, php-format
 msgid "%1$s year"
@@ -4651,9 +4781,10 @@ msgstr "Glavne podatkovne mape v %1$s ni mogoče ustvariti!"
 msgid "Unable to create datadir in %1$s!"
 msgstr "Ni mogoče ustvariti podatkovne mape v %1$s!"
 
+#. TRANS: parameter is the directory
 #, php-format
-msgid "File %1$s has not been moved :-/"
-msgstr "Datoteka %1$s ni bila premaknjena :-/"
+msgid "Directory %1$s is not in its original path and will not be moved."
+msgstr "Imenik %1$s ni na prvotni poti in ne bo premaknjen."
 
 #. TRANS: parameter is the directory
 #, php-format
@@ -4665,10 +4796,9 @@ msgstr "Imenik %1$s je bil premaknjen!"
 msgid "Directory %1$s has not been moved :("
 msgstr "Imenik %1$s ni bil premaknjen :("
 
-#. TRANS: parameter is the directory
 #, php-format
-msgid "Directory %1$s is not in its original path and will not be moved."
-msgstr "Imenik %1$s ni na prvotni poti in ne bo premaknjen."
+msgid "File %1$s has not been moved :-/"
+msgstr "Datoteka %1$s ni bila premaknjena :-/"
 
 #, php-format
 msgid "Choices for field %d have been migrated."
@@ -4842,48 +4972,6 @@ msgstr "(Navedite TRENUTNO predpono vaših Galette tabel)"
 
 msgid "Back"
 msgstr "Nazaj"
-
-msgid "CREATE operation not allowed"
-msgstr "Operacija CREATE ni dovoljena"
-
-msgid "CREATE operation allowed"
-msgstr "Operacija CREATE je dovoljena"
-
-msgid "INSERT operation not allowed"
-msgstr "Operacija INSERT ni dovoljena"
-
-msgid "INSERT operation allowed"
-msgstr "Operacija INSERT je dovoljena"
-
-msgid "UPDATE operation not allowed"
-msgstr "Operacija POSODOBITVE ni dovoljena"
-
-msgid "UPDATE operation allowed"
-msgstr "Operacija POSODOBITVE je dovoljena"
-
-msgid "SELECT operation not allowed"
-msgstr "Operacija SELECT ni dovoljena"
-
-msgid "SELECT operation allowed"
-msgstr "Operacija SELECT je dovoljena"
-
-msgid "DELETE operation not allowed"
-msgstr "Operacija DELETE ni dovoljena"
-
-msgid "DELETE operation allowed"
-msgstr "Operacija DELETE je dovoljena"
-
-msgid "DROP operation not allowed"
-msgstr "Operacija DROP ni dovoljena"
-
-msgid "DROP operation allowed"
-msgstr "Operacija DROP je dovoljena"
-
-msgid "ALTER operation not allowed"
-msgstr "Operacija ALTER ni dovoljena"
-
-msgid "ALTER operation allowed"
-msgstr "Operacija ALTER je dovoljena"
 
 msgid "Check of the database"
 msgstr "Preverjanje baze podatkov"
@@ -5325,6 +5413,17 @@ msgstr "Izberite vlogo"
 
 msgid "Not supplied"
 msgstr "Ni dobavljeno"
+
+msgid "Kind"
+msgstr ""
+
+msgid "Membership extension"
+msgstr "Podaljšanje članstva"
+
+msgid ""
+"Membership extension given by a fee of this type. The default one is set in "
+"the preferences, \"Parameters\" tab."
+msgstr ""
 
 #, php-format
 msgid "Open '%s' in a new window"
@@ -5814,9 +5913,6 @@ msgstr "Ustvari novega člana z %1$s podatki."
 msgid "Duplicate"
 msgstr "Podvoji"
 
-msgid "Picture"
-msgstr "Slika"
-
 msgid "Download VCard"
 msgstr "Prenesi VCard"
 
@@ -5866,6 +5962,15 @@ msgstr "Prejšnji"
 msgid "Next"
 msgstr "Naprej"
 
+msgid "Search in menu"
+msgstr ""
+
+msgid "No result"
+msgstr ""
+
+msgid "No menu entry matches your search."
+msgstr ""
+
 msgid "Main menu"
 msgstr "Glavni meni"
 
@@ -5874,6 +5979,9 @@ msgstr "Kompaktni meni"
 
 msgid "Go to Galette's dashboard"
 msgstr "Pojdi na Galetteino nadzorno ploščo"
+
+msgid "Every page of the menu, with what it is for"
+msgstr ""
 
 msgid "Mobile main menu"
 msgstr "Glavni meni za mobilne naprave"
@@ -5999,37 +6107,24 @@ msgstr "S fotografijami?"
 msgid "Generate"
 msgstr "Ustvari"
 
-msgid "New installation"
-msgstr "Nova namestitev"
-
-#, php-format
-msgid "you're installing %1$s for the first time"
-msgstr "nameščate %1$s prvič"
-
-#, php-format
-msgid "you wish to erase an older version of of %1$s without keeping your data"
+msgid "Install"
 msgstr ""
-"želite izbrisati starejšo različico programa %1$s, ne da bi ohranili svoje "
-"podatke"
-
-#, php-format
-msgid ""
-"you already have installed %1$s, and you want to upgrade to the latest "
-"version"
-msgstr "ste že namestili %1$s in želite nadgraditi na najnovejšo različico"
 
 msgid "Warning: Don't forget to backup your current database."
 msgstr "Opozorilo: Ne pozabite varnostno kopirati trenutne baze podatkov."
 
 #, php-format
-msgid "You current %1$s version is..."
-msgstr "Vaša trenutna različica %1$s je ..."
+msgid "Plugin '%1$s' has been successfully updated!"
+msgstr "Vtičnik '%1$s' je bil uspešno posodobljen!"
 
-msgid "(Errors on DROP and RENAME operations can be ignored)"
-msgstr "(Napake pri operacijah DROP in RENAME je mogoče prezreti)"
+#, php-format
+msgid "Plugin '%1$s' has been successfully installed!"
+msgstr "Vtičnik '%1$s' je bil uspešno nameščen!"
 
-msgid "The tables are not totally created, it may be a permission problem."
-msgstr "Tabele niso popolnoma ustvarjene, morda gre za težavo z dovoljenji."
+#, php-format
+msgid ""
+"Plugin '%1$s' has been installed, but its default data could not be created."
+msgstr ""
 
 msgid ""
 "The tables have not been totally created, it may be a permission problem."
@@ -6041,18 +6136,26 @@ msgstr ""
 "Vaša baza podatkov morda ni uporabna, poskusite obnoviti starejšo različico."
 
 #, php-format
-msgid "Plugin '%1$s' has been successfully installed!"
-msgstr "Vtičnik '%1$s' je bil uspešno nameščen!"
+msgid "Details: %1$s"
+msgstr ""
 
-#, php-format
-msgid "Plugin '%1$s' has been successfully updated!"
-msgstr "Vtičnik '%1$s' je bil uspešno posodobljen!"
+msgid "Details"
+msgstr "Podrobnosti"
+
+msgid "(Errors on DROP and RENAME operations can be ignored)"
+msgstr "(Napake pri operacijah DROP in RENAME je mogoče prezreti)"
 
 msgid "Back to plugins management page"
 msgstr "Nazaj na stran za upravljanje vtičnikov"
 
-msgid "Access permissions to database"
-msgstr "Dovoljenja za dostop do baze podatkov"
+#, php-format
+msgid ""
+"Database of plugin '%1$s' will be upgraded from version %2$s to version %3$s."
+msgstr ""
+
+#, php-format
+msgid "Database of plugin '%1$s' will be installed."
+msgstr ""
 
 msgid "Existing variables"
 msgstr "Obstoječe spremenljivke"
@@ -6105,9 +6208,6 @@ msgstr "Žal strani, ki jo iščete, ni bilo mogoče najti."
 
 msgid "Application error"
 msgstr "Napaka aplikacije"
-
-msgid "Details"
-msgstr "Podrobnosti"
 
 msgid "Type:"
 msgstr "Vrsta:"
@@ -6918,9 +7018,6 @@ msgstr "Znesek prispevka ne sme biti večji od %1$s"
 msgid "An error occurred displaying scheduled payments :("
 msgstr "Pri prikazu načrtovanih plačil je prišlo do napake :("
 
-msgid "Membership extension"
-msgstr "Podaljšanje članstva"
-
 msgid "No contribution selected"
 msgstr "Ni izbranega prispevka"
 
@@ -6949,6 +7046,18 @@ msgstr "od"
 
 msgid "until"
 msgstr "do"
+
+msgid "All membership fees"
+msgstr ""
+
+msgid "All donations"
+msgstr ""
+
+msgid "Membership fees"
+msgstr ""
+
+msgid "Donations"
+msgstr ""
 
 msgid "Apply filters"
 msgstr "Uporabi filtre"
@@ -7007,12 +7116,6 @@ msgstr "brez prispevka"
 msgid "Reading the list"
 msgstr "Branje seznama"
 
-msgid "Contribution"
-msgstr "Prispevek"
-
-msgid "Gift"
-msgstr "Darilo"
-
 msgid "Deletion"
 msgstr "Izbris"
 
@@ -7024,6 +7127,15 @@ msgstr "Filter po ustreznem članu"
 
 msgid "New contribution type"
 msgstr "Nova vrsta prispevka"
+
+msgid "Galette base URL is not set"
+msgstr ""
+
+msgid ""
+"Emails triggered from public pages, such as password recovery, online "
+"subscription or online payments, are not sent until the Galette base URL is "
+"set in the preferences."
+msgstr ""
 
 msgid "Help us know about you!"
 msgstr "Pomagajte nam izvedeti več o vas!"
@@ -7806,6 +7918,17 @@ msgstr "Brez ACL-jev!"
 msgid "Raw information"
 msgstr "Surove informacije"
 
+#, php-format
+msgid "%1$d plugin has a database to update."
+msgid_plural "%1$d plugins have a database to update."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+
+msgid "Update all"
+msgstr ""
+
 msgid "Author"
 msgstr "Avtor"
 
@@ -7832,10 +7955,6 @@ msgid ""
 msgstr ""
 "Pri prikazu vmesnika za inicializacijo baze podatkov vtičnika je prišlo do "
 "napake :("
-
-#, php-format
-msgid "Plugin database initialization: %1$s"
-msgstr "Inicializacija baze podatkov vtičnikov: %1$s"
 
 msgid "An error occurred on plugin database initialization :("
 msgstr "Pri inicializaciji baze podatkov vtičnika je prišlo do napake :("
@@ -7872,27 +7991,8 @@ msgid "Click here to deactivate plugin '%1$s'"
 msgstr "Kliknite tukaj za deaktivacijo vtičnika '%1$s'"
 
 #, php-format
-msgid "Initialize '%1$s' database"
-msgstr "Inicializiraj bazo podatkov '%1$s'"
-
-#, php-format
 msgid "Activate plugin '%1$s'"
 msgstr "Aktiviraj vtičnik '%1$s'"
-
-msgid "General"
-msgstr "Splošno"
-
-msgid "Parameters"
-msgstr "Parametri"
-
-msgid "Rights"
-msgstr "Pravice"
-
-msgid "E-Mail"
-msgstr "E-pošta"
-
-msgid "Security parameters"
-msgstr "Varnostni parametri"
 
 msgid "Name of the association:"
 msgstr "Ime društva:"
@@ -8020,6 +8120,23 @@ msgstr "Privzeta razširitev članstva:"
 
 msgid "(Months)"
 msgstr "(Meseci)"
+
+msgid ""
+"When using the membership extension option; a late renewal can continue the "
+"previous membership instead of starting on the payment date."
+msgstr ""
+
+msgid ""
+"Let's say you set 2 months, and a membership ended on 31th of March. A "
+"contribution paid on 15th of May will start on 1st of April; paid in July, "
+"it will start on the payment date."
+msgstr ""
+
+msgid "Membership continuity:"
+msgstr ""
+
+msgid "(Months late)"
+msgstr ""
 
 msgid "Beginning of membership:"
 msgstr "Začetek članstva:"
@@ -8753,6 +8870,13 @@ msgstr "Izbriši načrtovano plačilo"
 msgid "No scheduled payment"
 msgstr "Brez načrtovanega plačila"
 
+msgid "Menus"
+msgstr ""
+
+#, php-format
+msgid "Direct access to %1$s"
+msgstr ""
+
 msgid "Priority:"
 msgstr "Prednost:"
 
@@ -9139,6 +9263,49 @@ msgstr[3] "%1$s ni uspelo"
 
 msgid "Public page content"
 msgstr "Vsebina javne strani"
+
+#~ msgid "Picture"
+#~ msgstr "Slika"
+
+#~ msgid "New installation"
+#~ msgstr "Nova namestitev"
+
+#, php-format
+#~ msgid "you're installing %1$s for the first time"
+#~ msgstr "nameščate %1$s prvič"
+
+#, php-format
+#~ msgid ""
+#~ "you wish to erase an older version of of %1$s without keeping your data"
+#~ msgstr ""
+#~ "želite izbrisati starejšo različico programa %1$s, ne da bi ohranili "
+#~ "svoje podatke"
+
+#, php-format
+#~ msgid ""
+#~ "you already have installed %1$s, and you want to upgrade to the latest "
+#~ "version"
+#~ msgstr "ste že namestili %1$s in želite nadgraditi na najnovejšo različico"
+
+#, php-format
+#~ msgid "You current %1$s version is..."
+#~ msgstr "Vaša trenutna različica %1$s je ..."
+
+#~ msgid "The tables are not totally created, it may be a permission problem."
+#~ msgstr "Tabele niso popolnoma ustvarjene, morda gre za težavo z dovoljenji."
+
+#~ msgid "Access permissions to database"
+#~ msgstr "Dovoljenja za dostop do baze podatkov"
+
+#~ msgid "Contribution"
+#~ msgstr "Prispevek"
+
+#~ msgid "Gift"
+#~ msgstr "Darilo"
+
+#, php-format
+#~ msgid "Initialize '%1$s' database"
+#~ msgstr "Inicializiraj bazo podatkov '%1$s'"
 
 #~ msgid "Import members from CSV files"
 #~ msgstr "Uvozi člane iz datotek CSV"

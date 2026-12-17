@@ -47,7 +47,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-14 11:39+0100\n"
+"POT-Creation-Date: 2026-12-17 22:18+0100\n"
 "PO-Revision-Date: 2026-12-05 19:51+0000\n"
 "Last-Translator: TwentyE <twentye@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/galette/galette/"
@@ -411,6 +411,15 @@ msgstr "Login"
 msgid "You must provide both login and password."
 msgstr "Du must sowohl einen Benutzernamen als auch ein Passwort eingeben."
 
+msgid "Your password is too weak! Please consider updating it."
+msgstr "Ihr Passwort ist zu schwach! Bitte erwägen Sie, es zu ändern."
+
+msgid "Login failed."
+msgstr "Login fehlgeschlagen."
+
+msgid "Authentication failed"
+msgstr "Anmeldung fehlgeschlagen"
+
 msgid "A new Galette release is available."
 msgstr "Eine neue Galette Version is verfügbar."
 
@@ -424,15 +433,6 @@ msgid "%1$d plugin has a new release available"
 msgid_plural "%1$d plugins have a new release available"
 msgstr[0] "Eine neue Version für das Plugin %1$d ist verfügbar."
 msgstr[1] "Eine neue Version für die Plugins %1$d sind verfügbar."
-
-msgid "Your password is too weak! Please consider updating it."
-msgstr "Ihr Passwort ist zu schwach! Bitte erwägen Sie, es zu ändern."
-
-msgid "Login failed."
-msgstr "Login fehlgeschlagen."
-
-msgid "Authentication failed"
-msgstr "Anmeldung fehlgeschlagen"
 
 msgid "Log off"
 msgstr "Abmelden"
@@ -453,6 +453,9 @@ msgstr ""
 msgid "Impersonating ended"
 msgstr "Nicht mehr als ein anderer Benutzer angemeldet"
 
+msgid "Password recovery is not available. Please contact an administrator."
+msgstr ""
+
 msgid "Password recovery"
 msgstr "Passwort wiederherstellen"
 
@@ -461,11 +464,27 @@ msgstr ""
 "E-Mail ist in den Einstellungen deaktiviert. Kontaktieren Sie einen "
 "Adminstrator"
 
+msgid ""
+"If an account matches, an email has been sent to its address.<br/>Please "
+"check your inbox and follow the instructions."
+msgstr ""
+
 msgid "Too many requests. Please try again later."
 msgstr ""
 
 msgid "Password recovery throttled"
 msgstr ""
+
+#, php-format
+msgid "Your account (%s) do not contain any valid email address"
+msgstr "Ihrem Konto (%s) ist keine gültige E-Mail-Adresse zugeordnet"
+
+#, php-format
+msgid ""
+"An error occurred storing temporary password for %s. Please inform an admin."
+msgstr ""
+"Beim Speichern des temporären Passworts für %s ist ein Fehler aufgetreten. "
+"Bitte informieren Sie einen Administrator."
 
 #, php-format
 msgid "Email sent to '%s' for password recovery."
@@ -480,28 +499,12 @@ msgid "A problem happened while sending password for account '%s'"
 msgstr "Beim Senden des Passwort für das Konto „%s“ ist ein Fehler aufgetreten"
 
 #, php-format
-msgid ""
-"An error occurred storing temporary password for %s. Please inform an admin."
-msgstr ""
-"Beim Speichern des temporären Passworts für %s ist ein Fehler aufgetreten. "
-"Bitte informieren Sie einen Administrator."
-
-#, php-format
-msgid "Your account (%s) do not contain any valid email address"
-msgstr "Ihrem Konto (%s) ist keine gültige E-Mail-Adresse zugeordnet"
-
-#, php-format
 msgid "Mails address %s does not exist"
 msgstr "E-Mail-Adresse %s existiert nicht"
 
 #, php-format
 msgid "Login %s does not exist"
 msgstr "Der Anmeldename %s existiert nicht"
-
-msgid ""
-"If an account matches, an email has been sent to its address.<br/>Please "
-"check your inbox and follow the instructions."
-msgstr ""
 
 msgid ""
 "This link is no longer valid. You should ask to retrieve your password again."
@@ -542,6 +545,12 @@ msgstr ""
 msgid "Nothing to lift; it may have expired on its own."
 msgstr ""
 
+msgid "New membership fee"
+msgstr "Neuer Mitgliedsbeitrag"
+
+msgid "New donation"
+msgstr "Neue Spende"
+
 msgid "Membership fee"
 msgstr "Mitgliedsbeitrag"
 
@@ -551,12 +560,6 @@ msgstr "Spende"
 #. TRANS: see https://www.php.net/manual/datetime.format.php
 msgid "Y-m-d"
 msgstr "d/m/Y"
-
-msgid "New membership fee"
-msgstr "Neuer Mitgliedsbeitrag"
-
-msgid "New donation"
-msgstr "Neue Spende"
 
 msgid "No related contribution type available, please create a new one."
 msgstr "Es ist kein Beitrag verfügbar, bitte erstellen Sie einen neuen."
@@ -570,9 +573,6 @@ msgstr "Liste der Beiträge"
 
 msgid "List of transactions"
 msgstr "Liste der Transaktionen"
-
-msgid "- Unknown payment type!"
-msgstr "- Unbekannte Zahlungsmethode!"
 
 msgid "- Unknown contribution type!"
 msgstr "- Unbekannter Beitragstyp!"
@@ -620,19 +620,16 @@ msgstr ""
 msgid "Nothing to do!"
 msgstr "Nichts zu tun!"
 
-#. TRANS: %1$s is the contribution id, %2$s the error message
-#, php-format
-msgid "Contribution #%1$s: %2$s"
-msgstr ""
-
 #, php-format
 msgid "%1$s contribution has been changed successfully!"
 msgid_plural "%1$s contributions have been changed successfully!"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "Something went wrong during mass edition!"
-msgstr "Beim Massenbearbeiten ist etwas fehlgeschlagen!"
+#. TRANS: %1$s is the contribution id, %2$s the error message
+#, php-format
+msgid "Contribution #%1$s: %2$s"
+msgstr ""
 
 #, php-format
 msgid "Remove %1$s %2$s"
@@ -678,6 +675,22 @@ msgstr "Beitragsart wurde erfolgreich gespeichert!"
 #, php-format
 msgid "Contribution type #%1$s has been successfully updated!"
 msgstr "Beitragsart #%1$s wurde erfolgreich geändert!"
+
+#. TRANS: parameter is the last day of the membership period, as dd/mm
+#, php-format
+msgid "Until the end of the membership period (%1$s)"
+msgstr ""
+
+#. TRANS: parameter is a number of months, such as "12 months"
+#, php-format
+msgid "As set in preferences (%1$s)"
+msgstr ""
+
+#, php-format
+msgid "%1$s month"
+msgid_plural "%1$s months"
+msgstr[0] "%1$s Monat"
+msgstr[1] "%1$s Monate"
 
 #. TRANS: parameter is the contribution type label
 #, php-format
@@ -783,23 +796,26 @@ msgstr ""
 msgid "Trying to load mailing while email is disabled in preferences."
 msgstr "E-Mails sind in den Einstellungen deaktiviert."
 
-msgid "No member selected for mailing!"
-msgstr "Kein Mitglied für den E-Mail-Empfang ausgewählt!"
-
 msgid "Mailing"
 msgstr "E-Mail-Kampagne"
 
-msgid "Please type an object for the message."
-msgstr "Bitte geben Sie einen Betreff für die Nachricht ein."
-
-msgid "Please enter a message."
-msgstr "Bitte geben Sie eine Nachricht ein."
+msgid "No member selected for mailing!"
+msgstr "Kein Mitglied für den E-Mail-Empfang ausgewählt!"
 
 msgid ""
 "Application runs under demo mode. This functionnality is not enabled, sorry."
 msgstr ""
 "Anwendung läuft im Präsentationsmodus. Diese Funktion ist leider nicht "
 "verfügbar."
+
+msgid "Mailing has been successfully saved."
+msgstr "E-Mail-Kampagne erfolgreich gespeichert."
+
+msgid "Please type an object for the message."
+msgstr "Bitte geben Sie einen Betreff für die Nachricht ein."
+
+msgid "Please enter a message."
+msgstr "Bitte geben Sie eine Nachricht ein."
 
 msgid "The mailing could not be queued, nothing has been sent."
 msgstr ""
@@ -814,9 +830,6 @@ msgstr ""
 
 msgid "Mailing has been successfully sent!"
 msgstr "E-Mail-Kampagne wurde erfolgreich verschickt!"
-
-msgid "Mailing has been successfully saved."
-msgstr "E-Mail-Kampagne erfolgreich gespeichert."
 
 #, php-format
 msgid "Remove mailing #%1$s"
@@ -885,6 +898,10 @@ msgstr "Neues Mitglied"
 msgid "Mass change %1$s members"
 msgstr "Massenänderung an %1$s Mitgliedern"
 
+#, php-format
+msgid "Review mass change %1$s members"
+msgstr "Massenänderung für %1$s Mitglieder prüfen"
+
 msgid "Add to group"
 msgstr "Zur Gruppe hinzufügen"
 
@@ -892,8 +909,10 @@ msgid "Remove from group"
 msgstr "Von der Gruppe entfernen"
 
 #, php-format
-msgid "Review mass change %1$s members"
-msgstr "Massenänderung für %1$s Mitglieder prüfen"
+msgid "%1$s member has been changed successfully!"
+msgid_plural "%1$s members has been changed successfully!"
+msgstr[0] "%1$s Mitglied wurden erfolgreich geändert!"
+msgstr[1] "%1$s Mitglieder wurden erfolgreich geändert!"
 
 msgid "An error occurred while saving the member."
 msgstr "Beim Speichern des Mitglieds ist ein Fehler aufgetreten."
@@ -902,17 +921,22 @@ msgid "An error occurred adding member to its groups."
 msgstr ""
 "Beim Hinzufügen eines Mitglieds zu seinen Gruppen ist ein Fehler aufgetreten."
 
-#, php-format
-msgid "%1$s member has been changed successfully!"
-msgid_plural "%1$s members has been changed successfully!"
-msgstr[0] "%1$s Mitglied wurden erfolgreich geändert!"
-msgstr[1] "%1$s Mitglieder wurden erfolgreich geändert!"
-
 msgid "Login required"
 msgstr "Anmeldung erforderlich"
 
 msgid "Invalid captcha"
 msgstr "Ungültiges Captcha"
+
+msgid "An error occurred adding member to its groups as manager."
+msgstr ""
+"Beim Hinzufügen eines Mitglieds zu seinen Gruppen als Verwalter ist ein "
+"Fehler aufgetreten."
+
+msgid "Member account has been modified."
+msgstr "Mitgliedskonto wurde geändert."
+
+msgid "New member has been successfully added."
+msgstr "Das neue Mitglied wurde erfolgreich hinzugefügt."
 
 msgid "Your account has been created!"
 msgstr "Dein Konto wurde angelegt!"
@@ -922,21 +946,10 @@ msgstr ""
 "Eine E-Mail wurde an Ihre Adresse geschickt, bitte schauen Sie in Ihr "
 "Postfach."
 
-msgid "New member has been successfully added."
-msgstr "Das neue Mitglied wurde erfolgreich hinzugefügt."
-
-msgid "Member account has been modified."
-msgstr "Mitgliedskonto wurde geändert."
-
 #. TRANS: %1$d is the number of roles given, %2$d the number taken back, %3$d the member identifier
 #, php-format
 msgid "%1$d role(s) given, %2$d taken back for member #%3$d"
 msgstr ""
-
-msgid "An error occurred adding member to its groups as manager."
-msgstr ""
-"Beim Hinzufügen eines Mitglieds zu seinen Gruppen als Verwalter ist ein "
-"Fehler aufgetreten."
 
 msgid "Delete failed"
 msgstr "Löschen fehlgeschlagen"
@@ -1396,6 +1409,9 @@ msgstr "Übersetze „%s“"
 msgid "Label `%1$s` is translated by Galette, it cannot be translated here."
 msgstr ""
 
+msgid "Labels has been successfully translated!"
+msgstr "Beschreibungen erfolgreich übersetzt!"
+
 #. TRANS: first parameter is the label, second parameter is the language ID
 #, php-format
 msgid "An error occurred saving label `%1$s` for language `%2$s`"
@@ -1403,8 +1419,8 @@ msgstr ""
 "Beim Speichern der Bezeichnung `%1$s` für die Sprache `%2$s` ist ein Fehler "
 "aufgetreten"
 
-msgid "Labels has been successfully translated!"
-msgstr "Beschreibungen erfolgreich übersetzt!"
+msgid "Site map"
+msgstr ""
 
 msgid "Dashboard"
 msgstr "Dashboard"
@@ -1627,6 +1643,21 @@ msgstr "Das Plugin %1$s wurde aktiviert"
 msgid "Plugin %1$s has been disabled"
 msgstr "Das Plugin %1$s wurde deaktiviert"
 
+#, php-format
+msgid "Plugin %1$s database must be installed before it can be used."
+msgstr ""
+
+#, php-format
+msgid "Plugin %1$s database must be updated before it can be used."
+msgstr ""
+
+#, php-format
+msgid "Plugin database initialization: %1$s"
+msgstr "Plugindatenbank initialisiert: %1$s"
+
+msgid "Plugins database update"
+msgstr ""
+
 msgid "Emails content"
 msgstr "Inhalt der E-Mails"
 
@@ -1770,6 +1801,9 @@ msgstr "Ok"
 msgid "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
 msgstr "Die Mindestversion für %1$s Engine ist %2$s, %1$s %3$s gefunden!"
 
+msgid "Email cannot be sent. Please contact an administrator."
+msgstr ""
+
 #, php-format
 msgid "Unknown emailing method '%s'."
 msgstr ""
@@ -1876,6 +1910,48 @@ msgstr "Ende!"
 
 msgid "Database type unknown"
 msgstr "Unbekannten Datenbanktyp"
+
+msgid "CREATE operation allowed"
+msgstr "CREATE Berechtigung vorhanden"
+
+msgid "CREATE operation not allowed"
+msgstr "Keine Berechtigung für CREATE"
+
+msgid "INSERT operation allowed"
+msgstr "INSERT Berechtigung vorhanden"
+
+msgid "INSERT operation not allowed"
+msgstr "Keine Berechtigung für INSERT"
+
+msgid "UPDATE operation allowed"
+msgstr "UPDATE Berechtigung vorhanden"
+
+msgid "UPDATE operation not allowed"
+msgstr "Keine Berechtigung für UPDATE"
+
+msgid "SELECT operation allowed"
+msgstr "Wähle Operation"
+
+msgid "SELECT operation not allowed"
+msgstr "Keine Berechtigung für SELECT"
+
+msgid "DELETE operation allowed"
+msgstr "DELETE Berechtigung vorhanden"
+
+msgid "DELETE operation not allowed"
+msgstr "DELETE Vorgang nicht erlaubt"
+
+msgid "DROP operation allowed"
+msgstr "DROP Vorgang erlaubt"
+
+msgid "DROP operation not allowed"
+msgstr "Keine Berechtigung für DROP"
+
+msgid "ALTER operation allowed"
+msgstr "Keine Berechtigung für ALTER"
+
+msgid "ALTER operation not allowed"
+msgstr "ALTER Vorgang nicht erlaubt"
 
 #. TRANS: parameter is the update script version
 #, php-format
@@ -2050,11 +2126,11 @@ msgstr ""
 msgid "- Offering months is only compatible with beginning of membership."
 msgstr "- Angebotsmonate sind nur beim Beginn der Mitgliedschaft möglich."
 
+msgid "- Membership continuity is only compatible with membership extension."
+msgstr ""
+
 #. TRANS: parameter is a field name
 #. TRANS: parameter is an HTML link to the field with its name
-#. TRANS: parameter is an hTML link to the field with its name
-#. TRANS: parameter is a field name
-#. TRANS: parameter is an hTML link to the field with its name
 #, php-format
 msgid "- Mandatory field %1$s empty."
 msgstr "- Benötigtes Feld %1$s ist leer."
@@ -2073,6 +2149,9 @@ msgstr "- Ungültige Anzahl an Monaten für Verlängerung der Mitgliedschaft."
 
 msgid "- Invalid number of offered months."
 msgstr "- Ungültige Anzahl der angebotenen Monate."
+
+msgid "- Invalid number of months late for membership continuity."
+msgstr ""
 
 msgid "- The username must be composed of at least 4 characters!"
 msgstr "- Der Benutzername muss aus mindestens 4 Zeichen bestehen!"
@@ -2471,6 +2550,9 @@ msgstr ""
 msgid "Lost password email (disabled)"
 msgstr "E-Mail bei vergessenem Passwort (deaktiviert)"
 
+msgid "- Field name already used."
+msgstr "- der Feldname existiert schon."
+
 msgid "Missing required field name!"
 msgstr "Erforderlicher Feldname fehlt!"
 
@@ -2485,9 +2567,6 @@ msgstr "Erforderliches Formular fehlt!"
 
 msgid "Unknown form!"
 msgstr "Unbekanntes Formular!"
-
-msgid "- Field name already used."
-msgstr "- der Feldname existiert schon."
 
 msgid "- Width must be a positive integer!"
 msgstr "- Die Weite muss eine positive Zahl sein!"
@@ -2534,14 +2613,6 @@ msgstr "Datei"
 msgid "Freed of dues"
 msgstr "Beitragsfrei"
 
-#. TRANS: first parameter is number of late days, second is registration date
-#, php-format
-msgid "Never contributed: Registered %1$s days ago (since %2$s)"
-msgstr "Keine Beiträge: Registriert seit %1$s Tagen (seit %2$s)"
-
-msgid "Never contributed"
-msgstr "Hat nie einen Beitrag gezahlt"
-
 msgid "Last day!"
 msgstr "Letzter Tag!"
 
@@ -2553,16 +2624,31 @@ msgstr "Seit heute zu spät!"
 msgid "%1$s days remaining (ending on %2$s)"
 msgstr "%1$s Tage verbleibend (endet am %2$s)"
 
+msgid "Never contributed"
+msgstr "Hat nie einen Beitrag gezahlt"
+
+#. TRANS: first parameter is number of late days, second is registration date
+#, php-format
+msgid "Never contributed: Registered %1$s days ago (since %2$s)"
+msgstr "Keine Beiträge: Registriert seit %1$s Tagen (seit %2$s)"
+
+msgid "No longer member"
+msgstr "Kein Mitglied mehr"
+
 #. TRANS: first parameter is number of late days, second is end membership date
 #, php-format
 msgid "Late of %1$s days (since %2$s)"
 msgstr "Verspätet um %1$s Tage (seit %2$s)"
 
-msgid "No longer member"
-msgstr "Kein Mitglied mehr"
-
 msgid "You have to select a group you own!"
 msgstr "Sie müssen selbst eine Gruppe wählen!"
+
+#. TRANS %1$s is the expected dat format, %2$s the field label
+#. TRANS: %1$s date format, %2$s is the field name
+#. TRANS: %1$s is the date format, %2$s is the field name
+#, php-format
+msgid "- Wrong date format (%1$s) for %2$s!"
+msgstr "- Falsches Datumsformat (%1$s) für Feld %2$s!"
 
 msgid "- Birthdate must be set in the past!"
 msgstr "- Geburtsdatum muss in der Vergangenheit festgelegt werden!"
@@ -2571,13 +2657,6 @@ msgstr "- Geburtsdatum muss in der Vergangenheit festgelegt werden!"
 #, php-format
 msgid "- Members must be less than 200 years old (currently %1$s)!"
 msgstr "- Mitglieder müssen jünger als 200 Jahre sein (derzeit %1$s)!"
-
-#. TRANS %1$s is the expected dat format, %2$s the field label
-#. TRANS: %1$s date format, %2$s is the field name
-#. TRANS: %1$s is the date format, %2$s is the field name
-#, php-format
-msgid "- Wrong date format (%1$s) for %2$s!"
-msgstr "- Falsches Datumsformat (%1$s) für Feld %2$s!"
 
 msgid "- Non-valid E-Mail address!"
 msgstr "- Ungültige E-Mail-Adresse!"
@@ -2624,14 +2703,14 @@ msgstr ""
 msgid "A member cannot be attached to a member who is attached to another one!"
 msgstr ""
 
+msgid "Fail to add new member."
+msgstr "Neues Mitglied konnte nicht hinzugefügt werden."
+
 msgid "Self registration as a member:"
 msgstr "Eigenabonnement als Mitglied:"
 
 msgid "Member card added"
 msgstr "Mitgliedskarte hinzugefügt"
-
-msgid "Fail to add new member."
-msgstr "Neues Mitglied konnte nicht hinzugefügt werden."
 
 msgid "Member card updated"
 msgstr "Mitgliedskarte upgedatet"
@@ -2691,6 +2770,9 @@ msgstr "Transaktions-ID"
 msgid "Membership extension:"
 msgstr "Mitgliedschaft verlängern:"
 
+msgid "- The end date must be after the start date!"
+msgstr "- Das Enddatum muss nach dem Startdatum liegen!"
+
 msgid "- Please select a member from a group you manage."
 msgstr ""
 "- Bitte wählen Sie ein Mitglied aus einer von Ihnen verwalteten Gruppe aus."
@@ -2703,9 +2785,6 @@ msgstr ""
 
 msgid "- The duration must be a positive integer!"
 msgstr "- Die Dauer muss eine positive Zahl sein!"
-
-msgid "- The end date must be after the start date!"
-msgstr "- Das Enddatum muss nach dem Startdatum liegen!"
 
 msgid ""
 "- You are not allowed to change the amount of a contribution attached to a "
@@ -2882,23 +2961,23 @@ msgstr "Beitrag ist erforderlich"
 msgid "Unable to load contribution"
 msgstr "Der Beitrag konnte nicht geladen werden!"
 
+msgid "Payment type for contribution must be set to scheduled"
+msgstr "Die Zahlungsart für den Beitrag muss auf „geplant“ gesetzt sein"
+
+msgid "Scheduled date is required"
+msgstr "Ein geplantes Datum ist erforderlich"
+
 msgid "Amount must be a positive number"
 msgstr "Der Betrag muss eine positive Zahl sein"
 
 msgid "Amount cannot be greater than non allocated amount"
 msgstr "Der Betrag darf nicht größer sein als der nicht zugeordnete Betrag"
 
-msgid "Payment type for contribution must be set to scheduled"
-msgstr "Die Zahlungsart für den Beitrag muss auf „geplant“ gesetzt sein"
-
 msgid "Payment type is required"
 msgstr "Die Zahlungsart ist erforderlich"
 
 msgid "Cannot schedule a scheduled payment!"
 msgstr "Eine geplante Zahlung kann nicht geplant werden!"
-
-msgid "Scheduled date is required"
-msgstr "Ein geplantes Datum ist erforderlich"
 
 msgid "Unable to load payment type"
 msgstr "Zahlungsart kann nicht geladen werden"
@@ -3412,12 +3491,6 @@ msgstr "Administratoren"
 msgid "Non members"
 msgstr "Nicht Mitglieder"
 
-msgid "Y"
-msgstr "Y"
-
-msgid "Y-m"
-msgstr "Y-m"
-
 msgid "start date filter"
 msgstr "Filter für Startdatum"
 
@@ -3428,6 +3501,18 @@ msgstr "Filter für Enddatum"
 #, php-format
 msgid "Unknown date format for %1$s.<br/>Know formats are: %2$s"
 msgstr "Unbekanntes Datumsformat für %1$s.<br/>Bekannte Formate sind: %2$s"
+
+msgid "Y"
+msgstr "Y"
+
+msgid "Y-m"
+msgstr "Y-m"
+
+msgid "- Unknown payment type!"
+msgstr "- Unbekannte Zahlungsmethode!"
+
+msgid "Something went wrong during mass edition!"
+msgstr "Beim Massenbearbeiten ist etwas fehlgeschlagen!"
 
 msgid "Due free"
 msgstr "Beitragsfrei"
@@ -3449,11 +3534,6 @@ msgstr "Individuen"
 
 msgid "Companies"
 msgstr "Firmen"
-
-#. TRANS: parameter is the name of the file to import
-#, php-format
-msgid "File %1$s cannot be open!"
-msgstr "Die Datei %1$s kann nicht geöffnet werden!"
 
 msgid "File is empty!"
 msgstr "Datei ist leer!"
@@ -3482,12 +3562,15 @@ msgstr ""
 msgid "Column \"%1$s\" is required."
 msgstr ""
 
-msgid "a quoted value is not closed"
-msgstr ""
-
 #. TRANS: parameter is a line number
 #, php-format
 msgid "An error occurred storing contribution at line %1$s."
+msgstr ""
+
+msgid "a quoted value is not closed"
+msgstr ""
+
+msgid "this contribution already exists"
 msgstr ""
 
 #. TRANS: first parameter is the expected number of columns, second the number found
@@ -3506,12 +3589,17 @@ msgstr ""
 msgid "a duration and an end date cannot be both set"
 msgstr ""
 
-msgid "this contribution already exists"
-msgstr ""
-
 #. TRANS: first parameter is a line number, second the error found on that line
 #, php-format
 msgid "Line %1$s: %2$s"
+msgstr ""
+
+msgid "nothing to find the member from"
+msgstr ""
+
+#. TRANS: parameters are column names
+#, php-format
+msgid "%1$s and %2$s are not those of the same member"
 msgstr ""
 
 #. TRANS: first parameter is a column name, second its value
@@ -3522,14 +3610,6 @@ msgstr ""
 #. TRANS: first parameter is a column name, second its value
 #, php-format
 msgid "several members found with %1$s \"%2$s\", use another column instead"
-msgstr ""
-
-msgid "nothing to find the member from"
-msgstr ""
-
-#. TRANS: parameters are column names
-#, php-format
-msgid "%1$s and %2$s are not those of the same member"
 msgstr ""
 
 msgid "contribution type is missing"
@@ -3561,6 +3641,11 @@ msgstr ""
 msgid "An error occurred while importing contributions"
 msgstr ""
 
+#. TRANS: parameter is the name of the file to import
+#, php-format
+msgid "File %1$s cannot be open!"
+msgstr "Die Datei %1$s kann nicht geöffnet werden!"
+
 msgid ""
 "Import model cannot contain the member identifier, existing members cannot "
 "be updated by an import."
@@ -3573,6 +3658,11 @@ msgid ""
 msgstr ""
 "Feldzahle stimmen nicht überein ... es sollen %1$s Felder sein aber es sind "
 "nur %2$s (Zeile %3$s)"
+
+#. TRANS: parameter is a row number
+#, php-format
+msgid "A quoted value is not closed (row %1$s)"
+msgstr ""
 
 #. TRANS: first parameter is a field name, second the row in error
 #, php-format
@@ -3601,11 +3691,6 @@ msgstr "von Mitglied %1$s"
 #, php-format
 msgid "Email address %1$s is already used! (%2$s)"
 msgstr "Die E-Mail-Adresse %1$s wird schon genutzt! (%2$s)"
-
-#. TRANS: parameter is a row number
-#, php-format
-msgid "A quoted value is not closed (row %1$s)"
-msgstr ""
 
 #. TRANS: %1$d is a number of members
 #, php-format
@@ -3973,10 +4058,18 @@ msgstr ""
 msgid "Various charts"
 msgstr "Verschiedene Grafiken"
 
+#. TRANS: title of a section of the management menu: exports and imports
+msgid "Data"
+msgstr ""
+
 msgid "Export some data in various formats"
 msgstr "Daten in verschiedenen Formaten exportieren"
 
 msgid "Import members or contributions from CSV files"
+msgstr ""
+
+#. TRANS: title of a section of the management menu: logs and authentication attempts
+msgid "Monitoring"
 msgstr ""
 
 msgid "See what is being refused after repeated failures, and lift it"
@@ -3985,14 +4078,26 @@ msgstr ""
 msgid "View application's logs"
 msgstr "Anwendungsprotokolle anzeigen"
 
+#. TRANS: title of the section of the configuration menu that holds plugins settings
+msgid "Plugin settings"
+msgstr ""
+
 msgid "Display members positions on maps, and choose the background map"
 msgstr ""
 
-msgid "Notify external services when data changes"
+msgid "Edit every setting, including those the settings form does not show"
 msgstr ""
 
-msgid "Customize lists fields and order"
-msgstr "Listenfelder und -reihenfolge anpassen"
+msgid "Various administrative tools"
+msgstr "Verschiedene Admin Werkzeuge"
+
+#. TRANS: title of the section of the configuration menu reserved to the super administrator
+msgid "Administration"
+msgstr ""
+
+#. TRANS: title of a section of the configuration menu: fields and lists of the forms
+msgid "Forms and lists"
+msgstr ""
 
 msgid ""
 "Customize fields order, set which are required, and for who they're visibles"
@@ -4000,8 +4105,18 @@ msgstr ""
 "Feldreihenfolge ändern, erforderliche Felder definieren und Sichtbarkeit "
 "einstellen"
 
+msgid "Customize lists fields and order"
+msgstr "Listenfelder und -reihenfolge anpassen"
+
 msgid "Manage additional fields for various forms"
 msgstr "Zusätzliche Felder für Formulare bearbeiten"
+
+msgid "Manage translatable labels"
+msgstr "Übersetzbare Beschriftungen verwalten"
+
+#. TRANS: title of a section of the configuration menu: contributions types, titles, statuses...
+msgid "Reference lists"
+msgstr ""
 
 msgid "Manage contributions types"
 msgstr "Beitragstypen verwalten"
@@ -4012,20 +4127,44 @@ msgstr "Zahlungsarten verwalten"
 msgid "Manage titles"
 msgstr "Anreden verwalten"
 
+#. TRANS: title of a section of the configuration menu: PDF models and emails contents
+msgid "Templates"
+msgstr ""
+
 msgid "Manage PDF models"
 msgstr "PDF Modelle verwalten"
 
 msgid "Manage emails texts and subjects"
 msgstr "E-Mail-Inhalte und Betreffzeilen verwalten"
 
-msgid "Manage translatable labels"
-msgstr "Übersetzbare Beschriftungen verwalten"
-
-msgid "Various administrative tools"
-msgstr "Verschiedene Admin Werkzeuge"
-
-msgid "Edit every setting, including those the settings form does not show"
+#. TRANS: title of a section of the configuration menu: roles, webhooks and plugins
+msgid "Access and integrations"
 msgstr ""
+
+msgid "Notify external services when data changes"
+msgstr ""
+
+msgid "General"
+msgstr "Allgemein"
+
+msgid "Parameters"
+msgstr "Parameter"
+
+msgid "Rights"
+msgstr "Rechte"
+
+msgid "E-Mail"
+msgstr "E-Mail"
+
+msgid "Mail"
+msgstr "E-Mail"
+
+msgid "Security parameters"
+msgstr "Sicherheitsparameter"
+
+#. TRANS: generic label of the settings page of a plugin
+msgid "Preferences"
+msgstr "Einstellungen"
 
 #. TRANS: parameter is the member name
 #, php-format
@@ -4071,9 +4210,6 @@ msgstr "Massenbeiträge"
 
 msgid "Delete"
 msgstr "Löschen"
-
-msgid "Mail"
-msgstr "E-Mail"
 
 msgid "Generate labels"
 msgstr "Erstelle Beschreibungen"
@@ -4136,9 +4272,6 @@ msgid ""
 "first"
 msgstr ""
 
-msgid "Member Picture deleted"
-msgstr "Bild des Mitglieds gelöscht"
-
 msgid "Delete members cards, transactions and dues"
 msgstr "Lösche Mitgliedskarten, Transaktionen und Forderungen"
 
@@ -4146,6 +4279,9 @@ msgid "Cannot remove a member who still have dependencies (mailings, ...)"
 msgstr ""
 "Ein Mitglied mit bestehenden Abhängigkeiten (E-Mail-Kampagnen, ...) kann "
 "nicht gelöscht werden"
+
+msgid "Member Picture deleted"
+msgstr "Bild des Mitglieds gelöscht"
 
 #. TRANS: parameter is the list of deleted searches
 #, php-format
@@ -4166,17 +4302,17 @@ msgstr "DD/MM/YYYY"
 msgid "Picture %1$s has an unknown format (%2$s), it has not been restored."
 msgstr ""
 
-#. TRANS: %1$s is the picture file path
-#, php-format
-msgid "Unable to write picture %1$s."
-msgstr ""
-
 #. TRANS: %1$d is a number of files, %2$s a directory
 #, php-format
 msgid "%1$d picture has been written to %2$s."
 msgid_plural "%1$d pictures have been written to %2$s."
 msgstr[0] ""
 msgstr[1] ""
+
+#. TRANS: %1$s is the picture file path
+#, php-format
+msgid "Unable to write picture %1$s."
+msgstr ""
 
 #, php-format
 msgid "Table %1$s has been converted to InnoDB/utf8mb4."
@@ -4257,12 +4393,6 @@ msgid "%1$s week"
 msgid_plural "%1$s weeks"
 msgstr[0] ""
 msgstr[1] ""
-
-#, php-format
-msgid "%1$s month"
-msgid_plural "%1$s months"
-msgstr[0] "%1$s Monat"
-msgstr[1] "%1$s Monate"
 
 #, php-format
 msgid "%1$s year"
@@ -4596,9 +4726,12 @@ msgstr "Das Datenverzeichnis konnte im Pfad %1$s nicht erstellt werden!"
 msgid "Unable to create datadir in %1$s!"
 msgstr "Kann kein Datenverzeichnis im Verzeichnis %1$s erstellen!"
 
+#. TRANS: parameter is the directory
 #, php-format
-msgid "File %1$s has not been moved :-/"
-msgstr "Die Datei %1$s wurde nicht verschoben :-/"
+msgid "Directory %1$s is not in its original path and will not be moved."
+msgstr ""
+"Das Verzeichnis %1$s ist nicht mehr im Pfad vorhanden und kann nicht "
+"entfernt werden."
 
 #. TRANS: parameter is the directory
 #, php-format
@@ -4610,12 +4743,9 @@ msgstr "Das Verzeichnis %1$s wurde verschoben!"
 msgid "Directory %1$s has not been moved :("
 msgstr "Verzeichnis %1$s konnte nicht entfernt werden :("
 
-#. TRANS: parameter is the directory
 #, php-format
-msgid "Directory %1$s is not in its original path and will not be moved."
-msgstr ""
-"Das Verzeichnis %1$s ist nicht mehr im Pfad vorhanden und kann nicht "
-"entfernt werden."
+msgid "File %1$s has not been moved :-/"
+msgstr "Die Datei %1$s wurde nicht verschoben :-/"
 
 #, php-format
 msgid "Choices for field %d have been migrated."
@@ -4789,48 +4919,6 @@ msgstr "(Geben Sie das aktuelle Präfix der Galette Tabellen an)"
 
 msgid "Back"
 msgstr "Zurück"
-
-msgid "CREATE operation not allowed"
-msgstr "Keine Berechtigung für CREATE"
-
-msgid "CREATE operation allowed"
-msgstr "CREATE Berechtigung vorhanden"
-
-msgid "INSERT operation not allowed"
-msgstr "Keine Berechtigung für INSERT"
-
-msgid "INSERT operation allowed"
-msgstr "INSERT Berechtigung vorhanden"
-
-msgid "UPDATE operation not allowed"
-msgstr "Keine Berechtigung für UPDATE"
-
-msgid "UPDATE operation allowed"
-msgstr "UPDATE Berechtigung vorhanden"
-
-msgid "SELECT operation not allowed"
-msgstr "Keine Berechtigung für SELECT"
-
-msgid "SELECT operation allowed"
-msgstr "Wähle Operation"
-
-msgid "DELETE operation not allowed"
-msgstr "DELETE Vorgang nicht erlaubt"
-
-msgid "DELETE operation allowed"
-msgstr "DELETE Berechtigung vorhanden"
-
-msgid "DROP operation not allowed"
-msgstr "Keine Berechtigung für DROP"
-
-msgid "DROP operation allowed"
-msgstr "DROP Vorgang erlaubt"
-
-msgid "ALTER operation not allowed"
-msgstr "ALTER Vorgang nicht erlaubt"
-
-msgid "ALTER operation allowed"
-msgstr "Keine Berechtigung für ALTER"
 
 msgid "Check of the database"
 msgstr "Datenbank prüfen"
@@ -5271,6 +5359,17 @@ msgstr ""
 
 msgid "Not supplied"
 msgstr "Bitte auswählen"
+
+msgid "Kind"
+msgstr ""
+
+msgid "Membership extension"
+msgstr "Mitgliedschaft verlängern"
+
+msgid ""
+"Membership extension given by a fee of this type. The default one is set in "
+"the preferences, \"Parameters\" tab."
+msgstr ""
 
 #, php-format
 msgid "Open '%s' in a new window"
@@ -5753,9 +5852,6 @@ msgstr "Erstelle ein neues Mitglied mit %1$s Informationen."
 msgid "Duplicate"
 msgstr "Duplizieren"
 
-msgid "Picture"
-msgstr "Bild"
-
 msgid "Download VCard"
 msgstr "VCard herunterladen"
 
@@ -5803,6 +5899,15 @@ msgstr "Bisherige"
 msgid "Next"
 msgstr "Nächste(r)"
 
+msgid "Search in menu"
+msgstr ""
+
+msgid "No result"
+msgstr ""
+
+msgid "No menu entry matches your search."
+msgstr ""
+
 msgid "Main menu"
 msgstr "Hauptmenü"
 
@@ -5811,6 +5916,9 @@ msgstr "Kompaktes Menü"
 
 msgid "Go to Galette's dashboard"
 msgstr "Zum Galette Dashboard"
+
+msgid "Every page of the menu, with what it is for"
+msgstr ""
 
 msgid "Mobile main menu"
 msgstr "Hauptmenü für Mobilgeräte"
@@ -5935,41 +6043,25 @@ msgstr "Mit Fotos?"
 msgid "Generate"
 msgstr "Erstellen"
 
-msgid "New installation"
-msgstr "Neue Installation"
-
-#, php-format
-msgid "you're installing %1$s for the first time"
-msgstr "Sie installieren %1$s zum ersten Mal"
-
-#, php-format
-msgid "you wish to erase an older version of of %1$s without keeping your data"
+msgid "Install"
 msgstr ""
-"sie wollen eine alte Version von %1$s löschen ohne ihre Daten zu behalten"
-
-#, php-format
-msgid ""
-"you already have installed %1$s, and you want to upgrade to the latest "
-"version"
-msgstr ""
-"Sie haben %1$s schon installiert und wollen auf die neueste Version "
-"aktualisieren"
 
 msgid "Warning: Don't forget to backup your current database."
 msgstr ""
 "Warnung: Vergessen Sie nicht ein Backup der aktuellen Datenbank zu machen."
 
 #, php-format
-msgid "You current %1$s version is..."
-msgstr "Ihre aktuelle %1$s Version ist ..."
+msgid "Plugin '%1$s' has been successfully updated!"
+msgstr "Das Plugin '%1$s' wurde erfolgreich upgedated!"
 
-msgid "(Errors on DROP and RENAME operations can be ignored)"
-msgstr "(Fehler bei DROP und RENAME Vorgängen können ignoriert werden)"
+#, php-format
+msgid "Plugin '%1$s' has been successfully installed!"
+msgstr "Das Plugin '%1$s' wurde erfolgreich installiert!"
 
-msgid "The tables are not totally created, it may be a permission problem."
+#, php-format
+msgid ""
+"Plugin '%1$s' has been installed, but its default data could not be created."
 msgstr ""
-"Die Tabellen konnten nicht komplett erstellt werden, es könnte ein Problem "
-"mit den Berechtigungen geben."
 
 msgid ""
 "The tables have not been totally created, it may be a permission problem."
@@ -5983,18 +6075,26 @@ msgstr ""
 "wiederherzustellen."
 
 #, php-format
-msgid "Plugin '%1$s' has been successfully installed!"
-msgstr "Das Plugin '%1$s' wurde erfolgreich installiert!"
+msgid "Details: %1$s"
+msgstr ""
 
-#, php-format
-msgid "Plugin '%1$s' has been successfully updated!"
-msgstr "Das Plugin '%1$s' wurde erfolgreich upgedated!"
+msgid "Details"
+msgstr "Details"
+
+msgid "(Errors on DROP and RENAME operations can be ignored)"
+msgstr "(Fehler bei DROP und RENAME Vorgängen können ignoriert werden)"
 
 msgid "Back to plugins management page"
 msgstr "Zurück zur Plugin Verwaltung"
 
-msgid "Access permissions to database"
-msgstr "Zugriffsrechte auf die Datenbank"
+#, php-format
+msgid ""
+"Database of plugin '%1$s' will be upgraded from version %2$s to version %3$s."
+msgstr ""
+
+#, php-format
+msgid "Database of plugin '%1$s' will be installed."
+msgstr ""
 
 msgid "Existing variables"
 msgstr "Vorhandene Variablen"
@@ -6044,9 +6144,6 @@ msgstr "Die gewünschte Seite wurde leider nicht gefunden."
 
 msgid "Application error"
 msgstr "Anwendungsfehler"
-
-msgid "Details"
-msgstr "Details"
 
 msgid "Type:"
 msgstr "Typ:"
@@ -6822,9 +6919,6 @@ msgstr "Der Betrag sollte nicht größer als %1$s sein"
 msgid "An error occurred displaying scheduled payments :("
 msgstr "Beim Anzeigen der geplanten Zahlungen ist ein Fehler aufgetreten :("
 
-msgid "Membership extension"
-msgstr "Mitgliedschaft verlängern"
-
 msgid "No contribution selected"
 msgstr "Kein Beitrag ausgewählt"
 
@@ -6855,6 +6949,18 @@ msgstr "von"
 
 msgid "until"
 msgstr "bis"
+
+msgid "All membership fees"
+msgstr ""
+
+msgid "All donations"
+msgstr ""
+
+msgid "Membership fees"
+msgstr ""
+
+msgid "Donations"
+msgstr ""
 
 msgid "Apply filters"
 msgstr "Filter anwenden"
@@ -6911,12 +7017,6 @@ msgstr "keine Beiträge"
 msgid "Reading the list"
 msgstr "Lesen der Liste"
 
-msgid "Contribution"
-msgstr "Beitrag"
-
-msgid "Gift"
-msgstr "Spende"
-
 msgid "Deletion"
 msgstr "Löschen"
 
@@ -6928,6 +7028,15 @@ msgstr "Filter auf entsprechendem Element"
 
 msgid "New contribution type"
 msgstr "Neuer Beitragstyp"
+
+msgid "Galette base URL is not set"
+msgstr ""
+
+msgid ""
+"Emails triggered from public pages, such as password recovery, online "
+"subscription or online payments, are not sent until the Galette base URL is "
+"set in the preferences."
+msgstr ""
 
 msgid "Help us know about you!"
 msgstr "Hilf uns mehr über Dich zu erfahren!"
@@ -7686,6 +7795,15 @@ msgstr "Keine ACL!"
 msgid "Raw information"
 msgstr "Unbearbeitete Informationen"
 
+#, php-format
+msgid "%1$d plugin has a database to update."
+msgid_plural "%1$d plugins have a database to update."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Update all"
+msgstr ""
+
 msgid "Author"
 msgstr "Autor"
 
@@ -7712,10 +7830,6 @@ msgid ""
 msgstr ""
 "Bei der Anzeige der Plugin-Datenbankinitialisierungsschnittstelle ist ein "
 "Fehler aufgetreten :("
-
-#, php-format
-msgid "Plugin database initialization: %1$s"
-msgstr "Plugindatenbank initialisiert: %1$s"
 
 msgid "An error occurred on plugin database initialization :("
 msgstr "Ein Fehler trat auf der Plugin-Datenbank- Initialisierung auf :("
@@ -7752,27 +7866,8 @@ msgid "Click here to deactivate plugin '%1$s'"
 msgstr "Hier klicken um das Plugin '%1$s' zu deaktivieren"
 
 #, php-format
-msgid "Initialize '%1$s' database"
-msgstr "Initialisiere Datenbank '%1$s'"
-
-#, php-format
 msgid "Activate plugin '%1$s'"
 msgstr "Aktiviere '%1$s' Plugin"
-
-msgid "General"
-msgstr "Allgemein"
-
-msgid "Parameters"
-msgstr "Parameter"
-
-msgid "Rights"
-msgstr "Rechte"
-
-msgid "E-Mail"
-msgstr "E-Mail"
-
-msgid "Security parameters"
-msgstr "Sicherheitsparameter"
 
 msgid "Name of the association:"
 msgstr "Name des Verbands:"
@@ -7901,6 +7996,23 @@ msgstr "Standard Verlängerung der Mitgliedschaft:"
 
 msgid "(Months)"
 msgstr "(Monate)"
+
+msgid ""
+"When using the membership extension option; a late renewal can continue the "
+"previous membership instead of starting on the payment date."
+msgstr ""
+
+msgid ""
+"Let's say you set 2 months, and a membership ended on 31th of March. A "
+"contribution paid on 15th of May will start on 1st of April; paid in July, "
+"it will start on the payment date."
+msgstr ""
+
+msgid "Membership continuity:"
+msgstr ""
+
+msgid "(Months late)"
+msgstr ""
 
 msgid "Beginning of membership:"
 msgstr "Beginn der Mitgliedschaft:"
@@ -8623,6 +8735,13 @@ msgstr "Geplante Zahlung löschen"
 msgid "No scheduled payment"
 msgstr "Keine geplante Zahlung"
 
+msgid "Menus"
+msgstr ""
+
+#, php-format
+msgid "Direct access to %1$s"
+msgstr ""
+
 msgid "Priority:"
 msgstr "Priorität:"
 
@@ -8961,6 +9080,52 @@ msgstr[1] ""
 
 msgid "Public page content"
 msgstr "Inhalt der öffentlichen Seite"
+
+#~ msgid "Picture"
+#~ msgstr "Bild"
+
+#~ msgid "New installation"
+#~ msgstr "Neue Installation"
+
+#, php-format
+#~ msgid "you're installing %1$s for the first time"
+#~ msgstr "Sie installieren %1$s zum ersten Mal"
+
+#, php-format
+#~ msgid ""
+#~ "you wish to erase an older version of of %1$s without keeping your data"
+#~ msgstr ""
+#~ "sie wollen eine alte Version von %1$s löschen ohne ihre Daten zu behalten"
+
+#, php-format
+#~ msgid ""
+#~ "you already have installed %1$s, and you want to upgrade to the latest "
+#~ "version"
+#~ msgstr ""
+#~ "Sie haben %1$s schon installiert und wollen auf die neueste Version "
+#~ "aktualisieren"
+
+#, php-format
+#~ msgid "You current %1$s version is..."
+#~ msgstr "Ihre aktuelle %1$s Version ist ..."
+
+#~ msgid "The tables are not totally created, it may be a permission problem."
+#~ msgstr ""
+#~ "Die Tabellen konnten nicht komplett erstellt werden, es könnte ein "
+#~ "Problem mit den Berechtigungen geben."
+
+#~ msgid "Access permissions to database"
+#~ msgstr "Zugriffsrechte auf die Datenbank"
+
+#~ msgid "Contribution"
+#~ msgstr "Beitrag"
+
+#~ msgid "Gift"
+#~ msgstr "Spende"
+
+#, php-format
+#~ msgid "Initialize '%1$s' database"
+#~ msgstr "Initialisiere Datenbank '%1$s'"
 
 #~ msgid "Import members from CSV files"
 #~ msgstr "Mitglieder aus CSV Datei importieren"
@@ -9440,9 +9605,6 @@ msgstr "Inhalt der öffentlichen Seite"
 
 #~ msgid "status"
 #~ msgstr "Status"
-
-#~ msgid "Preferences"
-#~ msgstr "Einstellungen"
 
 #~ msgid "Database access/permissions"
 #~ msgstr "Datenbank Zugriff/Berechtigungen"
