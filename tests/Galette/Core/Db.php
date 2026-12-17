@@ -595,7 +595,8 @@ class Db extends BaseGaletteTestCase
             'galette_roles_permissions',
             'galette_members_roles',
             'galette_known_permissions',
-            'galette_positions'
+            'galette_positions',
+            'galette_api_tokens'
         ];
 
         $tables = $this->zdb->getTables();
