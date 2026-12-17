@@ -14,6 +14,7 @@ use ArrayObject;
 use Galette\Core\Authentication;
 use Galette\Core\Db;
 use Galette\Core\Logs;
+use Galette\Core\SecretBox;
 use Galette\Entity\Attributes\Column;
 use Galette\Webhooks\Signer;
 use Galette\Webhooks\WebhookEvent;
@@ -33,6 +34,8 @@ class Webhook extends AbstractEntity
 {
     public const string TABLE = 'webhooks';
     public const string PK = 'id_webhook';
+    /** Encryption context of secrets: a value copied elsewhere does not decrypt */
+    public const string SECRET_CONTEXT = self::TABLE;
 
     public const int NAME_MAX_LENGTH = 100;
     public const int URL_MAX_LENGTH = 2048;
@@ -44,7 +47,11 @@ class Webhook extends AbstractEntity
     private string $name = '';
     #[Column('url')]
     private string $url = '';
-    /** Only stored at creation and by regenerateSecret(): an edit must not restore a revoked secret */
+    /**
+     * Secret as it is stored, encrypted
+     *
+     * Only stored at creation and by regenerateSecret(): an edit must not restore a revoked secret
+     */
     #[Column('secret', updatable: false)]
     private string $secret = '';
     /** JSON list of subscribed events values */
@@ -128,7 +135,7 @@ class Webhook extends AbstractEntity
         $this->creation_date = date(self::DATETIME_FORMAT);
         $this->modification_date = $this->creation_date;
         if ($this->secret === '') {
-            $this->secret = Signer::generateSecret();
+            $this->secret = self::sealSecret(Signer::generateSecret());
         }
         return true;
     }
@@ -252,7 +259,28 @@ class Webhook extends AbstractEntity
      */
     public function getSecret(): string
     {
+        return SecretBox::fromConfig()->open($this->secret, self::SECRET_CONTEXT);
+    }
+
+    /**
+     * Get secret as it is stored
+     *
+     * Encrypting the same secret twice gives two values: telling whether it
+     * changed meanwhile takes the stored one.
+     */
+    public function getStoredSecret(): string
+    {
         return $this->secret;
+    }
+
+    /**
+     * Encrypt a secret to store it
+     *
+     * @param string $secret Secret
+     */
+    private static function sealSecret(string $secret): string
+    {
+        return SecretBox::fromConfig()->seal($secret, self::SECRET_CONTEXT);
     }
 
     /**
@@ -263,14 +291,15 @@ class Webhook extends AbstractEntity
      */
     public function regenerateSecret(): bool
     {
-        $secret = Signer::generateSecret();
-        if ($this->isNew()) {
-            $this->secret = $secret;
-            return true;
-        }
-
         $modification_date = date(self::DATETIME_FORMAT);
         try {
+            //throws when there is no key to encrypt with
+            $secret = self::sealSecret(Signer::generateSecret());
+            if ($this->isNew()) {
+                $this->secret = $secret;
+                return true;
+            }
+
             $zdb = $this->zdb;
             $update = $zdb->update(self::TABLE);
             $update
