@@ -1449,7 +1449,7 @@ class CsvController extends GaletteRoutingTestCase
             $this->assertSame(1, $count());
             $this->assertNull($this->session->import_file);
 
-            //dry run rolls back, the test transaction as well: member is gone from there
+            //dry run rolls back to its savepoint: the first import is kept
             file_put_contents($path, $header . '"' . $member_id . '";"donation in money";"16"' . "\r\n");
             $this->expectRedirect(
                 $import(['dryrun' => '1']),
@@ -1460,7 +1460,7 @@ class CsvController extends GaletteRoutingTestCase
                     ]
                 ]
             );
-            $this->assertSame(0, $count());
+            $this->assertSame(1, $count());
             $this->assertSame($file, $this->session->import_file);
 
             //errors are listed, but not all of them
@@ -1485,7 +1485,7 @@ class CsvController extends GaletteRoutingTestCase
             foreach ($errors as $error) {
                 $this->expectLogEntry(\Analog\Analog::ERROR, $error);
             }
-            $this->assertSame(0, $count());
+            $this->assertSame(1, $count());
         } finally {
             unlink($path);
             $this->login->logOut();
