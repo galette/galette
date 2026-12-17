@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Console\Command;
 
+use Galette\Core\SecretBox;
 use Galette\Core\Translation;
 use Throwable;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -362,7 +363,8 @@ class Install extends AbstractCommand
     }
 
     /**
-     * Check configuration directory is writable when configuration is to be written
+     * Check configuration directory is writable when configuration is to be written,
+     * and the encryption key is there or can be created
      *
      * @param InputInterface $input Input
      * @param SymfonyStyle   $io    IO
@@ -377,6 +379,16 @@ class Install extends AbstractCommand
             $io->error(sprintf(
                 'Configuration directory %s is not writable by the current user.',
                 GALETTE_CONFIG_PATH
+            ));
+            return false;
+        }
+
+        //secrets are never stored in clear
+        $secret_box = SecretBox::fromConfig();
+        if (!$secret_box->isAvailable()) {
+            $io->error(sprintf(
+                'Encryption key %s cannot be created: configuration directory must be writable by the current user, and an existing key must be valid.',
+                $secret_box->getKeyFile()
             ));
             return false;
         }
