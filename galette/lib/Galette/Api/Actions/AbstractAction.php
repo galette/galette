@@ -12,6 +12,7 @@ namespace Galette\Api\Actions;
 
 use Galette\Api\Middleware\TokenAuthentication;
 use Galette\Api\Problem;
+use Galette\Core\Pagination;
 use Galette\Entity\ApiToken;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -29,6 +30,8 @@ use function Safe\json_encode;
 abstract class AbstractAction
 {
     public const string CONTENT_TYPE = 'application/json';
+    public const int DEFAULT_PER_PAGE = 20;
+    public const int MAX_PER_PAGE = 100;
 
     /** Highest identifier databases accept */
     protected const int MAX_ID = 2147483647;
@@ -75,4 +78,86 @@ abstract class AbstractAction
         }
         return $token;
     }
+
+    /**
+     * Read page and per_page query parameters
+     *
+     * @param Request $request Request
+     *
+     * @return ?array{int, int} Page and number of entries per page, null when invalid
+     */
+    protected function getPagination(Request $request): ?array
+    {
+        $params = $request->getQueryParams();
+        $page = filter_var($params['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $per_page = filter_var(
+            $params['per_page'] ?? self::DEFAULT_PER_PAGE,
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1, 'max_range' => self::MAX_PER_PAGE]]
+        );
+        if ($page === false || $per_page === false) {
+            return null;
+        }
+        return [$page, $per_page];
+    }
+
+    /**
+     * Answer invalid pagination parameters
+     *
+     * @param Response $response Response
+     */
+    protected function invalidPagination(Response $response): Response
+    {
+        return $this->problem(
+            $response,
+            400,
+            sprintf('page must be a positive integer, per_page an integer from 1 to %d.', self::MAX_PER_PAGE)
+        );
+    }
+
+    /**
+     * Apply page and number of entries per page to filters
+     *
+     * @param Pagination $filters  Filters
+     * @param int        $page     Page
+     * @param int        $per_page Entries per page
+     */
+    protected function paginate(Pagination $filters, int $page, int $per_page): void
+    {
+        $filters->current_page = $page;
+        $filters->show = $per_page;
+    }
+
+    /**
+     * Write a page of a list
+     *
+     * @param Response                   $response Response
+     * @param Pagination                 $filters  Filters the list has been read with
+     * @param list<array<string, mixed>> $data     Entries
+     * @param int                        $total    Number of entries of the whole list
+     * @param int                        $page     Requested page
+     * @param int                        $per_page Entries per page
+     */
+    protected function listPage(
+        Response $response,
+        Pagination $filters,
+        array $data,
+        int $total,
+        int $page,
+        int $per_page
+    ): Response {
+        return $this->json(
+            $response,
+            [
+                //lists bring a page past the last one back to the last one
+                'data' => $filters->current_page === $page ? $data : [],
+                'meta' => [
+                    'total' => $total,
+                    'page' => $page,
+                    'per_page' => $per_page
+                ]
+            ]
+        );
+    }
+
 }
