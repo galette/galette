@@ -1,0 +1,191 @@
+<?php
+
+/**
+ * This file is part of Galette (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace Galette\Core;
+
+use Galette\Core\Preferences\Storage;
+use Galette\Entity\Webhook;
+
+/**
+ * Secrets stored in database, and how they are stored
+ *
+ * Tells how many are still in clear, stored before encryption existed. They are
+ * encrypted on upgrade, and from the command line.
+ *
+ * @author Johan Cwiklinski <johan@x-tnd.be>
+ */
+final readonly class StoredSecrets
+{
+    public const string PREFERENCES = 'preferences';
+    public const string TWOFACTOR = 'twofactor';
+    public const string WEBHOOKS = 'webhooks';
+
+    private SecretBox $secret_box;
+
+    /**
+     * Constructor
+     *
+     * @param Db         $zdb        Database instance
+     * @param ?SecretBox $secret_box Secrets encryption, the configured one by default
+     */
+    public function __construct(private Db $zdb, ?SecretBox $secret_box = null)
+    {
+        $this->secret_box = $secret_box ?? SecretBox::fromConfig();
+    }
+
+    /**
+     * Count secrets still stored in clear
+     *
+     * @return array{preferences: int, twofactor: int, webhooks: int}
+     */
+    public function countClear(): array
+    {
+        return $this->countWhere(fn(string $value): bool => !SecretBox::isSealed($value));
+    }
+
+    /**
+     * Encrypt secrets still stored in clear
+     *
+     * @return array{preferences: int, twofactor: int, webhooks: int}|null How many
+     *         have been encrypted; null when they cannot be
+     */
+    public function encrypt(): ?array
+    {
+        if (!$this->secret_box->isAvailable()) {
+            return null;
+        }
+
+        $preferences = $this->clearOnly($this->preferences());
+        foreach ($preferences as $name => $value) {
+            $this->seal(Storage::TABLE, 'val_pref', ['nom_pref' => $name], $value, Storage::encryptionContext($name));
+        }
+
+        $twofactor = $this->clearOnly($this->read(TwoFactorSecret::TABLE, TwoFactorSecret::PK));
+        foreach ($twofactor as $id => $value) {
+            $this->seal(
+                TwoFactorSecret::TABLE,
+                'secret',
+                [TwoFactorSecret::PK => $id],
+                $value,
+                TwoFactorSecret::encryptionContext($id)
+            );
+        }
+
+        $webhooks = $this->clearOnly($this->read(Webhook::TABLE, Webhook::PK));
+        foreach ($webhooks as $id => $value) {
+            $this->seal(Webhook::TABLE, 'secret', [Webhook::PK => $id], $value, Webhook::SECRET_CONTEXT);
+        }
+
+        return [
+            self::PREFERENCES => count($preferences),
+            self::TWOFACTOR => count($twofactor),
+            self::WEBHOOKS => count($webhooks),
+        ];
+    }
+
+    /**
+     * Encrypt one stored secret, only if it did not change meanwhile
+     *
+     * @param string               $table   Table name
+     * @param string               $column  Column holding the secret
+     * @param array<string, mixed> $where   Row
+     * @param string               $value   Secret, in clear
+     * @param string               $context Encryption context
+     */
+    private function seal(string $table, string $column, array $where, string $value, string $context): void
+    {
+        $update = $this->zdb->update($table);
+        $update
+            ->set([$column => $this->secret_box->seal($value, $context)])
+            ->where($where + [$column => $value]);
+        $this->zdb->execute($update);
+    }
+
+    /**
+     * Count secrets matching a condition, by kind
+     *
+     * @param callable(string): bool $condition Condition on the stored value
+     *
+     * @return array{preferences: int, twofactor: int, webhooks: int}
+     */
+    private function countWhere(callable $condition): array
+    {
+        return [
+            self::PREFERENCES => count(array_filter($this->preferences(), $condition)),
+            self::TWOFACTOR => count(array_filter($this->read(TwoFactorSecret::TABLE, TwoFactorSecret::PK), $condition)),
+            self::WEBHOOKS => count(array_filter($this->read(Webhook::TABLE, Webhook::PK), $condition)),
+        ];
+    }
+
+    /**
+     * Keep secrets stored in clear
+     *
+     * @template T of array-key
+     *
+     * @param array<T, string> $values Stored values
+     *
+     * @return array<T, string>
+     */
+    private function clearOnly(array $values): array
+    {
+        return array_filter($values, fn(string $value): bool => !SecretBox::isSealed($value));
+    }
+
+    /**
+     * Secret preferences, empty ones aside
+     *
+     * @return array<string, string> Values by preference name
+     */
+    private function preferences(): array
+    {
+        $names = array_values(array_filter(
+            array_keys(PreferencesSchema::getAll()),
+            PreferencesSchema::isEncrypted(...)
+        ));
+        if ($names === []) {
+            return [];
+        }
+
+        $select = $this->zdb->select(Storage::TABLE);
+        $select->columns(['nom_pref', 'val_pref'])->where(['nom_pref' => $names]);
+
+        $values = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $value = (string)$row->val_pref;
+            if ($value !== '') {
+                $values[(string)$row->nom_pref] = $value;
+            }
+        }
+        return $values;
+    }
+
+    /**
+     * Secrets of a table, empty ones aside
+     *
+     * @param string $table Table name
+     * @param string $pk    Primary key
+     *
+     * @return array<int, string> Values by identifier
+     */
+    private function read(string $table, string $pk): array
+    {
+        $select = $this->zdb->select($table);
+        $select->columns([$pk, 'secret']);
+
+        $values = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $value = (string)$row->secret;
+            if ($value !== '') {
+                $values[(int)$row->$pk] = $value;
+            }
+        }
+        return $values;
+    }
+}
