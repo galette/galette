@@ -116,6 +116,7 @@ Plugins and development
 - Parameted exports set as inactive were still listed, while those explicitly set as active were not
 - A dynamic choice stored as text (i.e. by an import) was not recognized when it was the first one
 - Exporting contributions or scheduled payments as CSV without any selection failed with an error page
+- Yes/no values were exported empty instead of 0 in CSV files on PostgreSQL
 - Updating an instance installed before Galette 0.7 failed at the database step of the installer
 - Galette failed to load plugins when one of the configured plugins directories did not exist
 - Members forms and saving members, contributions or transactions were slow on PostgreSQL
