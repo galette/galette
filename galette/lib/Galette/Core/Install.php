@@ -23,6 +23,7 @@ use function Safe\file_get_contents;
 use function Safe\fwrite;
 use function Safe\opendir;
 use function Safe\preg_match;
+use function Safe\preg_replace;
 use function Safe\preg_split;
 use function Safe\realpath;
 use function Safe\unlink;
@@ -1241,16 +1242,20 @@ class Install
      * @param string $conf     Configuration file contents
      * @param string $constant Constant name
      *
-     * @return ?string null when the constant is not found
+     * @return ?string null when the constant is not found, or its value is not a valid PHP string
      */
     private function readConfigValue(string $conf, string $constant): ?string
     {
         preg_match(
-            '/' . $constant . '["\'], ["\'](.*)["\']\);/',
+            '/' . $constant . '["\'], (["\'])((?:\\\\.|(?!\1)[^\\\\])*)\1\);/s',
             $conf,
             $matches
         );
-        return $matches[1] ?? null;
+        if (!isset($matches[2])) {
+            return null;
+        }
+        //only backslashes and the surrounding quote are escaped, see getConfigFileContents()
+        return preg_replace('/\\\\([\\\\' . $matches[1] . '])/', '$1', $matches[2]);
     }
 
     /**
@@ -1325,15 +1330,25 @@ class Install
      */
     public function getConfigFileContents(): string
     {
-        return "<?php
-define('TYPE_DB', '" . $this->db_type . "');
-define('HOST_DB', '" . $this->db_host . "');
-define('PORT_DB', '" . $this->db_port . "');
-define('USER_DB', '" . $this->db_user . "');
-define('PWD_DB', '" . $this->db_pass . "');
-define('NAME_DB', '" . $this->db_name . "');
-define('PREFIX_DB', '" . $this->db_prefix . "');
-";
+        $constants = [
+            'TYPE_DB'   => $this->db_type,
+            'HOST_DB'   => $this->db_host,
+            'PORT_DB'   => $this->db_port,
+            'USER_DB'   => $this->db_user,
+            'PWD_DB'    => $this->db_pass,
+            'NAME_DB'   => $this->db_name,
+            'PREFIX_DB' => $this->db_prefix
+        ];
+
+        $contents = "<?php\n";
+        foreach ($constants as $name => $value) {
+            $contents .= sprintf(
+                "define('%s', '%s');\n",
+                $name,
+                addcslashes((string)$value, "'\\")
+            );
+        }
+        return $contents;
     }
 
     /**
