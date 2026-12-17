@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace Galette\Navigation;
 
+use Galette\Api\Middleware\FeatureEnabled;
+use Galette\Core\FeatureFlagManager;
 use Galette\Access\AccessControl;
 use Galette\Core\Galette;
 use Galette\Core\Login;
@@ -196,6 +198,14 @@ class MainMenu
                 label: _T('Add a child member'),
                 route: new RouteTarget('addMemberChild'),
                 title: _T('Add new child member in database')
+            );
+        }
+
+        if (!$this->login->isSuperAdmin() && $this->isApiEnabled()) {
+            $items[] = new MenuEntry(
+                label: _T('API tokens'),
+                route: new RouteTarget('apiTokens'),
+                title: _T('Let other applications read data on my behalf')
             );
         }
 
@@ -559,6 +569,11 @@ class MainMenu
                         route: new RouteTarget('webhooks', aliases: ['addWebhook', 'editWebhook', 'webhookDeliveries']),
                         title: _T("Notify external services when data changes")
                     )],
+                    ...($this->isApiEnabled() ? [['api:manage', new MenuEntry(
+                        label: _T("API tokens"),
+                        route: new RouteTarget('allApiTokens'),
+                        title: _T("See and revoke the API tokens of all members")
+                    )]] : []),
                     ['plugin:manage', new MenuEntry(
                         label: _T("Plugins"),
                         route: new RouteTarget('plugins'),
@@ -731,6 +746,14 @@ class MainMenu
             }
         }
         return new Menu($menu->title, $menu->icon, array_values($items));
+    }
+
+    /**
+     * Whether the REST API is turned on
+     */
+    private function isApiEnabled(): bool
+    {
+        return (new FeatureFlagManager($this->preferences))->isEnabled(FeatureEnabled::FLAG);
     }
 
     /**

@@ -1,0 +1,129 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+{% extends 'page.html.twig' %}
+{% import "macros.twig" as macros %}
+
+{% block content %}
+    {{ macros.experimentalBanner() }}
+    {% if all %}
+    <p>{{ _T("Tokens members created to reach Galette data from other applications. Revoking one stops these applications at once.") }}</p>
+    {% else %}
+    <p>{{ _T("A token lets another application, such as a script or a website, read Galette data on your behalf, with your own rights. Keep it secret, and revoke it as soon as it is no longer used.") }}</p>
+    {% if can_manage %}
+    <p><a href="{{ url_for('allApiTokens') }}">{{ _T("See the tokens of all members") }}</a></p>
+    {% endif %}
+    {% endif %}
+
+    {% if not all and not owns_tokens %}
+    <div class="ui info message">
+        <div class="header">{{ _T("No tokens for this account") }}</div>
+        <p>{{ _T("The super administrator is not a member and cannot own API tokens.") }}</p>
+    </div>
+    {% else %}
+    {% if not all and can_create %}
+    <form action="{{ url_for('doAddApiToken') }}" method="post" class="ui form">
+        <fieldset>
+            <legend class="ui dividing header">{{ _T("New token") }}</legend>
+            <div class="fields">
+                <div class="required field">
+                    <label for="token_name">{{ _T("Name") }}</label>
+                    <input type="text" name="name" id="token_name" value="{{ form.name }}" maxlength="{{ constant('Galette\\Entity\\ApiToken::NAME_MAX_LENGTH') }}" required="required" aria-describedby="token_name_help"/>
+                    <span id="token_name_help" class="ui small text">{{ _T("What the token is used for, to recognize it later.") }}</span>
+                </div>
+                <div class="field">
+                    <label for="token_expiration_date">{{ _T("Expiration date") }}</label>
+                    <div class="ui calendar" id="token_expiration_uicalendar">
+                        <div class="ui input left icon">
+                            <i class="calendar icon" aria-hidden="true"></i>
+                            <input type="text" class="date-pick" name="expiration_date" id="token_expiration_date" value="{{ form.expiration_date }}" maxlength="10" placeholder="{{ _T('yyyy-mm-dd format') }}" aria-describedby="token_expiration_help"/>
+                        </div>
+                    </div>
+                    <span id="token_expiration_help" class="ui small text">{{ _T("Leave empty for a token that never expires.") }}</span>
+                </div>
+            </div>
+            <button type="submit" class="ui primary labeled icon button">
+                <i class="plus icon" aria-hidden="true"></i>
+                {{ _T("Create token") }}
+            </button>
+        </fieldset>
+    </form>
+    {% endif %}
+
+    {% if tokens|length == 0 %}
+    <div class="ui info message">
+        <p>{{ all ? _T("No member has an API token.") : _T("You have no API token.") }}</p>
+    </div>
+    {% else %}
+    {% set date_format = _T('Y-m-d H:i:s') %}
+    <table class="listing ui celled striped table">
+        <caption class="visually-hidden">{{ _T("API tokens") }}</caption>
+        <thead>
+            <tr>
+        {% if all %}
+                <th>{{ _T("Member") }}</th>
+        {% endif %}
+                <th>{{ _T("Name") }}</th>
+                <th>{{ _T("Scopes") }}</th>
+                <th>{{ _T("Creation date") }}</th>
+                <th>{{ _T("Last used") }}</th>
+                <th>{{ _T("Expiration date") }}</th>
+                <th class="collapsing">{{ _T("Actions") }}</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for token in tokens %}
+            <tr>
+            {% if all %}
+                <td class="left" data-col-label="{{ _T("Member") }}">
+                    <a href="{{ url_for('member', {'id': token.getMemberId()}) }}">{{ members[token.getMemberId()] ?? '' }}</a>
+                </td>
+            {% endif %}
+                <td class="left" data-scope="row" data-col-label="{{ _T("Name") }}">{{ token.getName() }}</td>
+                <td class="left" data-col-label="{{ _T("Scopes") }}">
+                {% for scope in token.getScopes() %}
+                    <span class="ui tiny label">{{ scope }}</span>
+                {% endfor %}
+                </td>
+                <td class="left" data-col-label="{{ _T("Creation date") }}">{{ token.getCreationDate()|date(date_format) }}</td>
+                <td class="left" data-col-label="{{ _T("Last used") }}">
+                    {{ token.getLastUsedDate() is null ? _T("Never") : token.getLastUsedDate()|date(date_format) }}
+                </td>
+                <td class="left" data-col-label="{{ _T("Expiration date") }}">
+                {% if token.getExpirationDate() is null %}
+                    {{ _T("Never") }}
+                {% else %}
+                    {{ token.getExpirationDate()|date(date_format) }}
+                    {% if token.isExpired() %}
+                    <span class="ui tiny red label">{{ _T("Expired") }}</span>
+                    {% endif %}
+                {% endif %}
+                </td>
+                <td class="center actions_row collapsing">
+                    <a href="{{ url_for('removeApiToken', {'id': token.getId()}) }}" class="action icon-only delete">
+                        <i class="ui trash red icon" aria-hidden="true"></i>
+                        <span class="visually-hidden">{{ _T("Revoke API token %1$s")|format(token.getName()) }}</span>
+                    </a>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    {% endif %}
+{% endblock %}
+
+{% block javascripts %}
+    <script nonce="{{ csp_nonce() }}" type="text/javascript">
+        $(function() {
+            {% include "elements/js/removal.js.twig" with {
+                single_action: "true"
+            } %}
+    {% if not all and can_create %}
+            {% include "elements/js/calendar.js.twig" %}
+    {% endif %}
+        });
+    </script>
+{% endblock %}
