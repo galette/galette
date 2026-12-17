@@ -65,7 +65,10 @@ jobs:
 
     services:
       db:
-        image: public.ecr.aws/docker/library/${{ matrix.db-image }}
+        image: ${{ github.event.pull_request.head.repo.fork && 'mirror.gcr.io/library/' || '' }}${{ matrix.db-image }}
+        credentials:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
         env:
           POSTGRES_USER: galette_tests
           POSTGRES_PASSWORD: g@l3tte
@@ -244,7 +247,10 @@ jobs:
 
     services:
       db:
-        image: public.ecr.aws/docker/library/${{ matrix.db-image }}
+        image: ${{ github.event.pull_request.head.repo.fork && 'mirror.gcr.io/library/' || '' }}${{ matrix.db-image }}
+        credentials:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
         env:
           POSTGRES_USER: galette_tests
           POSTGRES_PASSWORD: g@l3tte
