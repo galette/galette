@@ -80,6 +80,8 @@ class SysInfos
         $str .= '  Sent last day: ' . $qusage['sent_last_day']
             . ($qusage['daily_limit'] > 0 ? ' / ' . $qusage['daily_limit'] : '') . "\n\n";
 
+        $str .= $this->getSecretsInfo($zdb);
+
         $str .= 'Modules:' . "\n";
         $mods = new CheckModules();
 
@@ -110,6 +112,29 @@ class SysInfos
             ++$i;
         }
 
+        return $str;
+    }
+
+    /**
+     * Get stored secrets information
+     *
+     * @param Db $zdb Database instance
+     */
+    private function getSecretsInfo(Db $zdb): string
+    {
+        $status = (new StoredSecrets($zdb))->status();
+
+        if ($status['key_id'] !== null) {
+            $key = 'present (' . $status['key_id'] . ')';
+        } else {
+            $key = $status['key_exists'] ? 'INVALID' : 'missing';
+        }
+
+        $str = 'Secrets:' . "\n";
+        $str .= '  Encryption key: ' . $key . "\n";
+        $str .= '  Sodium: ' . ($status['native'] ? 'extension' : 'polyfill') . "\n";
+        $str .= '  In clear: ' . array_sum($status['clear']) . "\n";
+        $str .= '  Unreadable: ' . array_sum($status['unreadable']) . "\n\n";
         return $str;
     }
 

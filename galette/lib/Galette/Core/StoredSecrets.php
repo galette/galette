@@ -16,8 +16,9 @@ use Galette\Entity\Webhook;
 /**
  * Secrets stored in database, and how they are stored
  *
- * Tells how many are still in clear, stored before encryption existed. They are
- * encrypted on upgrade, and from the command line.
+ * Tells how many are still in clear, stored before encryption existed, and how
+ * many were encrypted with another key, which cannot be read anymore. Secrets in
+ * clear are encrypted on upgrade, and from the command line.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -41,6 +42,37 @@ final readonly class StoredSecrets
     }
 
     /**
+     * How secrets are stored
+     *
+     * Never creates the key.
+     *
+     * @return array{key_file: string, key_exists: bool, key_id: ?string, native: bool, clear: array{preferences: int, twofactor: int, webhooks: int}, unreadable: array{preferences: int, twofactor: int, webhooks: int}}
+     */
+    public function status(): array
+    {
+        return [
+            'key_file' => $this->secret_box->getKeyFile(),
+            'key_exists' => file_exists($this->secret_box->getKeyFile()),
+            'key_id' => $this->secret_box->keyId(),
+            'native' => SecretBox::isNative(),
+            'clear' => $this->countClear(),
+            'unreadable' => $this->countUnreadable(),
+        ];
+    }
+
+    /**
+     * Is everything in order: a valid key, no secret in clear nor unreadable?
+     *
+     * @param array{key_id: ?string, clear: array<string, int>, unreadable: array<string, int>} $status Status
+     */
+    public static function isSound(array $status): bool
+    {
+        return $status['key_id'] !== null
+            && array_sum($status['clear']) === 0
+            && array_sum($status['unreadable']) === 0;
+    }
+
+    /**
      * Count secrets still stored in clear
      *
      * @return array{preferences: int, twofactor: int, webhooks: int}
@@ -48,6 +80,21 @@ final readonly class StoredSecrets
     public function countClear(): array
     {
         return $this->countWhere(fn(string $value): bool => !SecretBox::isSealed($value));
+    }
+
+    /**
+     * Count secrets encrypted with another key than the current one: they cannot be read
+     *
+     * Without a key, every encrypted secret is counted.
+     *
+     * @return array{preferences: int, twofactor: int, webhooks: int}
+     */
+    public function countUnreadable(): array
+    {
+        $key_id = $this->secret_box->keyId();
+        return $this->countWhere(
+            fn(string $value): bool => SecretBox::isSealed($value) && SecretBox::sealedKeyId($value) !== $key_id
+        );
     }
 
     /**

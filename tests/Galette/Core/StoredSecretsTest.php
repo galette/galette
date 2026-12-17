@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Tests\Core;
 
 use Galette\Console\Command\SecretsEncrypt;
+use Galette\Console\Command\SecretsStatus;
 use Galette\Core\StoredSecrets;
 use Galette\Core\Preferences;
 use Galette\Core\Preferences\Storage;
@@ -24,6 +25,7 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 use function Safe\mkdir;
 use function Safe\rmdir;
+use function Safe\unlink;
 
 /**
  * Encryption of the secrets stored in clear, on upgrade or from command line
@@ -215,5 +217,65 @@ class StoredSecretsTest extends GaletteTestCase
         //nothing left to report
         $encrypt->invoke($updater);
         $this->assertCount(1, $updater->getReport());
+    }
+
+    /**
+     * Status tells what is in clear, and what cannot be read
+     */
+    public function testStatus(): void
+    {
+        $secrets = new StoredSecrets($this->zdb);
+        $status = $secrets->status();
+        $this->assertSame(SecretBox::fromConfig()->getKeyFile(), $status['key_file']);
+        $this->assertSame(SecretBox::isNative(), $status['native']);
+        $this->assertSame(['preferences' => 1, 'twofactor' => 1, 'webhooks' => 1], $status['clear']);
+        $this->assertSame(['preferences' => 0, 'twofactor' => 0, 'webhooks' => 0], $status['unreadable']);
+        $this->assertFalse(StoredSecrets::isSound($status));
+
+        $this->assertNotNull($secrets->encrypt());
+        $status = $secrets->status();
+        $this->assertTrue($status['key_exists']);
+        $this->assertNotNull($status['key_id']);
+        $this->assertTrue(StoredSecrets::isSound($status));
+
+        //encrypted with another key
+        $other_key = GALETTE_CACHE_DIR . 'other-' . $this->seed . '.key';
+        $sealed = (new SecretBox($other_key))->seal('sekret', 'preferences/pref_mail_smtp_password');
+        unlink($other_key);
+        $this->storeRaw(Storage::TABLE, ['val_pref' => $sealed], ['nom_pref' => 'pref_mail_smtp_password']);
+        $status = $secrets->status();
+        $this->assertSame(['preferences' => 1, 'twofactor' => 0, 'webhooks' => 0], $status['unreadable']);
+        $this->assertFalse(StoredSecrets::isSound($status));
+
+        //without a key, nothing can be read, and no key is created
+        $dir = GALETTE_CACHE_DIR . 'nokey-' . $this->seed;
+        mkdir($dir, 0700);
+        try {
+            $status = (new StoredSecrets($this->zdb, new SecretBox($dir . '/' . SecretBox::KEY_FILE)))->status();
+            $this->assertFalse($status['key_exists']);
+            $this->assertNull($status['key_id']);
+            $this->assertSame(['preferences' => 1, 'twofactor' => 1, 'webhooks' => 1], $status['unreadable']);
+            $this->assertFileDoesNotExist($dir . '/' . SecretBox::KEY_FILE);
+        } finally {
+            rmdir($dir);
+        }
+    }
+
+    /**
+     * Status from command line fails when something has to be done
+     */
+    public function testStatusCommand(): void
+    {
+        $command = $this->container->make(SecretsStatus::class, ['basepath' => GALETTE_ROOT]);
+        $tester = new CommandTester($command);
+
+        $tester->execute([]);
+        $this->assertSame(Command::FAILURE, $tester->getStatusCode(), $tester->getDisplay());
+        $this->assertStringContainsString('galette:secrets:encrypt', $tester->getDisplay());
+
+        $this->assertNotNull((new StoredSecrets($this->zdb))->encrypt());
+        $tester->execute([]);
+        $this->assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        $this->assertStringContainsString('Every secret is encrypted with the current key.', $tester->getDisplay());
     }
 }
