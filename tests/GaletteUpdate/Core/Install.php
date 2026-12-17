@@ -305,6 +305,7 @@ class Install extends BaseGaletteTestCase
             $fail_mapping = [
                 'FOREIGN KEY-galette_adherents-id_statut--' => 'FOREIGN KEY-galette_adherents-id_statut-galette_statuts-id_statut',
                 'FOREIGN KEY-galette_adherents-parent_id--' => 'FOREIGN KEY-galette_adherents-parent_id-galette_adherents-id_adh',
+                'FOREIGN KEY-galette_api_tokens-id_adh--' => 'FOREIGN KEY-galette_api_tokens-id_adh-galette_adherents-id_adh',
                 'FOREIGN KEY-galette_cotisations-id_adh--' => 'FOREIGN KEY-galette_cotisations-id_adh-galette_adherents-id_adh',
                 'FOREIGN KEY-galette_cotisations-id_type_cotis--' => 'FOREIGN KEY-galette_cotisations-id_type_cotis-galette_types_cotisation-id_type_cotis',
                 'FOREIGN KEY-galette_cotisations-trans_id--' => 'FOREIGN KEY-galette_cotisations-trans_id-galette_transactions-trans_id',

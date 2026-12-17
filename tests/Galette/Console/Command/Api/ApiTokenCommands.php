@@ -1,0 +1,129 @@
+<?php
+
+/**
+ * This file is part of Galette (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace Galette\Tests\Console\Command\Api;
+
+use Galette\Console\Command\Api\ApiTokenCreate;
+use Galette\Console\Command\Api\ApiTokenList;
+use Galette\Console\Command\Api\ApiTokenRevoke;
+use Galette\Entity\ApiToken;
+use Galette\Tests\GaletteTestCase;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Tester\CommandTester;
+
+use function Safe\preg_match;
+
+/**
+ * API tokens commands tests class
+ *
+ * @author Johan Cwiklinski <johan@x-tnd.be>
+ */
+class ApiTokenCommands extends GaletteTestCase
+{
+    protected int $seed = 20261217124500;
+
+    /**
+     * Run a command
+     *
+     * @param class-string<Command> $class     Command class
+     * @param array<string, mixed>  $arguments Command arguments and options
+     */
+    private function runCommand(string $class, array $arguments): CommandTester
+    {
+        $command = $this->container->make($class, ['basepath' => GALETTE_ROOT]);
+        $tester = new CommandTester($command);
+        $tester->execute($arguments, ['interactive' => false]);
+        return $tester;
+    }
+
+    /**
+     * Create, list then revoke a token
+     */
+    public function testLifecycle(): void
+    {
+        $member = $this->getMemberOne();
+        $login = (string)$member->login;
+
+        $tester = $this->runCommand(
+            ApiTokenCreate::class,
+            ['login' => $login, '--name' => 'n8n', '--expires' => '+30 days']
+        );
+        $this->assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        $display = $tester->getDisplay();
+        $this->assertSame(1, preg_match('/(gal_[A-Za-z0-9_-]{43})/', $display, $matches));
+        $plain = self::notNull($matches[1] ?? null);
+
+        $token = self::notNull(ApiToken::findByToken($this->zdb, $plain));
+        $this->assertSame((int)$member->id, $token->getMemberId());
+        $this->assertSame('n8n', $token->getName());
+        $this->assertSame(['read'], $token->getScopes());
+        $this->assertNotNull($token->getExpirationDate());
+
+        //recorded in history
+        $select = $this->zdb->select(\Galette\Core\History::TABLE);
+        $select->where(['action_log' => 'API token created']);
+        $this->assertCount(1, $this->zdb->execute($select));
+
+        $tester = $this->runCommand(ApiTokenList::class, []);
+        $this->assertSame(Command::SUCCESS, $tester->getStatusCode());
+        $this->assertStringContainsString('n8n', $tester->getDisplay());
+        $this->assertStringContainsString($login, $tester->getDisplay());
+        //the token itself is never listed
+        $this->assertStringNotContainsString($plain, $tester->getDisplay());
+
+        $tester = $this->runCommand(ApiTokenList::class, ['--login' => $login]);
+        $this->assertStringContainsString('n8n', $tester->getDisplay());
+
+        $tester = $this->runCommand(ApiTokenRevoke::class, ['id' => (string)$token->getId()]);
+        $this->assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        $this->assertNull(ApiToken::findByToken($this->zdb, $plain));
+
+        $tester = $this->runCommand(ApiTokenList::class, []);
+        $this->assertStringContainsString('No API token.', $tester->getDisplay());
+    }
+
+    /**
+     * Invalid input is refused
+     */
+    public function testErrors(): void
+    {
+        $login = (string)$this->getMemberOne()->login;
+
+        $tester = $this->runCommand(ApiTokenCreate::class, ['login' => 'nobody', '--name' => 'test']);
+        $this->assertSame(Command::FAILURE, $tester->getStatusCode());
+        $this->assertStringContainsString('No member with login "nobody".', $tester->getDisplay());
+
+        $tester = $this->runCommand(ApiTokenCreate::class, ['login' => $login]);
+        $this->assertSame(Command::FAILURE, $tester->getStatusCode());
+        $this->assertStringContainsString('Name is mandatory.', $tester->getDisplay());
+
+        $tester = $this->runCommand(ApiTokenCreate::class, ['login' => $login, '--name' => 'x', '--expires' => 'not a date']);
+        $this->assertSame(Command::FAILURE, $tester->getStatusCode());
+        $this->assertStringContainsString('Invalid expiration date', $tester->getDisplay());
+
+        $tester = $this->runCommand(ApiTokenCreate::class, ['login' => $login, '--name' => 'x', '--expires' => '-1 day']);
+        $this->assertSame(Command::FAILURE, $tester->getStatusCode());
+        $this->assertStringContainsString('Expiration date must be in the future.', $tester->getDisplay());
+
+        $tester = $this->runCommand(ApiTokenCreate::class, ['login' => $login, '--name' => 'x', '--scope' => ['admin']]);
+        $this->assertSame(Command::FAILURE, $tester->getStatusCode());
+        $this->assertStringContainsString('Invalid scopes.', $tester->getDisplay());
+
+        $tester = $this->runCommand(ApiTokenList::class, ['--login' => 'nobody']);
+        $this->assertSame(Command::FAILURE, $tester->getStatusCode());
+
+        foreach (['abc', '0', '999999'] as $id) {
+            $tester = $this->runCommand(ApiTokenRevoke::class, ['id' => $id]);
+            $this->assertSame(Command::FAILURE, $tester->getStatusCode(), $id);
+        }
+
+        $this->assertSame([], ApiToken::getList($this->zdb));
+    }
+}

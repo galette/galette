@@ -33,6 +33,12 @@ $needs_update = false;
 /** @ignore */
 require_once GALETTE_ROOT . 'includes/galette.inc.php';
 
+//REST API requests: no session, answered with JSON
+if (!defined('GALETTE_INSTALLER') && SlimApp::isApiRequest()) {
+    require GALETTE_ROOT . 'includes/api.inc.php';
+    return;
+}
+
 /** @var Plugins $plugins */
 
 //CONFIGURE AND START SESSION

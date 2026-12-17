@@ -87,6 +87,8 @@ class AuthThrottle
     public const string SCOPE_CSP_REPORT_IP = 'csp-report-ip';
     /** Codes sent to confirm email addresses, for the account asking for them, or for the address of a visitor who registers */
     public const string SCOPE_EMAIL_CHECK = 'email-check';
+    /** Invalid API tokens presented from one client address */
+    public const string SCOPE_API_TOKEN_IP = 'api-token-ip';
 
     /**
      * Fewest attempts a counter can be set to trip on.
@@ -369,6 +371,7 @@ class AuthThrottle
                     || $scope === self::SCOPE_RECOVERY_IP
                     || $scope === self::SCOPE_SUBSCRIBE_IP
                     || $scope === self::SCOPE_CSP_REPORT_IP
+                    || $scope === self::SCOPE_API_TOKEN_IP
                 ) {
                     $address = $identifier;
                 } elseif (self::isNormalizedAddress($identifier)) {
