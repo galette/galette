@@ -72,6 +72,16 @@ class GaletteMail
     private bool $quota_managed = false;
 
     /**
+     * Has the current request been sent by a logged in user?
+     *
+     * Without the Galette base URL, links in mails are built on the Host
+     * header of the request, which is whatever its sender chose. Only a
+     * logged in user is trusted with that: anonymous requests send nothing
+     * until the URL is set.
+     */
+    private static bool $trusted_request = false;
+
+    /**
      * Creates the PHPMailer instances, when set
      *
      * Mails are built deep inside mailings, queues and reminders; tests use
@@ -353,7 +363,39 @@ class GaletteMail
             return false;
         }
 
+        if (!self::canBuildLinks($this->preferences)) {
+            Analog::log(
+                '[' . static::class . '] Email not sent: Galette base URL is not set and the request is anonymous.',
+                Analog::WARNING
+            );
+            $this->errors[] = _T("Email cannot be sent. Please contact an administrator.");
+            return false;
+        }
+
         return true;
+    }
+
+    /**
+     * Trust the Host header of the current request to build links in mails
+     *
+     * Called once the user is known to be logged in; the test suite calls it
+     * as well, since it sends mails without going through any middleware.
+     *
+     * @param bool $trusted Whether the current request is trusted
+     */
+    public static function trustRequest(bool $trusted = true): void
+    {
+        self::$trusted_request = $trusted;
+    }
+
+    /**
+     * Can mails sent during the current request carry links to Galette?
+     *
+     * @param Preferences $preferences Preferences instance
+     */
+    public static function canBuildLinks(Preferences $preferences): bool
+    {
+        return self::$trusted_request || $preferences->hasConfiguredURL();
     }
 
     /**

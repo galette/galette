@@ -145,6 +145,44 @@ class GaletteController extends GaletteRoutingTestCase
     }
 
     /**
+     * Administrators and staff are told when mails from public pages are not
+     * sent for want of an instance URL
+     */
+    public function testDashboardWarnsMailsNeedURL(): void
+    {
+        if (defined('GALETTE_URI')) {
+            $this->markTestSkipped('GALETTE_URI is defined in this environment');
+        }
+        $warning = 'Galette base URL is not set';
+        $settings = 'href="' . $this->routeparser->urlFor('preferences') . '"';
+        $this->logSuperAdmin();
+
+        //mail disabled: nothing to say
+        $this->preferences->pref_galette_url = '';
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
+        $test_response = $this->app->handle($this->createRequest('dashboard'));
+        $this->assertStringNotContainsString($warning, (string)$test_response->getBody());
+
+        //mail enabled, no URL: warned, with a way to fix it
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_PHPMAIL;
+        \Galette\Core\GaletteMail::trustRequest(trusted: false);
+        $test_response = $this->app->handle($this->createRequest('dashboard'));
+        //and mails sent from there do go: the authentication middleware trusts the request
+        $this->assertTrue(\Galette\Core\GaletteMail::canBuildLinks($this->preferences));
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString($warning, $body);
+        $this->assertStringContainsString($settings, $body);
+
+        //URL set: not anymore
+        $this->preferences->pref_galette_url = 'https://galette.example.org';
+        $test_response = $this->app->handle($this->createRequest('dashboard'));
+        $this->assertStringNotContainsString($warning, (string)$test_response->getBody());
+
+        $this->preferences->pref_galette_url = '';
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
+    }
+
+    /**
      * Test dashboard route when the browser does not send the display cookie
      */
     public function testDashboardWithoutCookie(): void

@@ -129,6 +129,10 @@ class GaletteController extends AbstractController
                 || isset($_COOKIE['hide_galette_telemetry']) && $_COOKIE['hide_galette_telemetry'];
         }
         $params['hide_telemetry'] = $hide_telemetry;
+        //mails are not sent from public pages until the instance URL is set
+        $params['mails_need_url'] = ($this->login->isAdmin() || $this->login->isStaff())
+            && $this->preferences->pref_mail_method !== GaletteMail::METHOD_DISABLED
+            && !$this->preferences->hasConfiguredURL();
 
         // display page
         $this->view->render(

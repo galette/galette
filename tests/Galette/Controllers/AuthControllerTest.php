@@ -595,6 +595,8 @@ class AuthControllerTest extends GaletteRoutingTestCase
         //stored: storing commits the transaction the test runs in, and the
         //history entries below would outlive it
         $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_PHPMAIL;
+        //without an instance URL, anonymous recovery is refused outright
+        $this->preferences->pref_galette_url = 'https://galette.example.org';
 
         //a member without a usable address, so that no mail is ever attempted
         $data = $this->dataAdherentOne();
@@ -622,6 +624,105 @@ class AuthControllerTest extends GaletteRoutingTestCase
         $select = $this->zdb->select(\Galette\Core\History::TABLE);
         $select->where->like('action_log', '%' . $member->login . '%');
         $this->assertGreaterThan(0, $this->zdb->execute($select)->count());
+
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
+        $this->preferences->pref_galette_url = '';
+    }
+
+    /**
+     * Without an instance URL, the link mailed on an anonymous request would be
+     * built on the Host header that request carries, which its sender chooses:
+     * nothing is sent, and no recovery link is offered
+     */
+    public function testAnonymousRecoveryNeedsInstanceURL(): void
+    {
+        if (defined('GALETTE_URI')) {
+            $this->markTestSkipped('GALETTE_URI is defined in this environment');
+        }
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_PHPMAIL;
+        $this->preferences->pref_galette_url = '';
+        $this->assertFalse($this->preferences->hasConfiguredURL());
+        //an anonymous request, as on a real instance
+        \Galette\Core\GaletteMail::trustRequest(trusted: false);
+
+        $member = $this->createMember($this->dataAdherentOne());
+
+        $request = $this->createRequest('retrieve-pass', method: 'POST')
+            ->withParsedBody(['login' => $member->login]);
+        $test_response = $this->app->handle($request);
+
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('slash')]],
+            $test_response->getHeaders()
+        );
+        $this->expectFlashData([
+            'error_detected' => ['Password recovery is not available. Please contact an administrator.']
+        ]);
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Password recovery refused: Galette base URL is not set.');
+
+        //no token was ever issued
+        $select = $this->zdb->select(\Galette\Core\Password::TABLE);
+        $select->where([\Galette\Entity\Adherent::PK => $member->id]);
+        $this->assertSame(0, $this->zdb->execute($select)->count());
+
+        //the form page is not reachable either, and the login page has no link to it
+        $test_response = $this->app->handle($this->createRequest('password-lost'));
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->flash_data = [];
+
+        $test_response = $this->app->handle($this->createRequest('login'));
+        $this->assertStringNotContainsString(
+            $this->routeparser->urlFor('password-lost'),
+            (string)$test_response->getBody()
+        );
+
+        //once the URL is set, both are back
+        $this->preferences->pref_galette_url = 'https://galette.example.org';
+        $this->assertTrue($this->preferences->hasConfiguredURL());
+        $test_response = $this->app->handle($this->createRequest('login'));
+        $this->assertStringContainsString(
+            $this->routeparser->urlFor('password-lost'),
+            (string)$test_response->getBody()
+        );
+        $test_response = $this->app->handle($this->createRequest('password-lost'));
+        $this->assertSame(200, $test_response->getStatusCode());
+
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
+        $this->preferences->pref_galette_url = '';
+    }
+
+    /**
+     * Staff ask from their own session: the Host header is their browser's,
+     * and the link may still be guessed from it
+     */
+    public function testStaffRecoveryWithoutInstanceURL(): void
+    {
+        if (defined('GALETTE_URI')) {
+            $this->markTestSkipped('GALETTE_URI is defined in this environment');
+        }
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_PHPMAIL;
+        $this->preferences->pref_galette_url = '';
+
+        $data = $this->dataAdherentOne();
+        $data['email_adh'] = '';
+        $member = $this->createMember($data);
+
+        //not trusted by the authentication middleware on this public route
+        \Galette\Core\GaletteMail::trustRequest(trusted: false);
+        $this->logSuperAdmin();
+        $test_response = $this->app->handle(
+            $this->createRequest('retrieve-pass', [\Galette\Entity\Adherent::PK => (string)$member->id])
+        );
+        $this->login->logout();
+
+        //not refused: it goes on to the address check
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectFlashData([
+            'error_detected' => [
+                'Your account (' . $member->login . ') do not contain any valid email address'
+            ]
+        ]);
 
         $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
     }

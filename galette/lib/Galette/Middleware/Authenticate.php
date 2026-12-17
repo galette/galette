@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Middleware;
 
 use DI\Attribute\Inject;
+use Galette\Core\GaletteMail;
 use Galette\Core\Login;
 use Galette\Core\TwoFactorAuth;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -161,6 +162,9 @@ class Authenticate
                 ->withStatus(302);
         }
 
+        //links in mails are built on the Host header of the request until the
+        //Galette base URL is set: a logged in user's browser sends the real one
+        GaletteMail::trustRequest();
         return $handler->handle($request);
     }
 
