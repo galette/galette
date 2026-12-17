@@ -266,6 +266,22 @@ class FeatureFlagManagerTest extends BaseGaletteTestCase
     }
 
     /**
+     * The manager from the container reads flags stored in the preferences
+     */
+    public function testContainerManagerReadsStoredFlags(): void
+    {
+        $preferences = $this->container->get(\Galette\Core\Preferences::class);
+        $this->assertTrue($preferences->storeFeatureFlags(['two-factor-required']));
+        try {
+            $manager = $this->container->make(FeatureFlagManager::class);
+            $this->assertTrue($manager->isEnabled('two-factor-required'));
+            $this->assertSame(FeatureFlagManager::SOURCE_DATABASE, $manager->getSource('two-factor-required'));
+        } finally {
+            $this->assertTrue($preferences->storeFeatureFlags([]));
+        }
+    }
+
+    /**
      * Test that flag names are case-insensitive
      */
     #[AllowMockObjectsWithoutExpectations]

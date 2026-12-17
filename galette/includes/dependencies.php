@@ -100,7 +100,11 @@ return [
     //permissions come from roles
     PermissionResolverInterface::class => get(RoleResolver::class),
     AccessControl::class => autowire(),
-    FeatureFlagManager::class => autowire(),
+    //preferences are optional in the constructor: autowiring would leave them
+    //out, and flags turned on from the interface or the console would be ignored
+    FeatureFlagManager::class => factory(
+        fn(Preferences $preferences): FeatureFlagManager => new FeatureFlagManager($preferences)
+    ),
     ReleaseNotices::class => autowire()->constructorParameter(
         'release',
         factory(fn(ContainerInterface $c): Closure => fn(): Release => $c->get(Release::class))
