@@ -475,6 +475,7 @@ class Preferences implements DynamicsInterface
                 held_secrets: $this->heldSecrets()
             )
         );
+        $this->checkSecretsCanBeStored($insert_values);
 
         $this->dynamicsCheck($values, [], []);
 
@@ -526,6 +527,33 @@ class Preferences implements DynamicsInterface
         }
 
         return $complete;
+    }
+
+    /**
+     * Refuse new secrets when they cannot be encrypted: they are never stored in clear
+     *
+     * @param array<string, mixed> $insert_values Complete set of values
+     */
+    private function checkSecretsCanBeStored(array $insert_values): void
+    {
+        foreach ($insert_values as $name => $value) {
+            if (
+                !PreferencesSchema::isEncrypted($name)
+                || (string)$value === ''
+                || (string)$value === (string)($this->prefs[$name] ?? '')
+            ) {
+                continue;
+            }
+
+            if (!$this->storage->canStoreSecrets()) {
+                $this->errors[] = sprintf(
+                    //TRANS: %1$s is the path of the encryption key file
+                    _T('Secrets such as the SMTP password cannot be stored: encryption key %1$s cannot be created. The configuration directory must be writable.'),
+                    $this->storage->getKeyFile()
+                );
+            }
+            return;
+        }
     }
 
     /**
@@ -668,6 +696,7 @@ class Preferences implements DynamicsInterface
                 held_secrets: $this->heldSecrets()
             )
         );
+        $this->checkSecretsCanBeStored($insert_values);
 
         if (count($this->errors) > 0) {
             Analog::log('Set preference ' . $name . ': refused (' . implode(' ', $this->errors) . ')', Analog::INFO);

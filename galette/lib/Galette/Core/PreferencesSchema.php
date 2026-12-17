@@ -1119,6 +1119,19 @@ final class PreferencesSchema
     }
 
     /**
+     * Is that preference stored encrypted?
+     *
+     * A secret Galette has to read back, such as the SMTP password. A password
+     * is sensitive as well, but stored hashed: there is nothing to encrypt.
+     *
+     * @param string $name Preference name
+     */
+    public static function isEncrypted(string $name): bool
+    {
+        return self::isSensitive($name) && self::getType($name) !== self::TYPE_PASSWORD;
+    }
+
+    /**
      * Is that preference maintained by Galette itself?
      *
      * Such a value is displayed but never offered for edition: it is a
