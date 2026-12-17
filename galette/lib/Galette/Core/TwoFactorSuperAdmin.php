@@ -32,23 +32,26 @@ class TwoFactorSuperAdmin implements TwoFactorStore
     }
 
     /**
-     * A secret is always readable, there is nothing to load
+     * Is there a second factor, confirmed or not?
      */
     public function isLoaded(): bool
     {
-        return $this->getSecret() !== '';
+        return $this->getSecret() !== '' || $this->isEnabled();
     }
 
     /**
      * Is the second factor confirmed and in use?
+     *
+     * Whether its secret can be read does not matter: losing the encryption key
+     * must not turn the second factor off.
      */
     public function isEnabled(): bool
     {
-        return $this->isLoaded() && (bool)$this->preferences->pref_2fa_superadmin_enabled;
+        return (bool)$this->preferences->pref_2fa_superadmin_enabled;
     }
 
     /**
-     * Shared secret
+     * Shared secret, empty when it cannot be decrypted
      */
     public function getSecret(): string
     {

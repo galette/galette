@@ -195,7 +195,7 @@ DROP TABLE IF EXISTS galette_twofactor_codes;
 DROP TABLE IF EXISTS galette_twofactor;
 CREATE TABLE galette_twofactor (
     id_adh int unsigned NOT NULL,
-    secret varchar(64) NOT NULL,
+    secret varchar(255) NOT NULL,
     enabled tinyint(1) NOT NULL DEFAULT 0,
     date_crea datetime NOT NULL,
     date_confirm datetime NULL DEFAULT NULL,

@@ -98,3 +98,6 @@ CREATE TABLE galette_webhooks_deliveries (
 -- members with the same name, whatever accents or case; filled by the update script
 ALTER TABLE galette_adherents ADD dedup_key varchar(255) COLLATE utf8mb4_bin DEFAULT NULL;
 ALTER TABLE galette_adherents ADD KEY galette_adherents_dedup_key (dedup_key);
+
+-- members second factor secrets are stored encrypted, which makes them longer
+ALTER TABLE galette_twofactor MODIFY COLUMN secret varchar(255) NOT NULL;

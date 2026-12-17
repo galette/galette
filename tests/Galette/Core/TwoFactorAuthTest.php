@@ -13,6 +13,7 @@ namespace Galette\Tests\Core;
 use Safe\DateTimeImmutable;
 use Galette\Core\TwoFactorAuth;
 use Galette\Core\TwoFactorSecret;
+use Galette\Core\TwoFactorSuperAdmin;
 use Galette\Tests\GaletteTestCase;
 use Psr\Clock\ClockInterface;
 
@@ -141,6 +142,35 @@ class TwoFactorAuthTest extends GaletteTestCase
         //the next period is accepted, and moves the mark forward
         $this->assertTrue($tfa->verify($state, $tfa->getCodeAt(self::RFC_SECRET, $now + 30)));
         $this->assertSame(intdiv($now + 30, 30), $state->getLastTimeslice());
+    }
+
+    /**
+     * A secret that cannot be decrypted does not turn the second factor off, and
+     * recovery codes still work
+     */
+    public function testUnreadableSecret(): void
+    {
+        $state = $this->enrolledSecret(self::RFC_SECRET);
+        $codes = $state->generateRecoveryCodes();
+        (new \ReflectionProperty($state, 'secret'))->setValue($state, '');
+
+        $this->assertTrue($state->isEnabled());
+        $this->assertFalse($this->tfa->verify($state, $codes[0]));
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'cannot be checked: its secret cannot be read');
+        $this->assertTrue($state->consumeRecoveryCode($codes[0]));
+
+        //never stored: only what this instance holds matters
+        $this->preferences->pref_2fa_superadmin_secret = '';
+        $this->preferences->pref_2fa_superadmin_enabled = true;
+        $super_admin = new TwoFactorSuperAdmin($this->preferences);
+        $this->assertTrue($super_admin->isLoaded());
+        $this->assertTrue($super_admin->isEnabled());
+        $this->assertFalse($this->tfa->verify($super_admin, '000000'));
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Second factor of super administrator cannot be checked');
+
+        $this->preferences->pref_2fa_superadmin_enabled = false;
+        $this->assertFalse($super_admin->isLoaded());
+        $this->assertFalse($super_admin->isEnabled());
     }
 
     /**

@@ -329,6 +329,15 @@ class TwoFactorAuth
             throw new \RuntimeException('No second factor loaded!');
         }
 
+        if ($state->getSecret() === '') {
+            //encryption key lost or replaced: no code can match, a recovery one still may
+            Analog::log(
+                'Second factor of ' . $state->getOwner() . ' cannot be checked: its secret cannot be read',
+                Analog::ERROR
+            );
+            return false;
+        }
+
         $timeslice = $this->getMatchingTimeslice($state->getSecret(), $code);
         if ($timeslice === null) {
             return false;
