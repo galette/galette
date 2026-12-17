@@ -13,6 +13,8 @@ namespace Galette\Core\Preferences;
 use Analog\Analog;
 use Galette\Core\Logs;
 use Galette\Core\Db;
+use Galette\Core\PreferencesSchema;
+use Galette\Core\SecretBox;
 use Throwable;
 
 /**
@@ -24,7 +26,7 @@ use Throwable;
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
-final readonly class Storage
+final class Storage
 {
     public const string TABLE = 'preferences';
     public const string PK = 'id_pref';
@@ -32,13 +34,57 @@ final readonly class Storage
     /** Rows that predate the autoincrement column */
     private const int LEGACY_ROWS = 7;
 
+    private readonly SecretBox $secret_box;
+
+    /**
+     * Encrypted values as they were read, by preference name
+     *
+     * A secret that did not change is written back as it was read: it is not
+     * encrypted again on every save, and one that could not be decrypted is
+     * kept, to come back if its key is restored.
+     *
+     * @var array<string, array{value: string, stored: string}>
+     */
+    private array $sealed = [];
+
+    /**
+     * Values stored in clear, by preference name
+     *
+     * Those of secrets come from a version that did not encrypt. Which ones are
+     * secrets is not known yet: plugins declare theirs after preferences are loaded.
+     *
+     * Encrypted on the next save; written back as they are when there is no
+     * key, for the other preferences to be saved still.
+     *
+     * @var array<string, string>
+     */
+    private array $clear = [];
+
     /**
      * Constructor
      *
-     * @param Db $zdb Db instance
+     * @param Db         $zdb        Db instance
+     * @param ?SecretBox $secret_box Secrets encryption, the configured one by default
      */
-    public function __construct(private Db $zdb)
+    public function __construct(private readonly Db $zdb, ?SecretBox $secret_box = null)
     {
+        $this->secret_box = $secret_box ?? SecretBox::fromConfig();
+    }
+
+    /**
+     * Can secrets be stored? They are never stored in clear
+     */
+    public function canStoreSecrets(): bool
+    {
+        return $this->secret_box->isAvailable();
+    }
+
+    /**
+     * Path of the key secrets are encrypted with
+     */
+    public function getKeyFile(): string
+    {
+        return $this->secret_box->getKeyFile();
     }
 
     /**
@@ -50,8 +96,10 @@ final readonly class Storage
     {
         try {
             $values = [];
+            $this->sealed = [];
+            $this->clear = [];
             foreach ($this->zdb->selectAll(self::TABLE) as $pref) {
-                $values[$pref->nom_pref] = $pref->val_pref;
+                $values[$pref->nom_pref] = $this->fromStorage($pref->nom_pref, $pref->val_pref);
             }
 
             return $values;
@@ -130,7 +178,7 @@ final readonly class Storage
         try {
             $update = $this->zdb->update(self::TABLE);
             $update
-                ->set(['val_pref' => $value])
+                ->set(['val_pref' => $this->toStorage($name, $value)])
                 ->where->equalTo('nom_pref', $name);
             $this->zdb->execute($update);
 
@@ -158,7 +206,7 @@ final readonly class Storage
 
             foreach ($values as $name => $value) {
                 Analog::log('Storing ' . $name, Analog::DEBUG);
-                $stmt->execute(['val_pref' => $value, 'nom_pref' => $name]);
+                $stmt->execute(['val_pref' => $this->toStorage($name, $value), 'nom_pref' => $name]);
             }
 
             $this->zdb->commit();
@@ -191,7 +239,72 @@ final readonly class Storage
         $stmt = $this->zdb->sql->prepareStatementForSqlObject($insert);
 
         foreach ($values as $name => $value) {
-            $stmt->execute(['nom_pref' => $name, 'val_pref' => $value]);
+            $stmt->execute(['nom_pref' => $name, 'val_pref' => $this->toStorage($name, $value)]);
         }
+    }
+
+    /**
+     * Value of a preference as it is read
+     *
+     * Any encrypted value is decrypted, whether its preference is known yet or
+     * not: plugins declare theirs after preferences are loaded.
+     *
+     * @param string $name   Preference name
+     * @param mixed  $stored Stored value
+     */
+    private function fromStorage(string $name, mixed $stored): mixed
+    {
+        if (!is_string($stored) || !SecretBox::isSealed($stored)) {
+            if (is_string($stored) && $stored !== '') {
+                $this->clear[$name] = $stored;
+            }
+            return $stored;
+        }
+
+        $value = $this->secret_box->open($stored, self::encryptionContext($name));
+        $this->sealed[$name] = ['value' => $value, 'stored' => $stored];
+        return $value;
+    }
+
+    /**
+     * Value of a preference as it is stored
+     *
+     * @param string $name  Preference name
+     * @param mixed  $value Value
+     */
+    private function toStorage(string $name, mixed $value): mixed
+    {
+        if (!PreferencesSchema::isEncrypted($name) && !isset($this->sealed[$name])) {
+            return $value;
+        }
+
+        $value = (string)$value;
+        if (isset($this->sealed[$name]) && $this->sealed[$name]['value'] === $value) {
+            return $this->sealed[$name]['stored'];
+        }
+
+        if (($this->clear[$name] ?? null) === $value && !$this->secret_box->isAvailable()) {
+            return $value;
+        }
+
+        //throws when there is no key: a secret is never stored in clear
+        $stored = $this->secret_box->seal($value, self::encryptionContext($name));
+        unset($this->clear[$name]);
+        if ($stored === '') {
+            unset($this->sealed[$name]);
+        } else {
+            $this->sealed[$name] = ['value' => $value, 'stored' => $stored];
+        }
+        return $stored;
+    }
+
+    /**
+     * Encryption context of a preference: its value cannot be moved to another one
+     *
+     * @param string $name Preference name
+     */
+    public static function encryptionContext(string $name): string
+    {
+        return 'preferences/' . $name;
     }
 }

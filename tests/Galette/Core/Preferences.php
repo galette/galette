@@ -20,6 +20,7 @@ use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use function Safe\define;
 use function Safe\file_put_contents;
 use function Safe\preg_replace;
+use function Safe\unlink;
 
 /**
  * Preferences tests class
@@ -1851,6 +1852,198 @@ class Preferences extends GaletteTestCase
             print_r($this->preferences->getErrors(), return: true)
         );
         $this->assertSame('another', $this->preferences->pref_mail_smtp_password);
+    }
+
+    /**
+     * Read a preference as it is stored
+     *
+     * @param string $name Preference name
+     */
+    private function storedValue(string $name): string
+    {
+        $select = $this->zdb->select(\Galette\Core\Preferences\Storage::TABLE);
+        $select->where(['nom_pref' => $name]);
+        return (string)self::notNull($this->zdb->execute($select)->current())->val_pref;
+    }
+
+    /**
+     * Write a preference as it is stored
+     *
+     * @param string $name  Preference name
+     * @param string $value Raw value
+     */
+    private function storeRawValue(string $name, string $value): void
+    {
+        $update = $this->zdb->update(\Galette\Core\Preferences\Storage::TABLE);
+        $update->set(['val_pref' => $value])->where(['nom_pref' => $name]);
+        $this->zdb->execute($update);
+    }
+
+    /**
+     * Secrets Galette has to read back are stored encrypted; passwords stay hashed
+     */
+    public function testSecretsAreStoredEncrypted(): void
+    {
+        $this->assertTrue(\Galette\Core\PreferencesSchema::isEncrypted('pref_mail_smtp_password'));
+        $this->assertTrue(\Galette\Core\PreferencesSchema::isEncrypted('pref_2fa_superadmin_secret'));
+        $this->assertFalse(\Galette\Core\PreferencesSchema::isEncrypted('pref_admin_pass'));
+        $this->assertFalse(\Galette\Core\PreferencesSchema::isEncrypted('pref_mail_smtp_user'));
+
+        $this->preferences->pref_mail_smtp_password = 'sekret';
+        $this->assertTrue($this->preferences->store());
+
+        $stored = $this->storedValue('pref_mail_smtp_password');
+        $this->assertTrue(\Galette\Core\SecretBox::isSealed($stored));
+        $this->assertStringNotContainsString('sekret', $stored);
+        $this->assertSame('sekret', $this->preferences->pref_mail_smtp_password);
+
+        $preferences = new \Galette\Core\Preferences($this->zdb);
+        $this->assertSame('sekret', $preferences->pref_mail_smtp_password);
+
+        //an unchanged secret is not encrypted again
+        $this->assertTrue($preferences->store(updating: true));
+        $this->assertSame($stored, $this->storedValue('pref_mail_smtp_password'));
+
+        //a changed one is
+        $preferences->pref_mail_smtp_password = 'another';
+        $this->assertTrue($preferences->store(updating: true));
+        $this->assertNotSame($stored, $this->storedValue('pref_mail_smtp_password'));
+        $this->assertSame('another', (new \Galette\Core\Preferences($this->zdb))->pref_mail_smtp_password);
+
+        //a single value goes through the same path
+        $this->logSuperAdmin();
+        $this->assertTrue(
+            $preferences->setValue('pref_mail_smtp_password', 'single', $this->login),
+            print_r($preferences->getErrors(), return: true)
+        );
+        $this->assertTrue(\Galette\Core\SecretBox::isSealed($this->storedValue('pref_mail_smtp_password')));
+        $this->assertSame('single', (new \Galette\Core\Preferences($this->zdb))->pref_mail_smtp_password);
+
+        //the hashed admin password is left as it is
+        $this->assertFalse(\Galette\Core\SecretBox::isSealed($this->storedValue('pref_admin_pass')));
+    }
+
+    /**
+     * A secret stored before encryption existed is still read, and encrypted on the next save
+     */
+    public function testClearSecretsAreEncryptedOnSave(): void
+    {
+        $this->storeRawValue('pref_mail_smtp_password', 'legacy');
+
+        $preferences = new \Galette\Core\Preferences($this->zdb);
+        $this->assertSame('legacy', $preferences->pref_mail_smtp_password);
+
+        $this->assertTrue($preferences->store(updating: true));
+        $this->assertTrue(\Galette\Core\SecretBox::isSealed($this->storedValue('pref_mail_smtp_password')));
+        $this->assertSame('legacy', (new \Galette\Core\Preferences($this->zdb))->pref_mail_smtp_password);
+    }
+
+    /**
+     * A secret that cannot be decrypted reads as empty, and is not lost by a save:
+     * it comes back if its key is restored
+     */
+    public function testUndecryptableSecretIsKept(): void
+    {
+        $sealed = (new \Galette\Core\SecretBox(GALETTE_CACHE_DIR . 'another.key'))
+            ->seal('sekret', 'preferences/pref_mail_smtp_password');
+        unlink(GALETTE_CACHE_DIR . 'another.key');
+        $this->storeRawValue('pref_mail_smtp_password', $sealed);
+
+        $preferences = new \Galette\Core\Preferences($this->zdb);
+        $this->assertSame('', $preferences->pref_mail_smtp_password);
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Secret for preferences/pref_mail_smtp_password cannot be decrypted');
+
+        $this->assertTrue($preferences->store(updating: true));
+        $this->assertSame($sealed, $this->storedValue('pref_mail_smtp_password'));
+
+        //entered again, it is encrypted with the current key
+        $preferences->pref_mail_smtp_password = 'again';
+        $this->assertTrue($preferences->store(updating: true));
+        $this->assertSame('again', (new \Galette\Core\Preferences($this->zdb))->pref_mail_smtp_password);
+    }
+
+    /**
+     * Preferences that cannot encrypt: the key cannot be created
+     */
+    private function preferencesWithoutKey(): \Galette\Core\Preferences
+    {
+        $preferences = new \Galette\Core\Preferences($this->zdb);
+        $box = new \Galette\Core\SecretBox('/nonexistent-' . $this->seed . '/' . \Galette\Core\SecretBox::KEY_FILE);
+        $storage = new \Galette\Core\Preferences\Storage($this->zdb, $box);
+        (new \ReflectionProperty($preferences, 'storage'))->setValue($preferences, $storage);
+        $this->assertNotNull($storage->readAll());
+        return $preferences;
+    }
+
+    /**
+     * A secret is refused rather than stored in clear
+     */
+    public function testSecretRefusedWithoutKey(): void
+    {
+        $this->logSuperAdmin();
+        $preferences = $this->preferencesWithoutKey();
+
+        $this->assertFalse($preferences->setValue('pref_mail_smtp_password', 'sekret', $this->login));
+        $this->assertStringContainsString('cannot be stored', implode(' ', $preferences->getErrors()));
+        $this->assertSame('', $this->storedValue('pref_mail_smtp_password'));
+
+        //other preferences are still saved
+        $this->assertTrue(
+            $preferences->setValue('pref_nom', 'Without key', $this->login),
+            print_r($preferences->getErrors(), return: true)
+        );
+    }
+
+    /**
+     * A secret left in clear by a version that did not encrypt does not prevent
+     * saving the other preferences, it is not lost either
+     */
+    public function testClearSecretKeptWithoutKey(): void
+    {
+        $this->storeRawValue('pref_mail_smtp_password', 'legacy');
+        $this->logSuperAdmin();
+        $preferences = $this->preferencesWithoutKey();
+        $this->assertSame('legacy', $preferences->pref_mail_smtp_password);
+
+        $this->assertTrue(
+            $preferences->setValue('pref_nom', 'Without key', $this->login),
+            print_r($preferences->getErrors(), return: true)
+        );
+        $this->assertSame('legacy', $this->storedValue('pref_mail_smtp_password'));
+    }
+
+    /**
+     * Same for the secret of a plugin, declared after preferences have been read
+     */
+    public function testPluginClearSecretKeptWithoutKey(): void
+    {
+        $name = 'pref_plugin1_token';
+        $insert = $this->zdb->insert(\Galette\Core\Preferences::TABLE);
+        $insert->values(['nom_pref' => $name, 'val_pref' => 'legacy']);
+        $this->zdb->execute($insert);
+
+        $this->logSuperAdmin();
+        $preferences = $this->preferencesWithoutKey();
+        try {
+            \Galette\Core\PreferencesSchema::register(
+                'plugin1',
+                [
+                    $name => [
+                        'type' => \Galette\Core\PreferencesSchema::TYPE_STRING,
+                        'default' => '',
+                        'sensitive' => true
+                    ]
+                ]
+            );
+            $this->assertTrue(\Galette\Core\PreferencesSchema::isEncrypted($name));
+
+            $storage = (new \ReflectionProperty($preferences, 'storage'))->getValue($preferences);
+            $this->assertTrue($storage->updateMany(['pref_nom' => 'Without key', $name => 'legacy']));
+            $this->assertSame('legacy', $this->storedValue($name));
+            $this->assertSame('Without key', $this->storedValue('pref_nom'));
+        } finally {
+            \Galette\Core\PreferencesSchema::unregister('plugin1');
+        }
     }
 
     /**
