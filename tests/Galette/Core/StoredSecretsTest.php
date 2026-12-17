@@ -15,6 +15,7 @@ use Galette\Console\Command\SecretsStatus;
 use Galette\Core\StoredSecrets;
 use Galette\Core\Preferences;
 use Galette\Core\Preferences\Storage;
+use Galette\Core\ProvidedSecret;
 use Galette\Core\SecretBox;
 use Galette\Core\TwoFactorSecret;
 use Galette\Entity\Webhook;
@@ -23,8 +24,11 @@ use Galette\Updater\AbstractUpdater;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
+use function Safe\chmod;
 use function Safe\mkdir;
+use function Safe\putenv;
 use function Safe\rmdir;
+use function Safe\touch;
 use function Safe\unlink;
 
 /**
@@ -277,5 +281,50 @@ class StoredSecretsTest extends GaletteTestCase
         $tester->execute([]);
         $this->assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
         $this->assertStringContainsString('Every secret is encrypted with the current key.', $tester->getDisplay());
+    }
+
+    /**
+     * Files any user of the server can read are told, those out of reach are not
+     */
+    public function testExposedFiles(): void
+    {
+        $dir = GALETTE_CACHE_DIR . 'exposed-' . $this->seed;
+        $file = $dir . '/secret';
+        mkdir($dir);
+        touch($file);
+        try {
+            chmod($dir, 0o755);
+            chmod($file, 0o644);
+            $this->assertSame([$file], StoredSecrets::exposedFiles([$file, $dir . '/missing']));
+
+            chmod($file, 0o640);
+            $this->assertSame([], StoredSecrets::exposedFiles([$file]));
+
+            chmod($file, 0o644);
+            chmod($dir, 0o750);
+            $this->assertSame([], StoredSecrets::exposedFiles([$file]));
+        } finally {
+            unlink($file);
+            rmdir($dir);
+        }
+    }
+
+    /**
+     * Secrets provided by the environment are named, never shown
+     */
+    public function testProvidedSecrets(): void
+    {
+        $this->assertNotNull((new StoredSecrets($this->zdb))->encrypt());
+        putenv(ProvidedSecret::SMTP_PASSWORD . '=sekret');
+        try {
+            $command = $this->container->make(SecretsStatus::class, ['basepath' => GALETTE_ROOT]);
+            $tester = new CommandTester($command);
+            $tester->execute([]);
+            $this->assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+            $this->assertStringContainsString(ProvidedSecret::SMTP_PASSWORD, $tester->getDisplay());
+            $this->assertStringNotContainsString('sekret', $tester->getDisplay());
+        } finally {
+            putenv(ProvidedSecret::SMTP_PASSWORD);
+        }
     }
 }

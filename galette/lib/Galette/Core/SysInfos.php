@@ -134,7 +134,11 @@ class SysInfos
         $str .= '  Encryption key: ' . $key . "\n";
         $str .= '  Sodium: ' . ($status['native'] ? 'extension' : 'polyfill') . "\n";
         $str .= '  In clear: ' . array_sum($status['clear']) . "\n";
-        $str .= '  Unreadable: ' . array_sum($status['unreadable']) . "\n\n";
+        $str .= '  Unreadable: ' . array_sum($status['unreadable']) . "\n";
+        $str .= '  Provided by environment: '
+            . ($status['provided'] === [] ? 'none' : implode(', ', $status['provided'])) . "\n";
+        $str .= '  Files readable by any user: '
+            . ($status['exposed'] === [] ? 'none' : implode(', ', array_map(basename(...), $status['exposed']))) . "\n\n";
         return $str;
     }
 
