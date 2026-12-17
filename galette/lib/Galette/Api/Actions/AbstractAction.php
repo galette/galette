@@ -155,4 +155,19 @@ abstract class AbstractAction
         );
     }
 
+    /**
+     * Read the member query parameter of a list
+     *
+     * @param Request $request Request
+     *
+     * @return int|false|null Member identifier, null when none is asked, false when invalid
+     */
+    protected function getMemberFilter(Request $request): int|false|null
+    {
+        $member = $request->getQueryParams()['member'] ?? null;
+        if ($member === null) {
+            return null;
+        }
+        return filter_var($member, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    }
 }

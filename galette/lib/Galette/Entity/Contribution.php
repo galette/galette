@@ -330,11 +330,13 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
     /**
      * Loads a contribution from its id
      *
-     * @param int $id the identifier for the contribution to load
+     * @param int  $id    the identifier for the contribution to load
+     * @param bool $quiet log at INFO level rather than ERROR when contribution
+     *                    cannot be loaded (missing, or not allowed for current user)
      *
      * @return bool true if query succeed, false otherwise
      */
-    public function load(int $id): bool
+    public function load(int $id, bool $quiet = false): bool
     {
         if (!$this->login->isLogged() && $this->login->id == '') {
             Analog::log('Load contribution #' . $id . ': refused, no logged in user', Analog::INFO);
@@ -380,7 +382,7 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
             } else {
                 Analog::log(
                     'No contribution #' . $id . ' (user ' . $this->login->id . ')',
-                    Analog::ERROR
+                    $quiet ? Analog::INFO : Analog::ERROR
                 );
                 return false;
             }
