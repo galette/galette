@@ -17,6 +17,7 @@ use Galette\Core\CacheManager;
 use Galette\Core\FeatureFlagManager;
 use Galette\Core\Opcache;
 use Galette\Core\PreferencesSchema;
+use Galette\Core\ProvidedSecret;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 
@@ -448,7 +449,8 @@ class AdvancedConfigController extends AbstractController
                 'type'      => $schema['type'],
                 //a secret is never rendered, only whether one is set
                 'value'     => $sensitive ? null : $value,
-                'is_set'    => $value !== '' && $value !== null,
+                'is_set'    => ($value !== '' && $value !== null)
+                    || ($name === 'pref_mail_smtp_password' && ProvidedSecret::isProvided(ProvidedSecret::SMTP_PASSWORD)),
                 'default'   => $schema['default'],
                 //a secret is stored hashed, so comparing it to the shipped
                 //default says nothing: it would read as modified forever
