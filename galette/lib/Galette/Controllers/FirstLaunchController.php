@@ -17,6 +17,7 @@ use Galette\Core\FirstLaunch;
 use Galette\Core\Galette;
 use Galette\Core\Preferences;
 use Galette\Core\PreferencesSchema;
+use Galette\Core\ProvidedSecret;
 use Galette\Entity\ContributionsTypes;
 use Galette\Entity\Status;
 use Galette\Enums\PublicPageVisibility;
@@ -169,6 +170,9 @@ class FirstLaunchController extends AbstractController
         ];
 
         switch ($step) {
+            case FirstLaunch::STEP_MAIL:
+                $params['smtp_password_provided'] = ProvidedSecret::isProvided(ProvidedSecret::SMTP_PASSWORD);
+                break;
             case FirstLaunch::STEP_MEMBERSHIP:
                 $params['statuts'] = $this->status->getList();
                 $params['paymenttypes'] = $ptypes->getList(schedulable: false);
