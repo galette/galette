@@ -106,7 +106,42 @@ abstract class GaletteApiTestCase extends GaletteTestCase
         foreach ($headers as $name => $value) {
             $request = $request->withHeader($name, $value);
         }
-        return $this->api->handle($request);
+        $response = $this->api->handle($request);
+        $this->assertDocumented($method, $path, $response);
+        return $response;
+    }
+
+    /**
+     * Check an answer is the one the OpenAPI description documents
+     *
+     * Requests out of the description, kept for unknown routes, are not checked.
+     *
+     * @param string            $method   HTTP method
+     * @param string            $path     Path, after /api/v1
+     * @param ResponseInterface $response Response
+     */
+    protected function assertDocumented(string $method, string $path, ResponseInterface $response): void
+    {
+        $operation = OpenApiSpecification::findOperation($method, $path);
+        if ($operation === null) {
+            //requests to unknown routes; known ones are all documented, see Api\Specification tests
+            return;
+        }
+
+        $status = $response->getStatusCode();
+        $content_type = $response->getHeaderLine('Content-Type');
+        $schema = OpenApiSpecification::getResponseSchema($operation, $status, $content_type);
+        $this->assertNotNull(
+            $schema,
+            sprintf('%d %s answer of %s %s is not documented', $status, $content_type, $method, $path)
+        );
+
+        $body = json_decode((string)$response->getBody(), associative: true);
+        $this->assertSame(
+            [],
+            OpenApiSpecification::validate($body, $schema),
+            sprintf('%d answer of %s %s does not match its description', $status, $method, $path)
+        );
     }
 
     /**
