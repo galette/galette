@@ -67,7 +67,7 @@ Plugins and development
 - Plugins configuration file is loaded before their database is installed or updated, so update scripts can use the constants it declares
 - Plugins can add their own console commands, named after their route
 - Plugins can add their own emails, edited and translated from the emails content page like core ones
-- Database connection is opened with Doctrine DBAL, available from $zdb->dbal alongside existing queries; nested transactions use savepoints, so an inner rollback no longer cancels the outer transaction
+- Database connection is opened with Doctrine DBAL, available from $zdb->dbal and $zdb->qb() alongside existing queries; nested transactions use savepoints, so an inner rollback no longer cancels the outer transaction
 
 1.3.5 -> 1.3.6
 

@@ -1254,4 +1254,82 @@ class Db extends BaseGaletteTestCase
         }
         $this->assertSame([1, 1], $this->countTitles('DbalKeep'));
     }
+
+    /**
+     * Test queries from the DBAL query builder
+     */
+    public function testQueryBuilder(): void
+    {
+        //bound as a parameter, never part of the query
+        $label = "O'B\" --";
+
+        $insert = $this->zdb->qb()
+            ->insert(PREFIX_DB . 'titles')
+            ->values(['short_label' => ':short', 'long_label' => ':long'])
+            ->setParameter('short', $label)
+            ->setParameter('long', 'Written with the query builder');
+        $this->assertSame(1, (int)$insert->executeStatement());
+
+        $row = $this->zdb->qb()
+            ->select('t.short_label', 't.long_label')
+            ->from(PREFIX_DB . 'titles', 't')
+            ->where('t.short_label = :short')
+            ->setParameter('short', $label)
+            ->fetchAssociative();
+        $this->assertSame(
+            ['short_label' => $label, 'long_label' => 'Written with the query builder'],
+            $row
+        );
+
+        //same transaction for both APIs
+        $this->assertSame([1, 1], $this->countTitles($label));
+    }
+
+    /**
+     * Test exceptions raised from DBAL are recognized
+     */
+    public function testDbalExceptions(): void
+    {
+        //each failing query runs in its own savepoint: PostgreSQL aborts the whole transaction otherwise
+        $this->zdb->beginTransaction();
+        try {
+            $this->zdb->dbal->insert(
+                PREFIX_DB . \Galette\Core\Preferences::TABLE,
+                ['nom_pref' => 'pref_nom', 'val_pref' => 'duplicate']
+            );
+            $this->fail('Duplicate preference has been stored');
+        } catch (\Doctrine\DBAL\Exception\UniqueConstraintViolationException $e) {
+            $this->assertTrue($this->zdb->isDuplicateException(null, $e));
+            $this->assertFalse($this->zdb->isForeignKeyException($e));
+            $this->assertFalse($this->zdb->isMissingTableException($e));
+        }
+        $this->zdb->rollback();
+
+        $this->zdb->beginTransaction();
+        try {
+            $this->zdb->dbal->insert(
+                PREFIX_DB . \Galette\Entity\Group::TABLE,
+                ['group_name' => 'Orphan', 'creation_date' => '2026-12-17 00:00:00', 'parent_group' => 999999]
+            );
+            $this->fail('Group with a missing parent has been stored');
+        } catch (\Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException $e) {
+            $this->assertTrue($this->zdb->isForeignKeyException($e));
+            $this->assertFalse($this->zdb->isDuplicateException(null, $e));
+        }
+        $this->zdb->rollback();
+
+        $this->zdb->beginTransaction();
+        try {
+            $this->zdb->dbal->fetchOne('SELECT 1 FROM ' . PREFIX_DB . 'non_existing_table');
+            $this->fail('Missing table has been read');
+        } catch (\Doctrine\DBAL\Exception\TableNotFoundException $e) {
+            $this->assertTrue($this->zdb->isMissingTableException($e));
+            $this->assertFalse($this->zdb->isForeignKeyException($e));
+        }
+        $this->zdb->rollback();
+
+        //the test transaction is still usable
+        $this->assertTrue($this->zdb->inTransaction());
+        $this->assertSame(0, $this->countTitles('none')[1]);
+    }
 }

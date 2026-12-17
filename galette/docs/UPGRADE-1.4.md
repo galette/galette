@@ -668,6 +668,26 @@ available from `$zdb->dbal`. Existing queries (`$zdb->select()`, `$zdb->execute(
 `$zdb->sql`, `$zdb->db`) run unchanged on the very same connection, in the very same
 transaction.
 
+New code should write its queries with DBAL: `$zdb->qb()` returns a query builder, and
+`$zdb->dbal` runs plain SQL. Values are always bound as parameters, never concatenated; tables
+are not prefixed for you:
+
+```php
+$label = $zdb->qb()
+    ->select('t.long_label')
+    ->from(PREFIX_DB . \Galette\Entity\Title::TABLE, 't')
+    ->where('t.short_label = :short')
+    ->setParameter('short', $short)
+    ->fetchOne();
+
+$zdb->dbal->insert(PREFIX_DB . MYPLUGIN_PREFIX . 'items', ['name' => $name]);
+```
+
+DBAL errors are typed (`Doctrine\DBAL\Exception\UniqueConstraintViolationException`,
+`ForeignKeyConstraintViolationException`, `TableNotFoundException`), and
+`Db::isDuplicateException()`, `Db::isForeignKeyException()` and `Db::isMissingTableException()`
+recognize them as well; the first one accepts `null` instead of a Laminas query.
+
 Nested transactions now use savepoints. A `rollback()` inside a nested transaction only
 cancels what was done since the matching `beginTransaction()`: the outer transaction goes on,
 and its caller decides whether to commit or roll back. Transactions started directly on

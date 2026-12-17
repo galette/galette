@@ -13,6 +13,10 @@ namespace Galette\Core;
 use ArrayObject;
 use Doctrine\DBAL\Connection as DbalConnection;
 use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
+use Doctrine\DBAL\Exception\TableNotFoundException;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\Query\QueryBuilder;
 use Exception;
 use Laminas\Db\Adapter\Driver\Pdo\Result;
 use Laminas\Db\Metadata\Object\ColumnObject;
@@ -792,6 +796,17 @@ class Db
     }
 
     /**
+     * Instanciate a DBAL query builder
+     *
+     * Tables are not prefixed: use PREFIX_DB . Entity::TABLE. Values must be
+     * bound as parameters, never concatenated into the query.
+     */
+    public function qb(): QueryBuilder
+    {
+        return $this->dbal->createQueryBuilder();
+    }
+
+    /**
      * Start a transaction
      *
      * Nested transactions use savepoints: an inner rollback only cancels what
@@ -1108,11 +1123,14 @@ class Db
     /**
      * Check if current exception is on a duplicate key
      *
-     * @param SqlInterface $sql       SQL object
-     * @param Throwable    $exception Exception to check
+     * @param SqlInterface|QueryBuilder|null $sql       SQL object; only Laminas inserts are checked
+     * @param Throwable                      $exception Exception to check
      */
-    public function isDuplicateException(SqlInterface $sql, Throwable $exception): bool
+    public function isDuplicateException(SqlInterface|QueryBuilder|null $sql, Throwable $exception): bool
     {
+        if ($exception instanceof UniqueConstraintViolationException) {
+            return true;
+        }
         return $sql instanceof Insert && $exception instanceof \PDOException
             && (
                 (!$this->isPostgres() && ($exception->errorInfo[1] ?? null) === 1062)
@@ -1128,6 +1146,9 @@ class Db
      */
     public function isForeignKeyException(Throwable $exception): bool
     {
+        if ($exception instanceof ForeignKeyConstraintViolationException) {
+            return true;
+        }
         return $exception instanceof \PDOException
             && (
                 (!$this->isPostgres() && in_array($exception->errorInfo[1] ?? null, [1217, 1451]))
@@ -1143,6 +1164,9 @@ class Db
      */
     public function isMissingTableException(Throwable $exception): bool
     {
+        if ($exception instanceof TableNotFoundException) {
+            return true;
+        }
         return $exception instanceof \PDOException
             && (
                 (!$this->isPostgres() && ($exception->errorInfo[1] ?? null) === 1146)
