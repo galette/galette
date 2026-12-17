@@ -827,6 +827,22 @@ class Db
     }
 
     /**
+     * Run a DBAL select query, with results read as Laminas ones
+     *
+     * Rows are ArrayObject instances, read as \$row->column, and the result set
+     * has current() and count(): existing code can switch to a DBAL query without
+     * changing how it reads results.
+     *
+     * @param QueryBuilder $query Select query
+     */
+    public function rows(QueryBuilder $query): ResultSet
+    {
+        $results = new ResultSet();
+        $results->initialize($query->executeQuery()->fetchAllAssociative());
+        return $results;
+    }
+
+    /**
      * Start a transaction
      *
      * Nested transactions use savepoints: an inner rollback only cancels what

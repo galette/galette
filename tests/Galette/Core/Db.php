@@ -1368,6 +1368,39 @@ class Db extends BaseGaletteTestCase
     }
 
     /**
+     * Test DBAL results read as Laminas ones
+     */
+    public function testRows(): void
+    {
+        $this->writeTitles('rows-1', 'rows-2');
+
+        $rows = $this->zdb->rows(
+            $this->zdb->qb()
+                ->select('t.short_label', 't.long_label')
+                ->from(PREFIX_DB . \Galette\Entity\Title::TABLE, 't')
+                ->where('t.short_label LIKE :label')
+                ->orderBy('t.short_label')
+                ->setParameter('label', 'rows-%')
+        );
+        $this->assertCount(2, $rows);
+        $this->assertSame('rows-1', self::notNull($rows->current())->short_label);
+        $this->assertSame(
+            ['Written with Laminas', 'Written with DBAL'],
+            array_map(fn(\ArrayObject $row): string => $row->long_label, iterator_to_array($rows, false))
+        );
+
+        $rows = $this->zdb->rows(
+            $this->zdb->qb()
+                ->select('t.short_label')
+                ->from(PREFIX_DB . \Galette\Entity\Title::TABLE, 't')
+                ->where('t.short_label = :label')
+                ->setParameter('label', 'none')
+        );
+        $this->assertCount(0, $rows);
+        $this->assertNull($rows->current());
+    }
+
+    /**
      * Test DBAL queries are logged and profiled, and forget cached rows
      */
     public function testDbalQueriesLogging(): void
