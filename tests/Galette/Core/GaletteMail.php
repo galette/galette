@@ -262,7 +262,7 @@ class GaletteMail extends GaletteTestCase
         $this->recordMails();
 
         $send = function (): \Galette\Core\GaletteMail {
-            $mail = new \Galette\Core\GaletteMail($this->preferences);
+            $mail = $this->container->make(\Galette\Core\GaletteMail::class);
             $mail->setSubject('Subject');
             $mail->setMessage('Body');
             $mail->setRecipients(['member@example.org' => 'Member']);
