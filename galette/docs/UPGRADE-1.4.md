@@ -661,6 +661,18 @@ each member. `Adherent::getSNames()` returns names of several members at once.
 time it is read. A plugin controller defining its own constructor must call
 the parent one.
 
+## Doctrine DBAL and nested transactions
+
+The database connection is opened by [Doctrine DBAL](https://www.doctrine-project.org/projects/dbal.html),
+available from `$zdb->dbal`. Existing queries (`$zdb->select()`, `$zdb->execute()`,
+`$zdb->sql`, `$zdb->db`) run unchanged on the very same connection, in the very same
+transaction.
+
+Nested transactions now use savepoints. A `rollback()` inside a nested transaction only
+cancels what was done since the matching `beginTransaction()`: the outer transaction goes on,
+and its caller decides whether to commit or roll back. Transactions started directly on
+`$zdb->connection` follow the same rule.
+
 ## Content Security Policy
 
 Galette sends and enforces a [Content Security Policy](https://developer.mozilla.org/docs/Web/HTTP/Guides/CSP)

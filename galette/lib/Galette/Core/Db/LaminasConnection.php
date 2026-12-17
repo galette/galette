@@ -22,8 +22,6 @@ use Laminas\Db\Adapter\Driver\Pdo\Connection;
  * the very same transaction, with savepoints for nested levels.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
- *
- * @deprecated 1.5.0 Laminas queries are kept as a fallback for plugins; use the DBAL connection instead.
  */
 class LaminasConnection extends Connection
 {

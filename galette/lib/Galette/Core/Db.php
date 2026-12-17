@@ -181,7 +181,7 @@ class Db
         if (isset($this->options['charset'])) {
             $params['charset'] = (string)$this->options['charset'];
         }
-        if (isset($this->options['driver_options']) && is_array($this->options['driver_options'])) {
+        if (isset($this->options['driver_options'])) {
             $params['driverOptions'] = $this->options['driver_options'];
         }
         $this->dbal = DriverManager::getConnection($params);
