@@ -1332,4 +1332,33 @@ class Db extends BaseGaletteTestCase
         $this->assertTrue($this->zdb->inTransaction());
         $this->assertSame(0, $this->countTitles('none')[1]);
     }
+
+    /**
+     * Test database connectivity failures
+     */
+    public function testConnectivityFailure(): void
+    {
+        try {
+            \Galette\Core\Db::testConnectivity(
+                type: TYPE_DB,
+                user: USER_DB,
+                pass: PWD_DB,
+                host: HOST_DB,
+                port: PORT_DB,
+                db: 'galette_does_not_exist'
+            );
+            $this->fail('Connected to a missing database');
+        } catch (\Doctrine\DBAL\Exception\ConnectionException) {
+            //expected
+        }
+        $this->expectLogEntry(\Analog\Analog::ALERT, 'Connection error');
+
+        try {
+            \Galette\Core\Db::testConnectivity(type: 'sqlite');
+            $this->fail('Connected to an unknown database type');
+        } catch (\Exception $e) {
+            $this->assertSame('Unknown database type', $e->getMessage());
+        }
+        $this->expectLogEntry(\Analog\Analog::ALERT, 'Unknown database type');
+    }
 }

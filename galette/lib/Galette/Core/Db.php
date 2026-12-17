@@ -363,29 +363,36 @@ class Db
         ?string $db = null
     ): bool {
         try {
-            if ($type === self::MYSQL) {
-                $_type = 'Pdo_Mysql';
-            } elseif ($type === self::PGSQL) {
-                $_type = 'Pdo_Pgsql';
-            } else {
-                throw new Exception('Unknown database type');
+            $driver = match ($type) {
+                self::MYSQL => 'pdo_mysql',
+                self::PGSQL => 'pdo_pgsql',
+                default => throw new Exception('Unknown database type')
+            };
+
+            $params = ['driver' => $driver];
+            if ($host !== null) {
+                $params['host'] = $host;
+            }
+            if ($port !== null && $port !== '') {
+                $params['port'] = (int)$port;
+            }
+            if ($user !== null) {
+                $params['user'] = $user;
+            }
+            if ($pass !== null) {
+                $params['password'] = $pass;
+            }
+            if ($db !== null) {
+                $params['dbname'] = $db;
             }
 
-            $_options = [
-                'driver'   => $_type,
-                'hostname' => $host,
-                'port'     => $port,
-                'username' => $user,
-                'password' => $pass,
-                'database' => $db
-            ];
-
-            $_db = new Adapter($_options);
-            $_db->getDriver()->getConnection()->connect();
+            $_db = DriverManager::getConnection($params);
+            //DBAL connects lazily
+            $_db->getNativeConnection();
+            $_db->close();
 
             return true;
         } catch (Throwable $e) {
-            // perhaps failed to load the specified Adapter class
             Logs::exception($e, '[' . __METHOD__ . '] Connection error (' . $e->getCode() . ')', Analog::ALERT);
             throw $e;
         }
