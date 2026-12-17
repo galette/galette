@@ -28,28 +28,13 @@
                 <label for="amount">{{ _T("Amount:") }}</label>
                 <input type="text" name="amount" id="amount" value="{{ entry.amount }}"/>
             </div>
-            {% if preferences.pref_membership_ext != "" %}
-                {% set cotisextensions = {
-                    (constant("Galette\\Entity\\ContributionsTypes::DEFAULT_TYPE")): _T("Default"),
-                    (constant("Galette\\Entity\\ContributionsTypes::DONATION_TYPE")): _T("No"),
-                    (1): _Tn('%1$s month', '%1$s months', 1)|format(1)
-                } %}
-                {% for m in 2..11 %}
-                    {% set cotisextensions = cotisextensions + {(m): _Tn('%1$s month', '%1$s months', m)|format(m)} %}
-                {% endfor %}
-            {% else %}
-                {% set cotisextensions = {
-                    (constant("Galette\\Entity\\ContributionsTypes::DEFAULT_TYPE")): _T("Yes"),
-                    (constant("Galette\\Entity\\ContributionsTypes::DONATION_TYPE")): _T("No")
-                } %}
-            {% endif %}
-            {% include "components/forms/select.html.twig" with {
-                id: 'cotis_extension',
-                value: preferences.pref_membership_ext != "" ? entry.cotis_extension : entry.cotis_extension <= 0 ? entry.cotis_extension : '-1',
-                values: cotisextensions,
-                label: _T("Membership extension"),
-                component_class: 'field inline',
-            } %}
+            {% include "elements/contribution_type_extension.html.twig" with {
+                extension: entry.cotis_extension,
+                kinds: kinds,
+                extensions: extensions,
+                fixed_period: fixed_period,
+                component_class: 'field inline'
+            } only %}
         </div>
 
         <input type="hidden" name="mod" id="mod" value="{{ entry.id_type_cotis }}"/>
@@ -72,4 +57,9 @@
             activateHtmlEditor($('#description'), true);
         });
     </script>
+{% if mode != 'ajax' %}
+    <script nonce="{{ csp_nonce() }}" type="text/javascript">
+        {% include "elements/js/contribution_type_kind.js.twig" %}
+    </script>
+{% endif %}
 {% endblock %}

@@ -14,6 +14,7 @@ use Galette\Controllers\Attributes\Route;
 use Galette\Controllers\CrudController;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
+use Galette\Entity\Contribution;
 use Galette\Entity\ContributionsTypes;
 use Analog\Analog;
 
@@ -91,6 +92,7 @@ class ContributionsTypesController extends CrudController
 
         $list = $ctypes->getCompleteList();
         $params['entries'] = $list;
+        $params += $this->getExtensionParams();
 
         $params['html_editor'] = true;
         $params['documentation'] = 'usermanual/contributions.html#contributions-types';
@@ -143,6 +145,7 @@ class ContributionsTypesController extends CrudController
         $entry = $ctype->get($id);
         $params['entry'] = $entry;
         $params['label_is_core'] = $entry && $this->l10n->isCoreString($entry->libelle_type_cotis);
+        $params += $this->getExtensionParams();
 
         $params['html_editor'] = true;
         $params['mode'] = $this->isAjax($request) ? 'ajax' : '';
@@ -257,7 +260,13 @@ class ContributionsTypesController extends CrudController
         string $action
     ): bool|int {
         $description = (string)($post['description'] ?? '');
-        $field = (int)trim($post['cotis_extension'] ?? 0);
+        $field = (int)trim((string)($post['cotis_extension'] ?? 0));
+        //the kind wins over the extension: a donation never extends membership, a fee always does
+        if (($post['cotis_kind'] ?? null) === Contribution::TYPE_DONATION) {
+            $field = ContributionsTypes::DONATION_TYPE;
+        } elseif (($post['cotis_kind'] ?? null) === Contribution::TYPE_FEE && $field <= ContributionsTypes::DONATION_TYPE) {
+            $field = ContributionsTypes::DEFAULT_TYPE;
+        }
         $amount = null;
         if (isset($post['amount']) && $post['amount'] !== '') {
             $amount = (float)$post['amount'];
@@ -271,6 +280,54 @@ class ContributionsTypesController extends CrudController
             extension: $field,
             keep_translations: isset($post['keep_translations'])
         ));
+    }
+
+    /**
+     * Kinds and membership extensions offered for contribution types
+     *
+     * The default extension is named after what it does, according to the
+     * preferences: a number of months, or up to the end of the membership
+     * period. With a beginning of membership date, a number of months is not
+     * used, so the default extension is the only one offered.
+     *
+     * @return array{kinds: array<string, string>, extensions: array<int, string>, fixed_period: bool}
+     */
+    private function getExtensionParams(): array
+    {
+        $fixed_period = $this->preferences->pref_beg_membership != '';
+        if ($fixed_period) {
+            [$day, $month] = array_map(intval(...), explode('/', (string)$this->preferences->pref_beg_membership));
+            //a year that is not a leap one: the period of a March 1st beginning ends on February 28th
+            $end = (new \Safe\DateTimeImmutable())->setDate(2001, $month, $day)->modify('-1 day');
+            $extensions = [
+                ContributionsTypes::DEFAULT_TYPE => sprintf(
+                    //TRANS: parameter is the last day of the membership period, as dd/mm
+                    _T('Until the end of the membership period (%1$s)'),
+                    $end->format('d/m')
+                ),
+            ];
+        } else {
+            $months = (int)$this->preferences->pref_membership_ext;
+            $extensions = [
+                ContributionsTypes::DEFAULT_TYPE => sprintf(
+                    //TRANS: parameter is a number of months, such as "12 months"
+                    _T('As set in preferences (%1$s)'),
+                    sprintf(_Tn('%1$s month', '%1$s months', $months), $months)
+                ),
+            ];
+            for ($m = 1; $m <= 11; ++$m) {
+                $extensions[$m] = sprintf(_Tn('%1$s month', '%1$s months', $m), $m);
+            }
+        }
+
+        return [
+            'kinds' => [
+                Contribution::TYPE_FEE => _T('Membership fee'),
+                Contribution::TYPE_DONATION => _T('Donation'),
+            ],
+            'extensions' => $extensions,
+            'fixed_period' => $fixed_period,
+        ];
     }
 
     // /CRUD - Update

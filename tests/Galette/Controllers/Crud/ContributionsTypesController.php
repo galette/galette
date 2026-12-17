@@ -31,6 +31,10 @@ class ContributionsTypesController extends GaletteRoutingTestCase
         $delete->where->like('libelle_type_cotis', 'Test type %');
         $this->zdb->execute($delete);
 
+        $defaults = $this->preferences->getDefaults();
+        $this->preferences->pref_beg_membership = $defaults['pref_beg_membership'];
+        $this->preferences->pref_membership_ext = $defaults['pref_membership_ext'];
+
         parent::tearDown();
     }
 
@@ -116,5 +120,85 @@ class ContributionsTypesController extends GaletteRoutingTestCase
         $body = (string)$test_response->getBody();
         $this->assertStringNotContainsString('name="keep_translations"', $body);
         $this->assertStringContainsString('libelle_type_cotis-translation-hint', $body);
+    }
+
+    /**
+     * Test the kind of a contribution type sets its extension
+     */
+    public function testKindSetsExtension(): void
+    {
+        $this->logSuperAdmin();
+
+        $cases = [
+            //a donation never extends membership, whatever the extension
+            'Test type donation' => [['cotis_kind' => 'donation', 'cotis_extension' => '3'], ContributionsTypes::DONATION_TYPE],
+            //a fee always does: no extension means the default one
+            'Test type fee default' => [['cotis_kind' => 'fee', 'cotis_extension' => '0'], ContributionsTypes::DEFAULT_TYPE],
+            'Test type fee months' => [['cotis_kind' => 'fee', 'cotis_extension' => '3'], 3],
+            //without a kind, the extension is stored as posted
+            'Test type no kind' => [['cotis_extension' => '0'], ContributionsTypes::DONATION_TYPE],
+        ];
+        foreach ($cases as $label => [$post, $expected]) {
+            $request = $this->createRequest('doAddContributionType', [], 'POST')
+                ->withParsedBody(['libelle_type_cotis' => $label] + $post);
+            $this->app->handle($request);
+
+            $select = $this->zdb->select(ContributionsTypes::TABLE);
+            $select->where(['libelle_type_cotis' => $label]);
+            $row = $this->zdb->execute($select)->current();
+            $this->assertNotNull($row, $label);
+            $this->assertSame($expected, (int)$row->cotis_extension, $label);
+        }
+
+        //an existing fee becomes a donation
+        $ctype = new ContributionsTypes($this->zdb);
+        $id = $ctype->getIdByLabel('Test type fee months');
+        $this->assertIsInt($id);
+        $request = $this->createRequest('doEditContributionType', ['id' => (string)$id], 'POST')
+            ->withParsedBody([
+                'libelle_type_cotis' => 'Test type fee months',
+                'cotis_kind' => 'donation',
+                'cotis_extension' => '3'
+            ]);
+        $this->app->handle($request);
+        $this->assertTrue($ctype->load($id));
+        $this->assertSame(ContributionsTypes::DONATION_TYPE, $ctype->extension);
+    }
+
+    /**
+     * Test the kind and the extension shown in the list and the form
+     */
+    public function testExtensionLabels(): void
+    {
+        $this->logSuperAdmin();
+        $this->i18n->changeLanguage('en_US');
+
+        //rolling membership: the default extension is a number of months
+        $this->preferences->pref_beg_membership = '';
+        $this->preferences->pref_membership_ext = 12;
+        $body = (string)$this->app->handle($this->createRequest('contributionsTypes'))->getBody();
+        $this->assertStringContainsString('As set in preferences (12 months)', $body);
+        $this->assertMatchesRegularExpression('/<option\s+value="5"/', $body);
+        $this->assertStringContainsString('Membership fee', $body);
+        $this->assertStringContainsString('Donation', $body);
+        $this->assertStringNotContainsString('Until the end of the membership period', $body);
+
+        //the form of a donation hides the extension
+        $body = (string)$this->app->handle($this->createRequest('editContributionType', ['id' => '4']))->getBody();
+        $this->assertMatchesRegularExpression('/class="field inline cotis-extension-field displaynone"/', $body);
+        $this->assertMatchesRegularExpression('/<option\s+value="donation"\s+selected="selected"/', $body);
+
+        //the form of a fee shows it
+        $body = (string)$this->app->handle($this->createRequest('editContributionType', ['id' => '1']))->getBody();
+        $this->assertStringContainsString('class="field inline cotis-extension-field"', $body);
+        $this->assertMatchesRegularExpression('/<option\s+value="fee"\s+selected="selected"/', $body);
+
+        //fixed beginning date: membership lasts until the end of the period, months are not offered
+        $this->preferences->pref_beg_membership = '01/09';
+        $this->preferences->pref_membership_ext = '';
+        $body = (string)$this->app->handle($this->createRequest('contributionsTypes'))->getBody();
+        $this->assertStringContainsString('Until the end of the membership period (31/08)', $body);
+        $this->assertStringNotContainsString('As set in preferences', $body);
+        $this->assertDoesNotMatchRegularExpression('/<option\s+value="5"/', $body);
     }
 }

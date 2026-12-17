@@ -1,0 +1,51 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{# Kind of a contribution type, and the membership extension of a fee.
+ #
+ # The extension is stored alone: a donation is 0, the default extension -1,
+ # a number of months above. The kind is chosen first, the extension is only
+ # shown for a membership fee.
+ #
+ # Takes:
+ #  - `extension`: stored extension of the type;
+ #  - `kinds`, `extensions`, `fixed_period`: from the controller;
+ #  - `component_class`: class of each field;
+ #  - `nolabel`: true to hide the labels, in a table row;
+ #  - `part`: 'kind' or 'extension' to draw only one of them, in a table row.
+ #}
+{% set part = part ?? null %}
+{% set donation = constant("Galette\\Entity\\ContributionsTypes::DONATION_TYPE") %}
+{% set default = constant("Galette\\Entity\\ContributionsTypes::DEFAULT_TYPE") %}
+{% set is_donation = extension == donation %}
+{% set value = (is_donation or fixed_period) ? default : extension %}
+{% if extensions[value] is not defined %}
+    {# a number of months the list does not offer, stored before or from elsewhere #}
+    {% set extensions = extensions + {(value): _Tn('%1$s month', '%1$s months', value)|format(value)} %}
+{% endif %}
+
+{% if part != 'extension' %}
+{% include "components/forms/select.html.twig" with {
+    id: 'cotis_kind',
+    value: is_donation ? constant("Galette\\Entity\\Contribution::TYPE_DONATION") : constant("Galette\\Entity\\Contribution::TYPE_FEE"),
+    values: kinds,
+    label: _T("Kind"),
+    labelclass: (nolabel ?? false) ? 'visually-hidden' : null,
+    component_class: component_class
+} only %}
+{% endif %}
+{% if part != 'kind' %}
+{% include "components/forms/select.html.twig" with {
+    id: 'cotis_extension',
+    value: value,
+    values: extensions,
+    label: _T("Membership extension"),
+    labelclass: (nolabel ?? false) ? 'visually-hidden' : null,
+    type: 'select',
+    tip: _T("Membership extension given by a fee of this type. The default one is set in the preferences, \"Parameters\" tab."),
+    component_class: component_class ~ ' cotis-extension-field' ~ (is_donation ? ' displaynone' : '')
+} only %}
+{% endif %}

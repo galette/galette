@@ -16,6 +16,7 @@
                     <th scope="col" class="collapsing">{{ _T("Name") }}</th>
                     <th scope="col">{{ _T("Description") }}</th>
                     <th scope="col">{{ _T('Amount') }}</th>
+                    <th scope="col">{{ _T("Kind") }}</th>
                     <th scope="col">{{ _T("Membership extension") }}</th>
                     <th scope="col" class="collapsing">{{ _T("Actions") }}</th>
                 </tr>
@@ -45,30 +46,27 @@
                             <input size="5" type="text" name="amount" id="amount" />
                         </div>
                     </td>
+                    <td class="left" data-col-label="{{ _T("Kind") }}">
+                        {% include "elements/contribution_type_extension.html.twig" with {
+                            extension: constant("Galette\\Entity\\ContributionsTypes::DEFAULT_TYPE"),
+                            kinds: kinds,
+                            extensions: extensions,
+                            fixed_period: fixed_period,
+                            component_class: 'field',
+                            nolabel: true,
+                            part: 'kind'
+                        } only %}
+                    </td>
                     <td class="left" data-col-label="{{ _T("Membership extension") }}">
-                        {% if preferences.pref_membership_ext != "" %}
-                            {% set cotisextensions = {
-                                (constant("Galette\\Entity\\ContributionsTypes::DEFAULT_TYPE")): _T("Default"),
-                                (constant("Galette\\Entity\\ContributionsTypes::DONATION_TYPE")): _T("No"),
-                                (1): _Tn('%1$s month', '%1$s months', 1)|format(1)
-                            } %}
-                            {% for m in 2..11 %}
-                                {% set cotisextensions = cotisextensions + {(m): _Tn('%1$s month', '%1$s months', m)|format(m)} %}
-                            {% endfor %}
-                        {% else %}
-                            {% set cotisextensions = {
-                                (constant("Galette\\Entity\\ContributionsTypes::DEFAULT_TYPE")): _T("Yes"),
-                                (constant("Galette\\Entity\\ContributionsTypes::DONATION_TYPE")): _T("No")
-                            } %}
-                        {% endif %}
-                        {% include "components/forms/select.html.twig" with {
-                            id: 'cotis_extension',
-                            value: constant("Galette\\Entity\\ContributionsTypes::DEFAULT_TYPE"),
-                            values: cotisextensions,
-                            nolabel: false,
-                            labelclass: 'visually-hidden',
-                            label: _T("Membership extension")
-                        } %}
+                        {% include "elements/contribution_type_extension.html.twig" with {
+                            extension: constant("Galette\\Entity\\ContributionsTypes::DEFAULT_TYPE"),
+                            kinds: kinds,
+                            extensions: extensions,
+                            fixed_period: fixed_period,
+                            component_class: 'field',
+                            nolabel: true,
+                            part: 'extension'
+                        } only %}
                     </td>
                     <td class="center actions_row collapsing">
                         <input type="hidden" name="new" value="1" />
@@ -94,13 +92,18 @@
                     <td data-col-label="{{ _T("Amount") }}">
                         {{ entry.amount }}
                     </td>
+    {% set default_extension = constant("Galette\\Entity\\ContributionsTypes::DEFAULT_TYPE") %}
+    {% set is_donation = entry.extra == constant("Galette\\Entity\\ContributionsTypes::DONATION_TYPE") %}
+                    <td data-col-label="{{ _T("Kind") }}">
+                        {{ is_donation ? kinds[constant("Galette\\Entity\\Contribution::TYPE_DONATION")] : kinds[constant("Galette\\Entity\\Contribution::TYPE_FEE")] }}
+                    </td>
                     <td data-col-label="{{ _T("Membership extension") }}">
-    {% if entry.extra == -1 %}
-                        {{ preferences.pref_membership_ext != "" ? _T("Default") : _T("Yes") }}
-    {% elseif entry.extra == 0 %}
-                        {{ _T("No") }}
+    {% if is_donation %}
+                        <span class="visually-hidden">{{ _T("None") }}</span>
+    {% elseif fixed_period or entry.extra == default_extension %}
+                        {{ extensions[default_extension] }}
     {% else %}
-                        {{ preferences.pref_membership_ext != "" ? _Tn('%1$s month', '%1$s months', entry.extra)|format(entry.extra) : _T("Yes") }}
+                        {{ _Tn('%1$s month', '%1$s months', entry.extra)|format(entry.extra) }}
     {% endif %}
                     </td>
                     <td class="center actions_row collapsing">
@@ -137,6 +140,7 @@
 
 {% block javascripts %}
     <script nonce="{{ csp_nonce() }}" type="text/javascript">
+        {% include "elements/js/contribution_type_kind.js.twig" %}
         $(function() {
             {% set modal_onapprove = "
                 $('.modal-form form #redirect_uri').val(window.location.href);
