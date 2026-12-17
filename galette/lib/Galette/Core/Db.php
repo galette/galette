@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Core;
 
 use ArrayObject;
+use Doctrine\DBAL\Configuration as DbalConfiguration;
 use Doctrine\DBAL\Connection as DbalConnection;
 use Doctrine\DBAL\DriverManager;
 use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
@@ -26,6 +27,7 @@ use RuntimeException;
 use Throwable;
 use Analog\Analog;
 use Galette\Core\Db\LaminasConnection;
+use Galette\Core\Db\Logging\Middleware as LoggingMiddleware;
 use Galette\Core\Db\MysqlPlatform;
 use Galette\Debug\QueryProfiler;
 use Galette\Core\Db\PostgresqlPlatform;
@@ -170,6 +172,14 @@ class Db
     }
 
     /**
+     * Get the profiler attached to connections, if any
+     */
+    public static function getProfiler(): ?ProfilerInterface
+    {
+        return self::$profiler;
+    }
+
+    /**
      * Do database connection
      */
     private function doConnection(): void
@@ -188,7 +198,10 @@ class Db
         if (isset($this->options['driver_options'])) {
             $params['driverOptions'] = $this->options['driver_options'];
         }
-        $this->dbal = DriverManager::getConnection($params);
+        $this->dbal = DriverManager::getConnection(
+            $params,
+            (new DbalConfiguration())->setMiddlewares([new LoggingMiddleware()])
+        );
 
         //Laminas runs on the very same PDO instance, see LaminasConnection
         $driver = new Pdo(new LaminasConnection($this->dbal));

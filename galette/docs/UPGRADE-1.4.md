@@ -639,7 +639,7 @@ See [Database](@ref plugins_database).
 Statuses, titles, contribution and payment types, dynamic field types, fields
 configuration, association social networks and dynamic translations are read
 once per request by `Galette\Core\RowsCache`. Writes run with `Db::execute()`,
-or prepared from `$zdb->sql`, forget the cached rows of their table; `Db::rollback()`
+with DBAL, or prepared from `$zdb->sql`, forget the cached rows of their table; `Db::rollback()`
 forgets everything. A rollback run directly on `$zdb->connection` forgets
 nothing: call `\Galette\Core\RowsCache::clear()` after it.
 
@@ -682,6 +682,9 @@ $label = $zdb->qb()
 
 $zdb->dbal->insert(PREFIX_DB . MYPLUGIN_PREFIX . 'items', ['name' => $name]);
 ```
+
+DBAL queries go to the SQL debug log and to the debug bar like the others; a failing one is
+logged, bound values hidden. A write with DBAL forgets cached rows of its table (see below).
 
 DBAL errors are typed (`Doctrine\DBAL\Exception\UniqueConstraintViolationException`,
 `ForeignKeyConstraintViolationException`, `TableNotFoundException`), and

@@ -1253,6 +1253,7 @@ class Db extends BaseGaletteTestCase
             $this->zdb->rollback();
         }
         $this->assertSame([1, 1], $this->countTitles('DbalKeep'));
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Query error: SELECT * FROM ' . PREFIX_DB . 'does_not_exist');
     }
 
     /**
@@ -1331,6 +1332,10 @@ class Db extends BaseGaletteTestCase
         //the test transaction is still usable
         $this->assertTrue($this->zdb->inTransaction());
         $this->assertSame(0, $this->countTitles('none')[1]);
+
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Query error: INSERT INTO ' . PREFIX_DB . \Galette\Core\Preferences::TABLE);
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Query error: INSERT INTO ' . PREFIX_DB . \Galette\Entity\Group::TABLE);
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Query error: SELECT 1 FROM ' . PREFIX_DB . 'non_existing_table');
     }
 
     /**
@@ -1360,5 +1365,63 @@ class Db extends BaseGaletteTestCase
             $this->assertSame('Unknown database type', $e->getMessage());
         }
         $this->expectLogEntry(\Analog\Analog::ALERT, 'Unknown database type');
+    }
+
+    /**
+     * Test DBAL queries are logged and profiled, and forget cached rows
+     */
+    public function testDbalQueriesLogging(): void
+    {
+        $titles = \Galette\Core\RowsCache::all($this->zdb, \Galette\Entity\Title::TABLE, \Galette\Entity\Title::PK);
+
+        $profiler = new \Galette\Debug\QueryProfiler();
+        \Galette\Core\Db::setProfiler($profiler);
+        try {
+            $this->zdb->dbal->insert(
+                PREFIX_DB . \Galette\Entity\Title::TABLE,
+                ['short_label' => 'cached', 'long_label' => 'Not cached yet']
+            );
+        } finally {
+            \Galette\Core\Db::setProfiler(null);
+        }
+
+        //writes forget cached rows
+        $this->assertCount(
+            count($titles) + 1,
+            \Galette\Core\RowsCache::all($this->zdb, \Galette\Entity\Title::TABLE, \Galette\Entity\Title::PK)
+        );
+
+        $profiles = $profiler->getProfiles();
+        $this->assertCount(1, $profiles);
+        $this->assertStringStartsWith('INSERT INTO ' . PREFIX_DB . 'titles', $profiles[0]['sql']);
+        $this->assertNotNull($profiles[0]['end']);
+        $this->assertNull($profiles[0]['error']);
+        $this->assertSame(__FILE__, $profiles[0]['source']['file'] ?? null);
+
+        //errors are logged, bound values hidden
+        $this->zdb->beginTransaction();
+        try {
+            $this->zdb->dbal->insert(
+                PREFIX_DB . \Galette\Core\Preferences::TABLE,
+                ['nom_pref' => 'pref_nom', 'val_pref' => 'some hidden value']
+            );
+            $this->fail('Duplicate preference has been stored');
+        } catch (\Doctrine\DBAL\Exception\UniqueConstraintViolationException) {
+            //expected
+        }
+        $this->zdb->rollback();
+
+        $this->expected_mysql_warnings[] = new \ArrayObject([
+            'Level' => 'Error',
+            'Code'  => 1062,
+            'Message' => "regex:/^Duplicate entry 'pref_nom'/"
+        ]);
+
+        global $galette_log_var;
+        $this->assertStringNotContainsString('some hidden value', $galette_log_var);
+        $this->expectLogEntry(
+            \Analog\Analog::ERROR,
+            'Query error: INSERT INTO ' . PREFIX_DB . \Galette\Core\Preferences::TABLE
+        );
     }
 }

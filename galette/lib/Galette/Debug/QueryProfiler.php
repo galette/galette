@@ -116,13 +116,14 @@ class QueryProfiler implements ProfilerInterface
     {
         $vendor = dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR;
         $skipped = [__FILE__, dirname(__DIR__) . DIRECTORY_SEPARATOR . 'Core' . DIRECTORY_SEPARATOR . 'Db.php'];
+        $db_dir = dirname(__DIR__) . DIRECTORY_SEPARATOR . 'Core' . DIRECTORY_SEPARATOR . 'Db' . DIRECTORY_SEPARATOR;
 
         foreach (debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 30) as $frame) {
             $file = $frame['file'] ?? null;
             if ($file === null || in_array($file, $skipped, strict: true)) {
                 continue;
             }
-            if (str_starts_with($file, $vendor)) {
+            if (str_starts_with($file, $vendor) || str_starts_with($file, $db_dir)) {
                 continue;
             }
             return ['file' => $file, 'line' => $frame['line'] ?? 0];
