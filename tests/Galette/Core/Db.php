@@ -1299,7 +1299,7 @@ class Db extends BaseGaletteTestCase
             );
             $this->fail('Duplicate preference has been stored');
         } catch (\Doctrine\DBAL\Exception\UniqueConstraintViolationException $e) {
-            $this->assertTrue($this->zdb->isDuplicateException(null, $e));
+            $this->assertTrue($this->zdb->isDuplicateException(sql: null, exception: $e));
             $this->assertFalse($this->zdb->isForeignKeyException($e));
             $this->assertFalse($this->zdb->isMissingTableException($e));
         }
@@ -1314,7 +1314,7 @@ class Db extends BaseGaletteTestCase
             $this->fail('Group with a missing parent has been stored');
         } catch (\Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException $e) {
             $this->assertTrue($this->zdb->isForeignKeyException($e));
-            $this->assertFalse($this->zdb->isDuplicateException(null, $e));
+            $this->assertFalse($this->zdb->isDuplicateException(sql: null, exception: $e));
         }
         $this->zdb->rollback();
 
