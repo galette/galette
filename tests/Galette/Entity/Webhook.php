@@ -51,6 +51,14 @@ class Webhook extends GaletteTestCase
         $this->assertStringStartsWith(Signer::SECRET_PREFIX, $secret);
         $this->assertNotNull($webhook->getCreationDate());
 
+        //stored encrypted
+        $select = $this->zdb->select(\Galette\Entity\Webhook::TABLE);
+        $select->where([\Galette\Entity\Webhook::PK => $id]);
+        $stored = (string)self::notNull($this->zdb->execute($select)->current())->secret;
+        $this->assertTrue(\Galette\Core\SecretBox::isSealed($stored));
+        $this->assertStringNotContainsString($secret, $stored);
+        $this->assertSame($stored, $webhook->getStoredSecret());
+
         $loaded = $this->container->make(\Galette\Entity\Webhook::class, ['args' => $id]);
         $this->assertSame('My receiver', $loaded->getName());
         $this->assertSame($secret, $loaded->getSecret());

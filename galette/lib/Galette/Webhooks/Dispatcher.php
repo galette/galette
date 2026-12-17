@@ -312,7 +312,7 @@ class Dispatcher
             ->where([
                 Webhook::PK => $webhook->getId(),
                 'url' => $webhook->getUrl(),
-                'secret' => $webhook->getSecret(),
+                'secret' => $webhook->getStoredSecret(),
             ]);
         return $this->zdb->execute($update)->count() === 1;
     }
