@@ -14,6 +14,7 @@ use ArrayObject;
 use PHPUnit\Framework\TestCase;
 
 use function Safe\preg_match;
+use function Safe\preg_replace;
 use function Safe\session_regenerate_id;
 use function Safe\session_start;
 use function Safe\session_write_close;
@@ -293,8 +294,10 @@ abstract class BaseGaletteTestCase extends TestCase
             return preg_match($pattern, (string)$actual['Message']) === 1;
         }
 
-        // Standard exact match
-        return $expected_message === $actual['Message'];
+        // Foreign keys names are chosen by the server: <table>_ibfk_N, or "1", "2"... from MariaDB 12
+        $constraint = '/CONSTRAINT `[^`]+` FOREIGN KEY/';
+        return preg_replace($constraint, 'FOREIGN KEY', $expected_message)
+            === preg_replace($constraint, 'FOREIGN KEY', (string)$actual['Message']);
     }
 
     /**

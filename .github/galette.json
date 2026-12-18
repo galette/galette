@@ -10,7 +10,7 @@
     "mysql_min": "8.0",
     "mysql_max": "9.1",
     "mariadb_min": "10.5",
-    "mariadb_max": "11.6",
+    "mariadb_max": "12.3",
     "pgsql_unsupported": "12",
     "mysql_unsupported": "5.7",
     "mariadb_unsupported": "10.4"

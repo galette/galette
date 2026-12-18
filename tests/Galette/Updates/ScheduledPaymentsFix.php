@@ -91,7 +91,7 @@ class ScheduledPaymentsFix extends GaletteTestCase
         //MyISAM engine (foreign keys silently ignored), legacy default charset.
         foreach ($this->getForeignKeysNames($table_name) as $fk_name) {
             $this->zdb->db->query(
-                sprintf('ALTER TABLE %s DROP FOREIGN KEY %s', $table_name, $fk_name),
+                sprintf('ALTER TABLE %s DROP FOREIGN KEY `%s`', $table_name, $fk_name),
                 Adapter::QUERY_MODE_EXECUTE
             );
         }
@@ -143,7 +143,7 @@ class ScheduledPaymentsFix extends GaletteTestCase
                 'SELECT kcu.COLUMN_NAME, kcu.REFERENCED_TABLE_NAME, kcu.REFERENCED_COLUMN_NAME, rc.DELETE_RULE, rc.UPDATE_RULE
                  FROM information_schema.KEY_COLUMN_USAGE kcu
                  INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS rc
-                    ON rc.CONSTRAINT_SCHEMA = kcu.CONSTRAINT_SCHEMA AND rc.CONSTRAINT_NAME = kcu.CONSTRAINT_NAME
+                    ON rc.CONSTRAINT_SCHEMA = kcu.CONSTRAINT_SCHEMA AND rc.TABLE_NAME = kcu.TABLE_NAME AND rc.CONSTRAINT_NAME = kcu.CONSTRAINT_NAME
                  WHERE kcu.TABLE_SCHEMA = DATABASE() AND kcu.TABLE_NAME = \'%s\' AND kcu.REFERENCED_TABLE_NAME IS NOT NULL',
                 $table_name
             ),
