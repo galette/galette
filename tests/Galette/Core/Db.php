@@ -1146,4 +1146,374 @@ class Db extends BaseGaletteTestCase
         $this->zdb->afterCommit($callback);
         $this->assertCount(2, $calls);
     }
+
+    /**
+     * Get an object callbacks append their name to
+     *
+     * @return \ArrayObject<int, string>
+     */
+    private function getCallsRecorder(): \ArrayObject
+    {
+        return new \ArrayObject();
+    }
+
+    /**
+     * Test callbacks of a committed nested transaction survive the rollback of a sibling one
+     */
+    public function testAfterCommitSiblingRollback(): void
+    {
+        $calls = $this->getCallsRecorder();
+        $this->zdb->setNoCommit(no_commit: false);
+        try {
+            $this->zdb->beginTransaction();
+            $this->zdb->afterCommit(fn() => $calls->append('facade'));
+            $this->zdb->commit();
+
+            //same thing from the Laminas connection, as some plugins do
+            $this->zdb->connection->beginTransaction();
+            $this->zdb->afterCommit(fn() => $calls->append('connection'));
+            $this->zdb->connection->commit();
+
+            $this->zdb->beginTransaction();
+            $this->zdb->afterCommit(fn() => $calls->append('rolled back'));
+            $this->zdb->rollback();
+            $this->assertCount(0, $calls);
+        } finally {
+            $this->zdb->setNoCommit();
+        }
+
+        $this->zdb->commit();
+        $this->assertSame(['facade', 'connection'], $calls->getArrayCopy());
+    }
+
+    /**
+     * Test a rollback from the Laminas connection drops callbacks and cached rows, like the facade one
+     */
+    public function testAfterCommitConnectionRollback(): void
+    {
+        $titles = new \Galette\Repository\Titles($this->zdb);
+        $calls = $this->getCallsRecorder();
+        $this->zdb->afterCommit(fn() => $calls->append('outer'));
+
+        $this->zdb->connection->beginTransaction();
+        $this->zdb->afterCommit(fn() => $calls->append('rolled back'));
+        $this->writeTitles('LamCache', 'DbalCache');
+        $count = count($titles->getList());
+        $this->zdb->connection->rollback();
+        $this->assertCount($count - 2, $titles->getList());
+
+        $this->zdb->commit();
+        $this->assertSame(['outer'], $calls->getArrayCopy());
+    }
+
+    /**
+     * Count titles with a given short label, from both APIs
+     *
+     * @param string $label Short label
+     *
+     * @return array{int, int} Count from Laminas, count from DBAL
+     */
+    private function countTitles(string $label): array
+    {
+        $select = $this->zdb->select('titles', 't');
+        $select->where(['t.short_label' => $label]);
+        $laminas = $this->zdb->execute($select)->count();
+
+        $dbal = (int)$this->zdb->dbal->fetchOne(
+            'SELECT COUNT(*) FROM ' . PREFIX_DB . 'titles WHERE short_label = ?',
+            [$label]
+        );
+
+        return [$laminas, $dbal];
+    }
+
+    /**
+     * Write with both APIs
+     *
+     * @param string $laminas Short label written with Laminas
+     * @param string $dbal    Short label written with DBAL
+     */
+    private function writeTitles(string $laminas, string $dbal): void
+    {
+        $insert = $this->zdb->insert('titles');
+        $insert->values(['short_label' => $laminas, 'long_label' => 'Written with Laminas']);
+        $this->zdb->execute($insert);
+
+        $this->zdb->dbal->insert(
+            PREFIX_DB . 'titles',
+            ['short_label' => $dbal, 'long_label' => 'Written with DBAL']
+        );
+    }
+
+    /**
+     * Test Laminas and DBAL share one connection and one transaction
+     */
+    public function testSharedTransaction(): void
+    {
+        $this->assertSame(
+            $this->zdb->connection->getResource(),
+            $this->zdb->dbal->getNativeConnection()
+        );
+
+        //drop the test transaction to roll back a real one
+        $this->zdb->rollback();
+        $this->assertFalse($this->zdb->inTransaction());
+        $this->zdb->setNoCommit(no_commit: false);
+        try {
+            $this->zdb->beginTransaction();
+            $this->writeTitles('LamOut', 'DbalOut');
+            //each API sees what the other one wrote
+            $this->assertSame([1, 1], $this->countTitles('LamOut'));
+            $this->assertSame([1, 1], $this->countTitles('DbalOut'));
+            $this->zdb->rollback();
+            $this->assertFalse($this->zdb->inTransaction());
+            $this->assertSame([0, 0], $this->countTitles('LamOut'));
+            $this->assertSame([0, 0], $this->countTitles('DbalOut'));
+        } finally {
+            $this->zdb->setNoCommit();
+        }
+    }
+
+    /**
+     * Test nested transactions are rolled back to their savepoint
+     */
+    public function testNestedRollback(): void
+    {
+        $this->writeTitles('LamKeep', 'DbalKeep');
+
+        $this->zdb->beginTransaction();
+        $this->writeTitles('LamDrop', 'DbalDrop');
+        $this->assertSame([1, 1], $this->countTitles('LamDrop'));
+        $this->zdb->rollback();
+
+        //the outer transaction, and what it wrote, survive
+        $this->assertTrue($this->zdb->inTransaction());
+        $this->assertSame([0, 0], $this->countTitles('LamDrop'));
+        $this->assertSame([0, 0], $this->countTitles('DbalDrop'));
+        $this->assertSame([1, 1], $this->countTitles('LamKeep'));
+        $this->assertSame([1, 1], $this->countTitles('DbalKeep'));
+
+        //transactions driven from the Laminas connection, as some plugins do, land in the same one
+        $this->zdb->connection->beginTransaction();
+        $this->assertSame(2, $this->zdb->dbal->getTransactionNestingLevel());
+        $this->writeTitles('LamPlugin', 'DbalPlugin');
+        $this->zdb->connection->rollBack();
+        $this->assertSame(1, $this->zdb->dbal->getTransactionNestingLevel());
+        $this->assertTrue($this->zdb->connection->inTransaction());
+        $this->assertSame([0, 0], $this->countTitles('LamPlugin'));
+        $this->assertSame([1, 1], $this->countTitles('LamKeep'));
+
+        //a failing query inside a nested transaction does not break the outer one, PostgreSQL included
+        $this->zdb->beginTransaction();
+        try {
+            $this->zdb->dbal->executeQuery('SELECT * FROM ' . PREFIX_DB . 'does_not_exist');
+            $this->fail('Query should have failed');
+        } catch (\Doctrine\DBAL\Exception\TableNotFoundException) {
+            $this->zdb->rollback();
+        }
+        $this->assertSame([1, 1], $this->countTitles('DbalKeep'));
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Query error: SELECT * FROM ' . PREFIX_DB . 'does_not_exist');
+    }
+
+    /**
+     * Test queries from the DBAL query builder
+     */
+    public function testQueryBuilder(): void
+    {
+        //bound as a parameter, never part of the query
+        $label = "O'B\" --";
+
+        $insert = $this->zdb->qb()
+            ->insert(PREFIX_DB . 'titles')
+            ->values(['short_label' => ':short', 'long_label' => ':long'])
+            ->setParameter('short', $label)
+            ->setParameter('long', 'Written with the query builder');
+        $this->assertSame(1, (int)$insert->executeStatement());
+
+        $row = $this->zdb->qb()
+            ->select('t.short_label', 't.long_label')
+            ->from(PREFIX_DB . 'titles', 't')
+            ->where('t.short_label = :short')
+            ->setParameter('short', $label)
+            ->fetchAssociative();
+        $this->assertSame(
+            ['short_label' => $label, 'long_label' => 'Written with the query builder'],
+            $row
+        );
+
+        //same transaction for both APIs
+        $this->assertSame([1, 1], $this->countTitles($label));
+    }
+
+    /**
+     * Test exceptions raised from DBAL are recognized
+     */
+    public function testDbalExceptions(): void
+    {
+        //each failing query runs in its own savepoint: PostgreSQL aborts the whole transaction otherwise
+        $this->zdb->beginTransaction();
+        try {
+            $this->zdb->dbal->insert(
+                PREFIX_DB . \Galette\Core\Preferences::TABLE,
+                ['nom_pref' => 'pref_nom', 'val_pref' => 'duplicate']
+            );
+            $this->fail('Duplicate preference has been stored');
+        } catch (\Doctrine\DBAL\Exception\UniqueConstraintViolationException $e) {
+            $this->assertTrue($this->zdb->isDuplicateException(sql: null, exception: $e));
+            $this->assertFalse($this->zdb->isForeignKeyException($e));
+            $this->assertFalse($this->zdb->isMissingTableException($e));
+        }
+        $this->zdb->rollback();
+
+        $this->zdb->beginTransaction();
+        try {
+            $this->zdb->dbal->insert(
+                PREFIX_DB . \Galette\Entity\Group::TABLE,
+                ['group_name' => 'Orphan', 'creation_date' => '2026-12-17 00:00:00', 'parent_group' => 999999]
+            );
+            $this->fail('Group with a missing parent has been stored');
+        } catch (\Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException $e) {
+            $this->assertTrue($this->zdb->isForeignKeyException($e));
+            $this->assertFalse($this->zdb->isDuplicateException(sql: null, exception: $e));
+        }
+        $this->zdb->rollback();
+
+        $this->zdb->beginTransaction();
+        try {
+            $this->zdb->dbal->fetchOne('SELECT 1 FROM ' . PREFIX_DB . 'non_existing_table');
+            $this->fail('Missing table has been read');
+        } catch (\Doctrine\DBAL\Exception\TableNotFoundException $e) {
+            $this->assertTrue($this->zdb->isMissingTableException($e));
+            $this->assertFalse($this->zdb->isForeignKeyException($e));
+        }
+        $this->zdb->rollback();
+
+        //the test transaction is still usable
+        $this->assertTrue($this->zdb->inTransaction());
+        $this->assertSame(0, $this->countTitles('none')[1]);
+
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Query error: INSERT INTO ' . PREFIX_DB . \Galette\Core\Preferences::TABLE);
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Query error: INSERT INTO ' . PREFIX_DB . \Galette\Entity\Group::TABLE);
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Query error: SELECT 1 FROM ' . PREFIX_DB . 'non_existing_table');
+    }
+
+    /**
+     * Test database connectivity failures
+     */
+    public function testConnectivityFailure(): void
+    {
+        try {
+            \Galette\Core\Db::testConnectivity(
+                type: TYPE_DB,
+                user: USER_DB,
+                pass: PWD_DB,
+                host: HOST_DB,
+                port: PORT_DB,
+                db: 'galette_does_not_exist'
+            );
+            $this->fail('Connected to a missing database');
+        } catch (\Doctrine\DBAL\Exception\ConnectionException) {
+            //expected
+        }
+        $this->expectLogEntry(\Analog\Analog::ALERT, 'Connection error');
+
+        try {
+            \Galette\Core\Db::testConnectivity(type: 'sqlite');
+            $this->fail('Connected to an unknown database type');
+        } catch (\Exception $e) {
+            $this->assertSame('Unknown database type', $e->getMessage());
+        }
+        $this->expectLogEntry(\Analog\Analog::ALERT, 'Unknown database type');
+    }
+
+    /**
+     * Test DBAL results read as Laminas ones
+     */
+    public function testRows(): void
+    {
+        $this->writeTitles('rows-1', 'rows-2');
+
+        $rows = $this->zdb->rows(
+            $this->zdb->qb()
+                ->select('t.short_label', 't.long_label')
+                ->from(PREFIX_DB . \Galette\Entity\Title::TABLE, 't')
+                ->where('t.short_label LIKE :label')
+                ->orderBy('t.short_label')
+                ->setParameter('label', 'rows-%')
+        );
+        $this->assertCount(2, $rows);
+        $this->assertSame('rows-1', self::notNull($rows->current())->short_label);
+        $this->assertSame(
+            ['Written with Laminas', 'Written with DBAL'],
+            array_map(fn(\ArrayObject $row): string => $row->long_label, iterator_to_array($rows, preserve_keys: false))
+        );
+
+        $rows = $this->zdb->rows(
+            $this->zdb->qb()
+                ->select('t.short_label')
+                ->from(PREFIX_DB . \Galette\Entity\Title::TABLE, 't')
+                ->where('t.short_label = :label')
+                ->setParameter('label', 'none')
+        );
+        $this->assertCount(0, $rows);
+        $this->assertNull($rows->current());
+    }
+
+    /**
+     * Test DBAL queries are logged and profiled, and forget cached rows
+     */
+    public function testDbalQueriesLogging(): void
+    {
+        $titles = \Galette\Core\RowsCache::all($this->zdb, \Galette\Entity\Title::TABLE, \Galette\Entity\Title::PK);
+
+        $profiler = new \Galette\Debug\QueryProfiler();
+        \Galette\Core\Db::setProfiler($profiler);
+        try {
+            $this->zdb->dbal->insert(
+                PREFIX_DB . \Galette\Entity\Title::TABLE,
+                ['short_label' => 'cached', 'long_label' => 'Not cached yet']
+            );
+        } finally {
+            \Galette\Core\Db::setProfiler(profiler: null);
+        }
+
+        //writes forget cached rows
+        $this->assertCount(
+            count($titles) + 1,
+            \Galette\Core\RowsCache::all($this->zdb, \Galette\Entity\Title::TABLE, \Galette\Entity\Title::PK)
+        );
+
+        $profiles = $profiler->getProfiles();
+        $this->assertCount(1, $profiles);
+        $this->assertStringStartsWith('INSERT INTO ' . PREFIX_DB . 'titles', $profiles[0]['sql']);
+        $this->assertNotNull($profiles[0]['end']);
+        $this->assertNull($profiles[0]['error']);
+        $this->assertSame(__FILE__, $profiles[0]['source']['file'] ?? null);
+
+        //errors are logged, bound values hidden
+        $this->zdb->beginTransaction();
+        try {
+            $this->zdb->dbal->insert(
+                PREFIX_DB . \Galette\Core\Preferences::TABLE,
+                ['nom_pref' => 'pref_nom', 'val_pref' => 'some hidden value']
+            );
+            $this->fail('Duplicate preference has been stored');
+        } catch (\Doctrine\DBAL\Exception\UniqueConstraintViolationException) {
+            //expected
+        }
+        $this->zdb->rollback();
+
+        $this->expected_mysql_warnings[] = new \ArrayObject([
+            'Level' => 'Error',
+            'Code'  => 1062,
+            'Message' => "regex:/^Duplicate entry 'pref_nom'/"
+        ]);
+
+        global $galette_log_var;
+        $this->assertStringNotContainsString('some hidden value', $galette_log_var);
+        $this->expectLogEntry(
+            \Analog\Analog::ERROR,
+            'Query error: INSERT INTO ' . PREFIX_DB . \Galette\Core\Preferences::TABLE
+        );
+    }
 }
