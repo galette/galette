@@ -2546,8 +2546,9 @@ class Members extends GaletteTestCase
             $this->assertSame('Plugin refuses', $e->getMessage());
         }
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Unable to delete selected member(s) | Plugin refuses');
-        //rollback also cancels the test transaction, member cannot be checked
-        $this->assertFalse($this->zdb->inTransaction());
+        //rolled back to its savepoint: the test transaction survives, and so does the member
+        $this->assertTrue($this->zdb->inTransaction());
+        $this->assertTrue($this->container->make(\Galette\Entity\Adherent::class)->load($id));
 
         //picture file is kept, as everything else
         $picture = new \Galette\Core\Picture($id);

@@ -639,9 +639,8 @@ See [Database](@ref plugins_database).
 Statuses, titles, contribution and payment types, dynamic field types, fields
 configuration, association social networks and dynamic translations are read
 once per request by `Galette\Core\RowsCache`. Writes run with `Db::execute()`,
-or prepared from `$zdb->sql`, forget the cached rows of their table; `Db::rollback()`
-forgets everything. A rollback run directly on `$zdb->connection` forgets
-nothing: call `\Galette\Core\RowsCache::clear()` after it.
+with DBAL, or prepared from `$zdb->sql`, forget the cached rows of their table; `Db::rollback()`
+forgets everything, and so does a rollback run on `$zdb->connection`.
 
 A plugin writing to one of these tables with a raw SQL string through
 `$zdb->db->query()` forgets them itself:
@@ -660,6 +659,52 @@ each member. `Adherent::getSNames()` returns names of several members at once.
 `AbstractController::$print_logo` is no longer injected: it is built the first
 time it is read. A plugin controller defining its own constructor must call
 the parent one.
+
+## Doctrine DBAL and nested transactions
+
+The database connection is opened by [Doctrine DBAL](https://www.doctrine-project.org/projects/dbal.html),
+available from `$zdb->dbal`. Existing queries (`$zdb->select()`, `$zdb->execute()`,
+`$zdb->sql`, `$zdb->db`) run unchanged on the very same connection, in the very same
+transaction.
+
+New code should write its queries with DBAL: `$zdb->qb()` returns a query builder, and
+`$zdb->dbal` runs plain SQL. Values are always bound as parameters, never concatenated; tables
+are not prefixed for you:
+
+```php
+$label = $zdb->qb()
+    ->select('t.long_label')
+    ->from(PREFIX_DB . \Galette\Entity\Title::TABLE, 't')
+    ->where('t.short_label = :short')
+    ->setParameter('short', $short)
+    ->fetchOne();
+
+$zdb->dbal->insert(PREFIX_DB . MYPLUGIN_PREFIX . 'items', ['name' => $name]);
+```
+
+`$zdb->rows($query)` runs a DBAL select query and returns a Laminas result set: rows are
+`ArrayObject` instances read as `$row->column`, with `current()` and `count()`, so existing code
+can switch its queries to DBAL without changing how it reads results.
+
+DBAL queries go to the SQL debug log and to the debug bar like the others; a failing one is
+logged, bound values hidden. A write with DBAL forgets cached rows of its table (see above) when its
+SQL starts with `INSERT INTO`, `UPDATE` or `DELETE FROM`, as the query builder writes it. After any
+other form (leading comment, `WITH`, `REPLACE`, ...), call `\Galette\Core\RowsCache::clear()`.
+
+Tests no longer set `PDO::ATTR_STRINGIFY_FETCHES`: integers are read as integers, as they are
+in production. A plugin test comparing an id with `assertSame('12', ...)` must compare with an
+integer.
+
+DBAL errors are typed (`Doctrine\DBAL\Exception\UniqueConstraintViolationException`,
+`ForeignKeyConstraintViolationException`, `TableNotFoundException`), and
+`Db::isDuplicateException()`, `Db::isForeignKeyException()` and `Db::isMissingTableException()`
+recognize them as well; the first one accepts `null` instead of a Laminas query.
+
+Nested transactions now use savepoints. A `rollback()` inside a nested transaction only
+cancels what was done since the matching `beginTransaction()`: the outer transaction goes on,
+and its caller decides whether to commit or roll back. Transactions started directly on
+`$zdb->connection` follow the same rule. Do not run transactions on `$zdb->dbal` itself: callbacks
+registered with `Db::afterCommit()` would not follow them.
 
 ## Content Security Policy
 

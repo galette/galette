@@ -11,6 +11,13 @@ declare(strict_types=1);
 namespace Galette\Core;
 
 use ArrayObject;
+use Doctrine\DBAL\Configuration as DbalConfiguration;
+use Doctrine\DBAL\Connection as DbalConnection;
+use Doctrine\DBAL\DriverManager;
+use Doctrine\DBAL\Exception\ForeignKeyConstraintViolationException;
+use Doctrine\DBAL\Exception\TableNotFoundException;
+use Doctrine\DBAL\Exception\UniqueConstraintViolationException;
+use Doctrine\DBAL\Query\QueryBuilder;
 use Exception;
 use Laminas\Db\Adapter\Driver\Pdo\Result;
 use Laminas\Db\Metadata\Object\ColumnObject;
@@ -19,6 +26,8 @@ use LogicException;
 use RuntimeException;
 use Throwable;
 use Analog\Analog;
+use Galette\Core\Db\LaminasConnection;
+use Galette\Core\Db\Logging\Middleware as LoggingMiddleware;
 use Galette\Core\Db\MysqlPlatform;
 use Galette\Debug\QueryProfiler;
 use Galette\Core\Db\PostgresqlPlatform;
@@ -49,6 +58,7 @@ use function Safe\preg_replace;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  *
  * @property Adapter            $db
+ * @property DbalConnection     $dbal
  * @property Sql                $sql
  * @property DriverInterface    $driver
  * @property AbstractConnection $connection
@@ -59,6 +69,7 @@ use function Safe\preg_replace;
 class Db
 {
     private Adapter $db;
+    private DbalConnection $dbal;
     private string $type_db;
     private Sql $sql;
     /**
@@ -76,7 +87,7 @@ class Db
     private array $options;
     private string $last_query;
     private bool $no_commit = false;
-    /** @var array<callable(): void> Callbacks waiting for the current transaction to be committed */
+    /** @var array<array{int, callable(): void}> Callbacks waiting for the current transaction to be committed, with the nesting level they were registered at */
     private array $after_commit = [];
 
     public const string MYSQL = 'mysql';
@@ -133,11 +144,6 @@ class Db
                 'password' => $_pwd_db,
                 'database' => $_name_db
             ];
-            if (defined('GALETTE_TESTS') && GALETTE_TESTS === true) {
-                $this->options['driver_options'] = [
-                    \PDO::ATTR_STRINGIFY_FETCHES => true
-                ];
-            }
             if ($_type_db === self::MYSQL) {
                 $this->options['charset'] = 'utf8mb4';
             }
@@ -161,12 +167,39 @@ class Db
     }
 
     /**
+     * Get the profiler attached to connections, if any
+     */
+    public static function getProfiler(): ?ProfilerInterface
+    {
+        return self::$profiler;
+    }
+
+    /**
      * Do database connection
      */
     private function doConnection(): void
     {
-        /** @var Pdo $driver */
-        $driver = (new Adapter($this->options))->getDriver();
+        $params = [
+            'driver'   => $this->type_db === self::PGSQL ? 'pdo_pgsql' : 'pdo_mysql',
+            'host'     => (string)$this->options['hostname'],
+            'port'     => (int)$this->options['port'],
+            'user'     => (string)$this->options['username'],
+            'password' => (string)$this->options['password'],
+            'dbname'   => (string)$this->options['database'],
+        ];
+        if (isset($this->options['charset'])) {
+            $params['charset'] = (string)$this->options['charset'];
+        }
+        if (isset($this->options['driver_options'])) {
+            $params['driverOptions'] = $this->options['driver_options'];
+        }
+        $this->dbal = DriverManager::getConnection(
+            $params,
+            (new DbalConfiguration())->setMiddlewares([new LoggingMiddleware()])
+        );
+
+        //Laminas runs on the very same PDO instance, see LaminasConnection
+        $driver = new Pdo(new LaminasConnection($this, $this->dbal));
         $this->db = new Adapter(
             $driver,
             $this->type_db === self::PGSQL ? new PostgresqlPlatform($driver) : new MysqlPlatform($driver)
@@ -338,29 +371,36 @@ class Db
         ?string $db = null
     ): bool {
         try {
-            if ($type === self::MYSQL) {
-                $_type = 'Pdo_Mysql';
-            } elseif ($type === self::PGSQL) {
-                $_type = 'Pdo_Pgsql';
-            } else {
-                throw new Exception('Unknown database type');
+            $driver = match ($type) {
+                self::MYSQL => 'pdo_mysql',
+                self::PGSQL => 'pdo_pgsql',
+                default => throw new Exception('Unknown database type')
+            };
+
+            $params = ['driver' => $driver];
+            if ($host !== null) {
+                $params['host'] = $host;
+            }
+            if ($port !== null && $port !== '') {
+                $params['port'] = (int)$port;
+            }
+            if ($user !== null) {
+                $params['user'] = $user;
+            }
+            if ($pass !== null) {
+                $params['password'] = $pass;
+            }
+            if ($db !== null) {
+                $params['dbname'] = $db;
             }
 
-            $_options = [
-                'driver'   => $_type,
-                'hostname' => $host,
-                'port'     => $port,
-                'username' => $user,
-                'password' => $pass,
-                'database' => $db
-            ];
-
-            $_db = new Adapter($_options);
-            $_db->getDriver()->getConnection()->connect();
+            $_db = DriverManager::getConnection($params);
+            //DBAL connects lazily
+            $_db->getNativeConnection();
+            $_db->close();
 
             return true;
         } catch (Throwable $e) {
-            // perhaps failed to load the specified Adapter class
             Logs::exception($e, '[' . __METHOD__ . '] Connection error (' . $e->getCode() . ')', Analog::ALERT);
             throw $e;
         }
@@ -771,11 +811,41 @@ class Db
     }
 
     /**
+     * Instanciate a DBAL query builder
+     *
+     * Tables are not prefixed: use PREFIX_DB . Entity::TABLE. Values must be
+     * bound as parameters, never concatenated into the query.
+     */
+    public function qb(): QueryBuilder
+    {
+        return $this->dbal->createQueryBuilder();
+    }
+
+    /**
+     * Run a DBAL select query, with results read as Laminas ones
+     *
+     * Rows are ArrayObject instances, read as \$row->column, and the result set
+     * has current() and count(): existing code can switch to a DBAL query without
+     * changing how it reads results.
+     *
+     * @param QueryBuilder $query Select query
+     */
+    public function rows(QueryBuilder $query): ResultSet
+    {
+        $results = new ResultSet();
+        $results->initialize($query->executeQuery()->fetchAllAssociative());
+        return $results;
+    }
+
+    /**
      * Start a transaction
+     *
+     * Nested transactions use savepoints: an inner rollback only cancels what
+     * was done since the matching beginTransaction().
      */
     public function beginTransaction(): void
     {
-        $this->db->getDriver()->getConnection()->beginTransaction();
+        $this->dbal->beginTransaction();
     }
 
     /**
@@ -783,18 +853,25 @@ class Db
      */
     public function commit(): void
     {
-        if (!$this->no_commit) {
-            $this->db->getDriver()->getConnection()->commit();
-            if ($this->inTransaction()) {
+        //from tests, the outermost transaction belongs to the test and is never committed
+        $floor = $this->no_commit ? 1 : 0;
+        if ($this->dbal->getTransactionNestingLevel() > $floor) {
+            //releases the savepoint of a nested transaction
+            $this->dbal->commit();
+            $level = $this->dbal->getTransactionNestingLevel();
+            //what the nested transaction registered now belongs to the outer one
+            foreach ($this->after_commit as $index => [$registered, $callback]) {
+                $this->after_commit[$index] = [min($registered, $level), $callback];
+            }
+            if ($level > $floor) {
                 //nested transaction: nothing is committed until the outer one is
                 return;
             }
         }
-        //from tests, nothing is ever committed: behave as if it were
 
         $callbacks = $this->after_commit;
         $this->after_commit = [];
-        foreach ($callbacks as $callback) {
+        foreach ($callbacks as [, $callback]) {
             $callback();
         }
     }
@@ -804,9 +881,13 @@ class Db
      */
     public function rollback(): void
     {
-        //the whole transaction is rolled back, nested ones included
-        $this->after_commit = [];
-        $this->db->getDriver()->getConnection()->rollback();
+        //nested transactions are rolled back to their savepoint: only drop what they registered
+        $level = $this->dbal->getTransactionNestingLevel();
+        $this->after_commit = array_values(array_filter(
+            $this->after_commit,
+            fn(array $entry): bool => $entry[0] < $level
+        ));
+        $this->dbal->rollBack();
         //rows read during the transaction may not exist anymore
         RowsCache::clear();
     }
@@ -826,7 +907,7 @@ class Db
             $callback();
             return;
         }
-        $this->after_commit[] = $callback;
+        $this->after_commit[] = [$this->dbal->getTransactionNestingLevel(), $callback];
     }
 
     /**
@@ -834,7 +915,7 @@ class Db
      */
     public function inTransaction(): bool
     {
-        return $this->db->getDriver()->getConnection()->inTransaction(); //@phpstan-ignore method.notFound (inTransaction is part of the abstract class, not the interface -- thanks Laminas!)
+        return $this->dbal->isTransactionActive();
     }
 
     /**
@@ -946,6 +1027,7 @@ class Db
     {
         return match ($name) {
             'db' => $this->db,
+            'dbal' => $this->dbal,
             'sql' => $this->sql,
             'driver' => $this->db->getDriver(),
             'connection' => $this->db->getDriver()->getConnection(),
@@ -965,7 +1047,7 @@ class Db
     public function __isset(string $name): bool
     {
         return match ($name) {
-            'db', 'sql', 'driver', 'connection', 'platform', 'query_string', 'type_db' => true,
+            'db', 'dbal', 'sql', 'driver', 'connection', 'platform', 'query_string', 'type_db' => true,
             default => property_exists($this, $name),
         };
     }
@@ -1077,11 +1159,14 @@ class Db
     /**
      * Check if current exception is on a duplicate key
      *
-     * @param SqlInterface $sql       SQL object
-     * @param Throwable    $exception Exception to check
+     * @param SqlInterface|QueryBuilder|null $sql       SQL object; only Laminas inserts are checked
+     * @param Throwable                      $exception Exception to check
      */
-    public function isDuplicateException(SqlInterface $sql, Throwable $exception): bool
+    public function isDuplicateException(SqlInterface|QueryBuilder|null $sql, Throwable $exception): bool
     {
+        if ($exception instanceof UniqueConstraintViolationException) {
+            return true;
+        }
         return $sql instanceof Insert && $exception instanceof \PDOException
             && (
                 (!$this->isPostgres() && ($exception->errorInfo[1] ?? null) === 1062)
@@ -1097,6 +1182,9 @@ class Db
      */
     public function isForeignKeyException(Throwable $exception): bool
     {
+        if ($exception instanceof ForeignKeyConstraintViolationException) {
+            return true;
+        }
         return $exception instanceof \PDOException
             && (
                 (!$this->isPostgres() && in_array($exception->errorInfo[1] ?? null, [1217, 1451]))
@@ -1112,6 +1200,9 @@ class Db
      */
     public function isMissingTableException(Throwable $exception): bool
     {
+        if ($exception instanceof TableNotFoundException) {
+            return true;
+        }
         return $exception instanceof \PDOException
             && (
                 (!$this->isPostgres() && ($exception->errorInfo[1] ?? null) === 1146)

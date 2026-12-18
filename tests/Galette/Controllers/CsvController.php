@@ -1449,7 +1449,7 @@ class CsvController extends GaletteRoutingTestCase
             $this->assertSame(1, $count());
             $this->assertNull($this->session->import_file);
 
-            //dry run rolls back, the test transaction as well: member is gone from there
+            //dry run stores nothing: only the contribution of the previous import, already committed, remains
             file_put_contents($path, $header . '"' . $member_id . '";"donation in money";"16"' . "\r\n");
             $this->expectRedirect(
                 $import(['dryrun' => '1']),
@@ -1460,8 +1460,23 @@ class CsvController extends GaletteRoutingTestCase
                     ]
                 ]
             );
-            $this->assertSame(0, $count());
+            $this->assertSame(1, $count());
             $this->assertSame($file, $this->session->import_file);
+
+            //one invalid row: nothing is stored from the file, not even the valid rows around it
+            $valid_row = '"' . $member_id . '";"donation in money";"%s"' . "\r\n";
+            file_put_contents(
+                $path,
+                $header . sprintf($valid_row, '17') . '"0";"donation in money";"18"' . "\r\n" . sprintf($valid_row, '19')
+            );
+            $error = 'Line 3: no member found with id_adh "0"';
+            $this->expectRedirect(
+                $import([]),
+                $this->routeparser->urlFor('import'),
+                ['error_detected' => ['An error occurred while importing contributions', $error]]
+            );
+            $this->expectLogEntry(\Analog\Analog::ERROR, $error);
+            $this->assertSame(1, $count());
 
             //errors are listed, but not all of them
             $errors = [];
@@ -1485,7 +1500,7 @@ class CsvController extends GaletteRoutingTestCase
             foreach ($errors as $error) {
                 $this->expectLogEntry(\Analog\Analog::ERROR, $error);
             }
-            $this->assertSame(0, $count());
+            $this->assertSame(1, $count());
         } finally {
             unlink($path);
             $this->login->logOut();
