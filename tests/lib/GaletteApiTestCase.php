@@ -62,19 +62,22 @@ abstract class GaletteApiTestCase extends GaletteTestCase
      * @param int                 $id_adh     Member id
      * @param array<string>       $scopes     Scopes
      * @param ?\DateTimeImmutable $expiration Expiration date
+     * @param string              $addresses  Allowed addresses, any when empty
      *
      * @return string The token itself
      */
     protected function createToken(
         int $id_adh,
         array $scopes = [ApiToken::SCOPE_READ],
-        ?\DateTimeImmutable $expiration = null
+        ?\DateTimeImmutable $expiration = null,
+        string $addresses = ''
     ): string {
         $token = (new ApiToken($this->zdb))
             ->setMemberId($id_adh)
             ->setName('Tests')
             ->setScopes($scopes)
-            ->setExpirationDate($expiration);
+            ->setExpirationDate($expiration)
+            ->setAllowedAddresses($addresses);
         $this->assertTrue($token->save());
         return self::notNull($token->getToken());
     }

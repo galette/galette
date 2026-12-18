@@ -44,6 +44,16 @@
                     <span id="token_expiration_help" class="ui small text">{{ _T("Leave empty for a token that never expires.") }}</span>
                 </div>
             </div>
+            <div class="field">
+                <label for="token_allowed_addresses">{{ _T("Allowed IP addresses") }}</label>
+                <textarea name="allowed_addresses" id="token_allowed_addresses" rows="3" spellcheck="false" aria-describedby="token_allowed_addresses_help">{{ form.allowed_addresses }}</textarea>
+                <span id="token_allowed_addresses_help" class="ui small text">
+                    {{ _T("Addresses or ranges of the servers that use the token, one per line, like 192.0.2.10 or 2001:db8::/32. Leave empty to allow any address.") }}
+                    {% if client_address %}
+                    {{ _T("Galette currently sees you with address %1$s.")|format(client_address) }}
+                    {% endif %}
+                </span>
+            </div>
             <button type="submit" class="ui primary labeled icon button">
                 <i class="plus icon" aria-hidden="true"></i>
                 {{ _T("Create token") }}
@@ -67,6 +77,7 @@
         {% endif %}
                 <th>{{ _T("Name") }}</th>
                 <th>{{ _T("Scopes") }}</th>
+                <th>{{ _T("Allowed IP addresses") }}</th>
                 <th>{{ _T("Creation date") }}</th>
                 <th>{{ _T("Last used") }}</th>
                 <th>{{ _T("Expiration date") }}</th>
@@ -85,6 +96,13 @@
                 <td class="left" data-col-label="{{ _T("Scopes") }}">
                 {% for scope in token.getScopes() %}
                     <span class="ui tiny label">{{ scope }}</span>
+                {% endfor %}
+                </td>
+                <td class="left" data-col-label="{{ _T("Allowed IP addresses") }}">
+                {% for address in token.getAllowedAddresses() %}
+                    {{ address }}{% if not loop.last %}<br/>{% endif %}
+                {% else %}
+                    {{ _T("Any") }}
                 {% endfor %}
                 </td>
                 <td class="left" data-col-label="{{ _T("Creation date") }}">{{ token.getCreationDate()|date(date_format) }}</td>

@@ -28,6 +28,8 @@ info:
     A request is made on behalf of the token owner: it sees what the owner sees on the web
     interface, within the scopes of the token. Version 1 only knows the `read` scope.
 
+    A token can be limited to some IP addresses: it is refused from any other one with a 403 answer.
+
     Unknown tokens are counted by address: too many of them lead to 429 answers
     for some time. Valid ones keep working, and expired ones are not counted.
 
@@ -499,7 +501,7 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
     Forbidden:
-      description: Token owner not allowed, or token without the needed scope
+      description: Token owner not allowed, token without the needed scope, or used from an address it is not allowed from
       content:
         application/problem+json:
           schema:

@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Api\Middleware;
 
+use Analog\Analog;
 use Galette\Api\Problem;
 use Galette\Core\AuthThrottle;
 use Galette\Core\Db;
@@ -34,7 +35,8 @@ use function Safe\preg_match;
  * attribute.
  *
  * Invalid tokens are counted per client address, so that guessing one is
- * slowed down the same way guessing a password is.
+ * slowed down the same way guessing a password is. A token limited to some
+ * addresses is refused from any other one.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -91,6 +93,22 @@ class TokenAuthentication implements MiddlewareInterface
         if ($token->isExpired()) {
             //not a guess: its owner has to renew it
             return $this->unauthorized('Invalid or expired token.', 'invalid_token');
+        }
+
+        $client_address = History::findUserIPAddress($this->preferences);
+        if (!$token->isAllowedFrom($client_address)) {
+            //either a token that leaked, or a proxy Galette does not know of:
+            //the address it sees is what is needed to tell them apart
+            Analog::log(
+                sprintf(
+                    'API token #%d refused from address %s',
+                    $token->getId(),
+                    $client_address !== '' ? $client_address : 'unknown'
+                ),
+                Analog::WARNING
+            );
+            return Problem::fromStatus(403, 'Token cannot be used from this address.')
+                ->toResponse(new Response());
         }
 
         if (!$this->login->logFromApiToken($token->getMemberId())) {

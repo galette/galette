@@ -27,6 +27,25 @@ class ApiTokensController extends GaletteRoutingTestCase
     protected int $seed = 20261217143000;
 
     /**
+     * Set up tests
+     */
+    public function setUp(): void
+    {
+        parent::setUp();
+        //always set by web servers, shown in the creation form
+        $_SERVER['REMOTE_ADDR'] = '198.51.100.1';
+    }
+
+    /**
+     * Tear down tests
+     */
+    public function tearDown(): void
+    {
+        unset($_SERVER['REMOTE_ADDR']);
+        parent::tearDown();
+    }
+
+    /**
      * Turn the API on or off
      *
      * @param bool $enabled Whether the API is on
@@ -142,11 +161,13 @@ class ApiTokensController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($this->createRequest('apiTokens'));
         $this->expectOK($test_response);
         $this->assertStringContainsString('You have no API token.', (string)$test_response->getBody());
+        $this->assertStringContainsString('198.51.100.1', (string)$test_response->getBody());
 
         $test_response = $this->app->handle(
             $this->createRequest('doAddApiToken', [], 'POST')->withParsedBody([
                 'name' => 'Synchronization',
-                'expiration_date' => date('Y-m-d', strtotime('+1 month'))
+                'expiration_date' => date('Y-m-d', strtotime('+1 month')),
+                'allowed_addresses' => "192.0.2.10\r\n2001:db8::/32"
             ])
         );
         $this->expectOK($test_response);
@@ -160,12 +181,14 @@ class ApiTokensController extends GaletteRoutingTestCase
         $this->assertSame('Synchronization', $token->getName());
         $this->assertSame([ApiToken::SCOPE_READ], $token->getScopes());
         $this->assertSame(date('Y-m-d', strtotime('+1 month')) . ' 23:59:59', $token->getExpirationDate());
+        $this->assertSame(['192.0.2.10', '2001:db8::/32'], $token->getAllowedAddresses());
         $this->assertSame($token->getId(), ApiToken::findByToken($this->zdb, $raw)?->getId());
 
         $test_response = $this->app->handle($this->createRequest('apiTokens'));
         $this->expectOK($test_response);
         $body = (string)$test_response->getBody();
         $this->assertStringContainsString('Synchronization', $body);
+        $this->assertStringContainsString('2001:db8::/32', $body);
         $this->assertStringNotContainsString($raw, $body);
     }
 
@@ -193,6 +216,16 @@ class ApiTokensController extends GaletteRoutingTestCase
             $this->assertStringContainsString('value="' . $post['expiration_date'] . '"', $body);
             $this->assertStringNotContainsString('Copy this token now', $body);
         }
+
+        $test_response = $this->app->handle(
+            $this->createRequest('doAddApiToken', [], 'POST')
+                ->withParsedBody(['name' => 'Script', 'allowed_addresses' => '<b>example.org</b>'])
+        );
+        $this->assertSame(200, $test_response->getStatusCode());
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('is not a valid IP address or range.', $body);
+        $this->assertStringContainsString('&lt;b&gt;example.org&lt;/b&gt;</textarea>', $body);
+        $this->assertStringNotContainsString('<b>example.org', $body);
         $this->assertSame(0, $this->countTokens());
     }
 

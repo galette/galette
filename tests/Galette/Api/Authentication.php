@@ -110,6 +110,51 @@ class Authentication extends GaletteApiTestCase
     }
 
     /**
+     * A token limited to some addresses is refused from others
+     */
+    public function testAllowedAddresses(): void
+    {
+        $this->buildApi();
+        $id_adh = (int)$this->getMemberOne()->id;
+        $token = $this->createToken($id_adh, addresses: '192.0.2.0/24 2001:db8::/32');
+        $id_token = self::notNull(\Galette\Entity\ApiToken::findByToken($this->zdb, $token))->getId();
+
+        foreach (['192.0.2.10', '::ffff:192.0.2.10', '2001:db8::1'] as $address) {
+            $_SERVER['REMOTE_ADDR'] = $address;
+            $this->assertSame(200, $this->apiRequest('/me', $token)->getStatusCode(), $address);
+        }
+
+        $update = $this->zdb->update(\Galette\Entity\ApiToken::TABLE);
+        $update->set(['last_used_date' => null])->where([\Galette\Entity\ApiToken::PK => $id_token]);
+        $this->zdb->execute($update);
+
+        $_SERVER['REMOTE_ADDR'] = '198.51.100.1';
+        $problem = $this->assertProblem($this->apiRequest('/me', $token), 403);
+        $this->assertSame('Token cannot be used from this address.', $problem['detail']);
+        $this->expectLogEntry(
+            \Analog\Analog::WARNING,
+            'API token #' . $id_token . ' refused from address 198.51.100.1'
+        );
+        $stored = self::notNull(\Galette\Entity\ApiToken::findByToken($this->zdb, $token));
+        $this->assertNull($stored->getLastUsedDate());
+
+        //the token is a valid one: nothing counted
+        $this->assertSame([], (new AuthThrottle($this->zdb, $this->preferences))->getLocks());
+
+        //a client cannot choose its address: the header is ignored unless proxies are configured
+        $_SERVER['HTTP_X_FORWARDED_FOR'] = '192.0.2.10';
+        try {
+            $this->assertProblem($this->apiRequest('/me', $token), 403);
+            $this->expectLogEntry(
+                \Analog\Analog::WARNING,
+                'API token #' . $id_token . ' refused from address 198.51.100.1'
+            );
+        } finally {
+            unset($_SERVER['HTTP_X_FORWARDED_FOR']);
+        }
+    }
+
+    /**
      * Tokens of inactive members are refused
      */
     public function testInactiveMember(): void

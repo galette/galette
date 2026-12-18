@@ -351,6 +351,7 @@ CREATE TABLE galette_api_tokens (
   name varchar(100) COLLATE utf8mb4_unicode_520_ci NOT NULL,
   token_hash char(64) COLLATE utf8mb4_bin NOT NULL,
   scopes varchar(255) COLLATE utf8mb4_bin NOT NULL,
+  allowed_addresses text COLLATE utf8mb4_bin DEFAULT NULL,
   creation_date datetime NOT NULL,
   last_used_date datetime DEFAULT NULL,
   expiration_date datetime DEFAULT NULL,

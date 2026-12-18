@@ -60,6 +60,13 @@ class ApiTokenCreate extends AbstractApiToken
                 mode: InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY,
                 description: 'Scope granted to the token (' . implode(', ', ApiToken::SCOPES) . ')',
                 default: [ApiToken::SCOPE_READ]
+            )
+            ->addOption(
+                name: 'allow-ip',
+                shortcut: null,
+                mode: InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY,
+                description: 'IP address or range the token can be used from, like 192.0.2.10 or 2001:db8::/32; '
+                    . 'anywhere when omitted'
             );
     }
 
@@ -97,10 +104,13 @@ class ApiTokenCreate extends AbstractApiToken
 
         /** @var array<string> $scopes */
         $scopes = $input->getOption('scope');
+        /** @var array<string> $addresses */
+        $addresses = $input->getOption('allow-ip');
         $token = (new ApiToken($this->zdb))
             ->setMemberId($id_adh)
             ->setName((string)$input->getOption('name'))
             ->setScopes($scopes)
+            ->setAllowedAddresses(implode(' ', $addresses))
             ->setExpirationDate($expiration);
 
         $errors = $token->validate();

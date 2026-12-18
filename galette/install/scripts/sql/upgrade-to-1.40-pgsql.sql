@@ -124,6 +124,7 @@ CREATE TABLE galette_api_tokens (
   name character varying(100) NOT NULL,
   token_hash character(64) NOT NULL,
   scopes character varying(255) NOT NULL,
+  allowed_addresses text DEFAULT NULL,
   creation_date timestamp NOT NULL,
   last_used_date timestamp DEFAULT NULL,
   expiration_date timestamp DEFAULT NULL,
