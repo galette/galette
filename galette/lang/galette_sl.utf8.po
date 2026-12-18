@@ -10,9 +10,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-17 22:18+0100\n"
-"PO-Revision-Date: 2026-12-16 19:51+0000\n"
-"Last-Translator: Weblate Translation Memory <noreply-mt-weblate-translation-"
-"memory@weblate.org>\n"
+"PO-Revision-Date: 2026-12-18 15:50+0000\n"
+"Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
 "galette/sl/>\n"
 "Language: sl\n"
@@ -426,7 +426,7 @@ msgid "Impersonating ended"
 msgstr "Končano lažno predstavljanje"
 
 msgid "Password recovery is not available. Please contact an administrator."
-msgstr ""
+msgstr "Obnovitev gesla ni na voljo. Obrnite se na administratorja."
 
 msgid "Password recovery"
 msgstr "Obnovitev gesla"
@@ -651,12 +651,12 @@ msgstr "Vrsta prispevka #%1$s je bila uspešno posodobljena!"
 #. TRANS: parameter is the last day of the membership period, as dd/mm
 #, php-format
 msgid "Until the end of the membership period (%1$s)"
-msgstr ""
+msgstr "Do konca obdobja članstva (%1$s)"
 
 #. TRANS: parameter is a number of months, such as "12 months"
 #, php-format
 msgid "As set in preferences (%1$s)"
-msgstr ""
+msgstr "Kot je določeno v nastavitvah (%1$s)"
 
 #, php-format
 msgid "%1$s month"
@@ -1425,7 +1425,7 @@ msgid "An error occurred saving label `%1$s` for language `%2$s`"
 msgstr "Pri shranjevanju etikete »%1$s« za jezik »%2$s« je prišlo do napake"
 
 msgid "Site map"
-msgstr ""
+msgstr "Zemljevid spletnega mesta"
 
 msgid "Dashboard"
 msgstr "Nadzorna plošča"
@@ -1659,17 +1659,21 @@ msgstr "Vtičnik %1$s je bil onemogočen"
 #, php-format
 msgid "Plugin %1$s database must be installed before it can be used."
 msgstr ""
+"Podatkovna zbirka vtičnika %1$s mora biti nameščena, preden jo je mogoče "
+"uporabiti."
 
 #, php-format
 msgid "Plugin %1$s database must be updated before it can be used."
 msgstr ""
+"Podatkovno zbirko vtičnika %1$s je treba posodobiti, preden jo je mogoče "
+"uporabiti."
 
 #, php-format
 msgid "Plugin database initialization: %1$s"
 msgstr "Inicializacija baze podatkov vtičnikov: %1$s"
 
 msgid "Plugins database update"
-msgstr ""
+msgstr "Posodobitev zbirke vtičnikov"
 
 msgid "Emails content"
 msgstr "Vsebina e-poštnih sporočil"
@@ -1834,7 +1838,7 @@ msgid "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
 msgstr "Najmanjša različica za iskalnik %1$s je %2$s, najdenih je %1$s %3$s!"
 
 msgid "Email cannot be sent. Please contact an administrator."
-msgstr ""
+msgstr "E-pošte ni mogoče poslati. Obrnite se na administratorja."
 
 #, php-format
 msgid "Unknown emailing method '%s'."
@@ -2163,7 +2167,7 @@ msgid "- Offering months is only compatible with beginning of membership."
 msgstr "- Ponudba mesecev je združljiva le z začetkom članstva."
 
 msgid "- Membership continuity is only compatible with membership extension."
-msgstr ""
+msgstr "- Neprekinjenost članstva je združljiva le s podaljšanjem članstva."
 
 #. TRANS: parameter is a field name
 #. TRANS: parameter is an HTML link to the field with its name
@@ -2187,7 +2191,7 @@ msgid "- Invalid number of offered months."
 msgstr "- Neveljavno število ponujenih mesecev."
 
 msgid "- Invalid number of months late for membership continuity."
-msgstr ""
+msgstr "- Neveljavno število mesecev zamude za neprekinjeno članstvo."
 
 msgid "- The username must be composed of at least 4 characters!"
 msgstr "- Uporabniško ime mora biti sestavljeno iz vsaj 4 znakov!"
@@ -4104,7 +4108,7 @@ msgstr "Različni grafikoni"
 
 #. TRANS: title of a section of the management menu: exports and imports
 msgid "Data"
-msgstr ""
+msgstr "Podatki"
 
 msgid "Export some data in various formats"
 msgstr "Izvozite nekatere podatke v različnih oblikah"
@@ -4114,7 +4118,7 @@ msgstr "Uvozite člane ali prispevke iz datotek CSV"
 
 #. TRANS: title of a section of the management menu: logs and authentication attempts
 msgid "Monitoring"
-msgstr ""
+msgstr "Spremljanje"
 
 msgid "See what is being refused after repeated failures, and lift it"
 msgstr "Poglejte, kaj je zavrnjeno po ponavljajočih se napakah, in to dvignite"
@@ -4124,7 +4128,7 @@ msgstr "Ogled dnevnikov aplikacije"
 
 #. TRANS: title of the section of the configuration menu that holds plugins settings
 msgid "Plugin settings"
-msgstr ""
+msgstr "Nastavitve vtičnika"
 
 msgid "Display members positions on maps, and choose the background map"
 msgstr "Prikažite položaje članov na zemljevidih in izberite zemljevid ozadja"
@@ -4139,11 +4143,11 @@ msgstr "Različna skrbniška orodja"
 
 #. TRANS: title of the section of the configuration menu reserved to the super administrator
 msgid "Administration"
-msgstr ""
+msgstr "Uprava"
 
 #. TRANS: title of a section of the configuration menu: fields and lists of the forms
 msgid "Forms and lists"
-msgstr ""
+msgstr "Obrazci in seznami"
 
 msgid ""
 "Customize fields order, set which are required, and for who they're visibles"
@@ -4161,7 +4165,7 @@ msgstr "Upravljanje prevedljivih oznak"
 
 #. TRANS: title of a section of the configuration menu: contributions types, titles, statuses...
 msgid "Reference lists"
-msgstr ""
+msgstr "Seznami virov"
 
 msgid "Manage contributions types"
 msgstr "Upravljanje vrst prispevkov"
@@ -4174,7 +4178,7 @@ msgstr "Upravljanje naslovov"
 
 #. TRANS: title of a section of the configuration menu: PDF models and emails contents
 msgid "Templates"
-msgstr ""
+msgstr "Predloge"
 
 msgid "Manage PDF models"
 msgstr "Upravljanje modelov PDF"
@@ -4184,7 +4188,7 @@ msgstr "Upravljanje besedil in zadev e-poštnih sporočil"
 
 #. TRANS: title of a section of the configuration menu: roles, webhooks and plugins
 msgid "Access and integrations"
-msgstr ""
+msgstr "Dostop in integracije"
 
 msgid "Notify external services when data changes"
 msgstr "Obvesti zunanje storitve, ko se podatki spremenijo"
@@ -4209,7 +4213,7 @@ msgstr "Varnostni parametri"
 
 #. TRANS: generic label of the settings page of a plugin
 msgid "Preferences"
-msgstr ""
+msgstr "Izbire"
 
 #. TRANS: parameter is the member name
 #, php-format
@@ -5415,7 +5419,7 @@ msgid "Not supplied"
 msgstr "Ni dobavljeno"
 
 msgid "Kind"
-msgstr ""
+msgstr "Način"
 
 msgid "Membership extension"
 msgstr "Podaljšanje članstva"
@@ -5424,6 +5428,8 @@ msgid ""
 "Membership extension given by a fee of this type. The default one is set in "
 "the preferences, \"Parameters\" tab."
 msgstr ""
+"Podaljšanje članstva, ki ga omogoča plačilo te vrste. Privzeta vrednost je "
+"določena v nastavitvah, na zavihku »Parametri«."
 
 #, php-format
 msgid "Open '%s' in a new window"
@@ -5963,13 +5969,13 @@ msgid "Next"
 msgstr "Naprej"
 
 msgid "Search in menu"
-msgstr ""
+msgstr "Iskanje v meniju"
 
 msgid "No result"
-msgstr ""
+msgstr "Ni rezultatov"
 
 msgid "No menu entry matches your search."
-msgstr ""
+msgstr "Noben vnos v meniju ne ustreza vašemu iskanju."
 
 msgid "Main menu"
 msgstr "Glavni meni"
@@ -5981,7 +5987,7 @@ msgid "Go to Galette's dashboard"
 msgstr "Pojdi na Galetteino nadzorno ploščo"
 
 msgid "Every page of the menu, with what it is for"
-msgstr ""
+msgstr "Vsaka stran menija s tem, čemu služi"
 
 msgid "Mobile main menu"
 msgstr "Glavni meni za mobilne naprave"
@@ -6108,7 +6114,7 @@ msgid "Generate"
 msgstr "Ustvari"
 
 msgid "Install"
-msgstr ""
+msgstr "Namesti"
 
 msgid "Warning: Don't forget to backup your current database."
 msgstr "Opozorilo: Ne pozabite varnostno kopirati trenutne baze podatkov."
@@ -6125,6 +6131,8 @@ msgstr "Vtičnik '%1$s' je bil uspešno nameščen!"
 msgid ""
 "Plugin '%1$s' has been installed, but its default data could not be created."
 msgstr ""
+"Vtičnik »%1$s« je bil nameščen, vendar njegovih privzetih podatkov ni bilo "
+"mogoče ustvariti."
 
 msgid ""
 "The tables have not been totally created, it may be a permission problem."
@@ -6137,7 +6145,7 @@ msgstr ""
 
 #, php-format
 msgid "Details: %1$s"
-msgstr ""
+msgstr "Podrobnosti: %1$s"
 
 msgid "Details"
 msgstr "Podrobnosti"
@@ -6152,10 +6160,12 @@ msgstr "Nazaj na stran za upravljanje vtičnikov"
 msgid ""
 "Database of plugin '%1$s' will be upgraded from version %2$s to version %3$s."
 msgstr ""
+"Podatkovna zbirka vtičnika »%1$s« bo nadgrajena z različice %2$s na "
+"različico %3$s."
 
 #, php-format
 msgid "Database of plugin '%1$s' will be installed."
-msgstr ""
+msgstr "Podatkovna zbirka vtičnika »%1$s« bo nameščena."
 
 msgid "Existing variables"
 msgstr "Obstoječe spremenljivke"
@@ -7048,16 +7058,16 @@ msgid "until"
 msgstr "do"
 
 msgid "All membership fees"
-msgstr ""
+msgstr "Vse članarine"
 
 msgid "All donations"
-msgstr ""
+msgstr "Vse donacije"
 
 msgid "Membership fees"
-msgstr ""
+msgstr "Članarine"
 
 msgid "Donations"
-msgstr ""
+msgstr "Donacije"
 
 msgid "Apply filters"
 msgstr "Uporabi filtre"
@@ -7129,13 +7139,16 @@ msgid "New contribution type"
 msgstr "Nova vrsta prispevka"
 
 msgid "Galette base URL is not set"
-msgstr ""
+msgstr "Osnovni URL za Galette ni nastavljen"
 
 msgid ""
 "Emails triggered from public pages, such as password recovery, online "
 "subscription or online payments, are not sent until the Galette base URL is "
 "set in the preferences."
 msgstr ""
+"E-poštna sporočila, ki se sprožijo prek javnih strani – na primer za "
+"obnovitev gesla, spletno naročnino ali spletna plačila – niso poslana, "
+"dokler v nastavitvah ni določen osnovni URL sistema Galette."
 
 msgid "Help us know about you!"
 msgstr "Pomagajte nam izvedeti več o vas!"
@@ -7842,7 +7855,7 @@ msgid "New"
 msgstr "Novo"
 
 msgid "Resume"
-msgstr "Življenjepis"
+msgstr "Nadaljuj obstoječe"
 
 msgid "An error occurred displaying attendance sheet details interface :("
 msgstr ""
@@ -7921,13 +7934,13 @@ msgstr "Surove informacije"
 #, php-format
 msgid "%1$d plugin has a database to update."
 msgid_plural "%1$d plugins have a database to update."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "Vtičnik %1$d ima zbirko podatkov, ki jo je treba posodobiti."
+msgstr[1] "%1$d vtičnika imata bazo podatkov za posodobitev."
+msgstr[2] "%1$d vtičniki imajo bazo podatkov za posodobitev."
+msgstr[3] "%1$d vtičnikov ima bazo podatkov za posodobitev."
 
 msgid "Update all"
-msgstr ""
+msgstr "Posodobi vse"
 
 msgid "Author"
 msgstr "Avtor"
@@ -8125,18 +8138,23 @@ msgid ""
 "When using the membership extension option; a late renewal can continue the "
 "previous membership instead of starting on the payment date."
 msgstr ""
+"Pri uporabi možnosti podaljšanja članstva lahko pozno podaljšanje nadaljuje "
+"prejšnje članstvo, namesto da bi se začelo na datum plačila."
 
 msgid ""
 "Let's say you set 2 months, and a membership ended on 31th of March. A "
 "contribution paid on 15th of May will start on 1st of April; paid in July, "
 "it will start on the payment date."
 msgstr ""
+"Recimo, da določite obdobje 2 mesecev, članstvo pa se je izteklo 31. marca. "
+"Prispevek, plačan 15. maja, bo začel veljati 1. aprila; če pa je plačan "
+"julija, bo začel veljati na datum plačila."
 
 msgid "Membership continuity:"
-msgstr ""
+msgstr "Neprekinjenost članstva:"
 
 msgid "(Months late)"
-msgstr ""
+msgstr "(Z večmesečno zamudo)"
 
 msgid "Beginning of membership:"
 msgstr "Začetek članstva:"
@@ -8871,11 +8889,11 @@ msgid "No scheduled payment"
 msgstr "Brez načrtovanega plačila"
 
 msgid "Menus"
-msgstr ""
+msgstr "Meniji"
 
 #, php-format
 msgid "Direct access to %1$s"
-msgstr ""
+msgstr "Neposreden dostop do %1$s"
 
 msgid "Priority:"
 msgstr "Prednost:"
