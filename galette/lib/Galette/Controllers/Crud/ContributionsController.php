@@ -188,7 +188,7 @@ class ContributionsController extends CrudController
             }
 
             if (isset($get['montant_cotis']) && $get['montant_cotis'] > 0) {
-                $cparams['amount'] = (int)$get['montant_cotis'];
+                $cparams['amount'] = (float)$get['montant_cotis'];
             }
 
             $contrib = new Contribution(
@@ -460,7 +460,7 @@ class ContributionsController extends CrudController
 
         if ($type === 'contributions' && isset($request->getQueryParams()['max_amount'])) {
             $filters->filtre_transactions = true;
-            $filters->max_amount = (int)$request->getQueryParams()['max_amount'];
+            $filters->max_amount = (float)$request->getQueryParams()['max_amount'];
         }
 
         if ($type === 'contributions' && isset($get[Transaction::PK])) {

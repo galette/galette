@@ -29,7 +29,7 @@ use Galette\Core\Pagination;
  * @property ?int      $contrib_type_filter
  * @property bool      $filtre_transactions
  * @property int|false $from_transaction
- * @property ?int      $max_amount
+ * @property ?float    $max_amount
  * @property string    $rstart_date_filter
  * @property string    $rend_date_filter
  * @property int[]     $selected
@@ -63,7 +63,7 @@ class ContributionsList extends Pagination
     private int|false $filtre_cotis_children = false;
     private bool $filtre_transactions = false;
     private int|false $from_transaction = false;
-    private ?int $max_amount = null;
+    private ?float $max_amount = null;
 
     /** @var array<int> */
     private array $selected = [];

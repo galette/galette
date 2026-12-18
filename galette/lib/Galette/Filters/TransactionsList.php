@@ -26,7 +26,7 @@ use Galette\Core\Pagination;
  * @property int|false $filtre_cotis_children
  * @property string    $rstart_date_filter
  * @property string    $rend_date_filter
- * @property ?int      $max_amount
+ * @property ?float    $max_amount
  */
 class TransactionsList extends Pagination
 {
@@ -43,7 +43,7 @@ class TransactionsList extends Pagination
     private ?string $end_date_filter = null;
     private ?int $filtre_cotis_adh = null;
     private int|false $filtre_cotis_children = false;
-    private ?int $max_amount = null;
+    private ?float $max_amount = null;
 
     /** @var array<string> */
     protected array $list_fields = [

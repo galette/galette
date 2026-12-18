@@ -418,6 +418,49 @@ class ContributionsController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test decimal part of amounts from query string is kept
+     */
+    public function testDecimalAmounts(): void
+    {
+        $this->logSuperAdmin();
+        $this->getMemberOne();
+        $contrib_data = $this->getContribData();
+        $contrib_data['montant_cotis'] = '25.5';
+        $contrib = $this->createContrib($contrib_data);
+        $row = sprintf('id="row_%1$s"', $contrib->id);
+
+        //contributions that can be attached to a transaction
+        foreach (['25.5' => true, '25.49' => false] as $max_amount => $listed) {
+            $request = $this->createRequest(
+                'contributions',
+                ['type' => 'contributions'],
+                query_params: ['ajax' => 'true', 'max_amount' => (string)$max_amount]
+            );
+            $test_response = $this->app->handle($request);
+            $this->expectOK($test_response);
+            $body = (string)$test_response->getBody();
+            $this->assertStringContainsString(
+                sprintf('name="max_amount" value="%1$s"', $max_amount),
+                $body
+            );
+            $this->assertSame($listed, str_contains($body, $row));
+        }
+
+        //amount set from query string
+        $request = $this->createRequest(
+            'addContribution',
+            ['type' => \Galette\Entity\Contribution::TYPE_FEE],
+            query_params: ['montant_cotis' => '25.5']
+        );
+        $test_response = $this->app->handle($request);
+        $this->expectOK($test_response);
+        $this->assertStringContainsString(
+            'id="montant_cotis" value="25.5"',
+            (string)$test_response->getBody()
+        );
+    }
+
+    /**
      * Data provider for contribution type
      *
      * @return array<int, array<string, int|string>>
