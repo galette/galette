@@ -742,6 +742,7 @@ class Install
         $done = true;
         include_once $script_path;
         $className = $this->getUpdaterClass($key);
+        $updater = null;
         $ret = [
             'message'   => null,
             'res'       => false
@@ -764,6 +765,11 @@ class Install
             $this->report[] = $ret;
         } catch (RuntimeException $e) {
             Logs::exception($e, 'Unable to run ' . $key . ' update script', Analog::ERROR);
+            if ($updater instanceof \Galette\Updater\AbstractUpdater) {
+                //what the script reported before it failed tells why
+                $this->report = array_merge($this->report, $updater->getReport());
+            }
+            $ret['debug'] = $e->getMessage();
             $ret['message'] = sprintf(
                 //TRANS: parameter is the update script version
                 _T('Unable to run %1$s update script :('),
