@@ -79,7 +79,7 @@ abstract class AbstractAction
      *
      * @param Request $request Request
      *
-     * @return ?array{int, int} Page and number of entries per page, null when invalid
+     * @return ?array{int<1, max>, int<1, max>} Page and number of entries per page, null when invalid
      */
     protected function getPagination(Request $request): ?array
     {
