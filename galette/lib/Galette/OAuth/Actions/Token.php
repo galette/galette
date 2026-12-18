@@ -11,6 +11,8 @@ declare(strict_types=1);
 namespace Galette\OAuth\Actions;
 
 use Galette\Controllers\Attributes\Route;
+use Galette\OAuth\GrantContext;
+use Galette\OAuth\Repositories\RefreshTokenRepository;
 use League\OAuth2\Server\Exception\OAuthServerException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -38,18 +40,24 @@ class Token extends AbstractOAuthAction
         if (!$this->factory->isEnabled()) {
             return $this->problem($response, 404);
         }
+        $throttled = $this->refuseThrottled($response);
+        if ($throttled !== null) {
+            return $throttled;
+        }
 
+        $context = new GrantContext();
         //all or nothing: a code or a refresh token is only used up once what
         //it gives has been stored
         $this->zdb->beginTransaction();
         try {
-            $answer = $this->factory->create()->respondToAccessTokenRequest($request, $response);
+            $answer = $this->factory->create($context)->respondToAccessTokenRequest($request, $response);
             $this->zdb->commit();
             return $answer->withHeader('Content-Type', self::CONTENT_TYPE);
         } catch (OAuthServerException $e) {
             // no log: answered to the application
             $this->zdb->rollback();
-            return $e->generateHttpResponse($response)->withHeader('Content-Type', self::CONTENT_TYPE);
+            (new RefreshTokenRepository($this->zdb, $context))->revokeReplayed();
+            return $this->refuse($e, $response);
         } catch (Throwable $e) {
             $this->zdb->rollback();
             throw $e;

@@ -89,6 +89,8 @@ class AuthThrottle
     public const string SCOPE_EMAIL_CHECK = 'email-check';
     /** Invalid API tokens presented from one client address */
     public const string SCOPE_API_TOKEN_IP = 'api-token-ip';
+    /** Applications that failed to prove who they are, from one client address */
+    public const string SCOPE_OAUTH_CLIENT_IP = 'oauth-client-ip';
 
     /**
      * Fewest attempts a counter can be set to trip on.
@@ -372,6 +374,7 @@ class AuthThrottle
                     || $scope === self::SCOPE_SUBSCRIBE_IP
                     || $scope === self::SCOPE_CSP_REPORT_IP
                     || $scope === self::SCOPE_API_TOKEN_IP
+                    || $scope === self::SCOPE_OAUTH_CLIENT_IP
                 ) {
                     $address = $identifier;
                 } elseif (self::isNormalizedAddress($identifier)) {

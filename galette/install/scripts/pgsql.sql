@@ -384,10 +384,12 @@ CREATE TABLE galette_oauth_codes (
 DROP TABLE IF EXISTS galette_oauth_refresh_tokens CASCADE;
 CREATE TABLE galette_oauth_refresh_tokens (
   token_hash character(64) NOT NULL,
+  family character(32) NOT NULL,
   id_token integer NOT NULL REFERENCES galette_api_tokens (id_token) ON DELETE CASCADE ON UPDATE CASCADE,
   expiration_date timestamp NOT NULL,
   PRIMARY KEY (token_hash)
 );
+CREATE INDEX galette_oauth_refresh_tokens_family_idx ON galette_oauth_refresh_tokens (family);
 
 -- table for groups
 DROP TABLE IF EXISTS galette_groups CASCADE;

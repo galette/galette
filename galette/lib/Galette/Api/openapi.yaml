@@ -40,7 +40,7 @@ info:
     2. The member signs in, agrees, and is sent back to `redirect_uri` with a `code`,
        to exchange on `/oauth/token` within 5 minutes.
     3. Access tokens last one hour. Each refresh gives a new refresh token, valid for 90 days;
-       the previous one can no longer be used.
+       the previous one can no longer be used, and presenting it again revokes the access.
 
     A token can be limited to some IP addresses: it is refused from any other one with a 403 answer.
 
@@ -488,9 +488,12 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [token_type, expires_in, access_token, refresh_token]
+                required: [scope, token_type, expires_in, access_token, refresh_token]
                 additionalProperties: false
                 properties:
+                  scope:
+                    type: string
+                    description: Scopes the application has been given, separated with spaces
                   token_type:
                     type: string
                     enum: [Bearer]
@@ -507,6 +510,8 @@ paths:
           $ref: '#/components/responses/OAuthError'
         '404':
           $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
 
   /oauth/revoke:
     post:
@@ -549,6 +554,8 @@ paths:
           $ref: '#/components/responses/OAuthError'
         '404':
           $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
 
   /openapi.json:
     get:
@@ -659,7 +666,7 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
     TooManyRequests:
-      description: Too many invalid tokens from this address
+      description: Too many invalid tokens, or application secrets, from this address
       headers:
         Retry-After:
           description: Seconds to wait

@@ -10,11 +10,13 @@ declare(strict_types=1);
 
 namespace Galette\Tests\OAuth;
 
+use Galette\Core\AuthThrottle;
 use Galette\Core\Csp;
 use Galette\Core\FeatureFlagManager;
 use Galette\Core\SlimApp;
 use Galette\Entity\ApiToken;
 use Galette\Entity\OAuthClient;
+use Galette\OAuth\Actions\AbstractOAuthAction;
 use Galette\OAuth\Repositories\AuthCodeRepository;
 use Galette\OAuth\Repositories\RefreshTokenRepository;
 use Galette\Tests\GaletteApiTestCase;
@@ -272,6 +274,58 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
         $this->assertTrue($token->delete());
         $this->assertProblem($this->apiRequest('/me', $tokens['access_token']), 401);
         $this->assertRefused($this->refresh($tokens['refresh_token']), 400, 'invalid_grant');
+    }
+
+    /**
+     * Presenting a refresh token already used revokes the access it belonged to, and only that one
+     */
+    public function testRefreshTokenReplay(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $other = $this->decode($this->exchange($this->getCode()));
+        $stolen = $this->decode($this->exchange($this->getCode()));
+        $tokens = $this->decode($this->refresh($stolen['refresh_token']));
+        $tokens = $this->decode($this->refresh($tokens['refresh_token']));
+        $this->assertSame(ApiToken::SCOPE_READ, $tokens['scope']);
+
+        //a request sent twice is only refused
+        $this->assertRefused($this->refresh($stolen['refresh_token']), 400, 'invalid_grant');
+        $this->assertCount(2, ApiToken::getList($this->zdb, $id));
+
+        $this->zdb->dbal->executeStatement(
+            'UPDATE ' . PREFIX_DB . ApiToken::TABLE . " SET creation_date = '2020-01-01 00:00:00'"
+        );
+        $this->assertRefused($this->refresh($stolen['refresh_token']), 400, 'invalid_grant');
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'a refresh token already used has been presented again');
+        $this->assertProblem($this->apiRequest('/me', $tokens['access_token']), 401);
+        $this->assertRefused($this->refresh($tokens['refresh_token']), 400, 'invalid_grant');
+        $this->assertSame(200, $this->apiRequest('/me', $other['access_token'])->getStatusCode());
+        $this->assertSame(200, $this->refresh($other['refresh_token'])->getStatusCode());
+    }
+
+    /**
+     * Secrets cannot be guessed, whatever the endpoint
+     */
+    public function testWrongSecretsAreThrottled(): void
+    {
+        $this->build();
+        $this->logMemberOne();
+        $client = $this->storeClient(confidential: true);
+        $post = ['client_id' => $client->getClientId(), 'client_secret' => 'wrong', 'token' => 'x', 'grant_type' => 'refresh_token'];
+        for ($i = 0; $i < AbstractOAuthAction::MAX_FAILURES; ++$i) {
+            $this->assertRefused($this->post($i % 2 === 0 ? 'token' : 'revoke', $post), 401, 'invalid_client');
+        }
+        foreach (['token', 'revoke'] as $path) {
+            $response = $this->post($path, ['client_secret' => self::notNull($client->getSecret())] + $post);
+            $this->assertProblem($response, 429);
+            $this->assertGreaterThan(0, (int)$response->getHeaderLine('Retry-After'));
+        }
+
+        $locks = (new AuthThrottle($this->zdb, $this->preferences))->getLocks();
+        $this->assertCount(1, $locks);
+        $this->assertSame(AuthThrottle::SCOPE_OAUTH_CLIENT_IP, $locks[0]['scope']);
+        $this->assertSame('127.0.0.1', $locks[0]['address']);
     }
 
     /**

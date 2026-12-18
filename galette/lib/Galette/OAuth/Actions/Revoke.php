@@ -40,6 +40,10 @@ class Revoke extends AbstractOAuthAction
         if (!$this->factory->isEnabled()) {
             return $this->problem($response, 404);
         }
+        $throttled = $this->refuseThrottled($response);
+        if ($throttled !== null) {
+            return $throttled;
+        }
 
         $post = (array)$request->getParsedBody();
         $params = [];
@@ -59,7 +63,7 @@ class Revoke extends AbstractOAuthAction
             }
         } catch (OAuthServerException $e) {
             // no log: answered to the application
-            return $e->generateHttpResponse($response)->withHeader('Content-Type', self::CONTENT_TYPE);
+            return $this->refuse($e, $response);
         }
 
         $this->zdb->dbal->delete(PREFIX_DB . ApiToken::TABLE, [

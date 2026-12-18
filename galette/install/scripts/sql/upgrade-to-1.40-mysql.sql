@@ -174,8 +174,10 @@ CREATE TABLE galette_oauth_codes (
 -- table for OAuth refresh tokens, until they are used; only a hash is stored
 CREATE TABLE galette_oauth_refresh_tokens (
   token_hash char(64) COLLATE utf8mb4_bin NOT NULL,
+  family char(32) COLLATE utf8mb4_bin NOT NULL,
   id_token int unsigned NOT NULL,
   expiration_date datetime NOT NULL,
   PRIMARY KEY (token_hash),
+  KEY galette_oauth_refresh_tokens_family (family),
   FOREIGN KEY (id_token) REFERENCES galette_api_tokens (id_token) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;

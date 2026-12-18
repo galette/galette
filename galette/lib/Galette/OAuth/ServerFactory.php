@@ -70,19 +70,22 @@ final readonly class ServerFactory
     /**
      * Build the server
      *
+     * @param GrantContext $context Context of the token request
+     *
      * @throws RuntimeException When there is no key to encrypt codes with
      */
-    public function create(): AuthorizationServer
+    public function create(GrantContext $context = new GrantContext()): AuthorizationServer
     {
         $server = new AuthorizationServer(
             clientRepository: new ClientRepository($this->zdb),
             accessTokenRepository: new AccessTokenRepository($this->zdb),
             scopeRepository: new ScopeRepository(),
             privateKey: new NoPrivateKey(),
-            encryptionKey: $this->getKey()
+            encryptionKey: $this->getKey(),
+            responseType: new TokenResponse()
         );
 
-        $refresh_tokens = new RefreshTokenRepository($this->zdb);
+        $refresh_tokens = new RefreshTokenRepository($this->zdb, $context);
         $code_grant = new AuthCodeGrant(
             authCodeRepository: new AuthCodeRepository($this->zdb),
             refreshTokenRepository: $refresh_tokens,

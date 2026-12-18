@@ -53,6 +53,8 @@
                         {{ _T("Codes asked to confirm email addresses, by one account or for one address") }}
             {% elseif lock.scope == constant('Galette\\Core\\AuthThrottle::SCOPE_API_TOKEN_IP') %}
                         {{ _T("Invalid API tokens from one address") }}
+            {% elseif lock.scope == constant('Galette\\Core\\AuthThrottle::SCOPE_OAUTH_CLIENT_IP') %}
+                        {{ _T("Failed authentications of applications from one address") }}
             {% else %}
                         {# a scope of its own, from a plugin: its name is all we know of it #}
                         {{ lock.scope|escape }}
