@@ -43,13 +43,14 @@
 # Poly <robloxlucak@gmail.com>, 2026.
 # Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
 # TwentyE <twentye@users.noreply.hosted.weblate.org>, 2026.
+# Tobias Macher <psswitchg@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-17 22:18+0100\n"
-"PO-Revision-Date: 2026-12-05 19:51+0000\n"
-"Last-Translator: TwentyE <twentye@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-19 18:14+0000\n"
+"Last-Translator: Tobias Macher <psswitchg@users.noreply.hosted.weblate.org>\n"
 "Language-Team: German <https://hosted.weblate.org/projects/galette/galette/"
 "de/>\n"
 "Language: de_DE\n"
@@ -57,7 +58,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.12.2.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 msgid "Members"
 msgstr "Mitglieder"
@@ -144,7 +145,7 @@ msgid "Print members cards, labels and attendance sheets"
 msgstr "Mitgliederausweise, Mitgliedslabel und Anwesenheitsliste drucken"
 
 msgid "Create contributions"
-msgstr ""
+msgstr "Zusammenarbeit starten"
 
 msgid "Display contributions"
 msgstr ""
@@ -186,19 +187,19 @@ msgid "Attach contributions to transactions"
 msgstr ""
 
 msgid "Display groups"
-msgstr ""
+msgstr "Gruppen anzeigen"
 
 msgid "Create groups"
-msgstr ""
+msgstr "Gruppen erstellen"
 
 msgid "Delete groups"
-msgstr ""
+msgstr "Gruppen löschen"
 
 msgid "Edit groups"
-msgstr ""
+msgstr "Gruppen bearbeiten"
 
 msgid "Export groups as PDF"
-msgstr ""
+msgstr "Gruppen als PDF exportieren"
 
 msgid "Send mailings"
 msgstr ""
@@ -207,7 +208,7 @@ msgid "Browse and delete sent mailings"
 msgstr ""
 
 msgid "Manage documents"
-msgstr ""
+msgstr "Dokumente verwalten"
 
 msgid ""
 "Manage statuses, titles, contributions and payment types, labels translations"
@@ -217,13 +218,13 @@ msgid "Manage emails contents and PDF models"
 msgstr ""
 
 msgid "Change settings"
-msgstr ""
+msgstr "Einstellungen ändern"
 
 msgid "Configure core and dynamic fields, and lists"
 msgstr ""
 
 msgid "Export data"
-msgstr ""
+msgstr "Daten exportieren"
 
 msgid "Browse and flush logs"
 msgstr ""
