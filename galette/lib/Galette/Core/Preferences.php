@@ -712,7 +712,8 @@ class Preferences implements DynamicsInterface
                 held_secrets: $this->heldSecrets()
             )
         );
-        $this->checkSecretsCanBeStored($insert_values);
+        //preferences of plugins are not part of the complete set
+        $this->checkSecretsCanBeStored($insert_values + $values);
 
         if (count($this->errors) > 0) {
             Analog::log('Set preferences ' . $names . ': refused (' . implode(' ', $this->errors) . ')', Analog::INFO);

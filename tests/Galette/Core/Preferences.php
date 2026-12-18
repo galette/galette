@@ -2086,6 +2086,33 @@ class Preferences extends GaletteTestCase
     }
 
     /**
+     * A secret of a plugin is refused as well, telling why
+     */
+    public function testPluginSecretRefusedWithoutKey(): void
+    {
+        $this->logSuperAdmin();
+        $name = 'pref_plugin1_secret';
+        \Galette\Core\PreferencesSchema::register(
+            'plugin1',
+            [
+                $name => [
+                    'type' => \Galette\Core\PreferencesSchema::TYPE_STRING,
+                    'default' => '',
+                    'sensitive' => true
+                ]
+            ]
+        );
+        try {
+            $preferences = $this->preferencesWithoutKey();
+            $this->assertFalse($preferences->setValue($name, 'sekret', $this->login));
+            $this->assertStringContainsString('cannot be stored', implode(' ', $preferences->getErrors()));
+            $this->assertSame('', $this->storedValue($name));
+        } finally {
+            \Galette\Core\PreferencesSchema::unregister('plugin1');
+        }
+    }
+
+    /**
      * Every preference is validated on every save, so the address standing in
      * the way is often in a field the administrator did not touch. The message
      * has to say which one -- the settings page carries four of them.
