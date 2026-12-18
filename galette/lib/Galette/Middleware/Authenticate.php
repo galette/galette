@@ -75,9 +75,14 @@ class Authenticate
 
         if (!$this->login->isLogged()) {
             if ($request->getMethod() === 'GET') {
-                $this->session->set('urlRedirect', $request->getUri()->getPath());
+                $uri = $request->getUri();
+                $this->session->set(
+                    'urlRedirect',
+                    $uri->getPath() . ($uri->getQuery() !== '' ? '?' . $uri->getQuery() : '')
+                );
                 Analog::log(
-                    'Login required to access ' . $this->session->get('urlRedirect'),
+                    //without the query, that may hold anything
+                    'Login required to access ' . $uri->getPath(),
                     Analog::DEBUG
                 );
             }
