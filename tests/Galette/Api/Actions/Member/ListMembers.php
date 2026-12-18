@@ -54,6 +54,39 @@ class ListMembers extends GaletteApiTestCase
     }
 
     /**
+     * Get ids of members listed with filters
+     *
+     * @param string                $token Token
+     * @param array<string, string> $query Query parameters
+     *
+     * @return array<int>
+     */
+    private function getFiltered(string $token, array $query): array
+    {
+        $response = $this->apiRequest('/members', $token, query: $query);
+        $this->assertSame(200, $response->getStatusCode(), (string)$response->getBody());
+        return $this->getIds($this->decode($response));
+    }
+
+    /**
+     * Set values of a member, in database
+     *
+     * @param int                  $id     Member id
+     * @param array<string, mixed> $values Values
+     */
+    private function updateMember(int $id, array $values): void
+    {
+        $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);
+        $update->set(array_map(
+            fn(mixed $value): mixed => $value === false
+                ? new \Laminas\Db\Sql\Expression('false')
+                : $value,
+            $values
+        ))->where([\Galette\Entity\Adherent::PK => $id]);
+        $this->zdb->execute($update);
+    }
+
+    /**
      * Members cannot list other members
      */
     public function testMemberRefused(): void
@@ -96,6 +129,96 @@ class ListMembers extends GaletteApiTestCase
     }
 
     /**
+     * Accounts filter defaults to the one of the web list
+     */
+    public function testAccountFilter(): void
+    {
+        $this->buildApi();
+        $one = (int)$this->getMemberOne()->id;
+        $two = (int)$this->getMemberTwo()->id;
+        $token = $this->createToken((int)$this->getStaffMember($this->getMemberOne())->id);
+        $this->updateMember($two, ['activite_adh' => false]);
+
+        $all = $this->getAllIds();
+        $active = array_values(array_diff($all, [$two]));
+        $this->assertSame($all, $this->getFiltered($token, []));
+        $this->assertSame($active, $this->getFiltered($token, ['account' => 'active']));
+        $this->assertSame([$two], $this->getFiltered($token, ['account' => 'inactive']));
+
+        $preferences = $this->api_container->get(\Galette\Core\Preferences::class);
+        $preferences->pref_filter_account = \Galette\Repository\Members::ACTIVE_ACCOUNT;
+        $this->assertSame($active, $this->getFiltered($token, []));
+        $this->assertContains($one, $active);
+        $this->assertSame($all, $this->getFiltered($token, ['account' => 'all']));
+    }
+
+    /**
+     * Members are filtered on their membership, email and group
+     */
+    public function testFilters(): void
+    {
+        $this->buildApi();
+        $one = (int)$this->getMemberOne()->id;
+        $two = (int)$this->getMemberTwo()->id;
+        $group = $this->logGroupManager();
+        $this->assertTrue($group->setMembers([$this->getMemberTwo()]));
+        $this->login->logOut();
+        $token = $this->createToken((int)$this->getStaffMember($this->getMemberOne())->id);
+        $others = array_values(array_diff($this->getAllIds(), [$two]));
+
+        $this->updateMember($one, ['date_echeance' => null, 'bool_exempt_adh' => false]);
+        $this->updateMember($two, [
+            'date_echeance' => (new \Safe\DateTime('-1 month'))->format('Y-m-d'),
+            'bool_exempt_adh' => false,
+            'email_adh' => ''
+        ]);
+        $this->assertSame([$two], $this->getFiltered($token, ['membership' => 'late']));
+        $this->assertContains($one, $this->getFiltered($token, ['membership' => 'never']));
+        $this->assertNotContains($two, $this->getFiltered($token, ['membership' => 'never']));
+        $this->assertNotContains($two, $this->getFiltered($token, ['membership' => 'up_to_date']));
+        $this->assertContains($two, $this->getFiltered($token, ['email' => 'without']));
+        $this->assertNotContains($two, $this->getFiltered($token, ['email' => 'with']));
+        $this->assertContains($one, $this->getFiltered($token, ['email' => 'with']));
+
+        $this->assertSame([$two], $this->getFiltered($token, ['group' => (string)$group->getId()]));
+        $this->assertSame($others, $this->getFiltered($token, ['group' => 'none']));
+        $this->assertSame([], $this->getFiltered($token, ['group' => 'none', 'membership' => 'late']));
+
+        $this->assertSame([$two], $this->getFiltered($token, ['q' => (string)$two, 'field' => 'id']));
+        $this->assertSame([], $this->getFiltered($token, ['q' => 'Hoarau', 'field' => 'company_name']));
+        $this->assertSame([$two], $this->getFiltered($token, ['q' => 'Hoarau', 'field' => 'name']));
+    }
+
+    /**
+     * Invalid filters are refused, not ignored: it would widen the list
+     */
+    public function testInvalidFilters(): void
+    {
+        $this->buildApi();
+        $token = $this->createToken((int)$this->getStaffMember($this->getMemberOne())->id);
+
+        $invalid = [
+            ['account' => 'abc'],
+            ['account' => '1'],
+            ['membership' => ''],
+            ['email' => 'yes'],
+            ['field' => 'password'],
+            ['group' => 'abc'],
+            ['group' => '0'],
+            ['group' => '99999999999'],
+            ['q' => 'abc', 'field' => 'id']
+        ];
+        foreach ($invalid as $query) {
+            $this->assertProblem($this->apiRequest('/members', $token, query: $query), 400);
+        }
+        $this->assertProblem($this->apiRequest('/members?account[]=all', $token), 400);
+        $this->assertProblem($this->apiRequest('/members?group[]=1', $token), 400);
+        $this->assertProblem($this->apiRequest('/members?q[]=a', $token), 400);
+        $problem = $this->assertProblem($this->apiRequest('/members', $token, query: ['group' => '999999']), 404);
+        $this->assertSame('Group not found.', $problem['detail']);
+    }
+
+    /**
      * Invalid pagination is refused
      */
     public function testInvalidPagination(): void
@@ -127,5 +250,16 @@ class ListMembers extends GaletteApiTestCase
         $this->assertTrue($group->setMembers([$two]));
         $body = $this->decode($this->apiRequest('/members', $token));
         $this->assertSame([(int)$one->id, (int)$two->id], $this->getIds($body));
+
+        $this->assertSame([(int)$two->id], $this->getFiltered($token, ['group' => (string)$group->getId()]));
+
+        //groups they do not see cannot be told from missing ones
+        $this->logSuperAdmin();
+        $other = $this->container->make(\Galette\Entity\Group::class);
+        $other->setName('Not managed');
+        $this->assertTrue($other->store());
+        $this->login->logOut();
+        $query = ['group' => (string)$other->getId()];
+        $this->assertProblem($this->apiRequest('/members', $token, query: $query), 404);
     }
 }
