@@ -578,7 +578,7 @@ class Contribution implements AccessManagementInterface
                             $this->amount = (float)$value;
                         }
                         if (!is_numeric($value) && $value !== '') {
-                            $this->errors[] = _T("- The amount must be an integer!");
+                            $this->errors[] = _T('Amount must be a positive number');
                         }
                         break;
                     case 'type_paiement_cotis':

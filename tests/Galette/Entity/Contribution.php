@@ -2020,6 +2020,23 @@ class Contribution extends GaletteTestCase
     }
 
     /**
+     * Test amount that is not a number
+     */
+    public function testCheckInvalidAmount(): void
+    {
+        $this->logSuperAdmin();
+        $this->getMemberOne();
+
+        $contrib_data = $this->getContribData();
+        $contrib_data['montant_cotis'] = 'abc';
+        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login, ['type' => 1]);
+
+        $expected = ['Amount must be a positive number'];
+        $this->assertSame($expected, $contrib->check($contrib_data, [], []));
+        $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
+    }
+
+    /**
      * Test login checks
      */
     public function testCheckLogin(): void

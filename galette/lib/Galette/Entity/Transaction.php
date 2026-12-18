@@ -336,7 +336,7 @@ class Transaction implements AccessManagementInterface
                         $value = strtr((string)$value, ',', '.');
                         $this->amount = (float)$value;
                         if (!is_numeric($value)) {
-                            $this->errors[] = _T("- The amount must be an integer!");
+                            $this->errors[] = _T('Amount must be a positive number');
                         }
                         break;
                     case 'trans_desc':
