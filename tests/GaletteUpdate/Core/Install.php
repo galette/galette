@@ -404,11 +404,10 @@ class Install extends BaseGaletteTestCase
             return $constraints;
         }
 
-        $results = $this->zdb->db->query(
+        $results = $this->zdb->queryRows(
             'SELECT CONSTRAINT_NAME AS name, DELETE_RULE AS delete_rule, UPDATE_RULE AS update_rule'
             . ' FROM information_schema.REFERENTIAL_CONSTRAINTS'
-            . ' WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = ?',
-            [$table]
+            . sprintf(" WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = '%s'", $table)
         );
         $rules = array_column($results->toArray(), column_key: null, index_key: 'name');
 

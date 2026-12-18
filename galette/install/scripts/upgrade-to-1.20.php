@@ -101,7 +101,7 @@ class UpgradeTo120 extends AbstractUpdater
      */
     private function getMysqlFkeys(): array
     {
-        $results = $this->zdb->db->query(
+        return $this->zdb->queryRows(
             'SELECT kcu.TABLE_NAME AS table_name, kcu.CONSTRAINT_NAME AS constraint_name,'
             . ' kcu.COLUMN_NAME AS column_name, kcu.REFERENCED_TABLE_NAME AS referenced_table,'
             . ' kcu.REFERENCED_COLUMN_NAME AS referenced_column,'
@@ -112,10 +112,8 @@ class UpgradeTo120 extends AbstractUpdater
             . ' AND rc.TABLE_NAME = kcu.TABLE_NAME'
             . ' AND rc.CONSTRAINT_NAME = kcu.CONSTRAINT_NAME'
             . ' WHERE kcu.TABLE_SCHEMA = DATABASE() AND kcu.ORDINAL_POSITION = 1'
-            . ' ORDER BY kcu.TABLE_NAME, kcu.CONSTRAINT_NAME',
-            Adapter::QUERY_MODE_EXECUTE
-        );
-        return $results->toArray();
+            . ' ORDER BY kcu.TABLE_NAME, kcu.CONSTRAINT_NAME'
+        )->toArray();
     }
 
     /**
