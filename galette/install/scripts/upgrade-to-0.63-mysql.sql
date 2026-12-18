@@ -113,5 +113,4 @@ CREATE TABLE galette_tmppasswds (
     PRIMARY KEY (id_adh)
 ) ENGINE=MyISAM;
 
--- 0.63 now uses md5 hash for passwords
-UPDATE galette_adherents SET mdp_adh = md5(mdp_adh) WHERE length(mdp_adh) <> 32;
+-- 0.63 now uses md5 hash for passwords: done from 0.70 PHP script, MySQL 9.6 removed the MD5() function

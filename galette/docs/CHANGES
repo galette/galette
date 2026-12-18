@@ -13,6 +13,7 @@ Changes
 - Stricter access checks on the transactions list
 - Installer database checks kept failing on CREATE once DROP had been refused, even after granting it
 - Update from a version older than 1.2.0 failed on MariaDB 12
+- Update from a version older than 1.2.0 failed on MySQL 9.6 and above
 - Lists search forms had less space below their buttons than above their fields
 - Emails sent from public pages require the Galette base URL to be set in the preferences
 - Contributions list legend and mass contributions type choice wrongly named membership fees and donations
