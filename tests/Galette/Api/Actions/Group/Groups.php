@@ -66,7 +66,15 @@ class Groups extends GaletteApiTestCase
 
         $body = $this->decode($this->apiRequest('/groups', $token));
         $this->assertSame(['Board', 'Treasury'], $this->getNames($body));
-        $this->assertSame(['total' => 2], $body['meta']);
+        $this->assertSame(['total' => 2, 'page' => 1, 'per_page' => 20], $body['meta']);
+
+        $body = $this->decode($this->apiRequest('/groups', $token, query: ['per_page' => '1', 'page' => '2']));
+        $this->assertSame(['Treasury'], $this->getNames($body));
+        $this->assertSame(['total' => 2, 'page' => 2, 'per_page' => 1], $body['meta']);
+        $body = $this->decode($this->apiRequest('/groups', $token, query: ['page' => '2']));
+        $this->assertSame([], $body['data']);
+        $this->assertSame(2, $body['meta']['total']);
+        $this->assertProblem($this->apiRequest('/groups', $token, query: ['per_page' => '101']), 400);
 
         $body = $this->decode($this->apiRequest('/groups/' . $child->getId(), $token));
         $this->assertSame(
