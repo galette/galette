@@ -58,10 +58,12 @@ class Titles
      */
     public function getList(): array
     {
-        $select = $this->zdb->select(self::TABLE);
-        $select->order(self::PK);
+        $query = $this->zdb->qb()
+            ->select('*')
+            ->from(PREFIX_DB . self::TABLE)
+            ->orderBy(self::PK);
 
-        $results = $this->zdb->execute($select);
+        $results = $this->zdb->rows($query);
 
         $pols = [];
         foreach ($results as $r) {
@@ -81,18 +83,7 @@ class Titles
     {
         try {
             //first, we drop all values
-            $delete = $this->zdb->delete(self::TABLE);
-            $this->zdb->execute($delete);
-
-            $insert = $this->zdb->insert(self::TABLE);
-            $insert->values(
-                [
-                    'id_title'      => ':id',
-                    'short_label'   => ':short',
-                    'long_label'    => ':long'
-                ]
-            );
-            $stmt = $this->zdb->sql->prepareStatementForSqlObject($insert);
+            $this->zdb->dbal->delete(PREFIX_DB . self::TABLE);
 
             $this->zdb->handleSequence(
                 self::TABLE,
@@ -106,11 +97,12 @@ class Titles
                 if ($d['long_label'] !== null) {
                     $long = _T($d['long_label']);
                 }
-                $stmt->execute(
+                $this->zdb->dbal->insert(
+                    PREFIX_DB . self::TABLE,
                     [
-                        'id'    => $d['id_title'],
-                        'short' => $short,
-                        'long'  => $long
+                        'id_title'      => $d['id_title'],
+                        'short_label'   => $short,
+                        'long_label'    => $long
                     ]
                 );
             }

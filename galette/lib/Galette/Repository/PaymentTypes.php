@@ -35,15 +35,18 @@ class PaymentTypes extends Repository
     public function getList(bool $schedulable = true): array
     {
         try {
-            $select = $this->zdb->select(PaymentType::TABLE, 'a');
-            $select->order(PaymentType::PK);
+            $query = $this->zdb->qb()
+                ->select('*')
+                ->from(PREFIX_DB . PaymentType::TABLE)
+                ->orderBy(PaymentType::PK);
 
             if ($schedulable === false || !$this->login->isAdmin() && !$this->login->isStaff()) {
-                $select->where->notEqualTo('a.' . PaymentType::PK, PaymentType::SCHEDULED);
+                $query->where(PaymentType::PK . ' <> :scheduled')
+                    ->setParameter('scheduled', PaymentType::SCHEDULED);
             }
 
             $types = [];
-            $results = $this->zdb->execute($select);
+            $results = $this->zdb->rows($query);
             foreach ($results as $row) {
                 $types[$row->type_id] = new PaymentType($this->zdb, $row);
             }
@@ -79,21 +82,14 @@ class PaymentTypes extends Repository
      */
     protected function insertDefaults(array $values): void
     {
-        $insert = $this->zdb->insert(PaymentType::TABLE);
-        $insert->values(
-            [
-                'type_id'   => ':type_id',
-                'type_name' => ':type_name'
-            ]
-        );
-        $stmt = $this->zdb->sql->prepareStatementForSqlObject($insert);
-
         foreach ($values as $k => $v) {
-            $value = [
-                ':type_id'      => $k,
-                ':type_name'    => $v
-            ];
-            $stmt->execute($value);
+            $this->zdb->dbal->insert(
+                PREFIX_DB . PaymentType::TABLE,
+                [
+                    'type_id'   => $k,
+                    'type_name' => $v
+                ]
+            );
         }
     }
 

@@ -87,15 +87,20 @@ class SavedSearch
     private function load(int $id): void
     {
         try {
-            $select = $this->zdb->select(self::TABLE);
-            $select->limit(1)->where([self::PK => $id]);
-            if ($this->login->isSuperAdmin()) {
-                $select->where(Adherent::PK . ' IS NULL');
+            $query = $this->zdb->qb()
+                ->select('*')
+                ->from(PREFIX_DB . self::TABLE)
+                ->where(self::PK . ' = :id')
+                ->setParameter('id', $id);
+            $owner = $this->getOwner();
+            if ($owner === null) {
+                $query->andWhere(Adherent::PK . ' IS NULL');
             } else {
-                $select->where([Adherent::PK => $this->login->id]);
+                $query->andWhere(Adherent::PK . ' = :owner')
+                    ->setParameter('owner', $owner);
             }
 
-            $results = $this->zdb->execute($select);
+            $results = $this->zdb->rows($query);
             /** @var ?ArrayObject<string, int|string> $res */
             $res = $results->current();
         } catch (Throwable $e) {
@@ -207,10 +212,8 @@ class SavedSearch
         ];
 
         try {
-            $insert = $this->zdb->insert(self::TABLE);
-            $insert->values($data);
-            $add = $this->zdb->execute($insert);
-            if (!$add->count() > 0) {
+            $added = $this->zdb->dbal->insert(PREFIX_DB . self::TABLE, $data);
+            if ($added < 1) {
                 Analog::log('Not stored!', Analog::ERROR);
                 return false;
             }
@@ -223,6 +226,28 @@ class SavedSearch
     }
 
     /**
+     * Get criteria matching this search, only when it is owned by current user
+     *
+     * @return array<string, ?int>
+     */
+    private function getOwnedCriteria(): array
+    {
+        return [
+            self::PK     => $this->id,
+            //null is searched as IS NULL
+            Adherent::PK => $this->getOwner()
+        ];
+    }
+
+    /**
+     * Get member owning searches of current user, null for super admin
+     */
+    private function getOwner(): ?int
+    {
+        return $this->login->isSuperAdmin() ? null : $this->login->id;
+    }
+
+    /**
      * Update saved search in database
      *
      * Only name and parameters can change; author and creation date are kept.
@@ -232,21 +257,15 @@ class SavedSearch
     private function update(string $parameters): bool
     {
         try {
-            $update = $this->zdb->update(self::TABLE);
-            $update->set(
+            //no affected rows count check: MySQL reports 0 when nothing changed
+            $this->zdb->dbal->update(
+                PREFIX_DB . self::TABLE,
                 [
                     'name'          => $this->name,
                     'parameters'    => $parameters
-                ]
+                ],
+                $this->getOwnedCriteria()
             );
-            $update->where([self::PK => $this->id]);
-            if ($this->login->isSuperAdmin()) {
-                $update->where(Adherent::PK . ' IS NULL');
-            } else {
-                $update->where([Adherent::PK => $this->login->id]);
-            }
-            //no affected rows count check: MySQL reports 0 when nothing changed
-            $this->zdb->execute($update);
             return true;
         } catch (Throwable $e) {
             Logs::exception($e, 'An error occurred updating saved search #' . $this->id);
@@ -261,15 +280,8 @@ class SavedSearch
     {
         $id = $this->id;
         try {
-            $delete = $this->zdb->delete(self::TABLE);
-            $delete->where([self::PK => $id]);
-            if ($this->login->isSuperAdmin()) {
-                $delete->where(Adherent::PK . ' IS NULL');
-            } else {
-                $delete->where([Adherent::PK => $this->login->id]);
-            }
-            $result = $this->zdb->execute($delete);
-            if ($result->count() !== 1) {
+            $deleted = $this->zdb->dbal->delete(PREFIX_DB . self::TABLE, $this->getOwnedCriteria());
+            if ($deleted !== 1) {
                 Analog::log(
                     'Saved search #' . $id . ' has not been deleted.',
                     Analog::WARNING

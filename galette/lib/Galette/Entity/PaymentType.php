@@ -113,14 +113,10 @@ class PaymentType implements \Stringable
                     $this->renameTranslation($this->old_name, $this->getTranslationKey(), $keep_translations);
                 }
 
-                $update = $this->zdb->update(self::TABLE);
-                $update->set($data)->where([self::PK => $this->id]);
-                $this->zdb->execute($update);
+                $this->zdb->dbal->update(PREFIX_DB . self::TABLE, $data, [self::PK => $this->id]);
             } else {
-                $insert = $this->zdb->insert(self::TABLE);
-                $insert->values($data);
-                $add = $this->zdb->execute($insert);
-                if (!$add->count() > 0) {
+                $added = $this->zdb->dbal->insert(PREFIX_DB . self::TABLE, $data);
+                if ($added < 1) {
                     Analog::log('Not stored!', Analog::ERROR);
                     return false;
                 }
@@ -147,9 +143,7 @@ class PaymentType implements \Stringable
         }
 
         try {
-            $delete = $this->zdb->delete(self::TABLE);
-            $delete->where([self::PK => $id]);
-            $this->zdb->execute($delete);
+            $this->zdb->dbal->delete(PREFIX_DB . self::TABLE, [self::PK => $id]);
             $this->deleteTranslation($this->getTranslationKey());
             Analog::log(
                 'Payment type #' . $id . ' (' . $this->name
