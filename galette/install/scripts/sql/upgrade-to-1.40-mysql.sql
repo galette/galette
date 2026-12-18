@@ -166,6 +166,8 @@ CREATE TABLE galette_oauth_codes (
   id_client int unsigned NOT NULL,
   id_adh int unsigned NOT NULL,
   expiration_date datetime NOT NULL,
+  nonce varchar(255) COLLATE utf8mb4_bin DEFAULT NULL,
+  auth_time bigint DEFAULT NULL,
   family char(32) COLLATE utf8mb4_bin DEFAULT NULL,
   used_date datetime DEFAULT NULL,
   PRIMARY KEY (code_hash),
@@ -182,4 +184,16 @@ CREATE TABLE galette_oauth_refresh_tokens (
   PRIMARY KEY (token_hash),
   KEY galette_oauth_refresh_tokens_family (family),
   FOREIGN KEY (id_token) REFERENCES galette_api_tokens (id_token) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+
+-- table for the keys OpenID Connect identity tokens are signed with; private ones are encrypted
+CREATE TABLE galette_oauth_keys (
+  id_key int unsigned NOT NULL auto_increment,
+  kid varchar(64) COLLATE utf8mb4_bin NOT NULL,
+  public_key text COLLATE utf8mb4_bin NOT NULL,
+  private_key text COLLATE utf8mb4_bin NOT NULL,
+  creation_date datetime NOT NULL,
+  retired_date datetime DEFAULT NULL,
+  PRIMARY KEY (id_key),
+  UNIQUE KEY galette_oauth_keys_kid (kid)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;

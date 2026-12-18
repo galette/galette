@@ -44,7 +44,9 @@ class Specification extends AbstractAction
         //so does the one of OAuth endpoints, at the root of the instance
         $root = substr($api_path, 0, -strlen(SlimApp::API_PATH . SlimApp::API_VERSION_PATH));
         foreach (SlimApp::OAUTH_PATHS as $path) {
-            $specification['paths'][$path]['post']['servers'] = [['url' => $root !== '' ? $root : '/']];
+            foreach (array_keys($specification['paths'][$path]) as $method) {
+                $specification['paths'][$path][$method]['servers'] = [['url' => $root !== '' ? $root : '/']];
+            }
         }
         return $this->json($response, $specification);
     }

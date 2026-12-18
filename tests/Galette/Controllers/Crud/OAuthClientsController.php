@@ -12,6 +12,7 @@ namespace Galette\Tests\Controllers;
 
 use Galette\Core\FeatureFlagManager;
 use Galette\Entity\OAuthClient;
+use Galette\OAuth\OpenIdProvider;
 use Galette\Tests\GaletteRoutingTestCase;
 
 /**
@@ -135,6 +136,50 @@ class OAuthClientsController extends GaletteRoutingTestCase
         $this->assertSame(301, $test_response->getStatusCode());
         $this->assertCount(1, OAuthClient::getList($this->zdb));
         $this->assertSame(404, $this->app->handle($this->createRequest('editOauthClient', $args))->getStatusCode());
+        $this->flash_data = [];
+    }
+
+    /**
+     * A site members sign in on is given what its administrator chose
+     */
+    public function testOpenIdApplication(): void
+    {
+        $this->preferences->pref_galette_url = '';
+        $this->setFlags([OpenIdProvider::FLAG, 'api', 'api-oauth2']);
+        $this->logSuperAdmin();
+
+        $warning = 'until its address is set in the preferences';
+        $body = (string)$this->app->handle($this->createRequest('addOauthClient'))->getBody();
+        $this->assertStringContainsString($warning, $body);
+        $this->assertMatchesRegularExpression('/id="scope_email" value="email" checked="checked"/', $body);
+        $this->assertMatchesRegularExpression('/id="scope_read" value="read"\/>/', $body);
+
+        $this->preferences->pref_galette_url = 'https://asso.example.org/';
+        $post = [
+            'name' => 'Cloud',
+            'redirect_uris' => 'https://cloud.example.org/callback',
+            'confidential' => '1',
+            'active' => '1',
+            'scopes' => ['email', 'groups', 'unknown']
+        ];
+        $test_response = $this->app->handle($this->createRequest('doAddOauthClient', [], 'POST')->withParsedBody($post));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringNotContainsString($warning, $body);
+        $this->assertStringContainsString('value="https://asso.example.org"', $body);
+        $this->assertStringContainsString('https://asso.example.org/oauth/token', $body);
+
+        $clients = array_filter(OAuthClient::getList($this->zdb), static fn(OAuthClient $client): bool => $client->getName() === 'Cloud');
+        $this->assertCount(1, $clients);
+        $client = self::notNull(array_shift($clients));
+        $this->assertSame(['openid', 'email', 'groups'], $client->getScopes());
+
+        //at least one is needed
+        unset($post['scopes']);
+        $test_response = $this->app->handle(
+            $this->createRequest('doEditOauthClient', ['id' => (string)$client->getId()], 'POST')->withParsedBody($post)
+        );
+        $this->assertStringContainsString('Invalid scopes.', (string)$test_response->getBody());
         $this->flash_data = [];
     }
 }

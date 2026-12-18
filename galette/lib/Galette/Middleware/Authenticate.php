@@ -221,7 +221,7 @@ class Authenticate
      *
      * @param string $cur_route Current route name
      */
-    private function mustEnrolSecondFactor(string $cur_route): bool
+    protected function mustEnrolSecondFactor(string $cur_route): bool
     {
         //routes the member has to reach in order to comply, or to give up
         $allowed = [

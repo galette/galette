@@ -19,6 +19,7 @@ use Galette\Core\Db;
 use Galette\Core\FeatureFlagManager;
 use Galette\Core\Preferences;
 use Galette\Core\SecretBox;
+use Galette\Entity\ApiToken;
 use Galette\OAuth\Repositories\AccessTokenRepository;
 use Galette\OAuth\Repositories\AuthCodeRepository;
 use Galette\OAuth\Repositories\ClientRepository;
@@ -59,11 +60,15 @@ final readonly class ServerFactory
      * @param Db                 $zdb         Database instance
      * @param FeatureFlagManager $flags       Feature flags manager
      * @param Preferences        $preferences Preferences
+     * @param OpenIdProvider     $provider    OpenID Connect provider
+     * @param IdTokenBuilder     $id_token    Identity tokens
      */
     public function __construct(
         private Db $zdb,
         private FeatureFlagManager $flags,
-        private Preferences $preferences
+        private Preferences $preferences,
+        private OpenIdProvider $provider,
+        private IdTokenBuilder $id_token
     ) {
     }
 
@@ -74,23 +79,59 @@ final readonly class ServerFactory
      */
     public function isEnabled(): bool
     {
-        return $this->flags->isEnabled(self::FLAG);
+        return $this->getScopes() !== [];
+    }
+
+    /**
+     * Get the scopes applications may be given: reading the API and signing in
+     * are enabled apart from each other
+     *
+     * @return list<string>
+     */
+    public function getScopes(): array
+    {
+        return [
+            ...($this->provider->isEnabled() ? OpenIdProvider::SCOPES : []),
+            ...($this->flags->isEnabled(self::FLAG) ? [ApiToken::SCOPE_READ] : [])
+        ];
     }
 
     /**
      * Can applications get or renew an access?
      *
-     * Accesses are only good for the API: none is given while it is disabled.
+     * While the API is disabled, only those that are also good to sign in are
+     * given. They keep the scope of the API, that refuses them on its own:
+     * applications would otherwise lose it for good when renewing an access.
+     *
+     * @param ?list<string> $scopes Scopes of the access, null for any one
      */
-    public function canIssue(): bool
+    public function canIssue(?array $scopes = null): bool
     {
-        return $this->isEnabled() && $this->preferences->pref_api_enabled;
+        $enabled = $this->getScopes();
+        $scopes = array_intersect($scopes ?? $enabled, $enabled);
+        return ($this->preferences->pref_api_enabled ? $scopes : array_intersect($scopes, OpenIdProvider::SCOPES)) !== [];
+    }
+
+    /**
+     * Error for applications that can get nothing while the API is disabled
+     *
+     * 403 as the API does, rather than 400: they would take the latter for a
+     * refresh token that is no longer good, and forget it.
+     */
+    public static function apiDisabled(): OAuthServerException
+    {
+        return new OAuthServerException(
+            message: 'The API is disabled on this instance.',
+            code: 14,
+            errorType: 'unauthorized_client',
+            httpStatusCode: 403
+        );
     }
 
     /**
      * Build the server
      *
-     * @param GrantContext $context Context of the token request
+     * @param GrantContext $context Context of the request
      *
      * @throws RuntimeException When there is no key to encrypt codes with
      */
@@ -99,10 +140,10 @@ final readonly class ServerFactory
         $server = new AuthorizationServer(
             clientRepository: new ClientRepository($this->zdb),
             accessTokenRepository: new AccessTokenRepository($this->zdb),
-            scopeRepository: new ScopeRepository(),
+            scopeRepository: new ScopeRepository($this->getScopes(), $this->canIssue(...)),
             privateKey: new NoPrivateKey(),
             encryptionKey: $this->getKey(),
-            responseType: new TokenResponse()
+            responseType: new TokenResponse($this->id_token, $context)
         );
 
         $refresh_tokens = new RefreshTokenRepository($this->zdb, $context);

@@ -7,13 +7,31 @@
 
 {% block content %}
     <div class="ui segment">
+    {% if 'openid' in scopes %}
+        <p>{{ _T("%1$s would like to sign you in with your Galette account.")|format('<strong>' ~ application|e ~ '</strong>')|raw }}</p>
+        {% if scopes|filter(s => s != 'openid' and s != 'read')|length > 0 %}
+        <p>{{ _T("It will receive the following information about you:") }}</p>
+        <ul class="ui list">
+            {% for scope in scopes|filter(s => s != 'openid' and s != 'read') %}
+            <li>{{ scopes_labels[scope]|default(scope) }}</li>
+            {% endfor %}
+        </ul>
+        {% endif %}
+    {% else %}
         <p>{{ _T("%1$s would like to access Galette on your behalf.")|format('<strong>' ~ application|e ~ '</strong>')|raw }}</p>
+    {% endif %}
+    {% if 'read' in scopes %}
         <p>{{ _T("It will be able to:") }}</p>
         <ul class="ui list">
             <li>{{ _T("read your own data;") }}</li>
             <li>{{ _T("read everything else you can see in Galette, such as other members, with your own rights.") }}</li>
         </ul>
-        <p>{{ _T("It cannot change anything, and will never know your password. You can revoke this access at any time from the \"API tokens\" page.") }}</p>
+    {% endif %}
+        <p>{{ _T("It cannot change anything, and will never know your password.") }}
+    {% if tokens_page %}
+            {{ _T("You can revoke this access at any time from the \"API tokens\" page.") }}
+    {% endif %}
+        </p>
     </div>
     <div class="ui warning message">
         <p>{{ _T("Only accept if you have just asked to sign in from this application.") }}</p>

@@ -14,6 +14,7 @@ use DI\Attribute\Inject;
 use Galette\Controllers\Attributes\Route;
 use Galette\Controllers\CrudController;
 use Galette\Entity\OAuthClient;
+use Galette\OAuth\OpenIdProvider;
 use Galette\OAuth\ServerFactory;
 use Slim\Exception\HttpNotFoundException;
 use Slim\Psr7\Request;
@@ -40,6 +41,8 @@ class OAuthClientsController extends CrudController
 {
     #[Inject]
     protected ServerFactory $server_factory;
+    #[Inject]
+    protected OpenIdProvider $provider;
 
     // CRUD - Create
 
@@ -54,7 +57,11 @@ class OAuthClientsController extends CrudController
     public function add(Request $request, Response $response): Response
     {
         $this->ensureEnabled($request);
-        return $this->renderForm($response, new OAuthClient($this->zdb));
+        $client = new OAuthClient($this->zdb);
+        if ($this->provider->isEnabled()) {
+            $client->setScopes(OpenIdProvider::DEFAULT_SCOPES);
+        }
+        return $this->renderForm($response, $client);
     }
 
     /**
@@ -93,7 +100,9 @@ class OAuthClientsController extends CrudController
             'pages/oauth_clients_list.html.twig',
             [
                 'page_title' => _T('Applications'),
-                'clients' => OAuthClient::getList($this->zdb)
+                'clients' => OAuthClient::getList($this->zdb),
+                'needs_url' => $this->needsURL(),
+                'can_sign_in' => $this->provider->isEnabled()
             ]
         );
         return $response;
@@ -234,7 +243,8 @@ class OAuthClientsController extends CrudController
             ->setName((string)($post['name'] ?? ''))
             ->setRedirectUris((string)($post['redirect_uris'] ?? ''))
             ->setConfidential(isset($post['confidential']))
-            ->setActive(isset($post['active']));
+            ->setActive(isset($post['active']))
+            ->setScopes($this->getPostedScopes($post, $client));
 
         $errors = $client->validate();
         if ($errors === [] && !$client->save()) {
@@ -258,7 +268,8 @@ class OAuthClientsController extends CrudController
                 'pages/oauth_client_created.html.twig',
                 [
                     'page_title' => _T('Application added'),
-                    'client' => $client
+                    'client' => $client,
+                    'issuer' => $this->provider->isEnabled() ? $this->provider->getIssuer() : null
                 ]
             );
             return $response;
@@ -269,6 +280,40 @@ class OAuthClientsController extends CrudController
             redirect_url: $this->redirectUri([]),
             successes: [_T('Application has been stored.')]
         );
+    }
+
+    /**
+     * Get the scopes chosen for an application
+     *
+     * @param array<string, mixed> $post   Posted values
+     * @param OAuthClient          $client Application
+     *
+     * @return list<string>
+     */
+    private function getPostedScopes(array $post, OAuthClient $client): array
+    {
+        $enabled = $this->server_factory->getScopes();
+        if (count($enabled) === 1) {
+            //no choice on the form
+            return $client->isNew() ? $enabled : $client->getScopes();
+        }
+
+        $posted = is_array($post['scopes'] ?? null) ? $post['scopes'] : [];
+        $scopes = array_values(array_intersect($enabled, $posted));
+        if (array_intersect($scopes, OpenIdProvider::SCOPES) !== []) {
+            //data only goes to sites members sign in on
+            array_unshift($scopes, OpenIdProvider::SCOPE_OPENID);
+        }
+        //those of a feature turned off for now are kept
+        return array_values(array_unique([...$scopes, ...array_diff($client->isNew() ? [] : $client->getScopes(), $enabled)]));
+    }
+
+    /**
+     * Must the address of the instance be set before anybody can sign in?
+     */
+    private function needsURL(): bool
+    {
+        return $this->provider->isEnabled() && $this->provider->getIssuer() === null;
     }
 
     /**
@@ -284,7 +329,10 @@ class OAuthClientsController extends CrudController
             'pages/oauth_client_form.html.twig',
             [
                 'page_title' => $client->isNew() ? _T('New application') : _T('Edit application'),
-                'client' => $client
+                'client' => $client,
+                'scopes' => $this->server_factory->getScopes(),
+                'scopes_labels' => OpenIdProvider::describeScopes(),
+                'needs_url' => $this->needsURL()
             ]
         );
         return $response;

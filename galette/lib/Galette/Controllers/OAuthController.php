@@ -12,14 +12,19 @@ namespace Galette\Controllers;
 
 use DI\Attribute\Inject;
 use Galette\Controllers\Attributes\Route;
+use Galette\Api\Middleware\FeatureEnabled;
 use Galette\Core\Csp;
+use Galette\Core\FeatureFlagManager;
 use Galette\Entity\OAuthClient;
 use Galette\Middleware\AuthenticateAuthorization;
 use Galette\OAuth\Entities\ClientEntity;
 use Galette\OAuth\Entities\ScopeEntity;
 use Galette\OAuth\Entities\UserEntity;
+use Galette\OAuth\GrantContext;
+use Galette\OAuth\OpenIdProvider;
 use Galette\OAuth\ServerFactory;
 use League\OAuth2\Server\AuthorizationServer;
+use League\OAuth2\Server\Entities\ScopeEntityInterface;
 use League\OAuth2\Server\Exception\OAuthServerException;
 use League\OAuth2\Server\RequestTypes\AuthorizationRequestInterface;
 use LogicException;
@@ -29,9 +34,10 @@ use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 
 use function Safe\parse_url;
+use function Safe\preg_match;
 
 /**
- * Let a member give an application an access to the API
+ * Let a member give an application an access to the API, or sign in on it
  *
  * The application sends the browser of the member here; the member signs in as
  * usual if needed, agrees or not, and is sent back to the application.
@@ -44,6 +50,12 @@ class OAuthController extends AbstractController
     protected ServerFactory $server_factory;
     #[Inject]
     protected Csp $csp;
+    #[Inject]
+    protected OpenIdProvider $provider;
+    #[Inject]
+    protected FeatureFlagManager $flags;
+
+    private const int NONCE_MAX_LENGTH = 255;
 
     /**
      * Ask the member
@@ -90,6 +102,9 @@ class OAuthController extends AbstractController
                 'page_title' => _T('Authorize an application'),
                 'application' => $authorization->getClient()->getName(),
                 'redirect_uri' => $redirect_uri,
+                'scopes' => self::getScopes($authorization),
+                'scopes_labels' => OpenIdProvider::describeScopes(),
+                'tokens_page' => $this->flags->isEnabled(FeatureEnabled::FLAG),
                 'member_id' => $this->login->id,
                 //the request is checked again once answered
                 'form_url' => $this->routeparser->urlFor(
@@ -130,6 +145,7 @@ class OAuthController extends AbstractController
                     $authorization->setUser(new UserEntity((int)$this->login->id));
                     $authorization->setAuthorizationApproved($approved);
                     $answer = $server->completeAuthorizationRequest($authorization, $response);
+                    unset($this->session->oauth_sign_in);
                     $this->history->add(_T('Application authorized'), $authorization->getClient()->getName());
                     return $answer;
                 } finally {
@@ -178,12 +194,11 @@ class OAuthController extends AbstractController
             throw new HttpNotFoundException($request);
         }
         if (!$this->server_factory->canIssue()) {
-            return $this->refuse(
-                $response,
-                _T('The REST API is disabled on this instance: no access can be given to an application for now.')
-            )->withStatus(403);
+            return $this->refuseWithoutApi($response);
         }
-        if ($this->login->isSuperAdmin() || $this->login->id === null) {
+        //nobody is signed in, and the application does not want anybody to be asked to
+        $error = $request->getAttribute(AuthenticateAuthorization::ATTRIBUTE);
+        if ($error === null && ($this->login->isSuperAdmin() || $this->login->id === null)) {
             return $this->refuse(
                 $response,
                 _T('The super administrator is not a member and cannot give an access to an application.')
@@ -197,10 +212,28 @@ class OAuthController extends AbstractController
         }
 
         try {
-            $server = $this->server_factory->create();
+            $context = new GrantContext();
+            $server = $this->server_factory->create($context);
             $authorization = $server->validateAuthorizationRequest($request);
             ServerFactory::checkCodeChallengeMethod($request, $this->getRedirectUri($authorization));
             $this->limitScopes($authorization);
+            if (!$this->server_factory->canIssue(self::getScopes($authorization))) {
+                return $this->refuseWithoutApi($response);
+            }
+            if (in_array(OpenIdProvider::SCOPE_OPENID, self::getScopes($authorization), strict: true)) {
+                if ($this->provider->getIssuer() === null) {
+                    return $this->refuse(
+                        $response,
+                        _T('Nobody can sign in with Galette until its address is set in the preferences. It must start with https.')
+                    );
+                }
+                $context->nonce = $this->getNonce($request, $authorization);
+                $context->auth_time = $this->login->getAuthTime();
+            }
+            $this->checkPrompt($request, $authorization, is_string($error) ? $error : null);
+            if ($this->mustSignInAgain($request)) {
+                return $this->signInAgain($request, $response);
+            }
             return $handle($server, $authorization);
         } catch (OAuthServerException $e) {
             // no log: answered to the application, or displayed
@@ -217,6 +250,19 @@ class OAuthController extends AbstractController
     }
 
     /**
+     * Tell the member that the application can do nothing while the API is disabled
+     *
+     * @param Response $response Response
+     */
+    private function refuseWithoutApi(Response $response): Response
+    {
+        return $this->refuse(
+            $response,
+            _T('The REST API is disabled on this instance: no access can be given to an application for now.')
+        )->withStatus(403);
+    }
+
+    /**
      * Limit a request to the scopes of the application, that gets them all when
      * it does not ask for any
      *
@@ -226,7 +272,14 @@ class OAuthController extends AbstractController
      */
     private function limitScopes(AuthorizationRequestInterface $authorization): void
     {
-        $allowed = $this->getClient($authorization)->getScopes();
+        $allowed = array_intersect(
+            $this->getClient($authorization)->getScopes(),
+            $this->server_factory->getScopes()
+        );
+        if ($allowed === []) {
+            //what it is meant for is turned off
+            throw OAuthServerException::invalidScope('', $this->getRedirectUri($authorization));
+        }
         if ($authorization->getScopes() === []) {
             $authorization->setScopes(array_map(
                 static fn(string $scope): ScopeEntity => new ScopeEntity($scope),
@@ -241,6 +294,158 @@ class OAuthController extends AbstractController
                 );
             }
         }
+    }
+
+    /**
+     * Get the scopes of a request
+     *
+     * @param AuthorizationRequestInterface $authorization Authorization request
+     *
+     * @return list<string>
+     */
+    private static function getScopes(AuthorizationRequestInterface $authorization): array
+    {
+        return array_values(array_map(
+            static fn(ScopeEntityInterface $scope): string => $scope->getIdentifier(),
+            $authorization->getScopes()
+        ));
+    }
+
+    /**
+     * Get the value to send back in the identity token
+     *
+     * @param Request                       $request       Request
+     * @param AuthorizationRequestInterface $authorization Authorization request
+     *
+     * @throws OAuthServerException
+     */
+    private function getNonce(Request $request, AuthorizationRequestInterface $authorization): ?string
+    {
+        $nonce = $request->getQueryParams()['nonce'] ?? null;
+        if ($nonce === null) {
+            return null;
+        }
+        if (!is_string($nonce) || mb_strlen($nonce) > self::NONCE_MAX_LENGTH || !mb_check_encoding($nonce, 'UTF-8')) {
+            throw $this->error('invalid_request', 'Invalid nonce', $authorization);
+        }
+        return $nonce;
+    }
+
+    /**
+     * Check what the application asks about the sign in
+     *
+     * @param Request                       $request       Request
+     * @param AuthorizationRequestInterface $authorization Authorization request
+     * @param ?string                       $error         Why nothing can be done without asking the member
+     *
+     * @throws OAuthServerException
+     */
+    private function checkPrompt(Request $request, AuthorizationRequestInterface $authorization, ?string $error): void
+    {
+        $params = $request->getQueryParams();
+        foreach (['request', 'request_uri'] as $name) {
+            if (isset($params[$name])) {
+                throw $this->error($name . '_not_supported', 'Parameters must be sent in the query', $authorization);
+            }
+        }
+        $max_age = $params['max_age'] ?? null;
+        if ($max_age !== null && (!is_string($max_age) || preg_match('/^\d{1,9}$/D', $max_age) !== 1)) {
+            throw $this->error('invalid_request', 'Invalid max_age', $authorization);
+        }
+
+        $prompts = self::getPrompts($request);
+        if (!in_array('none', $prompts, strict: true)) {
+            return;
+        }
+        if (count($prompts) > 1) {
+            throw $this->error('invalid_request', 'No other prompt can be asked along with none', $authorization);
+        }
+        if ($error === null && $this->mustSignInAgain($request)) {
+            $error = 'login_required';
+        }
+        //members are always asked whether they agree
+        throw $this->error($error ?? 'consent_required', 'The member has to be asked', $authorization);
+    }
+
+    /**
+     * Get what the application wants the member to be asked
+     *
+     * @param Request $request Request
+     *
+     * @return list<string>
+     */
+    private static function getPrompts(Request $request): array
+    {
+        $prompt = $request->getQueryParams()['prompt'] ?? '';
+        return is_string($prompt) ? array_values(array_filter(explode(' ', $prompt))) : [];
+    }
+
+    /**
+     * Does the application want the member to sign in once more?
+     *
+     * @param Request $request Request
+     */
+    private function mustSignInAgain(Request $request): bool
+    {
+        $max_age = $request->getQueryParams()['max_age'] ?? null;
+        $auth_time = $this->login->getAuthTime();
+        if (
+            !in_array('login', self::getPrompts($request), strict: true)
+            && ($max_age === null || $auth_time !== null && time() - $auth_time <= (int)$max_age)
+        ) {
+            return false;
+        }
+
+        //already done for this very request
+        $asked = $this->session->oauth_sign_in ?? null;
+        return !is_array($asked)
+            || $asked['request'] !== self::getFingerprint($request)
+            || $auth_time === null
+            || $auth_time < $asked['time'];
+    }
+
+    /**
+     * Send the member to the login page, then back here
+     *
+     * @param Request  $request  Request
+     * @param Response $response Response
+     */
+    private function signInAgain(Request $request, Response $response): Response
+    {
+        $this->login->logOut();
+        $this->session->login = $this->login;
+        $this->session->oauth_sign_in = ['request' => self::getFingerprint($request), 'time' => time()];
+        $this->session->urlRedirect = $this->routeparser->urlFor('oauthAuthorize', [], $request->getQueryParams());
+        return $response
+            ->withStatus(302)
+            ->withHeader('Location', $this->routeparser->urlFor('login'));
+    }
+
+    /**
+     * Recognize a request once the member has signed in
+     *
+     * @param Request $request Request
+     */
+    private static function getFingerprint(Request $request): string
+    {
+        return hash('sha256', http_build_query($request->getQueryParams()));
+    }
+
+    /**
+     * Build an error to send back to the application
+     *
+     * @param string                        $type          Error code
+     * @param string                        $message       Explanation
+     * @param AuthorizationRequestInterface $authorization Authorization request
+     */
+    private function error(string $type, string $message, AuthorizationRequestInterface $authorization): OAuthServerException
+    {
+        return new OAuthServerException(
+            message: $message,
+            code: 0,
+            errorType: $type,
+            redirectUri: $this->getRedirectUri($authorization)
+        );
     }
 
     /**

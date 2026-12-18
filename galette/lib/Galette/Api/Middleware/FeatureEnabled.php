@@ -14,6 +14,7 @@ use Galette\Api\Problem;
 use Galette\Core\FeatureFlagManager;
 use Galette\Core\Preferences;
 use Galette\Core\SlimApp;
+use Galette\OAuth\OpenIdProvider;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -54,8 +55,12 @@ class FeatureEnabled implements MiddlewareInterface
      */
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        if (SlimApp::isOAuthPath($request->getUri()->getPath())) {
-            return $handler->handle($request);
+        $path = $request->getUri()->getPath();
+        if (SlimApp::isOAuthPath($path)) {
+            //those shared by several features check them on their own
+            return !SlimApp::isOAuthPath($path, SlimApp::OPENID_PATHS) || $this->flags->isEnabled(OpenIdProvider::FLAG)
+                ? $handler->handle($request)
+                : Problem::fromStatus(404)->toResponse(new Response());
         }
         if (!$this->flags->isEnabled(self::FLAG)) {
             return Problem::fromStatus(404)->toResponse(new Response());

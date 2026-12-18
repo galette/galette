@@ -70,6 +70,19 @@ $feature_flags_registry = [
     ],
 
     /**
+     * Sign in on other sites with a Galette account
+     *
+     * OpenID Connect provider (Galette\OAuth\OpenIdProvider), on the same OAuth 2
+     * server as "api-oauth2"; it does not open the REST API.
+     * Without this flag its endpoints answer 404.
+     *
+     * Status: Testing
+     * Added: 2026-12-18
+     * Target: 1.4.0
+     */
+    'openid-connect' => 'Sign in on other sites with a Galette account, with OpenID Connect',
+
+    /**
      * Mandatory two-factor authentication policies
      *
      * The second factor itself ships since 1.3.0, disabled by default; it is

@@ -19,6 +19,7 @@ use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 use Galette\DynamicFields\DynamicField;
 use Galette\Entity\Contribution;
+use Galette\OAuth\OpenIdProvider;
 use Galette\OAuth\ServerFactory;
 
 /**
@@ -575,7 +576,7 @@ class MainMenu
                         route: new RouteTarget('allApiTokens'),
                         title: _T("See and revoke the API tokens of all members")
                     )]] : []),
-                    ...($this->isFlagEnabled(ServerFactory::FLAG) ? [['api:manage', new MenuEntry(
+                    ...($this->isFlagEnabled(ServerFactory::FLAG) || $this->isFlagEnabled(OpenIdProvider::FLAG) ? [['api:manage', new MenuEntry(
                         label: _T("Applications"),
                         route: new RouteTarget('oauthClients', aliases: ['addOauthClient', 'editOauthClient']),
                         title: _T("Manage the applications members can give an access to")

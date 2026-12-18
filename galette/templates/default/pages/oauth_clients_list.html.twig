@@ -11,10 +11,19 @@
     {% if not preferences.pref_api_enabled %}
     <div class="ui visible warning message">
         <div class="header">{{ _T("The REST API is disabled on this instance") }}</div>
+        {% if can_sign_in %}
+        <p>{{ _T("Applications can only be used to sign in for now. Those that read Galette data will work again once the API is enabled.") }}</p>
+        {% else %}
         <p>{{ _T("Applications cannot get any access for now. Those members already gave will work again once the API is enabled.") }}</p>
+        {% endif %}
     </div>
     {% endif %}
-    <p>{{ _T("Members can let these applications read Galette data on their behalf. They sign in on Galette itself: applications never see their password.") }}</p>
+    {% if needs_url %}
+    <div class="ui warning message">
+        <p>{{ _T("Nobody can sign in with Galette until its address is set in the preferences. It must start with https.") }}</p>
+    </div>
+    {% endif %}
+    <p>{{ _T("Members can sign in on these applications with their Galette account, or let them read Galette data. They sign in on Galette itself: applications never see their password.") }}</p>
     <div class="ui basic fitted segment">
         <a class="ui tiny labeled icon button" href="{{ url_for('addOauthClient') }}">
             <i class="plus circle green icon" aria-hidden="true"></i>

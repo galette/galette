@@ -21,7 +21,9 @@ use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
 /**
  * Authentication of the page applications send members to
  *
- * Remembers the application a member has to log in for.
+ * Remembers the application a member has to log in for. An application may also
+ * ask not to display anything (prompt=none): it is then told the member has to
+ * sign in, rather than the member being asked to.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -31,6 +33,8 @@ class AuthenticateAuthorization extends Authenticate
     protected ServerFactory $server_factory;
     #[Inject]
     protected Db $zdb;
+    /** Request attribute holding the error to send to the application */
+    public const string ATTRIBUTE = 'oauth_error';
 
     /**
      * Middleware invokable class
@@ -43,6 +47,16 @@ class AuthenticateAuthorization extends Authenticate
         if ($this->server_factory->isEnabled() && !$this->server_factory->canIssue()) {
             //no need to sign in to be told that no access can be given
             return $handler->handle($request);
+        }
+        if (($request->getQueryParams()['prompt'] ?? null) === 'none') {
+            $error = match (true) {
+                !$this->login->isLogged() => 'login_required',
+                $this->mustEnrolSecondFactor('oauthAuthorize') => 'interaction_required',
+                default => null
+            };
+            if ($error !== null) {
+                return $handler->handle($request->withAttribute(self::ATTRIBUTE, $error));
+            }
         }
 
         $logged = $this->login->isLogged();

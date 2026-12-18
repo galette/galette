@@ -13,6 +13,7 @@ namespace Galette\Entity;
 use ArrayObject;
 use Galette\Core\Db;
 use Galette\Entity\Attributes\Column;
+use Galette\OAuth\OpenIdProvider;
 use Galette\OAuth\Repositories\AuthCodeRepository;
 use Galette\Util\Html;
 use Safe\Exceptions\UrlException;
@@ -38,10 +39,10 @@ class OAuthClient extends AbstractEntity
     /**
      * Scopes applications may be given
      *
-     * Not the ones of personal tokens, even if they look the same for now:
-     * members must not be offered those only applications need.
+     * Not the ones of personal tokens: members must not be offered those only
+     * applications need.
      */
-    public const array SCOPES = [ApiToken::SCOPE_READ];
+    public const array SCOPES = [...OpenIdProvider::SCOPES, ApiToken::SCOPE_READ];
     public const int NAME_MAX_LENGTH = 100;
     public const int MAX_REDIRECT_URIS = 10;
     private const int REDIRECT_URI_MAX_LENGTH = 2048;

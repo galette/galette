@@ -8,6 +8,11 @@
 
 {% block content %}
     {{ macros.experimentalBanner() }}
+    {% if needs_url %}
+    <div class="ui warning message">
+        <p>{{ _T("Nobody can sign in with Galette until its address is set in the preferences. It must start with https.") }}</p>
+    </div>
+    {% endif %}
     <form action="{{ client.isNew() ? url_for('doAddOauthClient') : url_for('doEditOauthClient', {'id': client.getId()}) }}" method="post" class="ui form">
         <div class="ui segment">
             <div class="required field">
@@ -20,6 +25,21 @@
                 <textarea name="redirect_uris" id="redirect_uris" rows="3" spellcheck="false" aria-describedby="redirect_uris-tip" required>{{ client.getRedirectUris()|join("\n") }}</textarea>
                 <span class="tip" id="redirect_uris-tip">{{ _T("Where members are sent back to, exactly as the application gives it, one per line. Ask the author of the application.") }}</span>
             </div>
+            {% if scopes|length > 1 %}
+            <fieldset class="grouped fields">
+                <legend>{{ _T("What the application gets") }}</legend>
+                {% for scope in scopes %}
+                <div class="field">
+                    <div class="ui checkbox">
+                        <input type="checkbox" name="scopes[]" id="scope_{{ scope }}" value="{{ scope }}"{% if scope in client.getScopes() %} checked="checked"{% endif %}/>
+                        <label for="scope_{{ scope }}">
+                            {{ scope == 'read' ? _T("Read Galette on behalf of members, with their own rights") : scopes_labels[scope] }}
+                        </label>
+                    </div>
+                </div>
+                {% endfor %}
+            </fieldset>
+            {% endif %}
             {% if client.isNew() %}
             <div class="field">
                 <div class="ui toggle checkbox">
