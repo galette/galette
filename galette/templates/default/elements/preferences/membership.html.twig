@@ -1,0 +1,60 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+            <div class="ui segment">
+                <div class="ui stackable grid">
+                    <div class="middle aligned left aligned seven wide column">
+                        <div class="field">
+                            <label for="pref_membership_ext">{{ _T("Default membership extension:") }}</label>
+                            <div class="ui right labeled input">
+                                <input type="text" name="pref_membership_ext" id="pref_membership_ext" value="{{ pref.pref_membership_ext }}" maxlength="2"/>
+                                <div class="ui basic label">
+                                    {{ _T("(Months)") }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="field">
+                            {% set continuity_tip %}{{ _T("When using the membership extension option; a late renewal can continue the previous membership instead of starting on the payment date.") }}<br/>{{ _T("Let's say you set 2 months, and a membership ended on 31th of March. A contribution paid on 15th of May will start on 1st of April; paid in July, it will start on the payment date.") }}{% endset %}
+                            {% include "components/forms/tip.html.twig" with {
+                                tip: continuity_tip,
+                                id: "pref_membership_continuity",
+                                label: _T("Membership continuity:"),
+                                for: "pref_membership_continuity",
+                                html: true
+                            } only %}
+                            <div class="ui right labeled input">
+                                <input type="number" name="pref_membership_continuity" min="0" id="pref_membership_continuity" aria-describedby="pref_membership_continuity-tip" value="{{ pref.pref_membership_continuity }}" maxlength="2"/>
+                                <div class="ui basic label">
+                                    {{ _T("(Months late)") }}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="one wide column">
+                        <div class="ui vertical divider">{{ __('or') }}</div>
+                    </div>
+                    <div class="eight wide column">
+                        <div class="field">
+                            <label for="pref_beg_membership">{{ _T("Beginning of membership:") }}</label>
+                            <input type="text" name="pref_beg_membership" id="pref_beg_membership" value="{{ pref.pref_beg_membership }}" maxlength="5" placeholder="{{ _T("(dd/mm)") }}"/>
+                        </div>
+                        <div class="field">
+                            <label for="pref_membership_offermonths">{{ _T("Number of months offered:") }}</label>
+                            <div class="ui right corner labeled input">
+                                <div class="ui corner label">
+                                    {% set offermonths_tip %}{{ _T("When using the beginning of membership option; you can offer the last months of the year.") }}<br/>{{ _T("Let's say you offer last 2 months, and have a renewal on 31th of December. All created contributions in current year will be valid until this date, but as of October, they will be valid for the entire next year.") }}{% endset %}
+                                    {% include "components/forms/tip.html.twig" with {
+                                        tip: offermonths_tip,
+                                        id: "pref_membership_offermonths",
+                                        html: true,
+                                        small: false
+                                    } only %}
+                                </div>
+                                <input type="number" name="pref_membership_offermonths" min="0" id="pref_membership_offermonths" aria-describedby="pref_membership_offermonths-tip" value="{{ pref.pref_membership_offermonths }}" maxlength="5"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>{# /ui segment #}

@@ -1,0 +1,108 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{# Fields of a step of the first launch assistant #}
+                <h2 class="ui header" tabindex="-1">{{ steps[step] }}</h2>
+{# memberships explanation goes below the defaults, with the fields it is about #}
+{% if step != 'membership' %}
+                <div class="ui blue message">
+    {% if step == 'identity' %}
+                    <p>{{ _T("Name and contact details of your association are displayed on public pages, on documents and in emails.") }}</p>
+    {% elseif step == 'mail' %}
+                    <p>{{ _T("Galette sends emails to members and administrators: password recovery, online subscription, reminders... Choose how they are sent, then run a test.") }}</p>
+    {% elseif step == 'fees' %}
+                    <p>{{ _T("Set the amount of each membership fee, and the membership it gives. Donations, and new contribution types, are managed from the contributions types.") }}</p>
+    {% elseif step == 'publicpages' %}
+                    <p>{{ _T("Choose what visitors can see without being logged in, and whether they can subscribe online.") }}</p>
+    {% endif %}
+                </div>
+{% endif %}
+
+    {% if step == 'identity' %}
+                {% include "elements/preferences/identity.html.twig" with {first_launch: true} %}
+    {% elseif step == 'mail' %}
+                <div id="mail_settings">
+                    {% include "elements/preferences/mail.html.twig" with {first_launch: true} %}
+                </div>
+                <div class="ui stackable two column grid">
+                    <div class="column">
+                        {% include "elements/preferences/instance_url.html.twig" %}
+                    </div>
+                </div>
+    {% elseif step == 'membership' %}
+                <div class="ui stackable two column grid">
+                    <div class="column">
+                        {% include "elements/preferences/default_status.html.twig" %}
+                    </div>
+                    <div class="column">
+                        {% include "elements/preferences/default_paymenttype.html.twig" %}
+                    </div>
+                </div>
+                <div class="ui blue message">
+                    <p>{{ _T("A membership either lasts a number of months from its payment, or follows a membership year starting on a fixed date.") }}</p>
+                </div>
+                {% include "elements/preferences/membership.html.twig" %}
+    {% elseif step == 'fees' %}
+        {% set ctypes_editable = can('config:references') %}
+        {% set default_extension = constant("Galette\\Entity\\ContributionsTypes::DEFAULT_TYPE") %}
+                <table class="ui compact table first-launch-ctypes">
+                    <thead>
+                        <tr>
+                            <th scope="col" class="seven wide">{{ _T("Name") }}</th>
+                            <th scope="col" class="three wide">{{ _T("Amount") }}</th>
+                            <th scope="col" class="six wide">{{ _T("Membership extension") }}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+        {% for id, ctype in contributions_types %}
+            {% set extension = fixed_period ? default_extension : ctype.extra %}
+            {% set ctype_extensions = extensions %}
+            {% if ctype_extensions[extension] is not defined %}
+                {# a number of months the list does not offer #}
+                {% set ctype_extensions = ctype_extensions + {(extension): _Tn('%1$s month', '%1$s months', extension)|format(extension)} %}
+            {% endif %}
+                        <tr>
+            {% if ctypes_editable %}
+                            <td data-col-label="{{ _T("Name") }}">
+                                <div class="ui fluid input">
+                                    <input type="text" name="ctypes[{{ id }}][label]" value="{{ ctype.name }}" required="required" aria-label="{{ _T("Name") }}"/>
+                                </div>
+                            </td>
+                            <td data-col-label="{{ _T("Amount") }}">
+                                <div class="ui fluid input">
+                                    <input type="text" inputmode="decimal" name="ctypes[{{ id }}][amount]" value="{{ ctype.amount }}" placeholder="{{ _T("Amount") }}" aria-label="{{ _T("Amount") }} - {{ ctype.name }}"/>
+                                </div>
+                            </td>
+                            <td data-col-label="{{ _T("Membership extension") }}">
+                {% if fixed_period %}
+                                {{ ctype_extensions[extension] }}
+                {% else %}
+                                <label for="ctype_{{ id }}_extension" class="visually-hidden">{{ _T("Membership extension") }} - {{ ctype.name }}</label>
+                                <select name="ctypes[{{ id }}][extension]" id="ctype_{{ id }}_extension" class="ui fluid dropdown">
+                    {% for value, label in ctype_extensions %}
+                                    <option value="{{ value }}"{% if value == extension %} selected="selected"{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                                </select>
+                {% endif %}
+                            </td>
+            {% else %}
+                            <td data-col-label="{{ _T("Name") }}">{{ ctype.name }}</td>
+                            <td data-col-label="{{ _T("Amount") }}">{{ ctype.amount is not empty ? ctype.amount : '-' }}</td>
+                            <td data-col-label="{{ _T("Membership extension") }}">{{ ctype_extensions[extension] }}</td>
+            {% endif %}
+                        </tr>
+        {% else %}
+                        <tr>
+                            <td colspan="3">{{ _T("No contribution type") }}</td>
+                        </tr>
+        {% endfor %}
+                    </tbody>
+                </table>
+    {% elseif step == 'publicpages' %}
+                {% include "elements/preferences/publicpages.html.twig" %}
+                <div class="ui hidden divider"></div>
+                {% include "elements/preferences/noindex.html.twig" %}
+    {% endif %}

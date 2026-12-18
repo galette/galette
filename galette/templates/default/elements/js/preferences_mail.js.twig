@@ -1,0 +1,152 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # Emailing method switch and emailing tests; runs once the DOM is ready.
+ #
+ # Parameters:
+ # - mail_container: selector of the element holding the email settings fields
+ #}
+    {% if pref.pref_mail_method != constant('Galette\\Core\\GaletteMail::METHOD_SMTP') %}
+                $('#smtp_parameters').addClass('displaynone');
+                $('#smtp_auth').addClass('displaynone');
+    {% endif %}
+                $('#emailing_method .ui.radio.checkbox').checkbox({
+                    onChange: function() {
+                        var _checked = $(this).closest('input').attr('id');
+                        var _smtp_parameters = $('#smtp_parameters');
+                        var _smtp_auth = $('#smtp_auth');
+                        if ( _checked == 'smtp' ) {
+                            _smtp_parameters.removeClass('displaynone');
+                            _smtp_auth.removeClass('displaynone');
+                        } else {
+                            _smtp_parameters.addClass('displaynone');
+                            _smtp_auth.addClass('displaynone');
+                        }
+
+                        // Nothing to test as long as no sending method is picked
+                        var _off = ( _checked == 'no' );
+                        $('#btnmail, #btnmailconnect')
+                            .toggleClass('disabled', _off)
+                            .prop('disabled', _off)
+                            .attr('aria-disabled', _off);
+                        $('#mailtest_off').toggleClass('displaynone', !_off);
+                        $('#mailtest_hint').toggleClass('displaynone', _off);
+                    }
+                });
+
+                // Tests run on what is displayed, not on what is stored: the
+                // whole mail tab goes along, and the server keeps the settings
+                // the transport is actually built from.
+                function _mailerSettings() {
+                    return $('{{ mail_container|e('js') }}').find(':input').serializeArray();
+                }
+
+                function _mailTestMessages() {
+                    $.ajax({
+                        url: '{{ url_for('ajaxMessages') }}',
+                        method: "GET",
+                        success: function (values) {
+                            for (var type in values) {
+                                var dtime = 0;
+                                if (type == 'success') {
+                                    dtime = 'auto';
+                                }
+                                $('body')
+                                    .toast({
+                                        displayTime: dtime,
+                                        minDisplayTime: 5000,
+                                        wordsPerMinute: 80,
+                                        showProgress: 'bottom',
+                                        closeIcon: true,
+                                        position: 'top attached',
+                                        title: values[type]['title'],
+                                        message: values[type]['messages'].join('<br/>'),
+                                        showIcon: values[type]['icon'],
+                                        class: type
+                                    })
+                                ;
+                            }
+                        }
+                    });
+                }
+
+                $('#btnmail').on('click', function(e) {
+                    e.preventDefault();
+                    var _this = $(this);
+                    var _input = '<div class="ui input"><input type="text" name="email_adress" id="email_adress" value="" aria-label="{{ _T("Enter the email adress")|e('html_attr')|e('js') }}"/></div>';
+                    $('body').modal({
+                        title: '{{ _T("Enter the email adress")|e('js') }}',
+                        class: 'tiny',
+                        //opened over the first launch assistant, which stays open
+                        allowMultiple: true,
+                        content: _input,
+                        onApprove: function() {
+                            $.ajax({
+                                url: _this.data('href'),
+                                type: 'POST',
+                                data: _mailerSettings().concat([{
+                                    name: 'adress',
+                                    value: $('#email_adress').val()
+                                }]),
+                                {% include "elements/js/loader.js.twig" with {
+                                    selector: '#btnmail',
+                                    loader: 'button'
+                                } %},
+                                success: function(res) {
+                                    _mailTestMessages();
+                                },
+                                error: function () {
+                                    {% include "elements/js/modal.js.twig" with {
+                                        modal_title_twig: _T("An error occurred sending test email :(")|e("js"),
+                                        modal_without_content: true,
+                                        modal_class: "mini",
+                                        modal_deny_only: true,
+                                        modal_cancel_text: _T("Close")|e("js"),
+                                        modal_classname: "redalert",
+                                        modal_other_options: {allowMultiple: true}
+                                    } %}
+                                }
+                            });
+                        },
+                        actions: [{
+                            text    : '{{ _T("Send")|e('js') }}',
+                            icon    : 'rocket',
+                            class   : 'icon labeled green approve'
+                        }, {
+                            text    : '{{ _T("Cancel")|e('js') }}',
+                            icon    : 'times',
+                            class   : 'icon labeled cancel'
+                        }]
+                    }).modal('show');
+                });
+
+                $('#btnmailconnect').on('click', function(e) {
+                    e.preventDefault();
+                    $.ajax({
+                        url: $(this).data('href'),
+                        type: 'POST',
+                        data: _mailerSettings(),
+                        {% include "elements/js/loader.js.twig" with {
+                            selector: '#btnmailconnect',
+                            loader: 'button'
+                        } %},
+                        success: function(res) {
+                            _mailTestMessages();
+                        },
+                        error: function () {
+                            {% include "elements/js/modal.js.twig" with {
+                                modal_title_twig: _T("An error occurred testing mail server connection :(")|e("js"),
+                                modal_without_content: true,
+                                modal_class: "mini",
+                                modal_deny_only: true,
+                                modal_cancel_text: _T("Close")|e("js"),
+                                modal_classname: "redalert",
+                                modal_other_options: {allowMultiple: true}
+                            } %}
+                        }
+                    });
+                });

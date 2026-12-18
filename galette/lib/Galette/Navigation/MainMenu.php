@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Navigation;
 
 use Galette\Access\AccessControl;
+use Galette\Core\Galette;
 use Galette\Core\Login;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
@@ -452,6 +453,16 @@ class MainMenu
                 )
             ];
         }
+        //seldom run again once the instance is set up; demo mode locks part of what it sets
+        if (!Galette::isDemo()) {
+            array_push($administration, ...$this->granted([
+                ['config:preferences', new MenuEntry(
+                    label: _T("Set up Galette"),
+                    route: new RouteTarget('firstLaunch'),
+                    title: _T("Set the association, emails, memberships and public pages up, step by step")
+                )]
+            ]));
+        }
 
         $dynamic_forms = [];
         foreach (DynamicField::getFormsNames() as $form_name => $form_label) {
@@ -463,7 +474,7 @@ class MainMenu
 
         return [
             ...$settings,
-            //TRANS: title of the section of the configuration menu reserved to the super administrator
+            //TRANS: title of the section of the configuration menu for tools seldom used: advanced configuration, administration tools, first launch assistant ("Set up Galette")
             ...$this->section(_T("Administration"), $administration),
             ...$this->section(
                 //TRANS: title of a section of the configuration menu: fields and lists of the forms

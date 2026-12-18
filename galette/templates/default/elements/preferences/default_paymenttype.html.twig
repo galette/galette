@@ -1,0 +1,13 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+                    <div class="field">
+                        <label for="pref_default_paymenttype">{{ _T("Default payment type:") }}</label>
+                        <select name="pref_default_paymenttype" id="pref_default_paymenttype" class="ui search dropdown">
+                            {% for key, value in paymenttypes %}
+                                <option value="{{ key }}"{% if key == pref.pref_default_paymenttype %} selected="selected"{% endif %}>{{ value }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>

@@ -1,0 +1,129 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+            <div class="ui horizontal divider small header">
+                <i class="eye outline icon"></i>
+                {{ __('Public pages') }}
+            </div>
+            <div class="ui stackable three column grid">
+                <div class="column">
+                    <div class="field inline">
+                        <div class="ui right aligned toggle checkbox">
+                            <input type="checkbox" name="pref_bool_selfsubscribe" id="pref_bool_selfsubscribe" value="1"{% if pref.pref_bool_selfsubscribe %} checked="checked"{% endif %}/>
+                            <label for="pref_bool_selfsubscribe">{{ _T("Self registration enabled?") }}</label>
+                        </div>
+                    </div>
+                </div>{# /column #}
+                <div class="column">
+                    <div class="field inline">
+                        <div class="ui right aligned toggle checkbox">
+                            <input type="checkbox" name="pref_bool_empty_form_link" id="pref_bool_empty_form_link" value="1"{% if pref.pref_bool_empty_form_link %} checked="checked"{% endif %}/>
+                            <label for="pref_bool_empty_form_link">{{ _T("Display the link to download the empty adhesion form") }}</label>
+                        </div>
+                    </div>
+                </div>{# /column #}
+                <div class="column">
+                    <div class="field inline">
+                        <div class="ui right aligned toggle checkbox">
+                            <input type="checkbox" name="pref_bool_publicpages" id="pref_bool_publicpages" value="1" {% if pref.pref_bool_publicpages %} checked="checked"{% endif %}/>
+                            <label for="pref_bool_publicpages">{{ _T("Public pages enabled?") }}</label>
+                        </div>
+                    </div>
+                </div>{# /column #}
+            </div>
+            <div id="publicpages_visibility" class="ui stackable two column grid{% if not pref.pref_bool_publicpages %} displaynone{% endif %}">
+                <div class="column">
+                    <div class="field">
+                        {% include "components/forms/tip.html.twig" with {
+                            label: _T("Default"),
+                            for: "pref_publicpages_visibility_generic",
+                            tip: _T("Will apply for all public pages that are not listed here, including plugin ones."),
+                            id: "pref_publicpages_visibility_generic"
+                        } only %}
+                        {% include "components/forms/public_page_visibility.html.twig" with {
+                            name: "pref_publicpages_visibility_generic",
+                            value: pref.pref_publicpages_visibility_generic,
+                            choices: default_visibility_choices,
+                            tip: true
+                        } only %}
+                    </div>
+                </div>{# /column #}
+                <div class="column">
+                    <div class="field">
+                        <label for="pref_publicpages_visibility_documents">{{ _T("Documents") }}</label>
+                        {% include "components/forms/public_page_visibility.html.twig" with {
+                            name: "pref_publicpages_visibility_documents",
+                            value: pref.pref_publicpages_visibility_documents,
+                            choices: visibility_choices
+                        } only %}
+                    </div>
+                </div>{# /column #}
+                <div class="column">
+                    <div class="field">
+                        <label for="pref_publicpages_visibility_memberslist">{{ _T("Members list") }}</label>
+                        {% include "components/forms/public_page_visibility.html.twig" with {
+                            name: "pref_publicpages_visibility_memberslist",
+                            value: pref.pref_publicpages_visibility_memberslist,
+                            choices: visibility_choices
+                        } only %}
+                    </div>
+                    <div class="field">
+                        <label for="pref_publicpages_visibility_membersgallery">{{ _T("Members gallery") }}</label>
+                        {% include "components/forms/public_page_visibility.html.twig" with {
+                            name: "pref_publicpages_visibility_membersgallery",
+                            value: pref.pref_publicpages_visibility_membersgallery,
+                            choices: visibility_choices
+                        } only %}
+                    </div>
+                </div>{# /column #}
+                <div class="column">
+                    <div class="field">
+                        <label for="pref_publicpages_visibility_stafflist">{{ _T("Staff list") }}</label>
+                        {% include "components/forms/public_page_visibility.html.twig" with {
+                            name: "pref_publicpages_visibility_stafflist",
+                            value: pref.pref_publicpages_visibility_stafflist,
+                            choices: visibility_choices
+                        } only %}
+                    </div>
+                    <div class="field">
+                        <label for="pref_publicpages_visibility_staffgallery">{{ _T("Staff gallery") }}</label>
+                        {% include "components/forms/public_page_visibility.html.twig" with {
+                            name: "pref_publicpages_visibility_staffgallery",
+                            value: pref.pref_publicpages_visibility_staffgallery,
+                            choices: visibility_choices
+                        } only %}
+                    </div>
+                    <div class="field inline">
+                        <div class="ui right aligned toggle checkbox">
+                            <input type="checkbox" name="pref_bool_groupsmanagers_are_staff" id="pref_bool_groupsmanagers_are_staff" value="1" {% if pref.pref_bool_groupsmanagers_are_staff %} checked="checked"{% endif %}/>
+                            <label for="pref_bool_groupsmanagers_are_staff">{{ _T("Include groups managers with staff?") }}</label>
+                        </div>
+                    </div>
+                </div>{# /column #}
+{% if pref.pref_maps_enabled %}
+                <div class="column">
+                    <div class="field">
+                        <label for="pref_publicpages_visibility_maps">{{ _T("Maps") }}</label>
+                        {% include "components/forms/public_page_visibility.html.twig" with {
+                            name: "pref_publicpages_visibility_maps",
+                            value: pref.pref_publicpages_visibility_maps,
+                            choices: visibility_choices
+                        } only %}
+                    </div>
+                </div>{# /column #}
+{% endif %}
+{% for page in plugin_public_pages %}
+                <div class="column">
+                    <div class="field">
+                        <label for="{{ page.name }}">{{ page.label }} ({{ page.plugin }})</label>
+                        {% include "components/forms/public_page_visibility.html.twig" with {
+                            name: page.name,
+                            value: pref[page.name],
+                            choices: visibility_choices
+                        } only %}
+                    </div>
+                </div>{# /column #}
+{% endfor %}
+            </div>{# /column grid #}

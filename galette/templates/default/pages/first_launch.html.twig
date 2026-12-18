@@ -1,0 +1,147 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # The first launch assistant opens in a modal, which loads this template
+ # over AJAX: it then gives the modal's header, contents and actions. Without
+ # javascript, it is a page of its own.
+ #}
+{% extends (mode ?? '') == 'ajax' ? 'ajax.html.twig' : 'page.html.twig' %}
+
+{% block content %}
+{% if (mode ?? '') == 'ajax' %}
+        <div class="header">{{ _T("Set up Galette") }}</div>
+    {% if step != 'welcome' %}
+        <div class="content">
+            {% include "elements/first_launch/steps.html.twig" %}
+        </div>
+    {% endif %}
+        <div class="scrolling content">
+            <div class="ui error message displaynone" id="first_launch_errors" role="alert"></div>
+    {% if step == 'welcome' %}
+            {% include "elements/first_launch/welcome.html.twig" %}
+            <form action="{{ url_for('doFirstLaunchSummary') }}" method="post" id="first_launch_form"></form>
+    {% elseif step == 'summary' %}
+            {% include "elements/first_launch/summary.html.twig" %}
+            <form action="{{ url_for('doFirstLaunchSummary') }}" method="post" id="first_launch_form"></form>
+    {% else %}
+            <form action="{{ url_for('doFirstLaunch', {'step': step}) }}" method="post" enctype="multipart/form-data" class="ui form" id="first_launch_form">
+                {% include "elements/first_launch/step.html.twig" %}
+            </form>
+    {% endif %}
+        </div>
+        <div class="actions">
+    {% if step == 'welcome' %}
+            <button type="submit" form="first_launch_form" name="action" value="dismiss" class="ui basic button">
+                {% if pending %}{{ _T("Do not show again") }}{% else %}{{ _T("Close the assistant") }}{% endif %}
+            </button>
+        {% if pending %}
+            <button type="button" class="ui button first-launch-later">
+                {{ _T("Later") }}
+            </button>
+        {% endif %}
+            <a href="{{ url_for('firstLaunch', {'step': first_step}) }}" class="ui right labeled icon primary button" data-first-launch-load>
+                <i class="arrow right icon" aria-hidden="true"></i>
+                {{ _T("Start") }}
+            </a>
+    {% elseif step == 'summary' %}
+            <button type="submit" form="first_launch_form" name="action" value="finish" class="ui labeled icon primary button">
+                <i class="flag checkered icon" aria-hidden="true"></i>
+                {{ _T("Finish") }}
+            </button>
+    {% else %}
+            <button type="submit" form="first_launch_form" name="action" value="dismiss" formnovalidate="formnovalidate" class="ui basic button">
+                {% if pending %}{{ _T("Do not show again") }}{% else %}{{ _T("Close the assistant") }}{% endif %}
+            </button>
+        {% if pending %}
+            <button type="button" class="ui button first-launch-later">
+                {{ _T("Later") }}
+            </button>
+        {% endif %}
+            <button type="submit" form="first_launch_form" name="action" value="skip" formnovalidate="formnovalidate" class="ui button">
+                {{ _T("Skip this step") }}
+            </button>
+            <button type="submit" form="first_launch_form" name="action" value="save" class="ui labeled icon primary button">
+                <i class="save icon" aria-hidden="true"></i>
+                {{ _T("Save and continue") }}
+            </button>
+    {% endif %}
+        </div>
+    {% include "elements/first_launch/step_js.html.twig" %}
+{% elseif step == 'welcome' %}
+        <div class="ui segment">
+            {% include "elements/first_launch/welcome.html.twig" %}
+        </div>
+        <form action="{{ url_for('doFirstLaunchSummary') }}" method="post" class="ui basic center aligned segment">
+            <div class="ui wrapping spaced buttons">
+                <a href="{{ url_for('firstLaunch', {'step': first_step}) }}" class="ui right labeled icon primary button">
+                    <i class="arrow right icon" aria-hidden="true"></i>
+                    {{ _T("Start") }}
+                </a>
+    {% if pending %}
+                <button type="submit" name="action" value="later" class="ui basic labeled icon button">
+                    <i class="clock outline icon" aria-hidden="true"></i>
+                    {{ _T("Later") }}
+                </button>
+    {% endif %}
+                <button type="submit" name="action" value="dismiss" class="ui basic labeled icon button">
+                    <i class="times icon" aria-hidden="true"></i>
+                    {% if pending %}{{ _T("Do not show again") }}{% else %}{{ _T("Close the assistant") }}{% endif %}
+                </button>
+            </div>
+        </form>
+{% else %}
+        {% include "elements/first_launch/steps.html.twig" %}
+
+    {% if step == 'summary' %}
+        <div class="ui segment">
+            {% include "elements/first_launch/summary.html.twig" %}
+        </div>
+        <form action="{{ url_for('doFirstLaunchSummary') }}" method="post" class="ui basic center aligned segment">
+            <button type="submit" name="action" value="finish" class="ui labeled icon primary button">
+                <i class="flag checkered icon" aria-hidden="true"></i>
+                {{ _T("Finish") }}
+            </button>
+        </form>
+    {% else %}
+        <form action="{{ url_for('doFirstLaunch', {'step': step}) }}" method="post" enctype="multipart/form-data" class="ui form" id="first_launch_form">
+            <div class="ui segment">
+                {% include "elements/first_launch/step.html.twig" %}
+            </div>
+
+            <div class="ui basic center aligned segment">
+                <div class="ui wrapping spaced buttons">
+                    <button type="submit" name="action" value="save" class="ui labeled icon primary button">
+                        <i class="save icon" aria-hidden="true"></i>
+                        {{ _T("Save and continue") }}
+                    </button>
+                    <button type="submit" name="action" value="skip" formnovalidate="formnovalidate" class="ui labeled icon button">
+                        <i class="forward icon" aria-hidden="true"></i>
+                        {{ _T("Skip this step") }}
+                    </button>
+                </div>
+                <div class="ui hidden fitted divider"></div>
+                <div class="ui wrapping spaced buttons">
+        {% if pending %}
+                    <button type="submit" name="action" value="later" formnovalidate="formnovalidate" class="ui basic labeled icon button">
+                        <i class="clock outline icon" aria-hidden="true"></i>
+                        {{ _T("Later") }}
+                    </button>
+        {% endif %}
+                    <button type="submit" name="action" value="dismiss" formnovalidate="formnovalidate" class="ui basic labeled icon button">
+                        <i class="times icon" aria-hidden="true"></i>
+                        {% if pending %}{{ _T("Do not show again") }}{% else %}{{ _T("Close the assistant") }}{% endif %}
+                    </button>
+                </div>
+            </div>
+        </form>
+    {% endif %}
+{% endif %}
+{% endblock %}
+
+{% block javascripts %}
+    {% include "elements/first_launch/step_js.html.twig" %}
+{% endblock %}

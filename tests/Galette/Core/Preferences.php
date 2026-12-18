@@ -84,6 +84,10 @@ class Preferences extends GaletteTestCase
                 case 'pref_card_year':
                     $this->assertSame(date('Y'), $value);
                     break;
+                case 'pref_first_launch':
+                    //a new installation has nothing set up yet
+                    $this->assertSame(\Galette\Core\Preferences::FIRST_LAUNCH_PENDING, $value);
+                    break;
                 default:
                     $this->assertEquals($expected, $value, 'Wrong value for ' . $key);
                     break;
@@ -330,6 +334,253 @@ class Preferences extends GaletteTestCase
     }
 
     /**
+     * Several values are stored at once, the others are left alone
+     */
+    public function testSetValues(): void
+    {
+        $this->preferences->load();
+        $footer = $this->preferences->pref_footer;
+
+        $this->assertTrue(
+            $this->preferences->setValues(
+                [
+                    'pref_nom' => '  My association  ',
+                    'pref_ville' => 'Avignon',
+                    'pref_noindex' => true,
+                ],
+                $this->login
+            ),
+            print_r($this->preferences->getErrors(), return: true)
+        );
+        $this->assertSame('My association', $this->preferences->pref_nom);
+        $this->assertSame('Avignon', $this->preferences->pref_ville);
+        $this->assertTrue($this->preferences->pref_noindex);
+
+        //values really reached database, others were not blanked
+        $prefs = new \Galette\Core\Preferences($this->zdb);
+        $this->assertSame('My association', $prefs->pref_nom);
+        $this->assertSame('Avignon', $prefs->pref_ville);
+        $this->assertTrue($prefs->pref_noindex);
+        $this->assertSame($footer, $prefs->pref_footer);
+        $this->assertSame($this->preferences->pref_numrows, $prefs->pref_numrows);
+
+        //nothing to store is not an error
+        $this->assertTrue($this->preferences->setValues([], $this->login));
+    }
+
+    /**
+     * Values breaking a relation are all refused, none is stored
+     */
+    public function testSetValuesChecksRelations(): void
+    {
+        $this->preferences->load();
+        $this->assertGreaterThan(0, $this->preferences->pref_membership_ext);
+        $nom = $this->preferences->pref_nom;
+
+        $this->assertFalse(
+            $this->preferences->setValues(
+                [
+                    'pref_nom' => 'Refused association',
+                    'pref_beg_membership' => '01/06',
+                ],
+                $this->login
+            )
+        );
+        $this->assertSame(
+            ['- Default membership extension and beginning of membership are mutually exclusive.'],
+            $this->preferences->getErrors()
+        );
+        $this->assertSame($nom, $this->preferences->pref_nom);
+        $prefs = new \Galette\Core\Preferences($this->zdb);
+        $this->assertSame($nom, $prefs->pref_nom);
+        $this->assertSame('', $prefs->pref_beg_membership);
+
+        //switching both at once is fine
+        $this->assertTrue(
+            $this->preferences->setValues(
+                [
+                    'pref_membership_ext' => '',
+                    'pref_beg_membership' => '01/06',
+                    'pref_membership_offermonths' => 2,
+                ],
+                $this->login
+            ),
+            print_r($this->preferences->getErrors(), return: true)
+        );
+        $prefs = new \Galette\Core\Preferences($this->zdb);
+        $this->assertSame('01/06', $prefs->pref_beg_membership);
+        $this->assertSame(2, $prefs->pref_membership_offermonths);
+
+        //a value refused by its own check leaves the valid ones out as well
+        $this->assertFalse(
+            $this->preferences->setValues(
+                [
+                    'pref_nom' => 'Refused association',
+                    'pref_card_vsize' => 12,
+                ],
+                $this->login
+            )
+        );
+        $this->assertSame(
+            ['- The card height have to be an integer between 40 and 55!'],
+            $this->preferences->getErrors()
+        );
+        $this->assertSame($nom, $this->preferences->pref_nom);
+        $prefs = new \Galette\Core\Preferences($this->zdb);
+        $this->assertSame($nom, $prefs->pref_nom);
+    }
+
+    /**
+     * Test a relation reading a stored boolean the values leave out
+     */
+    public function testSetValuesReadsStoredBooleans(): void
+    {
+        $this->assertTrue(
+            $this->preferences->setValues(
+                [
+                    'pref_email' => 'sender@example.org',
+                    'pref_mail_method' => \Galette\Core\GaletteMail::METHOD_SMTP,
+                    'pref_mail_smtp_host' => 'smtp.example.org',
+                    'pref_mail_smtp_auth' => false,
+                ],
+                $this->login
+            ),
+            print_r($this->preferences->getErrors(), return: true)
+        );
+
+        //values read back from the database, as on the next request
+        $this->preferences->load();
+        $this->assertFalse($this->preferences->pref_mail_smtp_auth);
+
+        //no SMTP credentials are asked for a change unrelated to emails
+        $this->assertTrue(
+            $this->preferences->setValues(['pref_bool_publicpages' => true], $this->login),
+            print_r($this->preferences->getErrors(), return: true)
+        );
+        $this->assertFalse($this->preferences->pref_mail_smtp_auth);
+        $prefs = new \Galette\Core\Preferences($this->zdb);
+        $this->assertTrue($prefs->pref_bool_publicpages);
+        $this->assertFalse($prefs->pref_mail_smtp_auth);
+    }
+
+    /**
+     * An empty secret keeps the one held, unless a single value is set
+     */
+    public function testSetValuesKeepsEmptySecrets(): void
+    {
+        $this->preferences->load();
+
+        $mail = [
+            'pref_mail_method' => \Galette\Core\GaletteMail::METHOD_SMTP,
+            'pref_email_nom' => 'Galette',
+            'pref_email' => 'test@galette.eu',
+            'pref_mail_smtp_host' => 'smtp.galette.eu',
+            'pref_mail_smtp_auth' => true,
+            'pref_mail_smtp_user' => 'galette',
+            'pref_mail_smtp_password' => 'sekret',
+        ];
+        $this->assertTrue(
+            $this->preferences->setValues($mail, $this->login),
+            print_r($this->preferences->getErrors(), return: true)
+        );
+        $this->assertSame('sekret', $this->preferences->pref_mail_smtp_password);
+
+        //the form sends it back empty
+        $mail['pref_mail_smtp_password'] = '';
+        $mail['pref_mail_smtp_host'] = 'smtp2.galette.eu';
+        $this->assertTrue(
+            $this->preferences->setValues($mail, $this->login),
+            print_r($this->preferences->getErrors(), return: true)
+        );
+        $prefs = new \Galette\Core\Preferences($this->zdb);
+        $this->assertSame('sekret', $prefs->pref_mail_smtp_password);
+        $this->assertSame('smtp2.galette.eu', $prefs->pref_mail_smtp_host);
+
+        //no secret held and none given: the relation asks for one
+        $this->assertTrue($this->preferences->setValue('pref_mail_smtp_auth', value: false, login: $this->login));
+        $this->assertTrue($this->preferences->setValue('pref_mail_smtp_password', '', $this->login));
+        $this->assertSame('', $this->preferences->pref_mail_smtp_password);
+        $this->assertFalse($this->preferences->setValues($mail, $this->login));
+        $this->assertSame(
+            ['- You must provide a password for SMTP authentication.'],
+            $this->preferences->getErrors()
+        );
+    }
+
+    /**
+     * Read-only and unknown preferences are refused, along with the others
+     */
+    public function testSetValuesRefusals(): void
+    {
+        $this->preferences->load();
+        $nom = $this->preferences->pref_nom;
+
+        $this->assertFalse(
+            $this->preferences->setValues(
+                [
+                    'pref_nom' => 'Refused association',
+                    'pref_first_launch' => \Galette\Core\Preferences::FIRST_LAUNCH_PENDING,
+                    'pref_nope' => 'x',
+                    'pref_admin_login' => 'someone',
+                ],
+                $this->login
+            )
+        );
+        $this->assertSame(
+            [
+                "Preference 'pref_first_launch' is maintained by Galette and cannot be changed!",
+                "Unknown preference 'pref_nope'!",
+                "You are not allowed to change preference 'pref_admin_login'!",
+            ],
+            $this->preferences->getErrors()
+        );
+        $prefs = new \Galette\Core\Preferences($this->zdb);
+        $this->assertSame($nom, $prefs->pref_nom);
+    }
+
+    /**
+     * State of the first launch assistant
+     */
+    public function testFirstLaunch(): void
+    {
+        $this->preferences->load();
+
+        $this->assertTrue($this->preferences->updateFirstLaunch(\Galette\Core\Preferences::FIRST_LAUNCH_PENDING));
+        $this->assertTrue($this->preferences->isFirstLaunchPending());
+        $prefs = new \Galette\Core\Preferences($this->zdb);
+        $this->assertTrue($prefs->isFirstLaunchPending());
+
+        $this->assertTrue($this->preferences->updateFirstLaunch(\Galette\Core\Preferences::FIRST_LAUNCH_DONE));
+        $this->assertFalse($this->preferences->isFirstLaunchPending());
+        $prefs = new \Galette\Core\Preferences($this->zdb);
+        $this->assertFalse($prefs->isFirstLaunchPending());
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->preferences->updateFirstLaunch('maybe');
+    }
+
+    /**
+     * An instance updated from a version with no assistant is set up already
+     */
+    public function testFirstLaunchOnUpdate(): void
+    {
+        $delete = $this->zdb->delete(\Galette\Core\Preferences::TABLE);
+        $delete->where(['nom_pref' => 'pref_first_launch']);
+        $this->zdb->execute($delete);
+
+        $prefs = new \Galette\Core\Preferences($this->zdb);
+        $this->assertSame(\Galette\Core\Preferences::FIRST_LAUNCH_DONE, $prefs->pref_first_launch);
+        $this->assertFalse($prefs->isFirstLaunchPending());
+
+        //and the missing row has been created
+        $select = $this->zdb->select(\Galette\Core\Preferences::TABLE);
+        $select->where(['nom_pref' => 'pref_first_launch']);
+        $row = $this->zdb->execute($select)->current();
+        $this->assertNotNull($row);
+        $this->assertSame(\Galette\Core\Preferences::FIRST_LAUNCH_DONE, $row->val_pref);
+    }
+
+    /**
      * Unknown preferences are refused rather than silently created
      */
     public function testSetValueRefusesUnknown(): void
@@ -449,6 +700,7 @@ class Preferences extends GaletteTestCase
             'pref_telemetry_date',
             'pref_registration_date',
             'pref_adhesion_form',
+            'pref_first_launch',
         ];
 
         foreach ($readonly as $name) {

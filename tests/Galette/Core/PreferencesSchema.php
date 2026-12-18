@@ -15,6 +15,7 @@ use Galette\Tests\GaletteTestCase;
 
 use function Safe\file_get_contents;
 use function Safe\preg_match;
+use function Safe\preg_match_all;
 
 /**
  * Preferences schema tests class
@@ -420,9 +421,15 @@ class PreferencesSchema extends GaletteTestCase
      */
     public function testOffFormPreferencesAreFlagged(): void
     {
-        $form = file_get_contents(
-            GALETTE_ROOT . 'templates/default/pages/preferences.html.twig'
-        );
+        $templates = GALETTE_ROOT . 'templates/default/';
+        $form = file_get_contents($templates . 'pages/preferences.html.twig');
+
+        //the sections the first launch assistant shares are included fragments
+        preg_match_all('/\{% include "(elements\/preferences\/[a-z_]+\.html\.twig)"/', $form, $includes);
+        $this->assertNotEmpty($includes[1]);
+        foreach (array_unique($includes[1]) as $include) {
+            $form .= file_get_contents($templates . $include);
+        }
 
         foreach (array_keys(Schema::getCore()) as $name) {
             //what the payload carries is what a field is named after. A

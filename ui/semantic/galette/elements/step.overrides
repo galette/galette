@@ -1,3 +1,16 @@
 /*******************************
          Galette Overrides
 *******************************/
+
+/* First launch assistant: on mobile, only the current step keeps its title
+   on screen; the others are still read by screen readers */
+@media only screen and (max-width: @largestMobileScreen) {
+    .ui.circular.steps.first-launch-steps .step:not(.active) .content {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+}
