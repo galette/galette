@@ -71,12 +71,13 @@ class ApiTokenList extends AbstractApiToken
                 $logins[$token->getMemberId()] ?? '#' . $token->getMemberId(),
                 $token->getName(),
                 implode(' ', $token->getScopes()),
+                $token->getAllowedAddresses() === [] ? 'any' : implode("\n", $token->getAllowedAddresses()),
                 $token->getCreationDate(),
                 $token->getLastUsedDate() ?? 'never',
                 ($token->getExpirationDate() ?? 'never') . ($token->isExpired() ? ' (expired)' : '')
             ];
         }
-        $this->io->table(['Id', 'Member', 'Name', 'Scopes', 'Created', 'Last used', 'Expires'], $rows);
+        $this->io->table(['Id', 'Member', 'Name', 'Scopes', 'Addresses', 'Created', 'Last used', 'Expires'], $rows);
         return Command::SUCCESS;
     }
 

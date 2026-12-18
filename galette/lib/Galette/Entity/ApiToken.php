@@ -15,10 +15,12 @@ use DateTimeInterface;
 use Galette\Core\Db;
 use Galette\Core\Logs;
 use Galette\Entity\Attributes\Column;
+use Galette\Util\IpRange;
 use Safe\DateTimeImmutable;
 use Throwable;
 
 use function Safe\preg_match;
+use function Safe\preg_split;
 
 /**
  * API personal access token
@@ -40,6 +42,8 @@ class ApiToken extends AbstractEntity
     /** Known scopes */
     public const array SCOPES = [self::SCOPE_READ];
     public const int NAME_MAX_LENGTH = 100;
+    /** Addresses and networks a token can be limited to */
+    public const int MAX_ALLOWED_ADDRESSES = 50;
 
     /** Seconds between two writes of the last use date */
     private const int TOUCH_INTERVAL = 60;
@@ -59,6 +63,9 @@ class ApiToken extends AbstractEntity
     /** Space separated scopes */
     #[Column('scopes')]
     private string $scopes = self::SCOPE_READ;
+    /** Space separated addresses and networks, null for no limit */
+    #[Column('allowed_addresses')]
+    private ?string $allowed_addresses = null;
     #[Column('creation_date', updatable: false)]
     private string $creation_date;
     #[Column('last_used_date')]
@@ -185,6 +192,23 @@ class ApiToken extends AbstractEntity
         if ($scopes === [] || array_diff($scopes, self::SCOPES) !== []) {
             $errors[] = _T('Invalid scopes.');
         }
+        $addresses = $this->getAllowedAddresses();
+        foreach ($addresses as $address) {
+            if (IpRange::normalize($address) === null) {
+                $errors[] = sprintf(
+                    //TRANS: %1$s is what was entered in place of an IP address
+                    _T('"%1$s" is not a valid IP address or range.'),
+                    $address
+                );
+            }
+        }
+        if (count($addresses) > self::MAX_ALLOWED_ADDRESSES) {
+            $errors[] = sprintf(
+                //TRANS: %1$d is the maximum number of addresses
+                _T('A token cannot have more than %1$d allowed addresses.'),
+                self::MAX_ALLOWED_ADDRESSES
+            );
+        }
         if ($this->expiration_date !== null && $this->isExpired()) {
             $errors[] = _T('Expiration date must be in the future.');
         }
@@ -303,6 +327,50 @@ class ApiToken extends AbstractEntity
     public function setScopes(array $scopes): self
     {
         $this->scopes = implode(' ', array_unique($scopes));
+        return $this;
+    }
+
+    /**
+     * Can the token be used from an address?
+     *
+     * @param string $address Client IP address, empty if unknown
+     */
+    public function isAllowedFrom(string $address): bool
+    {
+        $allowed = $this->getAllowedAddresses();
+        foreach ($allowed as $range) {
+            if (IpRange::contains($range, $address)) {
+                return true;
+            }
+        }
+        return $allowed === [];
+    }
+
+    /**
+     * Get IP addresses and networks the token can be used from
+     *
+     * @return array<string> Empty for no limit
+     */
+    public function getAllowedAddresses(): array
+    {
+        return $this->allowed_addresses === null ? [] : explode(' ', $this->allowed_addresses);
+    }
+
+    /**
+     * Set IP addresses and networks the token can be used from
+     *
+     * Invalid ones are kept as they are: validation reports them.
+     *
+     * @param string $addresses Addresses and networks, separated with spaces, commas or line breaks;
+     *                          empty for no limit
+     */
+    public function setAllowedAddresses(string $addresses): self
+    {
+        $ranges = array_map(
+            fn(string $range): string => IpRange::normalize($range) ?? $range,
+            preg_split('/[\s,;]+/', $addresses, flags: PREG_SPLIT_NO_EMPTY)
+        );
+        $this->allowed_addresses = $ranges === [] ? null : implode(' ', array_unique($ranges));
         return $this;
     }
 
