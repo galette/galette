@@ -111,23 +111,35 @@ final readonly class StoredSecrets
 
         $preferences = $this->clearOnly($this->preferences());
         foreach ($preferences as $name => $value) {
-            $this->seal(Storage::TABLE, 'val_pref', ['nom_pref' => $name], $value, Storage::encryptionContext($name));
+            $this->seal(
+                table: Storage::TABLE,
+                column: 'val_pref',
+                where: ['nom_pref' => $name],
+                value: $value,
+                context: Storage::encryptionContext($name)
+            );
         }
 
         $twofactor = $this->clearOnly($this->read(TwoFactorSecret::TABLE, TwoFactorSecret::PK));
         foreach ($twofactor as $id => $value) {
             $this->seal(
-                TwoFactorSecret::TABLE,
-                'secret',
-                [TwoFactorSecret::PK => $id],
-                $value,
-                TwoFactorSecret::encryptionContext($id)
+                table: TwoFactorSecret::TABLE,
+                column: 'secret',
+                where: [TwoFactorSecret::PK => $id],
+                value: $value,
+                context: TwoFactorSecret::encryptionContext($id)
             );
         }
 
         $webhooks = $this->clearOnly($this->read(Webhook::TABLE, Webhook::PK));
         foreach ($webhooks as $id => $value) {
-            $this->seal(Webhook::TABLE, 'secret', [Webhook::PK => $id], $value, Webhook::SECRET_CONTEXT);
+            $this->seal(
+                table: Webhook::TABLE,
+                column: 'secret',
+                where: [Webhook::PK => $id],
+                value: $value,
+                context: Webhook::SECRET_CONTEXT
+            );
         }
 
         return [
