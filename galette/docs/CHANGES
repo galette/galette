@@ -91,6 +91,7 @@ Plugins and development
 - Installer wrote an invalid configuration file when the database password contained a quote or a backslash
 - Stricter checks on the page displayed after login
 - Contributions that can be attached to a transaction were filtered on a remaining amount without its decimals
+- Last part of a transaction, or of a scheduled payment, could be refused with decimal amounts (i.e. 0.20 when 0.20 was remaining)
 
 1.3.4 -> 1.3.5
 

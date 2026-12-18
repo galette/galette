@@ -197,7 +197,8 @@ class ScheduledPayment
         if (isset($this->id)) {
             $not_allocated += $this->amount;
         }
-        if ($amount > $not_allocated) {
+        //rounded, since subtracting floats is not exact
+        if (round($amount - $not_allocated, 2) > 0) {
             $this->errors[] = _T('Amount cannot be greater than non allocated amount');
         }
     }

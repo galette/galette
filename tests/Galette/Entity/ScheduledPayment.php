@@ -254,6 +254,45 @@ class ScheduledPayment extends GaletteTestCase
     }
 
     /**
+     * Test a contribution can be fully scheduled with decimal amounts
+     */
+    public function testCheckDecimalAmounts(): void
+    {
+        $this->logSuperAdmin();
+        $this->getMemberOne();
+        $contrib_data = $this->getContribData();
+        $contrib_data['montant_cotis'] = '0.3';
+        $contrib_data['type_paiement_cotis'] = \Galette\Entity\PaymentType::SCHEDULED;
+        $contrib = $this->createContrib($contrib_data);
+
+        $data = [
+            \Galette\Entity\Contribution::PK => $contrib->id,
+            'id_paymenttype' => \Galette\Entity\PaymentType::CASH,
+            'scheduled_date' => (new DateTime())->format('Y-m-d'),
+            'comment' => 'FAKER' . $this->seed
+        ];
+
+        //0.3 - 0.1 is lower than 0.2 with floats
+        foreach (['0.1', '0.2'] as $amount) {
+            $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
+            $this->assertTrue(
+                $scheduledPayment->check($data + ['amount' => $amount]),
+                implode(' ', $scheduledPayment->getErrors())
+            );
+            $this->assertTrue($scheduledPayment->store());
+        }
+        $this->assertTrue($scheduledPayment->isFullyAllocated($contrib));
+
+        //one more cent is refused
+        $scheduledPayment = $this->container->make(\Galette\Entity\ScheduledPayment::class);
+        $this->assertFalse($scheduledPayment->check($data + ['amount' => '0.01']));
+        $this->assertSame(
+            ['Amount cannot be greater than non allocated amount'],
+            $scheduledPayment->getErrors()
+        );
+    }
+
+    /**
      * Test delete
      */
     public function testDelete(): void

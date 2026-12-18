@@ -905,7 +905,8 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
             $missing = $this->transaction->getMissingAmount();
             //calculate new missing amount
             $missing = $missing + $this->orig_amount - $this->amount;
-            if ($missing < 0) {
+            //rounded, since subtracting floats is not exact
+            if (round($missing, 2) < 0) {
                 $this->errors[] = _T("- Sum of all contributions exceed corresponding transaction amount.");
             }
         }
