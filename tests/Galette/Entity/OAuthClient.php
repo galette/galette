@@ -78,6 +78,11 @@ class OAuthClient extends GaletteTestCase
             implode("\n", array_map(static fn(int $i): string => 'https://example.org/' . $i, range(1, 11)))
         );
         $this->assertCount(2, $client->validate());
+
+        $client = (new Client($this->zdb))->setName('Application')->setRedirectUris('https://example.org/');
+        $this->assertSame([], $client->validate());
+        $this->assertSame(['Invalid scopes.'], $client->setScopes([])->validate());
+        $this->assertSame(['Invalid scopes.'], $client->setScopes(['read', 'write'])->validate());
     }
 
     /**

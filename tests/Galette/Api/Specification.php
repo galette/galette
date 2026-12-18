@@ -38,6 +38,7 @@ class Specification extends GaletteApiTestCase
         $specification = $this->decode($response);
         $this->assertSame('3.1.0', $specification['openapi']);
         $this->assertSame([['url' => '/api/v1']], $specification['servers']);
+        $this->assertSame([['url' => '/']], $specification['paths']['/oauth/token']['post']['servers']);
         //YAML keys are kept as JSON object keys
         $this->assertArrayHasKey('200', $specification['paths']['/me']['get']['responses']);
         $this->assertSame([], $specification['paths']['/openapi.json']['get']['security']);
@@ -60,7 +61,12 @@ class Specification extends GaletteApiTestCase
     public function testRoutesDocumented(): void
     {
         $routes = [];
-        foreach ((new RouteLoader())->collect(GALETTE_ROOT . 'lib/Galette/Api/Actions', 'Galette\\Api\\Actions') as $entry) {
+        $loader = new RouteLoader();
+        $entries = [
+            ...$loader->collect(GALETTE_ROOT . 'lib/Galette/Api/Actions', 'Galette\\Api\\Actions'),
+            ...$loader->collect(GALETTE_ROOT . 'lib/Galette/OAuth/Actions', 'Galette\\OAuth\\Actions')
+        ];
+        foreach ($entries as $entry) {
             if ($entry['route']->name === 'api.explorer') {
                 continue;
             }

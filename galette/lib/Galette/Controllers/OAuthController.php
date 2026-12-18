@@ -15,6 +15,7 @@ use Galette\Controllers\Attributes\Route;
 use Galette\Core\Csp;
 use Galette\Entity\OAuthClient;
 use Galette\OAuth\Entities\ClientEntity;
+use Galette\OAuth\Entities\ScopeEntity;
 use Galette\OAuth\Entities\UserEntity;
 use Galette\OAuth\ServerFactory;
 use League\OAuth2\Server\AuthorizationServer;
@@ -25,6 +26,8 @@ use Psr\Http\Message\ResponseInterface;
 use Slim\Exception\HttpNotFoundException;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
+
+use function Safe\parse_url;
 
 /**
  * Let a member give an application an access to the API
@@ -137,12 +140,14 @@ class OAuthController extends AbstractController
         try {
             ServerFactory::checkCodeChallengeMethod($request);
             $server = $this->server_factory->create();
-            return $handle($server, $server->validateAuthorizationRequest($request));
+            $authorization = $server->validateAuthorizationRequest($request);
+            $this->limitScopes($authorization);
+            return $handle($server, $authorization);
         } catch (OAuthServerException $e) {
             // no log: answered to the application, or displayed
             if ($e->hasRedirect()) {
                 //the redirect URI has been checked by then
-                return $e->generateHttpResponse($response);
+                return $this->withState($request, $e->generateHttpResponse($response));
             }
             return $this->refuse(
                 $response,
@@ -153,18 +158,73 @@ class OAuthController extends AbstractController
     }
 
     /**
+     * Limit a request to the scopes of the application, that gets them all when
+     * it does not ask for any
+     *
+     * @param AuthorizationRequestInterface $authorization Authorization request
+     *
+     * @throws OAuthServerException
+     */
+    private function limitScopes(AuthorizationRequestInterface $authorization): void
+    {
+        $allowed = $this->getClient($authorization)->getScopes();
+        if ($authorization->getScopes() === []) {
+            $authorization->setScopes(array_map(
+                static fn(string $scope): ScopeEntity => new ScopeEntity($scope),
+                array_values(array_filter($allowed, static fn(string $scope): bool => $scope !== ''))
+            ));
+        }
+        foreach ($authorization->getScopes() as $scope) {
+            if (!in_array($scope->getIdentifier(), $allowed, strict: true)) {
+                throw OAuthServerException::invalidScope(
+                    $scope->getIdentifier(),
+                    $this->getRedirectUri($authorization)
+                );
+            }
+        }
+    }
+
+    /**
+     * Add the state of the request to an error sent back to the application,
+     * that needs it to accept the answer; the library does not always do it
+     *
+     * @param Request           $request  Request
+     * @param ResponseInterface $response Redirection
+     */
+    private function withState(Request $request, ResponseInterface $response): ResponseInterface
+    {
+        $state = $request->getQueryParams()['state'] ?? null;
+        $location = $response->getHeaderLine('Location');
+        parse_str((string)parse_url($location, PHP_URL_QUERY), $sent);
+        if (!is_string($state) || isset($sent['state'])) {
+            return $response;
+        }
+        return $response->withHeader('Location', $location . '&state=' . rawurlencode($state));
+    }
+
+    /**
+     * Get the application of a request
+     *
+     * @param AuthorizationRequestInterface $authorization Authorization request
+     */
+    private function getClient(AuthorizationRequestInterface $authorization): OAuthClient
+    {
+        $client = $authorization->getClient();
+        if (!$client instanceof ClientEntity) {
+            throw new LogicException('Unexpected application entity.');
+        }
+        return $client->client;
+    }
+
+    /**
      * Get the URI the member is sent back to
      *
      * @param AuthorizationRequestInterface $authorization Authorization request
      */
     private function getRedirectUri(AuthorizationRequestInterface $authorization): string
     {
-        $client = $authorization->getClient();
-        if (!$client instanceof ClientEntity) {
-            throw new LogicException('Unexpected application entity.');
-        }
         //optional in the request when the application has a single one
-        return $authorization->getRedirectUri() ?? $client->client->getRedirectUris()[0];
+        return $authorization->getRedirectUri() ?? $this->getClient($authorization)->getRedirectUris()[0];
     }
 
     /**

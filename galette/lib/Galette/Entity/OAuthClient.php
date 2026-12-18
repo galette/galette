@@ -33,6 +33,13 @@ class OAuthClient extends AbstractEntity
     public const string TABLE = 'oauth_clients';
     public const string PK = 'id_client';
 
+    /**
+     * Scopes applications may be given
+     *
+     * Not the ones of personal tokens, even if they look the same for now:
+     * members must not be offered those only applications need.
+     */
+    public const array SCOPES = [ApiToken::SCOPE_READ];
     public const int NAME_MAX_LENGTH = 100;
     public const int MAX_REDIRECT_URIS = 10;
     private const int REDIRECT_URI_MAX_LENGTH = 2048;
@@ -54,6 +61,9 @@ class OAuthClient extends AbstractEntity
     /** One per line */
     #[Column('redirect_uris')]
     private string $redirect_uris = '';
+    /** Space separated scopes the application can ask for */
+    #[Column('scopes')]
+    private string $scopes = ApiToken::SCOPE_READ;
     #[Column('active')]
     private bool $active = true;
     #[Column('creation_date', updatable: false)]
@@ -153,6 +163,11 @@ class OAuthClient extends AbstractEntity
                 _T('Name must not exceed %1$d characters.'),
                 self::NAME_MAX_LENGTH
             );
+        }
+
+        $scopes = $this->getScopes();
+        if ($scopes === [] || array_diff($scopes, self::SCOPES) !== []) {
+            $errors[] = _T('Invalid scopes.');
         }
 
         $uris = $this->getRedirectUris();
@@ -317,6 +332,28 @@ class OAuthClient extends AbstractEntity
     {
         $list = preg_split(pattern: '/\s+/', subject: trim($uris), limit: -1, flags: PREG_SPLIT_NO_EMPTY);
         $this->redirect_uris = implode("\n", array_unique($list));
+        return $this;
+    }
+
+    /**
+     * Get the scopes the application can ask for, also the ones it gets when
+     * it does not ask for any
+     *
+     * @return list<string>
+     */
+    public function getScopes(): array
+    {
+        return array_values(array_filter(explode(' ', $this->scopes)));
+    }
+
+    /**
+     * Set the scopes the application can ask for
+     *
+     * @param array<string> $scopes Scopes
+     */
+    public function setScopes(array $scopes): self
+    {
+        $this->scopes = implode(' ', array_unique($scopes));
         return $this;
     }
 

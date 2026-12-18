@@ -8,7 +8,7 @@
 
 declare(strict_types=1);
 
-namespace Galette\Api\Actions\OAuth;
+namespace Galette\OAuth\Actions;
 
 use Galette\Controllers\Attributes\Route;
 use Galette\Entity\ApiToken;
@@ -34,7 +34,7 @@ class Revoke extends AbstractOAuthAction
      * @param Request  $request  Request
      * @param Response $response Response
      */
-    #[Route(name: 'api.oauth.revoke', pattern: '/oauth/revoke', methods: ['POST'], requiresAuth: false)]
+    #[Route(name: 'oauth.revoke', pattern: '/oauth/revoke', methods: ['POST'], requiresAuth: false)]
     public function __invoke(Request $request, Response $response): Response
     {
         if (!$this->factory->isEnabled()) {

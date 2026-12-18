@@ -12,6 +12,7 @@ namespace Galette\Tests\OAuth;
 
 use Galette\Core\Csp;
 use Galette\Core\FeatureFlagManager;
+use Galette\Core\SlimApp;
 use Galette\Entity\ApiToken;
 use Galette\Entity\OAuthClient;
 use Galette\OAuth\Repositories\AuthCodeRepository;
@@ -129,7 +130,7 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
     private function post(string $path, array $post): ResponseInterface
     {
         $request = (new \Slim\Psr7\Factory\ServerRequestFactory())
-            ->createServerRequest('POST', '/api/v1/oauth/' . $path)
+            ->createServerRequest('POST', '/oauth/' . $path)
             ->withHeader('Content-Type', 'application/x-www-form-urlencoded')
             ->withBody((new \Slim\Psr7\Factory\StreamFactory())->createStream(http_build_query($post)));
         $response = $this->api->handle($request);
@@ -388,6 +389,7 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
         $this->assertSame(302, $response->getStatusCode());
         $this->assertStringStartsWith(self::MOBILE_URI . '?', $response->getHeaderLine('Location'));
         $this->assertStringContainsString('error=invalid_scope', $response->getHeaderLine('Location'));
+        $this->assertStringContainsString('state=some-state', $response->getHeaderLine('Location'));
 
         $response = $this->consent($this->params(), ['refuse' => '1']);
         $this->assertSame(302, $response->getStatusCode());
@@ -468,6 +470,76 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
         $this->assertSame(404, $this->consent($this->params(), ['authorize' => '1'])->getStatusCode());
         $this->assertProblem($this->exchange('code'), 404);
         $this->assertProblem($this->post('revoke', ['token' => 'x', 'client_id' => self::MOBILE]), 404);
+    }
+
+    /**
+     * An application only gets its own scopes
+     */
+    public function testScopes(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $client = self::notNull(OAuthClient::findByClientId($this->zdb, self::MOBILE));
+        $this->assertSame([ApiToken::SCOPE_READ], $client->getScopes());
+
+        $tokens = $this->decode($this->exchange($this->getCode(['scope' => ApiToken::SCOPE_READ])));
+        $code = $this->getCode();
+
+        //no longer allowed to read
+        $this->assertTrue($client->setScopes(['other'])->save());
+        $response = $this->consent($this->params(['scope' => ApiToken::SCOPE_READ]), ['authorize' => '1']);
+        $this->assertSame(302, $response->getStatusCode());
+        $location = $response->getHeaderLine('Location');
+        $this->assertStringStartsWith(self::MOBILE_URI . '?', $location);
+        $this->assertStringContainsString('error=invalid_scope', $location);
+        $this->assertStringContainsString('state=some-state', $location);
+        $this->assertSame(1, $this->countRows(AuthCodeRepository::TABLE));
+
+        $this->assertRefused($this->exchange($code), 400, 'invalid_scope');
+        $this->assertRefused($this->refresh($tokens['refresh_token']), 400, 'invalid_scope');
+        $this->assertCount(1, ApiToken::getList($this->zdb, $id));
+    }
+
+    /**
+     * The API refuses a token of an application that cannot read it
+     */
+    public function testApiNeedsReadScope(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $response = $this->apiRequest('/me', $this->createToken($id, ['other']));
+        $this->assertProblem($response, 403);
+        $this->assertStringContainsString('scope="read"', $response->getHeaderLine('WWW-Authenticate'));
+    }
+
+    /**
+     * Endpoints are served without session, and do not depend on the API
+     */
+    public function testEndpointsPaths(): void
+    {
+        $server = $_SERVER;
+        try {
+            foreach (['' => '/index.php', '/galette' => '/galette/index.php'] as $base => $script) {
+                $_SERVER['SCRIPT_NAME'] = $script;
+                foreach (['/oauth/token' => true, '/oauth/revoke?a=b' => true, '/api/v1/me' => true, '/oauth/authorize' => false, '/oauth/clients' => false, '/oauth/token/x' => false] as $path => $expected) {
+                    $_SERVER['REQUEST_URI'] = $base . $path;
+                    $this->assertSame($expected, SlimApp::isApiRequest(), $base . $path);
+                }
+            }
+        } finally {
+            $_SERVER = $server;
+        }
+
+        $this->build([]);
+        $this->assertProblem($this->exchange('code'), 404);
+        $this->assertProblem($this->apiRequest('/me'), 404);
+        //reached, unlike the API
+        $request = (new \Slim\Psr7\Factory\ServerRequestFactory())->createServerRequest('GET', '/oauth/token');
+        $this->assertProblem($this->api->handle($request), 405);
+        //no longer part of the API
+        $this->build();
+        $request = (new \Slim\Psr7\Factory\ServerRequestFactory())->createServerRequest('POST', '/api/v1/oauth/token');
+        $this->assertProblem($this->api->handle($request), 404);
     }
 
     /**

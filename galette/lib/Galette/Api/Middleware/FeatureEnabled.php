@@ -12,6 +12,7 @@ namespace Galette\Api\Middleware;
 
 use Galette\Api\Problem;
 use Galette\Core\FeatureFlagManager;
+use Galette\Core\SlimApp;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -20,6 +21,8 @@ use Slim\Psr7\Response;
 
 /**
  * Answer every API request with a 404 while the API feature flag is off
+ *
+ * OAuth endpoints are not part of the API: they check their own flags.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -44,7 +47,7 @@ class FeatureEnabled implements MiddlewareInterface
      */
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        if (!$this->flags->isEnabled(self::FLAG)) {
+        if (!SlimApp::isOAuthPath($request->getUri()->getPath()) && !$this->flags->isEnabled(self::FLAG)) {
             return Problem::fromStatus(404)->toResponse(new Response());
         }
         return $handler->handle($request);

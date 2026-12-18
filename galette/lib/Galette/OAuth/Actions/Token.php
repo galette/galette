@@ -8,7 +8,7 @@
 
 declare(strict_types=1);
 
-namespace Galette\Api\Actions\OAuth;
+namespace Galette\OAuth\Actions;
 
 use Galette\Controllers\Attributes\Route;
 use League\OAuth2\Server\Exception\OAuthServerException;
@@ -32,7 +32,7 @@ class Token extends AbstractOAuthAction
      * @param Request  $request  Request
      * @param Response $response Response
      */
-    #[Route(name: 'api.oauth.token', pattern: '/oauth/token', methods: ['POST'], requiresAuth: false)]
+    #[Route(name: 'oauth.token', pattern: '/oauth/token', methods: ['POST'], requiresAuth: false)]
     public function __invoke(Request $request, Response $response): Response
     {
         if (!$this->factory->isEnabled()) {

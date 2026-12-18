@@ -32,8 +32,9 @@ info:
     has been enabled, they get their own with OAuth 2 (authorization code grant, RFC 6749).
     An administrator adds the application first, which gives its identifier.
 
-    1. Open `/oauth/authorize`, at the root of the instance and not under `/api/v1`, in the browser
-       of the member, with `response_type=code`, `client_id`, `redirect_uri`, `state`, and a PKCE
+    OAuth endpoints are at the root of the instance, not under `/api/v1`.
+
+    1. Open `/oauth/authorize` in the browser of the member, with `response_type=code`, `client_id`, `redirect_uri`, `state`, and a PKCE
        `code_challenge` with `code_challenge_method=S256`. PKCE is mandatory for applications
        without a secret.
     2. The member signs in, agrees, and is sent back to `redirect_uri` with a `code`,
@@ -444,6 +445,9 @@ paths:
   /oauth/token:
     post:
       operationId: createToken
+      servers:
+        - url: /
+          description: Instance root, these endpoints are not part of the API
       tags: [oauth]
       summary: Exchange an authorization code or a refresh token
       description: |
@@ -507,6 +511,9 @@ paths:
   /oauth/revoke:
     post:
       operationId: revokeToken
+      servers:
+        - url: /
+          description: Instance root, these endpoints are not part of the API
       tags: [oauth]
       summary: Give an access back
       description: |

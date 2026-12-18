@@ -342,6 +342,7 @@ CREATE TABLE galette_oauth_clients (
   client_id character varying(64) NOT NULL,
   secret_hash character(64) DEFAULT NULL,
   redirect_uris text NOT NULL,
+  scopes character varying(255) NOT NULL,
   active boolean NOT NULL DEFAULT TRUE,
   creation_date timestamp NOT NULL,
   PRIMARY KEY (id_client),
@@ -349,8 +350,8 @@ CREATE TABLE galette_oauth_clients (
 );
 
 -- Galette mobile application; a public one, it has no secret
-INSERT INTO galette_oauth_clients (name, client_id, redirect_uris, active, creation_date)
-  VALUES ('Galette Mobile', 'galette-mobile', 'eu.galette:/oauth', TRUE, CURRENT_TIMESTAMP);
+INSERT INTO galette_oauth_clients (name, client_id, redirect_uris, scopes, active, creation_date)
+  VALUES ('Galette Mobile', 'galette-mobile', 'eu.galette:/oauth', 'read', TRUE, CURRENT_TIMESTAMP);
 
 -- table for API personal access tokens; only a hash of the token is stored
 DROP TABLE IF EXISTS galette_api_tokens CASCADE;

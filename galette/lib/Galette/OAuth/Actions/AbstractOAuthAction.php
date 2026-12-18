@@ -8,7 +8,7 @@
 
 declare(strict_types=1);
 
-namespace Galette\Api\Actions\OAuth;
+namespace Galette\OAuth\Actions;
 
 use Galette\Api\Actions\AbstractAction;
 use Galette\Core\Db;

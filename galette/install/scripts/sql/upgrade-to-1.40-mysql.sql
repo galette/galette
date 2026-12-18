@@ -131,6 +131,7 @@ CREATE TABLE galette_oauth_clients (
   client_id varchar(64) COLLATE utf8mb4_bin NOT NULL,
   secret_hash char(64) COLLATE utf8mb4_bin DEFAULT NULL,
   redirect_uris text COLLATE utf8mb4_bin NOT NULL,
+  scopes varchar(255) COLLATE utf8mb4_bin NOT NULL,
   active tinyint(1) NOT NULL DEFAULT 1,
   creation_date datetime NOT NULL,
   PRIMARY KEY (id_client),
@@ -138,8 +139,8 @@ CREATE TABLE galette_oauth_clients (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
 
 -- Galette mobile application; a public one, it has no secret
-INSERT INTO galette_oauth_clients (name, client_id, redirect_uris, active, creation_date)
-  VALUES ('Galette Mobile', 'galette-mobile', 'eu.galette:/oauth', 1, CURRENT_TIMESTAMP);
+INSERT INTO galette_oauth_clients (name, client_id, redirect_uris, scopes, active, creation_date)
+  VALUES ('Galette Mobile', 'galette-mobile', 'eu.galette:/oauth', 'read', 1, CURRENT_TIMESTAMP);
 
 -- table for API personal access tokens; only a hash of the token is stored
 CREATE TABLE galette_api_tokens (

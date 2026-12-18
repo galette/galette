@@ -16,7 +16,6 @@ use Defuse\Crypto\Key;
 use Galette\Core\Db;
 use Galette\Core\FeatureFlagManager;
 use Galette\Core\SecretBox;
-use Galette\Entity\ApiToken;
 use Galette\OAuth\Repositories\AccessTokenRepository;
 use Galette\OAuth\Repositories\AuthCodeRepository;
 use Galette\OAuth\Repositories\ClientRepository;
@@ -82,7 +81,6 @@ final readonly class ServerFactory
             privateKey: new NoPrivateKey(),
             encryptionKey: $this->getKey()
         );
-        $server->setDefaultScope(ApiToken::SCOPE_READ);
 
         $refresh_tokens = new RefreshTokenRepository($this->zdb);
         $code_grant = new AuthCodeGrant(
