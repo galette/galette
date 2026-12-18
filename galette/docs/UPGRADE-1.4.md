@@ -685,6 +685,10 @@ $zdb->dbal->insert(PREFIX_DB . MYPLUGIN_PREFIX . 'items', ['name' => $name]);
 `$zdb->rows($query)` runs a DBAL select query and returns a Laminas result set: rows are
 `ArrayObject` instances read as `$row->column`, with `current()` and `count()`, so existing code
 can switch its queries to DBAL without changing how it reads results.
+`Pagination::setLimits()` accepts a DBAL query builder as well as a Laminas select.
+
+Entities extending `AbstractEntity` are read and written with DBAL: nothing to change, unless a
+test replaces `Db::execute()` to make one of them fail.
 
 DBAL queries go to the SQL debug log and to the debug bar like the others; a failing one is
 logged, bound values hidden. A write with DBAL forgets cached rows of its table (see above) when its

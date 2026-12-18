@@ -13,6 +13,7 @@ namespace Galette\Core;
 use Galette\Enums\SQLOrder;
 use Slim\Routing\RouteParser;
 use Analog\Analog;
+use Doctrine\DBAL\Query\QueryBuilder;
 use Laminas\Db\Sql\Select;
 use Slim\Views\Twig;
 
@@ -196,11 +197,16 @@ abstract class Pagination
     /**
      * Add limits so we retrieve only relavant rows
      *
-     * @param Select $select Original select
+     * @param Select|QueryBuilder $select Original select
      */
-    public function setLimits(Select $select): void
+    public function setLimits(Select|QueryBuilder $select): void
     {
         if ($this->show !== 0) {
+            if ($select instanceof QueryBuilder) {
+                $select->setMaxResults($this->show)
+                    ->setFirstResult(($this->current_page - 1) * $this->show);
+                return;
+            }
             $select->limit($this->show);
             $select->offset(
                 ($this->current_page - 1) * $this->show

@@ -179,8 +179,14 @@ abstract class BaseGaletteTestCase extends TestCase
     protected function countQueries(callable $callback, string $needle): int
     {
         $profiler = new \Laminas\Db\Adapter\Profiler\Profiler();
+        //Laminas queries go to the adapter profiler, DBAL ones to the database layer one
         $this->zdb->db->setProfiler($profiler);
-        $callback();
+        \Galette\Core\Db::setProfiler($profiler);
+        try {
+            $callback();
+        } finally {
+            \Galette\Core\Db::setProfiler(profiler: null);
+        }
 
         return count(array_filter(
             $profiler->getProfiles(),

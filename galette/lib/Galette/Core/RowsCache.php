@@ -17,7 +17,7 @@ use Closure;
  * Rows of small reference tables (statuses, titles, ...), read once per request
  *
  * Lists show the label of a reference row for each of their entries; reading the
- * whole table once avoids a query per entry. Writes run from Db::execute() forget
+ * whole table once avoids a query per entry. Writes run from Db::execute() or DBAL forget
  * the table, a rollback forgets everything.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
@@ -118,8 +118,12 @@ final class RowsCache
         $key = PREFIX_DB . $table;
         if (!isset(self::$rows[$key])) {
             $rows = [];
+            $query = $zdb->qb()
+                ->select('*')
+                ->from($key)
+                ->orderBy($pk);
             /** @var ArrayObject<string, mixed> $row */
-            foreach ($zdb->execute($zdb->select($table)->order($pk)) as $row) {
+            foreach ($zdb->rows($query) as $row) {
                 $rows[(int)$row->$pk] = $row;
             }
             self::$rows[$key] = $rows;

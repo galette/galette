@@ -12,6 +12,7 @@ namespace Galette\Helpers;
 
 use Analog\Analog;
 use Galette\Core\Logs;
+use Doctrine\DBAL\Query\QueryBuilder;
 use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Select;
 use Throwable;
@@ -30,14 +31,19 @@ trait ListTotalsHelper
     /**
      * Count the rows a list query returns
      *
-     * @param Select $select      List query, columns and order are ignored
-     * @param string $pk          Primary key of the listed rows
-     * @param string $label       What is counted, for the logs
-     * @param bool   $reset_joins Whether joins can be dropped, when they never filter the rows
+     * @param Select|QueryBuilder $select      List query, columns and order are ignored
+     * @param string              $pk          Primary key of the listed rows
+     * @param string              $label       What is counted, for the logs
+     * @param bool                $reset_joins Whether joins can be dropped, when they never filter the rows; Laminas queries only
      */
-    private function countRows(Select $select, string $pk, string $label, bool $reset_joins = false): int
+    private function countRows(Select|QueryBuilder $select, string $pk, string $label, bool $reset_joins = false): int
     {
         try {
+            if ($select instanceof QueryBuilder) {
+                $count = clone $select;
+                return (int)$count->select('COUNT(' . $pk . ')')->resetOrderBy()->fetchOne();
+            }
+
             $countSelect = clone $select;
             $countSelect->reset($countSelect::COLUMNS);
             if ($reset_joins) {
