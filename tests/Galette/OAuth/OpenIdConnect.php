@@ -15,6 +15,7 @@ use Galette\Core\Preferences;
 use Galette\Core\SlimApp;
 use Galette\Entity\ApiToken;
 use Galette\Entity\OAuthClient;
+use Galette\OAuth\Consents;
 use Galette\OAuth\OpenIdProvider;
 use Galette\OAuth\SigningKeys;
 use Galette\Tests\GaletteApiTestCase;
@@ -593,7 +594,8 @@ class OpenIdConnect extends GaletteApiTestCase
     {
         $this->build();
         foreach ([['prompt' => 'login'], ['max_age' => '0']] as $params) {
-            $this->logMemberOne();
+            $id = $this->logMemberOne();
+            (new Consents($this->zdb))->revoke($this->client->getId(), $id);
             $this->setAuthTime(time() - 10);
             foreach ([false, true] as $agree) {
                 //answering without having displayed the page does not help
@@ -619,7 +621,7 @@ class OpenIdConnect extends GaletteApiTestCase
         }
 
         $this->logMemberOne();
-        $this->assertSame(200, $this->authorize(['max_age' => '3600'])->getStatusCode());
+        $this->getCode($this->authorize(['max_age' => '3600']));
         $this->session->urlRedirect = null;
     }
 
@@ -640,6 +642,297 @@ class OpenIdConnect extends GaletteApiTestCase
                 $this->assertSame($error, $this->getAnswer($this->authorize($params))['error']);
             }
         }
+    }
+
+    /**
+     * Members are asked once, unless the site wants more
+     */
+    public function testConsentIsRemembered(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $basic = ['scope' => 'openid email'];
+
+        $body = (string)$this->authorize($basic)->getBody();
+        $this->assertStringContainsString('You will not be asked again', $body);
+        //refusing is not remembered
+        $refused = $this->app->handle(
+            (new \Slim\Psr7\Factory\ServerRequestFactory())
+                ->createServerRequest('POST', (new \Slim\Psr7\Factory\UriFactory())->createUri($this->getAuthorizeUrl($basic)))
+                ->withParsedBody(['refuse' => '1'])
+        );
+        $this->assertSame('access_denied', $this->getAnswer($refused)['error']);
+        $this->assertSame(200, $this->authorize($basic)->getStatusCode());
+
+        $this->signIn($basic);
+        //straight to the site, which may even ask silently
+        $this->assertSame(200, $this->exchange($this->getCode($this->authorize($basic)))->getStatusCode());
+        $this->getCode($this->authorize(['prompt' => 'none'] + $basic));
+        $this->getCode($this->authorize(['scope' => 'openid']));
+
+        //more is asked for
+        $this->assertSame(200, $this->authorize()->getStatusCode());
+        $this->assertSame('consent_required', $this->getAnswer($this->authorize(['prompt' => 'none']))['error']);
+        $this->assertSame(200, $this->authorize(['prompt' => 'consent'] + $basic)->getStatusCode());
+        $this->signIn();
+        $this->getCode($this->authorize());
+        $this->getCode($this->authorize($basic));
+
+        //another member has not agreed to anything
+        $consents = new Consents($this->zdb);
+        $this->assertTrue($consents->covers($this->client, $id, ['openid', 'profile', 'email']));
+        $this->assertFalse($consents->covers($this->client, $id + 1, ['openid']));
+
+        //turning the application off forgets everything
+        $this->assertTrue($this->client->setActive(active: false)->save());
+        $this->assertFalse($consents->covers($this->client, $id, ['openid']));
+        $this->assertSame([], $consents->getList($id));
+    }
+
+    /**
+     * Members are always asked for an application that cannot prove who it is
+     */
+    public function testPublicApplication(): void
+    {
+        $this->build();
+        $this->client = (new OAuthClient($this->zdb))
+            ->setName('Phone')
+            ->setRedirectUris(self::CALLBACK)
+            ->setScopes(OpenIdProvider::DEFAULT_SCOPES)
+            ->setTrusted(trusted: true);
+        //even if the database says otherwise
+        $this->assertNotSame([], $this->client->validate());
+        $this->assertTrue($this->client->save());
+        $this->logMemberOne();
+        $verifier = str_repeat('v', 64);
+        $pkce = [
+            'code_challenge' => rtrim(strtr(base64_encode(hash('sha256', $verifier, binary: true)), '+/', '-_'), '='),
+            'code_challenge_method' => 'S256'
+        ];
+        $this->getCode($this->authorize($pkce, agree: true));
+        $response = $this->authorize($pkce);
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertStringNotContainsString('You will not be asked again', (string)$response->getBody());
+        $this->assertSame('consent_required', $this->getAnswer($this->authorize($pkce + ['prompt' => 'none']))['error']);
+    }
+
+    /**
+     * Members are not asked anything for the sites of the association
+     */
+    public function testTrustedApplication(): void
+    {
+        $this->build();
+        $this->assertTrue($this->client->setTrusted(trusted: true)->save());
+
+        //the login form leads to the site: browsers must let it
+        $this->assertSame(302, $this->authorize()->getStatusCode());
+        $this->flash_data = [];
+        $page = $this->app->handle(
+            (new \Slim\Psr7\Factory\ServerRequestFactory())->createServerRequest('GET', $this->routeparser->urlFor('login'))
+        );
+        $this->assertStringContainsString('Log in to continue to <strong>Cloud</strong>', (string)$page->getBody());
+        $this->assertMatchesRegularExpression(
+            '~form-action [^;]*https://cloud\.example\.org~',
+            $this->container->get(\Galette\Core\Csp::class)->getFullPolicy()
+        );
+        $this->session->urlRedirect = null;
+
+        $id = $this->logMemberOne();
+        $this->assertSame(200, $this->exchange($this->getCode($this->authorize()))->getStatusCode());
+        $this->getCode($this->authorize(['prompt' => 'none']));
+        $this->assertSame(200, $this->authorize(['prompt' => 'consent'])->getStatusCode());
+
+        $list = (new Consents($this->zdb))->getList($id);
+        $this->assertCount(1, $list);
+        $this->assertSame(OpenIdProvider::DEFAULT_SCOPES, $list[0]['scopes']);
+        $this->assertNotNull($list[0]['last_used']);
+    }
+
+    /**
+     * Who can sign in is checked each time, with the reason given to the member
+     */
+    public function testAccessLevel(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $tokens = $this->signIn();
+        $code = $this->getCode($this->authorize());
+
+        foreach ([OAuthClient::ACCESS_STAFF => 'reserved to staff', OAuthClient::ACCESS_UP_TO_DATE => 'See my contributions'] as $level => $reason) {
+            $this->assertTrue($this->client->setAccessLevel($level)->save());
+            foreach ([false, true] as $agree) {
+                $response = $this->authorize(agree: $agree);
+                $this->assertSame(403, $response->getStatusCode());
+                $body = (string)$response->getBody();
+                $this->assertStringContainsString($reason, $body);
+                $this->assertStringContainsString('error=access_denied', $body);
+                $this->assertStringContainsString('state=some-state', $body);
+            }
+            $this->assertSame('access_denied', $this->getAnswer($this->authorize(['prompt' => 'none']))['error']);
+            $this->assertProblem($this->send('GET', '/oauth/userinfo', $tokens['access_token']), 401);
+            $this->assertSame('invalid_grant', $this->decode($this->exchange($code))['error']);
+            $this->assertSame('invalid_grant', $this->decode($this->refresh($tokens['refresh_token']))['error']);
+        }
+
+        //dues have been paid: what was refused was not used up
+        $this->zdb->dbal->executeStatement(
+            'UPDATE ' . PREFIX_DB . 'adherents SET bool_exempt_adh = ? WHERE id_adh = ?',
+            [$this->zdb->isPostgres() ? 'true' : 1, $id]
+        );
+        $this->assertSame(200, $this->send('GET', '/oauth/userinfo', $tokens['access_token'])->getStatusCode());
+        $this->assertSame(200, $this->refresh($tokens['refresh_token'])->getStatusCode());
+        $this->getCode($this->authorize());
+    }
+
+    /**
+     * Changing the password, or turning the account off, ends accesses
+     */
+    public function testAccessesEnd(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $member = $this->getMemberOne();
+        $personal = $this->createToken($id);
+        $count = fn(): int => count(ApiToken::getList($this->zdb, $id));
+
+        $tokens = $this->signIn();
+        $this->assertSame(2, $count());
+        \Galette\Entity\Adherent::updatePassword($this->zdb, $id, $this->dataAdherentOne()['mdp_adh']);
+        //personal tokens are kept, and the member is not asked to agree again
+        $this->assertSame(1, $count());
+        $this->assertNotNull(ApiToken::findByToken($this->zdb, $personal));
+        $this->assertSame(400, $this->refresh($tokens['refresh_token'])->getStatusCode());
+        $this->getCode($this->authorize());
+
+        //changing something else does not end anything
+        $this->signIn();
+        $this->assertTrue($member->load($id));
+        $data = $this->dataAdherentOne();
+        unset($data['mdp_adh'], $data['mdp_adh2']);
+        $this->assertTrue($member->check(['ville_adh' => 'Elsewhere'] + $data, [], []));
+        $this->assertTrue($member->store());
+        $this->assertSame(2, $count());
+
+        $data = $this->dataAdherentOne();
+        $data['mdp_adh'] = $data['mdp_adh2'] = 'Another-Pa55word!';
+        $this->assertTrue($member->check($data, [], []));
+        $this->assertTrue($member->store());
+        $this->assertSame(1, $count());
+    }
+
+    /**
+     * Members see the sites they sign in on, and disconnect them
+     */
+    public function testConnectedApplications(): void
+    {
+        $this->build([OpenIdProvider::FLAG, 'api']);
+        $list = $this->routeparser->urlFor('connectedApplications');
+        $id = $this->logMemberOne();
+        $this->assertStringContainsString('No application uses your account', (string)$this->call('GET', $list)->getBody());
+
+        $tokens = $this->signIn();
+        $body = (string)$this->call('GET', $list)->getBody();
+        $this->assertStringContainsString('Cloud', $body);
+        $this->assertStringContainsString('<li>Email address</li>', $body);
+        //not among personal tokens
+        $this->assertStringNotContainsString(
+            'Cloud',
+            (string)$this->call('GET', $this->routeparser->urlFor('apiTokens'))->getBody()
+        );
+
+        $url = fn(int $client): string => $this->routeparser->urlFor('doDisconnectApplication', ['id' => (string)$client]);
+        $mobile = self::notNull(OAuthClient::findByClientId($this->zdb, 'galette-mobile'));
+        $this->assertSame(404, $this->call('POST', $url($mobile->getId()))->getStatusCode());
+        $response = $this->call('POST', $url($this->client->getId()));
+        $this->assertSame($list, $response->getHeaderLine('Location'));
+        $this->assertSame(
+            ['success_detected' => ['Cloud no longer has any access to your account.']],
+            $this->flash_data['slimFlash'] ?? []
+        );
+        $this->flash_data = [];
+        $this->assertSame([], ApiToken::getList($this->zdb, $id));
+        $this->assertProblem($this->send('GET', '/oauth/userinfo', $tokens['access_token']), 401);
+        $this->assertSame(200, $this->authorize()->getStatusCode());
+
+        $this->login->logOut();
+        $this->logSuperAdmin();
+        $this->assertSame(404, $this->call('GET', $list)->getStatusCode());
+    }
+
+    /**
+     * A site logs the member out of Galette too
+     */
+    public function testLogout(): void
+    {
+        $this->build();
+        $back = 'https://cloud.example.org/bye';
+        $this->assertTrue($this->client->setLogoutUris($back)->save());
+        $this->logMemberOne();
+        $token = $this->signIn()['id_token'];
+        $url = fn(array $params): string => $this->routeparser->urlFor('oauthLogout', [], $params);
+        $params = ['id_token_hint' => $token, 'post_logout_redirect_uri' => $back, 'state' => 'a b'];
+
+        //nothing proves where these come from: the member is asked
+        [$header, $claims, $signature] = explode('.', $token);
+        $forged = $header . '.' . $claims . '.' . strrev($signature);
+        foreach ([['id_token_hint' => $forged], ['id_token_hint' => 'abc'], ['client_id' => 'unknown'] + $params, []] as $unproved) {
+            $response = $this->call('GET', $url($unproved));
+            $this->assertSame(200, $response->getStatusCode());
+            $this->assertTrue($this->login->isLogged());
+        }
+        $named = ['client_id' => $this->client->getClientId(), 'post_logout_redirect_uri' => $back];
+        $this->assertStringContainsString('You have left <strong>Cloud</strong>', (string)$this->call('GET', $url($named))->getBody());
+
+        //the token of somebody else
+        $this->login->logOut();
+        $this->getMemberTwo();
+        $mdata = $this->dataAdherentTwo();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $this->assertSame(200, $this->call('GET', $url($params))->getStatusCode());
+        $this->assertTrue($this->login->isLogged());
+
+        //never sent to an address that is not registered
+        $response = $this->call('POST', $url(['post_logout_redirect_uri' => 'https://evil.example.org/'] + $named));
+        $this->assertSame($this->routeparser->urlFor('slash'), $response->getHeaderLine('Location'));
+        $this->assertFalse($this->login->isLogged());
+        $this->assertSame($back, $this->call('GET', $url($named))->getHeaderLine('Location'));
+
+        $this->logMemberOne();
+        $response = $this->call('GET', $url($params));
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertSame($back . '?state=a%20b', $response->getHeaderLine('Location'));
+        $this->assertFalse($this->login->isLogged());
+    }
+
+    /**
+     * Display a page of Galette, or submit a form
+     *
+     * @param string $method HTTP method
+     * @param string $url    Address
+     */
+    private function call(string $method, string $url): ResponseInterface
+    {
+        return $this->app->handle(
+            (new \Slim\Psr7\Factory\ServerRequestFactory())->createServerRequest(
+                $method,
+                (new \Slim\Psr7\Factory\UriFactory())->createUri($url)
+            )
+        );
+    }
+
+    /**
+     * Renew an access
+     *
+     * @param string $token Refresh token
+     */
+    private function refresh(string $token): ResponseInterface
+    {
+        return $this->send('POST', '/oauth/token', post: [
+            'grant_type' => 'refresh_token',
+            'client_id' => $this->client->getClientId(),
+            'client_secret' => self::notNull($this->client->getSecret()),
+            'refresh_token' => $token
+        ]);
     }
 
     /**

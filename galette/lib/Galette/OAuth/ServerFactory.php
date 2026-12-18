@@ -62,13 +62,15 @@ final readonly class ServerFactory
      * @param Preferences        $preferences Preferences
      * @param OpenIdProvider     $provider    OpenID Connect provider
      * @param IdTokenBuilder     $id_token    Identity tokens
+     * @param MemberAccess       $access      Who can use applications
      */
     public function __construct(
         private Db $zdb,
         private FeatureFlagManager $flags,
         private Preferences $preferences,
         private OpenIdProvider $provider,
-        private IdTokenBuilder $id_token
+        private IdTokenBuilder $id_token,
+        private MemberAccess $access
     ) {
     }
 
@@ -149,7 +151,7 @@ final readonly class ServerFactory
         $server = new AuthorizationServer(
             clientRepository: new ClientRepository($this->zdb),
             accessTokenRepository: new AccessTokenRepository($this->zdb),
-            scopeRepository: new ScopeRepository($this->getScopes(), $this->canIssue(...)),
+            scopeRepository: new ScopeRepository($this->getScopes(), $this->access, $this->canIssue(...)),
             privateKey: new NoPrivateKey(),
             encryptionKey: $this->getKey(),
             responseType: new TokenResponse($this->id_token, $context)

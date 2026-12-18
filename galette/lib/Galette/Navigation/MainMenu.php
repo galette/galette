@@ -211,6 +211,14 @@ class MainMenu
             );
         }
 
+        if (!$this->login->isSuperAdmin() && $this->hasApplications()) {
+            $items[] = new MenuEntry(
+                label: _T('Connected applications'),
+                route: new RouteTarget('connectedApplications'),
+                title: _T('See and disconnect the applications that use my account')
+            );
+        }
+
         //outside the member menu block above: the super administrator is not a
         //member, but it does hold a second factor of its own. That one lives in
         //the preferences, which are read only in the settings -- no form may
@@ -576,7 +584,7 @@ class MainMenu
                         route: new RouteTarget('allApiTokens'),
                         title: _T("See and revoke the API tokens of all members")
                     )]] : []),
-                    ...($this->isFlagEnabled(ServerFactory::FLAG) || $this->isFlagEnabled(OpenIdProvider::FLAG) ? [['api:manage', new MenuEntry(
+                    ...($this->hasApplications() ? [['api:manage', new MenuEntry(
                         label: _T("Applications"),
                         route: new RouteTarget('oauthClients', aliases: ['addOauthClient', 'editOauthClient']),
                         title: _T("Manage the applications members can give an access to")
@@ -753,6 +761,14 @@ class MainMenu
             }
         }
         return new Menu($menu->title, $menu->icon, array_values($items));
+    }
+
+    /**
+     * Can members use applications with their account?
+     */
+    private function hasApplications(): bool
+    {
+        return $this->isFlagEnabled(ServerFactory::FLAG) || $this->isFlagEnabled(OpenIdProvider::FLAG);
     }
 
     /**

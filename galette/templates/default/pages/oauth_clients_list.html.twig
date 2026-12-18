@@ -43,7 +43,7 @@
             <tr>
                 <th>{{ _T("Name") }}</th>
                 <th>{{ _T("Identifier") }}</th>
-                <th>{{ _T("Redirect URIs") }}</th>
+                <th>{{ _T("Who can use it") }}</th>
                 <th class="collapsing">{{ _T("Secret") }}</th>
                 <th class="collapsing">{{ _T("Active") }}</th>
                 <th class="collapsing">{{ _T("Actions") }}</th>
@@ -54,13 +54,12 @@
             <tr>
                 <td class="left" data-scope="row" data-col-label="{{ _T("Name") }}">
                     <a href="{{ url_for('editOauthClient', {'id': client.getId()}) }}">{{ client.getName() }}</a>
+                    {% if client.isTrusted() %}
+                    <span class="ui tiny label">{{ _T("Application of the association") }}</span>
+                    {% endif %}
                 </td>
                 <td class="left" data-col-label="{{ _T("Identifier") }}"><code>{{ client.getClientId() }}</code></td>
-                <td class="left" data-col-label="{{ _T("Redirect URIs") }}">
-                {% for uri in client.getRedirectUris() %}
-                    <code>{{ uri }}</code>{% if not loop.last %}<br/>{% endif %}
-                {% endfor %}
-                </td>
+                <td class="left" data-col-label="{{ _T("Who can use it") }}">{{ levels[client.getAccessLevel()] }}</td>
                 <td class="center collapsing" data-col-label="{{ _T("Secret") }}">{{ client.isConfidential() ? _T("Yes") : _T("No") }}</td>
                 <td class="center collapsing" data-col-label="{{ _T("Active") }}">{{ client.isActive() ? _T("Yes") : _T("No") }}</td>
                 <td class="center actions_row collapsing">

@@ -27,6 +27,7 @@ use Galette\Features\HasEvent;
 use Galette\Features\Socials;
 use Galette\Interfaces\AccessManagementInterface;
 use Galette\Interfaces\DynamicsInterface;
+use Galette\OAuth\Consents;
 use Galette\Util\QrCode;
 use Psr\Http\Message\UploadedFileInterface;
 use Sabre\VObject\Component\VCard;
@@ -1143,7 +1144,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $zdb->beginTransaction();
         try {
             $zdb->execute($update);
-            OAuthClient::revokeFromMember($zdb, $id_adh);
+            (new Consents($zdb))->endAccesses($id_adh);
             $zdb->commit();
         } catch (Throwable $e) {
             $zdb->rollback();
@@ -2177,8 +2178,8 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $this->zdb->beginTransaction();
         try {
             $edit = $this->zdb->execute($update);
-            if ($this->password_changed) {
-                OAuthClient::revokeFromMember($this->zdb, (int)$this->id);
+            if ($this->password_changed || !$this->isActive()) {
+                (new Consents($this->zdb))->endAccesses((int)$this->id);
             }
             $this->zdb->commit();
         } catch (Throwable $e) {

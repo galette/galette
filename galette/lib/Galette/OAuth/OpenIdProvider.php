@@ -12,6 +12,7 @@ namespace Galette\OAuth;
 
 use Galette\Core\FeatureFlagManager;
 use Galette\Core\Preferences;
+use Galette\Entity\ApiToken;
 use Safe\Exceptions\UrlException;
 
 use function Safe\parse_url;
@@ -127,6 +128,7 @@ final readonly class OpenIdProvider
             'token_endpoint' => $issuer . '/oauth/token',
             'userinfo_endpoint' => $issuer . '/oauth/userinfo',
             'jwks_uri' => $issuer . '/oauth/keys',
+            'end_session_endpoint' => $issuer . '/oauth/logout',
             'revocation_endpoint' => $issuer . '/oauth/revoke',
             'scopes_supported' => $scopes,
             'claims_supported' => ClaimsBuilder::CLAIMS,
@@ -162,7 +164,8 @@ final readonly class OpenIdProvider
             self::SCOPE_ROLES => _T('Role: administrator, staff member, group manager'),
             self::SCOPE_MEMBERSHIP => _T('Membership: status and due date'),
             self::SCOPE_PERSONAL => _T('Birth date and place, gender, job and GPG key'),
-            self::SCOPE_SOCIALS => _T('Social networks')
+            self::SCOPE_SOCIALS => _T('Social networks'),
+            ApiToken::SCOPE_READ => _T('Read Galette on behalf of members, with their own rights')
         ];
     }
 }

@@ -18,6 +18,7 @@ use Galette\Core\FeatureFlagManager;
 use Galette\Core\History;
 use Galette\Entity\Adherent;
 use Galette\Entity\ApiToken;
+use Galette\OAuth\Consents;
 use Safe\DateTimeImmutable;
 use Safe\Exceptions\DatetimeException;
 use Slim\Exception\HttpNotFoundException;
@@ -415,7 +416,11 @@ class ApiTokensController extends CrudController
     private function revoke(ApiToken $token): bool
     {
         $description = sprintf('#%d "%s"', $token->getId(), $token->getName());
-        if (!$token->delete()) {
+        $application = $token->getApplicationId();
+        if ($application !== null) {
+            //the application would silently get another one
+            (new Consents($this->zdb))->revoke($application, $token->getMemberId());
+        } elseif (!$token->delete()) {
             return false;
         }
         $this->history->add(_T('API token revoked'), $description);
@@ -443,7 +448,11 @@ class ApiTokensController extends CrudController
                     && $this->ownsTokens()
                     && !$this->login->isImpersonated(),
                 'can_manage' => $this->accessControl->can('api:manage', login: $this->login),
-                'tokens' => $this->ownsTokens() ? ApiToken::getList($this->zdb, (int)$this->login->id) : [],
+                //those of applications have their own page
+                'tokens' => array_filter(
+                    $this->ownsTokens() ? ApiToken::getList($this->zdb, (int)$this->login->id) : [],
+                    static fn(ApiToken $token): bool => !$token->isFromApplication()
+                ),
                 'form' => $form + ['name' => '', 'expiration_date' => '', 'allowed_addresses' => ''],
                 'client_address' => History::findUserIPAddress($this->preferences)
             ]

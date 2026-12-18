@@ -15,6 +15,8 @@ use Galette\Controllers\Attributes\Route;
 use Galette\Controllers\CrudController;
 use Galette\Entity\ApiToken;
 use Galette\Entity\OAuthClient;
+use Galette\OAuth\ApplicationModel;
+use Galette\OAuth\MemberAccess;
 use Galette\OAuth\OpenIdProvider;
 use Galette\OAuth\ServerFactory;
 use Slim\Exception\HttpNotFoundException;
@@ -59,10 +61,28 @@ class OAuthClientsController extends CrudController
     {
         $this->ensureEnabled($request);
         $client = new OAuthClient($this->zdb);
-        if ($this->provider->isAvailable()) {
-            $client->setScopes(OpenIdProvider::DEFAULT_SCOPES);
+        if (!$this->provider->isAvailable()) {
+            return $this->renderForm($response, $client);
         }
-        return $this->renderForm($response, $client);
+
+        $model = $this->getModel($request->getQueryParams());
+        if ($model === null) {
+            $this->view->render(
+                $response,
+                'pages/oauth_client_model.html.twig',
+                [
+                    'page_title' => _T('New application'),
+                    'models' => ApplicationModel::cases(),
+                    'needs_url' => $this->needsURL()
+                ]
+            );
+            return $response;
+        }
+        $client
+            ->setName($model->getName())
+            ->setScopes($model->getScopes())
+            ->setConfidential(confidential: true);
+        return $this->renderForm($response, $client, $model);
     }
 
     /**
@@ -102,6 +122,7 @@ class OAuthClientsController extends CrudController
             [
                 'page_title' => _T('Applications'),
                 'clients' => OAuthClient::getList($this->zdb),
+                'levels' => MemberAccess::describeLevels(),
                 'needs_url' => $this->needsURL(),
                 'api_disabled' => !$this->preferences->pref_api_enabled
                     && in_array(ApiToken::SCOPE_READ, $this->server_factory->getScopes(), strict: true),
@@ -152,6 +173,34 @@ class OAuthClientsController extends CrudController
     {
         $this->ensureEnabled($request);
         return $this->store($request, $response, $this->loadClient($id) ?? throw new HttpNotFoundException($request));
+    }
+
+    /**
+     * Replace the secret of an application, and show the new one this once
+     *
+     * @param int $id Application id
+     */
+    #[Route(
+        name: 'doRenewOauthClientSecret',
+        pattern: '/oauth/clients/secret/{id:\d+}',
+        methods: ['POST']
+    )]
+    public function renewSecret(Request $request, Response $response, int $id): Response
+    {
+        $this->ensureEnabled($request);
+        $client = $this->loadClient($id) ?? throw new HttpNotFoundException($request);
+        if (!isset($this->getPostedData($request)['confirm'])) {
+            return $this->redirect(
+                response: $response,
+                redirect_url: $this->routeparser->urlFor('editOauthClient', ['id' => (string)$id]),
+                errors: [_T('Confirm that you can change the settings of the application.')]
+            );
+        }
+        if (!$client->renewSecret()) {
+            throw new HttpNotFoundException($request);
+        }
+        $this->history->add(_T('Secret of an application replaced'), $client->getName());
+        return $this->renderSecret($response, $client, _T('New secret'));
     }
 
     // /CRUD - Update
@@ -242,12 +291,16 @@ class OAuthClientsController extends CrudController
         }
 
         $is_new = $client->isNew();
+        $model = $is_new ? $this->getModel($post) : null;
+        $address = trim((string)($post['address'] ?? ''));
         $client
             ->setName((string)($post['name'] ?? ''))
-            ->setRedirectUris((string)($post['redirect_uris'] ?? ''))
             ->setConfidential(isset($post['confidential']))
             ->setActive(isset($post['active']))
+            ->setTrusted(isset($post['trusted']))
+            ->setAccessLevel((string)($post['access_level'] ?? $client->getAccessLevel()))
             ->setScopes($this->getPostedScopes($post, $client));
+        $this->setAddresses(client: $client, post: $post, model: $model, address: $address);
 
         $errors = $client->validate();
         if ($errors === [] && !$client->save()) {
@@ -258,24 +311,13 @@ class OAuthClientsController extends CrudController
                 //messages are displayed as HTML, and some hold what was submitted
                 $this->flash->addMessageNow('error_detected', htmlspecialchars($error));
             }
-            return $this->renderForm($response, $client);
+            return $this->renderForm(response: $response, client: $client, model: $model, address: $address);
         }
 
         $this->history->add($is_new ? _T('Application added') : _T('Application changed'), $client->getName());
 
         if ($is_new) {
-            //rendered straight away rather than through a redirect: the secret is
-            //only ever held in this response, never in the session
-            $this->view->render(
-                $response,
-                'pages/oauth_client_created.html.twig',
-                [
-                    'page_title' => _T('Application added'),
-                    'client' => $client,
-                    'issuer' => $this->provider->isAvailable() ? $this->provider->getIssuer() : null
-                ]
-            );
-            return $response;
+            return $this->renderSecret($response, $client, _T('Application added'));
         }
 
         return $this->redirect(
@@ -283,6 +325,64 @@ class OAuthClientsController extends CrudController
             redirect_url: $this->redirectUri([]),
             successes: [_T('Application has been stored.')]
         );
+    }
+
+    /**
+     * Set where members are sent back to: from the address of a common site, or as it has been typed
+     *
+     * @param OAuthClient          $client  Application
+     * @param array<string, mixed> $post    Posted values
+     * @param ?ApplicationModel    $model   Kind of site being added
+     * @param string               $address Address of the site
+     */
+    private function setAddresses(OAuthClient $client, array $post, ?ApplicationModel $model, string $address): void
+    {
+        if ($model !== null && $model !== ApplicationModel::Other) {
+            $client
+                ->setRedirectUris(implode("\n", $address !== '' ? $model->getRedirectUris($address) : []))
+                ->setLogoutUris(implode("\n", $address !== '' ? $model->getLogoutUris($address) : []));
+        } else {
+            $client->setRedirectUris((string)($post['redirect_uris'] ?? ''));
+            if (isset($post['logout_uris'])) {
+                //not on the form while signing in is turned off
+                $client->setLogoutUris((string)$post['logout_uris']);
+            }
+        }
+    }
+
+    /**
+     * Display what must be entered in the settings of an application
+     *
+     * Rendered straight away rather than through a redirect: the secret is only
+     * ever held in this response, never in the session.
+     *
+     * @param Response    $response Response
+     * @param OAuthClient $client   Application
+     * @param string      $title    Page title
+     */
+    private function renderSecret(Response $response, OAuthClient $client, string $title): Response
+    {
+        $this->view->render(
+            $response,
+            'pages/oauth_client_created.html.twig',
+            [
+                'page_title' => $title,
+                'client' => $client,
+                'issuer' => $this->provider->isAvailable() ? $this->provider->getIssuer() : null
+            ]
+        );
+        return $response;
+    }
+
+    /**
+     * Get the kind of site being added
+     *
+     * @param array<string, mixed> $params Query parameters, or posted values
+     */
+    private function getModel(array $params): ?ApplicationModel
+    {
+        $model = $params['model'] ?? null;
+        return is_string($model) && $this->provider->isAvailable() ? ApplicationModel::tryFrom($model) : null;
     }
 
     /**
@@ -322,17 +422,27 @@ class OAuthClientsController extends CrudController
     /**
      * Display form
      *
-     * @param Response    $response Response
-     * @param OAuthClient $client   Application
+     * @param Response          $response Response
+     * @param OAuthClient       $client   Application
+     * @param ?ApplicationModel $model    Kind of site being added
+     * @param string            $address  Address of the site
      */
-    private function renderForm(Response $response, OAuthClient $client): Response
-    {
+    private function renderForm(
+        Response $response,
+        OAuthClient $client,
+        ?ApplicationModel $model = null,
+        string $address = ''
+    ): Response {
         $this->view->render(
             $response,
             'pages/oauth_client_form.html.twig',
             [
                 'page_title' => $client->isNew() ? _T('New application') : _T('Edit application'),
                 'client' => $client,
+                'model' => $model,
+                'address' => $address,
+                'levels' => MemberAccess::describeLevels(),
+                'openid' => $this->provider->isAvailable(),
                 'scopes' => $this->server_factory->getScopes(),
                 'scopes_labels' => OpenIdProvider::describeScopes(),
                 'needs_url' => $this->needsURL()

@@ -12,16 +12,17 @@ namespace Galette\Controllers;
 
 use DI\Attribute\Inject;
 use Galette\Controllers\Attributes\Route;
-use Galette\Api\Middleware\FeatureEnabled;
 use Galette\Core\Csp;
-use Galette\Core\FeatureFlagManager;
 use Galette\Entity\ApiToken;
 use Galette\Entity\OAuthClient;
 use Galette\Middleware\AuthenticateAuthorization;
+use Galette\OAuth\Consents;
 use Galette\OAuth\Entities\ClientEntity;
 use Galette\OAuth\Entities\ScopeEntity;
 use Galette\OAuth\Entities\UserEntity;
 use Galette\OAuth\GrantContext;
+use Galette\OAuth\IdTokenReader;
+use Galette\OAuth\MemberAccess;
 use Galette\OAuth\OpenIdProvider;
 use Galette\OAuth\ServerFactory;
 use League\OAuth2\Server\AuthorizationServer;
@@ -54,15 +55,18 @@ class OAuthController extends AbstractController
     #[Inject]
     protected OpenIdProvider $provider;
     #[Inject]
-    protected FeatureFlagManager $flags;
+    protected Consents $consents;
+    #[Inject]
+    protected MemberAccess $access;
 
     private const int NONCE_MAX_LENGTH = 255;
 
     /**
      * Ask the member
      *
-     * Always asked, even for an application authorized before: nothing proves
-     * that a public application is the one it claims to be.
+     * Not asked again what they already agreed to, nor for the applications of
+     * the association. Always asked for a public application: nothing proves
+     * that it is the one it claims to be.
      */
     #[Route(
         name: 'oauthAuthorize',
@@ -76,7 +80,9 @@ class OAuthController extends AbstractController
         return $this->withAuthorizationRequest(
             $request,
             $response,
-            fn(AuthorizationServer $server, AuthorizationRequestInterface $authorization): Response => $this->askConsent($request, $response, $authorization) //phpcs:ignore SlevomatCodingStandard.Functions.UnusedParameter.UnusedParameter -- same signature as the answer one
+            fn(AuthorizationServer $server, AuthorizationRequestInterface $authorization): ResponseInterface => $this->mustAskConsent($request, $authorization)
+                ? $this->askConsent($request, $response, $authorization)
+                : $this->answer(server: $server, authorization: $authorization, response: $response, approved: true)
         );
     }
 
@@ -105,7 +111,7 @@ class OAuthController extends AbstractController
                 'redirect_uri' => $redirect_uri,
                 'scopes' => self::getScopes($authorization),
                 'scopes_labels' => OpenIdProvider::describeScopes(),
-                'tokens_page' => $this->flags->isEnabled(FeatureEnabled::FLAG),
+                'remembered' => $this->getClient($authorization)->isConfidential(),
                 'member_id' => $this->login->id,
                 //the request is checked again once answered
                 'form_url' => $this->routeparser->urlFor(
@@ -142,11 +148,17 @@ class OAuthController extends AbstractController
                     return $this->askConsent($request, $response, $authorization);
                 }
                 try {
-                    $approved = isset($post['authorize']);
-                    $authorization->setUser(new UserEntity((int)$this->login->id));
-                    $authorization->setAuthorizationApproved($approved);
-                    $answer = $server->completeAuthorizationRequest($authorization, $response);
-                    unset($this->session->oauth_sign_in);
+                    $answer = $this->answer(
+                        server: $server,
+                        authorization: $authorization,
+                        response: $response,
+                        approved: isset($post['authorize'])
+                    );
+                    $this->consents->remember(
+                        $this->getClient($authorization),
+                        (int)$this->login->id,
+                        self::getScopes($authorization)
+                    );
                     $this->history->add(_T('Application authorized'), $authorization->getClient()->getName());
                     return $answer;
                 } finally {
@@ -155,6 +167,29 @@ class OAuthController extends AbstractController
                 }
             }
         );
+    }
+
+    /**
+     * Send the member back to the application
+     *
+     * @param AuthorizationServer           $server        Authorization server
+     * @param AuthorizationRequestInterface $authorization Authorization request
+     * @param Response                      $response      Response
+     * @param bool                          $approved      Whether the application gets what it asked for
+     *
+     * @throws OAuthServerException When it does not
+     */
+    private function answer(
+        AuthorizationServer $server,
+        AuthorizationRequestInterface $authorization,
+        Response $response,
+        bool $approved
+    ): ResponseInterface {
+        $authorization->setUser(new UserEntity((int)$this->login->id));
+        $authorization->setAuthorizationApproved($approved);
+        $answer = $server->completeAuthorizationRequest($authorization, $response);
+        unset($this->session->oauth_sign_in);
+        return $answer;
     }
 
     /**
@@ -183,6 +218,124 @@ class OAuthController extends AbstractController
     }
 
     /**
+     * Must the member be asked whether they agree?
+     *
+     * @param Request                       $request       Request
+     * @param AuthorizationRequestInterface $authorization Authorization request
+     */
+    private function mustAskConsent(Request $request, AuthorizationRequestInterface $authorization): bool
+    {
+        if (in_array('consent', self::getPrompts($request), strict: true)) {
+            return true;
+        }
+        $client = $this->getClient($authorization);
+        return !$client->isTrusted()
+            && !$this->consents->covers($client, (int)$this->login->id, self::getScopes($authorization));
+    }
+
+    /**
+     * Log out, on behalf of an application the member has just left
+     *
+     * Asked first, unless the application proves it signed this very member in:
+     * any page can lead here.
+     */
+    #[Route(
+        name: 'oauthLogout',
+        pattern: '/oauth/logout',
+        methods: ['GET'],
+        requiresAuth: false
+    )]
+    public function logout(Request $request, Response $response, IdTokenReader $reader): ResponseInterface
+    {
+        [$client, $target, $member] = $this->getLogoutRequest($request, $reader);
+        if (!$this->login->isLogged() || $member !== null && $member === $this->login->id && !$this->login->isImpersonated()) {
+            return $this->endSession($response, $target);
+        }
+
+        $origin = $target !== null ? OAuthClient::getRedirectOrigin($target) : null;
+        if ($origin !== null) {
+            $this->csp->addSource('form-action', $origin);
+        }
+        $this->view->render(
+            $response,
+            'pages/oauth_logout.html.twig',
+            [
+                'page_title' => _T('Log off'),
+                'application' => $client?->getName(),
+                'form_url' => $this->routeparser->urlFor('doOauthLogout', [], $request->getQueryParams())
+            ]
+        );
+        return $response;
+    }
+
+    /**
+     * Log out, once the member confirmed
+     */
+    #[Route(
+        name: 'doOauthLogout',
+        pattern: '/oauth/logout',
+        methods: ['POST'],
+        requiresAuth: false
+    )]
+    public function doLogout(Request $request, Response $response, IdTokenReader $reader): ResponseInterface
+    {
+        return $this->endSession($response, $this->getLogoutRequest($request, $reader)[1]);
+    }
+
+    /**
+     * Read what an application asks when a member logs out
+     *
+     * @param Request       $request Request
+     * @param IdTokenReader $reader  Identity tokens reader
+     *
+     * @return array{?OAuthClient, ?string, ?int} Application; address to send the member back to, if
+     *                                            it is a registered one; member the application signed in
+     */
+    private function getLogoutRequest(Request $request, IdTokenReader $reader): array
+    {
+        if (!$this->provider->isAvailable()) {
+            throw new HttpNotFoundException($request);
+        }
+        $params = array_filter($request->getQueryParams(), is_string(...));
+        $hint = $reader->read($params['id_token_hint'] ?? '');
+        $client_id = $params['client_id'] ?? $hint['client_id'] ?? '';
+        if ($hint !== null && $hint['client_id'] !== $client_id) {
+            $hint = null;
+        }
+        $client = $client_id !== '' ? OAuthClient::findByClientId($this->zdb, $client_id) : null;
+        if ($client?->isActive() !== true) {
+            return [null, null, null];
+        }
+
+        $target = $params['post_logout_redirect_uri'] ?? '';
+        if (!in_array($target, $client->getLogoutUris(), strict: true)) {
+            return [$client, null, $hint['member'] ?? null];
+        }
+        if (isset($params['state'])) {
+            $target .= (str_contains($target, '?') ? '&' : '?') . 'state=' . rawurlencode($params['state']);
+        }
+        return [$client, $target, $hint['member'] ?? null];
+    }
+
+    /**
+     * Log out, and send the member back
+     *
+     * @param Response $response Response
+     * @param ?string  $target   Address, null for the one of Galette
+     */
+    private function endSession(Response $response, ?string $target): Response
+    {
+        if ($this->login->isLogged()) {
+            $this->login->logOut();
+            $this->history->add(_T('Log off'));
+            \RKA\Session::destroy();
+        }
+        return $response
+            ->withStatus(302)
+            ->withHeader('Location', $target ?? $this->routeparser->urlFor('slash'));
+    }
+
+    /**
      * Check the request of the application, then handle it
      *
      * @param Request                                                                         $request  Request
@@ -199,17 +352,9 @@ class OAuthController extends AbstractController
         }
         //nobody is signed in, and the application does not want anybody to be asked to
         $error = $request->getAttribute(AuthenticateAuthorization::ATTRIBUTE);
-        if ($error === null && ($this->login->isSuperAdmin() || $this->login->id === null)) {
-            return $this->refuse(
-                $response,
-                _T('The super administrator is not a member and cannot give an access to an application.')
-            );
-        }
-        if ($this->login->isImpersonated()) {
-            return $this->refuse(
-                $response,
-                _T('An access cannot be given to an application on behalf of someone else.')
-            );
+        $reason = $this->getUserRefusal(signed_in: $error === null);
+        if ($reason !== null) {
+            return $this->refuse($response, $reason);
         }
 
         try {
@@ -235,6 +380,9 @@ class OAuthController extends AbstractController
             if ($this->mustSignInAgain($request)) {
                 return $this->signInAgain($request, $response);
             }
+            if (!$this->access->isAllowed($this->getClient($authorization), (int)$this->login->id)) {
+                return $this->refuseMember($request, $response, $authorization);
+            }
             return $handle($server, $authorization);
         } catch (OAuthServerException $e) {
             // no log: answered to the application, or displayed
@@ -248,6 +396,20 @@ class OAuthController extends AbstractController
                 trim($e->getMessage() . ' ' . $e->getHint())
             );
         }
+    }
+
+    /**
+     * Why can the current user not give any access?
+     *
+     * @param bool $signed_in Whether somebody is signed in
+     */
+    private function getUserRefusal(bool $signed_in): ?string
+    {
+        return match (true) {
+            $signed_in && ($this->login->isSuperAdmin() || $this->login->id === null) => _T('The super administrator is not a member and cannot give an access to an application.'),
+            $this->login->isImpersonated() => _T('An access cannot be given to an application on behalf of someone else.'),
+            default => null
+        };
     }
 
     /**
@@ -367,8 +529,47 @@ class OAuthController extends AbstractController
         if ($error === null && $this->mustSignInAgain($request)) {
             $error = 'login_required';
         }
-        //members are always asked whether they agree
-        throw $this->error($error ?? 'consent_required', 'The member has to be asked', $authorization);
+        $error ??= match (true) {
+            !$this->access->isAllowed($this->getClient($authorization), (int)$this->login->id) => 'access_denied',
+            $this->mustAskConsent($request, $authorization) => 'consent_required',
+            default => null
+        };
+        if ($error !== null) {
+            throw $this->error($error, 'The member has to be asked', $authorization);
+        }
+    }
+
+    /**
+     * Tell the member why they cannot use the application, rather than sending
+     * them back to it with nothing but an error code
+     *
+     * @param Request                       $request       Request
+     * @param Response                      $response      Response
+     * @param AuthorizationRequestInterface $authorization Authorization request
+     */
+    private function refuseMember(
+        Request $request,
+        Response $response,
+        AuthorizationRequestInterface $authorization
+    ): Response {
+        $client = $this->getClient($authorization);
+        $this->history->add(_T('Access to an application refused'), $client->getName());
+        $back = $this->withState(
+            $request,
+            $this->error('access_denied', 'The member cannot use this application', $authorization)
+                ->generateHttpResponse(new Response())
+        );
+        $this->view->render(
+            $response,
+            'pages/oauth_refused.html.twig',
+            [
+                'page_title' => _T('Access refused'),
+                'application' => $client->getName(),
+                'level' => $client->getAccessLevel(),
+                'back_url' => $back->getHeaderLine('Location')
+            ]
+        );
+        return $response->withStatus(403);
     }
 
     /**

@@ -128,6 +128,22 @@ final readonly class SigningKeys
     }
 
     /**
+     * Get a public key, to check what it signed
+     *
+     * @param string $kid Key identifier
+     *
+     * @return ?non-empty-string PEM encoded, null when there is no such key any more
+     */
+    public function getPublicKey(string $kid): ?string
+    {
+        $key = (string)$this->zdb->dbal->fetchOne(
+            'SELECT public_key FROM ' . PREFIX_DB . self::TABLE . ' WHERE kid = ?',
+            [$kid]
+        );
+        return $key !== '' ? $key : null;
+    }
+
+    /**
      * Get the parameters of a public key, in the order thumbprints need
      *
      * @param string $public_key Public key, PEM encoded

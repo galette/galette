@@ -28,9 +28,10 @@
         </ul>
     {% endif %}
         <p>{{ _T("It cannot change anything, and will never know your password.") }}
-    {% if tokens_page %}
-            {{ _T("You can revoke this access at any time from the \"API tokens\" page.") }}
+    {% if remembered %}
+            {{ _T("You will not be asked again, unless it wants to know more.") }}
     {% endif %}
+            {{ _T("You can change your mind at any time from the \"Connected applications\" page of your account.") }}
         </p>
     </div>
     <div class="ui warning message">
