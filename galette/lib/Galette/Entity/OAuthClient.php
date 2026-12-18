@@ -17,6 +17,7 @@ use Galette\OAuth\Consents;
 use Galette\OAuth\OpenIdProvider;
 use Galette\Util\Html;
 use Safe\Exceptions\UrlException;
+use SensitiveParameter;
 
 use function Safe\parse_url;
 use function Safe\preg_match;
@@ -49,7 +50,15 @@ class OAuthClient extends AbstractEntity
     public const string ACCESS_UP_TO_DATE = 'uptodate';
     /** Staff members and administrators */
     public const string ACCESS_STAFF = 'staff';
-    public const array ACCESS_LEVELS = [self::ACCESS_ACTIVE, self::ACCESS_UP_TO_DATE, self::ACCESS_STAFF];
+    /** Same, along with groups managers */
+    public const string ACCESS_MANAGERS = 'managers';
+    public const array ACCESS_LEVELS = [
+        self::ACCESS_ACTIVE,
+        self::ACCESS_UP_TO_DATE,
+        self::ACCESS_MANAGERS,
+        self::ACCESS_STAFF
+    ];
+    private const int CLIENT_ID_MAX_LENGTH = 64;
     public const int NAME_MAX_LENGTH = 100;
     public const int MAX_REDIRECT_URIS = 10;
     private const int REDIRECT_URI_MAX_LENGTH = 2048;
@@ -145,8 +154,10 @@ class OAuthClient extends AbstractEntity
      */
     protected function preInsert(): bool
     {
-        $this->client_id = bin2hex(random_bytes(16));
-        if ($this->confidential) {
+        if ($this->client_id === '') {
+            $this->client_id = bin2hex(random_bytes(16));
+        }
+        if ($this->confidential && $this->secret_hash === null) {
             $this->generateSecret();
         }
         $this->creation_date = date(self::DATETIME_FORMAT);
@@ -209,6 +220,14 @@ class OAuthClient extends AbstractEntity
                 //TRANS: %1$d is the maximum number of characters
                 _T('Name must not exceed %1$d characters.'),
                 self::NAME_MAX_LENGTH
+            );
+        }
+
+        if (strlen($this->client_id) > self::CLIENT_ID_MAX_LENGTH) {
+            $errors[] = sprintf(
+                //TRANS: %1$d is the maximum number of characters
+                _T('Identifier must not exceed %1$d characters.'),
+                self::CLIENT_ID_MAX_LENGTH
             );
         }
 
@@ -365,6 +384,22 @@ class OAuthClient extends AbstractEntity
     public function getClientId(): string
     {
         return $this->client_id;
+    }
+
+    /**
+     * Keep the identifier and the secret an application already uses, rather
+     * than generating them, before it is created
+     *
+     * @param string $client_id Public identifier
+     * @param string $secret    Secret
+     */
+    public function setCredentials(string $client_id, #[SensitiveParameter] string $secret): self
+    {
+        if ($this->isNew()) {
+            $this->client_id = $client_id;
+            $this->secret_hash = hash('sha256', $secret);
+        }
+        return $this;
     }
 
     /**

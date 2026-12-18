@@ -12,6 +12,8 @@
         <p>{{ _T("It is reserved to members whose dues are up to date, and yours are not. Once they have been paid, try again.") }}</p>
     {% elseif level == constant('Galette\\Entity\\OAuthClient::ACCESS_STAFF') %}
         <p>{{ _T("It is reserved to staff members and administrators.") }}</p>
+    {% elseif level == constant('Galette\\Entity\\OAuthClient::ACCESS_MANAGERS') %}
+        <p>{{ _T("It is reserved to groups managers, staff members and administrators.") }}</p>
     {% else %}
         <p>{{ _T("It is reserved to active members.") }}</p>
     {% endif %}

@@ -49,6 +49,9 @@ final readonly class MemberAccess
             OAuthClient::ACCESS_ACTIVE => true,
             OAuthClient::ACCESS_UP_TO_DATE => $member->isUp2Date(),
             OAuthClient::ACCESS_STAFF => $member->isAdmin() || $member->isStaff(),
+            OAuthClient::ACCESS_MANAGERS => $member->isAdmin()
+                || $member->isStaff()
+                || $member->getManagedGroups() !== [],
             default => false
         };
     }
@@ -63,6 +66,7 @@ final readonly class MemberAccess
         return [
             OAuthClient::ACCESS_ACTIVE => _T('All active members'),
             OAuthClient::ACCESS_UP_TO_DATE => _T('Members whose dues are up to date'),
+            OAuthClient::ACCESS_MANAGERS => _T('Groups managers, staff members and administrators'),
             OAuthClient::ACCESS_STAFF => _T('Staff members and administrators')
         ];
     }

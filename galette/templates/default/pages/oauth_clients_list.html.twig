@@ -31,6 +31,12 @@
             <i class="plus circle green icon" aria-hidden="true"></i>
             {{ _T("Add an application") }}
         </a>
+        {% if importable %}
+        <a class="ui tiny labeled icon button" href="{{ url_for('importOauthClients') }}">
+            <i class="file import icon" aria-hidden="true"></i>
+            {{ _T("Import applications of the OAuth2 plugin") }}
+        </a>
+        {% endif %}
     </div>
     {% if clients|length == 0 %}
     <div class="ui info message">

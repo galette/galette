@@ -10,18 +10,22 @@ declare(strict_types=1);
 
 namespace Galette\Controllers\Crud;
 
+use Analog\Analog;
 use DI\Attribute\Inject;
 use Galette\Controllers\Attributes\Route;
 use Galette\Controllers\CrudController;
 use Galette\Entity\ApiToken;
 use Galette\Entity\OAuthClient;
 use Galette\OAuth\ApplicationModel;
+use Galette\OAuth\ImportedApplication;
 use Galette\OAuth\MemberAccess;
 use Galette\OAuth\OpenIdProvider;
+use Galette\OAuth\PluginImport;
 use Galette\OAuth\ServerFactory;
 use Slim\Exception\HttpNotFoundException;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
+use Symfony\Component\Yaml\Exception\ParseException;
 
 /**
  * Applications members can give an access to the API
@@ -46,6 +50,8 @@ class OAuthClientsController extends CrudController
     protected ServerFactory $server_factory;
     #[Inject]
     protected OpenIdProvider $provider;
+    #[Inject]
+    protected PluginImport $plugin_import;
 
     // CRUD - Create
 
@@ -123,6 +129,7 @@ class OAuthClientsController extends CrudController
                 'page_title' => _T('Applications'),
                 'clients' => OAuthClient::getList($this->zdb),
                 'levels' => MemberAccess::describeLevels(),
+                'importable' => $this->readPlugin() !== [],
                 'needs_url' => $this->needsURL(),
                 'api_disabled' => !$this->preferences->pref_api_enabled
                     && in_array(ApiToken::SCOPE_READ, $this->server_factory->getScopes(), strict: true),
@@ -130,6 +137,84 @@ class OAuthClientsController extends CrudController
             ]
         );
         return $response;
+    }
+
+    /**
+     * Show what would be imported from the OAuth2 plugin
+     */
+    #[Route(
+        name: 'importOauthClients',
+        pattern: '/oauth/clients/import',
+        methods: ['GET']
+    )]
+    public function import(Request $request, Response $response): Response
+    {
+        $this->ensureEnabled($request);
+        $applications = $this->readPlugin();
+        if ($applications === []) {
+            throw new HttpNotFoundException($request);
+        }
+        $this->view->render(
+            $response,
+            'pages/oauth_clients_import.html.twig',
+            [
+                'page_title' => _T('Import applications of the OAuth2 plugin'),
+                'applications' => $applications,
+                'levels' => MemberAccess::describeLevels(),
+                'scopes_labels' => OpenIdProvider::describeScopes()
+            ]
+        );
+        return $response;
+    }
+
+    /**
+     * Import applications from the OAuth2 plugin
+     */
+    #[Route(
+        name: 'doImportOauthClients',
+        pattern: '/oauth/clients/import',
+        methods: ['POST']
+    )]
+    public function doImport(Request $request, Response $response): Response
+    {
+        $this->ensureEnabled($request);
+        $count = $this->plugin_import->import($this->readPlugin());
+        return $this->redirect(
+            response: $response,
+            redirect_url: $this->redirectUri([]),
+            successes: [
+                sprintf(
+                    //TRANS: %1$d is the number of applications
+                    _Tn('%1$d application has been imported.', '%1$d applications have been imported.', $count),
+                    $count
+                )
+            ]
+        );
+    }
+
+    /**
+     * Get the applications of the OAuth2 plugin
+     *
+     * @return list<ImportedApplication> Empty as well when all of them have been imported
+     */
+    private function readPlugin(): array
+    {
+        $file = $this->provider->isAvailable() ? $this->plugin_import->findFile() : null;
+        if ($file === null) {
+            return [];
+        }
+        try {
+            $applications = $this->plugin_import->read($file);
+        } catch (ParseException $e) {
+            // no log: the exception quotes the file, that holds secrets
+            Analog::log(
+                sprintf('Configuration of the OAuth2 plugin cannot be read, see line %d.', $e->getParsedLine()),
+                Analog::WARNING
+            );
+            return [];
+        }
+        $left = array_filter($applications, static fn(ImportedApplication $application): bool => $application->client !== null);
+        return $left === [] ? [] : $applications;
     }
 
     /**
