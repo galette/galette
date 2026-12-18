@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Tests\Api\Actions;
 
+use Galette\Entity\Adherent;
 use Galette\Tests\GaletteApiTestCase;
 use Safe\DateTimeImmutable;
 
@@ -65,6 +66,36 @@ class Me extends GaletteApiTestCase
         $sent = $this->decode($this->apiRequest('/me', $token))['meta']['token']['expiration_date'];
         $this->assertMatchesRegularExpression('/T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/', $sent);
         $this->assertSame($expiration->getTimestamp(), (new DateTimeImmutable($sent))->getTimestamp());
+    }
+
+    /**
+     * Members always know the state of their own dues, staff only fields elsewhere
+     */
+    public function testMeDues(): void
+    {
+        $this->buildApi();
+        $member = $this->getMemberOne();
+        $token = $this->createToken((int)$member->id);
+
+        //never contributed
+        $body = $this->decode($this->apiRequest('/me', $token));
+        $this->assertArrayHasKey('due_date', $body['data']);
+        $this->assertNull($body['data']['due_date']);
+        $this->assertFalse($body['data']['due_free']);
+
+        $update = $this->zdb->update(Adherent::TABLE);
+        $update->set(['date_echeance' => '2026-12-31', 'bool_exempt_adh' => true]);
+        $update->where([Adherent::PK => $member->id]);
+        $this->zdb->execute($update);
+
+        $body = $this->decode($this->apiRequest('/me', $token));
+        $this->assertSame('2026-12-31', $body['data']['due_date']);
+        $this->assertTrue($body['data']['due_free']);
+
+        //other endpoints follow the configured visibility
+        $body = $this->decode($this->apiRequest('/members/' . $member->id, $token));
+        $this->assertArrayNotHasKey('due_date', $body['data']);
+        $this->assertArrayNotHasKey('due_free', $body['data']);
     }
 
     /**

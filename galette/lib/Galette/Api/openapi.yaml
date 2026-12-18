@@ -75,7 +75,11 @@ paths:
       operationId: getMe
       tags: [account]
       summary: Token owner
-      description: The member who owns the token, and the token itself.
+      description: |
+        The member who owns the token, and the token itself.
+
+        `due_date` and `due_free` are always sent, even when the configuration of the
+        instance hides them: members see the state of their dues on their own card.
       responses:
         '200':
           description: Token owner

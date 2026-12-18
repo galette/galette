@@ -83,15 +83,16 @@ class MemberNormalizer implements Normalizer
     /**
      * Normalize a member from its identifier
      *
-     * @param int $id           Member identifier
-     * @param int $access_level Access level the data is sent to
+     * @param int           $id           Member identifier
+     * @param int           $access_level Access level the data is sent to
+     * @param array<string> $granted      Columns sent whatever their visibility is
      *
      * @return ?array<string, mixed> Null if member does not exist
      */
-    public function normalizeById(int $id, int $access_level): ?array
+    public function normalizeById(int $id, int $access_level, array $granted = []): ?array
     {
         $row = $this->loadRow($id);
-        return $row === null ? null : $this->normalizeRow($row, $access_level);
+        return $row === null ? null : $this->normalizeRow($row, $access_level, $granted);
     }
 
     /**
@@ -155,17 +156,19 @@ class MemberNormalizer implements Normalizer
      *
      * @param array<string, mixed> $row          Database values
      * @param int                  $access_level Webhook access level
+     * @param array<string>        $granted      Columns sent whatever their visibility is
      *
      * @return array<string, mixed>
      */
-    private function normalizeRow(array $row, int $access_level): array
+    private function normalizeRow(array $row, int $access_level, array $granted = []): array
     {
+        $always = [...self::ALWAYS, ...$granted];
         $data = [];
         foreach ($row as $column => $value) {
             if (
                 in_array($column, self::NEVER, strict: true)
                 || !isset($this->members_fields[$column])
-                || (!in_array($column, self::ALWAYS, strict: true)
+                || (!in_array($column, $always, strict: true)
                     && !$this->fields_config->isVisibleFor($column, $access_level))
             ) {
                 continue;
