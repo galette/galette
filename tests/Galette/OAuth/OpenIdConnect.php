@@ -717,6 +717,24 @@ class OpenIdConnect extends GaletteApiTestCase
     }
 
     /**
+     * A member who has just signed in is not asked to sign in again
+     */
+    public function testFreshSignInIsNotAskedTwice(): void
+    {
+        $this->build();
+        $params = ['prompt' => 'login'];
+        $this->assertSame(302, $this->authorize($params)->getStatusCode());
+        $this->flash_data = [];
+        $this->session->urlRedirect = null;
+        $this->logMemberOne();
+
+        $this->assertSame(200, $this->authorize($params)->getStatusCode());
+        $this->getCode($this->authorize($params, agree: true));
+        //sites share the session
+        $this->assertTrue($this->login->isLogged());
+    }
+
+    /**
      * Members are not asked anything for the sites of the association
      */
     public function testTrustedApplication(): void

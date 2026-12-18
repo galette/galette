@@ -64,6 +64,8 @@ class AuthenticateAuthorization extends Authenticate
         if (!$logged) {
             $client_id = $request->getQueryParams()['client_id'] ?? null;
             $this->session->oauth_session = is_string($client_id) ? $client_id : null;
+            //a fresh sign in, if that is what the application wants: not to be asked twice
+            $this->session->oauth_sign_in = ['request' => self::getFingerprint($request), 'time' => time()];
         }
         return $response;
     }
@@ -97,5 +99,15 @@ class AuthenticateAuthorization extends Authenticate
     {
         $prompt = $request->getQueryParams()['prompt'] ?? '';
         return is_string($prompt) ? array_values(array_filter(explode(' ', $prompt))) : [];
+    }
+
+    /**
+     * Recognize a request once the member has signed in
+     *
+     * @param Request $request Request
+     */
+    public static function getFingerprint(Request $request): string
+    {
+        return hash('sha256', http_build_query($request->getQueryParams()));
     }
 }

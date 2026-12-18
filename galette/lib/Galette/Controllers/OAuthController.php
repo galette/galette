@@ -591,7 +591,7 @@ class OAuthController extends AbstractController
         //already done for this very request
         $asked = $this->session->oauth_sign_in ?? null;
         return !is_array($asked)
-            || $asked['request'] !== self::getFingerprint($request)
+            || $asked['request'] !== AuthenticateAuthorization::getFingerprint($request)
             || $auth_time === null
             || $auth_time < $asked['time'];
     }
@@ -606,21 +606,11 @@ class OAuthController extends AbstractController
     {
         $this->login->logOut();
         $this->session->login = $this->login;
-        $this->session->oauth_sign_in = ['request' => self::getFingerprint($request), 'time' => time()];
+        $this->session->oauth_sign_in = ['request' => AuthenticateAuthorization::getFingerprint($request), 'time' => time()];
         $this->session->urlRedirect = $this->routeparser->urlFor('oauthAuthorize', [], $request->getQueryParams());
         return $response
             ->withStatus(302)
             ->withHeader('Location', $this->routeparser->urlFor('login'));
-    }
-
-    /**
-     * Recognize a request once the member has signed in
-     *
-     * @param Request $request Request
-     */
-    private static function getFingerprint(Request $request): string
-    {
-        return hash('sha256', http_build_query($request->getQueryParams()));
     }
 
     /**
