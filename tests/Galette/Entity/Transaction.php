@@ -627,6 +627,36 @@ class Transaction extends GaletteTestCase
     }
 
     /**
+     * Test a transaction can be fully dispatched with decimal amounts
+     */
+    public function testDispatchDecimalAmounts(): void
+    {
+        $this->logSuperAdmin();
+        $this->getMemberOne();
+        $this->createTransaction();
+        $this->assertTrue($this->transaction->check(['trans_amount' => '0.3'], [], []));
+        $this->assertTrue($this->transaction->store($this->history));
+
+        $data = $this->getContribData();
+        $data['id_type_cotis'] = 4; //donation
+        $data[\Galette\Entity\Transaction::PK] = $this->transaction->id;
+
+        //0.3 - 0.1 is lower than 0.2 with floats
+        foreach (['0.1', '0.2'] as $amount) {
+            $data['montant_cotis'] = $amount;
+            $this->createContrib($data);
+        }
+        $this->assertSame(0.0, $this->transaction->getMissingAmount());
+
+        //one more cent is refused
+        $data['montant_cotis'] = '0.01';
+        $contrib = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $expected = ['- Sum of all contributions exceed corresponding transaction amount.'];
+        $this->assertSame($expected, $contrib->check($data, [], []));
+        $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
+    }
+
+    /**
      * Test a member can list its contribution that is part of a transaction from another member
      */
     public function testContributionInOtherMemberTransaction(): void
