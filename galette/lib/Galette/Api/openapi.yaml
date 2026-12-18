@@ -110,14 +110,63 @@ paths:
       description: |
         Members the token owner is allowed to see: all of them for staff members,
         those of the groups they manage for group managers.
+
+        Filters are those of the members list of the web interface, and can be combined.
+        An invalid one leads to a 400 answer.
       parameters:
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/per_page'
         - name: q
           in: query
-          description: Simple search, as from the search box of the members list.
+          description: |
+            Search, as from the search box of the members list. `number` and `id` fields
+            are searched for the exact value, others for a part of it.
           schema:
             type: string
+        - name: field
+          in: query
+          description: |
+            Where `q` is searched: `name` is the name, surname and nickname, `email` also
+            finds social networks, `infos` the information fields the token owner sees.
+          schema:
+            type: string
+            enum: [name, number, company_name, address, email, job, infos, id]
+            default: name
+        - name: membership
+          in: query
+          description: |
+            Membership state: `close_expiry` ends within 30 days, `never` never contributed,
+            `staff` are staff members, `admin` administrators and `none` non members.
+          schema:
+            type: string
+            enum: [all, up_to_date, close_expiry, late, never, staff, admin, none]
+            default: all
+        - name: account
+          in: query
+          description: |
+            Accounts state. The default value is the one of the members list, set in the
+            preferences of the instance.
+          schema:
+            type: string
+            enum: [all, active, inactive]
+        - name: email
+          in: query
+          description: Members with an email address, or without any.
+          schema:
+            type: string
+            enum: [any, with, without]
+            default: any
+        - name: group
+          in: query
+          description: |
+            Members of this group and of its direct subgroups, or `none` for those who are in no
+            group. A group the token owner is not allowed to see leads to a 404 answer.
+          schema:
+            oneOf:
+              - type: integer
+                minimum: 1
+              - type: string
+                enum: [none]
       responses:
         '200':
           description: A page of members
@@ -312,10 +361,13 @@ paths:
       operationId: listGroups
       tags: [groups]
       summary: List groups
-      description: Groups the token owner is allowed to see. The list is not paginated.
+      description: Groups the token owner is allowed to see, sorted on their full name.
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/per_page'
       responses:
         '200':
-          description: Groups
+          description: A page of groups
           content:
             application/json:
               schema:
@@ -328,13 +380,9 @@ paths:
                     items:
                       $ref: '#/components/schemas/Group'
                   meta:
-                    type: object
-                    required: [total]
-                    additionalProperties: false
-                    properties:
-                      total:
-                        type: integer
-                        minimum: 0
+                    $ref: '#/components/schemas/PageMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':

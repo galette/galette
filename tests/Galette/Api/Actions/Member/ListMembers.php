@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Tests\Api\Actions\Member;
 
 use Galette\Tests\GaletteApiTestCase;
+use Galette\Tests\OpenApiSpecification;
 
 /**
  * API members list tests
@@ -222,6 +223,33 @@ class ListMembers extends GaletteApiTestCase
         $this->assertProblem($this->apiRequest('/members?q[]=a', $token), 400);
         $problem = $this->assertProblem($this->apiRequest('/members', $token, query: ['group' => '999999']), 404);
         $this->assertSame('Group not found.', $problem['detail']);
+    }
+
+    /**
+     * Documented values of filters are the known ones
+     */
+    public function testDocumentedFilters(): void
+    {
+        $this->buildApi();
+        $token = $this->createToken((int)$this->getStaffMember($this->getMemberOne())->id);
+
+        $checked = [];
+        foreach (self::notNull(OpenApiSpecification::findOperation('GET', '/members'))['parameters'] as $parameter) {
+            if (!isset($parameter['schema']['enum'])) {
+                continue;
+            }
+            $name = $parameter['name'];
+            $checked[] = $name;
+            foreach ($parameter['schema']['enum'] as $value) {
+                $this->getFiltered($token, [$name => $value]);
+            }
+            $problem = $this->assertProblem($this->apiRequest('/members', $token, query: [$name => 'unknown']), 400);
+            $this->assertSame(
+                sprintf('%s must be one of: %s.', $name, implode(', ', $parameter['schema']['enum'])),
+                $problem['detail']
+            );
+        }
+        $this->assertSame(['field', 'membership', 'account', 'email'], $checked);
     }
 
     /**
