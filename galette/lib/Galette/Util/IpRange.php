@@ -12,6 +12,7 @@ namespace Galette\Util;
 
 use function Safe\inet_ntop;
 use function Safe\inet_pton;
+use function Safe\preg_match;
 
 /**
  * IP addresses and ranges utilities, for IPv4 and IPv6
@@ -87,7 +88,7 @@ class IpRange
         }
         //a network of mapped addresses would count its prefix on 128 bits
         $mapped = $bits === 32 && str_contains($parts[0], ':');
-        if ($mapped || !ctype_digit($parts[1]) || strlen($parts[1]) > 3 || (int)$parts[1] > $bits) {
+        if ($mapped || !preg_match('/^\d{1,3}\z/', $parts[1]) || (int)$parts[1] > $bits) {
             return null;
         }
         $length = (int)$parts[1];
