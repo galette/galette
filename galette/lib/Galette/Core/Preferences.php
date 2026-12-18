@@ -147,6 +147,7 @@ use function Safe\preg_replace;
  * @property      string   $pref_registration_uuid
  * @property      string   $pref_telemetry_date
  * @property      string   $pref_registration_date
+ * @property      string   $pref_first_launch                          State of the first launch assistant, one of self::FIRST_LAUNCH_*
  * @property      string   $pref_footer
  * @property      int      $pref_filter_account
  * @property      string   $pref_galette_url
@@ -214,6 +215,11 @@ class Preferences implements DynamicsInterface
 
     public const string TABLE = Storage::TABLE;
     public const string PK = Storage::PK;
+
+    /** The first launch assistant is offered to administrators */
+    public const string FIRST_LAUNCH_PENDING = 'pending';
+    /** The first launch assistant has been completed, or dismissed */
+    public const string FIRST_LAUNCH_DONE = 'done';
 
     /** @deprecated 1.3.0 Use ContactSource::Preferences */
     public const int POSTAL_ADDRESS_FROM_PREFS = ContactSource::Preferences->value;
@@ -421,6 +427,8 @@ class Preferences implements DynamicsInterface
         $values['pref_admin_login'] = $adm_login;
         $values['pref_admin_pass'] = $adm_pass;
         $values['pref_card_year'] = date('Y');
+        //only a new installation has nothing set up yet
+        $values['pref_first_launch'] = self::FIRST_LAUNCH_PENDING;
 
         //telemetry step comes first: keep the UUIDs it sent, and the date it did,
         //or Galette would never send telemetry again with the same UUID
@@ -618,15 +626,183 @@ class Preferences implements DynamicsInterface
      */
     public function setValue(string $name, mixed $value, Login $login): bool
     {
+        //a single value is set on purpose: an empty secret clears it, which is
+        //what resetting one to its default needs
+        return $this->setValues([$name => $value], $login, keep_empty_secrets: false);
+    }
+
+    /**
+     * Store some preferences, leaving the others as they are
+     *
+     * Unlike check(), which takes a preference missing from the payload for
+     * an emptied one, only the given preferences change: this is what a form
+     * showing a part of the preferences needs. The changes are merged into the
+     * current complete set and run through the very same rules as a whole form
+     * submission, so values breaking a relation between preferences are
+     * refused here too. Either all values are stored, or none is.
+     *
+     * @param array<string, mixed> $values             Values to store, by preference name
+     * @param Login                $login              Logged in user
+     * @param bool                 $keep_empty_secrets Whether an empty secret keeps the one held, as
+     *                                                 a form never renders it and sends it back empty
+     */
+    public function setValues(array $values, Login $login, bool $keep_empty_secrets = true): bool
+    {
         $this->errors = [];
 
+        foreach (array_keys($values) as $name) {
+            $this->checkSettable((string)$name, $login);
+        }
+        if (count($this->errors) > 0) {
+            return false;
+        }
+
+        $values = $this->normalizeValues($values, $keep_empty_secrets);
+        if ($values === []) {
+            return true;
+        }
+        $names = implode(', ', array_keys($values));
+
+        $required = $this->getRequiredFields();
+
+        //merge the changes into what is currently stored
+        $merged = array_merge($this->storedValues(), $values);
+
+        $this->checkCssImpacted($merged);
+
+        $insert_values = $this->completeValues($merged);
+        $this->errors = array_merge(
+            $this->errors,
+            $this->relations->check(
+                values: $merged,
+                insert_values: $insert_values,
+                required: $required,
+                held_secrets: $this->heldSecrets()
+            )
+        );
+
+        if (count($this->errors) > 0) {
+            Analog::log('Set preferences ' . $names . ': refused (' . implode(' ', $this->errors) . ')', Analog::INFO);
+            return false;
+        }
+
+        $previous = $this->prefs;
+
+        //validation and normalisation happen in __set(), which reports through
+        //the error channel rather than a return value
+        $this->acting_login = $login;
+        try {
+            foreach (array_keys($values) as $name) {
+                //a relation may have dropped the key as not applicable
+                $this->$name = $insert_values[$name] ?? $merged[$name];
+            }
+        } finally {
+            $this->acting_login = null;
+        }
+
+        if ($this->getErrors() !== []) {
+            //none of them is stored: none of them is served either
+            $this->prefs = $previous;
+            Analog::log(
+                'Set preferences ' . $names . ': value refused (' . implode(' ', $this->getErrors()) . ')',
+                Analog::INFO
+            );
+            return false;
+        }
+
+        return $this->persistChanged(array_keys($values), $previous);
+    }
+
+    /**
+     * Stored values, booleans read as such
+     *
+     * PostgreSQL gives a false boolean back as 'f', which PHP takes for true: a
+     * relation reading a stored value the payload leaves out (SMTP
+     * authentication for a public pages change) would check the wrong case.
+     *
+     * @return array<string, mixed>
+     */
+    private function storedValues(): array
+    {
+        $stored = $this->prefs;
+        foreach ($stored as $name => $value) {
+            if ($value === 'f' && PreferencesSchema::getType((string)$name) === PreferencesSchema::TYPE_BOOL) {
+                $stored[$name] = false;
+            }
+        }
+
+        return $stored;
+    }
+
+    /**
+     * Normalize values about to be set, dropping those that are to be left alone
+     *
+     * @param array<string, mixed> $values             Values to store, by preference name
+     * @param bool                 $keep_empty_secrets Whether an empty secret keeps the one held
+     *
+     * @return array<string, mixed>
+     */
+    private function normalizeValues(array $values, bool $keep_empty_secrets): array
+    {
+        $normalized = [];
+        foreach ($values as $name => $value) {
+            $value = is_string($value) ? trim($value) : $value;
+
+            //a secret is never rendered, an empty one means "keep it"
+            $kept_secret = $keep_empty_secrets && PreferencesSchema::isSensitive($name) && empty($value);
+            //silently left alone, as a whole form submission does
+            $locked = Galette::isDemo() && PreferencesSchema::isDemoLocked($name);
+
+            if (!$kept_secret && !$locked) {
+                $normalized[$name] = $value;
+            }
+        }
+
+        return $normalized;
+    }
+
+    /**
+     * Store the given preferences that changed, all of them or none
+     *
+     * @param array<string>                  $names    Names of the preferences that have been set
+     * @param array<string, bool|int|string> $previous Values before they were set, restored on failure
+     */
+    private function persistChanged(array $names, array $previous): bool
+    {
+        $changed = [];
+        foreach ($names as $name) {
+            if ($this->prefs[$name] !== $previous[$name]) {
+                $changed[$name] = $this->prefs[$name];
+            }
+        }
+
+        if ($changed === []) {
+            return true;
+        }
+
+        if (!$this->storage->updateMany(values: $changed)) {
+            $this->prefs = $previous;
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Check a preference can be set by given user, reporting why it cannot
+     *
+     * @param string $name  Preference name
+     * @param Login  $login Logged in user
+     */
+    private function checkSettable(string $name, Login $login): void
+    {
         if (!PreferencesSchema::has($name)) {
             $this->errors[] = sprintf(
                 //TRANS: parameter is the preference name
                 _T('Unknown preference \'%1$s\'!'),
                 $name
             );
-            return false;
+            return;
         }
 
         if (PreferencesSchema::isReadOnly($name)) {
@@ -635,7 +811,7 @@ class Preferences implements DynamicsInterface
                 _T('Preference \'%1$s\' is maintained by Galette and cannot be changed!'),
                 $name
             );
-            return false;
+            return;
         }
 
         if (
@@ -647,54 +823,7 @@ class Preferences implements DynamicsInterface
                 _T('You are not allowed to change preference \'%1$s\'!'),
                 $name
             );
-            return false;
         }
-
-        $required = $this->getRequiredFields();
-
-        //merge the change into what is currently stored
-        $values = $this->prefs;
-        $values[$name] = $value;
-
-        $this->checkCssImpacted($values);
-
-        $insert_values = $this->completeValues($values);
-        $this->errors = array_merge(
-            $this->errors,
-            $this->relations->check(
-                values: $values,
-                insert_values: $insert_values,
-                required: $required,
-                held_secrets: $this->heldSecrets()
-            )
-        );
-
-        if (count($this->errors) > 0) {
-            Analog::log('Set preference ' . $name . ': refused (' . implode(' ', $this->errors) . ')', Analog::INFO);
-            return false;
-        }
-
-        //a relation may have dropped the key as not applicable
-        $checked = $insert_values[$name] ?? $values[$name];
-
-        //validation and normalisation happen in __set(), which reports through
-        //the error channel rather than a return value
-        $this->acting_login = $login;
-        try {
-            $this->$name = $checked;
-        } finally {
-            $this->acting_login = null;
-        }
-
-        if ($this->getErrors() !== []) {
-            Analog::log(
-                'Set preference ' . $name . ': value refused (' . implode(' ', $this->getErrors()) . ')',
-                Analog::INFO
-            );
-            return false;
-        }
-
-        return $this->persistValue($name, $this->prefs[$name]);
     }
 
     /**
@@ -1490,6 +1619,28 @@ class Preferences implements DynamicsInterface
             'pref_registration_date',
             date('Y-m-d H:i:s')
         );
+    }
+
+    /**
+     * Update the state of the first launch assistant only
+     *
+     * @param string $state One of self::FIRST_LAUNCH_*
+     */
+    public function updateFirstLaunch(string $state): bool
+    {
+        if (!in_array($state, [self::FIRST_LAUNCH_PENDING, self::FIRST_LAUNCH_DONE], strict: true)) {
+            throw new \InvalidArgumentException(sprintf('Unknown first launch state "%1$s"', $state));
+        }
+
+        return $this->updateOneField('pref_first_launch', $state);
+    }
+
+    /**
+     * Is the first launch assistant still to be offered?
+     */
+    public function isFirstLaunchPending(): bool
+    {
+        return ($this->prefs['pref_first_launch'] ?? self::FIRST_LAUNCH_DONE) === self::FIRST_LAUNCH_PENDING;
     }
 
     /**

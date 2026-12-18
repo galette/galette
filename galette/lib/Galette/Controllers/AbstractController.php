@@ -378,6 +378,30 @@ abstract class AbstractController
     }
 
     /**
+     * Store the logo sent with a form, or delete the current one
+     *
+     * @param array<string, mixed> $files Uploaded files
+     * @param array<string, mixed> $post  Posted data
+     *
+     * @return array<int|string, string> Errors
+     */
+    protected function handleLogoFiles(array $files, array $post): array
+    {
+        $errors = [];
+        if (isset($files['logo'])) {
+            $file_res = $this->preferences->handleLogo($this->logo, $files['logo']);
+            if (is_array($file_res)) {
+                $errors = array_merge($errors, $file_res);
+            }
+        }
+        if (isset($post['del_logo']) && !$this->logo->delete()) {
+            $errors[] = _T("Delete failed");
+        }
+
+        return $errors;
+    }
+
+    /**
      * Keep the mailing being composed in session, as data
      *
      * @param Mailing $mailing Mailing being composed

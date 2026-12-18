@@ -162,6 +162,10 @@ class SeedFixtures extends AbstractCommand
             $definitions[$name]['seed']($io);
         }
 
+        //an instance with fixtures is set up already: the first launch assistant
+        //would stand between its administrators and the dashboard
+        $this->preferences->updateFirstLaunch(Preferences::FIRST_LAUNCH_DONE);
+
         $io->success($this->getSeededMessage($selected));
 
         return Command::SUCCESS;

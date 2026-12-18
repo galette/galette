@@ -381,15 +381,7 @@ class GaletteController extends AbstractController
     private function handlePreferencesFiles(array $files, array $post, array $error_detected): array
     {
         //handle logo
-        if (isset($files['logo'])) {
-            $file_res = $this->preferences->handleLogo($this->logo, $files['logo']);
-            if (is_array($file_res)) {
-                $error_detected = array_merge($error_detected, $file_res);
-            }
-        }
-        if (isset($post['del_logo']) && !$this->logo->delete()) {
-            $error_detected[] = _T("Delete failed");
-        }
+        $error_detected = array_merge($error_detected, $this->handleLogoFiles($files, $post));
 
         //handle card logo
         if (isset($files['card_logo'])) {

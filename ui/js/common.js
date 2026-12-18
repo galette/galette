@@ -331,6 +331,18 @@ var _bind_legend = function() {
     });
 }
 
+/* Toasts due at page load wait while the first launch assistant opens itself
+ * over the page (`data-defer-toasts` on the body): they would cover it. The
+ * assistant fires `galette:toasts` once it is closed.
+ */
+var _whenToastsAllowed = function(callback) {
+    if (document.body.dataset.deferToasts !== undefined) {
+        $(document).one('galette:toasts', callback);
+    } else {
+        callback();
+    }
+}
+
 /* Turn the server side flash messages into Fomantic UI toasts.
  * The messages are the only rendering browsers without javascript get, so
  * they live in the markup; here they are replayed as toasts, then dropped.
@@ -425,7 +437,7 @@ var _bindCopyButtons = function() {
 
 $(function() {
     /* First, so that a failure further down never costs the user a message. */
-    _bind_messages();
+    _whenToastsAllowed(_bind_messages);
 
     _bindFomanticComponents();
 

@@ -740,6 +740,13 @@ final class PreferencesSchema
             'pref_registration_uuid' => ['type' => self::TYPE_STRING, 'default' => '', 'readonly' => true],
             'pref_telemetry_date' => ['type' => self::TYPE_STRING, 'default' => '', 'readonly' => true],
             'pref_registration_date' => ['type' => self::TYPE_STRING, 'default' => '', 'readonly' => true],
+            //an instance that existed before the first launch assistant has been
+            //set up already: only a new installation asks for it, see installInit()
+            'pref_first_launch' => [
+                'type' => self::TYPE_STRING,
+                'default' => Preferences::FIRST_LAUNCH_DONE,
+                'readonly' => true,
+            ],
             'pref_footer' => ['type' => self::TYPE_HTML, 'default' => ''],
             'pref_filter_account' => ['type' => self::TYPE_INT, 'default' => Members::ALL_ACCOUNTS],
             'pref_galette_url' => [

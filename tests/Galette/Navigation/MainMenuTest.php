@@ -130,6 +130,7 @@ class MainMenuTest extends GaletteTestCase
             [
                 'preferences',
                 'mapsSettings',
+                ['Administration' => ['firstLaunch']],
                 ['Forms and lists' => [
                     'configureCoreFields',
                     'configureListFields',
@@ -214,7 +215,7 @@ class MainMenuTest extends GaletteTestCase
         $this->assertArrayHasKey('configuration', $menus);
         $this->assertArrayHasKey('public', $menus);
         $this->assertSame(
-            ['preferences', 'mapsSettings', ['Administration' => ['advancedConfig', 'adminTools']]],
+            ['preferences', 'mapsSettings', ['Administration' => ['advancedConfig', 'adminTools', 'firstLaunch']]],
             array_slice($this->outline($menus['configuration']), 0, 3)
         );
 

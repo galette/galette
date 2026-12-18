@@ -1,0 +1,108 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{# Summary of the first launch assistant, and what comes next #}
+{% set saved_count = steps_states|filter(state => state == 'saved')|length %}
+        <div id="first_launch_summary">
+            <h2 class="ui header" tabindex="-1">{{ _T("Your Galette is ready") }}</h2>
+            <div class="ui small blue progress" id="first_launch_progress">
+                <div class="bar" style="width: {{ (saved_count * 100 / steps|length)|round }}%" role="progressbar" aria-valuemin="0" aria-valuemax="{{ steps|length }}" aria-valuenow="{{ saved_count }}" aria-labelledby="first_launch_progress_label"></div>
+                <div class="label" id="first_launch_progress_label">
+                    {{ _T("%saved of %count steps saved.")|replace({'%saved': saved_count, '%count': steps|length}) }}
+                </div>
+            </div>
+            <div class="ui segments">
+    {% for key, label in steps %}
+        {% set state = steps_states[key] ?? null %}
+        {% if state == 'saved' %}
+                <div class="ui segment">
+                    <div class="ui middle aligned list">
+                        <div class="item">
+                            <div class="right floated content">
+                                <a href="{{ url_for('firstLaunch', {'step': key}) }}" data-first-launch-load>
+                                    {{ _T("Edit") }}<span class="visually-hidden"> - {{ label }}</span>
+                                </a>
+                            </div>
+                            <i class="green check icon" aria-hidden="true"></i>
+                            <div class="content">
+                                {{ label }}
+                                <span class="visually-hidden">- {{ _T("Saved") }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        {% else %}
+                <div class="ui secondary segment">
+                    <div class="ui middle aligned list">
+                        <div class="item">
+                            <div class="right floated content">
+                                <a href="{{ url_for('firstLaunch', {'step': key}) }}" class="ui small basic blue labeled icon button" data-first-launch-load>
+                                    <i class="arrow right icon" aria-hidden="true"></i>
+                                    {{ _T("Set up now") }}<span class="visually-hidden"> - {{ label }}</span>
+                                </a>
+                            </div>
+            {% if state == 'skipped' %}
+                            <i class="minus icon" aria-hidden="true"></i>
+            {% else %}
+                            <i class="circle outline icon" aria-hidden="true"></i>
+            {% endif %}
+                            <div class="content">
+                                <div class="header">
+                                    {{ label }}
+                                    <span class="ui small basic label">{% if state == 'skipped' %}{{ _T("Skipped") }}{% else %}{{ _T("Not visited") }}{% endif %}</span>
+                                </div>
+                                <div class="description">{{ _T("Default values are kept") }}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+        {% endif %}
+    {% endfor %}
+            </div>
+
+            <h3 class="ui header">{{ _T("What next?") }}</h3>
+            <div class="first-launch-next">
+    {% if can('member:import') %}
+                <a class="first-launch-next-item" href="{{ url_for('import') }}">
+                    <span class="first-launch-next-icon"><i class="file import icon" aria-hidden="true"></i></span>
+                    <span>
+                        <strong>{{ _T("Import your members") }}</strong>
+                        <span class="first-launch-next-description">{{ _T("From a CSV file") }}</span>
+                    </span>
+                </a>
+    {% endif %}
+    {% if can('group:create') %}
+                <a class="first-launch-next-item" href="{{ url_for('groups') }}">
+                    <span class="first-launch-next-icon"><i class="users icon" aria-hidden="true"></i></span>
+                    <span>
+                        <strong>{{ _T("Create groups") }}</strong>
+                        <span class="first-launch-next-description">{{ _T("Gather members, with their managers") }}</span>
+                    </span>
+                </a>
+    {% endif %}
+    {% if can('plugin:manage') %}
+                <a class="first-launch-next-item" href="{{ url_for('plugins') }}">
+                    <span class="first-launch-next-icon"><i class="puzzle piece icon" aria-hidden="true"></i></span>
+                    <span>
+                        <strong>{{ _T("Add plugins") }}</strong>
+                        <span class="first-launch-next-description">{{ _T("Extend what Galette does") }}</span>
+                    </span>
+                </a>
+    {% endif %}
+                <a class="first-launch-next-item" href="{{ i18n.getDocumentationBaseUrl() }}usermanual/" target="_blank" rel="noopener">
+                    <span class="first-launch-next-icon"><i class="book icon" aria-hidden="true"></i></span>
+                    <span>
+                        <strong>{{ _T("Read the manual") }}</strong>
+                        <span class="first-launch-next-description">{{ _T("Opens in a new window") }}</span>
+                    </span>
+                </a>
+            </div>
+            <div class="ui hidden divider"></div>
+            <p>
+                {{ _T("Every one of these settings, and many more, can be changed at any time from the settings page.") }}
+                <a href="{{ url_for('preferences') }}">{{ _T("Settings") }}</a>
+            </p>
+        </div>

@@ -4,13 +4,14 @@
  # SPDX-License-Identifier: GPL-3.0-or-later
  #}
 
+{% set first_launch_opens = login.isLogged() and first_launch_assistant.isAvailable() and cur_route == 'dashboard' and first_launch_assistant.opensItself() %}
 <!DOCTYPE html>
 
 <html lang="{{ i18n.getWebID() }}"{% if i18n.isRtl() %} dir="rtl"{% endif %}>
     <head>
         {% include 'elements/header.html.twig' %}
     </head>
-    <body id="galette_body" class="pushable dimmable{% if login.isLogged() %} loggedin{% endif %}{% if preferences.pref_enable_custom_colors %} custom-colors{% endif %}{{ (preferences.pref_hide_bg_image) ? ' without-bg' : ' with-bg' }}">
+    <body id="galette_body" class="pushable dimmable{% if login.isLogged() %} loggedin{% endif %}{% if preferences.pref_enable_custom_colors %} custom-colors{% endif %}{{ (preferences.pref_hide_bg_image) ? ' without-bg' : ' with-bg' }}"{% if first_launch_opens %} data-defer-toasts{% endif %}>
         <a href="#main-content" class="skiptocontent visually-hidden focusable">{{ _T("Skip to content") }}</a>
         {% include 'elements/navigation/navigation_sidebar.html.twig' %}
         {% include 'elements/navigation/navigation_topbar.html.twig' %}
@@ -46,6 +47,17 @@
                             </h1>
 {% if login.isLogged() %}
                         </div>
+    {% if first_launch_assistant.isOffered() %}
+                        <div class="ui compact segment">
+                            <a id="first_launch_open" class="ui small orange basic button" href="{{ url_for('firstLaunch') }}">
+                                <i class="magic icon" aria-hidden="true"></i>
+                                <span class="first-launch-open-text">{{ _T("Finish setting up") }}</span>
+                                <span class="ui mini orange circular label" title="{{ _T("Steps done") }}">
+                                    <span id="first_launch_handled">{{ first_launch_assistant.getHandledCount() }}</span>/{{ first_launch_assistant.getStepsCount() }}
+                                </span>
+                            </a>
+                        </div>
+    {% endif %}
     {% if login.isAdmin() or login.isStaff() or login.isGroupManager() %}
         {% set documentation_path = documentation ?? '' %}
         {% if documentation_path is not empty %}
@@ -85,6 +97,11 @@
             <span class="visually-hidden">{{ _T("Back to top") }}</span>
         </a>
         {% include "elements/scripts.html.twig" %}
+        {% if login.isLogged() and first_launch_assistant.isAvailable() and cur_route not in ['firstLaunch', 'firstLaunchSummary'] %}
+            {% include "elements/js/first_launch.html.twig" with {
+                open_first_launch: first_launch_opens
+            } %}
+        {% endif %}
         {% block javascripts %}{% endblock %}
         {# If some additional scripts should be added from plugins, we load the relevant template file
            We have to use a template file, so Twig will do its work (like replacing variables). #}

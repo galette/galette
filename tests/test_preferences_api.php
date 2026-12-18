@@ -31,6 +31,9 @@ declare(strict_types=1);
  * - no_towns: Have the town search of a member find no town, without querying
  *   nominatim (member: its id)
  * - reset_registration: Forget the instance has been registered on the telemetry server
+ * - set_first_launch: Set the state of the first launch assistant (state: pending or done)
+ * - get_values: Get some preferences values (names: list of preferences names)
+ * - set_values: Set some preferences values (values: preferences values, by name)
  * - allow_local_webhooks: Allow or refuse webhooks to local addresses (allow: bool)
  * - remove_webhook: Remove a webhook, if it still exists (webhook: its id)
  */
@@ -260,6 +263,27 @@ try {
                 $update->set(['val_pref' => ''])->where(['nom_pref' => 'pref_registration_date']);
                 $zdb->execute($update);
                 echo json_encode(['success' => true, 'message' => 'Registration reset']);
+                break;
+
+            case 'set_first_launch':
+                $preferences->updateFirstLaunch((string)($input['state'] ?? Preferences::FIRST_LAUNCH_DONE));
+                echo json_encode(['success' => true, 'message' => 'First launch state set']);
+                break;
+
+            case 'get_values':
+                $values = [];
+                foreach ((array)($input['names'] ?? []) as $name) {
+                    $values[$name] = $preferences->$name;
+                }
+                echo json_encode(['success' => true, 'values' => $values]);
+                break;
+
+            case 'set_values':
+                foreach ((array)($input['values'] ?? []) as $name => $value) {
+                    $preferences->$name = $value;
+                }
+                $preferences->store();
+                echo json_encode(['success' => true, 'message' => 'Values set']);
                 break;
 
             case 'set_plugin_db_version':

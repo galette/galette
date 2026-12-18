@@ -40,6 +40,7 @@ jobs:
             - { project: "two-factor", browser: "chromium" }
             - { project: "roles", browser: "chromium" }
             - { project: "maps", browser: "chromium" }
+            - { project: "first-launch", browser: "chromium" }
             - { project: "plugins-db", browser: "chromium" }
 
     services:

@@ -1,0 +1,219 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # Sender, sending method and tests of the emails.
+ # With first_launch set, what the first launch assistant leaves out is not
+ # displayed: notifications, editor and signature.
+ #}
+    {% if callstatic('\\Galette\\Core\\Galette', 'isDemo') %}
+            <div class="ui icon negative message">
+                <i class="ban icon" aria-hidden="true"></i>
+                <div class="content">
+                    {{ _T("Application runs under demo mode. This functionnality is not enabled, sorry.") }}
+                </div>
+            </div>
+    {% else %}
+            <div class="ui stackable two column grid">
+                <div class="column">
+                    <div class="field">
+                        <label for="pref_email_nom">{{ _T("Sender name:") }}</label>
+                        <input type="text" name="pref_email_nom" id="pref_email_nom" value="{{ pref.pref_email_nom }}" maxlength="50"/>
+                    </div>
+                    <div class="field">
+                        <label for="pref_email">{{ _T("Sender Email:") }}</label>
+                        <input type="text" name="pref_email" id="pref_email" value="{{ pref.pref_email }}" maxlength="100" size="30"/>
+                    </div>
+                    <div class="field">
+                        <label for="pref_email_reply_to">{{ _T("Reply-To Email:") }}</label>
+                        <div class="ui right corner labeled input">
+                            <div class="ui corner label">
+                                {% include "components/forms/tip.html.twig" with {
+                                    tip: _T("Leave empty to use Sender Email as reply address"),
+                                    id: "pref_email_reply_to",
+                                    small: false
+                                } only %}
+                            </div>
+                            <input type="text" name="pref_email_reply_to" id="pref_email_reply_to" aria-describedby="pref_email_reply_to-tip" value="{{ pref.pref_email_reply_to }}" maxlength="100" size="30"/>
+                        </div>
+                    </div>
+                    <div class="field">
+        {% set pref_email_newadh = preferences.vpref_email_newadh|join(',') %}
+                        <label for="pref_email_newadh">{{ _T("Members administrator's Email:") }}</label>
+                        <div class="ui right corner labeled input">
+                            <div class="ui corner label">
+                                {% include "components/forms/tip.html.twig" with {
+                                    tip: _T("Recipient of new online registation and edition emails"),
+                                    id: "pref_email_newadh",
+                                    small: false
+                                } only %}
+                            </div>
+                            <input type="text" name="pref_email_newadh" id="pref_email_newadh" aria-describedby="pref_email_newadh-tip" value="{{ pref_email_newadh }}" maxlength="100" size="30"/>
+                        </div>
+                        <span class="field-description">{{ _T("(You can enter several emails separated with a comma. First address will be the default one.)") }}</span>
+                    </div>
+{% if not (first_launch ?? false) %}
+                    <div class="field inline">
+                        <div class="ui right aligned toggle checkbox">
+                            <input type="checkbox" name="pref_bool_mailadh" id="pref_bool_mailadh" aria-describedby="pref_bool_mailadh-tip" value="1" {% if pref.pref_bool_mailadh == 1 %}checked="checked"{% endif %}/>
+                            <label for="pref_bool_mailadh">{{ _T("Send email to administrators?") }}</label>
+                        </div>
+                        {% include "components/forms/tip.html.twig" with {
+                            tip: _T("Sends an email each time a new member registers online or edit his/her account"),
+                            id: "pref_bool_mailadh"
+                        } only %}
+                    </div>
+                    <div class="field inline">
+                        <div class="ui right aligned toggle checkbox">
+                            <input type="checkbox" name="pref_bool_wrap_mails" id="pref_bool_wrap_mails" aria-describedby="pref_bool_wrap_mails-tip" value="1" {% if pref.pref_bool_wrap_mails == 1 %}checked="checked"{% endif %}/>
+                            <label for="pref_bool_wrap_mails">{{ _T("Wrap emails text?") }}</label>
+                        </div>
+                        {% include "components/forms/tip.html.twig" with {
+                            tip: _T("Automatically wrap emails texts before sending. Make sure to wrap yourself if you disable that. Please note that current editing mailing will not be affected by a change."),
+                            id: "pref_bool_wrap_mails"
+                        } only %}
+                    </div>
+                    <div class="field inline">
+                        <div class="ui right aligned toggle checkbox">
+                            <input type="checkbox" name="pref_bool_mailowner" id="pref_bool_mailowner" aria-describedby="pref_bool_mailowner-tip" value="1" {% if pref.pref_bool_mailowner == 1 %}checked="checked"{% endif %}/>
+                            <label for="pref_bool_mailowner">{{ _T("Send email to members?") }}</label>
+                        </div>
+                        {% include "components/forms/tip.html.twig" with {
+                            tip: _T("Sends an email each time a member card or a contribution has been added or edited. This can be disabled for each case."),
+                            id: "pref_bool_mailowner"
+                        } only %}
+                    </div>
+                    <div class="field inline">
+                        <div class="ui right aligned toggle checkbox">
+                            <input type="checkbox" name="pref_editor_enabled" id="pref_editor_enabled" aria-describedby="pref_editor_enabled-tip" value="1" {% if pref.pref_editor_enabled == 1 %}checked="checked"{% endif %}/>
+                            <label for="pref_editor_enabled">{{ _T("Activate HTML editor?") }}</label>
+                        </div>
+                        {% include "components/forms/tip.html.twig" with {
+                            tip: _T("Should HTML editor be activated on page load ?"),
+                            id: "pref_editor_enabled"
+                        } only %}
+                    </div>
+                    <div class="field mail_sign">
+                        <label for="pref_mail_sign">{{ _T("Mail signature") }}</label>
+                        <div class="ui right corner labeled input">
+                            <div class="ui corner label" id="mail_sign">
+                            </div>
+                            <textarea name="pref_mail_sign" id="pref_mail_sign" rows="5">{{ pref.pref_mail_sign }}</textarea>
+                        </div>
+                    </div>
+{% endif %}
+                </div>{# /column #}
+                <div class="column">
+                    <div id="emailing_method" class="grouped fields" role="radiogroup" aria-labelledby="emailing_method_title">
+                        <span class="field-label" id="emailing_method_title">{{ _T("Emailing method:") }}</span>
+                        <div class="field">
+                            <div class="ui radio checkbox">
+                                <input type="radio" name="pref_mail_method" id="no" value="{{ constant('Galette\\Core\\GaletteMail::METHOD_DISABLED') }}" {% if pref.pref_mail_method == constant('Galette\\Core\\GaletteMail::METHOD_DISABLED') %}checked="checked"{% endif %}/><label for="no">{{ _T("Emailing disabled") }}</label>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <div class="ui radio checkbox">
+                                <input type="radio" name="pref_mail_method" id="php" value="{{ constant('Galette\\Core\\GaletteMail::METHOD_PHPMAIL') }}" {% if pref.pref_mail_method == constant('Galette\\Core\\GaletteMail::METHOD_PHPMAIL') %}checked="checked"{% endif %}/><label for="php">{{ _T("PHP mail() function") }}</label>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <div class="ui radio checkbox">
+                                <input type="radio" name="pref_mail_method" id="smtp" value="{{ constant('Galette\\Core\\GaletteMail::METHOD_SMTP') }}" {% if pref.pref_mail_method == constant('Galette\\Core\\GaletteMail::METHOD_SMTP') %}checked="checked"{% endif %}/><label for="smtp">{{ _T("Using a SMTP server (slower)") }}</label>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <div class="ui radio checkbox">
+                                <input type="radio" name="pref_mail_method" id="sendmail" value="{{ constant('Galette\\Core\\GaletteMail::METHOD_SENDMAIL') }}" {% if pref.pref_mail_method == constant('Galette\\Core\\GaletteMail::METHOD_SENDMAIL') %}checked="checked"{% endif %}/><label for="sendmail">{{ _T("Using Sendmail server") }}</label>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="smtp_parameters" class="field">
+                        <div class="field">
+                            <label for="pref_mail_smtp_host">{{ _T("SMTP server:") }}</label>
+                            <input type="text" name="pref_mail_smtp_host" id="pref_mail_smtp_host" value="{{ pref.pref_mail_smtp_host }}" maxlength="100" size="30"/>
+                        </div>
+                        <div class="field">
+                            <label for="pref_mail_smtp_port">{{ _T("SMTP port:") }}</label>
+                            <input type="text" name="pref_mail_smtp_port" id="pref_mail_smtp_port" value="{{ pref.pref_mail_smtp_port }}" size="10"/>
+                        </div>
+                        <div class="grouped fields">
+                            <div class="field inline">
+                                <div class="ui right aligned toggle checkbox">
+                                    <input type="checkbox" name="pref_mail_smtp_auth" id="pref_mail_smtp_auth" aria-describedby="pref_mail_smtp_auth-tip" value="1" {% if pref.pref_mail_smtp_auth == 1 %}checked="checked"{% endif %}/>
+                                    <label for="pref_mail_smtp_auth">{{ _T("Use SMTP authentication?") }}</label>
+                                </div>
+                                {% include "components/forms/tip.html.twig" with {
+                                    tip: _T("Would emailing use any SMTP authentication? You'll have to provide username and password below."),
+                                    id: "pref_mail_smtp_auth"
+                                } only %}
+                            </div>
+                            <div class="field inline">
+                                <div class="ui right aligned toggle checkbox">
+                                    <input type="checkbox" name="pref_mail_smtp_secure" id="pref_mail_smtp_secure" aria-describedby="pref_mail_smtp_secure-tip" value="1" {% if pref.pref_mail_smtp_secure == 1 %}checked="checked"{% endif %}/>
+                                    <label for="pref_mail_smtp_secure">{{ _T("Use TLS for SMTP?") }}</label>
+                                </div>
+                                {% include "components/forms/tip.html.twig" with {
+                                    tip: _T("Do you want to use server's TLS capabilities?"),
+                                    id: "pref_mail_smtp_secure",
+                                    html: true
+                                } only %}
+                            </div>
+                            <div class="field inline">
+                                <div class="ui right aligned toggle checkbox">
+                                    <input type="checkbox" name="pref_mail_allow_unsecure" id="pref_mail_allow_unsecure" aria-describedby="pref_mail_allow_unsecure-tip" value="1" {% if pref.pref_mail_allow_unsecure == 1 %}checked="checked"{% endif %}/>
+                                    <label for="pref_mail_allow_unsecure">{{ _T("Allow unsecure TLS?") }}</label>
+                                </div>
+                                {% include "components/forms/tip.html.twig" with {
+                                    tip: _T("Do you want to allow 'unsecure' connections? This may be usefull if you server uses a self-signed certificate, and on some other cases."),
+                                    id: "pref_mail_allow_unsecure"
+                                } only %}
+                            </div>
+                        </div>
+                    </div>
+                    <div id="smtp_auth" class="field">
+                        <div class="field">
+                            <label for="pref_mail_smtp_user">{{ _T("SMTP user:") }}</label>
+                            <input type="text" name="pref_mail_smtp_user" id="pref_mail_smtp_user" value="{{ pref.pref_mail_smtp_user }}" maxlength="100" size="30"/>
+                        </div>
+                        <div class="field">
+                            <label for="pref_mail_smtp_password">{{ _T("SMTP password:") }}</label>
+                            <input type="password" name="pref_mail_smtp_password" id="pref_mail_smtp_password" value="" autocomplete="off" maxlength="100" size="30" placeholder="{{ _T("Leave empty to keep the current one") }}"/>
+                        </div>
+                    </div>
+        {% set mail_off = pref.pref_mail_method == constant('Galette\\Core\\GaletteMail::METHOD_DISABLED') %}
+                    <div class="ui basic fitted segment">
+                        <div id="mailtest_off" class="ui small yellow message{% if not mail_off %} displaynone{% endif %}">
+                            {{ _T("Emailing is disabled: pick a sending method to run a test.") }}
+                        </div>
+                        <div id="mailtest_hint" class="ui small blue message{% if mail_off %} displaynone{% endif %}">
+                            {{ _T("Tests run on the settings displayed above, even those not saved yet.") }}
+                        </div>
+                        <div class="ui wrapping spaced buttons">
+                            <button
+                                type="button"
+                                data-href="{{ url_for('testEmailConnection') }}"
+                                id="btnmailconnect"
+                                class="ui labeled icon button{% if mail_off %} disabled{% endif %}"
+                                {% if mail_off %}disabled="disabled" aria-disabled="true"{% endif %}
+                            >
+                                <i class="plug icon" aria-hidden="true"></i>
+                                {{ _T("Test connection") }}
+                            </button>
+                            <button
+                                type="button"
+                                data-href="{{ url_for('testEmail') }}"
+                                id="btnmail"
+                                class="ui labeled icon button{% if mail_off %} disabled{% endif %}"
+                                {% if mail_off %}disabled="disabled" aria-disabled="true"{% endif %}
+                            >
+                                <i class="rocket icon" aria-hidden="true"></i>
+                                {{ _T("Send a test email") }}
+                            </button>
+                        </div>
+                    </div>
+                </div>{# /column #}
+            </div>{# /column grid #}
+    {% endif %}

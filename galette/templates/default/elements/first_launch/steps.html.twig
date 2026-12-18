@@ -1,0 +1,39 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{# Steps of the first launch assistant: a tick for those saved #}
+        <nav aria-label="{{ _T("Set up Galette steps") }}">
+            <div class="ui fluid small circular ordered unstackable steps first-launch-steps" id="first_launch_steps">
+    {% for key, label in steps %}
+        {% set state = steps_states[key] ?? null %}
+                <a
+                    href="{{ url_for('firstLaunch', {'step': key}) }}"
+                    class="{% if key == step %}active blue {% elseif state == 'saved' %}completed {% endif %}step"
+                    data-first-launch-load
+                    {% if key == step %}aria-current="step"{% endif %}
+                >
+                    <div class="center aligned content">
+                        <div class="title">{{ label }}</div>
+        {% if state == 'skipped' %}
+                        <div class="description">{{ _T("Skipped") }}</div>
+        {% elseif state == 'saved' %}
+                        <div class="visually-hidden">{{ _T("Saved") }}</div>
+        {% endif %}
+                    </div>
+                </a>
+    {% endfor %}
+                <a
+                    href="{{ url_for('firstLaunchSummary') }}"
+                    class="{% if step == 'summary' %}active blue {% endif %}step"
+                    data-first-launch-load
+                    {% if step == 'summary' %}aria-current="step"{% endif %}
+                >
+                    <div class="center aligned content">
+                        <div class="title">{{ _T("Summary") }}</div>
+                    </div>
+                </a>
+            </div>
+        </nav>

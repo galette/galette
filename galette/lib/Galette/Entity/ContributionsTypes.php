@@ -14,6 +14,7 @@ use Galette\Util\Html;
 use Analog\Analog;
 use Galette\Core\Logs;
 use Galette\Core\Db;
+use Galette\Core\Preferences;
 use Galette\Core\RowsCache;
 use ArrayObject;
 use Galette\Features\I18n;
@@ -136,6 +137,56 @@ class ContributionsTypes
     public function isExtension(): bool
     {
         return $this->extension !== self::DONATION_TYPE;
+    }
+
+    /**
+     * Kinds and membership extensions offered for contribution types
+     *
+     * The default extension is named after what it does, according to the
+     * preferences: a number of months, or up to the end of the membership
+     * period. With a beginning of membership date, a number of months is not
+     * used, so the default extension is the only one offered.
+     *
+     * @param Preferences $preferences Preferences
+     *
+     * @return array{kinds: array<string, string>, extensions: array<int, string>, fixed_period: bool}
+     */
+    public static function getExtensionChoices(Preferences $preferences): array
+    {
+        $fixed_period = $preferences->pref_beg_membership != '';
+        if ($fixed_period) {
+            [$day, $month] = array_map(intval(...), explode('/', (string)$preferences->pref_beg_membership));
+            //a year that is not a leap one: the period of a March 1st beginning ends on February 28th
+            $end = (new \Safe\DateTimeImmutable())->setDate(2001, $month, $day)->modify('-1 day');
+            $extensions = [
+                self::DEFAULT_TYPE => sprintf(
+                    //TRANS: parameter is the last day of the membership period, as dd/mm
+                    _T('Until the end of the membership period (%1$s)'),
+                    $end->format('d/m')
+                ),
+            ];
+        } else {
+            $months = (int)$preferences->pref_membership_ext;
+            $extensions = [
+                self::DEFAULT_TYPE => sprintf(
+                    //TRANS: parameter is a number of months, such as "12 months"
+                    _T('As set in preferences (%1$s)'),
+                    sprintf(_Tn('%1$s month', '%1$s months', $months), $months)
+                ),
+            ];
+            for ($m = 1; $m <= 11; ++$m) {
+                $extensions[$m] = sprintf(_Tn('%1$s month', '%1$s months', $m), $m);
+            }
+        }
+
+        return [
+            'kinds' => [
+                Contribution::TYPE_FEE => _T('Membership fee'),
+                Contribution::TYPE_DONATION => _T('Donation'),
+            ],
+            'extensions' => $extensions,
+            'fixed_period' => $fixed_period,
+        ];
     }
 
     /**

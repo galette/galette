@@ -1,0 +1,167 @@
+/**
+ * This file is part of Galette (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+/**
+ * First launch assistant
+ *
+ * The instance is put back in its first launch state: the assistant opens by
+ * itself on the dashboard of administrators. That is why this spec runs in a
+ * project of its own, with a single worker.
+ */
+
+import type { APIRequestContext, Locator, Page } from '@playwright/test';
+import { test, expect } from '../fixtures/auth.fixture';
+import { FlashMessageHelper } from '../helpers/flash';
+
+const IDENTITY = ['pref_nom', 'pref_ville'];
+
+let original: Record<string, unknown> = {};
+
+/**
+ * Call the preferences test API
+ */
+async function preferences(request: APIRequestContext, data: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const response = await request.post('/test/preferences', { data });
+  expect(response.ok()).toBeTruthy();
+  return await response.json();
+}
+
+/**
+ * Log the super administrator in: the assistant opens on the dashboard
+ */
+async function logInToAssistant(page: Page): Promise<Locator> {
+  await page.goto('/login');
+  await page.locator('input#login').fill(process.env.E2E_ADMIN_USER ?? 'admin');
+  await page.locator('input#password').fill(process.env.E2E_ADMIN_PASS ?? 'admin');
+  await page.locator('input[type="submit"]').click();
+  await page.waitForURL('/dashboard');
+  const modal = page.locator('#first_launch_modal');
+  await expect(modal).toBeVisible();
+  //toasts of the login may stand over the modal actions
+  await page.evaluate(() => {
+    const jq = (window as unknown as { $: (selector: string) => { toast: (behavior: string) => void } }).$;
+    jq('.toast-container .toast').toast('close');
+  });
+  return modal;
+}
+
+/**
+ * Wait for a step of the assistant to be the current one
+ */
+async function expectStep(modal: Locator, step: string): Promise<void> {
+  await expect(modal.locator('#first_launch_steps [aria-current="step"]')).toHaveAttribute('href', `/first-launch/${step}`);
+}
+
+test.describe.configure({ mode: 'serial' });
+
+test.describe('First launch assistant', () => {
+
+  test.beforeAll(async ({ request }) => {
+    const res = await preferences(request, { action: 'get_values', names: IDENTITY });
+    original = res.values as Record<string, unknown>;
+  });
+
+  test.beforeEach(async ({ request }) => {
+    await preferences(request, { action: 'set_first_launch', state: 'pending' });
+  });
+
+  test.afterAll(async ({ request }) => {
+    await preferences(request, { action: 'set_values', values: original });
+    await preferences(request, { action: 'set_first_launch', state: 'done' });
+  });
+
+  test('First launch - set up step by step, then finish', async ({ page }) => {
+    const modal = await logInToAssistant(page);
+    await expect(page.locator('#first_launch_open')).toContainText('0/5');
+
+    // Welcome screen, without the steps
+    await expect(modal.locator('#first_launch_welcome')).toBeVisible();
+    await expect(modal.locator('#first_launch_steps')).toHaveCount(0);
+    await modal.locator('a[href="/first-launch/identity"]').click();
+
+    // Association: saved
+    await expectStep(modal, 'identity');
+    await modal.locator('input#pref_nom').fill('Les amis de Galette');
+    await modal.locator('input#pref_ville').fill('Avignon');
+    await modal.locator('button[value="save"]').click();
+
+    // Emails: skipped, the association is marked done
+    await expectStep(modal, 'mail');
+    await expect(modal.locator('#first_launch_steps a[href="/first-launch/identity"]')).toHaveClass(/completed/);
+    await expect(page.locator('#first_launch_open')).toContainText('1/5');
+    await expect(modal.locator('#btnmail')).toBeVisible();
+    await modal.locator('button[value="skip"]').click();
+
+    // Memberships: refused, then skipped
+    await expectStep(modal, 'membership');
+    await modal.locator('input#pref_beg_membership').fill('01/09');
+    await modal.locator('button[value="save"]').click();
+    await expect(modal.locator('#first_launch_errors')).toBeVisible();
+    await expectStep(modal, 'membership');
+    await modal.locator('button[value="skip"]').click();
+
+    // Membership fees: donations left out, skipped
+    await expectStep(modal, 'fees');
+    await expect(modal.locator('input[name="ctypes[1][amount]"]')).toBeVisible();
+    await expect(modal.locator('input[name="ctypes[4][amount]"]')).toHaveCount(0);
+    await modal.locator('button[value="skip"]').click();
+
+    // Public pages: skipped
+    await expectStep(modal, 'publicpages');
+    await expect(modal.locator('input#pref_noindex')).toBeAttached();
+    await modal.locator('button[value="skip"]').click();
+
+    // Summary, and the way out
+    await expectStep(modal, 'summary');
+    await expect(modal.locator('#first_launch_summary')).toBeVisible();
+    await expect(modal.locator('#first_launch_summary .green.check.icon')).toHaveCount(1);
+    await expect(modal.locator('#first_launch_summary a.button[data-first-launch-load]')).toHaveCount(4);
+    await modal.locator('button[value="finish"]').click();
+    await page.waitForURL('/dashboard');
+    await FlashMessageHelper.expectSuccess(page);
+    await expect(page.locator('#first_launch_modal')).toHaveCount(0);
+    await expect(page.locator('#first_launch_open')).toHaveCount(0);
+
+    // What has been saved is in the settings
+    await page.goto('/preferences');
+    await expect(page.locator('input#pref_nom')).toHaveValue('Les amis de Galette');
+    await expect(page.locator('input#pref_ville')).toHaveValue('Avignon');
+
+    // Still available as a page of its own, not offered anymore
+    await page.goto('/first-launch');
+    await expect(page.locator('button[value="later"]')).toHaveCount(0);
+    await page.goto('/dashboard');
+    await expect(page.locator('#first_launch_modal')).toHaveCount(0);
+  });
+
+  test('First launch - left for later, then dismissed', async ({ page }) => {
+    const modal = await logInToAssistant(page);
+
+    await modal.locator('button.first-launch-later').click();
+    await expect(modal).toBeHidden();
+
+    // not opened by itself again during the session; the header button opens it
+    await page.goto('/dashboard');
+    await expect(page.locator('#first_launch_open')).toBeVisible();
+    await expect(page.locator('#first_launch_modal')).toHaveCount(0);
+
+    await page.locator('#first_launch_open').click();
+    await expect(page.locator('#first_launch_modal #first_launch_welcome')).toBeVisible();
+    await page.locator('#first_launch_modal button[value="dismiss"]').click();
+    await page.waitForURL('/dashboard');
+    await FlashMessageHelper.expectSuccess(page);
+    await expect(page.locator('#first_launch_open')).toHaveCount(0);
+  });
+
+  test('First launch - staff members are not offered it', async ({ loggedInAs }) => {
+    // the login helper waits for the dashboard
+    const page = await loggedInAs('staff');
+    await expect(page).toHaveURL('/dashboard');
+    await expect(page.locator('#first_launch_open')).toHaveCount(0);
+    await expect(page.locator('#first_launch_modal')).toHaveCount(0);
+  });
+
+});
