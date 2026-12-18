@@ -248,7 +248,7 @@ class ContributionsController extends CrudController
             }
 
             if (isset($get['montant_cotis']) && $get['montant_cotis'] > 0) {
-                $cparams['amount'] = (int)$get['montant_cotis'];
+                $cparams['amount'] = (float)$get['montant_cotis'];
             }
 
             $contrib = $this->factory->make(
@@ -604,7 +604,7 @@ class ContributionsController extends CrudController
 
         if ($filters instanceof ContributionsList && isset($get['max_amount'])) {
             $filters->filtre_transactions = true;
-            $filters->max_amount = (int)$get['max_amount'];
+            $filters->max_amount = (float)$get['max_amount'];
         }
 
         if ($filters instanceof ContributionsList && isset($get[Transaction::PK])) {

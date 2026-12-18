@@ -109,8 +109,8 @@ class ContributionsList extends GaletteTestCase
         $filters->from_transaction = 18;
         $this->assertSame(18, $filters->from_transaction);
 
-        $filters->max_amount = 42;
-        $this->assertSame(42, $filters->max_amount);
+        $filters->max_amount = 42.5;
+        $this->assertSame(42.5, $filters->max_amount);
 
         $filters->selected = [0, 1, 2];
         $this->assertSame([0, 1, 2], $filters->selected);
