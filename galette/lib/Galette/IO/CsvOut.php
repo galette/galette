@@ -239,7 +239,8 @@ class CsvOut extends Csv
 
         $elts = [];
         foreach ($values as $v) {
-            $elts[] = $this->quoteValue((string)($v ?? ''));
+            //PostgreSQL booleans are read as such: false would be exported empty
+            $elts[] = $this->quoteValue(is_bool($v) ? (string)(int)$v : (string)($v ?? ''));
         }
 
         $this->result .= implode($this->separator, $elts) . self::NEWLINE;
