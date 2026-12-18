@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Updates;
 
 use Analog\Analog;
+use Galette\Core\L10n;
 use Galette\Core\Preferences;
 use Galette\Updater\AbstractUpdater;
 use Laminas\Db\Adapter\Adapter;
@@ -137,9 +138,42 @@ class UpgradeTo120 extends AbstractUpdater
             //I've not been able to find why, and already spent too much time on this - this is a workaround
             $this->deletePsqlFkeys();
             $this->createMissingPsqlFkeys();
+        } else {
+            $this->addMysqlL10nSums();
         }
 
         return true;
+    }
+
+    /**
+     * Add and fill translations checksums on MySQL/MariaDB
+     *
+     * Done from PHP since MySQL 9.6 removed the MD5() function.
+     */
+    private function addMysqlL10nSums(): void
+    {
+        $this->zdb->db->query(
+            sprintf(
+                'ALTER TABLE %s ADD text_orig_sum varchar(40) NOT NULL',
+                PREFIX_DB . L10n::TABLE
+            ),
+            Adapter::QUERY_MODE_EXECUTE
+        );
+
+        $select = $this->zdb->select(L10n::TABLE);
+        $select->columns(['text_orig', 'text_locale']);
+        $translations = $this->zdb->execute($select)->toArray();
+
+        foreach ($translations as $translation) {
+            $update = $this->zdb->update(L10n::TABLE);
+            $update
+                ->set(['text_orig_sum' => md5((string)$translation['text_orig'])])
+                ->where([
+                    'text_orig' => $translation['text_orig'],
+                    'text_locale' => $translation['text_locale']
+                ]);
+            $this->zdb->execute($update);
+        }
     }
 
     /**

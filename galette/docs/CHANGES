@@ -85,6 +85,7 @@ Plugins and development
 - Stricter access checks on the transactions list
 - Installer database checks kept failing on CREATE once DROP had been refused, even after granting it
 - Update from a version older than 1.2.0 failed on MariaDB 12
+- Update from a version older than 1.2.0 failed on MySQL 9.6 and above
 - Emails sent from public pages require the Galette base URL to be set in the preferences
 - Contributions list legend and mass contributions type choice wrongly named membership fees and donations
 - Installer wrote an invalid configuration file when the database password contained a quote or a backslash
