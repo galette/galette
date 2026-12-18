@@ -5,13 +5,13 @@
   "_versions": {
     "php_min": "8.3",
     "php_max": "8.6",
-    "pgsql_min": "13",
+    "pgsql_min": "15",
     "pgsql_max": "19",
     "mysql_min": "8.0",
     "mysql_max": "9.7",
     "mariadb_min": "10.5",
     "mariadb_max": "12.3",
-    "pgsql_unsupported": "12",
+    "pgsql_unsupported": "14",
     "mysql_unsupported": "5.7",
     "mariadb_unsupported": "10.4"
   }

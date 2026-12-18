@@ -953,13 +953,13 @@ class Db extends BaseGaletteTestCase
         $zdb->method('getInfos')->willReturnCallback(
             fn() => [
                 'engine' => 'PostgreSQL',
-                'version' => '12'
+                'version' => '14'
             ]
         );
         $this->assertFalse($zdb->isEngineSUpported());
         $this->assertFalse($zdb->isEngineSUpported());
         $this->assertSame(
-            sprintf('Minimum version for PostgreSQL engine is %s, PostgreSQL 12 found!', GALETTE_PGSQL_MIN),
+            sprintf('Minimum version for PostgreSQL engine is %s, PostgreSQL 14 found!', GALETTE_PGSQL_MIN),
             $zdb->getUnsupportedMessage()
         );
     }
