@@ -139,7 +139,8 @@ abstract class GaletteApiTestCase extends GaletteTestCase
             sprintf('%d %s answer of %s %s is not documented', $status, $content_type, $method, $path)
         );
 
-        $body = json_decode((string)$response->getBody(), associative: true);
+        //objects are kept as such: an empty one is not an empty list
+        $body = json_decode((string)$response->getBody());
         $this->assertSame(
             [],
             OpenApiSpecification::validate($body, $schema),

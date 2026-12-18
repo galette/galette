@@ -14,6 +14,7 @@ use Galette\Core\Routing\RouteLoader;
 use Galette\Tests\GaletteApiTestCase;
 use Galette\Tests\OpenApiSpecification;
 
+use function Safe\json_decode;
 use function Safe\preg_replace;
 
 /**
@@ -38,6 +39,7 @@ class Specification extends GaletteApiTestCase
         $specification = $this->decode($response);
         $this->assertSame('3.1.0', $specification['openapi']);
         $this->assertSame([['url' => '/api/v1']], $specification['servers']);
+        $this->assertSame([['url' => '/']], $specification['paths']['/oauth/token']['post']['servers']);
         //YAML keys are kept as JSON object keys
         $this->assertArrayHasKey('200', $specification['paths']['/me']['get']['responses']);
         $this->assertSame([], $specification['paths']['/openapi.json']['get']['security']);
@@ -60,7 +62,12 @@ class Specification extends GaletteApiTestCase
     public function testRoutesDocumented(): void
     {
         $routes = [];
-        foreach ((new RouteLoader())->collect(GALETTE_ROOT . 'lib/Galette/Api/Actions', 'Galette\\Api\\Actions') as $entry) {
+        $loader = new RouteLoader();
+        $entries = [
+            ...$loader->collect(GALETTE_ROOT . 'lib/Galette/Api/Actions', 'Galette\\Api\\Actions'),
+            ...$loader->collect(GALETTE_ROOT . 'lib/Galette/OAuth/Actions', 'Galette\\OAuth\\Actions')
+        ];
+        foreach ($entries as $entry) {
             if ($entry['route']->name === 'api.explorer') {
                 continue;
             }
@@ -132,13 +139,31 @@ class Specification extends GaletteApiTestCase
                 $response = OpenApiSpecification::resolve($response['$ref']);
             }
             $this->assertNotEmpty($response['description'] ?? null, $where . ' ' . $status);
+            //OAuth libraries expect the errors of RFC 6749
+            $oauth = in_array($status, [400, 401], strict: true) && str_starts_with($where, 'post /oauth/');
             $this->assertSame(
-                [$status === 200 ? 'application/json' : 'application/problem+json'],
+                [$status === 200 || $oauth ? 'application/json' : 'application/problem+json'],
                 array_keys($response['content']),
                 $where . ' ' . $status
             );
             foreach ($response['content'] as $content) {
                 $this->assertSchema($content['schema']);
+            }
+        }
+    }
+
+    /**
+     * An empty object is not an empty list
+     */
+    public function testEmptyObjectsAndLists(): void
+    {
+        foreach (['array' => '[]', 'object' => '{}'] as $type => $json) {
+            foreach (['array', 'object'] as $expected) {
+                $this->assertSame(
+                    $type === $expected,
+                    OpenApiSpecification::validate(json_decode($json), ['type' => $expected]) === [],
+                    $json . ' as ' . $expected
+                );
             }
         }
     }

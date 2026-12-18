@@ -92,7 +92,12 @@
                     <a href="{{ url_for('member', {'id': token.getMemberId()}) }}">{{ members[token.getMemberId()] ?? '' }}</a>
                 </td>
             {% endif %}
-                <td class="left" data-scope="row" data-col-label="{{ _T("Name") }}">{{ token.getName() }}</td>
+                <td class="left" data-scope="row" data-col-label="{{ _T("Name") }}">
+                    {{ token.getName() }}
+                    {% if token.isFromApplication() %}
+                    <span class="ui tiny label">{{ _T("Application") }}</span>
+                    {% endif %}
+                </td>
                 <td class="left" data-col-label="{{ _T("Scopes") }}">
                 {% for scope in token.getScopes() %}
                     <span class="ui tiny label">{{ scope }}</span>
@@ -110,7 +115,9 @@
                     {{ token.getLastUsedDate() is null ? _T("Never") : token.getLastUsedDate()|date(date_format) }}
                 </td>
                 <td class="left" data-col-label="{{ _T("Expiration date") }}">
-                {% if token.getExpirationDate() is null %}
+                {% if token.isFromApplication() %}
+                    {{ _T("Renewed by the application") }}
+                {% elseif token.getExpirationDate() is null %}
                     {{ _T("Never") }}
                 {% else %}
                     {{ token.getExpirationDate()|date(date_format) }}

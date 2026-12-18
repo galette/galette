@@ -416,7 +416,7 @@ class Permissions
             ),
             new Permission(
                 name: 'api:manage',
-                label: _T('Manage API tokens of all members'),
+                label: _T('Manage API applications, and the tokens of all members'),
                 level: $admin,
                 group: false
             ),

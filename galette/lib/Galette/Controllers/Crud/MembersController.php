@@ -2149,6 +2149,8 @@ class MembersController extends CrudController
             response: $response,
             redirect_url: $redirect_url,
             successes: $success_detected,
+            //the member may be stored even if something failed afterwards
+            warnings: $success_detected !== [] ? $this->getStoredWarnings($member) : [],
             errors: $error_detected
         );
     }
@@ -2425,6 +2427,19 @@ class MembersController extends CrudController
             $successes[] = _T("An email has been sent to you, check your inbox.");
         }
         return $successes;
+    }
+
+    /**
+     * Warnings once member has been stored
+     *
+     * @param Adherent $member Member
+     *
+     * @return list<string>
+     */
+    private function getStoredWarnings(Adherent $member): array
+    {
+        $is_own = (int)$member->id === (int)$this->login->id;
+        return $is_own && $member->isPasswordChanged() ? $this->getPasswordChangeWarnings((int)$member->id) : [];
     }
 
     /**

@@ -120,6 +120,21 @@ class RouteLoader
     }
 
     /**
+     * Register OAuth endpoints applications call, at the root of the instance
+     *
+     * @template TContainerInterface of (\Psr\Container\ContainerInterface|null)
+     *
+     * @param RouteCollectorProxyInterface<TContainerInterface> $app Application
+     */
+    public function loadOAuth(RouteCollectorProxyInterface $app): void
+    {
+        $this->register(
+            $app,
+            $this->collect(GALETTE_ROOT . 'lib/Galette/OAuth/Actions', 'Galette\\OAuth\\Actions')
+        );
+    }
+
+    /**
      * Register plugins routes
      *
      * Resources and information pages routes are declared on PluginsController.

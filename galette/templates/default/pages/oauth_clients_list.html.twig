@@ -1,0 +1,74 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+{% extends 'page.html.twig' %}
+{% import "macros.twig" as macros %}
+
+{% block content %}
+    {{ macros.experimentalBanner() }}
+    <p>{{ _T("Members can let these applications read Galette data on their behalf. They sign in on Galette itself: applications never see their password.") }}</p>
+    <div class="ui basic fitted segment">
+        <a class="ui tiny labeled icon button" href="{{ url_for('addOauthClient') }}">
+            <i class="plus circle green icon" aria-hidden="true"></i>
+            {{ _T("Add an application") }}
+        </a>
+    </div>
+    {% if clients|length == 0 %}
+    <div class="ui info message">
+        <p>{{ _T("No application yet.") }}</p>
+    </div>
+    {% else %}
+    <table class="listing ui celled striped table">
+        <caption class="visually-hidden">{{ _T("Applications") }}</caption>
+        <thead>
+            <tr>
+                <th>{{ _T("Name") }}</th>
+                <th>{{ _T("Identifier") }}</th>
+                <th>{{ _T("Redirect URIs") }}</th>
+                <th class="collapsing">{{ _T("Secret") }}</th>
+                <th class="collapsing">{{ _T("Active") }}</th>
+                <th class="collapsing">{{ _T("Actions") }}</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for client in clients %}
+            <tr>
+                <td class="left" data-scope="row" data-col-label="{{ _T("Name") }}">
+                    <a href="{{ url_for('editOauthClient', {'id': client.getId()}) }}">{{ client.getName() }}</a>
+                </td>
+                <td class="left" data-col-label="{{ _T("Identifier") }}"><code>{{ client.getClientId() }}</code></td>
+                <td class="left" data-col-label="{{ _T("Redirect URIs") }}">
+                {% for uri in client.getRedirectUris() %}
+                    <code>{{ uri }}</code>{% if not loop.last %}<br/>{% endif %}
+                {% endfor %}
+                </td>
+                <td class="center collapsing" data-col-label="{{ _T("Secret") }}">{{ client.isConfidential() ? _T("Yes") : _T("No") }}</td>
+                <td class="center collapsing" data-col-label="{{ _T("Active") }}">{{ client.isActive() ? _T("Yes") : _T("No") }}</td>
+                <td class="center actions_row collapsing">
+                    <a href="{{ url_for('editOauthClient', {'id': client.getId()}) }}" class="action icon-only">
+                        <i class="ui edit icon" aria-hidden="true"></i>
+                        <span class="visually-hidden">{{ _T("Edit application %1$s")|format(client.getName()) }}</span>
+                    </a>
+                    <a href="{{ url_for('removeOauthClient', {'id': client.getId()}) }}" class="action icon-only delete">
+                        <i class="ui trash red icon" aria-hidden="true"></i>
+                        <span class="visually-hidden">{{ _T("Remove application %1$s")|format(client.getName()) }}</span>
+                    </a>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+{% endblock %}
+
+{% block javascripts %}
+    <script nonce="{{ csp_nonce() }}" type="text/javascript">
+        $(function() {
+            {% include "elements/js/removal.js.twig" with {
+                single_action: "true"
+            } %}
+        });
+    </script>
+{% endblock %}

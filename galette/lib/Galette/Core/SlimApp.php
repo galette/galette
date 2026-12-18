@@ -60,6 +60,11 @@ class SlimApp
     public const string API_PATH = '/api';
     /** Current API version path */
     public const string API_VERSION_PATH = '/v1';
+    /**
+     * OAuth endpoints applications call, after the base path: answered without
+     * session as the API is, but they do not belong to it
+     */
+    public const array OAUTH_PATHS = ['/oauth/token', '/oauth/revoke'];
 
     /** @var App<ContainerInterface> */
     private readonly App $app;
@@ -257,11 +262,13 @@ class SlimApp
                 (new RouteLoader())->loadApi($group, TokenAuthentication::class);
             }
         );
+        (new RouteLoader())->loadOAuth($this->app);
 
         $this->app->addBodyParsingMiddleware();
         $this->app->addRoutingMiddleware();
         $this->addApiErrorHandling($logger);
-        //outermost: nothing of the API answers while it is disabled
+        //outermost: nothing of the API answers while it is disabled; OAuth endpoints
+        //are let through, they have their own flags
         $this->app->add(FeatureEnabled::class);
     }
 
@@ -281,7 +288,7 @@ class SlimApp
     }
 
     /**
-     * Is current request an API one?
+     * Is current request an API one, or one to an OAuth endpoint?
      *
      * Detected from the requested path, before anything is started: API
      * requests go through the same entry point as web pages, so that web
@@ -294,8 +301,21 @@ class SlimApp
         }
 
         $path = (string)parse_url('http://a' . $_SERVER['REQUEST_URI'], PHP_URL_PATH);
+        if (self::isOAuthPath($path)) {
+            return true;
+        }
         $path = substr($path, strlen(self::detectBasePath()));
         return $path === self::API_PATH || str_starts_with($path, self::API_PATH . '/');
+    }
+
+    /**
+     * Is a requested path the one of an OAuth endpoint applications call?
+     *
+     * @param string $path Path, with the base path
+     */
+    public static function isOAuthPath(string $path): bool
+    {
+        return in_array(substr($path, strlen(self::detectBasePath())), self::OAUTH_PATHS, strict: true);
     }
 
     /**

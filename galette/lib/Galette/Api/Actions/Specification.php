@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Api\Actions;
 
 use Galette\Controllers\Attributes\Route;
+use Galette\Core\SlimApp;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Symfony\Component\Yaml\Yaml;
@@ -38,9 +39,13 @@ class Specification extends AbstractAction
     {
         $specification = Yaml::parseFile(self::FILE);
         //the path the API is served at depends on the instance one
-        $specification['servers'] = [
-            ['url' => substr($request->getUri()->getPath(), 0, -strlen(self::PATH))]
-        ];
+        $api_path = substr($request->getUri()->getPath(), 0, -strlen(self::PATH));
+        $specification['servers'] = [['url' => $api_path]];
+        //so does the one of OAuth endpoints, at the root of the instance
+        $root = substr($api_path, 0, -strlen(SlimApp::API_PATH . SlimApp::API_VERSION_PATH));
+        foreach (SlimApp::OAUTH_PATHS as $path) {
+            $specification['paths'][$path]['post']['servers'] = [['url' => $root !== '' ? $root : '/']];
+        }
         return $this->json($response, $specification);
     }
 }

@@ -251,7 +251,7 @@ class TwoFactorController extends AbstractController
                 'success_detected',
                 _T("Two-factor authentication is now enabled for the super administrator account.")
             );
-            return $this->redirectTo($response, 'two-factor-manage');
+            return $this->redirectTo($response, $this->getNextRoute());
         }
 
         return $this->showRecoveryCodes($response, $secret->generateRecoveryCodes());
@@ -501,10 +501,23 @@ class TwoFactorController extends AbstractController
             'pages/two_factor_codes.html.twig',
             [
                 'page_title' => _T("Recovery codes"),
-                'codes' => $codes
+                'codes' => $codes,
+                'next_route' => $this->getNextRoute()
             ]
         );
         return $response;
+    }
+
+    /**
+     * Where to go once the second factor is set up: the page the member was asked
+     * to enable it from, if any
+     *
+     * @return string Route name
+     */
+    private function getNextRoute(): string
+    {
+        //the home page redirects to the kept one
+        return ($this->session->urlRedirect ?? null) === null ? 'two-factor-manage' : 'slash';
     }
 
     /**

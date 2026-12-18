@@ -23,6 +23,7 @@ use Galette\Core\Password;
 use Galette\Core\GaletteMail;
 use Galette\Entity\Adherent;
 use Galette\Entity\Texts;
+use Galette\OAuth\PendingAuthorization;
 use Galette\Util\Release;
 
 /**
@@ -94,7 +95,8 @@ class AuthController extends AbstractController
         \Galette\Util\Password $checkpass,
         Release $release,
         AuthThrottle $throttle,
-        TwoFactorAuth $tfa
+        TwoFactorAuth $tfa,
+        PendingAuthorization $pending
     ): Response {
         $post =  $this->getPostedData($request);
         $nick = $post['login'] ?? '';
@@ -170,7 +172,7 @@ class AuthController extends AbstractController
                 $this->flashNewReleases($release);
             }
 
-            $this->suggestSecondFactor($tfa);
+            $this->suggestSecondFactor($tfa, $pending);
 
             if (!$checkpass->isValid($password)) {
                 //password is no longer valid with current rules, must be changed
@@ -285,9 +287,10 @@ class AuthController extends AbstractController
      * shown on every page, and silenced by a cookie, the way the telemetry
      * reminder is.
      *
-     * @param TwoFactorAuth $tfa Second factor service
+     * @param TwoFactorAuth        $tfa     Second factor service
+     * @param PendingAuthorization $pending Application the member signs in for
      */
-    private function suggestSecondFactor(TwoFactorAuth $tfa): void
+    private function suggestSecondFactor(TwoFactorAuth $tfa, PendingAuthorization $pending): void
     {
         $cookie = $this->suggestionCookie();
         if (isset($_COOKIE[$cookie]) && $_COOKIE[$cookie]) {
@@ -301,6 +304,11 @@ class AuthController extends AbstractController
         }
 
         if ($tfa->storeFor($this->login)->isEnabled()) {
+            return;
+        }
+
+        //members on their way to an application have something else to answer
+        if ($pending->isWaiting()) {
             return;
         }
 
@@ -823,7 +831,8 @@ class AuthController extends AbstractController
                     return $this->redirect(
                         response: $response,
                         redirect_url: $this->routeparser->urlFor('slash'),
-                        successes: [_T("Your password has been changed!")]
+                        successes: [_T("Your password has been changed!")],
+                        warnings: $this->getPasswordChangeWarnings((int)$id_adh)
                     );
                 }
             }

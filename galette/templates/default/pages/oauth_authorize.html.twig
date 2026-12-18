@@ -1,0 +1,31 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+{% extends 'page.html.twig' %}
+
+{% block content %}
+    <div class="ui segment">
+        <p>{{ _T("%1$s would like to access Galette on your behalf.")|format('<strong>' ~ application|e ~ '</strong>')|raw }}</p>
+        <p>{{ _T("It will be able to:") }}</p>
+        <ul class="ui list">
+            <li>{{ _T("read your own data;") }}</li>
+            <li>{{ _T("read everything else you can see in Galette, such as other members, with your own rights.") }}</li>
+        </ul>
+        <p>{{ _T("It cannot change anything, and will never know your password. You can revoke this access at any time from the \"API tokens\" page.") }}</p>
+    </div>
+    <div class="ui warning message">
+        <p>{{ _T("Only accept if you have just asked to sign in from this application.") }}</p>
+        <p>{{ _T("You will be sent back to:") }} <code>{{ redirect_uri }}</code></p>
+    </div>
+    <form action="{{ form_url }}" method="post" class="ui form">
+        <input type="hidden" name="member_id" value="{{ member_id }}"/>
+        <div class="ui basic center aligned segment">
+            <button type="submit" name="authorize" value="1" class="ui labeled icon primary button">
+                <i class="check icon" aria-hidden="true"></i> {{ _T("Authorize") }}
+            </button>
+            <button type="submit" name="refuse" value="1" class="ui button">{{ _T("Refuse") }}</button>
+        </div>
+    </form>
+{% endblock %}

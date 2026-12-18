@@ -53,6 +53,22 @@ $feature_flags_registry = [
     'api' => 'REST API',
 
     /**
+     * Access to the REST API for third party applications
+     *
+     * OAuth 2 authorization code grant: members sign in on Galette and agree,
+     * the application gets tokens of its own (Galette\OAuth).
+     * Without this flag its pages and endpoints answer 404.
+     *
+     * Status: Testing
+     * Added: 2026-12-18
+     * Target: 1.4.0
+     */
+    'api-oauth2' => [
+        'description' => 'Access to the REST API for third party applications, with OAuth 2',
+        'requires' => ['api'],
+    ],
+
+    /**
      * Mandatory two-factor authentication policies
      *
      * The second factor itself ships since 1.3.0, disabled by default; it is

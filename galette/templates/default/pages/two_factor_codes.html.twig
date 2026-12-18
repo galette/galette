@@ -18,7 +18,7 @@
         </ul>
         {% include "components/copy_button.html.twig" with {target: "#tfa_recovery_codes", label: _T("Copy the codes")} only %}
 
-        <a href="{{ url_for('two-factor-manage') }}" class="ui primary button">
+        <a href="{{ url_for(next_route) }}" class="ui primary button">
             <i class="check icon" aria-hidden="true"></i>
             {{ _T("I have written them down") }}
         </a>

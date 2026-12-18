@@ -12,6 +12,7 @@ namespace Galette\Tests;
 
 use Galette\Api\Actions\Specification;
 use RuntimeException;
+use stdClass;
 use Symfony\Component\Yaml\Yaml;
 
 use function Safe\preg_match;
@@ -115,7 +116,7 @@ final class OpenApiSpecification
     /**
      * Validate a value against a schema
      *
-     * @param mixed                $value  Decoded JSON value
+     * @param mixed                $value  Decoded JSON value, objects as stdClass
      * @param array<string, mixed> $schema Schema
      * @param string               $path   Location of the value, for messages
      *
@@ -142,15 +143,11 @@ final class OpenApiSpecification
         if (isset($schema['enum']) && !in_array($value, $schema['enum'], strict: true)) {
             return [sprintf('%s is not one of %s', $path, implode(', ', $schema['enum']))];
         }
-        if (!is_array($value)) {
-            return [];
+        if (is_array($value) && isset($schema['items'])) {
+            return self::validateItems(array_values($value), $schema['items'], $path);
         }
-        if (array_is_list($value) && isset($schema['items'])) {
-            return self::validateItems($value, $schema['items'], $path);
-        }
-        //an empty JSON object is decoded as an empty list
-        if ($value === [] || !array_is_list($value)) {
-            return self::validateObject($value, $schema, $path);
+        if ($value instanceof stdClass) {
+            return self::validateObject(get_object_vars($value), $schema, $path);
         }
         return [];
     }
@@ -194,7 +191,7 @@ final class OpenApiSpecification
     /**
      * Validate properties of an object
      *
-     * @param array<mixed>         $value  Decoded JSON object
+     * @param array<mixed>         $value  Properties of a decoded JSON object
      * @param array<string, mixed> $schema Schema
      * @param string               $path   Location of the value, for messages
      *
@@ -232,8 +229,8 @@ final class OpenApiSpecification
                 'integer' => is_int($value),
                 'number' => is_int($value) || is_float($value),
                 'string' => is_string($value),
-                'array' => is_array($value) && array_is_list($value),
-                'object' => is_array($value) && ($value === [] || !array_is_list($value)),
+                'array' => is_array($value),
+                'object' => $value instanceof stdClass,
                 default => throw new RuntimeException(sprintf('Unknown type %s', $type)),
             };
             if ($matches) {

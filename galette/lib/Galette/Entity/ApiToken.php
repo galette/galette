@@ -56,6 +56,9 @@ class ApiToken extends AbstractEntity
     protected int $id;
     #[Column(Adherent::PK, updatable: false)]
     private int $id_adh;
+    /** Application the token has been given to, null for a personal one */
+    #[Column(OAuthClient::PK, updatable: false)]
+    private ?int $id_client = null;
     #[Column('name')]
     private string $name = '';
     /** Only set at creation: the token cannot be changed afterwards */
@@ -149,6 +152,22 @@ class ApiToken extends AbstractEntity
             $tokens[$token->getId()] = $token;
         }
         return $tokens;
+    }
+
+    /**
+     * Does a member have personal tokens that still work?
+     *
+     * @param Db  $zdb    Database instance
+     * @param int $id_adh Member id
+     */
+    public static function hasPersonal(Db $zdb, int $id_adh): bool
+    {
+        foreach (self::getList($zdb, $id_adh) as $token) {
+            if (!$token->isFromApplication() && !$token->isExpired()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -317,6 +336,28 @@ class ApiToken extends AbstractEntity
     {
         $this->name = trim(Html::strip($name));
         return $this;
+    }
+
+    /**
+     * Set the application the token is given to
+     *
+     * @param OAuthClient $client Application
+     */
+    public function setClient(OAuthClient $client): self
+    {
+        $this->id_client = $client->getId();
+        $this->name = $client->getName();
+        return $this;
+    }
+
+    /**
+     * Has the token been given to an application the member authorized?
+     *
+     * Such a token is short-lived, and replaced by the application.
+     */
+    public function isFromApplication(): bool
+    {
+        return $this->id_client !== null;
     }
 
     /**

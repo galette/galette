@@ -175,6 +175,8 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     private string $stored_email = '';
     /** Address the last store has replaced */
     private string $former_email = '';
+    /** Has the password been changed since the member has been loaded? */
+    private bool $password_changed = false;
     /** Address the member has proved to own: verified as long as it is the current one */
     private ?string $email_verified = null;
     private ?string $date_email_verified = null;
@@ -478,6 +480,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $this->due_free = $r->bool_exempt_adh == 1;
         $this->login = $r->login_adh;
         $this->password = $r->mdp_adh;
+        $this->password_changed = false;
         $this->creation_date = $r->date_crea_adh;
         $this->modification_date = $r->date_modif_adh != Db::UNSET_DATE ? $r->date_modif_adh : $this->creation_date;
         $this->due_date = $r->date_echeance;
@@ -1136,7 +1139,16 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $update->set(
             ['mdp_adh' => $cpass]
         )->where([self::PK => $id_adh]);
-        $zdb->execute($update);
+        //all or nothing: applications must not outlive the former password
+        $zdb->beginTransaction();
+        try {
+            $zdb->execute($update);
+            OAuthClient::revokeFromMember($zdb, $id_adh);
+            $zdb->commit();
+        } catch (Throwable $e) {
+            $zdb->rollback();
+            throw $e;
+        }
         Analog::log(
             'Password for `' . $id_adh . '` has been updated.',
             Analog::DEBUG
@@ -1770,6 +1782,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $pinfos = password_get_info($value);
         //check if value is already a hash
         if ($pinfos['algo'] == 0) {
+            $this->password_changed = true;
             $this->$prop = \Galette\Util\Password::hash((string)$value);
 
             $pwcheck = new \Galette\Util\Password($this->preferences);
@@ -2160,7 +2173,18 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $update->set($values);
         $update->where([self::PK => $this->id]);
 
-        $edit = $this->zdb->execute($update);
+        //all or nothing: applications must not outlive the former password
+        $this->zdb->beginTransaction();
+        try {
+            $edit = $this->zdb->execute($update);
+            if ($this->password_changed) {
+                OAuthClient::revokeFromMember($this->zdb, (int)$this->id);
+            }
+            $this->zdb->commit();
+        } catch (Throwable $e) {
+            $this->zdb->rollback();
+            throw $e;
+        }
 
         //edit == 0 does not mean there were an error, but that there
         //were nothing to change
@@ -2196,6 +2220,14 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     public function getFormerEmail(): string
     {
         return $this->former_email;
+    }
+
+    /**
+     * Has the password been changed since the member has been loaded?
+     */
+    public function isPasswordChanged(): bool
+    {
+        return $this->password_changed;
     }
 
     /**
