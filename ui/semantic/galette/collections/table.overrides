@@ -273,6 +273,19 @@ tr.with-headers th {
         }
     }
 }
+@media only screen and (max-width: @largestMobileScreen) {
+    table.ui.table.first-launch-ctypes:not(.unstackable) {
+        & > thead {
+            display: none !important;
+        }
+        & td[data-col-label]::before {
+            display: block;
+            content: attr(data-col-label);
+            margin-bottom: .25em;
+            font-weight: bold;
+        }
+    }
+}
 #groups_field,
 #roles_field {
     .fields.group-add,
