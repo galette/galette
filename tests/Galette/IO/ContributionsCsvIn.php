@@ -585,7 +585,7 @@ class ContributionsCsvIn extends GaletteTestCase
         $this->assertSame(\Galette\IO\ContributionsCsvIn::DATA_IMPORT_ERROR, $result);
         $this->assertErrors([
             'Line 3: Wrong date format (Y-m-d) for Start date of membership!',
-            'Line 5: The amount must be an integer!',
+            'Line 5: Amount must be a positive number',
             'Line 6: there should be 4 columns, and there are 2',
             'Line 7: Mandatory field Amount empty.',
         ]);

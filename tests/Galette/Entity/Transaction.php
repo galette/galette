@@ -119,7 +119,7 @@ class Transaction extends GaletteTestCase
 
         //set a bad amount
         $data = ['trans_amount' => 'mypassword'];
-        $expected = ['- The amount must be an integer!'];
+        $expected = ['Amount must be a positive number'];
         $check = $transaction->check($data, [], []);
         $this->assertSame($expected, $check);
         $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);

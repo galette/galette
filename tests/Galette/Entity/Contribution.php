@@ -2103,6 +2103,23 @@ class Contribution extends GaletteTestCase
     }
 
     /**
+     * Test amount that is not a number
+     */
+    public function testCheckInvalidAmount(): void
+    {
+        $this->logSuperAdmin();
+        $this->getMemberOne();
+
+        $contrib_data = $this->getContribData();
+        $contrib_data['montant_cotis'] = 'abc';
+        $contrib = $this->container->make(\Galette\Entity\Contribution::class, ['args' => ['type' => 1]]);
+
+        $expected = ['Amount must be a positive number'];
+        $this->assertSame($expected, $contrib->check($contrib_data, [], []));
+        $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
+    }
+
+    /**
      * Test login checks
      */
     public function testCheckLogin(): void
@@ -2252,7 +2269,7 @@ class Contribution extends GaletteTestCase
         $check = $contribution->check($data, $contribution->getRequired(), []);
         $this->assertSame(
             [
-                '- The amount must be an integer!',
+                'Amount must be a positive number',
                 sprintf(
                     '- Mandatory field %1$s empty.',
                     '<a href="#id_adh">' . $contribution->getFieldLabel('id_adh') . '</a>'
