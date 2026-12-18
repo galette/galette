@@ -123,10 +123,8 @@ abstract class AbstractEntity
             $data = $this->toColumnData(ColumnMapping::SCOPE_INSERT);
             unset($data['id'], $data[static::PK]);
 
-            $insert = $zdb->insert(static::TABLE);
-            $insert->values($data);
-            $add = $zdb->execute($insert);
-            if ($add->count() <= 0) {
+            $added = $zdb->dbal->insert(PREFIX_DB . static::TABLE, $this->quoteColumns($data));
+            if ($added < 1) {
                 $zdb->rollBack();
                 Analog::log('Insert failed', Analog::ERROR);
                 return false;
@@ -170,10 +168,13 @@ abstract class AbstractEntity
     {
         $zdb = $this->zdb;
         try {
-            $select = $zdb->select(static::TABLE);
-            $select->limit(1)->where([static::PK => $id]);
+            $query = $zdb->qb()
+                ->select('*')
+                ->from(PREFIX_DB . static::TABLE)
+                ->where(static::PK . ' = :id')
+                ->setParameter('id', $id);
 
-            $results = $zdb->execute($select);
+            $results = $zdb->rows($query);
             $res = $results->current()
                 ?? throw new RuntimeException(sprintf('%s #%s does not exist', static::class, $id));
 
@@ -244,9 +245,11 @@ abstract class AbstractEntity
             $data = $this->toColumnData(ColumnMapping::SCOPE_UPDATE);
             unset($data['id'], $data[static::PK]);
 
-            $update = $zdb->update(static::TABLE);
-            $update->set($data)->where([static::PK => $this->id ?? $this->{static::PK}]);
-            $zdb->execute($update);
+            $zdb->dbal->update(
+                PREFIX_DB . static::TABLE,
+                $this->quoteColumns($data),
+                [static::PK => $this->id ?? $this->{static::PK}]
+            );
 
             if (!$this->postUpdate()) {
                 Analog::log('postUpdate failed!', Analog::ERROR);
@@ -303,9 +306,7 @@ abstract class AbstractEntity
                 return false;
             }
 
-            $delete = $zdb->delete(static::TABLE);
-            $delete->where([static::PK => $id]);
-            $zdb->execute($delete);
+            $zdb->dbal->delete(PREFIX_DB . static::TABLE, [static::PK => $id]);
 
             if (!$this->postDelete()) {
                 $zdb->rollBack();
@@ -441,6 +442,22 @@ abstract class AbstractEntity
             $data[$mapping->columnName] = $this->toDbValue($mapping->value);
         }
         return $data;
+    }
+
+    /**
+     * Quote column names, they may be reserved words
+     *
+     * @param array<string, mixed> $data Values, by column name
+     *
+     * @return array<string, mixed>
+     */
+    private function quoteColumns(array $data): array
+    {
+        $quoted = [];
+        foreach ($data as $column => $value) {
+            $quoted[$this->zdb->dbal->quoteSingleIdentifier($column)] = $value;
+        }
+        return $quoted;
     }
 
     /**

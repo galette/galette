@@ -45,8 +45,7 @@ trait RepositoryDefaultsHelper
     protected function emptyDefaultsTable(): void
     {
         $ent = $this->entity;
-        $delete = $this->zdb->delete($ent::TABLE);
-        $this->zdb->execute($delete);
+        $this->zdb->dbal->delete(PREFIX_DB . $ent::TABLE);
     }
 
     /**
@@ -93,10 +92,11 @@ trait RepositoryDefaultsHelper
     {
         try {
             $ent = $this->entity;
-            $select = $this->zdb->select($ent::TABLE);
-            $select->columns([$ent::PK]);
+            $query = $this->zdb->qb()
+                ->select($ent::PK)
+                ->from(PREFIX_DB . $ent::TABLE);
             $existing = [];
-            foreach ($this->zdb->execute($select) as $row) {
+            foreach ($this->zdb->rows($query) as $row) {
                 $existing[(string)$row->{$ent::PK}] = true;
             }
 
