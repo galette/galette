@@ -12,7 +12,6 @@ namespace Galette\Api\Middleware;
 
 use Galette\Api\Problem;
 use Galette\Core\FeatureFlagManager;
-use Galette\Core\Preferences;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -31,9 +30,9 @@ class FeatureEnabled implements MiddlewareInterface
     /**
      * Constructor
      *
-     * @param Preferences $preferences Preferences, flags may be stored in
+     * @param FeatureFlagManager $flags Feature flags manager
      */
-    public function __construct(private readonly Preferences $preferences)
+    public function __construct(private readonly FeatureFlagManager $flags)
     {
     }
 
@@ -45,9 +44,7 @@ class FeatureEnabled implements MiddlewareInterface
      */
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        //built here: the container one is autowired without preferences, it
-        //would only know flags from configuration
-        if (!(new FeatureFlagManager($this->preferences))->isEnabled(self::FLAG)) {
+        if (!$this->flags->isEnabled(self::FLAG)) {
             return Problem::fromStatus(404)->toResponse(new Response());
         }
         return $handler->handle($request);
