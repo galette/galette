@@ -1,0 +1,488 @@
+<?php
+
+/**
+ * This file is part of Galette (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace Galette\Tests\OAuth;
+
+use Galette\Core\Csp;
+use Galette\Core\FeatureFlagManager;
+use Galette\Entity\ApiToken;
+use Galette\Entity\OAuthClient;
+use Galette\OAuth\Repositories\AuthCodeRepository;
+use Galette\OAuth\Repositories\RefreshTokenRepository;
+use Galette\Tests\GaletteApiTestCase;
+use Psr\Http\Message\ResponseInterface;
+
+use function Safe\parse_url;
+
+/**
+ * Access of third party applications, from the consent page to the API
+ *
+ * @author Johan Cwiklinski <johan@x-tnd.be>
+ */
+class AuthorizationCodeFlow extends GaletteApiTestCase
+{
+    private const string MOBILE = 'galette-mobile';
+    private const string MOBILE_URI = 'eu.galette:/oauth';
+    private const string VERIFIER = 'dBjftJeZ4CVP-mB92K27uhbUJU1p1r_wW1gFWFOEjXk';
+
+    protected int $seed = 20261218230000;
+
+    /**
+     * Build both applications, with given flags
+     *
+     * @param list<string> $flags Feature flags
+     */
+    private function build(array $flags = ['api', 'api-oauth2']): void
+    {
+        $this->buildApi();
+        $this->assertTrue($this->preferences->storeFeatureFlags($flags));
+        foreach ([$this->container, $this->api_container] as $container) {
+            $container->set(FeatureFlagManager::class, new FeatureFlagManager($this->preferences));
+        }
+    }
+
+    /**
+     * Log member one in
+     */
+    private function logMemberOne(): int
+    {
+        $member = $this->getMemberOne();
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        return self::notNull($member->id);
+    }
+
+    /**
+     * Parameters of a valid authorization request
+     *
+     * @param array<string, ?string> $changes Parameters to change, null to remove one
+     *
+     * @return array<string, string>
+     */
+    private function params(array $changes = []): array
+    {
+        return array_filter(
+            $changes + [
+                'response_type' => 'code',
+                'client_id' => self::MOBILE,
+                'redirect_uri' => self::MOBILE_URI,
+                'state' => 'some-state',
+                'code_challenge' => rtrim(strtr(base64_encode(hash('sha256', self::VERIFIER, binary: true)), '+/', '-_'), '='),
+                'code_challenge_method' => 'S256'
+            ],
+            static fn(?string $value): bool => $value !== null
+        );
+    }
+
+    /**
+     * Call the consent page
+     *
+     * @param array<string, string>  $params Query parameters
+     * @param ?array<string, string> $post   Answer, null to display the page
+     */
+    private function consent(array $params, ?array $post = null): ResponseInterface
+    {
+        $uri = (new \Slim\Psr7\Factory\UriFactory())->createUri(
+            $this->routeparser->urlFor('oauthAuthorize', [], $params)
+        );
+        $request = (new \Slim\Psr7\Factory\ServerRequestFactory())
+            ->createServerRequest($post === null ? 'GET' : 'POST', $uri);
+        if ($post !== null) {
+            $request = $request->withParsedBody($post);
+        }
+        return $this->app->handle($request);
+    }
+
+    /**
+     * Authorize an application
+     *
+     * @param array<string, ?string> $changes Parameters to change
+     *
+     * @return string Authorization code
+     */
+    private function getCode(array $changes = []): string
+    {
+        $params = $this->params($changes);
+        $response = $this->consent($params, ['authorize' => '1']);
+        $this->assertSame(302, $response->getStatusCode(), (string)$response->getBody());
+        $location = $response->getHeaderLine('Location');
+        $this->assertStringStartsWith($params['redirect_uri'] . '?', $location);
+        parse_str((string)parse_url($location, PHP_URL_QUERY), $query);
+        $this->assertSame('some-state', $query['state']);
+        $this->assertIsString($query['code']);
+        return $query['code'];
+    }
+
+    /**
+     * Post to an OAuth endpoint of the API
+     *
+     * @param string                $path Path
+     * @param array<string, string> $post Parameters
+     */
+    private function post(string $path, array $post): ResponseInterface
+    {
+        $request = (new \Slim\Psr7\Factory\ServerRequestFactory())
+            ->createServerRequest('POST', '/api/v1/oauth/' . $path)
+            ->withHeader('Content-Type', 'application/x-www-form-urlencoded')
+            ->withBody((new \Slim\Psr7\Factory\StreamFactory())->createStream(http_build_query($post)));
+        $response = $this->api->handle($request);
+        $this->assertDocumented('POST', '/oauth/' . $path, $response);
+        return $response;
+    }
+
+    /**
+     * Exchange a code
+     *
+     * @param string                $code    Code
+     * @param array<string, string> $changes Parameters to change
+     */
+    private function exchange(string $code, array $changes = []): ResponseInterface
+    {
+        return $this->post('token', $changes + [
+            'grant_type' => 'authorization_code',
+            'client_id' => self::MOBILE,
+            'redirect_uri' => self::MOBILE_URI,
+            'code_verifier' => self::VERIFIER,
+            'code' => $code
+        ]);
+    }
+
+    /**
+     * Refresh tokens
+     *
+     * @param string $token Refresh token
+     */
+    private function refresh(string $token): ResponseInterface
+    {
+        return $this->post('token', [
+            'grant_type' => 'refresh_token',
+            'client_id' => self::MOBILE,
+            'refresh_token' => $token
+        ]);
+    }
+
+    /**
+     * Assert an OAuth endpoint refused a request
+     *
+     * @param ResponseInterface $response Response
+     * @param int               $status   Expected status
+     * @param string            $error    Expected error
+     */
+    private function assertRefused(ResponseInterface $response, int $status, string $error): void
+    {
+        $this->assertSame($status, $response->getStatusCode(), (string)$response->getBody());
+        $this->assertSame($error, $this->decode($response)['error']);
+    }
+
+    /**
+     * Count rows of a table
+     *
+     * @param string $table Table
+     */
+    private function countRows(string $table): int
+    {
+        return (int)$this->zdb->dbal->fetchOne('SELECT COUNT(*) FROM ' . PREFIX_DB . $table);
+    }
+
+    /**
+     * The mobile application signs a member in, refreshes, and signs out
+     */
+    public function testFlow(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+
+        $response = $this->consent($this->params());
+        $body = (string)$response->getBody();
+        $this->assertSame(200, $response->getStatusCode(), $body);
+        $this->assertStringContainsString('<strong>Galette Mobile</strong>', $body);
+        $this->assertStringContainsString(self::MOBILE_URI, $body);
+        //or browsers would block the way back to the application
+        $this->assertStringContainsString(
+            "form-action 'self' eu.galette:",
+            $this->container->get(Csp::class)->getFullPolicy()
+        );
+
+        $code = $this->getCode();
+        $response = $this->exchange($code);
+        $this->assertSame(200, $response->getStatusCode(), (string)$response->getBody());
+        $this->assertSame('no-store', $response->getHeaderLine('Cache-Control'));
+        $tokens = $this->decode($response);
+        $this->assertMatchesRegularExpression('/^gal_[A-Za-z0-9_-]{43}$/', $tokens['access_token']);
+        $this->assertEqualsWithDelta(3600, $tokens['expires_in'], 5);
+
+        $response = $this->apiRequest('/me', $tokens['access_token']);
+        $this->assertSame(200, $response->getStatusCode());
+        $me = $this->decode($response);
+        $this->assertSame($id, $me['data']['id']);
+        $this->assertSame('Galette Mobile', $me['meta']['token']['name']);
+        $this->assertSame([ApiToken::SCOPE_READ], $me['meta']['token']['scopes']);
+
+        //a code is used once
+        $this->assertRefused($this->exchange($code), 400, 'invalid_grant');
+
+        $response = $this->refresh($tokens['refresh_token']);
+        $this->assertSame(200, $response->getStatusCode(), (string)$response->getBody());
+        $refreshed = $this->decode($response);
+        $this->assertProblem($this->apiRequest('/me', $tokens['access_token']), 401);
+        $this->assertSame(200, $this->apiRequest('/me', $refreshed['access_token'])->getStatusCode());
+        $this->assertCount(1, ApiToken::getList($this->zdb, $id));
+
+        //so is a refresh token
+        $this->assertRefused($this->refresh($tokens['refresh_token']), 400, 'invalid_grant');
+        $this->assertSame(200, $this->apiRequest('/me', $refreshed['access_token'])->getStatusCode());
+
+        //another application cannot revoke it
+        $other = $this->storeClient(confidential: false);
+        $revoke = ['token' => $refreshed['access_token'], 'client_id' => $other->getClientId()];
+        $this->assertSame(200, $this->post('revoke', $revoke)->getStatusCode());
+        $this->assertCount(1, ApiToken::getList($this->zdb, $id));
+
+        $revoke['client_id'] = self::MOBILE;
+        $this->assertSame(200, $this->post('revoke', $revoke)->getStatusCode());
+        $this->assertCount(0, ApiToken::getList($this->zdb, $id));
+        $this->assertSame(0, $this->countRows(RefreshTokenRepository::TABLE));
+        $this->assertProblem($this->apiRequest('/me', $refreshed['access_token']), 401);
+        $this->assertRefused($this->refresh($refreshed['refresh_token']), 400, 'invalid_grant');
+        //nothing left is not an error
+        $this->assertSame(200, $this->post('revoke', $revoke)->getStatusCode());
+    }
+
+    /**
+     * Revoking the access from the interface also stops refreshes
+     */
+    public function testRevokedByMember(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $tokens = $this->decode($this->exchange($this->getCode()));
+
+        $list = ApiToken::getList($this->zdb, $id);
+        $this->assertCount(1, $list);
+        $token = self::notNull(array_shift($list));
+        $this->assertTrue($token->isFromApplication());
+        $this->assertTrue($token->delete());
+        $this->assertProblem($this->apiRequest('/me', $tokens['access_token']), 401);
+        $this->assertRefused($this->refresh($tokens['refresh_token']), 400, 'invalid_grant');
+    }
+
+    /**
+     * Turning an application off revokes what it has been given
+     */
+    public function testClientTurnedOff(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $tokens = $this->decode($this->exchange($this->getCode()));
+        $code = $this->getCode();
+
+        $client = self::notNull(OAuthClient::findByClientId($this->zdb, self::MOBILE));
+        $this->assertTrue($client->setActive(active: false)->save());
+        $this->assertCount(0, ApiToken::getList($this->zdb, $id));
+        $this->assertProblem($this->apiRequest('/me', $tokens['access_token']), 401);
+        $this->assertRefused($this->refresh($tokens['refresh_token']), 401, 'invalid_client');
+        $this->assertRefused($this->exchange($code), 401, 'invalid_client');
+        $this->assertSame(400, $this->consent($this->params())->getStatusCode());
+    }
+
+    /**
+     * An expired access token is still refreshed, then both expire
+     */
+    public function testExpiration(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $tokens = $this->decode($this->exchange($this->getCode()));
+
+        $this->zdb->dbal->executeStatement(
+            'UPDATE ' . PREFIX_DB . ApiToken::TABLE . " SET expiration_date = '2020-01-01 00:00:00'"
+        );
+        $this->assertProblem($this->apiRequest('/me', $tokens['access_token']), 401);
+
+        //signing in elsewhere does not remove what can still be refreshed
+        $this->assertSame(200, $this->exchange($this->getCode())->getStatusCode());
+        $this->assertCount(2, ApiToken::getList($this->zdb, $id));
+        $response = $this->refresh($tokens['refresh_token']);
+        $this->assertSame(200, $response->getStatusCode(), (string)$response->getBody());
+
+        foreach ([ApiToken::TABLE, RefreshTokenRepository::TABLE] as $table) {
+            $this->zdb->dbal->executeStatement(
+                'UPDATE ' . PREFIX_DB . $table . " SET expiration_date = '2020-01-01 00:00:00'"
+            );
+        }
+        $personal = $this->createToken($id);
+        $this->assertSame(200, $this->exchange($this->getCode())->getStatusCode());
+        //the new one, and the personal one
+        $this->assertCount(2, ApiToken::getList($this->zdb, $id));
+        $this->assertSame(1, $this->countRows(RefreshTokenRepository::TABLE));
+        $this->assertSame(200, $this->apiRequest('/me', $personal)->getStatusCode());
+    }
+
+    /**
+     * A failed exchange stores nothing, and leaves the code usable
+     */
+    public function testExchangeErrors(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $code = $this->getCode();
+
+        $wrong = str_repeat('a', 43);
+        $this->assertRefused($this->exchange($code, ['code_verifier' => $wrong]), 400, 'invalid_grant');
+        $this->assertRefused($this->exchange($code, ['redirect_uri' => 'eu.galette:/other']), 400, 'invalid_request');
+        $this->assertRefused($this->exchange('garbage'), 400, 'invalid_grant');
+        $other = $this->storeClient(confidential: false);
+        $this->assertRefused($this->exchange($code, ['client_id' => $other->getClientId()]), 400, 'invalid_request');
+        $this->assertRefused($this->exchange($code, ['client_id' => 'unknown']), 401, 'invalid_client');
+        $this->assertRefused(
+            $this->post('token', [
+                'grant_type' => 'password',
+                'client_id' => self::MOBILE,
+                'username' => 'someone',
+                'password' => 'something'
+            ]),
+            400,
+            'unsupported_grant_type'
+        );
+        $this->assertCount(0, ApiToken::getList($this->zdb, $id));
+        $this->assertSame(1, $this->countRows(AuthCodeRepository::TABLE));
+
+        $this->assertSame(200, $this->exchange($code)->getStatusCode());
+        $this->assertSame(0, $this->countRows(AuthCodeRepository::TABLE));
+    }
+
+    /**
+     * Invalid authorization requests never redirect to an address that is not registered
+     */
+    public function testAuthorizeErrors(): void
+    {
+        $this->build();
+        $this->logMemberOne();
+
+        $cases = [
+            ['client_id' => 'unknown'],
+            ['redirect_uri' => 'https://evil.example.org/'],
+            ['redirect_uri' => 'eu.galette:/oauth/other'],
+            ['code_challenge' => null, 'code_challenge_method' => null],
+            ['code_challenge_method' => 'plain'],
+            ['code_challenge_method' => null],
+            ['response_type' => 'token']
+        ];
+        foreach ($cases as $case) {
+            foreach ([null, ['authorize' => '1']] as $post) {
+                $response = $this->consent($this->params($case), $post);
+                $this->assertSame(400, $response->getStatusCode(), json_encode($case, JSON_THROW_ON_ERROR));
+                $this->assertFalse($response->hasHeader('Location'));
+            }
+        }
+
+        //the application is told about the others
+        $response = $this->consent($this->params(['scope' => 'write']));
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertStringStartsWith(self::MOBILE_URI . '?', $response->getHeaderLine('Location'));
+        $this->assertStringContainsString('error=invalid_scope', $response->getHeaderLine('Location'));
+
+        $response = $this->consent($this->params(), ['refuse' => '1']);
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertStringContainsString('error=access_denied', $response->getHeaderLine('Location'));
+        $this->assertStringContainsString('state=some-state', $response->getHeaderLine('Location'));
+        $this->assertSame(0, $this->countRows(AuthCodeRepository::TABLE));
+    }
+
+    /**
+     * A confidential application proves who it is with its secret
+     */
+    public function testConfidentialClient(): void
+    {
+        $this->build();
+        $this->logMemberOne();
+        $client = $this->storeClient(confidential: true);
+        $secret = self::notNull($client->getSecret());
+        $request = ['client_id' => $client->getClientId(), 'redirect_uri' => 'https://app.example.org/callback'];
+
+        //PKCE is up to it
+        $code = $this->getCode($request + ['code_challenge' => null, 'code_challenge_method' => null]);
+        $exchange = $request + ['grant_type' => 'authorization_code', 'code' => $code];
+        $this->assertRefused($this->post('token', $exchange), 400, 'invalid_request');
+        $this->assertRefused($this->post('token', $exchange + ['client_secret' => 'wrong']), 401, 'invalid_client');
+        $response = $this->post('token', $exchange + ['client_secret' => $secret]);
+        $this->assertSame(200, $response->getStatusCode(), (string)$response->getBody());
+
+        $revoke = ['token' => $this->decode($response)['access_token'], 'client_id' => $client->getClientId()];
+        $this->assertRefused($this->post('revoke', $revoke), 401, 'invalid_client');
+        $this->assertSame(200, $this->post('revoke', $revoke + ['client_secret' => $secret])->getStatusCode());
+        $this->assertProblem($this->apiRequest('/me', $revoke['token']), 401);
+    }
+
+    /**
+     * Nobody gives an access on behalf of someone else
+     */
+    public function testNotAMember(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $this->login->logOut();
+
+        $this->logSuperAdmin();
+        $this->assertSame(400, $this->consent($this->params())->getStatusCode());
+        $this->assertSame(400, $this->consent($this->params(), ['authorize' => '1'])->getStatusCode());
+
+        $this->assertTrue($this->login->impersonate($id));
+        $this->assertSame(400, $this->consent($this->params(), ['authorize' => '1'])->getStatusCode());
+        $this->assertSame(0, $this->countRows(AuthCodeRepository::TABLE));
+    }
+
+    /**
+     * The request of the application survives signing in
+     */
+    public function testLoginKeepsRequest(): void
+    {
+        $this->build();
+        $params = $this->params();
+        $response = $this->consent($params);
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertSame($this->routeparser->urlFor('slash'), $response->getHeaderLine('Location'));
+        $this->assertSame(
+            $this->routeparser->urlFor('oauthAuthorize', [], $params),
+            $this->session->urlRedirect
+        );
+        $this->session->urlRedirect = null;
+        $this->flash_data = [];
+    }
+
+    /**
+     * Nothing answers without the flag
+     */
+    public function testDisabled(): void
+    {
+        $this->build(['api']);
+        $this->logMemberOne();
+        $this->assertSame(404, $this->consent($this->params())->getStatusCode());
+        $this->assertSame(404, $this->consent($this->params(), ['authorize' => '1'])->getStatusCode());
+        $this->assertProblem($this->exchange('code'), 404);
+        $this->assertProblem($this->post('revoke', ['token' => 'x', 'client_id' => self::MOBILE]), 404);
+    }
+
+    /**
+     * Store an application
+     *
+     * @param bool $confidential Whether it has a secret
+     */
+    private function storeClient(bool $confidential): OAuthClient
+    {
+        $client = (new OAuthClient($this->zdb))
+            ->setName('Some <b>application</b>')
+            ->setRedirectUris('https://app.example.org/callback')
+            ->setConfidential($confidential);
+        $this->assertSame([], $client->validate());
+        $this->assertTrue($client->save());
+        return $client;
+    }
+}

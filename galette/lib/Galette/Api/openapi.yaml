@@ -28,6 +28,19 @@ info:
     A request is made on behalf of the token owner: it sees what the owner sees on the web
     interface, within the scopes of the token. Version 1 only knows the `read` scope.
 
+    Third party applications do not ask members for a token: once the `api-oauth2` feature flag
+    has been enabled, they get their own with OAuth 2 (authorization code grant, RFC 6749).
+    An administrator adds the application first, which gives its identifier.
+
+    1. Open `/oauth/authorize`, at the root of the instance and not under `/api/v1`, in the browser
+       of the member, with `response_type=code`, `client_id`, `redirect_uri`, `state`, and a PKCE
+       `code_challenge` with `code_challenge_method=S256`. PKCE is mandatory for applications
+       without a secret.
+    2. The member signs in, agrees, and is sent back to `redirect_uri` with a `code`,
+       to exchange on `/oauth/token` within 5 minutes.
+    3. Access tokens last one hour. Each refresh gives a new refresh token, valid for 90 days;
+       the previous one can no longer be used.
+
     A token can be limited to some IP addresses: it is refused from any other one with a 403 answer.
 
     Unknown tokens are counted by address: too many of them lead to 429 answers
@@ -66,6 +79,8 @@ tags:
     description: Transactions
   - name: groups
     description: Groups
+  - name: oauth
+    description: Access of third party applications
   - name: specification
     description: This document
 
@@ -426,6 +441,108 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /oauth/token:
+    post:
+      operationId: createToken
+      tags: [oauth]
+      summary: Exchange an authorization code or a refresh token
+      description: |
+        Applications with a secret send it as `client_secret`, or with HTTP basic authentication.
+        Errors are the ones of RFC 6749.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [grant_type, client_id]
+              properties:
+                grant_type:
+                  type: string
+                  enum: [authorization_code, refresh_token]
+                client_id:
+                  type: string
+                client_secret:
+                  type: string
+                code:
+                  type: string
+                  description: With `authorization_code`
+                redirect_uri:
+                  type: string
+                  description: With `authorization_code`, the one the code was asked with
+                code_verifier:
+                  type: string
+                  description: With `authorization_code`, PKCE verifier
+                refresh_token:
+                  type: string
+                  description: With `refresh_token`
+      responses:
+        '200':
+          description: Tokens
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token_type, expires_in, access_token, refresh_token]
+                additionalProperties: false
+                properties:
+                  token_type:
+                    type: string
+                    enum: [Bearer]
+                  expires_in:
+                    type: integer
+                    description: Seconds the access token is valid for
+                  access_token:
+                    type: string
+                  refresh_token:
+                    type: string
+        '400':
+          $ref: '#/components/responses/OAuthError'
+        '401':
+          $ref: '#/components/responses/OAuthError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /oauth/revoke:
+    post:
+      operationId: revokeToken
+      tags: [oauth]
+      summary: Give an access back
+      description: |
+        Revokes an access token, even expired, along with its refresh token (RFC 7009).
+        An unknown token is not an error.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [token, client_id]
+              properties:
+                token:
+                  type: string
+                  description: Access token
+                client_id:
+                  type: string
+                client_secret:
+                  type: string
+      responses:
+        '200':
+          description: Nothing is left of this access
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+        '400':
+          $ref: '#/components/responses/OAuthError'
+        '401':
+          $ref: '#/components/responses/OAuthError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
   /openapi.json:
     get:
       operationId: getSpecification
@@ -504,6 +621,24 @@ components:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+    OAuthError:
+      description: Error, as described by RFC 6749
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error, error_description]
+            additionalProperties: false
+            properties:
+              error:
+                type: string
+                example: invalid_grant
+              error_description:
+                type: string
+              hint:
+                type: string
+              message:
+                type: string
     Forbidden:
       description: Token owner not allowed, token without the needed scope, or used from an address it is not allowed from
       content:

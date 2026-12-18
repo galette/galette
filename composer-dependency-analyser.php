@@ -44,5 +44,6 @@ return $config
         'symfony/polyfill-php80', //Required by some Slim packages
         'laminas/laminas-stdlib', // Required by... Laminas...
         'laminas/laminas-servicemanager', // Required by... Laminas...
+        'paragonie/sodium_compat_ext_sodium', // lcobucci/jwt, from league/oauth2-server, requires ext-sodium
     ], [ErrorType::UNUSED_DEPENDENCY])
 ;

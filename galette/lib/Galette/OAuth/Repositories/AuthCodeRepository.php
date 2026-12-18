@@ -1,0 +1,108 @@
+<?php
+
+/**
+ * This file is part of Galette (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace Galette\OAuth\Repositories;
+
+use Galette\Core\Db;
+use Galette\OAuth\Entities\AuthCodeEntity;
+use Galette\OAuth\Entities\ClientEntity;
+use League\OAuth2\Server\Entities\AuthCodeEntityInterface;
+use League\OAuth2\Server\Exception\OAuthServerException;
+use League\OAuth2\Server\Repositories\AuthCodeRepositoryInterface;
+use LogicException;
+use Safe\DateTimeImmutable;
+
+/**
+ * Authorization codes that have not been used yet
+ *
+ * A code is removed once used, or once its member or its application is gone:
+ * what is not stored is not valid.
+ *
+ * @author Johan Cwiklinski <johan@x-tnd.be>
+ */
+final readonly class AuthCodeRepository implements AuthCodeRepositoryInterface
+{
+    public const string TABLE = 'oauth_codes';
+
+    /**
+     * Constructor
+     *
+     * @param Db $zdb Database instance
+     */
+    public function __construct(private Db $zdb)
+    {
+    }
+
+    /**
+     * Get a new authorization code
+     */
+    public function getNewAuthCode(): AuthCodeEntityInterface
+    {
+        return new AuthCodeEntity();
+    }
+
+    /**
+     * Store an authorization code
+     *
+     * @param AuthCodeEntityInterface $authCodeEntity Code
+     */
+    public function persistNewAuthCode(AuthCodeEntityInterface $authCodeEntity): void
+    {
+        $client = $authCodeEntity->getClient();
+        if (!$client instanceof ClientEntity) {
+            throw new LogicException('Unexpected application entity.');
+        }
+
+        $this->zdb->dbal->executeStatement(
+            'DELETE FROM ' . PREFIX_DB . self::TABLE . ' WHERE expiration_date < ?',
+            [(new DateTimeImmutable())->format('Y-m-d H:i:s')]
+        );
+        $this->zdb->dbal->insert(PREFIX_DB . self::TABLE, [
+            'code_hash' => hash('sha256', $authCodeEntity->getIdentifier()),
+            'id_client' => $client->client->getId(),
+            'id_adh' => (int)$authCodeEntity->getUserIdentifier(),
+            'expiration_date' => $authCodeEntity->getExpiryDateTime()
+                ->setTimezone((new DateTimeImmutable())->getTimezone())
+                ->format('Y-m-d H:i:s')
+        ]);
+    }
+
+    /**
+     * Use an authorization code up
+     *
+     * Two requests may have found the code valid: only the one that removes it
+     * gets its tokens, what the other one stored is rolled back.
+     *
+     * @param string $codeId Code identifier
+     */
+    public function revokeAuthCode(string $codeId): void
+    {
+        $removed = $this->zdb->dbal->delete(
+            PREFIX_DB . self::TABLE,
+            ['code_hash' => hash('sha256', $codeId)]
+        );
+        if ((int)$removed !== 1) {
+            throw OAuthServerException::invalidGrant('Authorization code has been revoked');
+        }
+    }
+
+    /**
+     * Has an authorization code been used already?
+     *
+     * @param string $codeId Code identifier
+     */
+    public function isAuthCodeRevoked(string $codeId): bool
+    {
+        return $this->zdb->dbal->fetchOne(
+            'SELECT id_client FROM ' . PREFIX_DB . self::TABLE . ' WHERE code_hash = ?',
+            [hash('sha256', $codeId)]
+        ) === false;
+    }
+}

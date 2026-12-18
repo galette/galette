@@ -132,8 +132,10 @@ class Specification extends GaletteApiTestCase
                 $response = OpenApiSpecification::resolve($response['$ref']);
             }
             $this->assertNotEmpty($response['description'] ?? null, $where . ' ' . $status);
+            //OAuth libraries expect the errors of RFC 6749
+            $oauth = in_array($status, [400, 401], strict: true) && str_starts_with($where, 'post /oauth/');
             $this->assertSame(
-                [$status === 200 ? 'application/json' : 'application/problem+json'],
+                [$status === 200 || $oauth ? 'application/json' : 'application/problem+json'],
                 array_keys($response['content']),
                 $where . ' ' . $status
             );

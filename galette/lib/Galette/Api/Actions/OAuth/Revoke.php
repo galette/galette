@@ -1,0 +1,71 @@
+<?php
+
+/**
+ * This file is part of Galette (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace Galette\Api\Actions\OAuth;
+
+use Galette\Controllers\Attributes\Route;
+use Galette\Entity\ApiToken;
+use Galette\Entity\OAuthClient;
+use League\OAuth2\Server\Exception\OAuthServerException;
+use Psr\Http\Message\ResponseInterface as Response;
+use Psr\Http\Message\ServerRequestInterface as Request;
+use stdClass;
+
+/**
+ * Let an application give its access back, when a member signs out of it
+ *
+ * @author Johan Cwiklinski <johan@x-tnd.be>
+ */
+class Revoke extends AbstractOAuthAction
+{
+    /**
+     * Revoke an access token, along with its refresh token (RFC 7009)
+     *
+     * Also works with an expired access token. An unknown one is not an error:
+     * there is nothing left to revoke.
+     *
+     * @param Request  $request  Request
+     * @param Response $response Response
+     */
+    #[Route(name: 'api.oauth.revoke', pattern: '/oauth/revoke', methods: ['POST'], requiresAuth: false)]
+    public function __invoke(Request $request, Response $response): Response
+    {
+        if (!$this->factory->isEnabled()) {
+            return $this->problem($response, 404);
+        }
+
+        $post = (array)$request->getParsedBody();
+        $params = [];
+        foreach (['token', 'client_id', 'client_secret'] as $name) {
+            $params[$name] = is_string($post[$name] ?? null) ? $post[$name] : '';
+        }
+
+        try {
+            foreach (['token', 'client_id'] as $name) {
+                if ($params[$name] === '') {
+                    throw OAuthServerException::invalidRequest($name);
+                }
+            }
+            $client = OAuthClient::findByClientId($this->zdb, $params['client_id']);
+            if ($client === null || $client->isConfidential() && !$client->isSecretValid($params['client_secret'])) {
+                throw OAuthServerException::invalidClient($request);
+            }
+        } catch (OAuthServerException $e) {
+            // no log: answered to the application
+            return $e->generateHttpResponse($response)->withHeader('Content-Type', self::CONTENT_TYPE);
+        }
+
+        $this->zdb->dbal->delete(PREFIX_DB . ApiToken::TABLE, [
+            'token_hash' => ApiToken::hash($params['token']),
+            OAuthClient::PK => $client->getId()
+        ]);
+        return $this->json($response, new stdClass());
+    }
+}

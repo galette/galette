@@ -45,6 +45,10 @@ $core_acls = [
     'removeApiToken'                    => 'member',
     'doRemoveApiToken'                  => 'member',
     'allApiTokens'                      => 'api:manage',
+    //every member may give an application an access, on their own behalf
+    'oauthAuthorize'                    => 'member',
+    'doOauthAuthorize'                  => 'member',
+    '/(.+)?oauthClient(.+)?/i'          => 'api:manage',
     //removal of references, exports and scheduled payments, before the removal rule below
     'removeStatus'                      => 'config:references',
     'doRemoveStatus'                    => 'config:references',
