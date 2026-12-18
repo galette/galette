@@ -39,6 +39,7 @@ use DI\Attribute\Inject;
 use Slim\Views\Twig;
 
 use function Safe\json_encode;
+use function Safe\preg_match;
 
 /**
  * Galette abstract controller
@@ -135,7 +136,7 @@ abstract class AbstractController
                 $this->session->urlRedirect = null;
             }
 
-            if ($urlRedirect !== null) {
+            if ($urlRedirect !== null && $this->isLocalUrl($urlRedirect)) {
                 return $response
                     ->withStatus(301)
                     ->withHeader('Location', $urlRedirect);
@@ -166,6 +167,21 @@ abstract class AbstractController
                 ->withStatus(301)
                 ->withHeader('Location', $this->routeparser->urlFor('login'));
         }
+    }
+
+    /**
+     * Does a URL stay on current instance?
+     *
+     * The page to go to after login can be given by a link: it must not lead to
+     * another website. Browsers drop spaces and control characters around, and
+     * read backslashes as slashes.
+     *
+     * @param string $url URL
+     */
+    private function isLocalUrl(string $url): bool
+    {
+        return preg_match('~[\x00-\x20\x7f\\\\]~', $url) !== 1
+            && preg_match('~^(//|[^/?#]*:)~', $url) !== 1;
     }
 
     /**

@@ -190,6 +190,72 @@ class AuthControllerTest extends GaletteRoutingTestCase
     }
 
     /**
+     * Pages to go to once logged in
+     *
+     * @return array<string, array{0: string, 1: bool}>
+     */
+    public static function afterLoginProvider(): array
+    {
+        return [
+            'relative path' => ['members', true],
+            'absolute path' => ['/members', true],
+            'with a query' => ['/members?page=2&next=https://example.com', true],
+            'other website' => ['https://example.com/login', false],
+            'other website, same scheme' => ['//example.com/login', false],
+            'backslashes, read as slashes by browsers' => ['/\\example.com/login', false],
+            'tabulation, ignored by browsers' => ["/\t/example.com/login", false],
+            'leading space, ignored by browsers' => [' https://example.com/login', false],
+            'script' => ['javascript:alert(1)', false],
+        ];
+    }
+
+    /**
+     * Logging in must never lead to another website
+     *
+     * @param string $page    Page asked before logging in
+     * @param bool   $allowed Whether it must be followed
+     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('afterLoginProvider')]
+    public function testRedirectAfterLoginStaysLocal(string $page, bool $allowed): void
+    {
+        $password = 'Sup3r-P@ss!2026';
+        $this->setAdminPass(\Galette\Util\Password::hash($password));
+        $this->session->urlRedirect = $page;
+
+        $test_response = $this->app->handle($this->createLoginRequest($password));
+
+        $this->assertTrue($this->login->isLogged());
+        $this->assertSame(
+            [$allowed ? $page : $this->routeparser->urlFor('dashboard')],
+            $test_response->getHeader('Location')
+        );
+        $this->assertNull($this->session->urlRedirect);
+        $this->flash_data = [];
+    }
+
+    /**
+     * The page to go to can be given on the login URL
+     */
+    public function testLoginUrlCannotLeadToAnotherWebsite(): void
+    {
+        $password = 'Sup3r-P@ss!2026';
+        $this->setAdminPass(\Galette\Util\Password::hash($password));
+
+        $test_response = $this->app->handle(
+            $this->createRequest('login', ['r' => 'https://example.com/login'])
+        );
+        $this->assertSame(200, $test_response->getStatusCode());
+
+        $test_response = $this->app->handle($this->createLoginRequest($password));
+        $this->assertTrue($this->login->isLogged());
+        $this->assertSame(
+            [$this->routeparser->urlFor('dashboard')],
+            $test_response->getHeader('Location')
+        );
+        $this->flash_data = [];
+    }
+
+    /**
      * The password recovery link must carry a token, and the value stored in
      * database must not be usable as a link on its own.
      */
