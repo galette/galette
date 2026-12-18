@@ -2196,6 +2196,9 @@ class CsvIn extends GaletteTestCase
             $delete = $zdb->delete(\Galette\Entity\Adherent::TABLE);
             $delete->where(['nom_adh' => 'Durand']);
             $zdb->execute($delete);
+            //MariaDB refuses to change rows another connection changed since the transaction began (error 1020)
+            $this->zdb->rollback();
+            $this->zdb->beginTransaction();
         }
     }
 }
