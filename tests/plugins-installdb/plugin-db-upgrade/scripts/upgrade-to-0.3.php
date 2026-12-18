@@ -35,7 +35,11 @@ class UpgradeTo03 extends AbstractUpdater
      */
     protected function update(): bool
     {
-        return !\GaletteDbUpgradePlugin\PluginGalettePlugdbupgrade::$upgrade_fails;
+        if (\GaletteDbUpgradePlugin\PluginGalettePlugdbupgrade::$upgrade_fails) {
+            $this->addError('Reason of the failure');
+            return false;
+        }
+        return true;
     }
 
     /**

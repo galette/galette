@@ -857,7 +857,8 @@ define('PREFIX_DB', '" . PREFIX_DB . "');
             [
                 [
                     'message' => 'Unable to run 9.97 update script :(',
-                    'res' => false
+                    'res' => false,
+                    'debug' => 'Update class does not extend AbstractUpdater!',
                 ]
             ],
             $this->install->getDbInstallReport()

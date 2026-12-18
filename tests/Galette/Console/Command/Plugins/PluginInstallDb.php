@@ -401,6 +401,8 @@ class PluginInstallDb extends GaletteTestCase
 
         $this->assertSame(Command::FAILURE, $tester->getStatusCode());
         $this->assertStringContainsString('Unable to upgrade database for plugin "plugin-db-upgrade"', $tester->getDisplay());
+        $this->assertStringContainsString('Reason of the failure', $tester->getDisplay());
+        $this->assertStringContainsString('Fail executing update instructions', $tester->getDisplay());
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Unable to run 0.3 update script');
 
         $this->assertSame('0.1', $this->fetchStoredVersion(self::PLUGIN_UPGRADE_ID));
