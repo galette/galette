@@ -113,9 +113,7 @@ class Title extends AbstractEntity
         }
 
         try {
-            $delete = $zdb->delete(self::TABLE);
-            $delete->where([self::PK => $id]);
-            $zdb->execute($delete);
+            $zdb->dbal->delete(PREFIX_DB . self::TABLE, [self::PK => $id]);
             Analog::log(
                 'Title #' . $id . ' (' . $this->short
                 . ') deleted successfully.',

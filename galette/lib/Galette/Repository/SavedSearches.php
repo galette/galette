@@ -11,7 +11,8 @@ declare(strict_types=1);
 namespace Galette\Repository;
 
 use Laminas\Db\ResultSet\ResultSet;
-use Laminas\Db\Sql\Select;
+use Doctrine\DBAL\ArrayParameterType;
+use Doctrine\DBAL\Query\QueryBuilder;
 use Throwable;
 use Analog\Analog;
 use Galette\Core\Logs;
@@ -69,11 +70,11 @@ class SavedSearches
     public function getList(bool $as_search = false, ?array $fields = null): array|ResultSet
     {
         try {
-            $select = $this->buildSelect($fields);
-            $this->filters->setLimits($select);
+            $query = $this->buildQuery($fields);
+            $this->filters->setLimits($query);
 
             $searches = [];
-            $results = $this->zdb->execute($select);
+            $results = $this->zdb->rows($query);
             if ($as_search) {
                 foreach ($results as $row) {
                     $searches[] = new SavedSearch(
@@ -98,9 +99,9 @@ class SavedSearches
      *
      * @param ?array<string> $fields fields list to retrieve
      *
-     * @return Select SELECT statement
+     * @return QueryBuilder SELECT statement
      */
-    private function buildSelect(?array $fields): Select
+    private function buildQuery(?array $fields): QueryBuilder
     {
         try {
             $fieldsList = ['*'];
@@ -108,16 +109,17 @@ class SavedSearches
                 $fieldsList = $fields;
             }
 
-            $select = $this->zdb->select(self::TABLE, 's');
-            $select->columns($fieldsList);
-            $this->restrictToOwner($select);
+            $query = $this->zdb->qb()
+                ->select(...$fieldsList)
+                ->from(PREFIX_DB . self::TABLE)
+                //searches can only be ordered by date, orderby is never used as a column name
+                ->orderBy('creation_date', $this->filters->getDirection());
+            $this->restrictToOwner($query);
 
-            $select->order(self::buildOrderClause());
-
-            $this->count = $this->countRows(select: $select, pk: self::PK, label: 'saved searches', reset_joins: true);
+            $this->count = $this->countRows(select: $query, pk: self::PK, label: 'saved searches');
             $this->filters->setCounter($this->count);
 
-            return $select;
+            return $query;
         } catch (Throwable $e) {
             Logs::exception($e, 'Cannot build SELECT clause for saved searches', Analog::WARNING);
             throw $e;
@@ -127,29 +129,17 @@ class SavedSearches
     /**
      * Restrict query to searches owned by current user
      *
-     * @param Select $select Select to restrict
+     * @param QueryBuilder $query Query to restrict
      */
-    private function restrictToOwner(Select $select): void
+    private function restrictToOwner(QueryBuilder $query): void
     {
-        if (0 === $this->login->id) {
-            $select->where->isNull(Adherent::PK);
+        $owner = (int)$this->login->id;
+        if ($owner === 0) {
+            $query->andWhere(Adherent::PK . ' IS NULL');
         } else {
-            $select->where([Adherent::PK => $this->login->id]);
+            $query->andWhere(Adherent::PK . ' = :owner')
+                ->setParameter('owner', $owner);
         }
-    }
-
-    /**
-     * Builds the order clause
-     *
-     * @return array<string>
-     */
-    private function buildOrderClause(): array
-    {
-        $order = [];
-        //searches can only be ordered by date, orderby is never used as a column name
-        $order[] = 'creation_date ' . $this->filters->getDirection();
-
-        return $order;
     }
 
     /**
@@ -186,10 +176,13 @@ class SavedSearches
             return false;
         }
 
-        $select = $this->zdb->select(self::TABLE);
-        $select->where->in(self::PK, $list);
-        $this->restrictToOwner($select);
-        $searches = $this->zdb->execute($select);
+        $query = $this->zdb->qb()
+            ->select('*')
+            ->from(PREFIX_DB . self::TABLE)
+            ->where(self::PK . ' IN (:ids)')
+            ->setParameter('ids', $list, ArrayParameterType::INTEGER);
+        $this->restrictToOwner($query);
+        $searches = $this->zdb->rows($query);
         if ($searches->count() !== count(array_unique($list))) {
             Analog::log(
                 'Asking to remove searches that do not exist or are not owned by current user.',

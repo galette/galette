@@ -98,6 +98,53 @@ class SavedSearches extends GaletteTestCase
     }
 
     /**
+     * Test list is paginated, while all searches are counted
+     *
+     * @throws \Throwable
+     */
+    public function testPaginatedList(): void
+    {
+        $names = ["It's \"quoted\" -- 1", 'Search 2', 'Search 3'];
+        foreach ($names as $index => $name) {
+            $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login, $this->preferences);
+            $this->assertTrue($saved->check([
+                'parameters'    => ['filter_str' => "O'Brien"],
+                'form'          => 'Adherent',
+                'name'          => $name
+            ]));
+            $this->assertTrue($saved->store());
+            $this->zdb->dbal->update(
+                PREFIX_DB . \Galette\Entity\SavedSearch::TABLE,
+                ['creation_date' => '2026-01-0' . ($index + 1) . ' 10:00:00'],
+                [\Galette\Entity\SavedSearch::PK => $saved->id]
+            );
+        }
+
+        $filters = new \Galette\Filters\SavedSearchesList($this->preferences);
+        $filters->show = 2;
+        $filters->setDirection(\Galette\Enums\SQLOrder::ASC);
+        $searches = new \Galette\Repository\SavedSearches(
+            zdb: $this->zdb,
+            login: $this->login,
+            preferences: $this->preferences,
+            filters: $filters
+        );
+
+        $list = $searches->getList(as_search: true);
+        $this->assertIsArray($list);
+        $this->assertSame([$names[0], $names[1]], array_column($list, 'name'));
+        $this->assertSame(['filter_str' => "O'Brien"], $list[0]->parameters);
+        $this->assertSame(3, $searches->getCount());
+        $this->assertSame(2, $filters->pages);
+
+        $filters->current_page = 2;
+        $list = $searches->getList(as_search: true);
+        $this->assertIsArray($list);
+        $this->assertSame([$names[2]], array_column($list, 'name'));
+        $this->assertSame(3, $searches->getCount());
+    }
+
+    /**
      * Test a member cannot remove searches from someone else
      *
      * @throws \Throwable
