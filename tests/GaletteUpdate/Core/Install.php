@@ -134,8 +134,8 @@ class Install extends BaseGaletteTestCase
             );
 
             //check constraints
-            $latest_constraints = $latest_metadata->getConstraints($latest_table_name);
-            $constraints = $metadata->getConstraints($table_name);
+            $latest_constraints = $this->getConstraints($latest_metadata, $latest_table_name);
+            $constraints = $this->getConstraints($metadata, $table_name);
 
             $this->assertCount(
                 count($latest_constraints),
@@ -384,6 +384,43 @@ class Install extends BaseGaletteTestCase
 
         // Byte-level guards: make double-encoding / mojibake failures unambiguous.
         $this->assertTrue(mb_check_encoding($statuts[1], 'UTF-8'));
+    }
+
+    /**
+     * Get table constraints
+     *
+     * MariaDB 12 uses the same foreign keys names ("1", "2", ...) in every table. Laminas does not check the table
+     * when retrieving rules: columns are repeated, and rules may be those of another table.
+     *
+     * @param \Laminas\Db\Metadata\MetadataInterface $metadata Metadata source
+     * @param string                                 $table    Table name
+     *
+     * @return array<\Laminas\Db\Metadata\Object\ConstraintObject>
+     */
+    private function getConstraints(\Laminas\Db\Metadata\MetadataInterface $metadata, string $table): array
+    {
+        $constraints = $metadata->getConstraints($table);
+        if ($this->zdb->isPostgres()) {
+            return $constraints;
+        }
+
+        $results = $this->zdb->db->query(
+            'SELECT CONSTRAINT_NAME AS name, DELETE_RULE AS delete_rule, UPDATE_RULE AS update_rule'
+            . ' FROM information_schema.REFERENTIAL_CONSTRAINTS'
+            . ' WHERE CONSTRAINT_SCHEMA = DATABASE() AND TABLE_NAME = ?',
+            [$table]
+        );
+        $rules = array_column($results->toArray(), column_key: null, index_key: 'name');
+
+        foreach ($constraints as $constraint) {
+            if ($constraint->isForeignKey()) {
+                $constraint->setColumns(array_values(array_unique($constraint->getColumns())));
+                $constraint->setReferencedColumns(array_values(array_unique($constraint->getReferencedColumns())));
+                $constraint->setDeleteRule($rules[$constraint->getName()]['delete_rule']);
+                $constraint->setUpdateRule($rules[$constraint->getName()]['update_rule']);
+            }
+        }
+        return $constraints;
     }
 
     /**

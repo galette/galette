@@ -14,7 +14,6 @@ use Analog\Analog;
 use Galette\Core\Preferences;
 use Galette\Updater\AbstractUpdater;
 use Laminas\Db\Adapter\Adapter;
-use Laminas\Db\Metadata\Object\ConstraintObject;
 use Laminas\Db\Metadata\Source\Factory;
 
 /**
@@ -25,8 +24,34 @@ use Laminas\Db\Metadata\Source\Factory;
 class UpgradeTo120 extends AbstractUpdater
 {
     protected ?string $db_version = '1.20';
-    /** @var array<ConstraintObject> */
+    /**
+     * Foreign keys dropped, then created again once columns types have been changed
+     *
+     * @var array<array<string, string>>
+     */
     protected array $reworked_fkeys = [];
+    /**
+     * Foreign keys dropped, then created again from SQL script
+     *
+     * @var array<array<string, string>>
+     */
+    private array $dropped_fkeys = [];
+    /**
+     * Columns whose foreign keys are created from SQL script
+     *
+     * @var array<string, array<string>>
+     */
+    private array $script_fkeys = [
+        'adherents' => ['id_statut', 'titre_adh', 'parent_id'],
+        'cotisations' => ['id_type_cotis', 'id_adh', 'trans_id', 'type_paiement_cotis'],
+        'dynamic_fields' => ['field_id'],
+        'groups_managers' => ['id_adh'],
+        'groups_members' => ['id_adh'],
+        'mailing_history' => ['mailing_sender'],
+        'reminders' => ['reminder_dest'],
+        'tmppasswds' => ['id_adh'],
+        'transactions' => ['id_adh', 'type_paiement_trans'],
+    ];
 
     /**
      * Main constructor
@@ -47,19 +72,19 @@ class UpgradeTo120 extends AbstractUpdater
             return true;
         }
         $tables = $this->zdb->getTables();
-        $metadata = Factory::createSourceFromAdapter($this->zdb->db);
         $fkeys_tables = [
             PREFIX_DB . 'groups',
             PREFIX_DB . 'fields_categories'
         ];
-        foreach ($tables as $table) {
-            foreach ($metadata->getConstraints($table) as $constraint) {
-                if (
-                    $constraint->isForeignKey()
-                    && in_array($constraint->getReferencedTableName(), $fkeys_tables, strict: true)
-                ) {
-                    $this->reworked_fkeys[] = $constraint;
-                }
+        foreach ($this->getMysqlFkeys() as $fkey) {
+            if (!in_array($fkey['table_name'], $tables, strict: true)) {
+                continue;
+            }
+            $table = substr($fkey['table_name'], strlen(PREFIX_DB));
+            if (in_array($fkey['referenced_table'], $fkeys_tables, strict: true)) {
+                $this->reworked_fkeys[] = $fkey;
+            } elseif (in_array($fkey['column_name'], $this->script_fkeys[$table] ?? [], strict: true)) {
+                $this->dropped_fkeys[] = $fkey;
             }
         }
 
@@ -67,16 +92,43 @@ class UpgradeTo120 extends AbstractUpdater
     }
 
     /**
+     * Get existing foreign keys on MySQL/MariaDB
+     *
+     * Names are chosen by the server, and MariaDB 12 uses the same ones ("1", "2", ...) in every table.
+     * Laminas metadata do not check the table when retrieving rules, and would mix them up.
+     *
+     * @return array<array<string, string>>
+     */
+    private function getMysqlFkeys(): array
+    {
+        $results = $this->zdb->db->query(
+            'SELECT kcu.TABLE_NAME AS table_name, kcu.CONSTRAINT_NAME AS constraint_name,'
+            . ' kcu.COLUMN_NAME AS column_name, kcu.REFERENCED_TABLE_NAME AS referenced_table,'
+            . ' kcu.REFERENCED_COLUMN_NAME AS referenced_column,'
+            . ' rc.DELETE_RULE AS delete_rule, rc.UPDATE_RULE AS update_rule'
+            . ' FROM information_schema.KEY_COLUMN_USAGE kcu'
+            . ' INNER JOIN information_schema.REFERENTIAL_CONSTRAINTS rc'
+            . ' ON rc.CONSTRAINT_SCHEMA = kcu.CONSTRAINT_SCHEMA'
+            . ' AND rc.TABLE_NAME = kcu.TABLE_NAME'
+            . ' AND rc.CONSTRAINT_NAME = kcu.CONSTRAINT_NAME'
+            . ' WHERE kcu.TABLE_SCHEMA = DATABASE() AND kcu.ORDINAL_POSITION = 1'
+            . ' ORDER BY kcu.TABLE_NAME, kcu.CONSTRAINT_NAME',
+            Adapter::QUERY_MODE_EXECUTE
+        );
+        return $results->toArray();
+    }
+
+    /**
      * Update instructions
      */
     protected function update(): bool
     {
-        foreach ($this->reworked_fkeys as $reworked_fkey) {
+        foreach (array_merge($this->reworked_fkeys, $this->dropped_fkeys) as $fkey) {
             $this->zdb->db->query(
                 sprintf(
-                    'ALTER TABLE %s DROP FOREIGN KEY %s;',
-                    $reworked_fkey->getTableName(),
-                    $reworked_fkey->getName()
+                    'ALTER TABLE %s DROP FOREIGN KEY `%s`;',
+                    $fkey['table_name'],
+                    $fkey['constraint_name']
                 ),
                 Adapter::QUERY_MODE_EXECUTE
             );
@@ -182,11 +234,11 @@ class UpgradeTo120 extends AbstractUpdater
         $metadata = Factory::createSourceFromAdapter($this->zdb->db);
         foreach ($this->reworked_fkeys as $reworked_fkey) {
             //core tables should be OK at this point, but plugin ones may have references with old datatype, they must be updated.
-            $column = $metadata->getColumn($reworked_fkey->getColumns()[0], $reworked_fkey->getTableName());
+            $column = $metadata->getColumn($reworked_fkey['column_name'], $reworked_fkey['table_name']);
             if (!$column->isNumericUnsigned()) {
                 $query = sprintf(
                     'ALTER TABLE %1$s CHANGE %2$s %2$s INT UNSIGNED',
-                    $reworked_fkey->getTableName(),
+                    $reworked_fkey['table_name'],
                     $column->getName()
                 );
                 if (!$column->isNullable()) {
@@ -196,7 +248,7 @@ class UpgradeTo120 extends AbstractUpdater
                     $query .= ' DEFAULT ' . $column->getColumnDefault();
                 }
                 Analog::log(
-                    'Updating column ' . $column->getName() . ' in table ' . $reworked_fkey->getTableName(),
+                    'Updating column ' . $column->getName() . ' in table ' . $reworked_fkey['table_name'],
                     Analog::WARNING
                 );
                 $this->zdb->db->query($query, Adapter::QUERY_MODE_EXECUTE);
@@ -204,12 +256,12 @@ class UpgradeTo120 extends AbstractUpdater
             $this->zdb->db->query(
                 sprintf(
                     'ALTER TABLE %s ADD FOREIGN KEY (%s) REFERENCES %s (%s) ON DELETE %s ON UPDATE %s;',
-                    $reworked_fkey->getTableName(),
-                    $reworked_fkey->getColumns()[0],
-                    $reworked_fkey->getReferencedTableName(),
-                    $reworked_fkey->getReferencedColumns()[0],
-                    $reworked_fkey->getDeleteRule(),
-                    $reworked_fkey->getUpdateRule()
+                    $reworked_fkey['table_name'],
+                    $reworked_fkey['column_name'],
+                    $reworked_fkey['referenced_table'],
+                    $reworked_fkey['referenced_column'],
+                    $reworked_fkey['delete_rule'],
+                    $reworked_fkey['update_rule']
                 ),
                 Adapter::QUERY_MODE_EXECUTE
             );

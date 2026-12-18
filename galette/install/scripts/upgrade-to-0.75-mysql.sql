@@ -33,9 +33,16 @@ CREATE TABLE galette_pdfmodels (
   PRIMARY KEY (model_id)
 ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8 COLLATE utf8_unicode_ci;
 
-ALTER TABLE galette_tmppasswds DROP FOREIGN KEY galette_tmppasswds_ibfk_1;
-ALTER TABLE galette_tmppasswds
-  ADD CONSTRAINT galette_tmppasswds_ibfk_1
-    FOREIGN KEY (id_adh) REFERENCES galette_adherents (id_adh) ON DELETE CASCADE ON UPDATE RESTRICT ;
+-- Name of the existing foreign key depends on the server (MariaDB 12 no longer uses galette_tmppasswds_ibfk_1),
+-- it cannot be dropped from here. Table only stores short-lived data: create it again.
+DROP TABLE galette_tmppasswds;
+CREATE TABLE galette_tmppasswds (
+  id_adh int(10) unsigned NOT NULL,
+  tmp_passwd varchar(60) NOT NULL DEFAULT '',
+  date_crea_tmp_passwd datetime NOT NULL,
+  PRIMARY KEY (id_adh),
+  CONSTRAINT galette_tmppasswds_ibfk_1
+    FOREIGN KEY (id_adh) REFERENCES galette_adherents (id_adh) ON DELETE CASCADE ON UPDATE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_unicode_ci;
 
 UPDATE galette_database SET version = 0.703;
