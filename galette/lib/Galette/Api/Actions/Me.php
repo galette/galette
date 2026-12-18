@@ -24,6 +24,9 @@ use Safe\DateTimeImmutable;
  */
 class Me extends AbstractAction
 {
+    /** Dues state, that members always see on their own card */
+    private const array DUES = ['date_echeance', 'bool_exempt_adh'];
+
     /**
      * Constructor
      *
@@ -46,7 +49,11 @@ class Me extends AbstractAction
     public function __invoke(Request $request, Response $response): Response
     {
         $token = $this->getToken($request);
-        $member = $this->normalizer->normalizeById((int)$this->login->id, $this->login->getAccessLevel());
+        $member = $this->normalizer->normalizeById(
+            id: (int)$this->login->id,
+            access_level: $this->login->getAccessLevel(),
+            granted: self::DUES
+        );
         if ($member === null) {
             return $this->problem($response, 404);
         }
