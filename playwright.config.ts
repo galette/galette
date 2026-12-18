@@ -79,6 +79,7 @@ export default defineConfig({
         'tests/e2e/specs/roles-changes.spec.ts',
         'tests/e2e/specs/maps.spec.ts',
         'tests/e2e/specs/plugins-db.spec.ts',
+        'tests/e2e/specs/first-launch.spec.ts',
       ],
       use: { ...devices['Desktop Chrome'] },
     },
@@ -130,6 +131,18 @@ export default defineConfig({
     {
       name: 'maps',
       testMatch: 'tests/e2e/specs/maps.spec.ts',
+      fullyParallel: false,
+      workers: 1,
+      use: { ...devices['Desktop Chrome'] },
+    },
+    // ── First launch assistant tests ──
+    // Those specs put the instance back in its first launch state: every
+    // administrator of every other spec logging in would land on the assistant
+    // instead of the dashboard. They get a project of their own, which CI runs
+    // as its own job against its own instance, and a single worker.
+    {
+      name: 'first-launch',
+      testMatch: 'tests/e2e/specs/first-launch.spec.ts',
       fullyParallel: false,
       workers: 1,
       use: { ...devices['Desktop Chrome'] },

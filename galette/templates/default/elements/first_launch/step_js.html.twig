@@ -1,0 +1,18 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{# Scripts of a step of the first launch assistant; in the modal, they run once its contents are in #}
+{% if step == 'mail' or step == 'publicpages' %}
+        <script nonce="{{ csp_nonce() }}" type="text/javascript">
+            $(function(){
+    {% if step == 'mail' %}
+                {% include "elements/js/preferences_mail.js.twig" with {mail_container: '#mail_settings'} %}
+    {% else %}
+                {% include "elements/js/preferences_publicpages.js.twig" %}
+    {% endif %}
+            });
+        </script>
+{% endif %}

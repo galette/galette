@@ -778,3 +778,63 @@ tfoot .note-editor .note-editable,
     text-align: inherit;
     cursor: pointer;
 }
+
+/* First launch assistant button of the header: on mobile, its icon and
+ * progress only; the text is still read by screen readers */
+@media only screen and (max-width: @largestMobileScreen) {
+    #first_launch_open .first-launch-open-text {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+}
+
+/* First launch assistant: its headings get the focus when a screen loads, so
+ * that it is read out; there is nothing to show for that */
+#first_launch_modal h2[tabindex="-1"]:focus {
+    outline: none;
+}
+
+/* First launch assistant: what comes next, as light tiles */
+.first-launch-next {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75em;
+}
+a.first-launch-next-item {
+    flex: 1 1 13em;
+    display: flex;
+    align-items: center;
+    gap: .75em;
+    padding: .6em .75em;
+    border-radius: @defaultBorderRadius;
+    background: fade(@black, 4%);
+    color: @textColor;
+    line-height: 1.3;
+}
+a.first-launch-next-item:hover,
+a.first-launch-next-item:focus {
+    background: fade(@black, 8%);
+    color: @textColor;
+}
+.first-launch-next-icon {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25em;
+    height: 2.25em;
+    border-radius: @defaultBorderRadius;
+    background: fade(@black, 8%);
+    color: @textColor;
+}
+.first-launch-next-icon .icon {
+    margin: 0;
+}
+.first-launch-next-description {
+    display: block;
+    font-size: .9em;
+}

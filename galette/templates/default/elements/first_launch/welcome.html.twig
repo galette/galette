@@ -1,0 +1,27 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{# Welcome screen of the first launch assistant, before its first step #}
+        <div id="first_launch_welcome" class="ui basic center aligned segment">
+            <img
+                src="{{ base_path() }}/{{ constant('GALETTE_THEME') }}images/galette.webp"
+                width="345"
+                height="160"
+                alt=""
+                class="ui centered image"
+            />
+            <h2 class="ui large header" tabindex="-1">
+                {{ _T("Welcome to Galette!") }}
+                <div class="sub header">
+                    {{ _T("A few minutes to introduce your association and choose how memberships are handled.") }}
+                </div>
+            </h2>
+            <p>{{ _T("Every step can be skipped, and every setting can be changed later.") }}</p>
+            <div class="ui basic label">
+                <i class="clock outline icon" aria-hidden="true"></i>
+                {{ _T("About 5 minutes") }}
+            </div>
+        </div>

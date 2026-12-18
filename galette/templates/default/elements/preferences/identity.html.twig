@@ -1,0 +1,191 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # Association name, logo and contact details.
+ # With first_launch set, what the first launch assistant leaves out is not
+ # displayed: translations of the slogan, address and phone of a staff member.
+ #}
+            <div class="ui stackable two column grid">
+                <div class="column">
+                    <div class="{% if required.pref_nom is defined and required.pref_nom == 1 %}required {% endif %} field">
+                        <label for="pref_nom">{{ _T("Name of the association:") }}</label>
+                        <input type="text" name="pref_nom" id="pref_nom" value="{{ pref.pref_nom }}" maxlength="190"{% if required.pref_nom is defined and required.pref_nom == 1 %} required="required"{% endif %}/>
+                    </div>
+                    <div class="field">
+                        {% include "components/forms/tip.html.twig" with {
+                            label: _T("Association's short description:"),
+                            for: "pref_slogan",
+                            tip: _T("Enter here a short description for your association, it will be displayed on the index page and into pages' title."),
+                            id: "pref_slogan"
+                        } only %}
+{% if first_launch ?? false %}
+                        <input type="text" name="pref_slogan" id="pref_slogan" aria-describedby="pref_slogan-tip" value="{{ pref.pref_slogan }}"/>
+{% else %}
+                        <div class="ui action input">
+                            <input type="text" name="pref_slogan" id="pref_slogan" aria-describedby="pref_slogan-tip" value="{{ pref.pref_slogan }}"/>
+                            <a
+                                href="{{ url_for("dynamicTranslations", {}, {"text_orig": pref.pref_slogan}) }}"
+                                class="single-translate tooltip ui icon button{% if pref.pref_slogan is empty %} disabled{% endif %}"
+                                title="{{ _T("Translate '%s'")|replace({'%s': pref.pref_slogan}) }}"
+                            >
+                                <i class="language icon" aria-hidden="true"></i>
+                                <span class="visually-hidden">{{ _T("Translate '%s'")|replace({'%s': pref.pref_slogan}) }}</span>
+                            </a>
+                        </div>
+{% endif %}
+                    </div>
+                </div>
+                <div class="column">
+                    {# a submission displayed again has lost its logo, see AbstractController::pullFormFiles() #}
+                    <div class="field wide ui items{% if (kept_files ?? [])['logo'] is defined %} warning{% endif %}">
+                        {% include "components/forms/max_size.html.twig" with {
+                            label: _T("Logo:"),
+                            max_size: preferences.pref_upload_size_images,
+                            input_id: "logo_picture"
+                        } %}
+                        <div class="item">
+        {% if logo.isCustom() %}
+                            <div class="image">
+                                <img src="{{ url_for('logo') }}" class="picture" width="{{ logo.getOptimalWidth() }}" height="{{ logo.getOptimalHeight() }}" alt="{{ _T("Current logo") }}"/>
+                            </div>
+        {% endif %}
+                            <div class="content">
+                                <div class="description">
+                                    <div class="ui file action input">
+                                        <input type="file" name="logo" id="logo_picture" aria-describedby="logo_picture-tip"{% if callstatic('\\Galette\\Core\\Galette', 'isDemo') %} disabled="disabled"{% endif %}/>
+                                        <label for="logo_picture" class="ui button{% if callstatic('\\Galette\\Core\\Galette', 'isDemo') %} disabled{% endif %}">
+                                            <i class="blue upload icon" aria-hidden="true"></i>
+                                            {% if logo.isCustom() %}{{ _T("Choose another file") }}{% else %}{{ _T("Choose a file") }}{% endif %}
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="extra ui basic fitted segment">
+        {% if logo.isCustom() %}
+                                    <div class="ui toggle checkbox">
+                                        <input type="checkbox" name="del_logo" id="del_logo" value="1"/>
+                                        <label for="del_logo" class="labelalign">{{ _T("Delete image") }}</label>
+                                    </div>
+        {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="ui stackable two column grid">
+                <div class="column">
+                    <div class="field">
+                        <label for="pref_adresse">{{ _T("Address:") }}</label>
+                        <input type="text" name="pref_adresse" id="pref_adresse" value="{{ pref.pref_adresse }}" maxlength="190"/><br/>
+                    </div>
+                    <div class="field">
+                        <label for="pref_adresse2" class="libelle">{{ _T("Address:") }} {{ _T(" (continuation)") }}</label>
+                        <input type="text" name="pref_adresse2" id="pref_adresse2" value="{{ pref.pref_adresse2 }}" maxlength="190"/>
+                    </div>
+                    <div class="two fields">
+                        <div class="field">
+                            <label for="pref_cp">{{ _T("Zip Code:") }}</label>
+                            <input type="text" name="pref_cp" id="pref_cp" value="{{ pref.pref_cp }}" maxlength="10"/>
+                        </div>
+                        <div class="field">
+                            <label for="pref_ville">{{ _T("City:") }}</label>
+                            <input type="text" name="pref_ville" id="pref_ville" value="{{ pref.pref_ville }}" maxlength="100"/>
+                        </div>
+                    </div>
+                    <div class="two fields">
+                        <div class="field">
+                            <label for="pref_region">{{ _T("Region:") }}</label>
+                            <input type="text" name="pref_region" id="pref_region" value="{{ pref.pref_region }}" maxlength="100"/>
+                        </div>
+                        <div class="field">
+                            <label for="pref_pays">{{ _T("Country:") }}</label>
+                            <input type="text" name="pref_pays" id="pref_pays" value="{{ pref.pref_pays }}" maxlength="50"/>
+                        </div>
+                    </div>
+{% if not (first_launch ?? false) %}
+                    <div class="field">
+                        {% include "components/forms/tip.html.twig" with {
+                            label: _T("Postal address:"),
+                            tip: _T("Use either the address set above or select a staff member to retrieve its address.")
+                        } only %}
+                        <div id="postal_reference" class="inline fields">
+                            <div class="field">
+                                <div class="ui radio checkbox">
+                                    <label for="pref_postal_address_0">{{ _T("from preferences") }}</label>
+                                    <input type="radio" name="pref_postal_address" id="pref_postal_address_0" value="{{ constant('Galette\\Core\\Preferences::POSTAL_ADDRESS_FROM_PREFS') }}" {% if pref.pref_postal_address == constant('Galette\\Core\\Preferences::POSTAL_ADDRESS_FROM_PREFS') %}checked="checked"{% endif %}/>
+                                </div>
+                            </div>
+                            <div class="field">
+                                <div class="ui radio checkbox">
+                                    <label for="pref_postal_address_1">{{ _T("from a staff user") }}</label>
+                                    <input type="radio" name="pref_postal_address" id="pref_postal_address_1" value="{{ constant('Galette\\Core\\Preferences::POSTAL_ADDRESS_FROM_STAFF') }}" {% if pref.pref_postal_address == constant('Galette\\Core\\Preferences::POSTAL_ADDRESS_FROM_STAFF') %}checked="checked"{% endif %}/>
+                                </div>
+                            </div>
+                        </div>
+                        <div id="postal_staff_member" class="field">
+                            <label for="pref_postal_staff_member">{{ _T("Staff member whose address needs to be retrieved") }}</label>
+                            <select name="pref_postal_staff_member" id="pref_postal_staff_member" class="ui search dropdown">
+                                <option value="-1">{{ _T("-- Choose a staff member --") }}</option>
+                            {% for staff in staff_members %}
+                                <option value="{{ staff.id }}"{% if staff.id == pref.pref_postal_staff_member %} selected="selected"{% endif %}>{{ staff.name }} ({{ staff.sstatus }})</option>
+                            {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+{% endif %}
+                </div>{# /column #}
+                <div class="column">
+                    <div class="field">
+                        {% include "components/forms/tip.html.twig" with {
+                            label: _T("Phone:"),
+                            for: "pref_org_phone_number",
+                            tip: _T("Either use the phone number set below or select a staff member to retrieve its phone number."),
+                            id: "pref_org_phone_number"
+                        } only %}
+                        <input type="text" name="pref_org_phone_number" id="pref_org_phone_number" aria-describedby="pref_org_phone_number-tip" value="{{ pref.pref_org_phone_number }}" maxlength="100"/>
+                    </div>
+{% if not (first_launch ?? false) %}
+                    <div id="phone_reference" class="inline fields">
+                        <div class="field">
+                            <div class="ui radio checkbox">
+                                <label for="pref_org_phone_0">{{ _T("from preferences") }}</label>
+                                <input type="radio" name="pref_org_phone" id="pref_org_phone_0" value="{{ constant('Galette\\Core\\Preferences::PHONE_NUMBER_FROM_PREFS') }}" {% if pref.pref_org_phone == constant('Galette\\Core\\Preferences::PHONE_NUMBER_FROM_PREFS') %}checked="checked"{% endif %}/>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <div class="ui radio checkbox">
+                                <label for="pref_org_phone_1">{{ _T("phone from a staff user") }}</label>
+                                <input type="radio" name="pref_org_phone" id="pref_org_phone_1" value="{{ constant('Galette\\Core\\Preferences::PHONE_NUMBER_FROM_STAFF') }}" {% if pref.pref_org_phone == constant('Galette\\Core\\Preferences::PHONE_NUMBER_FROM_STAFF') %}checked="checked"{% endif %}/>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <div class="ui radio checkbox">
+                                <label for="pref_org_phone_2">{{ _T("mobile phone from a staff user") }}</label>
+                                <input type="radio" name="pref_org_phone" id="pref_org_phone_2" value="{{ constant('Galette\\Core\\Preferences::PHONE_NUMBER_MOBILE_FROM_STAFF') }}" {% if pref.pref_org_phone == constant('Galette\\Core\\Preferences::PHONE_NUMBER_MOBILE_FROM_STAFF') %}checked="checked"{% endif %}/>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="phone_staff_member" class="field">
+                        <label for="pref_org_phone_staff_member">{{ _T("Staff member whose phone number needs to be retrieved") }}</label>
+                        <select name="pref_org_phone_staff_member" id="pref_org_phone_staff_member" class="ui search dropdown">
+                            <option value="-1">{{ _T("-- Choose a staff member --") }}</option>
+                        {% for staff in staff_members %}
+                            <option value="{{ staff.id }}"{% if staff.id == pref.pref_org_phone_staff_member %} selected="selected"{% endif %}>{{ staff.name }} ({{ staff.sstatus }})</option>
+                        {% endfor %}
+                        </select>
+                    </div>
+{% endif %}
+                    <div class="field">
+                        <label for="pref_org_email">{{ _T("E-Mail:") }}</label>
+                        <input type="text" name="pref_org_email" id="pref_org_email" value="{{ pref.pref_org_email }}" maxlength="100"/>
+                    </div>
+                    <div class="field">
+                        <label for="pref_website">{{ _T("Website:") }}</label>
+                        <input type="text" name="pref_website" id="pref_website" value="{{ pref.pref_website }}" maxlength="100"/>
+                    </div>
+                </div>{# /column #}
+            </div>

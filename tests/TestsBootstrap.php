@@ -71,6 +71,12 @@ if (
         }
     }
     $fc->setFields($categorized_fields);
+
+    //the database has just been installed: the first launch assistant would
+    //send administrators away from the dashboard
+    $container->get(\Galette\Core\Preferences::class)->updateFirstLaunch(
+        \Galette\Core\Preferences::FIRST_LAUNCH_DONE
+    );
 }
 
 //each test opens its own connection

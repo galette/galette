@@ -8,6 +8,7 @@
  # whose name the invitation carries, one per account #}
 {% if flash.getMessage('suggest_two_factor') %}
     {% set tfa_suggestion_cookie = flash.getMessage('suggest_two_factor')|first %}
+    _whenToastsAllowed(function() {
     $('body')
       .toast({
         displayTime: 0,
@@ -53,4 +54,5 @@
         }]
       })
     ;
+    });
 {% endif %}

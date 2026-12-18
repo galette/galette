@@ -1,0 +1,160 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # First launch assistant in a modal
+ #
+ # Links to the assistant (header button, menu entry) open it in a modal;
+ # its steps are loaded and sent over AJAX. Closing the modal leaves the
+ # assistant for later: it does not open by itself again in the session.
+ #
+ # Parameters:
+ # - open_first_launch: true to open the assistant once the page is loaded
+ #}
+        <script nonce="{{ csp_nonce() }}" type="text/javascript">
+            $(function() {
+                var _flUrl = '{{ url_for('firstLaunch')|e('js') }}';
+                var _flModal = null;
+                //the page goes elsewhere: closing the modal is not leaving the assistant for later
+                var _flLeaving = false;
+
+                //toasts due at page load waited for the assistant
+                var _flReleaseToasts = function() {
+                    $(document).trigger('galette:toasts');
+                };
+
+                var _flError = function() {
+                    _flReleaseToasts();
+                    {% include "elements/js/modal.js.twig" with {
+                        modal_title_twig: _T("An error occurred :(")|e("js"),
+                        modal_without_content: true,
+                        modal_class: "mini",
+                        modal_deny_only: true,
+                        modal_cancel_text: _T("Close")|e("js"),
+                        modal_classname: "redalert",
+                        modal_other_options: {allowMultiple: true}
+                    } only %}
+                };
+
+                var _flCreate = function() {
+                    _flModal = $('<div class="ui large modal" id="first_launch_modal"></div>').appendTo('body');
+                    _flModal.modal({
+                        autofocus: false,
+                        allowMultiple: true,
+                        onHidden: function() {
+                            if (_flLeaving) {
+                                return;
+                            }
+                            _flReleaseToasts();
+                            $.ajax({
+                                url: '{{ url_for('firstLaunchLater')|e('js') }}',
+                                method: 'POST'
+                            });
+                        }
+                    });
+                };
+
+                //step scripts set some widgets up their own way: they are left alone
+                var _flInit = function() {
+                    _flModal.find('.ui.dropdown, select:not(.nochosen)').filter(function() {
+                        return !$(this).data('module-dropdown') && !$(this).closest('.ui.dropdown').data('module-dropdown');
+                    }).dropdown();
+                    _flModal.find('.ui.checkbox').filter(function() {
+                        return !$(this).data('module-checkbox');
+                    }).checkbox();
+                    _flModal.find('a[title], .tooltip').popup({
+                        variation: 'inverted',
+                        inline: false,
+                        addTouchEvents: false,
+                    });
+                };
+
+                var _flLoad = function(url) {
+                    $.ajax({
+                        url: url,
+                        method: 'GET',
+                        {% include "elements/js/loader.js.twig" %},
+                        success: function(html) {
+                            if (_flModal === null) {
+                                _flCreate();
+                            }
+                            _flModal.html(html);
+                            _flInit();
+                            if (_flModal.modal('is active')) {
+                                _flModal.modal('refresh');
+                            } else {
+                                _flModal.modal('show');
+                            }
+                            _flModal.find('.scrolling.content').scrollTop(0);
+                            //the step heading is read out, and the next Tab goes to its first field
+                            _flModal.find('.scrolling.content h2').first().trigger('focus');
+                        },
+                        error: _flError
+                    });
+                };
+
+                var _flShowErrors = function(errors) {
+                    var _errors = _flModal.find('#first_launch_errors');
+                    var _list = $('<ul class="list"></ul>');
+                    $.each(errors, function(index, error) {
+                        _list.append($('<li></li>').text(error));
+                    });
+                    _errors.empty().append(_list).removeClass('displaynone');
+                    _flModal.find('.scrolling.content').scrollTop(0);
+                };
+
+                $(document).on('click', 'a[href="' + _flUrl + '"], #first_launch_modal a[data-first-launch-load]', function(event) {
+                    event.preventDefault();
+                    _flLoad($(this).attr('href'));
+                });
+
+                $(document).on('click', '#first_launch_modal .first-launch-later', function() {
+                    _flModal.modal('hide');
+                });
+
+                $(document).on('submit', '#first_launch_form', function(event) {
+                    if (_flModal === null || !$.contains(_flModal[0], this)) {
+                        //the assistant page itself, without modal
+                        return;
+                    }
+                    event.preventDefault();
+                    var _data = new FormData(this);
+                    var _submitter = event.originalEvent ? event.originalEvent.submitter : null;
+                    if (_submitter && _submitter.name) {
+                        _data.set(_submitter.name, _submitter.value);
+                    }
+                    $.ajax({
+                        url: $(this).attr('action'),
+                        method: 'POST',
+                        data: _data,
+                        processData: false,
+                        contentType: false,
+                        dataType: 'json',
+                        {% include "elements/js/loader.js.twig" with {
+                            selector: '#first_launch_modal'
+                        } %},
+                        success: function(res) {
+                            if (res.redirect) {
+                                _flLeaving = true;
+                                window.location.href = res.redirect;
+                            } else if (res.next) {
+                                if (typeof res.handled !== 'undefined') {
+                                    $('#first_launch_handled').text(res.handled);
+                                }
+                                _flLoad(res.next);
+                            } else if (res.errors) {
+                                _flShowErrors(res.errors);
+                            }
+                        },
+                        error: _flError
+                    });
+                });
+    {% if open_first_launch %}
+
+                _flLoad(_flUrl);
+    {% endif %}
+            });
+        </script>

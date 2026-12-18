@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Twig;
 
 use Galette\Core\Db;
+use Galette\Core\FirstLaunch;
 use Galette\Core\Galette;
 use Galette\Core\I18n;
 use Galette\Core\Login;
@@ -101,6 +102,7 @@ class ViewFactory
         $env->addGlobal('i18n', $i18n);
         $env->addGlobal('plugins', $plugins);
         $env->addGlobal('preferences', $preferences);
+        $env->addGlobal('first_launch_assistant', $c->get(FirstLaunch::class));
         $env->addGlobal('existing_mailing', $c->get(Session::class)->mailing !== null);
         $env->addGlobal('html_editor', value: false);
         $env->addGlobal('require_charts', value: false);

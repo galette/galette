@@ -109,9 +109,10 @@
             {# `common.js` turns them into toasts and drops the container. If it
              # never ran, it is still there once everything else has loaded, and
              # the messages are shown as they are. #}
+            {# `common.js` marks those that wait for the first launch assistant to be closed. #}
             window.addEventListener('load', function () {
                 window.setTimeout(function () {
-                    if (_messages.parentNode) {
+                    if (_messages.parentNode && _messages.dataset.deferred === undefined) {
                         _messages.style.display = '';
                     }
                 }, 0);
