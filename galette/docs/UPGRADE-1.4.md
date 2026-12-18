@@ -667,6 +667,10 @@ available from `$zdb->dbal`. Existing queries (`$zdb->select()`, `$zdb->execute(
 `$zdb->sql`, `$zdb->db`) run unchanged on the very same connection, in the very same
 transaction.
 
+Laminas queries are kept so that plugins have time to migrate. They will be deprecated, then
+removed in a later major version, which will be announced beforehand: nothing has to be
+rewritten for Galette 1.4.
+
 New code should write its queries with DBAL: `$zdb->qb()` returns a query builder, and
 `$zdb->dbal` runs plain SQL. Values are always bound as parameters, never concatenated; tables
 are not prefixed for you:
