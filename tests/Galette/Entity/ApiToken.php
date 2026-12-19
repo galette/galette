@@ -113,7 +113,7 @@ class ApiToken extends GaletteTestCase
             $token = $this->getToken()->setExpirationDate($expiration->setTimezone(new \DateTimeZone($zone)));
             $this->assertSame($expiration->format('Y-m-d H:i:s'), $token->getExpirationDate(), $zone);
         }
-        $this->assertNull($token->setExpirationDate(null)->getExpirationDate());
+        $this->assertNull($token->setExpirationDate(date: null)->getExpirationDate());
     }
 
     /**
