@@ -12,6 +12,7 @@ namespace Galette\Webhooks\Payload;
 
 use Galette\Core\Authentication;
 use Galette\Entity\Contribution;
+use Galette\Util\Currency;
 use InvalidArgumentException;
 
 /**
@@ -24,10 +25,13 @@ class ContributionNormalizer implements Normalizer
     /**
      * Constructor
      *
-     * @param MemberNormalizer $members Members normalizer, for the contribution member
+     * @param MemberNormalizer $members  Members normalizer, for the contribution member
+     * @param Currency         $currency Currency of the instance
      */
-    public function __construct(private readonly MemberNormalizer $members)
-    {
+    public function __construct(
+        private readonly MemberNormalizer $members,
+        private readonly Currency $currency
+    ) {
     }
 
     /**
@@ -63,6 +67,8 @@ class ContributionNormalizer implements Normalizer
             'type' => $type !== null ? ['id' => (int)$type->id, 'label' => (string)$type->label] : null,
             //as stored: the object keeps the amount as it has been posted
             'amount' => $subject->amount !== null ? round($subject->amount, 2) : null,
+            //the one of the instance, null when it is not set
+            'currency' => $this->currency->getCode(),
             'payment_type' => [
                 'id' => $subject->getPaymentTypeId(),
                 'label' => $subject->getPaymentType(translated: false),

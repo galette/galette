@@ -124,6 +124,7 @@ class Payload extends GaletteTestCase
         $this->assertSame('membership', $data['kind']);
         $this->assertSame(['id' => 1, 'label' => 'annual fee'], $data['type']);
         $this->assertEqualsWithDelta(92.0, $data['amount'], 0.001);
+        $this->assertNull($data['currency']);
         $this->assertSame(3, $data['payment_type']['id']);
         $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $data['begin_date']);
         $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $data['end_date']);
@@ -172,11 +173,17 @@ class Payload extends GaletteTestCase
             'date_fin_cotis' => date('Y-m-d', time() + 365 * 86400),
         ]);
         $this->assertFalse($donation->isFee());
-        $data = $builder->build(WebhookEvent::ContributionCreated, $donation, Authentication::ACCESS_STAFF)->data;
+        $this->preferences->pref_currency = 'CHF';
+        try {
+            $data = $builder->build(WebhookEvent::ContributionCreated, $donation, Authentication::ACCESS_STAFF)->data;
+        } finally {
+            $this->preferences->pref_currency = '';
+        }
         $this->assertSame('donation', $data['kind']);
         $this->assertNull($data['end_date']);
         //amount as it is stored
         $this->assertSame(10.01, $data['amount']);
+        $this->assertSame('CHF', $data['currency']);
         $this->assertSame(10.01, ($this->container->make(\Galette\Entity\Contribution::class, ['args' => $donation->id]))->amount);
     }
 
@@ -210,6 +217,7 @@ class Payload extends GaletteTestCase
         $this->assertSame('2026-10-01', $data['date']);
         //amount as it is stored
         $this->assertSame(150.01, $data['amount']);
+        $this->assertArrayHasKey('currency', $data);
         $this->assertSame(
             150.01,
             ($this->container->make(\Galette\Entity\Transaction::class, ['args' => $transaction->id]))->amount

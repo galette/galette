@@ -121,7 +121,7 @@ td[dir=rtl]#pdf_assoname {
                            {CONTRIBUTION_PAYMENT_TYPE}<br/>
                            {CONTRIBUTION_COMMENT}
                         </td>
-                        <td>{CONTRIBUTION_AMOUNT}</td>
+                        <td>{CONTRIBUTION_AMOUNT_CURRENCY}</td>
                     </tr>
                 </tbody>
             </table>
@@ -166,7 +166,7 @@ td[dir=rtl]#pdf_assoname {
                            {CONTRIBUTION_PAYMENT_TYPE}<br/>
                            {CONTRIBUTION_COMMENT}
                         </td>
-                        <td>{CONTRIBUTION_AMOUNT}</td>
+                        <td>{CONTRIBUTION_AMOUNT_CURRENCY}</td>
                     </tr>
                 </tbody>
             </table>
