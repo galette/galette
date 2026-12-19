@@ -7,12 +7,14 @@
 
 {% block content %}
     <div class="ui segment">
-    {% if 'openid' in scopes %}
+    {# sites may ask for data without an identity token, those of the OAuth2 plugin do #}
+    {% set data = scopes|filter(s => s != 'openid' and s != 'read') %}
+    {% if 'openid' in scopes or data|length > 0 %}
         <p>{{ _T("%1$s would like to sign you in with your Galette account.")|format('<strong>' ~ application|e ~ '</strong>')|raw }}</p>
-        {% if scopes|filter(s => s != 'openid' and s != 'read')|length > 0 %}
+        {% if data|length > 0 %}
         <p>{{ _T("It will receive the following information about you:") }}</p>
         <ul class="ui list">
-            {% for scope in scopes|filter(s => s != 'openid' and s != 'read') %}
+            {% for scope in data %}
             <li>{{ scopes_labels[scope]|default(scope) }}</li>
             {% endfor %}
         </ul>

@@ -690,6 +690,22 @@ class OpenIdConnect extends GaletteApiTestCase
     }
 
     /**
+     * Members know what a site gets, even if it does not ask for an identity token
+     */
+    public function testConsentTellsWhatIsSent(): void
+    {
+        $this->build();
+        $this->logMemberOne();
+
+        foreach (['openid email', 'email'] as $scope) {
+            $body = (string)$this->authorize(['scope' => $scope])->getBody();
+            $this->assertStringContainsString('would like to sign you in with your Galette account', $body);
+            $this->assertStringContainsString('<li>Email address</li>', $body);
+            $this->assertStringNotContainsString('on your behalf', $body);
+        }
+    }
+
+    /**
      * Members are always asked for an application that cannot prove who it is
      */
     public function testPublicApplication(): void

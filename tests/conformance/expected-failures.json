@@ -33,7 +33,7 @@
         "current-block": "",
         "condition": "VerifyScopesReturnedInUserInfoClaims",
         "expected-result": "warning",
-        "comment": "Galette does not check email addresses nor phone numbers, and does not claim it does"
+        "comment": "email_verified is missing: addresses are only proved by those who subscribe by themselves, and Galette does not keep track of it yet"
     },
     {
         "test-name": "oidcc-scope-phone",
@@ -42,7 +42,7 @@
         "current-block": "",
         "condition": "VerifyScopesReturnedInUserInfoClaims",
         "expected-result": "warning",
-        "comment": "Galette does not check email addresses nor phone numbers, and does not claim it does"
+        "comment": "phone_number_verified is missing: Galette does not check phone numbers"
     },
     {
         "test-name": "oidcc-scope-all",
@@ -51,7 +51,7 @@
         "current-block": "",
         "condition": "VerifyScopesReturnedInUserInfoClaims",
         "expected-result": "warning",
-        "comment": "Only what Galette knows is sent; birth date and gender have a scope of their own. Galette does not check email addresses nor phone numbers, and does not claim it does"
+        "comment": "Only what Galette knows is sent; birth date and gender have a scope of their own. email_verified and phone_number_verified are missing, see oidcc-scope-email and oidcc-scope-phone"
     },
     {
         "test-name": "oidcc-alternate-happy-flow",
@@ -69,7 +69,7 @@
         "current-block": "",
         "condition": "VerifyScopesReturnedInUserInfoClaims",
         "expected-result": "warning",
-        "comment": "Galette does not check email addresses nor phone numbers, and does not claim it does"
+        "comment": "email_verified is missing: addresses are only proved by those who subscribe by themselves, and Galette does not keep track of it yet"
     },
     {
         "test-name": "oidcc-ensure-request-with-acr-values-succeeds",

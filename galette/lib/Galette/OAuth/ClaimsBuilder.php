@@ -24,8 +24,10 @@ use function Safe\preg_replace;
  *
  * Values do not depend on any language: sites map groups, roles and statuses.
  *
- * There is no email_verified: Galette does not check addresses, and telling it
- * does would let a member get hold of the account of somebody else elsewhere.
+ * There is no email_verified: members who subscribe by themselves have proved
+ * their address, but Galette does not keep track of it, others have not, and all
+ * of them can change it. Telling it is verified would let a member get hold of
+ * the account of somebody else elsewhere.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
