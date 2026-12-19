@@ -7,6 +7,7 @@
 {% extends parent_tpl %}
 
 {% block content %}
+{% include "elements/email_check_pending.html.twig" %}
 <form action="{% if self_adh %}{{ url_for("storeselfmembers") }}{% elseif not member.id %}{{ url_for(addchild is defined and addchild ? "doAddMemberChild" : "doAddMember") }}{% else %}{{ url_for("doEditMember", {"id": member.id}) }}{% endif %}" method="post" enctype="multipart/form-data" id="form" class="ui form{% if member.id %} edit-member{% endif %}{% if homonyms is defined %} warning{% endif %}">
     {% if homonyms is defined %}
     <div class="ui warning message" id="homonyms">

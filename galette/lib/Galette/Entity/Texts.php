@@ -15,6 +15,7 @@ use DateInterval;
 use DI\Attribute\Inject;
 use Safe\DateTime;
 use Galette\Core\Db;
+use Galette\Core\EmailCheck;
 use Galette\Core\I18n;
 use Galette\Core\Login;
 use Galette\Features\Replacements;
@@ -144,6 +145,16 @@ class Texts
                 'pattern'   => '/{CHG_PWD_URI}/',
                 'onlyfor'   => ['sub', 'pwd']
             ],
+            'email_code'    => [
+                'title'     => _T('Code to confirm the email address'),
+                'pattern'   => '/{EMAIL_CODE}/',
+                'onlyfor'   => ['emailcheck']
+            ],
+            'code_validity' => [
+                'title'     => _T('Code validity'),
+                'pattern'   => '/{CODE_VALIDITY}/',
+                'onlyfor'   => ['emailcheck']
+            ],
         ];
 
         //clean based on current ref and onlyfor
@@ -167,7 +178,9 @@ class Texts
             'link_validity'     => null,
             'link_membercard'   => null,
             'link_contribpdf'   => null,
-            'change_pass_uri'   => null
+            'change_pass_uri'   => null,
+            'email_code'        => null,
+            'code_validity'     => null
         ]);
         return $this;
     }
@@ -202,6 +215,21 @@ class Texts
         $link_validity = new DateTime();
         $link_validity->add(new DateInterval('PT24H'));
         $this->setReplacements(['link_validity' => htmlspecialchars($link_validity->format(_T("Y-m-d H:i:s")))]);
+        return $this;
+    }
+
+    /**
+     * Set code to confirm an email address, and its validity
+     *
+     * @param string $code Code
+     */
+    public function setEmailCode(string $code): self
+    {
+        $validity = (new DateTime())->modify('+' . EmailCheck::VALIDITY . ' seconds');
+        $this->setReplacements([
+            'email_code'    => $code,
+            'code_validity' => htmlspecialchars($validity->format(_T("Y-m-d H:i:s")))
+        ]);
         return $this;
     }
 

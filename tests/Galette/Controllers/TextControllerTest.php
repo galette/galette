@@ -134,7 +134,7 @@ class TextControllerTest extends GaletteRoutingTestCase
 
         $this->expectStored($this->store('Mon sujet', 'Mon texte'));
         $body = $this->getPage('texts', ['lang' => 'fr_FR']);
-        $this->assertStringContainsString('Customized texts: 1 of 13', $body);
+        $this->assertStringContainsString('Customized texts: 1 of 15', $body);
         $this->assertStringContainsString('All texts are the default ones', $this->getPage('texts', ['lang' => 'en_US']));
     }
 

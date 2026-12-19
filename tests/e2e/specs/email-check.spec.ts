@@ -1,0 +1,138 @@
+/**
+ * This file is part of Galette (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+import { type APIRequestContext, type Page, expect, request } from '@playwright/test';
+import { test } from '../fixtures/auth.fixture';
+import { axeBuilder, formatViolations } from '../fixtures/a11y.fixture';
+
+const MAILPIT_URL = process.env.E2E_MAILPIT_URL ?? 'http://127.0.0.1:8025';
+const ADDRESS = 'luke.skywalker@rebellion.org';
+
+//the fixture members speak French: pages are read from their markup
+const CODE_FORM = 'form[action$="/email"]';
+const CONFIRM_FORM = 'form[action$="/email/send"]';
+
+/*
+ * This spec really sends mail, and needs the global mail preferences: it runs
+ * in the 'mail-queue' Playwright project.
+ */
+test.describe.serial('Email addresses confirmation', () => {
+  let mailpit: APIRequestContext | null = null;
+  let mailpitAvailable = false;
+
+  test.beforeAll(async () => {
+    try {
+      mailpit = await request.newContext({ baseURL: MAILPIT_URL });
+      mailpitAvailable = (await mailpit.get('/readyz', { timeout: 3000 })).ok();
+    } catch {
+      mailpitAvailable = false;
+    }
+  });
+
+  test.afterAll(async () => {
+    await mailpit?.dispose();
+  });
+
+  test.beforeEach(async ({ page }) => {
+    test.skip(!mailpitAvailable, 'Mailpit is not reachable');
+    const response = await page.request.post('/test/preferences', {
+      data: { action: 'configure_mail', host: '127.0.0.1', port: 1025, batch_size: 50, daily_limit: 1000 },
+    });
+    expect(response.ok()).toBeTruthy();
+  });
+
+  test.afterEach(async ({ page }) => {
+    if (mailpitAvailable) {
+      await page.request.post('/test/preferences', { data: { action: 'reset_mail' } });
+    }
+  });
+
+  /**
+   * Identifiers of the mails an address received
+   */
+  async function mailsTo(address: string): Promise<string[]> {
+    const response = await (mailpit as APIRequestContext).get('/api/v1/search', {
+      params: { query: `to:"${address}"` },
+    });
+    const body = await response.json();
+    return (body.messages ?? []).map((message: { ID: string }) => message.ID);
+  }
+
+  /**
+   * Wait for a mail an address did not have before, and read it
+   */
+  async function newMail(address: string, known: string[]): Promise<string> {
+    let found: string[] = [];
+    await expect.poll(async () => {
+      found = (await mailsTo(address)).filter(id => !known.includes(id));
+      return found.length;
+    }, { timeout: 15000 }).toBe(1);
+    const response = await (mailpit as APIRequestContext).get(`/api/v1/message/${found[0]}`);
+    return String((await response.json()).Text);
+  }
+
+  /**
+   * Change the address from the member form, and get to the code page
+   */
+  async function changeAddress(page: Page, address: string): Promise<void> {
+    await page.goto('/member/me');
+    await page.goto(`${new URL(await page.locator('a[href*="/member/edit/"]').first().getAttribute('href') as string, page.url())}`);
+    await page.locator('input#email_adh').fill(address);
+    await Promise.all([
+      page.waitForURL(/\/member\/\d+\/email$/),
+      page.locator('form#form button[type="submit"]').first().click(),
+    ]);
+  }
+
+  /**
+   * Enter a code
+   */
+  async function enterCode(page: Page, code: string): Promise<void> {
+    await page.locator(`${CODE_FORM} input#code`).fill(code);
+    await Promise.all([
+      page.waitForEvent('load'),
+      page.locator(`${CODE_FORM} button[type="submit"]`).click(),
+    ]);
+  }
+
+  test('Email check - A new address is used once confirmed', async ({ loggedInAs }) => {
+    const page = await loggedInAs('member');
+    const address = `luke.${Date.now()}@example.com`;
+
+    await changeAddress(page, address);
+    await expect(page.locator('#email_check_help')).toContainText(address);
+    //without the success message of the form, which is still fading in
+    await page.reload();
+    const results = await axeBuilder(page).exclude('*[autocomplete="fomantic-search"]').analyze();
+    expect(results.violations, formatViolations(results.violations)).toEqual([]);
+    const code = (await newMail(address, [])).match(/\b\d{6}\b/)?.[0] as string;
+
+    //not used yet
+    await page.goto('/member/me');
+    await expect(page.locator(`a[href="mailto:${ADDRESS}"]`).first()).toBeVisible();
+    await page.locator('.ui.info.message a[href$="/email"]').click();
+
+    await enterCode(page, code === '000000' ? '000001' : '000000');
+    await expect(page).toHaveURL(/\/email$/);
+
+    const known = await mailsTo(ADDRESS);
+    await enterCode(page, code);
+    await expect(page).toHaveURL(/\/member\/\d+$/);
+    await expect(page.locator(`a[href="mailto:${address}"]`).first()).toBeVisible();
+    await expect(page.locator('.green.check.circle.icon')).toBeVisible();
+    await expect(page.locator(CONFIRM_FORM)).toHaveCount(0);
+
+    //the former address is told, without the new one
+    expect(await newMail(ADDRESS, known)).not.toContain(address);
+
+    //back to the address of the fixtures, which is confirmed as well
+    const before = await mailsTo(ADDRESS);
+    await changeAddress(page, ADDRESS);
+    await enterCode(page, (await newMail(ADDRESS, before)).match(/\b\d{6}\b/)?.[0] as string);
+    await expect(page.locator(`a[href="mailto:${ADDRESS}"]`).first()).toBeVisible();
+    await page.context().close();
+  });
+});

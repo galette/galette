@@ -85,6 +85,8 @@ class AuthThrottle
     public const string SCOPE_SUBSCRIBE_IP = 'subscribe-ip';
     /** Content Security Policy violation reports from one client address */
     public const string SCOPE_CSP_REPORT_IP = 'csp-report-ip';
+    /** Codes sent to confirm email addresses, for the account asking for them */
+    public const string SCOPE_EMAIL_CHECK = 'email-check';
 
     /**
      * Fewest attempts a counter can be set to trip on.

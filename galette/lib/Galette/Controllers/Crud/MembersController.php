@@ -19,6 +19,7 @@ use Slim\Exception\HttpForbiddenException;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 use Galette\Core\AuthThrottle;
+use Galette\Core\EmailConfirmation;
 use Galette\Core\GaletteMail;
 use Galette\Core\Gaptcha;
 use Galette\Entity\Adherent;
@@ -387,6 +388,7 @@ class MembersController extends CrudController
                 'readable_groups'   => $this->accessControl->getGroupScope('group:read'),
                 'time'              => time(),
                 'display_elements'  => $display_elements,
+                'email_check'       => $this->getEmailCheckParams($member),
                 'show_photo'        => $fc->isVisibleFor('photo', $this->login->getAccessLevel()),
                 'osocials'          => new Social($this->zdb),
                 'navigate'          => $this->handleNavigationLinks($member->id),
@@ -1359,6 +1361,8 @@ class MembersController extends CrudController
             );
         }
 
+        $route_params['email_check'] = $this->getEmailCheckParams($member);
+
         // display page
         $this->view->render(
             $response,
@@ -1387,6 +1391,56 @@ class MembersController extends CrudController
             ] + $route_params
         );
         return $response;
+    }
+
+    /**
+     * What the pages of a member need to have the email address confirmed
+     *
+     * @param Adherent $member Member
+     *
+     * @return array{allowed: bool, pending: ?string}
+     */
+    private function getEmailCheckParams(Adherent $member): array
+    {
+        $confirmation = $this->factory->make(EmailConfirmation::class);
+        return [
+            'allowed' => $confirmation->isAllowed($member),
+            'pending' => $confirmation->getPendingEmail($member)
+        ];
+    }
+
+    /**
+     * Keep the current address when members have to confirm the new one; everything else is stored
+     *
+     * @param Adherent $member Member
+     *
+     * @return ?string Address to confirm
+     */
+    private function holdEmailToConfirm(Adherent $member): ?string
+    {
+        return $this->factory->make(EmailConfirmation::class)->isRequired($member)
+            ? $member->holdEmail()
+            : null;
+    }
+
+    /**
+     * Send a code to the new address, once the member is stored
+     *
+     * @param Adherent $member       Member
+     * @param ?string  $email        Address to confirm, if any
+     * @param string   $redirect_url Where to go without any address to confirm
+     *
+     * @return array{0: string, 1: array<string>} Where to go, errors
+     */
+    private function sendEmailToConfirm(Adherent $member, ?string $email, string $redirect_url): array
+    {
+        if ($email === null) {
+            return [$redirect_url, []];
+        }
+        $error = $this->factory->make(EmailConfirmation::class)->send($member, $email);
+        return $error === null
+            ? [$this->routeparser->urlFor('emailCheck', ['id' => (string)$member->id]), []]
+            : [$redirect_url, [$error]];
     }
 
     /**
@@ -1983,8 +2037,10 @@ class MembersController extends CrudController
             return $this->redirectToHomonyms(response: $response, member: $member, post: $post, files: $files, homonyms: $homonyms);
         }
 
+        $email_to_confirm = null;
         if (count($error_detected) == 0) {
             //all goes well, we can proceed
+            $email_to_confirm = $this->holdEmailToConfirm($member);
             [$success_detected, $error_detected] = $this->storeMember($member, $post);
         }
 
@@ -1996,6 +2052,7 @@ class MembersController extends CrudController
 
         if (count($error_detected) === 0) {
             $redirect_url = $this->getStoredRedirectUrl($member, $post, $redirect_url);
+            [$redirect_url, $error_detected] = $this->sendEmailToConfirm($member, $email_to_confirm, $redirect_url);
         } else {
             $redirect_url = $this->keepFailedStore($member, $post, $files);
         }

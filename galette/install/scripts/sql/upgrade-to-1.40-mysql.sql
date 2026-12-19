@@ -110,3 +110,16 @@ ALTER TABLE galette_dynamic_fields MODIFY field_form varchar(50) NOT NULL;
 -- those following the default text are removed by the update script
 ALTER TABLE galette_texts ADD tdefault_sum varchar(40) DEFAULT NULL;
 ALTER TABLE galette_texts DROP COLUMN tcomment;
+
+-- address members have proved to own, and codes sent to check them
+ALTER TABLE galette_adherents ADD email_verified varchar(255) DEFAULT NULL;
+ALTER TABLE galette_adherents ADD date_email_verified datetime DEFAULT NULL;
+CREATE TABLE galette_email_checks (
+  id_adh int unsigned NOT NULL,
+  email varchar(255) NOT NULL,
+  code varchar(255) NOT NULL,
+  attempts smallint NOT NULL DEFAULT 0,
+  creation_date datetime NOT NULL,
+  PRIMARY KEY (id_adh),
+  FOREIGN KEY (id_adh) REFERENCES galette_adherents (id_adh) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;

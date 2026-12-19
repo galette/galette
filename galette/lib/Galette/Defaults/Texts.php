@@ -233,6 +233,36 @@ final class Texts
                 'tlang'     => 'en_US',
                 'tcomment'  => _T('Lost password email (disabled)')
             ],
+
+            [
+                'tref'      => 'emailcheck',
+                'tsubject'  => _T('[{ASSO_NAME}] Confirm your email address'),
+                //TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
+                'tbody'     => _T(
+                    "Hello,\n\n"
+                    . "Enter this code in {ASSO_NAME} to confirm this email address for the account {NAME_ADH}:\n\n"
+                    . "{EMAIL_CODE}\n\n"
+                    . "It will be valid until {CODE_VALIDITY}.\n\n"
+                    . "If you did not ask for it, ignore this email and do not give this code to anyone.\n\n"
+                    . "(this email was sent automatically)"
+                ),
+                'tlang'     => 'en_US',
+                'tcomment'  => _T('Code to confirm an email address')
+            ],
+
+            [
+                'tref'      => 'emailchanged',
+                'tsubject'  => _T('[{ASSO_NAME}] Your email address has been changed'),
+                //TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
+                'tbody'     => _T(
+                    "Hello,\n\n"
+                    . "The email address of the account {NAME_ADH} on {ASSO_NAME} has been changed, or removed. This address is no longer used.\n\n"
+                    . "If you did not expect this change, please contact {ASSO_NAME} quickly.\n\n"
+                    . "(this email was sent automatically)"
+                ),
+                'tlang'     => 'en_US',
+                'tcomment'  => _T('Tells the former address it has been replaced')
+            ],
         ];
     }
 }
