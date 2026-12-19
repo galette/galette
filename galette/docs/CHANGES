@@ -13,7 +13,7 @@ New features
 - Webhooks (experimental): external services are notified with signed requests when members, contributions, transactions or groups change, sent at the end of the request or by a cron task; managed from the configuration menu, with a deliveries log
 - Contributions can be imported from a CSV file: columns are named by its first line, members are found from their identifier, member number, email or name
 - A first launch assistant welcomes administrators of a new instance: association, emails (with a test), memberships, membership fees and public pages are set up step by step, each step can be skipped, and the assistant can be run again from the configuration menu
-- REST API (experimental, behind the "api" feature flag): members, contributions, transactions and groups are read under /api/v1 with personal access tokens, within the rights of the token owner; members create and revoke their tokens from their account, administrators see and revoke those of everyone, and the galette:api:token:* console commands do the same
+- REST API (experimental, behind the "api" feature flag): members, contributions, transactions and groups are read under /api/v1 with personal access tokens, within the rights of the token owner; members create and revoke their tokens from their account, administrators see and revoke those of everyone, and the galette:api:token:* console commands do the same; the OpenAPI description is served at /api/v1/openapi.json
 
 Improvements
 
