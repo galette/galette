@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-17 22:18+0100\n"
+"POT-Creation-Date: 2026-12-19 23:58+0100\n"
 "PO-Revision-Date: 2026-12-12 06:10+0000\n"
 "Last-Translator: தமிழ்நேரம் <tamilneram247@gmail.com>\n"
 "Language-Team: Tamil <https://hosted.weblate.org/projects/galette/galette/ta/"
@@ -250,6 +250,9 @@ msgstr ""
 #, php-format
 msgid "Files are not kept when a form is displayed again: select %1$s again."
 msgstr ""
+
+msgid "Delete failed"
+msgstr "நீக்கு தோல்வியுற்றது"
 
 msgid "Authentication throttled"
 msgstr ""
@@ -629,21 +632,8 @@ msgstr "பங்களிப்பு வகை வெற்றிகரமா�
 msgid "Contribution type #%1$s has been successfully updated!"
 msgstr "பங்களிப்பு வகை #%1$s வெற்றிகரமாக புதுப்பிக்கப்பட்டுள்ளது!"
 
-#. TRANS: parameter is the last day of the membership period, as dd/mm
-#, php-format
-msgid "Until the end of the membership period (%1$s)"
-msgstr ""
-
-#. TRANS: parameter is a number of months, such as "12 months"
-#, php-format
-msgid "As set in preferences (%1$s)"
-msgstr ""
-
-#, php-format
-msgid "%1$s month"
-msgid_plural "%1$s months"
-msgstr[0] "%1$s மாதம்"
-msgstr[1] "%1$s மாதங்கள்"
+msgid "Amount must be a positive number"
+msgstr "தொகை நேர்மறை எண்ணாக இருக்க வேண்டும்"
 
 #. TRANS: parameter is the contribution type label
 #, php-format
@@ -898,9 +888,6 @@ msgstr "உங்களுக்கு ஒரு மின்னஞ்சல் 
 #, php-format
 msgid "%1$d role(s) given, %2$d taken back for member #%3$d"
 msgstr ""
-
-msgid "Delete failed"
-msgstr "நீக்கு தோல்வியுற்றது"
 
 #, php-format
 msgid "Remove member %1$s"
@@ -1365,6 +1352,57 @@ msgstr "சிட்டை வெற்றிகரமாக மொழிபெ�
 msgid "An error occurred saving label `%1$s` for language `%2$s`"
 msgstr "மொழி `%2$s` லேபிள் `%1$s` சேமிக்கும் பிழை ஏற்பட்டது"
 
+msgid "Confirm the email address"
+msgstr ""
+
+msgid "Too many wrong codes. Please ask for a new one."
+msgstr ""
+
+msgid "This is not the code we have sent. Please check it."
+msgstr ""
+
+msgid "- This E-Mail address is already used by another member!"
+msgstr "- இந்த மின்னஞ்சல் முகவரி ஏற்கனவே மற்றொரு உறுப்பினரால் பயன்படுத்தப்படுகிறது!"
+
+msgid "The email address has been confirmed."
+msgstr ""
+
+msgid "This code is no longer valid. Please start again."
+msgstr ""
+
+msgid "Set up Galette"
+msgstr ""
+
+msgid ""
+"An SQL error has occurred while saving preferences. Please try again, and "
+"contact the administrator if the problem persists."
+msgstr ""
+"விருப்பங்களை சேமிக்கும் போது ஒரு கவிமொ பிழை ஏற்பட்டது. தயவுசெய்து மீண்டும் "
+"முயற்சிக்கவும், சிக்கல் தொடர்ந்தால் நிர்வாகியை தொடர்பு கொள்ளவும்."
+
+msgid ""
+"The setup assistant is closed. You can run it again from \"Set up Galette\" "
+"in the configuration menu."
+msgstr ""
+
+msgid "An error occurred closing the setup assistant :("
+msgstr ""
+
+msgid "Association"
+msgstr "தொடர்பு"
+
+msgid "Emails"
+msgstr ""
+
+msgid "Memberships"
+msgstr ""
+
+msgid "Membership fees"
+msgstr ""
+
+msgid "Public pages"
+msgstr "பொது பக்கங்கள்"
+
 msgid "Site map"
 msgstr ""
 
@@ -1392,13 +1430,6 @@ msgstr "செயலில் உள்ள கணக்குகள்"
 
 msgid "Inactive accounts"
 msgstr "செயலற்ற கணக்குகள்"
-
-msgid ""
-"An SQL error has occurred while saving preferences. Please try again, and "
-"contact the administrator if the problem persists."
-msgstr ""
-"விருப்பங்களை சேமிக்கும் போது ஒரு கவிமொ பிழை ஏற்பட்டது. தயவுசெய்து மீண்டும் "
-"முயற்சிக்கவும், சிக்கல் தொடர்ந்தால் நிர்வாகியை தொடர்பு கொள்ளவும்."
 
 msgid "Preferences has been saved."
 msgstr "விருப்பத்தேர்வுகள் சேமிக்கப்பட்டுள்ளன."
@@ -1606,13 +1637,32 @@ msgstr ""
 msgid "Emails content"
 msgstr "மின்னஞ்சல்கள் உள்ளடக்கம்"
 
+#. TRANS: %1$s is the label of an email
 #, php-format
-msgid "Email: '%1$s' has not been modified!"
-msgstr "மின்னஞ்சல்: '%1$s' மாற்றப்படவில்லை!"
+msgid ""
+"Email '%1$s' is the same as the default one, and will follow its updates."
+msgstr ""
 
 #, php-format
 msgid "Email: '%1$s' has been successfully modified."
 msgstr "மின்னஞ்சல்: '%1$s' வெற்றிகரமாக மாற்றப்பட்டது."
+
+msgid "Back to the default text"
+msgstr ""
+
+#. TRANS: %1$s is the label of an email, %2$s the name of a language
+#, php-format
+msgid ""
+"Your text for '%1$s' (%2$s) will be lost, and the default one used instead."
+msgstr ""
+
+msgid "Use the default text"
+msgstr ""
+
+#. TRANS: %1$s is the label of an email
+#, php-format
+msgid "The default text is used again for email '%1$s'."
+msgstr ""
 
 msgid "Two-factor authentication"
 msgstr ""
@@ -1626,6 +1676,11 @@ msgstr ""
 msgid ""
 "Two-factor authentication is already enabled. Disable it first to enrol "
 "again."
+msgstr ""
+
+msgid ""
+"Two-factor authentication cannot be enabled: secrets cannot be encrypted on "
+"this instance. Please contact your administrator."
 msgstr ""
 
 msgid "Enable two-factor authentication"
@@ -1742,9 +1797,26 @@ msgstr "கோ"
 msgid "Ok"
 msgstr "சரி"
 
+msgid "Please confirm the currency change"
+msgstr ""
+
+msgid "Currency changed"
+msgstr ""
+
 #, php-format
 msgid "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
 msgstr "%1$s எஞ்சினுக்கான குறைந்தபட்ச பதிப்பு %2$s, %1$s %3$s என்பது காணப்படுகிறது!"
+
+msgid "Code to confirm an email address could not be sent"
+msgstr ""
+
+msgid ""
+"The code could not be sent: your email address has not been confirmed. "
+"Please try again later, or contact a staff member."
+msgstr ""
+
+msgid "Code sent to confirm an email address"
+msgstr ""
 
 msgid "Email cannot be sent. Please contact an administrator."
 msgstr ""
@@ -1932,14 +2004,14 @@ msgstr "நிலை"
 msgid "Fields config and categories"
 msgstr "புலங்கள் கட்டமைப்பு மற்றும் வகைகள்"
 
-msgid "Mails texts"
-msgstr "அஞ்சல் நூல்கள்"
-
 msgid "Update preferences"
 msgstr "விருப்பங்களை புதுப்பிக்கவும்"
 
 msgid "Update models"
 msgstr "புதுப்பிப்பு மாதிரிகள்"
+
+msgid "Mails texts"
+msgstr "அஞ்சல் நூல்கள்"
 
 msgid "Delete mailing entries"
 msgstr "அஞ்சல் உள்ளீடுகளை நீக்கு"
@@ -1987,6 +2059,13 @@ msgstr "சொருகி செயல்படுத்த முடியா�
 
 msgid "File not found!"
 msgstr "கோப்பு கிடைக்கவில்லை!"
+
+#. TRANS: %1$s is the path of the encryption key file
+#, php-format
+msgid ""
+"Secrets such as the SMTP password cannot be stored: encryption key %1$s "
+"cannot be created. The configuration directory must be writable."
+msgstr ""
 
 #. TRANS: parameter is the preference name
 #, php-format
@@ -2161,6 +2240,11 @@ msgid ""
 "spaces!"
 msgstr ""
 
+#. TRANS: parameter is a currency code, such as EUR
+#, php-format
+msgid "- Unknown currency '%1$s'!"
+msgstr ""
+
 #. TRANS: first parameter is the setting name, second a list of file extensions
 #, php-format
 msgid "- '%1$s' cannot allow %2$s: a web server could run such files."
@@ -2283,7 +2367,6 @@ msgstr "நிலுவைத் தொகை"
 msgid "[{ASSO_NAME}] Your identifiers"
 msgstr "[{ASSO_NAME}] உங்கள் அடையாளங்காட்டிகள்"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello,\n"
 "\n"
@@ -2307,7 +2390,6 @@ msgstr ""
 msgid "New user registration"
 msgstr "புதிய பயனர் பதிவு"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello,\n"
 "\n"
@@ -2343,7 +2425,6 @@ msgstr "கடவுச்சொல் மின்னஞ்சல் இழந�
 msgid "[{ASSO_NAME}] Your contribution"
 msgstr "[{ASSO_NAME}] உங்கள் பங்களிப்பு"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello,\n"
 "\n"
@@ -2368,7 +2449,6 @@ msgstr "புதிய பங்களிப்புக்கு ரசீத�
 msgid "[{ASSO_NAME}] New registration from {NAME_ADH}"
 msgstr ""
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello dear Administrator,\n"
 "\n"
@@ -2396,7 +2476,6 @@ msgstr "புதிய பயனர் பதிவு (நிர்வாக�
 msgid "[{ASSO_NAME}] New contribution for {NAME_ADH}"
 msgstr "[{ASSO_NAME}] {NAME_ADH}"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello dear Administrator,\n"
 "\n"
@@ -2414,7 +2493,6 @@ msgstr "புதிய பங்களிப்பு (நிர்வாகி
 msgid "[{ASSO_NAME}] New self registration from {NAME_ADH}"
 msgstr ""
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello dear Administrator,\n"
 "\n"
@@ -2442,7 +2520,6 @@ msgstr "புதிய தன்வய பதிவு (நிர்வாக�
 msgid "[{ASSO_NAME}] Your account has been modified"
 msgstr "[{ASSO_NAME}] உங்கள் கணக்கு மாற்றியமைக்கப்பட்டுள்ளது"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello!\n"
 "\n"
@@ -2462,7 +2539,6 @@ msgstr "தனது கணக்கு மாற்றியமைக்கப�
 msgid "[{ASSO_NAME}] Your membership is about to expire"
 msgstr "[{ASSO_NAME}] உங்கள் உறுப்பினர் காலாவதியாகிறது"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello,\n"
 "\n"
@@ -2479,7 +2555,6 @@ msgstr "வரவிருக்கும் தேதி"
 msgid "[{ASSO_NAME}] Your membership has expired"
 msgstr "[{ASSO_NAME}] உங்கள் உறுப்பினர் காலாவதியானது"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello,\n"
 "\n"
@@ -2496,7 +2571,6 @@ msgstr "தாமதமான தேதி"
 msgid "[{ASSO_NAME}] Your donation"
 msgstr "[{ASSO_NAME}] உங்கள் நன்கொடை"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello,\n"
 "\n"
@@ -2515,7 +2589,6 @@ msgstr "புதிய நன்கொடைகளுக்கு ரசீத�
 msgid "[{ASSO_NAME}] New donation for {NAME_ADH}"
 msgstr ""
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello dear Administrator,\n"
 "\n"
@@ -2532,7 +2605,6 @@ msgstr "புதிய நன்கொடை (நிர்வாகிக்க
 msgid "[{ASSO_NAME}] Account {NAME_ADH} has been modified"
 msgstr "[{ASSO_NAME}] கணக்கு {NAME_ADH} மாற்றியமைக்கப்பட்டுள்ளது"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello!\n"
 "\n"
@@ -2549,7 +2621,6 @@ msgstr "நிர்வாகி ஒரு உறுப்பினர் தன
 msgid "[{ASSO_NAME}] Account {NAME_ADH} is inactive"
 msgstr "[{ASSO_NAME}] கணக்கு {NAME_ADH} செயலற்றது"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello!\n"
 "\n"
@@ -2566,6 +2637,45 @@ msgstr ""
 
 msgid "Lost password email (disabled)"
 msgstr "இழந்த கடவுச்சொல் மின்னஞ்சல் (முடக்கப்பட்டது)"
+
+msgid "[{ASSO_NAME}] Confirm your email address"
+msgstr ""
+
+msgid ""
+"Hello,\n"
+"\n"
+"Enter this code in {ASSO_NAME} to confirm this email address for the account "
+"{NAME_ADH}:\n"
+"\n"
+"{EMAIL_CODE}\n"
+"\n"
+"It will be valid until {CODE_VALIDITY}.\n"
+"\n"
+"If you did not ask for it, ignore this email and do not give this code to "
+"anyone.\n"
+"\n"
+"(this email was sent automatically)"
+msgstr ""
+
+msgid "Code to confirm an email address"
+msgstr ""
+
+msgid "[{ASSO_NAME}] Your email address has been changed"
+msgstr ""
+
+msgid ""
+"Hello,\n"
+"\n"
+"The email address of the account {NAME_ADH} on {ASSO_NAME} has been changed, "
+"or removed. This address is no longer used.\n"
+"\n"
+"If you did not expect this change, please contact {ASSO_NAME} quickly.\n"
+"\n"
+"(this email was sent automatically)"
+msgstr ""
+
+msgid "Tells the former address it has been replaced"
+msgstr ""
 
 msgid "- Field name already used."
 msgstr "- ஏற்கனவே பயன்படுத்தப்பட்ட புல பெயர்."
@@ -2679,9 +2789,6 @@ msgstr "- உறுப்பினர்கள் 200 வயதுக்கு �
 msgid "- Non-valid E-Mail address!"
 msgstr "-செல்லுபடியாகாத மின்னஞ்சல் முகவரி!"
 
-msgid "- This E-Mail address is already used by another member!"
-msgstr "- இந்த மின்னஞ்சல் முகவரி ஏற்கனவே மற்றொரு உறுப்பினரால் பயன்படுத்தப்படுகிறது!"
-
 msgid "An error has occurred while looking if login already exists."
 msgstr "உள்நுழைவு ஏற்கனவே இருக்கிறதா என்று பார்க்கும்போது பிழை ஏற்பட்டது."
 
@@ -2730,6 +2837,9 @@ msgstr "உறுப்பினர் அட்டை சேர்க்கப�
 
 msgid "Member card updated"
 msgstr "உறுப்பினர் அட்டை புதுப்பிக்கப்பட்டது"
+
+msgid "Email address confirmed"
+msgstr ""
 
 msgid "Active"
 msgstr "செயலில்"
@@ -2792,9 +2902,6 @@ msgstr "- இறுதித் தேதி தொடக்கத் தேத�
 msgid "- Please select a member from a group you manage."
 msgstr "- நீங்கள் நிர்வகிக்கும் குழுவிலிருந்து ஒரு உறுப்பினரைத் தேர்ந்தெடுக்கவும்."
 
-msgid "- The amount must be an integer!"
-msgstr "- தொகை ஒரு முழு எண்ணாக இருக்க வேண்டும்!"
-
 msgid "- You are not allowed to attach a contribution to this transaction!"
 msgstr ""
 
@@ -2835,6 +2942,22 @@ msgstr "இணைக்கப்பட்ட திட்டமிடப்ப�
 
 msgid "- Unknown payment type"
 msgstr "- அறியப்படாத கட்டண வகை"
+
+#. TRANS: parameter is the last day of the membership period, as dd/mm
+#, php-format
+msgid "Until the end of the membership period (%1$s)"
+msgstr ""
+
+#. TRANS: parameter is a number of months, such as "12 months"
+#, php-format
+msgid "As set in preferences (%1$s)"
+msgstr ""
+
+#, php-format
+msgid "%1$s month"
+msgid_plural "%1$s months"
+msgstr[0] "%1$s மாதம்"
+msgstr[1] "%1$s மாதங்கள்"
 
 msgid "Label does not exist"
 msgstr "சிட்டை இல்லை"
@@ -2977,9 +3100,6 @@ msgstr "பங்களிப்புக்கான கட்டண வகை 
 msgid "Scheduled date is required"
 msgstr "திட்டமிடப்பட்ட தேதி தேவை"
 
-msgid "Amount must be a positive number"
-msgstr "தொகை நேர்மறை எண்ணாக இருக்க வேண்டும்"
-
 msgid "Amount cannot be greater than non allocated amount"
 msgstr "ஒதுக்கப்படாத தொகையை விட தொகை அதிகமாக இருக்க முடியாது"
 
@@ -3037,12 +3157,6 @@ msgstr "முரண்பாடு"
 msgid "You cannot delete default status!"
 msgstr "இயல்புநிலை நிலையை நீங்கள் நீக்க முடியாது!"
 
-msgid "Insert a carriage return"
-msgstr "வண்டி திரும்ப செருகவும்"
-
-msgid "Insert a new blank line"
-msgstr "புதிய வெற்று வரியைச் செருகவும்"
-
 msgid "Link validity"
 msgstr "இணைப்பு செல்லுபடியாகும்"
 
@@ -3054,6 +3168,12 @@ msgstr "விலைப்பட்டியல்/ரசீது பதிவ�
 
 msgid "Galette's change password URI"
 msgstr "கேலட்டின் மாற்றம் கடவுச்சொல் யூரி"
+
+msgid "Code to confirm the email address"
+msgstr ""
+
+msgid "Code validity"
+msgstr ""
 
 msgid "Mail specific"
 msgstr "அஞ்சல் குறிப்பிட்ட"
@@ -3179,6 +3299,12 @@ msgstr "பிந்தைய பங்களிப்பு ச்கிரி�
 msgid "Members with the same name: %1$s"
 msgstr ""
 
+msgid "Former email address told about its replacement"
+msgstr ""
+
+msgid "Former email address could not be told about its replacement"
+msgstr ""
+
 #, php-format
 msgid "New account email sent to '%s'."
 msgstr "புதிய கணக்கு மின்னஞ்சல் '%s' க்கு அனுப்பப்பட்டது."
@@ -3212,6 +3338,16 @@ msgstr ""
 #, php-format
 msgid "Missing required field %1$s"
 msgstr "தேவையான புலம் %1$s இல்லை"
+
+#. TRANS: parameter is a field name
+#, php-format
+msgid "File for %1$s could not be stored."
+msgstr ""
+
+#. TRANS: parameter is a field name
+#, php-format
+msgid "File for %1$s has not been received, please send it again."
+msgstr ""
 
 #, php-format
 msgid "File extension is not allowed, only %s files are."
@@ -3372,6 +3508,9 @@ msgstr "தொகை"
 
 msgid "Amount (in letters)"
 msgstr "தொகை (கடிதங்களில்)"
+
+msgid "Amount (with currency)"
+msgstr ""
 
 msgid "Full date"
 msgstr "முழு தேதி"
@@ -4081,7 +4220,11 @@ msgstr ""
 msgid "Various administrative tools"
 msgstr "பல்வேறு நிர்வாக கருவிகள்"
 
-#. TRANS: title of the section of the configuration menu reserved to the super administrator
+msgid ""
+"Set the association, emails, memberships and public pages up, step by step"
+msgstr ""
+
+#. TRANS: title of the section of the configuration menu for tools seldom used: advanced configuration, administration tools, first launch assistant ("Set up Galette")
 msgid "Administration"
 msgstr ""
 
@@ -4225,9 +4368,6 @@ msgstr "காட்சியகங்கள்"
 msgid "See where members live"
 msgstr ""
 
-msgid "Public pages"
-msgstr "பொது பக்கங்கள்"
-
 msgid "Galette error"
 msgstr "கேலட் பிழை"
 
@@ -4321,6 +4461,16 @@ msgstr ""
 #, php-format
 msgid "Unable to add foreign key on %1$s.%2$s: %3$s"
 msgstr ""
+
+msgid "Decimals are not allowed in amounts"
+msgstr ""
+
+#. TRANS: parameter is a number of decimals
+#, php-format
+msgid "Amount cannot have more than %1$s decimal"
+msgid_plural "Amount cannot have more than %1$s decimals"
+msgstr[0] ""
+msgstr[1] ""
 
 msgid "Photo has not been stored!"
 msgstr "புகைப்படம் சேமிக்கப்படவில்லை!"
@@ -4700,9 +4850,6 @@ msgstr "இருந்து"
 msgid "to"
 msgstr "பெறுநர்"
 
-msgid "Association"
-msgstr "தொடர்பு"
-
 #. TRANS: parameter is the path
 #, php-format
 msgid "Unable to create main datadir in %1$s!"
@@ -4741,6 +4888,32 @@ msgid "Unable to migrate choices for field %d: %s"
 msgstr "%d: %s புலத்திற்கான தேர்வுகளை நகர்த்த முடியவில்லை"
 
 msgid "System roles have been created."
+msgstr ""
+
+#. TRANS: %1$s is a number of texts, all languages included
+#, php-format
+msgid ""
+"Emails texts that were not customized now follow translations updates: %1$s."
+msgstr ""
+
+#. TRANS: %1$s is a number of texts, all languages included
+#, php-format
+msgid "Customized emails texts, kept as they are: %1$s."
+msgstr ""
+
+msgid ""
+"The currency of the association is not set: amounts are displayed without "
+"any until it is chosen from the preferences."
+msgstr ""
+
+#. TRANS: %1$s is a file path, %2$s a command
+#, php-format
+msgid ""
+"Secrets such as the SMTP password are still stored in clear: encryption key "
+"%1$s cannot be created. Make its directory writable, then run %2$s."
+msgstr ""
+
+msgid "Stored secrets have been encrypted."
 msgstr ""
 
 msgid ""
@@ -4819,6 +4992,17 @@ msgstr ""
 msgid "Files permissions"
 msgstr "கோப்புகள் அனுமதிகள்"
 
+msgid "Encryption key"
+msgstr ""
+
+#. TRANS: %1$s is the path of the encryption key file
+#, php-format
+msgid ""
+"Encryption key %1$s is not valid. Restore it from a backup; or remove it for "
+"a new one to be created, the secrets it encrypted (such as the SMTP "
+"password) will then have to be entered again."
+msgstr ""
+
 msgid "Files permissions are not OK!"
 msgstr "கோப்புகளின் அனுமதிகள் சரியில்லை!"
 
@@ -4887,6 +5071,9 @@ msgstr "போர்ட்:"
 
 msgid "User:"
 msgstr "பயனர்:"
+
+msgid "Provided by the server environment"
+msgstr ""
 
 msgid "Database:"
 msgstr "தரவுத்தளம்:"
@@ -5328,6 +5515,15 @@ msgstr ""
 msgid "Not supplied"
 msgstr "வழங்கப்படவில்லை"
 
+msgid "Default text changed"
+msgstr ""
+
+msgid "Customized"
+msgstr ""
+
+msgid "Default"
+msgstr "இயல்புநிலை"
+
 msgid "Kind"
 msgstr ""
 
@@ -5370,9 +5566,6 @@ msgstr "'%1$s' தேவை (இல்லை) தேவை"
 
 msgid "Change field's width with in forms"
 msgstr "புல அகலத்தை வடிவங்களுடன் மாற்றவும்"
-
-msgid "Default"
-msgstr "இயல்புநிலை"
 
 msgid "Full"
 msgstr "முழு"
@@ -5446,6 +5639,113 @@ msgstr "உங்கள் சொந்த தேர்வு அல்லது
 
 msgid "Social network"
 msgstr "சமூக வலைப்பின்னல்"
+
+#, php-format
+msgid "%1$s is waiting to be confirmed."
+msgstr ""
+
+msgid "Enter the code received by email"
+msgstr ""
+
+msgid ""
+"Name and contact details of your association are displayed on public pages, "
+"on documents and in emails."
+msgstr ""
+
+msgid ""
+"Galette sends emails to members and administrators: password recovery, "
+"online subscription, reminders... Choose how they are sent, then run a test."
+msgstr ""
+
+msgid ""
+"Set the amount of each membership fee, and the membership it gives. "
+"Donations, and new contribution types, are managed from the contributions "
+"types."
+msgstr ""
+
+msgid ""
+"Choose what visitors can see without being logged in, and whether they can "
+"subscribe online."
+msgstr ""
+
+msgid ""
+"A membership either lasts a number of months from its payment, or follows a "
+"membership year starting on a fixed date."
+msgstr ""
+
+msgid "No contribution type"
+msgstr ""
+
+msgid "Set up Galette steps"
+msgstr ""
+
+msgid "Skipped"
+msgstr ""
+
+msgid "Saved"
+msgstr ""
+
+msgid "Summary"
+msgstr ""
+
+msgid "Your Galette is ready"
+msgstr ""
+
+#, php-format
+msgid "%saved of %count steps saved."
+msgstr ""
+
+msgid "Edit"
+msgstr "தொகு"
+
+msgid "Set up now"
+msgstr ""
+
+msgid "Not visited"
+msgstr ""
+
+msgid "Current values are kept"
+msgstr ""
+
+msgid "What next?"
+msgstr ""
+
+msgid "Import your members"
+msgstr ""
+
+msgid "From a CSV file"
+msgstr ""
+
+msgid "Gather members, with their managers"
+msgstr ""
+
+msgid "Add plugins"
+msgstr ""
+
+msgid "Extend what Galette does"
+msgstr ""
+
+msgid "Opens in a new window"
+msgstr ""
+
+msgid ""
+"Every one of these settings, and many more, can be changed at any time from "
+"the settings page."
+msgstr ""
+
+msgid "Welcome to Galette!"
+msgstr ""
+
+msgid ""
+"A few minutes to introduce your association and choose how memberships are "
+"handled."
+msgstr ""
+
+msgid "Every step can be skipped, and every setting can be changed later."
+msgstr ""
+
+msgid "About 5 minutes"
+msgstr ""
 
 msgid "Information"
 msgstr "தகவல்"
@@ -5573,6 +5873,18 @@ msgstr "ஏற்றுகிறது ..."
 
 msgid "Continue"
 msgstr "தொடரவும்"
+
+msgid "Enter the email adress"
+msgstr "மின்னஞ்சல் முகவரியை உள்ளிடவும்"
+
+msgid "An error occurred sending test email :("
+msgstr "சோதனை மின்னஞ்சலை அனுப்பும் பிழை ஏற்பட்டது :("
+
+msgid "Send"
+msgstr "அனுப்பு"
+
+msgid "An error occurred testing mail server connection :("
+msgstr ""
 
 msgid "Password is valid :)"
 msgstr "கடவுச்சொல் செல்லுபடியாகும் :)"
@@ -5904,6 +6216,315 @@ msgctxt "self registration"
 msgid "Register"
 msgstr "குழுசேர்"
 
+msgid "Currency:"
+msgstr ""
+
+msgid "Not set"
+msgstr ""
+
+msgid ""
+"Amounts are already stored: changing the currency does not convert them."
+msgstr ""
+
+msgid "Confirm the currency change"
+msgstr ""
+
+msgid "Default payment type:"
+msgstr "இயல்புநிலை கட்டண வகை:"
+
+msgid "Default membership status:"
+msgstr "இயல்புநிலை உறுப்பினர் நிலை:"
+
+msgid "Name of the association:"
+msgstr "சங்கத்தின் பெயர்:"
+
+msgid "Association's short description:"
+msgstr "சங்கத்தின் குறுகிய விளக்கம்:"
+
+msgid ""
+"Enter here a short description for your association, it will be displayed on "
+"the index page and into pages' title."
+msgstr ""
+"உங்கள் சங்கத்திற்கு ஒரு குறுகிய விளக்கத்தை இங்கே உள்ளிடவும், இது குறியீட்டு பக்கத்திலும் "
+"பக்கங்களின் தலைப்பிலும் காண்பிக்கப்படும்."
+
+msgid "Logo:"
+msgstr "லோகோ:"
+
+msgid "Current logo"
+msgstr "தற்போதைய லோகோ"
+
+msgid " (continuation)"
+msgstr " (தொடர்ச்சி)"
+
+msgid "Postal address:"
+msgstr "அஞ்சல் முகவரி:"
+
+msgid ""
+"Use either the address set above or select a staff member to retrieve its "
+"address."
+msgstr ""
+"மேலே அமைக்கப்பட்டுள்ள முகவரியைப் பயன்படுத்தவும் அல்லது அதன் முகவரியைப் பெற பணியாளர் "
+"ஒருவரைத் தேர்ந்தெடுக்கவும்."
+
+msgid "from preferences"
+msgstr "விருப்பங்களிலிருந்து"
+
+msgid "from a staff user"
+msgstr "ஒரு பணியாளர் பயனரிடமிருந்து"
+
+msgid "Staff member whose address needs to be retrieved"
+msgstr "முகவரி மீட்டெடுக்கப்பட வேண்டிய பணியாளர்"
+
+msgid "-- Choose a staff member --"
+msgstr "-ஒரு பணியாளர் உறுப்பினரைத் தேர்வுசெய்க-"
+
+msgid ""
+"Either use the phone number set below or select a staff member to retrieve "
+"its phone number."
+msgstr ""
+"கீழே அமைக்கப்பட்டுள்ள ஃபோன் எண்ணைப் பயன்படுத்தவும் அல்லது அதன் ஃபோன் எண்ணைப் பெற, பணியாளர் "
+"ஒருவரைத் தேர்ந்தெடுக்கவும்."
+
+msgid "phone from a staff user"
+msgstr "பணியாளர் ஒருவரிடமிருந்து தொலைபேசி"
+
+msgid "mobile phone from a staff user"
+msgstr "பணியாளர் ஒருவரிடமிருந்து மொபைல் போன்"
+
+msgid "Staff member whose phone number needs to be retrieved"
+msgstr "தொலைபேசி எண்ணை மீட்டெடுக்க வேண்டிய பணியாளர்"
+
+msgid "Website:"
+msgstr "வலைத்தளம்:"
+
+msgid "Galette base URL"
+msgstr "கேலட் அடிப்படை முகவரி"
+
+#, php-format
+msgid ""
+"Enter the base URL to your Galette instance. You should only change this "
+"parameter if the current page URL is not:<br/>%1$s"
+msgstr ""
+"உங்கள் கேலட் நிகழ்வுக்கு அடிப்படை முகவரி ஐ உள்ளிடவும். தற்போதைய பக்க முகவரி இல்லாவிட்டால் "
+"மட்டுமே இந்த அளவுருவை மாற்ற வேண்டும்: <br>%1$s"
+
+msgid "Sender name:"
+msgstr "அனுப்புநரின் பெயர்:"
+
+msgid "Sender Email:"
+msgstr "அனுப்புநர் மின்னஞ்சல்:"
+
+msgid "Reply-To Email:"
+msgstr "மின்னஞ்சல்-க்கு மின்னஞ்சல்:"
+
+msgid "Leave empty to use Sender Email as reply address"
+msgstr "அனுப்புநர் மின்னஞ்சலை பதில் முகவரியாகப் பயன்படுத்த காலியாக விடவும்"
+
+msgid "Members administrator's Email:"
+msgstr "உறுப்பினர்கள் நிர்வாகியின் மின்னஞ்சல்:"
+
+msgid "Recipient of new online registation and edition emails"
+msgstr "புதிய நிகழ்நிலை பதிவு மற்றும் பதிப்பு மின்னஞ்சல்களைப் பெறுபவர்"
+
+msgid ""
+"(You can enter several emails separated with a comma. First address will be "
+"the default one.)"
+msgstr ""
+"(நீங்கள் கமாவுடன் பிரிக்கப்பட்ட பல மின்னஞ்சல்களை உள்ளிடலாம். முதல் முகவரி இயல்புநிலையாக "
+"இருக்கும்.)"
+
+msgid "Send email to administrators?"
+msgstr "நிர்வாகிகளுக்கு மின்னஞ்சல் அனுப்பவா?"
+
+msgid ""
+"Sends an email each time a new member registers online or edit his/her "
+"account"
+msgstr ""
+"ஒவ்வொரு முறையும் ஒரு புதிய உறுப்பினர் பதிவு ஆன்லைனில் ஒரு மின்னஞ்சலை அனுப்பவும் அல்லது "
+"அவரது/அவள் கணக்கைத் திருத்தவும்"
+
+msgid "Wrap emails text?"
+msgstr "மின்னஞ்சல்கள் உரையை மடக்கவா?"
+
+msgid ""
+"Automatically wrap emails texts before sending. Make sure to wrap yourself "
+"if you disable that. Please note that current editing mailing will not be "
+"affected by a change."
+msgstr ""
+"அனுப்புவதற்கு முன் தானாக மின்னஞ்சல் உரையை மடிக்கவும். நீங்கள் அதை முடக்கினால் உங்களை "
+"மூடிக்கொண்டிருப்பதை உறுதிப்படுத்திக் கொள்ளுங்கள். தற்போது திருத்துதல் அஞ்சல் மாற்றத்தால் "
+"பாதிக்கப்படாது என்பதை நினைவில் கொள்க."
+
+msgid "Send email to members?"
+msgstr "உறுப்பினர்களுக்கு மின்னஞ்சல் அனுப்பவா?"
+
+msgid ""
+"Sends an email each time a member card or a contribution has been added or "
+"edited. This can be disabled for each case."
+msgstr ""
+"ஒவ்வொரு முறையும் உறுப்பினர் அட்டை அல்லது பங்களிப்பு சேர்க்கப்பட்டால் அல்லது திருத்தப்பட்ட "
+"ஒவ்வொரு முறையும் ஒரு மின்னஞ்சலை அனுப்புகிறது. ஒவ்வொரு வழக்குக்கும் இது முடக்கப்படலாம்."
+
+msgid "Activate HTML editor?"
+msgstr "உஉகுமொ எடிட்டரை செயல்படுத்தவா?"
+
+msgid "Should HTML editor be activated on page load ?"
+msgstr "பக்க சுமையில் உஉகுமொ எடிட்டரை செயல்படுத்த வேண்டுமா?"
+
+msgid "Mail signature"
+msgstr "அஞ்சல் கையொப்பம்"
+
+msgid "Emailing method:"
+msgstr "மின்னஞ்சல் முறை:"
+
+msgid "Emailing disabled"
+msgstr "முடக்கப்பட்ட மின்னஞ்சல்"
+
+msgid "PHP mail() function"
+msgstr "பிஎச்பி அஞ்சல் () செயல்பாடு"
+
+msgid "Using a SMTP server (slower)"
+msgstr "SMTP சேவையகத்தைப் பயன்படுத்துதல் (மெதுவாக)"
+
+msgid "Using Sendmail server"
+msgstr "SendMail சேவையகத்தைப் பயன்படுத்துதல்"
+
+msgid "SMTP server:"
+msgstr "SMTP சேவையகம்:"
+
+msgid "SMTP port:"
+msgstr "SMTP போர்ட்:"
+
+msgid "Use SMTP authentication?"
+msgstr "SMTP அங்கீகாரத்தைப் பயன்படுத்தவா?"
+
+msgid ""
+"Would emailing use any SMTP authentication? You'll have to provide username "
+"and password below."
+msgstr ""
+"மின்னஞ்சல் அனுப்புவது ஏதேனும் SMTP அங்கீகாரத்தைப் பயன்படுத்துமா? நீங்கள் கீழே பயனர்பெயர் "
+"மற்றும் கடவுச்சொல்லை வழங்க வேண்டும்."
+
+msgid "Use TLS for SMTP?"
+msgstr "SMTP க்கு TLS ஐப் பயன்படுத்தவா?"
+
+msgid "Do you want to use server's TLS capabilities?"
+msgstr "சேவையகத்தின் டி.எல்.எச் திறன்களைப் பயன்படுத்த விரும்புகிறீர்களா?"
+
+msgid "Allow unsecure TLS?"
+msgstr "பாதுகாப்பற்ற TLS ஐ அனுமதிக்கவா?"
+
+msgid ""
+"Do you want to allow 'unsecure' connections? This may be usefull if you "
+"server uses a self-signed certificate, and on some other cases."
+msgstr ""
+"'பாதுகாப்பற்ற' இணைப்புகளை அனுமதிக்க விரும்புகிறீர்களா? நீங்கள் சேவையகம் தன்வய "
+"கையொப்பமிடப்பட்ட சான்றிதழைப் பயன்படுத்தினால், வேறு சில சந்தர்ப்பங்களில் இது பயனுள்ளதாக "
+"இருக்கும்."
+
+msgid "SMTP user:"
+msgstr "SMTP பயனர்:"
+
+msgid "SMTP password:"
+msgstr "SMTP கடவுச்சொல்:"
+
+msgid "Leave empty to keep the current one"
+msgstr ""
+
+msgid "Emailing is disabled: pick a sending method to run a test."
+msgstr ""
+
+msgid "Tests run on the settings displayed above, even those not saved yet."
+msgstr ""
+
+msgid "Test connection"
+msgstr ""
+
+msgid "Send a test email"
+msgstr ""
+
+msgid "Default membership extension:"
+msgstr "இயல்புநிலை உறுப்பினர் நீட்டிப்பு:"
+
+msgid "(Months)"
+msgstr "(மாதங்கள்)"
+
+msgid ""
+"When using the membership extension option; a late renewal can continue the "
+"previous membership instead of starting on the payment date."
+msgstr ""
+
+msgid ""
+"Let's say you set 2 months, and a membership ended on 31th of March. A "
+"contribution paid on 15th of May will start on 1st of April; paid in July, "
+"it will start on the payment date."
+msgstr ""
+
+msgid "Membership continuity:"
+msgstr ""
+
+msgid "(Months late)"
+msgstr ""
+
+msgid "or"
+msgstr "அல்லது"
+
+msgid "Beginning of membership:"
+msgstr "உறுப்பினர் ஆரம்பம்:"
+
+msgid "(dd/mm)"
+msgstr "(டி.டி/மிமீ)"
+
+msgid "Number of months offered:"
+msgstr "வழங்கப்படும் மாதங்களின் எண்ணிக்கை:"
+
+msgid ""
+"When using the beginning of membership option; you can offer the last months "
+"of the year."
+msgstr ""
+"உறுப்பினர் விருப்பத்தின் தொடக்கத்தைப் பயன்படுத்தும் போது; ஆண்டின் கடைசி மாதங்களை நீங்கள் "
+"வழங்கலாம்."
+
+msgid ""
+"Let's say you offer last 2 months, and have a renewal on 31th of December. "
+"All created contributions in current year will be valid until this date, but "
+"as of October, they will be valid for the entire next year."
+msgstr ""
+"கடந்த 2 மாதங்கள் நீங்கள் வழங்குகிறீர்கள் என்று சொல்லலாம், மேலும் டிசம்பர் 31 ஆம் தேதி "
+"புதுப்பித்தல் வேண்டும். நடப்பு ஆண்டில் உருவாக்கப்பட்ட அனைத்து பங்களிப்புகளும் இந்த தேதி வரை "
+"செல்லுபடியாகும், ஆனால் அக்டோபர் மாதத்தில், அவை அடுத்த ஆண்டு முழுவதிலும் செல்லுபடியாகும்."
+
+msgid "Prevent search engines indexation"
+msgstr "தேடுபொறிகள் குறியீட்டைத் தடுக்கவும்"
+
+msgid "Self registration enabled?"
+msgstr "தன்வய சந்தா இயக்கப்பட்டதா?"
+
+msgid "Display the link to download the empty adhesion form"
+msgstr "வெற்று ஒட்டுதல் படிவத்தைப் பதிவிறக்க இணைப்பைக் காண்பி"
+
+msgid "Public pages enabled?"
+msgstr "பொது பக்கங்கள் இயக்கப்பட்டதா?"
+
+msgid ""
+"Will apply for all public pages that are not listed here, including plugin "
+"ones."
+msgstr ""
+"செருகுநிரல்கள் உட்பட, இங்கே பட்டியலிடப்படாத அனைத்து பொதுப் பக்கங்களுக்கும் பொருந்தும்."
+
+msgid "Members list"
+msgstr "உறுப்பினர்கள் பட்டியல்"
+
+msgid "Members gallery"
+msgstr "உறுப்பினர்கள் கேலரி"
+
+msgid "Staff list"
+msgstr "பணியாளர்கள் பட்டியல்"
+
+msgid "Include groups managers with staff?"
+msgstr "பணியாளர்களுடன் குழு மேலாளர்களைச் சேர்க்கவா?"
+
 msgid "Generating dark theme..."
 msgstr ""
 
@@ -5975,9 +6596,6 @@ msgstr "இணைப்புகள்:"
 
 msgid "Mail body"
 msgstr "அஞ்சல் உடல்"
-
-msgid "Edit"
-msgstr "தொகு"
 
 msgid "OK"
 msgstr "சரி"
@@ -6078,9 +6696,6 @@ msgstr "'அனுப்பு' பொத்தானை அழுத்தி�
 msgid "An error occurred sending telemetry information :("
 msgstr "டெலிமெட்ரி தகவல்களை அனுப்புவதில் பிழை ஏற்பட்டது :("
 
-msgid "Send"
-msgstr "அனுப்பு"
-
 msgid "Your telemetry data are more than one year old."
 msgstr "உங்கள் டெலிமெட்ரி தரவு ஒரு வயதுக்கு மேற்பட்டவை."
 
@@ -6089,6 +6704,12 @@ msgstr "அதை மீண்டும் அனுப்ப விரும்
 
 msgid "Update your information"
 msgstr "உங்கள் தகவலைப் புதுப்பிக்கவும்"
+
+msgid "Finish setting up"
+msgstr ""
+
+msgid "Steps done"
+msgstr ""
 
 msgid "Language menu"
 msgstr "மொழி பட்டியல்"
@@ -6125,9 +6746,6 @@ msgstr "வரி:"
 
 msgid "Trace"
 msgstr "சுவடு"
-
-msgid "Leave empty to keep the current one"
-msgstr ""
 
 msgid "Current password:"
 msgstr ""
@@ -6474,9 +7092,6 @@ msgstr "இலவச தேடல்"
 msgid "Add new free search criteria"
 msgstr "புதிய இலவச தேடல் அளவுகோல்களைச் சேர்க்கவும்"
 
-msgid "or"
-msgstr "அல்லது"
-
 msgid "Select a field"
 msgstr "ஒரு புலத்தைத் தேர்ந்தெடுக்கவும்"
 
@@ -6573,6 +7188,9 @@ msgid "Self registrations from one address"
 msgstr ""
 
 msgid "Security policy violation reports from one address"
+msgstr ""
+
+msgid "Codes asked to confirm email addresses, by one account"
 msgstr ""
 
 msgid "Lift"
@@ -6748,11 +7366,20 @@ msgstr "'%s' கட்டண வகையைத் திருத்து"
 msgid "Delete '%s' payment type"
 msgstr "'%s' கட்டண வகையை நீக்கு"
 
-msgid "Choose an entry"
-msgstr "ஒரு நுழைவைத் தேர்வுசெய்க"
+#, php-format
+msgid "All emails (%1$s)"
+msgstr ""
 
-msgid "Reference:"
-msgstr "குறிப்பு:"
+msgid ""
+"The default text has changed since you customized this one. Your text is "
+"still used."
+msgstr ""
+
+msgid "Compare"
+msgstr ""
+
+msgid "Keep mine"
+msgstr ""
 
 msgid "Email Subject"
 msgstr "மின்னஞ்சல் பொருள்"
@@ -6762,6 +7389,29 @@ msgstr "(அதிகபட்சம் 255 எழுத்துக்கள்
 
 msgid "Email Body:"
 msgstr "மின்னஞ்சல் உடல்:"
+
+msgid "Default text"
+msgstr ""
+
+msgid "Show the default text"
+msgstr ""
+
+msgid "All texts are the default ones"
+msgstr ""
+
+#, php-format
+msgid "Customized texts: %1$s of %2$s"
+msgstr ""
+
+msgid "Recipient"
+msgstr ""
+
+msgid "State"
+msgstr ""
+
+#, php-format
+msgid "Defined by plugin %1$s"
+msgstr ""
 
 msgid "Short form:"
 msgstr "குறுகிய வடிவம்:"
@@ -6910,9 +7560,6 @@ msgstr ""
 msgid "All donations"
 msgstr ""
 
-msgid "Membership fees"
-msgstr ""
-
 msgid "Donations"
 msgstr ""
 
@@ -7048,6 +7695,22 @@ msgstr "ஆவணத்தைச் சேர்"
 msgid "No document"
 msgstr "ஆவணம் இல்லை"
 
+#, php-format
+msgid ""
+"A code has been sent to %1$s. Enter it below to confirm this address is "
+"yours."
+msgstr ""
+
+#, php-format
+msgid "Until then, %1$s is still used."
+msgstr ""
+
+msgid "Nothing received? Check your spam folder, or ask for another code."
+msgstr ""
+
+msgid "Send another code"
+msgstr ""
+
 msgid ""
 "Each selected export will be stored into a separate file in the exports "
 "directory."
@@ -7091,6 +7754,24 @@ msgstr "கூடுதலாக, எந்த அட்டவணை) நீங�
 
 msgid "Table name"
 msgstr "அட்டவணை பெயர்"
+
+msgid "Do not show again"
+msgstr ""
+
+msgid "Close the assistant"
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "Finish"
+msgstr ""
+
+msgid "Skip this step"
+msgstr ""
+
+msgid "Save and continue"
+msgstr ""
 
 #, php-format
 msgid "%1$s entry"
@@ -7578,6 +8259,13 @@ msgstr "குடும்பம்"
 msgid "Roles:"
 msgstr ""
 
+#, php-format
+msgid "Address verified on %1$s"
+msgstr ""
+
+msgid "Confirm this address"
+msgstr ""
+
 msgid "Not managed group"
 msgstr "நிர்வகிக்கப்பட்ட குழு அல்ல"
 
@@ -7726,9 +8414,6 @@ msgstr ""
 msgid "Unable to check for new releases: no release found in %1$s repository."
 msgstr ""
 
-msgid "Website:"
-msgstr "வலைத்தளம்:"
-
 msgid "ACLs"
 msgstr "ACLS"
 
@@ -7816,75 +8501,12 @@ msgstr "சொருகி '%1$s' ஐ செயலிழக்க இங்க�
 msgid "Activate plugin '%1$s'"
 msgstr "சொருகி '%1$s' செயல்படுத்தவும்"
 
-msgid "Name of the association:"
-msgstr "சங்கத்தின் பெயர்:"
-
-msgid "Association's short description:"
-msgstr "சங்கத்தின் குறுகிய விளக்கம்:"
-
-msgid ""
-"Enter here a short description for your association, it will be displayed on "
-"the index page and into pages' title."
-msgstr ""
-"உங்கள் சங்கத்திற்கு ஒரு குறுகிய விளக்கத்தை இங்கே உள்ளிடவும், இது குறியீட்டு பக்கத்திலும் "
-"பக்கங்களின் தலைப்பிலும் காண்பிக்கப்படும்."
-
-msgid "Logo:"
-msgstr "லோகோ:"
-
-msgid "Current logo"
-msgstr "தற்போதைய லோகோ"
-
-msgid " (continuation)"
-msgstr " (தொடர்ச்சி)"
-
-msgid "Postal address:"
-msgstr "அஞ்சல் முகவரி:"
-
-msgid ""
-"Use either the address set above or select a staff member to retrieve its "
-"address."
-msgstr ""
-"மேலே அமைக்கப்பட்டுள்ள முகவரியைப் பயன்படுத்தவும் அல்லது அதன் முகவரியைப் பெற பணியாளர் "
-"ஒருவரைத் தேர்ந்தெடுக்கவும்."
-
-msgid "from preferences"
-msgstr "விருப்பங்களிலிருந்து"
-
-msgid "from a staff user"
-msgstr "ஒரு பணியாளர் பயனரிடமிருந்து"
-
-msgid "Staff member whose address needs to be retrieved"
-msgstr "முகவரி மீட்டெடுக்கப்பட வேண்டிய பணியாளர்"
-
-msgid "-- Choose a staff member --"
-msgstr "-ஒரு பணியாளர் உறுப்பினரைத் தேர்வுசெய்க-"
-
-msgid ""
-"Either use the phone number set below or select a staff member to retrieve "
-"its phone number."
-msgstr ""
-"கீழே அமைக்கப்பட்டுள்ள ஃபோன் எண்ணைப் பயன்படுத்தவும் அல்லது அதன் ஃபோன் எண்ணைப் பெற, பணியாளர் "
-"ஒருவரைத் தேர்ந்தெடுக்கவும்."
-
-msgid "phone from a staff user"
-msgstr "பணியாளர் ஒருவரிடமிருந்து தொலைபேசி"
-
-msgid "mobile phone from a staff user"
-msgstr "பணியாளர் ஒருவரிடமிருந்து மொபைல் போன்"
-
-msgid "Staff member whose phone number needs to be retrieved"
-msgstr "தொலைபேசி எண்ணை மீட்டெடுக்க வேண்டிய பணியாளர்"
-
 msgid ""
 "Enter a text (HTML allowed) that will be displayed in the footer of every "
 "page"
 msgstr ""
 "ஒவ்வொரு பக்கத்தின் அடிக்குறிப்பிலும் காண்பிக்கப்படும் ஒரு உரையை (HTML "
 "அனுமதிக்கப்படுகிறது) உள்ளிடவும்"
-
-msgid "Prevent search engines indexation"
-msgstr "தேடுபொறிகள் குறியீட்டைத் தடுக்கவும்"
 
 msgid "Telemetry date:"
 msgstr "டெலிமெட்ரி தேதி:"
@@ -7907,9 +8529,6 @@ msgstr "பதிவு செய்யப்படவில்லை"
 msgid "Default language:"
 msgstr "இயல்புநிலை மொழி:"
 
-msgid "Default payment type:"
-msgstr "இயல்புநிலை கட்டண வகை:"
-
 msgid "Default account filter:"
 msgstr "இயல்புநிலை கணக்கு வடிகட்டி:"
 
@@ -7921,9 +8540,6 @@ msgstr ""
 
 msgid "Lines / Page:"
 msgstr "கோடுகள் / பக்கம்:"
-
-msgid "Default membership status:"
-msgstr "இயல்புநிலை உறுப்பினர் நிலை:"
 
 msgid "Force member picture ratio"
 msgstr "படை உறுப்பினர் பட விகிதம்"
@@ -7937,81 +8553,6 @@ msgstr ""
 
 msgid "Select a ratio"
 msgstr "ஒரு விகிதத்தைத் தேர்ந்தெடுக்கவும்"
-
-msgid "Default membership extension:"
-msgstr "இயல்புநிலை உறுப்பினர் நீட்டிப்பு:"
-
-msgid "(Months)"
-msgstr "(மாதங்கள்)"
-
-msgid ""
-"When using the membership extension option; a late renewal can continue the "
-"previous membership instead of starting on the payment date."
-msgstr ""
-
-msgid ""
-"Let's say you set 2 months, and a membership ended on 31th of March. A "
-"contribution paid on 15th of May will start on 1st of April; paid in July, "
-"it will start on the payment date."
-msgstr ""
-
-msgid "Membership continuity:"
-msgstr ""
-
-msgid "(Months late)"
-msgstr ""
-
-msgid "Beginning of membership:"
-msgstr "உறுப்பினர் ஆரம்பம்:"
-
-msgid "(dd/mm)"
-msgstr "(டி.டி/மிமீ)"
-
-msgid "Number of months offered:"
-msgstr "வழங்கப்படும் மாதங்களின் எண்ணிக்கை:"
-
-msgid ""
-"When using the beginning of membership option; you can offer the last months "
-"of the year."
-msgstr ""
-"உறுப்பினர் விருப்பத்தின் தொடக்கத்தைப் பயன்படுத்தும் போது; ஆண்டின் கடைசி மாதங்களை நீங்கள் "
-"வழங்கலாம்."
-
-msgid ""
-"Let's say you offer last 2 months, and have a renewal on 31th of December. "
-"All created contributions in current year will be valid until this date, but "
-"as of October, they will be valid for the entire next year."
-msgstr ""
-"கடந்த 2 மாதங்கள் நீங்கள் வழங்குகிறீர்கள் என்று சொல்லலாம், மேலும் டிசம்பர் 31 ஆம் தேதி "
-"புதுப்பித்தல் வேண்டும். நடப்பு ஆண்டில் உருவாக்கப்பட்ட அனைத்து பங்களிப்புகளும் இந்த தேதி வரை "
-"செல்லுபடியாகும், ஆனால் அக்டோபர் மாதத்தில், அவை அடுத்த ஆண்டு முழுவதிலும் செல்லுபடியாகும்."
-
-msgid "Self registration enabled?"
-msgstr "தன்வய சந்தா இயக்கப்பட்டதா?"
-
-msgid "Display the link to download the empty adhesion form"
-msgstr "வெற்று ஒட்டுதல் படிவத்தைப் பதிவிறக்க இணைப்பைக் காண்பி"
-
-msgid "Public pages enabled?"
-msgstr "பொது பக்கங்கள் இயக்கப்பட்டதா?"
-
-msgid ""
-"Will apply for all public pages that are not listed here, including plugin "
-"ones."
-msgstr ""
-"செருகுநிரல்கள் உட்பட, இங்கே பட்டியலிடப்படாத அனைத்து பொதுப் பக்கங்களுக்கும் பொருந்தும்."
-
-msgid "Members list"
-msgstr "உறுப்பினர்கள் பட்டியல்"
-
-msgid "Members gallery"
-msgstr "உறுப்பினர்கள் கேலரி"
-
-msgid "Staff list"
-msgstr "பணியாளர்கள் பட்டியல்"
-
-msgid "Include groups managers with staff?"
-msgstr "பணியாளர்களுடன் குழு மேலாளர்களைச் சேர்க்கவா?"
 
 msgid "Appearance"
 msgstr "தோற்றம்"
@@ -8056,17 +8597,6 @@ msgstr "இரண்டாம்நிலை வண்ணத்தின் ம�
 msgid "Advanced parameters"
 msgstr "மேம்பட்ட அளவுருக்கள்"
 
-msgid "Galette base URL"
-msgstr "கேலட் அடிப்படை முகவரி"
-
-#, php-format
-msgid ""
-"Enter the base URL to your Galette instance. You should only change this "
-"parameter if the current page URL is not:<br/>%1$s"
-msgstr ""
-"உங்கள் கேலட் நிகழ்வுக்கு அடிப்படை முகவரி ஐ உள்ளிடவும். தற்போதைய பக்க முகவரி இல்லாவிட்டால் "
-"மட்டுமே இந்த அளவுருவை மாற்ற வேண்டும்: <br>%1$s"
-
 msgid "Post new contribution script URI"
 msgstr "புதிய பங்களிப்பு ச்கிரிப்ட் யூரி ஐ இடுங்கள்"
 
@@ -8090,138 +8620,6 @@ msgid "Rights are managed with roles."
 msgstr ""
 
 msgid "Manage roles"
-msgstr ""
-
-msgid "Sender name:"
-msgstr "அனுப்புநரின் பெயர்:"
-
-msgid "Sender Email:"
-msgstr "அனுப்புநர் மின்னஞ்சல்:"
-
-msgid "Reply-To Email:"
-msgstr "மின்னஞ்சல்-க்கு மின்னஞ்சல்:"
-
-msgid "Leave empty to use Sender Email as reply address"
-msgstr "அனுப்புநர் மின்னஞ்சலை பதில் முகவரியாகப் பயன்படுத்த காலியாக விடவும்"
-
-msgid "Members administrator's Email:"
-msgstr "உறுப்பினர்கள் நிர்வாகியின் மின்னஞ்சல்:"
-
-msgid "Recipient of new online registation and edition emails"
-msgstr "புதிய நிகழ்நிலை பதிவு மற்றும் பதிப்பு மின்னஞ்சல்களைப் பெறுபவர்"
-
-msgid ""
-"(You can enter several emails separated with a comma. First address will be "
-"the default one.)"
-msgstr ""
-"(நீங்கள் கமாவுடன் பிரிக்கப்பட்ட பல மின்னஞ்சல்களை உள்ளிடலாம். முதல் முகவரி இயல்புநிலையாக "
-"இருக்கும்.)"
-
-msgid "Send email to administrators?"
-msgstr "நிர்வாகிகளுக்கு மின்னஞ்சல் அனுப்பவா?"
-
-msgid ""
-"Sends an email each time a new member registers online or edit his/her "
-"account"
-msgstr ""
-"ஒவ்வொரு முறையும் ஒரு புதிய உறுப்பினர் பதிவு ஆன்லைனில் ஒரு மின்னஞ்சலை அனுப்பவும் அல்லது "
-"அவரது/அவள் கணக்கைத் திருத்தவும்"
-
-msgid "Wrap emails text?"
-msgstr "மின்னஞ்சல்கள் உரையை மடக்கவா?"
-
-msgid ""
-"Automatically wrap emails texts before sending. Make sure to wrap yourself "
-"if you disable that. Please note that current editing mailing will not be "
-"affected by a change."
-msgstr ""
-"அனுப்புவதற்கு முன் தானாக மின்னஞ்சல் உரையை மடிக்கவும். நீங்கள் அதை முடக்கினால் உங்களை "
-"மூடிக்கொண்டிருப்பதை உறுதிப்படுத்திக் கொள்ளுங்கள். தற்போது திருத்துதல் அஞ்சல் மாற்றத்தால் "
-"பாதிக்கப்படாது என்பதை நினைவில் கொள்க."
-
-msgid "Send email to members?"
-msgstr "உறுப்பினர்களுக்கு மின்னஞ்சல் அனுப்பவா?"
-
-msgid ""
-"Sends an email each time a member card or a contribution has been added or "
-"edited. This can be disabled for each case."
-msgstr ""
-"ஒவ்வொரு முறையும் உறுப்பினர் அட்டை அல்லது பங்களிப்பு சேர்க்கப்பட்டால் அல்லது திருத்தப்பட்ட "
-"ஒவ்வொரு முறையும் ஒரு மின்னஞ்சலை அனுப்புகிறது. ஒவ்வொரு வழக்குக்கும் இது முடக்கப்படலாம்."
-
-msgid "Activate HTML editor?"
-msgstr "உஉகுமொ எடிட்டரை செயல்படுத்தவா?"
-
-msgid "Should HTML editor be activated on page load ?"
-msgstr "பக்க சுமையில் உஉகுமொ எடிட்டரை செயல்படுத்த வேண்டுமா?"
-
-msgid "Mail signature"
-msgstr "அஞ்சல் கையொப்பம்"
-
-msgid "Emailing method:"
-msgstr "மின்னஞ்சல் முறை:"
-
-msgid "Emailing disabled"
-msgstr "முடக்கப்பட்ட மின்னஞ்சல்"
-
-msgid "PHP mail() function"
-msgstr "பிஎச்பி அஞ்சல் () செயல்பாடு"
-
-msgid "Using a SMTP server (slower)"
-msgstr "SMTP சேவையகத்தைப் பயன்படுத்துதல் (மெதுவாக)"
-
-msgid "Using Sendmail server"
-msgstr "SendMail சேவையகத்தைப் பயன்படுத்துதல்"
-
-msgid "SMTP server:"
-msgstr "SMTP சேவையகம்:"
-
-msgid "SMTP port:"
-msgstr "SMTP போர்ட்:"
-
-msgid "Use SMTP authentication?"
-msgstr "SMTP அங்கீகாரத்தைப் பயன்படுத்தவா?"
-
-msgid ""
-"Would emailing use any SMTP authentication? You'll have to provide username "
-"and password below."
-msgstr ""
-"மின்னஞ்சல் அனுப்புவது ஏதேனும் SMTP அங்கீகாரத்தைப் பயன்படுத்துமா? நீங்கள் கீழே பயனர்பெயர் "
-"மற்றும் கடவுச்சொல்லை வழங்க வேண்டும்."
-
-msgid "Use TLS for SMTP?"
-msgstr "SMTP க்கு TLS ஐப் பயன்படுத்தவா?"
-
-msgid "Do you want to use server's TLS capabilities?"
-msgstr "சேவையகத்தின் டி.எல்.எச் திறன்களைப் பயன்படுத்த விரும்புகிறீர்களா?"
-
-msgid "Allow unsecure TLS?"
-msgstr "பாதுகாப்பற்ற TLS ஐ அனுமதிக்கவா?"
-
-msgid ""
-"Do you want to allow 'unsecure' connections? This may be usefull if you "
-"server uses a self-signed certificate, and on some other cases."
-msgstr ""
-"'பாதுகாப்பற்ற' இணைப்புகளை அனுமதிக்க விரும்புகிறீர்களா? நீங்கள் சேவையகம் தன்வய "
-"கையொப்பமிடப்பட்ட சான்றிதழைப் பயன்படுத்தினால், வேறு சில சந்தர்ப்பங்களில் இது பயனுள்ளதாக "
-"இருக்கும்."
-
-msgid "SMTP user:"
-msgstr "SMTP பயனர்:"
-
-msgid "SMTP password:"
-msgstr "SMTP கடவுச்சொல்:"
-
-msgid "Emailing is disabled: pick a sending method to run a test."
-msgstr ""
-
-msgid "Tests run on the settings displayed above, even those not saved yet."
-msgstr ""
-
-msgid "Test connection"
-msgstr ""
-
-msgid "Send a test email"
 msgstr ""
 
 msgid "Vertical margins:"
@@ -8421,15 +8819,6 @@ msgstr "தற்போதைய தேர்ந்தெடுக்கப்�
 msgid ""
 "Do not forget to save your preferences if you're happy with the result ;)"
 msgstr "முடிவில் நீங்கள் மகிழ்ச்சியாக இருந்தால் உங்கள் விருப்பங்களைச் சேமிக்க மறக்காதீர்கள்;)"
-
-msgid "Enter the email adress"
-msgstr "மின்னஞ்சல் முகவரியை உள்ளிடவும்"
-
-msgid "An error occurred sending test email :("
-msgstr "சோதனை மின்னஞ்சலை அனுப்பும் பிழை ஏற்பட்டது :("
-
-msgid "An error occurred testing mail server connection :("
-msgstr ""
 
 msgid "Manages:"
 msgstr "நிர்வகிக்கிறது:"
@@ -9004,6 +9393,25 @@ msgstr[1] ""
 
 msgid "Public page content"
 msgstr "பொது பக்க உள்ளடக்கம்"
+
+#, php-format
+#~ msgid "Email: '%1$s' has not been modified!"
+#~ msgstr "மின்னஞ்சல்: '%1$s' மாற்றப்படவில்லை!"
+
+#~ msgid "- The amount must be an integer!"
+#~ msgstr "- தொகை ஒரு முழு எண்ணாக இருக்க வேண்டும்!"
+
+#~ msgid "Insert a carriage return"
+#~ msgstr "வண்டி திரும்ப செருகவும்"
+
+#~ msgid "Insert a new blank line"
+#~ msgstr "புதிய வெற்று வரியைச் செருகவும்"
+
+#~ msgid "Choose an entry"
+#~ msgstr "ஒரு நுழைவைத் தேர்வுசெய்க"
+
+#~ msgid "Reference:"
+#~ msgstr "குறிப்பு:"
 
 #~ msgid "Picture"
 #~ msgstr "படம்"

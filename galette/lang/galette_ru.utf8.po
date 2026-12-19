@@ -29,7 +29,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-17 22:18+0100\n"
+"POT-Creation-Date: 2026-12-19 23:58+0100\n"
 "PO-Revision-Date: 2026-10-18 05:50+0000\n"
 "Last-Translator: Johan Cwiklinski "
 "<trasher@users.noreply.hosted.weblate.org>\n"
@@ -272,6 +272,9 @@ msgstr ""
 #, php-format
 msgid "Files are not kept when a form is displayed again: select %1$s again."
 msgstr ""
+
+msgid "Delete failed"
+msgstr "Удалить не удалось"
 
 msgid "Authentication throttled"
 msgstr ""
@@ -653,22 +656,8 @@ msgstr "Тип вклада успешно добавлен!"
 msgid "Contribution type #%1$s has been successfully updated!"
 msgstr "Тип взноса #%1$s был успешно обновлен!"
 
-#. TRANS: parameter is the last day of the membership period, as dd/mm
-#, php-format
-msgid "Until the end of the membership period (%1$s)"
-msgstr ""
-
-#. TRANS: parameter is a number of months, such as "12 months"
-#, php-format
-msgid "As set in preferences (%1$s)"
-msgstr ""
-
-#, php-format
-msgid "%1$s month"
-msgid_plural "%1$s months"
-msgstr[0] "%1$s месяц"
-msgstr[1] "%1$s месяца"
-msgstr[2] "%1$s месяцев"
+msgid "Amount must be a positive number"
+msgstr "Сумма должна быть положительным числом"
 
 #. TRANS: parameter is the contribution type label
 #, php-format
@@ -924,9 +913,6 @@ msgstr "Вам было отправлено письмо, проверьте с
 #, php-format
 msgid "%1$d role(s) given, %2$d taken back for member #%3$d"
 msgstr ""
-
-msgid "Delete failed"
-msgstr "Удалить не удалось"
 
 #, php-format
 msgid "Remove member %1$s"
@@ -1394,6 +1380,57 @@ msgstr "Метки были успешно переведены!"
 msgid "An error occurred saving label `%1$s` for language `%2$s`"
 msgstr "Произошла ошибка при сохранении метки `%1$s` для языка `%2$s`"
 
+msgid "Confirm the email address"
+msgstr ""
+
+msgid "Too many wrong codes. Please ask for a new one."
+msgstr ""
+
+msgid "This is not the code we have sent. Please check it."
+msgstr ""
+
+msgid "- This E-Mail address is already used by another member!"
+msgstr "- Этот адрес электронной почты уже используется другим участником!"
+
+msgid "The email address has been confirmed."
+msgstr ""
+
+msgid "This code is no longer valid. Please start again."
+msgstr ""
+
+msgid "Set up Galette"
+msgstr ""
+
+msgid ""
+"An SQL error has occurred while saving preferences. Please try again, and "
+"contact the administrator if the problem persists."
+msgstr ""
+"При сохранении предпочтений произошла ошибка SQL. Пожалуйста, попробуйте еще "
+"раз и свяжитесь с администратором, если проблема сохраняется."
+
+msgid ""
+"The setup assistant is closed. You can run it again from \"Set up Galette\" "
+"in the configuration menu."
+msgstr ""
+
+msgid "An error occurred closing the setup assistant :("
+msgstr ""
+
+msgid "Association"
+msgstr "Ассоциация"
+
+msgid "Emails"
+msgstr ""
+
+msgid "Memberships"
+msgstr ""
+
+msgid "Membership fees"
+msgstr ""
+
+msgid "Public pages"
+msgstr "Публичные страницы"
+
 msgid "Site map"
 msgstr ""
 
@@ -1421,13 +1458,6 @@ msgstr "Активные аккаунты"
 
 msgid "Inactive accounts"
 msgstr "Неактивные аккаунты"
-
-msgid ""
-"An SQL error has occurred while saving preferences. Please try again, and "
-"contact the administrator if the problem persists."
-msgstr ""
-"При сохранении предпочтений произошла ошибка SQL. Пожалуйста, попробуйте еще "
-"раз и свяжитесь с администратором, если проблема сохраняется."
 
 msgid "Preferences has been saved."
 msgstr "Предпочтения были сохранены."
@@ -1635,13 +1665,32 @@ msgstr ""
 msgid "Emails content"
 msgstr "Содержимое писем"
 
+#. TRANS: %1$s is the label of an email
 #, php-format
-msgid "Email: '%1$s' has not been modified!"
-msgstr "Почта: '%1$s' не была изменена!"
+msgid ""
+"Email '%1$s' is the same as the default one, and will follow its updates."
+msgstr ""
 
 #, php-format
 msgid "Email: '%1$s' has been successfully modified."
 msgstr "Емейл: '%1$s' был успешно изменен."
+
+msgid "Back to the default text"
+msgstr ""
+
+#. TRANS: %1$s is the label of an email, %2$s the name of a language
+#, php-format
+msgid ""
+"Your text for '%1$s' (%2$s) will be lost, and the default one used instead."
+msgstr ""
+
+msgid "Use the default text"
+msgstr ""
+
+#. TRANS: %1$s is the label of an email
+#, php-format
+msgid "The default text is used again for email '%1$s'."
+msgstr ""
 
 msgid "Two-factor authentication"
 msgstr ""
@@ -1655,6 +1704,11 @@ msgstr ""
 msgid ""
 "Two-factor authentication is already enabled. Disable it first to enrol "
 "again."
+msgstr ""
+
+msgid ""
+"Two-factor authentication cannot be enabled: secrets cannot be encrypted on "
+"this instance. Please contact your administrator."
 msgstr ""
 
 msgid "Enable two-factor authentication"
@@ -1771,9 +1825,26 @@ msgstr "Ко"
 msgid "Ok"
 msgstr "Хорошо"
 
+msgid "Please confirm the currency change"
+msgstr ""
+
+msgid "Currency changed"
+msgstr ""
+
 #, php-format
 msgid "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
 msgstr "Минимальная версия для движка %1$s — %2$s, обнаружено %1$s %3$s!"
+
+msgid "Code to confirm an email address could not be sent"
+msgstr ""
+
+msgid ""
+"The code could not be sent: your email address has not been confirmed. "
+"Please try again later, or contact a staff member."
+msgstr ""
+
+msgid "Code sent to confirm an email address"
+msgstr ""
 
 msgid "Email cannot be sent. Please contact an administrator."
 msgstr ""
@@ -1957,14 +2028,14 @@ msgstr "Статус"
 msgid "Fields config and categories"
 msgstr "Конфигурация полей и категорий"
 
-msgid "Mails texts"
-msgstr "Тексты писем"
-
 msgid "Update preferences"
 msgstr "Обновить настройки"
 
 msgid "Update models"
 msgstr "Обновить модели"
+
+msgid "Mails texts"
+msgstr "Тексты писем"
 
 msgid "Delete mailing entries"
 msgstr "Удалять записи почтовой рассылки"
@@ -2012,6 +2083,13 @@ msgstr "Не удалось активировать плагин."
 
 msgid "File not found!"
 msgstr "Файл не найден!"
+
+#. TRANS: %1$s is the path of the encryption key file
+#, php-format
+msgid ""
+"Secrets such as the SMTP password cannot be stored: encryption key %1$s "
+"cannot be created. The configuration directory must be writable."
+msgstr ""
 
 #. TRANS: parameter is the preference name
 #, php-format
@@ -2187,6 +2265,11 @@ msgid ""
 "spaces!"
 msgstr ""
 
+#. TRANS: parameter is a currency code, such as EUR
+#, php-format
+msgid "- Unknown currency '%1$s'!"
+msgstr ""
+
 #. TRANS: first parameter is the setting name, second a list of file extensions
 #, php-format
 msgid "- '%1$s' cannot allow %2$s: a web server could run such files."
@@ -2309,7 +2392,6 @@ msgstr "Состояние взносов"
 msgid "[{ASSO_NAME}] Your identifiers"
 msgstr "[{ASSO_NAME}] Ваши идентификаторы"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello,\n"
 "\n"
@@ -2349,7 +2431,6 @@ msgstr ""
 msgid "New user registration"
 msgstr "Регистрация нового пользователя"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello,\n"
 "\n"
@@ -2385,7 +2466,6 @@ msgstr "Письмо о забытом пароле"
 msgid "[{ASSO_NAME}] Your contribution"
 msgstr "[{ASSO_NAME}] Ваш взнос"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello,\n"
 "\n"
@@ -2425,7 +2505,6 @@ msgstr "Отправка квитанции о новом взносе"
 msgid "[{ASSO_NAME}] New registration from {NAME_ADH}"
 msgstr "[{ASSO_NAME}] Новая регистрация от {NAME_ADH}"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello dear Administrator,\n"
 "\n"
@@ -2453,7 +2532,6 @@ msgstr "Регистрация нового пользователя (отпра
 msgid "[{ASSO_NAME}] New contribution for {NAME_ADH}"
 msgstr "[{ASSO_NAME}] Новый взнос для {NAME_ADH}"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello dear Administrator,\n"
 "\n"
@@ -2478,7 +2556,6 @@ msgstr "Новый взнос (отправлено администратору
 msgid "[{ASSO_NAME}] New self registration from {NAME_ADH}"
 msgstr "[{ASSO_NAME}] Новая самостоятельная регистрация от {NAME_ADH}"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello dear Administrator,\n"
 "\n"
@@ -2507,7 +2584,6 @@ msgstr "Новая самостоятельная регистрация (отп
 msgid "[{ASSO_NAME}] Your account has been modified"
 msgstr "[{ASSO_NAME}] Ваша учётная запись была изменена"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello!\n"
 "\n"
@@ -2538,7 +2614,6 @@ msgstr "Информирует пользователя о том, что его
 msgid "[{ASSO_NAME}] Your membership is about to expire"
 msgstr "[{ASSO_NAME}] Срок вашего членства истекает"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello,\n"
 "\n"
@@ -2563,7 +2638,6 @@ msgstr "Скоро истекает"
 msgid "[{ASSO_NAME}] Your membership has expired"
 msgstr "[{ASSO_NAME}] Срок вашего членства истёк"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello,\n"
 "\n"
@@ -2587,7 +2661,6 @@ msgstr "Просроченный взнос"
 msgid "[{ASSO_NAME}] Your donation"
 msgstr "[{ASSO_NAME}] Ваше пожертвование"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello,\n"
 "\n"
@@ -2615,7 +2688,6 @@ msgstr "Отправка квитанции о новом пожертвован
 msgid "[{ASSO_NAME}] New donation for {NAME_ADH}"
 msgstr "[{ASSO_NAME}] Новое пожертвование для {NAME_ADH}"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello dear Administrator,\n"
 "\n"
@@ -2639,7 +2711,6 @@ msgstr "Новое пожертвование (отправлено админи
 msgid "[{ASSO_NAME}] Account {NAME_ADH} has been modified"
 msgstr "[{ASSO_NAME}] Учётная запись {NAME_ADH} была изменена"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello!\n"
 "\n"
@@ -2663,7 +2734,6 @@ msgstr "Информирует администратора о том, что у
 msgid "[{ASSO_NAME}] Account {NAME_ADH} is inactive"
 msgstr "[{ASSO_NAME}] Учётная запись {NAME_ADH} неактивна"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello!\n"
 "\n"
@@ -2692,6 +2762,45 @@ msgstr ""
 
 msgid "Lost password email (disabled)"
 msgstr "Письмо о забытом пароле (отключено)"
+
+msgid "[{ASSO_NAME}] Confirm your email address"
+msgstr ""
+
+msgid ""
+"Hello,\n"
+"\n"
+"Enter this code in {ASSO_NAME} to confirm this email address for the account "
+"{NAME_ADH}:\n"
+"\n"
+"{EMAIL_CODE}\n"
+"\n"
+"It will be valid until {CODE_VALIDITY}.\n"
+"\n"
+"If you did not ask for it, ignore this email and do not give this code to "
+"anyone.\n"
+"\n"
+"(this email was sent automatically)"
+msgstr ""
+
+msgid "Code to confirm an email address"
+msgstr ""
+
+msgid "[{ASSO_NAME}] Your email address has been changed"
+msgstr ""
+
+msgid ""
+"Hello,\n"
+"\n"
+"The email address of the account {NAME_ADH} on {ASSO_NAME} has been changed, "
+"or removed. This address is no longer used.\n"
+"\n"
+"If you did not expect this change, please contact {ASSO_NAME} quickly.\n"
+"\n"
+"(this email was sent automatically)"
+msgstr ""
+
+msgid "Tells the former address it has been replaced"
+msgstr ""
 
 msgid "- Field name already used."
 msgstr "- Имя поля уже используется."
@@ -2804,9 +2913,6 @@ msgstr "- Участник должен быть моложе 200 лет (сей
 msgid "- Non-valid E-Mail address!"
 msgstr "- Неверный адрес электронной почты!"
 
-msgid "- This E-Mail address is already used by another member!"
-msgstr "- Этот адрес электронной почты уже используется другим участником!"
-
 msgid "An error has occurred while looking if login already exists."
 msgstr "Произошла ошибка при проверке существования логина."
 
@@ -2855,6 +2961,9 @@ msgstr "Карточка участника добавлена"
 
 msgid "Member card updated"
 msgstr "Карточка участника обновлена"
+
+msgid "Email address confirmed"
+msgstr ""
 
 msgid "Active"
 msgstr "Активный"
@@ -2917,9 +3026,6 @@ msgstr "- Дата окончания должна быть позже даты 
 msgid "- Please select a member from a group you manage."
 msgstr "- Пожалуйста, выберите участника из группы, которой вы управляете."
 
-msgid "- The amount must be an integer!"
-msgstr "- Сумма должна быть целым числом!"
-
 msgid "- You are not allowed to attach a contribution to this transaction!"
 msgstr ""
 
@@ -2961,6 +3067,23 @@ msgstr ""
 
 msgid "- Unknown payment type"
 msgstr "- Неизвестный тип платежа"
+
+#. TRANS: parameter is the last day of the membership period, as dd/mm
+#, php-format
+msgid "Until the end of the membership period (%1$s)"
+msgstr ""
+
+#. TRANS: parameter is a number of months, such as "12 months"
+#, php-format
+msgid "As set in preferences (%1$s)"
+msgstr ""
+
+#, php-format
+msgid "%1$s month"
+msgid_plural "%1$s months"
+msgstr[0] "%1$s месяц"
+msgstr[1] "%1$s месяца"
+msgstr[2] "%1$s месяцев"
 
 msgid "Label does not exist"
 msgstr "Метка не существует"
@@ -3104,9 +3227,6 @@ msgstr "Тип платежа для взноса должен быть уста
 msgid "Scheduled date is required"
 msgstr "Дата платежа обязательна"
 
-msgid "Amount must be a positive number"
-msgstr "Сумма должна быть положительным числом"
-
 msgid "Amount cannot be greater than non allocated amount"
 msgstr "Сумма не может превышать нераспределённую сумму"
 
@@ -3164,12 +3284,6 @@ msgstr "Discord"
 msgid "You cannot delete default status!"
 msgstr "Вы не можете удалять статус по умолчанию!"
 
-msgid "Insert a carriage return"
-msgstr "Вставить перевод строки"
-
-msgid "Insert a new blank line"
-msgstr "Вставить новую пустую строку"
-
 msgid "Link validity"
 msgstr "Срок действия ссылки"
 
@@ -3181,6 +3295,12 @@ msgstr "Прямая ссылка для скачивания счёта/кви�
 
 msgid "Galette's change password URI"
 msgstr "URI смены пароля в Galette"
+
+msgid "Code to confirm the email address"
+msgstr ""
+
+msgid "Code validity"
+msgstr ""
 
 msgid "Mail specific"
 msgstr "Специфичные для писем"
@@ -3309,6 +3429,12 @@ msgstr "Скрипт после добавления взноса не выпо�
 msgid "Members with the same name: %1$s"
 msgstr ""
 
+msgid "Former email address told about its replacement"
+msgstr ""
+
+msgid "Former email address could not be told about its replacement"
+msgstr ""
+
 #, php-format
 msgid "New account email sent to '%s'."
 msgstr "Письмо о новой учётной записи отправлено на '%s'."
@@ -3343,6 +3469,16 @@ msgstr ""
 #, php-format
 msgid "Missing required field %1$s"
 msgstr "Отсутствует обязательное поле %1$s"
+
+#. TRANS: parameter is a field name
+#, php-format
+msgid "File for %1$s could not be stored."
+msgstr ""
+
+#. TRANS: parameter is a field name
+#, php-format
+msgid "File for %1$s has not been received, please send it again."
+msgstr ""
 
 #, php-format
 msgid "File extension is not allowed, only %s files are."
@@ -3503,6 +3639,9 @@ msgstr "Сумма"
 
 msgid "Amount (in letters)"
 msgstr "Сумма (прописью)"
+
+msgid "Amount (with currency)"
+msgstr ""
 
 msgid "Full date"
 msgstr "Полная дата"
@@ -4219,7 +4358,11 @@ msgstr ""
 msgid "Various administrative tools"
 msgstr "Различные административные инструменты"
 
-#. TRANS: title of the section of the configuration menu reserved to the super administrator
+msgid ""
+"Set the association, emails, memberships and public pages up, step by step"
+msgstr ""
+
+#. TRANS: title of the section of the configuration menu for tools seldom used: advanced configuration, administration tools, first launch assistant ("Set up Galette")
 msgid "Administration"
 msgstr ""
 
@@ -4363,9 +4506,6 @@ msgstr "Галереи"
 msgid "See where members live"
 msgstr ""
 
-msgid "Public pages"
-msgstr "Публичные страницы"
-
 msgid "Galette error"
 msgstr "Ошибка Galette"
 
@@ -4461,6 +4601,17 @@ msgstr ""
 #, php-format
 msgid "Unable to add foreign key on %1$s.%2$s: %3$s"
 msgstr ""
+
+msgid "Decimals are not allowed in amounts"
+msgstr ""
+
+#. TRANS: parameter is a number of decimals
+#, php-format
+msgid "Amount cannot have more than %1$s decimal"
+msgid_plural "Amount cannot have more than %1$s decimals"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
 
 msgid "Photo has not been stored!"
 msgstr "Фотография не сохранена!"
@@ -4843,9 +4994,6 @@ msgstr "из"
 msgid "to"
 msgstr "к"
 
-msgid "Association"
-msgstr "Ассоциация"
-
 #. TRANS: parameter is the path
 #, php-format
 msgid "Unable to create main datadir in %1$s!"
@@ -4885,6 +5033,32 @@ msgid "Unable to migrate choices for field %d: %s"
 msgstr "Не удалось перенести варианты выбора для поля %d: %s"
 
 msgid "System roles have been created."
+msgstr ""
+
+#. TRANS: %1$s is a number of texts, all languages included
+#, php-format
+msgid ""
+"Emails texts that were not customized now follow translations updates: %1$s."
+msgstr ""
+
+#. TRANS: %1$s is a number of texts, all languages included
+#, php-format
+msgid "Customized emails texts, kept as they are: %1$s."
+msgstr ""
+
+msgid ""
+"The currency of the association is not set: amounts are displayed without "
+"any until it is chosen from the preferences."
+msgstr ""
+
+#. TRANS: %1$s is a file path, %2$s a command
+#, php-format
+msgid ""
+"Secrets such as the SMTP password are still stored in clear: encryption key "
+"%1$s cannot be created. Make its directory writable, then run %2$s."
+msgstr ""
+
+msgid "Stored secrets have been encrypted."
 msgstr ""
 
 msgid ""
@@ -4964,6 +5138,17 @@ msgstr ""
 msgid "Files permissions"
 msgstr "Права доступа к файлам"
 
+msgid "Encryption key"
+msgstr ""
+
+#. TRANS: %1$s is the path of the encryption key file
+#, php-format
+msgid ""
+"Encryption key %1$s is not valid. Restore it from a backup; or remove it for "
+"a new one to be created, the secrets it encrypted (such as the SMTP "
+"password) will then have to be entered again."
+msgstr ""
+
 msgid "Files permissions are not OK!"
 msgstr "Права доступа к файлам не в порядке!"
 
@@ -5033,6 +5218,9 @@ msgstr "Порт:"
 
 msgid "User:"
 msgstr "Пользователь:"
+
+msgid "Provided by the server environment"
+msgstr ""
 
 msgid "Database:"
 msgstr "База данных:"
@@ -5482,6 +5670,15 @@ msgstr ""
 msgid "Not supplied"
 msgstr "Не указано"
 
+msgid "Default text changed"
+msgstr ""
+
+msgid "Customized"
+msgstr ""
+
+msgid "Default"
+msgstr "По умолчанию"
+
 msgid "Kind"
 msgstr ""
 
@@ -5524,9 +5721,6 @@ msgstr "Отметить '%1$s' как (не)обязательное"
 
 msgid "Change field's width with in forms"
 msgstr "Изменить ширину поля в формах"
-
-msgid "Default"
-msgstr "По умолчанию"
 
 msgid "Full"
 msgstr "Полная"
@@ -5600,6 +5794,113 @@ msgstr "Выберите или введите свою..."
 
 msgid "Social network"
 msgstr "Социальная сеть"
+
+#, php-format
+msgid "%1$s is waiting to be confirmed."
+msgstr ""
+
+msgid "Enter the code received by email"
+msgstr ""
+
+msgid ""
+"Name and contact details of your association are displayed on public pages, "
+"on documents and in emails."
+msgstr ""
+
+msgid ""
+"Galette sends emails to members and administrators: password recovery, "
+"online subscription, reminders... Choose how they are sent, then run a test."
+msgstr ""
+
+msgid ""
+"Set the amount of each membership fee, and the membership it gives. "
+"Donations, and new contribution types, are managed from the contributions "
+"types."
+msgstr ""
+
+msgid ""
+"Choose what visitors can see without being logged in, and whether they can "
+"subscribe online."
+msgstr ""
+
+msgid ""
+"A membership either lasts a number of months from its payment, or follows a "
+"membership year starting on a fixed date."
+msgstr ""
+
+msgid "No contribution type"
+msgstr ""
+
+msgid "Set up Galette steps"
+msgstr ""
+
+msgid "Skipped"
+msgstr ""
+
+msgid "Saved"
+msgstr ""
+
+msgid "Summary"
+msgstr ""
+
+msgid "Your Galette is ready"
+msgstr ""
+
+#, php-format
+msgid "%saved of %count steps saved."
+msgstr ""
+
+msgid "Edit"
+msgstr "Редактировать"
+
+msgid "Set up now"
+msgstr ""
+
+msgid "Not visited"
+msgstr ""
+
+msgid "Current values are kept"
+msgstr ""
+
+msgid "What next?"
+msgstr ""
+
+msgid "Import your members"
+msgstr ""
+
+msgid "From a CSV file"
+msgstr ""
+
+msgid "Gather members, with their managers"
+msgstr ""
+
+msgid "Add plugins"
+msgstr ""
+
+msgid "Extend what Galette does"
+msgstr ""
+
+msgid "Opens in a new window"
+msgstr ""
+
+msgid ""
+"Every one of these settings, and many more, can be changed at any time from "
+"the settings page."
+msgstr ""
+
+msgid "Welcome to Galette!"
+msgstr ""
+
+msgid ""
+"A few minutes to introduce your association and choose how memberships are "
+"handled."
+msgstr ""
+
+msgid "Every step can be skipped, and every setting can be changed later."
+msgstr ""
+
+msgid "About 5 minutes"
+msgstr ""
 
 msgid "Information"
 msgstr "Информация"
@@ -5727,6 +6028,18 @@ msgstr "Загрузка..."
 
 msgid "Continue"
 msgstr "Продолжить"
+
+msgid "Enter the email adress"
+msgstr "Введите адрес электронной почты"
+
+msgid "An error occurred sending test email :("
+msgstr "Произошла ошибка при отправке тестового письма :("
+
+msgid "Send"
+msgstr "Отправить"
+
+msgid "An error occurred testing mail server connection :("
+msgstr ""
 
 msgid "Password is valid :)"
 msgstr "Пароль действителен :)"
@@ -6058,6 +6371,318 @@ msgctxt "self registration"
 msgid "Register"
 msgstr "Подписаться"
 
+msgid "Currency:"
+msgstr ""
+
+msgid "Not set"
+msgstr ""
+
+msgid ""
+"Amounts are already stored: changing the currency does not convert them."
+msgstr ""
+
+msgid "Confirm the currency change"
+msgstr ""
+
+msgid "Default payment type:"
+msgstr "Тип платежа по умолчанию:"
+
+msgid "Default membership status:"
+msgstr "Статус членства по умолчанию:"
+
+msgid "Name of the association:"
+msgstr "Название ассоциации:"
+
+msgid "Association's short description:"
+msgstr "Краткое описание ассоциации:"
+
+msgid ""
+"Enter here a short description for your association, it will be displayed on "
+"the index page and into pages' title."
+msgstr ""
+"Введите здесь краткое описание вашей ассоциации, оно будет отображаться на "
+"главной странице и в заголовках страниц."
+
+msgid "Logo:"
+msgstr "Логотип:"
+
+msgid "Current logo"
+msgstr "Текущий логотип"
+
+msgid " (continuation)"
+msgstr " (продолжение)"
+
+msgid "Postal address:"
+msgstr "Почтовый адрес:"
+
+msgid ""
+"Use either the address set above or select a staff member to retrieve its "
+"address."
+msgstr ""
+"Используйте либо адрес, указанный выше, либо выберите сотрудника, чтобы "
+"получить его адрес."
+
+msgid "from preferences"
+msgstr "из настроек"
+
+msgid "from a staff user"
+msgstr "от сотрудника"
+
+msgid "Staff member whose address needs to be retrieved"
+msgstr "Сотрудник, чей адрес необходимо получить"
+
+msgid "-- Choose a staff member --"
+msgstr "-- Выберите сотрудника --"
+
+msgid ""
+"Either use the phone number set below or select a staff member to retrieve "
+"its phone number."
+msgstr ""
+"Используйте либо номер телефона, указанный ниже, либо выберите сотрудника, "
+"чтобы получить его номер телефона."
+
+msgid "phone from a staff user"
+msgstr "телефон от сотрудника"
+
+msgid "mobile phone from a staff user"
+msgstr "мобильный телефон от сотрудника"
+
+msgid "Staff member whose phone number needs to be retrieved"
+msgstr "Сотрудник, чей номер телефона необходимо получить"
+
+msgid "Website:"
+msgstr "Веб-сайт:"
+
+msgid "Galette base URL"
+msgstr "Базовый URL Galette"
+
+#, php-format
+msgid ""
+"Enter the base URL to your Galette instance. You should only change this "
+"parameter if the current page URL is not:<br/>%1$s"
+msgstr ""
+"Введите базовый URL вашего экземпляра Galette. Вам следует изменять этот "
+"параметр, только если URL текущей страницы не:<br/>%1$s"
+
+msgid "Sender name:"
+msgstr "Имя отправителя:"
+
+msgid "Sender Email:"
+msgstr "Email отправителя:"
+
+msgid "Reply-To Email:"
+msgstr "Email для ответа:"
+
+msgid "Leave empty to use Sender Email as reply address"
+msgstr ""
+"Оставьте пустым, чтобы использовать Email отправителя как адрес для ответа"
+
+msgid "Members administrator's Email:"
+msgstr "Email администратора участников:"
+
+msgid "Recipient of new online registation and edition emails"
+msgstr "Получатель писем о новых онлайн-регистрациях и редактированиях"
+
+msgid ""
+"(You can enter several emails separated with a comma. First address will be "
+"the default one.)"
+msgstr ""
+"(Вы можете ввести несколько адресов электронной почты, разделённых запятыми. "
+"Первый адрес будет использоваться по умолчанию.)"
+
+msgid "Send email to administrators?"
+msgstr "Отправлять письма администраторам?"
+
+msgid ""
+"Sends an email each time a new member registers online or edit his/her "
+"account"
+msgstr ""
+"Отправляет письмо каждый раз, когда новый участник регистрируется онлайн или "
+"редактирует свою учётную запись"
+
+msgid "Wrap emails text?"
+msgstr "Переносить текст писем?"
+
+msgid ""
+"Automatically wrap emails texts before sending. Make sure to wrap yourself "
+"if you disable that. Please note that current editing mailing will not be "
+"affected by a change."
+msgstr ""
+"Автоматически переносить текст писем перед отправкой. Убедитесь, что вы "
+"делаете перенос самостоятельно, если отключаете эту функцию. Пожалуйста, "
+"учтите, что текущая редактируемая рассылка не будет затронута изменением."
+
+msgid "Send email to members?"
+msgstr "Отправлять письма участникам?"
+
+msgid ""
+"Sends an email each time a member card or a contribution has been added or "
+"edited. This can be disabled for each case."
+msgstr ""
+"Отправляет письмо каждый раз, когда карточка участника или взнос были "
+"добавлены или отредактированы. Это можно отключить для каждого случая."
+
+msgid "Activate HTML editor?"
+msgstr "Активировать HTML-редактор?"
+
+msgid "Should HTML editor be activated on page load ?"
+msgstr "Должен ли HTML-редактор быть активирован при загрузке страницы?"
+
+msgid "Mail signature"
+msgstr "Подпись в письме"
+
+msgid "Emailing method:"
+msgstr "Метод отправки писем:"
+
+msgid "Emailing disabled"
+msgstr "Отправка писем отключена"
+
+msgid "PHP mail() function"
+msgstr "Функция PHP mail()"
+
+msgid "Using a SMTP server (slower)"
+msgstr "Использование SMTP-сервера (медленнее)"
+
+msgid "Using Sendmail server"
+msgstr "Использование сервера Sendmail"
+
+msgid "SMTP server:"
+msgstr "SMTP сервер:"
+
+msgid "SMTP port:"
+msgstr "SMTP порт:"
+
+msgid "Use SMTP authentication?"
+msgstr "Использовать аутентификацию SMTP?"
+
+msgid ""
+"Would emailing use any SMTP authentication? You'll have to provide username "
+"and password below."
+msgstr ""
+"Будет ли отправка писем использовать аутентификацию SMTP? Вам нужно будет "
+"указать имя пользователя и пароль ниже."
+
+msgid "Use TLS for SMTP?"
+msgstr "Использовать TLS для SMTP?"
+
+msgid "Do you want to use server's TLS capabilities?"
+msgstr "Вы хотите использовать возможности TLS сервера?"
+
+msgid "Allow unsecure TLS?"
+msgstr "Разрешить небезопасный TLS?"
+
+msgid ""
+"Do you want to allow 'unsecure' connections? This may be usefull if you "
+"server uses a self-signed certificate, and on some other cases."
+msgstr ""
+"Вы хотите разрешить «небезопасные» соединения? Это может быть полезно, если "
+"ваш сервер использует самоподписанный сертификат, и в некоторых других "
+"случаях."
+
+msgid "SMTP user:"
+msgstr "Пользователь SMTP:"
+
+msgid "SMTP password:"
+msgstr "Пароль SMTP:"
+
+msgid "Leave empty to keep the current one"
+msgstr ""
+
+msgid "Emailing is disabled: pick a sending method to run a test."
+msgstr ""
+
+msgid "Tests run on the settings displayed above, even those not saved yet."
+msgstr ""
+
+msgid "Test connection"
+msgstr ""
+
+msgid "Send a test email"
+msgstr ""
+
+msgid "Default membership extension:"
+msgstr "Продление членства по умолчанию:"
+
+msgid "(Months)"
+msgstr "(Месяцев)"
+
+msgid ""
+"When using the membership extension option; a late renewal can continue the "
+"previous membership instead of starting on the payment date."
+msgstr ""
+
+msgid ""
+"Let's say you set 2 months, and a membership ended on 31th of March. A "
+"contribution paid on 15th of May will start on 1st of April; paid in July, "
+"it will start on the payment date."
+msgstr ""
+
+msgid "Membership continuity:"
+msgstr ""
+
+msgid "(Months late)"
+msgstr ""
+
+msgid "or"
+msgstr "или"
+
+msgid "Beginning of membership:"
+msgstr "Начало членства:"
+
+msgid "(dd/mm)"
+msgstr "(дд/мм)"
+
+msgid "Number of months offered:"
+msgstr "Количество предлагаемых месяцев:"
+
+msgid ""
+"When using the beginning of membership option; you can offer the last months "
+"of the year."
+msgstr ""
+"При использовании опции начала членства вы можете предложить последние "
+"месяцы года."
+
+msgid ""
+"Let's say you offer last 2 months, and have a renewal on 31th of December. "
+"All created contributions in current year will be valid until this date, but "
+"as of October, they will be valid for the entire next year."
+msgstr ""
+"Допустим, вы предлагаете последние 2 месяца, а продление происходит 31 "
+"декабря. Все созданные взносы в текущем году будут действительны до этой "
+"даты, но начиная с октября они будут действительны в течение всего "
+"следующего года."
+
+msgid "Prevent search engines indexation"
+msgstr "Запретить индексацию поисковыми системами"
+
+msgid "Self registration enabled?"
+msgstr "Самостоятельная подписка включена?"
+
+msgid "Display the link to download the empty adhesion form"
+msgstr "Отображать ссылку для скачивания пустой формы вступления"
+
+msgid "Public pages enabled?"
+msgstr "Публичные страницы включены?"
+
+msgid ""
+"Will apply for all public pages that are not listed here, including plugin "
+"ones."
+msgstr ""
+"Будет применяться ко всем публичным страницам, которые не перечислены здесь, "
+"включая страницы плагинов."
+
+msgid "Members list"
+msgstr "Список участников"
+
+msgid "Members gallery"
+msgstr "Галерея участников"
+
+msgid "Staff list"
+msgstr "Список сотрудников"
+
+msgid "Include groups managers with staff?"
+msgstr "Включать менеджеров групп в список сотрудников?"
+
 msgid "Generating dark theme..."
 msgstr ""
 
@@ -6129,9 +6754,6 @@ msgstr "Вложения:"
 
 msgid "Mail body"
 msgstr "Тело письма"
-
-msgid "Edit"
-msgstr "Редактировать"
 
 msgid "OK"
 msgstr "ОК"
@@ -6239,9 +6861,6 @@ msgstr ""
 msgid "An error occurred sending telemetry information :("
 msgstr "Произошла ошибка при отправке телеметрии :("
 
-msgid "Send"
-msgstr "Отправить"
-
 msgid "Your telemetry data are more than one year old."
 msgstr "Ваши данные телеметрии старше одного года."
 
@@ -6250,6 +6869,12 @@ msgstr "Хотите отправить их снова?"
 
 msgid "Update your information"
 msgstr "Обновить вашу информацию"
+
+msgid "Finish setting up"
+msgstr ""
+
+msgid "Steps done"
+msgstr ""
 
 msgid "Language menu"
 msgstr "Меню языка"
@@ -6286,9 +6911,6 @@ msgstr "Строка:"
 
 msgid "Trace"
 msgstr "Трассировка"
-
-msgid "Leave empty to keep the current one"
-msgstr ""
 
 msgid "Current password:"
 msgstr ""
@@ -6637,9 +7259,6 @@ msgstr "Свободный поиск"
 msgid "Add new free search criteria"
 msgstr "Добавить новый критерий свободного поиска"
 
-msgid "or"
-msgstr "или"
-
 msgid "Select a field"
 msgstr "Выберите поле"
 
@@ -6736,6 +7355,9 @@ msgid "Self registrations from one address"
 msgstr ""
 
 msgid "Security policy violation reports from one address"
+msgstr ""
+
+msgid "Codes asked to confirm email addresses, by one account"
 msgstr ""
 
 msgid "Lift"
@@ -6912,11 +7534,20 @@ msgstr "Редактировать тип платежа «%s»"
 msgid "Delete '%s' payment type"
 msgstr "Удалить тип платежа «%s»"
 
-msgid "Choose an entry"
-msgstr "Выберите запись"
+#, php-format
+msgid "All emails (%1$s)"
+msgstr ""
 
-msgid "Reference:"
-msgstr "Ссылка:"
+msgid ""
+"The default text has changed since you customized this one. Your text is "
+"still used."
+msgstr ""
+
+msgid "Compare"
+msgstr ""
+
+msgid "Keep mine"
+msgstr ""
 
 msgid "Email Subject"
 msgstr "Тема письма"
@@ -6926,6 +7557,29 @@ msgstr "(Макс. 255 символов)"
 
 msgid "Email Body:"
 msgstr "Тело письма:"
+
+msgid "Default text"
+msgstr ""
+
+msgid "Show the default text"
+msgstr ""
+
+msgid "All texts are the default ones"
+msgstr ""
+
+#, php-format
+msgid "Customized texts: %1$s of %2$s"
+msgstr ""
+
+msgid "Recipient"
+msgstr ""
+
+msgid "State"
+msgstr ""
+
+#, php-format
+msgid "Defined by plugin %1$s"
+msgstr ""
 
 msgid "Short form:"
 msgstr "Короткая форма:"
@@ -7078,9 +7732,6 @@ msgstr ""
 msgid "All donations"
 msgstr ""
 
-msgid "Membership fees"
-msgstr ""
-
 msgid "Donations"
 msgstr ""
 
@@ -7219,6 +7870,22 @@ msgstr "Добавить документ"
 msgid "No document"
 msgstr "Нет документов"
 
+#, php-format
+msgid ""
+"A code has been sent to %1$s. Enter it below to confirm this address is "
+"yours."
+msgstr ""
+
+#, php-format
+msgid "Until then, %1$s is still used."
+msgstr ""
+
+msgid "Nothing received? Check your spam folder, or ask for another code."
+msgstr ""
+
+msgid "Send another code"
+msgstr ""
+
 msgid ""
 "Each selected export will be stored into a separate file in the exports "
 "directory."
@@ -7261,6 +7928,24 @@ msgstr "Дополнительно, какие таблицы вы хотите 
 
 msgid "Table name"
 msgstr "Имя таблицы"
+
+msgid "Do not show again"
+msgstr ""
+
+msgid "Close the assistant"
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "Finish"
+msgstr ""
+
+msgid "Skip this step"
+msgstr ""
+
+msgid "Save and continue"
+msgstr ""
 
 #, php-format
 msgid "%1$s entry"
@@ -7756,6 +8441,13 @@ msgstr "Семья"
 msgid "Roles:"
 msgstr ""
 
+#, php-format
+msgid "Address verified on %1$s"
+msgstr ""
+
+msgid "Confirm this address"
+msgstr ""
+
 msgid "Not managed group"
 msgstr "Неуправляемая группа"
 
@@ -7906,9 +8598,6 @@ msgstr ""
 msgid "Unable to check for new releases: no release found in %1$s repository."
 msgstr ""
 
-msgid "Website:"
-msgstr "Веб-сайт:"
-
 msgid "ACLs"
 msgstr "ACL"
 
@@ -7999,75 +8688,12 @@ msgstr "Нажмите здесь, чтобы деактивировать пл�
 msgid "Activate plugin '%1$s'"
 msgstr "Активировать плагин '%1$s'"
 
-msgid "Name of the association:"
-msgstr "Название ассоциации:"
-
-msgid "Association's short description:"
-msgstr "Краткое описание ассоциации:"
-
-msgid ""
-"Enter here a short description for your association, it will be displayed on "
-"the index page and into pages' title."
-msgstr ""
-"Введите здесь краткое описание вашей ассоциации, оно будет отображаться на "
-"главной странице и в заголовках страниц."
-
-msgid "Logo:"
-msgstr "Логотип:"
-
-msgid "Current logo"
-msgstr "Текущий логотип"
-
-msgid " (continuation)"
-msgstr " (продолжение)"
-
-msgid "Postal address:"
-msgstr "Почтовый адрес:"
-
-msgid ""
-"Use either the address set above or select a staff member to retrieve its "
-"address."
-msgstr ""
-"Используйте либо адрес, указанный выше, либо выберите сотрудника, чтобы "
-"получить его адрес."
-
-msgid "from preferences"
-msgstr "из настроек"
-
-msgid "from a staff user"
-msgstr "от сотрудника"
-
-msgid "Staff member whose address needs to be retrieved"
-msgstr "Сотрудник, чей адрес необходимо получить"
-
-msgid "-- Choose a staff member --"
-msgstr "-- Выберите сотрудника --"
-
-msgid ""
-"Either use the phone number set below or select a staff member to retrieve "
-"its phone number."
-msgstr ""
-"Используйте либо номер телефона, указанный ниже, либо выберите сотрудника, "
-"чтобы получить его номер телефона."
-
-msgid "phone from a staff user"
-msgstr "телефон от сотрудника"
-
-msgid "mobile phone from a staff user"
-msgstr "мобильный телефон от сотрудника"
-
-msgid "Staff member whose phone number needs to be retrieved"
-msgstr "Сотрудник, чей номер телефона необходимо получить"
-
 msgid ""
 "Enter a text (HTML allowed) that will be displayed in the footer of every "
 "page"
 msgstr ""
 "Введите текст (HTML разрешён), который будет отображаться в нижнем "
 "колонтитуле каждой страницы"
-
-msgid "Prevent search engines indexation"
-msgstr "Запретить индексацию поисковыми системами"
 
 msgid "Telemetry date:"
 msgstr "Дата телеметрии:"
@@ -8090,9 +8716,6 @@ msgstr "Не зарегистрировано"
 msgid "Default language:"
 msgstr "Язык по умолчанию:"
 
-msgid "Default payment type:"
-msgstr "Тип платежа по умолчанию:"
-
 msgid "Default account filter:"
 msgstr "Фильтр учётной записи по умолчанию:"
 
@@ -8104,9 +8727,6 @@ msgstr ""
 
 msgid "Lines / Page:"
 msgstr "Строк / страница:"
-
-msgid "Default membership status:"
-msgstr "Статус членства по умолчанию:"
 
 msgid "Force member picture ratio"
 msgstr "Принудительно задать соотношение сторон фотографии участника"
@@ -8120,83 +8740,6 @@ msgstr ""
 
 msgid "Select a ratio"
 msgstr "Выберите соотношение сторон"
-
-msgid "Default membership extension:"
-msgstr "Продление членства по умолчанию:"
-
-msgid "(Months)"
-msgstr "(Месяцев)"
-
-msgid ""
-"When using the membership extension option; a late renewal can continue the "
-"previous membership instead of starting on the payment date."
-msgstr ""
-
-msgid ""
-"Let's say you set 2 months, and a membership ended on 31th of March. A "
-"contribution paid on 15th of May will start on 1st of April; paid in July, "
-"it will start on the payment date."
-msgstr ""
-
-msgid "Membership continuity:"
-msgstr ""
-
-msgid "(Months late)"
-msgstr ""
-
-msgid "Beginning of membership:"
-msgstr "Начало членства:"
-
-msgid "(dd/mm)"
-msgstr "(дд/мм)"
-
-msgid "Number of months offered:"
-msgstr "Количество предлагаемых месяцев:"
-
-msgid ""
-"When using the beginning of membership option; you can offer the last months "
-"of the year."
-msgstr ""
-"При использовании опции начала членства вы можете предложить последние "
-"месяцы года."
-
-msgid ""
-"Let's say you offer last 2 months, and have a renewal on 31th of December. "
-"All created contributions in current year will be valid until this date, but "
-"as of October, they will be valid for the entire next year."
-msgstr ""
-"Допустим, вы предлагаете последние 2 месяца, а продление происходит 31 "
-"декабря. Все созданные взносы в текущем году будут действительны до этой "
-"даты, но начиная с октября они будут действительны в течение всего "
-"следующего года."
-
-msgid "Self registration enabled?"
-msgstr "Самостоятельная подписка включена?"
-
-msgid "Display the link to download the empty adhesion form"
-msgstr "Отображать ссылку для скачивания пустой формы вступления"
-
-msgid "Public pages enabled?"
-msgstr "Публичные страницы включены?"
-
-msgid ""
-"Will apply for all public pages that are not listed here, including plugin "
-"ones."
-msgstr ""
-"Будет применяться ко всем публичным страницам, которые не перечислены здесь, "
-"включая страницы плагинов."
-
-msgid "Members list"
-msgstr "Список участников"
-
-msgid "Members gallery"
-msgstr "Галерея участников"
-
-msgid "Staff list"
-msgstr "Список сотрудников"
-
-msgid "Include groups managers with staff?"
-msgstr "Включать менеджеров групп в список сотрудников?"
 
 msgid "Appearance"
 msgstr "Внешний вид"
@@ -8241,17 +8784,6 @@ msgstr "Цвет, применяемый к тексту, отображаемо
 msgid "Advanced parameters"
 msgstr "Расширенные параметры"
 
-msgid "Galette base URL"
-msgstr "Базовый URL Galette"
-
-#, php-format
-msgid ""
-"Enter the base URL to your Galette instance. You should only change this "
-"parameter if the current page URL is not:<br/>%1$s"
-msgstr ""
-"Введите базовый URL вашего экземпляра Galette. Вам следует изменять этот "
-"параметр, только если URL текущей страницы не:<br/>%1$s"
-
 msgid "Post new contribution script URI"
 msgstr "URI скрипта после добавления взноса"
 
@@ -8281,139 +8813,6 @@ msgid "Rights are managed with roles."
 msgstr ""
 
 msgid "Manage roles"
-msgstr ""
-
-msgid "Sender name:"
-msgstr "Имя отправителя:"
-
-msgid "Sender Email:"
-msgstr "Email отправителя:"
-
-msgid "Reply-To Email:"
-msgstr "Email для ответа:"
-
-msgid "Leave empty to use Sender Email as reply address"
-msgstr ""
-"Оставьте пустым, чтобы использовать Email отправителя как адрес для ответа"
-
-msgid "Members administrator's Email:"
-msgstr "Email администратора участников:"
-
-msgid "Recipient of new online registation and edition emails"
-msgstr "Получатель писем о новых онлайн-регистрациях и редактированиях"
-
-msgid ""
-"(You can enter several emails separated with a comma. First address will be "
-"the default one.)"
-msgstr ""
-"(Вы можете ввести несколько адресов электронной почты, разделённых запятыми. "
-"Первый адрес будет использоваться по умолчанию.)"
-
-msgid "Send email to administrators?"
-msgstr "Отправлять письма администраторам?"
-
-msgid ""
-"Sends an email each time a new member registers online or edit his/her "
-"account"
-msgstr ""
-"Отправляет письмо каждый раз, когда новый участник регистрируется онлайн или "
-"редактирует свою учётную запись"
-
-msgid "Wrap emails text?"
-msgstr "Переносить текст писем?"
-
-msgid ""
-"Automatically wrap emails texts before sending. Make sure to wrap yourself "
-"if you disable that. Please note that current editing mailing will not be "
-"affected by a change."
-msgstr ""
-"Автоматически переносить текст писем перед отправкой. Убедитесь, что вы "
-"делаете перенос самостоятельно, если отключаете эту функцию. Пожалуйста, "
-"учтите, что текущая редактируемая рассылка не будет затронута изменением."
-
-msgid "Send email to members?"
-msgstr "Отправлять письма участникам?"
-
-msgid ""
-"Sends an email each time a member card or a contribution has been added or "
-"edited. This can be disabled for each case."
-msgstr ""
-"Отправляет письмо каждый раз, когда карточка участника или взнос были "
-"добавлены или отредактированы. Это можно отключить для каждого случая."
-
-msgid "Activate HTML editor?"
-msgstr "Активировать HTML-редактор?"
-
-msgid "Should HTML editor be activated on page load ?"
-msgstr "Должен ли HTML-редактор быть активирован при загрузке страницы?"
-
-msgid "Mail signature"
-msgstr "Подпись в письме"
-
-msgid "Emailing method:"
-msgstr "Метод отправки писем:"
-
-msgid "Emailing disabled"
-msgstr "Отправка писем отключена"
-
-msgid "PHP mail() function"
-msgstr "Функция PHP mail()"
-
-msgid "Using a SMTP server (slower)"
-msgstr "Использование SMTP-сервера (медленнее)"
-
-msgid "Using Sendmail server"
-msgstr "Использование сервера Sendmail"
-
-msgid "SMTP server:"
-msgstr "SMTP сервер:"
-
-msgid "SMTP port:"
-msgstr "SMTP порт:"
-
-msgid "Use SMTP authentication?"
-msgstr "Использовать аутентификацию SMTP?"
-
-msgid ""
-"Would emailing use any SMTP authentication? You'll have to provide username "
-"and password below."
-msgstr ""
-"Будет ли отправка писем использовать аутентификацию SMTP? Вам нужно будет "
-"указать имя пользователя и пароль ниже."
-
-msgid "Use TLS for SMTP?"
-msgstr "Использовать TLS для SMTP?"
-
-msgid "Do you want to use server's TLS capabilities?"
-msgstr "Вы хотите использовать возможности TLS сервера?"
-
-msgid "Allow unsecure TLS?"
-msgstr "Разрешить небезопасный TLS?"
-
-msgid ""
-"Do you want to allow 'unsecure' connections? This may be usefull if you "
-"server uses a self-signed certificate, and on some other cases."
-msgstr ""
-"Вы хотите разрешить «небезопасные» соединения? Это может быть полезно, если "
-"ваш сервер использует самоподписанный сертификат, и в некоторых других "
-"случаях."
-
-msgid "SMTP user:"
-msgstr "Пользователь SMTP:"
-
-msgid "SMTP password:"
-msgstr "Пароль SMTP:"
-
-msgid "Emailing is disabled: pick a sending method to run a test."
-msgstr ""
-
-msgid "Tests run on the settings displayed above, even those not saved yet."
-msgstr ""
-
-msgid "Test connection"
-msgstr ""
-
-msgid "Send a test email"
 msgstr ""
 
 msgid "Vertical margins:"
@@ -8619,15 +9018,6 @@ msgstr "Проверить пароль с текущими выбранными
 msgid ""
 "Do not forget to save your preferences if you're happy with the result ;)"
 msgstr "Не забудьте сохранить настройки, если результат вас устраивает ;)"
-
-msgid "Enter the email adress"
-msgstr "Введите адрес электронной почты"
-
-msgid "An error occurred sending test email :("
-msgstr "Произошла ошибка при отправке тестового письма :("
-
-msgid "An error occurred testing mail server connection :("
-msgstr ""
 
 msgid "Manages:"
 msgstr "Управляет:"
@@ -9212,6 +9602,25 @@ msgstr[2] ""
 
 msgid "Public page content"
 msgstr "Содержание публичной страницы"
+
+#, php-format
+#~ msgid "Email: '%1$s' has not been modified!"
+#~ msgstr "Почта: '%1$s' не была изменена!"
+
+#~ msgid "- The amount must be an integer!"
+#~ msgstr "- Сумма должна быть целым числом!"
+
+#~ msgid "Insert a carriage return"
+#~ msgstr "Вставить перевод строки"
+
+#~ msgid "Insert a new blank line"
+#~ msgstr "Вставить новую пустую строку"
+
+#~ msgid "Choose an entry"
+#~ msgstr "Выберите запись"
+
+#~ msgid "Reference:"
+#~ msgstr "Ссылка:"
 
 #~ msgid "Picture"
 #~ msgstr "Фотография"

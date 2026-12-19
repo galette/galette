@@ -17,10 +17,10 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-17 22:18+0100\n"
+"POT-Creation-Date: 2026-12-19 23:58+0100\n"
 "PO-Revision-Date: 2026-12-19 20:46+0000\n"
-"Last-Translator: Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>"
-"\n"
+"Last-Translator: Johan Cwiklinski "
+"<trasher@users.noreply.hosted.weblate.org>\n"
 "Language-Team: French <https://hosted.weblate.org/projects/galette/galette/"
 "fr/>\n"
 "Language: fr_FR\n"
@@ -267,6 +267,9 @@ msgid "Files are not kept when a form is displayed again: select %1$s again."
 msgstr ""
 "Les fichiers ne sont pas conservés quand un formulaire est réaffiché : "
 "sélectionnez à nouveau %1$s."
+
+msgid "Delete failed"
+msgstr "La suppression a échoué"
 
 msgid "Authentication throttled"
 msgstr "Limitation des tentatives d'authentification"
@@ -658,21 +661,8 @@ msgstr "Le type de contribution a été ajouté avec succès !"
 msgid "Contribution type #%1$s has been successfully updated!"
 msgstr "Le type de contribution #%1$s a été mis à jour avec succès !"
 
-#. TRANS: parameter is the last day of the membership period, as dd/mm
-#, php-format
-msgid "Until the end of the membership period (%1$s)"
-msgstr "Jusqu'à la fin de la période d'adhésion (%1$s)"
-
-#. TRANS: parameter is a number of months, such as "12 months"
-#, php-format
-msgid "As set in preferences (%1$s)"
-msgstr "Comme dans les préférences (%1$s)"
-
-#, php-format
-msgid "%1$s month"
-msgid_plural "%1$s months"
-msgstr[0] "%1$s mois"
-msgstr[1] "%1$s mois"
+msgid "Amount must be a positive number"
+msgstr "Le montant doit être un chiffre positif"
 
 #. TRANS: parameter is the contribution type label
 #, php-format
@@ -933,9 +923,6 @@ msgstr "Un courriel vous a été envoyé, vérifiez votre boite de réception."
 #, php-format
 msgid "%1$d role(s) given, %2$d taken back for member #%3$d"
 msgstr "%1$d rôle(s) donné(s), %2$d retiré(s) pour l’adhérent #%3$d"
-
-msgid "Delete failed"
-msgstr "La suppression a échoué"
 
 #, php-format
 msgid "Remove member %1$s"
@@ -1419,6 +1406,62 @@ msgstr ""
 "Une erreur est survenue lors de l'enregistrement du libellé « %1$s » pour la "
 "langue « %2$s »"
 
+msgid "Confirm the email address"
+msgstr "Confirmer l’adresse de courriel"
+
+msgid "Too many wrong codes. Please ask for a new one."
+msgstr "Trop de codes erronés. Veuillez en demander un nouveau."
+
+msgid "This is not the code we have sent. Please check it."
+msgstr "Ce n’est pas le code que nous avons envoyé. Veuillez le vérifier."
+
+msgid "- This E-Mail address is already used by another member!"
+msgstr "- Cette adresse de courriel est déjà utilisée par un autre adhérent !"
+
+msgid "The email address has been confirmed."
+msgstr "L’adresse de courriel a été confirmée."
+
+msgid "This code is no longer valid. Please start again."
+msgstr "Ce code n’est plus valide. Veuillez recommencer."
+
+msgid "Set up Galette"
+msgstr "Configurer Galette"
+
+msgid ""
+"An SQL error has occurred while saving preferences. Please try again, and "
+"contact the administrator if the problem persists."
+msgstr ""
+"Une erreur SQL est survenue lors de l'enregistrement des préférences. "
+"Veuillez essayer à nouveau, et contacter l'administrateur si le problème "
+"persiste."
+
+msgid ""
+"The setup assistant is closed. You can run it again from \"Set up Galette\" "
+"in the configuration menu."
+msgstr ""
+"L’assistant de configuration est fermé. Vous pouvez le relancer depuis "
+"« Configurer Galette » dans le menu de configuration."
+
+msgid "An error occurred closing the setup assistant :("
+msgstr ""
+"Une erreur est survenue lors de la fermeture de l’assistant de "
+"configuration :("
+
+msgid "Association"
+msgstr "Association"
+
+msgid "Emails"
+msgstr "Courriels"
+
+msgid "Memberships"
+msgstr "Adhésions"
+
+msgid "Membership fees"
+msgstr "Cotisations"
+
+msgid "Public pages"
+msgstr "Pages publiques"
+
 msgid "Site map"
 msgstr "Plan du site"
 
@@ -1451,14 +1494,6 @@ msgstr "Comptes actifs"
 
 msgid "Inactive accounts"
 msgstr "Comptes désactivés"
-
-msgid ""
-"An SQL error has occurred while saving preferences. Please try again, and "
-"contact the administrator if the problem persists."
-msgstr ""
-"Une erreur SQL est survenue lors de l'enregistrement des préférences. "
-"Veuillez essayer à nouveau, et contacter l'administrateur si le problème "
-"persiste."
 
 msgid "Preferences has been saved."
 msgstr "Les préférences ont été sauvegardées."
@@ -1680,13 +1715,36 @@ msgstr "Mise à jour de la base de données des plugins"
 msgid "Emails content"
 msgstr "Contenu des courriels"
 
+#. TRANS: %1$s is the label of an email
 #, php-format
-msgid "Email: '%1$s' has not been modified!"
-msgstr "Le courriel « %1$s » n’a pas été modifié !"
+msgid ""
+"Email '%1$s' is the same as the default one, and will follow its updates."
+msgstr ""
+"Le courriel « %1$s » est identique à celui par défaut, et suivra ses mises à "
+"jour."
 
 #, php-format
 msgid "Email: '%1$s' has been successfully modified."
 msgstr "Le courriel « %1$s » a été modifié avec succès."
+
+msgid "Back to the default text"
+msgstr "Revenir au texte par défaut"
+
+#. TRANS: %1$s is the label of an email, %2$s the name of a language
+#, php-format
+msgid ""
+"Your text for '%1$s' (%2$s) will be lost, and the default one used instead."
+msgstr ""
+"Votre texte pour « %1$s » (%2$s) sera perdu, et celui par défaut utilisé à "
+"la place."
+
+msgid "Use the default text"
+msgstr "Utiliser le texte par défaut"
+
+#. TRANS: %1$s is the label of an email
+#, php-format
+msgid "The default text is used again for email '%1$s'."
+msgstr "Le texte par défaut est à nouveau utilisé pour le courriel « %1$s »."
 
 msgid "Two-factor authentication"
 msgstr "Authentification à deux facteurs"
@@ -1703,6 +1761,14 @@ msgid ""
 msgstr ""
 "L'authentification à deux facteurs est déjà activée. Désactivez là d'abord "
 "pour vous inscrire à nouveau."
+
+msgid ""
+"Two-factor authentication cannot be enabled: secrets cannot be encrypted on "
+"this instance. Please contact your administrator."
+msgstr ""
+"L’authentification à deux facteurs ne peut pas être activée : les secrets ne "
+"peuvent pas être chiffrés sur cette instance. Veuillez contacter votre "
+"administrateur."
 
 msgid "Enable two-factor authentication"
 msgstr "Activer l'authentification à deux facteurs"
@@ -1842,9 +1908,29 @@ msgstr "Ko"
 msgid "Ok"
 msgstr "Ok"
 
+msgid "Please confirm the currency change"
+msgstr "Veuillez confirmer le changement de devise"
+
+msgid "Currency changed"
+msgstr "Devise modifiée"
+
 #, php-format
 msgid "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
 msgstr "La version minimale pour le moteur %1$s est %2$s, %1$s %3$s trouvé !"
+
+msgid "Code to confirm an email address could not be sent"
+msgstr ""
+"Le code de confirmation d’une adresse de courriel n’a pas pu être envoyé"
+
+msgid ""
+"The code could not be sent: your email address has not been confirmed. "
+"Please try again later, or contact a staff member."
+msgstr ""
+"Le code n’a pas pu être envoyé : votre adresse de courriel n’a pas été "
+"confirmée. Veuillez réessayer plus tard, ou contacter un membre du bureau."
+
+msgid "Code sent to confirm an email address"
+msgstr "Code de confirmation d’une adresse de courriel envoyé"
 
 msgid "Email cannot be sent. Please contact an administrator."
 msgstr ""
@@ -2036,14 +2122,14 @@ msgstr "Statut"
 msgid "Fields config and categories"
 msgstr "Configuration des champs et des catégories"
 
-msgid "Mails texts"
-msgstr "Textes courriels"
-
 msgid "Update preferences"
 msgstr "Mise à jour des préférences"
 
 msgid "Update models"
 msgstr "Mise à jour des modèles"
+
+msgid "Mails texts"
+msgstr "Textes courriels"
 
 msgid "Delete mailing entries"
 msgstr "Supprimer les entrées envoyées"
@@ -2093,6 +2179,16 @@ msgstr "Impossible d’activer le plugin."
 
 msgid "File not found!"
 msgstr "Fichier non trouvé !"
+
+#. TRANS: %1$s is the path of the encryption key file
+#, php-format
+msgid ""
+"Secrets such as the SMTP password cannot be stored: encryption key %1$s "
+"cannot be created. The configuration directory must be writable."
+msgstr ""
+"Les secrets comme le mot de passe SMTP ne peuvent pas être enregistrés : la "
+"clé de chiffrement %1$s ne peut pas être créée. Le répertoire de "
+"configuration doit être accessible en écriture."
 
 #. TRANS: parameter is the preference name
 #, php-format
@@ -2288,6 +2384,11 @@ msgstr ""
 "- La valeur de « %1$s » doit être des extensions de fichiers comme pdf ou "
 "odt séparées par des espaces !"
 
+#. TRANS: parameter is a currency code, such as EUR
+#, php-format
+msgid "- Unknown currency '%1$s'!"
+msgstr "- Devise « %1$s » inconnue !"
+
 #. TRANS: first parameter is the setting name, second a list of file extensions
 #, php-format
 msgid "- '%1$s' cannot allow %2$s: a web server could run such files."
@@ -2412,7 +2513,6 @@ msgstr "État cotisations"
 msgid "[{ASSO_NAME}] Your identifiers"
 msgstr "[{ASSO_NAME}] Vos Identifiants"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello,\n"
 "\n"
@@ -2452,7 +2552,6 @@ msgstr ""
 msgid "New user registration"
 msgstr "Nouvelle adhésion"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello,\n"
 "\n"
@@ -2489,7 +2588,6 @@ msgstr "Récupération du mot de passe"
 msgid "[{ASSO_NAME}] Your contribution"
 msgstr "[{ASSO_NAME}] Votre cotisation"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello,\n"
 "\n"
@@ -2530,7 +2628,6 @@ msgstr "Accusé de réception de cotisation"
 msgid "[{ASSO_NAME}] New registration from {NAME_ADH}"
 msgstr "[{ASSO_NAME}] Nouvelle inscription de {NAME_ADH}"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello dear Administrator,\n"
 "\n"
@@ -2558,7 +2655,6 @@ msgstr "Nouvelle adhésion (envoyée a l'admin)"
 msgid "[{ASSO_NAME}] New contribution for {NAME_ADH}"
 msgstr "[{ASSO_NAME}] Nouvelle contribution de {NAME_ADH}"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello dear Administrator,\n"
 "\n"
@@ -2584,7 +2680,6 @@ msgstr "Nouvelle contribution (envoyé a l'admin)"
 msgid "[{ASSO_NAME}] New self registration from {NAME_ADH}"
 msgstr "[{ASSO_NAME}] Nouvelle auto inscription de {NAME_ADH}"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello dear Administrator,\n"
 "\n"
@@ -2613,7 +2708,6 @@ msgstr "Nouvelle auto-inscription (envoyé a l'admin)"
 msgid "[{ASSO_NAME}] Your account has been modified"
 msgstr "[{ASSO_NAME}] Votre compte a été modifié"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello!\n"
 "\n"
@@ -2644,7 +2738,6 @@ msgstr "Informe l'utilisateur que son compte a été modifié"
 msgid "[{ASSO_NAME}] Your membership is about to expire"
 msgstr "[{ASSO_NAME}] Votre adhésion arrive à terme"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello,\n"
 "\n"
@@ -2669,7 +2762,6 @@ msgstr "Échéances proches"
 msgid "[{ASSO_NAME}] Your membership has expired"
 msgstr "[{ASSO_NAME}] Votre adhésion a expiré"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello,\n"
 "\n"
@@ -2693,7 +2785,6 @@ msgstr "Échéance dépassée"
 msgid "[{ASSO_NAME}] Your donation"
 msgstr "[{ASSO_NAME}] Votre don"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello,\n"
 "\n"
@@ -2721,7 +2812,6 @@ msgstr "Accusé de réception de don"
 msgid "[{ASSO_NAME}] New donation for {NAME_ADH}"
 msgstr "[{ASSO_NAME}] Nouveau don de {NAME_ADH}"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello dear Administrator,\n"
 "\n"
@@ -2745,7 +2835,6 @@ msgstr "Nouveau don (envoyé a l'admin)"
 msgid "[{ASSO_NAME}] Account {NAME_ADH} has been modified"
 msgstr "[{ASSO_NAME}] Fiche {NAME_ADH} modifiée"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello!\n"
 "\n"
@@ -2769,7 +2858,6 @@ msgstr "Informe l'administrateur qu'un adhérent a modifié sa fiche"
 msgid "[{ASSO_NAME}] Account {NAME_ADH} is inactive"
 msgstr "[{ASSO_NAME}] Compte {NAME_ADH} inactif"
 
-#. TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
 msgid ""
 "Hello!\n"
 "\n"
@@ -2798,6 +2886,67 @@ msgstr ""
 
 msgid "Lost password email (disabled)"
 msgstr "Récupération du mot de passe (inactif)"
+
+msgid "[{ASSO_NAME}] Confirm your email address"
+msgstr "[{ASSO_NAME}] Confirmez votre adresse de courriel"
+
+msgid ""
+"Hello,\n"
+"\n"
+"Enter this code in {ASSO_NAME} to confirm this email address for the account "
+"{NAME_ADH}:\n"
+"\n"
+"{EMAIL_CODE}\n"
+"\n"
+"It will be valid until {CODE_VALIDITY}.\n"
+"\n"
+"If you did not ask for it, ignore this email and do not give this code to "
+"anyone.\n"
+"\n"
+"(this email was sent automatically)"
+msgstr ""
+"Bonjour,\n"
+"\n"
+"Saisissez ce code dans {ASSO_NAME} pour confirmer cette adresse de courriel "
+"pour le compte {NAME_ADH} :\n"
+"\n"
+"{EMAIL_CODE}\n"
+"\n"
+"Il sera valide jusqu’au {CODE_VALIDITY}.\n"
+"\n"
+"Si vous n’êtes pas à l’origine de cette demande, ignorez ce courriel et ne "
+"communiquez ce code à personne.\n"
+"\n"
+"(ce courriel est un envoi automatique)"
+
+msgid "Code to confirm an email address"
+msgstr "Code de confirmation d’une adresse de courriel"
+
+msgid "[{ASSO_NAME}] Your email address has been changed"
+msgstr "[{ASSO_NAME}] Votre adresse de courriel a été modifiée"
+
+msgid ""
+"Hello,\n"
+"\n"
+"The email address of the account {NAME_ADH} on {ASSO_NAME} has been changed, "
+"or removed. This address is no longer used.\n"
+"\n"
+"If you did not expect this change, please contact {ASSO_NAME} quickly.\n"
+"\n"
+"(this email was sent automatically)"
+msgstr ""
+"Bonjour,\n"
+"\n"
+"L’adresse de courriel du compte {NAME_ADH} chez {ASSO_NAME} a été modifiée "
+"ou supprimée. La présente adresse n’est plus utilisée.\n"
+"\n"
+"Si vous n’attendiez pas ce changement, veuillez contacter {ASSO_NAME} "
+"rapidement.\n"
+"\n"
+"(ce courriel est un envoi automatique)"
+
+msgid "Tells the former address it has been replaced"
+msgstr "Informe l’ancienne adresse de son remplacement"
 
 msgid "- Field name already used."
 msgstr "- Un champ de ce nom existe déjà."
@@ -2911,9 +3060,6 @@ msgstr ""
 msgid "- Non-valid E-Mail address!"
 msgstr "- Adresse courriel non valide !"
 
-msgid "- This E-Mail address is already used by another member!"
-msgstr "- Cette adresse de courriel est déjà utilisée par un autre adhérent !"
-
 msgid "An error has occurred while looking if login already exists."
 msgstr ""
 "Une erreur est survenue lors de la vérification d'unicité de l'identifiant."
@@ -2967,6 +3113,9 @@ msgstr "Fiche adhérent ajoutée"
 
 msgid "Member card updated"
 msgstr "Fiche adhérent mise à jour"
+
+msgid "Email address confirmed"
+msgstr "Adresse de courriel confirmée"
 
 msgid "Active"
 msgstr "Actif"
@@ -3029,9 +3178,6 @@ msgstr "- La date de fin doit être après la date de début !"
 msgid "- Please select a member from a group you manage."
 msgstr "- Veuillez choisir un adhérent d'un groupe que vous gérez."
 
-msgid "- The amount must be an integer!"
-msgstr "- Le montant doit être un nombre entier !"
-
 msgid "- You are not allowed to attach a contribution to this transaction!"
 msgstr ""
 "- Vous n’êtes pas autorisé à rattacher une contribution à cette transaction !"
@@ -3079,6 +3225,22 @@ msgstr ""
 
 msgid "- Unknown payment type"
 msgstr "- Type de paiement inconnu"
+
+#. TRANS: parameter is the last day of the membership period, as dd/mm
+#, php-format
+msgid "Until the end of the membership period (%1$s)"
+msgstr "Jusqu'à la fin de la période d'adhésion (%1$s)"
+
+#. TRANS: parameter is a number of months, such as "12 months"
+#, php-format
+msgid "As set in preferences (%1$s)"
+msgstr "Comme dans les préférences (%1$s)"
+
+#, php-format
+msgid "%1$s month"
+msgid_plural "%1$s months"
+msgstr[0] "%1$s mois"
+msgstr[1] "%1$s mois"
 
 msgid "Label does not exist"
 msgstr "L’intitulé n’existe pas"
@@ -3224,9 +3386,6 @@ msgstr "Le type de paiement pour la contribution doit être mis à planifié"
 msgid "Scheduled date is required"
 msgstr "La date de planification est requise"
 
-msgid "Amount must be a positive number"
-msgstr "Le montant doit être un chiffre positif"
-
 msgid "Amount cannot be greater than non allocated amount"
 msgstr "Le montant ne peut être supérieur au montant non alloué"
 
@@ -3284,12 +3443,6 @@ msgstr "Discord"
 msgid "You cannot delete default status!"
 msgstr "Vous ne pouvez pas supprimer le statut par défaut !"
 
-msgid "Insert a carriage return"
-msgstr "Insérer un retour à la ligne"
-
-msgid "Insert a new blank line"
-msgstr "Insérer une ligne vide"
-
 msgid "Link validity"
 msgstr "Validité du lien"
 
@@ -3301,6 +3454,12 @@ msgstr "Lien direct pour le téléchargement des factures/reçus"
 
 msgid "Galette's change password URI"
 msgstr "L’URL de modification de mot de passe de Galette"
+
+msgid "Code to confirm the email address"
+msgstr "Code de confirmation de l’adresse de courriel"
+
+msgid "Code validity"
+msgstr "Validité du code"
 
 msgid "Mail specific"
 msgstr "Spécifique aux courriels"
@@ -3433,6 +3592,13 @@ msgstr "Le script post contribution a échoué."
 msgid "Members with the same name: %1$s"
 msgstr "Membres portant le même nom : %1$s"
 
+msgid "Former email address told about its replacement"
+msgstr "Ancienne adresse de courriel informée de son remplacement"
+
+msgid "Former email address could not be told about its replacement"
+msgstr ""
+"L’ancienne adresse de courriel n’a pas pu être informée de son remplacement"
+
 #, php-format
 msgid "New account email sent to '%s'."
 msgstr "Courriel de nouveau compte envoyé à « %s »."
@@ -3471,6 +3637,16 @@ msgstr "Des membres portant le même nom existent déjà"
 #, php-format
 msgid "Missing required field %1$s"
 msgstr "Champ requis %1$s manquant"
+
+#. TRANS: parameter is a field name
+#, php-format
+msgid "File for %1$s could not be stored."
+msgstr "Le fichier pour %1$s n’a pas pu être enregistré."
+
+#. TRANS: parameter is a field name
+#, php-format
+msgid "File for %1$s has not been received, please send it again."
+msgstr "Le fichier pour %1$s n’a pas été reçu, veuillez l’envoyer à nouveau."
 
 #, php-format
 msgid "File extension is not allowed, only %s files are."
@@ -3631,6 +3807,9 @@ msgstr "Montant"
 
 msgid "Amount (in letters)"
 msgstr "Montant (en lettres)"
+
+msgid "Amount (with currency)"
+msgstr "Montant (avec la devise)"
 
 msgid "Full date"
 msgstr "Date complète"
@@ -4375,7 +4554,13 @@ msgstr ""
 msgid "Various administrative tools"
 msgstr "Outils d’administration variés"
 
-#. TRANS: title of the section of the configuration menu reserved to the super administrator
+msgid ""
+"Set the association, emails, memberships and public pages up, step by step"
+msgstr ""
+"Configurer l’association, les courriels, les adhésions et les pages "
+"publiques, étape par étape"
+
+#. TRANS: title of the section of the configuration menu for tools seldom used: advanced configuration, administration tools, first launch assistant ("Set up Galette")
 msgid "Administration"
 msgstr "Administration"
 
@@ -4519,9 +4704,6 @@ msgstr "Trombinoscopes"
 msgid "See where members live"
 msgstr "Voir où habitent les adhérents"
 
-msgid "Public pages"
-msgstr "Pages publiques"
-
 msgid "Galette error"
 msgstr "Erreur de Galette"
 
@@ -4619,6 +4801,16 @@ msgstr "La clé étrangère %1$s.%2$s a été ajoutée."
 #, php-format
 msgid "Unable to add foreign key on %1$s.%2$s: %3$s"
 msgstr "Impossible d'ajouter une clé étrangère sur %1$s.%2$s : %3$s"
+
+msgid "Decimals are not allowed in amounts"
+msgstr "Les décimales ne sont pas autorisées dans les montants"
+
+#. TRANS: parameter is a number of decimals
+#, php-format
+msgid "Amount cannot have more than %1$s decimal"
+msgid_plural "Amount cannot have more than %1$s decimals"
+msgstr[0] "Le montant ne peut pas avoir plus de %1$s décimale"
+msgstr[1] "Le montant ne peut pas avoir plus de %1$s décimales"
 
 msgid "Photo has not been stored!"
 msgstr "La photo n’a pas été enregistrée !"
@@ -5003,9 +5195,6 @@ msgstr "du"
 msgid "to"
 msgstr "au"
 
-msgid "Association"
-msgstr "Association"
-
 #. TRANS: parameter is the path
 #, php-format
 msgid "Unable to create main datadir in %1$s!"
@@ -5047,6 +5236,39 @@ msgstr "Impossible de migrer les choix du champ %d : %s"
 
 msgid "System roles have been created."
 msgstr "Les rôles système ont été créés."
+
+#. TRANS: %1$s is a number of texts, all languages included
+#, php-format
+msgid ""
+"Emails texts that were not customized now follow translations updates: %1$s."
+msgstr ""
+"Textes des courriels non personnalisés, qui suivent désormais les mises à "
+"jour des traductions : %1$s."
+
+#. TRANS: %1$s is a number of texts, all languages included
+#, php-format
+msgid "Customized emails texts, kept as they are: %1$s."
+msgstr "Textes des courriels personnalisés, conservés tels quels : %1$s."
+
+msgid ""
+"The currency of the association is not set: amounts are displayed without "
+"any until it is chosen from the preferences."
+msgstr ""
+"La devise de l’association n’est pas définie : les montants sont affichés "
+"sans devise tant qu’elle n’a pas été choisie dans les préférences."
+
+#. TRANS: %1$s is a file path, %2$s a command
+#, php-format
+msgid ""
+"Secrets such as the SMTP password are still stored in clear: encryption key "
+"%1$s cannot be created. Make its directory writable, then run %2$s."
+msgstr ""
+"Les secrets comme le mot de passe SMTP sont toujours enregistrés en clair : "
+"la clé de chiffrement %1$s ne peut pas être créée. Rendez son répertoire "
+"accessible en écriture, puis lancez %2$s."
+
+msgid "Stored secrets have been encrypted."
+msgstr "Les secrets enregistrés ont été chiffrés."
 
 msgid ""
 "Members positions from the maps plugin have been taken over, the plugin can "
@@ -5129,6 +5351,21 @@ msgstr ""
 msgid "Files permissions"
 msgstr "Permissions de fichiers"
 
+msgid "Encryption key"
+msgstr "Clé de chiffrement"
+
+#. TRANS: %1$s is the path of the encryption key file
+#, php-format
+msgid ""
+"Encryption key %1$s is not valid. Restore it from a backup; or remove it for "
+"a new one to be created, the secrets it encrypted (such as the SMTP "
+"password) will then have to be entered again."
+msgstr ""
+"La clé de chiffrement %1$s n’est pas valide. Restaurez-la depuis une "
+"sauvegarde ; ou supprimez-la pour qu’une nouvelle soit créée, les secrets "
+"qu’elle chiffrait (comme le mot de passe SMTP) devront alors être saisis à "
+"nouveau."
+
 msgid "Files permissions are not OK!"
 msgstr "Les permissions des fichiers ne sont pas correctes !"
 
@@ -5200,6 +5437,9 @@ msgstr "Port :"
 
 msgid "User:"
 msgstr "Utilisateur :"
+
+msgid "Provided by the server environment"
+msgstr "Fourni par l’environnement du serveur"
 
 msgid "Database:"
 msgstr "Nom de la base :"
@@ -5663,6 +5903,15 @@ msgstr "Choisissez un rôle"
 msgid "Not supplied"
 msgstr "Non renseigné"
 
+msgid "Default text changed"
+msgstr "Texte par défaut modifié"
+
+msgid "Customized"
+msgstr "Personnalisé"
+
+msgid "Default"
+msgstr "Défaut"
+
 msgid "Kind"
 msgstr "Nature"
 
@@ -5707,9 +5956,6 @@ msgstr "Marquer le champ « %1$s » comme (non) obligatoire"
 
 msgid "Change field's width with in forms"
 msgstr "Changer la largeur du champ dans les formulaires"
-
-msgid "Default"
-msgstr "Défaut"
 
 msgid "Full"
 msgstr "Complète"
@@ -5783,6 +6029,129 @@ msgstr "Choisissez ou entrez votre propre valeur..."
 
 msgid "Social network"
 msgstr "Réseau social"
+
+#, php-format
+msgid "%1$s is waiting to be confirmed."
+msgstr "%1$s est en attente de confirmation."
+
+msgid "Enter the code received by email"
+msgstr "Saisir le code reçu par courriel"
+
+msgid ""
+"Name and contact details of your association are displayed on public pages, "
+"on documents and in emails."
+msgstr ""
+"Le nom et les coordonnées de votre association sont affichés sur les pages "
+"publiques, sur les documents et dans les courriels."
+
+msgid ""
+"Galette sends emails to members and administrators: password recovery, "
+"online subscription, reminders... Choose how they are sent, then run a test."
+msgstr ""
+"Galette envoie des courriels aux adhérents et aux administrateurs : "
+"récupération de mot de passe, adhésion en ligne, rappels… Choisissez comment "
+"ils sont envoyés, puis faites un test."
+
+msgid ""
+"Set the amount of each membership fee, and the membership it gives. "
+"Donations, and new contribution types, are managed from the contributions "
+"types."
+msgstr ""
+"Définissez le montant de chaque cotisation, et l’adhésion qu’elle donne. Les "
+"dons, et les nouveaux types de contribution, se gèrent depuis les types de "
+"contribution."
+
+msgid ""
+"Choose what visitors can see without being logged in, and whether they can "
+"subscribe online."
+msgstr ""
+"Choisissez ce que les visiteurs peuvent voir sans être connectés, et s’ils "
+"peuvent adhérer en ligne."
+
+msgid ""
+"A membership either lasts a number of months from its payment, or follows a "
+"membership year starting on a fixed date."
+msgstr ""
+"Soit une adhésion dure un nombre de mois à partir de son paiement, soit elle "
+"suit une année d’adhésion débutant à date fixe."
+
+msgid "No contribution type"
+msgstr "Aucun type de contribution"
+
+msgid "Set up Galette steps"
+msgstr "Étapes de configuration de Galette"
+
+msgid "Skipped"
+msgstr "Passée"
+
+msgid "Saved"
+msgstr "Enregistrée"
+
+msgid "Summary"
+msgstr "Récapitulatif"
+
+msgid "Your Galette is ready"
+msgstr "Votre Galette est prête"
+
+#, php-format
+msgid "%saved of %count steps saved."
+msgstr "Étapes enregistrées : %saved sur %count."
+
+msgid "Edit"
+msgstr "Modifier"
+
+msgid "Set up now"
+msgstr "Configurer maintenant"
+
+msgid "Not visited"
+msgstr "Non visitée"
+
+msgid "Current values are kept"
+msgstr "Les valeurs actuelles sont conservées"
+
+msgid "What next?"
+msgstr "Et ensuite ?"
+
+msgid "Import your members"
+msgstr "Importer vos adhérents"
+
+msgid "From a CSV file"
+msgstr "Depuis un fichier CSV"
+
+msgid "Gather members, with their managers"
+msgstr "Rassembler des adhérents, avec leurs responsables"
+
+msgid "Add plugins"
+msgstr "Ajouter des plugins"
+
+msgid "Extend what Galette does"
+msgstr "Étendre les possibilités de Galette"
+
+msgid "Opens in a new window"
+msgstr "S’ouvre dans une nouvelle fenêtre"
+
+msgid ""
+"Every one of these settings, and many more, can be changed at any time from "
+"the settings page."
+msgstr ""
+"Tous ces réglages, et bien d’autres, peuvent être modifiés à tout moment "
+"depuis la page des préférences."
+
+msgid "Welcome to Galette!"
+msgstr "Bienvenue dans Galette !"
+
+msgid ""
+"A few minutes to introduce your association and choose how memberships are "
+"handled."
+msgstr ""
+"Quelques minutes pour présenter votre association et choisir comment les "
+"adhésions sont gérées."
+
+msgid "Every step can be skipped, and every setting can be changed later."
+msgstr "Chaque étape peut être passée, et chaque réglage modifié plus tard."
+
+msgid "About 5 minutes"
+msgstr "Environ 5 minutes"
 
 msgid "Information"
 msgstr "Informations"
@@ -5911,6 +6280,19 @@ msgstr "Chargement..."
 
 msgid "Continue"
 msgstr "Continuer"
+
+msgid "Enter the email adress"
+msgstr "Entrer l’adresse de courriel"
+
+msgid "An error occurred sending test email :("
+msgstr "Une erreur est survenue lors de l'envoi du courriel de test :("
+
+msgid "Send"
+msgstr "Envoyer"
+
+msgid "An error occurred testing mail server connection :("
+msgstr ""
+"Une erreur est survenue lors du test de la connexion au serveur mail :("
 
 msgid "Password is valid :)"
 msgstr "Mot de passe valide :)"
@@ -6257,6 +6639,328 @@ msgctxt "self registration"
 msgid "Register"
 msgstr "S’inscrire"
 
+msgid "Currency:"
+msgstr "Devise :"
+
+msgid "Not set"
+msgstr "Non définie"
+
+msgid ""
+"Amounts are already stored: changing the currency does not convert them."
+msgstr ""
+"Des montants sont déjà enregistrés : changer la devise ne les convertit pas."
+
+msgid "Confirm the currency change"
+msgstr "Confirmer le changement de devise"
+
+msgid "Default payment type:"
+msgstr "Type de paiement par défaut :"
+
+msgid "Default membership status:"
+msgstr "Statut d’adhésion par défaut :"
+
+msgid "Name of the association:"
+msgstr "Nom de l’association :"
+
+msgid "Association's short description:"
+msgstr "Description de l’association :"
+
+msgid ""
+"Enter here a short description for your association, it will be displayed on "
+"the index page and into pages' title."
+msgstr ""
+"Entrez une description pour votre association, elle sera affichée sur la "
+"page d’accueil ainsi que sur le titre des pages."
+
+msgid "Logo:"
+msgstr "Logo :"
+
+msgid "Current logo"
+msgstr "Logo actuel"
+
+msgid " (continuation)"
+msgstr " (suite)"
+
+msgid "Postal address:"
+msgstr "Adresse postale :"
+
+msgid ""
+"Use either the address set above or select a staff member to retrieve its "
+"address."
+msgstr ""
+"Utiliser l’adresse renseignée ci-dessus ou choisissez un membre du bureau "
+"pour utiliser la sienne."
+
+msgid "from preferences"
+msgstr "depuis les préférences"
+
+msgid "from a staff user"
+msgstr "depuis un membre du bureau"
+
+msgid "Staff member whose address needs to be retrieved"
+msgstr "Membre du bureau pour duquel l'adresse doit être récupérée"
+
+msgid "-- Choose a staff member --"
+msgstr "-- Choisissez un membre du bureau --"
+
+msgid ""
+"Either use the phone number set below or select a staff member to retrieve "
+"its phone number."
+msgstr ""
+"Utiliser le numéro de téléphone renseigné ci-dessous ou choisissez un membre "
+"du bureau pour utiliser le sien."
+
+msgid "phone from a staff user"
+msgstr "téléphone depuis un membre du bureau"
+
+msgid "mobile phone from a staff user"
+msgstr "téléphone mobile depuis un membre du bureau"
+
+msgid "Staff member whose phone number needs to be retrieved"
+msgstr "Membre du bureau duquel le numéro de téléphone doit être récupéré"
+
+msgid "Website:"
+msgstr "Site Web :"
+
+msgid "Galette base URL"
+msgstr "URL de Galette"
+
+#, php-format
+msgid ""
+"Enter the base URL to your Galette instance. You should only change this "
+"parameter if the current page URL is not:<br/>%1$s"
+msgstr ""
+"Entrez l’URL de votre instance Galette. Vous ne devriez modifier ce "
+"paramètre que si l’URL de la page courante n’est pas :<br/>%1$s"
+
+msgid "Sender name:"
+msgstr "Nom expéditeur :"
+
+msgid "Sender Email:"
+msgstr "Courriel expéditeur :"
+
+msgid "Reply-To Email:"
+msgstr "Courriel de réponse :"
+
+msgid "Leave empty to use Sender Email as reply address"
+msgstr ""
+"Laisser vide pour utiliser le courriel expéditeur comme adresse de réponse"
+
+msgid "Members administrator's Email:"
+msgstr "Courriel de l’administrateur des membres :"
+
+msgid "Recipient of new online registation and edition emails"
+msgstr ""
+"Destinataire pour les courriels des nouvelles inscriptions modifications en "
+"ligne"
+
+msgid ""
+"(You can enter several emails separated with a comma. First address will be "
+"the default one.)"
+msgstr ""
+"(Vous pouvez entrer plusieurs adresses séparées par une virgule. La première "
+"adresse sera celle par défaut.)"
+
+msgid "Send email to administrators?"
+msgstr "Envoyer le courriel aux administrateurs ?"
+
+msgid ""
+"Sends an email each time a new member registers online or edit his/her "
+"account"
+msgstr ""
+"Envoie un courriel à chaque fois qu'un nouvel adhérent s'enregistre, ou "
+"qu'il modifie son compte"
+
+msgid "Wrap emails text?"
+msgstr "Scinder les courriels texte ?"
+
+msgid ""
+"Automatically wrap emails texts before sending. Make sure to wrap yourself "
+"if you disable that. Please note that current editing mailing will not be "
+"affected by a change."
+msgstr ""
+"Scinder automatiquement les textes des courriels avant envoi. Assurez-vous "
+"de les scinder vous-même si vous désactivez ceci. Notez que les courriels "
+"actuellement en cours ne seront pas impactés par cette modification."
+
+msgid "Send email to members?"
+msgstr "Envoyer un courriel aux adhérents ?"
+
+msgid ""
+"Sends an email each time a member card or a contribution has been added or "
+"edited. This can be disabled for each case."
+msgstr ""
+"Envoie un courriel à chaque fois qu'une fiche adhérent ou une contribution a "
+"été ajoutée ou modifiée. Cela peut être désactivé pour chaque cas."
+
+msgid "Activate HTML editor?"
+msgstr "Activer l’éditeur HTML ?"
+
+msgid "Should HTML editor be activated on page load ?"
+msgstr "L’éditeur HTML doit-il être activé au chargement de la page ?"
+
+msgid "Mail signature"
+msgstr "Signature courriel"
+
+msgid "Emailing method:"
+msgstr "Méthode d’envoi des courriels :"
+
+msgid "Emailing disabled"
+msgstr "Envoi de courriel désactivé"
+
+msgid "PHP mail() function"
+msgstr "Fonction PHP mail()"
+
+msgid "Using a SMTP server (slower)"
+msgstr "Utilisation d’un serveur SMTP (plus lent)"
+
+msgid "Using Sendmail server"
+msgstr "Utilisation d’un serveur Sendmail"
+
+msgid "SMTP server:"
+msgstr "Serveur SMTP :"
+
+msgid "SMTP port:"
+msgstr "Port SMTP :"
+
+msgid "Use SMTP authentication?"
+msgstr "Utiliser l’authentification SMTP ?"
+
+msgid ""
+"Would emailing use any SMTP authentication? You'll have to provide username "
+"and password below."
+msgstr ""
+"Est-ce que l’envoi de courriels utilisera l’authentification SMTP ? Vous "
+"devrez fournir un nom d’utilisateur et un mot de passe ci-dessous."
+
+msgid "Use TLS for SMTP?"
+msgstr "Utiliser TLS pour SMTP ?"
+
+msgid "Do you want to use server's TLS capabilities?"
+msgstr "Souhaitez-vous utiliser les capacités TLS du serveur ?"
+
+msgid "Allow unsecure TLS?"
+msgstr "Autoriser TLS non sécurisé ?"
+
+msgid ""
+"Do you want to allow 'unsecure' connections? This may be usefull if you "
+"server uses a self-signed certificate, and on some other cases."
+msgstr ""
+"Voulez-vous autoriser les connexions « non sécurisées » ? Cela peut être "
+"utile si votre serveur utilise un certificat auto-signé, entre autres."
+
+msgid "SMTP user:"
+msgstr "Utilisateur SMTP :"
+
+msgid "SMTP password:"
+msgstr "Mot de passe SMTP :"
+
+msgid "Leave empty to keep the current one"
+msgstr "Laisser vide pour conserver l'actuel"
+
+msgid "Emailing is disabled: pick a sending method to run a test."
+msgstr ""
+"Les envois sont désactivés : sélectionnez une méthode pour lancer un test."
+
+msgid "Tests run on the settings displayed above, even those not saved yet."
+msgstr ""
+"Les tests sont lancés avec les paramètres affichés ci-dessus, même ceux qui "
+"ne sont pas encore enregistrés."
+
+msgid "Test connection"
+msgstr "Tester la connexion"
+
+msgid "Send a test email"
+msgstr "Envoyer un courriel de test"
+
+msgid "Default membership extension:"
+msgstr "Durée d’adhésion par défaut :"
+
+msgid "(Months)"
+msgstr "(Mois)"
+
+msgid ""
+"When using the membership extension option; a late renewal can continue the "
+"previous membership instead of starting on the payment date."
+msgstr ""
+"Avec l'option d'extension d'adhésion, un renouvellement en retard peut "
+"prolonger l'adhésion précédente au lieu de commencer à la date du paiement."
+
+msgid ""
+"Let's say you set 2 months, and a membership ended on 31th of March. A "
+"contribution paid on 15th of May will start on 1st of April; paid in July, "
+"it will start on the payment date."
+msgstr ""
+"Par exemple, avec 2 mois et une adhésion terminée le 31 mars : une "
+"contribution payée le 15 mai commencera le 1er avril ; payée en juillet, "
+"elle commencera à la date du paiement."
+
+msgid "Membership continuity:"
+msgstr "Continuité d'adhésion :"
+
+msgid "(Months late)"
+msgstr "(Mois de retard)"
+
+msgid "or"
+msgstr "ou"
+
+msgid "Beginning of membership:"
+msgstr "Date de début d’exercice :"
+
+msgid "(dd/mm)"
+msgstr "(jj/mm)"
+
+msgid "Number of months offered:"
+msgstr "Nombre de mois offerts :"
+
+msgid ""
+"When using the beginning of membership option; you can offer the last months "
+"of the year."
+msgstr ""
+"Lorsque vous utilisez une date de début d'exercice ; vous pouvez offrir les "
+"derniers mois de l'année."
+
+msgid ""
+"Let's say you offer last 2 months, and have a renewal on 31th of December. "
+"All created contributions in current year will be valid until this date, but "
+"as of October, they will be valid for the entire next year."
+msgstr ""
+"Admettons que vous offrez les deux derniers mois, avec un renouvellement au "
+"31 décembre. Toutes les contributions créées durant l'année courante seront "
+"valides jusqu'à cette date, mais à partir d'octobre, elles seront valides "
+"pour toute l'année suivante."
+
+msgid "Prevent search engines indexation"
+msgstr "Empêche l'indexation par les moteurs de recherche"
+
+msgid "Self registration enabled?"
+msgstr "Auto-enregistrement actif ?"
+
+msgid "Display the link to download the empty adhesion form"
+msgstr "Afficher le lien pour télécharger le formulaire d’adhésion vierge"
+
+msgid "Public pages enabled?"
+msgstr "Pages publiques actives ?"
+
+msgid ""
+"Will apply for all public pages that are not listed here, including plugin "
+"ones."
+msgstr ""
+"S'appliquera à toutes les pages publiques qui ne sont pas listées ici, y-"
+"compris celles des plugins."
+
+msgid "Members list"
+msgstr "Liste des membres"
+
+msgid "Members gallery"
+msgstr "Trombinoscope adhérents"
+
+msgid "Staff list"
+msgstr "Liste bureau"
+
+msgid "Include groups managers with staff?"
+msgstr "Inclure les responsables de groupes avec le bureau ?"
+
 msgid "Generating dark theme..."
 msgstr "Génération du mode sombre…"
 
@@ -6331,9 +7035,6 @@ msgstr "Pièces jointes :"
 
 msgid "Mail body"
 msgstr "Corps du message"
-
-msgid "Edit"
-msgstr "Modifier"
 
 msgid "OK"
 msgstr "OK"
@@ -6449,9 +7150,6 @@ msgid "An error occurred sending telemetry information :("
 msgstr ""
 "Une erreur est survenue lors de l'envoi des informations de télémétrie :("
 
-msgid "Send"
-msgstr "Envoyer"
-
 msgid "Your telemetry data are more than one year old."
 msgstr "Vos informations de télémétrie datent de plus d’un an."
 
@@ -6460,6 +7158,12 @@ msgstr "Voulez-vous les envoyer à nouveau ?"
 
 msgid "Update your information"
 msgstr "Mettre à jour vos informations"
+
+msgid "Finish setting up"
+msgstr "Terminer la configuration"
+
+msgid "Steps done"
+msgstr "Étapes effectuées"
 
 msgid "Language menu"
 msgstr "Menu des langues"
@@ -6496,9 +7200,6 @@ msgstr "Ligne :"
 
 msgid "Trace"
 msgstr "Trace"
-
-msgid "Leave empty to keep the current one"
-msgstr "Laisser vide pour conserver l'actuel"
 
 msgid "Current password:"
 msgstr "Mot de passe actuel :"
@@ -6878,9 +7579,6 @@ msgstr "Recherche libre"
 msgid "Add new free search criteria"
 msgstr "Ajouter un critère de recherche libre"
 
-msgid "or"
-msgstr "ou"
-
 msgid "Select a field"
 msgstr "Sélectionnez un champ"
 
@@ -6984,6 +7682,10 @@ msgstr "Auto-enregistrement depuis une adresse"
 msgid "Security policy violation reports from one address"
 msgstr ""
 "Rapports de violation de la politique de sécurité depuis une même adresse"
+
+msgid "Codes asked to confirm email addresses, by one account"
+msgstr ""
+"Codes demandés pour confirmer des adresses de courriel, par un même compte"
 
 msgid "Lift"
 msgstr "Lever"
@@ -7164,11 +7866,22 @@ msgstr "Modifier le type de paiement « %s »"
 msgid "Delete '%s' payment type"
 msgstr "Supprimer le type de paiement « %s »"
 
-msgid "Choose an entry"
-msgstr "Choisissez une entrée"
+#, php-format
+msgid "All emails (%1$s)"
+msgstr "Tous les courriels (%1$s)"
 
-msgid "Reference:"
-msgstr "Référence :"
+msgid ""
+"The default text has changed since you customized this one. Your text is "
+"still used."
+msgstr ""
+"Le texte par défaut a changé depuis que vous avez personnalisé celui-ci. "
+"Votre texte est toujours utilisé."
+
+msgid "Compare"
+msgstr "Comparer"
+
+msgid "Keep mine"
+msgstr "Garder le mien"
 
 msgid "Email Subject"
 msgstr "Objet du courriel"
@@ -7178,6 +7891,29 @@ msgstr "(maximum 255 caractères)"
 
 msgid "Email Body:"
 msgstr "Corps du message :"
+
+msgid "Default text"
+msgstr "Texte par défaut"
+
+msgid "Show the default text"
+msgstr "Afficher le texte par défaut"
+
+msgid "All texts are the default ones"
+msgstr "Tous les textes sont ceux par défaut"
+
+#, php-format
+msgid "Customized texts: %1$s of %2$s"
+msgstr "Textes personnalisés : %1$s sur %2$s"
+
+msgid "Recipient"
+msgstr "Destinataire"
+
+msgid "State"
+msgstr "État"
+
+#, php-format
+msgid "Defined by plugin %1$s"
+msgstr "Défini par le plugin %1$s"
 
 msgid "Short form:"
 msgstr "Forme courte :"
@@ -7330,9 +8066,6 @@ msgstr "Toutes les cotisations"
 msgid "All donations"
 msgstr "Tous les dons"
 
-msgid "Membership fees"
-msgstr "Cotisations"
-
 msgid "Donations"
 msgstr "Dons"
 
@@ -7472,6 +8205,26 @@ msgstr "Ajouter un document"
 msgid "No document"
 msgstr "Aucun document"
 
+#, php-format
+msgid ""
+"A code has been sent to %1$s. Enter it below to confirm this address is "
+"yours."
+msgstr ""
+"Un code a été envoyé à %1$s. Saisissez-le ci-dessous pour confirmer que "
+"cette adresse est la vôtre."
+
+#, php-format
+msgid "Until then, %1$s is still used."
+msgstr "D’ici là, %1$s reste utilisée."
+
+msgid "Nothing received? Check your spam folder, or ask for another code."
+msgstr ""
+"Rien reçu ? Vérifiez votre dossier de courriers indésirables, ou demandez un "
+"autre code."
+
+msgid "Send another code"
+msgstr "Envoyer un autre code"
+
 msgid ""
 "Each selected export will be stored into a separate file in the exports "
 "directory."
@@ -7515,6 +8268,24 @@ msgstr "Additionnellement, quelle(s) table(s) souhaitez vous exporter ?"
 
 msgid "Table name"
 msgstr "Nom de la table"
+
+msgid "Do not show again"
+msgstr "Ne plus afficher"
+
+msgid "Close the assistant"
+msgstr "Fermer l’assistant"
+
+msgid "Start"
+msgstr "Commencer"
+
+msgid "Finish"
+msgstr "Terminer"
+
+msgid "Skip this step"
+msgstr "Passer cette étape"
+
+msgid "Save and continue"
+msgstr "Enregistrer et continuer"
 
 #, php-format
 msgid "%1$s entry"
@@ -8029,6 +8800,13 @@ msgstr "Famille"
 msgid "Roles:"
 msgstr "Rôles :"
 
+#, php-format
+msgid "Address verified on %1$s"
+msgstr "Adresse vérifiée le %1$s"
+
+msgid "Confirm this address"
+msgstr "Confirmer cette adresse"
+
 msgid "Not managed group"
 msgstr "Groupe non géré"
 
@@ -8184,9 +8962,6 @@ msgstr ""
 "Impossible de vérifier les nouvelles versions : aucune version trouvée dans "
 "le dépôt %1$s."
 
-msgid "Website:"
-msgstr "Site Web :"
-
 msgid "ACLs"
 msgstr "ACL"
 
@@ -8277,74 +9052,11 @@ msgstr "Cliquez ici pour désactiver le plugin « %1$s »"
 msgid "Activate plugin '%1$s'"
 msgstr "Activer le plugin « %1$s »"
 
-msgid "Name of the association:"
-msgstr "Nom de l’association :"
-
-msgid "Association's short description:"
-msgstr "Description de l’association :"
-
-msgid ""
-"Enter here a short description for your association, it will be displayed on "
-"the index page and into pages' title."
-msgstr ""
-"Entrez une description pour votre association, elle sera affichée sur la "
-"page d’accueil ainsi que sur le titre des pages."
-
-msgid "Logo:"
-msgstr "Logo :"
-
-msgid "Current logo"
-msgstr "Logo actuel"
-
-msgid " (continuation)"
-msgstr " (suite)"
-
-msgid "Postal address:"
-msgstr "Adresse postale :"
-
-msgid ""
-"Use either the address set above or select a staff member to retrieve its "
-"address."
-msgstr ""
-"Utiliser l’adresse renseignée ci-dessus ou choisissez un membre du bureau "
-"pour utiliser la sienne."
-
-msgid "from preferences"
-msgstr "depuis les préférences"
-
-msgid "from a staff user"
-msgstr "depuis un membre du bureau"
-
-msgid "Staff member whose address needs to be retrieved"
-msgstr "Membre du bureau pour duquel l'adresse doit être récupérée"
-
-msgid "-- Choose a staff member --"
-msgstr "-- Choisissez un membre du bureau --"
-
-msgid ""
-"Either use the phone number set below or select a staff member to retrieve "
-"its phone number."
-msgstr ""
-"Utiliser le numéro de téléphone renseigné ci-dessous ou choisissez un membre "
-"du bureau pour utiliser le sien."
-
-msgid "phone from a staff user"
-msgstr "téléphone depuis un membre du bureau"
-
-msgid "mobile phone from a staff user"
-msgstr "téléphone mobile depuis un membre du bureau"
-
-msgid "Staff member whose phone number needs to be retrieved"
-msgstr "Membre du bureau duquel le numéro de téléphone doit être récupéré"
-
 msgid ""
 "Enter a text (HTML allowed) that will be displayed in the footer of every "
 "page"
 msgstr ""
 "Entrez un texte (HTML autorisé) qui sera affiché dans le pied de chaque page"
-
-msgid "Prevent search engines indexation"
-msgstr "Empêche l'indexation par les moteurs de recherche"
 
 msgid "Telemetry date:"
 msgstr "Date de télémétrie :"
@@ -8367,9 +9079,6 @@ msgstr "Non enregistré"
 msgid "Default language:"
 msgstr "Langue par défaut :"
 
-msgid "Default payment type:"
-msgstr "Type de paiement par défaut :"
-
 msgid "Default account filter:"
 msgstr "Filtre de compte par défaut :"
 
@@ -8381,9 +9090,6 @@ msgstr "Avertir avant d'enregistrer un membre portant le même nom qu'un autre"
 
 msgid "Lines / Page:"
 msgstr "Lignes / Page :"
-
-msgid "Default membership status:"
-msgstr "Statut d’adhésion par défaut :"
 
 msgid "Force member picture ratio"
 msgstr "Forcer le ratio sur l'image de l'adhérent"
@@ -8397,88 +9103,6 @@ msgstr ""
 
 msgid "Select a ratio"
 msgstr "Sélectionnez un ratio"
-
-msgid "Default membership extension:"
-msgstr "Durée d’adhésion par défaut :"
-
-msgid "(Months)"
-msgstr "(Mois)"
-
-msgid ""
-"When using the membership extension option; a late renewal can continue the "
-"previous membership instead of starting on the payment date."
-msgstr ""
-"Avec l'option d'extension d'adhésion, un renouvellement en retard peut "
-"prolonger l'adhésion précédente au lieu de commencer à la date du paiement."
-
-msgid ""
-"Let's say you set 2 months, and a membership ended on 31th of March. A "
-"contribution paid on 15th of May will start on 1st of April; paid in July, "
-"it will start on the payment date."
-msgstr ""
-"Par exemple, avec 2 mois et une adhésion terminée le 31 mars : une "
-"contribution payée le 15 mai commencera le 1er avril ; payée en juillet, "
-"elle commencera à la date du paiement."
-
-msgid "Membership continuity:"
-msgstr "Continuité d'adhésion :"
-
-msgid "(Months late)"
-msgstr "(Mois de retard)"
-
-msgid "Beginning of membership:"
-msgstr "Date de début d’exercice :"
-
-msgid "(dd/mm)"
-msgstr "(jj/mm)"
-
-msgid "Number of months offered:"
-msgstr "Nombre de mois offerts :"
-
-msgid ""
-"When using the beginning of membership option; you can offer the last months "
-"of the year."
-msgstr ""
-"Lorsque vous utilisez une date de début d'exercice ; vous pouvez offrir les "
-"derniers mois de l'année."
-
-msgid ""
-"Let's say you offer last 2 months, and have a renewal on 31th of December. "
-"All created contributions in current year will be valid until this date, but "
-"as of October, they will be valid for the entire next year."
-msgstr ""
-"Admettons que vous offrez les deux derniers mois, avec un renouvellement au "
-"31 décembre. Toutes les contributions créées durant l'année courante seront "
-"valides jusqu'à cette date, mais à partir d'octobre, elles seront valides "
-"pour toute l'année suivante."
-
-msgid "Self registration enabled?"
-msgstr "Auto-enregistrement actif ?"
-
-msgid "Display the link to download the empty adhesion form"
-msgstr "Afficher le lien pour télécharger le formulaire d’adhésion vierge"
-
-msgid "Public pages enabled?"
-msgstr "Pages publiques actives ?"
-
-msgid ""
-"Will apply for all public pages that are not listed here, including plugin "
-"ones."
-msgstr ""
-"S'appliquera à toutes les pages publiques qui ne sont pas listées ici, y-"
-"compris celles des plugins."
-
-msgid "Members list"
-msgstr "Liste des membres"
-
-msgid "Members gallery"
-msgstr "Trombinoscope adhérents"
-
-msgid "Staff list"
-msgstr "Liste bureau"
-
-msgid "Include groups managers with staff?"
-msgstr "Inclure les responsables de groupes avec le bureau ?"
 
 msgid "Appearance"
 msgstr "Apparence"
@@ -8523,17 +9147,6 @@ msgstr "Couleur appliquée au texte affiché par dessus la couleur secondaire."
 msgid "Advanced parameters"
 msgstr "Paramètres avancés"
 
-msgid "Galette base URL"
-msgstr "URL de Galette"
-
-#, php-format
-msgid ""
-"Enter the base URL to your Galette instance. You should only change this "
-"parameter if the current page URL is not:<br/>%1$s"
-msgstr ""
-"Entrez l’URL de votre instance Galette. Vous ne devriez modifier ce "
-"paramètre que si l’URL de la page courante n’est pas :<br/>%1$s"
-
 msgid "Post new contribution script URI"
 msgstr "URI du script post contribution"
 
@@ -8563,143 +9176,6 @@ msgstr "Les droits sont gérés par les rôles."
 
 msgid "Manage roles"
 msgstr "Gérer les rôles"
-
-msgid "Sender name:"
-msgstr "Nom expéditeur :"
-
-msgid "Sender Email:"
-msgstr "Courriel expéditeur :"
-
-msgid "Reply-To Email:"
-msgstr "Courriel de réponse :"
-
-msgid "Leave empty to use Sender Email as reply address"
-msgstr ""
-"Laisser vide pour utiliser le courriel expéditeur comme adresse de réponse"
-
-msgid "Members administrator's Email:"
-msgstr "Courriel de l’administrateur des membres :"
-
-msgid "Recipient of new online registation and edition emails"
-msgstr ""
-"Destinataire pour les courriels des nouvelles inscriptions modifications en "
-"ligne"
-
-msgid ""
-"(You can enter several emails separated with a comma. First address will be "
-"the default one.)"
-msgstr ""
-"(Vous pouvez entrer plusieurs adresses séparées par une virgule. La première "
-"adresse sera celle par défaut.)"
-
-msgid "Send email to administrators?"
-msgstr "Envoyer le courriel aux administrateurs ?"
-
-msgid ""
-"Sends an email each time a new member registers online or edit his/her "
-"account"
-msgstr ""
-"Envoie un courriel à chaque fois qu'un nouvel adhérent s'enregistre, ou "
-"qu'il modifie son compte"
-
-msgid "Wrap emails text?"
-msgstr "Scinder les courriels texte ?"
-
-msgid ""
-"Automatically wrap emails texts before sending. Make sure to wrap yourself "
-"if you disable that. Please note that current editing mailing will not be "
-"affected by a change."
-msgstr ""
-"Scinder automatiquement les textes des courriels avant envoi. Assurez-vous "
-"de les scinder vous-même si vous désactivez ceci. Notez que les courriels "
-"actuellement en cours ne seront pas impactés par cette modification."
-
-msgid "Send email to members?"
-msgstr "Envoyer un courriel aux adhérents ?"
-
-msgid ""
-"Sends an email each time a member card or a contribution has been added or "
-"edited. This can be disabled for each case."
-msgstr ""
-"Envoie un courriel à chaque fois qu'une fiche adhérent ou une contribution a "
-"été ajoutée ou modifiée. Cela peut être désactivé pour chaque cas."
-
-msgid "Activate HTML editor?"
-msgstr "Activer l’éditeur HTML ?"
-
-msgid "Should HTML editor be activated on page load ?"
-msgstr "L’éditeur HTML doit-il être activé au chargement de la page ?"
-
-msgid "Mail signature"
-msgstr "Signature courriel"
-
-msgid "Emailing method:"
-msgstr "Méthode d’envoi des courriels :"
-
-msgid "Emailing disabled"
-msgstr "Envoi de courriel désactivé"
-
-msgid "PHP mail() function"
-msgstr "Fonction PHP mail()"
-
-msgid "Using a SMTP server (slower)"
-msgstr "Utilisation d’un serveur SMTP (plus lent)"
-
-msgid "Using Sendmail server"
-msgstr "Utilisation d’un serveur Sendmail"
-
-msgid "SMTP server:"
-msgstr "Serveur SMTP :"
-
-msgid "SMTP port:"
-msgstr "Port SMTP :"
-
-msgid "Use SMTP authentication?"
-msgstr "Utiliser l’authentification SMTP ?"
-
-msgid ""
-"Would emailing use any SMTP authentication? You'll have to provide username "
-"and password below."
-msgstr ""
-"Est-ce que l’envoi de courriels utilisera l’authentification SMTP ? Vous "
-"devrez fournir un nom d’utilisateur et un mot de passe ci-dessous."
-
-msgid "Use TLS for SMTP?"
-msgstr "Utiliser TLS pour SMTP ?"
-
-msgid "Do you want to use server's TLS capabilities?"
-msgstr "Souhaitez-vous utiliser les capacités TLS du serveur ?"
-
-msgid "Allow unsecure TLS?"
-msgstr "Autoriser TLS non sécurisé ?"
-
-msgid ""
-"Do you want to allow 'unsecure' connections? This may be usefull if you "
-"server uses a self-signed certificate, and on some other cases."
-msgstr ""
-"Voulez-vous autoriser les connexions « non sécurisées » ? Cela peut être "
-"utile si votre serveur utilise un certificat auto-signé, entre autres."
-
-msgid "SMTP user:"
-msgstr "Utilisateur SMTP :"
-
-msgid "SMTP password:"
-msgstr "Mot de passe SMTP :"
-
-msgid "Emailing is disabled: pick a sending method to run a test."
-msgstr ""
-"Les envois sont désactivés : sélectionnez une méthode pour lancer un test."
-
-msgid "Tests run on the settings displayed above, even those not saved yet."
-msgstr ""
-"Les tests sont lancés avec les paramètres affichés ci-dessus, même ceux qui "
-"ne sont pas encore enregistrés."
-
-msgid "Test connection"
-msgstr "Tester la connexion"
-
-msgid "Send a test email"
-msgstr "Envoyer un courriel de test"
 
 msgid "Vertical margins:"
 msgstr "Marges verticales :"
@@ -8908,16 +9384,6 @@ msgid ""
 "Do not forget to save your preferences if you're happy with the result ;)"
 msgstr ""
 "N'oubliez pas d'enregistrer les préférences si le résultat vous convient ;)"
-
-msgid "Enter the email adress"
-msgstr "Entrer l’adresse de courriel"
-
-msgid "An error occurred sending test email :("
-msgstr "Une erreur est survenue lors de l'envoi du courriel de test :("
-
-msgid "An error occurred testing mail server connection :("
-msgstr ""
-"Une erreur est survenue lors du test de la connexion au serveur mail :("
 
 msgid "Manages:"
 msgstr "Gère :"
@@ -9558,503 +10024,24 @@ msgstr[1] "%1$s en échec"
 msgid "Public page content"
 msgstr "Contenu page publique"
 
-msgid "Confirm the email address"
-msgstr "Confirmer l’adresse de courriel"
-
-msgid "Too many wrong codes. Please ask for a new one."
-msgstr "Trop de codes erronés. Veuillez en demander un nouveau."
-
-msgid "This is not the code we have sent. Please check it."
-msgstr "Ce n’est pas le code que nous avons envoyé. Veuillez le vérifier."
-
-msgid "The email address has been confirmed."
-msgstr "L’adresse de courriel a été confirmée."
-
-msgid "This code is no longer valid. Please start again."
-msgstr "Ce code n’est plus valide. Veuillez recommencer."
-
-msgid "Set up Galette"
-msgstr "Configurer Galette"
-
-msgid ""
-"The setup assistant is closed. You can run it again from \"Set up Galette\" "
-"in the configuration menu."
-msgstr ""
-"L’assistant de configuration est fermé. Vous pouvez le relancer depuis "
-"« Configurer Galette » dans le menu de configuration."
-
-msgid "An error occurred closing the setup assistant :("
-msgstr ""
-"Une erreur est survenue lors de la fermeture de l’assistant de "
-"configuration :("
-
-msgid "Emails"
-msgstr "Courriels"
-
-msgid "Memberships"
-msgstr "Adhésions"
-
-#. TRANS: %1$s is the label of an email
 #, php-format
-msgid ""
-"Email '%1$s' is the same as the default one, and will follow its updates."
-msgstr ""
-"Le courriel « %1$s » est identique à celui par défaut, et suivra ses mises à "
-"jour."
+#~ msgid "Email: '%1$s' has not been modified!"
+#~ msgstr "Le courriel « %1$s » n’a pas été modifié !"
 
-msgid "Back to the default text"
-msgstr "Revenir au texte par défaut"
+#~ msgid "- The amount must be an integer!"
+#~ msgstr "- Le montant doit être un nombre entier !"
 
-#. TRANS: %1$s is the label of an email, %2$s the name of a language
-#, php-format
-msgid ""
-"Your text for '%1$s' (%2$s) will be lost, and the default one used instead."
-msgstr ""
-"Votre texte pour « %1$s » (%2$s) sera perdu, et celui par défaut utilisé à "
-"la place."
+#~ msgid "Insert a carriage return"
+#~ msgstr "Insérer un retour à la ligne"
 
-msgid "Use the default text"
-msgstr "Utiliser le texte par défaut"
+#~ msgid "Insert a new blank line"
+#~ msgstr "Insérer une ligne vide"
 
-#. TRANS: %1$s is the label of an email
-#, php-format
-msgid "The default text is used again for email '%1$s'."
-msgstr "Le texte par défaut est à nouveau utilisé pour le courriel « %1$s »."
+#~ msgid "Choose an entry"
+#~ msgstr "Choisissez une entrée"
 
-msgid ""
-"Two-factor authentication cannot be enabled: secrets cannot be encrypted on "
-"this instance. Please contact your administrator."
-msgstr ""
-"L’authentification à deux facteurs ne peut pas être activée : les secrets ne "
-"peuvent pas être chiffrés sur cette instance. Veuillez contacter votre "
-"administrateur."
-
-msgid "Please confirm the currency change"
-msgstr "Veuillez confirmer le changement de devise"
-
-msgid "Currency changed"
-msgstr "Devise modifiée"
-
-msgid "Code to confirm an email address could not be sent"
-msgstr ""
-"Le code de confirmation d’une adresse de courriel n’a pas pu être envoyé"
-
-msgid ""
-"The code could not be sent: your email address has not been confirmed. "
-"Please try again later, or contact a staff member."
-msgstr ""
-"Le code n’a pas pu être envoyé : votre adresse de courriel n’a pas été "
-"confirmée. Veuillez réessayer plus tard, ou contacter un membre du bureau."
-
-msgid "Code sent to confirm an email address"
-msgstr "Code de confirmation d’une adresse de courriel envoyé"
-
-#. TRANS: %1$s is the path of the encryption key file
-#, php-format
-msgid ""
-"Secrets such as the SMTP password cannot be stored: encryption key %1$s "
-"cannot be created. The configuration directory must be writable."
-msgstr ""
-"Les secrets comme le mot de passe SMTP ne peuvent pas être enregistrés : la "
-"clé de chiffrement %1$s ne peut pas être créée. Le répertoire de "
-"configuration doit être accessible en écriture."
-
-#. TRANS: parameter is a currency code, such as EUR
-#, php-format
-msgid "- Unknown currency '%1$s'!"
-msgstr "- Devise « %1$s » inconnue !"
-
-msgid "[{ASSO_NAME}] Confirm your email address"
-msgstr "[{ASSO_NAME}] Confirmez votre adresse de courriel"
-
-msgid ""
-"Hello,\n"
-"\n"
-"Enter this code in {ASSO_NAME} to confirm this email address for the account "
-"{NAME_ADH}:\n"
-"\n"
-"{EMAIL_CODE}\n"
-"\n"
-"It will be valid until {CODE_VALIDITY}.\n"
-"\n"
-"If you did not ask for it, ignore this email and do not give this code to "
-"anyone.\n"
-"\n"
-"(this email was sent automatically)"
-msgstr ""
-"Bonjour,\n"
-"\n"
-"Saisissez ce code dans {ASSO_NAME} pour confirmer cette adresse de courriel "
-"pour le compte {NAME_ADH} :\n"
-"\n"
-"{EMAIL_CODE}\n"
-"\n"
-"Il sera valide jusqu’au {CODE_VALIDITY}.\n"
-"\n"
-"Si vous n’êtes pas à l’origine de cette demande, ignorez ce courriel et ne "
-"communiquez ce code à personne.\n"
-"\n"
-"(ce courriel est un envoi automatique)"
-
-msgid "Code to confirm an email address"
-msgstr "Code de confirmation d’une adresse de courriel"
-
-msgid "[{ASSO_NAME}] Your email address has been changed"
-msgstr "[{ASSO_NAME}] Votre adresse de courriel a été modifiée"
-
-msgid ""
-"Hello,\n"
-"\n"
-"The email address of the account {NAME_ADH} on {ASSO_NAME} has been changed, "
-"or removed. This address is no longer used.\n"
-"\n"
-"If you did not expect this change, please contact {ASSO_NAME} quickly.\n"
-"\n"
-"(this email was sent automatically)"
-msgstr ""
-"Bonjour,\n"
-"\n"
-"L’adresse de courriel du compte {NAME_ADH} chez {ASSO_NAME} a été modifiée "
-"ou supprimée. La présente adresse n’est plus utilisée.\n"
-"\n"
-"Si vous n’attendiez pas ce changement, veuillez contacter {ASSO_NAME} "
-"rapidement.\n"
-"\n"
-"(ce courriel est un envoi automatique)"
-
-msgid "Tells the former address it has been replaced"
-msgstr "Informe l’ancienne adresse de son remplacement"
-
-msgid "Email address confirmed"
-msgstr "Adresse de courriel confirmée"
-
-msgid "Code to confirm the email address"
-msgstr "Code de confirmation de l’adresse de courriel"
-
-msgid "Code validity"
-msgstr "Validité du code"
-
-msgid "Former email address told about its replacement"
-msgstr "Ancienne adresse de courriel informée de son remplacement"
-
-msgid "Former email address could not be told about its replacement"
-msgstr ""
-"L’ancienne adresse de courriel n’a pas pu être informée de son remplacement"
-
-#. TRANS: parameter is a field name
-#, php-format
-msgid "File for %1$s could not be stored."
-msgstr "Le fichier pour %1$s n’a pas pu être enregistré."
-
-#. TRANS: parameter is a field name
-#, php-format
-msgid "File for %1$s has not been received, please send it again."
-msgstr "Le fichier pour %1$s n’a pas été reçu, veuillez l’envoyer à nouveau."
-
-msgid "Amount (with currency)"
-msgstr "Montant (avec la devise)"
-
-msgid ""
-"Set the association, emails, memberships and public pages up, step by step"
-msgstr ""
-"Configurer l’association, les courriels, les adhésions et les pages "
-"publiques, étape par étape"
-
-msgid "Decimals are not allowed in amounts"
-msgstr "Les décimales ne sont pas autorisées dans les montants"
-
-#. TRANS: parameter is a number of decimals
-#, php-format
-msgid "Amount cannot have more than %1$s decimal"
-msgid_plural "Amount cannot have more than %1$s decimals"
-msgstr[0] "Le montant ne peut pas avoir plus de %1$s décimale"
-msgstr[1] "Le montant ne peut pas avoir plus de %1$s décimales"
-
-#. TRANS: %1$s is a number of texts, all languages included
-#, php-format
-msgid ""
-"Emails texts that were not customized now follow translations updates: %1$s."
-msgstr ""
-"Textes des courriels non personnalisés, qui suivent désormais les mises à "
-"jour des traductions : %1$s."
-
-#. TRANS: %1$s is a number of texts, all languages included
-#, php-format
-msgid "Customized emails texts, kept as they are: %1$s."
-msgstr "Textes des courriels personnalisés, conservés tels quels : %1$s."
-
-msgid ""
-"The currency of the association is not set: amounts are displayed without "
-"any until it is chosen from the preferences."
-msgstr ""
-"La devise de l’association n’est pas définie : les montants sont affichés "
-"sans devise tant qu’elle n’a pas été choisie dans les préférences."
-
-#. TRANS: %1$s is a file path, %2$s a command
-#, php-format
-msgid ""
-"Secrets such as the SMTP password are still stored in clear: encryption key "
-"%1$s cannot be created. Make its directory writable, then run %2$s."
-msgstr ""
-"Les secrets comme le mot de passe SMTP sont toujours enregistrés en clair : "
-"la clé de chiffrement %1$s ne peut pas être créée. Rendez son répertoire "
-"accessible en écriture, puis lancez %2$s."
-
-msgid "Stored secrets have been encrypted."
-msgstr "Les secrets enregistrés ont été chiffrés."
-
-msgid "Encryption key"
-msgstr "Clé de chiffrement"
-
-#. TRANS: %1$s is the path of the encryption key file
-#, php-format
-msgid ""
-"Encryption key %1$s is not valid. Restore it from a backup; or remove it for "
-"a new one to be created, the secrets it encrypted (such as the SMTP "
-"password) will then have to be entered again."
-msgstr ""
-"La clé de chiffrement %1$s n’est pas valide. Restaurez-la depuis une "
-"sauvegarde ; ou supprimez-la pour qu’une nouvelle soit créée, les secrets "
-"qu’elle chiffrait (comme le mot de passe SMTP) devront alors être saisis à "
-"nouveau."
-
-msgid "Provided by the server environment"
-msgstr "Fourni par l’environnement du serveur"
-
-msgid "Default text changed"
-msgstr "Texte par défaut modifié"
-
-msgid "Customized"
-msgstr "Personnalisé"
-
-#, php-format
-msgid "%1$s is waiting to be confirmed."
-msgstr "%1$s est en attente de confirmation."
-
-msgid "Enter the code received by email"
-msgstr "Saisir le code reçu par courriel"
-
-msgid ""
-"Name and contact details of your association are displayed on public pages, "
-"on documents and in emails."
-msgstr ""
-"Le nom et les coordonnées de votre association sont affichés sur les pages "
-"publiques, sur les documents et dans les courriels."
-
-msgid ""
-"Galette sends emails to members and administrators: password recovery, "
-"online subscription, reminders... Choose how they are sent, then run a test."
-msgstr ""
-"Galette envoie des courriels aux adhérents et aux administrateurs : "
-"récupération de mot de passe, adhésion en ligne, rappels… Choisissez comment "
-"ils sont envoyés, puis faites un test."
-
-msgid ""
-"Set the amount of each membership fee, and the membership it gives. "
-"Donations, and new contribution types, are managed from the contributions "
-"types."
-msgstr ""
-"Définissez le montant de chaque cotisation, et l’adhésion qu’elle donne. Les "
-"dons, et les nouveaux types de contribution, se gèrent depuis les types de "
-"contribution."
-
-msgid ""
-"Choose what visitors can see without being logged in, and whether they can "
-"subscribe online."
-msgstr ""
-"Choisissez ce que les visiteurs peuvent voir sans être connectés, et s’ils "
-"peuvent adhérer en ligne."
-
-msgid ""
-"A membership either lasts a number of months from its payment, or follows a "
-"membership year starting on a fixed date."
-msgstr ""
-"Soit une adhésion dure un nombre de mois à partir de son paiement, soit elle "
-"suit une année d’adhésion débutant à date fixe."
-
-msgid "No contribution type"
-msgstr "Aucun type de contribution"
-
-msgid "Set up Galette steps"
-msgstr "Étapes de configuration de Galette"
-
-msgid "Skipped"
-msgstr "Passée"
-
-msgid "Saved"
-msgstr "Enregistrée"
-
-msgid "Summary"
-msgstr "Récapitulatif"
-
-msgid "Your Galette is ready"
-msgstr "Votre Galette est prête"
-
-#, php-format
-msgid "%saved of %count steps saved."
-msgstr "Étapes enregistrées : %saved sur %count."
-
-msgid "Set up now"
-msgstr "Configurer maintenant"
-
-msgid "Not visited"
-msgstr "Non visitée"
-
-msgid "Current values are kept"
-msgstr "Les valeurs actuelles sont conservées"
-
-msgid "What next?"
-msgstr "Et ensuite ?"
-
-msgid "Import your members"
-msgstr "Importer vos adhérents"
-
-msgid "From a CSV file"
-msgstr "Depuis un fichier CSV"
-
-msgid "Gather members, with their managers"
-msgstr "Rassembler des adhérents, avec leurs responsables"
-
-msgid "Add plugins"
-msgstr "Ajouter des plugins"
-
-msgid "Extend what Galette does"
-msgstr "Étendre les possibilités de Galette"
-
-msgid "Opens in a new window"
-msgstr "S’ouvre dans une nouvelle fenêtre"
-
-msgid ""
-"Every one of these settings, and many more, can be changed at any time from "
-"the settings page."
-msgstr ""
-"Tous ces réglages, et bien d’autres, peuvent être modifiés à tout moment "
-"depuis la page des préférences."
-
-msgid "Welcome to Galette!"
-msgstr "Bienvenue dans Galette !"
-
-msgid ""
-"A few minutes to introduce your association and choose how memberships are "
-"handled."
-msgstr ""
-"Quelques minutes pour présenter votre association et choisir comment les "
-"adhésions sont gérées."
-
-msgid "Every step can be skipped, and every setting can be changed later."
-msgstr "Chaque étape peut être passée, et chaque réglage modifié plus tard."
-
-msgid "About 5 minutes"
-msgstr "Environ 5 minutes"
-
-msgid "Currency:"
-msgstr "Devise :"
-
-msgid "Not set"
-msgstr "Non définie"
-
-msgid ""
-"Amounts are already stored: changing the currency does not convert them."
-msgstr ""
-"Des montants sont déjà enregistrés : changer la devise ne les convertit pas."
-
-msgid "Confirm the currency change"
-msgstr "Confirmer le changement de devise"
-
-msgid "Finish setting up"
-msgstr "Terminer la configuration"
-
-msgid "Steps done"
-msgstr "Étapes effectuées"
-
-msgid "Codes asked to confirm email addresses, by one account"
-msgstr ""
-"Codes demandés pour confirmer des adresses de courriel, par un même compte"
-
-#, php-format
-msgid "All emails (%1$s)"
-msgstr "Tous les courriels (%1$s)"
-
-msgid ""
-"The default text has changed since you customized this one. Your text is "
-"still used."
-msgstr ""
-"Le texte par défaut a changé depuis que vous avez personnalisé celui-ci. "
-"Votre texte est toujours utilisé."
-
-msgid "Compare"
-msgstr "Comparer"
-
-msgid "Keep mine"
-msgstr "Garder le mien"
-
-msgid "Default text"
-msgstr "Texte par défaut"
-
-msgid "Show the default text"
-msgstr "Afficher le texte par défaut"
-
-msgid "All texts are the default ones"
-msgstr "Tous les textes sont ceux par défaut"
-
-#, php-format
-msgid "Customized texts: %1$s of %2$s"
-msgstr "Textes personnalisés : %1$s sur %2$s"
-
-msgid "Recipient"
-msgstr "Destinataire"
-
-msgid "State"
-msgstr "État"
-
-#, php-format
-msgid "Defined by plugin %1$s"
-msgstr "Défini par le plugin %1$s"
-
-#, php-format
-msgid ""
-"A code has been sent to %1$s. Enter it below to confirm this address is "
-"yours."
-msgstr ""
-"Un code a été envoyé à %1$s. Saisissez-le ci-dessous pour confirmer que "
-"cette adresse est la vôtre."
-
-#, php-format
-msgid "Until then, %1$s is still used."
-msgstr "D’ici là, %1$s reste utilisée."
-
-msgid "Nothing received? Check your spam folder, or ask for another code."
-msgstr ""
-"Rien reçu ? Vérifiez votre dossier de courriers indésirables, ou demandez un "
-"autre code."
-
-msgid "Send another code"
-msgstr "Envoyer un autre code"
-
-msgid "Do not show again"
-msgstr "Ne plus afficher"
-
-msgid "Close the assistant"
-msgstr "Fermer l’assistant"
-
-msgid "Start"
-msgstr "Commencer"
-
-msgid "Finish"
-msgstr "Terminer"
-
-msgid "Skip this step"
-msgstr "Passer cette étape"
-
-msgid "Save and continue"
-msgstr "Enregistrer et continuer"
-
-#, php-format
-msgid "Address verified on %1$s"
-msgstr "Adresse vérifiée le %1$s"
-
-msgid "Confirm this address"
-msgstr "Confirmer cette adresse"
+#~ msgid "Reference:"
+#~ msgstr "Référence :"
 
 #~ msgid "Picture"
 #~ msgstr "Photo"
