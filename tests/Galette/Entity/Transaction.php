@@ -806,4 +806,42 @@ class Transaction extends GaletteTestCase
         );
         $this->expectNoLogEntry();
     }
+
+    /**
+     * Test decimals of an amount, once the currency has none
+     */
+    public function testAmountDecimals(): void
+    {
+        $this->logSuperAdmin();
+        $this->getMemberOne();
+        $this->createTransaction();
+        $this->assertTrue($this->transaction->check(['trans_amount' => '30,50'], [], []));
+        $this->assertTrue($this->transaction->store($this->history));
+        $id = $this->transaction->id;
+        $expected = ['Decimals are not allowed in amounts'];
+
+        $this->preferences->pref_currency = 'XPF';
+        try {
+            //already stored: the transaction can still be edited
+            $transaction = $this->container->make(\Galette\Entity\Transaction::class, ['args' => $id]);
+            $this->assertTrue($transaction->check(['trans_amount' => '30.50'], [], []));
+            $this->assertSame($expected, $transaction->check(['trans_amount' => '31.50'], [], []));
+            $this->assertSame($expected, $transaction->check(['trans_amount' => '31.50'], [], []));
+            $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
+
+            //only all that remains can be dispatched with decimals
+            $data = $this->getContribData();
+            $data['id_type_cotis'] = 4; //donation
+            $data[\Galette\Entity\Transaction::PK] = $id;
+            $data['montant_cotis'] = '10.50';
+            $contrib = $this->container->make(\Galette\Entity\Contribution::class);
+            $this->assertSame($expected, $contrib->check($data, [], []));
+            $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
+            $data['montant_cotis'] = '30.50';
+            $contrib = $this->container->make(\Galette\Entity\Contribution::class);
+            $this->assertTrue($contrib->check($data, [], []));
+        } finally {
+            $this->preferences->pref_currency = '';
+        }
+    }
 }

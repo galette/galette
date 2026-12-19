@@ -254,15 +254,15 @@ class FirstLaunchController extends AbstractController
             $values['pref_currency'] ?? $currency,
             isset($post[CurrencyChange::CONFIRM_FIELD])
         );
-        if ($errors !== []) {
-            Analog::log('Currency change refused, it has not been confirmed', Analog::INFO);
-        } elseif ($step === FirstLaunch::STEP_FEES) {
-            $errors = $this->storeMembershipFees($post);
-        } elseif (!$this->preferences->setValues($values, $this->login)) {
-            //a storage failure comes without any error
-            $errors = $this->preferences->getErrors() ?: [_T("An SQL error has occurred while saving preferences. Please try again, and contact the administrator if the problem persists.")];
-        } elseif ($step === FirstLaunch::STEP_IDENTITY) {
-            $errors = $this->handleLogoFiles($request->getUploadedFiles(), $post);
+        if ($errors === []) {
+            if ($step === FirstLaunch::STEP_FEES) {
+                $errors = $this->storeMembershipFees($post);
+            } elseif (!$this->preferences->setValues($values, $this->login)) {
+                //a storage failure comes without any error
+                $errors = $this->preferences->getErrors() ?: [_T("An SQL error has occurred while saving preferences. Please try again, and contact the administrator if the problem persists.")];
+            } elseif ($step === FirstLaunch::STEP_IDENTITY) {
+                $errors = $this->handleLogoFiles($request->getUploadedFiles(), $post);
+            }
         }
 
         if ($errors !== [] && $this->isAjax($request)) {
@@ -415,6 +415,10 @@ class FirstLaunchController extends AbstractController
 
         $amount = $amount === '' ? null : (float)$amount;
         $current = $ctype['amount'] === null ? null : (float)$ctype['amount'];
+        $error = $amount === null ? null : $this->currency->checkDecimals($amount, $current);
+        if ($error !== null) {
+            return sprintf('%1$s: %2$s', $label, $error);
+        }
         $extension = (int)$ctype['extra'];
         if (isset($posted['extension']) && in_array((int)$posted['extension'], $extensions, strict: true)) {
             $extension = (int)$posted['extension'];

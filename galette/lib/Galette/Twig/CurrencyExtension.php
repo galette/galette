@@ -13,6 +13,7 @@ namespace Galette\Twig;
 use Galette\Util\Currency;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
+use Twig\TwigFunction;
 
 /**
  * Twig extension to write amounts with the currency of the instance
@@ -41,6 +42,18 @@ class CurrencyExtension extends AbstractExtension
     {
         return [
             new TwigFilter('amount', $this->formatAmount(...)),
+        ];
+    }
+
+    /**
+     * Get functions
+     *
+     * @return TwigFunction[]
+     */
+    public function getFunctions(): array
+    {
+        return [
+            new TwigFunction('currency_symbol', $this->currency->getSymbol(...)),
         ];
     }
 

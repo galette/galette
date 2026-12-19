@@ -16,6 +16,7 @@ New features
 - The currency of the association is set from the preferences or the first launch assistant; it has to be chosen after an update, is euro on new instances, and changing it once amounts are stored has to be confirmed
 - Amounts are displayed with their currency, in the format of the language of the user
 - New {CONTRIB_AMOUNT_CURRENCY} replacement for the contribution amount with its currency, in PDF models and emails; default invoice and receipt use it, existing models are not changed
+- Amounts are entered next to the symbol of the currency; those with more decimals than the currency has, or more than two, are refused, unless they are already stored
 
 Improvements
 
@@ -49,6 +50,9 @@ Improvements
 - Secrets Galette has to read back, such as the SMTP password, are stored encrypted, with a key created in the configuration directory (to be backed up along with the database); galette:secrets:status console command and system information tell how they are stored, galette:secrets:encrypt encrypts those still in clear
 - galette:secrets:status and system information warn when any user of the server can read the configuration file or the encryption key
 - SMTP and database passwords can be provided by the server environment instead of being stored, from the GALETTE_SMTP_PASSWORD and GALETTE_DB_PASSWORD variables, or from the files GALETTE_SMTP_PASSWORD_FILE and GALETTE_DB_PASSWORD_FILE give the path of
+- A comma is accepted as decimal separator in contribution types, scheduled payments and advanced search amounts; decimals were lost, or the amount refused
+- An invalid amount of a contribution type is refused, instead of being stored as zero
+- The warning on an amount exceeding the rest of a transaction is also shown when the amount is entered with a comma
 
 Removals and requirements
 
@@ -79,6 +83,7 @@ Plugins and development
 - Plugins can give their own objects dynamic fields: their forms get a tab on the dynamic fields configuration page, values are checked, stored and displayed by the core, and replaced in mails and PDF
 - Galette\Util\Currency gives the currency of the instance, and writes amounts with it in the language of the user; templates use the amount filter
 - Contributions and transactions sent by webhooks have a currency
+- Amount inputs share the components/forms/amount.html.twig template
 
 1.3.5 -> 1.3.6
 

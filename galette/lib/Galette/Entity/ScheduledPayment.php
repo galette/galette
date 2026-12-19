@@ -25,6 +25,7 @@ use Galette\Core\ObjectFactory;
 use Galette\Core\Preferences;
 use Analog\Analog;
 use Galette\Core\Logs;
+use Galette\Util\Currency;
 
 /**
  * Scheduled payment
@@ -57,6 +58,7 @@ class ScheduledPayment
      * @param Login                                   $login        Login instance
      * @param Preferences                             $preferences  Preferences instance
      * @param ObjectFactory                           $factory      Objects factory
+     * @param Currency                                $currency     Currency of the instance
      * @param ArrayObject<string,int|string>|int|null $args         Arguments
      * @param ?Contribution                           $contribution Contribution already loaded, from a list
      */
@@ -65,6 +67,7 @@ class ScheduledPayment
         private readonly Login $login,
         private readonly Preferences $preferences,
         private readonly ObjectFactory $factory,
+        private readonly Currency $currency,
         ArrayObject|int|null $args = null,
         ?Contribution $contribution = null
     ) {
@@ -139,6 +142,9 @@ class ScheduledPayment
     public function check(array $data): bool
     {
         $this->errors = [];
+        if (isset($data['amount'])) {
+            $data['amount'] = $this->getPostedAmount($data['amount']);
+        }
         $this->contribution = $this->factory->make(Contribution::class, ['login' => $this->login]);
 
         if (!isset($data[Contribution::PK]) || !is_numeric($data[Contribution::PK])) {
@@ -166,6 +172,7 @@ class ScheduledPayment
         }
 
         if (count($this->errors) > 0) {
+            Analog::log('Check scheduled payment: refused (' . implode(' ', $this->errors) . ')', Analog::INFO);
             return false;
         }
 
@@ -184,9 +191,9 @@ class ScheduledPayment
     /**
      * Check scheduled amount
      *
-     * @param mixed $amount Posted amount
+     * @param string $amount Posted amount, with a dot as decimal separator
      */
-    private function checkAmount(mixed $amount): void
+    private function checkAmount(string $amount): void
     {
         if (!$this->isPositiveNumber($amount)) {
             $this->errors[] = _T('Amount must be a positive number');
@@ -198,8 +205,17 @@ class ScheduledPayment
             $not_allocated += $this->amount;
         }
         //rounded, since subtracting floats is not exact
-        if (round($amount - $not_allocated, 2) > 0) {
+        if (round((float)$amount - $not_allocated, 2) > 0) {
             $this->errors[] = _T('Amount cannot be greater than non allocated amount');
+        }
+
+        $error = $this->currency->checkDecimals(
+            (float)$amount,
+            $not_allocated,
+            isset($this->id) ? $this->amount : null
+        );
+        if ($error !== null) {
+            $this->errors[] = $error;
         }
     }
 
@@ -538,7 +554,7 @@ class ScheduledPayment
      */
     public function getMissingAmount(): float
     {
-        return $this->contribution->amount - $this->getAllocated();
+        return round($this->contribution->amount - $this->getAllocated(), 2);
     }
 
     /**
