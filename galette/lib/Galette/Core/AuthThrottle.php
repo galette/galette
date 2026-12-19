@@ -103,6 +103,13 @@ class AuthThrottle
      */
     public const int MIN_SECONDS = 60;
 
+    /**
+     * Shortest time counters are kept, in seconds.
+     *
+     * Callers of recordEvent() count over windows of their own, which are not known here.
+     */
+    private const int MIN_RETENTION = 3600;
+
     /** Separates the two parts of an account and address identifier */
     private const string IDENTIFIER_SEPARATOR = '|';
     /**
@@ -218,16 +225,18 @@ class AuthThrottle
      * The threshold and the window belong to the caller, since nothing here
      * knows what its form is worth; both are held to the same floors as the
      * rest, so a plugin cannot turn its own limit off either. How long a lock
-     * lasts is the site-wide setting: an administrator sets that once.
+     * lasts is the site-wide setting: an administrator sets that once. A caller
+     * that promises "so many per window" gives a lock as long as its window.
      *
      * @param string $scope      Scope name
      * @param string $identifier What is counted
      * @param int    $attempts   Failures before refusing
-     * @param int    $window     Seconds over which they are counted
+     * @param int    $window     Seconds over which they are counted, an hour at most
+     * @param ?int   $lock       Seconds attempts are refused for, site-wide setting when null
      */
-    public function recordEvent(string $scope, string $identifier, int $attempts, int $window): void
+    public function recordEvent(string $scope, string $identifier, int $attempts, int $window, ?int $lock = null): void
     {
-        $this->bump(scope: $scope, identifier: $identifier, attempts: $attempts, window: $window);
+        $this->bump(scope: $scope, identifier: $identifier, attempts: $attempts, window: $window, lock: $lock);
     }
 
     /**
@@ -431,7 +440,8 @@ class AuthThrottle
                 $this->preferences->pref_throttle_recovery_window,
                 $this->preferences->pref_throttle_subscribe_window,
                 $this->preferences->pref_throttle_second_factor_window,
-                $this->preferences->pref_throttle_delay
+                $this->preferences->pref_throttle_delay,
+                self::MIN_RETENTION
             );
             $limit = new DateTime();
             $limit->modify('-' . max(1, $keep) . ' seconds');
@@ -639,7 +649,7 @@ class AuthThrottle
      * @param string $scope      Scope name
      * @param string $identifier Login or grouped address
      */
-    private function bump(string $scope, string $identifier, ?int $attempts = null, ?int $window = null): void
+    private function bump(string $scope, string $identifier, ?int $attempts = null, ?int $window = null, ?int $lock = null): void
     {
         $row = $this->getRow($scope, $identifier);
         $now = new DateTime();
@@ -653,7 +663,7 @@ class AuthThrottle
             }
         }
 
-        $duration = $this->lockDuration($scope, $failures, $attempts);
+        $duration = $this->lockDuration(scope: $scope, failures: $failures, attempts: $attempts, lock: $lock);
         $values = [
             'failures'      => $failures,
             'last_failure'  => $now->format('Y-m-d H:i:s'),
@@ -768,16 +778,17 @@ class AuthThrottle
      * @param string $scope    Scope name
      * @param int    $failures Failures counted so far
      * @param ?int   $attempts Threshold of the caller, core preference when null
+     * @param ?int   $lock     Duration of the caller, core preference when null
      *
      * @return int seconds, 0 when the threshold is not reached
      */
-    private function lockDuration(string $scope, int $failures, ?int $attempts): int
+    private function lockDuration(string $scope, int $failures, ?int $attempts, ?int $lock): int
     {
         if ($failures < $this->threshold($scope, $attempts)) {
             return 0;
         }
 
-        return max(self::MIN_SECONDS, $this->preferences->pref_throttle_delay);
+        return max(self::MIN_SECONDS, $lock ?? $this->preferences->pref_throttle_delay);
     }
 
     /**

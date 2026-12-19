@@ -359,6 +359,31 @@ class AuthThrottleTest extends GaletteTestCase
     }
 
     /**
+     * A caller can refuse for as long as it counts, and shorter settings do not forget its counters
+     */
+    public function testOwnWindowAndLock(): void
+    {
+        foreach (['account', 'account_ip', 'ip', 'recovery', 'subscribe', 'second_factor'] as $name) {
+            $this->preferences->{'pref_throttle_' . $name . '_window'} = 60;
+        }
+        $this->preferences->pref_throttle_delay = 60;
+        $scope = 'plugin-payment';
+        $this->throttle->clearEvent($scope, 'some-login');
+
+        $count = fn() => $this->throttle->recordEvent(scope: $scope, identifier: 'some-login', attempts: 3, window: 3600, lock: 3600);
+        $count();
+        $count();
+        $update = $this->zdb->update(AuthThrottle::TABLE);
+        $update->set(['last_failure' => date('Y-m-d H:i:s', time() - 3000)])->where(['scope' => $scope]);
+        $this->zdb->execute($update);
+        $this->assertTrue($this->throttle->cleanExpired());
+
+        $count();
+        $this->assertSame(3600, $this->getStoredDelay($scope, 'some-login'));
+        $this->throttle->clearEvent($scope, 'some-login');
+    }
+
+    /**
      * Locks of a scope of its own are listed with their address when it
      * counts addresses, IPv6 ones included, which are grouped by /64
      */

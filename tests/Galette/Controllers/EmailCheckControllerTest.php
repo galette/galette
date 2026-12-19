@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Controllers\tests\units;
 
+use Galette\Core\AuthThrottle;
 use Galette\Core\EmailCheck;
 use Galette\Core\GaletteMail;
 use Galette\Entity\Adherent;
@@ -380,7 +381,7 @@ class EmailCheckControllerTest extends GaletteRoutingTestCase
         $this->expectRedirect(
             $this->post('doEmailCheck', ['code' => $this->lastCode()]),
             $this->url('member'),
-            ['error_detected' => ['This code is no longer valid. Please ask for a new one.']]
+            ['error_detected' => ['This code is no longer valid. Please start again.']]
         );
     }
 
@@ -399,6 +400,34 @@ class EmailCheckControllerTest extends GaletteRoutingTestCase
             ['error_detected' => ['Too many requests. Please try again later.']]
         );
         $this->assertCount(5, $this->getRecordedMails());
+
+        //for an hour, whatever the delay set for authentication
+        $this->assertLessThan(3000, $this->preferences->pref_throttle_delay);
+        $throttle = new AuthThrottle($this->zdb, $this->preferences);
+        $this->assertGreaterThan(3000, $throttle->getDelayForEvent(AuthThrottle::SCOPE_EMAIL_CHECK, (string)$this->login->login));
+    }
+
+    /**
+     * Another code for an address that is no longer waiting is not sent to the current one
+     */
+    public function testSendAgainOnceExpired(): void
+    {
+        $this->logMember();
+        $this->postMember(['email_adh' => self::NEW_EMAIL]);
+        $this->flash_data = [];
+        $this->assertStringContainsString('name="again"', $this->get('emailCheck'));
+        $this->expectRedirect($this->post('sendEmailCheck', ['again' => '1']), $this->url('emailCheck'));
+        $this->assertCount(2, $this->getRecordedMails());
+
+        $update = $this->zdb->update(EmailCheck::TABLE);
+        $update->set(['creation_date' => date('Y-m-d H:i:s', time() - EmailCheck::VALIDITY - 1)]);
+        $this->zdb->execute($update);
+        $this->expectRedirect(
+            $this->post('sendEmailCheck', ['again' => '1']),
+            $this->url('member'),
+            ['error_detected' => ['This code is no longer valid. Please start again.']]
+        );
+        $this->assertCount(2, $this->getRecordedMails());
     }
 
     /**

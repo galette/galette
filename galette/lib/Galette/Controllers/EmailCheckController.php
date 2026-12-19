@@ -111,7 +111,12 @@ class EmailCheckController extends AbstractController
     public function send(Request $request, Response $response, EmailConfirmation $confirmation, int $id): Response
     {
         $member = $this->getMember($request, $confirmation, $id);
-        $email = $confirmation->getPendingEmail($member) ?? $member->email ?? '';
+        $pending = $confirmation->getPendingEmail($member);
+        if ($pending === null && isset($this->getPostedData($request)['again'])) {
+            //never send to the current address a code asked for the new one
+            return $this->redirectToMember($response, $id, errors: [$this->getExpiredMessage()]);
+        }
+        $email = $pending ?? $member->email ?? '';
         if ($email === '' || $email === $member->email && $member->isEmailVerified()) {
             return $this->redirectToMember($response, $id);
         }
@@ -170,7 +175,7 @@ class EmailCheckController extends AbstractController
      */
     private function getExpiredMessage(): string
     {
-        return _T("This code is no longer valid. Please ask for a new one.");
+        return _T("This code is no longer valid. Please start again.");
     }
 
     /**

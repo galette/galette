@@ -6,12 +6,12 @@
 
 import { type APIRequestContext, type Page, expect, request } from '@playwright/test';
 import { test } from '../fixtures/auth.fixture';
+import { MemberFormPage } from '../pages/MemberFormPage';
 import { axeBuilder, formatViolations } from '../fixtures/a11y.fixture';
 
 const MAILPIT_URL = process.env.E2E_MAILPIT_URL ?? 'http://127.0.0.1:8025';
-const ADDRESS = 'luke.skywalker@rebellion.org';
 
-//the fixture members speak French: pages are read from their markup
+//pages are read from their markup, whatever their language
 const CODE_FORM = 'form[action$="/email"]';
 const CONFIRM_FORM = 'form[action$="/email/send"]';
 
@@ -22,6 +22,7 @@ const CONFIRM_FORM = 'form[action$="/email/send"]';
 test.describe.serial('Email addresses confirmation', () => {
   let mailpit: APIRequestContext | null = null;
   let mailpitAvailable = false;
+  let createdMember: string | null = null;
 
   test.beforeAll(async () => {
     try {
@@ -44,7 +45,14 @@ test.describe.serial('Email addresses confirmation', () => {
     expect(response.ok()).toBeTruthy();
   });
 
-  test.afterEach(async ({ page }) => {
+  test.afterEach(async ({ page, loggedInAs }) => {
+    if (createdMember !== null) {
+      const admin = await loggedInAs('superadmin');
+      await admin.goto(`/member/remove/${createdMember}`);
+      await admin.locator('input#delete').click();
+      await admin.waitForURL(/\/members/);
+      createdMember = null;
+    }
     if (mailpitAvailable) {
       await page.request.post('/test/preferences', { data: { action: 'reset_mail' } });
     }
@@ -98,9 +106,35 @@ test.describe.serial('Email addresses confirmation', () => {
     ]);
   }
 
-  test('Email check - A new address is used once confirmed', async ({ loggedInAs }) => {
-    const page = await loggedInAs('member');
-    const address = `luke.${Date.now()}@example.com`;
+  test('Email check - A new address is used once confirmed', async ({ browser, loggedInAs }) => {
+    const id = `e2e.mail.${Date.now()}`;
+    const former = `${id}@example.com`;
+    const address = `${id}.new@example.com`;
+    const password = 'E2E-T3st!';
+
+    const admin = await loggedInAs('superadmin');
+    const form = new MemberFormPage(admin);
+    await form.goto();
+    await form.fill({
+      lastName: 'E2EMail',
+      firstName: 'User',
+      address: 'Test address',
+      zipcode: '1234',
+      city: 'New-New-York',
+      login: id,
+      password,
+      email: former,
+    });
+    await form.submit();
+    await admin.waitForURL(/id_adh=\d+/);
+    createdMember = new URL(admin.url()).searchParams.get('id_adh');
+
+    const page = await (await browser.newContext()).newPage();
+    await page.goto('/login');
+    await page.locator('input#login').fill(id);
+    await page.locator('input#password').fill(password);
+    await page.locator('input[type="submit"]').click();
+    await page.waitForURL('/dashboard');
 
     await changeAddress(page, address);
     await expect(page.locator('#email_check_help')).toContainText(address);
@@ -112,13 +146,13 @@ test.describe.serial('Email addresses confirmation', () => {
 
     //not used yet
     await page.goto('/member/me');
-    await expect(page.locator(`a[href="mailto:${ADDRESS}"]`).first()).toBeVisible();
+    await expect(page.locator(`a[href="mailto:${former}"]`).first()).toBeVisible();
     await page.locator('.ui.info.message a[href$="/email"]').click();
 
     await enterCode(page, code === '000000' ? '000001' : '000000');
     await expect(page).toHaveURL(/\/email$/);
 
-    const known = await mailsTo(ADDRESS);
+    const known = await mailsTo(former);
     await enterCode(page, code);
     await expect(page).toHaveURL(/\/member\/\d+$/);
     await expect(page.locator(`a[href="mailto:${address}"]`).first()).toBeVisible();
@@ -126,13 +160,7 @@ test.describe.serial('Email addresses confirmation', () => {
     await expect(page.locator(CONFIRM_FORM)).toHaveCount(0);
 
     //the former address is told, without the new one
-    expect(await newMail(ADDRESS, known)).not.toContain(address);
-
-    //back to the address of the fixtures, which is confirmed as well
-    const before = await mailsTo(ADDRESS);
-    await changeAddress(page, ADDRESS);
-    await enterCode(page, (await newMail(ADDRESS, before)).match(/\b\d{6}\b/)?.[0] as string);
-    await expect(page.locator(`a[href="mailto:${ADDRESS}"]`).first()).toBeVisible();
+    expect(await newMail(former, known)).not.toContain(address);
     await page.context().close();
   });
 });
