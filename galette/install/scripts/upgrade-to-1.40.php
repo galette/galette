@@ -135,10 +135,13 @@ class UpgradeTo140 extends AbstractUpdater
      * They follow translations from now on. A text is removed only when both its
      * subject and its body have been released as default ones for its reference, in
      * its language or in English (untranslated ones were copied as is). Any other is kept.
+     *
+     * @param string $file Hashes of released texts; bin/mail-texts-sums writes it, it is not versioned
      */
-    private function releaseDefaultTexts(): void
+    private function releaseDefaultTexts(string $file = __DIR__ . '/mail-texts-sums.php'): void
     {
-        $released = require __DIR__ . '/mail-texts-sums.php';
+        $known = file_exists($file);
+        $released = $known ? require $file : [];
         $available = array_map(static fn(I18n $lang): string => $lang->getID(), (new I18n(I18n::DEFAULT_LANG))->getList());
 
         $select = $this->zdb->select(Texts::TABLE);
@@ -173,6 +176,16 @@ class UpgradeTo140 extends AbstractUpdater
                     (string)count($defaults)
                 ),
                 self::REPORT_SUCCESS
+            );
+        }
+        if ($kept > 0 && !$known) {
+            $this->addReportEntry(
+                sprintf(
+                    //TRANS: %1$s is a file path
+                    _T('Emails texts are all kept as customized ones: default ones of former versions are unknown, %1$s is missing.'),
+                    $file
+                ),
+                self::REPORT_WARNING
             );
         }
         if ($kept > 0) {

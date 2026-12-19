@@ -117,3 +117,6 @@ test-results/
 
 # compiled translations, built by bin/console galette:compile-locales
 galette/lang/*/LC_MESSAGES/*.mo
+
+# hashes of released emails texts, written by bin/mail-texts-sums
+/galette/install/scripts/mail-texts-sums.php

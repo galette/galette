@@ -14,13 +14,18 @@ declare(strict_types=1);
  * from git tags. The 1.4.0 upgrade script relies on them to tell texts copied at
  * installation from customized ones.
  *
- * To be run again if another version is released before 1.4.0.
+ * The file is not versioned: it is written on composer install, and by bin/release
+ * for archives. Nothing is done if it already knows the latest release.
+ *
+ * Usage: bin/mail-texts-sums [--force] [directory of the Galette to write it for]
  */
 
 use Galette\Entity\Texts;
 
 use function Safe\exec;
+use function Safe\file_get_contents;
 use function Safe\file_put_contents;
+use function Safe\fwrite;
 use function Safe\preg_match;
 use function Safe\preg_match_all;
 use function Safe\preg_replace;
@@ -28,7 +33,10 @@ use function Safe\preg_split;
 use function Safe\tempnam;
 use function Safe\unlink;
 
-$root = \dirname(__DIR__);
+$arguments = \array_slice($_SERVER['argv'], 1);
+$force = \in_array('--force', $arguments, strict: true);
+$root = array_values(array_diff($arguments, ['--force']))[0] ?? \dirname(__DIR__);
+$target = $root . '/galette/install/scripts/mail-texts-sums.php';
 require_once $root . '/galette/vendor/autoload.php';
 
 /**
@@ -123,12 +131,24 @@ function defaults(string $tag): array
     }
 }
 
+$tags = array_values(
+    array_filter(
+        explode("\n", (string)git('tag', '--sort=version:refname')),
+        static fn(string $tag): bool => preg_match('/^\d+(\.\d+)+$/', $tag) === 1 && version_compare($tag, '1.4.0', '<')
+    )
+);
+if ($tags === []) {
+    fwrite(STDERR, "Default emails texts of former releases are unknown: git tags are required.\n");
+    exit(1);
+}
+$last = $tags[count($tags) - 1];
+if (!$force && file_exists($target) && str_contains(file_get_contents($target), sprintf(' to %s.', $last))) {
+    exit(0);
+}
+
 $sums = [];
 $releases = [];
-foreach (explode("\n", (string)git('tag', '--sort=version:refname')) as $tag) {
-    if (preg_match('/^\d+(\.\d+)+$/', $tag) !== 1 || version_compare($tag, '1.4.0', '>=')) {
-        continue;
-    }
+foreach ($tags as $tag) {
     $texts = defaults($tag);
     if ($texts === []) {
         continue;
@@ -175,7 +195,7 @@ $out = <<<PHP
     return [
 
     PHP;
-$out = sprintf($out, $releases[0], $releases[count($releases) - 1]);
+$out = sprintf($out, $releases[0], $last);
 ksort($sums);
 $count = 0;
 foreach ($sums as $ref => $langs) {
@@ -197,5 +217,5 @@ foreach ($sums as $ref => $langs) {
 }
 $out .= "];\n";
 
-file_put_contents($root . '/galette/install/scripts/mail-texts-sums.php', $out);
-printf("%d hashes written, from %d releases.\n", $count, count($releases));
+file_put_contents($target, $out);
+printf("%d hashes of default emails texts written, from %d releases.\n", $count, count($releases));

@@ -531,6 +531,12 @@ def add_libs(rel_name, galette_archive):
             print_err('Missing compiled translation: %s' % mo)
             exit(1)
 
+    # hashes of released emails texts are not versioned: read them from tags,
+    # that shallow clones nightlies are built from do not have
+    if repo.git.rev_parse('--is-shallow-repository') == 'true':
+        run("git fetch --quiet --depth=1 origin 'refs/tags/*:refs/tags/*'", cwd=repo.working_dir)
+    run('bin/mail-texts-sums --force %s' % os.path.abspath(composer_dir), cwd=repo.working_dir)
+
     # composer.json lives at the root, so the generated autoloader resolves
     # Galette sources from one level above vendor's parent, which breaks
     # installs where only the galette directory has been deployed.
