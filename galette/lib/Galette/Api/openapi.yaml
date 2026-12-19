@@ -703,7 +703,7 @@ components:
 
     Contribution:
       type: object
-      required: [id, kind, type, amount, payment_type, date, begin_date, end_date, transaction_id, member]
+      required: [id, kind, type, amount, currency, payment_type, date, begin_date, end_date, transaction_id, member]
       additionalProperties: false
       properties:
         id:
@@ -717,6 +717,10 @@ components:
             - type: 'null'
         amount:
           type: [number, 'null']
+        currency:
+          description: ISO 4217 code of the currency of the instance, null when it is not set
+          type: [string, 'null']
+          example: EUR
         payment_type:
           $ref: '#/components/schemas/Label'
         date:
@@ -742,7 +746,7 @@ components:
 
     Transaction:
       type: object
-      required: [id, date, amount, payment_type, member]
+      required: [id, date, amount, currency, payment_type, member]
       additionalProperties: false
       properties:
         id:
@@ -752,6 +756,10 @@ components:
           format: date
         amount:
           type: number
+        currency:
+          description: ISO 4217 code of the currency of the instance, null when it is not set
+          type: [string, 'null']
+          example: EUR
         payment_type:
           oneOf:
             - $ref: '#/components/schemas/Label'
