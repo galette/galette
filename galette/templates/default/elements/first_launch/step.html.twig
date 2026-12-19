@@ -93,7 +93,7 @@
                             </td>
             {% else %}
                             <td data-col-label="{{ _T("Name") }}">{{ ctype.name }}</td>
-                            <td data-col-label="{{ _T("Amount") }}">{{ ctype.amount is not empty ? ctype.amount : '-' }}</td>
+                            <td data-col-label="{{ _T("Amount") }}">{{ ctype.amount is not empty ? ctype.amount|amount : '-' }}</td>
                             <td data-col-label="{{ _T("Membership extension") }}">{{ ctype_extensions[extension] }}</td>
             {% endif %}
                         </tr>

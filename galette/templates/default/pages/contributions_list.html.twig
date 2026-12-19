@@ -282,7 +282,7 @@
     {% if mode != 'ajax' and nb != 0 %}
         <tr>
             <th class="right aligned" colspan="{{ columns_count }}" scope="colgroup">
-                {{ _T("Found contributions total %f")|replace({"%f": contribs.getSum()}) }}
+                {{ _T("Found contributions total %f")|replace({"%f": contribs.getSum()|amount}) }}
             </th>
         </tr>
     {% endif %}
@@ -398,7 +398,7 @@
                 </td>
             {% endif %}
             <td data-col-label="{{ _T("Type") }}">{{ contribution.type.libelle }}</td>
-            <td class="collapsing" data-col-label="{{ _T("Amount") }}">{{ contribution.amount }}</td>
+            <td class="collapsing" data-col-label="{{ _T("Amount") }}">{{ contribution.amount|amount }}</td>
             <td data-col-label="{{ _T("Payment type") }}">{{ contribution.getPaymentType() }}</td>
             <td class="collapsing" data-col-label="{{ _T("Duration") }}">{{ contribution.duration }}</td>
             {% if mode != 'ajax' %}

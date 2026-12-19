@@ -90,7 +90,7 @@
                         {{ entry.description|raw }}
                     </td>
                     <td data-col-label="{{ _T("Amount") }}">
-                        {{ entry.amount }}
+                        {{ entry.amount|amount }}
                     </td>
     {% set default_extension = constant("Galette\\Entity\\ContributionsTypes::DEFAULT_TYPE") %}
     {% set is_donation = entry.extra == constant("Galette\\Entity\\ContributionsTypes::DONATION_TYPE") %}

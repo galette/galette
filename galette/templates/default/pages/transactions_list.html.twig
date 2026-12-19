@@ -225,7 +225,7 @@
                 </td>
             {% endif %}
             <td data-col-label="{{ _T("Description") }}">{{ transaction.description|escape }}</td>
-            <td class="collapsing" data-col-label="{{ _T("Amount") }}">{{ transaction.amount }}</td>
+            <td class="collapsing" data-col-label="{{ _T("Amount") }}">{{ transaction.amount|amount }}</td>
             <td data-col-label="{{ _T("Payment type") }}">{{ transaction.getPaymentType() }}</td>
             {% if can_act and mode != 'ajax' %}
                 <td class="center actions_row collapsing">
