@@ -112,6 +112,14 @@ Minor PHP, MySQL, Postgres versions are defined in `galette/includes/sys_config/
    npm run build
    ```
 
+4. **Build plugins assets**, if there are plugins checkouts in `galette/plugins/`:
+   ```bash
+   npm run build:plugins                     # plugins whose sources have changed since their last build
+   npm run build:plugins -- plugin-events    # a single plugin
+   npm run build:plugins -- --force          # even when up to date
+   ```
+   Built files are not versioned, run it again after a `git pull` in a plugin; `bin/serve` does it.
+
 ### Local Development Server
 
 `bin/serve` serves the current checkout - or the current git worktree - on a

@@ -114,6 +114,10 @@ mkdir -p "$STATE"
 "$PHP_BIN" bin/console galette:compile-locales \
     || echo "Translations have not been compiled, see above." >&2
 
+#neither are plugins assets; only rebuilds those whose sources have changed
+npm run --silent build:plugins \
+    || echo "Plugins assets have not been built, see above." >&2
+
 # --- ports, derived from the slug then remembered ------------------------------
 
 port_free() {
