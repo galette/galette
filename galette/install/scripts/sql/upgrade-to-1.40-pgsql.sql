@@ -95,3 +95,7 @@ CREATE INDEX galette_adherents_dedup_key_idx ON galette_adherents (dedup_key);
 
 -- members second factor secrets are stored encrypted, which makes them longer
 ALTER TABLE galette_twofactor ALTER COLUMN secret TYPE character varying(255);
+
+-- plugins declare dynamic fields forms of their own, whose names are longer
+ALTER TABLE galette_field_types ALTER COLUMN field_form TYPE character varying(50);
+ALTER TABLE galette_dynamic_fields ALTER COLUMN field_form TYPE character varying(50);

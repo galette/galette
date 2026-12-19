@@ -32,6 +32,7 @@ use Galette\IO\UploadSize;
 use Galette\Util\Filesize;
 use LogicException;
 
+use function Safe\class_parents;
 use function Safe\preg_grep;
 
 /**
@@ -800,14 +801,29 @@ trait Dynamics
 
     /**
      * Get form name
+     *
+     * The form the class was declared for, or the one of its closest declared parent.
+     *
+     * @throws LogicException when no form is declared for the class: its plugin may be inactive
      */
     public function getFormName(): string
     {
-        $form_name = array_search(static::class, DynamicFieldsSet::getClasses(), strict: true);
-        if ($form_name === false) {
-            throw new \LogicException('No dynamic fields form for ' . static::class);
+        $classes = DynamicFieldsSet::getClasses();
+        $form_name = array_search(static::class, $classes, strict: true);
+        if ($form_name !== false) {
+            return $form_name;
         }
-        return $form_name;
+
+        foreach (class_parents($this) as $parent) {
+            $form_name = array_search($parent, $classes, strict: true);
+            if ($form_name !== false) {
+                return $form_name;
+            }
+        }
+
+        throw new LogicException(
+            sprintf('No dynamic form is declared for class %s: is its plugin active?', static::class)
+        );
     }
 
     /**

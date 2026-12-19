@@ -306,6 +306,24 @@ class Auto implements DynamicsInterface
 }
 ```
 
+Plugins can give their own objects dynamic fields, by implementing
+`Galette\Core\Plugins\DynamicFormsProviderInterface`; see the plugin
+development guide. Routes of dynamic fields match the forms the core and
+active plugins declare, and only them: their patterns use the
+`DynamicFieldsSet::FORMS_PLACEHOLDER` placeholder, which routes loading
+replaces with the declared form names once all routes are registered.
+`DynamicFieldsSet::getClasses()` and `DynamicField::getFormsNames()` list the
+plugin forms as well.
+The `field_form` columns of `galette_field_types` and `galette_dynamic_fields`
+hold up to 50 characters instead of 10.
+
+`dynamicsCheck()` refuses uploaded files when it is given them, as
+`dynamicsFiles()` does, and `dynamicsFiles()` reports files it cannot store
+in the object errors. Objects can hide fields of their form, or require them,
+by overriding `isDynamicFieldHidden()` and `isDynamicFieldRequired()`.
+`DynamicsInterface` declares them, along with `getDynamicFields()`: the trait
+provides all three.
+
 ## Uploaded files
 
 Since Galette 1.3.4, files a web server could run are refused on every upload
