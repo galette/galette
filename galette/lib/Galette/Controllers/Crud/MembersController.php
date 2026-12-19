@@ -1930,6 +1930,10 @@ class MembersController extends CrudController
                 ->withStatus(302)
                 ->withHeader('Location', $this->routeparser->urlFor('slash'));
         }
+        if ($this->login->isLogged()) {
+            //public routes, shared with self subscription: the authentication middleware did not trust them
+            GaletteMail::trustRequest();
+        }
 
         $post = $this->getPostedData($request);
         $member = $this->factory->make(Adherent::class);
