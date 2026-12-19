@@ -104,12 +104,12 @@
                             <tfoot>
                                 <tr>
                                     <th scope="row" class="right bgfree" colspan="{% if can_attach %}7{% else %}5{% endif %}">{{ _T("Dispatched amount:") }}</th>
-                                    <td class="right bgfree"><strong>{{ transaction.getDispatchedAmount() }}</strong></td>
+                                    <td class="right bgfree"><strong>{{ transaction.getDispatchedAmount()|amount }}</strong></td>
                                     <td></td>
                                 </tr>
                                 <tr>
                                     <th scope="row" class="right bgfree" colspan="{% if can_attach %}7{% else %}5{% endif %}">{{ _T("Not dispatched amount:") }}</th>
-                                    <td class="right bgfree"><strong>{{ transaction.getMissingAmount() }}</strong></td>
+                                    <td class="right bgfree"><strong>{{ transaction.getMissingAmount()|amount }}</strong></td>
                                     <td></td>
                                 </tr>
             {% if transaction.getMissingAmount() > 0 %}
@@ -167,7 +167,7 @@
                                     <td>{{ memberName({'id': mid}) }}</td>
                 {% endif %}
                                     <td>{{ contrib.type.libelle }}</td>
-                                    <td class="right collapsing">{{ contrib.amount }}</td>
+                                    <td class="right collapsing">{{ contrib.amount|amount }}</td>
                 {% if can_attach %}
                                     <td class="actions_row collapsing">
                                         <a

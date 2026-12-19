@@ -77,6 +77,7 @@ class ViewFactory
         $view->addExtension($c->get(CspExtension::class));
         $view->addExtension($c->get(AccessControlExtension::class));
         $view->addExtension($c->get(NavigationExtension::class));
+        $view->addExtension($c->get(CurrencyExtension::class));
         $view->addExtension(new StringExtension());
         $view->addExtension(new IntlExtension());
         if (Galette::isDebugEnabled()) {
