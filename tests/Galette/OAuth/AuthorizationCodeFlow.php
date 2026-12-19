@@ -514,6 +514,59 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
     }
 
     /**
+     * Logging in only to connect a phone does not leave the browser logged in
+     */
+    public function testSessionOfPublicApplication(): void
+    {
+        $this->build();
+        $ask = function (array $changes = []): void {
+            $this->assertSame(302, $this->consent($this->params($changes))->getStatusCode());
+            $this->flash_data = [];
+            $this->session->urlRedirect = null;
+        };
+
+        $ask();
+        $this->logMemberOne();
+        $this->assertSame(200, $this->consent($this->params())->getStatusCode());
+        $this->assertTrue($this->login->isLogged());
+        $this->getCode();
+        $this->assertFalse($this->login->isLogged());
+
+        //refusing is an answer too
+        $ask();
+        $this->logMemberOne();
+        $response = $this->consent($this->params(), ['refuse' => '1']);
+        $this->assertStringContainsString('error=access_denied', $response->getHeaderLine('Location'));
+        $this->assertFalse($this->login->isLogged());
+
+        //the member was already logged in
+        $this->logMemberOne();
+        $this->getCode();
+        $this->assertTrue($this->login->isLogged());
+        $this->login->logOut();
+
+        //or logged in for another page since
+        $ask();
+        $request = (new \Slim\Psr7\Factory\ServerRequestFactory())
+            ->createServerRequest('GET', $this->routeparser->urlFor('apiTokens'));
+        $this->assertSame(302, $this->app->handle($request)->getStatusCode());
+        $this->flash_data = [];
+        $this->session->urlRedirect = null;
+        $this->logMemberOne();
+        $this->getCode();
+        $this->assertTrue($this->login->isLogged());
+        $this->login->logOut();
+
+        //sites share the session
+        $client = $this->storeClient(confidential: true);
+        $site = ['client_id' => $client->getClientId(), 'redirect_uri' => 'https://app.example.org/callback'];
+        $ask($site);
+        $this->logMemberOne();
+        $this->getCode($site);
+        $this->assertTrue($this->login->isLogged());
+    }
+
+    /**
      * Nothing answers without the flag
      */
     public function testDisabled(): void

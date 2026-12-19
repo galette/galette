@@ -14,6 +14,7 @@ use DI\Attribute\Inject;
 use Galette\Controllers\Attributes\Route;
 use Galette\Core\Csp;
 use Galette\Entity\OAuthClient;
+use Galette\Middleware\AuthenticateAuthorization;
 use Galette\OAuth\Entities\ClientEntity;
 use Galette\OAuth\Entities\ScopeEntity;
 use Galette\OAuth\Entities\UserEntity;
@@ -53,7 +54,9 @@ class OAuthController extends AbstractController
     #[Route(
         name: 'oauthAuthorize',
         pattern: '/oauth/authorize',
-        methods: ['GET']
+        methods: ['GET'],
+        requiresAuth: false,
+        middleware: [AuthenticateAuthorization::class]
     )]
     public function authorize(Request $request, Response $response): ResponseInterface
     {
@@ -102,14 +105,41 @@ class OAuthController extends AbstractController
             $request,
             $response,
             function (AuthorizationServer $server, AuthorizationRequestInterface $authorization) use ($request, $response): ResponseInterface {
-                $approved = isset($this->getPostedData($request)['authorize']);
-                $authorization->setUser(new UserEntity((int)$this->login->id));
-                $authorization->setAuthorizationApproved($approved);
-                $answer = $server->completeAuthorizationRequest($authorization, $response);
-                $this->history->add(_T('Application authorized'), $authorization->getClient()->getName());
-                return $answer;
+                try {
+                    $approved = isset($this->getPostedData($request)['authorize']);
+                    $authorization->setUser(new UserEntity((int)$this->login->id));
+                    $authorization->setAuthorizationApproved($approved);
+                    $answer = $server->completeAuthorizationRequest($authorization, $response);
+                    $this->history->add(_T('Application authorized'), $authorization->getClient()->getName());
+                    return $answer;
+                } finally {
+                    //refusing is an answer too
+                    $this->closeSession($this->getClient($authorization));
+                }
             }
         );
+    }
+
+    /**
+     * Log the member off, once they answered, when they only logged in for an
+     * application of their phone or computer
+     *
+     * They would not know they are still logged in on the browser it opened.
+     * A session that was already there is kept, and so is the one opened for a
+     * site, that other sites rely on.
+     *
+     * @param OAuthClient $client Application
+     */
+    private function closeSession(OAuthClient $client): void
+    {
+        $opened_for = $this->session->oauth_session ?? null;
+        unset($this->session->oauth_session);
+        if ($opened_for !== $client->getClientId() || $client->isConfidential()) {
+            return;
+        }
+        $this->login->logOut();
+        $this->history->add(_T('Log off'));
+        \RKA\Session::destroy();
     }
 
     /**

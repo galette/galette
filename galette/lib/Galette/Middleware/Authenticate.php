@@ -55,8 +55,8 @@ class Authenticate
      * @param TwoFactorAuth $tfa         Second factor instance
      */
     public function __construct(
-        private readonly Login $login,
-        private readonly Session $session,
+        protected readonly Login $login,
+        protected readonly Session $session,
         private readonly RouteParser $routeparser,
         protected Messages $flash,
         private readonly TwoFactorAuth $tfa
@@ -75,6 +75,8 @@ class Authenticate
 
         if (!$this->login->isLogged()) {
             if ($request->getMethod() === 'GET') {
+                //the member is about to log in for this page, not for an application
+                unset($this->session->oauth_session);
                 $this->keepRequestedPage($request);
                 Analog::log(
                     //without the query, that may hold anything
