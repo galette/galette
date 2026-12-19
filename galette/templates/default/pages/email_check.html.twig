@@ -38,6 +38,7 @@
         <p>{{ _T("Nothing received? Check your spam folder, or ask for another code.") }}</p>
         <div class="ui horizontal list">
             <form action="{{ url_for('sendEmailCheck', {'id': member.id}) }}" method="post" class="item">
+                <input type="hidden" name="again" value="1"/>
                 <button type="submit" class="ui button">
                     <i class="redo icon" aria-hidden="true"></i>
                     {{ _T("Send another code") }}

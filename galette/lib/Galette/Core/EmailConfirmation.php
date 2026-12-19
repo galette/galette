@@ -108,7 +108,8 @@ class EmailConfirmation
             scope: AuthThrottle::SCOPE_EMAIL_CHECK,
             identifier: $account,
             attempts: self::MAX_SENT,
-            window: self::SENT_WINDOW
+            window: self::SENT_WINDOW,
+            lock: self::SENT_WINDOW
         );
 
         $check = new EmailCheck($this->zdb);
