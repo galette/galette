@@ -184,7 +184,7 @@ class TextControllerTest extends GaletteRoutingTestCase
             $this->createRequest('resetText', $args, 'POST')->withParsedBody(['confirm' => '1', 'ajax' => 'true'])
         );
         $this->assertSame(200, $test_response->getStatusCode());
-        $this->assertSame(['success' => true], json_decode((string)$test_response->getBody(), true));
+        $this->assertSame(['success' => true], json_decode((string)$test_response->getBody(), associative: true));
         $this->expectFlashData(['success_detected' => ["The default text is used again for email 'Lost password email'."]]);
         $this->assertCount(0, $this->getStored());
     }

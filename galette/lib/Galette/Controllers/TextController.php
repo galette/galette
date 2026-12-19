@@ -89,7 +89,7 @@ class TextController extends AbstractController
     )]
     public function edit(Request $request, Response $response, Texts $texts, string $lang, string $ref): Response
     {
-        $default = $this->getDefault($request, $texts, $lang, $ref);
+        $default = $this->getDefault(request: $request, texts: $texts, lang: $lang, ref: $ref);
 
         $texts->setCurrent($ref);
 
@@ -127,7 +127,7 @@ class TextController extends AbstractController
         $post = $this->getPostedData($request);
         $lang = $post['cur_lang'];
         $ref = $post['cur_ref'];
-        $this->getDefault($request, $texts, $lang, $ref);
+        $this->getDefault(request: $request, texts: $texts, lang: $lang, ref: $ref);
 
         $texts->setTexts(
             ref: $ref,
@@ -166,7 +166,7 @@ class TextController extends AbstractController
         string $lang,
         string $ref
     ): Response {
-        $this->getDefault($request, $texts, $lang, $ref);
+        $this->getDefault(request: $request, texts: $texts, lang: $lang, ref: $ref);
 
         $args = ['lang' => $lang, 'ref' => $ref];
         // display page
@@ -209,7 +209,7 @@ class TextController extends AbstractController
         string $lang,
         string $ref
     ): Response {
-        $this->getDefault($request, $texts, $lang, $ref);
+        $this->getDefault(request: $request, texts: $texts, lang: $lang, ref: $ref);
 
         $post = $this->getPostedData($request);
         $success = isset($post['confirm']) && $texts->reset($ref, $lang);
