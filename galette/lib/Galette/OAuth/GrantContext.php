@@ -19,8 +19,10 @@ namespace Galette\OAuth;
  */
 final class GrantContext
 {
-    /** Family of the refresh token being used: the ones that replaced each other since the member agreed */
+    /** Family of the code or refresh token being used: the tokens that replaced each other since the member agreed */
     public ?string $family = null;
-    /** Family of a refresh token presented once more, after it has been used */
+    /** Family of a code or refresh token presented once more, after it has been used */
     public ?string $replayed_family = null;
+    /** Was it a code? */
+    public bool $replayed_code = false;
 }

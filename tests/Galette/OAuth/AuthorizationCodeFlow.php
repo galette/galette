@@ -196,6 +196,16 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
     }
 
     /**
+     * Count authorization codes that have not been used
+     */
+    private function countUsableCodes(): int
+    {
+        return (int)$this->zdb->dbal->fetchOne(
+            'SELECT COUNT(*) FROM ' . PREFIX_DB . AuthCodeRepository::TABLE . ' WHERE family IS NULL'
+        );
+    }
+
+    /**
      * The mobile application signs a member in, refreshes, and signs out
      */
     public function testFlow(): void
@@ -306,6 +316,32 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
     }
 
     /**
+     * Presenting a code already used revokes the access it gave, even refreshed since, and only that one
+     */
+    public function testCodeReplay(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $other = $this->decode($this->exchange($this->getCode()));
+        $code = $this->getCode();
+        $tokens = $this->decode($this->exchange($code));
+        $tokens = $this->decode($this->refresh($tokens['refresh_token']));
+
+        //a page reloaded is only refused
+        $this->assertRefused($this->exchange($code), 400, 'invalid_grant');
+        $this->assertCount(2, ApiToken::getList($this->zdb, $id));
+
+        $this->zdb->dbal->executeStatement(
+            'UPDATE ' . PREFIX_DB . ApiToken::TABLE . " SET creation_date = '2020-01-01 00:00:00'"
+        );
+        $this->assertRefused($this->exchange($code), 400, 'invalid_grant');
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'an authorization code already used has been presented again');
+        $this->assertProblem($this->apiRequest('/me', $tokens['access_token']), 401);
+        $this->assertRefused($this->refresh($tokens['refresh_token']), 400, 'invalid_grant');
+        $this->assertSame(200, $this->apiRequest('/me', $other['access_token'])->getStatusCode());
+    }
+
+    /**
      * Secrets cannot be guessed, whatever the endpoint
      */
     public function testWrongSecretsAreThrottled(): void
@@ -411,7 +447,7 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
         $this->assertSame(1, $this->countRows(AuthCodeRepository::TABLE));
 
         $this->assertSame(200, $this->exchange($code)->getStatusCode());
-        $this->assertSame(0, $this->countRows(AuthCodeRepository::TABLE));
+        $this->assertSame(0, $this->countUsableCodes());
     }
 
     /**
@@ -632,7 +668,7 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
         $this->assertStringStartsWith(self::MOBILE_URI . '?', $location);
         $this->assertStringContainsString('error=invalid_scope', $location);
         $this->assertStringContainsString('state=some-state', $location);
-        $this->assertSame(1, $this->countRows(AuthCodeRepository::TABLE));
+        $this->assertSame(1, $this->countUsableCodes());
 
         $this->assertRefused($this->exchange($code), 400, 'invalid_scope');
         $this->assertRefused($this->refresh($tokens['refresh_token']), 400, 'invalid_scope');

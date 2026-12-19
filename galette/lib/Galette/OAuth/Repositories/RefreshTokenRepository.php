@@ -36,6 +36,8 @@ final readonly class RefreshTokenRepository implements RefreshTokenRepositoryInt
      * application that did not get the answer, or sent its request twice
      */
     public const int REPLAY_GRACE = 30;
+    /** Same, for an authorization code: the page applications get it on may be reloaded */
+    public const int CODE_REPLAY_GRACE = 10;
     private const int FAMILY_LENGTH = 32;
 
     /**
@@ -57,6 +59,14 @@ final readonly class RefreshTokenRepository implements RefreshTokenRepositoryInt
     }
 
     /**
+     * Get a new family, for an access the member has just given
+     */
+    public static function getNewFamily(): string
+    {
+        return bin2hex(random_bytes(self::FAMILY_LENGTH / 2));
+    }
+
+    /**
      * Store a refresh token
      *
      * @param RefreshTokenEntityInterface $refreshTokenEntity Token
@@ -64,7 +74,7 @@ final readonly class RefreshTokenRepository implements RefreshTokenRepositoryInt
     public function persistNewRefreshToken(RefreshTokenEntityInterface $refreshTokenEntity): void
     {
         //the family is part of the token: one used up is no longer stored
-        $family = $this->context->family ?? bin2hex(random_bytes(self::FAMILY_LENGTH / 2));
+        $family = $this->context->family ?? self::getNewFamily();
         $refreshTokenEntity->setIdentifier($family . $refreshTokenEntity->getIdentifier());
 
         $this->zdb->dbal->insert(PREFIX_DB . self::TABLE, [
@@ -109,8 +119,9 @@ final readonly class RefreshTokenRepository implements RefreshTokenRepositoryInt
     }
 
     /**
-     * Revoke the access a used refresh token belonged to, once it has been
-     * presented again: nothing tells the application from whoever stole it
+     * Revoke the access a used refresh token belonged to, or a used code gave,
+     * once it has been presented again: nothing tells the application from
+     * whoever stole it
      */
     public function revokeReplayed(): void
     {
@@ -118,18 +129,21 @@ final readonly class RefreshTokenRepository implements RefreshTokenRepositoryInt
             return;
         }
 
+        [$what, $grace] = $this->context->replayed_code
+            ? ['an authorization code', self::CODE_REPLAY_GRACE]
+            : ['a refresh token', self::REPLAY_GRACE];
         $ids = $this->zdb->dbal->fetchFirstColumn(
             'SELECT t.id_token FROM ' . PREFIX_DB . self::TABLE . ' r INNER JOIN ' . PREFIX_DB . ApiToken::TABLE
             . ' t ON t.id_token = r.id_token WHERE r.family = ? AND t.creation_date < ?',
             [
                 $this->context->replayed_family,
-                (new DateTimeImmutable())->modify('-' . self::REPLAY_GRACE . ' seconds')->format('Y-m-d H:i:s')
+                (new DateTimeImmutable())->modify('-' . $grace . ' seconds')->format('Y-m-d H:i:s')
             ]
         );
         foreach ($ids as $id) {
             $this->zdb->dbal->delete(PREFIX_DB . ApiToken::TABLE, [ApiToken::PK => (int)$id]);
             Analog::log(
-                sprintf('API token #%d revoked: a refresh token already used has been presented again.', $id),
+                sprintf('API token #%1$d revoked: %2$s already used has been presented again.', $id, $what),
                 Analog::WARNING
             );
         }

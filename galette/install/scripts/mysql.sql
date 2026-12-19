@@ -381,13 +381,14 @@ CREATE TABLE galette_api_tokens (
   FOREIGN KEY (id_client) REFERENCES galette_oauth_clients (id_client) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
 
--- table for OAuth authorization codes, until they are used; only a hash is stored
+-- table for OAuth authorization codes, until they expire; only a hash is stored
 DROP TABLE IF EXISTS galette_oauth_codes;
 CREATE TABLE galette_oauth_codes (
   code_hash char(64) COLLATE utf8mb4_bin NOT NULL,
   id_client int unsigned NOT NULL,
   id_adh int unsigned NOT NULL,
   expiration_date datetime NOT NULL,
+  family char(32) COLLATE utf8mb4_bin DEFAULT NULL,
   PRIMARY KEY (code_hash),
   FOREIGN KEY (id_client) REFERENCES galette_oauth_clients (id_client) ON DELETE CASCADE ON UPDATE CASCADE,
   FOREIGN KEY (id_adh) REFERENCES galette_adherents (id_adh) ON DELETE CASCADE ON UPDATE CASCADE

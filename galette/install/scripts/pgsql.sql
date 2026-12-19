@@ -370,13 +370,14 @@ CREATE TABLE galette_api_tokens (
   UNIQUE (token_hash)
 );
 
--- table for OAuth authorization codes, until they are used; only a hash is stored
+-- table for OAuth authorization codes, until they expire; only a hash is stored
 DROP TABLE IF EXISTS galette_oauth_codes CASCADE;
 CREATE TABLE galette_oauth_codes (
   code_hash character(64) NOT NULL,
   id_client integer NOT NULL REFERENCES galette_oauth_clients (id_client) ON DELETE CASCADE ON UPDATE CASCADE,
   id_adh integer NOT NULL REFERENCES galette_adherents (id_adh) ON DELETE CASCADE ON UPDATE CASCADE,
   expiration_date timestamp NOT NULL,
+  family character(32) DEFAULT NULL,
   PRIMARY KEY (code_hash)
 );
 

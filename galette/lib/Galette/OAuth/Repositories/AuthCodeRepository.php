@@ -13,6 +13,7 @@ namespace Galette\OAuth\Repositories;
 use Galette\Core\Db;
 use Galette\OAuth\Entities\AuthCodeEntity;
 use Galette\OAuth\Entities\ClientEntity;
+use Galette\OAuth\GrantContext;
 use League\OAuth2\Server\Entities\AuthCodeEntityInterface;
 use League\OAuth2\Server\Exception\OAuthServerException;
 use League\OAuth2\Server\Repositories\AuthCodeRepositoryInterface;
@@ -34,9 +35,10 @@ final readonly class AuthCodeRepository implements AuthCodeRepositoryInterface
     /**
      * Constructor
      *
-     * @param Db $zdb Database instance
+     * @param Db           $zdb     Database instance
+     * @param GrantContext $context Context of the request
      */
-    public function __construct(private Db $zdb)
+    public function __construct(private Db $zdb, private GrantContext $context)
     {
     }
 
@@ -77,18 +79,19 @@ final readonly class AuthCodeRepository implements AuthCodeRepositoryInterface
     /**
      * Use an authorization code up
      *
-     * Two requests may have found the code valid: only the one that removes it
-     * gets its tokens, what the other one stored is rolled back.
+     * Two requests may have found the code valid: only the first one
+     * gets its tokens, what the other one stored is rolled back. The code is kept
+     * until it expires, to revoke what it gave if it is presented again.
      *
      * @param string $codeId Code identifier
      */
     public function revokeAuthCode(string $codeId): void
     {
-        $removed = $this->zdb->dbal->delete(
-            PREFIX_DB . self::TABLE,
-            ['code_hash' => hash('sha256', $codeId)]
+        $used = $this->zdb->dbal->executeStatement(
+            'UPDATE ' . PREFIX_DB . self::TABLE . ' SET family = ? WHERE code_hash = ? AND family IS NULL',
+            [$this->context->family, hash('sha256', $codeId)]
         );
-        if ((int)$removed !== 1) {
+        if ((int)$used !== 1) {
             throw OAuthServerException::invalidGrant('Authorization code has been revoked');
         }
     }
@@ -100,9 +103,19 @@ final readonly class AuthCodeRepository implements AuthCodeRepositoryInterface
      */
     public function isAuthCodeRevoked(string $codeId): bool
     {
-        return $this->zdb->dbal->fetchOne(
-            'SELECT id_client FROM ' . PREFIX_DB . self::TABLE . ' WHERE code_hash = ?',
+        $row = $this->zdb->dbal->fetchAssociative(
+            'SELECT family FROM ' . PREFIX_DB . self::TABLE . ' WHERE code_hash = ?',
             [hash('sha256', $codeId)]
-        ) === false;
+        );
+        if ($row === false) {
+            return true;
+        }
+        if ($row['family'] !== null) {
+            $this->context->replayed_family = (string)$row['family'];
+            $this->context->replayed_code = true;
+            return true;
+        }
+        $this->context->family = RefreshTokenRepository::getNewFamily();
+        return false;
     }
 }

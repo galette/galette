@@ -87,7 +87,7 @@ final readonly class ServerFactory
 
         $refresh_tokens = new RefreshTokenRepository($this->zdb, $context);
         $code_grant = new AuthCodeGrant(
-            authCodeRepository: new AuthCodeRepository($this->zdb),
+            authCodeRepository: new AuthCodeRepository($this->zdb, $context),
             refreshTokenRepository: $refresh_tokens,
             authCodeTTL: new DateInterval(self::CODE_TTL)
         );
