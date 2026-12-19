@@ -53,6 +53,7 @@ Improvements
 - A comma is accepted as decimal separator in contribution types, scheduled payments and advanced search amounts; decimals were lost, or the amount refused
 - An invalid amount of a contribution type is refused, instead of being stored as zero
 - The warning on an amount exceeding the rest of a transaction is also shown when the amount is entered with a comma
+- Emails texts have real line breaks in translations; {BR} and {NEWLINE} are no longer proposed, and still work in existing texts
 
 Removals and requirements
 
