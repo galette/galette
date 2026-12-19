@@ -643,6 +643,8 @@ failure, without asking to enable debug mode.
 - Runs automatically after `composer install`/`composer update`, and from `bin/serve`; after a `git pull`, run it again,
   or install a git hook: `printf '#!/bin/sh\nbin/console galette:compile-locales\n' > .git/hooks/post-merge && chmod +x .git/hooks/post-merge`
 - In debug mode, a missing or outdated MO file is logged as a warning
+- Hashes of the default emails texts of former releases (`galette/install/scripts/mail-texts-sums.php`) are not versioned
+  either: `bin/mail-texts-sums` writes them from git tags, after `composer install`/`composer update` and from `bin/release`
 - After updating translatable strings: `cd galette/lang && make extract`
 
 ## Key Configuration Files

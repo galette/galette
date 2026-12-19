@@ -116,12 +116,14 @@
         "post-install-cmd": [
             "@apply-patches",
             "@tc-lib-pdf-fonts",
-            "@compile-locales"
+            "@compile-locales",
+            "@mail-texts-sums"
         ],
         "post-update-cmd": [
             "@apply-patches",
             "@tc-lib-pdf-fonts",
-            "@compile-locales"
+            "@compile-locales",
+            "@mail-texts-sums"
         ],
         "apply-patches": [
             "patch -d galette/vendor/thecodingmachine/safe/ -p1 -R --dry-run -s < patches/thecodingmachine-safe-php8.6.patch > /dev/null 2>&1 || patch -d galette/vendor/thecodingmachine/safe/ -p1 < patches/thecodingmachine-safe-php8.6.patch"
@@ -131,6 +133,9 @@
         ],
         "compile-locales": [
             "bin/console galette:compile-locales || echo 'Translations have not been compiled, see above.'"
+        ],
+        "mail-texts-sums": [
+            "test ! -f bin/mail-texts-sums || bin/mail-texts-sums || echo 'Emails texts of former versions would all be kept as customized on update, see above.'"
         ]
     }
 }
