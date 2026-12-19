@@ -38,6 +38,17 @@ $core_acls = [
     '/(.+)?preferences(.+)?/i'          => 'config:preferences',
     '/(.+)?(Core|Dynamic|List)Field(.+)?/i'  => 'config:fields',
     '/(.+)?[wW]ebhook(.+)?/i'           => 'webhook:manage',
+    //every member manages their own API tokens, revoking those of others is checked in controller;
+    //before the removal rule below
+    'apiTokens'                         => 'member',
+    'doAddApiToken'                     => 'member',
+    'removeApiToken'                    => 'member',
+    'doRemoveApiToken'                  => 'member',
+    'allApiTokens'                      => 'api:manage',
+    //every member may give an application an access, on their own behalf
+    'oauthAuthorize'                    => 'member',
+    'doOauthAuthorize'                  => 'member',
+    '/(.+)?oauthClient(.+)?/i'          => 'api:manage',
     //removal of references, exports and scheduled payments, before the removal rule below
     'removeStatus'                      => 'config:references',
     'doRemoveStatus'                    => 'config:references',

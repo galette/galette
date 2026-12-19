@@ -123,3 +123,62 @@ CREATE TABLE galette_email_checks (
   PRIMARY KEY (id_adh),
   FOREIGN KEY (id_adh) REFERENCES galette_adherents (id_adh) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+
+-- table for applications members can give an access to the API
+CREATE TABLE galette_oauth_clients (
+  id_client int unsigned NOT NULL auto_increment,
+  name varchar(100) COLLATE utf8mb4_unicode_520_ci NOT NULL,
+  client_id varchar(64) COLLATE utf8mb4_bin NOT NULL,
+  secret_hash char(64) COLLATE utf8mb4_bin DEFAULT NULL,
+  redirect_uris text COLLATE utf8mb4_bin NOT NULL,
+  scopes varchar(255) COLLATE utf8mb4_bin NOT NULL,
+  active tinyint(1) NOT NULL DEFAULT 1,
+  creation_date datetime NOT NULL,
+  PRIMARY KEY (id_client),
+  UNIQUE KEY galette_oauth_clients_client_id (client_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+
+-- Galette mobile application; a public one, it has no secret
+INSERT INTO galette_oauth_clients (name, client_id, redirect_uris, scopes, active, creation_date)
+  VALUES ('Galette Mobile', 'galette-mobile', 'eu.galette:/oauth', 'read', 1, CURRENT_TIMESTAMP);
+
+-- table for API personal access tokens; only a hash of the token is stored
+CREATE TABLE galette_api_tokens (
+  id_token int unsigned NOT NULL auto_increment,
+  id_adh int unsigned NOT NULL,
+  id_client int unsigned DEFAULT NULL,
+  name varchar(100) COLLATE utf8mb4_unicode_520_ci NOT NULL,
+  token_hash char(64) COLLATE utf8mb4_bin NOT NULL,
+  scopes varchar(255) COLLATE utf8mb4_bin NOT NULL,
+  allowed_addresses text COLLATE utf8mb4_bin DEFAULT NULL,
+  creation_date datetime NOT NULL,
+  last_used_date datetime DEFAULT NULL,
+  expiration_date datetime DEFAULT NULL,
+  PRIMARY KEY (id_token),
+  UNIQUE KEY galette_api_tokens_hash (token_hash),
+  FOREIGN KEY (id_adh) REFERENCES galette_adherents (id_adh) ON DELETE CASCADE ON UPDATE CASCADE,
+  FOREIGN KEY (id_client) REFERENCES galette_oauth_clients (id_client) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+
+-- table for OAuth authorization codes, until they expire; only a hash is stored
+CREATE TABLE galette_oauth_codes (
+  code_hash char(64) COLLATE utf8mb4_bin NOT NULL,
+  id_client int unsigned NOT NULL,
+  id_adh int unsigned NOT NULL,
+  expiration_date datetime NOT NULL,
+  family char(32) COLLATE utf8mb4_bin DEFAULT NULL,
+  PRIMARY KEY (code_hash),
+  FOREIGN KEY (id_client) REFERENCES galette_oauth_clients (id_client) ON DELETE CASCADE ON UPDATE CASCADE,
+  FOREIGN KEY (id_adh) REFERENCES galette_adherents (id_adh) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+
+-- table for OAuth refresh tokens, until they are used; only a hash is stored
+CREATE TABLE galette_oauth_refresh_tokens (
+  token_hash char(64) COLLATE utf8mb4_bin NOT NULL,
+  family char(32) COLLATE utf8mb4_bin NOT NULL,
+  id_token int unsigned NOT NULL,
+  expiration_date datetime NOT NULL,
+  PRIMARY KEY (token_hash),
+  KEY galette_oauth_refresh_tokens_family (family),
+  FOREIGN KEY (id_token) REFERENCES galette_api_tokens (id_token) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;

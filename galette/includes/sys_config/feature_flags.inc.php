@@ -40,30 +40,33 @@ declare(strict_types=1);
 /** @var array<string, string|array{description: string, requires?: array<string>}> $feature_flags_registry */
 $feature_flags_registry = [
     /**
-     * OAuth2 - OAuth2 Authentication System
+     * REST API
      *
-     * OAuth2 server implementation for API authentication.
+     * Read access to members over HTTP, under /api/v1, authenticated with
+     * personal access tokens (galette:api:token:* console commands).
+     * Without this flag every /api/ URL answers 404.
      *
-     * Status: Planning
-     * Added: 2026-04-08
-     * Target: 1.3.0
+     * Status: Testing
+     * Added: 2026-12-17
+     * Target: 1.4.0
      */
-    /*'oauth2' => 'OAuth2 authentication system for API',*/
+    'api' => 'REST API',
 
     /**
-     * API v2 - RESTful API with OAuth2
+     * Access to the REST API for third party applications
      *
-     * New REST API version with OAuth2 authentication support.
-     * Requires OAuth2 for authentication.
+     * OAuth 2 authorization code grant: members sign in on Galette and agree,
+     * the application gets tokens of its own (Galette\OAuth).
+     * Without this flag its pages and endpoints answer 404.
      *
-     * Status: Planning
-     * Added: 2026-04-08
-     * Target: 1.3.0
+     * Status: Testing
+     * Added: 2026-12-18
+     * Target: 1.4.0
      */
-    /*'api-v2' => [
-        'description' => 'RESTful API version 2 with OAuth2 support',
-        'requires' => ['oauth2'], // Depends on OAuth2
-    ],*/
+    'api-oauth2' => [
+        'description' => 'Access to the REST API for third party applications, with OAuth 2',
+        'requires' => ['api'],
+    ],
 
     /**
      * Mandatory two-factor authentication policies

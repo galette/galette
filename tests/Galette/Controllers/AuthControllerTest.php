@@ -1244,6 +1244,40 @@ class AuthControllerTest extends GaletteRoutingTestCase
     }
 
     /**
+     * The page asked for is displayed once the second factor is enabled, with its query
+     */
+    public function testEnrolmentKeepsRequestedPage(): void
+    {
+        $member = $this->createMember($this->dataAdherentOne());
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_REQUIRED_ALL;
+        $this->assertTrue($this->login->logIn(self::notNull($member->login), 'J^B-()f'));
+        $tfa = new \Galette\Core\TwoFactorAuth($this->preferences, new \Galette\Core\SystemClock(), $this->zdb);
+
+        $uri = (new \Slim\Psr7\Factory\UriFactory())->createUri($this->routeparser->urlFor('me', [], ['some' => 'value']));
+        $request = (new \Slim\Psr7\Factory\ServerRequestFactory())->createServerRequest('GET', $uri);
+        $this->assertSame(302, $this->app->handle($request)->getStatusCode());
+        //another page tried since does not replace it, nor does the enrolment one
+        foreach (['dashboard' => 302, 'two-factor-enrol' => 200] as $route => $status) {
+            $this->assertSame($status, $this->app->handle($this->createRequest($route))->getStatusCode());
+        }
+        $this->assertSame((string)$uri, $this->session->urlRedirect);
+        $this->flash_data = [];
+
+        $secret = new \Galette\Core\TwoFactorSecret($this->zdb);
+        $this->assertTrue($secret->load(self::notNull($member->id)));
+        $body = (string)$this->app->handle($this->enrolRequest($tfa->getCodeAt($secret->getSecret())))->getBody();
+        $this->assertStringContainsString(
+            'href="' . $this->routeparser->urlFor('slash') . '" class="ui primary button"',
+            $body
+        );
+
+        $test_response = $this->app->handle($this->createRequest('slash'));
+        $this->assertSame((string)$uri, $test_response->getHeaderLine('Location'));
+        $this->assertNull($this->session->urlRedirect);
+        $this->flash_data = [];
+    }
+
+    /**
      * The super administrator is held to the policy like anyone else, and the
      * enrolment it is sent to must actually work for it -- otherwise the two
      * pages bounce it back and forth and the one account that must always get

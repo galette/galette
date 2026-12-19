@@ -103,6 +103,38 @@ class RouteLoader
     }
 
     /**
+     * Register API routes, under the given collector (the /api/v1 group)
+     *
+     * @template TContainerInterface of (\Psr\Container\ContainerInterface|null)
+     *
+     * @param RouteCollectorProxyInterface<TContainerInterface> $app            Route collector proxy
+     * @param string                                            $authentication Middleware authenticating requests
+     */
+    public function loadApi(RouteCollectorProxyInterface $app, string $authentication): void
+    {
+        $this->register(
+            $app,
+            $this->collect(GALETTE_ROOT . 'lib/Galette/Api/Actions', 'Galette\\Api\\Actions'),
+            $authentication
+        );
+    }
+
+    /**
+     * Register OAuth endpoints applications call, at the root of the instance
+     *
+     * @template TContainerInterface of (\Psr\Container\ContainerInterface|null)
+     *
+     * @param RouteCollectorProxyInterface<TContainerInterface> $app Application
+     */
+    public function loadOAuth(RouteCollectorProxyInterface $app): void
+    {
+        $this->register(
+            $app,
+            $this->collect(GALETTE_ROOT . 'lib/Galette/OAuth/Actions', 'Galette\\OAuth\\Actions')
+        );
+    }
+
+    /**
      * Register plugins routes
      *
      * Resources and information pages routes are declared on PluginsController.
@@ -204,11 +236,15 @@ class RouteLoader
      *
      * @template TContainerInterface of (\Psr\Container\ContainerInterface|null)
      *
-     * @param RouteCollectorProxyInterface<TContainerInterface>               $app    Route collector proxy
-     * @param array<array{class: class-string, method: string, route: Route}> $routes Routes to register
+     * @param RouteCollectorProxyInterface<TContainerInterface>               $app            Route collector proxy
+     * @param array<array{class: class-string, method: string, route: Route}> $routes         Routes to register
+     * @param string                                                          $authentication Middleware added to routes requiring authentication
      */
-    public function register(RouteCollectorProxyInterface $app, array $routes): void
-    {
+    public function register(
+        RouteCollectorProxyInterface $app,
+        array $routes,
+        string $authentication = Authenticate::class
+    ): void {
         foreach ($routes as $entry) {
             $route = $entry['route'];
             if ($route->debugOnly && !Galette::isDebugEnabled()) {
@@ -228,7 +264,7 @@ class RouteLoader
                 $slim_route->add($middleware);
             }
             if ($route->requiresAuth) {
-                $slim_route->add(Authenticate::class);
+                $slim_route->add($authentication);
             }
         }
     }
