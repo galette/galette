@@ -1,0 +1,390 @@
+<?php
+
+/**
+ * This file is part of Galette (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace Galette\Controllers\Crud;
+
+use DI\Attribute\Inject;
+use Galette\Api\Middleware\FeatureEnabled;
+use Galette\Controllers\Attributes\Route;
+use Galette\Controllers\CrudController;
+use Galette\Core\FeatureFlagManager;
+use Galette\Entity\Adherent;
+use Galette\Entity\ApiToken;
+use Safe\DateTimeImmutable;
+use Safe\Exceptions\DatetimeException;
+use Slim\Exception\HttpNotFoundException;
+use Slim\Psr7\Request;
+use Slim\Psr7\Response;
+
+/**
+ * Personal access tokens of the REST API
+ *
+ * Members manage their own tokens; those allowed to manage the API see and
+ * revoke the tokens of everyone. Nothing here exists while the API feature
+ * flag is off.
+ *
+ * @author Johan Cwiklinski <johan@x-tnd.be>
+ */
+#[Route(
+    name: 'removeApiToken',
+    pattern: '/api-tokens/remove/{id:\d+}',
+    methods: ['GET'],
+    handler: 'confirmDelete'
+)]
+#[Route(
+    name: 'doRemoveApiToken',
+    pattern: '/api-tokens/remove/{id:\d+}',
+    methods: ['POST'],
+    handler: 'delete'
+)]
+class ApiTokensController extends CrudController
+{
+    #[Inject]
+    protected FeatureFlagManager $flags;
+
+    // CRUD - Create
+
+    /**
+     * Add page: the form is part of the list
+     */
+    public function add(Request $request, Response $response): Response
+    {
+        $this->ensureEnabled($request);
+        return $this->redirect($response, $this->routeparser->urlFor('apiTokens'));
+    }
+
+    /**
+     * Create a token for the logged in member, and show it this once
+     */
+    #[Route(
+        name: 'doAddApiToken',
+        pattern: '/api-tokens',
+        methods: ['POST']
+    )]
+    public function doAdd(Request $request, Response $response): Response
+    {
+        $this->ensureEnabled($request);
+        if (!$this->ownsTokens()) {
+            return $this->redirect($response, $this->routeparser->urlFor('apiTokens'));
+        }
+
+        $post = $this->getPostedData($request);
+        $form = [
+            'name' => trim((string)($post['name'] ?? '')),
+            'expiration_date' => trim((string)($post['expiration_date'] ?? ''))
+        ];
+
+        $token = new ApiToken($this->zdb);
+        $token
+            ->setMemberId((int)$this->login->id)
+            ->setName($form['name'])
+            ->setScopes([ApiToken::SCOPE_READ]);
+
+        $errors = [];
+        if ($form['expiration_date'] !== '') {
+            $date = $this->parseDate($form['expiration_date']);
+            if ($date === null) {
+                $errors[] = _T('Expiration date is invalid.');
+            } else {
+                //valid until the end of the chosen day
+                $token->setExpirationDate(date: $date->setTime(23, 59, 59));
+            }
+        }
+        $errors = array_merge($errors, $token->validate());
+
+        if ($errors === [] && !$token->save()) {
+            $errors[] = _T('An error occurred while storing the token.');
+        }
+
+        if ($errors !== []) {
+            foreach ($errors as $error) {
+                $this->flash->addMessageNow('error_detected', $error);
+            }
+            return $this->renderOwnList($response, $form);
+        }
+
+        $this->history->add(
+            _T('API token created'),
+            sprintf('#%d "%s"', $token->getId(), $token->getName())
+        );
+
+        //rendered straight away rather than through a redirect: the token is
+        //only ever held in this response, never in the session
+        $this->view->render(
+            $response,
+            'pages/api_token_created.html.twig',
+            [
+                'page_title' => _T('API token created'),
+                'token' => $token
+            ]
+        );
+        return $response;
+    }
+
+    // /CRUD - Create
+    // CRUD - Read
+
+    /**
+     * Tokens of the logged in member
+     */
+    #[Route(
+        name: 'apiTokens',
+        pattern: '/api-tokens',
+        methods: ['GET']
+    )]
+    public function list(Request $request, Response $response, ?string $option = null, int|string|null $value = null): Response
+    {
+        $this->ensureEnabled($request);
+        return $this->renderOwnList($response);
+    }
+
+    /**
+     * Tokens of every member
+     */
+    #[Route(
+        name: 'allApiTokens',
+        pattern: '/api-tokens/all',
+        methods: ['GET']
+    )]
+    public function listAll(Request $request, Response $response): Response
+    {
+        $this->ensureEnabled($request);
+
+        $tokens = ApiToken::getList($this->zdb);
+        $this->view->render(
+            $response,
+            'pages/api_tokens_list.html.twig',
+            [
+                'page_title' => _T('API tokens of all members'),
+                'all' => true,
+                'tokens' => $tokens,
+                'members' => Adherent::getSNames(
+                    $this->zdb,
+                    array_map(fn(ApiToken $token): int => $token->getMemberId(), $tokens)
+                )
+            ]
+        );
+        return $response;
+    }
+
+    /**
+     * Filtering: no filters
+     */
+    public function filter(Request $request, Response $response): Response
+    {
+        throw new HttpNotFoundException($request);
+    }
+
+    // /CRUD - Read
+    // CRUD - Update
+
+    /**
+     * Edit page: tokens cannot be changed, only revoked
+     */
+    public function edit(Request $request, Response $response, int $id): Response
+    {
+        throw new HttpNotFoundException($request);
+    }
+
+    /**
+     * Edit action: tokens cannot be changed, only revoked
+     */
+    public function doEdit(Request $request, Response $response, int $id): Response
+    {
+        throw new HttpNotFoundException($request);
+    }
+
+    // /CRUD - Update
+    // CRUD - Delete
+
+    /**
+     * Revocation confirmation, for a token one may revoke only
+     */
+    public function confirmDelete(Request $request, Response $response): Response
+    {
+        $this->ensureRevocable($request);
+        return parent::confirmDelete($request, $response);
+    }
+
+    /**
+     * Revocation, of a token one may revoke only
+     */
+    public function delete(Request $request, Response $response): Response
+    {
+        $this->ensureRevocable($request);
+        return parent::delete($request, $response);
+    }
+
+    /**
+     * Get redirection URI: back to the list the token was in
+     *
+     * @param array<string,mixed> $args Route arguments
+     */
+    public function redirectUri(array $args): string
+    {
+        $token = isset($args['id']) ? $this->loadToken((int)$args['id']) : null;
+        if ($token !== null && !$this->isOwn($token)) {
+            return $this->routeparser->urlFor('allApiTokens');
+        }
+        return $this->routeparser->urlFor('apiTokens');
+    }
+
+    /**
+     * Get form URI
+     *
+     * @param array<string,mixed> $args Route arguments
+     */
+    public function formUri(array $args): string
+    {
+        return $this->routeparser->urlFor(
+            'doRemoveApiToken',
+            ['id' => (string)$args['id']]
+        );
+    }
+
+    /**
+     * Get confirmation removal page title
+     *
+     * @param array<string,mixed> $args Route arguments
+     */
+    public function confirmRemoveTitle(array $args): string
+    {
+        $token = $this->loadToken((int)$args['id']);
+        return sprintf(
+            //TRANS: %1$s is the name of an API token
+            _T('Revoke API token %1$s'),
+            $token?->getName() ?? ''
+        );
+    }
+
+    /**
+     * Revoke a token
+     *
+     * @param array<string,mixed> $args Route arguments
+     * @param array<string,mixed> $post POST values
+     */
+    protected function doDelete(array $args, array $post): bool
+    {
+        $token = $this->loadToken((int)$args['id']);
+        if ($token === null) {
+            return false;
+        }
+
+        $description = sprintf('#%d "%s"', $token->getId(), $token->getName());
+        if (!$token->delete()) {
+            return false;
+        }
+        $this->history->add(_T('API token revoked'), $description);
+        return true;
+    }
+
+    // /CRUD - Delete
+
+    /**
+     * Render the tokens of the logged in member, with the creation form
+     *
+     * @param Response             $response Response
+     * @param array<string,string> $form     Values of the creation form
+     */
+    private function renderOwnList(Response $response, array $form = []): Response
+    {
+        $this->view->render(
+            $response,
+            'pages/api_tokens_list.html.twig',
+            [
+                'page_title' => _T('API tokens'),
+                'all' => false,
+                'owns_tokens' => $this->ownsTokens(),
+                'can_manage' => $this->accessControl->can('api:manage', login: $this->login),
+                'tokens' => $this->ownsTokens() ? ApiToken::getList($this->zdb, (int)$this->login->id) : [],
+                'form' => $form + ['name' => '', 'expiration_date' => '']
+            ]
+        );
+        return $response;
+    }
+
+    /**
+     * Read a date in the format of the language, refusing overflowing ones
+     *
+     * @param string $value Date
+     */
+    private function parseDate(string $value): ?DateTimeImmutable
+    {
+        try {
+            $date = DateTimeImmutable::createFromFormat('!' . __('Y-m-d'), $value);
+        } catch (DatetimeException) {
+            // no log: a date typed by the member, reported to them as invalid
+            return null;
+        }
+        return $date->format(__('Y-m-d')) === $value ? $date : null;
+    }
+
+    /**
+     * Whether the logged in account can own tokens: the super administrator
+     * is not a member
+     */
+    private function ownsTokens(): bool
+    {
+        return !$this->login->isSuperAdmin() && $this->login->id !== null;
+    }
+
+    /**
+     * Whether a token belongs to the logged in member
+     *
+     * @param ApiToken $token Token
+     */
+    private function isOwn(ApiToken $token): bool
+    {
+        return $this->ownsTokens() && $token->getMemberId() === (int)$this->login->id;
+    }
+
+    /**
+     * Load a token, without complaining when it does not exist
+     *
+     * @param int $id Token identifier
+     */
+    private function loadToken(int $id): ?ApiToken
+    {
+        $select = $this->zdb->select(ApiToken::TABLE);
+        $select->where([ApiToken::PK => $id]);
+        $row = $this->zdb->execute($select)->current();
+        return $row === null ? null : new ApiToken($this->zdb, $row);
+    }
+
+    /**
+     * Answer 404 when the API is off
+     *
+     * @param Request $request Request
+     */
+    private function ensureEnabled(Request $request): void
+    {
+        if (!$this->flags->isEnabled(FeatureEnabled::FLAG)) {
+            throw new HttpNotFoundException($request);
+        }
+    }
+
+    /**
+     * Answer 404 for a token that does not exist or cannot be revoked by the
+     * logged in account: its own tokens, or any with the right permission
+     *
+     * @param Request $request Request
+     */
+    private function ensureRevocable(Request $request): void
+    {
+        $this->ensureEnabled($request);
+        $token = $this->loadToken((int)($this->getArgs($request)['id'] ?? 0));
+        if (
+            $token === null
+            || !$this->isOwn($token) && !$this->accessControl->can('api:manage', login: $this->login)
+        ) {
+            throw new HttpNotFoundException($request);
+        }
+    }
+}
