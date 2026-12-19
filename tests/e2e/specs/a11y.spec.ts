@@ -367,7 +367,7 @@ test.describe('Accessibility', () => {
     await page.goto('/fields/dynamic/configure');
     await page.locator('table.listing').waitFor({ state: 'visible' });
 
-    await page.getByRole('link', { name: 'Add' }).click();
+    await page.getByRole('link', { name: 'Add', exact: true }).click();
     await page.getByRole('textbox', { name: 'Field name' }).waitFor({ state: 'visible' });
     await page.waitForTimeout(animationTimeout);
 
