@@ -13,6 +13,7 @@ namespace Galette\Controllers;
 use Analog\Analog;
 use DI\Attribute\Inject;
 use Galette\Controllers\Attributes\Route;
+use Galette\Core\CurrencyChange;
 use Galette\Core\FirstLaunch;
 use Galette\Core\Galette;
 use Galette\Core\Preferences;
@@ -22,6 +23,7 @@ use Galette\Entity\ContributionsTypes;
 use Galette\Entity\Status;
 use Galette\Enums\PublicPageVisibility;
 use Galette\Repository\PaymentTypes;
+use Galette\Util\Currency;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 
@@ -93,6 +95,7 @@ class FirstLaunchController extends AbstractController
                 'pref_membership_offermonths',
                 'pref_statut',
                 'pref_default_paymenttype',
+                'pref_currency',
             ],
             'booleans' => [],
         ],
@@ -120,6 +123,12 @@ class FirstLaunchController extends AbstractController
 
     #[Inject]
     protected FirstLaunch $firstLaunch;
+
+    #[Inject]
+    protected CurrencyChange $currencyChange;
+
+    #[Inject]
+    protected Currency $currency;
 
     /**
      * Display a step of the assistant: the welcome screen before any is handled,
@@ -176,6 +185,8 @@ class FirstLaunchController extends AbstractController
             case FirstLaunch::STEP_MEMBERSHIP:
                 $params['statuts'] = $this->status->getList();
                 $params['paymenttypes'] = $ptypes->getList(schedulable: false);
+                $params['currencies'] = $this->currency->getList();
+                $params['currency_guarded'] = $this->currencyChange->isGuarded();
                 break;
             case FirstLaunch::STEP_FEES:
                 //extensions are named after the membership step, saved just before
@@ -237,9 +248,15 @@ class FirstLaunchController extends AbstractController
                 );
         }
 
-        $errors = [];
         $values = $this->getStepValues($step, $post);
-        if ($step === FirstLaunch::STEP_FEES) {
+        $currency = (string)$this->preferences->pref_currency;
+        $errors = $this->currencyChange->check(
+            $values['pref_currency'] ?? $currency,
+            isset($post[CurrencyChange::CONFIRM_FIELD])
+        );
+        if ($errors !== []) {
+            Analog::log('Currency change refused, it has not been confirmed', Analog::INFO);
+        } elseif ($step === FirstLaunch::STEP_FEES) {
             $errors = $this->storeMembershipFees($post);
         } elseif (!$this->preferences->setValues($values, $this->login)) {
             //a storage failure comes without any error
@@ -271,6 +288,7 @@ class FirstLaunchController extends AbstractController
             );
         }
 
+        $this->currencyChange->log($currency);
         $this->firstLaunch->setState($step, FirstLaunch::STATE_SAVED);
         return $this->goToNextStep($request, $response, $step);
     }

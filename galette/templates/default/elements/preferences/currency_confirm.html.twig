@@ -1,0 +1,17 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+{# The box becomes required from preferences_currency.js.twig, once another currency is chosen #}
+                    <div class="field" aria-live="polite">
+                        <div id="pref_currency_confirm_field" class="ui visible warning message">
+                            <p>{{ _T("Amounts are already stored: changing the currency does not convert them.") }}</p>
+                            <div class="required field">
+                                <div class="ui checkbox">
+                                    <input type="checkbox" name="pref_currency_confirm" id="pref_currency_confirm" value="1"/>
+                                    <label for="pref_currency_confirm">{{ _T("Confirm the currency change") }}</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
