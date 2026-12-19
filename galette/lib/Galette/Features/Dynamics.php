@@ -81,10 +81,14 @@ trait Dynamics
     /**
      * Extract posted values for dynamic fields
      *
+     * Errors go to the object errors; the result is false as well when a value
+     * is wrong or a required one is missing, and, without any error, when nothing
+     * at all is posted.
+     *
      * @param array<string, mixed>                  $post     Posted values
      * @param array<string,int|bool>                $required Array of required fields
      * @param array<string>                         $disabled Array of disabled fields
-     * @param ?array<string, UploadedFileInterface> $files    Uploaded files; required files are not checked when null
+     * @param ?array<string, UploadedFileInterface> $files    Uploaded files, given when the whole form is posted; otherwise required files, and required fields the post lacks, are not checked
      */
     protected function dynamicsCheck(array $post, array $required, array $disabled, ?array $files = null): bool
     {
@@ -92,14 +96,23 @@ trait Dynamics
             $this->loadDynamicFields();
         }
 
-        if ($post == null) {
+        //a form may only hold files
+        if ($post === [] && ($files ?? []) === []) {
             return false;
         }
 
         $fields = $this->dynamics->getFields();
+        //fields the object does not use: posted values are ignored, stored ones are kept
+        $used_fields = array_filter(
+            $fields,
+            fn(DynamicField $field): bool => !$this->isDynamicFieldHidden($field)
+        );
 
-        $dynamic_fields = $this->getPostedDynamicFields($post, $disabled);
-        $dynamic_fields = $this->addMissingDynamicBooleans($fields, $disabled, $dynamic_fields);
+        $dynamic_fields = array_filter(
+            $this->getPostedDynamicFields($post, $disabled),
+            fn(array $dfield_values): bool => isset($used_fields[(int)$dfield_values['field_id']])
+        );
+        $dynamic_fields = $this->addMissingDynamicBooleans($used_fields, $disabled, $dynamic_fields);
 
         //a repeatable field is required as a whole: one filled occurrence is enough,
         //and a field that is missing it is reported once, not once per occurrence
@@ -111,12 +124,38 @@ trait Dynamics
 
         $this->dropRemovedDynamicOccurrences($fields, $posted_values);
 
+        $valid = true;
         $missing = $this->checkRequiredDynamicValues($fields, $posted_values);
         if ($files !== null) {
-            $missing += $this->checkRequiredDynamicFiles($fields, $posted_values, $files);
+            //the whole form is posted: a required field it lacks is missing as well
+            $missing += $this->checkRequiredUnpostedDynamicValues($used_fields, $posted_values, $disabled);
+
+            //files are stored once the object is: check them before
+            $failed = [];
+            $received = [];
+            foreach ($this->getDynamicUploads($files) as [$field_id, $field, $file]) {
+                if (!isset($used_fields[$field_id])) {
+                    //ignored, as it will be when files are stored
+                    continue;
+                }
+                $error = $this->checkDynamicUpload($field, $file);
+                if ($error === null) {
+                    $received[$field_id] = true;
+                } else {
+                    $valid = false;
+                    $failed[$field_id] = true;
+                    $this->errors[] = $error;
+                }
+            }
+            //a failed upload is reported already
+            $missing += $this->checkRequiredDynamicFiles(
+                array_diff_key($used_fields, $failed),
+                $posted_values,
+                $received
+            );
         }
 
-        return $this->setDynamicValues($fields, $dynamic_fields, $missing);
+        return $this->setDynamicValues($fields, $dynamic_fields, $missing) && $valid && $missing === [];
     }
 
     /**
@@ -254,7 +293,7 @@ trait Dynamics
         $missing = [];
         foreach ($posted_values as $field_id => $values) {
             //a posted file value is its delete control, not a value
-            if (!$fields[$field_id]->isRequired() || $fields[$field_id] instanceof File) {
+            if (!$this->isDynamicFieldRequired($fields[$field_id]) || $fields[$field_id] instanceof File) {
                 continue;
             }
             foreach ($values as $value) {
@@ -273,23 +312,57 @@ trait Dynamics
     }
 
     /**
-     * Check required file fields hold a file
+     * Check required fields the posted form lacks, files excepted
      *
-     * @param array<int, DynamicField>             $fields        Dynamic fields
-     * @param array<int, array<int, mixed>>        $posted_values Posted values, by field and value index
-     * @param array<string, UploadedFileInterface> $files         Uploaded files
+     * @param array<int, DynamicField>      $fields        Dynamic fields
+     * @param array<int, array<int, mixed>> $posted_values Posted values, by field and value index
+     * @param array<string>                 $disabled      Array of disabled fields
      *
      * @return array<int, true> Missing fields IDs, as keys
      */
-    private function checkRequiredDynamicFiles(array $fields, array $posted_values, array $files): array
+    private function checkRequiredUnpostedDynamicValues(array $fields, array $posted_values, array $disabled): array
+    {
+        $missing = [];
+        foreach ($fields as $field_id => $field) {
+            if (
+                isset($posted_values[$field_id])
+                || isset($disabled[$this->name_pattern . $field_id . '_1'])
+                || $field instanceof File
+                || !$field->hasData()
+                || $this->isReadOnlyDynamicField($field)
+                || !$this->isDynamicFieldRequired($field)
+            ) {
+                continue;
+            }
+            $missing[$field_id] = true;
+            $this->errors[] = sprintf(
+                //TRANS: parameter is a field name
+                _T('Missing required field %1$s'),
+                $field->getName(),
+            );
+        }
+        return $missing;
+    }
+
+    /**
+     * Check required file fields hold a file
+     *
+     * @param array<int, DynamicField>      $fields        Dynamic fields
+     * @param array<int, array<int, mixed>> $posted_values Posted values, by field and value index
+     * @param array<int, true>              $received      IDs of the fields a file to store is uploaded for, as keys
+     *
+     * @return array<int, true> Missing fields IDs, as keys
+     */
+    private function checkRequiredDynamicFiles(array $fields, array $posted_values, array $received): array
     {
         $missing = [];
         foreach ($fields as $field_id => $field) {
             if (
                 !$field instanceof File
-                || !$field->isRequired()
+                || !$this->isDynamicFieldRequired($field)
                 || $this->isReadOnlyDynamicField($field)
-                || $this->hasDynamicFile($field_id, $posted_values[$field_id] ?? [], $files)
+                || isset($received[$field_id])
+                || $this->keepsDynamicFile($field_id, $posted_values[$field_id] ?? [])
             ) {
                 continue;
             }
@@ -425,23 +498,13 @@ trait Dynamics
     }
 
     /**
-     * Does a file field hold a file once the form is stored?
+     * Does a file field keep a stored file once the form is stored?
      *
-     * @param int                                  $field_id Field ID
-     * @param array<int, mixed>                    $deleted  Posted delete controls, by occurrence
-     * @param array<string, UploadedFileInterface> $files    Uploaded files
+     * @param int               $field_id Field ID
+     * @param array<int, mixed> $deleted  Posted delete controls, by occurrence
      */
-    private function hasDynamicFile(int $field_id, array $deleted, array $files): bool
+    private function keepsDynamicFile(int $field_id, array $deleted): bool
     {
-        foreach ($files as $key => $file) {
-            if (
-                str_starts_with((string)$key, $this->name_pattern . $field_id . '_')
-                && $file->getError() === UPLOAD_ERR_OK
-            ) {
-                return true;
-            }
-        }
-
         if (count($this->dynamics->getValueIndexes($field_id))) {
             foreach ($this->dynamics->getValues($field_id) as $value) {
                 if ((string)$value['field_val'] !== '' && !isset($deleted[(int)$value['val_index']])) {
@@ -474,53 +537,111 @@ trait Dynamics
     /**
      * Store dynamic Files
      *
+     * Errors go to the object errors: other values are already stored,
+     * the user is to send the files again.
+     *
      * @param array<UploadedFileInterface> $files Posted files
      */
     protected function dynamicsFiles(array $files): void
     {
+        //occurrences may have moved when values were stored
+        $moved = isset($this->dynamics) ? $this->dynamics->getMovedIndexes() : [];
+        $files_moved = !isset($this->dynamics) || $this->dynamics->areFilesMoved();
         $this->loadDynamicFields();
-        $fields = $this->dynamics->getFields();
-        $store = false;
+        $stored = [];
 
-        foreach ($files as $key => $file) {
-            if (substr((string)$key, 0, 11) != $this->name_pattern) {
+        foreach ($this->getDynamicUploads($files) as [$field_id, $field, $file, $val_index]) {
+            if ($this->isDynamicFieldHidden($field)) {
                 continue;
             }
 
-            [$field_id, $val_index] = explode('_', str_replace($this->name_pattern, '', $key));
-            if (!is_numeric($field_id) || !is_numeric($val_index)) {
+            $error = $this->checkDynamicUpload($field, $file);
+            if ($error !== null) {
+                $this->errors[] = $error;
                 continue;
             }
 
-            if (!$this->isDynamicFileUploaded($file)) {
+            if (!$files_moved && isset($moved[$field_id])) {
+                //the new index may still be the one of another file on disk
+                Analog::log(
+                    'File not stored for field #' . $field_id . ', former ones have not been moved.',
+                    Analog::ERROR
+                );
+                $this->errors[] = $this->getUnstoredFileError($field);
                 continue;
             }
 
-            $field = $fields[(int)$field_id] ?? null;
-            if (!$field instanceof File) {
-                continue;
+            if ($this->moveDynamicUpload($field_id, $field, $file, $moved[$field_id][$val_index] ?? $val_index)) {
+                $stored[] = $field;
             }
+        }
 
-            if (!$this->isDynamicFileAllowed($file, $field)) {
-                continue;
-            }
+        if ($stored !== []) {
+            $this->storeDynamicFilesValues($stored);
+        }
+    }
 
-            $new_filename = $field->getFileName($this->getStoredID(), (int)$val_index);
-            Analog::log("new file: $new_filename", Analog::DEBUG);
+    /**
+     * Move an uploaded file to its place, and set the value that refers to it
+     *
+     * @param int                   $field_id  Field ID
+     * @param File                  $field     Dynamic file field
+     * @param UploadedFileInterface $file      Uploaded file
+     * @param int                   $val_index Occurrence
+     *
+     * @return bool False, with an object error, if the file cannot be moved
+     */
+    private function moveDynamicUpload(int $field_id, File $field, UploadedFileInterface $file, int $val_index): bool
+    {
+        $new_filename = $field->getFileName($this->getStoredID(), $val_index);
+        Analog::log("new file: $new_filename", Analog::DEBUG);
 
+        try {
             $file->moveTo(GALETTE_FILES_PATH . $new_filename);
-            $this->dynamics->setValue(
-                $this->getStoredID(),
-                (int)$field_id,
-                (int)$val_index,
-                $file->getClientFilename() ?? basename($new_filename)
-            );
-            $store = true;
+        } catch (Throwable $e) {
+            Logs::exception($e, 'Unable to store file ' . $new_filename);
+            $this->errors[] = $this->getUnstoredFileError($field);
+            return false;
         }
 
-        if ($store === true) {
+        $this->dynamics->setValue(
+            $this->getStoredID(),
+            $field_id,
+            $val_index,
+            $file->getClientFilename() ?? basename($new_filename)
+        );
+        return true;
+    }
+
+    /**
+     * Store values of the files that have been moved, reporting them all on failure
+     *
+     * @param list<File> $fields Fields of the files
+     */
+    private function storeDynamicFilesValues(array $fields): void
+    {
+        try {
             $this->dynamicsStore();
+        } catch (Throwable $e) {
+            Logs::exception($e, 'Unable to store values of dynamic files');
+            foreach ($fields as $field) {
+                $this->errors[] = $this->getUnstoredFileError($field);
+            }
         }
+    }
+
+    /**
+     * Get the error for a valid file that could not be stored
+     *
+     * @param File $field Dynamic file field
+     */
+    private function getUnstoredFileError(File $field): string
+    {
+        return sprintf(
+            //TRANS: parameter is a field name
+            _T('File for %1$s could not be stored.'),
+            $field->getName()
+        );
     }
 
     /**
@@ -532,43 +653,66 @@ trait Dynamics
     }
 
     /**
-     * Is there an uploaded file to handle?
+     * Get the files posted for file fields
      *
-     * @param UploadedFileInterface $file Posted file
+     * @param array<UploadedFileInterface> $files Posted files
+     *
+     * @return list<array{int, File, UploadedFileInterface, int}> Field ID, field, file and occurrence of each upload attempt
      */
-    private function isDynamicFileUploaded(UploadedFileInterface $file): bool
+    private function getDynamicUploads(array $files): array
     {
-        if (
-            $file->getError() == UPLOAD_ERR_NO_FILE
-            && $file->getClientFilename() == ''
-        ) {
-            //not upload atempt.
-            return false;
-        } elseif ($file->getError() !== UPLOAD_ERR_OK) {
-            Analog::log("file upload error", Analog::ERROR);
-            return false;
+        if (!isset($this->dynamics)) {
+            $this->loadDynamicFields();
         }
+        $fields = $this->dynamics->getFields();
 
-        return true;
+        $uploads = [];
+        foreach ($files as $key => $file) {
+            if (substr((string)$key, 0, 11) != $this->name_pattern) {
+                continue;
+            }
+
+            [$field_id, $val_index] = explode('_', str_replace($this->name_pattern, '', (string)$key)) + [1 => ''];
+            $field = $fields[(int)$field_id] ?? null;
+            if (!is_numeric($field_id) || !is_numeric($val_index) || !$field instanceof File) {
+                continue;
+            }
+            if ($file->getError() == UPLOAD_ERR_NO_FILE && $file->getClientFilename() == '') {
+                //no upload attempt
+                continue;
+            }
+            $uploads[] = [(int)$field_id, $field, $file, (int)$val_index];
+        }
+        return $uploads;
     }
 
     /**
-     * Check uploaded file extension, content and size; store errors if any
+     * Why an uploaded file cannot be stored: not fully received, extension, content or size
      *
-     * @param UploadedFileInterface $file  Posted file
      * @param File                  $field Dynamic file field
+     * @param UploadedFileInterface $file  Uploaded file
+     *
+     * @return ?string Error message, null if the file can be stored
      */
-    private function isDynamicFileAllowed(UploadedFileInterface $file, File $field): bool
+    private function checkDynamicUpload(File $field, UploadedFileInterface $file): ?string
     {
+        if ($file->getError() !== UPLOAD_ERR_OK) {
+            Analog::log('file upload error: ' . $file->getError(), Analog::ERROR);
+            return sprintf(
+                //TRANS: parameter is a field name
+                _T('File for %1$s has not been received, please send it again.'),
+                $field->getName()
+            );
+        }
+
         $extensions = UploadExtensions::get($this->getDynamicsPreferences());
         if (!UploadExtensions::allows((string)$file->getClientFilename(), $extensions)) {
             Analog::log('Refused file ' . $file->getClientFilename() . ', its extension is not allowed.', Analog::ERROR);
-            $this->errors[] = str_replace(
+            return str_replace(
                 '%s',
                 implode(', ', $extensions),
                 _T("File extension is not allowed, only %s files are.")
             );
-            return false;
         }
 
         $uri = (string)$file->getStream()->getMetadata('uri');
@@ -580,26 +724,49 @@ trait Dynamics
                 'Refused file ' . $file->getClientFilename() . ', a web server could run it.',
                 Analog::ERROR
             );
-            $this->errors[] = _T("File does not comply with requirements.");
-            return false;
+            return _T("File does not comply with requirements.");
         }
 
         //a field declaring no size of its own follows the preference
         $max_size = $field->getSize() ?: UploadSize::DynamicFiles->get($this->getDynamicsPreferences());
         if ($file->getSize() > $max_size * 1024) {
             Analog::log(
-                'file too large: ' . Filesize::fromBytes($file->getSize())
+                'file too large: ' . Filesize::fromBytes((int)$file->getSize())
                 . ', vs ' . Filesize::fromKilobytes($max_size) . ' allowed',
                 Analog::ERROR
             );
-            $this->errors[] = sprintf(
+            return sprintf(
                 _T('File is too big. Maximum allowed size is %1$s'),
                 Filesize::fromKilobytes($max_size)
             );
-            return false;
         }
 
-        return true;
+        return null;
+    }
+
+    /**
+     * Is a dynamic field hidden for this object?
+     *
+     * Objects that do not use every field of their form override it: hidden
+     * fields are neither displayed nor checked, their stored values are kept.
+     *
+     * @param DynamicField $field Dynamic field
+     */
+    public function isDynamicFieldHidden(DynamicField $field): bool
+    {
+        return false;
+    }
+
+    /**
+     * Is a dynamic field required for this object?
+     *
+     * Objects override it to require a field for some of them only.
+     *
+     * @param DynamicField $field Dynamic field
+     */
+    public function isDynamicFieldRequired(DynamicField $field): bool
+    {
+        return $field->isRequired();
     }
 
     /**

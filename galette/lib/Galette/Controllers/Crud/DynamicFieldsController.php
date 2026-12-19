@@ -12,6 +12,8 @@ namespace Galette\Controllers\Crud;
 
 use Galette\Core\Galette;
 use Galette\Core\Preferences;
+use Galette\Interfaces\AccessManagementInterface;
+use Galette\Interfaces\DynamicsInterface;
 use Galette\IO\File;
 use Galette\Controllers\Attributes\Route;
 use Galette\Repository\DynamicFieldsSet;
@@ -254,32 +256,11 @@ class DynamicFieldsController extends CrudController
         int $pos,
         string $name
     ): Response {
-        $object_class = DynamicFieldsSet::getClasses()[$form_name];
-        if ($object_class === Preferences::class) {
-            //settings are a single object, nothing to load but its dynamic fields,
-            //that are restricted according to the current login
-            $object = $this->factory->make(Preferences::class, ['load' => false]);
-            $loaded = true;
-        } else {
-            $object = $this->factory->make($object_class);
+        $object = $this->getDynamicFileObject($form_name, $id);
+        $field = $object?->getDynamicFields()->getFields()[$fid] ?? null;
 
-            //objects the current user cannot reach are not loaded
-            $loaded = $object
-                ->disableAllDeps()
-                ->enableDep('dynamics')
-                ->load($id);
-        }
-        $fields = $object->getDynamicFields()->getFields();
-        $field = $fields[$fid] ?? null;
-
-        //field does not exist, is not a file, or access is forbidden
-        $denied = !$field instanceof FileField || !$loaded;
-        if (!$denied && !$object instanceof Preferences) {
-            //a settings file goes to whoever can see its field; other files also require access to their object
-            $denied = !$object->canShow($this->login);
-        }
-
-        if ($denied) {
+        //object cannot be reached, field does not exist or is not a file
+        if ($object === null || !$field instanceof FileField) {
             return $this->redirectWithErrors(
                 response: $response,
                 errors: [_T("You do not have permission for requested URL.")],
@@ -288,17 +269,12 @@ class DynamicFieldsController extends CrudController
         }
 
         $filename = $field->getFileName($id, $pos);
+        $this->renameLegacyDynamicFile(field: $field, id: $id, pos: $pos, form_name: $form_name);
 
-        if ($form_name !== 'member' && !file_exists(GALETTE_FILES_PATH . $filename)) {
-            //handle old names for non adh dynamic files
-            $test_filename = $field->getFileName($id, $pos, 'member');
-            if (file_exists(GALETTE_FILES_PATH . $test_filename)) {
-                //rename old file to new name
-                rename(GALETTE_FILES_PATH . $test_filename, GALETTE_FILES_PATH . $filename);
-            }
-        }
+        //a file left on disk once its value is gone is not sent
+        $stored = $this->isDynamicFileStored($object, $fid, $pos);
 
-        if (file_exists(GALETTE_FILES_PATH . $filename)) {
+        if ($stored && file_exists(GALETTE_FILES_PATH . $filename)) {
             $type = File::getMimeType(GALETTE_FILES_PATH . $filename);
 
             $response = $response->withHeader('Content-Description', 'File Transfer')
@@ -328,6 +304,78 @@ class DynamicFieldsController extends CrudController
                 redirect_url: $this->getDynamicFileRedirectUrl($form_name, $id)
             );
         }
+    }
+
+    /**
+     * Get the object a dynamic file belongs to, if the current user can reach it
+     *
+     * @param string $form_name Form name
+     * @param int    $id        Object ID
+     */
+    private function getDynamicFileObject(string $form_name, int $id): ?DynamicsInterface
+    {
+        $object_class = DynamicFieldsSet::getClasses()[$form_name] ?? null;
+        if ($object_class === null) {
+            return null;
+        }
+        if ($object_class === Preferences::class) {
+            //settings are a single object, nothing to load but its dynamic fields,
+            //that are restricted according to the current login: a settings file
+            //goes to whoever can see its field
+            return $this->factory->make(Preferences::class, ['load' => false]);
+        }
+
+        $object = $this->factory->make($object_class);
+        //objects the current user cannot reach are not loaded; files also require access to their object
+        $loaded = $object
+            ->disableAllDeps()
+            ->enableDep('dynamics')
+            ->load($id);
+        return $loaded && $object instanceof AccessManagementInterface && $object->canShow($this->login) ? $object : null;
+    }
+
+    /**
+     * Rename a dynamic file still stored under its old name, of the member form
+     *
+     * @param FileField $field     File field
+     * @param int       $id        Object ID
+     * @param int       $pos       Dynamic field position
+     * @param string    $form_name Form name
+     */
+    private function renameLegacyDynamicFile(FileField $field, int $id, int $pos, string $form_name): void
+    {
+        $filename = $field->getFileName($id, $pos);
+        if ($form_name === 'member' || file_exists(GALETTE_FILES_PATH . $filename)) {
+            return;
+        }
+
+        //handle old names for non adh dynamic files
+        $test_filename = $field->getFileName($id, $pos, 'member');
+        if (file_exists(GALETTE_FILES_PATH . $test_filename)) {
+            //rename old file to new name
+            rename(GALETTE_FILES_PATH . $test_filename, GALETTE_FILES_PATH . $filename);
+        }
+    }
+
+    /**
+     * Does an object still hold a value for a dynamic file occurrence?
+     *
+     * @param DynamicsInterface $object Object the file belongs to
+     * @param int               $fid    Dynamic field ID
+     * @param int               $pos    Dynamic field position
+     */
+    private function isDynamicFileStored(DynamicsInterface $object, int $fid, int $pos): bool
+    {
+        $dynamics = $object->getDynamicFields();
+        if (!in_array($pos, $dynamics->getValueIndexes($fid), strict: true)) {
+            return false;
+        }
+        foreach ($dynamics->getValues($fid) as $value) {
+            if ((int)$value['val_index'] === $pos && (string)$value['field_val'] !== '') {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
