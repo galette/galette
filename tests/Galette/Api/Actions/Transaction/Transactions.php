@@ -94,6 +94,38 @@ class Transactions extends GaletteApiTestCase
     }
 
     /**
+     * Parents also read the transactions of their children
+     */
+    public function testParent(): void
+    {
+        $this->buildApi();
+        $parent = $this->getMemberOne();
+        $child = $this->getMemberTwo();
+        $of_child = $this->transactionFor($child);
+        $own = $this->transactionFor($parent);
+        $token = $this->createToken((int)$parent->id);
+        $body = $this->decode($this->apiRequest('/transactions', $token));
+        $this->assertSame([(int)$own->id], $this->getIds($body));
+
+        $this->zdb->dbal->update(
+            PREFIX_DB . Adherent::TABLE,
+            ['parent_id' => (int)$parent->id],
+            [Adherent::PK => (int)$child->id]
+        );
+        $body = $this->decode($this->apiRequest('/transactions', $token));
+        $this->assertSame([(int)$of_child->id, (int)$own->id], $this->getIds($body));
+        $this->assertSame(2, $body['meta']['total']);
+
+        //a single member is still a single member
+        $body = $this->decode($this->apiRequest('/transactions', $token, query: ['member' => (string)$parent->id]));
+        $this->assertSame([(int)$own->id], $this->getIds($body));
+
+        //children do not read the ones of their parent
+        $body = $this->decode($this->apiRequest('/transactions', $this->createToken((int)$child->id)));
+        $this->assertSame([(int)$of_child->id], $this->getIds($body));
+    }
+
+    /**
      * Staff members read every transaction, staff fields included
      */
     public function testStaff(): void

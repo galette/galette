@@ -79,17 +79,20 @@ class ListTransactions extends AbstractAction
 
         $filters = new TransactionsList($this->preferences);
         $this->paginate($filters, $page, $per_page);
+        $scope = new MembersScope(
+            $this->zdb,
+            $this->login,
+            $this->accessControl->getGroupScope('transaction:read', $this->login)
+        );
         if ($member !== null) {
-            $scope = new MembersScope(
-                $this->zdb,
-                $this->login,
-                $this->accessControl->getGroupScope('transaction:read', $this->login)
-            );
             //the web list falls back to one's own transactions
             if (!$scope->allows($member)) {
                 return $this->problem($response, 404, 'Member not found.');
             }
             $filters->filtre_cotis_adh = $member;
+        } elseif (!$scope->isGlobal()) {
+            //as on the web list
+            $filters->filtre_cotis_children = (int)$this->login->id;
         }
 
         $transactions = $this->factory->make(Transactions::class, ['filters' => $filters]);
