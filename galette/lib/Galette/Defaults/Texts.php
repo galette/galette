@@ -23,7 +23,7 @@ final class Texts
      * Texts are translated in current language at call time, but every row
      * is tagged en_US; use Entity\Texts::getDefaultTexts() for rows of a given language.
      *
-     * @return array<int,array<string,string>>
+     * @return list<array{tref: string, tsubject: string, tbody: string, tlang: string, tcomment: string}>
      */
     public static function get(): array
     {

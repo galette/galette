@@ -105,3 +105,8 @@ ALTER TABLE galette_twofactor MODIFY COLUMN secret varchar(255) NOT NULL;
 -- plugins declare dynamic fields forms of their own, whose names are longer
 ALTER TABLE galette_field_types MODIFY field_form varchar(50) NOT NULL;
 ALTER TABLE galette_dynamic_fields MODIFY field_form varchar(50) NOT NULL;
+
+-- only customized emails are stored, along with the hash of the default one they come from;
+-- those following the default text are removed by the update script
+ALTER TABLE galette_texts ADD tdefault_sum varchar(40) DEFAULT NULL;
+ALTER TABLE galette_texts DROP COLUMN tcomment;

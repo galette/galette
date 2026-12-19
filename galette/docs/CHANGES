@@ -54,6 +54,7 @@ Improvements
 - An invalid amount of a contribution type is refused, instead of being stored as zero
 - The warning on an amount exceeding the rest of a transaction is also shown when the amount is entered with a comma
 - Emails texts have real line breaks in translations; {BR} and {NEWLINE} are no longer proposed, and still work in existing texts
+- Emails texts that are not customized follow translations updates; only customized ones are stored, existing ones that are the same as a released default text are released on update
 
 Removals and requirements
 
@@ -80,6 +81,7 @@ Plugins and development
 - Plugins configuration file is loaded before their database is installed or updated, so update scripts can use the constants it declares
 - Plugins can add their own console commands, named after their route
 - Plugins can add their own emails, edited and translated from the emails content page like core ones
+- Entity\Texts no longer copies default texts into the database: installInit() is replaced with resetAll(), getRefs() returns arrays with the state of each text; the tcomment column is gone
 - Database connection is opened with Doctrine DBAL, available from $zdb->dbal and $zdb->qb() alongside existing queries; nested transactions use savepoints, so an inner rollback no longer cancels the outer transaction
 - Plugins can give their own objects dynamic fields: their forms get a tab on the dynamic fields configuration page, values are checked, stored and displayed by the core, and replaced in mails and PDF
 - Galette\Util\Currency gives the currency of the instance, and writes amounts with it in the language of the user; templates use the amount filter

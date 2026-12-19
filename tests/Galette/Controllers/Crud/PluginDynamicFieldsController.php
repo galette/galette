@@ -609,14 +609,13 @@ class PluginDynamicFieldsController extends GaletteRoutingTestCase
         $this->assertArrayHasKey('dynfield_' . $line_id . '_plugin1', $texts->getDynamicPatterns('plugin1'));
         $this->assertArrayHasKey('label_dynfield_' . $choice_id . '_plugin1', $texts->getDynamicPatterns('plugin1'));
 
-        $update = $this->zdb->update(\Galette\Entity\Texts::TABLE);
-        $update
-            ->set([
-                'tbody' => '{LABEL_DYNFIELD_' . $line_id . '_PLUGIN1}: {DYNFIELD_' . $line_id . '_PLUGIN1}'
-                    . '|{LABEL_DYNFIELD_' . $choice_id . '_PLUGIN1}: {DYNFIELD_' . $choice_id . '_PLUGIN1}'
-            ])
-            ->where(['tref' => 'pwd', 'tlang' => \Galette\Core\I18n::DEFAULT_LANG]);
-        $this->zdb->execute($update);
+        $texts->setTexts(
+            ref: 'pwd',
+            lang: \Galette\Core\I18n::DEFAULT_LANG,
+            subject: 'Test',
+            body: '{LABEL_DYNFIELD_' . $line_id . '_PLUGIN1}: {DYNFIELD_' . $line_id . '_PLUGIN1}'
+                . '|{LABEL_DYNFIELD_' . $choice_id . '_PLUGIN1}: {DYNFIELD_' . $choice_id . '_PLUGIN1}'
+        );
 
         $texts
             ->setMember($this->getMemberOne())
@@ -628,11 +627,12 @@ class PluginDynamicFieldsController extends GaletteRoutingTestCase
         //a field added once the thing values are loaded is replaced with nothing
         $this->assertCount(1, $thing->getDynamicFields()->getValues($line_id));
         $added_id = $this->createDynamicField('Thing weight');
-        $update = $this->zdb->update(\Galette\Entity\Texts::TABLE);
-        $update
-            ->set(['tbody' => '{DYNFIELD_' . $line_id . '_PLUGIN1}|{LABEL_DYNFIELD_' . $added_id . '_PLUGIN1}{DYNFIELD_' . $added_id . '_PLUGIN1}'])
-            ->where(['tref' => 'pwd', 'tlang' => \Galette\Core\I18n::DEFAULT_LANG]);
-        $this->zdb->execute($update);
+        $texts->setTexts(
+            ref: 'pwd',
+            lang: \Galette\Core\I18n::DEFAULT_LANG,
+            subject: 'Test',
+            body: '{DYNFIELD_' . $line_id . '_PLUGIN1}|{LABEL_DYNFIELD_' . $added_id . '_PLUGIN1}{DYNFIELD_' . $added_id . '_PLUGIN1}'
+        );
         $texts = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
         $texts
             ->setMember($this->getMemberOne())
@@ -643,11 +643,12 @@ class PluginDynamicFieldsController extends GaletteRoutingTestCase
 
         //nor are the fields the thing hides
         $thing->hidden_fields = [$line_id => true];
-        $update = $this->zdb->update(\Galette\Entity\Texts::TABLE);
-        $update
-            ->set(['tbody' => '{LABEL_DYNFIELD_' . $line_id . '_PLUGIN1}{DYNFIELD_' . $line_id . '_PLUGIN1}|{DYNFIELD_' . $choice_id . '_PLUGIN1}'])
-            ->where(['tref' => 'pwd', 'tlang' => \Galette\Core\I18n::DEFAULT_LANG]);
-        $this->zdb->execute($update);
+        $texts->setTexts(
+            ref: 'pwd',
+            lang: \Galette\Core\I18n::DEFAULT_LANG,
+            subject: 'Test',
+            body: '{LABEL_DYNFIELD_' . $line_id . '_PLUGIN1}{DYNFIELD_' . $line_id . '_PLUGIN1}|{DYNFIELD_' . $choice_id . '_PLUGIN1}'
+        );
         $texts = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
         $texts
             ->setMember($this->getMemberOne())

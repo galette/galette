@@ -14,8 +14,8 @@ namespace Galette\Core\Plugins;
  * Mail texts provider interface
  *
  * A plugin implementing it on its main class adds its own emails to the
- * "Emails content" page: they are stored, edited and translated like the
- * core ones, and sent with Entity\Texts.
+ * "Emails content" page: they are edited and translated like the core ones,
+ * and sent with Entity\Texts. Only customized ones are stored.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */

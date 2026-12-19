@@ -1417,7 +1417,6 @@ class Install
                 install: true
             );
 
-            $texts = new \Galette\Entity\Texts(zdb: $zdb, preferences: $preferences, login: $login, i18n: $i18n);
             $titles = new \Galette\Repository\Titles($zdb);
             $models = new \Galette\Repository\PdfModels($zdb, $preferences, $login);
             $payment_types = new \Galette\Repository\PaymentTypes($zdb, $preferences, $login);
@@ -1449,10 +1448,6 @@ class Install
             $res = $fc->installInit();
             $this->proceedReport(_T("Fields config and categories"), $res);
 
-            //Install texts
-            $res = $texts->installInit(check_first: false);
-            $this->proceedReport(_T("Mails texts"), $res);
-
             //Install titles
             $res = $titles->installInit();
             $this->proceedReport(_T("Titles"), $res);
@@ -1481,7 +1476,7 @@ class Install
                 login: new Login($zdb, $i18n),
                 i18n: $i18n
             );
-            $texts->installInit(check_first: true);
+            $texts->tieToDefaults();
             $this->proceedReport(_T("Mails texts"), res: true);
 
             //add missing system payment types right now; do not wait for first use

@@ -331,13 +331,12 @@ the instance URL from: check `pref_galette_url` is set before sending links.
 
 ### TextsProviderInterface
 
-Adds emails of the plugin to the "Emails content" page: they are stored in
-the texts table for each language, edited, and sent through
-`Galette\Entity\Texts` like core ones.
+Adds emails of the plugin to the "Emails content" page: they are edited, and
+sent through `Galette\Entity\Texts`, like core ones.
 
 - `getTexts()` returns the default texts, translated in the current
   language: `tref`, `tsubject`, `tbody` and `tcomment` (its label on the
-  page). References are 20 characters at most, and are prefixed with
+  page). Use `\n` for line breaks. References are 20 characters at most, and are prefixed with
   something of the plugin so they collide with no other; a text whose
   reference is too long or taken is ignored and logged. Never change a
   reference once released.
@@ -346,9 +345,10 @@ the texts table for each language, edited, and sent through
   'pattern' => '/{OBJECT_NAME}/']]`. They are shown in the variables legend
   of the plugin texts.
 
-Texts are added to the database when the emails content page or the text is
-first read; texts of a disabled plugin stay in the database, unlisted. To
-send one:
+Only customized texts are stored in the database: the others are always those
+`getTexts()` returns, so new translations apply as soon as the plugin is
+updated. Customized texts of a disabled plugin stay in the database, unlisted.
+To send one:
 
 ```php
 $texts = $this->factory->make(Texts::class, ['preferences' => $this->preferences]);
