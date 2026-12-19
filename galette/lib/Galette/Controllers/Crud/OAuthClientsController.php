@@ -340,7 +340,7 @@ class OAuthClientsController extends CrudController
         if ($model !== null && $model !== ApplicationModel::Other) {
             $client
                 ->setRedirectUris(implode("\n", $address !== '' ? $model->getRedirectUris($address) : []))
-                ->setLogoutUris(implode("\n", $address !== '' ? $model->getLogoutUris($address) : []));
+                ->setLogoutUris(implode("\n", $address !== '' ? $model->getLogoutUris($address, $this->preferences->pref_lang) : []));
         } else {
             $client->setRedirectUris((string)($post['redirect_uris'] ?? ''));
             if (isset($post['logout_uris'])) {

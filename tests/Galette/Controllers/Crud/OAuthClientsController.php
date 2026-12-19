@@ -12,6 +12,7 @@ namespace Galette\Tests\Controllers;
 
 use Galette\Core\FeatureFlagManager;
 use Galette\Entity\OAuthClient;
+use Galette\OAuth\ApplicationModel;
 use Galette\OAuth\OpenIdProvider;
 use Galette\Tests\GaletteRoutingTestCase;
 
@@ -166,6 +167,26 @@ class OAuthClientsController extends GaletteRoutingTestCase
     {
         $request = $this->createRequest('addOauthClient');
         return $request->withQueryParams(['model' => $model]);
+    }
+
+    /**
+     * Sites send members back to the address their extension gives, once logged out
+     */
+    public function testModelLogoutUris(): void
+    {
+        $address = 'https://example.org/site/';
+        $this->assertSame(['https://example.org/site/doku.php'], ApplicationModel::DokuWiki->getLogoutUris($address, 'fr_FR'));
+        $this->assertSame(
+            [
+                'https://example.org/site/wp-login.php?loggedout=true&wp_lang=fr_FR',
+                'https://example.org/site/wp-login.php?loggedout=true&wp_lang=en_US',
+                'https://example.org/site/',
+                'https://example.org/site'
+            ],
+            ApplicationModel::WordPress->getLogoutUris($address, 'fr_FR')
+        );
+        $this->assertCount(3, ApplicationModel::WordPress->getLogoutUris($address, 'en_US'));
+        $this->assertSame([], ApplicationModel::Other->getLogoutUris($address, 'fr_FR'));
     }
 
     /**

@@ -88,14 +88,25 @@ enum ApplicationModel: string
      * Get where a site wants members back once logged out
      *
      * @param string $address Address of the site
+     * @param string $lang    Language the site is likely to use, such as "fr_FR"
      *
      * @return list<string>
      */
-    public function getLogoutUris(string $address): array
+    public function getLogoutUris(string $address, string $lang): array
     {
         return self::append($address, match ($this) {
-            self::Nextcloud, self::WordPress => ['/', ''],
-            self::DokuWiki, self::Other => []
+            self::Nextcloud => ['/', ''],
+            //its login page, in the language of the member; or its home page when it has no login page
+            self::WordPress => [
+                ...array_map(
+                    static fn(string $locale): string => '/wp-login.php?loggedout=true&wp_lang=' . $locale,
+                    array_values(array_unique([$lang, 'en_US']))
+                ),
+                '/',
+                ''
+            ],
+            self::DokuWiki => ['/doku.php'],
+            self::Other => []
         });
     }
 
