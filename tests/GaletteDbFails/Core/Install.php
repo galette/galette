@@ -10,7 +10,10 @@ declare(strict_types=1);
 
 namespace Galette\Tests\Core;
 
+use Galette\Console\Command\Install as InstallCommand;
 use Galette\Tests\BaseGaletteTestCase;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * DB fail tests
@@ -50,5 +53,35 @@ class Install extends BaseGaletteTestCase
             '/Minimum version for .+ engine is .+, .+ .+ found!/',
             $this->zdb->getUnsupportedMessage()
         );
+    }
+
+    /**
+     * Test command line installer refuses unsupported database version
+     */
+    public function testCliInstallRefused(): void
+    {
+        $tester = new CommandTester(new InstallCommand(GALETTE_ROOT));
+        $tester->execute(
+            [
+                '--ignore-config' => true,
+                '--dbtype' => TYPE_DB,
+                '--dbhost' => HOST_DB,
+                '--dbport' => PORT_DB,
+                '--dbname' => NAME_DB,
+                '--dbprefix' => 'cli_',
+                '--dbuser' => USER_DB,
+                '--dbpass' => PWD_DB,
+                '--admin' => 'admin',
+                '--password' => 'Str0ng!Passw0rd'
+            ],
+            ['interactive' => false]
+        );
+
+        $this->assertSame(Command::FAILURE, $tester->getStatusCode());
+        $this->assertMatchesRegularExpression(
+            '/Minimum version for .+ engine is/',
+            $tester->getDisplay()
+        );
+        $this->assertSame([], $this->zdb->getTables('cli_'));
     }
 }

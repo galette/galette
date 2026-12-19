@@ -301,11 +301,6 @@ class Install extends AbstractCommand
             ]
         );
 
-        /** When tables already exists and DROP not allowed at this time
-         * the showed error is about CREATE, whenever CREATE is allowed */
-        //We delete the table if exists, no error at this time
-        $zdb->dropTestTable();
-
         if (!$this->installDatabase(io: $io, install: $install, zdb: $zdb)) {
             return Command::FAILURE;
         }
@@ -530,6 +525,16 @@ class Install extends AbstractCommand
      */
     private function installDatabase(SymfonyStyle $io, \Galette\Core\Install $install, \Galette\Core\Db $zdb): bool
     {
+        if (!$zdb->isEngineSUpported()) {
+            $io->error($zdb->getUnsupportedMessage());
+            return false;
+        }
+
+        /** When tables already exists and DROP not allowed at this time
+         * the showed error is about CREATE, whenever CREATE is allowed */
+        //We delete the table if exists, no error at this time
+        $zdb->dropTestTable();
+
         //the command only installs
         $results = $zdb->grantCheck(\Galette\Core\Install::INSTALL);
         [$sql_messages, $sql_error] = $this->getGrantsMessages($results);
