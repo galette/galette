@@ -1,0 +1,201 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * This file is part of Galette (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+/*
+ * Write the hashes of all the default emails texts released before 1.4.0, read
+ * from git tags. The 1.4.0 upgrade script relies on them to tell texts copied at
+ * installation from customized ones.
+ *
+ * To be run again if another version is released before 1.4.0.
+ */
+
+use Galette\Entity\Texts;
+
+use function Safe\exec;
+use function Safe\file_put_contents;
+use function Safe\preg_match;
+use function Safe\preg_match_all;
+use function Safe\preg_replace;
+use function Safe\preg_split;
+use function Safe\tempnam;
+use function Safe\unlink;
+
+$root = \dirname(__DIR__);
+require_once $root . '/galette/vendor/autoload.php';
+
+/**
+ * Run a git command
+ *
+ * @param string ...$args Arguments
+ *
+ * @return ?string Output, null on failure
+ */
+function git(string ...$args): ?string
+{
+    $command = 'git -C ' . escapeshellarg(\dirname(__DIR__)) . ' '
+        . implode(' ', array_map(escapeshellarg(...), $args)) . ' 2>/dev/null';
+    exec($command, $lines, $status);
+    return $status === 0 ? implode("\n", (array)$lines) : null;
+}
+
+/**
+ * Get translations of a PO file; fuzzy and obsolete ones are not compiled, hence never used
+ *
+ * @param string $po File contents
+ *
+ * @return array<string, string>
+ */
+function translations(string $po): array
+{
+    $translations = [];
+    foreach (preg_split('/\n\s*\n/', $po) as $entry) {
+        if (preg_match('/^#,.*\bfuzzy\b/m', $entry) === 1 || preg_match('/^msgctxt/m', $entry) === 1) {
+            continue;
+        }
+        if (preg_match('/^msgid ((?:".*"\s*)+)^msgstr ((?:".*"\s*)+)/m', $entry, $matches) !== 1 || !isset($matches[1], $matches[2])) {
+            continue;
+        }
+        [$id, $string] = array_map(
+            static function (string $quoted): string {
+                preg_match_all('/^"(.*)"\s*$/m', $quoted, $parts);
+                return stripcslashes(implode('', $parts[1]));
+            },
+            [$matches[1], $matches[2]]
+        );
+        if ($id !== '' && $string !== '') {
+            $translations[$id] = $string;
+        }
+    }
+    return $translations;
+}
+
+/**
+ * Have a definitions file give strings to translate, instead of their translations
+ *
+ * @param string $source PHP source
+ */
+function untranslated(string $source): string
+{
+    return (string)preg_replace('/\b_T\(/', '(', $source);
+}
+
+/**
+ * Get default texts of a release
+ *
+ * @param string $tag Git tag
+ *
+ * @return list<array{tref: string, tsubject: string, tbody: string, tlang: string}>
+ */
+function defaults(string $tag): array
+{
+    $file = tempnam(sys_get_temp_dir(), 'texts');
+    try {
+        $source = git('show', $tag . ':galette/includes/fields_defs/texts_fields.php');
+        if ($source !== null) {
+            file_put_contents($file, untranslated($source));
+            return (static function (string $file): array {
+                $texts_fields = [];
+                include $file;
+                return $texts_fields;
+            })($file);
+        }
+        $source = git('show', $tag . ':galette/lib/Galette/Defaults/Texts.php');
+        if ($source !== null) {
+            $namespace = 'Galette\Release' . preg_replace('/\W/', '_', $tag);
+            file_put_contents(
+                $file,
+                str_replace('namespace Galette\Defaults;', 'namespace ' . $namespace . ';', untranslated($source))
+            );
+            include $file;
+            return (new ReflectionMethod($namespace . '\Texts', 'get'))->invoke(null);
+        }
+        return [];
+    } finally {
+        unlink($file);
+    }
+}
+
+$sums = [];
+$releases = [];
+foreach (explode("\n", (string)git('tag', '--sort=version:refname')) as $tag) {
+    if (preg_match('/^\d+(\.\d+)+$/', $tag) !== 1 || version_compare($tag, '1.4.0', '>=')) {
+        continue;
+    }
+    $texts = defaults($tag);
+    if ($texts === []) {
+        continue;
+    }
+    $releases[] = $tag;
+
+    $langs = [];
+    foreach (explode("\n", (string)git('ls-tree', '-r', '--name-only', $tag, 'galette/lang')) as $path) {
+        if (preg_match('#^galette/lang/galette_([^/]+)\.po$#', $path, $matches) === 1 && isset($matches[1])) {
+            //languages are stored without their encoding
+            $langs[str_replace('.utf8', '', $matches[1])] = translations((string)git('show', $tag . ':' . $path));
+        }
+    }
+
+    foreach ($texts as $text) {
+        foreach (['tsubject', 'tbody'] as $field) {
+            //until 0.9.4, texts were written as is in English and French
+            $sums[$text['tref']][$text['tlang']][$field][Texts::sum($text[$field])] = true;
+            foreach ($langs as $lang => $translations) {
+                if (isset($translations[$text[$field]])) {
+                    $sums[$text['tref']][$lang][$field][Texts::sum($translations[$text[$field]])] = true;
+                }
+            }
+        }
+    }
+}
+
+$out = <<<PHP
+    <?php
+
+    /**
+     * This file is part of Galette (https://galette.eu).
+     * SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+     * SPDX-License-Identifier: GPL-3.0-or-later
+     */
+
+    declare(strict_types=1);
+
+    /*
+     * Hashes of default emails texts, as released from %s to %s.
+     * Generated by bin/mail-texts-sums, do not edit.
+     */
+
+    return [
+
+    PHP;
+$out = sprintf($out, $releases[0], $releases[count($releases) - 1]);
+ksort($sums);
+$count = 0;
+foreach ($sums as $ref => $langs) {
+    $out .= sprintf("    '%s' => [\n", $ref);
+    ksort($langs);
+    foreach ($langs as $lang => $fields) {
+        $out .= sprintf("        '%s' => [\n", $lang);
+        foreach ($fields as $field => $hashes) {
+            $out .= sprintf("            '%s' => [\n", $field);
+            foreach (array_keys($hashes) as $hash) {
+                $out .= sprintf("                '%s',\n", $hash);
+                $count++;
+            }
+            $out .= "            ],\n";
+        }
+        $out .= "        ],\n";
+    }
+    $out .= "    ],\n";
+}
+$out .= "];\n";
+
+file_put_contents($root . '/galette/install/scripts/mail-texts-sums.php', $out);
+printf("%d hashes written, from %d releases.\n", $count, count($releases));

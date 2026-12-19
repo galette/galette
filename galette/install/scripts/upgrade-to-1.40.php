@@ -15,7 +15,9 @@ use Galette\Access\Roles;
 use Galette\Core\StoredSecrets;
 use Galette\Core\L10n;
 use Galette\Core\Preferences;
+use Galette\Core\I18n;
 use Galette\Entity\Adherent;
+use Galette\Entity\Texts;
 use Galette\Maps\Coordinates;
 use Galette\Maps\Positions;
 use Galette\Updater\AbstractUpdater;
@@ -103,6 +105,7 @@ class UpgradeTo140 extends AbstractUpdater
         $this->encryptSecrets();
         $this->takeOverMapsPositions();
         $this->fillNameKeys();
+        $this->releaseDefaultTexts();
 
         //system roles get what rights settings allowed; settings are then removed
         $rights = Roles::LEGACY_RIGHTS;
@@ -124,6 +127,64 @@ class UpgradeTo140 extends AbstractUpdater
         $this->askForCurrency();
 
         return true;
+    }
+
+    /**
+     * Remove emails texts that were copied at installation and never customized
+     *
+     * They follow translations from now on. A text is removed only when both its
+     * subject and its body have been released as default ones for its reference, in
+     * its language or in English (untranslated ones were copied as is). Any other is kept.
+     */
+    private function releaseDefaultTexts(): void
+    {
+        $released = require __DIR__ . '/mail-texts-sums.php';
+        $available = array_map(static fn(I18n $lang): string => $lang->getID(), (new I18n(I18n::DEFAULT_LANG))->getList());
+
+        $select = $this->zdb->select(Texts::TABLE);
+        $select->columns([Texts::PK, 'tref', 'tsubject', 'tbody', 'tlang']);
+        $defaults = [];
+        $kept = 0;
+        foreach ($this->zdb->execute($select) as $row) {
+            $is_default = true;
+            foreach (['tsubject', 'tbody'] as $field) {
+                $sums = array_merge(
+                    $released[$row->tref][$row->tlang][$field] ?? [],
+                    $released[$row->tref][I18n::DEFAULT_LANG][$field] ?? []
+                );
+                $is_default = $is_default && in_array(Texts::sum((string)$row->$field), $sums, strict: true);
+            }
+            if ($is_default) {
+                $defaults[] = (int)$row->{Texts::PK};
+            } elseif (in_array($row->tlang, $available, strict: true)) {
+                //former languages codes are kept as well, but are not used: do not count them
+                $kept++;
+            }
+        }
+
+        if ($defaults !== []) {
+            $delete = $this->zdb->delete(Texts::TABLE);
+            $delete->where([Texts::PK => $defaults]);
+            $this->zdb->execute($delete);
+            $this->addReportEntry(
+                sprintf(
+                    //TRANS: %1$s is a number of texts, all languages included
+                    _T('Emails texts that were not customized now follow translations updates: %1$s.'),
+                    (string)count($defaults)
+                ),
+                self::REPORT_SUCCESS
+            );
+        }
+        if ($kept > 0) {
+            $this->addReportEntry(
+                sprintf(
+                    //TRANS: %1$s is a number of texts, all languages included
+                    _T('Customized emails texts, kept as they are: %1$s.'),
+                    (string)$kept
+                ),
+                self::REPORT_SUCCESS
+            );
+        }
     }
 
     /**

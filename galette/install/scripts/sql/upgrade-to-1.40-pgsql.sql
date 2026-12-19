@@ -99,3 +99,8 @@ ALTER TABLE galette_twofactor ALTER COLUMN secret TYPE character varying(255);
 -- plugins declare dynamic fields forms of their own, whose names are longer
 ALTER TABLE galette_field_types ALTER COLUMN field_form TYPE character varying(50);
 ALTER TABLE galette_dynamic_fields ALTER COLUMN field_form TYPE character varying(50);
+
+-- only customized emails are stored, along with the hash of the default one they come from;
+-- those following the default text are removed by the update script
+ALTER TABLE galette_texts ADD COLUMN tdefault_sum character varying(40) DEFAULT NULL;
+ALTER TABLE galette_texts DROP COLUMN tcomment;

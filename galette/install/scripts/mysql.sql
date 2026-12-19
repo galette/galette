@@ -214,7 +214,7 @@ CREATE TABLE galette_twofactor_codes (
     FOREIGN KEY (id_adh) REFERENCES galette_adherents (id_adh) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
 
--- Add new table for automatic mails and their translations;
+-- Add new table for customized automatic mails; others are default ones, translated
 DROP TABLE IF EXISTS galette_texts;
 CREATE TABLE galette_texts (
   tid int unsigned NOT NULL auto_increment,
@@ -222,7 +222,7 @@ CREATE TABLE galette_texts (
   tsubject varchar(256) NOT NULL,
   tbody longtext NOT NULL,
   tlang varchar(16) NOT NULL,
-  tcomment varchar(255) NOT NULL,
+  tdefault_sum varchar(40) DEFAULT NULL,
   PRIMARY KEY (tid),
   UNIQUE KEY `localizedtxt` (tref, tlang)
 ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;

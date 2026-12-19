@@ -12,7 +12,6 @@ namespace Galette\Tests\Entity;
 
 use Galette\Tests\GaletteTestCase;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
-use Laminas\Db\Adapter\Adapter;
 
 /**
  * Text tests
@@ -28,84 +27,191 @@ class Texts extends GaletteTestCase
      */
     public function tearDown(): void
     {
-        $delete = $this->zdb->delete(\Galette\Entity\Texts::TABLE);
-        $delete->where->like('tref', 'fake_%');
-        $this->zdb->execute($delete);
+        $this->zdb->execute($this->zdb->delete(\Galette\Entity\Texts::TABLE));
         $this->cleanMembers();
         parent::tearDown();
     }
 
     /**
-     * Test getList
+     * Get texts
      */
-    public function testGetList(): void
+    private function getTexts(): \Galette\Entity\Texts
     {
-        $count_texts = 13;
-        $texts = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
-        $texts->installInit();
-
-        $list = $texts->getRefs(\Galette\Core\I18n::DEFAULT_LANG);
-        $this->assertCount($count_texts, $list);
-
-        foreach (array_keys($this->i18n->getArrayList()) as $lang) {
-            $list = $texts->getRefs($lang);
-            $this->assertCount($count_texts, $list);
-        }
-
-        if ($this->zdb->isPostgres()) {
-            $select = $this->zdb->select($this->zdb->getSequenceName($texts::TABLE, $texts::PK));
-            $select->columns(['last_value']);
-            $result = $this->zdb->executeRow($select);
-            $this->assertGreaterThanOrEqual($count_texts, $result->last_value, 'Incorrect texts sequence ' . $result->last_value);
-
-            $this->zdb->db->query(
-                'SELECT setval(\'' . $this->zdb->getSequenceName($texts::TABLE, $texts::PK, prefixed: true) . '\', 1)',
-                Adapter::QUERY_MODE_EXECUTE
-            );
-        }
-
-        //reinstall texts
-        $texts->installInit(check_first: false);
-
-        $list = $texts->getRefs(\Galette\Core\I18n::DEFAULT_LANG);
-        $this->assertCount($count_texts, $list);
-
-        if ($this->zdb->isPostgres()) {
-            $select = $this->zdb->select($this->zdb->getSequenceName($texts::TABLE, $texts::PK));
-            $select->columns(['last_value']);
-            $result = $this->zdb->executeRow($select);
-            $this->assertGreaterThanOrEqual(12, $result->last_value, 'Incorrect texts sequence ' . $result->last_value);
-        }
+        return $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
     }
 
     /**
-     * Test existing texts are kept on update, and missing ones restored
+     * Get stored texts
+     *
+     * @return list<array<string, mixed>>
      */
-    public function testInstallInitKeepsExisting(): void
+    private function getStored(): array
     {
-        $texts = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
-        $texts->installInit(check_first: false);
-        $count = count($texts->getRefs(\Galette\Core\I18n::DEFAULT_LANG));
+        return $this->zdb->execute($this->zdb->select(\Galette\Entity\Texts::TABLE))->toArray();
+    }
 
-        $where = ['tref' => 'sub', 'tlang' => \Galette\Core\I18n::DEFAULT_LANG];
+    /**
+     * Get state of a text in the list
+     *
+     * @param string $ref  Reference
+     * @param string $lang Language
+     */
+    private function getListedState(string $ref, string $lang): string
+    {
+        return array_column($this->getTexts()->getRefs($lang), 'state', 'tref')[$ref];
+    }
+
+    /**
+     * Test default texts are used in all languages, and never stored
+     */
+    public function testDefaults(): void
+    {
+        $texts = $this->getTexts();
+        foreach (array_keys($this->i18n->getArrayList()) as $lang) {
+            $refs = $texts->getRefs($lang);
+            $this->assertCount(13, $refs);
+            foreach ($refs as $ref) {
+                $this->assertSame($texts::STATE_DEFAULT, $ref['state']);
+                $text = $texts->getTexts($ref['tref'], $lang);
+                $this->assertSame($lang, $text->tlang);
+                $this->assertSame($ref['tcomment'], $text->tcomment);
+                $this->assertStringContainsString("\n\n", $text->tbody, $lang . ' ' . $ref['tref']);
+                $this->assertDoesNotMatchRegularExpression('/{(BR|NEWLINE)}/', $text->tbody, $lang . ' ' . $ref['tref']);
+            }
+        }
+
+        $this->assertStringStartsWith('Hello,', $texts->getTexts('pwd', 'en_US')->tbody);
+        $this->assertStringStartsWith('Bonjour,', $texts->getTexts('pwd', 'fr_FR')->tbody);
+        $this->assertSame([], $this->getStored());
+    }
+
+    /**
+     * Test a default text saved as is remains the default one
+     */
+    public function testSaveUnchanged(): void
+    {
+        $texts = $this->getTexts();
+        foreach (array_keys($this->i18n->getArrayList()) as $lang) {
+            foreach ($texts->getRefs($lang) as $ref) {
+                $text = $texts->getTexts($ref['tref'], $lang);
+                //as browsers send it
+                $body = str_replace("\n", "\r\n", $text->tbody);
+                $this->assertTrue($texts->setTexts($ref['tref'], $lang, $text->tsubject, $body));
+            }
+        }
+        $this->assertSame([], $this->getStored());
+    }
+
+    /**
+     * Test customizing a text, then going back to the default one
+     */
+    public function testCustomize(): void
+    {
+        $texts = $this->getTexts();
+        $default = $texts->getTexts('pwd', 'fr_FR');
+
+        //the subject alone is enough
+        $this->assertTrue($texts->setTexts('pwd', 'fr_FR', 'Mon sujet', $default->tbody));
+        $text = $texts->getTexts('pwd', 'fr_FR');
+        $this->assertSame('Mon sujet', $text->tsubject);
+        $this->assertSame($default->tbody, $text->tbody);
+        $this->assertSame($texts::STATE_CUSTOM, $text->state);
+
+        $this->assertTrue($texts->setTexts('pwd', 'fr_FR', 'Mon sujet', "Un\r\ndeux"));
+        $this->assertSame("Un\ndeux", $texts->getTexts('pwd', 'fr_FR')->tbody);
+        $this->assertCount(1, $this->getStored());
+        $this->assertSame($texts::STATE_CUSTOM, $this->getListedState('pwd', 'fr_FR'));
+        //others do not change
+        $this->assertSame($texts::STATE_DEFAULT, $this->getListedState('pwd', 'en_US'));
+        $this->assertSame($texts::STATE_DEFAULT, $this->getListedState('sub', 'fr_FR'));
+
+        $this->assertTrue($texts->reset('pwd', 'fr_FR'));
+        $this->assertSame([], $this->getStored());
+        $this->assertSame($default->tbody, $texts->getTexts('pwd', 'fr_FR')->tbody);
+
+        //typing the default text again also goes back to it
+        $texts->setTexts('pwd', 'fr_FR', 'Mon sujet', 'Mon texte');
+        $texts->setTexts('pwd', 'fr_FR', $default->tsubject, $default->tbody);
+        $this->assertSame([], $this->getStored());
+
+        $texts->setTexts('pwd', 'fr_FR', 'Mon sujet', 'Mon texte');
+        $texts->setTexts('sub', 'en_US', 'My subject', 'My text');
+        $this->assertTrue($texts->resetAll());
+        $this->assertSame([], $this->getStored());
+    }
+
+    /**
+     * Test changes of the default text are reported once it has been customized
+     */
+    public function testOutdated(): void
+    {
+        $texts = $this->getTexts();
+        $texts->setTexts('pwd', 'en_US', 'My subject', 'My text');
+        $this->assertSame($texts::STATE_CUSTOM, $this->getListedState('pwd', 'en_US'));
+
         $update = $this->zdb->update($texts::TABLE);
-        $update->set(['tbody' => 'My own body'])->where($where);
+        $update->set(['tdefault_sum' => 'sum of a former text']);
         $this->zdb->execute($update);
+        $this->assertSame($texts::STATE_OUTDATED, $this->getListedState('pwd', 'en_US'));
+        $this->assertSame($texts::STATE_OUTDATED, $texts->getTexts('pwd', 'en_US')->state);
+        $this->assertSame('My text', $texts->getTexts('pwd', 'en_US')->tbody);
 
-        $delete = $this->zdb->delete($texts::TABLE);
-        $delete->where(['tref' => 'pwd', 'tlang' => \Galette\Core\I18n::DEFAULT_LANG]);
-        $this->zdb->execute($delete);
+        //it is tied already: nothing changes
+        $texts->tieToDefaults();
+        $this->assertSame($texts::STATE_OUTDATED, $this->getListedState('pwd', 'en_US'));
 
-        $this->assertTrue($texts->installInit());
-        $this->assertCount($count, $texts->getRefs(\Galette\Core\I18n::DEFAULT_LANG));
+        //saving it again keeps it, knowing the new default text
+        $texts->setTexts('pwd', 'en_US', 'My subject', 'My text');
+        $this->assertSame($texts::STATE_CUSTOM, $this->getListedState('pwd', 'en_US'));
+        $this->assertCount(1, $this->getStored());
+    }
 
-        $select = $this->zdb->select($texts::TABLE);
-        $select->where($where);
-        $this->assertSame('My own body', $this->zdb->executeRow($select)->tbody);
+    /**
+     * Test texts stored before 1.4.0 are tied to current default ones
+     */
+    public function testTieToDefaults(): void
+    {
+        $texts = $this->getTexts();
+        $texts->setTexts('pwd', 'en_US', 'My subject', 'My text');
+        $expected = $this->getStored()[0]['tdefault_sum'];
+        $this->assertNotNull($expected);
 
-        //nothing missing
-        $this->assertTrue($texts->installInit());
-        $this->assertSame('My own body', $this->zdb->executeRow($select)->tbody);
+        $this->zdb->execute($this->zdb->update($texts::TABLE)->set(['tdefault_sum' => null]));
+        $this->assertSame($texts::STATE_CUSTOM, $this->getListedState('pwd', 'en_US'));
+        //as an unknown text, such as one of a disabled plugin
+        $insert = $this->zdb->insert($texts::TABLE);
+        $insert->values(['tref' => 'fake_gone', 'tlang' => 'en_US', 'tsubject' => 'Gone', 'tbody' => 'Gone']);
+        $this->zdb->execute($insert);
+
+        $texts->tieToDefaults();
+        $this->assertEquals(
+            ['pwd' => $expected, 'fake_gone' => null],
+            array_column($this->getStored(), 'tdefault_sum', 'tref')
+        );
+        $this->assertNotContains('fake_gone', array_column($texts->getRefs('en_US'), 'tref'));
+        $this->assertSame('Gone', $texts->getTexts('fake_gone', 'en_US')->tbody);
+    }
+
+    /**
+     * Test a text that does not exist
+     */
+    public function testUnknown(): void
+    {
+        $texts = $this->getTexts();
+        $this->assertFalse($texts->setTexts('fake_text', 'en_US', 'Subject', 'Body'));
+        $this->assertFalse($texts->setTexts('pwd', 'xx_XX', 'Subject', 'Body'));
+        $this->assertSame([], $this->getStored());
+
+        try {
+            $texts->getTexts('fake_text', 'en_US');
+            $this->fail('An unknown text has been found');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('Unknown text "fake_text"', $e->getMessage());
+        }
+
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Unable to store unknown text "fake_text"');
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Unable to store unknown text "pwd" (xx_XX)');
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Cannot get text `fake_text`');
     }
 
     /**
@@ -113,33 +219,21 @@ class Texts extends GaletteTestCase
      */
     public function testFormerLineBreaks(): void
     {
-        $texts = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
-        $texts->installInit(check_first: false);
-
-        $update = $this->zdb->update($texts::TABLE);
-        $update
-            ->set(['tbody' => 'Hello,{NEWLINE}first{BR}second'])
-            ->where(['tref' => 'pwd', 'tlang' => \Galette\Core\I18n::DEFAULT_LANG]);
-        $this->zdb->execute($update);
-
-        $this->assertSame(
-            "Hello,\n\nfirst\nsecond",
-            $texts->getTexts('pwd', \Galette\Core\I18n::DEFAULT_LANG)->tbody
-        );
-
-        foreach (array_keys($this->i18n->getArrayList()) as $lang) {
-            foreach ($texts->getDefaultTexts($lang) as $text) {
-                $this->assertDoesNotMatchRegularExpression('/{(BR|NEWLINE)}/', $text['tbody'], $lang . ' ' . $text['tref']);
-                $this->assertStringContainsString("\n\n", $text['tbody'], $lang . ' ' . $text['tref']);
-            }
-        }
+        $texts = $this->getTexts();
+        $insert = $this->zdb->insert($texts::TABLE);
+        $insert->values([
+            'tref'      => 'pwd',
+            'tlang'     => 'en_US',
+            'tsubject'  => 'Former',
+            'tbody'     => 'Hello,{NEWLINE}first{BR}second'
+        ]);
+        $this->zdb->execute($insert);
+        $this->assertSame("Hello,\n\nfirst\nsecond", $texts->getTexts('pwd', 'en_US')->tbody);
 
         $texts->setCurrent('pwd');
         $this->assertSame(['link_validity', 'change_pass_uri'], array_keys($texts->getLegend()['mail']['patterns']));
         $texts->setCurrent('newadh');
         $this->assertArrayNotHasKey('mail', $texts->getLegend());
-
-        $texts->installInit(check_first: false);
     }
 
     /**
@@ -193,13 +287,13 @@ class Texts extends GaletteTestCase
         //an HTML entity in a file name must not be decoded
         $minutes = $this->createDocument('minutes&amp;2026.pdf', \Galette\Repository\Documents::MINUTES, \Galette\Entity\FieldsConfig::USER_READ);
 
-        $update = $this->zdb->update(\Galette\Entity\Texts::TABLE);
-        $update
-            ->set(['tbody' => 'status: {DOCUMENTS_STATUS} minutes: {DOCUMENT_' . $minutes->getId() . '}'])
-            ->where(['tref' => 'pwd', 'tlang' => \Galette\Core\I18n::DEFAULT_LANG]);
-        $this->zdb->execute($update);
-
         $texts = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
+        $texts->setTexts(
+            ref: 'pwd',
+            lang: \Galette\Core\I18n::DEFAULT_LANG,
+            subject: 'Test',
+            body: 'status: {DOCUMENTS_STATUS} minutes: {DOCUMENT_' . $minutes->getId() . '}'
+        );
         $texts
             ->setMember($this->getMemberOne())
             ->setNoContribution();
@@ -221,16 +315,14 @@ class Texts extends GaletteTestCase
     {
         $ids = $this->createMemberWithMarkupLikeValues();
 
-        $update = $this->zdb->update(\Galette\Entity\Texts::TABLE);
-        $update
-            ->set([
-                'tbody' => '{NICKNAME_ADH}|{LABEL_DYNFIELD_' . $ids['line'] . '_ADH}|{DYNFIELD_' . $ids['line'] . '_ADH}'
-                    . '|{DYNFIELD_' . $ids['choice'] . '_ADH}'
-            ])
-            ->where(['tref' => 'pwd', 'tlang' => \Galette\Core\I18n::DEFAULT_LANG]);
-        $this->zdb->execute($update);
-
         $texts = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
+        $texts->setTexts(
+            ref: 'pwd',
+            lang: \Galette\Core\I18n::DEFAULT_LANG,
+            subject: 'Test',
+            body: '{NICKNAME_ADH}|{LABEL_DYNFIELD_' . $ids['line'] . '_ADH}|{DYNFIELD_' . $ids['line'] . '_ADH}'
+                . '|{DYNFIELD_' . $ids['choice'] . '_ADH}'
+        );
         $texts
             ->setMember($this->adh)
             ->setNoContribution();
@@ -244,7 +336,7 @@ class Texts extends GaletteTestCase
     }
 
     /**
-     * Test texts of plugins are stored, listed and sent like core ones
+     * Test texts of plugins are listed, customized and sent like core ones
      */
     public function testPluginTexts(): void
     {
@@ -310,7 +402,6 @@ class Texts extends GaletteTestCase
             \Galette\Entity\Texts::class,
             ['preferences' => $this->preferences, 'plugins' => $plugins]
         );
-        $texts->installInit(check_first: false);
         $without = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
         $core_count = count($without->getRefs(\Galette\Core\I18n::DEFAULT_LANG));
 
@@ -322,14 +413,11 @@ class Texts extends GaletteTestCase
         $mtxt = $texts->getTexts('sub', \Galette\Core\I18n::DEFAULT_LANG);
         $this->assertNotSame('Ignored', $mtxt->tsubject);
 
-        //a plugin enabled later has its texts added when listing them
-        $delete = $this->zdb->delete(\Galette\Entity\Texts::TABLE);
-        $delete->where(['tref' => 'fake_lent']);
-        $this->zdb->execute($delete);
-        $this->assertContains(
-            'fake_lent',
-            array_column($texts->getRefs(\Galette\Core\I18n::DEFAULT_LANG), 'tref')
-        );
+        //a plugin text is customized as any other one
+        $this->assertTrue($texts->setTexts('fake_lent', 'en_US', 'Lent', 'Give it back'));
+        $this->assertSame('Give it back', $texts->getTexts('fake_lent', 'en_US')->tbody);
+        $this->assertTrue($texts->reset('fake_lent', 'en_US'));
+        $this->assertSame([], $this->getStored());
 
         //texts of a disabled plugin are not listed anymore
         $this->assertNotContains(

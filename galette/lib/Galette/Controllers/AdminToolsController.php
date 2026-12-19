@@ -73,7 +73,7 @@ class AdminToolsController extends AbstractController
         if (isset($post['inittexts'])) {
             //proceed emails texts reinitialization
             $this->addResult(
-                res: $texts->installInit(check_first: false),
+                res: $texts->resetAll(),
                 success: _T("Texts has been successfully reinitialized."),
                 error: _T("An error occurred reinitializing texts :("),
                 successes: $success_detected,

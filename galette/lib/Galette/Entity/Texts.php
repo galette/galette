@@ -14,7 +14,6 @@ use ArrayObject;
 use DateInterval;
 use DI\Attribute\Inject;
 use Safe\DateTime;
-use Exception;
 use Galette\Core\Db;
 use Galette\Core\I18n;
 use Galette\Core\Login;
@@ -42,14 +41,21 @@ class Texts
         setReplacements as protected trait_setReplacements;
     }
 
-    /** @var ArrayObject<string, int|string> */
+    /** @var ArrayObject<string, string> */
     private ArrayObject $all_texts;
     public const string TABLE = "texts";
     public const string PK = 'tid';
     public const string DEFAULT_REF = 'sub';
 
-    /** @var array<int, mixed> */
-    private array $defaults;
+    /** The default text is used, in its current translation */
+    public const string STATE_DEFAULT = 'default';
+    /** The text has been customized */
+    public const string STATE_CUSTOM = 'custom';
+    /** The text has been customized, and the default one has changed since then */
+    public const string STATE_OUTDATED = 'outdated';
+
+    /** @var array<string, array<string, array{tref: string, tsubject: string, tbody: string, tlang: string, tcomment: string}>> */
+    private array $defaults = [];
     private ?string $current = null;
     private ?Plugins $plugins;
     /** @var ?array<string, array{name: string, provider: TextsProviderInterface}> */
@@ -219,12 +225,12 @@ class Texts
     }
 
     /**
-     * Get specific text
+     * Get specific text: the customized one if any, the default one otherwise
      *
      * @param string $ref  Reference of text to get
      * @param string $lang Language texts to get
      *
-     * @return ArrayObject<string, int|string> of all text fields for one language.
+     * @return ArrayObject<string, string> of all text fields for one language.
      */
     public function getTexts(string $ref, string $lang): ArrayObject
     {
@@ -239,37 +245,138 @@ class Texts
         }
 
         try {
-            $select = $this->zdb->select(self::TABLE);
-            $select->where(
-                [
-                    'tref' => $ref,
-                    'tlang' => $lang
-                ]
-            );
-            $results = $this->zdb->execute($select);
-            $result = $results->current();
-            if ($result) {
-                $this->all_texts = $result;
-            } else {
-                //hum... no result... That means text do not exist in the
-                //database, let's add it
-                $added = $this->addMissingText($ref, $lang);
-                if ($added !== null) {
-                    return $added;
-                }
-            }
+            $default = $this->getDefault($ref, $lang);
+            $custom = $this->getCustomized($lang, $ref)[$ref] ?? null;
+            $text = $custom ?? $default ?? throw new \RuntimeException(sprintf('Unknown text "%1$s"', $ref));
 
-            //former variables, still in existing texts and in those of plugins
-            $this->all_texts->tbody = str_replace(
-                ['{BR}', '{NEWLINE}'],
-                ["\n", "\n\n"],
-                $this->all_texts->tbody
+            $this->all_texts = new ArrayObject(
+                [
+                    'tref'      => $ref,
+                    'tsubject'  => $text['tsubject'],
+                    'tbody'     => self::normalize($text['tbody']),
+                    'tlang'     => $lang,
+                    //text of a plugin that is no longer active: there is no label
+                    'tcomment'  => $default['tcomment'] ?? $ref,
+                    'state'     => $this->getState($custom, $default)
+                ],
+                ArrayObject::ARRAY_AS_PROPS
             );
             return $this->all_texts;
         } catch (Throwable $e) {
             Logs::exception($e, 'Cannot get text `' . $ref . '` for lang `' . $lang . '`', Analog::WARNING);
             throw $e;
         }
+    }
+
+    /**
+     * Get customized texts of a language, as stored
+     *
+     * @param string  $lang Language
+     * @param ?string $ref  Reference, null for all texts
+     *
+     * @return array<string, array{tsubject: string, tbody: string, tdefault_sum: ?string}> Indexed by reference
+     */
+    private function getCustomized(string $lang, ?string $ref = null): array
+    {
+        $select = $this->zdb->select(self::TABLE);
+        $select->columns(['tref', 'tsubject', 'tbody', 'tdefault_sum'])->where(['tlang' => $lang]);
+        if ($ref !== null) {
+            $select->where(['tref' => $ref]);
+        }
+
+        $texts = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $texts[(string)$row->tref] = [
+                'tsubject'      => (string)$row->tsubject,
+                'tbody'         => (string)$row->tbody,
+                'tdefault_sum'  => $row->tdefault_sum
+            ];
+        }
+        return $texts;
+    }
+
+    /**
+     * Get the default text
+     *
+     * @param string $ref  Reference
+     * @param string $lang Language
+     *
+     * @return ?array{tref: string, tsubject: string, tbody: string, tlang: string, tcomment: string} null if there is none
+     */
+    public function getDefault(string $ref, string $lang): ?array
+    {
+        return $this->loadDefaults($lang)[$ref] ?? null;
+    }
+
+    /**
+     * Get default texts of a language, translated once: reminders are sent to many members
+     *
+     * @param string $lang Language
+     *
+     * @return array<string, array{tref: string, tsubject: string, tbody: string, tlang: string, tcomment: string}> Indexed by reference
+     */
+    private function loadDefaults(string $lang): array
+    {
+        return $this->defaults[$lang] ??= array_column($this->getDefaultTexts($lang), null, 'tref');
+    }
+
+    /**
+     * Get state of a text
+     *
+     * @param ?array{tsubject: string, tbody: string, tdefault_sum: ?string} $custom  Customized text
+     * @param ?array{tsubject: string, tbody: string, ...}                   $default Default text
+     *
+     * @return self::STATE_*
+     */
+    private function getState(?array $custom, ?array $default): string
+    {
+        if ($custom === null) {
+            return self::STATE_DEFAULT;
+        }
+        if (
+            $default === null
+            || $custom['tdefault_sum'] === null
+            || $custom['tdefault_sum'] === self::defaultSum($default)
+        ) {
+            return self::STATE_CUSTOM;
+        }
+        return self::STATE_OUTDATED;
+    }
+
+    /**
+     * Normalize line breaks
+     *
+     * Former variables are still used in existing texts, and in those of plugins.
+     *
+     * @param string $text Text
+     */
+    public static function normalize(string $text): string
+    {
+        return strtr($text, ["\r\n" => "\n", "\r" => "\n", '{BR}' => "\n", '{NEWLINE}' => "\n\n"]);
+    }
+
+    /**
+     * Hash a subject or a body, to know whether two of them are the same
+     *
+     * Ways to write line breaks and trailing spaces do not matter, nor does the
+     * mark debug mode adds to strings that are not translated.
+     *
+     * @param string $text Text
+     */
+    public static function sum(string $text): string
+    {
+        $text = str_replace(' (not translated)', '', self::normalize($text));
+        return hash('xxh128', trim(implode("\n", array_map(rtrim(...), explode("\n", $text)))));
+    }
+
+    /**
+     * Hash a default text, to know whether it has changed since it has been customized
+     *
+     * @param array{tsubject: string, tbody: string, ...} $text Text
+     */
+    private static function defaultSum(array $text): string
+    {
+        return hash('xxh128', self::sum($text['tsubject']) . self::sum($text['tbody']));
     }
 
     /**
@@ -288,108 +395,54 @@ class Texts
     }
 
     /**
-     * Add texts of a language missing from the database
-     *
-     * A plugin enabled after Galette has been installed brings new texts.
-     *
-     * @param string $lang Language
-     */
-    private function addMissingTexts(string $lang): void
-    {
-        try {
-            $select = $this->zdb->select(self::TABLE);
-            $select->columns(['tref'])->where(['tlang' => $lang]);
-            $existing = [];
-            foreach ($this->zdb->execute($select) as $row) {
-                $existing[] = $row->tref;
-            }
-
-            $missing = array_filter(
-                $this->getDefaultTexts($lang),
-                static fn(array $text): bool => !in_array($text['tref'], $existing, strict: true)
-            );
-            if ($missing !== []) {
-                $this->insert($missing);
-            }
-        } catch (Throwable $e) {
-            Logs::exception($e, 'Unable to add missing texts for lang `' . $lang . '`', Analog::WARNING);
-        }
-    }
-
-    /**
-     * Add a missing text from defaults
-     *
-     * @param string $ref  Reference of text to add
-     * @param string $lang Language of text to add
-     *
-     * @return ?ArrayObject<string, int|string> Added text fields, null if it has not been added
-     */
-    private function addMissingText(string $ref, string $lang): ?ArrayObject
-    {
-        $default = null;
-        $this->defaults = $this->getAllDefaults(); //load defaults
-        foreach ($this->defaults as $d) {
-            if ($d['tref'] == $ref && $d['tlang'] == $lang) {
-                $default = $d;
-                break;
-            }
-        }
-
-        if ($default === null) {
-            Analog::log(
-                'Unable to find missing requested text "' . $ref
-                . ' (' . $lang . ')',
-                Analog::WARNING
-            );
-            return null;
-        }
-
-        $values = [
-            'tref'      => $default['tref'],
-            'tsubject'  => $default['tsubject'],
-            'tbody'     => $default['tbody'],
-            'tlang'     => $default['tlang'],
-            'tcomment'  => $default['tcomment']
-        ];
-
-        try {
-            $this->insert([$values]);
-            return $this->getTexts($ref, $lang);
-        } catch (Throwable $e) {
-            Logs::exception(
-                $e,
-                'Unable to add missing requested text "' . $ref . ' (' . $lang . ')',
-                Analog::WARNING
-            );
-        }
-        return null;
-    }
-
-    /**
      * Set text
+     *
+     * Only customized texts are stored: one that is the same as the default one
+     * follows it, along with its future translations.
      *
      * @param string $ref     Texte ref to locate
      * @param string $lang    Texte language to locate
      * @param string $subject Subject to set
      * @param string $body    Body text to set
+     *
+     * @return bool false if there is no such text
      */
     public function setTexts(string $ref, string $lang, string $subject, string $body): bool
     {
         try {
+            $default = $this->isLangAvailable($lang) ? $this->getDefault($ref, $lang) : null;
+            if ($default === null) {
+                Analog::log(
+                    'Unable to store unknown text "' . $ref . '" (' . $lang . ')',
+                    Analog::WARNING
+                );
+                return false;
+            }
+
             $values = [
                 //mails are sent as text: entities would travel as such
-                'tsubject' => Html::strip($subject),
-                'tbody'    => Html::strip($body),
+                'tsubject'      => Html::strip($subject),
+                'tbody'         => self::normalize(Html::strip($body)),
+                'tdefault_sum'  => self::defaultSum($default)
             ];
 
-            $update = $this->zdb->update(self::TABLE);
-            $update->set($values)->where(
-                [
-                    'tref'  => $ref,
-                    'tlang' => $lang
-                ]
-            );
-            $this->zdb->execute($update);
+            if (
+                self::sum($values['tsubject']) === self::sum($default['tsubject'])
+                && self::sum($values['tbody']) === self::sum($default['tbody'])
+            ) {
+                return $this->reset($ref, $lang);
+            }
+
+            $where = ['tref' => $ref, 'tlang' => $lang];
+            if (isset($this->getCustomized($lang, $ref)[$ref])) {
+                $update = $this->zdb->update(self::TABLE);
+                $update->set($values)->where($where);
+                $this->zdb->execute($update);
+            } else {
+                $insert = $this->zdb->insert(self::TABLE);
+                $insert->values($where + $values);
+                $this->zdb->execute($insert);
+            }
 
             return true;
         } catch (Throwable $e) {
@@ -399,132 +452,91 @@ class Texts
     }
 
     /**
+     * Go back to the default text
+     *
+     * @param string $ref  Reference
+     * @param string $lang Language
+     */
+    public function reset(string $ref, string $lang): bool
+    {
+        try {
+            $delete = $this->zdb->delete(self::TABLE);
+            $delete->where(['tref' => $ref, 'tlang' => $lang]);
+            $this->zdb->execute($delete);
+            return true;
+        } catch (Throwable $e) {
+            Logs::exception($e, 'An error has occurred going back to the default email text.');
+            throw $e;
+        }
+    }
+
+    /**
+     * Go back to default texts, for all references and languages
+     */
+    public function resetAll(): bool
+    {
+        try {
+            $this->zdb->execute($this->zdb->delete(self::TABLE));
+            Analog::log('All emails texts are back to default ones.', Analog::INFO);
+            return true;
+        } catch (Throwable $e) {
+            Logs::exception($e, 'An error has occurred going back to default emails texts.');
+            throw $e;
+        }
+    }
+
+    /**
+     * Tie customized texts that are not yet to the current default ones
+     *
+     * Those stored before Galette 1.4.0 do not tell which default text they come from:
+     * changes are reported from the version they have been updated to.
+     */
+    public function tieToDefaults(): void
+    {
+        $select = $this->zdb->select(self::TABLE);
+        $select->columns(['tref', 'tlang']);
+        $select->where->isNull('tdefault_sum');
+        //read at once: rows are changed while going through them
+        foreach ($this->zdb->execute($select)->toArray() as $row) {
+            $default = $this->isLangAvailable($row['tlang']) ? $this->getDefault($row['tref'], $row['tlang']) : null;
+            if ($default === null) {
+                continue;
+            }
+            $update = $this->zdb->update(self::TABLE);
+            $update
+                ->set(['tdefault_sum' => self::defaultSum($default)])
+                ->where(['tref' => $row['tref'], 'tlang' => $row['tlang']]);
+            $this->zdb->execute($update);
+        }
+    }
+
+    /**
      * Ref List
+     *
+     * Customized texts of plugins that have been disabled or removed stay in the
+     * database, but are of no use: they are not listed
      *
      * @param string $lang Requested language
      *
-     * @return array<int,mixed> list of references used for texts
+     * @return list<array{tref: string, tcomment: string, state: self::STATE_*}> list of references used for texts
      */
     public function getRefs(string $lang = I18n::DEFAULT_LANG): array
     {
-        $this->addMissingTexts($lang);
         try {
-            $select = $this->zdb->select(self::TABLE);
-            $select->columns(
-                ['tref', 'tcomment']
-            )->where(['tlang' => $lang]);
-
-            //texts of plugins that have been disabled or removed stay in the
-            //database, but are of no use: they are not listed
-            $known = array_column($this->getDefaultTexts($lang), 'tref');
+            $customized = $this->getCustomized($lang);
             $refs = [];
-            $results = $this->zdb->execute($select);
-            foreach ($results as $result) {
-                if (in_array($result->tref, $known, strict: true)) {
-                    $refs[] = $result;
-                }
+            foreach ($this->loadDefaults($lang) as $ref => $default) {
+                $refs[] = [
+                    'tref'      => $ref,
+                    'tcomment'  => $default['tcomment'],
+                    'state'     => $this->getState($customized[$ref] ?? null, $default)
+                ];
             }
             return $refs;
         } catch (Throwable $e) {
             Logs::exception($e, 'Cannot get refs for lang `' . $lang . '`', Analog::WARNING);
             throw $e;
         }
-    }
-
-    /**
-     * Initialize texts at install time
-     *
-     * @param bool $check_first Only add missing entries, existing ones are kept
-     *
-     * @return bool false if no need to initialize, true if data has been initialized, Exception if error
-     * @throws Throwable
-     */
-    public function installInit(bool $check_first = true): bool
-    {
-        try {
-            $this->defaults = $this->getAllDefaults(); //load defaults
-            //already initialized (update): only add missing entries, keep existing ones
-            if ($check_first === true) {
-                $this->checkUpdate();
-                return true;
-            }
-
-            //first, we drop all values
-            $delete = $this->zdb->delete(self::TABLE);
-            $this->zdb->execute($delete);
-
-            $this->zdb->handleSequence(
-                self::TABLE,
-                self::PK,
-                count($this->defaults)
-            );
-
-            $this->insert($this->defaults);
-
-            Analog::log(
-                'Default texts were successfully stored into database.',
-                Analog::INFO
-            );
-            return true;
-        } catch (Throwable $e) {
-            Logs::exception($e, 'Unable to initialize default texts.', Analog::WARNING);
-            throw $e;
-        }
-    }
-
-    /**
-     * Checks for missing texts in the database
-     */
-    private function checkUpdate(): bool
-    {
-        try {
-            $select = $this->zdb->select(self::TABLE);
-            $dblist = $this->zdb->execute($select);
-
-            $list = [];
-            foreach ($dblist as $dbentry) {
-                $list[] = $dbentry;
-            }
-
-            $missing = [];
-            foreach ($this->defaults as $default) {
-                $exists = false;
-                foreach ($list as $text) {
-                    if (
-                        $text->tref == $default['tref']
-                        && $text->tlang == $default['tlang']
-                    ) {
-                        $exists = true;
-                        continue;
-                    }
-                }
-
-                if ($exists === false) {
-                    //text does not exist in database, insert it.
-                    $missing[] = $default;
-                }
-            }
-
-            if (count($missing) > 0) {
-                $this->insert($missing);
-
-                $this->zdb->handleSequence(
-                    self::TABLE,
-                    self::PK,
-                    count($this->defaults)
-                );
-
-                Analog::log(
-                    'Missing texts were successfully stored into database.',
-                    Analog::INFO
-                );
-                return true;
-            }
-        } catch (Throwable $e) {
-            Logs::exception($e, 'An error occurred checking missing texts.', Analog::WARNING);
-            throw $e;
-        }
-        return false;
     }
 
     /**
@@ -544,50 +556,11 @@ class Texts
     }
 
     /**
-     * Insert values in database
-     *
-     * @param array<int, mixed> $values Values to insert
-     */
-    private function insert(array $values): void
-    {
-        $insert = $this->zdb->insert(self::TABLE);
-        $insert->values(
-            [
-                'tref'      => ':tref',
-                'tsubject'  => ':tsubject',
-                'tbody'     => ':tbody',
-                'tlang'     => ':tlang',
-                'tcomment'  => ':tcomment'
-            ]
-        );
-        $stmt = $this->zdb->sql->prepareStatementForSqlObject($insert);
-
-        foreach ($values as $value) {
-            $stmt->execute($value);
-        }
-    }
-
-    /**
-     * Get default mail texts for all languages
-     *
-     * @return array<int,mixed>
-     */
-    public function getAllDefaults(): array
-    {
-        $all = [];
-        foreach (array_keys($this->i18n->getArrayList()) as $lang) {
-            $all = array_merge($all, $this->getDefaultTexts($lang));
-        }
-
-        return $all;
-    }
-
-    /**
      * Get default texts for specified language
      *
      * @param string $lang Requested lang. Defaults to en_US
      *
-     * @return array<int,mixed>
+     * @return list<array{tref: string, tsubject: string, tbody: string, tlang: string, tcomment: string}>
      */
     public function getDefaultTexts(string $lang = 'en_US'): array
     {
@@ -598,9 +571,7 @@ class Texts
         //do the magic!
         $texts = [];
         foreach (\Galette\Defaults\Texts::get() as $text_field) {
-            unset($text_field['tid']);
-            $text_field['tlang'] = $lang;
-            $texts[] = $text_field;
+            $texts[] = ['tlang' => $lang] + $text_field;
         }
 
         $refs = array_column($texts, 'tref');
