@@ -115,14 +115,6 @@ class Texts
     protected function getMailPatterns(): array
     {
         $m_patterns = [
-            'breakline'     => [
-                'title'     => _T('Insert a carriage return'),
-                'pattern'   => '/{BR}/',
-            ],
-            'newline'    => [
-                'title'     => _T('Insert a new blank line'),
-                'pattern'   => '/{NEWLINE}/',
-            ],
             'link_validity'     => [
                 'title'     => _T('Link validity'),
                 'pattern'   => '/{LINK_VALIDITY}/',
@@ -148,10 +140,7 @@ class Texts
         //clean based on current ref and onlyfor
         if (!empty($this->current)) {
             foreach ($m_patterns as $key => $m_pattern) {
-                if (
-                    isset($m_pattern['onlyfor'])
-                    && !in_array($this->current, $m_pattern['onlyfor'])
-                ) {
+                if (!in_array($this->current, $m_pattern['onlyfor'], strict: true)) {
                     unset($m_patterns[$key]);
                 }
             }
@@ -167,8 +156,6 @@ class Texts
     {
         $this->setReplacements([
             'link_validity'     => null,
-            'breakline'         => "\r\n",
-            'newline'           => "\r\n\r\n",
             'link_membercard'   => null,
             'link_contribpdf'   => null,
             'change_pass_uri'   => null
@@ -272,15 +259,10 @@ class Texts
                 }
             }
 
+            //former variables, still in existing texts and in those of plugins
             $this->all_texts->tbody = str_replace(
-                [
-                    '{BR}',
-                    '{NEWLINE}'
-                ],
-                [
-                    "\r\n",
-                    "\r\n\r\n"
-                ],
+                ['{BR}', '{NEWLINE}'],
+                ["\n", "\n\n"],
                 $this->all_texts->tbody
             );
             return $this->all_texts;
@@ -684,10 +666,12 @@ class Texts
         }
 
         $patterns = $this->getMailPatterns();
-        $legend['mail'] = [
-            'title'     => _T('Mail specific'),
-            'patterns'  => $patterns
-        ];
+        if ($patterns !== []) {
+            $legend['mail'] = [
+                'title'     => _T('Mail specific'),
+                'patterns'  => $patterns
+            ];
+        }
 
         return $legend;
     }

@@ -109,6 +109,40 @@ class Texts extends GaletteTestCase
     }
 
     /**
+     * Test former line break variables still work, but are no longer proposed
+     */
+    public function testFormerLineBreaks(): void
+    {
+        $texts = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
+        $texts->installInit(check_first: false);
+
+        $update = $this->zdb->update($texts::TABLE);
+        $update
+            ->set(['tbody' => 'Hello,{NEWLINE}first{BR}second'])
+            ->where(['tref' => 'pwd', 'tlang' => \Galette\Core\I18n::DEFAULT_LANG]);
+        $this->zdb->execute($update);
+
+        $this->assertSame(
+            "Hello,\n\nfirst\nsecond",
+            $texts->getTexts('pwd', \Galette\Core\I18n::DEFAULT_LANG)->tbody
+        );
+
+        foreach (array_keys($this->i18n->getArrayList()) as $lang) {
+            foreach ($texts->getDefaultTexts($lang) as $text) {
+                $this->assertDoesNotMatchRegularExpression('/{(BR|NEWLINE)}/', $text['tbody'], $lang . ' ' . $text['tref']);
+                $this->assertStringContainsString("\n\n", $text['tbody'], $lang . ' ' . $text['tref']);
+            }
+        }
+
+        $texts->setCurrent('pwd');
+        $this->assertSame(['link_validity', 'change_pass_uri'], array_keys($texts->getLegend()['mail']['patterns']));
+        $texts->setCurrent('newadh');
+        $this->assertArrayNotHasKey('mail', $texts->getLegend());
+
+        $texts->installInit(check_first: false);
+    }
+
+    /**
      * Test the password recovery link is present in the mail
      *
      * @see https://bugs.galette.eu/issues/2033
@@ -316,7 +350,7 @@ class Texts extends GaletteTestCase
         $texts->setReplacements(['object_name' => 'Drill & bits']);
         $this->assertSame('[Galette] Drill & bits lent', $texts->getSubject());
         $this->assertSame(
-            "Hello " . $this->getMemberOne()->sname . ",\r\n\r\ngive back Drill & bits.",
+            "Hello " . $this->getMemberOne()->sname . ",\n\ngive back Drill & bits.",
             $texts->getBody()
         );
 
