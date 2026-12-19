@@ -17,9 +17,8 @@ You'll find a [detailled description on Galette's website](https://galette.eu/si
 * website: https://galette.eu
 * bugs: https://github.com/galette/galette/issues
 * ideas and votes: https://ideas.galette.eu
-* mailing lists:
-  * users: https://lists.mailman3.com/postorius/lists/galette-users.mailman3.com/
-  * developers: https://lists.mailman3.com/postorius/lists/galette-devel.mailman3.com/
+* mailing list: https://lists.mailman3.com/postorius/lists/galette-users.mailman3.com/
+* chat rooms (Matrix, Discord, IRC): https://galette.eu/site/contact/#instant-messaging
 * documentation: https://doc.galette.eu/en/develop
 * translation: https://hosted.weblate.org/engage/galette/ - https://hosted.weblate.org/projects/galette/
 
@@ -44,9 +43,8 @@ Vous trouverez une [description détaillée sur le site web de Galette](https://
 * site web : https://galette.eu
 * bogues : https://github.com/galette/galette/issues
 * idées et votes : https://ideas.galette.eu
-* liste de diffusion :
-  * utilisateurs : https://lists.mailman3.com/postorius/lists/galette-users.mailman3.com/
-  * développeurs : https://lists.mailman3.com/postorius/lists/galette-devel.mailman3.com/
+* liste de diffusion : https://lists.mailman3.com/postorius/lists/galette-users.mailman3.com/
+* salons de discussion (Matrix, Discord, IRC) : https://galette.eu/site/fr/contact/#discussions-instantanées
 * documentation : https://doc.galette.eu/fr/develop
 * traduction : https://hosted.weblate.org/engage/galette/ - https://hosted.weblate.org/projects/galette/
 
