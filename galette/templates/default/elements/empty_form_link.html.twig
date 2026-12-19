@@ -1,0 +1,19 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+<div class="ui icon info visible message">
+    <i class="info circle blue icon" aria-hidden="true"></i>
+    <div class="content">
+        {{ _T("If you'd rather not register online, you can download an empty adhesion form") }}
+        <a
+            href="{{ url_for("emptyAdhesionForm") }}"
+            class="ui right floated labeled icon button"
+            title="{{ _T("Download empty adhesion form") }}"
+        >
+            <i class="red file pdf outline icon" aria-hidden="true"></i>
+            <span>{{ _T("Empty adhesion form") }}</span>
+        </a>
+    </div>
+</div>

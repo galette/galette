@@ -22,6 +22,7 @@ use Galette\Core\AuthThrottle;
 use Galette\Core\EmailConfirmation;
 use Galette\Core\GaletteMail;
 use Galette\Core\Gaptcha;
+use Galette\Core\SubscriptionEmail;
 use Galette\Entity\Adherent;
 use Galette\Events\WebhookListener;
 use Galette\Webhooks\WebhookEvent;
@@ -79,6 +80,8 @@ class MembersController extends CrudController
     use MassChangesHelper;
 
     private bool $is_self_membership = false;
+    /** Address confirmed before self subscription, null when there is none to confirm */
+    private ?string $confirmed_email = null;
     private bool $add_child = false;
 
     #[Inject]
@@ -139,12 +142,20 @@ class MembersController extends CrudController
         methods: ['GET'],
         requiresAuth: false
     )]
-    public function selfSubscribe(Response $response): Response
+    public function selfSubscribe(Response $response, SubscriptionEmail $confirmation): Response
     {
         if (!$this->preferences->pref_bool_selfsubscribe || $this->login->isLogged()) {
             return $response
                 ->withStatus(301)
                 ->withHeader('Location', $this->routeparser->urlFor('slash'));
+        }
+
+        $confirmed_email = null;
+        if ($confirmation->isRequired()) {
+            $confirmed_email = $confirmation->getConfirmed();
+            if ($confirmed_email === null) {
+                return $this->askSubscriptionEmail($response, $confirmation);
+            }
         }
 
         $member = $this->factory->make(Adherent::class);
@@ -159,6 +170,10 @@ class MembersController extends CrudController
         // flagging required fields
         $fc = $this->fields_config;
         $form_elements = $fc->getFormElements($this->login, new: true, selfs: true);
+        if ($confirmed_email !== null) {
+            $member->setVerifiedEmail($confirmed_email);
+            $form_elements['fieldsets'] = $this->lockConfirmedEmail($form_elements['fieldsets']);
+        }
 
         // members
         $m = $this->factory->make(Members::class);
@@ -177,8 +192,7 @@ class MembersController extends CrudController
             $params['members']['list'] = $members;
         }
 
-        $gaptcha = new Gaptcha($this->i18n);
-        $this->session->gaptcha = $gaptcha;
+        $gaptcha = $confirmed_email === null ? $this->newGaptcha() : null;
 
         $titles = new Titles($this->zdb);
 
@@ -202,10 +216,62 @@ class MembersController extends CrudController
                 'kept_files'           => $kept_files,
                 'warning_detected'     => $this->keptFilesWarnings($kept_files),
                 //self_adh specific
-                'gaptcha'              => $gaptcha
+                'gaptcha'              => $gaptcha,
+                'confirmed_email'      => $confirmed_email
             ] + $params
         );
         return $response;
+    }
+
+    /**
+     * First steps of self subscription: ask for the email address, then for the code sent there
+     *
+     * @param Response          $response     PSR Response
+     * @param SubscriptionEmail $confirmation Address confirmation
+     */
+    private function askSubscriptionEmail(Response $response, SubscriptionEmail $confirmation): Response
+    {
+        $pending = $confirmation->getPending();
+        $this->view->render(
+            $response,
+            'pages/subscribe_email.html.twig',
+            [
+                'page_title' => _T("Registration"),
+                'pending'    => $pending,
+                'email'      => $this->pullFormValues('subscribe_email')['email'] ?? '',
+                'gaptcha'    => $pending === null ? $this->newGaptcha() : null
+            ]
+        );
+        return $response;
+    }
+
+    /**
+     * The confirmed address cannot be changed in the form, and there is no need for another captcha
+     *
+     * @param array<int, \stdClass> $fieldsets Form fieldsets
+     *
+     * @return array<int, \stdClass>
+     */
+    private function lockConfirmedEmail(array $fieldsets): array
+    {
+        foreach ($fieldsets as $fieldset) {
+            if (isset($fieldset->elements['email_adh'])) {
+                $fieldset->elements['email_adh']->readonly = true;
+            }
+            //on self subscription, this is where the captcha is
+            unset($fieldset->elements['mdp_adh']);
+        }
+        return array_values(array_filter($fieldsets, static fn(\stdClass $fieldset): bool => $fieldset->elements !== []));
+    }
+
+    /**
+     * Get a new captcha, and remember its answer
+     */
+    private function newGaptcha(): Gaptcha
+    {
+        $gaptcha = new Gaptcha($this->i18n);
+        $this->session->gaptcha = $gaptcha;
+        return $gaptcha;
     }
 
     /**
@@ -255,12 +321,31 @@ class MembersController extends CrudController
         description: 'Process self-subscription form',
         requiresAuth: false
     )]
-    public function doSelfSubscribe(Request $request, Response $response, AuthThrottle $throttle): Response
-    {
+    public function doSelfSubscribe(
+        Request $request,
+        Response $response,
+        AuthThrottle $throttle,
+        SubscriptionEmail $confirmation
+    ): Response {
         if (!$this->preferences->pref_bool_selfsubscribe || $this->login->isLogged()) {
             return $response
                 ->withStatus(301)
                 ->withHeader('Location', $this->routeparser->urlFor('slash'));
+        }
+
+        $this->setSelfMembership();
+        if ($confirmation->isRequired()) {
+            $this->confirmed_email = $confirmation->getConfirmed();
+            if ($this->confirmed_email === null) {
+                return $this->redirectWithErrors(
+                    response: $response,
+                    errors: [_T("Please confirm your email address first.")],
+                    redirect_url: $this->routeparser->urlFor('subscribe')
+                );
+            }
+            //the code sent to that address has already been counted, and no other address can be posted
+            $post = ['email_adh' => $this->confirmed_email] + $this->getPostedData($request);
+            return $this->doAdd($request->withParsedBody($post), $response);
         }
 
         //anybody can subscribe, and every subscription creates rows and sends
@@ -283,7 +368,6 @@ class MembersController extends CrudController
         }
         $throttle->recordSubscribe();
 
-        $this->setSelfMembership();
         return $this->doAdd($request, $response);
     }
 
@@ -2095,6 +2179,11 @@ class MembersController extends CrudController
         if ($this->isSelfMembership() && !isset($post[Adherent::PK])) {
             //mark as self membership
             $member->setSelfMembership();
+            if ($this->confirmed_email !== null) {
+                $member->setVerifiedEmail($this->confirmed_email);
+                //captcha has been checked before the code was sent
+                return $errors;
+            }
 
             //check captcha
             /** @var Gaptcha $gaptcha */
@@ -2263,6 +2352,9 @@ class MembersController extends CrudController
         }
 
         //member has been stored :)
+        if ($this->isSelfMembership()) {
+            $this->factory->make(SubscriptionEmail::class)->reset();
+        }
         $successes = $this->getStoredMessages($member, $new);
         $errors = [];
 
