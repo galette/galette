@@ -50,8 +50,9 @@ msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-17 22:18+0100\n"
-"PO-Revision-Date: 2026-12-16 19:51+0000\n"
-"Last-Translator: Arka Khorchidian <arkakhorchidianbrand@gmail.com>\n"
+"PO-Revision-Date: 2026-12-19 18:14+0000\n"
+"Last-Translator: Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Spanish <https://hosted.weblate.org/projects/galette/galette/"
 "es/>\n"
 "Language: es\n"
@@ -79,6 +80,7 @@ msgstr "Envíos masivos"
 msgid "Documents"
 msgstr "Documentos"
 
+#, fuzzy
 msgid "Configuration"
 msgstr "Configuración"
 
@@ -4807,6 +4809,7 @@ msgstr "Selección de versión"
 msgid "Database installation"
 msgstr "Instalación de base de datos"
 
+#, fuzzy
 msgid "Documentation"
 msgstr "Documentación"
 
