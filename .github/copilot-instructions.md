@@ -446,9 +446,7 @@ Preferences do this declaratively rather than one call at a time: `PreferencesSc
 ## Additional Resources
 - **Bug Tracker:** https://github.com/galette/galette/issues (the former Redmine tracker, https://bugs.galette.eu, is read-only: cite its tickets by full URL, never as `#N`)
 - **Ideas and votes:** https://ideas.galette.eu
-- **Mailing Lists:**
-  - Users: https://lists.mailman3.com/postorius/lists/galette-users.mailman3.com/
-  - Developers: https://lists.mailman3.com/postorius/lists/galette-devel.mailman3.com/
+- **Mailing List:** https://lists.mailman3.com/postorius/lists/galette-users.mailman3.com/
 - **Official Website:** https://galette.eu
 
 ## Agent Behavior Guidelines

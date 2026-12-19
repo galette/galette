@@ -36,7 +36,6 @@
 
     <programming-language>PHP</programming-language>
 
-    <mailing-list rdf:resource="https://lists.mailman3.com/postorius/lists/galette-devel.mailman3.com/" />
     <mailing-list rdf:resource="https://lists.mailman3.com/postorius/lists/galette-users.mailman3.com/" />
 
     <download-page rdf:resource="https://galette.eu/download/" />
