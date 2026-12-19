@@ -223,7 +223,7 @@
     {% if mode != 'ajax' and nb != 0 %}
         <tr>
             <th class="right aligned" colspan="{{ columns_count }}" scope="colgroup">
-                {{ _T("Found total scheduled %f")|replace({"%f": scheduled.getSum()}) }}
+                {{ _T("Found total scheduled %f")|replace({"%f": scheduled.getSum()|amount}) }}
             </th>
         </tr>
     {% endif %}
@@ -292,7 +292,7 @@
             {% endif %}
             <td class="collapsing" data-col-label="{{ _T("Date") }}">{{ scheduled.getCreationDate() }}</td>
             <td class="collapsing" data-col-label="{{ _T("Scheduled date") }}">{{ scheduled.getScheduledDate() }}</td>
-            <td class="collapsing" data-col-label="{{ _T("Amount") }}">{{ scheduled.getAmount() }}</td>
+            <td class="collapsing" data-col-label="{{ _T("Amount") }}">{{ scheduled.getAmount()|amount }}</td>
             <td class=" collapsing" data-col-label="{{ _T("Paid") }}">
                 <i class="{% if scheduled.isDue() %}exclamation triangle{% else %}money bill wave{% endif %} {% if scheduled.isDue() %}orange{% elseif not scheduled.isPaid() %}red{% else %}green{% endif %} icon tooltip" data-html="{% if scheduled.isDue() %}{{ _T("Not paid and due") }}{% elseif scheduled.isPaid() %}{{ _T("Paid") }}{% else %}{{ _T("Not paid") }}{% endif %}"></i>
                 <span class="visually-hidden">

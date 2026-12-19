@@ -690,7 +690,7 @@ class GaletteController extends AbstractController
         pattern: '/charts',
         methods: ['GET']
     )]
-    public function charts(Response $response): Response
+    public function charts(Response $response, Currency $currency): Response
     {
         $charts = new Charts(
             $this->zdb,
@@ -712,6 +712,7 @@ class GaletteController extends AbstractController
             [
                 'page_title'        => _T("Charts"),
                 'charts'            => $charts->getCharts(),
+                'currency'          => $currency,
                 'require_charts'    => true
             ]
         );

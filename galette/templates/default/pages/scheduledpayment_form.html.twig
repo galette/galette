@@ -85,14 +85,14 @@
                                         <div class="item">
                                             <div class="content">
                                                 <div class="header">{{ _T("Amount") }}</div>
-                                                {{ contribution.amount }}
+                                                {{ contribution.amount|amount }}
                                             </div>
                                         </div>
             {% if not contribution.isScheduleFullyAllocated() %}
                                         <div class="item">
                                             <div class="content">
                                                 <div class="header">{{ _T("Not dispatched amount") }}</div>
-                                                {{ scheduled.getMissingAmount() }}
+                                                {{ scheduled.getMissingAmount()|amount }}
                 {% if scheduled.getId() != '' %}
                                                     <a
                                                         href="{{ url_for("addScheduledPayment", {"id_cotis": contribution.id}) }}"

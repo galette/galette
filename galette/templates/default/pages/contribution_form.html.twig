@@ -116,14 +116,14 @@
                                         <div class="item">
                                             <div class="content">
                                                 <div class="header">{{ _T("Amount") }}</div>
-                                                {{ contribution.transaction.amount }}
+                                                {{ contribution.transaction.amount|amount }}
                                             </div>
                                         </div>
             {% if contribution.transaction.getMissingAmount() > 0 %}
                                         <div class="item">
                                             <div class="content">
                                                 <div class="header">{{ _T("Not dispatched amount") }}</div>
-                                                {{ contribution.transaction.getMissingAmount() }}
+                                                {{ contribution.transaction.getMissingAmount()|amount }}
                 {% if contribution.id != '' %}
                                                     <a
                                                         href="{{ url_for("addContribution", {"type": constant('Galette\\Entity\\Contribution::TYPE_FEE')}) }}?trans_id={{ contribution.transaction.id }}"
@@ -192,13 +192,13 @@
                                         <div class="item">
                                             <div class="content">
                                                 <div class="header">{{ _T("Amount") }}</div>
-                                                {{ scheduled_amount }}
+                                                {{ scheduled_amount|amount }}
                                             </div>
                                         </div>
                                         <div class="item">
                                             <div class="content">
                                                 <div class="header">{{ _T("Not dispatched amount") }}</div>
-                                                {{ contribution.amount - scheduled_amount }}
+                                                {{ (contribution.amount - scheduled_amount)|amount }}
                                                 <a
                                                     href="{{ url_for("addScheduledPayment", {"id_cotis": contribution.id}) }}"
                                                     class="ui mini icon green compact button tooltip"
@@ -423,7 +423,7 @@
                     $('#transaction_related').show();
                 } else if (_current > _amount) {
                     {% include "elements/js/modal.js.twig" with {
-                        modal_title_twig: _T('Contribution amount should not be greater than %1$s')|format(contribution.transaction.getMissingAmount())|e("js"),
+                        modal_title_twig: _T('Contribution amount should not be greater than %1$s')|format(contribution.transaction.getMissingAmount()|amount)|e("js"),
                         modal_without_content: true,
                         modal_class: "mini",
                         modal_deny_only: true,
