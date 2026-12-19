@@ -15,6 +15,7 @@ use DateTimeInterface;
 use Galette\Core\Db;
 use Galette\Core\Logs;
 use Galette\Entity\Attributes\Column;
+use Galette\Util\Html;
 use Safe\DateTimeImmutable;
 use Throwable;
 
@@ -281,7 +282,7 @@ class ApiToken extends AbstractEntity
      */
     public function setName(string $name): self
     {
-        $this->name = trim($name);
+        $this->name = trim(Html::strip($name));
         return $this;
     }
 
@@ -337,7 +338,12 @@ class ApiToken extends AbstractEntity
      */
     public function setExpirationDate(?DateTimeInterface $date): self
     {
-        $this->expiration_date = $date?->format(self::DATETIME_FORMAT);
+        //stored without its time zone: in the one it will be read back with
+        $this->expiration_date = $date === null
+            ? null
+            : (new DateTimeImmutable('@' . $date->getTimestamp()))
+                ->setTimezone((new DateTimeImmutable())->getTimezone())
+                ->format(self::DATETIME_FORMAT);
         return $this;
     }
 }

@@ -104,6 +104,29 @@ class ApiToken extends GaletteTestCase
     }
 
     /**
+     * The expiration date is the same instant, whatever its time zone
+     */
+    public function testExpirationTimeZone(): void
+    {
+        $expiration = (new \Safe\DateTimeImmutable('+1 day'))->setTime(12, 0);
+        foreach (['UTC', 'Pacific/Auckland', '-05:30'] as $zone) {
+            $token = $this->getToken()->setExpirationDate($expiration->setTimezone(new \DateTimeZone($zone)));
+            $this->assertSame($expiration->format('Y-m-d H:i:s'), $token->getExpirationDate(), $zone);
+        }
+        $this->assertNull($token->setExpirationDate(null)->getExpirationDate());
+    }
+
+    /**
+     * Markup is not kept in the name
+     */
+    public function testNameIsPlainText(): void
+    {
+        $token = $this->getToken()->setName(' <b>Backup</b> & <script>alert(1)</script>co ');
+        $this->assertSame('Backup & co', $token->getName());
+        $this->assertNotSame([], $token->setName('<b></b>')->validate());
+    }
+
+    /**
      * Test validation
      */
     public function testValidate(): void

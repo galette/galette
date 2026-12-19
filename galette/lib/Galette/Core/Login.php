@@ -227,6 +227,8 @@ class Login extends Authentication
             return true;
         } catch (Throwable $e) {
             Logs::exception($e, 'An error occurred logging in API token owner #' . $id, Analog::WARNING);
+            //may have failed halfway
+            $this->resetState();
             return false;
         }
     }

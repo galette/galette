@@ -104,9 +104,12 @@ class ApiTokenCommands extends GaletteTestCase
         $this->assertSame(Command::FAILURE, $tester->getStatusCode());
         $this->assertStringContainsString('Name is mandatory.', $tester->getDisplay());
 
-        $tester = $this->runCommand(ApiTokenCreate::class, ['login' => $login, '--name' => 'x', '--expires' => 'not a date']);
-        $this->assertSame(Command::FAILURE, $tester->getStatusCode());
-        $this->assertStringContainsString('Invalid expiration date', $tester->getDisplay());
+        //the second one is a day that does not exist
+        foreach (['not a date', (date('Y') + 1) . '-02-30'] as $expires) {
+            $tester = $this->runCommand(ApiTokenCreate::class, ['login' => $login, '--name' => 'x', '--expires' => $expires]);
+            $this->assertSame(Command::FAILURE, $tester->getStatusCode(), $expires);
+            $this->assertStringContainsString('Invalid expiration date', $tester->getDisplay());
+        }
 
         $tester = $this->runCommand(ApiTokenCreate::class, ['login' => $login, '--name' => 'x', '--expires' => '-1 day']);
         $this->assertSame(Command::FAILURE, $tester->getStatusCode());

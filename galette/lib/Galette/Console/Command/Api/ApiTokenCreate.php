@@ -81,9 +81,15 @@ class ApiTokenCreate extends AbstractApiToken
         $expires = $input->getOption('expires');
         if ($expires !== null) {
             try {
-                $expiration = new DateTimeImmutable((string)$expires);
+                //a day that does not exist, such as February 30th, is only a warning
+                $expiration = date_parse((string)$expires)['warning_count'] === 0
+                    ? new DateTimeImmutable((string)$expires)
+                    : null;
             } catch (Throwable) {
                 // no log: the error is reported to the person running the command
+                $expiration = null;
+            }
+            if ($expiration === null) {
                 $this->io->error(sprintf('Invalid expiration date "%s".', $expires));
                 return Command::FAILURE;
             }
