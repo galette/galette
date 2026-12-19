@@ -1,0 +1,13 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{% if state == constant('Galette\\Entity\\Texts::STATE_OUTDATED') %}
+<span class="ui primary label">{{ _T("Default text changed") }}</span>
+{% elseif state == constant('Galette\\Entity\\Texts::STATE_CUSTOM') %}
+<span class="ui blue label">{{ _T("Customized") }}</span>
+{% else %}
+<span class="ui basic label">{{ _T("Default") }}</span>
+{% endif %}

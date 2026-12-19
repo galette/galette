@@ -54,6 +54,9 @@ class Texts
     /** The text has been customized, and the default one has changed since then */
     public const string STATE_OUTDATED = 'outdated';
 
+    /** Core texts that are sent to administrators; others are sent to the member */
+    private const array ADMIN_REFS = ['newadh', 'newcont', 'newselfadh', 'newdonation', 'admaccountedited'];
+
     /** @var array<string, array<string, array{tref: string, tsubject: string, tbody: string, tlang: string, tcomment: string}>> */
     private array $defaults = [];
     private ?string $current = null;
@@ -516,20 +519,25 @@ class Texts
      * Customized texts of plugins that have been disabled or removed stay in the
      * database, but are of no use: they are not listed
      *
+     * Labels are in the language of the user, whichever texts are requested.
+     *
      * @param string $lang Requested language
      *
-     * @return list<array{tref: string, tcomment: string, state: self::STATE_*}> list of references used for texts
+     * @return list<array{tref: string, tcomment: string, state: self::STATE_*, to_admin: bool, plugin: ?string}> list of references used for texts
      */
     public function getRefs(string $lang = I18n::DEFAULT_LANG): array
     {
         try {
             $customized = $this->getCustomized($lang);
+            $labels = $this->loadDefaults($this->i18n->getID());
             $refs = [];
             foreach ($this->loadDefaults($lang) as $ref => $default) {
                 $refs[] = [
                     'tref'      => $ref,
-                    'tcomment'  => $default['tcomment'],
-                    'state'     => $this->getState($customized[$ref] ?? null, $default)
+                    'tcomment'  => $labels[$ref]['tcomment'] ?? $default['tcomment'],
+                    'state'     => $this->getState($customized[$ref] ?? null, $default),
+                    'to_admin'  => in_array($ref, self::ADMIN_REFS, strict: true),
+                    'plugin'    => $this->getPluginName($ref)
                 ];
             }
             return $refs;
@@ -537,6 +545,23 @@ class Texts
             Logs::exception($e, 'Cannot get refs for lang `' . $lang . '`', Analog::WARNING);
             throw $e;
         }
+    }
+
+    /**
+     * Get name of the plugin a text comes from
+     *
+     * @param string $ref Reference
+     *
+     * @return ?string null for core texts
+     */
+    private function getPluginName(string $ref): ?string
+    {
+        foreach ($this->getTextsProviders() as $plugin) {
+            if (in_array($ref, array_column($plugin['provider']->getTexts(), 'tref'), strict: true)) {
+                return $plugin['name'];
+            }
+        }
+        return null;
     }
 
     /**

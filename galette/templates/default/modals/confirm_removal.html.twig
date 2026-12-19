@@ -45,7 +45,7 @@
     {% endif %}
     {% if mode != 'ajax' %}
         <div class="ui basic center aligned segment">
-                <input type="submit" id="delete" value="{{ _T("Remove") }}" class="ui primary button action"/>
+                <input type="submit" id="delete" value="{{ approve_text ?? _T("Remove") }}" class="ui primary button action"/>
                 <a href="{{ cancel_uri }}" class="ui button" id="btncancel">{{ _T("Cancel") }}</a>
     {% endif %}
             <input type="hidden" name="confirm" value="1"/>

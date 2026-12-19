@@ -74,7 +74,10 @@ class Texts extends GaletteTestCase
                 $this->assertSame($texts::STATE_DEFAULT, $ref['state']);
                 $text = $texts->getTexts($ref['tref'], $lang);
                 $this->assertSame($lang, $text->tlang);
-                $this->assertSame($ref['tcomment'], $text->tcomment);
+                //labels of the list are in the language of the user
+                $this->assertSame($texts->getDefault($ref['tref'], $this->i18n->getID())['tcomment'] ?? null, $ref['tcomment']);
+                $this->assertFalse($ref['tref'] === 'pwd' && $ref['to_admin']);
+                $this->assertNull($ref['plugin']);
                 $this->assertStringContainsString("\n\n", $text->tbody, $lang . ' ' . $ref['tref']);
                 $this->assertDoesNotMatchRegularExpression('/{(BR|NEWLINE)}/', $text->tbody, $lang . ' ' . $ref['tref']);
             }

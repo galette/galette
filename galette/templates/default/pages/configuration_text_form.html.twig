@@ -1,0 +1,94 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{% extends 'page.html.twig' %}
+
+{% set outdated = mtxt.state == constant('Galette\\Entity\\Texts::STATE_OUTDATED') %}
+{% set customized = mtxt.state != constant('Galette\\Entity\\Texts::STATE_DEFAULT') %}
+
+{% block content %}
+        <p>
+            <a href="{{ url_for('texts', {'lang': cur_lang}) }}">
+                <i class="arrow left icon" aria-hidden="true"></i>
+                {{ _T('All emails (%1$s)')|replace({'%1$s': cur_lang_name}) }}
+            </a>
+        </p>
+
+        <form action="{{ url_for('storeText') }}" method="post" class="ui form loader_selector">
+            <p>{% include 'components/text_state.html.twig' with {'state': mtxt.state} only %}</p>
+        {% if outdated %}
+            <div class="ui visible warning message">
+                <p>{{ _T("The default text has changed since you customized this one. Your text is still used.") }}</p>
+                <button type="button" class="ui button toggle-default" aria-expanded="false" aria-controls="default_text">{{ _T("Compare") }}</button>
+                <button type="submit" class="ui button">{{ _T("Keep mine") }}</button>
+            </div>
+        {% endif %}
+            <div class="ui stackable equal width grid">
+                <div class="column">
+                    <div class="field">
+                        <label for="tsubject">{{ _T("Email Subject") }}</label>
+                        <div class="ui corner labeled input">
+                            <input type="text" name="text_subject" id="tsubject" value="{{ mtxt.tsubject }}" maxlength="255" size="32" class="codeeditor"/>
+                            <div class="ui corner label"></div>
+                        </div>
+                        <span class="field-description">{{ _T("(Max 255 characters)") }}</span>
+                    </div>
+                    {% include "components/forms/textarea.html.twig" with {
+                        labelid: 'body_label',
+                        id: 'text_body',
+                        value: mtxt.tbody,
+                        label: _T("Email Body:"),
+                        withlegend: true,
+                        elt_class: 'codeeditor',
+                        cols: 64,
+                        rows: 15
+                    } %}
+                </div>
+                <section class="column displaynone" id="default_text" aria-labelledby="default_text_title" tabindex="-1">
+                    <h2 class="ui small header" id="default_text_title">{{ _T("Default text") }}</h2>
+                    <div class="ui segment" lang="{{ cur_lang|split('_')|first }}">
+                        <p><strong>{{ default.tsubject }}</strong></p>
+                        <div>{{ default.tbody|nl2br }}</div>
+                    </div>
+                </section>
+            </div>
+            <div class="ui basic center aligned segment">
+                <input type="hidden" name="cur_lang" value="{{ cur_lang }}"/>
+                <input type="hidden" name="cur_ref" value="{{ cur_ref }}"/>
+                <button type="submit" class="ui labeled icon primary button action">
+                    <i class="save icon" aria-hidden="true"></i> {{ _T("Save") }}
+                </button>
+        {% if customized %}
+            {% if not outdated %}
+                <button type="button" class="ui button toggle-default" aria-expanded="false" aria-controls="default_text">{{ _T("Show the default text") }}</button>
+            {% endif %}
+                <a href="{{ url_for('confirmResetText', {'lang': cur_lang, 'ref': cur_ref}) }}" class="ui red basic button delete">{{ _T("Back to the default text") }}</a>
+        {% endif %}
+            </div>
+        </form>
+        {% include 'modals/replacements_legend.html.twig' with {'legends': texts.getLegend(), 'cur_ref': cur_ref} %}
+{% endblock %}
+
+{% block javascripts %}
+        <script nonce="{{ csp_nonce() }}" type="text/javascript">
+            $(function() {
+                _addLegendButton('.ui.corner.label');
+                _handleLegend();
+
+                $('.toggle-default').on('click', function() {
+                    var _show = $(this).attr('aria-expanded') !== 'true';
+                    $(this).attr('aria-expanded', _show);
+                    $('#default_text').toggleClass('displaynone', !_show);
+                });
+
+                {% include "elements/js/removal.js.twig" with {
+                    single_action: "true",
+                    approve_text: _T("Use the default text"),
+                    approve_icon: "undo"
+                } %}
+            });
+        </script>
+{% endblock %}
