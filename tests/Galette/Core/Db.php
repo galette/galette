@@ -587,6 +587,7 @@ class Db extends BaseGaletteTestCase
             'galette_tmplinks',
             'galette_documents',
             'galette_auth_attempts',
+            'galette_email_checks',
             'galette_webhooks',
             'galette_webhooks_deliveries',
             'galette_twofactor',

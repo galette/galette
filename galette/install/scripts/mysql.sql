@@ -46,6 +46,8 @@ CREATE TABLE galette_adherents (
   parent_id int unsigned DEFAULT NULL,
   num_adh varchar(255) DEFAULT NULL,
   dedup_key varchar(255) COLLATE utf8mb4_bin DEFAULT NULL,
+  email_verified varchar(255) DEFAULT NULL,
+  date_email_verified datetime DEFAULT NULL,
   PRIMARY KEY (id_adh),
   UNIQUE (login_adh),
   KEY galette_adherents_dedup_key (dedup_key),
@@ -189,6 +191,18 @@ CREATE TABLE galette_tmppasswds (
     PRIMARY KEY (id_adh),
     FOREIGN KEY (id_adh) REFERENCES galette_adherents (id_adh) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci;
+
+-- codes sent to check email addresses
+DROP TABLE IF EXISTS galette_email_checks;
+CREATE TABLE galette_email_checks (
+  id_adh int unsigned NOT NULL,
+  email varchar(255) NOT NULL,
+  code varchar(255) NOT NULL,
+  attempts smallint NOT NULL DEFAULT 0,
+  creation_date datetime NOT NULL,
+  PRIMARY KEY (id_adh),
+  FOREIGN KEY (id_adh) REFERENCES galette_adherents (id_adh) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
 
 -- tables for two-factor authentication
 DROP TABLE IF EXISTS galette_twofactor_codes;

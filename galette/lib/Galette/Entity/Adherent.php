@@ -36,6 +36,7 @@ use Galette\Core\Logs;
 use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Predicate\IsNotNull;
 use Galette\Core\Db;
+use Galette\Core\EmailCheck;
 use Galette\Core\Picture;
 use Galette\Core\GaletteMail;
 use Galette\Core\Password;
@@ -170,6 +171,13 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     private ?string $phone = null;
     private ?string $gsm = null;
     private ?string $email = null;
+    /** Address as stored, to know when it changes */
+    private string $stored_email = '';
+    /** Address the last store has replaced */
+    private string $former_email = '';
+    /** Address the member has proved to own: verified as long as it is the current one */
+    private ?string $email_verified = null;
+    private ?string $date_email_verified = null;
     private ?string $gnupgid = null;
     private ?string $fingerprint = null;
     //Galette relative information
@@ -452,6 +460,10 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $this->phone = $r->tel_adh;
         $this->gsm = $r->gsm_adh;
         $this->email = $r->email_adh;
+        $this->stored_email = $this->email ?? '';
+        $this->former_email = '';
+        $this->email_verified = $r->email_verified ?? null;
+        $this->date_email_verified = $r->date_email_verified ?? null;
         $this->gnupgid = $r->gpgid;
         $this->fingerprint = $r->fingerprint;
         //Galette relative information
@@ -2026,6 +2038,12 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $name_key = $this->getNameKey();
         $values[self::NAME_KEY] = $name_key !== '' ? $name_key : new Expression('NULL');
 
+        if (!$this->isEmailVerified()) {
+            //do not keep an address the member no longer uses
+            $values['email_verified'] = new Expression('NULL');
+            $values['date_email_verified'] = new Expression('NULL');
+        }
+
         return $values;
     }
 
@@ -2149,7 +2167,105 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
                 $this->sname
             );
         }
+        $this->followEmail();
         return $this->getEditEventName();
+    }
+
+    /**
+     * Keep the replaced address, once the member is stored
+     */
+    private function followEmail(): void
+    {
+        $email = $this->email ?? '';
+        $this->former_email = '';
+        if ($email !== $this->stored_email) {
+            $this->former_email = $this->stored_email;
+            $this->stored_email = $email;
+            //a code sent before that change no longer applies
+            (new EmailCheck($this->zdb))->cancel((int)$this->id);
+        }
+    }
+
+    /**
+     * Address the last store has replaced, empty when it has not changed
+     */
+    public function getFormerEmail(): string
+    {
+        return $this->former_email;
+    }
+
+    /**
+     * Has the address been changed, and not stored yet?
+     */
+    public function isEmailChanged(): bool
+    {
+        return ($this->email ?? '') !== $this->stored_email;
+    }
+
+    /**
+     * Go back to the stored address, the new one has to be confirmed first
+     *
+     * @return string Address to confirm
+     */
+    public function holdEmail(): string
+    {
+        $email = $this->email ?? '';
+        $this->email = $this->stored_email;
+        return $email;
+    }
+
+    /**
+     * Has the member proved the current address is theirs?
+     */
+    public function isEmailVerified(): bool
+    {
+        return ($this->email ?? '') !== '' && $this->email === $this->email_verified;
+    }
+
+    /**
+     * When the current address has been verified
+     */
+    public function getEmailVerifiedDate(): ?string
+    {
+        return $this->isEmailVerified() ? $this->getFormattedDate('date_email_verified') : null;
+    }
+
+    /**
+     * Use an address the member has just proved to own
+     *
+     * Only the address is written: nothing else of the card has been submitted.
+     *
+     * @param string $email Confirmed address
+     *
+     * @return bool false if another member took the address in the meantime
+     */
+    public function storeVerifiedEmail(string $email): bool
+    {
+        if ($this->zdb->execute($this->selectOthersWith('email_adh', $email))->count() !== 0) {
+            return false;
+        }
+
+        $this->email = $email;
+        $this->email_verified = $email;
+        $this->date_email_verified = date('Y-m-d H:i:s');
+
+        $update = $this->zdb->update(self::TABLE);
+        $update->set([
+            'email_adh' => $email,
+            'email_verified' => $email,
+            'date_email_verified' => $this->date_email_verified
+        ])->where([self::PK => $this->id]);
+        $this->zdb->execute($update);
+
+        $this->updateModificationDate();
+        $this->history->add(_T("Email address confirmed"), $this->sname);
+        $this->followEmail();
+
+        $event = $this->getEditEventName();
+        if ($this->areEventsEnabled() && $event !== null) {
+            $this->emitter->dispatch(new GaletteEvent($event, $this));
+        }
+        return true;
     }
 
     /**
@@ -2661,6 +2777,9 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $this->id = null;
         //drop email, must be unique
         $this->email = null;
+        $this->stored_email = '';
+        $this->email_verified = null;
+        $this->date_email_verified = null;
         //drop creation date
         $this->creation_date = date("Y-m-d");
         //drop login
@@ -2779,6 +2898,16 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     public function canEdit(Login $login): bool
     {
         return $this->isGranted('member:edit', $login);
+    }
+
+    /**
+     * Can current logged-in user manage administrative information of member
+     *
+     * @param Login $login Login instance
+     */
+    public function isManagedBy(Login $login): bool
+    {
+        return $this->isGranted('member:manage', $login);
     }
 
     /**

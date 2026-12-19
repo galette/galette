@@ -8,6 +8,7 @@
 
 
 {% block content %}
+{% include "elements/email_check_pending.html.twig" %}
 <div class="ui stackable grid">
     <div class="row">
         <div class="sixteen wide tablet six wide computer five wide widescreen column order-2">
@@ -162,6 +163,16 @@
                 {% endif %}
                 {% if element.field_id == 'email_adh' and value != '' %}
                                         <a href="mailto:{{ value }}">{{ value }}</a>
+                    {% if member.isEmailVerified() %}
+                                        <span class="ui small text">
+                                            <i class="green check circle icon" aria-hidden="true"></i>
+                                            {{ _T('Address verified on %1$s')|format(member.getEmailVerifiedDate()) }}
+                                        </span>
+                    {% elseif email_check.allowed and email_check.pending is null %}
+                                        <form action="{{ url_for('sendEmailCheck', {'id': member.id}) }}" method="post">
+                                            <button type="submit" class="ui mini button">{{ _T("Confirm this address") }}</button>
+                                        </form>
+                    {% endif %}
                 {% elseif (element.field_id == 'tel_adh' or element.field_id == 'gsm_adh') and value != '' %}
                                         <a href="tel:{{ value }}">{{ value }}</a>
                 {% elseif element.field_id == 'ddn_adh' %}

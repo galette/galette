@@ -67,6 +67,8 @@ CREATE TABLE galette_adherents (
     parent_id integer DEFAULT NULL REFERENCES galette_adherents(id_adh) ON DELETE RESTRICT ON UPDATE CASCADE,
     num_adh character varying(255) DEFAULT NULL,
     dedup_key character varying(255) DEFAULT NULL,
+    email_verified character varying(255) DEFAULT NULL,
+    date_email_verified timestamp DEFAULT NULL,
     PRIMARY KEY (id_adh)
 );
 -- add index for faster search on login_adh (auth)
@@ -185,6 +187,17 @@ CREATE TABLE galette_tmppasswds (
   id_adh integer REFERENCES galette_adherents (id_adh) ON DELETE CASCADE ON UPDATE CASCADE,
   tmp_passwd character varying(250) NOT NULL,
   date_crea_tmp_passwd timestamp NOT NULL,
+  PRIMARY KEY (id_adh)
+);
+
+-- codes sent to check email addresses
+DROP TABLE IF EXISTS galette_email_checks CASCADE;
+CREATE TABLE galette_email_checks (
+  id_adh integer NOT NULL REFERENCES galette_adherents (id_adh) ON DELETE CASCADE ON UPDATE CASCADE,
+  email character varying(255) NOT NULL,
+  code character varying(255) NOT NULL,
+  attempts smallint NOT NULL DEFAULT 0,
+  creation_date timestamp NOT NULL,
   PRIMARY KEY (id_adh)
 );
 

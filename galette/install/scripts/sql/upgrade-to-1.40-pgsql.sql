@@ -104,3 +104,15 @@ ALTER TABLE galette_dynamic_fields ALTER COLUMN field_form TYPE character varyin
 -- those following the default text are removed by the update script
 ALTER TABLE galette_texts ADD COLUMN tdefault_sum character varying(40) DEFAULT NULL;
 ALTER TABLE galette_texts DROP COLUMN tcomment;
+
+-- address members have proved to own, and codes sent to check them
+ALTER TABLE galette_adherents ADD email_verified character varying(255) DEFAULT NULL;
+ALTER TABLE galette_adherents ADD date_email_verified timestamp DEFAULT NULL;
+CREATE TABLE galette_email_checks (
+  id_adh integer NOT NULL REFERENCES galette_adherents (id_adh) ON DELETE CASCADE ON UPDATE CASCADE,
+  email character varying(255) NOT NULL,
+  code character varying(255) NOT NULL,
+  attempts smallint NOT NULL DEFAULT 0,
+  creation_date timestamp NOT NULL,
+  PRIMARY KEY (id_adh)
+);

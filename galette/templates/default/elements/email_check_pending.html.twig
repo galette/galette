@@ -1,0 +1,13 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+{% if email_check.pending is defined and email_check.pending is not null %}
+    <div class="ui info message">
+        <p>
+            {{ _T('%1$s is waiting to be confirmed.')|format(email_check.pending) }}
+            <a href="{{ url_for('emailCheck', {'id': member.id}) }}">{{ _T("Enter the code received by email") }}</a>
+        </p>
+    </div>
+{% endif %}

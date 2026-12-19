@@ -1,0 +1,54 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+{% extends 'page.html.twig' %}
+
+{% block content %}
+    <div class="ui segment">
+        <p id="email_check_help">
+            {{ _T('A code has been sent to %1$s. Enter it below to confirm this address is yours.')|format(email) }}
+        </p>
+    {% if member.email != '' and member.email != email %}
+        <p>{{ _T('Until then, %1$s is still used.')|format(member.email) }}</p>
+    {% endif %}
+        <form action="{{ url_for('doEmailCheck', {'id': member.id}) }}" method="post" class="ui form">
+            <div class="required field">
+                <label for="code">{{ _T("Code:") }}</label>
+                <input
+                    type="text"
+                    name="code"
+                    id="code"
+                    autofocus
+                    autocomplete="one-time-code"
+                    inputmode="numeric"
+                    spellcheck="false"
+                    required="required"
+                    aria-describedby="email_check_help"
+                />
+            </div>
+            <button type="submit" class="ui primary button">
+                <i class="check icon" aria-hidden="true"></i>
+                {{ _T("Confirm") }}
+            </button>
+        </form>
+    </div>
+    <div class="ui secondary segment">
+        <p>{{ _T("Nothing received? Check your spam folder, or ask for another code.") }}</p>
+        <div class="ui horizontal list">
+            <form action="{{ url_for('sendEmailCheck', {'id': member.id}) }}" method="post" class="item">
+                <button type="submit" class="ui button">
+                    <i class="redo icon" aria-hidden="true"></i>
+                    {{ _T("Send another code") }}
+                </button>
+            </form>
+            <form action="{{ url_for('cancelEmailCheck', {'id': member.id}) }}" method="post" class="item">
+                <button type="submit" class="ui button">
+                    <i class="times icon" aria-hidden="true"></i>
+                    {{ _T("Cancel") }}
+                </button>
+            </form>
+        </div>
+    </div>
+{% endblock %}

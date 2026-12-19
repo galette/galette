@@ -134,7 +134,42 @@ class MemberListener implements ListenerSubscriber
             $this->sendMemberEmail($member, new: false);
         }
 
+        $this->warnFormerEmail($member);
+
         $this->sendAdminEmail($member, new: false);
+    }
+
+    /**
+     * Tell the former address it has been replaced: the only sign of a stolen account for its owner
+     *
+     * @param Adherent $member Member
+     */
+    private function warnFormerEmail(Adherent $member): void
+    {
+        $former = $member->getFormerEmail();
+        if (
+            !GaletteMail::isValidEmail($former)
+            || $this->preferences->pref_mail_method == GaletteMail::METHOD_DISABLED
+        ) {
+            return;
+        }
+
+        $texts = $this->factory->make(Texts::class, ['preferences' => $this->preferences, 'routeparser' => $this->routeparser]);
+        $texts->setMember($member)->setNoContribution();
+        $texts->getTexts('emailchanged', $member->language);
+
+        $mail = $this->createMail();
+        $mail->setSubject($texts->getSubject());
+        $mail->setRecipients([$former => $member->sname]);
+        $mail->setMessage($texts->getBody());
+        $sent = $mail->send() === GaletteMail::MAIL_SENT;
+
+        $this->history->add(
+            $sent
+                ? _T("Former email address told about its replacement")
+                : _T("Former email address could not be told about its replacement"),
+            $member->sname
+        );
     }
 
     /**

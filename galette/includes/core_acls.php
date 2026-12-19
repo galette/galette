@@ -77,6 +77,11 @@ $core_acls = [
     'do-two-factor-disable'             => 'member',
     'do-two-factor-codes'               => 'member',
     'do-two-factor-reset'               => 'member:credentials',
+    //members confirm their own address, or the one of their children; checked in controller
+    'emailCheck'                        => 'member',
+    'doEmailCheck'                      => 'member',
+    'sendEmailCheck'                    => 'member',
+    'cancelEmailCheck'                  => 'member',
     'sysinfos'                          => 'system:info',
     'charts'                            => 'system:info',
     'plugins'                           => 'plugin:manage',
