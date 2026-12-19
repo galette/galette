@@ -251,6 +251,38 @@ final class Texts
             ],
 
             [
+                'tref'      => 'emailsubscribe',
+                'tsubject'  => _T('[{ASSO_NAME}] Confirm your email address'),
+                //TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
+                'tbody'     => _T(
+                    "Hello,\n\n"
+                    . "Enter this code to confirm this email address and go on with your registration on {ASSO_NAME}:\n\n"
+                    . "{EMAIL_CODE}\n\n"
+                    . "It will be valid until {CODE_VALIDITY}.\n\n"
+                    . "If you did not ask for it, ignore this email and do not give this code to anyone.\n\n"
+                    . "(this email was sent automatically)"
+                ),
+                'tlang'     => 'en_US',
+                'tcomment'  => _T('Code to confirm the email address of a visitor who registers')
+            ],
+
+            [
+                'tref'      => 'emailknown',
+                'tsubject'  => _T('[{ASSO_NAME}] You already have an account'),
+                //TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent
+                'tbody'     => _T(
+                    "Hello,\n\n"
+                    . "Someone asked to register on {ASSO_NAME} with this email address, but it already has an account. Its username is {LOGIN}.\n\n"
+                    . "You can log in at this address, or ask for a new password there if you have lost yours:\n"
+                    . "{LOGIN_URI}\n\n"
+                    . "If you did not ask for it, ignore this email: nothing has changed.\n\n"
+                    . "(this email was sent automatically)"
+                ),
+                'tlang'     => 'en_US',
+                'tcomment'  => _T('Registration with the email address of a member')
+            ],
+
+            [
                 'tref'      => 'emailchanged',
                 'tsubject'  => _T('[{ASSO_NAME}] Your email address has been changed'),
                 //TRANS: do not translate words between braces, such as {ASSO_NAME}: they are replaced when the email is sent

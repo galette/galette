@@ -42,6 +42,14 @@ class EmailCheck
     }
 
     /**
+     * Generate a code
+     */
+    public static function generateCode(): string
+    {
+        return sprintf('%06d', random_int(0, 999999));
+    }
+
+    /**
      * Start checking an address
      *
      * @param int    $id_adh Member identifier
@@ -54,7 +62,7 @@ class EmailCheck
         $this->cleanExpired();
         $this->cancel($id_adh);
 
-        $code = sprintf('%06d', random_int(0, 999999));
+        $code = self::generateCode();
 
         $insert = $this->zdb->insert(self::TABLE);
         $insert->values([

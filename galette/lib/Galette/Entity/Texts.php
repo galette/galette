@@ -148,12 +148,12 @@ class Texts
             'email_code'    => [
                 'title'     => _T('Code to confirm the email address'),
                 'pattern'   => '/{EMAIL_CODE}/',
-                'onlyfor'   => ['emailcheck']
+                'onlyfor'   => ['emailcheck', 'emailsubscribe']
             ],
             'code_validity' => [
                 'title'     => _T('Code validity'),
                 'pattern'   => '/{CODE_VALIDITY}/',
-                'onlyfor'   => ['emailcheck']
+                'onlyfor'   => ['emailcheck', 'emailsubscribe']
             ],
         ];
 

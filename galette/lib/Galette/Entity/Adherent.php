@@ -2074,6 +2074,10 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         //set modification date
         $this->modification_date = date('Y-m-d');
         $values['date_modif_adh'] = $this->modification_date;
+        if ($this->isEmailVerified()) {
+            $values['email_verified'] = $this->email_verified;
+            $values['date_email_verified'] = $this->date_email_verified;
+        }
 
         //required fields with no default in database (among others)
         $values = $this->addDefaultStoredValues($values);
@@ -2231,6 +2235,18 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     }
 
     /**
+     * Set an address its owner has confirmed; it is not stored
+     *
+     * @param string $email Confirmed address
+     */
+    public function setVerifiedEmail(string $email): void
+    {
+        $this->email = $email;
+        $this->email_verified = $email;
+        $this->date_email_verified = date('Y-m-d H:i:s');
+    }
+
+    /**
      * Use an address the member has just proved to own
      *
      * Only the address is written: nothing else of the card has been submitted.
@@ -2245,9 +2261,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
             return false;
         }
 
-        $this->email = $email;
-        $this->email_verified = $email;
-        $this->date_email_verified = date('Y-m-d H:i:s');
+        $this->setVerifiedEmail($email);
 
         $update = $this->zdb->update(self::TABLE);
         $update->set([

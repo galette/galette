@@ -7,6 +7,7 @@
 import { type APIRequestContext, type Page, expect, request } from '@playwright/test';
 import { test } from '../fixtures/auth.fixture';
 import { MemberFormPage } from '../pages/MemberFormPage';
+import { MemberListPage } from '../pages/MemberListPage';
 import { axeBuilder, formatViolations } from '../fixtures/a11y.fixture';
 
 const MAILPIT_URL = process.env.E2E_MAILPIT_URL ?? 'http://127.0.0.1:8025';
@@ -23,6 +24,7 @@ test.describe.serial('Email addresses confirmation', () => {
   let mailpit: APIRequestContext | null = null;
   let mailpitAvailable = false;
   let createdMember: string | null = null;
+  let galetteUrl: string | null = null;
 
   test.beforeAll(async () => {
     try {
@@ -52,6 +54,12 @@ test.describe.serial('Email addresses confirmation', () => {
       await admin.locator('input#delete').click();
       await admin.waitForURL(/\/members/);
       createdMember = null;
+    }
+    if (galetteUrl !== null) {
+      await page.request.post('/test/preferences', {
+        data: { action: 'set_values', values: { pref_galette_url: galetteUrl } },
+      });
+      galetteUrl = null;
     }
     if (mailpitAvailable) {
       await page.request.post('/test/preferences', { data: { action: 'reset_mail' } });
@@ -162,5 +170,84 @@ test.describe.serial('Email addresses confirmation', () => {
     //the former address is told, without the new one
     expect(await newMail(former, known)).not.toContain(address);
     await page.context().close();
+  });
+
+  /**
+   * Answer the arithmetic question of the registration page, displayed in English
+   */
+  async function answerCaptcha(page: Page): Promise<void> {
+    const numbers = [
+      'zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+    ];
+    const question = (await page.locator('label[for="gaptcha"] + p').innerText()).toLowerCase();
+    const [first, second] = (question.match(/[a-z]+/g) ?? [])
+      .map(word => numbers.indexOf(word))
+      .filter(value => value >= 0);
+    let answer = first - second;
+    if (/ plus | added | more/.test(question)) {
+      answer = first + second;
+    } else if (question.includes('retired to')) {
+      answer = second - first;
+    }
+    await page.locator('input#gaptcha').fill(String(answer));
+  }
+
+  test('Email check - Visitors confirm their address before they register', async ({ page, loggedInAs }) => {
+    const id = `e2e.register.${Date.now()}`;
+    const address = `${id}@example.com`;
+
+    //links are only sent to visitors when the address of the instance is set
+    const values = await page.request.post('/test/preferences', {
+      data: { action: 'get_values', names: ['pref_galette_url'] },
+    });
+    galetteUrl = String((await values.json()).values.pref_galette_url ?? '');
+    await page.goto('/login');
+    await page.request.post('/test/preferences', {
+      data: { action: 'set_values', values: { pref_galette_url: new URL(page.url()).origin } },
+    });
+
+    await page.goto('/subscribe?ui_pref_lang=en_US');
+    await expect(page.locator('input#nom_adh')).toHaveCount(0);
+    for (const step of ['address', 'code', 'form']) {
+      if (step === 'code') {
+        await page.locator('input#email').fill(address);
+        await answerCaptcha(page);
+        await page.locator('form[action$="/subscribe/email"] button[type="submit"]').click();
+        await expect(page.locator('#email_check_help')).toContainText(address);
+      } else if (step === 'form') {
+        const code = (await newMail(address, [])).match(/\b\d{6}\b/)?.[0] as string;
+        await page.locator('input#code').fill(code);
+        await page.locator('form[action$="/subscribe/code"] button[type="submit"]').click();
+        await expect(page.locator('input#email_adh')).toHaveValue(address);
+      }
+      const results = await axeBuilder(page).exclude('*[autocomplete="fomantic-search"]').analyze();
+      expect(results.violations, `${step}: ${formatViolations(results.violations)}`).toEqual([]);
+    }
+    await expect(page.locator('input#email_adh')).not.toBeEditable();
+    await expect(page.locator('input#gaptcha')).toHaveCount(0);
+
+    await page.locator('input#nom_adh').fill(id);
+    await page.locator('input#prenom_adh').fill('Visitor');
+    await page.locator('input#login_adh').fill(id);
+    await page.locator('#adresse_adh').fill('Test address');
+    await page.locator('input#cp_adh').fill('1234');
+    await page.locator('input#ville_adh').fill('New-New-York');
+    const known = await mailsTo(address);
+    await Promise.all([
+      page.waitForURL(/\/login$/),
+      page.locator('form#form button[name="valid"]').click(),
+    ]);
+    expect(await newMail(address, known)).toContain(id);
+
+    const admin = await loggedInAs('superadmin');
+    const list = new MemberListPage(admin);
+    await list.goto();
+    await list.filterByName(id);
+    const link = await admin.locator('a[href*="/member/edit/"]').first().getAttribute('href');
+    createdMember = link?.match(/(\d+)$/)?.[1] ?? null;
+    expect(createdMember).not.toBeNull();
+    await admin.goto(`/member/${createdMember}`);
+    await expect(admin.locator(`a[href="mailto:${address}"]`).first()).toBeVisible();
+    await expect(admin.locator('.green.check.circle.icon')).toBeVisible();
   });
 });

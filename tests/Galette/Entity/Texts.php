@@ -69,7 +69,7 @@ class Texts extends GaletteTestCase
         $texts = $this->getTexts();
         foreach (array_keys($this->i18n->getArrayList()) as $lang) {
             $refs = $texts->getRefs($lang);
-            $this->assertCount(15, $refs);
+            $this->assertCount(17, $refs);
             foreach ($refs as $ref) {
                 $this->assertSame($texts::STATE_DEFAULT, $ref['state']);
                 $text = $texts->getTexts($ref['tref'], $lang);

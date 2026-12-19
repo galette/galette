@@ -1,0 +1,47 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+{% extends 'public_page.html.twig' %}
+
+{% block content %}
+{% if pending is not null %}
+    {% include 'elements/email_code.html.twig' with {
+        'email': pending,
+        'check_url': url_for('checkSubscribeCode'),
+        'send_url': url_for('sendSubscribeCode'),
+        'cancel_url': url_for('changeSubscribeEmail'),
+        'cancel_label': _T("Use another address")
+    } only %}
+{% else %}
+    {% if preferences.pref_bool_empty_form_link %}
+        {% include 'elements/empty_form_link.html.twig' %}
+    {% endif %}
+    <form action="{{ url_for('sendSubscribeCode') }}" method="post" class="ui form">
+        <div class="ui segment">
+            <p id="subscribe_email_help">
+                {{ _T("Enter your email address: a code is sent there, to check it is yours. You can then fill in the registration form.") }}
+            </p>
+            <div class="required field">
+                <label for="email">{{ _T("Email address:") }}</label>
+                <input
+                    type="email"
+                    name="email"
+                    id="email"
+                    value="{{ email }}"
+                    autofocus
+                    autocomplete="email"
+                    required="required"
+                    aria-describedby="subscribe_email_help"
+                />
+            </div>
+            {% include 'components/forms/captcha.html.twig' %}
+            <button type="submit" class="ui primary button">
+                <i class="paper plane icon" aria-hidden="true"></i>
+                {{ _T("Receive a code") }}
+            </button>
+        </div>
+    </form>
+{% endif %}
+{% endblock %}
