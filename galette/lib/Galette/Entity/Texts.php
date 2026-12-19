@@ -317,7 +317,7 @@ class Texts
      */
     private function loadDefaults(string $lang): array
     {
-        return $this->defaults[$lang] ??= array_column($this->getDefaultTexts($lang), null, 'tref');
+        return $this->defaults[$lang] ??= array_column($this->getDefaultTexts($lang), column_key: null, index_key: 'tref');
     }
 
     /**

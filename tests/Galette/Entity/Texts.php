@@ -96,7 +96,7 @@ class Texts extends GaletteTestCase
                 $text = $texts->getTexts($ref['tref'], $lang);
                 //as browsers send it
                 $body = str_replace("\n", "\r\n", $text->tbody);
-                $this->assertTrue($texts->setTexts($ref['tref'], $lang, $text->tsubject, $body));
+                $this->assertTrue($texts->setTexts(ref: $ref['tref'], lang: $lang, subject: $text->tsubject, body: $body));
             }
         }
         $this->assertSame([], $this->getStored());
@@ -111,13 +111,13 @@ class Texts extends GaletteTestCase
         $default = $texts->getTexts('pwd', 'fr_FR');
 
         //the subject alone is enough
-        $this->assertTrue($texts->setTexts('pwd', 'fr_FR', 'Mon sujet', $default->tbody));
+        $this->assertTrue($texts->setTexts(ref: 'pwd', lang: 'fr_FR', subject: 'Mon sujet', body: $default->tbody));
         $text = $texts->getTexts('pwd', 'fr_FR');
         $this->assertSame('Mon sujet', $text->tsubject);
         $this->assertSame($default->tbody, $text->tbody);
         $this->assertSame($texts::STATE_CUSTOM, $text->state);
 
-        $this->assertTrue($texts->setTexts('pwd', 'fr_FR', 'Mon sujet', "Un\r\ndeux"));
+        $this->assertTrue($texts->setTexts(ref: 'pwd', lang: 'fr_FR', subject: 'Mon sujet', body: "Un\r\ndeux"));
         $this->assertSame("Un\ndeux", $texts->getTexts('pwd', 'fr_FR')->tbody);
         $this->assertCount(1, $this->getStored());
         $this->assertSame($texts::STATE_CUSTOM, $this->getListedState('pwd', 'fr_FR'));
@@ -130,12 +130,12 @@ class Texts extends GaletteTestCase
         $this->assertSame($default->tbody, $texts->getTexts('pwd', 'fr_FR')->tbody);
 
         //typing the default text again also goes back to it
-        $texts->setTexts('pwd', 'fr_FR', 'Mon sujet', 'Mon texte');
-        $texts->setTexts('pwd', 'fr_FR', $default->tsubject, $default->tbody);
+        $texts->setTexts(ref: 'pwd', lang: 'fr_FR', subject: 'Mon sujet', body: 'Mon texte');
+        $texts->setTexts(ref: 'pwd', lang: 'fr_FR', subject: $default->tsubject, body: $default->tbody);
         $this->assertSame([], $this->getStored());
 
-        $texts->setTexts('pwd', 'fr_FR', 'Mon sujet', 'Mon texte');
-        $texts->setTexts('sub', 'en_US', 'My subject', 'My text');
+        $texts->setTexts(ref: 'pwd', lang: 'fr_FR', subject: 'Mon sujet', body: 'Mon texte');
+        $texts->setTexts(ref: 'sub', lang: 'en_US', subject: 'My subject', body: 'My text');
         $this->assertTrue($texts->resetAll());
         $this->assertSame([], $this->getStored());
     }
@@ -146,7 +146,7 @@ class Texts extends GaletteTestCase
     public function testOutdated(): void
     {
         $texts = $this->getTexts();
-        $texts->setTexts('pwd', 'en_US', 'My subject', 'My text');
+        $texts->setTexts(ref: 'pwd', lang: 'en_US', subject: 'My subject', body: 'My text');
         $this->assertSame($texts::STATE_CUSTOM, $this->getListedState('pwd', 'en_US'));
 
         $update = $this->zdb->update($texts::TABLE);
@@ -161,7 +161,7 @@ class Texts extends GaletteTestCase
         $this->assertSame($texts::STATE_OUTDATED, $this->getListedState('pwd', 'en_US'));
 
         //saving it again keeps it, knowing the new default text
-        $texts->setTexts('pwd', 'en_US', 'My subject', 'My text');
+        $texts->setTexts(ref: 'pwd', lang: 'en_US', subject: 'My subject', body: 'My text');
         $this->assertSame($texts::STATE_CUSTOM, $this->getListedState('pwd', 'en_US'));
         $this->assertCount(1, $this->getStored());
     }
@@ -172,7 +172,7 @@ class Texts extends GaletteTestCase
     public function testTieToDefaults(): void
     {
         $texts = $this->getTexts();
-        $texts->setTexts('pwd', 'en_US', 'My subject', 'My text');
+        $texts->setTexts(ref: 'pwd', lang: 'en_US', subject: 'My subject', body: 'My text');
         $expected = $this->getStored()[0]['tdefault_sum'];
         $this->assertNotNull($expected);
 
@@ -198,8 +198,8 @@ class Texts extends GaletteTestCase
     public function testUnknown(): void
     {
         $texts = $this->getTexts();
-        $this->assertFalse($texts->setTexts('fake_text', 'en_US', 'Subject', 'Body'));
-        $this->assertFalse($texts->setTexts('pwd', 'xx_XX', 'Subject', 'Body'));
+        $this->assertFalse($texts->setTexts(ref: 'fake_text', lang: 'en_US', subject: 'Subject', body: 'Body'));
+        $this->assertFalse($texts->setTexts(ref: 'pwd', lang: 'xx_XX', subject: 'Subject', body: 'Body'));
         $this->assertSame([], $this->getStored());
 
         try {
