@@ -76,9 +76,6 @@ class ListMembers extends AbstractAction
     /** Highest identifier databases accept */
     private const int MAX_ID = 2147483647;
 
-    public const int DEFAULT_PER_PAGE = 20;
-    public const int MAX_PER_PAGE = 100;
-
     /**
      * Constructor
      *
@@ -115,24 +112,15 @@ class ListMembers extends AbstractAction
             return $this->problem($response, 403, 'You are not allowed to list members.');
         }
 
-        $params = $request->getQueryParams();
-        $page = filter_var($params['page'] ?? 1, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        $per_page = filter_var(
-            $params['per_page'] ?? self::DEFAULT_PER_PAGE,
-            FILTER_VALIDATE_INT,
-            ['options' => ['min_range' => 1, 'max_range' => self::MAX_PER_PAGE]]
-        );
-        if ($page === false || $per_page === false) {
-            return $this->problem(
-                $response,
-                400,
-                sprintf('page must be a positive integer, per_page an integer from 1 to %d.', self::MAX_PER_PAGE)
-            );
+        $pagination = $this->getPagination($request);
+        if ($pagination === null) {
+            return $this->invalidPagination($response);
         }
+        [$page, $per_page] = $pagination;
 
         $filters = new MembersList($this->preferences);
-        $filters->current_page = $page;
-        $filters->show = $per_page;
+        $this->paginate($filters, $page, $per_page);
+        $params = $request->getQueryParams();
         $error = $this->setFilters($filters, $params);
         if ($error !== null) {
             return $this->problem($response, 400, $error);
@@ -147,16 +135,13 @@ class ListMembers extends AbstractAction
             $data[] = $this->normalizer->normalize($row, $this->login->getAccessLevel());
         }
 
-        return $this->json(
-            $response,
-            [
-                'data' => $data,
-                'meta' => [
-                    'total' => $members->getCount(),
-                    'page' => $page,
-                    'per_page' => $per_page
-                ]
-            ]
+        return $this->listPage(
+            response: $response,
+            filters: $filters,
+            data: $data,
+            total: $members->getCount(),
+            page: $page,
+            per_page: $per_page
         );
     }
 
