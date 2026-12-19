@@ -54,11 +54,16 @@ class Specification extends GaletteApiTestCase
 
     /**
      * Every route is documented, and every documented operation is a route
+     *
+     * The explorer is a page for people, out of the description.
      */
     public function testRoutesDocumented(): void
     {
         $routes = [];
         foreach ((new RouteLoader())->collect(GALETTE_ROOT . 'lib/Galette/Api/Actions', 'Galette\\Api\\Actions') as $entry) {
+            if ($entry['route']->name === 'api.explorer') {
+                continue;
+            }
             //path parameters are documented without their pattern
             $path = preg_replace('/\{(\w+):[^}]+\}/', '{$1}', $entry['route']->pattern);
             foreach ($entry['route']->getMethods() as $method) {

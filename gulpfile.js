@@ -174,6 +174,10 @@ const paths = {
       src: './ui/images/maps/*',
       dest: 'images/maps/',
       encoding: false
+    }, {
+      // API explorer, a standalone bundle that embeds its styles
+      src: './node_modules/@scalar/api-reference/dist/browser/standalone.js',
+      dest: 'js/scalar/'
     }
   ]
 };
