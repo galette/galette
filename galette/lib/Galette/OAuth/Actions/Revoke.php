@@ -13,10 +13,16 @@ namespace Galette\OAuth\Actions;
 use Galette\Controllers\Attributes\Route;
 use Galette\Entity\ApiToken;
 use Galette\Entity\OAuthClient;
+use Galette\OAuth\GrantContext;
+use Galette\OAuth\Repositories\RefreshTokenRepository;
 use League\OAuth2\Server\Exception\OAuthServerException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Safe\Exceptions\UrlException;
 use stdClass;
+
+use function Safe\base64_decode;
+use function Safe\preg_match;
 
 /**
  * Let an application give its access back, when a member signs out of it
@@ -26,7 +32,7 @@ use stdClass;
 class Revoke extends AbstractOAuthAction
 {
     /**
-     * Revoke an access token, along with its refresh token (RFC 7009)
+     * Revoke the access an access token or a refresh token gives (RFC 7009)
      *
      * Also works with an expired access token. An unknown one is not an error:
      * there is nothing left to revoke.
@@ -50,6 +56,10 @@ class Revoke extends AbstractOAuthAction
         foreach (['token', 'client_id', 'client_secret'] as $name) {
             $params[$name] = is_string($post[$name] ?? null) ? $post[$name] : '';
         }
+        //as on the token endpoint, what is posted comes first
+        [$client_id, $client_secret] = $this->getBasicCredentials($request);
+        $params['client_id'] = $params['client_id'] !== '' ? $params['client_id'] : $client_id;
+        $params['client_secret'] = $params['client_secret'] !== '' ? $params['client_secret'] : $client_secret;
 
         try {
             foreach (['token', 'client_id'] as $name) {
@@ -70,6 +80,31 @@ class Revoke extends AbstractOAuthAction
             'token_hash' => ApiToken::hash($params['token']),
             OAuthClient::PK => $client->getId()
         ]);
+        $refresh_token_id = $this->factory->getRefreshTokenId($params['token'], $client->getClientId());
+        if ($refresh_token_id !== null) {
+            (new RefreshTokenRepository($this->zdb, new GrantContext()))->revokeAccess($refresh_token_id);
+        }
         return $this->json($response, new stdClass());
+    }
+
+    /**
+     * Get the credentials an application sent in the Authorization header
+     *
+     * @param Request $request Request
+     *
+     * @return array{string, string} Identifier and secret, empty when there is none
+     */
+    private function getBasicCredentials(Request $request): array
+    {
+        if (preg_match('~^Basic +([a-z0-9+/]+=*)$~iD', $request->getHeaderLine('Authorization'), $matches) !== 1) {
+            return ['', ''];
+        }
+        try {
+            $credentials = explode(':', base64_decode($matches[1] ?? '', strict: true), 2);
+        } catch (UrlException) {
+            // no log: answered to the application as missing credentials
+            return ['', ''];
+        }
+        return count($credentials) === 2 ? $credentials : ['', ''];
     }
 }

@@ -137,7 +137,7 @@ final readonly class AccessTokenRepository implements AccessTokenRepositoryInter
         $this->zdb->dbal->executeStatement(
             'DELETE FROM ' . PREFIX_DB . ApiToken::TABLE
             . ' WHERE id_client IS NOT NULL AND expiration_date < ? AND id_token NOT IN ('
-            . 'SELECT id_token FROM ' . PREFIX_DB . RefreshTokenRepository::TABLE . ')',
+            . 'SELECT id_token FROM ' . PREFIX_DB . RefreshTokenRepository::TABLE . ' WHERE id_token IS NOT NULL)',
             [$now]
         );
     }

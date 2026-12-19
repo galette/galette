@@ -63,32 +63,43 @@ class OAuthController extends AbstractController
         return $this->withAuthorizationRequest(
             $request,
             $response,
-            function (AuthorizationServer $server, AuthorizationRequestInterface $authorization) use ($request, $response): Response { //phpcs:ignore SlevomatCodingStandard.Functions.UnusedParameter.UnusedParameter -- same signature as the answer one
-                $redirect_uri = $this->getRedirectUri($authorization);
-                $origin = OAuthClient::getRedirectOrigin($redirect_uri);
-                if ($origin !== null) {
-                    //browsers also check where the answer to a form redirects to
-                    $this->csp->addSource('form-action', $origin);
-                }
-
-                $this->view->render(
-                    $response,
-                    'pages/oauth_authorize.html.twig',
-                    [
-                        'page_title' => _T('Authorize an application'),
-                        'application' => $authorization->getClient()->getName(),
-                        'redirect_uri' => $redirect_uri,
-                        //the request is checked again once answered
-                        'form_url' => $this->routeparser->urlFor(
-                            'doOauthAuthorize',
-                            [],
-                            $request->getQueryParams()
-                        )
-                    ]
-                );
-                return $response;
-            }
+            fn(AuthorizationServer $server, AuthorizationRequestInterface $authorization): Response => $this->askConsent($request, $response, $authorization) //phpcs:ignore SlevomatCodingStandard.Functions.UnusedParameter.UnusedParameter -- same signature as the answer one
         );
+    }
+
+    /**
+     * Display the consent page
+     *
+     * @param Request                       $request       Request
+     * @param Response                      $response      Response
+     * @param AuthorizationRequestInterface $authorization Authorization request
+     */
+    private function askConsent(Request $request, Response $response, AuthorizationRequestInterface $authorization): Response
+    {
+        $redirect_uri = $this->getRedirectUri($authorization);
+        $origin = OAuthClient::getRedirectOrigin($redirect_uri);
+        if ($origin !== null) {
+            //browsers also check where the answer to a form redirects to
+            $this->csp->addSource('form-action', $origin);
+        }
+
+        $this->view->render(
+            $response,
+            'pages/oauth_authorize.html.twig',
+            [
+                'page_title' => _T('Authorize an application'),
+                'application' => $authorization->getClient()->getName(),
+                'redirect_uri' => $redirect_uri,
+                'member_id' => $this->login->id,
+                //the request is checked again once answered
+                'form_url' => $this->routeparser->urlFor(
+                    'doOauthAuthorize',
+                    [],
+                    $request->getQueryParams()
+                )
+            ]
+        );
+        return $response;
     }
 
     /**
@@ -105,8 +116,17 @@ class OAuthController extends AbstractController
             $request,
             $response,
             function (AuthorizationServer $server, AuthorizationRequestInterface $authorization) use ($request, $response): ResponseInterface {
+                $post = $this->getPostedData($request);
+                if ((int)($post['member_id'] ?? 0) !== (int)$this->login->id) {
+                    //someone else has logged in since the page was displayed
+                    $this->flash->addMessageNow(
+                        'warning_detected',
+                        _T('You are not logged in with the account this page was displayed for. Please answer again.')
+                    );
+                    return $this->askConsent($request, $response, $authorization);
+                }
                 try {
-                    $approved = isset($this->getPostedData($request)['authorize']);
+                    $approved = isset($post['authorize']);
                     $authorization->setUser(new UserEntity((int)$this->login->id));
                     $authorization->setAuthorizationApproved($approved);
                     $answer = $server->completeAuthorizationRequest($authorization, $response);
@@ -168,9 +188,9 @@ class OAuthController extends AbstractController
         }
 
         try {
-            ServerFactory::checkCodeChallengeMethod($request);
             $server = $this->server_factory->create();
             $authorization = $server->validateAuthorizationRequest($request);
+            ServerFactory::checkCodeChallengeMethod($request, $this->getRedirectUri($authorization));
             $this->limitScopes($authorization);
             return $handle($server, $authorization);
         } catch (OAuthServerException $e) {

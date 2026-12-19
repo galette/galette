@@ -389,17 +389,18 @@ CREATE TABLE galette_oauth_codes (
   id_adh int unsigned NOT NULL,
   expiration_date datetime NOT NULL,
   family char(32) COLLATE utf8mb4_bin DEFAULT NULL,
+  used_date datetime DEFAULT NULL,
   PRIMARY KEY (code_hash),
   FOREIGN KEY (id_client) REFERENCES galette_oauth_clients (id_client) ON DELETE CASCADE ON UPDATE CASCADE,
   FOREIGN KEY (id_adh) REFERENCES galette_adherents (id_adh) ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
 
--- table for OAuth refresh tokens, until they are used; only a hash is stored
+-- table for OAuth refresh tokens; only a hash is stored, kept a few seconds without id_token once used
 DROP TABLE IF EXISTS galette_oauth_refresh_tokens;
 CREATE TABLE galette_oauth_refresh_tokens (
   token_hash char(64) COLLATE utf8mb4_bin NOT NULL,
   family char(32) COLLATE utf8mb4_bin NOT NULL,
-  id_token int unsigned NOT NULL,
+  id_token int unsigned DEFAULT NULL,
   expiration_date datetime NOT NULL,
   PRIMARY KEY (token_hash),
   KEY galette_oauth_refresh_tokens_family (family),

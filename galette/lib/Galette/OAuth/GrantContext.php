@@ -21,7 +21,7 @@ final class GrantContext
 {
     /** Family of the code or refresh token being used: the tokens that replaced each other since the member agreed */
     public ?string $family = null;
-    /** Family of a code or refresh token presented once more, after it has been used */
+    /** Family of a code or refresh token presented once more, long enough after it has been used */
     public ?string $replayed_family = null;
     /** Was it a code? */
     public bool $replayed_code = false;

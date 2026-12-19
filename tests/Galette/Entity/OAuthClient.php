@@ -24,6 +24,15 @@ class OAuthClient extends GaletteTestCase
     protected int $seed = 20261218231500;
 
     /**
+     * Markup is not kept in the name, that members are shown
+     */
+    public function testNameIsPlainText(): void
+    {
+        $client = (new Client($this->zdb))->setName(' <b>Calendar</b> & co ');
+        $this->assertSame('Calendar & co', $client->getName());
+    }
+
+    /**
      * Redirect URIs, and where they lead
      *
      * @return array<string, array{string, ?string}>

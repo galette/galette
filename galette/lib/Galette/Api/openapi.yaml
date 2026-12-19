@@ -460,15 +460,17 @@ paths:
           application/x-www-form-urlencoded:
             schema:
               type: object
-              required: [grant_type, client_id]
+              required: [grant_type]
               properties:
                 grant_type:
                   type: string
                   enum: [authorization_code, refresh_token]
                 client_id:
                   type: string
+                  description: Required, unless it is sent with HTTP Basic authentication
                 client_secret:
                   type: string
+                  description: For applications that have one, unless it is sent with HTTP Basic authentication
                 code:
                   type: string
                   description: With `authorization_code`
@@ -522,7 +524,8 @@ paths:
       tags: [oauth]
       summary: Give an access back
       description: |
-        Revokes an access token, even expired, along with its refresh token (RFC 7009).
+        Revokes an access given to the application (RFC 7009): its access token, even expired, and
+        its refresh token. Either of them can be sent.
         An unknown token is not an error.
       security: []
       requestBody:
@@ -531,15 +534,17 @@ paths:
           application/x-www-form-urlencoded:
             schema:
               type: object
-              required: [token, client_id]
+              required: [token]
               properties:
                 token:
                   type: string
-                  description: Access token
+                  description: Access token or refresh token
                 client_id:
                   type: string
+                  description: Required, unless it is sent with HTTP Basic authentication
                 client_secret:
                   type: string
+                  description: For applications that have one, unless it is sent with HTTP Basic authentication
       responses:
         '200':
           description: Nothing is left of this access

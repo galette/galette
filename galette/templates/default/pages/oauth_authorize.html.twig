@@ -20,6 +20,7 @@
         <p>{{ _T("You will be sent back to:") }} <code>{{ redirect_uri }}</code></p>
     </div>
     <form action="{{ form_url }}" method="post" class="ui form">
+        <input type="hidden" name="member_id" value="{{ member_id }}"/>
         <div class="ui basic center aligned segment">
             <button type="submit" name="authorize" value="1" class="ui labeled icon primary button">
                 <i class="check icon" aria-hidden="true"></i> {{ _T("Authorize") }}

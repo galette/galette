@@ -36,8 +36,6 @@ final readonly class RefreshTokenRepository implements RefreshTokenRepositoryInt
      * application that did not get the answer, or sent its request twice
      */
     public const int REPLAY_GRACE = 30;
-    /** Same, for an authorization code: the page applications get it on may be reloaded */
-    public const int CODE_REPLAY_GRACE = 10;
     private const int FAMILY_LENGTH = 32;
 
     /**
@@ -90,11 +88,33 @@ final readonly class RefreshTokenRepository implements RefreshTokenRepositoryInt
     /**
      * Use a refresh token up
      *
+     * The access token it was bound to has just been removed, and it went along.
+     * It is remembered, bound to nothing, as long as presenting it again is only
+     * refused: the delay runs from here, whatever happens to the next ones.
+     *
      * @param string $tokenId Token identifier
      */
     public function revokeRefreshToken(string $tokenId): void
     {
-        $this->zdb->dbal->delete(PREFIX_DB . self::TABLE, ['token_hash' => hash('sha256', $tokenId)]);
+        $hash = hash('sha256', $tokenId);
+        $this->zdb->dbal->delete(PREFIX_DB . self::TABLE, ['token_hash' => $hash]);
+        $this->zdb->dbal->insert(PREFIX_DB . self::TABLE, [
+            'token_hash' => $hash,
+            'family' => self::getFamily($tokenId),
+            'expiration_date' => (new DateTimeImmutable())
+                ->modify('+' . self::REPLAY_GRACE . ' seconds')
+                ->format('Y-m-d H:i:s')
+        ]);
+    }
+
+    /**
+     * Get the family a refresh token belongs to
+     *
+     * @param string $tokenId Token identifier
+     */
+    private static function getFamily(string $tokenId): string
+    {
+        return substr($tokenId, 0, self::FAMILY_LENGTH);
     }
 
     /**
@@ -104,18 +124,19 @@ final readonly class RefreshTokenRepository implements RefreshTokenRepositoryInt
      */
     public function isRefreshTokenRevoked(string $tokenId): bool
     {
-        $revoked = $this->zdb->dbal->fetchOne(
-            'SELECT id_token FROM ' . PREFIX_DB . self::TABLE . ' WHERE token_hash = ?',
+        $row = $this->zdb->dbal->fetchAssociative(
+            'SELECT id_token, expiration_date FROM ' . PREFIX_DB . self::TABLE . ' WHERE token_hash = ?',
             [hash('sha256', $tokenId)]
-        ) === false;
-
-        $family = substr($tokenId, 0, self::FAMILY_LENGTH);
-        if ($revoked) {
-            $this->context->replayed_family = $family;
-        } else {
-            $this->context->family = $family;
+        );
+        if ($row !== false && $row['id_token'] !== null) {
+            $this->context->family = self::getFamily($tokenId);
+            return false;
         }
-        return $revoked;
+        //used a few seconds ago: nothing more than a refusal
+        if ($row === false || new DateTimeImmutable((string)$row['expiration_date']) < new DateTimeImmutable()) {
+            $this->context->replayed_family = self::getFamily($tokenId);
+        }
+        return true;
     }
 
     /**
@@ -129,23 +150,44 @@ final readonly class RefreshTokenRepository implements RefreshTokenRepositoryInt
             return;
         }
 
-        [$what, $grace] = $this->context->replayed_code
-            ? ['an authorization code', self::CODE_REPLAY_GRACE]
-            : ['a refresh token', self::REPLAY_GRACE];
-        $ids = $this->zdb->dbal->fetchFirstColumn(
-            'SELECT t.id_token FROM ' . PREFIX_DB . self::TABLE . ' r INNER JOIN ' . PREFIX_DB . ApiToken::TABLE
-            . ' t ON t.id_token = r.id_token WHERE r.family = ? AND t.creation_date < ?',
-            [
-                $this->context->replayed_family,
-                (new DateTimeImmutable())->modify('-' . $grace . ' seconds')->format('Y-m-d H:i:s')
-            ]
-        );
-        foreach ($ids as $id) {
-            $this->zdb->dbal->delete(PREFIX_DB . ApiToken::TABLE, [ApiToken::PK => (int)$id]);
+        $what = $this->context->replayed_code ? 'an authorization code' : 'a refresh token';
+        foreach ($this->revokeFamily($this->context->replayed_family) as $id) {
             Analog::log(
                 sprintf('API token #%1$d revoked: %2$s already used has been presented again.', $id, $what),
                 Analog::WARNING
             );
         }
+    }
+
+    /**
+     * Revoke the access a refresh token gives, or gave before it was used
+     *
+     * @param string $tokenId Token identifier
+     */
+    public function revokeAccess(string $tokenId): void
+    {
+        $this->revokeFamily(self::getFamily($tokenId));
+    }
+
+    /**
+     * Revoke what is left of a family
+     *
+     * @param string $family Family
+     *
+     * @return list<int> Identifiers of the access tokens removed, refresh tokens go along
+     */
+    private function revokeFamily(string $family): array
+    {
+        $ids = array_map(
+            static fn(mixed $id): int => (int)$id,
+            $this->zdb->dbal->fetchFirstColumn(
+                'SELECT id_token FROM ' . PREFIX_DB . self::TABLE . ' WHERE family = ? AND id_token IS NOT NULL',
+                [$family]
+            )
+        );
+        foreach ($ids as $id) {
+            $this->zdb->dbal->delete(PREFIX_DB . ApiToken::TABLE, [ApiToken::PK => $id]);
+        }
+        return $ids;
     }
 }

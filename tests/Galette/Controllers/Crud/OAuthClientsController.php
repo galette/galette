@@ -93,6 +93,7 @@ class OAuthClientsController extends GaletteRoutingTestCase
         ];
         $test_response = $this->app->handle($this->createRequest('doAddOauthClient', [], 'POST')->withParsedBody($post));
         $this->assertSame(200, $test_response->getStatusCode());
+        $this->assertStringContainsString('<code>/oauth/token</code>', (string)$test_response->getBody());
         $this->assertSame(1, \Safe\preg_match('/value="(gos_[A-Za-z0-9_-]{43})"/', (string)$test_response->getBody(), $matches));
         $secret = self::notNull($matches[1] ?? null);
         $clients = array_filter(

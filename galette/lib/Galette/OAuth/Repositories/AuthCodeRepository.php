@@ -33,6 +33,12 @@ final readonly class AuthCodeRepository implements AuthCodeRepositoryInterface
     public const string TABLE = 'oauth_codes';
 
     /**
+     * Seconds during which presenting a used code again is only refused: the
+     * page applications get it on may be reloaded
+     */
+    public const int REPLAY_GRACE = 10;
+
+    /**
      * Constructor
      *
      * @param Db           $zdb     Database instance
@@ -88,8 +94,8 @@ final readonly class AuthCodeRepository implements AuthCodeRepositoryInterface
     public function revokeAuthCode(string $codeId): void
     {
         $used = $this->zdb->dbal->executeStatement(
-            'UPDATE ' . PREFIX_DB . self::TABLE . ' SET family = ? WHERE code_hash = ? AND family IS NULL',
-            [$this->context->family, hash('sha256', $codeId)]
+            'UPDATE ' . PREFIX_DB . self::TABLE . ' SET family = ?, used_date = ? WHERE code_hash = ? AND family IS NULL',
+            [$this->context->family, (new DateTimeImmutable())->format('Y-m-d H:i:s'), hash('sha256', $codeId)]
         );
         if ((int)$used !== 1) {
             throw OAuthServerException::invalidGrant('Authorization code has been revoked');
@@ -104,15 +110,19 @@ final readonly class AuthCodeRepository implements AuthCodeRepositoryInterface
     public function isAuthCodeRevoked(string $codeId): bool
     {
         $row = $this->zdb->dbal->fetchAssociative(
-            'SELECT family FROM ' . PREFIX_DB . self::TABLE . ' WHERE code_hash = ?',
+            'SELECT family, used_date FROM ' . PREFIX_DB . self::TABLE . ' WHERE code_hash = ?',
             [hash('sha256', $codeId)]
         );
         if ($row === false) {
             return true;
         }
         if ($row['family'] !== null) {
-            $this->context->replayed_family = (string)$row['family'];
-            $this->context->replayed_code = true;
+            //just used: nothing more than a refusal
+            $limit = (new DateTimeImmutable())->modify('-' . self::REPLAY_GRACE . ' seconds');
+            if (new DateTimeImmutable((string)$row['used_date']) < $limit) {
+                $this->context->replayed_family = (string)$row['family'];
+                $this->context->replayed_code = true;
+            }
             return true;
         }
         $this->context->family = RefreshTokenRepository::getNewFamily();

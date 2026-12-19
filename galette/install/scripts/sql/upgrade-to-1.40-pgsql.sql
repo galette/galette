@@ -158,14 +158,15 @@ CREATE TABLE galette_oauth_codes (
   id_adh integer NOT NULL REFERENCES galette_adherents (id_adh) ON DELETE CASCADE ON UPDATE CASCADE,
   expiration_date timestamp NOT NULL,
   family character(32) DEFAULT NULL,
+  used_date timestamp DEFAULT NULL,
   PRIMARY KEY (code_hash)
 );
 
--- table for OAuth refresh tokens, until they are used; only a hash is stored
+-- table for OAuth refresh tokens; only a hash is stored, kept a few seconds without id_token once used
 CREATE TABLE galette_oauth_refresh_tokens (
   token_hash character(64) NOT NULL,
   family character(32) NOT NULL,
-  id_token integer NOT NULL REFERENCES galette_api_tokens (id_token) ON DELETE CASCADE ON UPDATE CASCADE,
+  id_token integer DEFAULT NULL REFERENCES galette_api_tokens (id_token) ON DELETE CASCADE ON UPDATE CASCADE,
   expiration_date timestamp NOT NULL,
   PRIMARY KEY (token_hash)
 );

@@ -11,7 +11,9 @@ declare(strict_types=1);
 namespace Galette\OAuth;
 
 use DateInterval;
+use Defuse\Crypto\Crypto;
 use Defuse\Crypto\Encoding;
+use Defuse\Crypto\Exception\WrongKeyOrModifiedCiphertextException;
 use Defuse\Crypto\Key;
 use Galette\Core\Db;
 use Galette\Core\FeatureFlagManager;
@@ -27,6 +29,9 @@ use League\OAuth2\Server\Grant\AuthCodeGrant;
 use League\OAuth2\Server\Grant\RefreshTokenGrant;
 use Psr\Http\Message\ServerRequestInterface;
 use RuntimeException;
+use Safe\Exceptions\JsonException;
+
+use function Safe\json_decode;
 
 /**
  * Builds the OAuth 2 authorization server
@@ -104,19 +109,49 @@ final readonly class ServerFactory
      * authorization request has been seen; the library accepts it, and takes it
      * as the default one
      *
-     * @param ServerRequestInterface $request Authorization request
+     * @param ServerRequestInterface $request      Authorization request
+     * @param string                 $redirect_uri Redirect URI, that has been checked
      *
      * @throws OAuthServerException
      */
-    public static function checkCodeChallengeMethod(ServerRequestInterface $request): void
+    public static function checkCodeChallengeMethod(ServerRequestInterface $request, string $redirect_uri): void
     {
         $params = $request->getQueryParams();
         if (isset($params['code_challenge']) && ($params['code_challenge_method'] ?? null) !== 'S256') {
-            throw OAuthServerException::invalidRequest(
-                'code_challenge_method',
-                'Code challenge method must be `S256`'
+            //the library only adds where to send it to other errors
+            $error = OAuthServerException::invalidRequest('code_challenge_method');
+            throw new OAuthServerException(
+                message: $error->getMessage(),
+                code: $error->getCode(),
+                errorType: $error->getErrorType(),
+                httpStatusCode: $error->getHttpStatusCode(),
+                hint: 'Code challenge method must be `S256`',
+                redirectUri: $redirect_uri
             );
         }
+    }
+
+    /**
+     * Get the identifier of a refresh token, as it is stored
+     *
+     * @param string $token     Refresh token, as applications get it
+     * @param string $client_id Identifier of the application presenting it
+     *
+     * @return ?string null when it is not a refresh token of this application
+     */
+    public function getRefreshTokenId(string $token, string $client_id): ?string
+    {
+        try {
+            $data = json_decode(Crypto::decrypt($token, $this->getKey()), associative: true);
+        } catch (WrongKeyOrModifiedCiphertextException | JsonException) {
+            // no log: anything may be presented
+            return null;
+        }
+        return is_array($data)
+            && ($data['client_id'] ?? null) === $client_id
+            && is_string($data['refresh_token_id'] ?? null)
+                ? $data['refresh_token_id']
+                : null;
     }
 
     /**

@@ -31,7 +31,7 @@
     </div>
     <p>
         {{ _T("Authorization address:") }} <code>{{ url_for('oauthAuthorize') }}</code><br/>
-        {{ _T("Token address:") }} <code>{{ base_path() }}/api/v1/oauth/token</code>
+        {{ _T("Token address:") }} <code>{{ base_path() }}/oauth/token</code>
     </p>
     <a href="{{ url_for('oauthClients') }}" class="ui primary button">{{ _T("Applications") }}</a>
 {% endblock %}

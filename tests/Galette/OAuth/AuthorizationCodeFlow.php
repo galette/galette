@@ -99,7 +99,8 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
         $request = (new \Slim\Psr7\Factory\ServerRequestFactory())
             ->createServerRequest($post === null ? 'GET' : 'POST', $uri);
         if ($post !== null) {
-            $request = $request->withParsedBody($post);
+            //the page was displayed for whoever is logged in, unless told otherwise
+            $request = $request->withParsedBody($post + ['member_id' => (string)$this->login->id]);
         }
         return $this->app->handle($request);
     }
@@ -129,13 +130,17 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
      *
      * @param string                $path Path
      * @param array<string, string> $post Parameters
+     * @param string                $auth Credentials sent with HTTP Basic authentication, if any
      */
-    private function post(string $path, array $post): ResponseInterface
+    private function post(string $path, array $post, string $auth = ''): ResponseInterface
     {
         $request = (new \Slim\Psr7\Factory\ServerRequestFactory())
             ->createServerRequest('POST', '/oauth/' . $path)
             ->withHeader('Content-Type', 'application/x-www-form-urlencoded')
             ->withBody((new \Slim\Psr7\Factory\StreamFactory())->createStream(http_build_query($post)));
+        if ($auth !== '') {
+            $request = $request->withHeader('Authorization', 'Basic ' . base64_encode($auth));
+        }
         $response = $this->api->handle($request);
         $this->assertDocumented('POST', '/oauth/' . $path, $response);
         return $response;
@@ -193,6 +198,32 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
     private function countRows(string $table): int
     {
         return (int)$this->zdb->dbal->fetchOne('SELECT COUNT(*) FROM ' . PREFIX_DB . $table);
+    }
+
+    /**
+     * Make codes and refresh tokens used so far look like they were a minute ago
+     */
+    private function ageUsedTokens(): void
+    {
+        $date = date('Y-m-d H:i:s', time() - 60);
+        $this->zdb->dbal->executeStatement(
+            'UPDATE ' . PREFIX_DB . RefreshTokenRepository::TABLE . ' SET expiration_date = ? WHERE id_token IS NULL',
+            [$date]
+        );
+        $this->zdb->dbal->executeStatement(
+            'UPDATE ' . PREFIX_DB . AuthCodeRepository::TABLE . ' SET used_date = ? WHERE used_date IS NOT NULL',
+            [$date]
+        );
+    }
+
+    /**
+     * Count refresh tokens that have not been used
+     */
+    private function countUsableRefreshTokens(): int
+    {
+        return (int)$this->zdb->dbal->fetchOne(
+            'SELECT COUNT(*) FROM ' . PREFIX_DB . RefreshTokenRepository::TABLE . ' WHERE id_token IS NOT NULL'
+        );
     }
 
     /**
@@ -262,7 +293,7 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
         $revoke['client_id'] = self::MOBILE;
         $this->assertSame(200, $this->post('revoke', $revoke)->getStatusCode());
         $this->assertCount(0, ApiToken::getList($this->zdb, $id));
-        $this->assertSame(0, $this->countRows(RefreshTokenRepository::TABLE));
+        $this->assertSame(0, $this->countUsableRefreshTokens());
         $this->assertProblem($this->apiRequest('/me', $refreshed['access_token']), 401);
         $this->assertRefused($this->refresh($refreshed['refresh_token']), 400, 'invalid_grant');
         //nothing left is not an error
@@ -304,15 +335,69 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
         $this->assertRefused($this->refresh($stolen['refresh_token']), 400, 'invalid_grant');
         $this->assertCount(2, ApiToken::getList($this->zdb, $id));
 
-        $this->zdb->dbal->executeStatement(
-            'UPDATE ' . PREFIX_DB . ApiToken::TABLE . " SET creation_date = '2020-01-01 00:00:00'"
-        );
+        //refreshing in the meantime does not extend the delay
+        $this->ageUsedTokens();
+        $tokens = $this->decode($this->refresh($tokens['refresh_token']));
         $this->assertRefused($this->refresh($stolen['refresh_token']), 400, 'invalid_grant');
         $this->expectLogEntry(\Analog\Analog::WARNING, 'a refresh token already used has been presented again');
         $this->assertProblem($this->apiRequest('/me', $tokens['access_token']), 401);
         $this->assertRefused($this->refresh($tokens['refresh_token']), 400, 'invalid_grant');
         $this->assertSame(200, $this->apiRequest('/me', $other['access_token'])->getStatusCode());
         $this->assertSame(200, $this->refresh($other['refresh_token'])->getStatusCode());
+    }
+
+    /**
+     * A refresh token used long ago is no longer stored, and is still recognized
+     */
+    public function testForgottenRefreshToken(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $first = $this->decode($this->exchange($this->getCode()));
+        $tokens = $this->decode($this->refresh($first['refresh_token']));
+        $this->assertSame(2, $this->countRows(RefreshTokenRepository::TABLE));
+        $this->ageUsedTokens();
+        //also removes what is no longer needed
+        $tokens = $this->decode($this->refresh($tokens['refresh_token']));
+        $this->assertSame(2, $this->countRows(RefreshTokenRepository::TABLE));
+
+        $this->assertRefused($this->refresh($first['refresh_token']), 400, 'invalid_grant');
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'a refresh token already used has been presented again');
+        $this->assertCount(0, ApiToken::getList($this->zdb, $id));
+        $this->assertRefused($this->refresh($tokens['refresh_token']), 400, 'invalid_grant');
+    }
+
+    /**
+     * An application may give back its refresh token rather than its access token
+     */
+    public function testRevokeRefreshToken(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $other = $this->decode($this->exchange($this->getCode()));
+        $tokens = $this->decode($this->exchange($this->getCode()));
+
+        //not the one of another application
+        $client = $this->storeClient(confidential: false);
+        $revoke = ['token' => $tokens['refresh_token'], 'client_id' => $client->getClientId()];
+        $this->assertSame(200, $this->post('revoke', $revoke)->getStatusCode());
+        $this->assertCount(2, ApiToken::getList($this->zdb, $id));
+
+        $revoke['client_id'] = self::MOBILE;
+        $this->assertSame(200, $this->post('revoke', $revoke)->getStatusCode());
+        $this->assertProblem($this->apiRequest('/me', $tokens['access_token']), 401);
+        $this->assertRefused($this->refresh($tokens['refresh_token']), 400, 'invalid_grant');
+        $this->assertSame(200, $this->apiRequest('/me', $other['access_token'])->getStatusCode());
+
+        //the answer to a refresh has been lost: the application only has the former token
+        $this->refresh($other['refresh_token']);
+        $revoke['token'] = $other['refresh_token'];
+        $this->assertSame(200, $this->post('revoke', $revoke)->getStatusCode());
+        $this->assertCount(0, ApiToken::getList($this->zdb, $id));
+
+        foreach (['garbage', 'gal_' . str_repeat('a', 43)] as $garbage) {
+            $this->assertSame(200, $this->post('revoke', ['token' => $garbage] + $revoke)->getStatusCode());
+        }
     }
 
     /**
@@ -331,9 +416,9 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
         $this->assertRefused($this->exchange($code), 400, 'invalid_grant');
         $this->assertCount(2, ApiToken::getList($this->zdb, $id));
 
-        $this->zdb->dbal->executeStatement(
-            'UPDATE ' . PREFIX_DB . ApiToken::TABLE . " SET creation_date = '2020-01-01 00:00:00'"
-        );
+        //refreshing in the meantime does not extend the delay
+        $this->ageUsedTokens();
+        $tokens = $this->decode($this->refresh($tokens['refresh_token']));
         $this->assertRefused($this->exchange($code), 400, 'invalid_grant');
         $this->expectLogEntry(\Analog\Analog::WARNING, 'an authorization code already used has been presented again');
         $this->assertProblem($this->apiRequest('/me', $tokens['access_token']), 401);
@@ -413,7 +498,7 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
         $this->assertSame(200, $this->exchange($this->getCode())->getStatusCode());
         //the new one, and the personal one
         $this->assertCount(2, ApiToken::getList($this->zdb, $id));
-        $this->assertSame(1, $this->countRows(RefreshTokenRepository::TABLE));
+        $this->assertSame(1, $this->countUsableRefreshTokens());
         $this->assertSame(200, $this->apiRequest('/me', $personal)->getStatusCode());
     }
 
@@ -463,8 +548,6 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
             ['redirect_uri' => 'https://evil.example.org/'],
             ['redirect_uri' => 'eu.galette:/oauth/other'],
             ['code_challenge' => null, 'code_challenge_method' => null],
-            ['code_challenge_method' => 'plain'],
-            ['code_challenge_method' => null],
             ['response_type' => 'token']
         ];
         foreach ($cases as $case) {
@@ -481,6 +564,21 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
         $this->assertStringStartsWith(self::MOBILE_URI . '?', $response->getHeaderLine('Location'));
         $this->assertStringContainsString('error=invalid_scope', $response->getHeaderLine('Location'));
         $this->assertStringContainsString('state=some-state', $response->getHeaderLine('Location'));
+
+        foreach (['plain', null] as $method) {
+            $response = $this->consent($this->params(['code_challenge_method' => $method]), ['authorize' => '1']);
+            $this->assertSame(302, $response->getStatusCode());
+            $location = $response->getHeaderLine('Location');
+            $this->assertStringStartsWith(self::MOBILE_URI . '?', $location);
+            $this->assertStringContainsString('error=invalid_request', $location);
+            $this->assertStringContainsString('state=some-state', $location);
+        }
+        //but never at an address that is not registered
+        $response = $this->consent(
+            $this->params(['code_challenge_method' => 'plain', 'redirect_uri' => 'https://evil.example.org/'])
+        );
+        $this->assertSame(400, $response->getStatusCode());
+        $this->assertFalse($response->hasHeader('Location'));
 
         $response = $this->consent($this->params(), ['refuse' => '1']);
         $this->assertSame(302, $response->getStatusCode());
@@ -512,6 +610,50 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
         $this->assertRefused($this->post('revoke', $revoke), 401, 'invalid_client');
         $this->assertSame(200, $this->post('revoke', $revoke + ['client_secret' => $secret])->getStatusCode());
         $this->assertProblem($this->apiRequest('/me', $revoke['token']), 401);
+
+        //both endpoints also take HTTP Basic authentication
+        $auth = $client->getClientId() . ':';
+        $exchange['code'] = $this->getCode($request + ['code_challenge' => null, 'code_challenge_method' => null]);
+        unset($exchange['client_id'], $revoke['client_id']);
+        $response = $this->post('token', $exchange, $auth . $secret);
+        $this->assertSame(200, $response->getStatusCode(), (string)$response->getBody());
+        $revoke['token'] = $this->decode($response)['access_token'];
+        $this->assertRefused($this->post('revoke', $revoke, $auth . 'wrong'), 401, 'invalid_client');
+        foreach (['', 'no separator'] as $wrong) {
+            $this->assertRefused($this->post('revoke', $revoke, $wrong), 400, 'invalid_request');
+        }
+        $this->assertSame(200, $this->apiRequest('/me', $revoke['token'])->getStatusCode());
+        $this->assertSame(200, $this->post('revoke', $revoke, $auth . $secret)->getStatusCode());
+        $this->assertProblem($this->apiRequest('/me', $revoke['token']), 401);
+    }
+
+    /**
+     * The answer is the one of the member the page was displayed for
+     */
+    public function testAnotherMemberAnswers(): void
+    {
+        $this->build();
+        $displayed_for = self::notNull($this->getMemberTwo()->id);
+        $id = $this->logMemberOne();
+
+        $page = (string)$this->consent($this->params())->getBody();
+        $this->assertStringContainsString('name="member_id" value="' . $id . '"', $page);
+
+        foreach (['authorize', 'refuse'] as $answer) {
+            $response = $this->consent($this->params(), [$answer => '1', 'member_id' => (string)$displayed_for]);
+            $this->assertSame(200, $response->getStatusCode());
+            $body = (string)$response->getBody();
+            $this->assertStringContainsString('name="member_id" value="' . $id . '"', $body);
+            $this->assertStringContainsString('Please answer again.', $body);
+            $this->flash_data = [];
+        }
+        $this->assertSame(200, $this->consent($this->params(), ['authorize' => '1', 'member_id' => ''])->getStatusCode());
+        $this->flash_data = [];
+        $this->assertSame(0, $this->countRows(AuthCodeRepository::TABLE));
+        $this->assertTrue($this->login->isLogged());
+
+        $this->getCode();
+        $this->assertSame(1, $this->countUsableCodes());
     }
 
     /**

@@ -13,6 +13,7 @@ namespace Galette\Entity;
 use ArrayObject;
 use Galette\Core\Db;
 use Galette\Entity\Attributes\Column;
+use Galette\Util\Html;
 use Safe\Exceptions\UrlException;
 
 use function Safe\parse_url;
@@ -272,7 +273,7 @@ class OAuthClient extends AbstractEntity
      */
     public function setName(string $name): self
     {
-        $this->name = trim($name);
+        $this->name = trim(Html::strip($name));
         return $this;
     }
 
