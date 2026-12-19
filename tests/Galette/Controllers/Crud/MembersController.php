@@ -25,6 +25,7 @@ use function Safe\filesize;
 class MembersController extends GaletteRoutingTestCase
 {
     use \Galette\Tests\DynamicFieldsHelper;
+    use \Galette\Tests\Fixtures\RecordsMails;
 
     protected int $seed = 20250817103312;
 
@@ -1974,6 +1975,37 @@ class MembersController extends GaletteRoutingTestCase
 
         $member = new \Galette\Entity\Adherent($this->zdb, $new_adh_id);
         $this->assertSame($member_two->id, $member->parent_id);
+    }
+
+    /**
+     * Forms are public routes: logged-in users send mails from them without any configured URL
+     */
+    public function testMailsFromForms(): void
+    {
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_PHPMAIL;
+        $this->preferences->pref_email = 'sender@example.com';
+        $this->preferences->pref_bool_mailadh = false;
+        $this->assertFalse($this->preferences->hasConfiguredURL());
+        $this->recordMails();
+        $this->logSuperAdmin();
+
+        \Galette\Core\GaletteMail::trustRequest(trusted: false);
+        $data = $this->dataAdherentOne();
+        $request = $this->createRequest('doAddMember', [], 'POST')
+            ->withParsedBody($data + ['mail_confirm' => '1']);
+        $this->app->handle($request);
+        $this->flash_data = [];
+        $this->assertCount(1, $this->getRecordedMails());
+
+        \Galette\Core\GaletteMail::trustRequest(trusted: false);
+        $this->assertTrue($this->adh->loadFromLoginOrMail($data['email_adh']));
+        $request = $this->createRequest('doEditMember', ['id' => (string)$this->adh->id], 'POST')
+            ->withParsedBody($data + ['id_adh' => $this->adh->id, 'mail_confirm' => '1']);
+        $this->app->handle($request);
+        $this->flash_data = [];
+        $mails = $this->getRecordedMails();
+        $this->assertCount(2, $mails);
+        $this->assertSame([$data['email_adh']], $mails[1]['recipients']);
     }
 
     /**
