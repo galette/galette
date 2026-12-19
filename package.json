@@ -12,6 +12,7 @@
     "install-deps": "npm run clean && composer install --prefer-dist --no-progress --optimize-autoloader --ignore-platform-reqs && npm ci --no-audit && npm run fomantic-install",
     "first-build": "npm run fomantic-install && npx gulp",
     "build": "npx gulp",
+    "build:plugins": "node bin/build-plugins.mjs",
     "rebuild": "npm run install-deps && npx gulp",
     "watch": "npx gulp watch",
     "lint:js": "eslint ui/js",
