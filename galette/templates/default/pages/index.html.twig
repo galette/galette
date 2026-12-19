@@ -20,13 +20,13 @@
                             <div class="field">
                                 <div class="ui left icon input">
                                     <i class="user icon" aria-hidden="true"></i><label for="login" class="visually-hidden">{{ _T("Username:") }}</label>
-                                    <input type="text" name="login" id="login" autofocus placeholder="{{ _T("Username:") }}"/>
+                                    <input type="text" name="login" id="login" autocomplete="username" autofocus placeholder="{{ _T("Username:") }}"/>
                                 </div>
                             </div>
                             <div class="field">
                                 <div class="ui left icon input">
                                     <i class="lock icon" aria-hidden="true"></i><label for="password" class="visually-hidden">{{ _T("Password:") }}</label>
-                                    <input type="password" name="password" id="password" placeholder="{{ _T("Password:") }}"/>
+                                    <input type="password" name="password" id="password" autocomplete="current-password" placeholder="{{ _T("Password:") }}"/>
                                 </div>
                             </div>
                             <input type="submit" class="ui fluid large primary submit button" value="{{ _T("Login") }}"/>
