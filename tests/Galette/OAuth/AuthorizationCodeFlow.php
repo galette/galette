@@ -19,6 +19,7 @@ use Galette\Core\SecretBox;
 use Galette\Entity\ApiToken;
 use Galette\Entity\OAuthClient;
 use Galette\OAuth\Actions\AbstractOAuthAction;
+use Galette\OAuth\PostedAuthorization;
 use Galette\OAuth\Repositories\AuthCodeRepository;
 use Galette\OAuth\Repositories\RefreshTokenRepository;
 use Galette\Tests\GaletteApiTestCase;
@@ -496,6 +497,38 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
         $this->assertProblem($this->apiRequest('/me', $tokens['access_token']), 401);
         $this->assertRefused($this->refresh($tokens['refresh_token']), 400, 'invalid_grant');
         $this->assertSame(200, $this->apiRequest('/me', $other['access_token'])->getStatusCode());
+    }
+
+    /**
+     * Requests applications post are sent again as a link, answers of members are not
+     */
+    public function testPostedRequest(): void
+    {
+        $server = $_SERVER;
+        $params = ['client_id' => 'cloud', 'scope' => 'openid email', 'state' => "a&b\r\nc"];
+        try {
+            foreach (['' => '/index.php', '/galette' => '/galette/index.php'] as $base => $script) {
+                $_SERVER['SCRIPT_NAME'] = $script;
+                $_SERVER['REQUEST_METHOD'] = 'POST';
+                $_SERVER['REQUEST_URI'] = $base . '/oauth/authorize';
+                $this->assertSame(
+                    $base . '/oauth/authorize?client_id=cloud&scope=openid+email&state=a%26b%0D%0Ac',
+                    PostedAuthorization::getLocation($_SERVER, $params + ['nested' => ['x']])
+                );
+                $this->assertNull(PostedAuthorization::getLocation($_SERVER, ['authorize' => '1']));
+
+                $_SERVER['REQUEST_METHOD'] = 'GET';
+                $this->assertNull(PostedAuthorization::getLocation($_SERVER, $params));
+
+                $_SERVER['REQUEST_METHOD'] = 'POST';
+                foreach (['/oauth/token', '/login'] as $path) {
+                    $_SERVER['REQUEST_URI'] = $base . $path;
+                    $this->assertNull(PostedAuthorization::getLocation($_SERVER, $params), $path);
+                }
+            }
+        } finally {
+            $_SERVER = $server;
+        }
     }
 
     /**
