@@ -1,61 +1,46 @@
 <!-- HTML header for doxygen 1.9.1-->
-<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "https://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-<meta http-equiv="Content-Type" content="text/xhtml;charset=UTF-8"/>
-<meta http-equiv="X-UA-Compatible" content="IE=9"/>
+<meta charset="UTF-8"/>
 <meta name="generator" content="Doxygen $doxygenversion"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
 <!--BEGIN PROJECT_NAME--><title>$projectname: $title</title><!--END PROJECT_NAME-->
 <!--BEGIN !PROJECT_NAME--><title>$title</title><!--END !PROJECT_NAME-->
+<script>
+  /* Before anything is drawn. doxygen-awesome reads the class. */
+  (function () {
+    var theme;
+    try { theme = localStorage.getItem('doc-theme'); } catch (e) {}
+    var dark = theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.className = dark ? 'dark-mode' : 'light-mode';
+  })();
+</script>
 <link href="$relpath^tabs.css" rel="stylesheet" type="text/css"/>
-<script type="text/javascript" src="$relpath^jquery.js"></script>
-<script type="text/javascript" src="$relpath^dynsections.js"></script>
+<script src="$relpath^jquery.js"></script>
+<script src="$relpath^dynsections.js"></script>
 $treeview
 $search
 $mathjax
 <link href="$relpath^$stylesheet" rel="stylesheet" type="text/css" />
 $extrastylesheet
-<link rel="shortcut icon" href="favicon.png" type="image/png">
+<link rel="shortcut icon" href="$relpath^favicon.png" type="image/png"/>
 </head>
 <body>
+<a class="skip" href="#doc-content">Skip to content</a>
+<div class="page"><!-- closed in footer.html -->
 <div id="top"><!-- do not remove this div, it is closed by doxygen! -->
-
-<!--BEGIN TITLEAREA-->
-<div id="titlearea">
-<table cellspacing="0" cellpadding="0">
- <tbody>
- <tr style="height: 56px;">
-  <!--BEGIN PROJECT_LOGO-->
-  <td id="projectlogo"><a href="https://galette.eu"><img alt="Galette" src="$relpath^$projectlogo"/></a></td>
-  <!--END PROJECT_LOGO-->
-  <!--BEGIN PROJECT_NAME-->
-  <td id="projectalign" style="padding-left: 0.5em;">
-   <div id="projectname">$projectname</div>
-   <!--BEGIN PROJECT_BRIEF--><div id="projectbrief">$projectbrief</div><!--END PROJECT_BRIEF-->
-  </td>
-  <!--END PROJECT_NAME-->
-  <!--BEGIN !PROJECT_NAME-->
-   <!--BEGIN PROJECT_BRIEF-->
-    <td style="padding-left: 0.5em;">
-    <div id="projectbrief">$projectbrief</div>
-    </td>
-   <!--END PROJECT_BRIEF-->
-  <!--END !PROJECT_NAME-->
- </tr>
- <tr>
-  <td>
-    <div id="projectversion">$projectnumber</div>
-   <div id="slogan"><strong>$projectbrief</strong></div>
-  </td>
-  <!--BEGIN DISABLE_INDEX-->
-   <!--BEGIN SEARCHENGINE-->
-   <td>$searchbox</td>
-   <!--END SEARCHENGINE-->
-  <!--END DISABLE_INDEX-->
- </tr>
- </tbody>
-</table>
-</div>
-<!--END TITLEAREA-->
+<div class="biscuit"><img src="$relpath^biscuit.svg" alt="" width="440" height="433"/></div>
+<header class="bar">
+  <p class="site"><a href="https://galette.eu">Galette</a><a href="$relpath^index.html">API</a></p>
+  <div class="tools">
+    <nav aria-label="Site">
+      <a href="$relpath^index.html">Introduction</a>
+      <a href="$relpath^plugins.html">Plugin development</a>
+      <a href="$relpath^annotated.html">Classes</a>
+      <a href="https://github.com/galette/galette">Source code</a>
+    </nav>
+    <button type="button" id="theme" hidden><svg width="20" height="20" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg></button>
+  </div>
+</header>
 <!-- end header part -->
