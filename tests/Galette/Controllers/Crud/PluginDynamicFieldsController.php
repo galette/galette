@@ -570,6 +570,94 @@ class PluginDynamicFieldsController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test dynamic fields of a plugin object are replaced in texts
+     */
+    public function testReplacements(): void
+    {
+        $this->logSuperAdmin();
+        $line_id = $this->createDynamicField('Thing notes');
+        $choice = \Galette\DynamicFields\DynamicField::getFieldType($this->zdb, \Galette\DynamicFields\DynamicField::CHOICE);
+        $this->assertTrue($choice->store([
+            'field_name' => 'Thing size',
+            'field_perm' => (string)\Galette\Entity\FieldsConfig::USER_WRITE,
+            'field_type' => (string)\Galette\DynamicFields\DynamicField::CHOICE,
+            'field_required' => '0',
+            'fixed_values' => "Small\nLarge",
+            'form_name' => 'plugin1'
+        ]));
+        $choice_id = $choice->getId();
+
+        $thing = new \GaletteTest1Plugin\Thing(
+            zdb: $this->zdb,
+            login: $this->login,
+            preferences: $this->preferences,
+            id: 1
+        );
+        $this->assertTrue($thing->check([
+            'info_field_' . $line_id . '_1' => 'R & D',
+            'info_field_' . $choice_id . '_1' => '1'
+        ]));
+        $this->assertTrue($thing->store());
+        $thing = new \GaletteTest1Plugin\Thing(
+            zdb: $this->zdb,
+            login: $this->login,
+            preferences: $this->preferences,
+            id: 1
+        );
+
+        $texts = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
+        $this->assertArrayHasKey('dynfield_' . $line_id . '_plugin1', $texts->getDynamicPatterns('plugin1'));
+        $this->assertArrayHasKey('label_dynfield_' . $choice_id . '_plugin1', $texts->getDynamicPatterns('plugin1'));
+
+        $update = $this->zdb->update(\Galette\Entity\Texts::TABLE);
+        $update
+            ->set([
+                'tbody' => '{LABEL_DYNFIELD_' . $line_id . '_PLUGIN1}: {DYNFIELD_' . $line_id . '_PLUGIN1}'
+                    . '|{LABEL_DYNFIELD_' . $choice_id . '_PLUGIN1}: {DYNFIELD_' . $choice_id . '_PLUGIN1}'
+            ])
+            ->where(['tref' => 'pwd', 'tlang' => \Galette\Core\I18n::DEFAULT_LANG]);
+        $this->zdb->execute($update);
+
+        $texts
+            ->setMember($this->getMemberOne())
+            ->setNoContribution()
+            ->setDynamicObject($thing);
+        $texts->getTexts('pwd', \Galette\Core\I18n::DEFAULT_LANG);
+        $this->assertSame('Thing notes: R & D|Thing size: Large', $texts->getBody());
+
+        //a field added once the thing values are loaded is replaced with nothing
+        $this->assertCount(1, $thing->getDynamicFields()->getValues($line_id));
+        $added_id = $this->createDynamicField('Thing weight');
+        $update = $this->zdb->update(\Galette\Entity\Texts::TABLE);
+        $update
+            ->set(['tbody' => '{DYNFIELD_' . $line_id . '_PLUGIN1}|{LABEL_DYNFIELD_' . $added_id . '_PLUGIN1}{DYNFIELD_' . $added_id . '_PLUGIN1}'])
+            ->where(['tref' => 'pwd', 'tlang' => \Galette\Core\I18n::DEFAULT_LANG]);
+        $this->zdb->execute($update);
+        $texts = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
+        $texts
+            ->setMember($this->getMemberOne())
+            ->setNoContribution()
+            ->setDynamicObject($thing);
+        $texts->getTexts('pwd', \Galette\Core\I18n::DEFAULT_LANG);
+        $this->assertSame('R & D|', $texts->getBody());
+
+        //nor are the fields the thing hides
+        $thing->hidden_fields = [$line_id => true];
+        $update = $this->zdb->update(\Galette\Entity\Texts::TABLE);
+        $update
+            ->set(['tbody' => '{LABEL_DYNFIELD_' . $line_id . '_PLUGIN1}{DYNFIELD_' . $line_id . '_PLUGIN1}|{DYNFIELD_' . $choice_id . '_PLUGIN1}'])
+            ->where(['tref' => 'pwd', 'tlang' => \Galette\Core\I18n::DEFAULT_LANG]);
+        $this->zdb->execute($update);
+        $texts = $this->container->make(\Galette\Entity\Texts::class, ['preferences' => $this->preferences]);
+        $texts
+            ->setMember($this->getMemberOne())
+            ->setNoContribution()
+            ->setDynamicObject($thing);
+        $texts->getTexts('pwd', \Galette\Core\I18n::DEFAULT_LANG);
+        $this->assertSame('|Large', $texts->getBody());
+    }
+
+    /**
      * Test plugin pages draw, check and store dynamic fields with the core components
      */
     public function testPages(): void
