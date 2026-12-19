@@ -14,7 +14,9 @@
         <div class="active content field">
             <table class="ui very basic definition striped stackable padded table">
                 {% for field in object.getDynamicFields().getFields() %}
-                    {% if get_class(field) == 'Galette\\DynamicFields\\Separator' %}
+                    {% if object.isDynamicFieldHidden(field) %}
+                        {# not used by this object #}
+                    {% elseif get_class(field) == 'Galette\\DynamicFields\\Separator' %}
                 <tr>
                     <td colspan="2"><div class="ui horizontal divider">{{ field.getName()|escape }}</div></td>
                 </tr>

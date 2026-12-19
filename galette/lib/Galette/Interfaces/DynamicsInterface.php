@@ -10,6 +10,9 @@ declare(strict_types=1);
 
 namespace Galette\Interfaces;
 
+use Galette\DynamicFields\DynamicField;
+use Galette\Entity\DynamicFieldsHandle;
+
 /**
  * Objects holding dynamic fields values, usually with the Dynamics trait
  *
@@ -26,4 +29,23 @@ interface DynamicsInterface
      * Get ID, null when not stored yet
      */
     public function getID(): ?int;
+
+    /**
+     * Get dynamic fields, with the object values
+     */
+    public function getDynamicFields(): DynamicFieldsHandle;
+
+    /**
+     * Is a dynamic field hidden for this object?
+     *
+     * @param DynamicField $field Dynamic field
+     */
+    public function isDynamicFieldHidden(DynamicField $field): bool;
+
+    /**
+     * Is a dynamic field required for this object?
+     *
+     * @param DynamicField $field Dynamic field
+     */
+    public function isDynamicFieldRequired(DynamicField $field): bool;
 }
