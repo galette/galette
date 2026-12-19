@@ -18,6 +18,7 @@ use Galette\Core\Login;
 use Galette\Core\Preferences;
 use Galette\Core\PreferencesSchema;
 use Galette\IO\UploadExtensions;
+use Galette\Util\Currency;
 use Galette\Util\Password;
 use Galette\Util\Html;
 
@@ -80,6 +81,7 @@ final class Fields
             PreferencesSchema::TYPE_CSP_SOURCES => $this->validateCspSources($fieldname, $value),
             PreferencesSchema::TYPE_CSP_ORIGINS => $this->validateCspOrigins($fieldname, $value),
             PreferencesSchema::TYPE_EXTENSIONS => $this->validateExtensions($fieldname, $value),
+            PreferencesSchema::TYPE_CURRENCY => $this->validateCurrency($value),
             default => $value,
         };
     }
@@ -370,6 +372,20 @@ final class Fields
         }
 
         return implode(' ', $sources);
+    }
+
+    /**
+     * Check a currency, which may not be set
+     *
+     * @param mixed $value Value to check
+     */
+    private function validateCurrency(mixed $value): mixed
+    {
+        if ((string)$value !== '' && !Currency::exists((string)$value)) {
+            $this->errors[] = PreferencesSchema::getErrorMessage(PreferencesSchema::ERR_CURRENCY, (string)$value);
+        }
+
+        return $value;
     }
 
     /**

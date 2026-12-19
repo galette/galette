@@ -1,0 +1,15 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+                {# the confirmation is only asked for once another currency is chosen #}
+                var _currencyConfirm = function() {
+                    var _currency = $('#pref_currency');
+                    $('#pref_currency_confirm_field').toggleClass(
+                        'displaynone',
+                        _currency.val() === String(_currency.data('current'))
+                    );
+                };
+                $('#pref_currency').on('change', _currencyConfirm);
+                _currencyConfirm();

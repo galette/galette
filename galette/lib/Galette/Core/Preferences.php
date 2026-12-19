@@ -158,6 +158,7 @@ use function Safe\preg_replace;
  * @property      bool     $pref_password_blacklist
  * @property      int      $pref_password_strength
  * @property      int      $pref_default_paymenttype
+ * @property      string   $pref_currency                              ISO 4217 code, empty when not set
  * @property-read string[] $vpref_email_newadh                         list of mail senders
  * @property      bool     $pref_noindex
  * @property      int      $pref_x_forwarded_for_index
@@ -220,6 +221,9 @@ class Preferences implements DynamicsInterface
     public const string FIRST_LAUNCH_PENDING = 'pending';
     /** The first launch assistant has been completed, or dismissed */
     public const string FIRST_LAUNCH_DONE = 'done';
+
+    /** Currency of a new installation; an updated one has to choose its own */
+    public const string INSTALL_CURRENCY = 'EUR';
 
     /** @deprecated 1.3.0 Use ContactSource::Preferences */
     public const int POSTAL_ADDRESS_FROM_PREFS = ContactSource::Preferences->value;
@@ -429,6 +433,8 @@ class Preferences implements DynamicsInterface
         $values['pref_card_year'] = date('Y');
         //only a new installation has nothing set up yet
         $values['pref_first_launch'] = self::FIRST_LAUNCH_PENDING;
+        //nor any amount yet; the first launch assistant asks for the currency
+        $values['pref_currency'] = self::INSTALL_CURRENCY;
 
         //telemetry step comes first: keep the UUIDs it sent, and the date it did,
         //or Galette would never send telemetry again with the same UUID

@@ -90,6 +90,9 @@ class Preferences extends GaletteTestCase
                     //a new installation has nothing set up yet
                     $this->assertSame(\Galette\Core\Preferences::FIRST_LAUNCH_PENDING, $value);
                     break;
+                case 'pref_currency':
+                    $this->assertSame('EUR', $value);
+                    break;
                 default:
                     $this->assertEquals($expected, $value, 'Wrong value for ' . $key);
                     break;
@@ -146,6 +149,23 @@ class Preferences extends GaletteTestCase
         //reset database value...
         $this->preferences->pref_slogan = '';
         $this->preferences->store();
+    }
+
+    /**
+     * The currency is a known one, or is not set
+     */
+    public function testCurrency(): void
+    {
+        $this->logSuperAdmin();
+        $this->assertTrue($this->preferences->setValue('pref_currency', 'XPF', $this->login));
+        $this->assertFalse($this->preferences->setValue('pref_currency', 'NOPE', $this->login));
+        $this->assertSame(["- Unknown currency 'NOPE'!"], $this->preferences->getErrors());
+        $this->assertSame('XPF', (new \Galette\Core\Preferences($this->zdb))->pref_currency);
+        $this->assertTrue($this->preferences->setValue('pref_currency', '', $this->login));
+
+        //an updated instance has to choose its own
+        $this->zdb->dbal->delete(PREFIX_DB . \Galette\Core\Preferences::TABLE, ['nom_pref' => 'pref_currency']);
+        $this->assertSame('', (new \Galette\Core\Preferences($this->zdb))->pref_currency);
     }
 
     /**

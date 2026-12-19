@@ -97,6 +97,7 @@ final class PreferencesSchema
     public const string TYPE_CSP_SOURCES = 'csp_sources';
     public const string TYPE_CSP_ORIGINS = 'csp_origins';
     public const string TYPE_EXTENSIONS = 'extensions';
+    public const string TYPE_CURRENCY = 'currency';
 
     public const string ACL_ADMIN = 'admin';
     public const string ACL_SUPERADMIN = 'superadmin';
@@ -123,6 +124,7 @@ final class PreferencesSchema
     public const string ERR_CSP_ORIGINS = 'csp_origins';
     public const string ERR_EXTENSIONS = 'extensions';
     public const string ERR_UNSAFE_EXTENSIONS = 'unsafe_extensions';
+    public const string ERR_CURRENCY = 'currency';
 
     /** @var array<int, string> Every type an entry may declare */
     private const array TYPES = [
@@ -141,6 +143,7 @@ final class PreferencesSchema
         self::TYPE_CSP_SOURCES,
         self::TYPE_CSP_ORIGINS,
         self::TYPE_EXTENSIONS,
+        self::TYPE_CURRENCY,
     ];
 
     /** @var array<string, Entry>|null Core and plugin entries, merged */
@@ -772,6 +775,8 @@ final class PreferencesSchema
             'pref_password_blacklist' => ['type' => self::TYPE_BOOL, 'default' => false],
             'pref_password_strength' => ['type' => self::TYPE_INT, 'default' => PasswordStrength::None->value],
             'pref_default_paymenttype' => ['type' => self::TYPE_INT, 'default' => PaymentType::CHECK],
+            //not set on update: only the association knows what its amounts are
+            'pref_currency' => ['type' => self::TYPE_CURRENCY, 'default' => ''],
             'pref_noindex' => ['type' => self::TYPE_BOOL, 'default' => false],
             // === Two-factor authentication ===
             'pref_2fa_mode' => [
@@ -1301,6 +1306,8 @@ final class PreferencesSchema
             self::ERR_CSP_ORIGINS => _T("- Value for '%1\$s' must be web addresses such as %2\$s separated by spaces!"),
             //TRANS: parameter is the setting name; pdf and odt must not be translated
             self::ERR_EXTENSIONS => _T("- Value for '%1\$s' must be file extensions such as pdf or odt separated by spaces!"),
+            //TRANS: parameter is a currency code, such as EUR
+            self::ERR_CURRENCY => _T('- Unknown currency \'%1$s\'!'),
             //TRANS: first parameter is the setting name, second a list of file extensions
             self::ERR_UNSAFE_EXTENSIONS => _T("- '%1\$s' cannot allow %2\$s: a web server could run such files."),
             default => throw new \InvalidArgumentException(sprintf('Unknown error identifier "%s".', $id)),

@@ -18,9 +18,11 @@ use Galette\Entity\FieldsConfig;
 use Galette\Entity\Social;
 use Galette\Repository\PaymentTypes;
 use Galette\Navigation\NewsFeed;
+use Galette\Util\Currency;
 use Galette\Util\Telemetry;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
+use Galette\Core\CurrencyChange;
 use Galette\Core\Logo;
 use Galette\Core\PrintLogo;
 use Galette\Core\Galette;
@@ -60,6 +62,9 @@ class GaletteController extends AbstractController
 
     #[Inject]
     protected Status $status;
+
+    #[Inject]
+    protected CurrencyChange $currencyChange;
 
     /**
      * Main route
@@ -197,7 +202,8 @@ class GaletteController extends AbstractController
         Response $response,
         PaymentTypes $ptypes,
         Members $m,
-        Telemetry $telemetry
+        Telemetry $telemetry,
+        Currency $currency
     ): Response {
         // flagging required fields
         $required = $this->preferences->getRequiredFields();
@@ -286,6 +292,8 @@ class GaletteController extends AbstractController
                     Members::INACTIVE_ACCOUNT   => _T("Inactive accounts")
                 ],
                 'paymenttypes'          => $ptlist,
+                'currencies'            => $currency->getList(),
+                'currency_guarded'      => $this->currencyChange->isGuarded(),
                 'osocials'              => new Social($this->zdb),
                 'tab'                   => $tab,
                 'kept_files'            => $kept_files,
@@ -341,10 +349,17 @@ class GaletteController extends AbstractController
         //files are only handled once the values are valid
         $unhandled_files = [];
 
-        if ($this->preferences->check($post, $this->login)) {
+        $currency = (string)$this->preferences->pref_currency;
+        $currency_errors = $this->currencyChange->check(
+            $post['pref_currency'] ?? '',
+            isset($post[CurrencyChange::CONFIRM_FIELD])
+        );
+
+        if ($this->preferences->check($post, $this->login) && $currency_errors === []) {
             if (!$this->preferences->store()) {
                 $error_detected[] = _T("An SQL error has occurred while saving preferences. Please try again, and contact the administrator if the problem persists.");
             } else {
+                $this->currencyChange->log($currency);
                 $success_detected[] = _T("Preferences has been saved.");
             }
 
@@ -352,7 +367,7 @@ class GaletteController extends AbstractController
                 $error_detected = $this->handlePreferencesFiles($request->getUploadedFiles(), $post, $error_detected);
             }
         } else {
-            $error_detected = $this->preferences->getErrors();
+            $error_detected = array_merge($this->preferences->getErrors(), $currency_errors);
             if (!Galette::isDemo()) {
                 $unhandled_files = $request->getUploadedFiles();
             }
