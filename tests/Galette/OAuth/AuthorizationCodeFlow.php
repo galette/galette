@@ -14,6 +14,7 @@ use Galette\Core\AuthThrottle;
 use Galette\Core\Csp;
 use Galette\Core\FeatureFlagManager;
 use Galette\Core\SlimApp;
+use Galette\Core\TwoFactorAuth;
 use Galette\Entity\ApiToken;
 use Galette\Entity\OAuthClient;
 use Galette\OAuth\Actions\AbstractOAuthAction;
@@ -564,6 +565,37 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
         $this->logMemberOne();
         $this->getCode($site);
         $this->assertTrue($this->login->isLogged());
+    }
+
+    /**
+     * The second factor is not suggested in the middle of a sign in
+     */
+    public function testSecondFactorIsNotSuggested(): void
+    {
+        $this->build();
+        $this->preferences->pref_2fa_mode = TwoFactorAuth::MODE_OPTIONAL;
+        $this->getMemberOne();
+        $mdata = $this->dataAdherentOne();
+        $login = fn(): ResponseInterface => $this->app->handle(
+            (new \Slim\Psr7\Factory\ServerRequestFactory())
+                ->createServerRequest('POST', $this->routeparser->urlFor('dologin'))
+                ->withParsedBody(['login' => $mdata['login_adh'], 'password' => $mdata['mdp_adh']])
+        );
+
+        $params = $this->params();
+        $this->assertSame(302, $this->consent($params)->getStatusCode());
+        $this->flash_data = [];
+        $response = $login();
+        $this->assertTrue($this->login->isLogged());
+        $this->assertSame([$this->routeparser->urlFor('oauthAuthorize', [], $params)], $response->getHeader('Location'));
+        $this->assertArrayNotHasKey('suggest_two_factor', $this->flash_data['slimFlash'] ?? []);
+        $this->login->logOut();
+
+        //it is the next time they log in to Galette itself
+        $login();
+        $this->assertTrue($this->login->isLogged());
+        $this->assertArrayHasKey('suggest_two_factor', $this->flash_data['slimFlash'] ?? []);
+        $this->flash_data = [];
     }
 
     /**
