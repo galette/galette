@@ -9558,6 +9558,504 @@ msgstr[1] "%1$s en échec"
 msgid "Public page content"
 msgstr "Contenu page publique"
 
+msgid "Confirm the email address"
+msgstr "Confirmer l’adresse de courriel"
+
+msgid "Too many wrong codes. Please ask for a new one."
+msgstr "Trop de codes erronés. Veuillez en demander un nouveau."
+
+msgid "This is not the code we have sent. Please check it."
+msgstr "Ce n’est pas le code que nous avons envoyé. Veuillez le vérifier."
+
+msgid "The email address has been confirmed."
+msgstr "L’adresse de courriel a été confirmée."
+
+msgid "This code is no longer valid. Please start again."
+msgstr "Ce code n’est plus valide. Veuillez recommencer."
+
+msgid "Set up Galette"
+msgstr "Configurer Galette"
+
+msgid ""
+"The setup assistant is closed. You can run it again from \"Set up Galette\" "
+"in the configuration menu."
+msgstr ""
+"L’assistant de configuration est fermé. Vous pouvez le relancer depuis "
+"« Configurer Galette » dans le menu de configuration."
+
+msgid "An error occurred closing the setup assistant :("
+msgstr ""
+"Une erreur est survenue lors de la fermeture de l’assistant de "
+"configuration :("
+
+msgid "Emails"
+msgstr "Courriels"
+
+msgid "Memberships"
+msgstr "Adhésions"
+
+#. TRANS: %1$s is the label of an email
+#, php-format
+msgid ""
+"Email '%1$s' is the same as the default one, and will follow its updates."
+msgstr ""
+"Le courriel « %1$s » est identique à celui par défaut, et suivra ses mises à "
+"jour."
+
+msgid "Back to the default text"
+msgstr "Revenir au texte par défaut"
+
+#. TRANS: %1$s is the label of an email, %2$s the name of a language
+#, php-format
+msgid ""
+"Your text for '%1$s' (%2$s) will be lost, and the default one used instead."
+msgstr ""
+"Votre texte pour « %1$s » (%2$s) sera perdu, et celui par défaut utilisé à "
+"la place."
+
+msgid "Use the default text"
+msgstr "Utiliser le texte par défaut"
+
+#. TRANS: %1$s is the label of an email
+#, php-format
+msgid "The default text is used again for email '%1$s'."
+msgstr "Le texte par défaut est à nouveau utilisé pour le courriel « %1$s »."
+
+msgid ""
+"Two-factor authentication cannot be enabled: secrets cannot be encrypted on "
+"this instance. Please contact your administrator."
+msgstr ""
+"L’authentification à deux facteurs ne peut pas être activée : les secrets ne "
+"peuvent pas être chiffrés sur cette instance. Veuillez contacter votre "
+"administrateur."
+
+msgid "Please confirm the currency change"
+msgstr "Veuillez confirmer le changement de devise"
+
+msgid "Currency changed"
+msgstr "Devise modifiée"
+
+msgid "Code to confirm an email address could not be sent"
+msgstr ""
+"Le code de confirmation d’une adresse de courriel n’a pas pu être envoyé"
+
+msgid ""
+"The code could not be sent: your email address has not been confirmed. "
+"Please try again later, or contact a staff member."
+msgstr ""
+"Le code n’a pas pu être envoyé : votre adresse de courriel n’a pas été "
+"confirmée. Veuillez réessayer plus tard, ou contacter un membre du bureau."
+
+msgid "Code sent to confirm an email address"
+msgstr "Code de confirmation d’une adresse de courriel envoyé"
+
+#. TRANS: %1$s is the path of the encryption key file
+#, php-format
+msgid ""
+"Secrets such as the SMTP password cannot be stored: encryption key %1$s "
+"cannot be created. The configuration directory must be writable."
+msgstr ""
+"Les secrets comme le mot de passe SMTP ne peuvent pas être enregistrés : la "
+"clé de chiffrement %1$s ne peut pas être créée. Le répertoire de "
+"configuration doit être accessible en écriture."
+
+#. TRANS: parameter is a currency code, such as EUR
+#, php-format
+msgid "- Unknown currency '%1$s'!"
+msgstr "- Devise « %1$s » inconnue !"
+
+msgid "[{ASSO_NAME}] Confirm your email address"
+msgstr "[{ASSO_NAME}] Confirmez votre adresse de courriel"
+
+msgid ""
+"Hello,\n"
+"\n"
+"Enter this code in {ASSO_NAME} to confirm this email address for the account "
+"{NAME_ADH}:\n"
+"\n"
+"{EMAIL_CODE}\n"
+"\n"
+"It will be valid until {CODE_VALIDITY}.\n"
+"\n"
+"If you did not ask for it, ignore this email and do not give this code to "
+"anyone.\n"
+"\n"
+"(this email was sent automatically)"
+msgstr ""
+"Bonjour,\n"
+"\n"
+"Saisissez ce code dans {ASSO_NAME} pour confirmer cette adresse de courriel "
+"pour le compte {NAME_ADH} :\n"
+"\n"
+"{EMAIL_CODE}\n"
+"\n"
+"Il sera valide jusqu’au {CODE_VALIDITY}.\n"
+"\n"
+"Si vous n’êtes pas à l’origine de cette demande, ignorez ce courriel et ne "
+"communiquez ce code à personne.\n"
+"\n"
+"(ce courriel est un envoi automatique)"
+
+msgid "Code to confirm an email address"
+msgstr "Code de confirmation d’une adresse de courriel"
+
+msgid "[{ASSO_NAME}] Your email address has been changed"
+msgstr "[{ASSO_NAME}] Votre adresse de courriel a été modifiée"
+
+msgid ""
+"Hello,\n"
+"\n"
+"The email address of the account {NAME_ADH} on {ASSO_NAME} has been changed, "
+"or removed. This address is no longer used.\n"
+"\n"
+"If you did not expect this change, please contact {ASSO_NAME} quickly.\n"
+"\n"
+"(this email was sent automatically)"
+msgstr ""
+"Bonjour,\n"
+"\n"
+"L’adresse de courriel du compte {NAME_ADH} chez {ASSO_NAME} a été modifiée "
+"ou supprimée. La présente adresse n’est plus utilisée.\n"
+"\n"
+"Si vous n’attendiez pas ce changement, veuillez contacter {ASSO_NAME} "
+"rapidement.\n"
+"\n"
+"(ce courriel est un envoi automatique)"
+
+msgid "Tells the former address it has been replaced"
+msgstr "Informe l’ancienne adresse de son remplacement"
+
+msgid "Email address confirmed"
+msgstr "Adresse de courriel confirmée"
+
+msgid "Code to confirm the email address"
+msgstr "Code de confirmation de l’adresse de courriel"
+
+msgid "Code validity"
+msgstr "Validité du code"
+
+msgid "Former email address told about its replacement"
+msgstr "Ancienne adresse de courriel informée de son remplacement"
+
+msgid "Former email address could not be told about its replacement"
+msgstr ""
+"L’ancienne adresse de courriel n’a pas pu être informée de son remplacement"
+
+#. TRANS: parameter is a field name
+#, php-format
+msgid "File for %1$s could not be stored."
+msgstr "Le fichier pour %1$s n’a pas pu être enregistré."
+
+#. TRANS: parameter is a field name
+#, php-format
+msgid "File for %1$s has not been received, please send it again."
+msgstr "Le fichier pour %1$s n’a pas été reçu, veuillez l’envoyer à nouveau."
+
+msgid "Amount (with currency)"
+msgstr "Montant (avec la devise)"
+
+msgid ""
+"Set the association, emails, memberships and public pages up, step by step"
+msgstr ""
+"Configurer l’association, les courriels, les adhésions et les pages "
+"publiques, étape par étape"
+
+msgid "Decimals are not allowed in amounts"
+msgstr "Les décimales ne sont pas autorisées dans les montants"
+
+#. TRANS: parameter is a number of decimals
+#, php-format
+msgid "Amount cannot have more than %1$s decimal"
+msgid_plural "Amount cannot have more than %1$s decimals"
+msgstr[0] "Le montant ne peut pas avoir plus de %1$s décimale"
+msgstr[1] "Le montant ne peut pas avoir plus de %1$s décimales"
+
+#. TRANS: %1$s is a number of texts, all languages included
+#, php-format
+msgid ""
+"Emails texts that were not customized now follow translations updates: %1$s."
+msgstr ""
+"Textes des courriels non personnalisés, qui suivent désormais les mises à "
+"jour des traductions : %1$s."
+
+#. TRANS: %1$s is a number of texts, all languages included
+#, php-format
+msgid "Customized emails texts, kept as they are: %1$s."
+msgstr "Textes des courriels personnalisés, conservés tels quels : %1$s."
+
+msgid ""
+"The currency of the association is not set: amounts are displayed without "
+"any until it is chosen from the preferences."
+msgstr ""
+"La devise de l’association n’est pas définie : les montants sont affichés "
+"sans devise tant qu’elle n’a pas été choisie dans les préférences."
+
+#. TRANS: %1$s is a file path, %2$s a command
+#, php-format
+msgid ""
+"Secrets such as the SMTP password are still stored in clear: encryption key "
+"%1$s cannot be created. Make its directory writable, then run %2$s."
+msgstr ""
+"Les secrets comme le mot de passe SMTP sont toujours enregistrés en clair : "
+"la clé de chiffrement %1$s ne peut pas être créée. Rendez son répertoire "
+"accessible en écriture, puis lancez %2$s."
+
+msgid "Stored secrets have been encrypted."
+msgstr "Les secrets enregistrés ont été chiffrés."
+
+msgid "Encryption key"
+msgstr "Clé de chiffrement"
+
+#. TRANS: %1$s is the path of the encryption key file
+#, php-format
+msgid ""
+"Encryption key %1$s is not valid. Restore it from a backup; or remove it for "
+"a new one to be created, the secrets it encrypted (such as the SMTP "
+"password) will then have to be entered again."
+msgstr ""
+"La clé de chiffrement %1$s n’est pas valide. Restaurez-la depuis une "
+"sauvegarde ; ou supprimez-la pour qu’une nouvelle soit créée, les secrets "
+"qu’elle chiffrait (comme le mot de passe SMTP) devront alors être saisis à "
+"nouveau."
+
+msgid "Provided by the server environment"
+msgstr "Fourni par l’environnement du serveur"
+
+msgid "Default text changed"
+msgstr "Texte par défaut modifié"
+
+msgid "Customized"
+msgstr "Personnalisé"
+
+#, php-format
+msgid "%1$s is waiting to be confirmed."
+msgstr "%1$s est en attente de confirmation."
+
+msgid "Enter the code received by email"
+msgstr "Saisir le code reçu par courriel"
+
+msgid ""
+"Name and contact details of your association are displayed on public pages, "
+"on documents and in emails."
+msgstr ""
+"Le nom et les coordonnées de votre association sont affichés sur les pages "
+"publiques, sur les documents et dans les courriels."
+
+msgid ""
+"Galette sends emails to members and administrators: password recovery, "
+"online subscription, reminders... Choose how they are sent, then run a test."
+msgstr ""
+"Galette envoie des courriels aux adhérents et aux administrateurs : "
+"récupération de mot de passe, adhésion en ligne, rappels… Choisissez comment "
+"ils sont envoyés, puis faites un test."
+
+msgid ""
+"Set the amount of each membership fee, and the membership it gives. "
+"Donations, and new contribution types, are managed from the contributions "
+"types."
+msgstr ""
+"Définissez le montant de chaque cotisation, et l’adhésion qu’elle donne. Les "
+"dons, et les nouveaux types de contribution, se gèrent depuis les types de "
+"contribution."
+
+msgid ""
+"Choose what visitors can see without being logged in, and whether they can "
+"subscribe online."
+msgstr ""
+"Choisissez ce que les visiteurs peuvent voir sans être connectés, et s’ils "
+"peuvent adhérer en ligne."
+
+msgid ""
+"A membership either lasts a number of months from its payment, or follows a "
+"membership year starting on a fixed date."
+msgstr ""
+"Soit une adhésion dure un nombre de mois à partir de son paiement, soit elle "
+"suit une année d’adhésion débutant à date fixe."
+
+msgid "No contribution type"
+msgstr "Aucun type de contribution"
+
+msgid "Set up Galette steps"
+msgstr "Étapes de configuration de Galette"
+
+msgid "Skipped"
+msgstr "Passée"
+
+msgid "Saved"
+msgstr "Enregistrée"
+
+msgid "Summary"
+msgstr "Récapitulatif"
+
+msgid "Your Galette is ready"
+msgstr "Votre Galette est prête"
+
+#, php-format
+msgid "%saved of %count steps saved."
+msgstr "Étapes enregistrées : %saved sur %count."
+
+msgid "Set up now"
+msgstr "Configurer maintenant"
+
+msgid "Not visited"
+msgstr "Non visitée"
+
+msgid "Current values are kept"
+msgstr "Les valeurs actuelles sont conservées"
+
+msgid "What next?"
+msgstr "Et ensuite ?"
+
+msgid "Import your members"
+msgstr "Importer vos adhérents"
+
+msgid "From a CSV file"
+msgstr "Depuis un fichier CSV"
+
+msgid "Gather members, with their managers"
+msgstr "Rassembler des adhérents, avec leurs responsables"
+
+msgid "Add plugins"
+msgstr "Ajouter des plugins"
+
+msgid "Extend what Galette does"
+msgstr "Étendre les possibilités de Galette"
+
+msgid "Opens in a new window"
+msgstr "S’ouvre dans une nouvelle fenêtre"
+
+msgid ""
+"Every one of these settings, and many more, can be changed at any time from "
+"the settings page."
+msgstr ""
+"Tous ces réglages, et bien d’autres, peuvent être modifiés à tout moment "
+"depuis la page des préférences."
+
+msgid "Welcome to Galette!"
+msgstr "Bienvenue dans Galette !"
+
+msgid ""
+"A few minutes to introduce your association and choose how memberships are "
+"handled."
+msgstr ""
+"Quelques minutes pour présenter votre association et choisir comment les "
+"adhésions sont gérées."
+
+msgid "Every step can be skipped, and every setting can be changed later."
+msgstr "Chaque étape peut être passée, et chaque réglage modifié plus tard."
+
+msgid "About 5 minutes"
+msgstr "Environ 5 minutes"
+
+msgid "Currency:"
+msgstr "Devise :"
+
+msgid "Not set"
+msgstr "Non définie"
+
+msgid ""
+"Amounts are already stored: changing the currency does not convert them."
+msgstr ""
+"Des montants sont déjà enregistrés : changer la devise ne les convertit pas."
+
+msgid "Confirm the currency change"
+msgstr "Confirmer le changement de devise"
+
+msgid "Finish setting up"
+msgstr "Terminer la configuration"
+
+msgid "Steps done"
+msgstr "Étapes effectuées"
+
+msgid "Codes asked to confirm email addresses, by one account"
+msgstr ""
+"Codes demandés pour confirmer des adresses de courriel, par un même compte"
+
+#, php-format
+msgid "All emails (%1$s)"
+msgstr "Tous les courriels (%1$s)"
+
+msgid ""
+"The default text has changed since you customized this one. Your text is "
+"still used."
+msgstr ""
+"Le texte par défaut a changé depuis que vous avez personnalisé celui-ci. "
+"Votre texte est toujours utilisé."
+
+msgid "Compare"
+msgstr "Comparer"
+
+msgid "Keep mine"
+msgstr "Garder le mien"
+
+msgid "Default text"
+msgstr "Texte par défaut"
+
+msgid "Show the default text"
+msgstr "Afficher le texte par défaut"
+
+msgid "All texts are the default ones"
+msgstr "Tous les textes sont ceux par défaut"
+
+#, php-format
+msgid "Customized texts: %1$s of %2$s"
+msgstr "Textes personnalisés : %1$s sur %2$s"
+
+msgid "Recipient"
+msgstr "Destinataire"
+
+msgid "State"
+msgstr "État"
+
+#, php-format
+msgid "Defined by plugin %1$s"
+msgstr "Défini par le plugin %1$s"
+
+#, php-format
+msgid ""
+"A code has been sent to %1$s. Enter it below to confirm this address is "
+"yours."
+msgstr ""
+"Un code a été envoyé à %1$s. Saisissez-le ci-dessous pour confirmer que "
+"cette adresse est la vôtre."
+
+#, php-format
+msgid "Until then, %1$s is still used."
+msgstr "D’ici là, %1$s reste utilisée."
+
+msgid "Nothing received? Check your spam folder, or ask for another code."
+msgstr ""
+"Rien reçu ? Vérifiez votre dossier de courriers indésirables, ou demandez un "
+"autre code."
+
+msgid "Send another code"
+msgstr "Envoyer un autre code"
+
+msgid "Do not show again"
+msgstr "Ne plus afficher"
+
+msgid "Close the assistant"
+msgstr "Fermer l’assistant"
+
+msgid "Start"
+msgstr "Commencer"
+
+msgid "Finish"
+msgstr "Terminer"
+
+msgid "Skip this step"
+msgstr "Passer cette étape"
+
+msgid "Save and continue"
+msgstr "Enregistrer et continuer"
+
+#, php-format
+msgid "Address verified on %1$s"
+msgstr "Adresse vérifiée le %1$s"
+
+msgid "Confirm this address"
+msgstr "Confirmer cette adresse"
+
 #~ msgid "Picture"
 #~ msgstr "Photo"
 
