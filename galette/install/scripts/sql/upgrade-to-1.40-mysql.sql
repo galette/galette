@@ -101,3 +101,7 @@ ALTER TABLE galette_adherents ADD KEY galette_adherents_dedup_key (dedup_key);
 
 -- members second factor secrets are stored encrypted, which makes them longer
 ALTER TABLE galette_twofactor MODIFY COLUMN secret varchar(255) NOT NULL;
+
+-- plugins declare dynamic fields forms of their own, whose names are longer
+ALTER TABLE galette_field_types MODIFY field_form varchar(50) NOT NULL;
+ALTER TABLE galette_dynamic_fields MODIFY field_form varchar(50) NOT NULL;

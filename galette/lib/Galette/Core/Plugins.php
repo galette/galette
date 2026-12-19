@@ -17,6 +17,7 @@ use Analog\Analog;
 use Galette\Access\Permission;
 use Galette\Core\Plugins\PluginDefinition;
 use Galette\Exception\MissingPluginException;
+use Galette\Repository\DynamicFieldsSet;
 use League\Event\EventDispatcher;
 use League\Event\ListenerSubscriber;
 use Psr\Container\ContainerInterface;
@@ -371,6 +372,7 @@ class Plugins
             $this->loadEventProviders($id);
             $this->overridePrefs($id);
             $declared = $this->registerPreferences($id) || $declared;
+            $this->registerDynamicForms($id);
         }
 
         if ($declared) {
@@ -408,6 +410,24 @@ class Plugins
             $plugin instanceof Plugins\PublicPagesProviderInterface ? $plugin->getPublicPages() : []
         );
         return true;
+    }
+
+    /**
+     * Register the dynamic forms a module declares
+     *
+     * @param string $id Module ID
+     */
+    private function registerDynamicForms(string $id): void
+    {
+        $class = $this->getClassName($id, full: true);
+        if (!self::isSubclassOf($class, GalettePlugin::class)) {
+            return;
+        }
+
+        $plugin = $this->container->get($class);
+        if ($plugin instanceof Plugins\DynamicFormsProviderInterface) {
+            DynamicFieldsSet::registerForms($this->getModuleRoute($id), $plugin);
+        }
     }
 
     /**
@@ -810,6 +830,7 @@ class Plugins
         }
 
         PreferencesSchema::unregister($this->getModuleRoute($id));
+        DynamicFieldsSet::unregisterForms($this->getModuleRoute($id));
     }
 
     /**
