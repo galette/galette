@@ -10,14 +10,17 @@ declare(strict_types=1);
 
 namespace Galette\Controllers;
 
+use DI\Attribute\Inject;
 use Galette\Controllers\Attributes\Route;
 use Galette\Core\AuthThrottle;
 use Galette\Core\BehaviorConstants;
 use Galette\Core\CacheManager;
+use Galette\Core\CurrencyChange;
 use Galette\Core\FeatureFlagManager;
 use Galette\Core\Opcache;
 use Galette\Core\PreferencesSchema;
 use Galette\Core\ProvidedSecret;
+use Galette\Util\Currency;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 
@@ -40,6 +43,9 @@ class AdvancedConfigController extends AbstractController
     /** Tabs of the page, the first one being the default */
     private const array TABS = ['settings', 'features', 'constants', 'cache'];
 
+    #[Inject]
+    protected CurrencyChange $currencyChange;
+
     /**
      * Advanced configuration page
      */
@@ -52,7 +58,8 @@ class AdvancedConfigController extends AbstractController
         Request $request,
         Response $response,
         CacheManager $cache,
-        Opcache $opcache
+        Opcache $opcache,
+        Currency $currency
     ): Response {
         $tab = $this->getTab($request->getQueryParams()['tab'] ?? null);
 
@@ -64,6 +71,8 @@ class AdvancedConfigController extends AbstractController
             'page_title'    => _T('Advanced configuration'),
             'documentation' => 'usermanual/avancee.html#advanced-configuration',
             'entries'       => $this->getEntries(),
+            'currencies'    => $currency->getList(),
+            'currency_guarded' => $this->currencyChange->isGuarded(),
             'constants'     => BehaviorConstants::getStatus(),
             'previews'      => $this->getPreviews(),
             'cache_entries' => $cache->getEntries(),
@@ -182,11 +191,15 @@ class AdvancedConfigController extends AbstractController
         $post = $this->getPostedData($request);
         $name = (string)($post['name'] ?? '');
 
-        $stored = $this->preferences->setValue(
-            $name,
-            $post['value'] ?? '',
-            $this->login
-        );
+        $value = $post['value'] ?? '';
+        $currency = (string)$this->preferences->pref_currency;
+        $errors = $name === 'pref_currency'
+            ? $this->currencyChange->check($value, isset($post[CurrencyChange::CONFIRM_FIELD]))
+            : [];
+        $stored = $errors === [] && $this->preferences->setValue($name, $value, $this->login);
+        if ($stored) {
+            $this->currencyChange->log($currency);
+        }
 
         return $this->redirect(
             response: $response,
@@ -196,7 +209,7 @@ class AdvancedConfigController extends AbstractController
                 _T('Preference \'%1$s\' has been stored.'),
                 $name
             )] : [],
-            errors: $stored ? [] : $this->preferences->getErrors()
+            errors: $stored ? [] : ($errors ?: $this->preferences->getErrors())
         );
     }
 
@@ -221,7 +234,14 @@ class AdvancedConfigController extends AbstractController
         $post = $this->getPostedData($request);
         $name = (string)($post['name'] ?? '');
 
-        $reset = $this->preferences->resetValue($name, $this->login);
+        $currency = (string)$this->preferences->pref_currency;
+        $errors = $name === 'pref_currency'
+            ? $this->currencyChange->check('', isset($post[CurrencyChange::CONFIRM_FIELD]))
+            : [];
+        $reset = $errors === [] && $this->preferences->resetValue($name, $this->login);
+        if ($reset) {
+            $this->currencyChange->log($currency);
+        }
 
         return $this->redirect(
             response: $response,
@@ -231,7 +251,7 @@ class AdvancedConfigController extends AbstractController
                 _T('Preference \'%1$s\' has been reset to its default.'),
                 $name
             )] : [],
-            errors: $reset ? [] : $this->preferences->getErrors()
+            errors: $reset ? [] : ($errors ?: $this->preferences->getErrors())
         );
     }
 

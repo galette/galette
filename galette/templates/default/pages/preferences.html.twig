@@ -87,6 +87,7 @@
                         </select>
                     </div>
                     {% include "elements/preferences/default_paymenttype.html.twig" %}
+                    {% include "elements/preferences/currency.html.twig" %}
                     <div class="field">
                         <label for="pref_filter_account">{{ _T("Default account filter:") }}</label>
                         <select name="pref_filter_account" id="pref_filter_account" class="ui search dropdown">
@@ -713,6 +714,8 @@
                 });
 
                 {% include "elements/js/preferences_publicpages.js.twig" %}
+
+                {% include "elements/js/preferences_currency.js.twig" %}
 
                 let _crop_status = document.getElementById('pref_force_picture_ratio');
                 let _crop_ratio = document.getElementById('pref_member_picture_ratio_field');

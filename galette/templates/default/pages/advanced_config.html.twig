@@ -103,6 +103,13 @@
                             <textarea id="value_{{ entry.name }}" name="value" rows="3">{{ entry.value }}</textarea>
         {% elseif entry.type == 'color' %}
                             <input type="color" id="value_{{ entry.name }}" name="value" value="{{ entry.value }}"/>
+        {% elseif entry.type == 'currency' %}
+                            <select id="value_{{ entry.name }}" name="value" class="ui search dropdown" data-current="{{ entry.value }}">
+                                <option value="">{{ _T("Not set") }}</option>
+            {% for code, name in currencies %}
+                                <option value="{{ code }}"{% if code == entry.value %} selected="selected"{% endif %}>{{ name }} ({{ code }})</option>
+            {% endfor %}
+                            </select>
         {% elseif entry.type == 'url' %}
                             <input type="url" id="value_{{ entry.name }}" name="value" value="{{ entry.value }}"/>
         {% else %}
@@ -113,8 +120,12 @@
                                     <span class="visually-hidden">{{ _T("Save '%s'")|replace({'%s': entry.name}) }}</span>
                                 </button>
                             </div>
+        {% if entry.name == 'pref_currency' and currency_guarded %}
+                            {% include "elements/preferences/currency_confirm.html.twig" %}
+        {% endif %}
                         </form>
-        {% if not entry.is_default %}
+        {# the list of currencies has an empty choice already, and the change may have to be confirmed #}
+        {% if not entry.is_default and entry.type != 'currency' %}
                         <form action="{{ url_for('resetAdvancedConfig') }}" method="post" class="ui form">
                             <button type="submit" class="ui icon button" title="{{ _T("Reset to default") }}">
                                 <i class="undo icon" aria-hidden="true"></i>
@@ -399,6 +410,8 @@
             // page does not extend
             $(function() {
                 _bind_legend();
+
+                {% include "elements/js/preferences_currency.js.twig" %}
 
                 // Keep the tab in the address, so a reload - or the password
                 // asked again once the confirmation expired - lands back on it

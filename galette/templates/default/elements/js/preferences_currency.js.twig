@@ -1,0 +1,21 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+                {# the confirmation is only asked for once another currency is chosen, and is then required #}
+                var _currency = $('select#pref_currency, select#value_pref_currency');
+                var _currencyConfirm = function() {
+                    var _changed = _currency.val() !== String(_currency.data('current'));
+                    $('#pref_currency_confirm_field').toggleClass('displaynone', !_changed);
+                    $('#pref_currency_confirm').prop('required', _changed);
+                };
+                _currency.on('change', _currencyConfirm);
+                _currencyConfirm();
+                {# the browser cannot point at a box which is in a tab that is not displayed #}
+                $('#pref_currency_confirm').on('invalid', function() {
+                    var _tab = $(this).closest('.tab.segment:not(.active)');
+                    if (_tab.length) {
+                        $('.tabbed .item').tab('change tab', _tab.data('tab'));
+                    }
+                });

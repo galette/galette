@@ -1,0 +1,17 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+                    <div class="field">
+                        <label for="pref_currency">{{ _T("Currency:") }}</label>
+                        <select name="pref_currency" id="pref_currency" class="ui search dropdown" data-current="{{ preferences.pref_currency }}">
+                            <option value="">{{ _T("Not set") }}</option>
+                            {% for code, name in currencies %}
+                                <option value="{{ code }}"{% if code == pref.pref_currency %} selected="selected"{% endif %}>{{ name }} ({{ code }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    {% if currency_guarded %}
+                    {% include "elements/preferences/currency_confirm.html.twig" %}
+                    {% endif %}

@@ -5,11 +5,13 @@
  #}
 
 {# Scripts of a step of the first launch assistant; in the modal, they run once its contents are in #}
-{% if step == 'mail' or step == 'publicpages' %}
+{% if step in ['mail', 'membership', 'publicpages'] %}
         <script nonce="{{ csp_nonce() }}" type="text/javascript">
             $(function(){
     {% if step == 'mail' %}
                 {% include "elements/js/preferences_mail.js.twig" with {mail_container: '#mail_settings'} %}
+    {% elseif step == 'membership' %}
+                {% include "elements/js/preferences_currency.js.twig" %}
     {% else %}
                 {% include "elements/js/preferences_publicpages.js.twig" %}
     {% endif %}
