@@ -53,7 +53,7 @@ class ApiTokenCommands extends GaletteTestCase
 
         $tester = $this->runCommand(
             ApiTokenCreate::class,
-            ['login' => $login, '--name' => 'n8n', '--expires' => '+30 days']
+            ['login' => $login, '--name' => 'n8n', '--expires' => '+30 days', '--allow-ip' => ['192.0.2.10', '2001:db8::/32']]
         );
         $this->assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
         $display = $tester->getDisplay();
@@ -64,6 +64,7 @@ class ApiTokenCommands extends GaletteTestCase
         $this->assertSame((int)$member->id, $token->getMemberId());
         $this->assertSame('n8n', $token->getName());
         $this->assertSame(['read'], $token->getScopes());
+        $this->assertSame(['192.0.2.10', '2001:db8::/32'], $token->getAllowedAddresses());
         $this->assertNotNull($token->getExpirationDate());
 
         //recorded in history
@@ -75,6 +76,7 @@ class ApiTokenCommands extends GaletteTestCase
         $this->assertSame(Command::SUCCESS, $tester->getStatusCode());
         $this->assertStringContainsString('n8n', $tester->getDisplay());
         $this->assertStringContainsString($login, $tester->getDisplay());
+        $this->assertStringContainsString('2001:db8::/32', $tester->getDisplay());
         //the token itself is never listed
         $this->assertStringNotContainsString($plain, $tester->getDisplay());
 
@@ -115,6 +117,10 @@ class ApiTokenCommands extends GaletteTestCase
         $tester = $this->runCommand(ApiTokenCreate::class, ['login' => $login, '--name' => 'x', '--scope' => ['admin']]);
         $this->assertSame(Command::FAILURE, $tester->getStatusCode());
         $this->assertStringContainsString('Invalid scopes.', $tester->getDisplay());
+
+        $tester = $this->runCommand(ApiTokenCreate::class, ['login' => $login, '--name' => 'x', '--allow-ip' => ['localhost']]);
+        $this->assertSame(Command::FAILURE, $tester->getStatusCode());
+        $this->assertStringContainsString('"localhost" is not a valid IP address or range.', $tester->getDisplay());
 
         $tester = $this->runCommand(ApiTokenList::class, ['--login' => 'nobody']);
         $this->assertSame(Command::FAILURE, $tester->getStatusCode());

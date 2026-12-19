@@ -15,6 +15,7 @@ use Galette\Api\Middleware\FeatureEnabled;
 use Galette\Controllers\Attributes\Route;
 use Galette\Controllers\CrudController;
 use Galette\Core\FeatureFlagManager;
+use Galette\Core\History;
 use Galette\Entity\Adherent;
 use Galette\Entity\ApiToken;
 use Safe\DateTimeImmutable;
@@ -78,14 +79,16 @@ class ApiTokensController extends CrudController
         $post = $this->getPostedData($request);
         $form = [
             'name' => trim((string)($post['name'] ?? '')),
-            'expiration_date' => trim((string)($post['expiration_date'] ?? ''))
+            'expiration_date' => trim((string)($post['expiration_date'] ?? '')),
+            'allowed_addresses' => trim((string)($post['allowed_addresses'] ?? ''))
         ];
 
         $token = new ApiToken($this->zdb);
         $token
             ->setMemberId((int)$this->login->id)
             ->setName($form['name'])
-            ->setScopes([ApiToken::SCOPE_READ]);
+            ->setScopes([ApiToken::SCOPE_READ])
+            ->setAllowedAddresses($form['allowed_addresses']);
 
         $errors = [];
         if ($form['expiration_date'] !== '') {
@@ -105,7 +108,8 @@ class ApiTokensController extends CrudController
 
         if ($errors !== []) {
             foreach ($errors as $error) {
-                $this->flash->addMessageNow('error_detected', $error);
+                //messages are displayed as HTML, and some hold what was submitted
+                $this->flash->addMessageNow('error_detected', htmlspecialchars($error));
             }
             return $this->renderOwnList($response, $form);
         }
@@ -304,7 +308,8 @@ class ApiTokensController extends CrudController
                 'owns_tokens' => $this->ownsTokens(),
                 'can_manage' => $this->accessControl->can('api:manage', login: $this->login),
                 'tokens' => $this->ownsTokens() ? ApiToken::getList($this->zdb, (int)$this->login->id) : [],
-                'form' => $form + ['name' => '', 'expiration_date' => '']
+                'form' => $form + ['name' => '', 'expiration_date' => '', 'allowed_addresses' => ''],
+                'client_address' => History::findUserIPAddress($this->preferences)
             ]
         );
         return $response;

@@ -136,6 +136,62 @@ class ApiToken extends GaletteTestCase
     }
 
     /**
+     * Tokens can be limited to addresses
+     */
+    public function testAllowedAddresses(): void
+    {
+        $token = $this->getToken()->setAllowedAddresses(" 192.0.2.10,198.51.100.7/24\r\n2001:DB8:0::/32 192.0.2.10\n");
+        $expected = ['192.0.2.10', '198.51.100.0/24', '2001:db8::/32'];
+        $this->assertSame($expected, $token->getAllowedAddresses());
+        $this->assertSame([], $token->validate());
+        $this->assertTrue($token->save());
+
+        $loaded = new \Galette\Entity\ApiToken($this->zdb, $token->getId());
+        $this->assertSame($expected, $loaded->getAllowedAddresses());
+        foreach (['192.0.2.10', '198.51.100.200', '2001:db8:1::5'] as $address) {
+            $this->assertTrue($loaded->isAllowedFrom($address), $address);
+        }
+        foreach (['192.0.2.11', '198.51.101.1', '2001:db9::1', ''] as $address) {
+            $this->assertFalse($loaded->isAllowedFrom($address), $address);
+        }
+    }
+
+    /**
+     * Without any limit, an unknown address does not matter
+     */
+    public function testAnyAddress(): void
+    {
+        foreach ([$this->getToken(), $this->getToken()->setAllowedAddresses(" \n ")] as $token) {
+            $this->assertSame([], $token->getAllowedAddresses());
+            $this->assertTrue($token->isAllowedFrom('192.0.2.10'));
+            $this->assertTrue($token->isAllowedFrom(''));
+        }
+    }
+
+    /**
+     * Invalid allowed addresses are reported
+     */
+    public function testValidateAllowedAddresses(): void
+    {
+        $token = $this->getToken()->setAllowedAddresses('192.0.2.10 example.org 192.0.2.0/33');
+        $this->assertSame(
+            [
+                '"example.org" is not a valid IP address or range.',
+                '"192.0.2.0/33" is not a valid IP address or range.'
+            ],
+            $token->validate()
+        );
+
+        $max = \Galette\Entity\ApiToken::MAX_ALLOWED_ADDRESSES;
+        $addresses = array_map(fn(int $i): string => '192.0.2.' . $i, range(1, $max + 1));
+        $token->setAllowedAddresses(implode("\n", $addresses));
+        $this->assertSame(['A token cannot have more than 50 allowed addresses.'], $token->validate());
+        array_pop($addresses);
+        $token->setAllowedAddresses(implode("\n", $addresses));
+        $this->assertSame([], $token->validate());
+    }
+
+    /**
      * Last use date is written at most once a minute
      */
     public function testTouch(): void
