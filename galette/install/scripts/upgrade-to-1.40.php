@@ -121,7 +121,27 @@ class UpgradeTo140 extends AbstractUpdater
 
         $this->addReportEntry(_T('System roles have been created.'), self::REPORT_SUCCESS);
 
+        $this->askForCurrency();
+
         return true;
+    }
+
+    /**
+     * Ask to choose the currency of stored amounts, which cannot be guessed
+     */
+    private function askForCurrency(): void
+    {
+        $select = $this->zdb->select(Preferences::TABLE);
+        $select->where(['nom_pref' => 'pref_currency']);
+        $currency = $this->zdb->execute($select)->current();
+        if ($currency !== null && (string)$currency->val_pref !== '') {
+            return;
+        }
+
+        $this->addReportEntry(
+            _T('The currency of the association is not set: amounts are displayed without any until it is chosen from the preferences.'),
+            self::REPORT_WARNING
+        );
     }
 
     /**
