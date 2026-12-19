@@ -20,6 +20,7 @@ use Galette\DynamicFields\Choice;
 use Galette\DynamicFields\Separator;
 use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
+use Galette\Interfaces\DynamicsInterface;
 use Galette\Entity\Document;
 use Galette\Entity\Texts;
 use Galette\IO\Pdf;
@@ -797,6 +798,33 @@ trait Replacements
     }
 
     /**
+     * Set the dynamic fields of an object, and proceed related replacements
+     *
+     * For objects of plugins forms: their patterns are named after the form,
+     * as `{DYNFIELD_<field id>_<FORM>}` and `{LABEL_DYNFIELD_<field id>_<FORM>}`;
+     * getDynamicPatterns() lists them, for a legend.
+     *
+     * @param DynamicsInterface $object Object of a plugin form
+     */
+    public function setDynamicObject(DynamicsInterface $object): self
+    {
+        $form_name = $object->getFormName();
+
+        $this->setPatterns($this->getDynamicPatterns($form_name));
+        //the fields the object holds values for: one added since is left empty,
+        //as are those the object hides
+        $dynamic_fields = array_filter(
+            $object->getDynamicFields()->getFields(),
+            fn(DynamicField $field): bool => !$object->isDynamicFieldHidden($field)
+        );
+        return $this->setDynamicFields(
+            form_name: $form_name,
+            dynamic_fields: $dynamic_fields,
+            object: $object
+        );
+    }
+
+    /**
      * Set documents related replacements
      */
     public function setDocuments(): self
@@ -860,14 +888,14 @@ trait Replacements
     /**
      * Set dynamic fields and proceed related replacements
      *
-     * @param string                                 $form_name      Form name
-     * @param array<string|int,mixed>                $dynamic_fields Dynamic fields
-     * @param Adherent|Contribution|Preferences|null $object         Related object
+     * @param string                  $form_name      Form name
+     * @param array<string|int,mixed> $dynamic_fields Dynamic fields
+     * @param ?DynamicsInterface      $object         Related object
      */
     private function setDynamicFields(
         string $form_name,
         array $dynamic_fields,
-        Adherent|Contribution|Preferences|null $object
+        ?DynamicsInterface $object
     ): self {
         $uform_name = strtoupper($form_name);
 
@@ -877,12 +905,19 @@ trait Replacements
             $key   = strtolower(rtrim(ltrim($pattern, '{'), '}'));
             $value = '';
 
-            if (preg_match("/^{LABEL_DYNFIELD_([0-9]+)_$uform_name}$/", $pattern, $match)) {
+            //a field missing from the given ones is replaced with nothing
+            if (
+                preg_match("/^{LABEL_DYNFIELD_([0-9]+)_$uform_name}$/", $pattern, $match)
+                && isset($dynamic_fields[(int)$match[1]])
+            ) {
                 /** dynamic field label */
-                $field_id = $match[1];
+                $field_id = (int)$match[1];
                 $value    = self::escape($dynamic_fields[$field_id]->getName());
             }
-            if (preg_match("/^{(INPUT_|VALUE_)?DYNFIELD_([0-9]+)_$uform_name}$/", $pattern, $match)) {
+            if (
+                preg_match("/^{(INPUT_|VALUE_)?DYNFIELD_([0-9]+)_$uform_name}$/", $pattern, $match)
+                && isset($dynamic_fields[(int)$match[2]])
+            ) {
                 /** dynamic field value */
                 $value .= $this->getDynamicFieldReplacement(
                     $form_name,
@@ -902,15 +937,15 @@ trait Replacements
     /**
      * Get replacement for a dynamic field value
      *
-     * @param string                                 $form_name Form name
-     * @param mixed                                  $field     Dynamic field, as listed
-     * @param Adherent|Contribution|Preferences|null $object    Object values belong to
-     * @param string                                 $capacity  Requested capacity: INPUT, VALUE or none
+     * @param string             $form_name Form name
+     * @param mixed              $field     Dynamic field, as listed
+     * @param ?DynamicsInterface $object    Object values belong to
+     * @param string             $capacity  Requested capacity: INPUT, VALUE or none
      */
     private function getDynamicFieldReplacement(
         string $form_name,
         mixed $field,
-        Adherent|Contribution|Preferences|null $object,
+        ?DynamicsInterface $object,
         string $capacity
     ): string {
         $field_id = (int)$field->getId();
@@ -941,12 +976,12 @@ trait Replacements
     /**
      * Get dynamic field occurrences of an object
      *
-     * @param int                                    $field_id Dynamic field id
-     * @param Adherent|Contribution|Preferences|null $object   Object values belong to
+     * @param int                $field_id Dynamic field id
+     * @param ?DynamicsInterface $object   Object values belong to
      *
      * @return array<int, array{val_index: int, field_val: mixed, display: mixed}>
      */
-    private function getDynamicFieldOccurrences(int $field_id, Adherent|Contribution|Preferences|null $object): array
+    private function getDynamicFieldOccurrences(int $field_id, ?DynamicsInterface $object): array
     {
         //an ordered list, so that two occurrences sharing a value both show up
         $field_values = [];
@@ -999,13 +1034,13 @@ trait Replacements
      * @param string                                                              $form_name    Form name
      * @param int                                                                 $field_id     Dynamic field id
      * @param array<int, array{val_index: int, field_val: mixed, display: mixed}> $field_values Occurrences
-     * @param Adherent|Contribution|Preferences|null                              $object       Object files belong to
+     * @param ?DynamicsInterface                                                  $object       Object files belong to
      */
     private function getFileReplacement(
         string $form_name,
         int $field_id,
         array $field_values,
-        Adherent|Contribution|Preferences|null $object
+        ?DynamicsInterface $object
     ): string {
         $value = '';
         foreach ($field_values as $field_value) {
