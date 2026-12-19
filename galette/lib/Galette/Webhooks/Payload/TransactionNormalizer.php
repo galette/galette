@@ -12,6 +12,7 @@ namespace Galette\Webhooks\Payload;
 
 use Galette\Core\Authentication;
 use Galette\Entity\Transaction;
+use Galette\Util\Currency;
 use InvalidArgumentException;
 use LogicException;
 
@@ -25,10 +26,13 @@ class TransactionNormalizer implements Normalizer
     /**
      * Constructor
      *
-     * @param MemberNormalizer $members Members normalizer, for the transaction member
+     * @param MemberNormalizer $members  Members normalizer, for the transaction member
+     * @param Currency         $currency Currency of the instance
      */
-    public function __construct(private readonly MemberNormalizer $members)
-    {
+    public function __construct(
+        private readonly MemberNormalizer $members,
+        private readonly Currency $currency
+    ) {
     }
 
     /**
@@ -61,6 +65,8 @@ class TransactionNormalizer implements Normalizer
             'date' => $subject->getDate('date', translated: false),
             //as stored: the object keeps the amount as it has been posted
             'amount' => round($subject->amount ?? throw new LogicException('Transaction has no amount'), 2),
+            //the one of the instance, null when it is not set
+            'currency' => $this->currency->getCode(),
             'payment_type' => $subject->payment_type !== null
                 //original label: payloads must not depend on the language of whoever triggered the event
                 ? ['id' => (int)$subject->payment_type, 'label' => $subject->getPaymentType(translated: false)]

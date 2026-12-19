@@ -15,6 +15,7 @@ New features
 - A first launch assistant welcomes administrators of a new instance: association, emails (with a test), memberships, membership fees and public pages are set up step by step, each step can be skipped, and the assistant can be run again from the configuration menu
 - The currency of the association is set from the preferences or the first launch assistant; it has to be chosen after an update, is euro on new instances, and changing it once amounts are stored has to be confirmed
 - Amounts are displayed with their currency, in the format of the language of the user
+- New {CONTRIB_AMOUNT_CURRENCY} replacement for the contribution amount with its currency, in PDF models and emails; default invoice and receipt use it, existing models are not changed
 
 Improvements
 
@@ -77,6 +78,7 @@ Plugins and development
 - Database connection is opened with Doctrine DBAL, available from $zdb->dbal and $zdb->qb() alongside existing queries; nested transactions use savepoints, so an inner rollback no longer cancels the outer transaction
 - Plugins can give their own objects dynamic fields: their forms get a tab on the dynamic fields configuration page, values are checked, stored and displayed by the core, and replaced in mails and PDF
 - Galette\Util\Currency gives the currency of the instance, and writes amounts with it in the language of the user; templates use the amount filter
+- Contributions and transactions sent by webhooks have a currency
 
 1.3.5 -> 1.3.6
 

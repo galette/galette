@@ -783,6 +783,30 @@ Static files of `webroot/` are served by the `plugin_res` route:
 <script src="{{ url_for('plugin_res', {'plugin': module_id, 'path': 'myplugin.js'}) }}"></script>
 ```
 
+### Amounts and currency {#plugins_currency}
+
+The `amount` filter writes an amount with the currency of the instance, in the
+language of the user:
+
+```twig
+{{ activity.getPrice()|amount }}
+```
+
+Use it only for what is read: form fields and scripts need the raw number.
+
+From PHP, get `Galette\Util\Currency` from the container, or inject it:
+
+```php
+$currency->format(12.5);       // 12,50 €
+$currency->format(12.5, 'en_US');
+$currency->getCode();          // EUR, or null when it is not set
+$currency->getSymbol();
+```
+
+`getFractionDigits()` tells how amounts are usually written, which is not always
+the minor unit of ISO 4217: do not rely on it to send amounts to a payment
+provider.
+
 ## Database {#plugins_database}
 
 ### Scripts
