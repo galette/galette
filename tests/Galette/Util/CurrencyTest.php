@@ -89,7 +89,7 @@ class CurrencyTest extends GaletteTestCase
     {
         $currency = $this->getCurrency('EUR');
         $this->assertSame($currency->format(12.5, $this->i18n->getLongID()), $currency->format(12.5));
-        $this->assertSame('', $currency->format(null));
+        $this->assertSame('', $currency->format(amount: null));
     }
 
     /**
