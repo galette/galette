@@ -119,6 +119,17 @@ fieldset {
   & > .last-child {
     margin-bottom: 0;
   }
+
+  /* same space below fields displayed next to the buttons */
+  @media only screen and (min-width: @tabletBreakpoint) {
+    & > .last-child > .field:not(:has(.button)) {
+      margin-bottom: .75em;
+
+      & > .fields {
+        margin-bottom: 0;
+      }
+    }
+  }
 }
 
 .filters .fields .fields {
