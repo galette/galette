@@ -6,6 +6,7 @@ Changes
 - Advanced search with groups criteria logged a warning about the groups logical operator
 - Advanced search on a yes/no dynamic field found no member on PostgreSQL
 - Command line installer failed with an error, instead of a message, on a missing or unknown database type
+- Command line installer did not refuse unsupported database versions
 - Mailings history filtered on dates left out the mailings sent on the last day of the period
 - Documents list kept filtering on a file name or a type once the field was emptied
 - Members mass change review failed with an error when the selection was lost from the session

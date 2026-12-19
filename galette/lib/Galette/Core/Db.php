@@ -838,7 +838,7 @@ class Db
                 ->current();
             $infos['version'] = $result['server_version'];
 
-            $sql = 'SELECT pg_database_size(\'' . NAME_DB . '\')';
+            $sql = 'SELECT pg_database_size(current_database())';
             $result = $this->db->query($sql, Adapter::QUERY_MODE_EXECUTE)
                 ->current();
             $infos['size'] = (string)round($result['pg_database_size'] / 1024 / 1024);
@@ -852,7 +852,7 @@ class Db
             $infos['sql_mode']  = $result['mode'];
 
             $size_sql = 'SELECT ROUND(SUM(data_length + index_length) / 1024 / 1024, 1) AS dbsize'
-                . ' FROM information_schema.tables WHERE table_schema="' . NAME_DB . '"';
+                . ' FROM information_schema.tables WHERE table_schema = DATABASE()';
             $result = $this->db->query($size_sql, Adapter::QUERY_MODE_EXECUTE)
                 ->current();
 

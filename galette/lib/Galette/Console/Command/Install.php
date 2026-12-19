@@ -354,6 +354,11 @@ class Install extends AbstractCommand
             ]
         );
 
+        if (!$zdb->isEngineSUpported()) {
+            $io->error($zdb->getUnsupportedMessage());
+            return Command::FAILURE;
+        }
+
         /** When tables already exists and DROP not allowed at this time
          * the showed error is about CREATE, whenever CREATE is allowed */
         //We delete the table if exists, no error at this time
