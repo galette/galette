@@ -7,12 +7,10 @@
 {% extends 'page.html.twig' %}
 
 {% block content %}
-        <div class="ui top attached accordion-styled header">
-            {{ _T("Choose an entry") }}
-        </div>
-        <div class="ui bottom attached accordion-styled segment">
-            <form action="{{ url_for('changeText') }}" method="post" enctype="multipart/form-data" class="ui form">
-                <div class="fields">
+        {% set customized = reflist|filter(r => r.state != constant('Galette\\Entity\\Texts::STATE_DEFAULT'))|length %}
+        <form action="{{ url_for('changeText') }}" method="post" class="ui form">
+            <div class="ui stackable two column middle aligned grid">
+                <div class="column">
                     <div class="inline field">
                         <label for="sel_lang">{{ _T("Language:") }}</label>
                         <div class="ui dropdown selection autosubmit">
@@ -30,70 +28,46 @@
                             data-autosubmit-description="{{ _T('Selecting an item from the list will automatically reload the page') }}"
                         ></span>
                     </div>
-                    <div class="inline field">
-                        <label for="sel_ref">{{ _T("Reference:") }}</label>
-                        <div class="ui dropdown selection autosubmit">
-                            <input type="hidden" name="sel_ref" value="{{ cur_ref }}">
-                            <i class="dropdown icon"></i>
-                            <div class="text">{% for ref in reflist %}{% if cur_ref == ref.tref %}{{ ref.tcomment }}{% endif %}{% endfor %}</div>
-                            <div class="menu">
-                            {% for ref in reflist %}
-                                <div class="item{% if cur_ref == ref.tref %} active selected {% endif %}" data-value="{{ ref.tref }}">{{ ref.tcomment }}</div>
-                            {% endfor %}
-                            </div>
-                        </div>
-                        <span
-                            class="visually-hidden"
-                            data-autosubmit-description="{{ _T('Selecting an item from the list will automatically reload the page') }}"
-                        ></span>
-                    </div>
                 </div>
-            </form>
-        </div>
-
-        <form action="{{ url_for('storeText') }}" method="post" enctype="multipart/form-data" class="ui form">
-            <div class="ui top attached accordion-styled header">
-                {{ mtxt.tcomment }}
-            </div>
-            <div class="ui bottom attached accordion-styled segment">
-                <div class="active content field">
-                    <div class="field">
-                        <label for="tsubject">{{ _T("Email Subject") }}</label>
-                        <div class="ui corner labeled input">
-                            <input type="text" name="text_subject" id="tsubject" value="{{ mtxt.tsubject }}" maxlength="255" size="32" class="codeeditor"/>
-                            <div class="ui corner label"></div>
-                        </div>
-                        <span class="field-description">{{ _T("(Max 255 characters)") }}</span>
-                    </div>
-                    {% include "components/forms/textarea.html.twig" with {
-                        labelid: 'body_label',
-                        id: 'text_body',
-                        value: mtxt.tbody,
-                        label: _T("Email Body:"),
-                        withlegend: true,
-                        elt_class: 'codeeditor',
-                        cols: 64,
-                        rows: 15
-                    } %}
+                <div class="right aligned column">
+                {% if customized == 0 %}
+                    {{ _T("All texts are the default ones") }}
+                {% else %}
+                    {# TRANS: %1$s is the number of customized texts, %2$s the number of texts #}
+                    {{ _T('Customized texts: %1$s of %2$s')|replace({'%1$s': customized, '%2$s': reflist|length}) }}
+                {% endif %}
                 </div>
-            </div>
-            <div class="ui basic center aligned segment">
-                <input type="hidden" name="cur_lang"  value="{{ cur_lang }}"/>
-                <input type="hidden" name="cur_ref" value="{{ cur_ref }}"/>
-                <input type="hidden" name="valid" id="valid" value="1"/>
-                <button type="submit" class="ui labeled icon primary button action">
-                    <i class="save icon" aria-hidden="true"></i> {{ _T("Save") }}
-                </button>
             </div>
         </form>
-        {% include 'modals/replacements_legend.html.twig' with {'legends': texts.getLegend(), 'cur_ref': cur_ref} %}
-{% endblock %}
 
-{% block javascripts %}
-        <script nonce="{{ csp_nonce() }}" type="text/javascript">
-            $(function() {
-                _addLegendButton('.ui.corner.label');
-                _handleLegend();
-            });
-        </script>
+        <table class="listing ui celled striped table">
+            <thead>
+                <tr>
+                    <th scope="col">{{ _T("Email") }}</th>
+                    <th scope="col">{{ _T("Recipient") }}</th>
+                    <th scope="col">{{ _T("State") }}</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for ref in reflist %}
+                <tr>
+                    <td data-scope="row">
+                        <a href="{{ url_for('editText', {'lang': cur_lang, 'ref': ref.tref}) }}">{{ ref.tcomment }}</a>
+                    </td>
+                    <td data-col-label="{{ _T("Recipient") }}">
+                    {% if ref.plugin is not null %}
+                        {{ _T('Defined by plugin %1$s')|replace({'%1$s': ref.plugin}) }}
+                    {% elseif ref.to_admin %}
+                        {{ _T("Administrators") }}
+                    {% else %}
+                        {{ _T("Member") }}
+                    {% endif %}
+                    </td>
+                    <td data-col-label="{{ _T("State") }}">
+                        {% include 'components/text_state.html.twig' with {'state': ref.state} only %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
 {% endblock %}

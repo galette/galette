@@ -55,6 +55,7 @@ Improvements
 - The warning on an amount exceeding the rest of a transaction is also shown when the amount is entered with a comma
 - Emails texts have real line breaks in translations; {BR} and {NEWLINE} are no longer proposed, and still work in existing texts
 - Emails texts that are not customized follow translations updates; only customized ones are stored, existing ones that are the same as a released default text are released on update
+- Emails contents are listed with their recipient and state; a customized text can be compared with the default one, and a single text can go back to it
 
 Removals and requirements
 
