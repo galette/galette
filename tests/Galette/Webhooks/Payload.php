@@ -117,6 +117,7 @@ class Payload extends GaletteTestCase
         $this->logSuperAdmin();
         $this->getMemberOne();
         $this->createContribution();
+        $this->preferences->pref_currency = '';
         $builder = $this->getBuilder();
 
         $data = $builder->build(WebhookEvent::ContributionCreated, $this->contrib, Authentication::ACCESS_STAFF)->data;
