@@ -16,6 +16,7 @@ use Galette\Core\GaletteMail;
 use Galette\Core\History;
 use Galette\Core\Links;
 use Galette\Core\Login;
+use Galette\Core\Logs;
 use Galette\Core\Preferences;
 use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
@@ -25,6 +26,7 @@ use League\Event\ListenerRegistry;
 use League\Event\ListenerSubscriber;
 use Slim\Flash\Messages;
 use Slim\Routing\RouteParser;
+use Throwable;
 
 /**
  * Event listener for contributions
@@ -69,9 +71,34 @@ class ContribListener implements ListenerSubscriber
                 if (!$contrib instanceof Contribution) {
                     throw new \LogicException('contribution.add event must carry a contribution');
                 }
-                $this->contributionAdded($contrib);
+                $this->notifyOnceCommitted($contrib);
             }
         );
+    }
+
+    /**
+     * Notify a contribution has been added, once nothing can be rolled back anymore
+     *
+     * The contribution may be stored within a larger transaction: emails and the
+     * post contribution script wait for its end, and are dropped with it.
+     *
+     * @param Contribution $contrib Added contribution
+     */
+    private function notifyOnceCommitted(Contribution $contrib): void
+    {
+        if (!$this->zdb->inTransaction()) {
+            $this->contributionAdded($contrib);
+            return;
+        }
+
+        $this->zdb->afterCommit(function () use ($contrib): void {
+            try {
+                $this->contributionAdded($contrib);
+            } catch (Throwable $e) {
+                //everything is stored: whoever committed must not believe it failed
+                Logs::exception($e, 'Unable to notify that contribution #' . $contrib->id . ' has been added');
+            }
+        });
     }
 
     /**
