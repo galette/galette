@@ -118,7 +118,7 @@ class CurrencyTest extends GaletteTestCase
     public static function enteredAmountsProvider(): iterable
     {
         $two = 'Amount cannot have more than 2 decimals';
-        $none = 'Amounts have no decimals in the currency of the association';
+        $none = 'Decimals are not allowed in amounts';
         yield 'two decimals' => ['EUR', 12.34, [], null];
         yield 'third decimal' => ['EUR', 12.345, [], $two];
         yield 'not set' => ['', 12.34, [], null];

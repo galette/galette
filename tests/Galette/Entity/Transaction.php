@@ -818,7 +818,7 @@ class Transaction extends GaletteTestCase
         $this->assertTrue($this->transaction->check(['trans_amount' => '30,50'], [], []));
         $this->assertTrue($this->transaction->store($this->history));
         $id = $this->transaction->id;
-        $expected = ['Amounts have no decimals in the currency of the association'];
+        $expected = ['Decimals are not allowed in amounts'];
 
         $this->preferences->pref_currency = 'XPF';
         try {

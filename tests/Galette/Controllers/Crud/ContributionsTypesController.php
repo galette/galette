@@ -262,7 +262,7 @@ class ContributionsTypesController extends GaletteRoutingTestCase
         try {
             $this->postAmount('12.40', $id);
             $this->expectFlashData(['error_detected' => [
-                'Amounts have no decimals in the currency of the association',
+                'Decimals are not allowed in amounts',
                 sprintf('Contribution type #%1$s has not been updated', $id)
             ]]);
             $this->assertSame([[$id, 12.5]], $this->getStoredAmounts());

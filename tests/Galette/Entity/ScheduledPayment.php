@@ -669,7 +669,7 @@ class ScheduledPayment extends GaletteTestCase
 
             $scheduled = $this->container->make(\Galette\Entity\ScheduledPayment::class);
             $this->assertFalse($scheduled->check($data + ['amount' => '5.5']));
-            $this->assertSame(['Amounts have no decimals in the currency of the association'], $scheduled->getErrors());
+            $this->assertSame(['Decimals are not allowed in amounts'], $scheduled->getErrors());
         } finally {
             $this->preferences->pref_currency = '';
         }

@@ -2310,7 +2310,7 @@ class Contribution extends GaletteTestCase
             $this->assertTrue($contrib->check($data, [], []));
 
             $data['montant_cotis'] = '12.4';
-            $expected = ['Amounts have no decimals in the currency of the association'];
+            $expected = ['Decimals are not allowed in amounts'];
             $this->assertSame($expected, $contrib->check($data, [], []));
             //still refused when checked again
             $this->assertSame($expected, $contrib->check($data, [], []));

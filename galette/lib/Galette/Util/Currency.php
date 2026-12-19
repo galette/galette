@@ -155,7 +155,7 @@ class Currency
         }
 
         return $digits === 0
-            ? _T('Amounts have no decimals in the currency of the association')
+            ? _T('Decimals are not allowed in amounts')
             : sprintf(
                 //TRANS: parameter is a number of decimals
                 _Tn('Amount cannot have more than %1$s decimal', 'Amount cannot have more than %1$s decimals', $digits),
