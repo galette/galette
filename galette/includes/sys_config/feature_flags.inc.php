@@ -50,7 +50,7 @@ $feature_flags_registry = [
      * Added: 2026-12-17
      * Target: 1.4.0
      */
-    'api' => 'REST API, authenticated with personal access tokens',
+    'api' => 'REST API',
 
     /**
      * Mandatory two-factor authentication policies
