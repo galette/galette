@@ -459,11 +459,21 @@
                             <div class="two fields">
                                 <div class="field">
                                     <label for="contrib_min_amount">{{ _T('between') }}</label>
-                                    <input id="contrib_min_amount" name="contrib_min_amount" type="text" maxlength="10" size="10" value="{{ filters.contrib_min_amount }}"/>
+                                    {% include "components/forms/amount.html.twig" with {
+                                        id: "contrib_min_amount",
+                                        value: filters.contrib_min_amount,
+                                        maxlength: 10,
+                                        size: 10
+                                    } only %}
                                 </div>
                                 <div class="field">
                                     <label for="contrib_max_amount">{{ _T('and') }}</label>
-                                    <input id="contrib_max_amount" name="contrib_max_amount" type="text" maxlength="10" size="10" value="{{ filters.contrib_max_amount }}"/>
+                                    {% include "components/forms/amount.html.twig" with {
+                                        id: "contrib_max_amount",
+                                        value: filters.contrib_max_amount,
+                                        maxlength: 10,
+                                        size: 10
+                                    } only %}
                                 </div>
                             </div>
                         </fieldset>

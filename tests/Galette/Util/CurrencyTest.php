@@ -111,6 +111,41 @@ class CurrencyTest extends GaletteTestCase
     }
 
     /**
+     * Entered amounts, with the ones already known
+     *
+     * @return iterable<string, array{string, float, list<?float>, ?string}>
+     */
+    public static function enteredAmountsProvider(): iterable
+    {
+        $two = 'Amount cannot have more than 2 decimals';
+        $none = 'Decimals are not allowed in amounts';
+        yield 'two decimals' => ['EUR', 12.34, [], null];
+        yield 'third decimal' => ['EUR', 12.345, [], $two];
+        yield 'not set' => ['', 12.34, [], null];
+        yield 'third decimal, not set' => ['', 12.345, [], $two];
+        yield 'third decimal is not stored' => ['TND', 12.345, [], $two];
+        yield 'whole' => ['XPF', 12.0, [], null];
+        yield 'no decimals' => ['XPF', 12.5, [], $none];
+        yield 'already stored' => ['XPF', 12.5, [null, 12.5], null];
+        yield 'another amount stored' => ['XPF', 12.5, [12.4, null], $none];
+        yield 'result of a subtraction' => ['EUR', 0.3 - 0.1, [], null];
+    }
+
+    /**
+     * Test decimals of entered amounts
+     *
+     * @param string       $code     Currency code
+     * @param float        $amount   Entered amount
+     * @param list<?float> $known    Amounts already known
+     * @param ?string      $expected Expected error
+     */
+    #[DataProvider('enteredAmountsProvider')]
+    public function testCheckDecimals(string $code, float $amount, array $known, ?string $expected): void
+    {
+        $this->assertSame($expected, $this->getCurrency($code)->checkDecimals($amount, ...$known));
+    }
+
+    /**
      * Test currencies list
      */
     public function testGetList(): void

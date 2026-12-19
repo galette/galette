@@ -235,7 +235,12 @@
                         <div class="two fields">
                             <div class="field{% if required.montant_cotis is defined and required.montant_cotis == 1 %} required{% endif %}">
                                 <label for="montant_cotis">{{ _T("Amount:") }}</label>
-                                <input type="text" name="montant_cotis" id="montant_cotis" value="{{ contribution.amount }}" maxlength="10"{% if required.montant_cotis is defined and required.montant_cotis == 1 %} required="required"{% endif %}/>
+                                {% include "components/forms/amount.html.twig" with {
+                                    id: "montant_cotis",
+                                    value: contribution.amount,
+                                    maxlength: 10,
+                                    required: (required.montant_cotis ?? 0) == 1
+                                } only %}
                             </div>
                             {# payment type #}
                             {% set ptype = contribution.payment_type %}
@@ -418,7 +423,7 @@
             $('#transaction_related').hide();
             $('#montant_cotis').on('change', function() {
                 var _amount = {{ contribution.transaction.getMissingAmount() }};
-                var _current = $(this).val();
+                var _current = parseFloat($(this).val().replace(',', '.'));
                 if (_current < _amount) {
                     $('#transaction_related').show();
                 } else if (_current > _amount) {

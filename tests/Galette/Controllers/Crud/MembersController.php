@@ -967,7 +967,7 @@ class MembersController extends GaletteRoutingTestCase
             'free_search_extra' => 'any',
             'groups_logical_operator' => (string)\Galette\Filters\AdvancedMembersList::OP_OR,
             'groups_search' => [(string)$group->getId(), ''],
-            'contrib_min_amount' => '12.5',
+            'contrib_min_amount' => '12,5',
             'contrib_max_amount' => ' ',
             'show_public_infos' => '1',
         ]);

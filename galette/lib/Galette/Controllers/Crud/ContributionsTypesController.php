@@ -10,12 +10,14 @@ declare(strict_types=1);
 
 namespace Galette\Controllers\Crud;
 
+use DI\Attribute\Inject;
 use Galette\Controllers\Attributes\Route;
 use Galette\Controllers\CrudController;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 use Galette\Entity\Contribution;
 use Galette\Entity\ContributionsTypes;
+use Galette\Util\Currency;
 use Analog\Analog;
 
 /**
@@ -38,6 +40,9 @@ use Analog\Analog;
 )]
 class ContributionsTypesController extends CrudController
 {
+    #[Inject]
+    protected Currency $currency;
+
     // CRUD - Create
 
     /**
@@ -200,7 +205,12 @@ class ContributionsTypesController extends CrudController
 
         $label = trim((string)$post['libelle_type_cotis']);
 
-        if ($label != '') {
+        $amount_error = $this->checkPostedAmount($ctype, $post, $id);
+        if ($amount_error !== null) {
+            Analog::log('Store contribution type: refused (' . $amount_error . ')', Analog::INFO);
+            $ret = false;
+            $error_detected[] = $amount_error;
+        } elseif ($label != '') {
             $ret = $this->saveContributionType(ctype: $ctype, label: $label, post: $post, id: $id, action: $action);
         } else {
             $ret = false;
@@ -241,7 +251,37 @@ class ContributionsTypesController extends CrudController
         );
     }
 
+    /**
+     * Posted amount, with a dot as decimal separator
+     *
+     * @param array<string,mixed> $post Posted data
+     */
+    private function getPostedAmount(array $post): string
+    {
+        return str_replace(',', '.', trim((string)($post['amount'] ?? '')));
+    }
 
+    /**
+     * Check posted amount
+     *
+     * @param ContributionsTypes  $ctype Contribution types instance
+     * @param array<string,mixed> $post  Posted data
+     * @param ?int                $id    Contribution type id
+     *
+     * @return ?string Error message, null when the amount is correct
+     */
+    private function checkPostedAmount(ContributionsTypes $ctype, array $post, ?int $id): ?string
+    {
+        $amount = $this->getPostedAmount($post);
+        if ($amount === '') {
+            return null;
+        }
+        if (!is_numeric($amount) || (float)$amount < 0) {
+            return _T('Amount must be a positive number');
+        }
+        $current = $id === null ? null : ($ctype->get($id)->amount ?? null);
+        return $this->currency->checkDecimals((float)$amount, $current === null ? null : (float)$current);
+    }
 
     /**
      * Add or update contribution type from posted data
@@ -267,10 +307,8 @@ class ContributionsTypesController extends CrudController
         } elseif (($post['cotis_kind'] ?? null) === Contribution::TYPE_FEE && $field <= ContributionsTypes::DONATION_TYPE) {
             $field = ContributionsTypes::DEFAULT_TYPE;
         }
-        $amount = null;
-        if (isset($post['amount']) && $post['amount'] !== '') {
-            $amount = (float)$post['amount'];
-        }
+        $amount = $this->getPostedAmount($post);
+        $amount = $amount === '' ? null : (float)$amount;
 
         return ($action === 'add' ? $ctype->add(label: $label, description: $description, amount: $amount, extension: $field) : $ctype->update(
             id: $id ?? throw new \LogicException('A contribution type id is required to update it.'),

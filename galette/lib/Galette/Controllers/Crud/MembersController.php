@@ -1033,7 +1033,7 @@ class MembersController extends CrudController
         switch ($k) {
             case 'contrib_min_amount':
             case 'contrib_max_amount':
-                $v = trim($v) !== '' ? (float)$v : null;
+                $v = trim($v) !== '' ? (float)str_replace(',', '.', trim($v)) : null;
                 break;
         }
         $filters->$k = $v;

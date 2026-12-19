@@ -18,7 +18,13 @@
                     <div class="six wide column">
                         <div class="inline field required">
                             <label for="montant_cotis">{{ scheduled.getFieldLabel('amount') }}</label>
-                            <input type="text" name="amount" id="montant_cotis" value="{% if scheduled.getId() %}{{ scheduled.getAmount() }}{% else %}{{ scheduled.getMissingAmount() }}{% endif %}" maxlength="10" required="required"/>
+                            {% include "components/forms/amount.html.twig" with {
+                                id: "montant_cotis",
+                                name: "amount",
+                                value: scheduled.getId() ? scheduled.getAmount() : scheduled.getMissingAmount(),
+                                maxlength: 10,
+                                required: true
+                            } only %}
                         </div>
     {# payment type #}
     {% set ptype = scheduled.getPaymentType().id %}

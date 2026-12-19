@@ -40,7 +40,12 @@
                         </div>
                         <div class="field inline{% if required.trans_amount is defined and required.trans_amount == 1 %} required{% endif %}">
                             <label for="trans_amount">{{ _T("Amount:") }}</label>
-                            <input type="text" name="trans_amount" id="trans_amount" value="{{ transaction.amount }}" maxlength="10"{% if required.trans_amount is defined and required.trans_amount == 1 %} required="required"{% endif %}/>
+                            {% include "components/forms/amount.html.twig" with {
+                                id: "trans_amount",
+                                value: transaction.amount,
+                                maxlength: 10,
+                                required: (required.trans_amount ?? 0) == 1
+                            } only %}
                         </div>
                         <div class="field inline{% if required.trans_payment_type is defined and required.trans_payment_type == 1 %} required{% endif %}">
                             {# payment type #}

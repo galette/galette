@@ -31,6 +31,7 @@ use Galette\Core\Preferences;
 use Galette\Features\AccessControlled;
 use Galette\Features\Dynamics;
 use Galette\Helpers\EntityHelper;
+use Galette\Util\Currency;
 use League\Event\EventDispatcher;
 
 /**
@@ -57,6 +58,8 @@ class Transaction implements AccessManagementInterface, DynamicsInterface
     private int $id;
     private string $date;
     private float $amount;
+    /** Amount as stored, null for a new transaction */
+    private ?float $orig_amount = null;
     private ?string $description = null;
     private ?int $member = null;
     private ?int $payment_type = null;
@@ -78,6 +81,7 @@ class Transaction implements AccessManagementInterface, DynamicsInterface
      * @param EventDispatcher                          $emitter       Event dispatcher
      * @param AccessControl                            $accessControl Access control
      * @param ObjectFactory                            $factory       Objects factory
+     * @param Currency                                 $currency      Currency of the instance
      * @param null|int|ArrayObject<string, int|string> $args          Either a ResultSet row or its id for to load
      *                                                                a specific transaction, or null to just
      *                                                                instantiate object
@@ -90,6 +94,7 @@ class Transaction implements AccessManagementInterface, DynamicsInterface
         private readonly EventDispatcher $emitter,
         private readonly AccessControl $accessControl,
         private readonly ObjectFactory $factory,
+        private readonly Currency $currency,
         ArrayObject|int|null $args = null,
         bool $quiet = false
     ) {
@@ -304,6 +309,7 @@ class Transaction implements AccessManagementInterface, DynamicsInterface
         $this->id = (int)$r->$pk;
         $this->date = $r->trans_date;
         $this->amount = (float)$r->trans_amount;
+        $this->orig_amount = $this->amount;
         $this->description = $r->trans_desc;
         $adhpk = Adherent::PK;
         if ($r->$adhpk !== null) {
@@ -398,6 +404,11 @@ class Transaction implements AccessManagementInterface, DynamicsInterface
                 $this->amount = (float)$value;
                 if (!is_numeric($value)) {
                     $this->errors[] = _T('Amount must be a positive number');
+                } else {
+                    $error = $this->currency->checkDecimals($this->amount, $this->orig_amount);
+                    if ($error !== null) {
+                        $this->errors[] = $error;
+                    }
                 }
                 break;
             case 'trans_desc':
@@ -620,7 +631,7 @@ class Transaction implements AccessManagementInterface, DynamicsInterface
             return $this->amount ?? 0;
         }
         if ($this->dispatched !== null) {
-            return (float)$this->amount - $this->dispatched;
+            return round((float)$this->amount - $this->dispatched, 2);
         }
 
         try {
@@ -633,7 +644,7 @@ class Transaction implements AccessManagementInterface, DynamicsInterface
 
             $result = $this->zdb->executeRow($select);
             $dispatched_amount = $result->sum;
-            return (float)$this->amount - (float)$dispatched_amount;
+            return round((float)$this->amount - (float)$dispatched_amount, 2);
         } catch (Throwable $e) {
             Logs::exception($e, 'An error occurred retrieving missing amounts');
             throw $e;

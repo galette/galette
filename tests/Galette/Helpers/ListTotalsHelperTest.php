@@ -34,7 +34,7 @@ class ListTotalsHelperTest extends GaletteTestCase
         $this->createContribution();
         $this->getMemberTwo();
         $this->createContrib(
-            array_merge($this->getContribData(), ['id_adh' => $this->adh->id, 'montant_cotis' => 12.345])
+            array_merge($this->getContribData(), ['id_adh' => $this->adh->id, 'montant_cotis' => 12.34])
         );
 
         $totals = new readonly class ($this->zdb) {

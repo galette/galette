@@ -548,6 +548,18 @@ class FirstLaunchControllerTest extends GaletteRoutingTestCase
         $this->logSuperAdmin();
         $ctypes = new ContributionsTypes($this->zdb);
 
+        //too many decimals: nothing is stored
+        $request = $this->createRequest('doFirstLaunch', ['step' => 'fees'], 'POST')
+            ->withParsedBody([
+                'action' => 'save',
+                'ctypes' => [1 => ['label' => 'annual fee', 'amount' => '20,555', 'extension' => '6']]
+            ]);
+        $this->expectRedirect(
+            $this->app->handle($request),
+            $this->routeparser->urlFor('firstLaunch', ['step' => 'fees']),
+            ['error_detected' => ['annual fee: Amount cannot have more than 2 decimals']]
+        );
+
         //a wrong amount: nothing is stored
         $request = $this->createRequest('doFirstLaunch', ['step' => 'fees'], 'POST')
             ->withParsedBody([
@@ -570,8 +582,8 @@ class FirstLaunchControllerTest extends GaletteRoutingTestCase
         //what has been sent is displayed again
         $test_response = $this->app->handle($this->createRequest('firstLaunch', ['step' => 'fees']));
         $body = (string)$test_response->getBody();
-        $this->assertStringContainsString('name="ctypes[1][amount]" value="20"', $body);
-        $this->assertStringContainsString('name="ctypes[2][amount]" value="ten"', $body);
+        $this->assertStringContainsString('name="ctypes[1][amount]" id="ctype_1_amount" value="20"', $body);
+        $this->assertStringContainsString('name="ctypes[2][amount]" id="ctype_2_amount" value="ten"', $body);
         $this->assertStringContainsString('<option value="6" selected="selected">', $body);
         $this->flash_data = [];
 

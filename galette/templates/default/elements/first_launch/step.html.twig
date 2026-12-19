@@ -75,9 +75,14 @@
                                 </div>
                             </td>
                             <td data-col-label="{{ _T("Amount") }}">
-                                <div class="ui fluid input">
-                                    <input type="text" inputmode="decimal" name="ctypes[{{ id }}][amount]" value="{{ ctype.amount }}" placeholder="{{ _T("Amount") }}" aria-label="{{ _T("Amount") }} - {{ ctype.name }}"/>
-                                </div>
+                                {% include "components/forms/amount.html.twig" with {
+                                    id: "ctype_" ~ id ~ "_amount",
+                                    name: "ctypes[" ~ id ~ "][amount]",
+                                    value: ctype.amount,
+                                    size: 8,
+                                    placeholder: _T("Amount"),
+                                    aria_label: _T("Amount") ~ " - " ~ ctype.name
+                                } only %}
                             </td>
                             <td data-col-label="{{ _T("Membership extension") }}">
                 {% if fixed_period %}

@@ -65,7 +65,8 @@ class CurrencyExtensionTest extends GaletteRoutingTestCase
 
         $form = $this->createRequest('editContribution', ['type' => 'fee', 'id' => (string)$this->contrib->id]);
         $body = (string)$this->app->handle($form)->getBody();
-        $this->assertMatchesRegularExpression('/name="montant_cotis"[^>]+value="92"/', $body);
+        $this->assertMatchesRegularExpression('/name="montant_cotis"[^>]+value="92"[^>]+aria-describedby="montant_cotis-currency"/', $body);
+        $this->assertStringContainsString('id="montant_cotis-currency">€</div>', $body);
 
         $body = (string)$this->app->handle($this->createRequest('charts'))->getBody();
         $this->assertStringContainsString("currency: 'EUR'", $body);
@@ -74,6 +75,7 @@ class CurrencyExtensionTest extends GaletteRoutingTestCase
         $this->assertTrue($this->preferences->setValue('pref_currency', '', $this->login));
         $body = (string)$this->app->handle($list)->getBody();
         $this->assertStringContainsString('data-col-label="Amount">92.00</td>', $body);
+        $this->assertStringNotContainsString('montant_cotis-currency', (string)$this->app->handle($form)->getBody());
 
         $body = (string)$this->app->handle($this->createRequest('charts'))->getBody();
         $this->assertStringNotContainsString("style: 'currency'", $body);
