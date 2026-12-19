@@ -13,7 +13,11 @@ namespace Galette\Core;
 use DI\Bridge\Slim\Bridge;
 use DI\Container;
 use DI\ContainerBuilder;
+use Galette\Api\ErrorRenderer;
+use Galette\Api\Middleware\FeatureEnabled;
+use Galette\Api\Middleware\TokenAuthentication;
 use Galette\Core\Routing\RouteCache;
+use Galette\Core\Routing\RouteLoader;
 use Galette\Debug\DebugBar;
 use Galette\Handlers\ErrorHandler;
 use Galette\Middleware\Csrf;
@@ -27,6 +31,8 @@ use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RKA\SessionMiddleware;
 use Slim\App;
+use Slim\Flash\Messages;
+use Slim\Routing\RouteCollectorProxy;
 use Slim\Middleware\ErrorMiddleware;
 use Slim\Views\Twig;
 use Slim\Views\TwigMiddleware;
@@ -47,6 +53,13 @@ class SlimApp
     public const string MODE_INSTALL = 'INSTALL';
     /** Running from a cron task */
     public const string MODE_CRON = 'CRON';
+    /** Answering the REST API, without session */
+    public const string MODE_API = 'API';
+
+    /** Path API requests start with, after the base path */
+    public const string API_PATH = '/api';
+    /** Current API version path */
+    public const string API_VERSION_PATH = '/v1';
 
     /** @var App<ContainerInterface> */
     private readonly App $app;
@@ -66,6 +79,12 @@ class SlimApp
         private readonly ?Db $zdb = null,
         private readonly ?Preferences $preferences = null
     ) {
+        if ($this->mode === self::MODE_API && !isset($_SESSION)) {
+            //services built on the session (language, login) get an empty one,
+            //never stored: no session is started, no cookie is sent
+            $_SESSION = [];
+        }
+
         $builder = new ContainerBuilder();
         $builder->useAttributes(bool: true);
         $builder->addDefinitions(require GALETTE_ROOT . 'includes/dependencies.php');
@@ -98,6 +117,17 @@ class SlimApp
                     ->setI18n($c->get(I18n::class))
                     ->setPreferences($preferences)
             );
+        }
+
+        if ($this->mode === self::MODE_API) {
+            //no session in the API: each request logs in from its token
+            $booted[Login::class] = factory(
+                fn(ContainerInterface $c): Login => new Login($c->get(Db::class), $c->get(I18n::class))
+            );
+            $booted[Messages::class] = factory(function (): FlashMessages {
+                $storage = [];
+                return new FlashMessages($storage);
+            });
         }
 
         return $booted + [
@@ -207,6 +237,65 @@ class SlimApp
 
         //outermost, so error pages and debug bar get the headers too
         $this->app->add(SecurityHeaders::class);
+    }
+
+    /**
+     * Configure REST API application: base path, middlewares, routes, error handling
+     *
+     * No session, no CSRF protection, no templates: requests are authenticated
+     * with a token each, and answered with JSON.
+     *
+     * @param ?LoggerInterface $logger Logger for uncaught errors; when null, errors are not logged
+     */
+    public function configureApi(?LoggerInterface $logger): void
+    {
+        $this->app->setBasePath(self::detectBasePath());
+
+        $this->app->group(
+            self::API_PATH . self::API_VERSION_PATH,
+            function (RouteCollectorProxy $group): void {
+                (new RouteLoader())->loadApi($group, TokenAuthentication::class);
+            }
+        );
+
+        $this->app->addBodyParsingMiddleware();
+        $this->app->addRoutingMiddleware();
+        $this->addApiErrorHandling($logger);
+        //outermost: nothing of the API answers while it is disabled
+        $this->app->add(FeatureEnabled::class);
+    }
+
+    /**
+     * Add error middleware, rendering problem details
+     *
+     * @param ?LoggerInterface $logger Logger; when null, errors are not logged
+     */
+    public function addApiErrorHandling(?LoggerInterface $logger): ErrorMiddleware
+    {
+        $errorMiddleware = $this->addErrorHandling($logger);
+        /** @var \Slim\Handlers\ErrorHandler $errorHandler */
+        $errorHandler = $errorMiddleware->getDefaultErrorHandler();
+        $errorHandler->registerErrorRenderer(ErrorRenderer::CONTENT_TYPE, ErrorRenderer::class);
+        $errorHandler->forceContentType(ErrorRenderer::CONTENT_TYPE);
+        return $errorMiddleware;
+    }
+
+    /**
+     * Is current request an API one?
+     *
+     * Detected from the requested path, before anything is started: API
+     * requests go through the same entry point as web pages, so that web
+     * servers rewriting everything to index.php need no change.
+     */
+    public static function isApiRequest(): bool
+    {
+        if (!isset($_SERVER['REQUEST_URI'], $_SERVER['SCRIPT_NAME'])) {
+            return false;
+        }
+
+        $path = (string)parse_url('http://a' . $_SERVER['REQUEST_URI'], PHP_URL_PATH);
+        $path = substr($path, strlen(self::detectBasePath()));
+        return $path === self::API_PATH || str_starts_with($path, self::API_PATH . '/');
     }
 
     /**

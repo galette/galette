@@ -81,6 +81,20 @@ class MemberNormalizer implements Normalizer
     }
 
     /**
+     * Normalize a member from its identifier
+     *
+     * @param int $id           Member identifier
+     * @param int $access_level Access level the data is sent to
+     *
+     * @return ?array<string, mixed> Null if member does not exist
+     */
+    public function normalizeById(int $id, int $access_level): ?array
+    {
+        $row = $this->loadRow($id);
+        return $row === null ? null : $this->normalizeRow($row, $access_level);
+    }
+
+    /**
      * Normalize a member summary, to be embedded in other objects data
      *
      * @param int $id           Member identifier
