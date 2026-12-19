@@ -97,4 +97,26 @@ class Pdf extends BaseGaletteTestCase
         //print logo has been built upon the existing logo
         $this->assertSame(1, $logo->calls);
     }
+
+    /**
+     * Test an image whose path goes through a parent directory, as pictures and logos ones do
+     */
+    public function testImageFromParentDirectory(): void
+    {
+        $pdf = new class (
+            $this->container->get(\Galette\Core\Preferences::class),
+            $this->container->get(\Galette\Core\I18n::class),
+            $this->container->get(\Galette\Core\Logo::class)
+        ) extends \Galette\IO\Pdf {
+        };
+        $pdf->newPage();
+        $pdf->image(
+            file: GALETTE_ROOT . 'webroot/../webroot/themes/default/images/default.png',
+            x: 10,
+            y: 10,
+            w: 30
+        );
+
+        $this->assertStringContainsString('/Subtype /Image', $pdf->getOutPDFString());
+    }
 }

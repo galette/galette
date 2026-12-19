@@ -658,6 +658,8 @@ abstract class Pdf extends Tcpdf
      */
     public function image(string $file, float $x, float $y, float $w = 0, float $h = 0): void
     {
+        //the library refuses paths with parent directory segments, as GALETTE_ROOT has
+        $file = realpath($file);
         $iid = $this->image->add($file);
         $dims = $this->image->getImageDimensionsByKey($this->image->getKey($file));
         $ratio = $dims['width'] / $dims['height'];
