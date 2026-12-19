@@ -14,8 +14,10 @@ use Galette\Core\GaletteMail;
 use Galette\Core\Links;
 use Galette\Entity\Contribution;
 use Galette\Entity\Texts;
+use Galette\Events\GaletteEvent;
 use Galette\Tests\Fixtures\RecordingContribListener;
 use Galette\Tests\GaletteTestCase;
+use League\Event\EventDispatcher;
 
 use function Safe\chmod;
 use function Safe\file_put_contents;
@@ -390,9 +392,110 @@ class ContribListenerTest extends GaletteTestCase
         $this->createContrib($this->getContribData(), $contrib);
         $this->login->logout();
 
+        //tests run in a transaction that is never committed: commit() behaves as if it were
+        $this->assertArrayNotHasKey('warning_detected', $this->getFlashMessages());
+        $this->zdb->commit();
+
         $this->assertContains(
             'You asked Galette to send a confirmation email to the member, but email has been disabled in the preferences.',
             $this->getFlashMessages()['warning_detected'] ?? []
         );
+    }
+
+    /**
+     * Get a dispatcher notifying the given listener
+     *
+     * @param RecordingContribListener $listener Listener
+     */
+    private function getDispatcher(RecordingContribListener $listener): EventDispatcher
+    {
+        $dispatcher = new EventDispatcher();
+        $dispatcher->subscribeListenersFrom($listener);
+        return $dispatcher;
+    }
+
+    /**
+     * Nothing is sent until the whole transaction is committed
+     */
+    public function testNotifiedOnceCommitted(): void
+    {
+        $contrib = $this->getContribution();
+        $contrib->setSendmail();
+        $listener = $this->getListener();
+        $dispatcher = $this->getDispatcher($listener);
+
+        $this->zdb->beginTransaction();
+        $dispatcher->dispatch(new GaletteEvent('contribution.add', $contrib));
+        $this->assertCount(0, $listener->mails);
+
+        $this->zdb->commit();
+        $this->assertCount(1, $listener->mails);
+
+        //only once
+        $this->zdb->commit();
+        $this->assertCount(1, $listener->mails);
+    }
+
+    /**
+     * Nothing is sent when the contribution is rolled back
+     */
+    public function testNotNotifiedWhenRolledBack(): void
+    {
+        $contrib = $this->getContribution();
+        $contrib->setSendmail();
+        $listener = $this->getListener();
+        $dispatcher = $this->getDispatcher($listener);
+
+        $this->zdb->beginTransaction();
+        $dispatcher->dispatch(new GaletteEvent('contribution.add', $contrib));
+        $this->zdb->rollback();
+
+        $this->zdb->commit();
+        $this->assertCount(0, $listener->mails);
+    }
+
+    /**
+     * Without any transaction, a failure is reported to the caller, as it is when
+     * a contribution is stored on its own
+     */
+    public function testFailureWithoutTransaction(): void
+    {
+        $dispatcher = $this->getDispatcher($this->getListener());
+        $contrib = $this->getMemberlessContribution();
+
+        $this->zdb->rollback();
+        $this->assertFalse($this->zdb->inTransaction());
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('Stored contribution has no member');
+        $dispatcher->dispatch(new GaletteEvent('contribution.add', $contrib));
+    }
+
+    /**
+     * A failure once the transaction is committed is logged: data are stored
+     */
+    public function testFailureOnceCommitted(): void
+    {
+        $dispatcher = $this->getDispatcher($this->getListener());
+
+        $dispatcher->dispatch(new GaletteEvent('contribution.add', $this->getMemberlessContribution()));
+        $calls = 0;
+        $this->zdb->afterCommit(function () use (&$calls): void {
+            ++$calls;
+        });
+        $this->zdb->commit();
+
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Unable to notify that contribution');
+        $this->assertSame(1, $calls);
+    }
+
+    /**
+     * Get a contribution the listener fails on
+     */
+    private function getMemberlessContribution(): Contribution
+    {
+        $contrib = $this->container->make(Contribution::class, ['args' => ['type' => 1]]);
+        $contrib->setSendmail();
+        return $contrib;
     }
 }
