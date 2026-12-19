@@ -201,4 +201,83 @@ class ContributionsTypesController extends GaletteRoutingTestCase
         $this->assertStringNotContainsString('As set in preferences', $body);
         $this->assertDoesNotMatchRegularExpression('/<option\s+value="5"/', $body);
     }
+
+    /**
+     * Post a contribution type with an amount
+     *
+     * @param string $amount Posted amount
+     * @param ?int   $id     Contribution type id, null to add one
+     */
+    private function postAmount(string $amount, ?int $id = null): void
+    {
+        $this->flash_data = [];
+        $this->app->handle(
+            $this->createRequest(
+                $id === null ? 'doAddContributionType' : 'doEditContributionType',
+                $id === null ? [] : ['id' => (string)$id],
+                'POST'
+            )->withParsedBody([
+                'libelle_type_cotis' => 'Test type amount',
+                'cotis_extension' => '0',
+                'amount' => $amount
+            ])
+        );
+    }
+
+    /**
+     * Get stored types with an amount
+     *
+     * @return list<array{int, float}> Identifiers and amounts
+     */
+    private function getStoredAmounts(): array
+    {
+        $select = $this->zdb->select(ContributionsTypes::TABLE);
+        $select->where(['libelle_type_cotis' => 'Test type amount']);
+        $stored = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $stored[] = [(int)$row->id_type_cotis, (float)$row->amount];
+        }
+        return $stored;
+    }
+
+    /**
+     * Test posted amounts
+     */
+    public function testAmount(): void
+    {
+        $this->logSuperAdmin();
+
+        foreach (['ten', '-1', '12.345'] as $amount) {
+            $this->postAmount($amount);
+            $this->assertSame([], $this->getStoredAmounts(), $amount);
+        }
+
+        $this->postAmount('12,50');
+        $stored = $this->getStoredAmounts();
+        $this->assertCount(1, $stored);
+        [$id, $amount] = $stored[0];
+        $this->assertSame(12.5, $amount);
+
+        $this->preferences->pref_currency = 'XPF';
+        try {
+            $this->postAmount('12.40', $id);
+            $this->expectFlashData(['error_detected' => [
+                'Amounts have no decimals in the currency of the association',
+                sprintf('Contribution type #%1$s has not been updated', $id)
+            ]]);
+            $this->assertSame([[$id, 12.5]], $this->getStoredAmounts());
+
+            //already stored
+            $this->postAmount('12.50', $id);
+            $this->expectFlashData(['success_detected' => [
+                sprintf('Contribution type #%1$s has been successfully updated!', $id)
+            ]]);
+
+            $this->postAmount('13', $id);
+            $this->assertSame([[$id, 13.0]], $this->getStoredAmounts());
+            $this->flash_data = [];
+        } finally {
+            $this->preferences->pref_currency = '';
+        }
+    }
 }

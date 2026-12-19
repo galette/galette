@@ -15,7 +15,7 @@
                     <th scope="col" class="id_row collapsing">#</th>
                     <th scope="col" class="collapsing">{{ _T("Name") }}</th>
                     <th scope="col">{{ _T("Description") }}</th>
-                    <th scope="col">{{ _T('Amount') }}</th>
+                    <th scope="col" class="three wide">{{ _T('Amount') }}</th>
                     <th scope="col">{{ _T("Kind") }}</th>
                     <th scope="col">{{ _T("Membership extension") }}</th>
                     <th scope="col" class="collapsing">{{ _T("Actions") }}</th>
@@ -43,7 +43,10 @@
                     <td class="left" data-col-label="{{ _T("Amount") }}">
                         <div class="field">
                             <label for="amount" class="visually-hidden">{{ _T("Amount") }}</label>
-                            <input size="5" type="text" name="amount" id="amount" />
+                            {% include "components/forms/amount.html.twig" with {
+                                id: "amount",
+                                size: 5
+                            } only %}
                         </div>
                     </td>
                     <td class="left" data-col-label="{{ _T("Kind") }}">

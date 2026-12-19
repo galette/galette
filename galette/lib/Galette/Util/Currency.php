@@ -126,6 +126,44 @@ class Currency
     }
 
     /**
+     * Number of decimals an amount can be entered with: those of the currency,
+     * within what is stored
+     */
+    public function getInputDigits(): int
+    {
+        return min(self::STORED_DIGITS, $this->getFractionDigits());
+    }
+
+    /**
+     * Check an entered amount does not have more decimals than it can
+     *
+     * @param float  $amount Entered amount
+     * @param ?float $known  Amounts accepted whatever their decimals are: the one
+     *                       already stored, or what remains of another one. They
+     *                       may come from another currency.
+     *
+     * @return ?string Error message, null when the amount is correct
+     */
+    public function checkDecimals(float $amount, ?float ...$known): ?string
+    {
+        $digits = $this->getInputDigits();
+        foreach ([round($amount, $digits), ...$known] as $accepted) {
+            //floats are not exact
+            if ($accepted !== null && abs($amount - $accepted) < 0.00001) {
+                return null;
+            }
+        }
+
+        return $digits === 0
+            ? _T('Amounts have no decimals in the currency of the association')
+            : sprintf(
+                //TRANS: parameter is a number of decimals
+                _Tn('Amount cannot have more than %1$s decimal', 'Amount cannot have more than %1$s decimals', $digits),
+                $digits
+            );
+    }
+
+    /**
      * Currencies in use, along with the one that is set even if it no longer is
      *
      * @param ?string $lang Language identifier; defaults to the one of the user

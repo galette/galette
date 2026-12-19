@@ -167,7 +167,7 @@ class Payload extends GaletteTestCase
         $donation = $this->createContrib([
             'id_adh' => $this->adh->id,
             'id_type_cotis' => 4,
-            'montant_cotis' => '10.009',
+            'montant_cotis' => '10,01',
             'type_paiement_cotis' => 3,
             'date_enreg' => date('Y-m-d'),
             'date_debut_cotis' => date('Y-m-d'),
@@ -200,7 +200,7 @@ class Payload extends GaletteTestCase
             [
                 'id_adh' => $member->id,
                 'trans_date' => '2026-10-01',
-                'trans_amount' => '150.009',
+                'trans_amount' => '150,01',
                 'trans_desc' => 'Desc ' . $this->seed,
                 'type_paiement_trans' => \Galette\Entity\PaymentType::CHECK,
             ],

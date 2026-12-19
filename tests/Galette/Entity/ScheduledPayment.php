@@ -635,4 +635,43 @@ class ScheduledPayment extends GaletteTestCase
         $property->setValue($scheduledPayment, 'not a date');
         $this->assertFalse($scheduledPayment->isDue());
     }
+
+    /**
+     * Test comma and decimals of an amount
+     */
+    public function testAmountDecimals(): void
+    {
+        $this->logSuperAdmin();
+        $this->getMemberOne();
+        $contrib_data = $this->getContribData();
+        $contrib_data['montant_cotis'] = '30.50';
+        $contrib_data['type_paiement_cotis'] = \Galette\Entity\PaymentType::SCHEDULED;
+        $contrib = $this->createContrib($contrib_data);
+        $data = [
+            \Galette\Entity\Contribution::PK => $contrib->id,
+            'id_paymenttype' => \Galette\Entity\PaymentType::CASH,
+            'scheduled_date' => (new DateTime())->format('Y-m-d'),
+        ];
+
+        $scheduled = $this->container->make(\Galette\Entity\ScheduledPayment::class);
+        $this->assertTrue($scheduled->check($data + ['amount' => '10,25']), implode(' ', $scheduled->getErrors()));
+        $this->assertSame(10.25, $scheduled->getAmount());
+        $this->assertTrue($scheduled->store());
+        $id = $scheduled->getId();
+
+        $this->preferences->pref_currency = 'XPF';
+        try {
+            //already stored, or all that remains
+            $scheduled = $this->container->make(\Galette\Entity\ScheduledPayment::class, ['args' => $id]);
+            $this->assertTrue($scheduled->check($data + ['amount' => '10.25']));
+            $scheduled = $this->container->make(\Galette\Entity\ScheduledPayment::class);
+            $this->assertTrue($scheduled->check($data + ['amount' => '20.25']));
+
+            $scheduled = $this->container->make(\Galette\Entity\ScheduledPayment::class);
+            $this->assertFalse($scheduled->check($data + ['amount' => '5.5']));
+            $this->assertSame(['Amounts have no decimals in the currency of the association'], $scheduled->getErrors());
+        } finally {
+            $this->preferences->pref_currency = '';
+        }
+    }
 }

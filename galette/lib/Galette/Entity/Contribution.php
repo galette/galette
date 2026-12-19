@@ -38,6 +38,7 @@ use Galette\IO\PdfContribution;
 use Galette\Repository\PaymentTypes;
 use Galette\Features\Dynamics;
 use Galette\Helpers\EntityHelper;
+use Galette\Util\Currency;
 use League\Event\EventDispatcher;
 
 use function Safe\mkdir;
@@ -148,6 +149,7 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
      * @param EventDispatcher                                             $emitter       Event dispatcher
      * @param AccessControl                                               $accessControl Access control
      * @param ObjectFactory                                               $factory       Objects factory
+     * @param Currency                                                    $currency      Currency of the instance
      * @param null|int|array<string,mixed>|ArrayObject<string,int|string> $args          Either a ResultSet row to
      *                                                                                   load a specific contribution,
      *                                                                                   or a type id to just
@@ -161,6 +163,7 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
         private readonly EventDispatcher $emitter,
         private readonly AccessControl $accessControl,
         private readonly ObjectFactory $factory,
+        private readonly Currency $currency,
         int|array|ArrayObject|null $args = null
     ) {
         $this->payment_type = $this->preferences->pref_default_paymenttype;
@@ -670,6 +673,7 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
         // missing required fields?
         $this->checkRequired($required, $disabled);
         $this->checkTransactionAmount();
+        $this->checkAmountDecimals();
 
         if ($this->isFee() && count($this->errors) == 0) {
             $overlap = $this->checkOverlap();
@@ -775,6 +779,25 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
         }
         if (!is_numeric($value) && $value !== '') {
             $this->errors[] = _T('Amount must be a positive number');
+        }
+    }
+
+    /**
+     * Check decimals of the amount, unless it is the stored one, or all that
+     * remains of the transaction
+     */
+    private function checkAmountDecimals(): void
+    {
+        if ($this->amount === null) {
+            return;
+        }
+        $error = $this->currency->checkDecimals($this->amount, $this->orig_amount);
+        if ($error !== null && $this->transaction !== null && !$this->isHiddenTransactionPart()) {
+            $missing = $this->transaction->getMissingAmount();
+            $error = $this->currency->checkDecimals($this->amount, $missing, $missing + (float)$this->orig_amount);
+        }
+        if ($error !== null) {
+            $this->errors[] = $error;
         }
     }
 

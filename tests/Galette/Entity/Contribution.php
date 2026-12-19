@@ -2291,4 +2291,35 @@ class Contribution extends GaletteTestCase
         $this->assertSame(12.5, $contribution->amount);
         $this->login->logOut();
     }
+
+    /**
+     * Test decimals of an amount, once the currency has none
+     */
+    public function testAmountDecimals(): void
+    {
+        $this->logSuperAdmin();
+        $this->getMemberOne();
+        $data = $this->getContribData();
+        $data['montant_cotis'] = '12,50';
+        $id = $this->createContrib($data)->id;
+
+        $this->preferences->pref_currency = 'XPF';
+        try {
+            //already stored: the contribution can still be edited
+            $contrib = $this->container->make(\Galette\Entity\Contribution::class, ['args' => $id]);
+            $this->assertTrue($contrib->check($data, [], []));
+
+            $data['montant_cotis'] = '12.4';
+            $expected = ['Amounts have no decimals in the currency of the association'];
+            $this->assertSame($expected, $contrib->check($data, [], []));
+            //still refused when checked again
+            $this->assertSame($expected, $contrib->check($data, [], []));
+            $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
+
+            $data['montant_cotis'] = '12';
+            $this->assertTrue($contrib->check($data, [], []));
+        } finally {
+            $this->preferences->pref_currency = '';
+        }
+    }
 }

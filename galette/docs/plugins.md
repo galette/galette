@@ -688,6 +688,12 @@ language of the user:
 
 Use it only for what is read: form fields and scripts need the raw number.
 
+In a form, the amount component adds the symbol of the currency to the input:
+
+```twig
+{% include "components/forms/amount.html.twig" with {id: "price", value: activity.getPrice()} only %}
+```
+
 From PHP, get `Galette\Util\Currency` from the container, or inject it:
 
 ```php
@@ -695,6 +701,7 @@ $currency->format(12.5);       // 12,50 €
 $currency->format(12.5, 'en_US');
 $currency->getCode();          // EUR, or null when it is not set
 $currency->getSymbol();
+$currency->checkDecimals(12.345, $stored);  // error message, or null
 ```
 
 `getFractionDigits()` tells how amounts are usually written, which is not always

@@ -1,0 +1,22 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{# amount input, along with the symbol of the currency when it is set; label is up to the caller #}
+{% set symbol = currency_symbol() %}
+{% if symbol is not null %}
+<div class="ui right labeled input">
+{% endif %}
+    <input type="text" inputmode="decimal" name="{{ name ?? id }}" id="{{ id }}" value="{{ value ?? '' }}"
+        {%- if maxlength is defined %} maxlength="{{ maxlength }}"{% endif %}
+        {%- if size is defined %} size="{{ size }}"{% endif %}
+        {%- if placeholder is defined %} placeholder="{{ placeholder }}"{% endif %}
+        {%- if aria_label is defined %} aria-label="{{ aria_label }}"{% endif %}
+        {%- if required ?? false %} required="required"{% endif %}
+        {%- if symbol is not null %} aria-describedby="{{ id }}-currency"{% endif %}/>
+{% if symbol is not null %}
+    <div class="ui basic label" id="{{ id }}-currency">{{ symbol }}</div>
+</div>
+{% endif %}

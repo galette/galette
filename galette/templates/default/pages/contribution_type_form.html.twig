@@ -26,7 +26,10 @@
             </div>
             <div class="field inline">
                 <label for="amount">{{ _T("Amount:") }}</label>
-                <input type="text" name="amount" id="amount" value="{{ entry.amount }}"/>
+                {% include "components/forms/amount.html.twig" with {
+                    id: "amount",
+                    value: entry.amount
+                } only %}
             </div>
             {% include "elements/contribution_type_extension.html.twig" with {
                 extension: entry.cotis_extension,
