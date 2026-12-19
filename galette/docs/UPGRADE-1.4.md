@@ -950,3 +950,15 @@ public function setUploadLimits(int $maxlength, ?array $extensions = null): void
     parent::setUploadLimits($this->plugin_maxlength ?? $maxlength, $extensions);
 }
 ```
+
+## Currency
+
+Galette has a currency for the whole instance, the `pref_currency` preference.
+Nothing breaks, but a plugin displaying amounts should use it instead of its
+own setting, or of a currency written in its code: see
+[Amounts and currency](@ref plugins_currency).
+
+The currency may not be set: an updated instance has none until an
+administrator chooses it. `Currency::getCode()` is then `null`.
+
+Contributions and transactions sent by webhooks have a new `currency` key.

@@ -123,6 +123,7 @@ class PdfModel extends GaletteTestCase
             'contrib_label'     => '/{CONTRIB_LABEL}/',
             'contrib_amount'    => '/{CONTRIB_AMOUNT}/',
             'contrib_amount_letters' => '/{CONTRIB_AMOUNT_LETTERS}/',
+            'contrib_amount_currency' => '/{CONTRIB_AMOUNT_CURRENCY}/',
             'contrib_date'      => '/{CONTRIB_DATE}/',
             'contrib_year'      => '/{CONTRIB_YEAR}/',
             'contrib_comment'   => '/{CONTRIB_COMMENT}/',
@@ -134,6 +135,7 @@ class PdfModel extends GaletteTestCase
             '_contrib_label'     => '/{CONTRIBUTION_LABEL}/',
             '_contrib_amount'    => '/{CONTRIBUTION_AMOUNT}/',
             '_contrib_amount_letters' => '/{CONTRIBUTION_AMOUNT_LETTERS}/',
+            '_contrib_amount_currency' => '/{CONTRIBUTION_AMOUNT_CURRENCY}/',
             '_contrib_date'      => '/{CONTRIBUTION_DATE}/',
             '_contrib_year'      => '/{CONTRIBUTION_YEAR}/',
             '_contrib_comment'   => '/{CONTRIBUTION_COMMENT}/',
@@ -392,6 +394,7 @@ class PdfModel extends GaletteTestCase
         foreach ($this->preferences->getDefaults() as $key => $value) {
             $preferences[$key] = $value;
         }
+        $preferences['pref_currency'] = 'EUR';
 
         //create a value for the dynamic field
         $post = [
@@ -417,7 +420,7 @@ class PdfModel extends GaletteTestCase
             'model_footer' => null,
             'model_body' => 'name: {NAME_ADH} login: {LOGIN_ADH} birthdate: {ADH_BIRTH_DATE} created: {ADH_CREATION_DATE} dynlabel: {LABEL_DYNFIELD_'
             . $adf->getId() . '_ADH} dynvalue: {INPUT_DYNFIELD_' . $adf->getId() . '_ADH} '
-            . '- enddate: {CONTRIB_END_DATE} amount: {CONTRIB_AMOUNT} ({CONTRIB_AMOUNT_LETTERS}) dynlabel: '
+            . '- enddate: {CONTRIB_END_DATE} amount: {CONTRIB_AMOUNT} ({CONTRIB_AMOUNT_LETTERS}) with currency: {CONTRIB_AMOUNT_CURRENCY} dynlabel: '
             . '{LABEL_DYNFIELD_' . $cdf->getId() . '_CONTRIB} dynvalue: {INPUT_DYNFIELD_' . $cdf->getId() . '_CONTRIB}'
             . ' pref dynlabel: {LABEL_DYNFIELD_' . $pdf->getId() . '_PREFS} pref dynvalue: {DYNFIELD_' . $pdf->getId() . '_PREFS}',
             'model_styles' => null,
@@ -462,7 +465,7 @@ class PdfModel extends GaletteTestCase
         $this->assertSame(
             'name: DURAND René login: arthur.hamon' . $this->seed . ' birthdate: ' . $data['ddn_adh'] . ' created: ' . $this->adh->creation_date . ' dynlabel: Dynamic text field dynvalue: '
             . 'My value (: '
-            . '- enddate: ' . $this->contrib->end_date . ' amount: 92 (ninety-two) dynlabel: Dynamic date field '
+            . '- enddate: ' . $this->contrib->end_date . ' amount: 92 (ninety-two) with currency: €92.00 dynlabel: Dynamic date field '
             . 'dynvalue: 2020-12-03 pref dynlabel: Settings line field pref dynvalue: A dynamic value in settings \o/',
             $model->hbody
         );
@@ -478,7 +481,7 @@ class PdfModel extends GaletteTestCase
         $this->assertCount(35, $legend['member']['patterns']);
         $this->assertTrue(isset($legend['member']['patterns']['label_dynfield_' . $adf->getId() . '_adh']));
         $this->assertCount(6, $legend['documents']['patterns']);
-        $this->assertCount(27, $legend['contribution']['patterns']);
+        $this->assertCount(29, $legend['contribution']['patterns']);
         $this->assertTrue(isset($legend['contribution']['patterns']['label_dynfield_' . $cdf->getId() . '_contrib']));
     }
 

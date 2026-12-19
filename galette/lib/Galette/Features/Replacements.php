@@ -27,6 +27,7 @@ use Galette\IO\Pdf;
 use Galette\Repository\Documents;
 use Galette\Repository\DynamicFieldsSet;
 use Galette\DynamicFields\DynamicField;
+use Galette\Util\Currency;
 use Analog\Analog;
 use NumberFormatter;
 use PHPMailer\PHPMailer\PHPMailer;
@@ -404,6 +405,10 @@ trait Replacements
                 'title'     => _T('Amount (in letters)'),
                 'pattern'   => '/{CONTRIB_AMOUNT_LETTERS}/',
             ],
+            'contrib_amount_currency' => [
+                'title'     => _T('Amount (with currency)'),
+                'pattern'   => '/{CONTRIB_AMOUNT_CURRENCY}/',
+            ],
             'contrib_date'      => [
                 'title'     => _T('Full date'),
                 'pattern'   => '/{CONTRIB_DATE}/',
@@ -631,6 +636,7 @@ trait Replacements
             'contrib_label'     => null,
             'contrib_amount'    => null,
             'contrib_amount_letters' => null,
+            'contrib_amount_currency' => null,
             'contrib_date'      => null,
             'contrib_year'      => null,
             'contrib_comment'   => null,
@@ -672,6 +678,7 @@ trait Replacements
     public function setContribution(Contribution $contrib): self
     {
         $formatter = new NumberFormatter($this->i18n->getID(), NumberFormatter::SPELLOUT);
+        $currency = new Currency($this->preferences, $this->i18n);
         //replacements are about a stored contribution
         $type = $contrib->type ?? throw new LogicException('Contribution has no type');
         $amount = $contrib->amount ?? throw new LogicException('Contribution has no amount');
@@ -681,6 +688,7 @@ trait Replacements
             'contrib_label'     => $type->libelle,
             'contrib_amount'    => $amount,
             'contrib_amount_letters' => $formatter->format($amount),
+            'contrib_amount_currency' => $currency->format($amount, $this->i18n->getID()),
             'contrib_date'      => $contrib->date,
             'contrib_year'      => $date->format('Y'),
             'contrib_comment'   => $contrib->info,
