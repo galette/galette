@@ -751,13 +751,19 @@ components:
 
     Label:
       type: object
-      description: Identifier and original (untranslated) label
-      required: [id, label]
+      description: Identifier and label
+      required: [id, label, translated_label]
       additionalProperties: false
       properties:
         id:
           type: integer
         label:
+          description: Original label, the same for everyone
+          type: string
+        translated_label:
+          description: |
+            Label in the language the token owner has chosen in Galette, the original one
+            when it is not translated
           type: string
 
     MemberSummary:
