@@ -328,6 +328,8 @@ class PdfController extends GaletteRoutingTestCase
 
             $mdata = $this->dataAdherentTwo();
             $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+            //member two speaks Catalan
+            $this->i18n->changeLanguage('en_US');
             $this->assertFalse($member_one->canEdit($this->login));
 
             //link is disabled, member one is not up-to-date
@@ -369,6 +371,8 @@ class PdfController extends GaletteRoutingTestCase
 
             $mdata = $this->dataAdherentTwo();
             $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+            //member two speaks Catalan
+            $this->i18n->changeLanguage('en_US');
             $this->assertFalse($this->login->isGroupManager());
 
             $test_response = $this->app->handle($this->createRequest('pdf_groups', ['id' => (string)$group->getId()]));
@@ -402,6 +406,8 @@ class PdfController extends GaletteRoutingTestCase
 
             $mdata = $this->dataAdherentTwo();
             $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+            //member two speaks Catalan
+            $this->i18n->changeLanguage('en_US');
             $this->assertFalse($this->login->isGroupManager());
 
             $test_response = $this->app->handle($this->createRequest('pdf_groups', ['id' => (string)$group->getId()]));
