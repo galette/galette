@@ -573,7 +573,7 @@ abstract class GaletteTestCase extends BaseGaletteTestCase
             $this->assertSame($this->contrib->end_date, $this->adh->due_date);
             $this->assertTrue($this->adh->isUp2Date());
             $this->assertTrue($contrib->isFee());
-            $this->assertSame('Membership', $contrib->getTypeLabel());
+            $this->assertSame('Membership fee', $contrib->getTypeLabel());
             $this->assertSame('membership', $contrib->getRawType());
             $this->assertSame(
                 $this->contrib->getRequired(),
