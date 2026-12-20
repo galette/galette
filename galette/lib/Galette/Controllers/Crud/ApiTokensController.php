@@ -74,6 +74,14 @@ class ApiTokensController extends CrudController
         if (!$this->ownsTokens()) {
             return $this->redirect($response, $this->routeparser->urlFor('apiTokens'));
         }
+        if ($this->login->isImpersonated()) {
+            //it would outlive the impersonation, under the name of the member
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [_T('An API token cannot be created on behalf of someone else.')],
+                redirect_url: $this->routeparser->urlFor('apiTokens')
+            );
+        }
 
         $post = $this->getPostedData($request);
         $form = [
@@ -302,6 +310,7 @@ class ApiTokensController extends CrudController
                 'page_title' => _T('API tokens'),
                 'all' => false,
                 'owns_tokens' => $this->ownsTokens(),
+                'can_create' => $this->ownsTokens() && !$this->login->isImpersonated(),
                 'can_manage' => $this->accessControl->can('api:manage', login: $this->login),
                 'tokens' => $this->ownsTokens() ? ApiToken::getList($this->zdb, (int)$this->login->id) : [],
                 'form' => $form + ['name' => '', 'expiration_date' => '']

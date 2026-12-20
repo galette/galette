@@ -23,7 +23,7 @@
         <p>{{ _T("The super administrator is not a member and cannot own API tokens.") }}</p>
     </div>
     {% else %}
-    {% if not all %}
+    {% if not all and can_create %}
     <form action="{{ url_for('doAddApiToken') }}" method="post" class="ui form">
         <fieldset>
             <legend class="ui dividing header">{{ _T("New token") }}</legend>
@@ -121,7 +121,7 @@
             {% include "elements/js/removal.js.twig" with {
                 single_action: "true"
             } %}
-    {% if not all and owns_tokens %}
+    {% if not all and can_create %}
             {% include "elements/js/calendar.js.twig" %}
     {% endif %}
         });

@@ -106,6 +106,31 @@ class ApiTokensController extends GaletteRoutingTestCase
     }
 
     /**
+     * The super administrator cannot create a token while impersonating a member
+     */
+    public function testImpersonated(): void
+    {
+        $this->setApi(enabled: true);
+        $member = $this->getMemberOne();
+        $this->logSuperAdmin();
+        $this->login->impersonate(self::notNull($member->id));
+        $this->assertTrue($this->login->isImpersonated());
+
+        $test_response = $this->app->handle($this->createRequest('apiTokens'));
+        $this->expectOK($test_response);
+        $this->assertStringNotContainsString('id="token_name"', (string)$test_response->getBody());
+
+        $this->expectRedirect(
+            $this->app->handle(
+                $this->createRequest('doAddApiToken', [], 'POST')->withParsedBody(['name' => 'Script'])
+            ),
+            $this->routeparser->urlFor('apiTokens'),
+            ['error_detected' => ['An API token cannot be created on behalf of someone else.']]
+        );
+        $this->assertSame(0, $this->countTokens());
+    }
+
+    /**
      * A member creates a token, shown once, then listed without its value
      */
     public function testCreate(): void
