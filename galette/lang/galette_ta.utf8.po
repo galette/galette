@@ -11,7 +11,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-19 23:58+0100\n"
+"POT-Creation-Date: 2026-12-20 02:32+0100\n"
 "PO-Revision-Date: 2026-12-12 06:10+0000\n"
 "Last-Translator: தமிழ்நேரம் <tamilneram247@gmail.com>\n"
 "Language-Team: Tamil <https://hosted.weblate.org/projects/galette/galette/ta/"
@@ -799,6 +799,9 @@ msgstr "நினைவூட்டல்கள்"
 
 msgid "Registration"
 msgstr "சந்தா"
+
+msgid "Please confirm your email address first."
+msgstr ""
 
 msgid "Self registration throttled"
 msgstr ""
@@ -1634,6 +1637,9 @@ msgstr "சொருகி தரவுத்தள துவக்கம்: %1
 msgid "Plugins database update"
 msgstr ""
 
+msgid "- Non-valid E-Mail address!"
+msgstr "-செல்லுபடியாகாத மின்னஞ்சல் முகவரி!"
+
 msgid "Emails content"
 msgstr "மின்னஞ்சல்கள் உள்ளடக்கம்"
 
@@ -2250,6 +2256,11 @@ msgstr ""
 msgid "- '%1$s' cannot allow %2$s: a web server could run such files."
 msgstr ""
 
+msgid ""
+"The code could not be sent. Please try again later, or contact a staff "
+"member."
+msgstr ""
+
 msgid "Member id:"
 msgstr "உறுப்பினர் ஐடி:"
 
@@ -2660,6 +2671,46 @@ msgstr ""
 msgid "Code to confirm an email address"
 msgstr ""
 
+msgid ""
+"Hello,\n"
+"\n"
+"Enter this code to confirm this email address and go on with your "
+"registration on {ASSO_NAME}:\n"
+"\n"
+"{EMAIL_CODE}\n"
+"\n"
+"It will be valid until {CODE_VALIDITY}.\n"
+"\n"
+"If you did not ask for it, ignore this email and do not give this code to "
+"anyone.\n"
+"\n"
+"(this email was sent automatically)"
+msgstr ""
+
+msgid "Code to confirm the email address of a visitor who registers"
+msgstr ""
+
+msgid "[{ASSO_NAME}] You already have an account"
+msgstr ""
+
+msgid ""
+"Hello,\n"
+"\n"
+"Someone asked to register on {ASSO_NAME} with this email address, but it "
+"already has an account. Its username is {LOGIN}.\n"
+"\n"
+"You can log in at this address, or ask for a new password there if you have "
+"lost yours:\n"
+"{LOGIN_URI}\n"
+"\n"
+"If you did not ask for it, ignore this email: nothing has changed.\n"
+"\n"
+"(this email was sent automatically)"
+msgstr ""
+
+msgid "Registration with the email address of a member"
+msgstr ""
+
 msgid "[{ASSO_NAME}] Your email address has been changed"
 msgstr ""
 
@@ -2785,9 +2836,6 @@ msgstr "- பிறந்த தேதி கடந்த காலத்தி�
 #, php-format
 msgid "- Members must be less than 200 years old (currently %1$s)!"
 msgstr "- உறுப்பினர்கள் 200 வயதுக்கு குறைவாக இருக்க வேண்டும் (தற்போது %1$s)!"
-
-msgid "- Non-valid E-Mail address!"
-msgstr "-செல்லுபடியாகாத மின்னஞ்சல் முகவரி!"
 
 msgid "An error has occurred while looking if login already exists."
 msgstr "உள்நுழைவு ஏற்கனவே இருக்கிறதா என்று பார்க்கும்போது பிழை ஏற்பட்டது."
@@ -2933,9 +2981,6 @@ msgstr "பங்களிப்பு செய்தி"
 
 msgid "Script output"
 msgstr "ச்கிரிப்ட் வெளியீடு"
-
-msgid "Membership"
-msgstr "உறுப்பினர்அடையாளம்"
 
 msgid "Cannot change payment type if there is an attached scheduled payment"
 msgstr "இணைக்கப்பட்ட திட்டமிடப்பட்ட கட்டணம் இருந்தால் கட்டண வகையை மாற்ற முடியாது"
@@ -4896,6 +4941,13 @@ msgid ""
 "Emails texts that were not customized now follow translations updates: %1$s."
 msgstr ""
 
+#. TRANS: %1$s is a file path
+#, php-format
+msgid ""
+"Emails texts are all kept as customized ones: default ones of former "
+"versions are unknown, %1$s is missing."
+msgstr ""
+
 #. TRANS: %1$s is a number of texts, all languages included
 #, php-format
 msgid "Customized emails texts, kept as they are: %1$s."
@@ -5646,6 +5698,33 @@ msgstr ""
 
 msgid "Enter the code received by email"
 msgstr ""
+
+#, php-format
+msgid ""
+"A code has been sent to %1$s. Enter it below to confirm this address is "
+"yours."
+msgstr ""
+
+#, php-format
+msgid "Until then, %1$s is still used."
+msgstr ""
+
+msgid "Code:"
+msgstr "குறியீடு:"
+
+msgid "Confirm"
+msgstr ""
+
+msgid "Nothing received? Check your spam folder, or ask for another code."
+msgstr ""
+
+msgid "Send another code"
+msgstr ""
+
+msgid ""
+"If you'd rather not register online, you can download an empty adhesion form"
+msgstr ""
+"நீங்கள் ஆன்லைனில் குழுசேர விரும்பவில்லை என்றால், வெற்று ஒட்டுதல் படிவத்தைப் பதிவிறக்கலாம்"
 
 msgid ""
 "Name and contact details of your association are displayed on public pages, "
@@ -6732,9 +6811,6 @@ msgstr "பயன்பாட்டு பிழை"
 msgid "Type:"
 msgstr "தட்டச்சு:"
 
-msgid "Code:"
-msgstr "குறியீடு:"
-
 msgid "Message:"
 msgstr "செய்தி:"
 
@@ -7001,9 +7077,6 @@ msgstr ""
 msgid "Confirm your super admin password"
 msgstr ""
 
-msgid "Confirm"
-msgstr ""
-
 msgid "Simple search"
 msgstr "எளிய தேடல்"
 
@@ -7190,7 +7263,8 @@ msgstr ""
 msgid "Security policy violation reports from one address"
 msgstr ""
 
-msgid "Codes asked to confirm email addresses, by one account"
+msgid ""
+"Codes asked to confirm email addresses, by one account or for one address"
 msgstr ""
 
 msgid "Lift"
@@ -7695,22 +7769,6 @@ msgstr "ஆவணத்தைச் சேர்"
 msgid "No document"
 msgstr "ஆவணம் இல்லை"
 
-#, php-format
-msgid ""
-"A code has been sent to %1$s. Enter it below to confirm this address is "
-"yours."
-msgstr ""
-
-#, php-format
-msgid "Until then, %1$s is still used."
-msgstr ""
-
-msgid "Nothing received? Check your spam folder, or ask for another code."
-msgstr ""
-
-msgid "Send another code"
-msgstr ""
-
 msgid ""
 "Each selected export will be stored into a separate file in the exports "
 "directory."
@@ -8170,6 +8228,13 @@ msgstr ""
 msgid "No town found."
 msgstr ""
 
+#, php-format
+msgid "%1$s is confirmed. You can now fill in the form."
+msgstr ""
+
+msgid "Use another address"
+msgstr ""
+
 msgid "Same birth date"
 msgstr ""
 
@@ -8196,11 +8261,6 @@ msgstr "பெற்றோர் உறுப்பினர்"
 
 msgid "Parent of:"
 msgstr "பெற்றோர்:"
-
-msgid ""
-"If you'd rather not register online, you can download an empty adhesion form"
-msgstr ""
-"நீங்கள் ஆன்லைனில் குழுசேர விரும்பவில்லை என்றால், வெற்று ஒட்டுதல் படிவத்தைப் பதிவிறக்கலாம்"
 
 msgid "After member creation:"
 msgstr "உறுப்பினர் உருவாக்கத்திற்குப் பிறகு:"
@@ -9070,6 +9130,17 @@ msgstr "முன்னுரிமை"
 msgid "New status"
 msgstr "புதிய நிலை"
 
+msgid ""
+"Enter your email address: a code is sent there, to check it is yours. You "
+"can then fill in the registration form."
+msgstr ""
+
+msgid "Email address:"
+msgstr ""
+
+msgid "Receive a code"
+msgstr ""
+
 msgid "Copy system information"
 msgstr ""
 
@@ -9393,6 +9464,9 @@ msgstr[1] ""
 
 msgid "Public page content"
 msgstr "பொது பக்க உள்ளடக்கம்"
+
+#~ msgid "Membership"
+#~ msgstr "உறுப்பினர்அடையாளம்"
 
 #, php-format
 #~ msgid "Email: '%1$s' has not been modified!"

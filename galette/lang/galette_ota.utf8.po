@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-19 23:58+0100\n"
+"POT-Creation-Date: 2026-12-20 02:32+0100\n"
 "PO-Revision-Date: 2023-10-04 11:27+0000\n"
 "Last-Translator: Johan Cwiklinski <trasher@x-tnd.be>\n"
 "Language-Team: Turkish (Ottoman) <https://hosted.weblate.org/projects/"
@@ -786,6 +786,9 @@ msgid "Reminders"
 msgstr ""
 
 msgid "Registration"
+msgstr ""
+
+msgid "Please confirm your email address first."
 msgstr ""
 
 msgid "Self registration throttled"
@@ -1612,6 +1615,9 @@ msgstr ""
 msgid "Plugins database update"
 msgstr ""
 
+msgid "- Non-valid E-Mail address!"
+msgstr ""
+
 msgid "Emails content"
 msgstr ""
 
@@ -2222,6 +2228,11 @@ msgstr ""
 msgid "- '%1$s' cannot allow %2$s: a web server could run such files."
 msgstr ""
 
+msgid ""
+"The code could not be sent. Please try again later, or contact a staff "
+"member."
+msgstr ""
+
 msgid "Member id:"
 msgstr ""
 
@@ -2601,6 +2612,46 @@ msgstr ""
 msgid "Code to confirm an email address"
 msgstr ""
 
+msgid ""
+"Hello,\n"
+"\n"
+"Enter this code to confirm this email address and go on with your "
+"registration on {ASSO_NAME}:\n"
+"\n"
+"{EMAIL_CODE}\n"
+"\n"
+"It will be valid until {CODE_VALIDITY}.\n"
+"\n"
+"If you did not ask for it, ignore this email and do not give this code to "
+"anyone.\n"
+"\n"
+"(this email was sent automatically)"
+msgstr ""
+
+msgid "Code to confirm the email address of a visitor who registers"
+msgstr ""
+
+msgid "[{ASSO_NAME}] You already have an account"
+msgstr ""
+
+msgid ""
+"Hello,\n"
+"\n"
+"Someone asked to register on {ASSO_NAME} with this email address, but it "
+"already has an account. Its username is {LOGIN}.\n"
+"\n"
+"You can log in at this address, or ask for a new password there if you have "
+"lost yours:\n"
+"{LOGIN_URI}\n"
+"\n"
+"If you did not ask for it, ignore this email: nothing has changed.\n"
+"\n"
+"(this email was sent automatically)"
+msgstr ""
+
+msgid "Registration with the email address of a member"
+msgstr ""
+
 msgid "[{ASSO_NAME}] Your email address has been changed"
 msgstr ""
 
@@ -2724,9 +2775,6 @@ msgstr ""
 #. TRANS: parameter is the computed age
 #, php-format
 msgid "- Members must be less than 200 years old (currently %1$s)!"
-msgstr ""
-
-msgid "- Non-valid E-Mail address!"
 msgstr ""
 
 msgid "An error has occurred while looking if login already exists."
@@ -2872,9 +2920,6 @@ msgid "Contribution information"
 msgstr ""
 
 msgid "Script output"
-msgstr ""
-
-msgid "Membership"
 msgstr ""
 
 msgid "Cannot change payment type if there is an attached scheduled payment"
@@ -4818,6 +4863,13 @@ msgid ""
 "Emails texts that were not customized now follow translations updates: %1$s."
 msgstr ""
 
+#. TRANS: %1$s is a file path
+#, php-format
+msgid ""
+"Emails texts are all kept as customized ones: default ones of former "
+"versions are unknown, %1$s is missing."
+msgstr ""
+
 #. TRANS: %1$s is a number of texts, all languages included
 #, php-format
 msgid "Customized emails texts, kept as they are: %1$s."
@@ -5539,6 +5591,32 @@ msgid "%1$s is waiting to be confirmed."
 msgstr ""
 
 msgid "Enter the code received by email"
+msgstr ""
+
+#, php-format
+msgid ""
+"A code has been sent to %1$s. Enter it below to confirm this address is "
+"yours."
+msgstr ""
+
+#, php-format
+msgid "Until then, %1$s is still used."
+msgstr ""
+
+msgid "Code:"
+msgstr ""
+
+msgid "Confirm"
+msgstr ""
+
+msgid "Nothing received? Check your spam folder, or ask for another code."
+msgstr ""
+
+msgid "Send another code"
+msgstr ""
+
+msgid ""
+"If you'd rather not register online, you can download an empty adhesion form"
 msgstr ""
 
 msgid ""
@@ -6589,9 +6667,6 @@ msgstr ""
 msgid "Type:"
 msgstr ""
 
-msgid "Code:"
-msgstr ""
-
 msgid "Message:"
 msgstr ""
 
@@ -6854,9 +6929,6 @@ msgstr ""
 msgid "Confirm your super admin password"
 msgstr ""
 
-msgid "Confirm"
-msgstr ""
-
 msgid "Simple search"
 msgstr ""
 
@@ -7043,7 +7115,8 @@ msgstr ""
 msgid "Security policy violation reports from one address"
 msgstr ""
 
-msgid "Codes asked to confirm email addresses, by one account"
+msgid ""
+"Codes asked to confirm email addresses, by one account or for one address"
 msgstr ""
 
 msgid "Lift"
@@ -7536,22 +7609,6 @@ msgstr ""
 msgid "No document"
 msgstr ""
 
-#, php-format
-msgid ""
-"A code has been sent to %1$s. Enter it below to confirm this address is "
-"yours."
-msgstr ""
-
-#, php-format
-msgid "Until then, %1$s is still used."
-msgstr ""
-
-msgid "Nothing received? Check your spam folder, or ask for another code."
-msgstr ""
-
-msgid "Send another code"
-msgstr ""
-
 msgid ""
 "Each selected export will be stored into a separate file in the exports "
 "directory."
@@ -8000,6 +8057,13 @@ msgstr ""
 msgid "No town found."
 msgstr ""
 
+#, php-format
+msgid "%1$s is confirmed. You can now fill in the form."
+msgstr ""
+
+msgid "Use another address"
+msgstr ""
+
 msgid "Same birth date"
 msgstr ""
 
@@ -8025,10 +8089,6 @@ msgid "Parent member"
 msgstr ""
 
 msgid "Parent of:"
-msgstr ""
-
-msgid ""
-"If you'd rather not register online, you can download an empty adhesion form"
 msgstr ""
 
 msgid "After member creation:"
@@ -8871,6 +8931,17 @@ msgid "Priority"
 msgstr ""
 
 msgid "New status"
+msgstr ""
+
+msgid ""
+"Enter your email address: a code is sent there, to check it is yours. You "
+"can then fill in the registration form."
+msgstr ""
+
+msgid "Email address:"
+msgstr ""
+
+msgid "Receive a code"
 msgstr ""
 
 msgid "Copy system information"

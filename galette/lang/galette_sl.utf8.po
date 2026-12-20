@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-19 23:58+0100\n"
+"POT-Creation-Date: 2026-12-20 02:32+0100\n"
 "PO-Revision-Date: 2026-12-18 15:50+0000\n"
 "Last-Translator: Jože Felicijan "
 "<felicijan@users.noreply.hosted.weblate.org>\n"
@@ -823,6 +823,9 @@ msgstr "Opomniki"
 
 msgid "Registration"
 msgstr "Vpis"
+
+msgid "Please confirm your email address first."
+msgstr ""
 
 msgid "Self registration throttled"
 msgstr "Samonaročnina zavrnjena"
@@ -1704,6 +1707,9 @@ msgstr "Inicializacija baze podatkov vtičnikov: %1$s"
 msgid "Plugins database update"
 msgstr "Posodobitev zbirke vtičnikov"
 
+msgid "- Non-valid E-Mail address!"
+msgstr "- Neveljaven e-poštni naslov!"
+
 msgid "Emails content"
 msgstr "Vsebina e-poštnih sporočil"
 
@@ -2354,6 +2360,11 @@ msgstr ""
 "- »%1$s« ne more dovoliti %2$s: spletni strežnik bi lahko zagnal takšne "
 "datoteke."
 
+msgid ""
+"The code could not be sent. Please try again later, or contact a staff "
+"member."
+msgstr ""
+
 msgid "Member id:"
 msgstr "ID člana:"
 
@@ -2860,6 +2871,46 @@ msgstr ""
 msgid "Code to confirm an email address"
 msgstr ""
 
+msgid ""
+"Hello,\n"
+"\n"
+"Enter this code to confirm this email address and go on with your "
+"registration on {ASSO_NAME}:\n"
+"\n"
+"{EMAIL_CODE}\n"
+"\n"
+"It will be valid until {CODE_VALIDITY}.\n"
+"\n"
+"If you did not ask for it, ignore this email and do not give this code to "
+"anyone.\n"
+"\n"
+"(this email was sent automatically)"
+msgstr ""
+
+msgid "Code to confirm the email address of a visitor who registers"
+msgstr ""
+
+msgid "[{ASSO_NAME}] You already have an account"
+msgstr ""
+
+msgid ""
+"Hello,\n"
+"\n"
+"Someone asked to register on {ASSO_NAME} with this email address, but it "
+"already has an account. Its username is {LOGIN}.\n"
+"\n"
+"You can log in at this address, or ask for a new password there if you have "
+"lost yours:\n"
+"{LOGIN_URI}\n"
+"\n"
+"If you did not ask for it, ignore this email: nothing has changed.\n"
+"\n"
+"(this email was sent automatically)"
+msgstr ""
+
+msgid "Registration with the email address of a member"
+msgstr ""
+
 msgid "[{ASSO_NAME}] Your email address has been changed"
 msgstr ""
 
@@ -2984,9 +3035,6 @@ msgstr "- Datum rojstva mora biti nastavljen v preteklosti!"
 #, php-format
 msgid "- Members must be less than 200 years old (currently %1$s)!"
 msgstr "- Člani morajo biti mlajši od 200 let (trenutno %1$s)!"
-
-msgid "- Non-valid E-Mail address!"
-msgstr "- Neveljaven e-poštni naslov!"
 
 msgid "An error has occurred while looking if login already exists."
 msgstr "Pri preverjanju, ali prijava že obstaja, je prišlo do napake."
@@ -3137,9 +3185,6 @@ msgstr "Informacije o prispevkih"
 
 msgid "Script output"
 msgstr "Izhod skripte"
-
-msgid "Membership"
-msgstr "Članstvo"
 
 msgid "Cannot change payment type if there is an attached scheduled payment"
 msgstr "Vrste plačila ni mogoče spremeniti, če je priloženo načrtovano plačilo"
@@ -5144,6 +5189,13 @@ msgid ""
 "Emails texts that were not customized now follow translations updates: %1$s."
 msgstr ""
 
+#. TRANS: %1$s is a file path
+#, php-format
+msgid ""
+"Emails texts are all kept as customized ones: default ones of former "
+"versions are unknown, %1$s is missing."
+msgstr ""
+
 #. TRANS: %1$s is a number of texts, all languages included
 #, php-format
 msgid "Customized emails texts, kept as they are: %1$s."
@@ -5914,6 +5966,34 @@ msgstr ""
 
 msgid "Enter the code received by email"
 msgstr ""
+
+#, php-format
+msgid ""
+"A code has been sent to %1$s. Enter it below to confirm this address is "
+"yours."
+msgstr ""
+
+#, php-format
+msgid "Until then, %1$s is still used."
+msgstr ""
+
+msgid "Code:"
+msgstr "Koda:"
+
+msgid "Confirm"
+msgstr "Potrdi"
+
+msgid "Nothing received? Check your spam folder, or ask for another code."
+msgstr ""
+
+msgid "Send another code"
+msgstr ""
+
+msgid ""
+"If you'd rather not register online, you can download an empty adhesion form"
+msgstr ""
+"Če se ne želite naročiti prek spleta, lahko prenesete prazen obrazec za "
+"pristop"
 
 msgid ""
 "Name and contact details of your association are displayed on public pages, "
@@ -7029,9 +7109,6 @@ msgstr "Napaka aplikacije"
 msgid "Type:"
 msgstr "Vrsta:"
 
-msgid "Code:"
-msgstr "Koda:"
-
 msgid "Message:"
 msgstr "Sporočilo:"
 
@@ -7329,9 +7406,6 @@ msgstr ""
 msgid "Confirm your super admin password"
 msgstr "Potrdite svoje superskrbniško geslo"
 
-msgid "Confirm"
-msgstr "Potrdi"
-
 msgid "Simple search"
 msgstr "Preprosto iskanje"
 
@@ -7525,7 +7599,8 @@ msgstr "Samonaročnine z enega naslova"
 msgid "Security policy violation reports from one address"
 msgstr "Poročila o kršitvah varnostne politike z enega naslova"
 
-msgid "Codes asked to confirm email addresses, by one account"
+msgid ""
+"Codes asked to confirm email addresses, by one account or for one address"
 msgstr ""
 
 msgid "Lift"
@@ -8041,22 +8116,6 @@ msgstr "Dodaj dokument"
 msgid "No document"
 msgstr "Ni dokumenta"
 
-#, php-format
-msgid ""
-"A code has been sent to %1$s. Enter it below to confirm this address is "
-"yours."
-msgstr ""
-
-#, php-format
-msgid "Until then, %1$s is still used."
-msgstr ""
-
-msgid "Nothing received? Check your spam folder, or ask for another code."
-msgstr ""
-
-msgid "Send another code"
-msgstr ""
-
 msgid ""
 "Each selected export will be stored into a separate file in the exports "
 "directory."
@@ -8536,6 +8595,13 @@ msgstr ""
 msgid "No town found."
 msgstr "Mesto ni bilo najdeno."
 
+#, php-format
+msgid "%1$s is confirmed. You can now fill in the form."
+msgstr ""
+
+msgid "Use another address"
+msgstr ""
+
 msgid "Same birth date"
 msgstr "Isti datum rojstva"
 
@@ -8564,12 +8630,6 @@ msgstr "Starševski član"
 
 msgid "Parent of:"
 msgstr "Starš:"
-
-msgid ""
-"If you'd rather not register online, you can download an empty adhesion form"
-msgstr ""
-"Če se ne želite naročiti prek spleta, lahko prenesete prazen obrazec za "
-"pristop"
 
 msgid "After member creation:"
 msgstr "Po ustvarjanju člana:"
@@ -9473,6 +9533,17 @@ msgstr "Prednost"
 msgid "New status"
 msgstr "Novo stanje"
 
+msgid ""
+"Enter your email address: a code is sent there, to check it is yours. You "
+"can then fill in the registration form."
+msgstr ""
+
+msgid "Email address:"
+msgstr ""
+
+msgid "Receive a code"
+msgstr ""
+
 msgid "Copy system information"
 msgstr "Kopiraj sistemske informacije"
 
@@ -9846,6 +9917,9 @@ msgstr[3] "%1$s ni uspelo"
 
 msgid "Public page content"
 msgstr "Vsebina javne strani"
+
+#~ msgid "Membership"
+#~ msgstr "Članstvo"
 
 #, php-format
 #~ msgid "Email: '%1$s' has not been modified!"
