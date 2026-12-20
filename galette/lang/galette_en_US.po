@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-19 23:58+0100\n"
+"POT-Creation-Date: 2026-12-20 02:32+0100\n"
 "PO-Revision-Date: 2026-11-16 07:05+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -18,7 +18,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
 #: ../lib/Galette/Access/Permissions.php:111
-#: ../lib/Galette/Controllers/Crud/MembersController.php:534
+#: ../lib/Galette/Controllers/Crud/MembersController.php:618
 #: ../lib/Galette/DynamicFields/DynamicField.php:464
 #: ../lib/Galette/Navigation/Dashboards.php:106
 #: ../lib/Galette/Navigation/MainMenu.php:252
@@ -426,7 +426,7 @@ msgid "Files are not kept when a form is displayed again: select %1$s again."
 msgstr ""
 
 #: ../lib/Galette/Controllers/AbstractController.php:414
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2381
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2473
 #: ../lib/Galette/Controllers/GaletteController.php:413
 msgid "Delete failed"
 msgstr "Delete failed"
@@ -711,8 +711,9 @@ msgstr ""
 "check your inbox and follow the instructions."
 
 #: ../lib/Galette/Controllers/AuthController.php:596
-#: ../lib/Galette/Controllers/Crud/MembersController.php:273
+#: ../lib/Galette/Controllers/Crud/MembersController.php:358
 #: ../lib/Galette/Core/EmailConfirmation.php:105
+#: ../lib/Galette/Core/SubscriptionEmail.php:107
 msgid "Too many requests. Please try again later."
 msgstr "Too many requests. Please try again later."
 
@@ -820,6 +821,7 @@ msgid "New donation"
 msgstr "New donation"
 
 #: ../lib/Galette/Controllers/Crud/ContributionsController.php:89
+#: ../lib/Galette/Entity/Contribution.php:1536
 #: ../lib/Galette/Entity/ContributionsTypes.php:184
 #: ../lib/Galette/Navigation/MainMenu.php:514
 #: ../templates/default/modals/mass_choose_contributions_type.html.twig:27
@@ -849,8 +851,8 @@ msgstr "Donation"
 #: ../lib/Galette/Entity/Adherent.php:1577
 #: ../lib/Galette/Entity/Adherent.php:1599
 #: ../lib/Galette/Entity/Adherent.php:1605
-#: ../lib/Galette/Entity/Adherent.php:2336
-#: ../lib/Galette/Entity/Adherent.php:2529
+#: ../lib/Galette/Entity/Adherent.php:2350
+#: ../lib/Galette/Entity/Adherent.php:2543
 #: ../lib/Galette/Entity/Contribution.php:975
 #: ../lib/Galette/Entity/Group.php:721
 #: ../lib/Galette/Entity/ImportModel.php:171
@@ -871,7 +873,7 @@ msgstr "Donation"
 #: ../lib/Galette/IO/PdfAttendanceSheet.php:162
 #: ../lib/Galette/Util/Password.php:338
 #: ../templates/default/pages/advanced_search.html.twig:656
-#: ../templates/default/pages/member_form.html.twig:328
+#: ../templates/default/pages/member_form.html.twig:324
 msgid "Y-m-d"
 msgstr "Y-m-d"
 
@@ -914,13 +916,13 @@ msgstr "- Unknown contribution type!"
 #: ../lib/Galette/Controllers/Crud/MailingsController.php:1175
 #: ../lib/Galette/Controllers/Crud/MailingsController.php:1226
 #: ../lib/Galette/Controllers/Crud/MailingsController.php:1247
-#: ../lib/Galette/Controllers/Crud/MembersController.php:125
-#: ../lib/Galette/Controllers/Crud/MembersController.php:240
-#: ../lib/Galette/Controllers/Crud/MembersController.php:318
-#: ../lib/Galette/Controllers/Crud/MembersController.php:355
-#: ../lib/Galette/Controllers/Crud/MembersController.php:426
-#: ../lib/Galette/Controllers/Crud/MembersController.php:1285
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2573
+#: ../lib/Galette/Controllers/Crud/MembersController.php:128
+#: ../lib/Galette/Controllers/Crud/MembersController.php:306
+#: ../lib/Galette/Controllers/Crud/MembersController.php:402
+#: ../lib/Galette/Controllers/Crud/MembersController.php:439
+#: ../lib/Galette/Controllers/Crud/MembersController.php:510
+#: ../lib/Galette/Controllers/Crud/MembersController.php:1369
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2665
 #: ../lib/Galette/Controllers/Crud/ScheduledPaymentController.php:589
 #: ../lib/Galette/Controllers/CsvController.php:602
 #: ../lib/Galette/Controllers/CsvController.php:1001
@@ -989,8 +991,8 @@ msgstr "Mass change %1$s contributions"
 
 #: ../lib/Galette/Controllers/Crud/ContributionsController.php:1213
 #: ../lib/Galette/Controllers/Crud/ContributionsController.php:1281
-#: ../lib/Galette/Controllers/Crud/MembersController.php:1641
-#: ../lib/Galette/Controllers/Crud/MembersController.php:1762
+#: ../lib/Galette/Controllers/Crud/MembersController.php:1725
+#: ../lib/Galette/Controllers/Crud/MembersController.php:1846
 msgid "Mass changes has not been confirmed!"
 msgstr "Mass changes has not been confirmed!"
 
@@ -1001,7 +1003,7 @@ msgid "Review mass change %1$s contributions"
 msgstr "Review mass change %1$s contributions"
 
 #: ../lib/Galette/Controllers/Crud/ContributionsController.php:1293
-#: ../lib/Galette/Controllers/Crud/MembersController.php:1771
+#: ../lib/Galette/Controllers/Crud/MembersController.php:1855
 msgid "Nothing to do!"
 msgstr "Nothing to do!"
 
@@ -1344,153 +1346,162 @@ msgstr "Sending reminders"
 msgid "Reminders"
 msgstr "Reminders"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:190
+#: ../lib/Galette/Controllers/Crud/MembersController.php:204
+#: ../lib/Galette/Controllers/Crud/MembersController.php:239
 msgid "Registration"
 msgstr "Registration"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:275
+#: ../lib/Galette/Controllers/Crud/MembersController.php:342
+#, fuzzy
+#| msgid "Please confirm your email address:"
+msgid "Please confirm your email address first."
+msgstr "Please confirm your email address:"
+
+#: ../lib/Galette/Controllers/Crud/MembersController.php:360
+#: ../lib/Galette/Core/SubscriptionEmail.php:105
 msgid "Self registration throttled"
 msgstr "Self registration throttled"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:383
+#: ../lib/Galette/Controllers/Crud/MembersController.php:467
 msgid "Profile"
 msgstr "Profile"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:566
+#: ../lib/Galette/Controllers/Crud/MembersController.php:650
 #: ../lib/Galette/Navigation/PublicMenu.php:63
 msgid "Gallery"
 msgstr "Gallery"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:602
+#: ../lib/Galette/Controllers/Crud/MembersController.php:686
 #: ../lib/Galette/Navigation/PublicMenu.php:71
 msgid "Staff"
 msgstr "Staff"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:639
+#: ../lib/Galette/Controllers/Crud/MembersController.php:723
 #: ../lib/Galette/Navigation/PublicMenu.php:79
 #: ../templates/default/elements/preferences/publicpages.html.twig:91
 msgid "Staff gallery"
 msgstr "Staff gallery"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:825
+#: ../lib/Galette/Controllers/Crud/MembersController.php:909
 #: ../lib/Galette/Navigation/MainMenu.php:224
 msgid "List of members"
 msgstr "List of members"
 
 #. TRANS: %1$s is the list of ignored criteria
-#: ../lib/Galette/Controllers/Crud/MembersController.php:947
+#: ../lib/Galette/Controllers/Crud/MembersController.php:1031
 #, fuzzy, php-format
 #| msgid ""
 #| "Saved search loaded, but some of its criteria have been ignored: %1$s"
 msgid "Some search criteria have been ignored: %1$s"
 msgstr "Saved search loaded, but some of its criteria have been ignored: %1$s"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:1174
+#: ../lib/Galette/Controllers/Crud/MembersController.php:1258
 #: ../lib/Galette/Navigation/MainMenu.php:229
 #: ../templates/default/pages/advanced_search.html.twig:86
 msgid "Advanced search"
 msgstr "Advanced search"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:1243
+#: ../lib/Galette/Controllers/Crud/MembersController.php:1327
 #: ../lib/Galette/Controllers/CsvController.php:1016
 #: ../lib/Galette/Controllers/PdfController.php:147
 #: ../lib/Galette/Controllers/PdfController.php:235
 msgid "No member was selected, please check at least one name."
 msgstr "No member was selected, please check at least one name."
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:1321
+#: ../lib/Galette/Controllers/Crud/MembersController.php:1405
 msgid "Edit profile"
 msgstr "Edit profile"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:1322
+#: ../lib/Galette/Controllers/Crud/MembersController.php:1406
 msgid "New member"
 msgstr "New member"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:1608
+#: ../lib/Galette/Controllers/Crud/MembersController.php:1692
 #, php-format
 msgid "Mass change %1$s members"
 msgstr "Mass change %1$s members"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:1667
+#: ../lib/Galette/Controllers/Crud/MembersController.php:1751
 #, php-format
 msgid "Review mass change %1$s members"
 msgstr "Review mass change %1$s members"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:1726
+#: ../lib/Galette/Controllers/Crud/MembersController.php:1810
 #: ../templates/default/components/forms/groups.html.twig:135
 #: ../templates/default/components/forms/mass_groups.html.twig:19
 msgid "Add to group"
 msgstr "Add to group"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:1736
+#: ../lib/Galette/Controllers/Crud/MembersController.php:1820
 #: ../templates/default/components/forms/mass_groups.html.twig:31
 msgid "Remove from group"
 msgstr "Remove from group"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:1784
+#: ../lib/Galette/Controllers/Crud/MembersController.php:1868
 #, php-format
 msgid "%1$s member has been changed successfully!"
 msgid_plural "%1$s members has been changed successfully!"
 msgstr[0] "%1$s member has been changed successfully!"
 msgstr[1] "%1$s members has been changed successfully!"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:1918
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2262
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2002
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2351
 msgid "An error occurred while saving the member."
 msgstr "An error occurred while saving the member."
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:1924
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2278
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2008
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2370
 msgid "An error occurred adding member to its groups."
 msgstr "An error occurred adding member to its groups."
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:1982
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2066
 #: ../lib/Galette/Middleware/Authenticate.php:85
 msgid "Login required"
 msgstr "Login required"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2103
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2192
+#: ../lib/Galette/Controllers/SubscriptionController.php:138
 msgid "Invalid captcha"
 msgstr "Invalid captcha"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2296
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2388
 msgid "An error occurred adding member to its groups as manager."
 msgstr "An error occurred adding member to its groups as manager."
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2314
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2406
 msgid "Member account has been modified."
 msgstr "Member account has been modified."
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2318
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2410
 msgid "New member has been successfully added."
 msgstr "New member has been successfully added."
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2321
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2413
 msgid "Your account has been created!"
 msgstr "Your account has been created!"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2326
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2418
 msgid "An email has been sent to you, check your inbox."
 msgstr "An email has been sent to you, check your inbox."
 
 #. TRANS: %1$d is the number of roles given, %2$d the number taken back, %3$d the member identifier
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2346
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2438
 #, php-format
 msgid "%1$d role(s) given, %2$d taken back for member #%3$d"
 msgstr "%1$d role(s) given, %2$d taken back for member #%3$d"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2533
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2625
 #, php-format
 msgid "Remove member %1$s"
 msgstr "Remove member %1$s"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2542
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2634
 #, php-format
 msgid "You are about to remove %1$s members."
 msgstr "You are about to remove %1$s members."
 
 #. TRANS: parameter is the member identifier
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2823
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2915
 #: ../lib/Galette/Controllers/MapsController.php:63
 #, php-format
 msgid "No member #%1$s."
@@ -2122,12 +2133,14 @@ msgid "Confirm the email address"
 msgstr "Enter the email adress"
 
 #: ../lib/Galette/Controllers/EmailCheckController.php:86
+#: ../lib/Galette/Controllers/SubscriptionController.php:89
 #, fuzzy
 #| msgid "Too many requests. Please try again later."
 msgid "Too many wrong codes. Please ask for a new one."
 msgstr "Too many requests. Please try again later."
 
 #: ../lib/Galette/Controllers/EmailCheckController.php:87
+#: ../lib/Galette/Controllers/SubscriptionController.php:90
 msgid "This is not the code we have sent. Please check it."
 msgstr ""
 
@@ -2143,6 +2156,7 @@ msgid "The email address has been confirmed."
 msgstr "Removal has not been confirmed!"
 
 #: ../lib/Galette/Controllers/EmailCheckController.php:178
+#: ../lib/Galette/Controllers/SubscriptionController.php:148
 #, fuzzy
 #| msgid ""
 #| "This link is no longer valid. You should ask to retrieve your password "
@@ -2567,6 +2581,11 @@ msgstr "Plugin database initialization: %1$s"
 msgid "Plugins database update"
 msgstr "Plugins"
 
+#: ../lib/Galette/Controllers/SubscriptionController.php:134
+#: ../lib/Galette/Entity/Adherent.php:1668
+msgid "- Non-valid E-Mail address!"
+msgstr "- Non-valid E-Mail address!"
+
 #: ../lib/Galette/Controllers/TextController.php:51
 #: ../lib/Galette/Navigation/MainMenu.php:542
 msgid "Emails content"
@@ -2773,7 +2792,7 @@ msgstr ""
 
 #: ../lib/Galette/Core/BehaviorConstants.php:176
 #: ../lib/Galette/DynamicFields/Boolean.php:51
-#: ../lib/Galette/Entity/Adherent.php:2504
+#: ../lib/Galette/Entity/Adherent.php:2518
 #: ../lib/Galette/Features/Replacements.php:969
 #: ../lib/Galette/IO/MembersCsv.php:322
 #: ../templates/default/elements/edit_core_fields.html.twig:61
@@ -2793,7 +2812,7 @@ msgstr "Yes"
 
 #: ../lib/Galette/Core/BehaviorConstants.php:176
 #: ../lib/Galette/DynamicFields/Boolean.php:51
-#: ../lib/Galette/Entity/Adherent.php:2504
+#: ../lib/Galette/Entity/Adherent.php:2518
 #: ../lib/Galette/Features/Replacements.php:969
 #: ../lib/Galette/IO/MembersCsv.php:322
 #: ../templates/default/elements/edit_core_fields.html.twig:67
@@ -2859,6 +2878,7 @@ msgid "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
 msgstr "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
 
 #: ../lib/Galette/Core/EmailConfirmation.php:132
+#: ../lib/Galette/Core/SubscriptionEmail.php:139
 msgid "Code to confirm an email address could not be sent"
 msgstr ""
 
@@ -3481,6 +3501,12 @@ msgstr "Unknown preference '%1$s'!"
 msgid "- '%1$s' cannot allow %2$s: a web server could run such files."
 msgstr "- '%1$s' cannot allow %2$s: a web server could run such files."
 
+#: ../lib/Galette/Core/SubscriptionEmail.php:140
+msgid ""
+"The code could not be sent. Please try again later, or contact a staff "
+"member."
+msgstr ""
+
 #: ../lib/Galette/Defaults/MembersFields.php:34
 msgid "Member id:"
 msgstr "Member id:"
@@ -3518,7 +3544,7 @@ msgstr "Title:"
 
 #: ../lib/Galette/Defaults/MembersFields.php:96
 #: ../lib/Galette/Events/MemberListener.php:357
-#: ../templates/default/pages/member_form.html.twig:21
+#: ../templates/default/pages/member_form.html.twig:30
 msgid "Birth date:"
 msgstr "Birth date:"
 
@@ -4123,7 +4149,7 @@ msgstr ""
 msgid "Lost password email (disabled)"
 msgstr "Lost password email (disabled)"
 
-#: ../lib/Galette/Defaults/Texts.php:239
+#: ../lib/Galette/Defaults/Texts.php:239 ../lib/Galette/Defaults/Texts.php:255
 #, fuzzy
 #| msgid "Please confirm your email address:"
 msgid "[{ASSO_NAME}] Confirm your email address"
@@ -4152,13 +4178,62 @@ msgstr ""
 msgid "Code to confirm an email address"
 msgstr "Please confirm your email address:"
 
-#: ../lib/Galette/Defaults/Texts.php:255
+#: ../lib/Galette/Defaults/Texts.php:258
+msgid ""
+"Hello,\n"
+"\n"
+"Enter this code to confirm this email address and go on with your "
+"registration on {ASSO_NAME}:\n"
+"\n"
+"{EMAIL_CODE}\n"
+"\n"
+"It will be valid until {CODE_VALIDITY}.\n"
+"\n"
+"If you did not ask for it, ignore this email and do not give this code to "
+"anyone.\n"
+"\n"
+"(this email was sent automatically)"
+msgstr ""
+
+#: ../lib/Galette/Defaults/Texts.php:266
+#, fuzzy
+#| msgid "Please confirm your email address:"
+msgid "Code to confirm the email address of a visitor who registers"
+msgstr "Please confirm your email address:"
+
+#: ../lib/Galette/Defaults/Texts.php:271
+#, fuzzy
+#| msgid "[{ASSO_NAME}] Your donation"
+msgid "[{ASSO_NAME}] You already have an account"
+msgstr "[{ASSO_NAME}] Your donation"
+
+#: ../lib/Galette/Defaults/Texts.php:274
+msgid ""
+"Hello,\n"
+"\n"
+"Someone asked to register on {ASSO_NAME} with this email address, but it "
+"already has an account. Its username is {LOGIN}.\n"
+"\n"
+"You can log in at this address, or ask for a new password there if you have "
+"lost yours:\n"
+"{LOGIN_URI}\n"
+"\n"
+"If you did not ask for it, ignore this email: nothing has changed.\n"
+"\n"
+"(this email was sent automatically)"
+msgstr ""
+
+#: ../lib/Galette/Defaults/Texts.php:282
+msgid "Registration with the email address of a member"
+msgstr ""
+
+#: ../lib/Galette/Defaults/Texts.php:287
 #, fuzzy
 #| msgid "[{ASSO_NAME}] Your membership has expired"
 msgid "[{ASSO_NAME}] Your email address has been changed"
 msgstr "[{ASSO_NAME}] Your membership has expired"
 
-#: ../lib/Galette/Defaults/Texts.php:258
+#: ../lib/Galette/Defaults/Texts.php:290
 msgid ""
 "Hello,\n"
 "\n"
@@ -4170,7 +4245,7 @@ msgid ""
 "(this email was sent automatically)"
 msgstr ""
 
-#: ../lib/Galette/Defaults/Texts.php:264
+#: ../lib/Galette/Defaults/Texts.php:296
 msgid "Tells the former address it has been replaced"
 msgstr ""
 
@@ -4319,10 +4394,6 @@ msgstr "- Birthdate must be set in the past!"
 msgid "- Members must be less than 200 years old (currently %1$s)!"
 msgstr "- Members must be less than 200 years old (currently %1$s)!"
 
-#: ../lib/Galette/Entity/Adherent.php:1668
-msgid "- Non-valid E-Mail address!"
-msgstr "- Non-valid E-Mail address!"
-
 #: ../lib/Galette/Entity/Adherent.php:1679
 #: ../lib/Galette/Entity/Adherent.php:1719
 msgid "An error has occurred while looking if login already exists."
@@ -4371,29 +4442,29 @@ msgstr ""
 msgid "A member cannot be attached to a member who is attached to another one!"
 msgstr ""
 
-#: ../lib/Galette/Entity/Adherent.php:2087
+#: ../lib/Galette/Entity/Adherent.php:2091
 msgid "Fail to add new member."
 msgstr "Fail to add new member."
 
-#: ../lib/Galette/Entity/Adherent.php:2098
+#: ../lib/Galette/Entity/Adherent.php:2102
 msgid "Self registration as a member:"
 msgstr "Self registration as a member:"
 
-#: ../lib/Galette/Entity/Adherent.php:2104
+#: ../lib/Galette/Entity/Adherent.php:2108
 msgid "Member card added"
 msgstr "Member card added"
 
-#: ../lib/Galette/Entity/Adherent.php:2166
+#: ../lib/Galette/Entity/Adherent.php:2170
 msgid "Member card updated"
 msgstr "Member card updated"
 
-#: ../lib/Galette/Entity/Adherent.php:2261
+#: ../lib/Galette/Entity/Adherent.php:2275
 #, fuzzy
 #| msgid "Email address"
 msgid "Email address confirmed"
 msgstr "Email address"
 
-#: ../lib/Galette/Entity/Adherent.php:2483
+#: ../lib/Galette/Entity/Adherent.php:2497
 #: ../templates/default/components/forms/account.html.twig:11
 #: ../templates/default/pages/webhook_form.html.twig:37
 #: ../templates/default/pages/webhooks_list.html.twig:51
@@ -4401,7 +4472,7 @@ msgstr "Email address"
 msgid "Active"
 msgstr "Active"
 
-#: ../lib/Galette/Entity/Adherent.php:2483
+#: ../lib/Galette/Entity/Adherent.php:2497
 #: ../templates/default/components/forms/account.html.twig:12
 #: ../templates/default/pages/contributions_list.html.twig:201
 #: ../templates/default/pages/scheduledpayments_list.html.twig:190
@@ -4409,7 +4480,7 @@ msgstr "Active"
 msgid "Inactive"
 msgstr "Inactive"
 
-#: ../lib/Galette/Entity/Adherent.php:2513
+#: ../lib/Galette/Entity/Adherent.php:2527
 #: ../lib/Galette/Features/Replacements.php:736
 #: ../lib/Galette/IO/MembersCsv.php:312
 #: ../templates/default/components/forms/gender.html.twig:31
@@ -4420,7 +4491,7 @@ msgstr "Inactive"
 msgid "Man"
 msgstr "Man"
 
-#: ../lib/Galette/Entity/Adherent.php:2514
+#: ../lib/Galette/Entity/Adherent.php:2528
 #: ../lib/Galette/Features/Replacements.php:738
 #: ../lib/Galette/IO/MembersCsv.php:313
 #: ../templates/default/components/forms/gender.html.twig:37
@@ -4431,7 +4502,7 @@ msgstr "Man"
 msgid "Woman"
 msgstr "Woman"
 
-#: ../lib/Galette/Entity/Adherent.php:2515
+#: ../lib/Galette/Entity/Adherent.php:2529
 #: ../lib/Galette/Features/Replacements.php:740
 #: ../lib/Galette/IO/MembersCsv.php:314
 #: ../templates/default/components/forms/gender.html.twig:25
@@ -4442,14 +4513,14 @@ msgid "Unspecified"
 msgstr "Unspecified"
 
 #. TRANS: parameter is the age
-#: ../lib/Galette/Entity/Adherent.php:2693
-#: ../templates/default/pages/member_form.html.twig:339
+#: ../lib/Galette/Entity/Adherent.php:2707
+#: ../templates/default/pages/member_form.html.twig:335
 #, php-format
 msgid " (%1$s years old)"
 msgstr " (%1$s years old)"
 
 #. TRANS: first parameter is member name, second his id
-#: ../lib/Galette/Entity/Adherent.php:2769
+#: ../lib/Galette/Entity/Adherent.php:2783
 #, php-format
 msgid "Duplicated from %1$s (%2$s)"
 msgstr "Duplicated from %1$s (%2$s)"
@@ -4590,10 +4661,6 @@ msgstr "Contribution information"
 #: ../lib/Galette/Entity/Contribution.php:1512
 msgid "Script output"
 msgstr "Script output"
-
-#: ../lib/Galette/Entity/Contribution.php:1536
-msgid "Membership"
-msgstr "Membership"
 
 #: ../lib/Galette/Entity/Contribution.php:1933
 msgid "Cannot change payment type if there is an attached scheduled payment"
@@ -5157,7 +5224,7 @@ msgid "A problem happened while sending account email to admin"
 msgstr "A problem happened while sending account email to admin"
 
 #: ../lib/Galette/Events/MemberListener.php:353
-#: ../templates/default/pages/member_form.html.twig:14
+#: ../templates/default/pages/member_form.html.twig:23
 #, fuzzy
 #| msgid "A file with that name already exists!"
 msgid "Members with the same name already exist"
@@ -6356,14 +6423,14 @@ msgid "Add new member in database"
 msgstr "Add new member in database"
 
 #: ../lib/Galette/Navigation/MainMenu.php:246
+#: ../templates/default/elements/empty_form_link.html.twig:16
 #: ../templates/default/elements/navigation/public_pages.html.twig:29
-#: ../templates/default/pages/member_form.html.twig:139
 msgid "Empty adhesion form"
 msgstr "Empty adhesion form"
 
 #: ../lib/Galette/Navigation/MainMenu.php:248
+#: ../templates/default/elements/empty_form_link.html.twig:13
 #: ../templates/default/elements/navigation/public_pages.html.twig:29
-#: ../templates/default/pages/member_form.html.twig:136
 msgid "Download empty adhesion form"
 msgstr "Download empty adhesion form"
 
@@ -7382,39 +7449,47 @@ msgid "System roles have been created."
 msgstr "System roles have been created."
 
 #. TRANS: %1$s is a number of texts, all languages included
-#: ../install/scripts/upgrade-to-1.40.php:172
+#: ../install/scripts/upgrade-to-1.40.php:175
 #, php-format
 msgid ""
 "Emails texts that were not customized now follow translations updates: %1$s."
 msgstr ""
 
+#. TRANS: %1$s is a file path
+#: ../install/scripts/upgrade-to-1.40.php:185
+#, php-format
+msgid ""
+"Emails texts are all kept as customized ones: default ones of former "
+"versions are unknown, %1$s is missing."
+msgstr ""
+
 #. TRANS: %1$s is a number of texts, all languages included
-#: ../install/scripts/upgrade-to-1.40.php:182
+#: ../install/scripts/upgrade-to-1.40.php:195
 #, php-format
 msgid "Customized emails texts, kept as they are: %1$s."
 msgstr ""
 
-#: ../install/scripts/upgrade-to-1.40.php:203
+#: ../install/scripts/upgrade-to-1.40.php:216
 msgid ""
 "The currency of the association is not set: amounts are displayed without "
 "any until it is chosen from the preferences."
 msgstr ""
 
 #. TRANS: %1$s is a file path, %2$s a command
-#: ../install/scripts/upgrade-to-1.40.php:218
+#: ../install/scripts/upgrade-to-1.40.php:231
 #, php-format
 msgid ""
 "Secrets such as the SMTP password are still stored in clear: encryption key "
 "%1$s cannot be created. Make its directory writable, then run %2$s."
 msgstr ""
 
-#: ../install/scripts/upgrade-to-1.40.php:228
+#: ../install/scripts/upgrade-to-1.40.php:241
 #, fuzzy
 #| msgid "System roles have been created."
 msgid "Stored secrets have been encrypted."
 msgstr "System roles have been created."
 
-#: ../install/scripts/upgrade-to-1.40.php:307
+#: ../install/scripts/upgrade-to-1.40.php:320
 msgid ""
 "Members positions from the maps plugin have been taken over, the plugin can "
 "be removed."
@@ -7818,7 +7893,7 @@ msgstr "and"
 #: ../templates/default/pages/configuration_title_form.html.twig:28
 #: ../templates/default/pages/contribution_type_form.html.twig:51
 #: ../templates/default/pages/document_form.html.twig:71
-#: ../templates/default/pages/email_check.html.twig:50
+#: ../templates/default/pages/email_check.html.twig:14
 #: ../templates/default/pages/mailing_form.html.twig:352
 #: ../templates/default/pages/mailing_form.html.twig:448
 #: ../templates/default/pages/members_list.html.twig:576
@@ -8632,7 +8707,7 @@ msgstr "Receipt"
 #: ../templates/default/pages/groups_list.html.twig:122
 #: ../templates/default/pages/mailing_form.html.twig:143
 #: ../templates/default/pages/maps_settings.html.twig:129
-#: ../templates/default/pages/member_form.html.twig:214
+#: ../templates/default/pages/member_form.html.twig:210
 #: ../templates/default/pages/members_list.html.twig:179
 #: ../templates/default/pages/members_list.html.twig:192
 #: ../templates/default/pages/members_list.html.twig:572
@@ -8678,6 +8753,46 @@ msgstr "Mass changes has not been confirmed!"
 #: ../templates/default/elements/email_check_pending.html.twig:10
 msgid "Enter the code received by email"
 msgstr ""
+
+#: ../templates/default/elements/email_code.html.twig:13
+#, php-format
+msgid ""
+"A code has been sent to %1$s. Enter it below to confirm this address is "
+"yours."
+msgstr ""
+
+#: ../templates/default/elements/email_code.html.twig:16
+#, php-format
+msgid "Until then, %1$s is still used."
+msgstr ""
+
+#: ../templates/default/elements/email_code.html.twig:20
+#: ../templates/default/pages/500.html.twig:17
+#: ../templates/default/pages/two_factor_challenge.html.twig:18
+#: ../templates/default/pages/two_factor_challenge.html.twig:26
+msgid "Code:"
+msgstr "Code:"
+
+#: ../templates/default/elements/email_code.html.twig:35
+#: ../templates/default/pages/advanced_config_confirm.html.twig:26
+msgid "Confirm"
+msgstr "Confirm"
+
+#: ../templates/default/elements/email_code.html.twig:40
+msgid "Nothing received? Check your spam folder, or ask for another code."
+msgstr ""
+
+#: ../templates/default/elements/email_code.html.twig:46
+#, fuzzy
+#| msgid "end of the year"
+msgid "Send another code"
+msgstr "end of the year"
+
+#: ../templates/default/elements/empty_form_link.html.twig:9
+msgid ""
+"If you'd rather not register online, you can download an empty adhesion form"
+msgstr ""
+"If you'd rather not register online, you can download an empty adhesion form"
 
 #: ../templates/default/elements/first_launch/step.html.twig:13
 msgid ""
@@ -10326,13 +10441,6 @@ msgstr "Application error"
 msgid "Type:"
 msgstr "Type:"
 
-#: ../templates/default/pages/500.html.twig:17
-#: ../templates/default/pages/email_check.html.twig:18
-#: ../templates/default/pages/two_factor_challenge.html.twig:18
-#: ../templates/default/pages/two_factor_challenge.html.twig:26
-msgid "Code:"
-msgstr "Code:"
-
 #: ../templates/default/pages/500.html.twig:21
 #: ../templates/default/pages/mailing_form.html.twig:114
 #: ../templates/default/pages/mailing_form.html.twig:171
@@ -10738,11 +10846,6 @@ msgstr ""
 msgid "Confirm your super admin password"
 msgstr "Confirm your super admin password"
 
-#: ../templates/default/pages/advanced_config_confirm.html.twig:26
-#: ../templates/default/pages/email_check.html.twig:33
-msgid "Confirm"
-msgstr "Confirm"
-
 #: ../templates/default/pages/advanced_search.html.twig:15
 msgid "Simple search"
 msgstr "Simple search"
@@ -11065,7 +11168,8 @@ msgstr "Security policy violation reports from one address"
 #: ../templates/default/pages/authentication_attempts.html.twig:53
 #, fuzzy
 #| msgid "Failed attempts from one address, on any account"
-msgid "Codes asked to confirm email addresses, by one account"
+msgid ""
+"Codes asked to confirm email addresses, by one account or for one address"
 msgstr "Failed attempts from one address, on any account"
 
 #: ../templates/default/pages/authentication_attempts.html.twig:66
@@ -11875,28 +11979,6 @@ msgstr "Add a document"
 msgid "No document"
 msgstr "No document"
 
-#: ../templates/default/pages/email_check.html.twig:11
-#, php-format
-msgid ""
-"A code has been sent to %1$s. Enter it below to confirm this address is "
-"yours."
-msgstr ""
-
-#: ../templates/default/pages/email_check.html.twig:14
-#, php-format
-msgid "Until then, %1$s is still used."
-msgstr ""
-
-#: ../templates/default/pages/email_check.html.twig:38
-msgid "Nothing received? Check your spam folder, or ask for another code."
-msgstr ""
-
-#: ../templates/default/pages/email_check.html.twig:44
-#, fuzzy
-#| msgid "end of the year"
-msgid "Send another code"
-msgstr "end of the year"
-
 #: ../templates/default/pages/export.html.twig:13
 msgid ""
 "Each selected export will be stored into a separate file in the exports "
@@ -12558,99 +12640,105 @@ msgstr ""
 msgid "No town found."
 msgstr "No town found."
 
-#: ../templates/default/pages/member_form.html.twig:24
+#: ../templates/default/pages/member_form.html.twig:15
+#, php-format
+msgid "%1$s is confirmed. You can now fill in the form."
+msgstr ""
+
+#: ../templates/default/pages/member_form.html.twig:17
+#: ../templates/default/pages/subscribe_email.html.twig:11
+#, fuzzy
+#| msgid "end of the year"
+msgid "Use another address"
+msgstr "end of the year"
+
+#: ../templates/default/pages/member_form.html.twig:33
 #, fuzzy
 #| msgid "Birth date"
 msgid "Same birth date"
 msgstr "Birth date"
 
-#: ../templates/default/pages/member_form.html.twig:31
+#: ../templates/default/pages/member_form.html.twig:40
 #, php-format
 msgid "%1$d member you cannot display has the same name."
 msgid_plural "%1$d members you cannot display have the same name."
 msgstr[0] ""
 msgstr[1] ""
 
-#: ../templates/default/pages/member_form.html.twig:36
+#: ../templates/default/pages/member_form.html.twig:45
 msgid "This is another person, store anyway"
 msgstr ""
 
-#: ../templates/default/pages/member_form.html.twig:69
+#: ../templates/default/pages/member_form.html.twig:78
 #: ../templates/default/pages/member_show.html.twig:42
 msgid "Attached to:"
 msgstr "Attached to:"
 
-#: ../templates/default/pages/member_form.html.twig:82
+#: ../templates/default/pages/member_form.html.twig:91
 msgid "Detach?"
 msgstr "Detach?"
 
-#: ../templates/default/pages/member_form.html.twig:90
+#: ../templates/default/pages/member_form.html.twig:99
 msgid "Attach member"
 msgstr "Attach member"
 
-#: ../templates/default/pages/member_form.html.twig:94
+#: ../templates/default/pages/member_form.html.twig:103
 msgid "Parent member"
 msgstr "Parent member"
 
-#: ../templates/default/pages/member_form.html.twig:109
+#: ../templates/default/pages/member_form.html.twig:118
 #: ../templates/default/pages/member_show.html.twig:48
 msgid "Parent of:"
 msgstr "Parent of:"
 
-#: ../templates/default/pages/member_form.html.twig:132
-msgid ""
-"If you'd rather not register online, you can download an empty adhesion form"
-msgstr ""
-"If you'd rather not register online, you can download an empty adhesion form"
-
-#: ../templates/default/pages/member_form.html.twig:166
+#: ../templates/default/pages/member_form.html.twig:162
 #: ../templates/default/pages/preferences.html.twig:125
 msgid "After member creation:"
 msgstr "After member creation:"
 
-#: ../templates/default/pages/member_form.html.twig:169
+#: ../templates/default/pages/member_form.html.twig:165
 #: ../templates/default/pages/preferences.html.twig:127
 msgid "create a new contribution (default action)"
 msgstr "create a new contribution (default action)"
 
-#: ../templates/default/pages/member_form.html.twig:172
+#: ../templates/default/pages/member_form.html.twig:168
 #: ../templates/default/pages/preferences.html.twig:128
 msgid "create a new transaction"
 msgstr "create a new transaction"
 
-#: ../templates/default/pages/member_form.html.twig:174
+#: ../templates/default/pages/member_form.html.twig:170
 #: ../templates/default/pages/preferences.html.twig:129
 msgid "create another new member"
 msgstr "create another new member"
 
-#: ../templates/default/pages/member_form.html.twig:175
+#: ../templates/default/pages/member_form.html.twig:171
 #: ../templates/default/pages/preferences.html.twig:130
 msgid "show member"
 msgstr "show member"
 
-#: ../templates/default/pages/member_form.html.twig:176
+#: ../templates/default/pages/member_form.html.twig:172
 #: ../templates/default/pages/preferences.html.twig:131
 msgid "go to members list"
 msgstr "go to members list"
 
-#: ../templates/default/pages/member_form.html.twig:177
+#: ../templates/default/pages/member_form.html.twig:173
 #: ../templates/default/pages/preferences.html.twig:132
 msgid "go to main page"
 msgstr "go to main page"
 
-#: ../templates/default/pages/member_form.html.twig:195
+#: ../templates/default/pages/member_form.html.twig:191
 msgid "Notify member his account has been modified"
 msgstr "Notify member his account has been modified"
 
-#: ../templates/default/pages/member_form.html.twig:197
+#: ../templates/default/pages/member_form.html.twig:193
 msgid "Notify member his account has been created"
 msgstr "Notify member his account has been created"
 
-#: ../templates/default/pages/member_form.html.twig:203
+#: ../templates/default/pages/member_form.html.twig:199
 msgid "Member will be notified by email his account has been modified."
 msgstr "Member will be notified by email his account has been modified."
 
-#: ../templates/default/pages/member_form.html.twig:205
+#: ../templates/default/pages/member_form.html.twig:201
 msgid ""
 "Member will receive his username and password by email, if he has an address."
 msgstr ""
@@ -13824,6 +13912,24 @@ msgstr "Priority"
 msgid "New status"
 msgstr "New status"
 
+#: ../templates/default/pages/subscribe_email.html.twig:24
+msgid ""
+"Enter your email address: a code is sent there, to check it is yours. You "
+"can then fill in the registration form."
+msgstr ""
+
+#: ../templates/default/pages/subscribe_email.html.twig:27
+#, fuzzy
+#| msgid "Email address"
+msgid "Email address:"
+msgstr "Email address"
+
+#: ../templates/default/pages/subscribe_email.html.twig:42
+#, fuzzy
+#| msgid "Recovery codes"
+msgid "Receive a code"
+msgstr "Recovery codes"
+
 #: ../templates/default/pages/sysinfos.html.twig:11
 msgid "Copy system information"
 msgstr "Copy system information"
@@ -14284,6 +14390,9 @@ msgstr[1] "%1$s failed"
 #: ../templates/default/public_page.html.twig:69
 msgid "Public page content"
 msgstr "Public page content"
+
+#~ msgid "Membership"
+#~ msgstr "Membership"
 
 #, php-format
 #~ msgid "Email: '%1$s' has not been modified!"
