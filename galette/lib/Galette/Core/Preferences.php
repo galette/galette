@@ -180,6 +180,7 @@ use function Safe\preg_replace;
  * @property      int      $pref_2fa_superadmin_timeslice
  * @property      int      $pref_2fa_suspended_until
  * @property      string   $pref_feature_flags
+ * @property      bool     $pref_api_enabled
  * @property      int      $pref_throttle_ip_attempts
  * @property      int      $pref_throttle_ip_window
  * @property      int      $pref_throttle_account_attempts
@@ -512,9 +513,9 @@ class Preferences implements DynamicsInterface
      * is blanked, which is what lets an unchecked checkbox turn its preference
      * off.
      *
-     * A preference the settings form does not render is the exception: the
-     * payload never carries it, so blanking it would reset it every time the
-     * form is saved. It keeps what is stored instead.
+     * A preference the settings form does not render, or not always, is the
+     * exception: the payload may not carry it, so blanking it would reset it
+     * every time the form is saved. It keeps what is stored instead.
      *
      * @param array<string, mixed> $values Submitted values
      *
@@ -534,7 +535,11 @@ class Preferences implements DynamicsInterface
 
             if (isset($values[$fieldname])) {
                 $value = is_string($values[$fieldname]) ? trim($values[$fieldname]) : $values[$fieldname];
-            } elseif (PreferencesSchema::isAdvanced($fieldname) || $public_page) {
+            } elseif (
+                PreferencesSchema::isAdvanced($fieldname)
+                || PreferencesSchema::isConditional($fieldname)
+                || $public_page
+            ) {
                 //a visibility has no empty value, and a plugin page is only on
                 //the form while its plugin is active
                 $value = $this->prefs[$fieldname];
@@ -1701,6 +1706,16 @@ class Preferences implements DynamicsInterface
     public function updateTwoFactorSuspension(int $until): bool
     {
         return $this->updateOneField('pref_2fa_suspended_until', $until);
+    }
+
+    /**
+     * Turn the REST API on or off, leaving other preferences alone
+     *
+     * @param bool $enabled Whether the API is enabled
+     */
+    public function updateApiEnabled(bool $enabled): bool
+    {
+        return $this->updateOneField('pref_api_enabled', $enabled);
     }
 
     /**

@@ -8,6 +8,12 @@
 
 {% block content %}
     {{ macros.experimentalBanner() }}
+    {% if not preferences.pref_api_enabled %}
+    <div class="ui visible warning message">
+        <div class="header">{{ _T("The REST API is disabled on this instance") }}</div>
+        <p>{{ _T("Applications cannot get any access for now. Those members already gave will work again once the API is enabled.") }}</p>
+    </div>
+    {% endif %}
     <p>{{ _T("Members can let these applications read Galette data on their behalf. They sign in on Galette itself: applications never see their password.") }}</p>
     <div class="ui basic fitted segment">
         <a class="ui tiny labeled icon button" href="{{ url_for('addOauthClient') }}">

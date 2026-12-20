@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Tests;
 
+use Galette\Core\Preferences;
 use Galette\Core\SlimApp;
 use Galette\Entity\ApiToken;
 use Psr\Http\Message\ResponseInterface;
@@ -34,9 +35,11 @@ abstract class GaletteApiTestCase extends GaletteTestCase
      * Build the API application
      *
      * @param bool $enabled Whether the API feature flag is on
+     * @param bool $setting Whether the API is enabled in the preferences
      */
-    protected function buildApi(bool $enabled = true): void
+    protected function buildApi(bool $enabled = true, bool $setting = true): void
     {
+        $this->assertTrue($this->preferences->updateApiEnabled($setting));
         $this->assertTrue($this->preferences->storeFeatureFlags($enabled ? ['api'] : []));
 
         //always set by web servers, invalid tokens are counted by address
@@ -45,6 +48,18 @@ abstract class GaletteApiTestCase extends GaletteTestCase
         $gapp->configureApi(logger: null);
         $this->api = $gapp->getApp();
         $this->api_container = $gapp->getContainer();
+    }
+
+    /**
+     * Enable or disable the API in the preferences, for both applications
+     *
+     * @param bool $enabled Whether the API is enabled
+     */
+    protected function setApiEnabled(bool $enabled): void
+    {
+        foreach ([$this->preferences, $this->api_container->get(Preferences::class)] as $preferences) {
+            $this->assertTrue($preferences->updateApiEnabled($enabled));
+        }
     }
 
     /**

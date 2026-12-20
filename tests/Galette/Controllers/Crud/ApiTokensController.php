@@ -51,10 +51,12 @@ class ApiTokensController extends GaletteRoutingTestCase
     /**
      * Turn the API on or off
      *
-     * @param bool $enabled Whether the API is on
+     * @param bool $enabled Whether the API feature flag is on
+     * @param bool $setting Whether the API is enabled in the preferences
      */
-    private function setApi(bool $enabled): void
+    private function setApi(bool $enabled, bool $setting = true): void
     {
+        $this->assertTrue($this->preferences->updateApiEnabled($setting));
         $this->assertTrue($this->preferences->storeFeatureFlags($enabled ? ['api'] : []));
         //the container one may have been built before
         $this->container->set(FeatureFlagManager::class, new FeatureFlagManager($this->preferences));
@@ -129,6 +131,56 @@ class ApiTokensController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($this->createRequest('allApiTokens'));
         $this->assertSame(404, $test_response->getStatusCode());
         $this->flash_data = [];
+    }
+
+    /**
+     * Tokens can be listed and revoked, not created, while the API is disabled
+     */
+    public function testSettingOff(): void
+    {
+        $this->setApi(enabled: true, setting: false);
+        $message = 'The REST API is disabled on this instance';
+        $member = $this->logMemberOne();
+        $token = $this->storeToken(self::notNull($member->id), 'Script');
+        $this->assertContains('apiTokens', $this->routesOf('myaccount'));
+
+        $test_response = $this->app->handle($this->createRequest('apiTokens'));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString($message, $body);
+        $this->assertStringContainsString('Script', $body);
+        $this->assertStringNotContainsString('id="token_name"', $body);
+
+        $this->expectRedirect(
+            $this->app->handle(
+                $this->createRequest('doAddApiToken', [], 'POST')->withParsedBody(['name' => 'Other'])
+            ),
+            $this->routeparser->urlFor('apiTokens'),
+            ['error_detected' => ['An API token cannot be created while the REST API is disabled.']]
+        );
+        $this->assertSame(1, $this->countTokens());
+
+        $this->expectRedirect(
+            $this->app->handle(
+                $this->createRequest('doRemoveApiToken', ['id' => (string)$token->getId()], 'POST')
+                    ->withParsedBody(['confirm' => '1'])
+            ),
+            $this->routeparser->urlFor('apiTokens'),
+            ['success_detected' => ['Successfully deleted!']]
+        );
+        $this->assertSame(0, $this->countTokens());
+        $this->login->logOut();
+
+        $this->logSuperAdmin();
+        $this->assertContains('allApiTokens', $this->routesOf('configuration'));
+        $test_response = $this->app->handle($this->createRequest('allApiTokens'));
+        $this->expectOK($test_response);
+        $this->assertStringContainsString($message, (string)$test_response->getBody());
+
+        //no message once enabled
+        $this->setApi(enabled: true);
+        $test_response = $this->app->handle($this->createRequest('allApiTokens'));
+        $this->assertStringNotContainsString($message, (string)$test_response->getBody());
     }
 
     /**

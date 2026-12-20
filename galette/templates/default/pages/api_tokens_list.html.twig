@@ -8,6 +8,12 @@
 
 {% block content %}
     {{ macros.experimentalBanner() }}
+    {% if not preferences.pref_api_enabled %}
+    <div class="ui visible warning message">
+        <div class="header">{{ _T("The REST API is disabled on this instance") }}</div>
+        <p>{{ _T("Existing tokens do not work for now, and none can be created. They will work again once the API is enabled; those that are no longer needed can be revoked.") }}</p>
+    </div>
+    {% endif %}
     {% if all %}
     <p>{{ _T("Tokens members created to reach Galette data from other applications. Revoking one stops these applications at once.") }}</p>
     {% else %}

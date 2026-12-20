@@ -72,6 +72,12 @@ class OAuthClientsController extends GaletteRoutingTestCase
         $test_response = $this->app->handle($this->createRequest('oauthClients'));
         $this->expectOK($test_response);
         $this->assertStringContainsString('galette-mobile', (string)$test_response->getBody());
+        //the API is disabled by default: applications can be prepared nevertheless
+        $message = 'The REST API is disabled on this instance';
+        $this->assertStringContainsString($message, (string)$test_response->getBody());
+        $this->assertTrue($this->preferences->updateApiEnabled(enabled: true));
+        $test_response = $this->app->handle($this->createRequest('oauthClients'));
+        $this->assertStringNotContainsString($message, (string)$test_response->getBody());
         $this->expectOK($this->app->handle($this->createRequest('addOauthClient')));
 
         $test_response = $this->app->handle(

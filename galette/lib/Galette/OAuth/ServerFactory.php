@@ -17,6 +17,7 @@ use Defuse\Crypto\Exception\WrongKeyOrModifiedCiphertextException;
 use Defuse\Crypto\Key;
 use Galette\Core\Db;
 use Galette\Core\FeatureFlagManager;
+use Galette\Core\Preferences;
 use Galette\Core\SecretBox;
 use Galette\OAuth\Repositories\AccessTokenRepository;
 use Galette\OAuth\Repositories\AuthCodeRepository;
@@ -57,19 +58,35 @@ final readonly class ServerFactory
     /**
      * Constructor
      *
-     * @param Db                 $zdb   Database instance
-     * @param FeatureFlagManager $flags Feature flags manager
+     * @param Db                 $zdb         Database instance
+     * @param FeatureFlagManager $flags       Feature flags manager
+     * @param Preferences        $preferences Preferences
      */
-    public function __construct(private Db $zdb, private FeatureFlagManager $flags)
-    {
+    public function __construct(
+        private Db $zdb,
+        private FeatureFlagManager $flags,
+        private Preferences $preferences
+    ) {
     }
 
     /**
-     * Can applications ask for an access?
+     * Do applications exist here?
+     *
+     * They may still give an access back while none is given, see canIssue().
      */
     public function isEnabled(): bool
     {
         return $this->flags->isEnabled(self::FLAG);
+    }
+
+    /**
+     * Can applications get or renew an access?
+     *
+     * Accesses are only good for the API: none is given while it is disabled.
+     */
+    public function canIssue(): bool
+    {
+        return $this->isEnabled() && $this->preferences->pref_api_enabled;
     }
 
     /**

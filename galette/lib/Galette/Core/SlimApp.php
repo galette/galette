@@ -268,7 +268,7 @@ class SlimApp
         $this->app->addRoutingMiddleware();
         $this->addApiErrorHandling($logger);
         //outermost: nothing of the API answers while it is disabled; OAuth endpoints
-        //are let through, they have their own flags
+        //are let through, they check it on their own
         $this->app->add(FeatureEnabled::class);
     }
 

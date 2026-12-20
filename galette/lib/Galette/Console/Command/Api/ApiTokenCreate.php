@@ -77,6 +77,11 @@ class ApiTokenCreate extends AbstractApiToken
     {
         $this->io->title('Create an API token');
 
+        if (!$this->preferences->pref_api_enabled) {
+            $this->io->error('The REST API is disabled. Enable it with galette:api:enable first.');
+            return Command::FAILURE;
+        }
+
         $member_login = (string)$input->getArgument('login');
         $id_adh = $this->findMemberId($member_login);
         if ($id_adh === null) {

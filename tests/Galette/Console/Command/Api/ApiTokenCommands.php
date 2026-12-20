@@ -30,6 +30,15 @@ class ApiTokenCommands extends GaletteTestCase
     protected int $seed = 20261217124500;
 
     /**
+     * Set up tests
+     */
+    public function setUp(): void
+    {
+        parent::setUp();
+        $this->assertTrue($this->preferences->updateApiEnabled(enabled: true));
+    }
+
+    /**
      * Run a command
      *
      * @param class-string<Command> $class     Command class
@@ -89,6 +98,29 @@ class ApiTokenCommands extends GaletteTestCase
 
         $tester = $this->runCommand(ApiTokenList::class, []);
         $this->assertStringContainsString('No API token.', $tester->getDisplay());
+    }
+
+    /**
+     * Tokens can be listed and revoked, not created, while the API is disabled
+     */
+    public function testApiDisabled(): void
+    {
+        $login = (string)$this->getMemberOne()->login;
+        $this->runCommand(ApiTokenCreate::class, ['login' => $login, '--name' => 'n8n']);
+        $tokens = ApiToken::getList($this->zdb);
+        $this->assertCount(1, $tokens);
+        $this->assertTrue($this->preferences->updateApiEnabled(enabled: false));
+
+        $tester = $this->runCommand(ApiTokenCreate::class, ['login' => $login, '--name' => 'other']);
+        $this->assertSame(Command::FAILURE, $tester->getStatusCode());
+        $this->assertStringContainsString('galette:api:enable', $tester->getDisplay());
+        $this->assertCount(1, ApiToken::getList($this->zdb));
+
+        $tester = $this->runCommand(ApiTokenList::class, []);
+        $this->assertStringContainsString('n8n', $tester->getDisplay());
+        $tester = $this->runCommand(ApiTokenRevoke::class, ['id' => (string)array_key_first($tokens)]);
+        $this->assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        $this->assertSame([], ApiToken::getList($this->zdb));
     }
 
     /**

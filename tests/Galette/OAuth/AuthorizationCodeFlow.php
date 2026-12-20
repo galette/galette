@@ -959,6 +959,66 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
     }
 
     /**
+     * No access is given nor renewed while the API is disabled, but they can be given back
+     */
+    public function testApiDisabled(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $tokens = $this->decode($this->exchange($this->getCode()));
+        $code = $this->getCode();
+        $this->setApiEnabled(enabled: false);
+
+        $message = 'The REST API is disabled on this instance';
+        foreach ([null, ['authorize' => '1']] as $post) {
+            $response = $this->consent($this->params(), $post);
+            $this->assertSame(403, $response->getStatusCode());
+            $this->assertStringContainsString($message, (string)$response->getBody());
+            $this->assertFalse($response->hasHeader('Location'));
+        }
+        $this->assertSame(1, $this->countUsableCodes());
+
+        //more times than failures are accepted: nothing is counted
+        for ($i = 0; $i <= AbstractOAuthAction::MAX_FAILURES; ++$i) {
+            $this->assertRefused($this->exchange('unknown'), 403, 'unauthorized_client');
+        }
+        $this->assertRefused($this->exchange($code), 403, 'unauthorized_client');
+        $this->assertRefused($this->refresh($tokens['refresh_token']), 403, 'unauthorized_client');
+        $this->assertSame([], (new \Galette\Core\AuthThrottle($this->zdb, $this->preferences))->getLocks());
+        $this->assertCount(1, ApiToken::getList($this->zdb, $id));
+        $this->assertSame(1, $this->countUsableCodes());
+
+        //nothing is lost once it is back on
+        $this->setApiEnabled(enabled: true);
+        $this->assertSame(200, $this->apiRequest('/me', $tokens['access_token'])->getStatusCode());
+        $tokens = $this->decode($this->refresh($tokens['refresh_token']));
+        $this->decode($this->exchange($code));
+        $this->assertCount(2, ApiToken::getList($this->zdb, $id));
+
+        $this->setApiEnabled(enabled: false);
+        $response = $this->post('revoke', ['token' => $tokens['refresh_token'], 'client_id' => self::MOBILE]);
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertCount(1, ApiToken::getList($this->zdb, $id));
+    }
+
+    /**
+     * Members are not asked to sign in to be told that the API is disabled
+     */
+    public function testApiDisabledNotLogged(): void
+    {
+        $this->build();
+        $this->setApiEnabled(enabled: false);
+        $response = $this->consent($this->params());
+        $this->assertSame(403, $response->getStatusCode());
+        $this->assertStringContainsString('The REST API is disabled on this instance', (string)$response->getBody());
+        $this->assertSame([], $this->flash_data['slimFlash'] ?? []);
+
+        $this->setApiEnabled(enabled: true);
+        $this->assertSame($this->routeparser->urlFor('slash'), $this->consent($this->params())->getHeaderLine('Location'));
+        $this->flash_data = [];
+    }
+
+    /**
      * An application only gets its own scopes
      */
     public function testScopes(): void
