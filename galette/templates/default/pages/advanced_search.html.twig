@@ -57,6 +57,7 @@
                             </select>
                         </div>
                     </div>
+{% if 'email_adh' in filterable_fields %}
                     <div class="inline fields">
                         <label for="email_filter">{{ _T('With email:') }}</label>
                         <div class="field">
@@ -78,6 +79,7 @@
                             </div>
                         </div>
                     </div>
+{% endif %}
                 </div>
             </div>
             <div class="galetteform ui styled fluid accordion field">
@@ -87,6 +89,7 @@
                 </div>
                 <div class="active content">
                     <div class="two fields">
+{% if 'ddn_adh' in filterable_fields %}
                         <div class="field">
                             <label>{{ _T('Birth date') }}</label>
                             <div class="two fields">
@@ -114,6 +117,8 @@
                                 </div>
                             </div>
                         </div>
+{% endif %}
+{% if 'date_crea_adh' in filterable_fields %}
                         <div class="field">
                             <label>{{ _T('Creation date') }}</label>
                             <div class="two fields">
@@ -141,8 +146,10 @@
                                 </div>
                             </div>
                         </div>
+{% endif %}
                     </div>
                     <div class="two fields">
+{% if 'date_modif_adh' in filterable_fields %}
                         <div class="field">
                             <label>{{ _T('Modification date') }}</label>
                             <div class="two fields">
@@ -170,6 +177,7 @@
                                 </div>
                             </div>
                         </div>
+{% endif %}
                         <div class="field">
                             <label>{{ _T('Due date') }}</label>
                             <div class="two fields">
@@ -199,6 +207,7 @@
                         </div>
                     </div>
                     <div class="two fields">
+{% if 'bool_display_info' in filterable_fields %}
                         <div class="field">
                             <div class="grouped fields">
                                 <label for="show_public_infos">{{ _T('Show public infos') }}</label>
@@ -222,6 +231,7 @@
                                 </div>
                             </div>
                         </div>
+{% endif %}
                         <div class="field">
                             <label for="status">{{ _T('Status') }}</label>
                             <select name="status[]" id="status" multiple="" class="ui dropdown">

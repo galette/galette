@@ -282,6 +282,26 @@ class MembersList extends Pagination
             Members::FILTER_ID              => _T("Member ID")
         ];
 
+        //only offer filters current user can use
+        $members = new Members($this);
+        $filter_options = array_filter(
+            $filter_options,
+            fn(int $filter): bool => $filter === Members::FILTER_MAIL //also applies to social networks
+                || array_filter(Members::FILTER_FIELDS[$filter], $members->canFilterOn(...)) !== [],
+            ARRAY_FILTER_USE_KEY
+        );
+        $fields = [
+            'bool_display_info',
+            'date_crea_adh',
+            'date_modif_adh',
+            'ddn_adh',
+            'email_adh'
+        ];
+        $view->getEnvironment()->addGlobal(
+            'filterable_fields',
+            array_values(array_filter($fields, $members->canFilterOn(...)))
+        );
+
         $view->getEnvironment()->addGlobal(
             'field_filter_options',
             $filter_options
