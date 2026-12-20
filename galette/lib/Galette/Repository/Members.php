@@ -27,6 +27,7 @@ use Analog\Analog;
 use Galette\Core\Logs;
 use Laminas\Db\Sql\Predicate\Expression;
 use Laminas\Db\Sql\Select;
+use Laminas\Db\Sql\Where;
 use Laminas\Db\Sql\Predicate\PredicateSet;
 use Laminas\Db\Sql\Predicate\Operator;
 use Galette\Entity\Adherent;
@@ -883,7 +884,7 @@ class Members
             }
 
             if ($mode == self::SHOW_LIST || $mode == self::SHOW_MANAGED) {
-                $this->buildWhereClause($select);
+                $this->addCriteria($select);
             } elseif ($mode == self::SHOW_PUBLIC_LIST) {
                 $select->where(
                     [
@@ -962,6 +963,28 @@ class Members
         } catch (Throwable $e) {
             Logs::exception($e, 'Cannot build SELECT clause for members', Analog::WARNING);
             throw $e;
+        }
+    }
+
+    /**
+     * Add filters criteria, apart from existing conditions
+     *
+     * Criteria may be joined with OR, members current user can access must remain limited.
+     *
+     * @param Select $select Original select
+     */
+    private function addCriteria(Select $select): void
+    {
+        $conditions = $select->where;
+        $criteria = new Where();
+
+        //passing a Where instance replaces the current one
+        $select->where($criteria);
+        $this->buildWhereClause($select);
+        $select->where($conditions);
+
+        if ($criteria->count() > 0) {
+            $select->where->addPredicate($criteria);
         }
     }
 
