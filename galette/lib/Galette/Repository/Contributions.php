@@ -240,7 +240,7 @@ class Contributions
 
         switch ($this->filters->orderby) {
             case ContributionsList::ORDERBY_ID:
-                $order[] = Contribution::PK . ' ' . $this->filters->getDirection();
+                //identifier is always added below
                 break;
             case ContributionsList::ORDERBY_DATE:
                 $order[] = 'date_enreg ' . $this->filters->getDirection();
@@ -265,6 +265,9 @@ class Contributions
                 $order[] = 'type_paiement_cotis ' . $this->filters->getDirection();
                 break;
         }
+
+        //unique last column, so that no row is skipped nor repeated from one page to another
+        $order[] = 'c.' . self::PK . ' ' . $this->filters->getDirection();
 
         return $order;
     }

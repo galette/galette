@@ -1082,6 +1082,11 @@ class Members
             $order[] = 'prenom_adh ' . $this->filters->getDirection();
         }
 
+        //unique last column, so that no row is skipped nor repeated from one page to another
+        if (!in_array($this->filters->orderby, [self::ORDERBY_ID, self::PK], strict: true)) {
+            $order[] = 'a.' . self::PK . ' ' . $this->filters->getDirection();
+        }
+
         $select->order($order);
         return $select;
     }

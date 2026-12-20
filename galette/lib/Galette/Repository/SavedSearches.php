@@ -165,6 +165,8 @@ class SavedSearches
         $order = [];
         //searches can only be ordered by date, orderby is never used as a column name
         $order[] = 'creation_date ' . $this->filters->getDirection();
+        //unique last column, so that no row is skipped nor repeated from one page to another
+        $order[] = self::PK . ' ' . $this->filters->getDirection();
 
         return $order;
     }
