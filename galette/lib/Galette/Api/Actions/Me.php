@@ -15,6 +15,7 @@ use Galette\Core\Login;
 use Galette\Webhooks\Payload\MemberNormalizer;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
+use Safe\DateTimeImmutable;
 
 /**
  * Member the token belongs to, and the token itself
@@ -50,6 +51,7 @@ class Me extends AbstractAction
             return $this->problem($response, 404);
         }
 
+        $expiration = $token->getExpirationDate();
         return $this->json(
             $response,
             [
@@ -59,7 +61,10 @@ class Me extends AbstractAction
                         'id' => $token->getId(),
                         'name' => $token->getName(),
                         'scopes' => $token->getScopes(),
-                        'expiration_date' => $token->getExpirationDate()
+                        //with its time zone, clients may be in another one
+                        'expiration_date' => $expiration === null
+                            ? null
+                            : (new DateTimeImmutable($expiration))->format(DATE_ATOM)
                     ]
                 ]
             ]

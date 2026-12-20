@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Tests\Api\Actions;
 
 use Galette\Tests\GaletteApiTestCase;
+use Safe\DateTimeImmutable;
 
 /**
  * API token owner tests
@@ -57,6 +58,13 @@ class Me extends GaletteApiTestCase
             ],
             $body['meta']
         );
+
+        //the same moment, whatever the time zone it is given in
+        $expiration = new DateTimeImmutable('2090-07-01 12:00:00', new \DateTimeZone('Pacific/Auckland'));
+        $token = $this->createToken((int)$member->id, expiration: $expiration);
+        $sent = $this->decode($this->apiRequest('/me', $token))['meta']['token']['expiration_date'];
+        $this->assertMatchesRegularExpression('/T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/', $sent);
+        $this->assertSame($expiration->getTimestamp(), (new DateTimeImmutable($sent))->getTimestamp());
     }
 
     /**
