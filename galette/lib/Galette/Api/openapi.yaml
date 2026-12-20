@@ -129,6 +129,48 @@ paths:
         '429':
           $ref: '#/components/responses/TooManyRequests'
 
+  /me/children:
+    get:
+      operationId: listMyChildren
+      tags: [account]
+      summary: Children of the token owner
+      description: |
+        Members attached to the token owner, as their children, sorted by name, surname
+        and identifier. A member without any child gets an empty list.
+
+        As on the token owner card, `due_date` and `due_free` are always sent, even when
+        the configuration of the instance hides them: members see the state of the dues
+        of their children on their cards.
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/per_page'
+      responses:
+        '200':
+          description: A page of children
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Member'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
   /members:
     get:
       operationId: listMembers
