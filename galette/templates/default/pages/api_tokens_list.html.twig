@@ -68,6 +68,8 @@
     </div>
     {% else %}
     {% set date_format = _T('Y-m-d H:i:s') %}
+    <form action="{{ url_for('removeApiTokens', {'list': all ? 'all' : 'own'}) }}" method="post" id="listform" class="ui form">
+    {{ macros.drawBatchActionsList([{'name': 'delete', 'label': _T("Revoke"), 'icon': 'trash red'}]) }}
     <table class="listing ui celled striped table">
         <caption class="visually-hidden">{{ _T("API tokens") }}</caption>
         <thead>
@@ -93,7 +95,10 @@
                 </td>
             {% endif %}
                 <td class="left" data-scope="row" data-col-label="{{ _T("Name") }}">
-                    {{ token.getName() }}
+                    <span class="ui checkbox">
+                        <input type="checkbox" name="entries_sel[]" id="entry_sel_{{ token.getId() }}" value="{{ token.getId() }}"/>
+                        <label for="entry_sel_{{ token.getId() }}">{{ token.getName() }}</label>
+                    </span>
                     {% if token.isFromApplication() %}
                     <span class="ui tiny label">{{ _T("Application") }}</span>
                     {% endif %}
@@ -136,6 +141,7 @@
         {% endfor %}
         </tbody>
     </table>
+    </form>
     {% endif %}
     {% endif %}
 {% endblock %}
@@ -146,6 +152,40 @@
             {% include "elements/js/removal.js.twig" with {
                 single_action: "true"
             } %}
+    {% if tokens|length > 0 %}
+            $('.batch-select-action')
+                .before(
+                    '<button type="button" class="checkall ui blue tertiary button">{{ _T("(Un)Check all")|e('js') }}</button>'
+                    + ' | <button type="button" class="checkinvert ui blue tertiary button">{{ _T("Invert selection")|e('js') }}</button> | '
+                )
+                .dropdown({
+                    action: function() {
+                        $(this).dropdown('hide');
+                        var _selected = $('#listform input[name="entries_sel[]"]:checked').map(function() {
+                            return this.value;
+                        }).get();
+                        if (_selected.length === 0) {
+                            {% include "elements/js/modal.js.twig" with {
+                                modal_title_twig: _T("No API token selected")|e("js"),
+                                modal_content_twig: _T("Please make sure to select at least one API token from the list to perform this action.")|e("js"),
+                                modal_class: "tiny",
+                                modal_deny_only: true,
+                                modal_cancel_text: _T("Close")|e("js"),
+                                modal_classname: "redalert"
+                            } %}
+                            return;
+                        }
+                        {% include "elements/js/removal.js.twig" with {
+                            deleteurl: url_for('removeApiTokens', {'list': all ? 'all' : 'own'}),
+                            extra_data: "entries_sel: _selected",
+                            method: "POST",
+                            loader: "button",
+                            loader_selector: ".batch-select-action"
+                        } %}
+                    }
+                });
+            _bind_check('entries_sel');
+    {% endif %}
     {% if not all and can_create %}
             {% include "elements/js/calendar.js.twig" %}
     {% endif %}

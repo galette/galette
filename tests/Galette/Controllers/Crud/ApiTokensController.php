@@ -11,9 +11,12 @@ declare(strict_types=1);
 namespace Galette\Tests\Controllers;
 
 use Galette\Core\FeatureFlagManager;
+use Galette\Core\History;
 use Galette\Entity\ApiToken;
+use Galette\Entity\OAuthClient;
 use Galette\Navigation\MainMenu;
 use Galette\Tests\GaletteRoutingTestCase;
+use Psr\Http\Message\ResponseInterface;
 
 use function Safe\strtotime;
 
@@ -114,6 +117,10 @@ class ApiTokensController extends GaletteRoutingTestCase
                 ->withParsedBody(['confirm' => '1'])
         );
         $this->assertSame(404, $test_response->getStatusCode());
+        foreach (['removeApiTokens', 'doRemoveApiTokens'] as $route) {
+            $test_response = $this->postSelection($route, 'own', ['id' => [$token->getId()], 'confirm' => '1']);
+            $this->assertSame(404, $test_response->getStatusCode(), $route);
+        }
         $this->assertSame(1, $this->countTokens());
         $this->login->logOut();
 
@@ -265,6 +272,162 @@ class ApiTokensController extends GaletteRoutingTestCase
             ['success_detected' => ['Successfully deleted!']]
         );
         $this->assertSame([$other->getId()], array_keys(ApiToken::getList($this->zdb)));
+    }
+
+    /**
+     * A member revokes a selection of their own tokens
+     */
+    public function testRevokeSelection(): void
+    {
+        $this->setApi(enabled: true);
+        $member = $this->logMemberOne();
+        $id_adh = self::notNull($member->id);
+        $first = $this->storeToken($id_adh, 'First');
+        $second = $this->storeToken($id_adh, 'Second');
+        $kept = $this->storeToken($id_adh, 'Kept');
+        $ids = [(string)$first->getId(), (string)$second->getId()];
+
+        $test_response = $this->app->handle($this->createRequest('apiTokens'));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString($this->routeparser->urlFor('removeApiTokens', ['list' => 'own']), $body);
+        $this->assertSame(3, substr_count($body, 'name="entries_sel[]" id='));
+
+        //the same one twice is still one
+        $test_response = $this->postSelection('removeApiTokens', 'own', ['entries_sel' => [...$ids, $ids[0]]]);
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('You are about to revoke 2 API tokens.', $body);
+        foreach ($ids as $id) {
+            $this->assertStringContainsString('name="id[]" value="' . $id . '"', $body);
+        }
+        $this->assertSame(3, $this->countTokens());
+
+        $test_response = $this->postSelection('doRemoveApiTokens', 'own', ['id' => $ids]);
+        $this->expectRedirect(
+            $test_response,
+            $this->routeparser->urlFor('apiTokens'),
+            ['error_detected' => ['Removal has not been confirmed!']]
+        );
+        $this->assertSame(3, $this->countTokens());
+
+        $this->expectRedirect(
+            $this->postSelection('doRemoveApiTokens', 'own', ['id' => $ids, 'confirm' => '1']),
+            $this->routeparser->urlFor('apiTokens'),
+            ['success_detected' => ['Successfully deleted!']]
+        );
+        $this->assertSame([$kept->getId()], array_keys(ApiToken::getList($this->zdb)));
+        $this->assertSame(
+            [sprintf('#%d "First"', $first->getId()), sprintf('#%d "Second"', $second->getId())],
+            $this->getRevocations()
+        );
+    }
+
+    /**
+     * Nothing is revoked when the selection holds a token of someone else, or
+     * one that does not exist
+     */
+    public function testRevokeSelectionRefused(): void
+    {
+        $this->setApi(enabled: true);
+        $other = $this->storeToken(self::notNull($this->getMemberTwo()->id), 'Other');
+        $member = $this->logMemberOne();
+        $own = $this->storeToken(self::notNull($member->id), 'Mine');
+        $error = 'Nothing has been revoked: some of the selected API tokens no longer exist, or cannot be revoked by you. Reload the list, and try again.';
+
+        $selections = [
+            [$own->getId(), $other->getId()],
+            [$other->getId()],
+            [$own->getId(), $other->getId() + $own->getId()],
+            []
+        ];
+        foreach ($selections as $ids) {
+            //asking for the list of everyone does not give more rights
+            foreach (['own' => 'apiTokens', 'all' => 'allApiTokens'] as $list => $route) {
+                $this->expectRedirect(
+                    $this->postSelection('doRemoveApiTokens', $list, ['id' => $ids, 'confirm' => '1']),
+                    $this->routeparser->urlFor($route),
+                    ['error_detected' => [$error]]
+                );
+                $this->assertSame(2, $this->countTokens());
+            }
+        }
+        $this->assertSame([], $this->getRevocations());
+
+        $this->expectRedirect(
+            $this->postSelection('removeApiTokens', 'own', []),
+            $this->routeparser->urlFor('apiTokens'),
+            ['error_detected' => ['No API token was selected, please check at least one.']]
+        );
+    }
+
+    /**
+     * Those allowed to manage the API revoke a selection of tokens of everyone,
+     * given to applications or not
+     */
+    public function testRevokeSelectionOfAll(): void
+    {
+        $this->setApi(enabled: true);
+        $personal = $this->storeToken(self::notNull($this->getMemberOne()->id), 'Website');
+        $client = (new OAuthClient($this->zdb))->setName('Agenda');
+        $client->setRedirectUris('https://example.org/callback');
+        $this->assertTrue($client->save());
+        $application = (new ApiToken($this->zdb))
+            ->setMemberId(self::notNull($this->getMemberTwo()->id))
+            ->setClient($client)
+            ->setScopes([ApiToken::SCOPE_READ]);
+        $this->assertTrue($application->save());
+        $ids = [$personal->getId(), $application->getId()];
+
+        $this->logSuperAdmin();
+        $test_response = $this->app->handle($this->createRequest('allApiTokens'));
+        $this->expectOK($test_response);
+        $this->assertStringContainsString(
+            $this->routeparser->urlFor('removeApiTokens', ['list' => 'all']),
+            (string)$test_response->getBody()
+        );
+
+        $test_response = $this->postSelection('removeApiTokens', 'all', ['entries_sel' => $ids]);
+        $this->expectOK($test_response);
+        $this->assertStringContainsString('You are about to revoke 2 API tokens.', (string)$test_response->getBody());
+
+        $this->expectRedirect(
+            $this->postSelection('doRemoveApiTokens', 'all', ['id' => $ids, 'confirm' => '1']),
+            $this->routeparser->urlFor('allApiTokens'),
+            ['success_detected' => ['Successfully deleted!']]
+        );
+        $this->assertSame(0, $this->countTokens());
+        $this->assertCount(2, $this->getRevocations());
+    }
+
+    /**
+     * Post a selection of tokens
+     *
+     * @param string              $route Route name
+     * @param string              $list  List the tokens were selected in
+     * @param array<string,mixed> $post  Posted values
+     */
+    private function postSelection(string $route, string $list, array $post): ResponseInterface
+    {
+        return $this->app->handle(
+            $this->createRequest($route, ['list' => $list], 'POST')->withParsedBody($post)
+        );
+    }
+
+    /**
+     * Get what the history says about revoked tokens
+     *
+     * @return list<string>
+     */
+    private function getRevocations(): array
+    {
+        $select = $this->zdb->select(History::TABLE);
+        $select->where(['action_log' => 'API token revoked'])->order(History::PK);
+        $revocations = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $revocations[] = (string)$row->text_log;
+        }
+        return $revocations;
     }
 
     /**

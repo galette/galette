@@ -23,6 +23,7 @@ use Safe\Exceptions\DatetimeException;
 use Slim\Exception\HttpNotFoundException;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
+use Throwable;
 
 /**
  * Personal access tokens of the REST API
@@ -235,12 +236,71 @@ class ApiTokensController extends CrudController
     }
 
     /**
+     * Revocation confirmation, for the tokens selected in a list
+     */
+    #[Route(
+        name: 'removeApiTokens',
+        pattern: '/api-tokens/{list:own|all}/remove',
+        methods: ['POST']
+    )]
+    public function confirmDeleteSelection(Request $request, Response $response): Response
+    {
+        $this->ensureEnabled($request);
+        $args = $this->getArgs($request);
+        if ($this->getIdsToRemove($args, $this->getPostedData($request)) === []) {
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [_T('No API token was selected, please check at least one.')],
+                redirect_url: $this->redirectUri($args)
+            );
+        }
+        return parent::confirmDelete($request, $response);
+    }
+
+    /**
+     * Revocation of the tokens selected in a list; what can be revoked is
+     * checked on each of them, see revokeSelection()
+     */
+    #[Route(
+        name: 'doRemoveApiTokens',
+        pattern: '/api-tokens/{list:own|all}/remove/confirmed',
+        methods: ['POST']
+    )]
+    public function deleteSelection(Request $request, Response $response): Response
+    {
+        $this->ensureEnabled($request);
+        return parent::delete($request, $response);
+    }
+
+    /**
+     * Get ID to remove: the one in the route, or the selected ones
+     *
+     * @param array<string,mixed>  $args Request arguments
+     * @param ?array<string,mixed> $post POST values
+     *
+     * @return null|int|int[]
+     */
+    protected function getIdsToRemove(array &$args, ?array $post): int|array|null
+    {
+        if (!isset($args['list'])) {
+            return parent::getIdsToRemove($args, $post);
+        }
+        //from the confirmation, or from the list
+        $ids = (array)($post['id'] ?? $post['entries_sel'] ?? []);
+        $args['ids'] = array_values(array_unique(array_map(intval(...), $ids)));
+        return $args['ids'];
+    }
+
+    /**
      * Get redirection URI: back to the list the token was in
      *
      * @param array<string,mixed> $args Route arguments
      */
     public function redirectUri(array $args): string
     {
+        if (isset($args['list'])) {
+            return $this->routeparser->urlFor($args['list'] === 'all' ? 'allApiTokens' : 'apiTokens');
+        }
         $token = isset($args['id']) ? $this->loadToken((int)$args['id']) : null;
         if ($token !== null && !$this->isOwn($token)) {
             return $this->routeparser->urlFor('allApiTokens');
@@ -255,6 +315,9 @@ class ApiTokensController extends CrudController
      */
     public function formUri(array $args): string
     {
+        if (isset($args['list'])) {
+            return $this->routeparser->urlFor('doRemoveApiTokens', ['list' => $args['list']]);
+        }
         return $this->routeparser->urlFor(
             'doRemoveApiToken',
             ['id' => (string)$args['id']]
@@ -268,6 +331,14 @@ class ApiTokensController extends CrudController
      */
     public function confirmRemoveTitle(array $args): string
     {
+        if (isset($args['list'])) {
+            $count = count($args['ids']);
+            return sprintf(
+                //TRANS: %1$d is the number of API tokens
+                _Tn('You are about to revoke %1$d API token.', 'You are about to revoke %1$d API tokens.', $count),
+                $count
+            );
+        }
         $token = $this->loadToken((int)$args['id']);
         return sprintf(
             //TRANS: %1$s is the name of an API token
@@ -277,18 +348,67 @@ class ApiTokensController extends CrudController
     }
 
     /**
-     * Revoke a token
+     * Revoke a token, or the selected ones
      *
      * @param array<string,mixed> $args Route arguments
      * @param array<string,mixed> $post POST values
      */
     protected function doDelete(array $args, array $post): bool
     {
+        if (isset($args['list'])) {
+            return $this->revokeSelection($args['ids']);
+        }
         $token = $this->loadToken((int)$args['id']);
-        if ($token === null) {
+        return $token !== null && $this->revoke($token);
+    }
+
+    /**
+     * Revoke all the selected tokens, or none of them
+     *
+     * An application that renewed its access since the list was displayed has
+     * another token: passing over the missing one would let believe it is out.
+     *
+     * @param int[] $ids Tokens identifiers
+     */
+    private function revokeSelection(array $ids): bool
+    {
+        $tokens = [];
+        foreach ($ids as $id) {
+            $token = $this->loadToken($id);
+            if ($token !== null && $this->isRevocable($token)) {
+                $tokens[] = $token;
+            }
+        }
+        if ($tokens === [] || count($tokens) !== count($ids)) {
+            $this->flash->addMessage(
+                'error_detected',
+                _T('Nothing has been revoked: some of the selected API tokens no longer exist, or cannot be revoked by you. Reload the list, and try again.')
+            );
             return false;
         }
 
+        $this->zdb->beginTransaction();
+        try {
+            foreach ($tokens as $token) {
+                if (!$this->revoke($token)) {
+                    throw new \RuntimeException('Cannot revoke API token #' . $token->getId());
+                }
+            }
+            $this->zdb->commit();
+        } catch (Throwable $e) {
+            $this->zdb->rollback();
+            throw $e;
+        }
+        return true;
+    }
+
+    /**
+     * Revoke a token, and keep track of it
+     *
+     * @param ApiToken $token Token
+     */
+    private function revoke(ApiToken $token): bool
+    {
         $description = sprintf('#%d "%s"', $token->getId(), $token->getName());
         if (!$token->delete()) {
             return false;
@@ -394,11 +514,19 @@ class ApiTokensController extends CrudController
     {
         $this->ensureEnabled($request);
         $token = $this->loadToken((int)($this->getArgs($request)['id'] ?? 0));
-        if (
-            $token === null
-            || !$this->isOwn($token) && !$this->accessControl->can('api:manage', login: $this->login)
-        ) {
+        if ($token === null || !$this->isRevocable($token)) {
             throw new HttpNotFoundException($request);
         }
+    }
+
+    /**
+     * Whether a token can be revoked by the logged in account: its own
+     * tokens, or any with the right permission
+     *
+     * @param ApiToken $token Token
+     */
+    private function isRevocable(ApiToken $token): bool
+    {
+        return $this->isOwn($token) || $this->accessControl->can('api:manage', login: $this->login);
     }
 }
