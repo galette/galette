@@ -103,6 +103,7 @@ Plugins and development
 - Members mass change review failed with an error when the selection was lost from the session
 - Members import split lines longer than 1000 characters, and could hide the actual error when it failed
 - Stricter access checks on the transactions list
+- Stricter access checks on the members advanced search
 - Installer database checks kept failing on CREATE once DROP had been refused, even after granting it
 - Update from a version older than 1.2.0 failed on MariaDB 12
 - Update from a version older than 1.2.0 failed on MySQL 9.6 and above

@@ -1745,6 +1745,58 @@ class Members extends GaletteTestCase
     }
 
     /**
+     * Group managers only find members of their groups, however criteria are joined
+     */
+    public function testFreeSearchInManagedGroups(): void
+    {
+        $group = $this->logGroupManager();
+        $this->login->logOut();
+        $this->logSuperAdmin();
+        $mine = $this->getMemberTwo();
+        $this->assertTrue($group->setMembers([$mine]));
+        $one = $this->getMemberOne();
+        $others = array_values(array_filter(
+            $this->container->make(\Galette\Repository\Members::class)->getList(as_members: true),
+            fn(\Galette\Entity\Adherent $member): bool => !in_array($member->id, [$one->id, $mine->id])
+        ));
+        $group = $this->container->make(\Galette\Entity\Group::class);
+        $group->setName('Managed by someone else');
+        $this->assertTrue($group->store());
+        $this->assertTrue($group->setManagers([$others[0]]));
+        $this->assertTrue($group->setMembers([$others[1], $others[2]]));
+        $this->login->logOut();
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+
+        $criterion = fn(int $idx, string $search, int $log_op): array => [
+            'idx' => $idx,
+            'field' => 'nom_adh',
+            'type' => 0,
+            'search' => $search,
+            'log_op' => $log_op,
+            'qry_op' => \Galette\Filters\AdvancedMembersList::OP_CONTAINS
+        ];
+        $and = \Galette\Filters\AdvancedMembersList::OP_AND;
+        $or = \Galette\Filters\AdvancedMembersList::OP_OR;
+        $searches = [
+            [$criterion(1, '', $or)],
+            [$criterion(1, '', $and), $criterion(2, '', $or)],
+            [$criterion(1, 'not a name', $and), $criterion(2, '', $or)],
+        ];
+        foreach ($searches as $search) {
+            $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
+            $filters->free_search = $search;
+            $this->assertSame([(int)$mine->id], $this->getOrderedIds($filters, managed: true));
+            $this->assertGreaterThan(5, count($this->getOrderedIds($filters)));
+        }
+
+        //no member matches
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
+        $filters->free_search = [$criterion(1, 'not a name', $and), $criterion(2, 'neither', $or)];
+        $this->assertSame([], $this->getOrderedIds($filters, managed: true));
+    }
+
+    /**
      * Get ordered members ids
      *
      * @param \Galette\Filters\MembersList $filters Filters
