@@ -28,7 +28,7 @@ msgstr ""
 "X-Generator: Weblate 2026.10.1.dev0\n"
 
 msgid "Members"
-msgstr ""
+msgstr "Membres"
 
 msgid "Contributions"
 msgstr "Contribucions"
@@ -46,19 +46,19 @@ msgid "Documents"
 msgstr ""
 
 msgid "Configuration"
-msgstr ""
+msgstr "Configuració"
 
 msgid "Exports"
-msgstr ""
+msgstr "Exportacions"
 
 msgid "Logs"
-msgstr ""
+msgstr "Registres"
 
 msgid "System information"
 msgstr "Informació del sistema"
 
 msgid "Security"
-msgstr ""
+msgstr "Seguretat"
 
 msgid "Plugins"
 msgstr "Connectors"
@@ -131,8 +131,9 @@ msgstr ""
 msgid "Manage scheduled payments"
 msgstr ""
 
+#, fuzzy
 msgid "Send reminders to late members"
-msgstr ""
+msgstr "Envia els recordatoris als membres finals"
 
 msgid "Create transactions"
 msgstr ""
@@ -214,10 +215,10 @@ msgid "Up to date member"
 msgstr ""
 
 msgid "Group manager"
-msgstr ""
+msgstr "Gestor de grups"
 
 msgid "Staff member"
-msgstr ""
+msgstr "Membre del personal"
 
 msgid "Administrator"
 msgstr "Administrador"
@@ -268,25 +269,26 @@ msgid "Wrong password!"
 msgstr ""
 
 msgid "Administration tools"
-msgstr ""
+msgstr "Eines d'administració"
 
 msgid "Texts has been successfully reinitialized."
-msgstr ""
+msgstr "Els textos s'han reiniciat correctament."
 
 msgid "An error occurred reinitializing texts :("
-msgstr ""
+msgstr "S'ha produït un error en tornar a inicialitzar els textos :("
 
 msgid "Fields configuration has been successfully reinitialized."
-msgstr ""
+msgstr "La configuració dels camps s'ha reinicialitzat correctament."
 
 msgid "An error occurred reinitializing fields configuration :("
 msgstr ""
+"S'ha produït un error en tornar a iniciar la configuració dels camps :("
 
 msgid "PDF models has been successfully reinitialized."
-msgstr ""
+msgstr "Els models PDF s'han reiniciat correctament."
 
 msgid "An error occurred reinitializing PDF models :("
-msgstr ""
+msgstr "S'ha produït un error en tornar a inicialitzar els models PDF :("
 
 #. TRANS: parameter is the number of processed members
 #, php-format
@@ -297,6 +299,8 @@ msgstr ""
 
 msgid "An error occurred filling empty logins and passwords :("
 msgstr ""
+"S'ha produït un error en emplenar els inicis de sessió buits i les "
+"contrasenyes :("
 
 msgid "Dynamic dates has been fixed."
 msgstr ""
@@ -325,7 +329,7 @@ msgid "Set by the %s constant in behavior.inc.php, which takes precedence."
 msgstr ""
 
 msgid "An error occurred :("
-msgstr ""
+msgstr "Hi ha hagut un error :("
 
 #. TRANS: parameter is a comma separated list of feature names
 #, php-format
@@ -357,31 +361,31 @@ msgid "Previous versions caches have been deleted."
 msgstr ""
 
 msgid "- ERROR -"
-msgstr ""
+msgstr "- ERROR -"
 
 msgid "- WARNING -"
-msgstr ""
+msgstr "- AVÍS -"
 
 msgid "Telemetry information has been sent. Thank you!"
-msgstr ""
+msgstr "S'ha enviat informació de telemetria. Gràcies!"
 
 msgid "Thank you for registering!"
-msgstr ""
+msgstr "Gràcies per registrar-vos!"
 
 msgid "Login"
-msgstr ""
+msgstr "Inici de sessió"
 
 msgid "You must provide both login and password."
-msgstr ""
+msgstr "Heu de proporcionar tant l'inici de sessió com la contrasenya."
 
 msgid "Your password is too weak! Please consider updating it."
-msgstr ""
+msgstr "La contrasenya és massa feble! Considereu actualitzar-la."
 
 msgid "Login failed."
-msgstr ""
+msgstr "Ha fallat l'inici de sessió."
 
 msgid "Authentication failed"
-msgstr ""
+msgstr "Ha fallat l'autenticació"
 
 msgid "A new Galette release is available."
 msgstr ""
@@ -398,7 +402,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Log off"
-msgstr ""
+msgstr "Tanca la sessió"
 
 #. TRANS: parameter is the login
 #, php-format
@@ -414,16 +418,18 @@ msgid "Attempt to unimpersonate from a non impersonated session"
 msgstr ""
 
 msgid "Impersonating ended"
-msgstr ""
+msgstr "S'ha acabat la suplantació"
 
 msgid "Password recovery is not available. Please contact an administrator."
 msgstr ""
 
 msgid "Password recovery"
-msgstr ""
+msgstr "Recuperació de contrasenya"
 
 msgid "Email sent is disabled in the preferences. Ask galette admin"
 msgstr ""
+"El correu enviat està desactivat a les preferències. Pregunta-ho a "
+"l'administrador de galette"
 
 msgid ""
 "If an account matches, an email has been sent to its address.<br/>Please "
@@ -454,7 +460,7 @@ msgstr ""
 "contrasenya."
 
 msgid "An email has been sent to the member."
-msgstr ""
+msgstr "S'ha enviat un correu electrònic al membre."
 
 #, php-format
 msgid "A problem happened while sending password for account '%s'"
@@ -466,30 +472,32 @@ msgstr "L'adreça de correu %s no existeix"
 
 #, php-format
 msgid "Login %s does not exist"
-msgstr ""
+msgstr "Login %s no existeix"
 
 msgid ""
 "This link is no longer valid. You should ask to retrieve your password again."
 msgstr ""
+"Aquest enllaç ja no és vàlid. Hauríeu de demanar que recupereu la "
+"contrasenya de nou."
 
 msgid "No password"
-msgstr ""
+msgstr "Sense contrasenya"
 
 msgid "- The passwords don't match!"
-msgstr ""
+msgstr "- Les contrasenyes no coincideixen!"
 
 msgid "Your password is too weak!"
-msgstr ""
+msgstr "La contrasenya és massa feble!"
 
 msgid "An error occurred while updating your password."
-msgstr ""
+msgstr "S'ha produït un error en actualitzar la contrasenya."
 
 #, php-format
 msgid "Password changed for member '%s'."
 msgstr "S'ha canviat la contrasenya pel membre '%s'."
 
 msgid "Your password has been changed!"
-msgstr ""
+msgstr "La contrasenya ha canviat!"
 
 msgid "Authentication attempts"
 msgstr ""
@@ -520,7 +528,7 @@ msgstr "Donació"
 
 #. TRANS: see https://www.php.net/manual/datetime.format.php
 msgid "Y-m-d"
-msgstr ""
+msgstr "Y-m-d"
 
 msgid "No related contribution type available, please create a new one."
 msgstr ""
@@ -530,10 +538,10 @@ msgid "Mass add contribution on %1$s members"
 msgstr "Canvi massiu de %1$s membres"
 
 msgid "List of contributions"
-msgstr ""
+msgstr "Llista de contribucions"
 
 msgid "List of transactions"
-msgstr ""
+msgstr "Llista de transaccions"
 
 msgid "- Unknown contribution type!"
 msgstr "- Nou tipus de contribució!"
@@ -616,7 +624,7 @@ msgid "Contributions types"
 msgstr "Tipus de contribucions"
 
 msgid "Contribution type"
-msgstr ""
+msgstr "Tipus de contribució"
 
 msgid "Missing required contribution type name!"
 msgstr ""
@@ -704,7 +712,7 @@ msgid "Group name already exists!"
 msgstr ""
 
 msgid "Group added"
-msgstr ""
+msgstr "Grup afegit"
 
 #, php-format
 msgid "New parent is %1$s"
@@ -755,6 +763,8 @@ msgstr "No s'ha seleccionat cap membre per contactar per correu!"
 msgid ""
 "Application runs under demo mode. This functionnality is not enabled, sorry."
 msgstr ""
+"L'aplicació s'executa sota el mode de demostració. Aquesta funciónalitat no "
+"està habilitada."
 
 msgid "Mailing has been successfully saved."
 msgstr "El correu s'ha desat correctament."
@@ -826,7 +836,7 @@ msgid "Staff gallery"
 msgstr ""
 
 msgid "List of members"
-msgstr ""
+msgstr "Llista de membres"
 
 #. TRANS: %1$s is the list of ignored criteria
 #, php-format
@@ -872,7 +882,7 @@ msgid "An error occurred adding member to its groups."
 msgstr "Hi ha hagut un error en afegir un membre als seus grups."
 
 msgid "Login required"
-msgstr ""
+msgstr "Cal iniciar la sessió"
 
 msgid "Invalid captcha"
 msgstr "Captcha no vàlid"
@@ -911,10 +921,10 @@ msgid "No member #%1$s."
 msgstr "Cap membre #%1$s."
 
 msgid "Payment types"
-msgstr ""
+msgstr "Tipus de pagament"
 
 msgid "Payment type"
-msgstr ""
+msgstr "Tipus de pagament"
 
 msgid "Missing required payment type's name!"
 msgstr ""
@@ -1102,7 +1112,7 @@ msgid "Remove status '%1$s'"
 msgstr ""
 
 msgid "Titles"
-msgstr ""
+msgstr "Títols"
 
 msgid "Edit title"
 msgstr "Edita el títol"
@@ -1221,13 +1231,13 @@ msgid "Remove webhook %1$s"
 msgstr ""
 
 msgid "Removal has not been confirmed!"
-msgstr ""
+msgstr "La supressió no s'ha confirmat!"
 
 msgid "Successfully deleted!"
-msgstr ""
+msgstr "S'ha suprimit correctament!"
 
 msgid "An error occurred trying to delete :("
-msgstr ""
+msgstr "Hi ha hagut un error en intentar suprimir :("
 
 #. TRANS: parameter is the table name
 #, php-format
@@ -1249,7 +1259,7 @@ msgid "An error occurred running parameted export '%1$s'."
 msgstr "S'ha produït un error en executar l'exportació parametada '%1$s'."
 
 msgid "Imports"
-msgstr ""
+msgstr "Importacions"
 
 msgid ""
 "You are not allowed to import groups managers; remove that column from the "
@@ -1264,7 +1274,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "An error occurred importing the file :("
-msgstr ""
+msgstr "S'ha produït un error en importar el fitxer :("
 
 #. TRANS: %1$s is the file name
 #, php-format
@@ -1302,11 +1312,11 @@ msgid "No file has been uploaded!"
 msgstr ""
 
 msgid "Your file has been successfully uploaded!"
-msgstr ""
+msgstr "El fitxer s'ha pujat correctament!"
 
 #, php-format
 msgid "Remove %1$s file %2$s"
-msgstr ""
+msgstr "Elimina el %1$s fitxer %2$s"
 
 #. TRANS: parameter is the export name
 #, php-format
@@ -1327,16 +1337,16 @@ msgid "Managed groups"
 msgstr ""
 
 msgid "CSV import model"
-msgstr ""
+msgstr "Model d'importació CSV"
 
 msgid "galette_import_model.csv"
-msgstr ""
+msgstr "galette_import_model.csv"
 
 msgid "Import model has been successfully stored :)"
-msgstr ""
+msgstr "El model d'importació s'ha desat correctament :)"
 
 msgid "Import model has not been stored :("
-msgstr ""
+msgstr "No s'ha desat el model d'importació :("
 
 msgid "Labels translation"
 msgstr "Traducció d'etiquetes"
@@ -1370,6 +1380,7 @@ msgstr ""
 
 msgid "- This E-Mail address is already used by another member!"
 msgstr ""
+"- Aquesta adreça de correu electrònic ja és utilitzada per un altre membre!"
 
 msgid "The email address has been confirmed."
 msgstr ""
@@ -1408,7 +1419,7 @@ msgid "Membership fees"
 msgstr ""
 
 msgid "Public pages"
-msgstr ""
+msgstr "Pàgines públiques"
 
 msgid "Site map"
 msgstr ""
@@ -1442,10 +1453,10 @@ msgid "Preferences has been saved."
 msgstr "S'han desat les preferències."
 
 msgid "My information"
-msgstr ""
+msgstr "La meva informació"
 
 msgid "Passwords mismatch"
-msgstr ""
+msgstr "Les contrasenyes no coincideixen"
 
 msgid "Your credentials have been saved."
 msgstr ""
@@ -1454,15 +1465,18 @@ msgid ""
 "You asked Galette to send a test email, but email has been disabled in the "
 "preferences."
 msgstr ""
+"Heu demanat a Galette que enviï un correu electrònic de prova però el correu "
+"electrònic ha estat desactivat a les preferències."
 
+#, fuzzy
 msgid "Test message"
-msgstr ""
+msgstr "Prova el missatge"
 
 msgid "Galette admin"
-msgstr ""
+msgstr "Administració de Galette"
 
 msgid "Test message."
-msgstr ""
+msgstr "Missatge de prova."
 
 #, php-format
 msgid "An email has been sent to %1$s"
@@ -1473,7 +1487,7 @@ msgid "No email sent to %1$s"
 msgstr "No s'ha enviat cap correu electrònic a %1$s"
 
 msgid "Invalid email adress!"
-msgstr ""
+msgstr "Correu electrònic invàlid!"
 
 msgid "Those emailing settings work."
 msgstr ""
@@ -1482,28 +1496,28 @@ msgid "Those emailing settings do not work."
 msgstr ""
 
 msgid "Charts"
-msgstr ""
+msgstr "Gràfics"
 
 msgid "Core fields"
-msgstr ""
+msgstr "Camps principals"
 
 msgid "Fields configuration has been successfully stored"
-msgstr ""
+msgstr "La configuració dels camps s'ha desat correctament"
 
 msgid "An error occurred while saving fields configuration :("
 msgstr "S'ha produït un error en emmagatzemar la configuració dels camps :("
 
 msgid "Core lists"
-msgstr ""
+msgstr "Llistes principals"
 
 msgid "List configuration has been successfully stored"
-msgstr ""
+msgstr "La configuració de la llista s'ha desat correctament"
 
 msgid "An error occurred while saving list configuration :("
 msgstr "Hi ha hagut un error en desar la configuració de la llista :("
 
 msgid "No reminder to send for now."
-msgstr ""
+msgstr "No hi ha recordatori per enviar ara."
 
 msgid "Emailing has been disabled in the preferences."
 msgstr ""
@@ -1515,16 +1529,16 @@ msgid "Sent reminders:"
 msgstr "Recordatoris enviats:"
 
 msgid "Download document"
-msgstr ""
+msgstr "Descarrega el document"
 
 msgid "Logs have been flushed!"
-msgstr ""
+msgstr "S'han netejat els registres!"
 
 msgid "An error occurred trying to flush logs :("
-msgstr ""
+msgstr "S'ha produït un error en intentar buidar els registres :("
 
 msgid "Flush the logs"
-msgstr ""
+msgstr "Neteja els registres"
 
 msgid "Maps are not enabled."
 msgstr ""
@@ -1587,34 +1601,34 @@ msgid "Unable to generate PDF file."
 msgstr ""
 
 msgid "Unable to get members list."
-msgstr ""
+msgstr "No s'ha pogut obtenir la llista de membres."
 
 msgid "Attendance sheet configuration"
-msgstr ""
+msgstr "Configuració del full d'assistència"
 
 msgid "No member selected to generate attendance sheet"
-msgstr ""
+msgstr "No s'ha seleccionat cap membre per generar el full d'assistència"
 
 msgid "Attendance sheet"
-msgstr ""
+msgstr "Full d'assistència"
 
 msgid "Unable to get groups list."
-msgstr ""
+msgstr "No s'ha pogut obtenir la llista de grups."
 
 msgid "PDF models"
 msgstr "Models PDF"
 
 msgid "Missing PDF model type!"
-msgstr ""
+msgstr "Falta el tipus de model PDF!"
 
 msgid "Model has been successfully stored!"
-msgstr ""
+msgstr "El model s'ha desat correctament!"
 
 msgid "Model has not been stored :("
-msgstr ""
+msgstr "El model no s'ha desat :("
 
 msgid "Invalid link!"
-msgstr ""
+msgstr "Enllaç invàlid!"
 
 #, php-format
 msgid "Plugin %1$s has been enabled"
@@ -1640,10 +1654,10 @@ msgid "Plugins database update"
 msgstr ""
 
 msgid "- Non-valid E-Mail address!"
-msgstr ""
+msgstr "- Adreça de correu electrònic no vàlida!"
 
 msgid "Emails content"
-msgstr ""
+msgstr "Contingut dels correus electrònics"
 
 #. TRANS: %1$s is the label of an email
 #, php-format
@@ -1780,7 +1794,7 @@ msgid "Yes"
 msgstr "Sí"
 
 msgid "No"
-msgstr ""
+msgstr "No"
 
 #. TRANS: parameter is a path on the server
 #, php-format
@@ -1797,13 +1811,13 @@ msgid "'%s' module"
 msgstr "mòdul '%s'"
 
 msgid "either 'mysql' or 'pgsql' PDO driver"
-msgstr ""
+msgstr "controlador PDO 'mysql' o 'pgsql'"
 
 msgid "Ko"
-msgstr ""
+msgstr "Ko"
 
 msgid "Ok"
-msgstr ""
+msgstr "D'acord"
 
 msgid "Please confirm the currency change"
 msgstr ""
@@ -1853,36 +1867,37 @@ msgstr ""
 
 #, php-format
 msgid "How much is %1$s plus %2$s?"
-msgstr ""
+msgstr "Quant és el %1$s més el %2$s?"
 
-#, php-format
+#, fuzzy, php-format
 msgid "How much is %1$s added to %2$s?"
-msgstr ""
+msgstr "Quant s'ha afegit el %1$s al %2$s?"
 
 #, php-format
 msgid ""
 "I have %1$s Galettes, a friend give me %2$s more. How many Galettes do I "
 "have?"
 msgstr ""
+"Tinc %1$s Galettes, un amic me n'ha donat %2$s més. Quantes Galettes tinc?"
 
 #, php-format
 msgid "How much is %1$s minus %2$s?"
-msgstr ""
+msgstr "Quant és el %1$s menys el %2$s?"
 
-#, php-format
+#, fuzzy, php-format
 msgid "How much is %1$s on which we retire %2$s?"
-msgstr ""
+msgstr "Quant és el %1$s en què jubilem el %2$s?"
 
-#, php-format
+#, fuzzy, php-format
 msgid "How much is %2$s retired to %1$s?"
-msgstr ""
+msgstr "Quant és el preu de la retirada %2$s a %1$s?"
 
-#, php-format
+#, fuzzy, php-format
 msgid "I have %1$s Galettes, I give %2$s of them. How many Galettes do I have?"
-msgstr ""
+msgstr "Tinc %1$s Galettes que en dono %2$s. Quantes Galettes tinc?"
 
 msgid "None"
-msgstr ""
+msgstr "Cap"
 
 #. TRANS: %1$s is the path to a translation file
 #, php-format
@@ -1901,7 +1916,7 @@ msgid "Checks"
 msgstr "Comprovacions"
 
 msgid "Installation mode"
-msgstr ""
+msgstr "Mode d'instal·lació"
 
 msgid "Database"
 msgstr "Base de dades"
@@ -1913,10 +1928,10 @@ msgid "Previous version selection"
 msgstr "Selecció de versió anterior"
 
 msgid "Database upgrade"
-msgstr ""
+msgstr "Actualització de la base de dades"
 
 msgid "Tables Creation"
-msgstr ""
+msgstr "Creació de taules"
 
 msgid "Admin parameters"
 msgstr "Paràmetres de l'administrador"
@@ -1927,11 +1942,12 @@ msgstr "Telemetria"
 msgid "Galette initialization"
 msgstr "Inicialització de Galette"
 
+#, fuzzy
 msgid "End!"
-msgstr ""
+msgstr "Acaba!"
 
 msgid "Database type unknown"
-msgstr ""
+msgstr "Tipus de base de dades desconegut"
 
 msgid "CREATE operation allowed"
 msgstr "Es permet l’operació CREATE"
@@ -1992,10 +2008,10 @@ msgid "Existing configuration file is incomplete or unreadable!"
 msgstr ""
 
 msgid "Write configuration file"
-msgstr ""
+msgstr "Escriu el fitxer de configuració"
 
 msgid "Config file already exists and is up to date"
-msgstr ""
+msgstr "El fitxer Config ja existeix i està actualitzat"
 
 #. TRANS: parameter is the file path
 #, php-format
@@ -2006,19 +2022,20 @@ msgid "Status"
 msgstr "Estat"
 
 msgid "Fields config and categories"
-msgstr ""
+msgstr "Configuració dels camps i categories"
 
 msgid "Update preferences"
-msgstr ""
+msgstr "Actualitza les preferències"
 
 msgid "Update models"
-msgstr ""
+msgstr "Actualitza els models"
 
+#, fuzzy
 msgid "Mails texts"
-msgstr ""
+msgstr "Texts de Mail"
 
 msgid "Delete mailing entries"
-msgstr ""
+msgstr "Suprimeix les entrades de correu"
 
 msgid "First page"
 msgstr "Primera pàgina"
@@ -2050,19 +2067,19 @@ msgid "Default data"
 msgstr ""
 
 msgid "No such module."
-msgstr ""
+msgstr "No existeix aquest mòdul."
 
 msgid "Cannot deactivate plugin."
-msgstr ""
+msgstr "No es pot desactivar el connector."
 
 msgid "Plugin features are part of Galette now, it cannot be enabled."
 msgstr ""
 
 msgid "Cannot activate plugin."
-msgstr ""
+msgstr "No es pot activar el connector."
 
 msgid "File not found!"
-msgstr ""
+msgstr "No s'ha trobat el fitxer!"
 
 #. TRANS: %1$s is the path of the encryption key file
 #, php-format
@@ -2092,13 +2109,13 @@ msgid "Preference '%1$s' holds a secret and cannot be reset to its default!"
 msgstr ""
 
 msgid "Y-m-d H:i:s"
-msgstr ""
+msgstr "Y-m-d H:i:s"
 
 msgid "Never"
-msgstr ""
+msgstr "Mai"
 
 msgid "Main information"
-msgstr ""
+msgstr "Informació principal"
 
 msgid "Social networks"
 msgstr "Xarxes socials"
@@ -2123,19 +2140,21 @@ msgid "You have to select a staff member to retrieve its phone number"
 msgstr ""
 
 msgid "- You must indicate a sender name for emails!"
-msgstr ""
+msgstr "- Heu d'indicar un nom de remitent per a correus electrònics!"
 
 msgid "- You must indicate an email address Galette should use to send emails!"
 msgstr ""
+"- Heu d'indicar una adreça de correu electrònic que Galette hauria "
+"d'utilitzar per enviar correus electrònics!"
 
 msgid "- You must indicate the SMTP server you want to use!"
-msgstr ""
+msgstr "- Heu d'indicar el servidor SMTP que voleu utilitzar!"
 
 msgid "- You must provide a login for SMTP authentication."
-msgstr ""
+msgstr "- Heu de proporcionar un inici de sessió per a l'autenticació SMTP."
 
 msgid "- You must provide a password for SMTP authentication."
-msgstr ""
+msgstr "- Heu de proporcionar una contrasenya per a l'autenticació SMTP."
 
 msgid ""
 "- You must indicate a membership extension or a beginning of membership."
@@ -2148,6 +2167,7 @@ msgstr ""
 
 msgid "- Offering months is only compatible with beginning of membership."
 msgstr ""
+"- Oferir mesos només és compatible amb el començament de la pertinença."
 
 msgid "- Membership continuity is only compatible with membership extension."
 msgstr ""
@@ -2159,7 +2179,7 @@ msgid "- Mandatory field %1$s empty."
 msgstr "- El camp obligatori %1$s està buit."
 
 msgid "- The numbers and measures have to be integers!"
-msgstr ""
+msgstr "- Els números i les mesures han de ser enters!"
 
 msgid "- The card height have to be an integer between 40 and 55!"
 msgstr ""
@@ -2168,28 +2188,28 @@ msgid "- The card width have to be an integer between 70 and 95!"
 msgstr ""
 
 msgid "- Invalid number of months of membership extension."
-msgstr ""
+msgstr "- El nombre de mesos d'extensió de la pertinença no és vàlid."
 
 msgid "- Invalid number of offered months."
-msgstr ""
+msgstr "- El nombre de mesos oferts no és vàlid."
 
 msgid "- Invalid number of months late for membership continuity."
 msgstr ""
 
 msgid "- The username must be composed of at least 4 characters!"
-msgstr ""
+msgstr "- El nom d'usuari s'ha de compondre d'almenys 4 caràcters!"
 
 msgid "- This username is already used by another member !"
-msgstr ""
+msgstr "- Aquest nom d'usuari ja l'utilitza un altre membre!"
 
 msgid "- Invalid format of beginning of membership."
-msgstr ""
+msgstr "- Format no vàlid de l'inici de la pertinença."
 
 msgid "- Invalid date for beginning of membership."
-msgstr ""
+msgstr "- Data no vàlida per començar la pertinença."
 
 msgid "- Invalid year for cards."
-msgstr ""
+msgstr "- Any invàlid per a targetes."
 
 msgid "- Invalid website URL."
 msgstr ""
@@ -2354,7 +2374,7 @@ msgid "Id GNUpg (GPG):"
 msgstr "Id GNUpg (GPG):"
 
 msgid "fingerprint:"
-msgstr ""
+msgstr "empremta digital:"
 
 msgid "Parent:"
 msgstr "Pares:"
@@ -2368,11 +2388,12 @@ msgstr "Imatge:"
 msgid "Name"
 msgstr "Nom"
 
+#, fuzzy
 msgid "State of dues"
-msgstr ""
+msgstr "Estat dels drets"
 
 msgid "[{ASSO_NAME}] Your identifiers"
-msgstr ""
+msgstr "[{ASSO_NAME}] Els vostres identificadors"
 
 msgid ""
 "Hello,\n"
@@ -2395,7 +2416,7 @@ msgid ""
 msgstr ""
 
 msgid "New user registration"
-msgstr ""
+msgstr "Registre d'usuari nou"
 
 msgid ""
 "Hello,\n"
@@ -2413,11 +2434,12 @@ msgid ""
 "(this email was sent automatically)"
 msgstr ""
 
+#, fuzzy
 msgid "Lost password email"
-msgstr ""
+msgstr "S'ha perdut el correu electrònic de contrasenya"
 
 msgid "[{ASSO_NAME}] Your contribution"
-msgstr ""
+msgstr "[{ASSO_NAME}] La vostra contribució"
 
 msgid ""
 "Hello,\n"
@@ -2438,10 +2460,10 @@ msgid ""
 msgstr ""
 
 msgid "Receipt send for new contribution"
-msgstr ""
+msgstr "Envia un rebut per una nova contribució"
 
 msgid "[{ASSO_NAME}] New registration from {NAME_ADH}"
-msgstr ""
+msgstr "[{ASSO_NAME}] Registre nou des de {NAME_ADH}"
 
 msgid ""
 "Hello dear Administrator,\n"
@@ -2456,10 +2478,10 @@ msgid ""
 msgstr ""
 
 msgid "New user registration (sent to admin)"
-msgstr ""
+msgstr "Registre d'usuari nou (enviat a l'administrador)"
 
 msgid "[{ASSO_NAME}] New contribution for {NAME_ADH}"
-msgstr ""
+msgstr "[{ASSO_NAME}] Nova contribució per {NAME_ADH}"
 
 msgid ""
 "Hello dear Administrator,\n"
@@ -2473,10 +2495,10 @@ msgid ""
 msgstr ""
 
 msgid "New contribution (sent to admin)"
-msgstr ""
+msgstr "Nova contribució (enviat a l'administrador)"
 
 msgid "[{ASSO_NAME}] New self registration from {NAME_ADH}"
-msgstr ""
+msgstr "[{ASSO_NAME}] Registre automàtic nou des de {NAME_ADH}"
 
 msgid ""
 "Hello dear Administrator,\n"
@@ -2491,10 +2513,10 @@ msgid ""
 msgstr ""
 
 msgid "New self registration (sent to admin)"
-msgstr ""
+msgstr "Registre automàtic nou (enviat a l'administrador)"
 
 msgid "[{ASSO_NAME}] Your account has been modified"
-msgstr ""
+msgstr "[{ASSO_NAME}] S'ha modificat el vostre compte"
 
 msgid ""
 "Hello!\n"
@@ -2510,10 +2532,10 @@ msgid ""
 msgstr ""
 
 msgid "Informs user that his account has been modified"
-msgstr ""
+msgstr "Informa l'usuari que el seu compte ha estat modificat"
 
 msgid "[{ASSO_NAME}] Your membership is about to expire"
-msgstr ""
+msgstr "[{ASSO_NAME}] La vostra pertinença està a punt de caducar"
 
 msgid ""
 "Hello,\n"
@@ -2525,11 +2547,12 @@ msgid ""
 "(this email was sent automatically)"
 msgstr ""
 
+#, fuzzy
 msgid "Impending due date"
-msgstr ""
+msgstr "Data de venciment d'implantació"
 
 msgid "[{ASSO_NAME}] Your membership has expired"
-msgstr ""
+msgstr "[{ASSO_NAME}] La vostra pertinença ha caducat"
 
 msgid ""
 "Hello,\n"
@@ -2542,10 +2565,10 @@ msgid ""
 msgstr ""
 
 msgid "Late due date"
-msgstr ""
+msgstr "Data de venciment tardana"
 
 msgid "[{ASSO_NAME}] Your donation"
-msgstr ""
+msgstr "[{ASSO_NAME}] La vostra donació"
 
 msgid ""
 "Hello,\n"
@@ -2560,10 +2583,10 @@ msgid ""
 msgstr ""
 
 msgid "Receipt send for new donations"
-msgstr ""
+msgstr "Envia un rebut per donacions noves"
 
 msgid "[{ASSO_NAME}] New donation for {NAME_ADH}"
-msgstr ""
+msgstr "[{ASSO_NAME}] Donació nova per {NAME_ADH}"
 
 msgid ""
 "Hello dear Administrator,\n"
@@ -2576,10 +2599,10 @@ msgid ""
 msgstr ""
 
 msgid "New donation (sent to admin)"
-msgstr ""
+msgstr "Donació nova (enviat a l'administrador)"
 
 msgid "[{ASSO_NAME}] Account {NAME_ADH} has been modified"
-msgstr ""
+msgstr "[{ASSO_NAME}] S'ha modificat el compte {NAME_ADH}"
 
 msgid ""
 "Hello!\n"
@@ -2591,8 +2614,9 @@ msgid ""
 "(this email was sent automatically)"
 msgstr ""
 
+#, fuzzy
 msgid "Informs admin a member edit his information"
-msgstr ""
+msgstr "Informa l'administrador d'un membre que editi la seva informació"
 
 msgid "[{ASSO_NAME}] Account {NAME_ADH} is inactive"
 msgstr ""
@@ -2694,22 +2718,22 @@ msgid "Tells the former address it has been replaced"
 msgstr ""
 
 msgid "- Field name already used."
-msgstr ""
+msgstr "- El nom del camp ja s'utilitza."
 
 msgid "Missing required field name!"
-msgstr ""
+msgstr "Falta el nom de camp requerit!"
 
 msgid "Missing required field permissions!"
-msgstr ""
+msgstr "Falten els permisos necessaris!"
 
 msgid "Unknown permission!"
-msgstr ""
+msgstr "Permís desconegut!"
 
 msgid "Missing required form!"
-msgstr ""
+msgstr "Falta el formulari necessari!"
 
 msgid "Unknown form!"
-msgstr ""
+msgstr "Formulari desconegut!"
 
 msgid "- Width must be a positive integer!"
 msgstr ""
@@ -2730,34 +2754,34 @@ msgid "- Repeat must be an integer!"
 msgstr ""
 
 msgid "An error occurred storing the field."
-msgstr ""
+msgstr "S'ha produït un error en emmagatzemar el camp."
 
 msgid "separator"
-msgstr ""
+msgstr "separador"
 
 msgid "free text"
-msgstr ""
+msgstr "text lliure"
 
 msgid "single line"
-msgstr ""
+msgstr "línia única"
 
 msgid "choice"
-msgstr ""
+msgstr "tria"
 
 msgid "date"
-msgstr ""
+msgstr "data"
 
 msgid "boolean"
-msgstr ""
+msgstr "booleà"
 
 msgid "file"
-msgstr ""
+msgstr "fitxer"
 
 msgid "Freed of dues"
-msgstr ""
+msgstr "Lliure de quotes"
 
 msgid "Last day!"
-msgstr ""
+msgstr "Últim dia!"
 
 msgid "Late since today!"
 msgstr ""
@@ -2768,7 +2792,7 @@ msgid "%1$s days remaining (ending on %2$s)"
 msgstr ""
 
 msgid "Never contributed"
-msgstr ""
+msgstr "No hi ha contribuït"
 
 #. TRANS: first parameter is number of late days, second is registration date
 #, php-format
@@ -2776,7 +2800,7 @@ msgid "Never contributed: Registered %1$s days ago (since %2$s)"
 msgstr ""
 
 msgid "No longer member"
-msgstr ""
+msgstr "Ja no és membre"
 
 #. TRANS: first parameter is number of late days, second is end membership date
 #, php-format
@@ -2794,7 +2818,7 @@ msgid "- Wrong date format (%1$s) for %2$s!"
 msgstr "- Format de data incorrecte (%1$s) per %2$s!"
 
 msgid "- Birthdate must be set in the past!"
-msgstr ""
+msgstr "- La data de naixement s'ha d'establir en el passat!"
 
 #. TRANS: parameter is the computed age
 #, php-format
@@ -2802,7 +2826,7 @@ msgid "- Members must be less than 200 years old (currently %1$s)!"
 msgstr "- Els diputats han de tenir menys de 200 anys (actualment, %1$s)!"
 
 msgid "An error has occurred while looking if login already exists."
-msgstr ""
+msgstr "S'ha produït un error en cercar si l'inici de sessió ja existeix."
 
 #. TRANS: parameter is the minimum number of characters
 #, php-format
@@ -2810,13 +2834,13 @@ msgid "- The username must be composed of at least %1$s characters!"
 msgstr ""
 
 msgid "- The username cannot contain the @ character"
-msgstr ""
+msgstr "- El nom d'usuari no pot contenir el caràcter @"
 
 msgid "- This username is already in use, please choose another one!"
-msgstr ""
+msgstr "- Aquest nom d'usuari ja està en ús trieu-ne un altre!"
 
 msgid "Password misrepeated: "
-msgstr ""
+msgstr "Contrasenya repetida erròniament: "
 
 #. TRANS: parameter is the status identifier
 #, php-format
@@ -2839,34 +2863,35 @@ msgid "A member cannot be attached to a member who is attached to another one!"
 msgstr ""
 
 msgid "Fail to add new member."
-msgstr ""
+msgstr "No s'ha pogut afegir un membre nou."
 
 msgid "Self registration as a member:"
 msgstr ""
 
 msgid "Member card added"
-msgstr ""
+msgstr "Targeta de soci afegida"
 
 msgid "Member card updated"
-msgstr ""
+msgstr "Targeta de soci actualitzada"
 
 msgid "Email address confirmed"
 msgstr ""
 
 msgid "Active"
-msgstr ""
+msgstr "Actiu"
 
 msgid "Inactive"
 msgstr "Inactiu"
 
+#, fuzzy
 msgid "Man"
-msgstr ""
+msgstr "Man"
 
 msgid "Woman"
-msgstr ""
+msgstr "Dona"
 
 msgid "Unspecified"
-msgstr ""
+msgstr "Sense especificar"
 
 #. TRANS: parameter is the age
 #, php-format
@@ -2879,7 +2904,7 @@ msgid "Duplicated from %1$s (%2$s)"
 msgstr "Duplicat des del nom %1$s (%2$s)"
 
 msgid "Contribution id"
-msgstr ""
+msgstr "ID de contribució"
 
 msgid "Contributor:"
 msgstr "Col·laborador:"
@@ -2918,7 +2943,7 @@ msgid "- You are not allowed to attach a contribution to this transaction!"
 msgstr ""
 
 msgid "- The duration must be a positive integer!"
-msgstr ""
+msgstr "- La durada ha de ser un enter positiu!"
 
 msgid ""
 "- You are not allowed to change the amount of a contribution attached to a "
@@ -2927,30 +2952,32 @@ msgstr ""
 
 msgid "- Sum of all contributions exceed corresponding transaction amount."
 msgstr ""
+"- La suma de totes les contribucions excedeix la quantitat de transacció "
+"corresponent."
 
 msgid "- Membership period overlaps period starting at "
-msgstr ""
+msgstr "- El període de pertinença se superposa al període que comença a "
 
 msgid "Contribution added"
-msgstr ""
+msgstr "Contribució afegida"
 
 msgid "Fail to add new contribution."
-msgstr ""
+msgstr "No s'ha pogut afegir una contribució nova."
 
 msgid "Contribution updated"
-msgstr ""
+msgstr "Contribució actualitzada"
 
 msgid "Contribution information"
-msgstr ""
+msgstr "Informació de contribució"
 
 msgid "Script output"
-msgstr ""
+msgstr "Sortida de script"
 
 msgid "Cannot change payment type if there is an attached scheduled payment"
 msgstr ""
 
 msgid "- Unknown payment type"
-msgstr ""
+msgstr "- Tipus de pagament desconegut"
 
 #. TRANS: parameter is the last day of the membership period, as dd/mm
 #, php-format
@@ -2969,56 +2996,56 @@ msgstr[0] "%1$s mes"
 msgstr[1] "%1$s mesos"
 
 msgid "Label does not exist"
-msgstr ""
+msgstr "L'etiqueta no existeix"
 
 msgid "Cannot delete this label: it's still used"
-msgstr ""
+msgstr "No es pot suprimir aquesta etiqueta encara s'utilitza"
 
 msgid "Document type"
 msgstr ""
 
 msgid "No file was uploaded"
-msgstr ""
+msgstr "No s'ha carregat cap fitxer"
 
 msgid "Group has been detached from its parent"
-msgstr ""
+msgstr "El grup s'ha separat del seu pare"
 
 msgid "Fail to add new group."
-msgstr ""
+msgstr "No s'ha pogut afegir un grup nou."
 
 msgid "Group updated"
-msgstr ""
+msgstr "Grup actualitzat"
 
 msgid "Is admin"
-msgstr ""
+msgstr "És administrador"
 
 msgid "Modified"
-msgstr ""
+msgstr "Modificat"
 
 msgid "Phone"
-msgstr ""
+msgstr "Telèfon"
 
 msgid "Public"
-msgstr ""
+msgstr "Públic"
 
 msgid "You cannot delete system payment types!"
-msgstr ""
+msgstr "No podeu suprimir els tipus de pagament del sistema!"
 
 msgid "Other"
-msgstr ""
+msgstr "Altres"
 
 msgid "Cash"
 msgstr "Efectiu"
 
 msgid "Credit card"
-msgstr ""
+msgstr "Targeta de crèdit"
 
 #. TRANS: payment method, a bank cheque
 msgid "Check"
 msgstr "Xec"
 
 msgid "Transfer"
-msgstr ""
+msgstr "Transferència"
 
 msgid "Paypal"
 msgstr "Paypale"
@@ -3048,16 +3075,16 @@ msgid "Unknown type %1$s!"
 msgstr ""
 
 msgid "Title"
-msgstr ""
+msgstr "Títol"
 
 msgid "Subtitle"
-msgstr ""
+msgstr "Subtítol"
 
 msgid "header and footer should not be empty!"
-msgstr ""
+msgstr "la capçalera i el peu de pàgina no han d'estar buits!"
 
 msgid "body should not be empty!"
-msgstr ""
+msgstr "el cos no hauria d'estar buit!"
 
 #. TRANS first param is name, second email, third days interval
 #, php-format
@@ -3066,15 +3093,20 @@ msgstr "%1$s <%2$s> (%3$s dies)"
 
 msgid "Sent reminder email for late membership"
 msgstr ""
+"S'ha enviat el correu electrònic del recordatori per a la pertinença tardana"
 
 msgid "Sent reminder email for impending membership"
 msgstr ""
+"S'ha enviat el correu electrònic del recordatori per a la pertinença imminent"
 
 msgid "A problem happened while sending late membership email"
 msgstr ""
+"S'ha produït un problema en enviar el correu electrònic de pertinença tard"
 
 msgid "A problem happened while sending impending membership email"
 msgstr ""
+"S'ha produït un problema en enviar un correu electrònic de pertinença "
+"imminent"
 
 #. TRANS: parameter is the membership type
 #, php-format
@@ -3086,8 +3118,9 @@ msgstr ""
 msgid "%1$s (#%2$s - %3$s days)"
 msgstr "%1$s (#%2$s - %3$s dia)"
 
+#, fuzzy
 msgid "Form is mandatory!"
-msgstr ""
+msgstr "La forma és obligatòria!"
 
 #. TRANS: parameter is the form name
 #, php-format
@@ -3095,7 +3128,7 @@ msgid "Unknown form %1$s!"
 msgstr ""
 
 msgid "Name cannot be empty!"
-msgstr ""
+msgstr "El nom no pot estar buit!"
 
 msgid "Contribution is required"
 msgstr ""
@@ -3137,22 +3170,23 @@ msgid "Mastodon"
 msgstr "Mastodon"
 
 msgid "Twitter"
-msgstr ""
+msgstr "Twitter"
 
 msgid "Facebook"
-msgstr ""
+msgstr "Facebook"
 
+#, fuzzy
 msgid "LinkedIn"
-msgstr ""
+msgstr "EnllaçedIn"
 
 msgid "Viadeo"
 msgstr "Viadeo"
 
 msgid "Jabber"
-msgstr ""
+msgstr "Jabber"
 
 msgid "ICQ"
-msgstr ""
+msgstr "ICQ"
 
 msgid "Website"
 msgstr "Lloc web"
@@ -3164,19 +3198,21 @@ msgid "Discord"
 msgstr ""
 
 msgid "You cannot delete default status!"
-msgstr ""
+msgstr "No podeu suprimir l'estat per defecte!"
 
+#, fuzzy
 msgid "Link validity"
-msgstr ""
+msgstr "Validació de l'enllaç"
 
 msgid "Direct link for member card download"
-msgstr ""
+msgstr "Enllaç directe per a la descàrrega de targetes de soci"
 
+#, fuzzy
 msgid "Direct link for invoice/receipt download"
-msgstr ""
+msgstr "Enllaç directe per a la baixada de la factura/receptor"
 
 msgid "Galette's change password URI"
-msgstr ""
+msgstr "URI de canvi de contrasenya de Galette"
 
 msgid "Code to confirm the email address"
 msgstr ""
@@ -3201,15 +3237,16 @@ msgstr "Creador inicial:"
 
 msgid "- Transaction description must be 150 characters long maximum."
 msgstr ""
+"- La descripció de la transacció ha de tenir 150 caràcters com a màxim."
 
 msgid "Transaction added"
-msgstr ""
+msgstr "Transacció afegida"
 
 msgid "Fail to add new transaction."
-msgstr ""
+msgstr "No s'ha pogut afegir una operació nova."
 
 msgid "Transaction updated"
-msgstr ""
+msgstr "Transacció actualitzada"
 
 msgid "Name is mandatory."
 msgstr ""
@@ -3232,13 +3269,13 @@ msgid "Weak"
 msgstr "Feble"
 
 msgid "Medium"
-msgstr ""
+msgstr "Mitjana"
 
 msgid "Strong"
-msgstr ""
+msgstr "Fort"
 
 msgid "Very strong"
-msgstr ""
+msgstr "Molt fort"
 
 msgid "Inherit"
 msgstr ""
@@ -3247,22 +3284,27 @@ msgid "Hidden"
 msgstr ""
 
 msgid "Everyone"
-msgstr ""
+msgstr "Tothom"
 
+#, fuzzy
 msgid "Up to date members"
-msgstr ""
+msgstr "Membres actualitzats"
 
 msgid "Admin and staff only"
-msgstr ""
+msgstr "Només administrador i personal"
 
 msgid ""
 "You asked Galette to send a confirmation email to the member, but email has "
 "been disabled in the preferences."
 msgstr ""
+"Heu demanat a Galette que enviï un correu electrònic de confirmació al "
+"membre però el correu electrònic ha estat desactivat a les preferències."
 
 msgid ""
 "- You can't send a confirmation by email if the member hasn't got an address!"
 msgstr ""
+"- No pots enviar una confirmació per correu electrònic si el membre no té "
+"una adreça!"
 
 #. TRANS: first parameter is the use name, second his email address
 #, php-format
@@ -3292,16 +3334,18 @@ msgstr ""
 "per a la contribució del usuari %1$s (%2$s)"
 
 msgid "Post contribution script failed"
-msgstr ""
+msgstr "Ha fallat l'script de contribució posterior"
 
+#, fuzzy
 msgid "The configured post contribution script has failed."
-msgstr ""
+msgstr "Ha fallat l'script de contribució de publicació configurat."
 
 msgid "You can find contribution information and script output below."
 msgstr ""
+"A continuació podeu trobar informació de contribució i sortida de script."
 
 msgid "Post contribution script has failed."
-msgstr ""
+msgstr "L'script de contribució posterior ha fallat."
 
 #. TRANS: %1$s is a list of members identifiers
 #, php-format
@@ -3333,6 +3377,7 @@ msgstr "Nou correu electrònic de compte enviat a l'administrador per «%s»."
 
 msgid "Account modification email sent to admin."
 msgstr ""
+"S'ha enviat un correu electrònic de modificació del compte a l'administrador."
 
 #, php-format
 msgid "A problem happened while sending email to admin for account '%s'."
@@ -3342,6 +3387,8 @@ msgstr ""
 
 msgid "A problem happened while sending account email to admin"
 msgstr ""
+"S'ha produït un problema en enviar el correu electrònic del compte a "
+"l'administrador"
 
 msgid "Members with the same name already exist"
 msgstr ""
@@ -3361,12 +3408,12 @@ msgstr ""
 msgid "File for %1$s has not been received, please send it again."
 msgstr ""
 
-#, php-format
+#, fuzzy, php-format
 msgid "File extension is not allowed, only %s files are."
-msgstr ""
+msgstr "L'extensió del fitxer no està permesa només n'hi ha un 1%."
 
 msgid "File does not comply with requirements."
-msgstr ""
+msgstr "El fitxer no compleix els requisits."
 
 #. TRANS: parameter is the maximum allowed size, units included
 #, php-format
@@ -3392,10 +3439,10 @@ msgid "Inaccessible"
 msgstr "Inaccessible"
 
 msgid "User, read only"
-msgstr ""
+msgstr "Només lectura de l'usuari"
 
 msgid "User, read/write"
-msgstr ""
+msgstr "Lectura/escriptura de l'usuari"
 
 #, php-format
 msgid "Label for dynamic field \"%s\""
@@ -3410,16 +3457,17 @@ msgid "Value for dynamic field \"%s\""
 msgstr ""
 
 msgid "Your organisation name"
-msgstr ""
+msgstr "Nom de l'organització"
 
 msgid "Your organisation slogan"
-msgstr ""
+msgstr "L'eslògan de la vostra organització"
 
 msgid "Your organisation address"
-msgstr ""
+msgstr "La vostra adreça d'organització"
 
+#, fuzzy
 msgid "with break lines"
-msgstr ""
+msgstr "amb línies de salt"
 
 msgid "Your organisation phone number"
 msgstr ""
@@ -3428,56 +3476,57 @@ msgid "Your organisation email address"
 msgstr ""
 
 msgid "Your organisation website"
-msgstr ""
+msgstr "Lloc web de la vostra organització"
 
 msgid "Your organisation logo"
-msgstr ""
+msgstr "Logotip de la vostra organització"
 
 msgid "Your organisation logo (print specific)"
 msgstr ""
 
 #. TRANS: see https://www.php.net/manual/datetime.format.php
 msgid "Current date (Y-m-d)"
-msgstr ""
+msgstr "Data actual (Y-m-d)"
 
 msgid "Galette's login URI"
-msgstr ""
+msgstr "URI d'inici de sessió de Galette"
 
 msgid "Footer text:"
 msgstr "Text del peu de pàgina:"
 
 msgid "Member's ID"
-msgstr ""
+msgstr "ID del membre"
 
 msgid "Member number"
-msgstr ""
+msgstr "Número de membre"
 
+#, fuzzy
 msgid "Last name"
-msgstr ""
+msgstr "Darrer nom"
 
 msgid "First name"
-msgstr ""
+msgstr "Nom"
 
 msgid "Nickname"
-msgstr ""
+msgstr "Sobrenom"
 
 msgid "Gender"
-msgstr ""
+msgstr "Gènere"
 
 msgid "Birth date"
-msgstr ""
+msgstr "Data de naixement"
 
 msgid "Birth place"
-msgstr ""
+msgstr "Lloc de naixement"
 
 msgid "Creation date"
 msgstr "Data de creació"
 
 msgid "Profession"
-msgstr ""
+msgstr "Professió"
 
 msgid "Company name"
-msgstr ""
+msgstr "Nom de l'empresa"
 
 msgid "Address"
 msgstr "Direcció"
@@ -3492,43 +3541,44 @@ msgid "Country"
 msgstr "País"
 
 msgid "GSM"
-msgstr ""
+msgstr "GSM"
 
 msgid "Email"
 msgstr "Correu-e"
 
 msgid "Member's main group"
-msgstr ""
+msgstr "Grup principal del membre"
 
 msgid "Member's groups (as list)"
-msgstr ""
+msgstr "Grups de membres (com a llista)"
 
 msgid "Member state of dues"
 msgstr ""
 
+#, fuzzy
 msgid "Membership remaining days"
-msgstr ""
+msgstr "Pertinença dies restants"
 
 msgid "Membership expired since"
-msgstr ""
+msgstr "La pertinença ha caducat des de"
 
 msgid "Contribution label"
-msgstr ""
+msgstr "Etiqueta de contribució"
 
 msgid "Amount"
 msgstr "Quantitat"
 
 msgid "Amount (in letters)"
-msgstr ""
+msgstr "Import (en lletres)"
 
 msgid "Amount (with currency)"
 msgstr ""
 
 msgid "Full date"
-msgstr ""
+msgstr "Data completa"
 
 msgid "Contribution year"
-msgstr ""
+msgstr "Any de contribució"
 
 msgid "Comment"
 msgstr "Comentari"
@@ -3552,13 +3602,13 @@ msgid "Link to document \"%1$s\" (%2$s)"
 msgstr ""
 
 msgid "Member information"
-msgstr ""
+msgstr "Informació del membre"
 
 msgid "Modification date"
-msgstr ""
+msgstr "Data de modificació"
 
 msgid "Due date"
-msgstr ""
+msgstr "Data de venciment"
 
 msgid "Contribution creation date"
 msgstr ""
@@ -3610,41 +3660,44 @@ msgstr ""
 msgid "%1$s: \"%2$s\" is not available"
 msgstr ""
 
+#, fuzzy
 msgid "Email,URL,IM"
-msgstr ""
+msgstr "EmailURLIM"
 
 msgid "Job"
-msgstr ""
+msgstr "Treball"
 
 msgid "Infos"
-msgstr ""
+msgstr "Informació"
 
 msgid "Member ID"
 msgstr ""
 
 msgid "All members"
-msgstr ""
+msgstr "Tots els membres"
 
+#, fuzzy
 msgid "Close expiries"
-msgstr ""
+msgstr "Tanca les expiracions"
 
+#, fuzzy
 msgid "Latecomers"
-msgstr ""
+msgstr "Últims comentaris"
 
 msgid "Staff members"
-msgstr ""
+msgstr "Membres del personal"
 
 msgid "Administrators"
-msgstr ""
+msgstr "Administradors"
 
 msgid "Non members"
-msgstr ""
+msgstr "No membres"
 
 msgid "start date filter"
-msgstr ""
+msgstr "filtre de data d'inici"
 
 msgid "end date filter"
-msgstr ""
+msgstr "filtre de data final"
 
 #. TRANS: %1$s is field name, %2$s is list of known date formats
 #, php-format
@@ -3652,10 +3705,10 @@ msgid "Unknown date format for %1$s.<br/>Know formats are: %2$s"
 msgstr "Format de data desconegut per a %1$s.<br/>Els formats know són %2$s"
 
 msgid "Y"
-msgstr ""
+msgstr "Y"
 
 msgid "Y-m"
-msgstr ""
+msgstr "Y-m"
 
 msgid "- Unknown payment type!"
 msgstr "- Tipus de pagament desconegut!"
@@ -3663,29 +3716,33 @@ msgstr "- Tipus de pagament desconegut!"
 msgid "Something went wrong during mass edition!"
 msgstr "Alguna cosa va quedar malament durant l'edició massiva!"
 
+#, fuzzy
 msgid "Due free"
-msgstr ""
+msgstr "Com a lliure"
 
+#, fuzzy
 msgid "Never contribute"
-msgstr ""
+msgstr "No contribueixis mai"
 
+#, fuzzy
 msgid "Impending due dates"
-msgstr ""
+msgstr "Inclinant dates de venciment"
 
 msgid "Up to date"
-msgstr ""
+msgstr "Al dia"
 
+#, fuzzy
 msgid "Late"
-msgstr ""
+msgstr "Més tard"
 
 msgid "Individuals"
-msgstr ""
+msgstr "Individus"
 
 msgid "Companies"
-msgstr ""
+msgstr "Empreses"
 
 msgid "File is empty!"
-msgstr ""
+msgstr "El fitxer és buit!"
 
 #. TRANS: parameter is a column name from the first line of an imported file
 #, php-format
@@ -3829,7 +3886,7 @@ msgid "Title %1$s does not exists!"
 msgstr ""
 
 msgid "from another member in import"
-msgstr ""
+msgstr "des d'un altre membre en importar"
 
 #. TRANS: parameter is the member identifier
 #, php-format
@@ -3881,7 +3938,7 @@ msgid "An error occurred attaching member at row %1$s (%2$s) to its groups"
 msgstr ""
 
 msgid "An error occurred while importing members"
-msgstr ""
+msgstr "S'ha produït un error en importar membres"
 
 msgid ""
 "Some rows have the same name as a member or as a previous row: choose to "
@@ -3891,95 +3948,101 @@ msgstr ""
 msgid ""
 "File name is invalid, it should not contain any special character or space."
 msgstr ""
+"El nom del fitxer no és vàlid no hauria de contenir cap caràcter o espai "
+"especial."
 
 #, php-format
 msgid "Image is too small. The minimum image side size allowed is %1$spx"
 msgstr ""
 
 msgid "Mime-Type not allowed"
-msgstr ""
+msgstr "Tipus MIME no permès"
 
 msgid "A file with that name already exists!"
-msgstr ""
+msgstr "Ja existeix un fitxer amb aquest nom!"
 
 msgid "Unable to write file or temporary file"
-msgstr ""
+msgstr "No s'ha pogut escriure el fitxer o el fitxer temporal"
 
 msgid "The uploaded file exceeds the upload_max_filesize directive in php.ini"
-msgstr ""
+msgstr "El fitxer pujat excedeix la directiva upload_max_filesize a php.ini"
 
 msgid ""
 "The uploaded file exceeds the MAX_FILE_SIZE directive that was specified in "
 "the HTML form"
 msgstr ""
+"El fitxer pujat excedeix la directiva MAX_FILE_SIZE que s'ha especificat en "
+"el formulari HTML"
 
 msgid "The uploaded file was only partially uploaded"
-msgstr ""
+msgstr "El fitxer pujat només s'ha carregat parcialment"
 
 msgid "Missing a temporary folder"
-msgstr ""
+msgstr "Falta una carpeta temporal"
 
 msgid "Failed to write file to disk"
-msgstr ""
+msgstr "No s'ha pogut escriure el fitxer al disc"
 
 msgid "File upload stopped by extension"
-msgstr ""
+msgstr "La pujada de fitxers s'ha aturat per extensió"
 
 msgid "Unknown upload error"
-msgstr ""
+msgstr "Error de pujada desconegut"
 
 msgid "filtered_memberslist"
-msgstr ""
+msgstr "llista de membres filtrats"
 
 #, php-format
 msgid "Association %s"
 msgstr "Associacion %s"
 
+#, fuzzy
 msgid "adherent_form"
-msgstr ""
+msgstr "adherent"
 
 msgid "attendance_sheet"
-msgstr ""
+msgstr "full d'assistència"
 
 msgid "Generated by Galette"
-msgstr ""
+msgstr "Generat per Galette"
 
 #. TRANS: ICU date pattern, keep Latin letters: MMMM month name, MM month number, mm minutes, EEEE day name, d day, y year; quote literal text ('de'). See https://unicode-org.github.io/icu/userguide/format_parse/datetime/
 msgid "MMMM, EEEE d y"
 msgstr ""
 
 msgid "Signature"
-msgstr ""
+msgstr "Signatura"
 
 msgid "receipt"
-msgstr ""
+msgstr "rebut"
 
 msgid "invoice"
-msgstr ""
+msgstr "Factura"
 
 msgid "groups_list"
-msgstr ""
+msgstr "llista de grups"
 
 msgid "Members by groups"
-msgstr ""
+msgstr "Membres per grups"
 
 msgid "Managers:"
 msgstr "Gestors:"
 
 msgid "cards"
-msgstr ""
+msgstr "targetes"
 
 msgid "Member's Cards"
-msgstr ""
+msgstr "Targetes de membre"
 
 msgid "Cards"
 msgstr "Targetes"
 
+#, fuzzy
 msgid "labels_print_filename"
-msgstr ""
+msgstr "Nom del fitxer d'impressió"
 
 msgid "Member's Labels"
-msgstr ""
+msgstr "Etiquetes dels membres"
 
 msgid "Labels"
 msgstr "Etiquetes"
@@ -4059,39 +4122,43 @@ msgid "Failed CSRF check!"
 msgstr ""
 
 msgid "Unauthorized"
-msgstr ""
+msgstr "Sense autorització"
 
 msgid "Galette is currently under maintenance!"
-msgstr ""
+msgstr "Galette està actualment en manteniment!"
 
 msgid ""
 "The Galette instance you are requesting is currently under maintenance. "
 "Please come back later."
 msgstr ""
+"La instància Galette que esteu demanant està en manteniment. Torneu més tard."
 
 msgid "Galette needs update!"
-msgstr ""
+msgstr "Cal actualitzar Galette!"
 
 msgid "Your Galette database is not present, or not up to date."
-msgstr ""
+msgstr "La base de dades Galette no està present o no està actualitzada."
 
+#, fuzzy
 msgid "Please run install or upgrade procedure (check the documentation)"
 msgstr ""
+"Si us plau executeu instal·la o actualitza el procediment (verifiqueu la "
+"documentació)"
 
 msgid "View my member card"
-msgstr ""
+msgstr "Visualitza la meva targeta de membre"
 
 msgid "My contributions"
-msgstr ""
+msgstr "Les meves contribucions"
 
 msgid "View and filter all my contributions"
-msgstr ""
+msgstr "Visualitza i filtra totes les meves contribucions"
 
 msgid "My transactions"
-msgstr ""
+msgstr "Les meves transaccions"
 
 msgid "View and filter all my transactions"
-msgstr ""
+msgstr "Visualitza i filtra totes les meves transaccions"
 
 msgid "My localization"
 msgstr "La meva localització"
@@ -4100,27 +4167,30 @@ msgid "Set my position on the members map"
 msgstr ""
 
 msgid "View, search into and filter member's list"
-msgstr ""
+msgstr "Visualitza cerca i filtra la llista de membres"
 
 msgid "View and manage groups"
-msgstr ""
+msgstr "Visualitza i gestiona grups"
 
 msgid "Manage mailings that has been sent"
-msgstr ""
+msgstr "Gestiona els mailings que s'han enviat"
 
 msgid "View and filter contributions"
-msgstr ""
+msgstr "Visualitza i filtra contribucions"
 
 msgid "View and filter transactions"
-msgstr ""
+msgstr "Visualitza i filtra transaccions"
 
 msgid "View documents related to your association"
 msgstr ""
 
+#, fuzzy
 msgid ""
 "Set applications preferences (address, website, member's cards "
 "configuration, ...)"
 msgstr ""
+"Estableix les preferències de les aplicacions (adreça del lloc web de "
+"configuració de targetes)"
 
 msgid "Information about available plugins"
 msgstr "Informació quant als connectors disponibles"
@@ -4147,40 +4217,41 @@ msgid "My Account"
 msgstr ""
 
 msgid "Perform advanced search into members list"
-msgstr ""
+msgstr "Realitza una cerca avançada a la llista de membres"
 
 msgid "Add a member"
-msgstr ""
+msgstr "Afegeix un membre"
 
 msgid "Add new member in database"
-msgstr ""
+msgstr "Afegeix un membre nou a la base de dades"
 
+#, fuzzy
 msgid "Empty adhesion form"
-msgstr ""
+msgstr "Forma d'adhesió buida"
 
 msgid "Download empty adhesion form"
-msgstr ""
+msgstr "Baixa un formulari d'adhesió buit"
 
 msgid "View and filter scheduled payments"
 msgstr ""
 
 msgid "Add a membership fee"
-msgstr ""
+msgstr "Afegeix una quota de pertinença"
 
 msgid "Add new membership fee in database"
-msgstr ""
+msgstr "Afegeix una tarifa de pertinença nova a la base de dades"
 
 msgid "Add a donation"
-msgstr ""
+msgstr "Afegeix una donació"
 
 msgid "Add new donation in database"
-msgstr ""
+msgstr "Afegeix una donació nova a la base de dades"
 
 msgid "Add a transaction"
 msgstr "Afegeix una transacció"
 
 msgid "Add new transaction in database"
-msgstr ""
+msgstr "Afegeix una operació nova a la base de dades"
 
 msgid "Management"
 msgstr ""
@@ -4191,14 +4262,14 @@ msgid ""
 msgstr ""
 
 msgid "Various charts"
-msgstr ""
+msgstr "Diversos diagrames"
 
 #. TRANS: title of a section of the management menu: exports and imports
 msgid "Data"
 msgstr ""
 
 msgid "Export some data in various formats"
-msgstr ""
+msgstr "Exporta algunes dades en diversos formats"
 
 msgid "Import members or contributions from CSV files"
 msgstr ""
@@ -4211,7 +4282,7 @@ msgid "See what is being refused after repeated failures, and lift it"
 msgstr ""
 
 msgid "View application's logs"
-msgstr ""
+msgstr "Visualitza els registres de l'aplicació"
 
 #. TRANS: title of the section of the configuration menu that holds plugins settings
 msgid "Plugin settings"
@@ -4224,7 +4295,7 @@ msgid "Edit every setting, including those the settings form does not show"
 msgstr ""
 
 msgid "Various administrative tools"
-msgstr ""
+msgstr "Diverses eines administratives"
 
 msgid ""
 "Set the association, emails, memberships and public pages up, step by step"
@@ -4238,15 +4309,17 @@ msgstr ""
 msgid "Forms and lists"
 msgstr ""
 
+#, fuzzy
 msgid ""
 "Customize fields order, set which are required, and for who they're visibles"
 msgstr ""
+"Personalitza l'ordre dels camps que són necessaris i per a qui són visibles"
 
 msgid "Customize lists fields and order"
-msgstr ""
+msgstr "Personalitza les llistes els camps i l'ordre"
 
 msgid "Manage additional fields for various forms"
-msgstr ""
+msgstr "Gestiona els camps addicionals per a diversos formularis"
 
 msgid "Manage translatable labels"
 msgstr ""
@@ -4256,23 +4329,24 @@ msgid "Reference lists"
 msgstr ""
 
 msgid "Manage contributions types"
-msgstr ""
+msgstr "Gestiona els tipus de contribucions"
 
 msgid "Manage payment types"
-msgstr ""
+msgstr "Gestiona els tipus de pagament"
 
 msgid "Manage titles"
-msgstr ""
+msgstr "Gestiona els títols"
 
 #. TRANS: title of a section of the configuration menu: PDF models and emails contents
 msgid "Templates"
 msgstr ""
 
 msgid "Manage PDF models"
-msgstr ""
+msgstr "Gestiona els models PDF"
 
+#, fuzzy
 msgid "Manage emails texts and subjects"
-msgstr ""
+msgstr "Gestiona els correus electrònics els textos i els temes"
 
 #. TRANS: title of a section of the configuration menu: roles, webhooks and plugins
 msgid "Access and integrations"
@@ -4294,10 +4368,10 @@ msgid "E-Mail"
 msgstr "Correu electrònic"
 
 msgid "Mail"
-msgstr ""
+msgstr "Correu"
 
 msgid "Security parameters"
-msgstr ""
+msgstr "Paràmetres de seguretat"
 
 #. TRANS: generic label of the settings page of a plugin
 #, fuzzy
@@ -4341,22 +4415,22 @@ msgid "Show %1$s on map"
 msgstr ""
 
 msgid "Mass change"
-msgstr ""
+msgstr "Canvi massiu"
 
 msgid "Mass add contributions"
 msgstr ""
 
 msgid "Delete"
-msgstr ""
+msgstr "Suprimeix"
 
 msgid "Generate labels"
-msgstr ""
+msgstr "Genera etiquetes"
 
 msgid "Generate Member Cards"
-msgstr ""
+msgstr "Genera targetes de membre"
 
 msgid "Export as CSV"
-msgstr ""
+msgstr "Exporta com a CSV"
 
 msgid "Galette news"
 msgstr ""
@@ -4393,8 +4467,9 @@ msgstr ""
 msgid "Rules of procedure"
 msgstr ""
 
+#, fuzzy
 msgid "Adhesion form"
-msgstr ""
+msgstr "Forma d'adhesius"
 
 msgid "Meeting minutes"
 msgstr ""
@@ -4407,14 +4482,15 @@ msgid ""
 "first"
 msgstr ""
 
+#, fuzzy
 msgid "Delete members cards, transactions and dues"
-msgstr ""
+msgstr "Suprimeix els socis targetes transaccions i quotes"
 
 msgid "Cannot remove a member who still have dependencies (mailings, ...)"
-msgstr ""
+msgstr "No es pot eliminar un membre que encara té dependències (mailings)"
 
 msgid "Member Picture deleted"
-msgstr ""
+msgstr "Imatge de membre eliminada"
 
 #. TRANS: parameter is the list of deleted searches
 #, php-format
@@ -4478,35 +4554,35 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Photo has not been stored!"
-msgstr ""
+msgstr "La foto no s'ha desat!"
 
 msgid "Photo has not been copied!"
-msgstr ""
+msgstr "La foto no s'ha copiat!"
 
 msgid "Password is blacklisted!"
-msgstr ""
+msgstr "La contrasenya és a la llista negra!"
 
 #, php-format
 msgid "Too short (%1$s characters minimum, %2$s found)"
 msgstr ""
 
 msgid "Do not use any of your personal information as password!"
-msgstr ""
+msgstr "No utilitzeu cap informació personal com a contrasenya!"
 
 msgid "Does not contains lowercase letters"
-msgstr ""
+msgstr "No conté minúscules"
 
 msgid "Does not contains uppercase letters"
-msgstr ""
+msgstr "No conté lletres majúscules"
 
 msgid "Does not contains letters"
-msgstr ""
+msgstr "No conté lletres"
 
 msgid "Does not contains numbers"
-msgstr ""
+msgstr "No conté números"
 
 msgid "Does not contains special characters"
-msgstr ""
+msgstr "No conté caràcters especials"
 
 msgid "Letters"
 msgstr ""
@@ -4617,31 +4693,31 @@ msgid "Test event"
 msgstr ""
 
 msgid "No host"
-msgstr ""
+msgstr "Sense amfitrió"
 
 msgid "No port"
-msgstr ""
+msgstr "Sense port"
 
 msgid "No user name"
-msgstr ""
+msgstr "Sense nom d'usuari"
 
 msgid "No database name"
-msgstr ""
+msgstr "Sense nom de base de dades"
 
 msgid "No table prefix"
 msgstr ""
 
 msgid "The username cannot contain the @ character"
-msgstr ""
+msgstr "El nom d'usuari no pot contenir el caràcter @"
 
 msgid "Galette Installation"
-msgstr ""
+msgstr "Instal·lació de Galette"
 
 msgid "Skip to content"
 msgstr ""
 
 msgid "Galette installation"
-msgstr ""
+msgstr "Instal·lació de Galette"
 
 msgid "Read the manual"
 msgstr ""
@@ -4666,13 +4742,13 @@ msgid ""
 msgstr ""
 
 msgid "Version selection"
-msgstr ""
+msgstr "Selecció de versió"
 
 msgid "Database installation"
-msgstr ""
+msgstr "Instal·lació de la base de dades"
 
 msgid "Documentation"
-msgstr ""
+msgstr "Documentació"
 
 msgid "Realization:"
 msgstr "Realització:"
@@ -4687,103 +4763,110 @@ msgid "President"
 msgstr "President"
 
 msgid "Vice-president"
-msgstr ""
+msgstr "Vicepresident"
 
 msgid "Treasurer"
-msgstr ""
+msgstr "Tresorer"
 
+#, fuzzy
 msgid "Vice-treasurer"
-msgstr ""
+msgstr "Vicepresor"
 
 msgid "Secretary"
-msgstr ""
+msgstr "Secretari"
 
 msgid "Vice-secretary"
-msgstr ""
+msgstr "Vicesecretari"
 
 msgid "Active member"
-msgstr ""
+msgstr "Membre actiu"
 
+#, fuzzy
 msgid "Benefactor member"
-msgstr ""
+msgstr "Membre del Benefactor"
 
+#, fuzzy
 msgid "Founder member"
-msgstr ""
+msgstr "Membre del fundador"
 
+#, fuzzy
 msgid "Old-timer"
-msgstr ""
+msgstr "Temporitzador antic"
 
 msgid "Legal entity"
-msgstr ""
+msgstr "Entitat legal"
 
 msgid "Non-member"
-msgstr ""
+msgstr "No membre"
 
 msgid "Reduced annual contribution"
-msgstr ""
+msgstr "Contribució anual reduïda"
 
 msgid "Company fee"
 msgstr ""
 
 msgid "Donation in kind"
-msgstr ""
+msgstr "Donació en espècie"
 
 msgid "Donation in money"
-msgstr ""
+msgstr "Donació en diners"
 
 msgid "Partnership"
-msgstr ""
+msgstr "Associació"
 
 msgid "french"
-msgstr ""
+msgstr "francès"
 
+#, fuzzy
 msgid "english"
-msgstr ""
+msgstr "english"
 
+#, fuzzy
 msgid "spanish"
-msgstr ""
+msgstr "spanish"
 
 msgid "annual fee"
-msgstr ""
+msgstr "tarifa anual"
 
 msgid "annual fee (to be paid)"
-msgstr ""
+msgstr "tarifa anual (a pagar)"
 
 msgid "company fee"
-msgstr ""
+msgstr "tarifa de l'empresa"
 
+#, fuzzy
 msgid "donation in kind"
-msgstr ""
+msgstr "donatiu en el tipus"
 
 msgid "donation in money"
-msgstr ""
+msgstr "donació de diners"
 
 msgid "partnership"
-msgstr ""
+msgstr "associació"
 
 msgid "reduced annual fee"
-msgstr ""
+msgstr "tarifa anual reduïda"
 
 msgid "Identity"
-msgstr ""
+msgstr "Identitat"
 
 msgid "Galette-related data"
-msgstr ""
+msgstr "Dades relacionades amb Galette"
 
 msgid "Contact information"
-msgstr ""
+msgstr "Informació del contacte"
 
 msgid "Mr."
-msgstr ""
+msgstr "Sr."
 
 msgid "Mrs."
-msgstr ""
+msgstr "Sra."
 
 msgid "Miss"
-msgstr ""
+msgstr "Senyoreta"
 
 msgid "Identity:"
-msgstr ""
+msgstr "Identitat:"
 
 msgid "Galette-related data:"
 msgstr "Dades relacionades amb Galette:"
@@ -4792,50 +4875,60 @@ msgid "Contact information:"
 msgstr "Informació del contacte:"
 
 msgid "Society"
-msgstr ""
+msgstr "Societat"
 
+#, fuzzy
 msgid "Politeness"
-msgstr ""
+msgstr "Politisme"
 
 msgid "Main"
-msgstr ""
+msgstr "Principal"
 
 msgid "** Galette identifier, if applicable"
-msgstr ""
+msgstr "** Identificador de Galette si és aplicable"
 
+#, fuzzy
 msgid "* Only for compagnies"
-msgstr ""
+msgstr "* Només per a compagnies"
 
-#, php-format
+#, fuzzy, php-format
 msgid "Hereby, I agree to comply to %s association statutes and its rules."
 msgstr ""
+"Per tant, estic d'acord a complir amb els estatuts d'associació i les seves "
+"normes d'un 1%."
 
 msgid "At ................................................"
 msgstr "A ................................................"
 
+#, fuzzy
 msgid "On .......... / .......... / .......... "
-msgstr ""
+msgstr "A . / . / .. "
 
 msgid "Username"
-msgstr ""
+msgstr "Nom d'usuari"
 
 msgid "Email address"
-msgstr ""
+msgstr "Adreça de correu electrònic"
 
 msgid "City"
-msgstr ""
+msgstr "Ciutat"
 
+#, fuzzy
 msgid "Zip Code"
-msgstr ""
+msgstr "Codi Zip"
 
+#, fuzzy
 msgid ""
 "The minimum contribution for each type of membership are defined on the "
 "website of the association. The amount of donations are free to be decided "
 "by the generous donor."
 msgstr ""
+"La contribució mínima per a cada tipus de pertinença es defineix en el lloc "
+"web de l'associació. La quantitat de donacions són gratuïtes per a ser "
+"decidides pel generós donant."
 
 msgid "Required membership:"
-msgstr ""
+msgstr "Pertinència requerida:"
 
 msgid ""
 "Complete the following form and send it with your funds, in order to "
@@ -4843,13 +4936,13 @@ msgid ""
 msgstr ""
 
 msgid "on"
-msgstr ""
+msgstr "activat"
 
 msgid "from"
-msgstr ""
+msgstr "de"
 
 msgid "to"
-msgstr ""
+msgstr "a"
 
 #. TRANS: parameter is the path
 #, php-format
@@ -4930,7 +5023,7 @@ msgid ""
 msgstr ""
 
 msgid "Please chose the parameters of the admin account on Galette"
-msgstr ""
+msgstr "Trieu els paràmetres del compte d'administració a Galette"
 
 #, php-format
 msgid "(at least %1$s characters)"
@@ -4945,48 +5038,51 @@ msgid "Retype password:"
 msgstr "Torneu a escriure la contrasenya:"
 
 msgid "Next step"
-msgstr ""
+msgstr "Pas següent"
 
 msgid "Password mismatch!"
-msgstr ""
+msgstr "La contrasenya no coincideix!"
 
 msgid "Photos"
-msgstr ""
+msgstr "Fotos"
 
 msgid "Cache"
-msgstr ""
+msgstr "Memòria cau"
 
 msgid "Temporary images"
-msgstr ""
+msgstr "Imatges temporals"
 
 msgid "Attachments"
-msgstr ""
+msgstr "Adjunts"
 
 msgid "Files"
-msgstr ""
+msgstr "Fitxers"
 
 msgid "Plugins data"
 msgstr ""
 
+#, fuzzy
 msgid "Welcome to the Galette Install!"
-msgstr ""
+msgstr "Benvingut a Galette Install!"
 
 msgid "Galette requirements are met :)"
-msgstr ""
+msgstr "Es compleixen els requisits de Galette :)"
 
 msgid ""
 "Your PHP date settings are not correct. Maybe you've missed the timezone "
 "settings that is mandatory since PHP 5.3?"
 msgstr ""
+"La configuració de la data de PHP no és correcta. Potser us heu perdut la "
+"configuració de la zona horària obligatòria des de PHP 5.3?"
 
 msgid "PHP version"
-msgstr ""
+msgstr "Versió de PHP"
 
 msgid "Date settings"
-msgstr ""
+msgstr "Paràmetres de data"
 
 msgid "PHP Modules"
-msgstr ""
+msgstr "Mòduls PHP"
 
 msgid ""
 "Some PHP modules are missing. Please install them or contact your support."
@@ -4997,7 +5093,7 @@ msgstr ""
 "documentació."
 
 msgid "Files permissions"
-msgstr ""
+msgstr "Permisos dels fitxers"
 
 msgid "Encryption key"
 msgstr ""
@@ -5011,15 +5107,20 @@ msgid ""
 msgstr ""
 
 msgid "Files permissions are not OK!"
-msgstr ""
+msgstr "Els permisos dels fitxers no estan bé!"
 
+#, fuzzy
 msgid ""
 "To work as excpected, Galette needs write permission on files listed above."
 msgstr ""
+"Per treballar com a Galette excectada necessita permís d'escriptura en els "
+"fitxers llistats anteriorment."
 
 msgid ""
 "In order to be updated, Galette needs write permission on files listed above."
 msgstr ""
+"Per actualitzar Galette necessita permís d'escriptura en els fitxers "
+"llistats anteriorment."
 
 #. TRANS: %1$s is the directory path
 #, php-format
@@ -5032,27 +5133,30 @@ msgid "%1$s is not writable"
 msgstr ""
 
 msgid "Under UNIX/Linux, you can give the permissions using those commands"
-msgstr ""
+msgstr "A UNIX/Linux podeu donar els permisos mitjançant aquestes ordres"
 
 msgid "apache_user"
-msgstr ""
+msgstr "apacheuser"
 
 msgid "file_name"
-msgstr ""
+msgstr "nomfitxer"
 
 msgid "directory_name"
-msgstr ""
+msgstr "nomdedirectori"
 
+#, fuzzy
 msgid ""
 "Under Windows, check these directories are not in Read-Only mode in their "
 "property panel."
 msgstr ""
+"A Windows marqueu que aquests directoris no estan en mode només lectura al "
+"seu plafó de propietats."
 
 msgid "Retry"
-msgstr ""
+msgstr "Reintenta"
 
 msgid "If it hadn't been made, create a database and a user for Galette."
-msgstr ""
+msgstr "Si no s'havia creat crea una base de dades i un usuari per a Galette."
 
 msgid ""
 "The needed permissions are CREATE, DROP, DELETE, UPDATE, SELECT and INSERT."
@@ -5061,7 +5165,7 @@ msgstr ""
 "i INSERIR."
 
 msgid "Enter connection data for the existing database."
-msgstr ""
+msgstr "Introduïu les dades de connexió per a la base de dades existent."
 
 msgid "Database type:"
 msgstr "Tipus de base de dades:"
@@ -5085,57 +5189,61 @@ msgid "Table prefix:"
 msgstr "Prefix de taula:"
 
 msgid "(Indicate the CURRENT prefix of your Galette tables)"
-msgstr ""
+msgstr "(Indica el prefix actual de les taules Galette)"
 
 msgid "Back"
-msgstr ""
+msgstr "Enrere"
 
 msgid "Check of the database"
-msgstr ""
+msgstr "Comprovació de la base de dades"
 
 msgid "Database exists and connection parameters are OK."
-msgstr ""
+msgstr "La base de dades existeix i els paràmetres de connexió són correctes."
 
 msgid "Incompatible database version."
 msgstr "Versió de la base de dades incompatible."
 
 msgid "Connection to database successfull"
-msgstr ""
+msgstr "Connexió a la base de dades amb èxit"
 
 msgid "Permissions to database are OK."
-msgstr ""
+msgstr "Els permisos a la base de dades són correctes."
 
 msgid "Unable to connect to the database"
-msgstr ""
+msgstr "No s'ha pogut connectar a la base de dades"
 
 msgid ""
 "Database can't be reached. Please go back to enter the connection parameters "
 "again."
 msgstr ""
+"No s'ha pogut accedir a la base de dades. Torneu a introduir els paràmetres "
+"de connexió."
 
 msgid "Permissions on the base"
-msgstr ""
+msgstr "Permisos a la base"
 
 msgid ""
 "GALETTE hasn't got enough permissions on the database to continue the "
 "installation."
 msgstr ""
+"GALETTE no té prou permisos a la base de dades per continuar la instal·lació."
 
 msgid ""
 "GALETTE hasn't got enough permissions on the database to continue the update."
 msgstr ""
+"GALETTE no té prou permisos a la base de dades per continuar l'actualització."
 
 msgid "Database has not been installed!"
-msgstr ""
+msgstr "No s'ha instal·lat la base de dades!"
 
 msgid "Database has not been upgraded!"
-msgstr ""
+msgstr "La base de dades no s'ha actualitzat!"
 
 msgid "Database has been installed :)"
-msgstr ""
+msgstr "S'ha instal·lat la base de dades :)"
 
 msgid "Database has been upgraded :)"
-msgstr ""
+msgstr "La base de dades ha estat actualitzada :)"
 
 msgid "It seems you already use latest Galette version!"
 msgstr "Sembla que ja utilitzeu l'última versió de Galette!"
@@ -5144,26 +5252,32 @@ msgid "Are you sure you want to upgrade?"
 msgstr "Segur que voleu actualitzar?"
 
 msgid "Home"
-msgstr ""
+msgstr "Inici"
 
 msgid "Update"
-msgstr ""
+msgstr "Actualitza"
 
 msgid "Select your previous Galette version below, and then click next."
 msgstr ""
+"Seleccioneu la versió anterior de Galette a continuació i feu clic a Següent."
 
 msgid "No update script found!"
-msgstr ""
+msgstr "No s'ha trobat cap script d'actualització!"
 
 msgid ""
 "Previous version is older than 0.7. <strong>Make sure you select the right "
 "version</strong>."
 msgstr ""
+"La versió anterior és més antiga de 0,7. <strong>Assegureu-vos de "
+"seleccionar la versió correcta </strong>."
 
+#, fuzzy
 msgid ""
 "Your previous version should be selected and <strong>displayed in bold</"
 "strong>."
 msgstr ""
+"La vostra versió anterior s'hauria de seleccionar i el <strong>es mostrarà "
+"en negreta</strong>."
 
 msgid "Your current Galette version is..."
 msgstr "La versió actual de Galette és..."
@@ -5173,14 +5287,15 @@ msgstr "La versió actual de Galette és..."
 msgid "older than %1$s"
 msgstr ""
 
+#, fuzzy
 msgid "comprised between"
-msgstr ""
+msgstr "format entre"
 
 msgid "and"
-msgstr ""
+msgstr "i"
 
 msgid "Cancel"
-msgstr ""
+msgstr "Cancel·la"
 
 msgid "The installer is disabled."
 msgstr ""
@@ -5198,19 +5313,19 @@ msgid "I have created the file, reload"
 msgstr ""
 
 msgid "Homepage"
-msgstr ""
+msgstr "Pàgina d'inici"
 
 msgid "Galette has been successfully installed!"
-msgstr ""
+msgstr "La Galette s'ha instal·lat correctament!"
 
 msgid "Galette has been successfully updated!"
-msgstr ""
+msgstr "La Galette s'ha actualitzat correctament!"
 
 msgid "Configuration file created!"
-msgstr ""
+msgstr "S'ha creat el fitxer de configuració!"
 
 msgid "Data initialized."
-msgstr ""
+msgstr "Dades inicialitzades."
 
 #. TRANS: parameter is the file path
 #, php-format
@@ -5221,21 +5336,24 @@ msgid "Remember to remove it manually to re-secure the installer."
 msgstr ""
 
 msgid "Send anonymous and imprecise data about your Galette instance"
-msgstr ""
+msgstr "Envia dades anònimes i imprecises sobre la vostra instància de Galette"
 
 msgid "Send telemetry information"
-msgstr ""
+msgstr "Envia informació de telemetria"
 
 msgid "Register your organization as a Galette user"
-msgstr ""
+msgstr "Registreu la vostra organització com a usuari de Galette"
 
 msgid "Register"
-msgstr ""
+msgstr "Registre"
 
+#, fuzzy
 msgid ""
 "Telemetry data are <strong>anonymous</strong>; nothing about your "
 "organization or its members will be sent."
 msgstr ""
+"Les dades de telemetria són <strong>anònim </strong>; no s'enviarà res sobre "
+"la vostra organització o els seus membres."
 
 msgid ""
 "Also note that all data are sent over a <strong>HTTPS secured connection</"
@@ -5245,7 +5363,7 @@ msgstr ""
 "<strong>HTTPS assegurada </strong>."
 
 msgid "Ajax page content"
-msgstr ""
+msgstr "Contingut de la pàgina Ajax"
 
 msgid "Copied to clipboard."
 msgstr ""
@@ -5278,7 +5396,7 @@ msgid "Choose a file"
 msgstr ""
 
 msgid "Add"
-msgstr ""
+msgstr "Afegeix"
 
 #, php-format
 msgid "Delete the file and remove this occurrence of %1$s"
@@ -5289,7 +5407,7 @@ msgid "Remove this occurrence of %1$s"
 msgstr ""
 
 msgid "Select an option"
-msgstr ""
+msgstr "Seleccioneu una opció"
 
 msgid "yyyy-mm-dd format"
 msgstr ""
@@ -5299,12 +5417,13 @@ msgstr ""
 
 msgid "This comment is only displayed for admins and staff members."
 msgstr ""
+"Aquest comentari només es mostra als administradors i membres del personal."
 
 msgid "This comment is reserved to the member."
-msgstr ""
+msgstr "Aquest comentari està reservat al membre."
 
 msgid "Do member want to appear publically?"
-msgstr ""
+msgstr "Voleu que el membre aparegui públicament?"
 
 msgid ""
 "If you check this box (and if you are up to date with your contributions), "
@@ -5315,12 +5434,15 @@ msgid ""
 msgstr ""
 
 msgid "(numbers only)"
-msgstr ""
+msgstr "(només números)"
 
+#, fuzzy
 msgid ""
 "This field is required trying to avoid registration spam. We are sorry for "
 "the inconvennience."
 msgstr ""
+"Aquest camp és necessari intentant evitar el registre de correu brossa. Ho "
+"sentim per la falta de convenenència."
 
 msgid "Captcha"
 msgstr ""
@@ -5331,16 +5453,19 @@ msgstr "És empresa?"
 msgid "Is member a company?"
 msgstr "És membre d'una empresa?"
 
+#, fuzzy
 msgid ""
 "Do you manage a non profit organization, or a company? If you do so, check "
 "the box, and then enter its name in the field that will appear."
 msgstr ""
+"Voleu gestionar una organització sense ànim de lucre o una empresa? Si ho "
+"feu marqueu la casella i introduïu el seu nom en el camp que apareixerà."
 
 msgid "Member of group"
-msgstr ""
+msgstr "Membre del grup"
 
 msgid "Actions"
-msgstr ""
+msgstr "Accions"
 
 msgctxt "member groups"
 msgid "added"
@@ -5374,10 +5499,10 @@ msgid "Cancel removal from group %1$s"
 msgstr ""
 
 msgid "no group"
-msgstr ""
+msgstr "sense grup"
 
 msgid "Select a group"
-msgstr ""
+msgstr "Seleccioneu un grup"
 
 msgid ""
 "Items in this list have been modified. Don't forget to save your changes."
@@ -5388,7 +5513,7 @@ msgid "Update %1$s"
 msgstr ""
 
 msgid "Groups:"
-msgstr ""
+msgstr "Grups:"
 
 msgid "Select a group to add selected members to"
 msgstr ""
@@ -5411,13 +5536,13 @@ msgid "Load following members..."
 msgstr "Carrega els membres següents..."
 
 msgid "Search for name or ID and pick member"
-msgstr ""
+msgstr "Cerca el nom o l'ID i selecciona el membre"
 
 msgid "Password confirmation:"
 msgstr "Confirmació de contrasenya:"
 
 msgid "Delete image"
-msgstr ""
+msgstr "Suprimeix la imatge"
 
 msgid "Square (1:1)"
 msgstr ""
@@ -5500,7 +5625,7 @@ msgid "Choose a role"
 msgstr ""
 
 msgid "Not supplied"
-msgstr ""
+msgstr "No subministrat"
 
 msgid "Default text changed"
 msgstr ""
@@ -5527,7 +5652,7 @@ msgid "Open '%s' in a new window"
 msgstr "Obre '%s' en una finestra nova"
 
 msgid "Permissions"
-msgstr ""
+msgstr "Permisos"
 
 msgid "Required"
 msgstr "Obligatori"
@@ -5561,7 +5686,7 @@ msgid "Half"
 msgstr ""
 
 msgid "Type"
-msgstr ""
+msgstr "Tipus"
 
 #, php-format
 msgid "Edit '%s' field"
@@ -5588,28 +5713,28 @@ msgid "There is not yet any dynamic field configured for '%1$s'"
 msgstr "Encara no hi ha cap camp dinàmic configurat per a '%1$s'"
 
 msgid "Header"
-msgstr ""
+msgstr "Capçalera"
 
 msgid "Footer"
-msgstr ""
+msgstr "Peu de pàgina"
 
 msgid "Body"
 msgstr "Corps"
 
 msgid "CSS styles"
-msgstr ""
+msgstr "Estils CSS"
 
 msgid "Select"
-msgstr ""
+msgstr "Selecciona"
 
 msgid "Invoice"
-msgstr ""
+msgstr "Factura"
 
 msgid "Receipt"
-msgstr ""
+msgstr "Rebut"
 
 msgid "Save"
-msgstr ""
+msgstr "Desa"
 
 msgid "Disable social networks on member form"
 msgstr ""
@@ -5709,7 +5834,7 @@ msgid "%saved of %count steps saved."
 msgstr ""
 
 msgid "Edit"
-msgstr ""
+msgstr "Edita"
 
 msgid "Set up now"
 msgstr ""
@@ -5786,10 +5911,10 @@ msgid "Keep %1$s in the group"
 msgstr ""
 
 msgid "Managers"
-msgstr ""
+msgstr "Gestors"
 
 msgid "No member attached"
-msgstr ""
+msgstr "No hi ha cap membre adjuntat"
 
 msgid "S,M,T,W,T,F,S"
 msgstr ""
@@ -5870,40 +5995,41 @@ msgid "Now"
 msgstr ""
 
 msgid "An error occurred retrieving members :("
-msgstr ""
+msgstr "S'ha produït un error en recuperar els membres :("
 
 msgid "Close"
 msgstr "Tanca"
 
 msgid "An error occurred retrieving dates :("
-msgstr ""
+msgstr "Hi ha hagut un error en recuperar les dates :("
 
 msgid "An error occurred displaying members interface :("
-msgstr ""
+msgstr "Hi ha hagut un error en mostrar la interfície de membres :("
 
 msgid "Loading..."
 msgstr "S'està carregant..."
 
 msgid "Continue"
-msgstr ""
+msgstr "Continua"
 
+#, fuzzy
 msgid "Enter the email adress"
-msgstr ""
+msgstr "Introduïu el correu electrònic de correu electrònic"
 
 msgid "An error occurred sending test email :("
-msgstr ""
+msgstr "S'ha produït un error en enviar el correu electrònic de prova :("
 
 msgid "Send"
-msgstr ""
+msgstr "Envia"
 
 msgid "An error occurred testing mail server connection :("
 msgstr ""
 
 msgid "Password is valid :)"
-msgstr ""
+msgstr "La contrasenya és vàlida :)"
 
 msgid "Password is not valid!"
-msgstr ""
+msgstr "La contrasenya no és vàlida!"
 
 #, php-format
 msgid "At least %1$s of the following rules:"
@@ -5928,7 +6054,7 @@ msgid "Use a date relative to the search day"
 msgstr ""
 
 msgid "Remove"
-msgstr ""
+msgstr "Elimina"
 
 msgid "Two-factor authentication is available"
 msgstr ""
@@ -5940,7 +6066,7 @@ msgid ""
 msgstr ""
 
 msgid "Later"
-msgstr ""
+msgstr "Més tard"
 
 msgid "Pages:"
 msgstr "Pàgines:"
@@ -5955,13 +6081,14 @@ msgid "Selecting an item from the list will automatically reload the table"
 msgstr ""
 
 msgid "Show legend"
-msgstr ""
+msgstr "Mostra la llegenda"
 
+#, fuzzy
 msgid "(Un)Check all"
-msgstr ""
+msgstr "(Des)Comprova-ho tot"
 
 msgid "Invert selection"
-msgstr ""
+msgstr "Inverteix la selecció"
 
 msgid "Disable dark mode"
 msgstr ""
@@ -6010,10 +6137,10 @@ msgstr ""
 "Esteu a punt d'enviar un correu electrònic als <strong>%s membres</strong>"
 
 msgid "None of the selected members has an email address."
-msgstr ""
+msgstr "Cap dels membres seleccionats té una adreça electrònica."
 
 msgid "No member selected (yet)."
-msgstr ""
+msgstr "No s'ha seleccionat cap membre (encara)."
 
 msgid "unreachable members:"
 msgstr "Membres inabastables:"
@@ -6021,13 +6148,17 @@ msgstr "Membres inabastables:"
 msgid "unreachable member:"
 msgstr "membre inabastable:"
 
+#, fuzzy
 msgid ""
 "Some members you have selected have no e-mail address. However, you can "
 "generate envelope labels to contact them by snail mail."
 msgstr ""
+"Alguns membres que heu seleccionat no tenen adreça de correu electrònic. No "
+"obstant això podeu generar etiquetes d'envolupant per contactar-los per "
+"correu de caragol."
 
 msgid "Manage selected members"
-msgstr ""
+msgstr "Gestiona els membres seleccionats"
 
 msgid "Add a recipient"
 msgstr ""
@@ -6036,10 +6167,10 @@ msgid "Recipients have been modified. Validate to apply your changes."
 msgstr ""
 
 msgid "Recipients"
-msgstr ""
+msgstr "Destinataris"
 
 msgid "Legend"
-msgstr ""
+msgstr "Llegenda"
 
 msgid "Display map in full screen"
 msgstr ""
@@ -6106,10 +6237,10 @@ msgid "No geographic position yet."
 msgstr ""
 
 msgid "See member profile"
-msgstr ""
+msgstr "Vegeu el perfil de membre"
 
 msgid "Modification"
-msgstr ""
+msgstr "Modificació"
 
 msgid "More actions"
 msgstr ""
@@ -6122,7 +6253,7 @@ msgstr ""
 "la funcionalitat «contrasenya perduda»."
 
 msgid "New password"
-msgstr ""
+msgstr "Nova contrasenya"
 
 msgid ""
 "Clear this member's two-factor authentication, for instance after they lost "
@@ -6133,10 +6264,10 @@ msgid "Reset two-factor authentication"
 msgstr ""
 
 msgid "Generate Member Card"
-msgstr ""
+msgstr "Genera una targeta de membre"
 
 msgid "View contributions"
-msgstr ""
+msgstr "Visualitza les contribucions"
 
 #, php-format
 msgid "Create a new member with %1$s information."
@@ -6155,13 +6286,18 @@ msgid ""
 "You are actually logged-in as superadmin. Some functionnalities may not be "
 "available since this is *not* a regular member."
 msgstr ""
+"En realitat esteu connectat com a superadministrador. És possible que "
+"algunes funcionalitats no estiguin disponibles ja que *no* és un membre "
+"regular."
 
 msgid "Superadmin"
-msgstr ""
+msgstr "Superadministrador"
 
 msgid ""
 "This application runs under DEMO mode, all features may not be available."
 msgstr ""
+"Aquesta aplicació s'executa en mode DEMOSTRACIÓ és possible que totes les "
+"funcions no estiguin disponibles."
 
 msgid "Demonstration"
 msgstr "Demostració"
@@ -6183,10 +6319,10 @@ msgid "Pagination"
 msgstr ""
 
 msgid "Previous"
-msgstr ""
+msgstr "Anterior"
 
 msgid "Next"
-msgstr ""
+msgstr "Següent"
 
 msgid "Search in menu"
 msgstr ""
@@ -6204,7 +6340,7 @@ msgid "Compact menu"
 msgstr ""
 
 msgid "Go to Galette's dashboard"
-msgstr ""
+msgstr "Vés al tauler de Galette"
 
 msgid "Every page of the menu, with what it is for"
 msgstr ""
@@ -6242,30 +6378,32 @@ msgid "Default payment type:"
 msgstr ""
 
 msgid "Default membership status:"
-msgstr ""
+msgstr "Estat de pertinença per defecte:"
 
 msgid "Name of the association:"
-msgstr ""
+msgstr "Nom de l'associació:"
 
 msgid "Association's short description:"
-msgstr ""
+msgstr "Descripció curta de l'Associació:"
 
 msgid ""
 "Enter here a short description for your association, it will be displayed on "
 "the index page and into pages' title."
 msgstr ""
+"Introduïu aquí una descripció breu per a la vostra associació es mostrarà a "
+"la pàgina d'índex i al títol de les pàgines."
 
 msgid "Logo:"
-msgstr ""
+msgstr "Logotip:"
 
 msgid "Current logo"
-msgstr ""
+msgstr "Logotip actual"
 
 msgid " (continuation)"
-msgstr ""
+msgstr " (continuació)"
 
 msgid "Postal address:"
-msgstr ""
+msgstr "Adreça postal:"
 
 msgid ""
 "Use either the address set above or select a staff member to retrieve its "
@@ -6273,16 +6411,16 @@ msgid ""
 msgstr ""
 
 msgid "from preferences"
-msgstr ""
+msgstr "de les preferències"
 
 msgid "from a staff user"
-msgstr ""
+msgstr "d'un usuari de personal"
 
 msgid "Staff member whose address needs to be retrieved"
 msgstr ""
 
 msgid "-- Choose a staff member --"
-msgstr ""
+msgstr "-- Tria un membre del personal --"
 
 msgid ""
 "Either use the phone number set below or select a staff member to retrieve "
@@ -6299,10 +6437,10 @@ msgid "Staff member whose phone number needs to be retrieved"
 msgstr ""
 
 msgid "Website:"
-msgstr ""
+msgstr "Lloc web:"
 
 msgid "Galette base URL"
-msgstr ""
+msgstr "URL base de Galette"
 
 #, php-format
 msgid ""
@@ -6313,44 +6451,55 @@ msgstr ""
 "canviar aquest paràmetre si l'URL de la pàgina actual no és<br>%1$s"
 
 msgid "Sender name:"
-msgstr ""
+msgstr "Nom del remitent:"
 
 msgid "Sender Email:"
-msgstr ""
+msgstr "Correu electrònic del remitent:"
 
 msgid "Reply-To Email:"
-msgstr ""
+msgstr "Correu electrònic de resposta a:"
 
 msgid "Leave empty to use Sender Email as reply address"
 msgstr ""
+"Deixa buit per utilitzar el correu electrònic del remitent com a adreça de "
+"resposta"
 
 msgid "Members administrator's Email:"
-msgstr ""
+msgstr "Correu electrònic de l'administrador dels membres:"
 
+#, fuzzy
 msgid "Recipient of new online registation and edition emails"
-msgstr ""
+msgstr "Destinatari de nous correus electrònics en línia de registre i edició"
 
 msgid ""
 "(You can enter several emails separated with a comma. First address will be "
 "the default one.)"
 msgstr ""
+"(Podeu introduir diversos correus electrònics separats amb una coma. La "
+"primera adreça serà la predeterminada.)"
 
 msgid "Send email to administrators?"
-msgstr ""
+msgstr "Enviar correu electrònic als administradors?"
 
 msgid ""
 "Sends an email each time a new member registers online or edit his/her "
 "account"
 msgstr ""
+"Envia un correu electrònic cada vegada que un membre nou es registri en "
+"línia o editi el seu compte"
 
 msgid "Wrap emails text?"
-msgstr ""
+msgstr "Voleu ajustar el text dels correus electrònics?"
 
+#, fuzzy
 msgid ""
 "Automatically wrap emails texts before sending. Make sure to wrap yourself "
 "if you disable that. Please note that current editing mailing will not be "
 "affected by a change."
 msgstr ""
+"Ajusta automàticament els missatges de correu electrònic abans d'enviar-los. "
+"Assegureu-vos d'ajustar-vos si ho deshabiliteu. Tingueu en compte que "
+"l'edició actual del mailing no es veurà afectada per un canvi."
 
 msgid "Send email to members?"
 msgstr "Enviar un correu electrònic als membres?"
@@ -6363,37 +6512,37 @@ msgstr ""
 "línia o editi el seu compte. Això es pot desactivar per cada cas."
 
 msgid "Activate HTML editor?"
-msgstr ""
+msgstr "Activar l'editor HTML?"
 
 msgid "Should HTML editor be activated on page load ?"
-msgstr ""
+msgstr "S'ha d'activar l'editor HTML en carregar la pàgina ?"
 
 msgid "Mail signature"
-msgstr ""
+msgstr "Signatura de correu"
 
 msgid "Emailing method:"
-msgstr ""
+msgstr "Mètode de correu electrònic:"
 
 msgid "Emailing disabled"
-msgstr ""
+msgstr "Correu electrònic desactivat"
 
 msgid "PHP mail() function"
-msgstr ""
+msgstr "Funció PHP mail()"
 
 msgid "Using a SMTP server (slower)"
-msgstr ""
+msgstr "Ús d'un servidor SMTP (més lent)"
 
 msgid "Using Sendmail server"
-msgstr ""
+msgstr "Ús del servidor Sendmail"
 
 msgid "SMTP server:"
-msgstr ""
+msgstr "Servidor SMTP:"
 
 msgid "SMTP port:"
-msgstr ""
+msgstr "Port SMTP:"
 
 msgid "Use SMTP authentication?"
-msgstr ""
+msgstr "Voleu utilitzar l'autenticació SMTP?"
 
 msgid ""
 "Would emailing use any SMTP authentication? You'll have to provide username "
@@ -6401,18 +6550,20 @@ msgid ""
 msgstr ""
 
 msgid "Use TLS for SMTP?"
-msgstr ""
+msgstr "Voleu utilitzar TLS per SMTP?"
 
 msgid "Do you want to use server's TLS capabilities?"
 msgstr "Voleu utilitzar les capacitats TLS del servidor?"
 
 msgid "Allow unsecure TLS?"
-msgstr ""
+msgstr "Voleu permetre que TLS no estigui segur?"
 
 msgid ""
 "Do you want to allow 'unsecure' connections? This may be usefull if you "
 "server uses a self-signed certificate, and on some other cases."
 msgstr ""
+"Voleu permetre connexions 'sense seguretat'? Això pot ser útil si el "
+"servidor utilitza un certificat autosignat i en altres casos."
 
 msgid "SMTP user:"
 msgstr ""
@@ -6436,7 +6587,7 @@ msgid "Send a test email"
 msgstr ""
 
 msgid "Default membership extension:"
-msgstr ""
+msgstr "Extensió de pertinença per defecte:"
 
 msgid "(Months)"
 msgstr "(Mesos)"
@@ -6459,27 +6610,33 @@ msgid "(Months late)"
 msgstr ""
 
 msgid "or"
-msgstr ""
+msgstr "o"
 
 msgid "Beginning of membership:"
-msgstr ""
+msgstr "Inici de la pertinença:"
 
 msgid "(dd/mm)"
-msgstr ""
+msgstr "(dd/mm)"
 
 msgid "Number of months offered:"
-msgstr ""
+msgstr "Nombre de mesos oferts:"
 
 msgid ""
 "When using the beginning of membership option; you can offer the last months "
 "of the year."
 msgstr ""
+"Quan utilitzeu l'opció d'inici de l'adhesió podeu oferir els últims mesos de "
+"l'any."
 
+#, fuzzy
 msgid ""
 "Let's say you offer last 2 months, and have a renewal on 31th of December. "
 "All created contributions in current year will be valid until this date, but "
 "as of October, they will be valid for the entire next year."
 msgstr ""
+"Diguem que ofereixeu els darrers 2 mesos i que teniu una renovació el 31 de "
+"desembre. Totes les contribucions creades en l'any actual seran vàlides fins "
+"a aquesta data però a l'octubre seran vàlides durant tot l'any que ve."
 
 msgid "Prevent search engines indexation"
 msgstr ""
@@ -6491,7 +6648,7 @@ msgid "Display the link to download the empty adhesion form"
 msgstr ""
 
 msgid "Public pages enabled?"
-msgstr ""
+msgstr "Pàgines públiques activades?"
 
 msgid ""
 "Will apply for all public pages that are not listed here, including plugin "
@@ -6553,25 +6710,25 @@ msgid "Experimental"
 msgstr "Experimental"
 
 msgid "Delete all associated data"
-msgstr ""
+msgstr "Suprimeix totes les dades associades"
 
 msgid "Cascade delete"
-msgstr ""
+msgstr "Eliminació en cascada"
 
 msgid "Are you sure you want to proceed?"
-msgstr ""
+msgstr "Segur que voleu continuar?"
 
 msgid "This can't be undone."
-msgstr ""
+msgstr "Això no es pot desfer."
 
 msgid "Headers"
-msgstr ""
+msgstr "Capçaleres"
 
 msgid "From:"
 msgstr "De:"
 
 msgid "To:"
-msgstr ""
+msgstr "A:"
 
 msgid "Subject:"
 msgstr "Assumpte:"
@@ -6580,13 +6737,13 @@ msgid "Attachments:"
 msgstr "Adjunts:"
 
 msgid "Mail body"
-msgstr ""
+msgstr "Cos de correu"
 
 msgid "OK"
-msgstr ""
+msgstr "D'ACORD"
 
 msgid "Only checked fields will be updated."
-msgstr ""
+msgstr "Només s'actualitzaran els camps marcats."
 
 msgid "No changes selected"
 msgstr ""
@@ -6602,24 +6759,25 @@ msgstr ""
 msgid "Some details about your attendance sheet..."
 msgstr "Alguns detalls sobre el vostre full d'assistència..."
 
-#, php-format
+#, fuzzy, php-format
 msgid "%s attendees"
-msgstr ""
+msgstr "Assistentes del percentatge"
 
 msgid "Sheet type"
-msgstr ""
+msgstr "Tipus de full"
 
 msgid "With photos?"
-msgstr ""
+msgstr "Amb fotos?"
 
 msgid "Generate"
-msgstr ""
+msgstr "Genera"
 
 msgid "Install"
 msgstr ""
 
 msgid "Warning: Don't forget to backup your current database."
 msgstr ""
+"Atenció No oblideu fer una còpia de seguretat de la base de dades actual."
 
 #, php-format
 msgid "Plugin '%1$s' has been successfully updated!"
@@ -6636,20 +6794,24 @@ msgstr ""
 
 msgid ""
 "The tables have not been totally created, it may be a permission problem."
-msgstr ""
+msgstr "Les taules no s'han creat totalment pot ser un problema de permís."
 
 msgid "Your database is maybe not usable, try to restore the older version."
 msgstr ""
+"La base de dades potser no es pot utilitzar proveu de restaurar la versió "
+"anterior."
 
 #, php-format
 msgid "Details: %1$s"
 msgstr ""
 
 msgid "Details"
-msgstr ""
+msgstr "Detalls"
 
+#, fuzzy
 msgid "(Errors on DROP and RENAME operations can be ignored)"
 msgstr ""
+"(Es poden ignorar els errors en les operacions DE DEIXAR ANAR i REANOMENAR)"
 
 msgid "Back to plugins management page"
 msgstr ""
@@ -6664,31 +6826,35 @@ msgid "Database of plugin '%1$s' will be installed."
 msgstr ""
 
 msgid "Existing variables"
-msgstr ""
+msgstr "Variables existents"
 
 msgid "Show existing variables"
-msgstr ""
+msgstr "Mostra les variables existents"
 
 msgid ""
 "Nothing is automated in the process; it's up to you to send (or resend) data."
 msgstr ""
+"No hi ha res automatitzat en el procés; depèn de tu enviar (o tornar a "
+"enviar) dades."
 
 msgid ""
 "You can review below the raw data that would be send if you press the 'Send' "
 "button."
 msgstr ""
+"Podeu revisar sota les dades sense processar que s'enviaran si premeu el "
+"botó «Envia»."
 
 msgid "An error occurred sending telemetry information :("
-msgstr ""
+msgstr "S'ha produït un error en enviar la informació de telemetria :("
 
 msgid "Your telemetry data are more than one year old."
-msgstr ""
+msgstr "Les dades de telemetria tenen més d'un any."
 
 msgid "Do you want to send it again?"
-msgstr ""
+msgstr "Vols tornar-ho a enviar?"
 
 msgid "Update your information"
-msgstr ""
+msgstr "Actualitza la informació"
 
 msgid "Finish setting up"
 msgstr ""
@@ -6700,25 +6866,25 @@ msgid "Language menu"
 msgstr ""
 
 msgid "Back to top"
-msgstr ""
+msgstr "Torna a dalt"
 
 msgid "Page content"
-msgstr ""
+msgstr "Contingut de la pàgina"
 
 msgid "You don’t have permission to access this resource."
 msgstr ""
 
 msgid "Sorry, the page you are looking for could not be found."
-msgstr ""
+msgstr "No s'ha trobat la pàgina que esteu cercant."
 
 msgid "Application error"
-msgstr ""
+msgstr "Error d'aplicació"
 
 msgid "Type:"
 msgstr "Tipus:"
 
 msgid "Message:"
-msgstr ""
+msgstr "Missatge:"
 
 msgid "File:"
 msgstr "Fitxer:"
@@ -6727,7 +6893,7 @@ msgid "Line:"
 msgstr "Línia:"
 
 msgid "Trace"
-msgstr ""
+msgstr "Traça"
 
 msgid "Current password:"
 msgstr ""
@@ -6736,47 +6902,54 @@ msgid ""
 "Make sure you've done a backup of the database before using any of the "
 "following tools!"
 msgstr ""
+"Assegureu-vos que heu fet una còpia de seguretat de la base de dades abans "
+"d'utilitzar qualsevol de les eines següents!"
 
 msgid "Select actions(s)"
-msgstr ""
+msgstr "Selecciona accions"
 
 msgid "Reset all emails contents to their default values"
 msgstr ""
+"Restableix tots els continguts dels correus electrònics als seus valors "
+"predeterminats"
 
 msgid "Reset emails contents"
 msgstr "Reinicialitza els continguts dels missatges de correu"
 
 msgid "(all existing values will be removed)"
-msgstr ""
+msgstr "(s'eliminaran tots els valors existents)"
 
 msgid "Reset all fields configuration to its default values"
 msgstr ""
 
+#, fuzzy
 msgid ""
 "This includes fields positions, order, visibility, access levels and "
 "mandatory marks."
 msgstr ""
+"Això inclou camps posicions ordre nivells d'accés visibilitat i marques "
+"obligatòries."
 
 msgid "Reset fields configuration"
-msgstr ""
+msgstr "Restableix la configuració dels camps"
 
 msgid "Reset all PDF models to their default values"
-msgstr ""
+msgstr "Restableix tots els models PDF als seus valors predeterminats"
 
 msgid "Reinitialize PDF models"
-msgstr ""
+msgstr "Reinicialitzar models PDF"
 
 msgid "Fill all empty login and passwords"
-msgstr ""
+msgstr "Omple tots els inicis de sessió i contrasenyes buits"
 
 msgid "Generate empty logins and passwords"
-msgstr ""
+msgstr "Genera connexions i contrasenyes buides"
 
 msgid "Fix dynamic fields dates format"
 msgstr ""
 
 msgid "Go"
-msgstr ""
+msgstr "Vés"
 
 msgid "This page can break your installation, be very careful."
 msgstr ""
@@ -6837,7 +7010,7 @@ msgid "not set"
 msgstr ""
 
 msgid "Enabled"
-msgstr ""
+msgstr "Activat"
 
 #, php-format
 msgid "Save '%s'"
@@ -6980,22 +7153,22 @@ msgid "Confirm your super admin password"
 msgstr ""
 
 msgid "Simple search"
-msgstr ""
+msgstr "Cerca simple"
 
 msgid "Search:"
 msgstr "Cerca:"
 
 msgid "Enter a value"
-msgstr ""
+msgstr "Introduïu un valor"
 
 msgid "in:"
 msgstr "en:"
 
 msgid "Membership status"
-msgstr ""
+msgstr "Estat de la pertinença"
 
 msgid "Account activity"
-msgstr ""
+msgstr "Activitat del compte"
 
 msgid "Not in any group"
 msgstr ""
@@ -7003,38 +7176,41 @@ msgstr ""
 msgid "With email:"
 msgstr "Amb correu electrònic:"
 
+#, fuzzy
 msgid "Don't care"
-msgstr ""
+msgstr "No t'importa"
 
 msgid "With"
-msgstr ""
+msgstr "Amb"
 
 msgid "Without"
-msgstr ""
+msgstr "Sense"
 
 msgid "between"
 msgstr "entre"
 
 msgid "Show public infos"
-msgstr ""
+msgstr "Mostra informació pública"
 
 msgid "Advanced groups search"
-msgstr ""
+msgstr "Cerca de grups avançats"
 
 msgid "Add new group search criteria"
-msgstr ""
+msgstr "Afegeix un criteri de cerca de grup nou"
 
 msgid "Logical operator"
 msgstr ""
 
+#, fuzzy
 msgid "In all selected groups"
-msgstr ""
+msgstr "Grups seleccionats"
 
+#, fuzzy
 msgid "In any of selected groups"
-msgstr ""
+msgstr "Grups seleccionats"
 
 msgid "Remove criteria"
-msgstr ""
+msgstr "Elimina els criteris"
 
 msgid "Had a membership"
 msgstr ""
@@ -7059,25 +7235,25 @@ msgid ""
 msgstr ""
 
 msgid "Within contributions"
-msgstr ""
+msgstr "Dins de les contribucions"
 
 msgid "Free search"
-msgstr ""
+msgstr "Cerca lliure"
 
 msgid "Add new free search criteria"
-msgstr ""
+msgstr "Afegeix nous criteris de cerca lliure"
 
 msgid "Select a field"
-msgstr ""
+msgstr "Seleccioneu un camp"
 
 msgid "Query operator"
 msgstr ""
 
 msgid "is"
-msgstr ""
+msgstr "és"
 
 msgid "is not"
-msgstr ""
+msgstr "no és"
 
 msgid "is empty"
 msgstr ""
@@ -7086,28 +7262,29 @@ msgid "is not empty"
 msgstr ""
 
 msgid "before"
-msgstr ""
+msgstr "abans"
 
 msgid "after"
-msgstr ""
+msgstr "després de"
 
 msgid "contains"
-msgstr ""
+msgstr "conté"
 
+#, fuzzy
 msgid "do not contains"
-msgstr ""
+msgstr "no continguis"
 
 msgid "starts with"
-msgstr ""
+msgstr "comença amb"
 
 msgid "ends with"
-msgstr ""
+msgstr "acaba amb"
 
 msgid "Filter"
-msgstr ""
+msgstr "Filtre"
 
 msgid "Clear filter"
-msgstr ""
+msgstr "Neteja el filtre"
 
 msgid "Choice"
 msgstr ""
@@ -7176,19 +7353,19 @@ msgid "Lift them all"
 msgstr ""
 
 msgid "Members by status"
-msgstr ""
+msgstr "Membres per estat"
 
 msgid "Members by state of dues"
-msgstr ""
+msgstr "Membres per estat de les quotes"
 
 msgid "Contributions types repartition"
-msgstr ""
+msgstr "Repartició de tipus de contribucions"
 
 msgid "Individuals and Companies"
-msgstr ""
+msgstr "Persones i empreses"
 
 msgid "Contributions over time"
-msgstr ""
+msgstr "Contribucions al llarg del temps"
 
 msgid "Members per membership period"
 msgstr ""
@@ -7206,19 +7383,19 @@ msgid "Some warnings has been thrown:"
 msgstr "S'han llançat algunes advertències:"
 
 msgid "Please correct above warnings to continue."
-msgstr ""
+msgstr "Corregiu els avisos anteriors per continuar."
 
 msgid "Warning"
-msgstr ""
+msgstr "Advertència"
 
 msgid "Dynamic field"
 msgstr ""
 
 msgid "Field name"
-msgstr ""
+msgstr "Nom del camp"
 
 msgid "Available fields"
-msgstr ""
+msgstr "Camps disponibles"
 
 #, php-format
 msgid "Keep field %1$s"
@@ -7255,10 +7432,10 @@ msgid "Size:"
 msgstr "Mida:"
 
 msgid "Maximum file size, in Ko."
-msgstr ""
+msgstr "Mida màxima del fitxer a Ko."
 
 msgid "Maximum number of characters."
-msgstr ""
+msgstr "Nombre màxim de caràcters."
 
 msgid "Values that can be picked:"
 msgstr ""
@@ -7270,13 +7447,13 @@ msgid "Repeat:"
 msgstr "Repeteix:"
 
 msgid "Number of values or zero if infinite."
-msgstr ""
+msgstr "Nombre de valors o zero si és infinit."
 
 msgid "Values:"
 msgstr "Valors:"
 
 msgid "Choice list (one entry per line)."
-msgstr ""
+msgstr "Llista d'opcions (una entrada per línia)."
 
 msgid "Information:"
 msgstr "Informació:"
@@ -7288,13 +7465,13 @@ msgid "Display information above input"
 msgstr ""
 
 msgid "New dynamic field"
-msgstr ""
+msgstr "Camp dinàmic nou"
 
 msgid "Visibility"
-msgstr ""
+msgstr "Visibilitat"
 
 msgid "Translate labels"
-msgstr ""
+msgstr "Traduir etiquetes"
 
 msgid ""
 "This label is provided by Galette, its translations come with the software "
@@ -7314,19 +7491,19 @@ msgid "Original text:"
 msgstr ""
 
 msgid "Choose label to translate"
-msgstr ""
+msgstr "Trieu l'etiqueta a traduir"
 
 msgid "No fields to translate."
-msgstr ""
+msgstr "No hi ha camps per traduir."
 
 msgid "Original string for name, that will be used for translations."
-msgstr ""
+msgstr "Cadena original per al nom que s'utilitzarà per a les traduccions."
 
 msgid "Add payment type"
-msgstr ""
+msgstr "Afegeix un tipus de pagament"
 
 msgid "Label"
-msgstr ""
+msgstr "Etiqueta"
 
 msgid "ID"
 msgstr ""
@@ -7355,10 +7532,10 @@ msgid "Keep mine"
 msgstr ""
 
 msgid "Email Subject"
-msgstr ""
+msgstr "Assumpte del correu electrònic"
 
 msgid "(Max 255 characters)"
-msgstr ""
+msgstr "(Max 255 caràcters)"
 
 msgid "Email Body:"
 msgstr "Cos del correu electrònic:"
@@ -7386,20 +7563,22 @@ msgstr ""
 msgid "Defined by plugin %1$s"
 msgstr ""
 
+#, fuzzy
 msgid "Short form:"
-msgstr ""
+msgstr "Formulari curt"
 
 msgid "Long form:"
-msgstr ""
+msgstr "Forma llarga:"
 
+#, fuzzy
 msgid "Short form"
-msgstr ""
+msgstr "Formulari curt"
 
 msgid "Long form"
-msgstr ""
+msgstr "Forma llarga"
 
 msgid "Add title"
-msgstr ""
+msgstr "Afegeix un títol"
 
 #, php-format
 msgid "Edit '%s' title"
@@ -7409,14 +7588,15 @@ msgstr "Edita el títol '%s'"
 msgid "Delete '%s' title"
 msgstr "Suprimeix el títol '%s'"
 
+#, fuzzy
 msgid "Select contributor and membership fee type"
-msgstr ""
+msgstr "Seleccioneu el tipus de tarifa de col·laborador i pertinença"
 
 msgid "Select contributor and donation type"
-msgstr ""
+msgstr "Seleccioneu el col·laborador i el tipus de donació"
 
 msgid "Transaction related"
-msgstr ""
+msgstr "Transacció relacionada"
 
 msgid "Has scheduled payments"
 msgstr ""
@@ -7428,25 +7608,25 @@ msgid "Switch to donation"
 msgstr ""
 
 msgid "View transaction"
-msgstr ""
+msgstr "Visualitza la transacció"
 
 msgid "Related transaction information"
-msgstr ""
+msgstr "Informació relacionada de transacció"
 
 msgid "Not dispatched amount"
-msgstr ""
+msgstr "Quantitat no enviada"
 
 msgid "Create a new fee that will be attached to the current transaction"
-msgstr ""
+msgstr "Crea una tarifa nova que s'adjuntarà a la transacció actual"
 
 msgid "Create a new donation that will be attached to the current transaction"
-msgstr ""
+msgstr "Crea un donatiu nou que s'adjuntarà a la transacció actual"
 
 msgid "Dispatch type:"
 msgstr "Tipus d'enviament:"
 
 msgid "Select a contribution type to create for dispatch transaction"
-msgstr ""
+msgstr "Seleccioneu un tipus de contribució a crear per enviar la transacció"
 
 msgid "View scheduled payments"
 msgstr ""
@@ -7458,10 +7638,10 @@ msgid "Create a new scheduled payment"
 msgstr ""
 
 msgid "Details of membership fee"
-msgstr ""
+msgstr "Detalls de la quota de pertinença"
 
 msgid "Details of donation"
-msgstr ""
+msgstr "Detalls de donació"
 
 msgid ""
 "When selecting the type <strong>scheduled payment</strong>, a contribution "
@@ -7471,20 +7651,23 @@ msgid ""
 "define next."
 msgstr ""
 
+#, fuzzy
 msgid "Notify member"
-msgstr ""
+msgstr "membre del FreeBSD"
 
+#, fuzzy
 msgid "Member will receive a notification by email, if he has an address."
 msgstr ""
+"El diputat rebrà una notificació per correu electrònic si té una adreça."
 
 msgid "No member registered!"
-msgstr ""
+msgstr "No s'ha registrat cap membre!"
 
 msgid "Unfortunately, there is no member in your database yet,"
-msgstr ""
+msgstr "Malauradament encara no hi ha cap membre a la base de dades"
 
 msgid "please create a member"
-msgstr ""
+msgstr "creeu un membre"
 
 #, php-format
 msgid "Contribution amount should not be greater than %1$s"
@@ -7494,12 +7677,14 @@ msgid "An error occurred displaying scheduled payments :("
 msgstr ""
 
 msgid "No contribution selected"
-msgstr ""
+msgstr "No s'ha seleccionat cap contribució"
 
 msgid ""
 "Please make sure to select at least one contribution from the list to "
 "perform this action."
 msgstr ""
+"Assegureu-vos de seleccionar almenys una contribució de la llista per a "
+"realitzar aquesta acció."
 
 msgid "Begin"
 msgstr "Comença"
@@ -7508,19 +7693,19 @@ msgid "End"
 msgstr "Final"
 
 msgid "Duration"
-msgstr ""
+msgstr "Durada"
 
 msgid "Show contributions by"
-msgstr ""
+msgstr "Mostra les contribucions per"
 
 msgid "Record"
-msgstr ""
+msgstr "Enregistra"
 
 msgid "since"
-msgstr ""
+msgstr "des de"
 
 msgid "until"
-msgstr ""
+msgstr "fins"
 
 msgid "All membership fees"
 msgstr ""
@@ -7532,16 +7717,16 @@ msgid "Donations"
 msgstr ""
 
 msgid "Apply filters"
-msgstr ""
+msgstr "Aplica els filtres"
 
 msgid "Reset all filters to defaults"
-msgstr ""
+msgstr "Restableix tots els filtres als valors predeterminats"
 
 msgid "Show all your contributions"
 msgstr ""
 
 msgid "Show all members contributions"
-msgstr ""
+msgstr "Mostra totes les contribucions dels membres"
 
 #, php-format
 msgid "%1$s contribution"
@@ -7551,7 +7736,7 @@ msgstr[1] "%1$s contribucions"
 
 #, php-format
 msgid "Found contributions total %f"
-msgstr ""
+msgstr "S'han trobat contribucions total %f"
 
 #, php-format
 msgid "Edit transaction #%1$s"
@@ -7572,22 +7757,22 @@ msgid "Show '%1$s' card"
 msgstr ""
 
 msgid "Print an invoice or a receipt (depending on contribution type)"
-msgstr ""
+msgstr "Imprimeix una factura o un rebut (depenent del tipus de contribució)"
 
 msgid "Edit the contribution"
-msgstr ""
+msgstr "Edita la contribució"
 
 msgid "Delete the contribution"
-msgstr ""
+msgstr "Suprimeix la contribució"
 
 msgid "no contribution"
-msgstr ""
+msgstr "sense contribució"
 
 msgid "Reading the list"
-msgstr ""
+msgstr "Llegint la llista"
 
 msgid "Deletion"
-msgstr ""
+msgstr "Supressió"
 
 msgid "Statuses and interactions"
 msgstr ""
@@ -7596,7 +7781,7 @@ msgid "Filter on corresponding member"
 msgstr ""
 
 msgid "New contribution type"
-msgstr ""
+msgstr "Nou tipus de contribució"
 
 msgid "Galette base URL is not set"
 msgstr ""
@@ -7608,20 +7793,24 @@ msgid ""
 msgstr ""
 
 msgid "Help us know about you!"
-msgstr ""
+msgstr "Ajuda'ns a conèixer-te!"
 
 msgid ""
 "Take a moment to share some information with us so we can know better "
 "Galette's uses."
 msgstr ""
+"Pren-te un moment per compartir informació amb nosaltres perquè puguem "
+"conèixer millor els usos de Galette."
 
 msgid ""
 "The panel will be automatically hidden once you have registered and send "
 "telemetry data. Check the box if you want to hide it anyways."
 msgstr ""
+"El plafó s'ocultarà automàticament una vegada registrat i envieu dades de "
+"telemetria. Marqueu la casella si voleu ocultar-ho de totes maneres."
 
 msgid "Hide this panel"
-msgstr ""
+msgstr "Amaga aquest plafó"
 
 msgid "My activities"
 msgstr ""
@@ -7629,17 +7818,18 @@ msgstr ""
 msgid "Activities"
 msgstr "Activitats"
 
+#, fuzzy
 msgid "Show dashboard on login"
-msgstr ""
+msgstr "Mostra el tauler d'inici de sessió"
 
 msgid "An error occurred displaying news :("
 msgstr ""
 
 msgid "Please confirm your email address:"
-msgstr ""
+msgstr "Confirmeu la vostra adreça electrònica:"
 
 msgid "Get my document"
-msgstr ""
+msgstr "Obtenir el meu document"
 
 msgid "Extra information displayed along with document."
 msgstr ""
@@ -7663,34 +7853,39 @@ msgid ""
 "Each selected export will be stored into a separate file in the exports "
 "directory."
 msgstr ""
+"Cada exportació seleccionada s'emmagatzemarà en un fitxer separat en el "
+"directori d'exportació."
 
 msgid "The following files have been written on disk:"
-msgstr ""
+msgstr "S'han escrit els següents fitxers al disc:"
 
 msgid "Existing exports"
-msgstr ""
+msgstr "Exportacions existents"
 
 msgid "The following exports already seems to exist on the disk:"
 msgstr "Les següents exportacions ja semblen existir al disc:"
 
 msgid "Size"
-msgstr ""
+msgstr "Mida"
 
 #, php-format
 msgid "Remove '%1$s' from disk"
 msgstr "Elimina «%1$s» del disc"
 
+#, fuzzy
 msgid "Parameted exports"
-msgstr ""
+msgstr "Exportacions paralitzades"
 
+#, fuzzy
 msgid "Which parameted export(s) do you want to run?"
-msgstr ""
+msgstr "Quines exportacions paralitzades voleu executar?"
 
 msgid "Selection"
 msgstr ""
 
+#, fuzzy
 msgid "No parameted exports are available."
-msgstr ""
+msgstr "No hi ha cap exportació paralitzada disponible."
 
 msgid "Galette tables exports"
 msgstr "Exportacions de taules del Galette"
@@ -7699,7 +7894,7 @@ msgid "Additionally, which table(s) do you want to export?"
 msgstr ""
 
 msgid "Table name"
-msgstr ""
+msgstr "Nom de la taula"
 
 msgid "Do not show again"
 msgstr ""
@@ -7732,13 +7927,13 @@ msgstr[0] "%1$s grup gestionat"
 msgstr[1] "%1$s grups gestionats"
 
 msgid "Export all groups and their members as PDF"
-msgstr ""
+msgstr "Exporta tots els grups i els seus membres com a PDF"
 
 msgid "All groups PDF"
-msgstr ""
+msgstr "Tots els grups PDF"
 
 msgid "New group"
-msgstr ""
+msgstr "Grup nou"
 
 msgid "Move an item at the top of the list to reset its parent"
 msgstr ""
@@ -7750,7 +7945,7 @@ msgid ""
 msgstr ""
 
 msgid "Create"
-msgstr ""
+msgstr "Crea"
 
 msgid "Export as PDF"
 msgstr ""
@@ -7759,35 +7954,35 @@ msgid "Display"
 msgstr ""
 
 msgid "IP"
-msgstr ""
+msgstr "IP"
 
 msgid "User"
-msgstr ""
+msgstr "Usuari"
 
 msgid "Action"
-msgstr ""
+msgstr "Acció"
 
 msgid "Select an user"
-msgstr ""
+msgstr "Seleccioneu un usuari"
 
 msgid "Select an action"
-msgstr ""
+msgstr "Seleccioneu una acció"
 
 msgid "Show associated query"
-msgstr ""
+msgstr "Mostra la consulta associada"
 
 msgid "logs are empty"
-msgstr ""
+msgstr "els registres estan buits"
 
 msgid "Existing files"
-msgstr ""
+msgstr "Fitxers existents"
 
 msgid "The following files seems ready to import on the disk:"
 msgstr ""
 "Sembla que els següents fitxers estan preparats per importar-los al disc:"
 
 msgid "see"
-msgstr ""
+msgstr "vegeu"
 
 msgid "Rows with the same name as a member"
 msgstr ""
@@ -7802,82 +7997,87 @@ msgid "Import them anyway"
 msgstr ""
 
 msgid "Run the import process, but do *not* store anything in the database"
-msgstr ""
+msgstr "Executa el procés d'importació però *no* desa res a la base de dades"
 
+#, fuzzy
 msgid "Dry run"
-msgstr ""
+msgstr "Executa en sec"
 
 msgid "No import file actually exists."
-msgstr ""
+msgstr "No hi ha cap fitxer d'importació."
 
 msgid ""
 "Use upload form below to send a new file on server, or copy it directly in "
 "the imports directory."
 msgstr ""
+"Utilitzeu el formulari de pujada per enviar un fitxer nou al servidor o "
+"copiar-lo directament al directori d'importacions."
 
 msgid "Upload new file"
-msgstr ""
+msgstr "Carrega un fitxer nou"
 
 msgid "Upload file"
-msgstr ""
+msgstr "Carrega un fitxer"
 
 msgid "Configure import model"
-msgstr ""
+msgstr "Configura el model d'importació"
 
 msgid "Contributions model"
 msgstr ""
 
 msgid "No file selected"
-msgstr ""
+msgstr "No s'ha seleccionat cap fitxer"
 
 msgid "Please make sure to select one file to import."
-msgstr ""
+msgstr "Assegureu-vos de seleccionar un fitxer per importar."
 
 msgid "Please make sure to select one file to upload."
-msgstr ""
+msgstr "Si us plau assegureu-vos de seleccionar un fitxer a pujar."
 
 msgid "Current model"
-msgstr ""
+msgstr "Model actual"
 
 msgid "Change model"
-msgstr ""
+msgstr "Canvia el model"
 
 msgid "Default fields"
-msgstr ""
+msgstr "Camps per defecte"
 
 #, php-format
 msgid "Model parameted on %1$s"
 msgstr ""
 
 msgid "Field"
-msgstr ""
+msgstr "Camp"
 
 #, php-format
 msgid "Missing field '%1$s'"
 msgstr "Falta el camp \"%1$sd\""
 
 msgid "Generate empty CSV file"
-msgstr ""
+msgstr "Genera un fitxer CSV buit"
 
 msgid "Remove model and back to defaults"
-msgstr ""
+msgstr "Elimina el model i torna als valors predeterminats"
 
 msgid "Remove model"
-msgstr ""
+msgstr "Elimina el model"
 
 msgid "Store new model"
-msgstr ""
+msgstr "Desa un model nou"
 
 msgid "Go back to import page"
-msgstr ""
+msgstr "Torna a la pàgina d'importació"
 
 msgid "No field selected"
-msgstr ""
+msgstr "No s'ha seleccionat cap camp"
 
 msgid ""
 "Please make sure to select at least one field from the list to perform this "
 "action."
 msgstr ""
+"Assegureu-vos de seleccionar almenys un camp de la llista per a realitzar "
+"aquesta acció."
 
 msgid "Lost your password?"
 msgstr "Heu oblidat la contrasenya?"
@@ -7893,16 +8093,16 @@ msgid "Log in as %s"
 msgstr ""
 
 msgid "Mailing information"
-msgstr ""
+msgstr "Informació de mailing"
 
 msgid "Go back to members list"
-msgstr ""
+msgstr "Torna a la llista de membres"
 
 msgid "Existing attachments:"
-msgstr ""
+msgstr "Fitxers adjunts existents:"
 
 msgid "Remove attachment"
-msgstr ""
+msgstr "Elimina l'adjunt"
 
 msgid ""
 "Select files to add as attachments.<br/>Multiple file selection using 'ctrl' "
@@ -7913,37 +8113,38 @@ msgstr ""
 "en navegadors compatibles."
 
 msgid "Add attachment"
-msgstr ""
+msgstr "Afegeix un adjunt"
 
 msgid "Write your mailing"
-msgstr ""
+msgstr "Escriu el teu mailing"
 
 msgid "Object:"
-msgstr ""
+msgstr "Objecte:"
 
 msgid "Interpret HTML"
-msgstr ""
+msgstr "Interpreta HTML"
 
 msgid "Preview"
-msgstr ""
+msgstr "Previsualització"
 
 msgid "Cancel mailing"
-msgstr ""
+msgstr "Cancel·la el mailing"
 
 msgid "Preview your mailing"
-msgstr ""
+msgstr "Previsualitzeu el vostre mailing"
 
+#, fuzzy
 msgid "Modifiy mailing"
-msgstr ""
+msgstr "mailing modificatiu"
 
 msgid "An error occurred displaying preview :("
-msgstr ""
+msgstr "S'ha produït un error en mostrar la vista prèvia :("
 
 msgid "Validate"
-msgstr ""
+msgstr "Valida"
 
 msgid "Are you sure you want to remove this attachment?"
-msgstr ""
+msgstr "Confirmes que vols eliminar aquest adjunt?"
 
 msgid "This will immediately remove attachment from disk and cannot be undone."
 msgstr "Això eliminarà immediatament l'adjunt del disc i no es pot desfer."
@@ -7952,7 +8153,7 @@ msgid "Sending in progress…"
 msgstr ""
 
 msgid "Sent"
-msgstr ""
+msgstr "Enviat"
 
 msgid "Remaining"
 msgstr ""
@@ -7981,27 +8182,30 @@ msgid "An error occurred while sending. You may retry."
 msgstr ""
 
 msgid "Sender"
-msgstr ""
+msgstr "Remitent"
 
 msgid "Subject"
-msgstr ""
+msgstr "Assumpte"
 
 msgid "Att."
-msgstr ""
+msgstr "At."
 
 msgid "Create new mailing"
-msgstr ""
+msgstr "Crea un nou mailing"
 
 msgid ""
 "A mailing exists in the current session. Click here if you want to resume or "
 "cancel it."
 msgstr ""
+"Existeix un mailing a la sessió actual. Feu clic aquí si voleu reprendre-ho "
+"o cancel·lar-ho."
 
 msgid "Existing mailing"
-msgstr ""
+msgstr "Correu existent"
 
+#, fuzzy
 msgid "Sent mailings:"
-msgstr ""
+msgstr "MAIlings enviats"
 
 msgid "In progress"
 msgstr ""
@@ -8030,7 +8234,7 @@ msgid "Delete mailing '%1$s'"
 msgstr "Suprimeix el correu '%1$s'"
 
 msgid "No sent mailing has been stored in the database yet."
-msgstr ""
+msgstr "Encara no s'ha desat mailing enviat a la base de dades."
 
 msgid "Use as a template for a new mailing"
 msgstr ""
@@ -8131,40 +8335,40 @@ msgid "This is another person, store anyway"
 msgstr ""
 
 msgid "Attached to:"
-msgstr ""
+msgstr "Adjuntat a:"
 
 msgid "Detach?"
-msgstr ""
+msgstr "Separar?"
 
 msgid "Attach member"
-msgstr ""
+msgstr "Adjunta un membre"
 
 msgid "Parent member"
 msgstr ""
 
 msgid "Parent of:"
-msgstr ""
+msgstr "Pare de:"
 
 msgid "After member creation:"
-msgstr ""
+msgstr "Després de la creació del membre:"
 
 msgid "create a new contribution (default action)"
-msgstr ""
+msgstr "crea una contribució nova (acció per defecte)"
 
 msgid "create a new transaction"
-msgstr ""
+msgstr "crea una operació nova"
 
 msgid "create another new member"
-msgstr ""
+msgstr "crea un altre membre nou"
 
 msgid "show member"
-msgstr ""
+msgstr "mostra el membre"
 
 msgid "go to members list"
-msgstr ""
+msgstr "vés a la llista de membres"
 
 msgid "go to main page"
-msgstr ""
+msgstr "vés a la pàgina principal"
 
 msgid "Notify member his account has been modified"
 msgstr "membre el seu compte ha estat modificat"
@@ -8174,10 +8378,15 @@ msgstr "Membre s'ha creat el seu compte"
 
 msgid "Member will be notified by email his account has been modified."
 msgstr ""
+"El membre serà notificat per correu electrònic que el seu compte ha estat "
+"modificat."
 
+#, fuzzy
 msgid ""
 "Member will receive his username and password by email, if he has an address."
 msgstr ""
+"El diputat rebrà el seu nom d'usuari i contrasenya per correu electrònic si "
+"té una adreça."
 
 msgid "Choose your location"
 msgstr ""
@@ -8194,7 +8403,7 @@ msgid "In the database, town is set to: '%1$s'"
 msgstr ""
 
 msgid "Family"
-msgstr ""
+msgstr "Família"
 
 msgid "Roles:"
 msgstr ""
@@ -8207,18 +8416,20 @@ msgid "Confirm this address"
 msgstr ""
 
 msgid "Not managed group"
-msgstr ""
+msgstr "Grup no gestionat"
 
 msgid "You are not part of managers for the requested group."
-msgstr ""
+msgstr "No sou part dels gestors del grup sol·licitat."
 
 msgid "No member selected"
-msgstr ""
+msgstr "No s'ha seleccionat cap membre"
 
 msgid ""
 "Please make sure to select at least one member from the list to perform this "
 "action."
 msgstr ""
+"Assegureu-vos de seleccionar almenys un membre de la llista per realitzar "
+"aquesta acció."
 
 #, php-format
 msgid "%1$s member"
@@ -8233,49 +8444,50 @@ msgid "Members that have an email address:"
 msgstr "Membres que tenen una adreça de correu electrònic:"
 
 msgid "Save selected criteria"
-msgstr ""
+msgstr "Desa els criteris seleccionats"
 
 msgid "Advanced search mode"
-msgstr ""
+msgstr "Mode de cerca avançat"
 
 msgid "Save current advanced search criteria"
-msgstr ""
+msgstr "Desa els criteris de cerca avançats actuals"
 
 msgid "Change search criteria"
-msgstr ""
+msgstr "Canvia els criteris de cerca"
 
 msgid "Change criteria"
-msgstr ""
+msgstr "Canvia els criteris"
 
 msgid "Show/hide query"
-msgstr ""
+msgstr "Mostra/oculta la consulta"
 
 msgid "Active account"
-msgstr ""
+msgstr "Compte actiu"
 
 msgid "Inactive account"
-msgstr ""
+msgstr "Compte inactiu"
 
 msgid "Membership in order"
-msgstr ""
+msgstr "Pertinença en ordre"
 
 msgid "Membership will expire soon (<30d)"
 msgstr ""
 
+#, fuzzy
 msgid "Lateness in fee"
-msgstr ""
+msgstr "Tarifa"
 
 msgid "Send an email"
-msgstr ""
+msgstr "Envia un correu electrònic"
 
 msgid "Is a company"
-msgstr ""
+msgstr "És una empresa"
 
 msgid "Is a man"
-msgstr ""
+msgstr "És un home"
 
 msgid "Is a woman"
-msgstr ""
+msgstr "És una dona"
 
 msgid "Admin"
 msgstr "Administrador"
@@ -8287,39 +8499,42 @@ msgid "No member"
 msgstr ""
 
 msgid "Search title"
-msgstr ""
+msgstr "Cerca títol"
 
 msgid ""
 "A mailing already exists. Do you want to create a new one or resume the "
 "existing?"
 msgstr ""
+"Ja existeix un mailing. Voleu crear-ne un de nou o reprendre l'existent?"
 
 msgid "New"
 msgstr "Nou"
 
 msgid "Resume"
-msgstr ""
+msgstr "Reprèn"
 
 msgid "An error occurred displaying attendance sheet details interface :("
 msgstr ""
+"Hi ha hagut un error en mostrar la interfície de detalls del full "
+"d'assistència :("
 
 msgid "Required field!"
 msgstr "Camp obligatori!"
 
 msgid "Username or email:"
-msgstr ""
+msgstr "Nom d'usuari o correu electrònic:"
 
 msgid "Recover password"
-msgstr ""
+msgstr "Recupera la contrasenya"
 
 msgid "New password:"
-msgstr ""
+msgstr "Nova contrasenya:"
 
 msgid "Confirmation:"
-msgstr ""
+msgstr "Confirmació:"
 
 msgid "Change my password"
-msgstr ""
+msgstr "Canvia la meva contrasenya"
 
 #, php-format
 msgid "By %1$s"
@@ -8355,16 +8570,16 @@ msgid "ACLs"
 msgstr "ACLs"
 
 msgid "Route"
-msgstr ""
+msgstr "Ruta"
 
 msgid "ACL"
-msgstr ""
+msgstr "ACL"
 
 msgid "No ACLs!"
-msgstr ""
+msgstr "Sense ACL!"
 
 msgid "Raw information"
-msgstr ""
+msgstr "Informació RAW"
 
 #, php-format
 msgid "%1$d plugin has a database to update."
@@ -8376,38 +8591,40 @@ msgid "Update all"
 msgstr ""
 
 msgid "Author"
-msgstr ""
+msgstr "Autor"
 
 msgid "Version"
 msgstr "Versió"
 
 msgid "Release date"
-msgstr ""
+msgstr "Data de publicació"
 
 msgid "Active plugins"
-msgstr ""
+msgstr "Connectors actius"
 
 msgid "No active plugin."
-msgstr ""
+msgstr "No hi ha cap connector actiu."
 
 msgid "Inactive plugins"
-msgstr ""
+msgstr "Connectors inactius"
 
 msgid "No inactive plugin."
-msgstr ""
+msgstr "No hi ha cap connector inactiu."
 
 msgid ""
 "An error occurred displaying plugin database initialization interface :("
 msgstr ""
+"Hi ha hagut un error en mostrar la interfície d'inicialització de la base de "
+"dades de connectors :("
 
 msgid "An error occurred on plugin database initialization :("
 msgstr ""
 
 msgid "A required file is missing"
-msgstr ""
+msgstr "Falta un fitxer necessari"
 
 msgid "Incompatible with current version"
-msgstr ""
+msgstr "Incompatible amb la versió actual"
 
 msgid "Invalid plugin definition"
 msgstr ""
@@ -8428,7 +8645,7 @@ msgid "Explicitly disabled"
 msgstr ""
 
 msgid "Unknown"
-msgstr ""
+msgstr "Desconegut"
 
 #, php-format
 msgid "Click here to deactivate plugin '%1$s'"
@@ -8441,31 +8658,31 @@ msgstr "Activa el connector '%1$s'"
 msgid ""
 "Enter a text (HTML allowed) that will be displayed in the footer of every "
 "page"
-msgstr ""
+msgstr "Introduïu un text (HTML permès) que es mostrarà al peu de cada pàgina"
 
 msgid "Telemetry date:"
-msgstr ""
+msgstr "Data de telemetria:"
 
 msgid "Last telemetry sent date."
-msgstr ""
+msgstr "Data d'enviament de l'última telemetria."
 
 msgid "send"
-msgstr ""
+msgstr "envia"
 
 msgid "Registration date:"
-msgstr ""
+msgstr "Data de registre:"
 
 msgid "Date on which you registered your Galette instance."
-msgstr ""
+msgstr "Data en què heu registrat la vostra instància de Galette."
 
 msgid "Not registered"
-msgstr ""
+msgstr "No registrat"
 
 msgid "Default language:"
-msgstr ""
+msgstr "Idioma per defecte:"
 
 msgid "Default account filter:"
-msgstr ""
+msgstr "Filtre de compte per defecte:"
 
 msgid "Number of columns on the member form"
 msgstr ""
@@ -8474,7 +8691,7 @@ msgid "Warn before storing a member with the same name as another one"
 msgstr ""
 
 msgid "Lines / Page:"
-msgstr ""
+msgstr "Línies / pàgina:"
 
 msgid "Force member picture ratio"
 msgstr ""
@@ -8526,8 +8743,9 @@ msgstr ""
 msgid "Advanced parameters"
 msgstr ""
 
+#, fuzzy
 msgid "Post new contribution script URI"
-msgstr ""
+msgstr "Publica un script URI nou de contribució"
 
 msgid ""
 "Enter a script URI that would be called after adding a new contribution.<br/"
@@ -8543,11 +8761,12 @@ msgstr ""
 "(el prefix serà reemplaçat per http:// en aquests casos)."
 
 msgid "RSS feed URL"
-msgstr ""
+msgstr "URL del canal RSS"
 
 msgid ""
 "Enter the full URL to the RSS feed. It will be displayed on Galette desktop."
 msgstr ""
+"Introduïu l'URL complet del canal RSS. Es mostrarà a l'escriptori Galette."
 
 msgid "Rights are managed with roles."
 msgstr ""
@@ -8556,16 +8775,16 @@ msgid "Manage roles"
 msgstr ""
 
 msgid "Vertical margins:"
-msgstr ""
+msgstr "Marges verticals:"
 
 msgid "Horizontal margins:"
-msgstr ""
+msgstr "Marges horitzontals:"
 
 msgid "Horizontal spacing:"
-msgstr ""
+msgstr "Espaiat horitzontal:"
 
 msgid "Vertical spacing:"
-msgstr ""
+msgstr "Espaiat vertical:"
 
 msgid "Print border"
 msgstr ""
@@ -8574,74 +8793,79 @@ msgid "Check this box to print a grey border around each label."
 msgstr ""
 
 msgid "Label width:"
-msgstr ""
+msgstr "Amplada de l'etiqueta:"
 
 msgid "Label height:"
-msgstr ""
+msgstr "Alçada de l'etiqueta:"
 
 msgid "Number of label columns:"
-msgstr ""
+msgstr "Nombre de columnes d'etiquetes:"
 
 msgid "Number of label lines:"
-msgstr ""
+msgstr "Nombre de línies d'etiqueta:"
 
 msgid "Font size:"
-msgstr ""
+msgstr "Mida del tipus de lletra:"
 
 #, php-format
 msgid "Each page contains %1$s columns and  %2$s rows."
 msgstr ""
 
+#, fuzzy
 msgid "Short Text (Card Center):"
-msgstr ""
+msgstr "Text curt (Centre de xarxa)"
 
 msgid "(10 characters max)"
-msgstr ""
+msgstr "(10 caràcters màxims)"
 
 msgid "Long Text (Bottom Line):"
-msgstr ""
+msgstr "Text llarg (línia inferior):"
 
 msgid "(65 characters max)"
-msgstr ""
+msgstr "(65 caràcters màx.)"
 
+#, fuzzy
 msgid "Strip Text Color:"
-msgstr ""
+msgstr "Elimina el color del text"
 
 msgid "Hexadecimal color notation: #RRGGBB"
-msgstr ""
+msgstr "Notació de color hexadecimal #RRGGBB"
 
 msgid "Active Member Color:"
-msgstr ""
+msgstr "Color del membre actiu:"
 
+#, fuzzy
 msgid "Board Members Color:"
-msgstr ""
+msgstr "Color dels membres del tauler"
 
 msgid "Honor Members Color:"
-msgstr ""
+msgstr "Color dels membres d'honor:"
 
 msgid "Current logo for printing"
-msgstr ""
+msgstr "Logotip actual per imprimir"
 
 msgid "Allow members to print card ?"
-msgstr ""
+msgstr "Voleu permetre als membres imprimir la targeta ?"
 
 msgid "Show title ?"
-msgstr ""
+msgstr "Voleu mostrar el títol?"
 
 msgid "(Show or not title in front of name)"
-msgstr ""
+msgstr "(Mostra o no el títol davant del nom)"
 
 msgid "Address type:"
-msgstr ""
+msgstr "Tipus d'adreça:"
 
+#, fuzzy
 msgid "Zip - Town"
-msgstr ""
+msgstr "Zip - Ciutat"
 
+#, fuzzy
 msgid "(Choose address printed below name)"
-msgstr ""
+msgstr "(Tanca l'adreça impresa sota el nom)"
 
 msgid "Year:"
-msgstr ""
+msgstr "Any:"
 
 msgid ""
 "You can enter either:<br/>- a year,<br/>- two years with a slash as "
@@ -8680,71 +8904,85 @@ msgid "Required for everyone"
 msgstr ""
 
 msgid "Password length:"
-msgstr ""
+msgstr "Longitud de la contrasenya:"
 
 msgid "Minimum password length required for all accounts. Minimal size is 6."
 msgstr ""
+"Longitud mínima de la contrasenya requerida per a tots els comptes. La mida "
+"mínima és 6."
 
 msgid "Enable password blacklists"
-msgstr ""
+msgstr "Habilita les llistes negres de contrasenyes"
 
 msgid "Enable blacklists:"
-msgstr ""
+msgstr "Habilita les llistes negres:"
 
 msgid ""
 "If you enable blacklists; it will not be possible to use any of blacklisted "
 "passwords. A list is provided along with Galette, but you can add you owns."
 msgstr ""
+"Si activeu les llistes negres; no serà possible utilitzar cap de les "
+"contrasenyes incloses a la llista negra. Es proporciona una llista juntament "
+"amb Galette però podeu afegir-vos la pròpia."
 
 msgid "Enforce password strength"
-msgstr ""
+msgstr "Força la força de la contrasenya"
 
 msgid "Password strength:"
-msgstr ""
+msgstr "Força de la contrasenya:"
 
 msgid "None (default)"
-msgstr ""
+msgstr "Cap (per defecte)"
 
+#, fuzzy
 msgid "Enforce minimal password strength for all password."
-msgstr ""
+msgstr "Força la força mínima de la contrasenya per a tota la contrasenya."
 
 msgid "Levels are:"
-msgstr ""
+msgstr "Els nivells són:"
 
+#, fuzzy
 msgid "for no strength enforcement"
-msgstr ""
+msgstr "per a no fer complir la força"
 
 msgid "require at least one matched rule"
-msgstr ""
+msgstr "requereix almenys una regla coincident"
 
 msgid "require at least two matched rules"
-msgstr ""
+msgstr "requereix almenys dues regles coincidents"
 
 msgid "require at least three matched rules (recommended for most usages)"
 msgstr ""
+"requereix almenys tres regles coincidents (recomanat per a la majoria d'usos)"
 
 msgid "requires all rules."
-msgstr ""
+msgstr "requereix totes les regles."
 
 msgid ""
 "Rules include lower case characters, upper case characters, numbers, and "
 "special characters."
 msgstr ""
+"Les regles inclouen caràcters minúscules caràcters majúscules números i "
+"caràcters especials."
 
 msgid ""
 "Note that with any enforcement level, user cannot use his personal "
 "information (name, login, ...) as password."
 msgstr ""
+"Tingueu en compte que amb qualsevol nivell d'execució l'usuari no pot "
+"utilitzar la seva informació personal (nom login ) com a contrasenya."
 
 msgid "Test a password:"
-msgstr ""
+msgstr "Prova una contrasenya:"
 
 msgid "Test a password with current selected values."
-msgstr ""
+msgstr "Prova una contrasenya amb els valors seleccionats actuals."
 
 msgid ""
 "Do not forget to save your preferences if you're happy with the result ;)"
 msgstr ""
+"No oblideu desar les vostres preferències si esteu satisfet amb el "
+"resultat ;)"
 
 msgid "Manages:"
 msgstr "Gestiona:"
@@ -8753,28 +8991,29 @@ msgstr "Gestiona:"
 msgid "\"%1$s\" group managers"
 msgstr ""
 
+#, fuzzy
 msgid "Choose wich reminder(s) you want to send:"
-msgstr ""
+msgstr "Trieu els recordatoris wich que voleu enviar"
 
 msgid "preview"
 msgstr "previsualitzar"
 
-#, php-format
+#, fuzzy, php-format
 msgid "%s members with an email address"
-msgstr ""
+msgstr "percentatges membres amb adreça electrònica"
 
-#, php-format
+#, fuzzy, php-format
 msgid "%s members without email address"
-msgstr ""
+msgstr "percentatges membres sense adreça electrònica"
 
 msgid "Generate labels for members without email address"
 msgstr "Genera etiquetes per als membres sense adreça electrònica"
 
 msgid "No reminder selected"
-msgstr ""
+msgstr "No s'ha seleccionat cap recordatori"
 
 msgid "Please make sure to select at least one reminder."
-msgstr ""
+msgstr "Assegureu-vos de seleccionar almenys un recordatori."
 
 msgid "Given to every logged in member."
 msgstr ""
@@ -8892,7 +9131,7 @@ msgid "Replace parameters with the current advanced search"
 msgstr ""
 
 msgid "Show parameters"
-msgstr ""
+msgstr "Mostra els paràmetres"
 
 #, php-format
 msgid "%1$s search"
@@ -8900,14 +9139,15 @@ msgid_plural "%1$s searches"
 msgstr[0] "%1$s cerques"
 msgstr[1] "%1$s cerca"
 
+#, fuzzy
 msgid "Search parameters"
-msgstr ""
+msgstr "Cerca paràmetres"
 
 msgid "Load saved search"
-msgstr ""
+msgstr "Carrega la cerca desada"
 
 msgid "no search"
-msgstr ""
+msgstr "sense cerca"
 
 msgid "Scheduled payment"
 msgstr ""
@@ -9010,10 +9250,10 @@ msgid "Copy system information"
 msgstr ""
 
 msgid "Transaction details"
-msgstr ""
+msgstr "Detalls de la transacció"
 
 msgid "Attached contributions"
-msgstr ""
+msgstr "Contribucions adjuntes"
 
 msgid "Dispatched amount:"
 msgstr "Import enviat:"
@@ -9025,30 +9265,34 @@ msgid ""
 "Select an existing contribution in the database, and attach it to the "
 "current transaction"
 msgstr ""
+"Seleccioneu una contribució existent a la base de dades i adjunteu-la a la "
+"transacció actual"
 
 msgid "Detach contribution from this transaction"
-msgstr ""
+msgstr "Separa la contribució d'aquesta operació"
 
 msgid "An error occurred displaying contributions :("
-msgstr ""
+msgstr "S'ha produït un error en mostrar les contribucions :("
 
 msgid "Contributions selection"
-msgstr ""
+msgstr "Selecció de contribucions"
 
 msgid "Click on a contribution row to attach it to the current transaction"
 msgstr ""
+"Feu clic a una fila de contribució per adjuntar-la a la transacció actual"
 
+#, fuzzy
 msgid "Originator"
-msgstr ""
+msgstr "Origen"
 
 msgid "Show transactions since"
-msgstr ""
+msgstr "Mostra les operacions des de"
 
 msgid "Show all your transactions"
 msgstr ""
 
 msgid "Show all members transactions"
-msgstr ""
+msgstr "Mostra totes les transaccions dels membres"
 
 #, php-format
 msgid "%1$s transaction"
@@ -9065,13 +9309,13 @@ msgid "Remove transaction #%1$s"
 msgstr "Elimina la transacció #%1$s"
 
 msgid "no transaction"
-msgstr ""
+msgstr "sense transacció"
 
 msgid "Completely dispatched transaction"
-msgstr ""
+msgstr "Operació enviada completament"
 
 msgid "Uncomplete dispatched transaction"
-msgstr ""
+msgstr "Operació enviada sense completar"
 
 msgid "View corresponding contributions"
 msgstr ""
@@ -9326,7 +9570,7 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "Public page content"
-msgstr ""
+msgstr "Contingut de la pàgina pública"
 
 #, php-format
 #~ msgid "Email: '%1$s' has not been modified!"
