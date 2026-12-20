@@ -147,6 +147,7 @@
             </div>
             <div class="two fields last-child">
                 <div class="field">
+{% if 'email_adh' in filterable_fields %}
                     <div class="inline fields">
                         <label for="email_filter">{{ _T('Members that have an email address:') }}</label>
                         <div class="field inline">
@@ -168,6 +169,9 @@
                             </div>
                         </div>
                     </div>
+{% else %}
+                    <input type="hidden" name="email_filter" value="{{ constant('Galette\\Repository\\Members::FILTER_DC_EMAIL') }}"/>
+{% endif %}
                 </div>
                 <div class="ui right aligned basic fitted segment field">
                     <button type="submit"  class="tooltip action ui labeled icon primary button" title="{{ _T('Apply filters') }}" name="filter">

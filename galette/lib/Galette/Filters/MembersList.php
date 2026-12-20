@@ -305,9 +305,10 @@ class MembersList extends Pagination
     /**
      * Set commons filters for templates
      *
-     * @param Twig $view Template reference
+     * @param Twig    $view    Template reference
+     * @param Members $members Members, to know the fields current user can filter on
      */
-    public function setViewCommonsFilters(Twig $view): void
+    public function setViewCommonsFilters(Twig $view, Members $members): void
     {
         $filter_options = [
             Members::FILTER_NAME            => _T("Name"),
@@ -319,6 +320,25 @@ class MembersList extends Pagination
             Members::FILTER_INFOS           => _T("Infos"),
             Members::FILTER_ID              => _T("Member ID")
         ];
+
+        //only offer filters current user can use
+        $filter_options = array_filter(
+            $filter_options,
+            fn(int $filter): bool => $filter === Members::FILTER_MAIL //also applies to social networks
+                || array_filter(Members::FILTER_FIELDS[$filter], $members->canFilterOn(...)) !== [],
+            ARRAY_FILTER_USE_KEY
+        );
+        $fields = [
+            'bool_display_info',
+            'date_crea_adh',
+            'date_modif_adh',
+            'ddn_adh',
+            'email_adh'
+        ];
+        $view->getEnvironment()->addGlobal(
+            'filterable_fields',
+            array_values(array_filter($fields, $members->canFilterOn(...)))
+        );
 
         $view->getEnvironment()->addGlobal(
             'field_filter_options',

@@ -897,7 +897,7 @@ class MembersController extends CrudController
 
         //assign pagination variables to the template and add pagination links
         $filters->setViewPagination($this->routeparser, $this->view, false);
-        $filters->setViewCommonsFilters($this->view);
+        $filters->setViewCommonsFilters($this->view, $members);
 
         $this->session->{$this->getFilterName(static::getDefaultFilterName())} = $filters;
 
@@ -1235,7 +1235,10 @@ class MembersController extends CrudController
         );
         $ptlist = $ptypes->getList();
 
-        $filters->setViewCommonsFilters($this->view);
+        $filters->setViewCommonsFilters(
+            $this->view,
+            $this->factory->make(Members::class, ['filters' => $filters])
+        );
 
         //known membership periods, most recent first
         $oldest = Members::getOldestMembershipDate($this->zdb);

@@ -16,6 +16,8 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use function Safe\copy;
 use function Safe\file_get_contents;
 use function Safe\filesize;
+use function Safe\json_encode;
+use function Safe\preg_match_all;
 
 /**
  * Members controller tests
@@ -1069,6 +1071,213 @@ class MembersController extends GaletteRoutingTestCase
             $this->preferences->pref_force_picture_ratio = false;
             $this->zdb->execute($remove_members);
         }
+    }
+
+    /**
+     * Set visibility of members fields
+     *
+     * @param array<string,int> $visibilities Visibility per field name
+     */
+    private function setFieldsVisibility(array $visibilities): void
+    {
+        foreach ($visibilities as $field => $visible) {
+            $update = $this->zdb->update(\Galette\Entity\FieldsConfig::TABLE);
+            $update->set(['visible' => $visible])->where([
+                'table_name' => \Galette\Entity\Adherent::TABLE,
+                'field_id' => $field
+            ]);
+            $this->zdb->execute($update);
+        }
+        $this->container->get(\Galette\Entity\FieldsConfig::class)->load();
+        $this->container->get(\Galette\Entity\ListsConfig::class)->load();
+    }
+
+    /**
+     * Get members listed once filters have been submitted
+     *
+     * @param array<string,mixed> $post  Submitted filters
+     * @param array<string>       $order Arguments of the list route
+     *
+     * @return array<int> Members identifiers but current user, in displayed order
+     */
+    private function getFilteredList(array $post, array $order = []): array
+    {
+        $filter_name = \Galette\Controllers\Crud\MembersController::getDefaultFilterName();
+        $filter_name = (new \Galette\Controllers\Crud\MembersController($this->container))->getFilterName($filter_name);
+        unset($this->session->$filter_name);
+
+        $test_response = $this->app->handle($this->createRequest('filter-memberslist', [], 'POST')->withParsedBody($post));
+        $this->assertSame(['Location' => [$this->routeparser->urlFor('members')]], $test_response->getHeaders());
+
+        $test_response = $this->app->handle($this->createRequest('members', $order));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        preg_match_all('/id="member_checkbox_(\d+)"/', $body, $matches);
+        $this->assertMatchesRegularExpression('/\b' . count($matches[1]) . ' members?\b/', $body);
+        unset($this->session->$filter_name);
+        //managers also see themselves
+        return array_values(array_diff(array_map(intval(...), $matches[1]), [$this->login->id]));
+    }
+
+    /**
+     * Check filters that rely on fields that may be hidden are offered, or not
+     *
+     * @param bool $shown Should they be offered?
+     */
+    private function checkOfferedFilters(bool $shown): void
+    {
+        $twig = $this->container->get(\Slim\Views\Twig::class)->getEnvironment();
+        $offered = [
+            'members' => ['name="email_filter" id="filter_with_email"', '>Member number</option>', '>Job</option>'],
+            'advanced-search' => ['id="filter_with_email"', '>Member number</option>', 'name="birth_date_begin"']
+        ];
+        foreach ($offered as $route => $contents) {
+            $twig->enableStrictVariables();
+            try {
+                $test_response = $this->app->handle($this->createRequest($route));
+            } finally {
+                $twig->disableStrictVariables();
+            }
+            $this->expectOK($test_response);
+            $body = (string)$test_response->getBody();
+            $this->assertStringContainsString('>Member ID</option>', $body);
+            $this->assertStringContainsString('>Latecomers</option>', $body);
+            $this->assertStringContainsString('>Non members</option>', $body);
+            if ($route === 'advanced-search') {
+                $this->assertStringContainsString('name="status[]"', $body);
+                $this->assertStringContainsString('name="due_date_begin"', $body);
+            }
+            foreach ($contents as $content) {
+                $this->assertSame($shown, str_contains($body, $content), $route . ' ' . $content);
+            }
+        }
+    }
+
+    /**
+     * Test members list filters and order only rely on fields current user can see
+     */
+    public function testListFilterOnHiddenFields(): void
+    {
+        $staff = \Galette\Entity\FieldsConfig::STAFF;
+        $manager = \Galette\Entity\FieldsConfig::MANAGER;
+
+        $group = $this->logGroupManager();
+        $this->login->logOut();
+        $this->logSuperAdmin();
+        $values = [
+            'num_adh' => 'N42',
+            'societe_adh' => 'Needle company',
+            'pseudo_adh' => 'needlenick',
+            'adresse_adh' => 'Needle street',
+            'ville_adh' => 'Needletown',
+            'email_adh' => 'needle.one@galette.eu',
+            'prof_adh' => 'Needler',
+            'info_public_adh' => 'Needle notes',
+            'ddn_adh' => '1931-02-03'
+        ];
+        $one = $this->createMember([
+            'nom_adh' => 'Zed',
+            'prenom_adh' => 'Found',
+            'login_adh' => 'needle.one',
+            'is_company' => true,
+            'fingerprint' => 'FAKER' . $this->seed
+        ] + $values);
+        $two = $this->createMember([
+            'nom_adh' => 'Abe',
+            'prenom_adh' => 'Other',
+            'login_adh' => 'needle.two',
+            'pseudo_adh' => 'zzz',
+            'fingerprint' => 'FAKER' . $this->seed
+        ]);
+        $this->assertTrue($group->setMembers([$one, $two]));
+        $this->login->logOut();
+
+        $members = \Galette\Repository\Members::class;
+        $advanced = \Galette\Filters\AdvancedMembersList::class;
+        $free = fn(string $field, string $search, int $operator): array => [
+            'advanced_filtering' => '1',
+            'free_field' => [$field],
+            'free_text' => [$search],
+            'free_type' => ['0'],
+            'free_logical_operator' => [(string)$advanced::OP_AND],
+            'free_query_operator' => [(string)$operator]
+        ];
+        $search = fn(int $field, string $value): array => ['field_filter' => $field, 'filter_str' => $value];
+
+        //field => filters that match the first member only
+        $filters = [
+            ['num_adh', $search($members::FILTER_NUMBER, 'N42')],
+            ['societe_adh', $search($members::FILTER_COMPANY_NAME, 'needle')],
+            ['pseudo_adh', $search($members::FILTER_NAME, 'needlenick')],
+            ['adresse_adh', $search($members::FILTER_ADDRESS, 'needle street')],
+            ['ville_adh', $search($members::FILTER_ADDRESS, 'needletown')],
+            ['email_adh', $search($members::FILTER_MAIL, 'needle.one')],
+            ['email_adh', ['email_filter' => $members::FILTER_W_EMAIL]],
+            ['prof_adh', $search($members::FILTER_JOB, 'needler')],
+            ['info_public_adh', $search($members::FILTER_INFOS, 'needle')],
+            ['ddn_adh', ['advanced_filtering' => '1', 'birth_date_begin' => '1931-02-01', 'birth_date_end' => '1931-02-28']],
+            ['email_adh', $free('email_adh', 'needle', $advanced::OP_CONTAINS)],
+            ['email_adh', $free('email_adh', '', $advanced::OP_IS_NOT_EMPTY)],
+        ];
+
+        $fields = array_fill_keys(array_column($filters, 0), $manager);
+        $mdata = $this->dataAdherentOne();
+        $this->setFieldsVisibility($fields);
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        foreach ($filters as [$field, $post]) {
+            $this->assertSame([$one->id], $this->getFilteredList($post), $field . ' ' . json_encode($post));
+        }
+        $this->assertSame([$one->id, $two->id], $this->getFilteredList([], ['option' => 'order', 'value' => 'nickname']));
+
+        foreach (array_keys($fields) as $hidden) {
+            $this->setFieldsVisibility([$hidden => $staff] + $fields);
+            foreach ($filters as [$field, $post]) {
+                $this->assertSame(
+                    $field === $hidden ? [] : [$one->id],
+                    $this->getFilteredList($post),
+                    $hidden . ' hidden, filtering on ' . $field . ' ' . json_encode($post)
+                );
+            }
+        }
+
+        //other columns of a same filter still apply
+        $this->setFieldsVisibility(array_fill_keys(array_keys($fields), $staff));
+        $this->assertSame([$one->id], $this->getFilteredList($search($members::FILTER_NAME, 'found zed')));
+        $this->assertSame([$one->id], $this->getFilteredList($search($members::FILTER_NAME, 'zed found')));
+        $this->assertSame([$one->id], $this->getFilteredList($search($members::FILTER_ID, (string)$one->id)));
+        //whatever the operator, and other criteria
+        $this->assertSame([], $this->getFilteredList($free('email_adh', 'needle', $advanced::OP_NOT_CONTAINS)));
+        $this->assertSame([], $this->getFilteredList(['email_filter' => $members::FILTER_WO_EMAIL]));
+        //default order is used
+        foreach (['nickname', 'pseudo_adh', 'email_adh', 'mdp_adh'] as $order) {
+            $this->assertSame([$two->id, $one->id], $this->getFilteredList([], ['option' => 'order', 'value' => $order]), $order);
+        }
+
+        //what the list tells whatever the configuration can be filtered on
+        $listed = [
+            ['filter_account' => $members::ACTIVE_ACCOUNT],
+            ['membership_filter' => $members::MEMBERSHIP_NEVER],
+            ['advanced_filtering' => '1', 'status' => [(string)$one->status]],
+        ];
+        foreach ($listed as $post) {
+            $this->assertEqualsCanonicalizing([$one->id, $two->id], $this->getFilteredList($post), json_encode($post));
+        }
+        foreach ([$members::MEMBERSHIP_LATE, $members::MEMBERSHIP_STAFF, $members::MEMBERSHIP_ADMIN] as $membership) {
+            $this->assertSame([], $this->getFilteredList(['membership_filter' => $membership]));
+        }
+
+        //filters that cannot be used are not offered
+        $this->checkOfferedFilters(shown: false);
+        $this->login->logOut();
+
+        //staff can see those fields
+        $this->logSuperAdmin();
+        foreach ($filters as [$field, $post]) {
+            $this->assertContains($one->id, $this->getFilteredList($post), $field . ' ' . json_encode($post));
+            $this->assertNotContains($two->id, $this->getFilteredList($post), $field . ' ' . json_encode($post));
+        }
+        $this->checkOfferedFilters(shown: true);
+        $this->login->logOut();
     }
 
     /**

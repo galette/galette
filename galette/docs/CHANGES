@@ -111,6 +111,7 @@ Plugins and development
 - Contributions list legend and mass contributions type choice wrongly named membership fees and donations
 - Installer wrote an invalid configuration file when the database password contained a quote or a backslash
 - Stricter checks on the page displayed after login
+- Members list filters, advanced search and sort order respect fields visibility
 - Contributions that can be attached to a transaction were filtered on a remaining amount without its decimals
 - Last part of a transaction, or of a scheduled payment, could be refused with decimal amounts (i.e. 0.20 when 0.20 was remaining)
 - Message on an invalid contribution or transaction amount wrongly asked for an integer
