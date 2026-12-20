@@ -439,10 +439,16 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
             $this->assertRefused($this->post($i % 2 === 0 ? 'token' : 'revoke', $post), 401, 'invalid_client');
         }
         foreach (['token', 'revoke'] as $path) {
-            $response = $this->post($path, ['client_secret' => self::notNull($client->getSecret())] + $post);
+            $response = $this->post($path, $post);
             $this->assertProblem($response, 429);
             $this->assertGreaterThan(0, (int)$response->getHeaderLine('Retry-After'));
         }
+
+        //those who prove who they are, and other applications, go on
+        $secret = ['client_secret' => self::notNull($client->getSecret())];
+        $this->assertSame(200, $this->post('revoke', $secret + $post)->getStatusCode());
+        $tokens = $this->decode($this->exchange($this->getCode()));
+        $this->assertSame(200, $this->refresh($tokens['refresh_token'])->getStatusCode());
 
         $locks = (new AuthThrottle($this->zdb, $this->preferences))->getLocks();
         $this->assertCount(1, $locks);

@@ -40,10 +40,6 @@ class Token extends AbstractOAuthAction
         if (!$this->factory->isEnabled()) {
             return $this->problem($response, 404);
         }
-        $throttled = $this->refuseThrottled($response);
-        if ($throttled !== null) {
-            return $throttled;
-        }
 
         $context = new GrantContext();
         //all or nothing: a code or a refresh token is only used up once what

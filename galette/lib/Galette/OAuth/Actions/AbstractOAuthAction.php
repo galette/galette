@@ -48,23 +48,11 @@ abstract class AbstractOAuthAction extends AbstractAction
     }
 
     /**
-     * Refuse an address too many wrong secrets came from
-     *
-     * @param Response $response Response
-     *
-     * @return ?Response null when the request can be handled
-     */
-    protected function refuseThrottled(Response $response): ?Response
-    {
-        $delay = $this->throttle->getDelayForEvent(AuthThrottle::SCOPE_OAUTH_CLIENT_IP, $this->getAddress());
-        return $delay === 0
-            ? null
-            : $this->problem($response, 429, 'Too many failed authentications, retry later.')
-                ->withHeader('Retry-After', (string)$delay);
-    }
-
-    /**
      * Tell the application what is wrong, and count it if it did not prove who it is
+     *
+     * Only such requests are delayed: many applications may share an address,
+     * and one that has been removed must not stop the others. Secrets are too
+     * long to be guessed anyway.
      *
      * @param OAuthServerException $error    Error
      * @param Response             $response Response
@@ -72,6 +60,11 @@ abstract class AbstractOAuthAction extends AbstractAction
     protected function refuse(OAuthServerException $error, Response $response): Response
     {
         if ($error->getErrorType() === 'invalid_client') {
+            $delay = $this->throttle->getDelayForEvent(AuthThrottle::SCOPE_OAUTH_CLIENT_IP, $this->getAddress());
+            if ($delay > 0) {
+                return $this->problem($response, 429, 'Too many failed authentications, retry later.')
+                    ->withHeader('Retry-After', (string)$delay);
+            }
             $this->throttle->recordEvent(
                 scope: AuthThrottle::SCOPE_OAUTH_CLIENT_IP,
                 identifier: $this->getAddress(),

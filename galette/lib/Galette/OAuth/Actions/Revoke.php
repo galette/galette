@@ -46,10 +46,6 @@ class Revoke extends AbstractOAuthAction
         if (!$this->factory->isEnabled()) {
             return $this->problem($response, 404);
         }
-        $throttled = $this->refuseThrottled($response);
-        if ($throttled !== null) {
-            return $throttled;
-        }
 
         $post = (array)$request->getParsedBody();
         $params = [];
