@@ -288,6 +288,7 @@ class Login extends Authentication
         $this->lang = $row->pref_lang;
         $this->i18n->changeLanguage($this->lang);
         $this->logged = true;
+        $this->auth_time = time();
         $this->setAccountState($row);
         //Staff members and admins are de facto groups managers. For all
         //others, get managed groups

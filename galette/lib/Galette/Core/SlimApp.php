@@ -26,6 +26,7 @@ use Galette\Middleware\RouteGlobals;
 use Galette\Middleware\SecurityHeaders;
 use Galette\Middleware\Telemetry;
 use Galette\Middleware\UpdateAndMaintenance;
+use Galette\OAuth\OpenIdAuthentication;
 use Galette\Renderers\Html;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -64,7 +65,9 @@ class SlimApp
      * OAuth endpoints applications call, after the base path: answered without
      * session as the API is, but they do not belong to it
      */
-    public const array OAUTH_PATHS = ['/oauth/token', '/oauth/revoke'];
+    public const array OAUTH_PATHS = ['/oauth/token', '/oauth/revoke', ...self::OPENID_PATHS];
+    /** Those of them that are only needed to sign in, with OpenID Connect */
+    public const array OPENID_PATHS = ['/.well-known/openid-configuration', '/oauth/keys', '/oauth/userinfo'];
 
     /** @var App<ContainerInterface> */
     private readonly App $app;
@@ -262,7 +265,7 @@ class SlimApp
                 (new RouteLoader())->loadApi($group, TokenAuthentication::class);
             }
         );
-        (new RouteLoader())->loadOAuth($this->app);
+        (new RouteLoader())->loadOAuth($this->app, OpenIdAuthentication::class);
 
         $this->app->addBodyParsingMiddleware();
         $this->app->addRoutingMiddleware();
@@ -311,11 +314,12 @@ class SlimApp
     /**
      * Is a requested path the one of an OAuth endpoint applications call?
      *
-     * @param string $path Path, with the base path
+     * @param string       $path  Path, with the base path
+     * @param list<string> $paths Paths to look for, all of them by default
      */
-    public static function isOAuthPath(string $path): bool
+    public static function isOAuthPath(string $path, array $paths = self::OAUTH_PATHS): bool
     {
-        return in_array(substr($path, strlen(self::detectBasePath())), self::OAUTH_PATHS, strict: true);
+        return in_array(substr($path, strlen(self::detectBasePath())), $paths, strict: true);
     }
 
     /**

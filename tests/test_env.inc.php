@@ -76,7 +76,7 @@ if (php_sapi_name() === 'cli-server') { //@phpstan-ignore theCodingMachineSafe.f
         define('GALETTE_DEBUG', value: true); //@phpstan-ignore theCodingMachineSafe.function
     }
     if (!defined('GALETTE_FEATURE_FLAGS')) {
-        define('GALETTE_FEATURE_FLAGS', ['two-factor-required']); //@phpstan-ignore theCodingMachineSafe.function
+        define('GALETTE_FEATURE_FLAGS', ['two-factor-required', 'openid-connect']); //@phpstan-ignore theCodingMachineSafe.function
     }
 }
 

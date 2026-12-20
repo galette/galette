@@ -51,12 +51,12 @@ class CheckModules extends BaseGaletteTestCase
 
         $checks->doCheck(false);
         $this->assertCount(0, $checks->getGoods());
-        $this->assertCount(1, $checks->getShoulds());
-        $this->assertCount(13, $checks->getMissings());
+        $this->assertCount(0, $checks->getShoulds());
+        $this->assertCount(14, $checks->getMissings());
 
         $html = $checks->toHtml();
         $this->assertStringNotContainsString('green check icon', $html);
-        $this->assertSame(1969, strlen($html));
+        $this->assertSame(1992, strlen($html));
     }
 
     /**
@@ -110,8 +110,7 @@ class CheckModules extends BaseGaletteTestCase
             [
                 'ctype',    //laminas-escaper, laminas-i18n
                 'dom',      //league/html-to-markdown
-                'iconv',    //bacon/bacon-qr-code
-                'openssl'   //recommended, for mail encryption
+                'iconv'     //bacon/bacon-qr-code
             ],
             array_values(array_diff(array_keys($checked), $declared))
         );

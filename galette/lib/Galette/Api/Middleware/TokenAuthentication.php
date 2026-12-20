@@ -115,7 +115,7 @@ class TokenAuthentication implements MiddlewareInterface
             return $this->unauthorized('Token owner cannot log in.', 'invalid_token');
         }
 
-        $scope = in_array($request->getMethod(), self::SAFE_METHODS, strict: true) ? ApiToken::SCOPE_READ : 'write';
+        $scope = $this->getRequiredScope($request);
         if (!$token->hasScope($scope)) {
             return Problem::fromStatus(403, sprintf('Token lacks the "%s" scope.', $scope))
                 ->toResponse(new Response())
@@ -156,6 +156,16 @@ class TokenAuthentication implements MiddlewareInterface
             window: self::WINDOW
         );
         return $this->unauthorized('Invalid or expired token.', 'invalid_token');
+    }
+
+    /**
+     * Get the scope a request needs
+     *
+     * @param ServerRequestInterface $request Request
+     */
+    protected function getRequiredScope(ServerRequestInterface $request): string
+    {
+        return in_array($request->getMethod(), self::SAFE_METHODS, strict: true) ? ApiToken::SCOPE_READ : 'write';
     }
 
     /**

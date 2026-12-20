@@ -124,13 +124,15 @@ class RouteLoader
      *
      * @template TContainerInterface of (\Psr\Container\ContainerInterface|null)
      *
-     * @param RouteCollectorProxyInterface<TContainerInterface> $app Application
+     * @param RouteCollectorProxyInterface<TContainerInterface> $app            Application
+     * @param string                                            $authentication Middleware authenticating requests
      */
-    public function loadOAuth(RouteCollectorProxyInterface $app): void
+    public function loadOAuth(RouteCollectorProxyInterface $app, string $authentication): void
     {
         $this->register(
             $app,
-            $this->collect(GALETTE_ROOT . 'lib/Galette/OAuth/Actions', 'Galette\\OAuth\\Actions')
+            $this->collect(GALETTE_ROOT . 'lib/Galette/OAuth/Actions', 'Galette\\OAuth\\Actions'),
+            $authentication
         );
     }
 

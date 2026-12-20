@@ -592,8 +592,8 @@ class GaletteController extends GaletteRoutingTestCase
     public function testSwitchesLeftAlone(): void
     {
         $this->logSuperAdmin();
-        $names = ['pref_api_enabled', 'pref_webhooks_enabled'];
-        $this->assertTrue($this->preferences->storeFeatureFlags(['api']));
+        $names = ['pref_api_enabled', 'pref_openid_enabled', 'pref_webhooks_enabled'];
+        $this->assertTrue($this->preferences->storeFeatureFlags(['api', 'openid-connect']));
         $store = function (array $post) use ($names): array {
             $posted = array_diff_key($this->postedDefaults(), array_flip($names));
             $test_response = $this->app->handle(
@@ -611,7 +611,7 @@ class GaletteController extends GaletteRoutingTestCase
         $checked = array_fill_keys($names, '1');
         $unchecked = array_fill_keys($names, '0');
 
-        $this->assertSame([true, true], $store($checked + $displayed('0')));
+        $this->assertSame([true, true, true], $store($checked + $displayed('0')));
         $body = (string)$this->app->handle($this->createRequest('preferences'))->getBody();
         foreach ($names as $name) {
             $this->assertStringContainsString('name="displayed_' . $name . '" value="1"', $body);
@@ -619,12 +619,13 @@ class GaletteController extends GaletteRoutingTestCase
 
         //disabled from elsewhere once the form has been displayed
         $this->assertTrue($this->preferences->updateApiEnabled(enabled: false));
+        $this->assertTrue($this->preferences->updateOpenIdEnabled(enabled: false));
         $this->assertTrue($this->preferences->updateWebhooksEnabled(enabled: false));
-        $this->assertSame([false, false], $store($checked + $displayed('1')));
+        $this->assertSame([false, false, false], $store($checked + $displayed('1')));
 
         //really asked for
-        $this->assertSame([true, true], $store($checked + $displayed('0')));
-        $this->assertSame([false, false], $store($unchecked + $displayed('1')));
+        $this->assertSame([true, true, true], $store($checked + $displayed('0')));
+        $this->assertSame([false, false, false], $store($unchecked + $displayed('1')));
     }
 
     /**

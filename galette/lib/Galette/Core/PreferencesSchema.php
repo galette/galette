@@ -840,6 +840,8 @@ final class PreferencesSchema
             // === /Two-factor authentication ===
             //on the settings form while the API feature flag is on only
             'pref_api_enabled' => ['type' => self::TYPE_BOOL, 'default' => false, 'conditional' => true],
+            //on the settings form while the OpenID Connect feature flag is on only
+            'pref_openid_enabled' => ['type' => self::TYPE_BOOL, 'default' => false, 'conditional' => true],
             /*
              * Experimental features the super administrator turned on, as a
              * comma separated list of flags. Written by the advanced

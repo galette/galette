@@ -44,6 +44,7 @@ use Galette\Entity\Reminder;
 use Galette\Enums\PublicPageVisibility;
 use Galette\Filters\MembersList;
 use Galette\IO\Charts;
+use Galette\OAuth\OpenIdProvider;
 use Galette\Repository\Members;
 use Galette\Repository\Reminders;
 
@@ -280,6 +281,7 @@ class GaletteController extends AbstractController
                 //override the test suite needs
                 'tfa_required_available' => TwoFactorAuth::isRequiredAvailable($this->preferences),
                 'api_available'         => (new FeatureFlagManager($this->preferences))->isEnabled(FeatureEnabled::FLAG),
+                'openid_available'      => (new FeatureFlagManager($this->preferences))->isEnabled(OpenIdProvider::FLAG),
                 'staff_members'         => $m->getStaffMembersList(as_members: true),
                 'time'                  => time(),
                 'pref'                  => $pref,

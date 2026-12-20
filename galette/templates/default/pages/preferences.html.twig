@@ -682,6 +682,21 @@
                 <p>{{ _T("API address:") }} <code id="api_address">{{ preferences.getURL() }}{{ base_path() }}{{ constant('Galette\\Core\\SlimApp::API_PATH') }}{{ constant('Galette\\Core\\SlimApp::API_VERSION_PATH') }}</code></p>
         {% endif %}
     {% endif %}
+    {% if openid_available %}
+                <div class="inline field">
+                    {# an unchecked box sends nothing, as a form displayed without it does #}
+                    <input type="hidden" name="pref_openid_enabled" value="0"/>
+                    <input type="hidden" name="displayed_pref_openid_enabled" value="{{ preferences.pref_openid_enabled ? 1 : 0 }}"/>
+                    <div class="ui right aligned toggle checkbox">
+                        <input type="checkbox" name="pref_openid_enabled" id="pref_openid_enabled" aria-describedby="pref_openid_enabled-tip" value="1"{% if pref.pref_openid_enabled %} checked="checked"{% endif %}/>
+                        <label for="pref_openid_enabled">{{ _T("Enable signing in on other sites:") }}</label>
+                    </div>
+                    {% include "components/forms/tip.html.twig" with {
+                        tip: _T("Lets members sign in on the sites set up from the applications page with their Galette account. Disabling it deletes nothing: sites work again once it is back on. Members already signed in on a site stay so until the site asks Galette again."),
+                        id: "pref_openid_enabled"
+                    } only %}
+                </div>
+    {% endif %}
         </div>{# /tab segment #}
 {% endif %}
         <div class="ui basic center aligned segment">

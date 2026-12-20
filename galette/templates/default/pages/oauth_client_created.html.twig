@@ -18,7 +18,7 @@
         {% if client.getSecret() %}
         <div class="ui visible warning message">
             <div class="header">{{ _T("Copy this secret now") }}</div>
-            <p>{{ _T("It is shown this once and cannot be displayed again. Should you lose it, remove the application and add it again.") }}</p>
+            <p>{{ _T("It is shown this once and cannot be displayed again. Should you lose it, ask for a new one from the page of the application.") }}</p>
         </div>
         <div class="field">
             <label for="client_secret">{{ _T("Secret") }}</label>
@@ -28,10 +28,20 @@
             </div>
         </div>
         {% endif %}
+    {% if issuer and 'openid' in client.getScopes() %}
+        <div class="field">
+            <label for="issuer">{{ _T("Address of the OpenID Connect provider") }}</label>
+            <div class="ui action input">
+                <input type="text" id="issuer" value="{{ issuer }}" readonly="readonly" autocomplete="off" aria-describedby="issuer-tip"/>
+                {% include "components/copy_button.html.twig" with {target: "#issuer", label: _T("Copy the address")} only %}
+            </div>
+            <span class="tip" id="issuer-tip">{{ _T("Some applications ask for the configuration address instead:") }} <code>{{ issuer }}/.well-known/openid-configuration</code></span>
+        </div>
+    {% endif %}
     </div>
     <p>
-        {{ _T("Authorization address:") }} <code>{{ url_for('oauthAuthorize') }}</code><br/>
-        {{ _T("Token address:") }} <code>{{ base_path() }}/oauth/token</code>
+        {{ _T("Authorization address:") }} <code>{{ issuer ?: base_path() }}/oauth/authorize</code><br/>
+        {{ _T("Token address:") }} <code>{{ issuer ?: base_path() }}/oauth/token</code>
     </p>
     <a href="{{ url_for('oauthClients') }}" class="ui primary button">{{ _T("Applications") }}</a>
 {% endblock %}

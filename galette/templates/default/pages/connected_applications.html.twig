@@ -1,0 +1,61 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+{% extends 'page.html.twig' %}
+{% import "macros.twig" as macros %}
+
+{% block content %}
+    {{ macros.experimentalBanner() }}
+    <p>{{ _T("These applications use your Galette account. Once disconnected, an application no longer gets anything from Galette, but it keeps what it already knows, and you may still be logged in on it.") }}</p>
+    {% if applications|length == 0 %}
+    <div class="ui info message">
+        <p>{{ _T("No application uses your account.") }}</p>
+    </div>
+    {% else %}
+    {% set date_format = _T('Y-m-d H:i:s') %}
+    <table class="listing ui celled striped table">
+        <caption class="visually-hidden">{{ _T("Connected applications") }}</caption>
+        <thead>
+            <tr>
+                <th>{{ _T("Application") }}</th>
+                <th>{{ _T("What it gets") }}</th>
+                <th>{{ _T("Since") }}</th>
+                <th>{{ _T("Last used") }}</th>
+                <th class="collapsing">{{ _T("Actions") }}</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for application in applications %}
+            <tr>
+                <td class="left" data-scope="row" data-col-label="{{ _T("Application") }}">
+                    {{ application.client.getName() }}
+                    {% if application.client.isTrusted() %}
+                    <span class="ui tiny label">{{ _T("Application of the association") }}</span>
+                    {% endif %}
+                </td>
+                <td class="left" data-col-label="{{ _T("What it gets") }}">
+                    <ul class="ui list">
+                    {% for scope in application.scopes %}
+                        <li>{{ scopes_labels[scope]|default(scope) }}</li>
+                    {% endfor %}
+                    </ul>
+                </td>
+                <td class="left" data-col-label="{{ _T("Since") }}">{{ application.since|date(date_format) }}</td>
+                <td class="left" data-col-label="{{ _T("Last used") }}">{{ application.last_used ? application.last_used|date(date_format) : '-' }}</td>
+                <td class="center collapsing">
+                    <form action="{{ url_for('doDisconnectApplication', {'id': application.client.getId()}) }}" method="post">
+                        <button type="submit" class="ui tiny labeled icon button">
+                            <i class="unlink red icon" aria-hidden="true"></i>
+                            {{ _T("Disconnect") }}
+                            <span class="visually-hidden">{{ application.client.getName() }}</span>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+{% endblock %}

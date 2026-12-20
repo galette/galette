@@ -19,6 +19,7 @@ use Galette\Core\Db;
 use Galette\Core\FeatureFlagManager;
 use Galette\Core\Preferences;
 use Galette\Core\SecretBox;
+use Galette\Entity\ApiToken;
 use Galette\OAuth\Repositories\AccessTokenRepository;
 use Galette\OAuth\Repositories\AuthCodeRepository;
 use Galette\OAuth\Repositories\ClientRepository;
@@ -59,11 +60,17 @@ final readonly class ServerFactory
      * @param Db                 $zdb         Database instance
      * @param FeatureFlagManager $flags       Feature flags manager
      * @param Preferences        $preferences Preferences
+     * @param OpenIdProvider     $provider    OpenID Connect provider
+     * @param IdTokenBuilder     $id_token    Identity tokens
+     * @param MemberAccess       $access      Who can use applications
      */
     public function __construct(
         private Db $zdb,
         private FeatureFlagManager $flags,
-        private Preferences $preferences
+        private Preferences $preferences,
+        private OpenIdProvider $provider,
+        private IdTokenBuilder $id_token,
+        private MemberAccess $access
     ) {
     }
 
@@ -74,23 +81,68 @@ final readonly class ServerFactory
      */
     public function isEnabled(): bool
     {
-        return $this->flags->isEnabled(self::FLAG);
+        return $this->getScopes() !== [];
+    }
+
+    /**
+     * Get the scopes applications may be given: reading the API and signing in
+     * are enabled apart from each other
+     *
+     * @return list<string>
+     */
+    public function getScopes(): array
+    {
+        return [
+            ...($this->provider->isAvailable() ? OpenIdProvider::SCOPES : []),
+            ...($this->flags->isEnabled(self::FLAG) ? [ApiToken::SCOPE_READ] : [])
+        ];
     }
 
     /**
      * Can applications get or renew an access?
      *
-     * Accesses are only good for the API: none is given while it is disabled.
+     * The API and signing in are enabled apart from each other in the settings.
+     * An access that is still good for one of them is given with all its scopes,
+     * the other one refuses it on its own: applications would otherwise lose
+     * them for good when renewing it. There is no identity token without signing
+     * in, though.
+     *
+     * @param ?list<string> $scopes Scopes of the access, null for any one
      */
-    public function canIssue(): bool
+    public function canIssue(?array $scopes = null): bool
     {
-        return $this->isEnabled() && $this->preferences->pref_api_enabled;
+        $sign_in = $this->provider->isEnabled();
+        if ($scopes !== null && !$sign_in && in_array(OpenIdProvider::SCOPE_OPENID, $scopes, strict: true)) {
+            return false;
+        }
+        $usable = [
+            ...($sign_in ? OpenIdProvider::SCOPES : []),
+            ...($this->preferences->pref_api_enabled ? [ApiToken::SCOPE_READ] : [])
+        ];
+        $enabled = $this->getScopes();
+        return array_intersect($scopes ?? $enabled, $enabled, $usable) !== [];
+    }
+
+    /**
+     * Error for applications whose access is disabled in the settings
+     *
+     * 403 as the API does, rather than 400: they would take the latter for a
+     * refresh token that is no longer good, and forget it.
+     */
+    public static function disabled(): OAuthServerException
+    {
+        return new OAuthServerException(
+            message: 'This access is disabled on this instance for now.',
+            code: 14,
+            errorType: 'unauthorized_client',
+            httpStatusCode: 403
+        );
     }
 
     /**
      * Build the server
      *
-     * @param GrantContext $context Context of the token request
+     * @param GrantContext $context Context of the request
      *
      * @throws RuntimeException When there is no key to encrypt codes with
      */
@@ -99,10 +151,10 @@ final readonly class ServerFactory
         $server = new AuthorizationServer(
             clientRepository: new ClientRepository($this->zdb),
             accessTokenRepository: new AccessTokenRepository($this->zdb),
-            scopeRepository: new ScopeRepository(),
+            scopeRepository: new ScopeRepository($this->getScopes(), $this->access, $this->canIssue(...)),
             privateKey: new NoPrivateKey(),
             encryptionKey: $this->getKey(),
-            responseType: new TokenResponse()
+            responseType: new TokenResponse($this->id_token, $context)
         );
 
         $refresh_tokens = new RefreshTokenRepository($this->zdb, $context);

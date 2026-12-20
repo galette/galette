@@ -19,6 +19,12 @@ namespace Galette\OAuth;
  */
 final class GrantContext
 {
+    /** Value the application binds its request to the identity token with */
+    public ?string $nonce = null;
+    /** When the member signed in, as a timestamp */
+    public ?int $auth_time = null;
+    /** Is an authorization code being exchanged, rather than a refresh token? */
+    public bool $from_code = false;
     /** Family of the code or refresh token being used: the tokens that replaced each other since the member agreed */
     public ?string $family = null;
     /** Family of a code or refresh token presented once more, long enough after it has been used */

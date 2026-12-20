@@ -13,6 +13,7 @@ namespace Galette\OAuth\Actions;
 use Galette\Controllers\Attributes\Route;
 use Galette\OAuth\GrantContext;
 use Galette\OAuth\Repositories\RefreshTokenRepository;
+use Galette\OAuth\ServerFactory;
 use League\OAuth2\Server\Exception\OAuthServerException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -41,17 +42,7 @@ class Token extends AbstractOAuthAction
             return $this->problem($response, 404);
         }
         if (!$this->factory->canIssue()) {
-            //403 as the API does, rather than 400: applications would take the
-            //latter for a refresh token that is no longer good, and forget it
-            return $this->refuse(
-                new OAuthServerException(
-                    message: 'The API is disabled on this instance.',
-                    code: 14,
-                    errorType: 'unauthorized_client',
-                    httpStatusCode: 403
-                ),
-                $response
-            );
+            return $this->refuse(ServerFactory::disabled(), $response);
         }
 
         $context = new GrantContext();

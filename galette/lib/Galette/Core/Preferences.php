@@ -182,6 +182,7 @@ use function Safe\preg_replace;
  * @property      int      $pref_2fa_suspended_until
  * @property      string   $pref_feature_flags
  * @property      bool     $pref_api_enabled
+ * @property      bool     $pref_openid_enabled
  * @property      int      $pref_throttle_ip_attempts
  * @property      int      $pref_throttle_ip_window
  * @property      int      $pref_throttle_account_attempts
@@ -1749,6 +1750,16 @@ class Preferences implements DynamicsInterface
     public function updateApiEnabled(bool $enabled): bool
     {
         return $this->updateOneField('pref_api_enabled', $enabled);
+    }
+
+    /**
+     * Turn signing in on other sites on or off, leaving other preferences alone
+     *
+     * @param bool $enabled Whether members can sign in on other sites
+     */
+    public function updateOpenIdEnabled(bool $enabled): bool
+    {
+        return $this->updateOneField('pref_openid_enabled', $enabled);
     }
 
     /**

@@ -1,0 +1,30 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+{% extends 'page.html.twig' %}
+{% import "macros.twig" as macros %}
+
+{% block content %}
+    {{ macros.experimentalBanner() }}
+    {% if needs_url %}
+    <div class="ui warning message">
+        <p>{{ _T("Nobody can sign in with Galette until its address is set in the preferences. It must start with https.") }}</p>
+    </div>
+    {% endif %}
+    <p>{{ _T("Which application will members sign in on?") }}</p>
+    <div class="ui relaxed divided selection list">
+    {% for model in models %}
+        <a class="item" href="{{ url_for('addOauthClient', {}, {'model': model.value}) }}">
+            <div class="content">
+                <div class="header">{{ model.getName() ?: _T("Another application") }}</div>
+                <div class="description">
+                    {{ model.getExtension() ? _T("With the extension: %1$s")|format(model.getExtension()) : _T("Any application that supports OpenID Connect or OAuth 2") }}
+                </div>
+            </div>
+        </a>
+    {% endfor %}
+    </div>
+    <a href="{{ url_for('oauthClients') }}" class="ui button">{{ _T("Cancel") }}</a>
+{% endblock %}

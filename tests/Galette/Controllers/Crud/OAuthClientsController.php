@@ -12,6 +12,8 @@ namespace Galette\Tests\Controllers;
 
 use Galette\Core\FeatureFlagManager;
 use Galette\Entity\OAuthClient;
+use Galette\OAuth\ApplicationModel;
+use Galette\OAuth\OpenIdProvider;
 use Galette\Tests\GaletteRoutingTestCase;
 
 /**
@@ -59,6 +61,24 @@ class OAuthClientsController extends GaletteRoutingTestCase
         foreach (['oauthClients' => [], 'addOauthClient' => [], 'editOauthClient' => ['id' => '1'], 'removeOauthClient' => ['id' => '1']] as $route => $args) {
             $this->expectAuthMiddlewareRefused($this->app->handle($this->createRequest($route, $args)));
         }
+    }
+
+    /**
+     * Applications can be prepared while signing in is disabled, the list tells it
+     */
+    public function testSignInDisabled(): void
+    {
+        $this->setFlags([OpenIdProvider::FLAG]);
+        $this->logSuperAdmin();
+        $message = 'Signing in on other sites is disabled on this instance';
+        $body = (string)$this->app->handle($this->createRequest('oauthClients'))->getBody();
+        $this->assertStringContainsString($message, $body);
+        $this->assertStringNotContainsString('The REST API is disabled', $body);
+        $this->expectOK($this->app->handle($this->createRequest('addOauthClient')));
+
+        $this->assertTrue($this->preferences->updateOpenIdEnabled(enabled: true));
+        $body = (string)$this->app->handle($this->createRequest('oauthClients'))->getBody();
+        $this->assertStringNotContainsString($message, $body);
     }
 
     /**
@@ -135,6 +155,183 @@ class OAuthClientsController extends GaletteRoutingTestCase
         $this->assertSame(301, $test_response->getStatusCode());
         $this->assertCount(1, OAuthClient::getList($this->zdb));
         $this->assertSame(404, $this->app->handle($this->createRequest('editOauthClient', $args))->getStatusCode());
+        $this->flash_data = [];
+    }
+
+    /**
+     * Build a request for the form of a kind of site
+     *
+     * @param string $model Kind of site
+     */
+    private function createModelRequest(string $model): \Slim\Psr7\Request
+    {
+        $request = $this->createRequest('addOauthClient');
+        return $request->withQueryParams(['model' => $model]);
+    }
+
+    /**
+     * Sites send members back to the address their extension gives, once logged out
+     */
+    public function testModelLogoutUris(): void
+    {
+        $address = 'https://example.org/site/';
+        $this->assertSame(['https://example.org/site/doku.php'], ApplicationModel::DokuWiki->getLogoutUris($address, 'fr_FR'));
+        $this->assertSame(
+            [
+                'https://example.org/site/wp-login.php?loggedout=true&wp_lang=fr_FR',
+                'https://example.org/site/wp-login.php?loggedout=true&wp_lang=en_US',
+                'https://example.org/site/',
+                'https://example.org/site'
+            ],
+            ApplicationModel::WordPress->getLogoutUris($address, 'fr_FR')
+        );
+        $this->assertCount(3, ApplicationModel::WordPress->getLogoutUris($address, 'en_US'));
+        $this->assertSame([], ApplicationModel::Other->getLogoutUris($address, 'fr_FR'));
+    }
+
+    /**
+     * Only the address of a common site is needed
+     */
+    public function testModel(): void
+    {
+        $this->preferences->pref_galette_url = 'https://asso.example.org/';
+        $this->setFlags([OpenIdProvider::FLAG]);
+        $this->logSuperAdmin();
+
+        $body = (string)$this->app->handle($this->createModelRequest('nextcloud'))->getBody();
+        $this->assertStringContainsString('value="Nextcloud"', $body);
+        $this->assertStringContainsString('name="address"', $body);
+        $this->assertStringNotContainsString('name="redirect_uris"', $body);
+        $this->assertMatchesRegularExpression('/id="scope_groups" value="groups" checked="checked"/', $body);
+
+        $post = [
+            'model' => 'nextcloud',
+            'name' => 'Files',
+            'address' => 'http://cloud.example.org',
+            'confidential' => '1',
+            'trusted' => '1',
+            'access_level' => OAuthClient::ACCESS_UP_TO_DATE,
+            'active' => '1',
+            'scopes' => ['openid', 'email']
+        ];
+        $add = fn(array $post): string => (string)$this->app->handle(
+            $this->createRequest('doAddOauthClient', [], 'POST')->withParsedBody($post)
+        )->getBody();
+        $body = $add($post);
+        $this->assertStringContainsString('is not a valid redirect URI', $body);
+        //what was typed is kept
+        $this->assertStringContainsString('value="http://cloud.example.org"', $body);
+        $this->assertStringContainsString('At least one redirect URI', $add(['address' => ''] + $post));
+        $this->assertStringContainsString('spared from agreeing', $add(array_diff_key($post, ['confidential' => ''])));
+        $this->assertStringContainsString('Choose who can use', $add(['access_level' => 'nobody'] + $post));
+        $this->assertCount(1, OAuthClient::getList($this->zdb));
+        $this->flash_data = [];
+
+        $body = $add(['address' => ' https://cloud.example.org/files/ '] + $post);
+        $this->assertSame(1, \Safe\preg_match('/value="(gos_[A-Za-z0-9_-]{43})"/', $body, $matches));
+        $secret = self::notNull($matches[1] ?? null);
+        $client = $this->getClient('Files');
+        $this->assertSame(
+            [
+                'https://cloud.example.org/files/apps/user_oidc/code',
+                'https://cloud.example.org/files/index.php/apps/user_oidc/code'
+            ],
+            $client->getRedirectUris()
+        );
+        $this->assertSame(['https://cloud.example.org/files/', 'https://cloud.example.org/files'], $client->getLogoutUris());
+        $this->assertTrue($client->isTrusted());
+        $this->assertSame(OAuthClient::ACCESS_UP_TO_DATE, $client->getAccessLevel());
+
+        //the list tells it
+        $body = (string)$this->app->handle($this->createRequest('oauthClients'))->getBody();
+        $this->assertStringContainsString('Members whose dues are up to date', $body);
+        $this->assertStringContainsString('Application of the association', $body);
+
+        //a lost secret is replaced, once confirmed
+        $args = ['id' => (string)$client->getId()];
+        $request = $this->createRequest('doRenewOauthClientSecret', $args, 'POST');
+        $this->expectRedirect(
+            $this->app->handle($request),
+            $this->routeparser->urlFor('editOauthClient', $args),
+            ['error_detected' => ['Confirm that you can change the settings of the application.']]
+        );
+        $this->assertTrue($this->getClient('Files')->isSecretValid($secret));
+        $test_response = $this->app->handle($request->withParsedBody(['confirm' => '1']));
+        $this->expectOK($test_response);
+        $this->assertSame(1, \Safe\preg_match('/value="(gos_[A-Za-z0-9_-]{43})"/', (string)$test_response->getBody(), $matches));
+        $client = $this->getClient('Files');
+        $this->assertFalse($client->isSecretValid($secret));
+        $this->assertTrue($client->isSecretValid(self::notNull($matches[1] ?? null)));
+
+        //there is none to replace for a public application
+        $mobile = self::notNull(OAuthClient::findByClientId($this->zdb, 'galette-mobile'));
+        $request = $this->createRequest('doRenewOauthClientSecret', ['id' => (string)$mobile->getId()], 'POST');
+        $this->assertSame(404, $this->app->handle($request->withParsedBody(['confirm' => '1']))->getStatusCode());
+        $this->flash_data = [];
+    }
+
+    /**
+     * Get an application from its name
+     *
+     * @param string $name Name
+     */
+    private function getClient(string $name): OAuthClient
+    {
+        $clients = array_filter(
+            OAuthClient::getList($this->zdb),
+            static fn(OAuthClient $client): bool => $client->getName() === $name
+        );
+        $this->assertCount(1, $clients);
+        return self::notNull(array_shift($clients));
+    }
+
+    /**
+     * A site members sign in on is given what its administrator chose
+     */
+    public function testOpenIdApplication(): void
+    {
+        $this->preferences->pref_galette_url = '';
+        $this->setFlags([OpenIdProvider::FLAG, 'api', 'api-oauth2']);
+        $this->logSuperAdmin();
+
+        $warning = 'until its address is set in the preferences';
+        //the kind of site is asked first
+        $body = (string)$this->app->handle($this->createRequest('addOauthClient'))->getBody();
+        $this->assertStringContainsString($warning, $body);
+        $this->assertStringContainsString('?model=nextcloud', $body);
+        $this->assertStringNotContainsString('name="redirect_uris"', $body);
+        $body = (string)$this->app->handle($this->createModelRequest('other'))->getBody();
+        $this->assertStringContainsString($warning, $body);
+        $this->assertStringContainsString('name="redirect_uris"', $body);
+        $this->assertMatchesRegularExpression('/id="scope_email" value="email" checked="checked"/', $body);
+        $this->assertMatchesRegularExpression('/id="scope_read" value="read"\/>/', $body);
+
+        $this->preferences->pref_galette_url = 'https://asso.example.org/';
+        $post = [
+            'name' => 'Cloud',
+            'redirect_uris' => 'https://cloud.example.org/callback',
+            'confidential' => '1',
+            'active' => '1',
+            'scopes' => ['email', 'groups', 'unknown']
+        ];
+        $test_response = $this->app->handle($this->createRequest('doAddOauthClient', [], 'POST')->withParsedBody($post));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringNotContainsString($warning, $body);
+        $this->assertStringContainsString('value="https://asso.example.org"', $body);
+        $this->assertStringContainsString('https://asso.example.org/oauth/token', $body);
+
+        $clients = array_filter(OAuthClient::getList($this->zdb), static fn(OAuthClient $client): bool => $client->getName() === 'Cloud');
+        $this->assertCount(1, $clients);
+        $client = self::notNull(array_shift($clients));
+        $this->assertSame(['openid', 'email', 'groups'], $client->getScopes());
+
+        //at least one is needed
+        unset($post['scopes']);
+        $test_response = $this->app->handle(
+            $this->createRequest('doEditOauthClient', ['id' => (string)$client->getId()], 'POST')->withParsedBody($post)
+        );
+        $this->assertStringContainsString('Invalid scopes.', (string)$test_response->getBody());
         $this->flash_data = [];
     }
 }

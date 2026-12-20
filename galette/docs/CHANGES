@@ -20,6 +20,7 @@ New features
 - Visitors who register online confirm their email address first, with a code received there, when Galette can send emails; the registration form is only displayed afterwards
 - Amounts are entered next to the symbol of the currency; those with more decimals than the currency has, or more than two, are refused, unless they are already stored
 - REST API (experimental, behind the "api" feature flag): members, contributions, transactions and groups are read under /api/v1 with personal access tokens, within the rights of the token owner; a token can be limited to some IP addresses; members create and revoke their tokens from their account, administrators see and revoke those of everyone, and the galette:api:token:* console commands do the same; the OpenAPI description is served at /api/v1/openapi.json, and can be browsed and tried from /api/v1/explorer; with the "api-oauth2" feature flag, members can give third party applications an access with OAuth 2, without giving their password; the API is disabled by default, and enabled from the security parameters or with the galette:api:enable command
+- Members can sign in on other sites (Nextcloud, WordPress...) with their Galette account, second factor included (experimental, behind the "openid-connect" feature flag): Galette is an OpenID Connect provider, with nothing to generate nor configuration file to edit; the administrator chooses what each site knows about members and who can use it, and whether members are asked; sites are told whether the email address of a member is verified; members see and disconnect these sites from their account; applications of the OAuth2 plugin are imported from the interface or with the galette:oauth:import-plugin console command; it is disabled by default, and enabled from the security parameters or with the galette:openid:enable command
 
 Improvements
 
@@ -69,6 +70,7 @@ Removals and requirements
 - The post contribution script is deprecated, webhooks replace it: it will be removed in Galette 1.5, and can no longer be set when none is
 - Rights settings from the preferences - members creation, and groups managers rights on members, groups, mailings, exports, contributions and transactions - become system roles on update, and are removed from the preferences
 - PHP cURL extension is required: PDF generation and webhooks rely on it
+- PHP OpenSSL extension is required: signing in on other sites and OAuth 2 applications rely on it
 - PostgreSQL 15 or above is required
 
 Plugins and development

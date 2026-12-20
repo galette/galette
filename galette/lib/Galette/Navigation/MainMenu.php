@@ -19,6 +19,7 @@ use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 use Galette\DynamicFields\DynamicField;
 use Galette\Entity\Contribution;
+use Galette\OAuth\OpenIdProvider;
 use Galette\OAuth\ServerFactory;
 
 /**
@@ -207,6 +208,14 @@ class MainMenu
                 label: _T('API tokens'),
                 route: new RouteTarget('apiTokens'),
                 title: _T('Let other applications read data on my behalf')
+            );
+        }
+
+        if (!$this->login->isSuperAdmin() && $this->hasApplications()) {
+            $items[] = new MenuEntry(
+                label: _T('Connected applications'),
+                route: new RouteTarget('connectedApplications'),
+                title: _T('See and disconnect the applications that use my account')
             );
         }
 
@@ -575,7 +584,7 @@ class MainMenu
                         route: new RouteTarget('allApiTokens'),
                         title: _T("See and revoke the API tokens of all members")
                     )]] : []),
-                    ...($this->isFlagEnabled(ServerFactory::FLAG) ? [['api:manage', new MenuEntry(
+                    ...($this->hasApplications() ? [['api:manage', new MenuEntry(
                         label: _T("Applications"),
                         route: new RouteTarget('oauthClients', aliases: ['addOauthClient', 'editOauthClient']),
                         title: _T("Manage the applications members can give an access to")
@@ -752,6 +761,14 @@ class MainMenu
             }
         }
         return new Menu($menu->title, $menu->icon, array_values($items));
+    }
+
+    /**
+     * Can members use applications with their account?
+     */
+    private function hasApplications(): bool
+    {
+        return $this->isFlagEnabled(ServerFactory::FLAG) || $this->isFlagEnabled(OpenIdProvider::FLAG);
     }
 
     /**

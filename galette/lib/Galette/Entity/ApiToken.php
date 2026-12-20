@@ -378,6 +378,16 @@ class ApiToken extends AbstractEntity
     }
 
     /**
+     * Get the id of the application the token has been given to
+     *
+     * @return ?int null for a personal token
+     */
+    public function getApplicationId(): ?int
+    {
+        return $this->id_client;
+    }
+
+    /**
      * Get scopes
      *
      * @return array<string>

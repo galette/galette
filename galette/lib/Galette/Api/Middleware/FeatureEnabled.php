@@ -14,6 +14,7 @@ use Galette\Api\Problem;
 use Galette\Core\FeatureFlagManager;
 use Galette\Core\Preferences;
 use Galette\Core\SlimApp;
+use Galette\OAuth\OpenIdProvider;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -26,7 +27,8 @@ use Slim\Psr7\Response;
  *
  * Not with a 401: applications would forget an access that will work again.
  *
- * OAuth endpoints are not part of the API: they check their own flags.
+ * OAuth endpoints are not part of the API: signing in on other sites has its
+ * own flag and setting, and what is shared checks them on its own.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -54,7 +56,16 @@ class FeatureEnabled implements MiddlewareInterface
      */
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        if (SlimApp::isOAuthPath($request->getUri()->getPath())) {
+        $path = $request->getUri()->getPath();
+        if (SlimApp::isOAuthPath($path, SlimApp::OPENID_PATHS)) {
+            return match (true) {
+                !$this->flags->isEnabled(OpenIdProvider::FLAG) => Problem::fromStatus(404)->toResponse(new Response()),
+                !$this->preferences->pref_openid_enabled => Problem::fromStatus(403, 'Signing in on other sites is disabled on this instance.')->toResponse(new Response()),
+                default => $handler->handle($request)
+            };
+        }
+        if (SlimApp::isOAuthPath($path)) {
+            //shared by several features, they check them on their own
             return $handler->handle($request);
         }
         if (!$this->flags->isEnabled(self::FLAG)) {
