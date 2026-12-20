@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-19 23:58+0100\n"
+"POT-Creation-Date: 2026-12-20 02:32+0100\n"
 "PO-Revision-Date: 2026-12-01 07:51+0000\n"
 "Last-Translator: Pèire Bréchet <osm-oc@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Occitan <https://hosted.weblate.org/projects/galette/galette/"
@@ -799,6 +799,9 @@ msgstr "Remembre"
 
 msgid "Registration"
 msgstr "Inscripcion"
+
+msgid "Please confirm your email address first."
+msgstr ""
 
 msgid "Self registration throttled"
 msgstr ""
@@ -1630,6 +1633,9 @@ msgstr ""
 msgid "Plugins database update"
 msgstr ""
 
+msgid "- Non-valid E-Mail address!"
+msgstr "- Adreiça de corrier electronic non valida !"
+
 msgid "Emails content"
 msgstr "Contengut dei messatges electronics"
 
@@ -2249,6 +2255,11 @@ msgstr ""
 msgid "- '%1$s' cannot allow %2$s: a web server could run such files."
 msgstr ""
 
+msgid ""
+"The code could not be sent. Please try again later, or contact a staff "
+"member."
+msgstr ""
+
 msgid "Member id:"
 msgstr "Id. de Membre :"
 
@@ -2752,6 +2763,46 @@ msgstr ""
 msgid "Code to confirm an email address"
 msgstr ""
 
+msgid ""
+"Hello,\n"
+"\n"
+"Enter this code to confirm this email address and go on with your "
+"registration on {ASSO_NAME}:\n"
+"\n"
+"{EMAIL_CODE}\n"
+"\n"
+"It will be valid until {CODE_VALIDITY}.\n"
+"\n"
+"If you did not ask for it, ignore this email and do not give this code to "
+"anyone.\n"
+"\n"
+"(this email was sent automatically)"
+msgstr ""
+
+msgid "Code to confirm the email address of a visitor who registers"
+msgstr ""
+
+msgid "[{ASSO_NAME}] You already have an account"
+msgstr ""
+
+msgid ""
+"Hello,\n"
+"\n"
+"Someone asked to register on {ASSO_NAME} with this email address, but it "
+"already has an account. Its username is {LOGIN}.\n"
+"\n"
+"You can log in at this address, or ask for a new password there if you have "
+"lost yours:\n"
+"{LOGIN_URI}\n"
+"\n"
+"If you did not ask for it, ignore this email: nothing has changed.\n"
+"\n"
+"(this email was sent automatically)"
+msgstr ""
+
+msgid "Registration with the email address of a member"
+msgstr ""
+
 msgid "[{ASSO_NAME}] Your email address has been changed"
 msgstr ""
 
@@ -2876,9 +2927,6 @@ msgstr "- La data de naissença se deu dins lo passat, pecaire !"
 #, php-format
 msgid "- Members must be less than 200 years old (currently %1$s)!"
 msgstr "- L’edat dei membres deu pas passar lei 200 ans (actualament, %1$s) !"
-
-msgid "- Non-valid E-Mail address!"
-msgstr "- Adreiça de corrier electronic non valida !"
 
 msgid "An error has occurred while looking if login already exists."
 msgstr "Au moment de verificar l'unicitat de l'identificant a mau capitat."
@@ -3026,9 +3074,6 @@ msgstr "Informacions sus la contribucion"
 
 msgid "Script output"
 msgstr "Sortida dau script"
-
-msgid "Membership"
-msgstr "Cotisacions"
 
 msgid "Cannot change payment type if there is an attached scheduled payment"
 msgstr ""
@@ -5003,6 +5048,13 @@ msgid ""
 "Emails texts that were not customized now follow translations updates: %1$s."
 msgstr ""
 
+#. TRANS: %1$s is a file path
+#, php-format
+msgid ""
+"Emails texts are all kept as customized ones: default ones of former "
+"versions are unknown, %1$s is missing."
+msgstr ""
+
 #. TRANS: %1$s is a number of texts, all languages included
 #, php-format
 msgid "Customized emails texts, kept as they are: %1$s."
@@ -5766,6 +5818,32 @@ msgid "%1$s is waiting to be confirmed."
 msgstr ""
 
 msgid "Enter the code received by email"
+msgstr ""
+
+#, php-format
+msgid ""
+"A code has been sent to %1$s. Enter it below to confirm this address is "
+"yours."
+msgstr ""
+
+#, php-format
+msgid "Until then, %1$s is still used."
+msgstr ""
+
+msgid "Code:"
+msgstr "Còdi :"
+
+msgid "Confirm"
+msgstr ""
+
+msgid "Nothing received? Check your spam folder, or ask for another code."
+msgstr ""
+
+msgid "Send another code"
+msgstr ""
+
+msgid ""
+"If you'd rather not register online, you can download an empty adhesion form"
 msgstr ""
 
 msgid ""
@@ -6833,9 +6911,6 @@ msgstr ""
 msgid "Type:"
 msgstr "Tipe :"
 
-msgid "Code:"
-msgstr "Còdi :"
-
 msgid "Message:"
 msgstr "Messatge :"
 
@@ -7098,9 +7173,6 @@ msgstr ""
 msgid "Confirm your super admin password"
 msgstr ""
 
-msgid "Confirm"
-msgstr ""
-
 msgid "Simple search"
 msgstr "Recercar simplament"
 
@@ -7287,7 +7359,8 @@ msgstr ""
 msgid "Security policy violation reports from one address"
 msgstr ""
 
-msgid "Codes asked to confirm email addresses, by one account"
+msgid ""
+"Codes asked to confirm email addresses, by one account or for one address"
 msgstr ""
 
 msgid "Lift"
@@ -7787,22 +7860,6 @@ msgstr ""
 msgid "No document"
 msgstr "Ges de document"
 
-#, php-format
-msgid ""
-"A code has been sent to %1$s. Enter it below to confirm this address is "
-"yours."
-msgstr ""
-
-#, php-format
-msgid "Until then, %1$s is still used."
-msgstr ""
-
-msgid "Nothing received? Check your spam folder, or ask for another code."
-msgstr ""
-
-msgid "Send another code"
-msgstr ""
-
 msgid ""
 "Each selected export will be stored into a separate file in the exports "
 "directory."
@@ -8255,6 +8312,13 @@ msgstr ""
 msgid "No town found."
 msgstr ""
 
+#, php-format
+msgid "%1$s is confirmed. You can now fill in the form."
+msgstr ""
+
+msgid "Use another address"
+msgstr ""
+
 msgid "Same birth date"
 msgstr ""
 
@@ -8281,10 +8345,6 @@ msgstr "Membre parent"
 
 msgid "Parent of:"
 msgstr "Parent de :"
-
-msgid ""
-"If you'd rather not register online, you can download an empty adhesion form"
-msgstr ""
 
 msgid "After member creation:"
 msgstr "Après la creacion dau membre :"
@@ -9140,6 +9200,17 @@ msgstr "Prioritat"
 msgid "New status"
 msgstr "Estatut novèu"
 
+msgid ""
+"Enter your email address: a code is sent there, to check it is yours. You "
+"can then fill in the registration form."
+msgstr ""
+
+msgid "Email address:"
+msgstr ""
+
+msgid "Receive a code"
+msgstr ""
+
 msgid "Copy system information"
 msgstr ""
 
@@ -9463,6 +9534,9 @@ msgstr[1] ""
 
 msgid "Public page content"
 msgstr ""
+
+#~ msgid "Membership"
+#~ msgstr "Cotisacions"
 
 #, php-format
 #~ msgid "Email: '%1$s' has not been modified!"
