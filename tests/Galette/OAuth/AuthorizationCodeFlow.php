@@ -707,7 +707,6 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
             ['client_id' => 'unknown'],
             ['redirect_uri' => 'https://evil.example.org/'],
             ['redirect_uri' => 'eu.galette:/oauth/other'],
-            ['code_challenge' => null, 'code_challenge_method' => null],
             ['response_type' => 'token']
         ];
         foreach ($cases as $case) {
@@ -725,8 +724,16 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
         $this->assertStringContainsString('error=invalid_scope', $response->getHeaderLine('Location'));
         $this->assertStringContainsString('state=some-state', $response->getHeaderLine('Location'));
 
-        foreach (['plain', null] as $method) {
-            $response = $this->consent($this->params(['code_challenge_method' => $method]), ['authorize' => '1']);
+        $challenges = [
+            ['code_challenge_method' => 'plain'],
+            ['code_challenge_method' => null],
+            ['code_challenge_method' => 'unknown'],
+            ['code_challenge' => null],
+            ['code_challenge' => null, 'code_challenge_method' => null],
+            ['code_challenge' => 'too-short']
+        ];
+        foreach ($challenges as $challenge) {
+            $response = $this->consent($this->params($challenge), ['authorize' => '1']);
             $this->assertSame(302, $response->getStatusCode());
             $location = $response->getHeaderLine('Location');
             $this->assertStringStartsWith(self::MOBILE_URI . '?', $location);
@@ -734,11 +741,28 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
             $this->assertStringContainsString('state=some-state', $location);
         }
         //but never at an address that is not registered
-        $response = $this->consent(
-            $this->params(['code_challenge_method' => 'plain', 'redirect_uri' => 'https://evil.example.org/'])
-        );
-        $this->assertSame(400, $response->getStatusCode());
-        $this->assertFalse($response->hasHeader('Location'));
+        foreach ($challenges as $challenge) {
+            foreach ([['redirect_uri' => 'https://evil.example.org/'], ['client_id' => 'unknown']] as $case) {
+                $response = $this->consent($this->params($challenge + $case));
+                $this->assertSame(400, $response->getStatusCode());
+                $this->assertFalse($response->hasHeader('Location'));
+            }
+        }
+
+        //nor when something else is malformed
+        foreach (['client_id', 'redirect_uri', 'state', 'scope'] as $name) {
+            $request = (new \Slim\Psr7\Factory\ServerRequestFactory())
+                ->createServerRequest('GET', $this->routeparser->urlFor('oauthAuthorize'))
+                ->withQueryParams([$name => ['malformed']] + $this->params());
+            $response = $this->app->handle($request);
+            $this->assertSame(400, $response->getStatusCode(), $name);
+            $this->assertFalse($response->hasHeader('Location'));
+        }
+
+        //the redirect URI is optional when there is only one
+        $response = $this->consent($this->params(['redirect_uri' => null, 'code_challenge' => null]));
+        $this->assertSame(302, $response->getStatusCode());
+        $this->assertStringStartsWith(self::MOBILE_URI . '?', $response->getHeaderLine('Location'));
 
         $response = $this->consent($this->params(), ['refuse' => '1']);
         $this->assertSame(302, $response->getStatusCode());

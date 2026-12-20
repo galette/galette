@@ -26,7 +26,6 @@ use Galette\OAuth\Repositories\RefreshTokenRepository;
 use Galette\OAuth\Repositories\ScopeRepository;
 use League\OAuth2\Server\AuthorizationServer;
 use League\OAuth2\Server\Exception\OAuthServerException;
-use League\OAuth2\Server\Grant\AuthCodeGrant;
 use League\OAuth2\Server\Grant\RefreshTokenGrant;
 use Psr\Http\Message\ServerRequestInterface;
 use RuntimeException;
@@ -108,7 +107,7 @@ final readonly class ServerFactory
         );
 
         $refresh_tokens = new RefreshTokenRepository($this->zdb, $context);
-        $code_grant = new AuthCodeGrant(
+        $code_grant = new CodeGrant(
             authCodeRepository: new AuthCodeRepository($this->zdb, $context),
             refreshTokenRepository: $refresh_tokens,
             authCodeTTL: new DateInterval(self::CODE_TTL)
