@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Controllers;
 
 use DI\Attribute\Inject;
+use Galette\Api\Activation;
 use Galette\Controllers\Attributes\Route;
 use Galette\Core\AuthThrottle;
 use Galette\Core\BehaviorConstants;
@@ -45,6 +46,8 @@ class AdvancedConfigController extends AbstractController
 
     #[Inject]
     protected CurrencyChange $currencyChange;
+    #[Inject]
+    protected Activation $apiActivation;
 
     /**
      * Advanced configuration page
@@ -193,12 +196,14 @@ class AdvancedConfigController extends AbstractController
 
         $value = $post['value'] ?? '';
         $currency = (string)$this->preferences->pref_currency;
+        $api_enabled = $this->preferences->pref_api_enabled;
         $errors = $name === 'pref_currency'
             ? $this->currencyChange->check($value, isset($post[CurrencyChange::CONFIRM_FIELD]))
             : [];
         $stored = $errors === [] && $this->preferences->setValue($name, $value, $this->login);
         if ($stored) {
             $this->currencyChange->log($currency);
+            $this->apiActivation->log($api_enabled);
         }
 
         return $this->redirect(
@@ -235,12 +240,14 @@ class AdvancedConfigController extends AbstractController
         $name = (string)($post['name'] ?? '');
 
         $currency = (string)$this->preferences->pref_currency;
+        $api_enabled = $this->preferences->pref_api_enabled;
         $errors = $name === 'pref_currency'
             ? $this->currencyChange->check('', isset($post[CurrencyChange::CONFIRM_FIELD]))
             : [];
         $reset = $errors === [] && $this->preferences->resetValue($name, $this->login);
         if ($reset) {
             $this->currencyChange->log($currency);
+            $this->apiActivation->log($api_enabled);
         }
 
         return $this->redirect(

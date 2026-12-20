@@ -44,7 +44,8 @@ $feature_flags_registry = [
      *
      * Read access to members over HTTP, under /api/v1, authenticated with
      * personal access tokens (galette:api:token:* console commands).
-     * Without this flag every /api/ URL answers 404.
+     * Without this flag every /api/ URL answers 404. With it, the API still
+     * has to be enabled in the settings (pref_api_enabled).
      *
      * Status: Testing
      * Added: 2026-12-17

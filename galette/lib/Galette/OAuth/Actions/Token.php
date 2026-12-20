@@ -40,6 +40,19 @@ class Token extends AbstractOAuthAction
         if (!$this->factory->isEnabled()) {
             return $this->problem($response, 404);
         }
+        if (!$this->factory->canIssue()) {
+            //403 as the API does, rather than 400: applications would take the
+            //latter for a refresh token that is no longer good, and forget it
+            return $this->refuse(
+                new OAuthServerException(
+                    message: 'The API is disabled on this instance.',
+                    code: 14,
+                    errorType: 'unauthorized_client',
+                    httpStatusCode: 403
+                ),
+                $response
+            );
+        }
 
         $context = new GrantContext();
         //all or nothing: a code or a refresh token is only used up once what

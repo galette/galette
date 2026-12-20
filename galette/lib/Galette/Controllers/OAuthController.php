@@ -174,6 +174,12 @@ class OAuthController extends AbstractController
         if (!$this->server_factory->isEnabled()) {
             throw new HttpNotFoundException($request);
         }
+        if (!$this->server_factory->canIssue()) {
+            return $this->refuse(
+                $response,
+                _T('The REST API is disabled on this instance: no access can be given to an application for now.')
+            )->withStatus(403);
+        }
         if ($this->login->isSuperAdmin() || $this->login->id === null) {
             return $this->refuse(
                 $response,

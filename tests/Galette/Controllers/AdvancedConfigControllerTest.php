@@ -154,6 +154,28 @@ class AdvancedConfigControllerTest extends GaletteRoutingTestCase
     }
 
     /**
+     * Enabling then disabling the API is kept in the history
+     */
+    public function testApiSettingHistory(): void
+    {
+        $this->reachPage();
+        $steps = [
+            ['saveAdvancedConfig', ['name' => 'pref_api_enabled', 'value' => '1'], 'REST API enabled', true],
+            ['resetAdvancedConfig', ['name' => 'pref_api_enabled'], 'REST API disabled', false]
+        ];
+        foreach ($steps as [$route, $post, $action, $expected]) {
+            $test_response = $this->app->handle($this->createRequest($route, method: 'POST')->withParsedBody($post));
+            $this->assertSame(301, $test_response->getStatusCode());
+            $this->flash_data = [];
+            $this->assertSame($expected, (new \Galette\Core\Preferences($this->zdb))->pref_api_enabled);
+
+            $select = $this->zdb->select(\Galette\Core\History::TABLE);
+            $select->where(['action_log' => $action]);
+            $this->assertCount(1, $this->zdb->execute($select));
+        }
+    }
+
+    /**
      * Turning an experimental feature on then off, through the page
      */
     public function testTurnFeatureOnThenOff(): void

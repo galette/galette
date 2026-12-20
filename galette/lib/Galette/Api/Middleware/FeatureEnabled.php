@@ -12,6 +12,7 @@ namespace Galette\Api\Middleware;
 
 use Galette\Api\Problem;
 use Galette\Core\FeatureFlagManager;
+use Galette\Core\Preferences;
 use Galette\Core\SlimApp;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -20,7 +21,10 @@ use Psr\Http\Server\RequestHandlerInterface;
 use Slim\Psr7\Response;
 
 /**
- * Answer every API request with a 404 while the API feature flag is off
+ * Answer every API request with a 404 while the API feature flag is off, and
+ * with a 403 while the API is disabled in the preferences
+ *
+ * Not with a 401: applications would forget an access that will work again.
  *
  * OAuth endpoints are not part of the API: they check their own flags.
  *
@@ -33,10 +37,13 @@ class FeatureEnabled implements MiddlewareInterface
     /**
      * Constructor
      *
-     * @param FeatureFlagManager $flags Feature flags manager
+     * @param FeatureFlagManager $flags       Feature flags manager
+     * @param Preferences        $preferences Preferences
      */
-    public function __construct(private readonly FeatureFlagManager $flags)
-    {
+    public function __construct(
+        private readonly FeatureFlagManager $flags,
+        private readonly Preferences $preferences
+    ) {
     }
 
     /**
@@ -47,8 +54,14 @@ class FeatureEnabled implements MiddlewareInterface
      */
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        if (!SlimApp::isOAuthPath($request->getUri()->getPath()) && !$this->flags->isEnabled(self::FLAG)) {
+        if (SlimApp::isOAuthPath($request->getUri()->getPath())) {
+            return $handler->handle($request);
+        }
+        if (!$this->flags->isEnabled(self::FLAG)) {
             return Problem::fromStatus(404)->toResponse(new Response());
+        }
+        if (!$this->preferences->pref_api_enabled) {
+            return Problem::fromStatus(403, 'The API is disabled on this instance.')->toResponse(new Response());
         }
         return $handler->handle($request);
     }

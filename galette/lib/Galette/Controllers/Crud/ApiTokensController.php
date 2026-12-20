@@ -29,7 +29,8 @@ use Slim\Psr7\Response;
  *
  * Members manage their own tokens; those allowed to manage the API see and
  * revoke the tokens of everyone. Nothing here exists while the API feature
- * flag is off.
+ * flag is off; tokens can only be revoked while the API is disabled in the
+ * preferences.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -74,6 +75,13 @@ class ApiTokensController extends CrudController
         $this->ensureEnabled($request);
         if (!$this->ownsTokens()) {
             return $this->redirect($response, $this->routeparser->urlFor('apiTokens'));
+        }
+        if (!$this->preferences->pref_api_enabled) {
+            return $this->redirectWithErrors(
+                response: $response,
+                errors: [_T('An API token cannot be created while the REST API is disabled.')],
+                redirect_url: $this->routeparser->urlFor('apiTokens')
+            );
         }
         if ($this->login->isImpersonated()) {
             //it would outlive the impersonation, under the name of the member
@@ -314,7 +322,9 @@ class ApiTokensController extends CrudController
                 'page_title' => _T('API tokens'),
                 'all' => false,
                 'owns_tokens' => $this->ownsTokens(),
-                'can_create' => $this->ownsTokens() && !$this->login->isImpersonated(),
+                'can_create' => $this->preferences->pref_api_enabled
+                    && $this->ownsTokens()
+                    && !$this->login->isImpersonated(),
                 'can_manage' => $this->accessControl->can('api:manage', login: $this->login),
                 'tokens' => $this->ownsTokens() ? ApiToken::getList($this->zdb, (int)$this->login->id) : [],
                 'form' => $form + ['name' => '', 'expiration_date' => '', 'allowed_addresses' => ''],

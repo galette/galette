@@ -535,6 +535,58 @@ class GaletteController extends GaletteRoutingTestCase
     }
 
     /**
+     * The API is only on the settings form while its feature flag is on
+     */
+    public function testApiSetting(): void
+    {
+        $this->logSuperAdmin();
+        $display = function (): string {
+            $test_response = $this->app->handle($this->createRequest('preferences'));
+            $this->expectOK($test_response);
+            return (string)$test_response->getBody();
+        };
+        $store = function (array $post): bool {
+            $posted = $this->postedDefaults();
+            unset($posted['pref_api_enabled']);
+            $test_response = $this->app->handle(
+                $this->createRequest('store-preferences', [], 'POST')->withParsedBody($post + ['valid' => 1] + $posted)
+            );
+            $this->assertSame(301, $test_response->getStatusCode());
+            $this->expectFlashData(['success_detected' => ['Preferences has been saved.']]);
+            return (new \Galette\Core\Preferences($this->zdb))->pref_api_enabled;
+        };
+        $history = function (string $action): int {
+            $select = $this->zdb->select(\Galette\Core\History::TABLE);
+            $select->where(['action_log' => $action]);
+            return $this->zdb->execute($select)->count();
+        };
+
+        //flag off: not displayed, and left alone
+        $this->assertStringNotContainsString('pref_api_enabled', $display());
+        $this->assertFalse($store([]));
+        $this->assertTrue($this->preferences->updateApiEnabled(enabled: true));
+        $this->assertTrue($store([]));
+        $this->assertTrue($this->preferences->updateApiEnabled(enabled: false));
+
+        $this->assertTrue($this->preferences->storeFeatureFlags(['api']));
+        $body = $display();
+        $this->assertMatchesRegularExpression('/type="hidden" name="pref_api_enabled" value="0"/', $body);
+        $this->assertDoesNotMatchRegularExpression('/id="pref_api_enabled"[^>]* checked/', $body);
+        $this->assertStringNotContainsString('/api/v1', $body);
+
+        $this->assertTrue($store(['pref_api_enabled' => '1']));
+        $this->assertTrue($store(['pref_api_enabled' => '1']));
+        $this->assertSame(1, $history('REST API enabled'));
+        $body = $display();
+        $this->assertMatchesRegularExpression('/id="pref_api_enabled"[^>]* checked/', $body);
+        $this->assertStringContainsString('>' . $this->preferences->getURL() . '/api/v1</code>', $body);
+
+        //what the form sends for an unchecked box
+        $this->assertFalse($store(['pref_api_enabled' => '0']));
+        $this->assertSame(1, $history('REST API disabled'));
+    }
+
+    /**
      * A logo, as uploaded by the settings form
      *
      * @param string $name Uploaded file name, from the fixtures

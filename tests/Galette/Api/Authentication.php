@@ -38,6 +38,54 @@ class Authentication extends GaletteApiTestCase
     }
 
     /**
+     * The API only answers when both its flag and its setting are on
+     */
+    public function testActivation(): void
+    {
+        $this->assertFalse((new \Galette\Core\Preferences($this->zdb))->pref_api_enabled);
+        $token = $this->createToken((int)$this->getMemberOne()->id);
+
+        foreach ([[false, false, 404], [false, true, 404], [true, false, 403], [true, true, 200]] as [$flag, $setting, $expected]) {
+            $this->buildApi(enabled: $flag, setting: $setting);
+            foreach (['/me', '/openapi.json', '/explorer'] as $path) {
+                $this->assertSame(
+                    $expected,
+                    $this->apiRequest($path, $token)->getStatusCode(),
+                    sprintf('%s, flag %d, setting %d', $path, $flag, $setting)
+                );
+            }
+        }
+    }
+
+    /**
+     * Tokens are not even looked at while the API is disabled, and are good once it is back
+     */
+    public function testDisabledSetting(): void
+    {
+        $this->buildApi(setting: false);
+        $token = $this->createToken((int)$this->getMemberOne()->id);
+
+        $response = $this->apiRequest('/me', $token);
+        $problem = $this->assertProblem($response, 403);
+        $this->assertSame('The API is disabled on this instance.', $problem['detail']);
+        $this->assertFalse($response->hasHeader('WWW-Authenticate'));
+        $this->assertNull(
+            self::notNull(\Galette\Entity\ApiToken::findByToken($this->zdb, $token))->getLastUsedDate()
+        );
+
+        //neither a missing token nor guesses make a difference
+        $this->assertProblem($this->apiRequest('/me'), 403);
+        for ($i = 0; $i <= TokenAuthentication::MAX_FAILURES; ++$i) {
+            $this->assertProblem($this->apiRequest('/me', 'gal_' . str_repeat('d', 43)), 403);
+        }
+        $this->assertSame([], (new AuthThrottle($this->zdb, $this->preferences))->getLocks());
+        $this->assertProblem($this->apiRequest('/nothing-here', $token), 403);
+
+        $this->setApiEnabled(enabled: true);
+        $this->assertSame(200, $this->apiRequest('/me', $token)->getStatusCode());
+    }
+
+    /**
      * A bearer token is required
      */
     public function testMissingToken(): void

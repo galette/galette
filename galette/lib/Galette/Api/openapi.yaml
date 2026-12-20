@@ -12,6 +12,9 @@ info:
   description: |
     **Experimental**: the API is only available once the `api` feature flag has been enabled;
     until then, every URL answers 404.
+    It also has to be enabled in the settings of the instance, or with the `galette:api:enable`
+    console command. While it is disabled, every URL answers 403 and applications get no token;
+    tokens are kept, and work again once it is enabled.
 
     ## Authentication
 
@@ -510,6 +513,8 @@ paths:
           $ref: '#/components/responses/OAuthError'
         '401':
           $ref: '#/components/responses/OAuthError'
+        '403':
+          $ref: '#/components/responses/OAuthError'
         '404':
           $ref: '#/components/responses/NotFound'
         '429':
@@ -576,6 +581,8 @@ paths:
             application/json:
               schema:
                 type: object
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -659,13 +666,13 @@ components:
               message:
                 type: string
     Forbidden:
-      description: Token owner not allowed, token without the needed scope, or used from an address it is not allowed from
+      description: Token owner not allowed, token without the needed scope or used from an address it is not allowed from, or API disabled in the settings
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
     NotFound:
-      description: Unknown, not visible to the token owner, or API disabled
+      description: Unknown, not visible to the token owner, or API feature flag off
       content:
         application/problem+json:
           schema:

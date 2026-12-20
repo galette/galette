@@ -72,6 +72,7 @@ use function Safe\preg_match;
  *     demo_locked?: bool,
  *     mailer?: bool,
  *     advanced?: bool,
+ *     conditional?: bool,
  *     alpha?: bool,
  *     acl?: string,
  *     constant?: string,
@@ -830,6 +831,8 @@ final class PreferencesSchema
                 'acl' => self::ACL_SUPERADMIN,
             ],
             // === /Two-factor authentication ===
+            //on the settings form while the API feature flag is on only
+            'pref_api_enabled' => ['type' => self::TYPE_BOOL, 'default' => false, 'conditional' => true],
             /*
              * Experimental features the super administrator turned on, as a
              * comma separated list of flags. Written by the advanced
@@ -1216,6 +1219,19 @@ final class PreferencesSchema
     public static function isAdvanced(string $name): bool
     {
         return self::getAll()[$name]['advanced'] ?? false;
+    }
+
+    /**
+     * Is that preference on the settings form in some cases only?
+     *
+     * A settings submission that does not carry it is not a request to turn it
+     * off: the form sends a value for an unchecked box as well.
+     *
+     * @param string $name Preference name
+     */
+    public static function isConditional(string $name): bool
+    {
+        return self::getAll()[$name]['conditional'] ?? false;
     }
 
     /**
