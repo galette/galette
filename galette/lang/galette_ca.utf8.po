@@ -11,13 +11,15 @@
 # Sineline <sineline@gmail.com>, 2022.
 # Queralt Garrigos <garrigosqueralt@gmail.com>, 2022.
 # Laura Quintana Marín <2001lauraquintana@gmail.com>, 2026.
+# Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-20 02:32+0100\n"
-"PO-Revision-Date: 2026-10-11 06:55+0000\n"
-"Last-Translator: Johan Cwiklinski <trasher@x-tnd.be>\n"
+"PO-Revision-Date: 2026-12-20 08:27+0000\n"
+"Last-Translator: Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Catalan <https://hosted.weblate.org/projects/galette/galette/"
 "ca/>\n"
 "Language: ca\n"
@@ -25,7 +27,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 2026.10.1.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 msgid "Members"
 msgstr "Membres"
@@ -3048,7 +3050,7 @@ msgid "Transfer"
 msgstr "Transferència"
 
 msgid "Paypal"
-msgstr "Paypale"
+msgstr "Paypal"
 
 msgid "Stripe"
 msgstr ""
@@ -3175,9 +3177,8 @@ msgstr "Twitter"
 msgid "Facebook"
 msgstr "Facebook"
 
-#, fuzzy
 msgid "LinkedIn"
-msgstr "EnllaçedIn"
+msgstr "LinkedIn"
 
 msgid "Viadeo"
 msgstr "Viadeo"
