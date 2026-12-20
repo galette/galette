@@ -146,14 +146,16 @@ $container->set(\Galette\Core\Db::class, DI\autowire());
 $container->set(\Galette\Core\Preferences::class, DI\autowire());
 
 $container->set(\Galette\Core\Login::class, function (ContainerInterface $c) {
-    $login = $c->get(\RKA\Session::class)->login;
-    if (!$login) {
-        $login = new Galette\Core\Login(
-            $c->get(\Galette\Core\Db::class),
-            $c->get(\Galette\Core\I18n::class)
-        );
+    $zdb = $c->get(\Galette\Core\Db::class);
+    $i18n = $c->get(\Galette\Core\I18n::class);
+    if (
+        in_array($c->get('galette.mode'), ['INSTALL', 'NEED_UPDATE'], strict: true)
+        || defined('GALETTE_INSTALLER')
+    ) {
+        //accounts cannot be read until database is up to date
+        return new \Galette\Core\Login($zdb, $i18n);
     }
-    return $login;
+    return \Galette\Core\Login::fromSession($c->get(\RKA\Session::class), $zdb, $i18n);
 });
 
 $container->set(\Galette\Core\Logo::class, DI\autowire());

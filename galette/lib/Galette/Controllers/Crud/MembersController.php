@@ -1782,6 +1782,9 @@ class MembersController extends CrudController
                     }
                 } else {
                     $success_detected[] = _T("Member account has been modified.");
+                    if (!empty($post['mdp_adh'])) {
+                        $this->login->passwordChanged($member->id);
+                    }
                 }
 
                 if ($this->login->isGroupManager()) {

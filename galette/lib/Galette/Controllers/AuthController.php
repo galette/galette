@@ -736,6 +736,7 @@ class AuthController extends AbstractController
                             _T("Password changed for member '%s'.")
                         )
                     );
+                    $this->login->passwordChanged($id_adh);
                     //once password has been changed, we can remove the
                     //temporary password entry
                     $password->removeToken((string)$post['hash']);

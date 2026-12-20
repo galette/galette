@@ -28,6 +28,7 @@ Changes
 - Last part of a transaction, or of a scheduled payment, could be refused with decimal amounts (i.e. 0.20 when 0.20 was remaining)
 - Message on an invalid contribution or transaction amount wrongly asked for an integer
 - Lists with several pages could skip some entries and repeat others, when many of them shared the same date, amount, type...
+- Open sessions are kept in step with the state of the account
 
 1.3.4 -> 1.3.5
 
