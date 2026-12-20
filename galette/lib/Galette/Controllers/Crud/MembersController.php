@@ -2359,6 +2359,9 @@ class MembersController extends CrudController
         if ($this->isSelfMembership()) {
             $this->factory->make(SubscriptionEmail::class)->reset();
         }
+        if (!$new && !empty($post['mdp_adh'])) {
+            $this->login->passwordChanged($member->id);
+        }
         $successes = $this->getStoredMessages($member, $new);
         $errors = [];
 

@@ -31,6 +31,7 @@ use Galette\Core\Logo;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 use Galette\Core\PrintLogo;
+use Galette\Core\SlimApp;
 use Galette\Core\SystemClock;
 use Galette\Core\Translator;
 use Galette\Defaults\MembersFields;
@@ -122,8 +123,12 @@ return [
         return $i18n;
     }),
     Login::class => factory(
-        fn(Session $session, ContainerInterface $c): Login => $session->login
-            ?: new Login($c->get(Db::class), $c->get(I18n::class))
+        //accounts cannot be read until database is up to date
+        fn(Session $session, Db $zdb, I18n $i18n, ContainerInterface $c): Login
+            => in_array($c->get('galette.mode'), [SlimApp::MODE_INSTALL, SlimApp::MODE_NEED_UPDATE], strict: true)
+                || defined('GALETTE_INSTALLER')
+                    ? new Login($zdb, $i18n)
+                    : Login::fromSession($session, $zdb, $i18n)
     ),
 
     Translator::class => factory(function (I18n $i18n): Translator {

@@ -17,8 +17,10 @@ use Throwable;
 use Galette\Repository\Groups;
 use Galette\Repository\Members;
 use Galette\Entity\Adherent;
+use Galette\Entity\Group;
 use Galette\Entity\Status;
 use Analog\Analog;
+use RKA\Session;
 
 /**
  * Default authentication class for galette
@@ -33,6 +35,14 @@ class Login extends Authentication
     private bool $impersonated = false;
 
     /**
+     * Fingerprint of the credentials this session was opened with; the super
+     * administrator's ones while impersonating.
+     *
+     * A default value is required, see $tfa_pending.
+     */
+    private ?string $credentials = null;
+
+    /**
      * Instanciate object
      *
      * @param Db   $zdb  Database instance
@@ -40,6 +50,31 @@ class Login extends Authentication
      */
     public function __construct(private readonly Db $zdb, private readonly I18n $i18n)
     {
+    }
+
+    /**
+     * Get the login kept in session, in step with the account it belongs to
+     *
+     * When that account can no longer use it, the session is emptied (but the
+     * language) and a login nobody is authenticated with is returned.
+     *
+     * @param Session $session Session
+     * @param Db      $zdb     Database instance
+     * @param I18n    $i18n    I18n instance
+     */
+    public static function fromSession(Session $session, Db $zdb, I18n $i18n): self
+    {
+        $login = $session->login;
+        if ($login instanceof self) {
+            if ($login->refresh()) {
+                return $login;
+            }
+            Analog::log('Session of `' . $login->login . '` closed: account has changed.', Analog::INFO);
+            $session->clearAll();
+            $session->i18n = $i18n;
+        }
+
+        return new self($zdb, $i18n);
     }
 
     /**
@@ -53,6 +88,10 @@ class Login extends Authentication
     {
         parent::logAdmin($login, $preferences);
         $this->impersonated = false;
+        $this->credentials = self::fingerprint(
+            (string)$preferences->pref_admin_login,
+            (string)$preferences->pref_admin_pass
+        );
 
         //logAdmin does not go through logUser(), so the gate has to be applied
         //here too. Preferences are at hand, which is where this account keeps
@@ -102,6 +141,7 @@ class Login extends Authentication
     {
         parent::logOut();
         $this->impersonated = false;
+        $this->credentials = null;
         return true;
     }
 
@@ -164,6 +204,7 @@ class Login extends Authentication
                 //a real login ends any impersonation going on in this session
                 $this->impersonated = false;
                 $this->logUser($row);
+                $this->credentials = self::fingerprint((string)$row->mdp_adh);
                 return true;
             }
         } catch (Throwable $e) {
@@ -209,30 +250,10 @@ class Login extends Authentication
         $this->resetState();
         Analog::log('User `' . $row->login_adh . '` logged in.', Analog::INFO);
         $this->id = (int)$row->id_adh;
-        $this->login = $row->login_adh;
-        $this->admin = (bool)$row->bool_admin_adh;
-        $this->name = $row->nom_adh;
-        $this->surname = $row->prenom_adh;
         $this->lang = $row->pref_lang;
         $this->i18n->changeLanguage($this->lang);
-        $this->active = (bool)$row->activite_adh;
         $this->logged = true;
-        if ((int)$row->priorite_statut < Members::NON_STAFF_MEMBERS) {
-            $this->staff = true;
-        }
-        //check if member is up to date
-        if ($row->bool_exempt_adh) {
-            //member is due free, he's up to date.
-            $this->uptodate = true;
-        } elseif ($row->date_echeance == null) {
-            //let's check from end date, if present
-            $this->uptodate = false;
-        } else {
-            $ech = new DateTime($row->date_echeance);
-            $now = new DateTime();
-            $now->setTime(0, 0, 0);
-            $this->uptodate = $ech >= $now;
-        }
+        $this->setAccountState($row);
         //Staff members and admins are de facto groups managers. For all
         //others, get managed groups
         if (
@@ -250,6 +271,149 @@ class Login extends Authentication
         if ($this->needsTwoFactor()) {
             $this->requireTwoFactor();
         }
+    }
+
+    /**
+     * Set what depends on the current state of the account
+     *
+     * @param ArrayObject<string, int|string> $row User information
+     */
+    private function setAccountState(ArrayObject $row): void
+    {
+        $this->login = $row->login_adh;
+        $this->name = $row->nom_adh;
+        $this->surname = $row->prenom_adh;
+        $this->admin = (bool)$row->bool_admin_adh;
+        $this->active = (bool)$row->activite_adh;
+        $this->staff = (int)$row->priorite_statut < Members::NON_STAFF_MEMBERS;
+        //check if member is up to date
+        if ($row->bool_exempt_adh) {
+            //member is due free, he's up to date.
+            $this->uptodate = true;
+        } elseif ($row->date_echeance == null) {
+            //let's check from end date, if present
+            $this->uptodate = false;
+        } else {
+            $ech = new DateTime($row->date_echeance);
+            $now = new DateTime();
+            $now->setTime(0, 0, 0);
+            $this->uptodate = $ech >= $now;
+        }
+    }
+
+    /**
+     * Read the account again
+     *
+     * Language is left alone: it may have been changed since login.
+     *
+     * @return bool False if the account can no longer use this session
+     */
+    private function refresh(): bool
+    {
+        if (!$this->logged) {
+            return true;
+        }
+
+        if ($this->superadmin) {
+            return $this->checkCredentials($this->getSuperAdminFingerprint());
+        }
+
+        if (!isset($this->id)) {
+            return false;
+        }
+
+        //one row per managed group, to get everything from a single query
+        $select = $this->select();
+        $select->join(
+            name: ['gm' => PREFIX_DB . Group::GROUPSMANAGERS_TABLE],
+            on: 'a.' . Adherent::PK . '=gm.' . Adherent::PK,
+            columns: [Group::PK],
+            type: Select::JOIN_LEFT
+        )->where(['a.' . Adherent::PK => $this->id]);
+
+        $row = null;
+        $managed_groups = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $id_group = (int)$row->{Group::PK};
+            if ($id_group > 0) {
+                $managed_groups[$id_group] = $id_group;
+            }
+        }
+
+        //same policy as on login: an inactive member can only be impersonated
+        if ($row === null || !$row->activite_adh && !$this->impersonated) {
+            return false;
+        }
+
+        $credentials = $this->impersonated
+            ? $this->getSuperAdminFingerprint()
+            : self::fingerprint((string)$row->mdp_adh);
+        if (!$this->checkCredentials($credentials)) {
+            return false;
+        }
+
+        $this->setAccountState($row);
+        //as on login, staff members and admins do not need them
+        $this->managed_groups = $this->admin || $this->staff ? [] : $managed_groups;
+        return true;
+    }
+
+    /**
+     * Keep this session open once the password of a member has been changed from it
+     *
+     * @param int $id Member the password has been changed for
+     */
+    public function passwordChanged(int $id): void
+    {
+        if (!$this->logged || $this->superadmin || $this->impersonated || $this->id !== $id) {
+            return;
+        }
+
+        $select = $this->zdb->select(self::TABLE);
+        $select->columns(['mdp_adh'])->where([Adherent::PK => $id]);
+        $row = $this->zdb->execute($select)->current();
+        if ($row) {
+            $this->credentials = self::fingerprint((string)$row->mdp_adh);
+        }
+    }
+
+    /**
+     * Are credentials still the ones this session was opened with?
+     *
+     * @param string $current Fingerprint of current credentials
+     */
+    private function checkCredentials(string $current): bool
+    {
+        //session written before fingerprints existed: hold it to the current one
+        $this->credentials ??= $current;
+        return hash_equals($this->credentials, $current);
+    }
+
+    /**
+     * Fingerprint of current super administrator credentials
+     *
+     * Read from database: preferences need a login to be loaded.
+     */
+    private function getSuperAdminFingerprint(): string
+    {
+        $select = $this->zdb->select(Preferences::TABLE);
+        $select->columns(['nom_pref', 'val_pref'])
+            ->where(['nom_pref' => ['pref_admin_login', 'pref_admin_pass']]);
+        $values = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $values[$row->nom_pref] = (string)$row->val_pref;
+        }
+        return self::fingerprint($values['pref_admin_login'] ?? '', $values['pref_admin_pass'] ?? '');
+    }
+
+    /**
+     * Fingerprint credentials, so that password hashes do not end in session files
+     *
+     * @param string ...$credentials Stored credentials
+     */
+    private static function fingerprint(string ...$credentials): string
+    {
+        return hash('sha256', implode("\0", $credentials));
     }
 
     /**
