@@ -18,6 +18,10 @@ concurrency:
 
 jobs:
   setup-phpunit-matrix:
+    # Copies opened for automated reviews only: CI already ran on the original pull request
+    if: >-
+      !(startsWith(github.head_ref, 'review/')
+      && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.gen.outputs.matrix }}
@@ -29,6 +33,10 @@ jobs:
           all-jobs: ${{ github.event_name != 'pull_request' && github.repository == 'galette/galette' && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop' || startsWith(github.ref, 'refs/tags') || (startsWith(github.ref, 'refs/heads/') && endsWith(github.ref, '.x'))) }}
 
   setup-lint-matrix:
+    # Copies opened for automated reviews only: CI already ran on the original pull request
+    if: >-
+      !(startsWith(github.head_ref, 'review/')
+      && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.gen.outputs.matrix }}
@@ -41,6 +49,10 @@ jobs:
           all-jobs: ${{ github.event_name != 'pull_request' && github.repository == 'galette/galette' && (github.event_name == 'workflow_dispatch' || github.ref == 'refs/heads/master' || github.ref == 'refs/heads/develop' || startsWith(github.ref, 'refs/tags') || (startsWith(github.ref, 'refs/heads/') && endsWith(github.ref, '.x'))) }}
 
   setup-unsupported-dbs-matrix:
+    # Copies opened for automated reviews only: CI already ran on the original pull request
+    if: >-
+      !(startsWith(github.head_ref, 'review/')
+      && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     outputs:
       matrix: ${{ steps.gen.outputs.matrix }}
@@ -326,6 +338,10 @@ jobs:
           if-no-files-found: ignore
 
   lint-js:
+    # Copies opened for automated reviews only: CI already ran on the original pull request
+    if: >-
+      !(startsWith(github.head_ref, 'review/')
+      && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     name: "Lint JavaScript"
     steps:
