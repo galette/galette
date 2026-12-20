@@ -5,6 +5,8 @@
  #}
 
 {% set qrcodes = member.getQrCodes() %}
+{% set phone = member.canShowField('tel_adh', login) ? member.phone : null %}
+{% set gsm = member.canShowField('gsm_adh', login) ? member.gsm : null %}
 <div id="member_card" class="ui horizontal fluid card">
     {% if (show_photo ?? true) and not (member.picture.path ends with '/default/images/default.png') %}
     <div class="image">
@@ -36,13 +38,13 @@
         </div>
         <div class="description">
             <div class="ui relaxed divided list">
-                {% if member.phone or member.gsm %}
+                {% if phone or gsm %}
                     <div class="item">
                         <div class="content">
                             <span class="header">{{ _T("Phone") }}</span>
                             <div class="description">
-                                {% if member.phone %}
-                                    {{ member.phone }}
+                                {% if phone %}
+                                    {{ phone }}
                                     {% if qrcodes.phone is defined %}
                                         <button type="button" class="ui qrcode tooltip icon-only link button" title="{{ _T("Display QR Code") }}" data-modal="qrcode_phone">
                                             <i class="qrcode icon" aria-hidden="true"></i>
@@ -50,9 +52,9 @@
                                         </button>
                                     {% endif %}
                                 {% endif %}
-                                {% if member.gsm %}
-                                    {% if member.phone %}, {% endif %}
-                                    {{ member.gsm }}
+                                {% if gsm %}
+                                    {% if phone %}, {% endif %}
+                                    {{ gsm }}
                                     {% if qrcodes.gsm is defined %}
                                         <button type="button" class="ui qrcode tooltip icon-only link button" title="{{ _T("Display QR Code") }}" data-modal="qrcode_gsm">
                                             <i class="qrcode icon" aria-hidden="true"></i>
@@ -64,7 +66,7 @@
                         </div>
                     </div>
                 {% endif %}
-                {% if member.getEmail() %}
+                {% if member.getEmail() and member.canShowField('email_adh', login) %}
                     <div class="item">
                         <div class="content">
                             <span class="blue header">{{ _T("Email") }}</span>

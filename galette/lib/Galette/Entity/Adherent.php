@@ -2218,6 +2218,33 @@ class Adherent implements AccessManagementInterface
     }
 
     /**
+     * Can current logged-in user see the value of a field, out of the lists of fields
+     * built from fields configuration?
+     *
+     * Only group managers are restricted: members always see their own values, and their children ones.
+     *
+     * @param string $field Field name
+     * @param Login  $login Login instance
+     */
+    public function canShowField(string $field, Login $login): bool
+    {
+        global $container;
+
+        if (
+            !$login->isLogged()
+            || $login->isCron()
+            || $login->isAdmin()
+            || $login->isStaff()
+            || $login->id == $this->id
+            || $this->hasParent() && $this->parent_id === $login->id
+        ) {
+            return true;
+        }
+
+        return $container->get(FieldsConfig::class)->isVisibleFor($field, $login->getAccessLevel());
+    }
+
+    /**
      * Can current logged-in user edit member
      *
      * @param Login $login Login instance
@@ -2340,7 +2367,7 @@ class Adherent implements AccessManagementInterface
             logo_path: GALETTE_ROOT . '/includes/qr-logos/address-card-o.svg'
         );
 
-        if (!empty($this->getEmail())) {
+        if (!empty($this->getEmail()) && $this->canShowField('email_adh', $login)) {
             $qrcodes['email'] = new QrCode(
                 data: 'mailto:' . $this->getEmail(),
                 label: $this->getEmail(),
@@ -2349,7 +2376,7 @@ class Adherent implements AccessManagementInterface
             );
         }
 
-        if (!empty($this->phone)) {
+        if (!empty($this->phone) && $this->canShowField('tel_adh', $login)) {
             $qrcodes['phone'] = new QrCode(
                 data: 'tel:' . $this->phone,
                 label: $this->phone,
@@ -2358,7 +2385,7 @@ class Adherent implements AccessManagementInterface
             );
         }
 
-        if (!empty($this->gsm)) {
+        if (!empty($this->gsm) && $this->canShowField('gsm_adh', $login)) {
             $qrcodes['gsm'] = new QrCode(
                 data: 'tel:' . $this->gsm,
                 label: $this->gsm,
@@ -2371,28 +2398,30 @@ class Adherent implements AccessManagementInterface
     }
 
     /**
-     * Get member vCard
+     * Get member vCard, with the fields current user can see
      */
     public function getVCard(): VCard
     {
+        global $login;
+
         $vcard = new VCard([
             'FN' => $this->sfullname,
             'LANG' => $this->language
         ]);
 
-        if (!empty($this->nickname)) {
+        if (!empty($this->nickname) && $this->canShowField('pseudo_adh', $login)) {
             $vcard->add('NICKNAME', $this->nickname);
         }
 
-        if (!empty($this->getEmail())) {
+        if (!empty($this->getEmail()) && $this->canShowField('email_adh', $login)) {
             $vcard->add('EMAIL', $this->getEmail());
         }
 
-        if (!empty($this->phone)) {
+        if (!empty($this->phone) && $this->canShowField('tel_adh', $login)) {
             $vcard->add('TEL', $this->phone);
         }
 
-        if (!empty($this->gsm)) {
+        if (!empty($this->gsm) && $this->canShowField('gsm_adh', $login)) {
             $vcard->add('TEL', $this->gsm, ['TYPE' => 'cell']);
         }
 

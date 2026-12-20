@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\IO;
 
+use Galette\Core\Picture;
 use Galette\Core\Preferences;
 use Galette\Core\PrintLogo;
 use Galette\Entity\Adherent;
@@ -229,7 +230,7 @@ class PdfMembersCards extends Pdf
      */
     public function drawCards(array $members): void
     {
-        global $zdb;
+        global $zdb, $login;
 
         $nb_card = 0;
 
@@ -260,24 +261,20 @@ class PdfMembersCards extends Pdf
             $this->ban_max_he = 12;
 
             // Get data
-            $email = '';
-            switch ($this->preferences->pref_card_address) {
-                case 0:
-                    $email .= $member->email;
-                    break;
-                case 5:
-                    $email .= $member->zipcode . ' - ' . $member->town;
-                    break;
-                case 6:
-                    $email .= $member->nickname;
-                    break;
-                case 7:
-                    $email .= $member->job;
-                    break;
-                case 8:
-                    $email .= $member->number;
-                    break;
-            }
+            $values = match ($this->preferences->pref_card_address) {
+                0 => ['email_adh' => $member->email],
+                5 => ['cp_adh' => $member->zipcode, 'ville_adh' => $member->town],
+                6 => ['pseudo_adh' => $member->nickname],
+                7 => ['prof_adh' => $member->job],
+                8 => ['num_adh' => $member->number],
+                default => []
+            };
+            //only print what current user can see
+            $email = implode(' - ', array_filter(
+                $values,
+                fn(string $field): bool => $member->canShowField($field, $login),
+                ARRAY_FILTER_USE_KEY
+            ));
 
             // Select strip color
             $fcol = ['R' => 0, 'G' => 0, 'B' => 0];
@@ -297,7 +294,7 @@ class PdfMembersCards extends Pdf
                 $nom_adh_ext .= $member->stitle . ' ';
             }
             $nom_adh_ext .= $member->sname;
-            $photo = $member->picture;
+            $photo = $member->canShowField('photo', $login) ? $member->picture : new Picture();
             $photofile = $photo->getPath();
 
 
@@ -383,7 +380,9 @@ class PdfMembersCards extends Pdf
             $this->SetFont(self::FONT, 'B');
             $this->ratio = $this->wlogo / $this->hlogo;
 
-            $member_id = (!empty($member->number)) ? $member->number : $member->id;
+            $member_id = !empty($member->number) && $member->canShowField('num_adh', $login)
+                ? $member->number
+                : $member->id;
             $this->adh_nbr = _T("Member") . ' n° : ' . $member_id;
             if ($this->hlogo + 1 > 7) {
                 $this->fixSize(
