@@ -17,7 +17,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-20 02:32+0100\n"
+"POT-Creation-Date: 2026-12-20 09:28+0100\n"
 "PO-Revision-Date: 2026-12-04 06:50+0000\n"
 "Last-Translator: Mansoour MEN'S "
 "<dngooll77@users.noreply.hosted.weblate.org>\n"
@@ -9077,9 +9077,6 @@ msgstr "حالة جديدة"
 msgid ""
 "Enter your email address: a code is sent there, to check it is yours. You "
 "can then fill in the registration form."
-msgstr ""
-
-msgid "Email address:"
 msgstr ""
 
 msgid "Receive a code"
