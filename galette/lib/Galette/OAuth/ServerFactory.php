@@ -26,7 +26,6 @@ use Galette\OAuth\Repositories\RefreshTokenRepository;
 use Galette\OAuth\Repositories\ScopeRepository;
 use League\OAuth2\Server\AuthorizationServer;
 use League\OAuth2\Server\Exception\OAuthServerException;
-use League\OAuth2\Server\Grant\RefreshTokenGrant;
 use Psr\Http\Message\ServerRequestInterface;
 use RuntimeException;
 use Safe\Exceptions\JsonException;
@@ -112,7 +111,7 @@ final readonly class ServerFactory
             refreshTokenRepository: $refresh_tokens,
             authCodeTTL: new DateInterval(self::CODE_TTL)
         );
-        $refresh_grant = new RefreshTokenGrant($refresh_tokens);
+        $refresh_grant = new RefreshGrant($refresh_tokens);
         foreach ([$code_grant, $refresh_grant] as $grant) {
             $grant->setRefreshTokenTTL(new DateInterval(self::REFRESH_TOKEN_TTL));
             $server->enableGrantType($grant, new DateInterval(self::ACCESS_TOKEN_TTL));
@@ -157,11 +156,14 @@ final readonly class ServerFactory
      */
     public function getRefreshTokenId(string $token, string $client_id): ?string
     {
+        [$id, $encrypted] = TokenResponse::splitRefreshToken($token);
         try {
-            $data = json_decode(Crypto::decrypt($token, $this->getKey()), associative: true);
+            $data = json_decode(Crypto::decrypt($encrypted, $this->getKey()), associative: true);
         } catch (WrongKeyOrModifiedCiphertextException | JsonException) {
             // no log: anything may be presented
-            return null;
+            // the key may also have been replaced since: only trust what is stored
+            $refresh_tokens = new RefreshTokenRepository($this->zdb, new GrantContext());
+            return $refresh_tokens->belongsTo($id, $client_id) ? $id : null;
         }
         return is_array($data)
             && ($data['client_id'] ?? null) === $client_id

@@ -13,6 +13,7 @@ namespace Galette\OAuth\Repositories;
 use Analog\Analog;
 use Galette\Core\Db;
 use Galette\Entity\ApiToken;
+use Galette\Entity\OAuthClient;
 use Galette\OAuth\Entities\RefreshTokenEntity;
 use Galette\OAuth\GrantContext;
 use League\OAuth2\Server\Entities\RefreshTokenEntityInterface;
@@ -157,6 +158,25 @@ final readonly class RefreshTokenRepository implements RefreshTokenRepositoryInt
                 Analog::WARNING
             );
         }
+    }
+
+    /**
+     * Is a refresh token stored, for an access given to an application?
+     *
+     * @param string $tokenId   Token identifier
+     * @param string $client_id Identifier of the application
+     */
+    public function belongsTo(string $tokenId, string $client_id): bool
+    {
+        //one that has just been used is bound to nothing, the next one of its family is
+        return $this->zdb->dbal->fetchOne(
+            'SELECT 1 FROM ' . PREFIX_DB . self::TABLE . ' presented'
+            . ' INNER JOIN ' . PREFIX_DB . self::TABLE . ' usable ON usable.family = presented.family'
+            . ' INNER JOIN ' . PREFIX_DB . ApiToken::TABLE . ' token ON token.' . ApiToken::PK . ' = usable.id_token'
+            . ' INNER JOIN ' . PREFIX_DB . OAuthClient::TABLE . ' client ON client.' . OAuthClient::PK . ' = token.' . OAuthClient::PK
+            . ' WHERE presented.token_hash = ? AND client.client_id = ?',
+            [hash('sha256', $tokenId), $client_id]
+        ) !== false;
     }
 
     /**
