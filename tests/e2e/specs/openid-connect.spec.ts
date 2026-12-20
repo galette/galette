@@ -185,8 +185,8 @@ test.describe('OpenID Connect', () => {
       nonce: 'some-nonce',
       name: 'Luke Skywalker',
       preferred_username: ROLE_CREDENTIALS.member.login,
+      email_verified: false,
     });
-    expect(claims).not.toHaveProperty('email_verified');
     const userinfo = () => request.get('/oauth/userinfo', { headers: { Authorization: `Bearer ${tokens.access_token}` } });
     const user = await userinfo();
     expect(user.status()).toBe(200);

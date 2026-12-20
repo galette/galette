@@ -286,7 +286,7 @@ class OpenIdConnect extends GaletteApiTestCase
         $half = substr(hash('sha256', $tokens['access_token'], binary: true), 0, 16);
         $this->assertSame($half, self::base64url($claims['at_hash']));
         $this->assertSame($member->email, $claims['email']);
-        $this->assertArrayNotHasKey('email_verified', $claims);
+        $this->assertFalse($claims['email_verified']);
 
         foreach (['GET', 'POST'] as $method) {
             $response = $this->send($method, '/oauth/userinfo', $tokens['access_token']);
@@ -300,7 +300,8 @@ class OpenIdConnect extends GaletteApiTestCase
                     'family_name' => $member->name,
                     'preferred_username' => $member->login,
                     'locale' => 'en-US',
-                    'email' => $member->email
+                    'email' => $member->email,
+                    'email_verified' => false
                 ],
                 $this->decode($response)
             );
@@ -369,8 +370,32 @@ class OpenIdConnect extends GaletteApiTestCase
         $this->assertTrue($group->setMembers([]));
         $claims = $this->decode($this->send('GET', '/oauth/userinfo', $this->signIn()['access_token']));
         $this->assertArrayNotHasKey('email', $claims);
+        $this->assertArrayNotHasKey('email_verified', $claims);
         $this->assertArrayNotHasKey('address', $claims);
         $this->assertSame([], $claims['groups']);
+    }
+
+    /**
+     * Only an address its owner has confirmed is told as verified
+     */
+    public function testEmailVerified(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $member = $this->getMemberOne();
+        $this->assertTrue($member->storeVerifiedEmail((string)$member->email));
+
+        $tokens = $this->signIn();
+        $this->assertTrue($this->verify($tokens['id_token'])['email_verified']);
+        $claims = $this->decode($this->send('GET', '/oauth/userinfo', $tokens['access_token']));
+        $this->assertSame($member->email, $claims['email']);
+        $this->assertTrue($claims['email_verified']);
+
+        //changed without the member
+        $this->zdb->dbal->update(PREFIX_DB . 'adherents', ['email_adh' => 'other@example.com'], ['id_adh' => $id]);
+        $claims = $this->decode($this->send('GET', '/oauth/userinfo', $tokens['access_token']));
+        $this->assertSame('other@example.com', $claims['email']);
+        $this->assertFalse($claims['email_verified']);
     }
 
     /**

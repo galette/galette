@@ -24,10 +24,8 @@ use function Safe\preg_replace;
  *
  * Values do not depend on any language: sites map groups, roles and statuses.
  *
- * There is no email_verified: members who subscribe by themselves have proved
- * their address, but Galette does not keep track of it, others have not, and all
- * of them can change it. Telling it is verified would let a member get hold of
- * the account of somebody else elsewhere.
+ * An address is only told as verified once the member has confirmed it: any other
+ * one could let them get hold of the account of somebody else elsewhere.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -35,7 +33,7 @@ final readonly class ClaimsBuilder
 {
     public const array CLAIMS = [
         'sub', 'name', 'given_name', 'family_name', 'preferred_username', 'locale',
-        'email', 'phone_number', 'address', 'groups', 'roles',
+        'email', 'email_verified', 'phone_number', 'address', 'groups', 'roles',
         'membership_status', 'membership_up_to_date', 'membership_due_date',
         'birthdate', 'birthplace', 'gender', 'job', 'gpg_id', 'socials'
     ];
@@ -94,7 +92,10 @@ final readonly class ClaimsBuilder
                 //from fr_FR.utf8 to fr-FR
                 'locale' => str_replace('_', '-', preg_replace('/[.@].*$/', '', $member->language))
             ],
-            OpenIdProvider::SCOPE_EMAIL => ['email' => $member->email],
+            OpenIdProvider::SCOPE_EMAIL => [
+                'email' => $member->email,
+                'email_verified' => (string)$member->email !== '' ? $member->isEmailVerified() : null
+            ],
             OpenIdProvider::SCOPE_PHONE => [
                 'phone_number' => (string)$member->gsm !== '' ? $member->gsm : $member->phone
             ],

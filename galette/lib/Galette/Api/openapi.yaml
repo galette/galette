@@ -887,6 +887,9 @@ components:
           type: string
         email:
           type: string
+        email_verified:
+          type: boolean
+          description: Whether the member has confirmed this address
         phone_number:
           type: string
         membership_status:

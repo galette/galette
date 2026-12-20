@@ -27,15 +27,6 @@
         "comment": "Claims are also in the identity token: many sites read nothing else"
     },
     {
-        "test-name": "oidcc-scope-email",
-        "variant": "*",
-        "configuration-filename": "*",
-        "current-block": "",
-        "condition": "VerifyScopesReturnedInUserInfoClaims",
-        "expected-result": "warning",
-        "comment": "email_verified is missing: addresses are only proved by those who subscribe by themselves, and Galette does not keep track of it yet"
-    },
-    {
         "test-name": "oidcc-scope-phone",
         "variant": "*",
         "configuration-filename": "*",
@@ -51,7 +42,7 @@
         "current-block": "",
         "condition": "VerifyScopesReturnedInUserInfoClaims",
         "expected-result": "warning",
-        "comment": "Only what Galette knows is sent; birth date and gender have a scope of their own. email_verified and phone_number_verified are missing, see oidcc-scope-email and oidcc-scope-phone"
+        "comment": "Only what Galette knows is sent; birth date and gender have a scope of their own. phone_number_verified is missing, see oidcc-scope-phone"
     },
     {
         "test-name": "oidcc-alternate-happy-flow",
@@ -61,15 +52,6 @@
         "condition": "EnsureIdTokenDoesNotContainEmailForScopeEmail",
         "expected-result": "warning",
         "comment": "Claims are also in the identity token: many sites read nothing else"
-    },
-    {
-        "test-name": "oidcc-alternate-happy-flow",
-        "variant": "*",
-        "configuration-filename": "*",
-        "current-block": "",
-        "condition": "VerifyScopesReturnedInUserInfoClaims",
-        "expected-result": "warning",
-        "comment": "email_verified is missing: addresses are only proved by those who subscribe by themselves, and Galette does not keep track of it yet"
     },
     {
         "test-name": "oidcc-ensure-request-with-acr-values-succeeds",
