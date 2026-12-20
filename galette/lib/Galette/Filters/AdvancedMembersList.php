@@ -243,6 +243,19 @@ class AdvancedMembersList extends MembersList
     }
 
     /**
+     * Do we want to filter on membership periods?
+     */
+    public function withinMemberships(): bool
+    {
+        return
+            $this->membership_period_begin != null
+            || $this->membership_period_end != null
+            || $this->first_membership_date_begin != null
+            || $this->first_membership_date_end != null
+        ;
+    }
+
+    /**
      * Reinit default parameters
      */
     public function reinit(): void
@@ -272,6 +285,8 @@ class AdvancedMembersList extends MembersList
         $this->first_membership_date_end = null;
         $this->contributions_types = [];
         $this->payments_types = [];
+        $this->contrib_min_amount = null;
+        $this->contrib_max_amount = null;
 
         $this->free_search = [
             'empty' => [

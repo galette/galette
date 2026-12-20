@@ -1266,6 +1266,7 @@ class MembersController extends CrudController
                 'adh_socials'           => $social_types,
                 'statuts'               => $this->status->getList(),
                 'contributions_types'   => $ct->getList(),
+                'contributions_filters' => $this->factory->make(Members::class)->canFilterOnContributions(),
                 'filters'               => $filters,
                 'payments_types'        => $ptlist,
                 'membership_periods'    => $membership_periods,

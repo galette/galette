@@ -5087,6 +5087,186 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test criteria on contributions need to be allowed to see contributions
+     */
+    public function testAdvancedSearchOnContributions(): void
+    {
+        $controller = new \Galette\Controllers\Crud\MembersController($this->container);
+        $filter_name = $controller->getFilterName($controller::getDefaultFilterName());
+        $advanced = \Galette\Filters\AdvancedMembersList::class;
+
+        $group = $this->logGroupManager();
+        $this->login->logOut();
+        $this->logSuperAdmin();
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $this->assertTrue($group->setMembers([$member_one, $member_two]));
+        $field = $this->createDynamicField(\Galette\DynamicFields\DynamicField::LINE, 'Contribution note', ['form_name' => 'contrib']);
+        $contrib = $this->createContrib($this->getContribData());
+        $this->storeDynamicValues([[(int)$contrib->id, $field, 1, 'needle']], 'contrib');
+        $this->login->logOut();
+
+        $begin = (new \Safe\DateTime('-2 years'))->format('Y-m-d');
+        $end = (new \Safe\DateTime('+2 years'))->format('Y-m-d');
+        $criteria = [
+            ['contrib_min_amount' => '90'],
+            ['contrib_max_amount' => '95'],
+            ['contributions_types' => ['1']],
+            ['payments_types' => ['3']],
+            ['contrib_creation_date_begin' => $begin, 'contrib_creation_date_end' => $end],
+            ['contrib_begin_date_begin' => $begin],
+            ['contrib_end_date_end' => $end],
+            ['cds_' . $field => 'needle'],
+            ['membership_period_begin' => $begin, 'membership_period_end' => $end],
+            ['first_membership_date_begin' => $begin, 'first_membership_date_end' => $end],
+        ];
+        $inputs = [
+            'name="contrib_min_amount"',
+            'name="contributions_types[]"',
+            'name="payments_types[]"',
+            'name="contrib_creation_date_begin"',
+            'name="cds_' . $field . '"',
+            'name="membership_period_begin"',
+            'name="first_membership_date_begin"',
+        ];
+
+        $list = function (): array {
+            $test_response = $this->app->handle($this->createRequest('members'));
+            $this->assertSame(200, $test_response->getStatusCode());
+            preg_match_all('/id="member_checkbox_(\d+)"/', (string)$test_response->getBody(), $matches);
+            return array_map(intval(...), $matches[1]);
+        };
+        $search = function (array $post) use ($list, $filter_name): array {
+            unset($this->session->$filter_name);
+            $request = $this->createRequest('filter-memberslist', [], 'POST')
+                ->withParsedBody(['advanced_filtering' => '1'] + $post);
+            $this->assertSame(
+                ['Location' => [$this->routeparser->urlFor('members')]],
+                $this->app->handle($request)->getHeaders()
+            );
+            return $list();
+        };
+        $check = function (bool $allowed) use ($criteria, $inputs, $search, $member_two): void {
+            foreach ($criteria as $post) {
+                $this->assertSame($allowed ? [$member_two->id] : [], $search($post), json_encode($post));
+            }
+            $test_response = $this->app->handle($this->createRequest('advanced-search'));
+            $this->assertSame(200, $test_response->getStatusCode());
+            $body = (string)$test_response->getBody();
+            $this->assertStringContainsString('name="due_date_begin"', $body);
+            $this->assertStringContainsString('id="fs_sortable"', $body);
+            foreach ($inputs as $input) {
+                $this->assertSame($allowed, str_contains($body, $input), $input);
+            }
+        };
+
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+
+        //group managers do not see contributions by default
+        $check(false);
+
+        //criteria they can use still apply
+        $free = fn(string $name): array => [
+            'free_field' => ['nom_adh'],
+            'free_text' => [$name],
+            'free_type' => ['0'],
+            'free_logical_operator' => [(string)$advanced::OP_AND],
+            'free_query_operator' => [(string)$advanced::OP_EQUALS]
+        ];
+        $this->assertSame([$member_two->id], $search($free('Hoarau')));
+        $this->assertSame([], $search($free('Hoarau') + ['contrib_min_amount' => '1']));
+
+        //submitting the form again forgets them all
+        $request = $this->createRequest('filter-memberslist', [], 'POST')
+            ->withParsedBody(['advanced_filtering' => '1']);
+        $this->app->handle($request);
+        $this->assertFalse($this->session->$filter_name->withinContributions());
+        $this->assertCount(2, $list());
+
+        //as from a saved search
+        $filters = new $advanced($this->preferences);
+        $filters->contributions_types = [1];
+        $this->session->$filter_name = $filters;
+        $this->assertSame([], $list());
+
+        $this->grantToRole(\Galette\Access\Roles::MANAGER, 'contribution:read');
+        $check(true);
+        $this->login->logOut();
+
+        //administrators see contributions, whatever group managers can do
+        $this->revokeFromRole(\Galette\Access\Roles::MANAGER, 'contribution:read');
+        $this->logSuperAdmin();
+        $check(true);
+        $this->login->logOut();
+        unset($this->session->$filter_name);
+
+        //nothing is restricted when nobody is logged in, as from cron
+        $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
+        $this->assertCount(1, $members->getList());
+    }
+
+    /**
+     * Test criteria on contributions only match members of the groups contributions can be read on
+     */
+    public function testAdvancedSearchOnSomeGroupsContributions(): void
+    {
+        $readable = $this->logGroupManager();
+        $this->login->logOut();
+        $this->logSuperAdmin();
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $this->createContrib($this->getContribData());
+        $member_three = $this->createMember([
+            'nom_adh' => 'Other',
+            'prenom_adh' => 'Group',
+            'login_adh' => 'other.group',
+            'fingerprint' => 'FAKER' . $this->seed
+        ]);
+        $this->createContrib($this->getContribData());
+
+        $other = $this->container->make(\Galette\Entity\Group::class);
+        $other->setName('Contributions are not readable');
+        $this->assertTrue($other->store());
+        $this->assertTrue($other->setManagers([$member_one]));
+        $this->assertTrue($other->setMembers([$member_three]));
+        $this->assertTrue($readable->setMembers([$member_two]));
+
+        $insert = $this->zdb->insert(\Galette\Access\Roles::TABLE);
+        $insert->values(['name' => 'Contributions reader']);
+        $this->zdb->execute($insert);
+        $role_id = (int)$this->zdb->getLastGeneratedValue($this->container->make(\Galette\Access\Role::class));
+        $insert = $this->zdb->insert(\Galette\Access\Roles::PERMISSIONS_TABLE);
+        $insert->values([\Galette\Access\Roles::PK => $role_id, 'permission' => 'contribution:read']);
+        $this->zdb->execute($insert);
+        $roles = $this->container->get(\Galette\Access\Roles::class);
+        $this->assertTrue($roles->give((int)$member_one->id, $role_id, (int)$readable->getId()));
+        $this->container->get(\Galette\Access\RoleResolver::class)->reset();
+        $this->login->logOut();
+
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $list = function (\Galette\Filters\AdvancedMembersList $filters): array {
+            $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
+            $ids = array_map(
+                fn(\Galette\Entity\Adherent $member): int => (int)$member->id,
+                $members->getVisibleMembersList(as_members: true)
+            );
+            sort($ids);
+            return $ids;
+        };
+
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
+        $this->assertSame([$member_one->id, $member_two->id, $member_three->id], $list($filters));
+        $filters->contrib_min_amount = 1.0;
+        $this->assertSame([$member_two->id], $list($filters));
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
+        $filters->membership_period_begin = (new \Safe\DateTime('-2 years'))->format('Y-m-d');
+        $this->assertSame([$member_two->id], $list($filters));
+        $this->login->logOut();
+    }
+
+    /**
      * Test disabled fields are well handled
      */
     public function testDisabledFields(): void

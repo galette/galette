@@ -12,6 +12,7 @@ namespace Galette\Repository;
 
 use DI\Attribute\Inject;
 use Galette\Access\AccessControl;
+use Galette\Access\MembersScope;
 use Galette\Core\History;
 use Galette\Core\Login;
 use League\Event\EventDispatcher;
@@ -1887,6 +1888,9 @@ class Members
         }
 
         $filters = $this->filters;
+        if ($filters->withinContributions() || $filters->withinMemberships()) {
+            $this->restrictToReadableContributions($select);
+        }
         $this->buildGroupsWhereClause($select, $filters);
         $this->buildDatesWhereClause($select, $filters);
         $this->buildMembershipDatesWhereClause($select, $filters);
@@ -2119,6 +2123,58 @@ class Members
                 is_array($filters->status) ? $filters->status : [$filters->status]
             );
         }
+    }
+
+    /**
+     * Can members be filtered on their contributions?
+     *
+     * Contributions must be readable, on some groups at least. There is nothing to hide when
+     * nobody is logged in: filters are not set from a request.
+     */
+    public function canFilterOnContributions(): bool
+    {
+        return $this->getContributionsScope() !== [];
+    }
+
+    /**
+     * Get the groups current user can read contributions of
+     *
+     * @return ?array<int> Null for all, groups identifiers otherwise
+     */
+    private function getContributionsScope(): ?array
+    {
+        $login = $this->scope_login ?? $this->login;
+        if (!$login->isLogged() || $login->isCron()) {
+            return null;
+        }
+        return $this->getGroupScope('contribution:read', $login);
+    }
+
+    /**
+     * Only match members whose contributions can be read by current user; none if there are not any.
+     *
+     * Ignoring criteria on contributions would silently add members to the selection.
+     *
+     * @param Select $select Original select
+     */
+    private function restrictToReadableContributions(Select $select): void
+    {
+        $groups = $this->getContributionsScope();
+        if ($groups === []) {
+            Analog::log(
+                'Cannot filter members on contributions, current user cannot see them.',
+                Analog::INFO
+            );
+            $select->where('false = true');
+            return;
+        }
+
+        $login = $this->scope_login ?? $this->login;
+        (new MembersScope($this->zdb, $login, $groups))->restrict(
+            select: $select,
+            column: 'a.' . self::PK,
+            parent: $groups === null ? null : $login->id
+        );
     }
 
     /**
