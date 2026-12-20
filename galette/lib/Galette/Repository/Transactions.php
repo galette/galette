@@ -192,7 +192,7 @@ class Transactions
 
         switch ($this->filters->orderby) {
             case TransactionsList::ORDERBY_ID:
-                $order[] = Transaction::PK . ' ' . $this->filters->getDirection();
+                //identifier is always added below
                 break;
             case TransactionsList::ORDERBY_DATE:
                 $order[] = 'trans_date' . ' ' . $this->filters->getDirection();
@@ -211,6 +211,9 @@ class Transactions
                 $order[] = $this->filters->orderby . ' ' . $this->filters->getDirection();
                 break;
         }
+
+        //unique last column, so that no row is skipped nor repeated from one page to another
+        $order[] = 't.' . self::PK . ' ' . $this->filters->getDirection();
 
         return $order;
     }

@@ -258,6 +258,9 @@ class History
                 break;
         }
 
+        //unique last column, so that no row is skipped nor repeated from one page to another
+        $order[] = $this->getPk() . ' ' . $this->filters->getDirection();
+
         return $order;
     }
 

@@ -218,7 +218,7 @@ class ScheduledPayments
 
         switch ($this->filters->orderby) {
             case ScheduledPaymentsList::ORDERBY_ID:
-                $order[] = ScheduledPayment::PK . ' ' . $this->filters->getDirection();
+                //identifier is always added below
                 break;
             case ScheduledPaymentsList::ORDERBY_MEMBER:
                 $order[] = 'a.nom_adh ' . $this->filters->getDirection();
@@ -246,6 +246,9 @@ class ScheduledPayments
                 $order[] = $this->filters->orderby . ' ' . $this->filters->getDirection();
                 break;
         }
+
+        //unique last column, so that no row is skipped nor repeated from one page to another
+        $order[] = 's.' . self::PK . ' ' . $this->filters->getDirection();
 
         return $order;
     }

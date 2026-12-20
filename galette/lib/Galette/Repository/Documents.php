@@ -260,7 +260,7 @@ class Documents
 
         switch ($this->filters->orderby) {
             case DocumentsList::ORDERBY_ID:
-                $order[] = Document::PK . ' ' . $this->filters->getDirection();
+                //identifier is always added below
                 break;
             case DocumentsList::ORDERBY_NAME:
                 $order[] = 'filename ' . $this->filters->getDirection();
@@ -275,6 +275,9 @@ class Documents
                 $order[] = $this->filters->orderby . ' ' . $this->filters->getDirection();
                 break;
         }
+
+        //unique last column, so that no row is skipped nor repeated from one page to another
+        $order[] = self::PK . ' ' . $this->filters->getDirection();
 
         return $order;
     }

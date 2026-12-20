@@ -113,7 +113,9 @@ class SavedSearches
                 ->select(...$fieldsList)
                 ->from(PREFIX_DB . self::TABLE)
                 //searches can only be ordered by date, orderby is never used as a column name
-                ->orderBy('creation_date', $this->filters->getDirection());
+                ->orderBy('creation_date', $this->filters->getDirection())
+                //unique last column, so that no row is skipped nor repeated from one page to another
+                ->addOrderBy(self::PK, $this->filters->getDirection());
             $this->restrictToOwner($query);
 
             $this->count = $this->countRows(select: $query, pk: self::PK, label: 'saved searches');
