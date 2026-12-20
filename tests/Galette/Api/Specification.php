@@ -60,7 +60,7 @@ class Specification extends GaletteApiTestCase
         $routes = [];
         foreach ((new RouteLoader())->collect(GALETTE_ROOT . 'lib/Galette/Api/Actions', 'Galette\\Api\\Actions') as $entry) {
             //path parameters are documented without their pattern
-            $path = preg_replace('/\{(\w+):[^}]+\}/', '{$1}', $entry['route']->pattern);
+            $path = preg_replace('/\{(\w+):(?:[^{}]|\{[^}]*\})+\}/', '{$1}', $entry['route']->pattern);
             foreach ($entry['route']->getMethods() as $method) {
                 $routes[] = strtolower($method) . ' ' . $path;
             }

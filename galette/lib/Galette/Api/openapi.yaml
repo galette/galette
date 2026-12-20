@@ -28,8 +28,8 @@ info:
     A request is made on behalf of the token owner: it sees what the owner sees on the web
     interface, within the scopes of the token. Version 1 only knows the `read` scope.
 
-    Invalid tokens are counted by address: too many of them lead to 429 answers
-    for some time.
+    Unknown tokens are counted by address: too many of them lead to 429 answers
+    for some time. Valid ones keep working, and expired ones are not counted.
 
     ## Lists
 
@@ -575,6 +575,7 @@ components:
             enum: [read]
         expiration_date:
           type: [string, 'null']
+          format: date-time
           description: Last moment the token is valid, null when it never expires.
 
     Label:
