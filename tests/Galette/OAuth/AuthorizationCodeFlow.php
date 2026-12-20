@@ -15,6 +15,7 @@ use Galette\Core\Csp;
 use Galette\Core\FeatureFlagManager;
 use Galette\Core\SlimApp;
 use Galette\Core\TwoFactorAuth;
+use Galette\Core\SecretBox;
 use Galette\Entity\ApiToken;
 use Galette\Entity\OAuthClient;
 use Galette\OAuth\Actions\AbstractOAuthAction;
@@ -23,7 +24,10 @@ use Galette\OAuth\Repositories\RefreshTokenRepository;
 use Galette\Tests\GaletteApiTestCase;
 use Psr\Http\Message\ResponseInterface;
 
+use function Safe\mkdir;
 use function Safe\parse_url;
+use function Safe\rmdir;
+use function Safe\unlink;
 
 /**
  * Access of third party applications, from the consent page to the API
@@ -398,6 +402,74 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
         foreach (['garbage', 'gal_' . str_repeat('a', 43)] as $garbage) {
             $this->assertSame(200, $this->post('revoke', ['token' => $garbage] + $revoke)->getStatusCode());
         }
+    }
+
+    /**
+     * Once the encryption key has been replaced, a refresh token can still be given back, but is no longer good
+     */
+    public function testRevokeWithAnotherKey(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $first = $this->decode($this->exchange($this->getCode()));
+        $tokens = $this->decode($this->exchange($this->getCode()));
+        $refreshed = $this->decode($this->refresh($tokens['refresh_token']));
+        $client = $this->storeClient(confidential: false);
+
+        $dir = sys_get_temp_dir() . '/galette-oauth-key-' . bin2hex(random_bytes(6));
+        mkdir($dir, 0o700);
+        $instances = new \ReflectionProperty(SecretBox::class, 'instances');
+        $original = $instances->getValue();
+        $instances->setValue(
+            objectOrValue: null,
+            value: [SecretBox::fromConfig()->getKeyFile() => new SecretBox($dir . '/' . SecretBox::KEY_FILE)]
+        );
+        try {
+            $this->assertRefused($this->refresh($first['refresh_token']), 400, 'invalid_grant');
+
+            //neither by another application, nor without its identifier
+            $revoke = ['token' => $first['refresh_token'], 'client_id' => $client->getClientId()];
+            $this->assertSame(200, $this->post('revoke', $revoke)->getStatusCode());
+            $revoke['client_id'] = self::MOBILE;
+            $altered = [
+                explode('.', $first['refresh_token'])[1],
+                str_repeat('a', 112) . '.' . explode('.', $first['refresh_token'])[1]
+            ];
+            foreach ($altered as $token) {
+                $this->assertSame(200, $this->post('revoke', ['token' => $token] + $revoke)->getStatusCode());
+            }
+            $this->assertCount(2, ApiToken::getList($this->zdb, $id));
+
+            $this->assertSame(200, $this->post('revoke', $revoke)->getStatusCode());
+            $this->assertProblem($this->apiRequest('/me', $first['access_token']), 401);
+            $this->assertSame(200, $this->apiRequest('/me', $refreshed['access_token'])->getStatusCode());
+
+            //the answer to the last refresh has been lost: the application only has the former token
+            $revoke['token'] = $tokens['refresh_token'];
+            $this->assertSame(200, $this->post('revoke', $revoke)->getStatusCode());
+            $this->assertCount(0, ApiToken::getList($this->zdb, $id));
+        } finally {
+            $instances->setValue(objectOrValue: null, value: $original);
+            unlink($dir . '/' . SecretBox::KEY_FILE);
+            rmdir($dir);
+        }
+    }
+
+    /**
+     * Refresh tokens given before they began with their identifier are still good
+     */
+    public function testFormerRefreshToken(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $former = fn(array $tokens): string => explode('.', $tokens['refresh_token'])[1];
+
+        $tokens = $this->decode($this->exchange($this->getCode()));
+        $response = $this->refresh($former($tokens));
+        $this->assertSame(200, $response->getStatusCode(), (string)$response->getBody());
+        $revoke = ['token' => $former($this->decode($response)), 'client_id' => self::MOBILE];
+        $this->assertSame(200, $this->post('revoke', $revoke)->getStatusCode());
+        $this->assertCount(0, ApiToken::getList($this->zdb, $id));
     }
 
     /**

@@ -22,6 +22,35 @@ use SensitiveParameter;
  */
 final class TokenResponse extends BearerTokenResponse
 {
+    /** Never found in an identifier nor in what is encrypted, both hexadecimal */
+    private const string SEPARATOR = '.';
+
+    /**
+     * Encrypt the refresh token, the only thing the library encrypts here
+     *
+     * Its identifier comes first: the access can still be revoked with it once
+     * the encryption key has been replaced.
+     *
+     * @param string $unencryptedData Content of the refresh token
+     */
+    protected function encrypt(string $unencryptedData): string
+    {
+        return $this->refreshToken->getIdentifier() . self::SEPARATOR . parent::encrypt($unencryptedData);
+    }
+
+    /**
+     * Split a refresh token
+     *
+     * @param string $token Refresh token, as applications get it
+     *
+     * @return array{string, string} Identifier, empty in the first tokens given, and what is encrypted
+     */
+    public static function splitRefreshToken(#[SensitiveParameter] string $token): array
+    {
+        $parts = explode(self::SEPARATOR, $token, 2);
+        return count($parts) === 2 ? $parts : ['', $token];
+    }
+
     /**
      * Get what is sent along with the tokens
      *
