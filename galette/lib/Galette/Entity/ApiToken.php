@@ -245,6 +245,23 @@ class ApiToken extends AbstractEntity
     }
 
     /**
+     * Lock the token until the end of the transaction
+     *
+     * @return bool Whether it still exists: an application may have just replaced it
+     */
+    public function lock(): bool
+    {
+        return $this->zdb->qb()
+            ->select(self::PK)
+            ->from(PREFIX_DB . self::TABLE)
+            ->where(self::PK . ' = :id')
+            ->setParameter('id', $this->id)
+            ->forUpdate()
+            ->executeQuery()
+            ->fetchOne() !== false;
+    }
+
+    /**
      * Record the token has been used
      *
      * Written at most once a minute: a client calling the API in a loop must
