@@ -2566,4 +2566,40 @@ class Preferences extends GaletteTestCase
             $summary($this->preferences->getMembershipPeriods(new \Safe\DateTime('2020-02-01'), $now))
         );
     }
+
+    /**
+     * Storing all preferences leaves alone those changed elsewhere meanwhile
+     */
+    public function testStoreLeavesSwitchesAlone(): void
+    {
+        $stored = fn(): \Galette\Core\Preferences => new \Galette\Core\Preferences($this->zdb);
+        $until = time() + 3600;
+        try {
+            $this->assertTrue($this->preferences->updateWebhooksEnabled(enabled: true));
+            $this->assertTrue($this->preferences->updateApiEnabled(enabled: true));
+
+            //another request, that has loaded preferences already
+            $other = $this->container->make(\Galette\Core\Preferences::class);
+            $this->assertTrue($this->preferences->updateWebhooksEnabled(enabled: false));
+            $this->assertTrue($this->preferences->updateApiEnabled(enabled: false));
+            $this->assertTrue($this->preferences->updateTwoFactorSuspension($until));
+            $this->assertTrue($other->store());
+            $this->assertFalse($stored()->pref_webhooks_enabled);
+            $this->assertFalse($stored()->pref_api_enabled);
+            $this->assertSame($until, $stored()->pref_2fa_suspended_until);
+
+            //a change is stored, and only once
+            $other = $this->container->make(\Galette\Core\Preferences::class);
+            $other->pref_webhooks_enabled = true;
+            $this->assertTrue($other->store());
+            $this->assertTrue($stored()->pref_webhooks_enabled);
+            $this->assertTrue($this->preferences->updateWebhooksEnabled(enabled: false));
+            $this->assertTrue($other->store());
+            $this->assertFalse($stored()->pref_webhooks_enabled);
+        } finally {
+            $this->preferences->updateWebhooksEnabled(enabled: false);
+            $this->preferences->updateApiEnabled(enabled: false);
+            $this->preferences->updateTwoFactorSuspension(0);
+        }
+    }
 }

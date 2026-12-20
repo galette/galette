@@ -760,6 +760,13 @@ final class PreferencesSchema
             ],
             /* Webhooks deliveries are left to the cron script */
             'pref_webhooks_cron' => ['type' => self::TYPE_BOOL, 'default' => false, 'advanced' => true],
+            /* Nothing is sent while off: notifications are kept */
+            'pref_webhooks_enabled' => [
+                'type' => self::TYPE_BOOL,
+                'default' => false,
+                'conditional' => true,
+                'demo_locked' => true,
+            ],
             /* Webhooks may target loopback, private and reserved addresses */
             'pref_webhooks_allow_local' => [
                 'type' => self::TYPE_BOOL,

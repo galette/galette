@@ -54,6 +54,7 @@ class Dispatcher extends GaletteTestCase
     public function setUp(): void
     {
         parent::setUp();
+        $this->assertTrue($this->preferences->updateWebhooksEnabled(enabled: true));
         $this->mock = new MockHandler();
         $this->requests = new ArrayObject();
         $this->time = new ArrayObject(['now' => (new DateTimeImmutable('2026-10-04 12:00:00'))->getTimestamp()]);
@@ -78,6 +79,15 @@ class Dispatcher extends GaletteTestCase
                 );
             }
         };
+    }
+
+    /**
+     * Tear down tests
+     */
+    public function tearDown(): void
+    {
+        $this->preferences->updateWebhooksEnabled(enabled: false);
+        parent::tearDown();
     }
 
     /**
@@ -728,6 +738,29 @@ class Dispatcher extends GaletteTestCase
             $ids[] = (int)$row->{DeliveryQueue::PK};
         }
         return $ids;
+    }
+
+    /**
+     * Test nothing is sent while webhooks are disabled, and nothing is lost
+     */
+    public function testDisabled(): void
+    {
+        [, $id] = $this->queue();
+        $before = $this->getDelivery($id)->getArrayCopy();
+
+        $this->assertTrue($this->preferences->updateWebhooksEnabled(enabled: false));
+        $dispatcher = $this->getDispatcher();
+        $this->assertFalse($dispatcher->isEnabled());
+        $this->assertSame(0, $dispatcher->process()->getTotal());
+        $this->assertSame(0, $dispatcher->processIds([$id])->getTotal());
+        $this->assertNull($dispatcher->sendNow($id));
+        $this->assertCount(0, $this->requests);
+        $this->assertSame($before, $this->getDelivery($id)->getArrayCopy());
+
+        $this->assertTrue($this->preferences->updateWebhooksEnabled(enabled: true));
+        $this->assertTrue($dispatcher->isEnabled());
+        $this->mock->append(new Response(204));
+        $this->assertSame(1, $dispatcher->process()->getDelivered());
     }
 
     /**

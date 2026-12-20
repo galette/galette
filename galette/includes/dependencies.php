@@ -173,10 +173,11 @@ return [
         queue: $c->get(DeliveryQueue::class),
         //built on first use only: it loads fields configuration
         payload_builder: fn(): PayloadBuilder => $c->get(PayloadBuilder::class),
-        shutdown: new ShutdownDispatcher(
-            preferences: $c->get(Preferences::class),
-            dispatcher: fn(): Dispatcher => $c->get(Dispatcher::class)
-        )
+        shutdown: $c->get(ShutdownDispatcher::class)
+    )),
+    ShutdownDispatcher::class => factory(fn(ContainerInterface $c): ShutdownDispatcher => new ShutdownDispatcher(
+        preferences: $c->get(Preferences::class),
+        dispatcher: fn(): Dispatcher => $c->get(Dispatcher::class)
     )),
 
     // -------------------------------------------------------------------------

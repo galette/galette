@@ -81,6 +81,8 @@ class GaletteApplication extends Application
                 $this->make($container, Command\FeatureDisable::class),
                 $this->make($container, Command\ProcessMailingQueue::class),
                 $this->make($container, Command\ProcessWebhooks::class),
+                $this->make($container, Command\WebhooksEnable::class),
+                $this->make($container, Command\WebhooksDisable::class),
                 $this->make($container, Command\SecretsEncrypt::class),
                 $this->make($container, Command\SecretsStatus::class),
                 $this->make($container, Command\Api\ApiEnable::class),

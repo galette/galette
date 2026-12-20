@@ -587,6 +587,47 @@ class GaletteController extends GaletteRoutingTestCase
     }
 
     /**
+     * Saving other settings does not undo what has been disabled meanwhile
+     */
+    public function testSwitchesLeftAlone(): void
+    {
+        $this->logSuperAdmin();
+        $names = ['pref_api_enabled', 'pref_webhooks_enabled'];
+        $this->assertTrue($this->preferences->storeFeatureFlags(['api']));
+        $store = function (array $post) use ($names): array {
+            $posted = array_diff_key($this->postedDefaults(), array_flip($names));
+            $test_response = $this->app->handle(
+                $this->createRequest('store-preferences', [], 'POST')->withParsedBody($post + ['valid' => 1] + $posted)
+            );
+            $this->assertSame(301, $test_response->getStatusCode());
+            $this->expectFlashData(['success_detected' => ['Preferences has been saved.']]);
+            $stored = new \Galette\Core\Preferences($this->zdb);
+            return array_map(fn(string $name): bool => $stored->$name, $names);
+        };
+        $displayed = fn(string $value): array => array_fill_keys(
+            array_map(fn(string $name): string => 'displayed_' . $name, $names),
+            $value
+        );
+        $checked = array_fill_keys($names, '1');
+        $unchecked = array_fill_keys($names, '0');
+
+        $this->assertSame([true, true], $store($checked + $displayed('0')));
+        $body = (string)$this->app->handle($this->createRequest('preferences'))->getBody();
+        foreach ($names as $name) {
+            $this->assertStringContainsString('name="displayed_' . $name . '" value="1"', $body);
+        }
+
+        //disabled from elsewhere once the form has been displayed
+        $this->assertTrue($this->preferences->updateApiEnabled(enabled: false));
+        $this->assertTrue($this->preferences->updateWebhooksEnabled(enabled: false));
+        $this->assertSame([false, false], $store($checked + $displayed('1')));
+
+        //really asked for
+        $this->assertSame([true, true], $store($checked + $displayed('0')));
+        $this->assertSame([false, false], $store($unchecked + $displayed('1')));
+    }
+
+    /**
      * A logo, as uploaded by the settings form
      *
      * @param string $name Uploaded file name, from the fixtures

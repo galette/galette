@@ -36,6 +36,7 @@ class ShutdownDispatcher extends GaletteTestCase
         );
         $this->assertFalse($shutdown->isEnabled());
         $shutdown->schedule(fn(): array => [1, 2]);
+        $shutdown->scheduleAll();
         $this->assertFalse($built);
     }
 
@@ -55,6 +56,22 @@ class ShutdownDispatcher extends GaletteTestCase
 
         $shutdown = new \Galette\Webhooks\ShutdownDispatcher($this->preferences, fn(): Dispatcher => $dispatcher);
         $shutdown->dispatch([3, 4]);
+    }
+
+    /**
+     * Test everything that is due is sent once webhooks have been enabled
+     */
+    public function testDispatchAll(): void
+    {
+        $dispatcher = $this->createMock(Dispatcher::class);
+        $dispatcher->expects($this->once())
+            ->method('process')
+            ->with(Dispatcher::BATCH_SIZE, \Galette\Webhooks\ShutdownDispatcher::TIME_BUDGET)
+            ->willReturn(new DispatchReport());
+        $dispatcher->expects($this->never())->method('processIds');
+
+        $shutdown = new \Galette\Webhooks\ShutdownDispatcher($this->preferences, fn(): Dispatcher => $dispatcher);
+        $shutdown->dispatch(deliveries: null);
     }
 
     /**

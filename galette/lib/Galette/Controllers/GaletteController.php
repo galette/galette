@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace Galette\Controllers;
 
-use Galette\Api\Activation;
 use Galette\Api\Middleware\FeatureEnabled;
 use Galette\Core\AuthThrottle;
 use Galette\Core\Csp;
@@ -28,6 +27,7 @@ use Galette\Core\CurrencyChange;
 use Galette\Core\FeatureFlagManager;
 use Galette\Core\Logo;
 use Galette\Core\PrintLogo;
+use Galette\Core\ServiceSwitches;
 use Galette\Core\Galette;
 use Galette\Core\GaletteMail;
 use Galette\Core\MailingQueue;
@@ -69,7 +69,7 @@ class GaletteController extends AbstractController
     #[Inject]
     protected CurrencyChange $currencyChange;
     #[Inject]
-    protected Activation $apiActivation;
+    protected ServiceSwitches $switches;
 
     /**
      * Main route
@@ -320,7 +320,7 @@ class GaletteController extends AbstractController
     )]
     public function storePreferences(Request $request, Response $response): Response
     {
-        $post = $this->getPostedData($request);
+        $post = ServiceSwitches::dropUntouched($this->getPostedData($request));
         $error_detected = [];
         $success_detected = [];
 
@@ -356,7 +356,7 @@ class GaletteController extends AbstractController
         $unhandled_files = [];
 
         $currency = (string)$this->preferences->pref_currency;
-        $api_enabled = $this->preferences->pref_api_enabled;
+        $switches = $this->switches->getStates();
         $currency_errors = $this->currencyChange->check(
             $post['pref_currency'] ?? '',
             isset($post[CurrencyChange::CONFIRM_FIELD])
@@ -366,7 +366,7 @@ class GaletteController extends AbstractController
             $stored = $this->preferences->store();
             //the currency may be stored even if saving related data failed
             $this->currencyChange->log($currency);
-            $this->apiActivation->log($api_enabled);
+            $this->switches->applyChanges($switches);
             if (!$stored) {
                 $error_detected[] = _T("An SQL error has occurred while saving preferences. Please try again, and contact the administrator if the problem persists.");
             } else {

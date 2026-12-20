@@ -58,6 +58,11 @@ class ProcessWebhooks extends AbstractCommand
             return Command::INVALID;
         }
 
+        if (!$this->dispatcher->isEnabled()) {
+            $this->io->warning('Webhooks are disabled, nothing has been sent.');
+            return Command::SUCCESS;
+        }
+
         $report = $this->dispatcher->process($limit);
         $message = sprintf(
             'Webhooks processed: %1$d delivered, %2$d to be retried, %3$d failed.',

@@ -154,20 +154,22 @@ class AdvancedConfigControllerTest extends GaletteRoutingTestCase
     }
 
     /**
-     * Enabling then disabling the API is kept in the history
+     * Enabling then disabling the API or webhooks is kept in the history
      */
-    public function testApiSettingHistory(): void
+    public function testServiceSwitchesHistory(): void
     {
         $this->reachPage();
         $steps = [
             ['saveAdvancedConfig', ['name' => 'pref_api_enabled', 'value' => '1'], 'REST API enabled', true],
-            ['resetAdvancedConfig', ['name' => 'pref_api_enabled'], 'REST API disabled', false]
+            ['resetAdvancedConfig', ['name' => 'pref_api_enabled'], 'REST API disabled', false],
+            ['saveAdvancedConfig', ['name' => 'pref_webhooks_enabled', 'value' => '1'], 'Webhooks enabled', true],
+            ['resetAdvancedConfig', ['name' => 'pref_webhooks_enabled'], 'Webhooks disabled', false]
         ];
         foreach ($steps as [$route, $post, $action, $expected]) {
             $test_response = $this->app->handle($this->createRequest($route, method: 'POST')->withParsedBody($post));
             $this->assertSame(301, $test_response->getStatusCode());
             $this->flash_data = [];
-            $this->assertSame($expected, (new \Galette\Core\Preferences($this->zdb))->pref_api_enabled);
+            $this->assertSame($expected, (new \Galette\Core\Preferences($this->zdb))->{$post['name']});
 
             $select = $this->zdb->select(\Galette\Core\History::TABLE);
             $select->where(['action_log' => $action]);

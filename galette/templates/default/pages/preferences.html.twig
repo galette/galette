@@ -651,10 +651,24 @@
                     </div>
 
                 </div>
+                <div class="inline field">
+                    {# an unchecked box sends nothing, as a form displayed without it does #}
+                    <input type="hidden" name="pref_webhooks_enabled" value="0"/>
+                    <input type="hidden" name="displayed_pref_webhooks_enabled" value="{{ preferences.pref_webhooks_enabled ? 1 : 0 }}"/>
+                    <div class="ui right aligned toggle checkbox">
+                        <input type="checkbox" name="pref_webhooks_enabled" id="pref_webhooks_enabled" aria-describedby="pref_webhooks_enabled-tip" value="1"{% if pref.pref_webhooks_enabled %} checked="checked"{% endif %}/>
+                        <label for="pref_webhooks_enabled">{{ _T("Enable webhooks:") }}</label>
+                    </div>
+                    {% include "components/forms/tip.html.twig" with {
+                        tip: _T("Lets Galette notify the external services set up from the webhooks page. While disabled, nothing is sent to any of them: notifications are kept, and sent once webhooks are enabled. Remove beforehand the webhooks that must not get them."),
+                        id: "pref_webhooks_enabled"
+                    } only %}
+                </div>
     {% if api_available %}
                 <div class="inline field">
                     {# an unchecked box sends nothing, as a form displayed without it does #}
                     <input type="hidden" name="pref_api_enabled" value="0"/>
+                    <input type="hidden" name="displayed_pref_api_enabled" value="{{ preferences.pref_api_enabled ? 1 : 0 }}"/>
                     <div class="ui right aligned toggle checkbox">
                         <input type="checkbox" name="pref_api_enabled" id="pref_api_enabled" aria-describedby="pref_api_enabled-tip" value="1"{% if pref.pref_api_enabled %} checked="checked"{% endif %}/>
                         <label for="pref_api_enabled">{{ _T("Enable the REST API:") }}</label>

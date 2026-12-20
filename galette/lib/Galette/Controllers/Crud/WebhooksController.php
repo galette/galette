@@ -143,7 +143,10 @@ class WebhooksController extends CrudController
                 'sees_all' => Webhook::getAccessLevels($this->login->getAccessLevel()) === Webhook::getAccessLevels(),
                 'can_create' => $this->canCreate(),
                 'summaries' => $this->queue->getSummaries(),
-                'overdue' => $this->queue->countOverdue($this->login->getAccessLevel()),
+                //notifications are late on purpose while webhooks are disabled
+                'overdue' => $this->dispatcher->isEnabled()
+                    ? $this->queue->countOverdue($this->login->getAccessLevel())
+                    : 0,
             ]
         );
         return $response;
@@ -311,11 +314,12 @@ class WebhooksController extends CrudController
             return $this->notFound($response);
         }
 
-        return $this->reportResult(
-            $response,
-            $this->dispatcher->sendNow($id),
-            $this->routeparser->urlFor('webhookDeliveries', ['id' => (string)$webhook_id])
-        );
+        $redirect_url = $this->routeparser->urlFor('webhookDeliveries', ['id' => (string)$webhook_id]);
+        if (!$this->dispatcher->isEnabled()) {
+            return $this->reportDisabled($response, $redirect_url);
+        }
+
+        return $this->reportResult($response, $this->dispatcher->sendNow($id), $redirect_url);
     }
 
     /**
@@ -335,11 +339,27 @@ class WebhooksController extends CrudController
             return $this->notFound($response);
         }
 
+        $redirect_url = $this->routeparser->urlFor('webhookDeliveries', ['id' => (string)$id]);
+        if (!$this->dispatcher->isEnabled()) {
+            //not queued either: a test sent later tells nothing
+            return $this->reportDisabled($response, $redirect_url);
+        }
+
         $delivery = $this->queue->enqueue($webhook, $this->payload_builder->ping(), DeliveryQueue::generateMessageId());
-        return $this->reportResult(
-            $response,
-            $this->dispatcher->sendNow($delivery),
-            $this->routeparser->urlFor('webhookDeliveries', ['id' => (string)$id])
+        return $this->reportResult($response, $this->dispatcher->sendNow($delivery), $redirect_url);
+    }
+
+    /**
+     * Redirect, nothing being sent while webhooks are disabled
+     *
+     * @param string $redirect_url Where to go next
+     */
+    private function reportDisabled(Response $response, string $redirect_url): Response
+    {
+        return $this->redirect(
+            response: $response,
+            redirect_url: $redirect_url,
+            warnings: [_T("Webhooks are disabled, nothing has been sent.")]
         );
     }
 

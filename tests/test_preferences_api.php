@@ -34,7 +34,7 @@ declare(strict_types=1);
  * - set_first_launch: Set the state of the first launch assistant (state: pending or done)
  * - get_values: Get some preferences values (names: list of preferences names)
  * - set_values: Set some preferences values (values: preferences values, by name)
- * - allow_local_webhooks: Allow or refuse webhooks to local addresses (allow: bool)
+ * - allow_local_webhooks: Enable webhooks, local addresses included, or disable them (allow: bool)
  * - remove_webhook: Remove a webhook, if it still exists (webhook: its id)
  */
 
@@ -244,6 +244,8 @@ try {
 
             case 'allow_local_webhooks':
                 $preferences->pref_webhooks_allow_local = (bool)($input['allow'] ?? true);
+                //disabled by default: no test event would be sent
+                $preferences->pref_webhooks_enabled = (bool)($input['allow'] ?? true);
                 $preferences->store();
                 echo json_encode(['success' => true, 'message' => 'Local webhooks set']);
                 break;

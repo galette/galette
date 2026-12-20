@@ -34,6 +34,24 @@ use Symfony\Component\Console\Tester\CommandTester;
 class ProcessWebhooks extends GaletteTestCase
 {
     /**
+     * Set up tests
+     */
+    public function setUp(): void
+    {
+        parent::setUp();
+        $this->assertTrue($this->preferences->updateWebhooksEnabled(enabled: true));
+    }
+
+    /**
+     * Tear down tests
+     */
+    public function tearDown(): void
+    {
+        $this->preferences->updateWebhooksEnabled(enabled: false);
+        parent::tearDown();
+    }
+
+    /**
      * Run the command
      *
      * @param array<string, mixed> $input Command input
@@ -97,6 +115,19 @@ class ProcessWebhooks extends GaletteTestCase
             $commandTester->getDisplay()
         );
         $this->assertCount(0, $mock);
+    }
+
+    /**
+     * Test nothing is sent while webhooks are disabled
+     */
+    public function testDisabled(): void
+    {
+        $mock = $this->queue(1, [new Response(200)]);
+        $this->assertTrue($this->preferences->updateWebhooksEnabled(enabled: false));
+        $commandTester = $this->runCommand();
+        $this->assertSame(Command::SUCCESS, $commandTester->getStatusCode());
+        $this->assertStringContainsString('Webhooks are disabled', $commandTester->getDisplay());
+        $this->assertCount(1, $mock);
     }
 
     /**

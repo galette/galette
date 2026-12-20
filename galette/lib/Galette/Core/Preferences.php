@@ -152,6 +152,7 @@ use function Safe\preg_replace;
  * @property      int      $pref_filter_account
  * @property      string   $pref_galette_url
  * @property      bool     $pref_webhooks_cron
+ * @property      bool     $pref_webhooks_enabled
  * @property      bool     $pref_webhooks_allow_local
  * @property      int      $pref_redirect_on_create
  * @property      int      $pref_password_length
@@ -212,6 +213,8 @@ class Preferences implements DynamicsInterface
     protected Preferences $preferences; //redefined from Replacements feature - avoid circular dependency
     /** @var array<string, bool|int|string> */
     private array $prefs;
+    /** @var array<string, bool|int|string> Values as they were last read from, or written to, database */
+    private array $loaded = [];
     /** @var array<string> */
     private array $errors = [];
 
@@ -391,6 +394,7 @@ class Preferences implements DynamicsInterface
     public function load(): bool
     {
         $this->prefs = [];
+        $this->loaded = [];
         $values = $this->storage->readAll();
 
         if ($values === null) {
@@ -400,6 +404,7 @@ class Preferences implements DynamicsInterface
         //values are kept even when the socials fail: checkUpdate() would
         //otherwise take every preference for missing and insert them again
         $this->prefs = $values;
+        $this->loaded = $values;
 
         try {
             $this->socials = Social::getListForMember($this->zdb, id_adh: null);
@@ -834,6 +839,7 @@ class Preferences implements DynamicsInterface
             $this->prefs = $previous;
             return false;
         }
+        $this->loaded = array_merge($this->loaded, $changed);
 
         return true;
     }
@@ -1039,12 +1045,17 @@ class Preferences implements DynamicsInterface
                 continue;
             }
 
+            if ($this->isLeftAlone($k)) {
+                continue;
+            }
+
             $values[$k] = $this->prefs[$k];
         }
 
         if (!$this->storage->updateMany(values: $values)) {
             return false;
         }
+        $this->loaded = $this->prefs;
 
         try {
             if ($updating === false) {
@@ -1059,6 +1070,27 @@ class Preferences implements DynamicsInterface
         }
 
         return true;
+    }
+
+    /**
+     * Is a preference to be left as it is in database, when all are stored?
+     *
+     * Those have their own way to be changed, from another page or from the
+     * command line. Writing back a value this instance did not change would undo
+     * what has been done there since it was loaded.
+     *
+     * @param string $name Preference name
+     */
+    private function isLeftAlone(string $name): bool
+    {
+        if (!PreferencesSchema::isReadOnly($name) && !PreferencesSchema::isConditional($name)) {
+            return false;
+        }
+
+        //PostgreSQL gives a false boolean back as "f"
+        $normalize = fn(mixed $value): string => $value === 'f' ? '' : (string)$value;
+        return array_key_exists($name, $this->loaded)
+            && $normalize($this->loaded[$name]) === $normalize($this->prefs[$name]);
     }
 
     /**
@@ -1631,6 +1663,7 @@ class Preferences implements DynamicsInterface
         }
 
         $this->$field = $value;
+        $this->loaded[$field] = $this->prefs[$field];
         return true;
     }
 
@@ -1716,6 +1749,16 @@ class Preferences implements DynamicsInterface
     public function updateApiEnabled(bool $enabled): bool
     {
         return $this->updateOneField('pref_api_enabled', $enabled);
+    }
+
+    /**
+     * Turn webhooks on or off, leaving other preferences alone
+     *
+     * @param bool $enabled Whether webhooks are sent
+     */
+    public function updateWebhooksEnabled(bool $enabled): bool
+    {
+        return $this->updateOneField('pref_webhooks_enabled', $enabled);
     }
 
     /**

@@ -9,6 +9,12 @@
 
 {% block content %}
     {{ macros.experimentalBanner() }}
+    {% if not preferences.pref_webhooks_enabled %}
+    <div class="ui visible warning message">
+        <div class="header">{{ _T("Webhooks are disabled on this instance") }}</div>
+        <p>{{ _T("Nothing is sent for now. Notifications are kept, and will be sent once webhooks are enabled, from the security parameters.") }}</p>
+    </div>
+    {% endif %}
 
     <p>
         {{ _T("Webhooks notify external services, such as an automation tool or a website, when members, contributions, transactions or groups change. Each notification is a signed JSON request, sent in the background and retried for a while if the service does not answer.") }}

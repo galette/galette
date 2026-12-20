@@ -11,7 +11,6 @@ declare(strict_types=1);
 namespace Galette\Controllers;
 
 use DI\Attribute\Inject;
-use Galette\Api\Activation;
 use Galette\Controllers\Attributes\Route;
 use Galette\Core\AuthThrottle;
 use Galette\Core\BehaviorConstants;
@@ -21,6 +20,7 @@ use Galette\Core\FeatureFlagManager;
 use Galette\Core\Opcache;
 use Galette\Core\PreferencesSchema;
 use Galette\Core\ProvidedSecret;
+use Galette\Core\ServiceSwitches;
 use Galette\Util\Currency;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
@@ -47,7 +47,7 @@ class AdvancedConfigController extends AbstractController
     #[Inject]
     protected CurrencyChange $currencyChange;
     #[Inject]
-    protected Activation $apiActivation;
+    protected ServiceSwitches $switches;
 
     /**
      * Advanced configuration page
@@ -196,14 +196,14 @@ class AdvancedConfigController extends AbstractController
 
         $value = $post['value'] ?? '';
         $currency = (string)$this->preferences->pref_currency;
-        $api_enabled = $this->preferences->pref_api_enabled;
+        $switches = $this->switches->getStates();
         $errors = $name === 'pref_currency'
             ? $this->currencyChange->check($value, isset($post[CurrencyChange::CONFIRM_FIELD]))
             : [];
         $stored = $errors === [] && $this->preferences->setValue($name, $value, $this->login);
         if ($stored) {
             $this->currencyChange->log($currency);
-            $this->apiActivation->log($api_enabled);
+            $this->switches->applyChanges($switches);
         }
 
         return $this->redirect(
@@ -240,14 +240,14 @@ class AdvancedConfigController extends AbstractController
         $name = (string)($post['name'] ?? '');
 
         $currency = (string)$this->preferences->pref_currency;
-        $api_enabled = $this->preferences->pref_api_enabled;
+        $switches = $this->switches->getStates();
         $errors = $name === 'pref_currency'
             ? $this->currencyChange->check('', isset($post[CurrencyChange::CONFIRM_FIELD]))
             : [];
         $reset = $errors === [] && $this->preferences->resetValue($name, $this->login);
         if ($reset) {
             $this->currencyChange->log($currency);
-            $this->apiActivation->log($api_enabled);
+            $this->switches->applyChanges($switches);
         }
 
         return $this->redirect(

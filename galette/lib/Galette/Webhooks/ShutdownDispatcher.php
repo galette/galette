@@ -24,7 +24,8 @@ use function Safe\session_write_close;
  * With PHP-FPM, the response is flushed first and due deliveries are
  * processed, retries included. Elsewhere the visitor would wait for the
  * receivers: only the deliveries of the current request are sent then, and
- * retries are left to the next requests or to the cron script.
+ * retries are left to the next requests or to the cron script. Enabling
+ * webhooks is the exception: what has been kept until then is sent.
  *
  * Either way, no delivery is started after a few seconds (and, with PHP-FPM,
  * after a few deliveries), so that a slow or unreachable receiver never makes
@@ -40,6 +41,8 @@ class ShutdownDispatcher
     public const int TIME_BUDGET = 10;
 
     private bool $scheduled = false;
+    /** Send all due deliveries, rather than those of the request */
+    private bool $all = false;
 
     /**
      * Constructor
@@ -75,15 +78,24 @@ class ShutdownDispatcher
             return;
         }
         $this->scheduled = true;
-        register_shutdown_function(fn() => $this->dispatch($deliveries()));
+        register_shutdown_function(fn() => $this->dispatch($this->all ? null : $deliveries()));
+    }
+
+    /**
+     * Schedule dispatching of everything that is due, for the current request
+     */
+    public function scheduleAll(): void
+    {
+        $this->all = true;
+        $this->schedule(fn(): array => []);
     }
 
     /**
      * Send deliveries
      *
-     * @param array<int> $deliveries Deliveries queued during the request
+     * @param ?array<int> $deliveries Deliveries queued during the request, null for all due ones
      */
-    public function dispatch(array $deliveries): void
+    public function dispatch(?array $deliveries): void
     {
         try {
             /** @var Dispatcher $dispatcher */
@@ -96,6 +108,8 @@ class ShutdownDispatcher
                 }
                 fastcgi_finish_request();
                 $dispatcher->process(limit: self::LIMIT, time_budget: self::TIME_BUDGET);
+            } elseif ($deliveries === null) {
+                $dispatcher->process(time_budget: self::TIME_BUDGET);
             } else {
                 $dispatcher->processIds($deliveries, time_budget: self::TIME_BUDGET);
             }

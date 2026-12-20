@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Console\Command\Api;
 
+use Galette\Core\ServiceSwitches;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -32,6 +33,6 @@ class ApiDisable extends AbstractApiSwitch
     {
         $this->io->title('Disable the REST API');
 
-        return $this->change(enabled: false);
+        return $this->change(ServiceSwitches::API, enabled: false);
     }
 }

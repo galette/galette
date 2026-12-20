@@ -41,8 +41,18 @@ class WebhooksController extends GaletteRoutingTestCase
     public function setUp(): void
     {
         parent::setUp();
+        $this->assertTrue($this->preferences->updateWebhooksEnabled(enabled: true));
         //every host name resolves to a public address, without querying any DNS
         $this->container->set(TargetGuard::class, self::getTargetGuard());
+    }
+
+    /**
+     * Tear down tests
+     */
+    public function tearDown(): void
+    {
+        $this->preferences->updateWebhooksEnabled(enabled: false);
+        parent::tearDown();
     }
 
     /**
@@ -619,6 +629,47 @@ class WebhooksController extends GaletteRoutingTestCase
             )
         );
         return $mock;
+    }
+
+    /**
+     * Test neither test events nor retries are sent while webhooks are disabled
+     */
+    public function testDisabled(): void
+    {
+        $mock = $this->mockReceiver();
+        $this->logSuperAdmin();
+        $webhook = $this->createWebhook();
+        $id = (string)$webhook->getId();
+        $queue = new \Galette\Webhooks\DeliveryQueue($this->zdb);
+        $delivery = $queue->enqueue(
+            $webhook,
+            new \Galette\Webhooks\Payload\Envelope(\Galette\Webhooks\WebhookEvent::GroupCreated, ['id' => 1]),
+            \Galette\Webhooks\DeliveryQueue::generateMessageId()
+        );
+        $mock->append(new Response(200));
+        $this->assertTrue($this->preferences->updateWebhooksEnabled(enabled: false));
+
+        foreach (['pingWebhook' => $id, 'retryWebhookDelivery' => (string)$delivery] as $route => $route_id) {
+            $test_response = $this->app->handle(
+                $this->createRequest($route, ['id' => $route_id], method: 'POST')
+            );
+            $this->assertSame(
+                ['Location' => [$this->routeparser->urlFor('webhookDeliveries', ['id' => $id])]],
+                $test_response->getHeaders()
+            );
+            $this->expectFlashData(['warning_detected' => ['Webhooks are disabled, nothing has been sent.']]);
+        }
+        $this->assertCount(1, $mock);
+        //the test event is not queued either
+        $this->assertCount(1, $queue->getForWebhook((int)$webhook->getId(), $webhook->getAccessLevel()));
+
+        //the page tells so, until they are enabled
+        $warning = 'Webhooks are disabled on this instance';
+        $body = (string)$this->app->handle($this->createRequest('webhooks'))->getBody();
+        $this->assertStringContainsString($warning, $body);
+        $this->assertTrue($this->preferences->updateWebhooksEnabled(enabled: true));
+        $body = (string)$this->app->handle($this->createRequest('webhooks'))->getBody();
+        $this->assertStringNotContainsString($warning, $body);
     }
 
     /**
