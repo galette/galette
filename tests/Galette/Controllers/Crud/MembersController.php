@@ -1555,6 +1555,123 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test values of fields group managers cannot see are not displayed to them
+     */
+    public function testHiddenValuesForGroupManagers(): void
+    {
+        $group = $this->logGroupManager();
+        $this->login->logOut();
+        $this->logSuperAdmin();
+        $member = $this->createMember([
+            'nom_adh' => 'Shown',
+            'prenom_adh' => 'Name',
+            'pseudo_adh' => 'hiddennick',
+            'societe_adh' => 'Hidden company',
+            'is_company' => true,
+            'email_adh' => 'hidden.email@galette.eu',
+            'tel_adh' => '0102030405',
+            'gsm_adh' => '0607080910',
+            'login_adh' => 'hidden.values',
+            'fingerprint' => 'FAKER' . $this->seed
+        ]);
+        $this->assertTrue($group->setMembers([$member, $this->getMemberOne()]));
+        $this->login->logOut();
+
+        $own = $this->dataAdherentOne();
+        $id = ['id' => (string)$member->id];
+        $own_id = ['id' => (string)$this->getMemberOne()->id];
+        $values = [
+            'societe_adh' => 'Hidden company',
+            'email_adh' => 'hidden.email@galette.eu',
+            'tel_adh' => '0102030405',
+            'gsm_adh' => '0607080910'
+        ];
+        $card = ['email_adh', 'tel_adh', 'gsm_adh'];
+        $get = function (string $route, array $args = []): string {
+            $test_response = $this->app->handle($this->createRequest($route, $args));
+            $this->assertSame(200, $test_response->getStatusCode());
+            return (string)$test_response->getBody();
+        };
+        $check = function (array $hidden) use ($get, $values, $card, $id): void {
+            $pages = [
+                'members' => [$get('members'), ['societe_adh', 'email_adh']],
+                'member' => [$get('member', $id), $card],
+                'memberVCard' => [$get('memberVCard', $id), $card]
+            ];
+            foreach ($pages as $page => [$body, $fields]) {
+                $this->assertStringContainsStringIgnoringCase('Shown', $body);
+                foreach ($fields as $field) {
+                    $this->assertSame(
+                        !in_array($field, $hidden, strict: true),
+                        str_contains($body, $values[$field]),
+                        $field . ' in ' . $page
+                    );
+                }
+            }
+            $qrcodes = (new \Galette\Entity\Adherent($this->zdb, (int)$id['id']))->getQrCodes();
+            $this->assertSame(!in_array('email_adh', $hidden, strict: true), isset($qrcodes['email']));
+            $this->assertSame(!in_array('tel_adh', $hidden, strict: true), isset($qrcodes['phone']));
+            $this->assertSame(!in_array('gsm_adh', $hidden, strict: true), isset($qrcodes['gsm']));
+        };
+
+        //everything is displayed with default configuration
+        $this->assertTrue($this->login->login($own['login_adh'], $own['mdp_adh']));
+        $check([]);
+        $this->assertStringContainsString('hiddennick', $get('memberVCard', $id));
+
+        foreach (array_keys($values) as $hidden) {
+            $this->setFieldsVisibleFor([$hidden => \Galette\Entity\FieldsConfig::STAFF]);
+            $check([$hidden]);
+            $this->setFieldsVisibleFor([$hidden => \Galette\Entity\FieldsConfig::MANAGER]);
+            $check([]);
+        }
+
+        $this->setFieldsVisibleFor(array_fill_keys(
+            array_merge(array_keys($values), ['pseudo_adh']),
+            \Galette\Entity\FieldsConfig::STAFF
+        ));
+        $check(array_keys($values));
+        $this->assertStringNotContainsString('hiddennick', $get('memberVCard', $id));
+
+        //member form shows the same card
+        $this->preferences->pref_bool_groupsmanagers_edit_member = true;
+        $body = $get('editMember', $id);
+        $this->preferences->pref_bool_groupsmanagers_edit_member = false;
+        foreach ($card as $field) {
+            $this->assertStringNotContainsString($values[$field], $body);
+        }
+
+        //nothing changes on their own card
+        $this->assertStringContainsString($own['email_adh'], $get('member', $own_id));
+        $this->assertStringContainsString($own['email_adh'], $get('memberVCard', $own_id));
+        $this->login->logOut();
+
+        //nor for staff
+        $this->logSuperAdmin();
+        $check([]);
+        $this->login->logOut();
+    }
+
+    /**
+     * Set visibility of members fields
+     *
+     * @param array<string,int> $visibilities Visibility per field name
+     */
+    private function setFieldsVisibleFor(array $visibilities): void
+    {
+        foreach ($visibilities as $field => $visible) {
+            $update = $this->zdb->update(\Galette\Entity\FieldsConfig::TABLE);
+            $update->set(['visible' => $visible])->where([
+                'table_name' => \Galette\Entity\Adherent::TABLE,
+                'field_id' => $field
+            ]);
+            $this->zdb->execute($update);
+        }
+        $this->container->get(\Galette\Entity\FieldsConfig::class)->load();
+        $this->container->get(\Galette\Entity\ListsConfig::class)->load();
+    }
+
+    /**
      * Test "my" page
      */
     public function testShowMePage(): void

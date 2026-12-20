@@ -40,4 +40,41 @@ class PdfAdhesionFormModel extends PdfModel
         );
         $this->setLegacy()->setPatterns($this->getMemberPatterns());
     }
+
+    /**
+     * Set member related replacements, leaving blank the fields current user cannot see
+     *
+     * @param Adherent $member Member
+     */
+    public function setMember(Adherent $member): self
+    {
+        parent::setMember($member);
+
+        $fields = [
+            'titre_adh'      => ['adh_title'],
+            'num_adh'        => ['adh_num'],
+            'pseudo_adh'     => ['adh_nickname'],
+            'sexe_adh'       => ['adh_gender'],
+            'ddn_adh'        => ['adh_birth_date'],
+            'lieu_naissance' => ['adh_birth_place'],
+            'date_crea_adh'  => ['adh_creation_date'],
+            'prof_adh'       => ['adh_profession'],
+            'societe_adh'    => ['adh_company', '_adh_company'],
+            'adresse_adh'    => ['adh_address', 'adh_address_multi'],
+            'cp_adh'         => ['adh_zip'],
+            'ville_adh'      => ['adh_town'],
+            'pays_adh'       => ['adh_country'],
+            'tel_adh'        => ['adh_phone'],
+            'gsm_adh'        => ['adh_mobile'],
+            'email_adh'      => ['adh_email', '_adh_email'],
+            'login_adh'      => ['adh_login', '_adh_login']
+        ];
+        foreach ($fields as $field => $replacements) {
+            if (!$member->canShowField($field, $this->login)) {
+                $this->setReplacements(array_fill_keys($replacements, ''));
+            }
+        }
+
+        return $this;
+    }
 }

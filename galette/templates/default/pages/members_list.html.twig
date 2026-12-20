@@ -353,7 +353,7 @@
             {% else %}
                             <i class="ui icon" aria-hidden="true"></i>
             {% endif %}
-            {% if member.email != '' %}
+            {% if member.email != '' and member.canShowField('email_adh', login) %}
                             <a href="mailto:{{ member.email }}" class="icon-only">
                                 <i class="ui envelope outline teal icon tooltip" aria-hidden="true"></i>
                                 <span class="visually-hidden">{{ _T('Mail') }}</span>
@@ -381,7 +381,7 @@
                             <i class="ui icon" aria-hidden="true"></i>
             {% endif %}
                         {% set mid = member.id %}
-                            <a href="{{ url_for("member", {"id": member.id}) }}">{{ member.sname }}{% if member.company_name %} ({{ member.company_name }}){% endif %}</a>
+                            <a href="{{ url_for("member", {"id": member.id}) }}">{{ member.sname }}{% if member.company_name and member.canShowField('societe_adh', login) %} ({{ member.company_name }}){% endif %}</a>
                         </td>
         {% elseif column.is_dynamic is defined %}
             {% set dynamic_value = dynamic_values[member.id][column.field_id] ?? null %}

@@ -413,6 +413,136 @@ class PdfController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test values of fields group managers cannot see are not printed for them
+     */
+    public function testHiddenValuesForGroupManagers(): void
+    {
+        $group = $this->logGroupManager();
+        $this->login->logOut();
+        $this->logSuperAdmin();
+        $values = [
+            'num_adh' => 'HIDDENNUMBER',
+            'pseudo_adh' => 'hiddennick',
+            'email_adh' => 'hidden.email@galette.eu',
+            'prof_adh' => 'Hidden job',
+            'cp_adh' => '98765',
+            'ville_adh' => 'Hiddentown',
+            'tel_adh' => '0102030405',
+            'gsm_adh' => '0607080910',
+            'adresse_adh' => 'Hidden street'
+        ];
+        $member = $this->createMember([
+            'nom_adh' => 'Shown',
+            'prenom_adh' => 'Name',
+            'login_adh' => 'hidden.values',
+            'fingerprint' => 'FAKER' . $this->seed
+        ] + $values);
+        $member_one = $this->getMemberOne();
+        $this->assertTrue($group->setMembers([$member, $member_one]));
+        $this->login->logOut();
+
+        //preference value => fields
+        $addresses = [
+            0 => ['email_adh'],
+            5 => ['cp_adh', 'ville_adh'],
+            6 => ['pseudo_adh'],
+            7 => ['prof_adh'],
+            8 => ['num_adh']
+        ];
+        $check_cards = function (bool $shown) use ($addresses, $values, $member): void {
+            foreach ($addresses as $address => $fields) {
+                $this->preferences->pref_card_address = $address;
+                $text = $this->getCardsText([$member]);
+                $this->assertStringContainsString('SHOWN', $text);
+                foreach (array_merge($fields, ['num_adh']) as $field) {
+                    $this->assertSame($shown, str_contains($text, $values[$field]), $field);
+                }
+            }
+            $this->preferences->pref_card_address = 5;
+            if ($shown) {
+                $this->assertStringContainsString('98765 - Hiddentown', $this->getCardsText([$member]));
+            }
+        };
+        $check_form = function (bool $shown) use ($values, $member): void {
+            $model = new \Galette\Entity\PdfAdhesionFormModel($this->zdb, $this->preferences);
+            $model->body = '{NAME_ADH} {NUM_ADH} {NICKNAME_ADH} {EMAIL_ADH} {MAIL_ADH} {PROFESSION_ADH} {ZIP_ADH}'
+                . ' {TOWN_ADH} {PHONE_ADH} {MOBILE_ADH} {ADDRESS_ADH} {ADDRESS_ADH_MULTI}';
+            $model->setMember($member);
+            $this->assertStringContainsString('SHOWN', $model->hbody);
+            foreach ($values as $field => $value) {
+                $this->assertSame($shown, str_contains($model->hbody, $value), $field);
+            }
+        };
+
+        //everything is printed with default configuration
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $check_cards(true);
+        $check_form(true);
+
+        foreach (array_keys($values) as $field) {
+            $update = $this->zdb->update(\Galette\Entity\FieldsConfig::TABLE);
+            $update->set(['visible' => \Galette\Entity\FieldsConfig::STAFF])->where([
+                'table_name' => \Galette\Entity\Adherent::TABLE,
+                'field_id' => $field
+            ]);
+            $this->zdb->execute($update);
+        }
+        $this->container->get(\Galette\Entity\FieldsConfig::class)->load();
+
+        $check_cards(false);
+        $check_form(false);
+        $this->assertStringContainsString('n° : ' . $member->id, $this->getCardsText([$member]));
+
+        //nothing changes on their own card
+        $this->preferences->pref_card_address = 0;
+        $this->assertStringContainsString($mdata['email_adh'], $this->getCardsText([$member_one]));
+        $this->login->logOut();
+
+        //nor for staff
+        $this->logSuperAdmin();
+        $check_cards(true);
+        $check_form(true);
+        $this->login->logOut();
+    }
+
+    /**
+     * Get texts printed on members cards
+     *
+     * @param array<\Galette\Entity\Adherent> $members Members
+     */
+    private function getCardsText(array $members): string
+    {
+        $pdf = new class ($this->preferences) extends \Galette\IO\PdfMembersCards {
+            public string $printed = '';
+
+            /**
+             * Keep printed text
+             *
+             * @param string $html   Text to print
+             * @param bool   $ln     Add a new line
+             * @param bool   $fill   Paint background
+             * @param bool   $reseth Reset last cell height
+             * @param bool   $cell   Add cell padding
+             * @param string $align  Alignment
+             */
+            public function writeHTML(
+                mixed $html,
+                mixed $ln = true,
+                mixed $fill = false,
+                mixed $reseth = false,
+                mixed $cell = false,
+                mixed $align = ''
+            ): void {
+                $this->printed .= strip_tags((string)$html) . PHP_EOL;
+                parent::writeHTML($html, $ln, $fill, $reseth, $cell, $align);
+            }
+        };
+        $pdf->drawCards($members);
+        return $pdf->printed;
+    }
+
+    /**
      * Test adhesionForm
      */
     public function testadhesionForm(): void

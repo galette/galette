@@ -9,6 +9,7 @@ Changes
 - Command line installer did not refuse unsupported database versions
 - Mailings history filtered on dates left out the mailings sent on the last day of the period
 - Documents list kept filtering on a file name or a type once the field was emptied
+- Members list, cards and PDF documents respect fields visibility for group managers
 - Members mass change review failed with an error when the selection was lost from the session
 - Members import split lines longer than 1000 characters, and could hide the actual error when it failed
 - Stricter access checks on the transactions list
