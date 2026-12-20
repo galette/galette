@@ -260,7 +260,8 @@ class PluginImportTest extends GaletteRoutingTestCase
         $test_response = $this->app->handle($this->createRequest('importOauthClients'));
         $this->assertSame(200, $test_response->getStatusCode());
         $body = (string)$test_response->getBody();
-        $this->assertStringContainsString('Cloud &lt;b&gt;x&lt;/b&gt;', $body);
+        $this->assertStringContainsString('Cloud x', $body);
+        $this->assertStringNotContainsString('<b>x</b>', $body);
         $this->assertStringContainsString('Cannot be imported', $body);
         $this->assertStringNotContainsString(self::SECRET, $body);
         $this->assertNull(OAuthClient::findByClientId($this->zdb, 'galette_nc'));
