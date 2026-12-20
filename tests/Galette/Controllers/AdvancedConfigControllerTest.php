@@ -104,6 +104,7 @@ class AdvancedConfigControllerTest extends GaletteRoutingTestCase
                 'resetAdvancedConfig',
                 'saveFeatureFlagAdvancedConfig',
                 'clearCacheAdvancedConfig',
+                'suspendWebhooksAdvancedConfig',
             ] as $route
         ) {
             $this->assertSame(
@@ -111,6 +112,52 @@ class AdvancedConfigControllerTest extends GaletteRoutingTestCase
                 $authenticate->getAclFor($route),
                 $route . ' is not reserved to the superadmin'
             );
+        }
+    }
+
+    /**
+     * Webhooks are suspended, then resumed, from the emergency tab
+     */
+    public function testSuspendWebhooks(): void
+    {
+        $redirect = ['Location' => [$this->routeparser->urlFor('advancedConfig') . '?tab=emergency']];
+        $post = fn(string $suspend): \Psr\Http\Message\ResponseInterface => $this->app->handle(
+            $this->createRequest('suspendWebhooksAdvancedConfig', method: 'POST')
+                ->withParsedBody(['suspend' => $suspend])
+        );
+
+        //password has to be confirmed first
+        $this->logSuperAdmin();
+        $this->assertSame($redirect, $post('1')->getHeaders());
+        $this->expectFlashData(['error_detected' => ['Please confirm your password again.']]);
+        $this->assertSame(0, $this->preferences->pref_webhooks_suspended_since);
+
+        $this->reachPage();
+        try {
+            $this->assertSame($redirect, $post('1')->getHeaders());
+            $this->expectFlashData(['success_detected' => ['Webhooks suspended']]);
+            $this->preferences->load();
+            $since = $this->preferences->pref_webhooks_suspended_since;
+            $this->assertGreaterThan(0, $since);
+
+            $body = (string)$this->app->handle(
+                $this->createRequest('advancedConfig', query_params: ['tab' => 'emergency'])
+            )->getBody();
+            $this->assertStringContainsString('class="ui active tab segment" data-tab="emergency"', $body);
+            $this->assertStringContainsString('Resume webhooks', $body);
+            $this->assertStringContainsString('Webhooks suspended', $body);
+
+            //suspending again from an outdated page keeps the date
+            $this->assertTrue($this->preferences->updateWebhooksSuspension($since - 60));
+            $this->assertSame($redirect, $post('1')->getHeaders());
+            $this->assertSame($since - 60, $this->preferences->pref_webhooks_suspended_since);
+
+            $this->assertSame($redirect, $post('0')->getHeaders());
+            $this->expectFlashData(['success_detected' => ['Webhooks resumed']]);
+            $this->preferences->load();
+            $this->assertSame(0, $this->preferences->pref_webhooks_suspended_since);
+        } finally {
+            $this->preferences->updateWebhooksSuspension(0);
         }
     }
 

@@ -26,6 +26,7 @@
 {% endif %}
         <a href="{{ url_for('advancedConfig') }}?tab=constants" class="item{{ tab == 'constants' ? ' active' }}" data-tab="constants">{{ _T("Constants") }}</a>
         <a href="{{ url_for('advancedConfig') }}?tab=cache" class="item{{ tab == 'cache' ? ' active' }}" data-tab="cache">{{ _T("Cache") }}</a>
+        <a href="{{ url_for('advancedConfig') }}?tab=emergency" class="item{{ tab == 'emergency' ? ' active' }}" data-tab="emergency">{{ _T("Emergency") }}</a>
     </div>
 
     <div class="ui{{ tab == 'settings' ? ' active' }} tab segment" data-tab="settings">
@@ -341,6 +342,39 @@
                 <p>{{ _T("To clear one cache only, as the web server user:") }} <code>bin/console galette:cache:clear --list</code></p>
             </div>
         </div>
+    </div>
+
+    <div class="ui{{ tab == 'emergency' ? ' active' }} tab segment" data-tab="emergency">
+        <div class="ui icon info message">
+            <i class="life ring icon" aria-hidden="true"></i>
+            <div class="content">
+                <p>{{ _T("Cut at once what Galette opens to the outside, when an account or an external service is compromised. Change the compromised passwords first.") }}</p>
+            </div>
+        </div>
+
+        {% set webhooks_suspended_since = preferences.pref_webhooks_suspended_since %}
+        <h2 class="ui header">{{ _T("Webhooks") }}</h2>
+        {% if webhooks_suspended_since > 0 %}
+        <p><strong>{{ _T("Webhooks are suspended since %1$s.")|format(webhooks_suspended_since|date(_T("Y-m-d H:i:s"))) }}</strong></p>
+        <p>{{ _T("Pending notifications will all be sent once webhooks are resumed: remove beforehand the webhooks that must not get them.") }}</p>
+        {% else %}
+        <p>{{ _T("Once suspended, nothing is sent to any external service. Notifications are kept, and sent when webhooks are resumed.") }}</p>
+        {% endif %}
+        <form action="{{ url_for('suspendWebhooksAdvancedConfig') }}" method="post" class="ui form">
+            <input type="hidden" name="suspend" value="{{ webhooks_suspended_since > 0 ? '0' : '1' }}"/>
+            {% if webhooks_suspended_since > 0 %}
+            <button type="submit" class="ui labeled icon primary button">
+                <i class="play icon" aria-hidden="true"></i>
+                {{ _T("Resume webhooks") }}
+            </button>
+            {% else %}
+            <button type="submit" class="ui labeled icon red button">
+                <i class="pause icon" aria-hidden="true"></i>
+                {{ _T("Suspend webhooks") }}
+            </button>
+            {% endif %}
+        </form>
+        <p>{{ _T("From the command line:") }} <code>bin/console galette:webhooks:suspend{{ webhooks_suspended_since > 0 ? ' --resume' }}</code></p>
     </div>
 
         <div id="legende" class="ui modal">

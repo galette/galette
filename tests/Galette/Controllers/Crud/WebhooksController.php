@@ -622,6 +622,43 @@ class WebhooksController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test neither test events nor retries are sent while webhooks are suspended
+     */
+    public function testSuspended(): void
+    {
+        $mock = $this->mockReceiver();
+        $this->logSuperAdmin();
+        $webhook = $this->createWebhook();
+        $id = (string)$webhook->getId();
+        $queue = new \Galette\Webhooks\DeliveryQueue($this->zdb);
+        $delivery = $queue->enqueue(
+            $webhook,
+            new \Galette\Webhooks\Payload\Envelope(\Galette\Webhooks\WebhookEvent::GroupCreated, ['id' => 1]),
+            \Galette\Webhooks\DeliveryQueue::generateMessageId()
+        );
+        $mock->append(new Response(200));
+        $this->assertTrue($this->preferences->updateWebhooksSuspension(time()));
+
+        try {
+            foreach (['pingWebhook' => $id, 'retryWebhookDelivery' => (string)$delivery] as $route => $route_id) {
+                $test_response = $this->app->handle(
+                    $this->createRequest($route, ['id' => $route_id], method: 'POST')
+                );
+                $this->assertSame(
+                    ['Location' => [$this->routeparser->urlFor('webhookDeliveries', ['id' => $id])]],
+                    $test_response->getHeaders()
+                );
+                $this->expectFlashData(['warning_detected' => ['Webhooks are suspended, nothing has been sent.']]);
+            }
+            $this->assertCount(1, $mock);
+            //the test event is not queued either
+            $this->assertCount(1, $queue->getForWebhook((int)$webhook->getId(), $webhook->getAccessLevel()));
+        } finally {
+            $this->preferences->updateWebhooksSuspension(0);
+        }
+    }
+
+    /**
      * Test deliveries page, test event and retries
      */
     public function testDeliveries(): void

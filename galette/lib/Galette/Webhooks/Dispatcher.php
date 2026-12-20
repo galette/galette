@@ -14,6 +14,7 @@ use Analog\Analog;
 use ArrayObject;
 use Galette\Core\Db;
 use Galette\Core\Logs;
+use Galette\Core\Preferences;
 use Galette\Entity\Webhook;
 use GuzzleHttp\Client;
 use GuzzleHttp\ClientInterface;
@@ -70,6 +71,20 @@ class Dispatcher
             RequestOptions::CONNECT_TIMEOUT => self::CONNECT_TIMEOUT,
             'curl' => self::CURL_OPTIONS,
         ]);
+    }
+
+    /**
+     * Are deliveries suspended on the whole instance?
+     *
+     * Read from database rather than from the loaded preferences: a running
+     * worker must stop as soon as the suspension is asked for.
+     */
+    public function isSuspended(): bool
+    {
+        $select = $this->zdb->select(Preferences::TABLE);
+        $select->columns(['val_pref'])->where(['nom_pref' => 'pref_webhooks_suspended_since'])->limit(1);
+        $row = $this->zdb->execute($select)->current();
+        return $row !== null && (int)$row->val_pref > 0;
     }
 
     /**
@@ -145,11 +160,16 @@ class Dispatcher
      * Send a single delivery right away, whatever its status and schedule
      *
      * Used to retry a delivery or to send a test event from the webhook page.
+     * Nothing is sent, nor changed, while deliveries are suspended.
      *
      * @param int $id Delivery identifier
      */
     public function sendNow(int $id): ?DeliveryResult
     {
+        if ($this->isSuspended()) {
+            return null;
+        }
+
         $update = $this->zdb->update(DeliveryQueue::TABLE);
         $update
             ->set([
@@ -169,10 +189,15 @@ class Dispatcher
      * @param int  $id        Delivery identifier
      * @param bool $scheduled Send only if due, to an active webhook
      *
-     * @return ?DeliveryResult Null if not sent: another worker took it, or it is not due
+     * @return ?DeliveryResult Null if not sent: another worker took it, it is not due, or deliveries are suspended
      */
     private function deliver(int $id, bool $scheduled = true): ?DeliveryResult
     {
+        //checked before each delivery: no attempt is counted, all of them are kept for later
+        if ($this->isSuspended()) {
+            return null;
+        }
+
         $claim = $this->claim($id, $scheduled);
         if ($claim === null) {
             return null;

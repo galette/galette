@@ -759,6 +759,18 @@ final class PreferencesSchema
             ],
             /* Webhooks deliveries are left to the cron script */
             'pref_webhooks_cron' => ['type' => self::TYPE_BOOL, 'default' => false, 'advanced' => true],
+            /*
+             * Timestamp webhooks deliveries are suspended since, 0 when they are
+             * not. Written by the advanced configuration page and the console,
+             * never by a form.
+             */
+            'pref_webhooks_suspended_since' => [
+                'type' => self::TYPE_INT,
+                'default' => 0,
+                'readonly' => true,
+                'demo_locked' => true,
+                'acl' => self::ACL_SUPERADMIN,
+            ],
             /* Webhooks may target loopback, private and reserved addresses */
             'pref_webhooks_allow_local' => [
                 'type' => self::TYPE_BOOL,

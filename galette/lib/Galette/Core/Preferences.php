@@ -152,6 +152,7 @@ use function Safe\preg_replace;
  * @property      int      $pref_filter_account
  * @property      string   $pref_galette_url
  * @property      bool     $pref_webhooks_cron
+ * @property      int      $pref_webhooks_suspended_since
  * @property      bool     $pref_webhooks_allow_local
  * @property      int      $pref_redirect_on_create
  * @property      int      $pref_password_length
@@ -1701,6 +1702,16 @@ class Preferences implements DynamicsInterface
     public function updateTwoFactorSuspension(int $until): bool
     {
         return $this->updateOneField('pref_2fa_suspended_until', $until);
+    }
+
+    /**
+     * Update the beginning of the webhooks suspension only
+     *
+     * @param int $since Timestamp the suspension began at, 0 for none
+     */
+    public function updateWebhooksSuspension(int $since): bool
+    {
+        return $this->updateOneField('pref_webhooks_suspended_since', $since);
     }
 
     /**

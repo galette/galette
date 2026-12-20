@@ -29,3 +29,9 @@
         {{ _T("Two-factor suspended") }}
     </span>
 {% endif %}
+{% if preferences.pref_webhooks_suspended_since > 0 and (login.isSuperAdmin() or login.isAdmin() or login.isStaff()) %}
+    <span class="tooltip ui orange icon circular label" title="{{ _T("Webhooks are suspended since %1$s: notifications are kept, and sent once the super administrator resumes them.")|format(preferences.pref_webhooks_suspended_since|date(_T("Y-m-d H:i:s"))) }}">
+        <i class="pause icon" aria-hidden="true"></i>
+        {{ _T("Webhooks suspended") }}
+    </span>
+{% endif %}

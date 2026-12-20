@@ -17,6 +17,7 @@ use Galette\Core\BehaviorConstants;
 use Galette\Core\CacheManager;
 use Galette\Core\CurrencyChange;
 use Galette\Core\FeatureFlagManager;
+use Galette\Core\Galette;
 use Galette\Core\Opcache;
 use Galette\Core\PreferencesSchema;
 use Galette\Core\ProvidedSecret;
@@ -41,7 +42,7 @@ class AdvancedConfigController extends AbstractController
     private const string CONFIRM_KEY = 'advanced_config_confirmed_at';
 
     /** Tabs of the page, the first one being the default */
-    private const array TABS = ['settings', 'features', 'constants', 'cache'];
+    private const array TABS = ['settings', 'features', 'constants', 'cache', 'emergency'];
 
     #[Inject]
     protected CurrencyChange $currencyChange;
@@ -393,6 +394,50 @@ class AdvancedConfigController extends AbstractController
                     : _T("Previous versions caches have been deleted.")
             ] : [],
             errors: $cache->getErrors()
+        );
+    }
+
+    /**
+     * Suspend webhooks on the whole instance, or resume them
+     */
+    #[Route(
+        name: 'suspendWebhooksAdvancedConfig',
+        pattern: '/advanced-config/webhooks',
+        methods: ['POST']
+    )]
+    public function suspendWebhooksAdvancedConfig(Request $request, Response $response): Response
+    {
+        $redirect_url = $this->getPageUrl('emergency');
+
+        if (!$this->isConfirmed()) {
+            return $this->redirect(
+                response: $response,
+                redirect_url: $redirect_url,
+                errors: [_T("Please confirm your password again.")]
+            );
+        }
+
+        $suspend = ($this->getPostedData($request)['suspend'] ?? '') === '1';
+        if ($suspend === ($this->preferences->pref_webhooks_suspended_since > 0)) {
+            //page was outdated: keep the date of a running suspension
+            return $this->redirect(response: $response, redirect_url: $redirect_url);
+        }
+
+        if (Galette::isDemo() || !$this->preferences->updateWebhooksSuspension($suspend ? time() : 0)) {
+            return $this->redirect(
+                response: $response,
+                redirect_url: $redirect_url,
+                errors: [_T("An error occurred :(")]
+            );
+        }
+
+        $message = $suspend ? _T("Webhooks suspended") : _T("Webhooks resumed");
+        $this->history->add($message);
+
+        return $this->redirect(
+            response: $response,
+            redirect_url: $redirect_url,
+            successes: [$message]
         );
     }
 

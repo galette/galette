@@ -199,6 +199,8 @@ class PreferencesSchema extends GaletteTestCase
             [
                 'pref_admin_login',
                 'pref_admin_pass',
+                //stopping webhooks of the whole instance
+                'pref_webhooks_suspended_since',
                 //the second factor of that account, which nobody else may touch
                 'pref_2fa_superadmin_secret',
                 'pref_2fa_superadmin_enabled',

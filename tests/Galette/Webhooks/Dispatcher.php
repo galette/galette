@@ -731,6 +731,33 @@ class Dispatcher extends GaletteTestCase
     }
 
     /**
+     * Test nothing is sent while webhooks are suspended, and nothing is lost
+     */
+    public function testSuspended(): void
+    {
+        [, $id] = $this->queue();
+        $before = $this->getDelivery($id)->getArrayCopy();
+
+        try {
+            $this->assertTrue($this->preferences->updateWebhooksSuspension(time()));
+            $dispatcher = $this->getDispatcher();
+            $this->assertTrue($dispatcher->isSuspended());
+            $this->assertSame(0, $dispatcher->process()->getTotal());
+            $this->assertSame(0, $dispatcher->processIds([$id])->getTotal());
+            $this->assertNull($dispatcher->sendNow($id));
+            $this->assertCount(0, $this->requests);
+            $this->assertSame($before, $this->getDelivery($id)->getArrayCopy());
+
+            $this->assertTrue($this->preferences->updateWebhooksSuspension(0));
+            $this->assertFalse($dispatcher->isSuspended());
+            $this->mock->append(new Response(204));
+            $this->assertSame(1, $dispatcher->process()->getDelivered());
+        } finally {
+            $this->preferences->updateWebhooksSuspension(0);
+        }
+    }
+
+    /**
      * Test sending a delivery right away
      */
     public function testSendNow(): void

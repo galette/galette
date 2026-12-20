@@ -100,6 +100,23 @@ class ProcessWebhooks extends GaletteTestCase
     }
 
     /**
+     * Test nothing is sent while webhooks are suspended
+     */
+    public function testSuspended(): void
+    {
+        $mock = $this->queue(1, [new Response(200)]);
+        $this->assertTrue($this->preferences->updateWebhooksSuspension(time()));
+        try {
+            $commandTester = $this->runCommand();
+            $this->assertSame(Command::SUCCESS, $commandTester->getStatusCode());
+            $this->assertStringContainsString('Webhooks are suspended', $commandTester->getDisplay());
+            $this->assertCount(1, $mock);
+        } finally {
+            $this->preferences->updateWebhooksSuspension(0);
+        }
+    }
+
+    /**
      * Test command fails when a delivery has been given up on
      */
     public function testProcessFailed(): void
