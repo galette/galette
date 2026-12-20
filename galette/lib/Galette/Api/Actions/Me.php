@@ -24,8 +24,8 @@ use Safe\DateTimeImmutable;
  */
 class Me extends AbstractAction
 {
-    /** Dues state, that members always see on their own card */
-    private const array DUES = ['date_echeance', 'bool_exempt_adh'];
+    /** Dues state, that members always see on their own card, and on their children ones */
+    public const array DUES = ['date_echeance', 'bool_exempt_adh'];
 
     /**
      * Constructor

@@ -70,14 +70,15 @@ class MemberNormalizer implements Normalizer
     /**
      * Normalize member
      *
-     * @param object $subject      Adherent, or database row of a removed member
-     * @param int    $access_level Webhook access level
+     * @param object        $subject      Adherent, or database row of a removed member
+     * @param int           $access_level Webhook access level
+     * @param array<string> $granted      Columns sent whatever their visibility is
      *
      * @return array<string, mixed>
      */
-    public function normalize(object $subject, int $access_level): array
+    public function normalize(object $subject, int $access_level, array $granted = []): array
     {
-        return $this->normalizeRow($this->getRow($subject), $access_level);
+        return $this->normalizeRow($this->getRow($subject), $access_level, $granted);
     }
 
     /**
