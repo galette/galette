@@ -360,6 +360,7 @@
         {% else %}
         <p>{{ _T("Once suspended, nothing is sent to any external service. Notifications are kept, and sent when webhooks are resumed.") }}</p>
         {% endif %}
+        <p>{{ _T("From the command line:") }} <code>bin/console galette:webhooks:suspend{{ webhooks_suspended_since > 0 ? ' --resume' }}</code></p>
         <form action="{{ url_for('suspendWebhooksAdvancedConfig') }}" method="post" class="ui form">
             <input type="hidden" name="suspend" value="{{ webhooks_suspended_since > 0 ? '0' : '1' }}"/>
             {% if webhooks_suspended_since > 0 %}
@@ -374,7 +375,6 @@
             </button>
             {% endif %}
         </form>
-        <p>{{ _T("From the command line:") }} <code>bin/console galette:webhooks:suspend{{ webhooks_suspended_since > 0 ? ' --resume' }}</code></p>
     </div>
 
         <div id="legende" class="ui modal">
