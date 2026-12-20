@@ -659,7 +659,7 @@ class OpenIdConnect extends GaletteApiTestCase
         $refused = $this->app->handle(
             (new \Slim\Psr7\Factory\ServerRequestFactory())
                 ->createServerRequest('POST', (new \Slim\Psr7\Factory\UriFactory())->createUri($this->getAuthorizeUrl($basic)))
-                ->withParsedBody(['refuse' => '1'])
+                ->withParsedBody(['refuse' => '1', 'member_id' => (string)$id])
         );
         $this->assertSame('access_denied', $this->getAnswer($refused)['error']);
         $this->assertSame(200, $this->authorize($basic)->getStatusCode());
