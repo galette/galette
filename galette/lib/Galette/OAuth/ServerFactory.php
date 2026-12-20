@@ -91,7 +91,7 @@ final readonly class ServerFactory
     public function getScopes(): array
     {
         return [
-            ...($this->provider->isEnabled() ? OpenIdProvider::SCOPES : []),
+            ...($this->provider->isAvailable() ? OpenIdProvider::SCOPES : []),
             ...($this->flags->isEnabled(self::FLAG) ? [ApiToken::SCOPE_READ] : [])
         ];
     }
@@ -99,29 +99,38 @@ final readonly class ServerFactory
     /**
      * Can applications get or renew an access?
      *
-     * While the API is disabled, only those that are also good to sign in are
-     * given. They keep the scope of the API, that refuses them on its own:
-     * applications would otherwise lose it for good when renewing an access.
+     * The API and signing in are enabled apart from each other in the settings.
+     * An access that is still good for one of them is given with all its scopes,
+     * the other one refuses it on its own: applications would otherwise lose
+     * them for good when renewing it. There is no identity token without signing
+     * in, though.
      *
      * @param ?list<string> $scopes Scopes of the access, null for any one
      */
     public function canIssue(?array $scopes = null): bool
     {
+        $sign_in = $this->provider->isEnabled();
+        if ($scopes !== null && !$sign_in && in_array(OpenIdProvider::SCOPE_OPENID, $scopes, strict: true)) {
+            return false;
+        }
+        $usable = [
+            ...($sign_in ? OpenIdProvider::SCOPES : []),
+            ...($this->preferences->pref_api_enabled ? [ApiToken::SCOPE_READ] : [])
+        ];
         $enabled = $this->getScopes();
-        $scopes = array_intersect($scopes ?? $enabled, $enabled);
-        return ($this->preferences->pref_api_enabled ? $scopes : array_intersect($scopes, OpenIdProvider::SCOPES)) !== [];
+        return array_intersect($scopes ?? $enabled, $enabled, $usable) !== [];
     }
 
     /**
-     * Error for applications that can get nothing while the API is disabled
+     * Error for applications whose access is disabled in the settings
      *
      * 403 as the API does, rather than 400: they would take the latter for a
      * refresh token that is no longer good, and forget it.
      */
-    public static function apiDisabled(): OAuthServerException
+    public static function disabled(): OAuthServerException
     {
         return new OAuthServerException(
-            message: 'The API is disabled on this instance.',
+            message: 'This access is disabled on this instance for now.',
             code: 14,
             errorType: 'unauthorized_client',
             httpStatusCode: 403

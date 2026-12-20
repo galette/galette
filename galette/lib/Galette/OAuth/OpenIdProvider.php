@@ -65,11 +65,20 @@ final readonly class OpenIdProvider
     }
 
     /**
+     * Is the feature there? Applications can be prepared, even while members
+     * cannot sign in on them yet
+     */
+    public function isAvailable(): bool
+    {
+        return $this->flags->isEnabled(self::FLAG);
+    }
+
+    /**
      * Can members sign in elsewhere with their account?
      */
     public function isEnabled(): bool
     {
-        return $this->flags->isEnabled(self::FLAG);
+        return $this->isAvailable() && $this->preferences->pref_openid_enabled;
     }
 
     /**

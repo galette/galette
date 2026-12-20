@@ -74,7 +74,8 @@ $feature_flags_registry = [
      *
      * OpenID Connect provider (Galette\OAuth\OpenIdProvider), on the same OAuth 2
      * server as "api-oauth2"; it does not open the REST API.
-     * Without this flag its endpoints answer 404.
+     * Without this flag its endpoints answer 404; with it, signing in still has
+     * to be enabled in the settings (pref_openid_enabled).
      *
      * Status: Testing
      * Added: 2026-12-18

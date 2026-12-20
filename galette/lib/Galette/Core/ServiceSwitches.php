@@ -13,13 +13,15 @@ namespace Galette\Core;
 use Galette\Webhooks\ShutdownDispatcher;
 
 /**
- * Settings that open Galette to the outside: the REST API and webhooks
+ * Settings that open Galette to the outside: the REST API, signing in on other
+ * sites, and webhooks
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 class ServiceSwitches
 {
     public const string API = 'pref_api_enabled';
+    public const string OPENID = 'pref_openid_enabled';
     public const string WEBHOOKS = 'pref_webhooks_enabled';
 
     /** Prefix of the form fields holding the state that was displayed */
@@ -50,6 +52,7 @@ class ServiceSwitches
     {
         return [
             self::API => $this->preferences->pref_api_enabled,
+            self::OPENID => $this->preferences->pref_openid_enabled,
             self::WEBHOOKS => $this->preferences->pref_webhooks_enabled,
         ];
     }
@@ -66,7 +69,7 @@ class ServiceSwitches
      */
     public static function dropUntouched(array $post): array
     {
-        foreach ([self::API, self::WEBHOOKS] as $name) {
+        foreach ([self::API, self::OPENID, self::WEBHOOKS] as $name) {
             $displayed = $post[self::DISPLAYED . $name] ?? null;
             unset($post[self::DISPLAYED . $name]);
             if ($displayed !== null && (bool)$displayed === (bool)($post[$name] ?? false)) {
@@ -94,11 +97,23 @@ class ServiceSwitches
             if ($name === self::WEBHOOKS && $enabled) {
                 $this->shutdown->scheduleAll();
             }
-            $this->history->add(match ($name) {
-                self::API => $enabled ? _T('REST API enabled') : _T('REST API disabled'),
-                default => $enabled ? _T('Webhooks enabled') : _T('Webhooks disabled')
-            });
+            $this->history->add(self::describeChange($name, $enabled));
         }
+    }
+
+    /**
+     * Get what is kept in the history
+     *
+     * @param string $name    Preference name
+     * @param bool   $enabled Whether it has been enabled
+     */
+    private static function describeChange(string $name, bool $enabled): string
+    {
+        return match ($name) {
+            self::API => $enabled ? _T('REST API enabled') : _T('REST API disabled'),
+            self::OPENID => $enabled ? _T('Sign in on other sites enabled') : _T('Sign in on other sites disabled'),
+            default => $enabled ? _T('Webhooks enabled') : _T('Webhooks disabled')
+        };
     }
 
     /**

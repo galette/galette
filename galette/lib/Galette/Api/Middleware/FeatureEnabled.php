@@ -27,7 +27,8 @@ use Slim\Psr7\Response;
  *
  * Not with a 401: applications would forget an access that will work again.
  *
- * OAuth endpoints are not part of the API: they check their own flags.
+ * OAuth endpoints are not part of the API: signing in on other sites has its
+ * own flag and setting, and what is shared checks them on its own.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -56,11 +57,16 @@ class FeatureEnabled implements MiddlewareInterface
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
         $path = $request->getUri()->getPath();
+        if (SlimApp::isOAuthPath($path, SlimApp::OPENID_PATHS)) {
+            return match (true) {
+                !$this->flags->isEnabled(OpenIdProvider::FLAG) => Problem::fromStatus(404)->toResponse(new Response()),
+                !$this->preferences->pref_openid_enabled => Problem::fromStatus(403, 'Signing in on other sites is disabled on this instance.')->toResponse(new Response()),
+                default => $handler->handle($request)
+            };
+        }
         if (SlimApp::isOAuthPath($path)) {
-            //those shared by several features check them on their own
-            return !SlimApp::isOAuthPath($path, SlimApp::OPENID_PATHS) || $this->flags->isEnabled(OpenIdProvider::FLAG)
-                ? $handler->handle($request)
-                : Problem::fromStatus(404)->toResponse(new Response());
+            //shared by several features, they check them on their own
+            return $handler->handle($request);
         }
         if (!$this->flags->isEnabled(self::FLAG)) {
             return Problem::fromStatus(404)->toResponse(new Response());

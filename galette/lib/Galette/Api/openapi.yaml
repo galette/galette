@@ -47,8 +47,8 @@ info:
 
     With the `openid-connect` feature flag, members also sign in on other sites with their
     account (OpenID Connect): applications read `/.well-known/openid-configuration`, then get an
-    identity token along with the access token. It works without the API being enabled, and does
-    not give any access to it.
+    identity token along with the access token. It has its own setting: it works without the API
+    being enabled, and does not give any access to it.
 
     A token can be limited to some IP addresses: it is refused from any other one with a 403 answer.
 
@@ -710,6 +710,8 @@ paths:
                           type: string
                         alg:
                           type: string
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
 
@@ -730,6 +732,8 @@ paths:
             application/json:
               schema:
                 type: object
+        '403':
+          $ref: '#/components/responses/Forbidden'
         '404':
           $ref: '#/components/responses/NotFound'
         '503':
@@ -838,7 +842,7 @@ components:
               message:
                 type: string
     Forbidden:
-      description: Token owner not allowed, token without the needed scope or used from an address it is not allowed from, or API disabled in the settings
+      description: Token owner not allowed, token without the needed scope or used from an address it is not allowed from, or API (signing in, for what is only about it) disabled in the settings
       content:
         application/problem+json:
           schema:

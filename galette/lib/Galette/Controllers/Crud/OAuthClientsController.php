@@ -13,6 +13,7 @@ namespace Galette\Controllers\Crud;
 use DI\Attribute\Inject;
 use Galette\Controllers\Attributes\Route;
 use Galette\Controllers\CrudController;
+use Galette\Entity\ApiToken;
 use Galette\Entity\OAuthClient;
 use Galette\OAuth\OpenIdProvider;
 use Galette\OAuth\ServerFactory;
@@ -58,7 +59,7 @@ class OAuthClientsController extends CrudController
     {
         $this->ensureEnabled($request);
         $client = new OAuthClient($this->zdb);
-        if ($this->provider->isEnabled()) {
+        if ($this->provider->isAvailable()) {
             $client->setScopes(OpenIdProvider::DEFAULT_SCOPES);
         }
         return $this->renderForm($response, $client);
@@ -102,7 +103,9 @@ class OAuthClientsController extends CrudController
                 'page_title' => _T('Applications'),
                 'clients' => OAuthClient::getList($this->zdb),
                 'needs_url' => $this->needsURL(),
-                'can_sign_in' => $this->provider->isEnabled()
+                'api_disabled' => !$this->preferences->pref_api_enabled
+                    && in_array(ApiToken::SCOPE_READ, $this->server_factory->getScopes(), strict: true),
+                'sign_in_disabled' => $this->provider->isAvailable() && !$this->provider->isEnabled()
             ]
         );
         return $response;
@@ -269,7 +272,7 @@ class OAuthClientsController extends CrudController
                 [
                     'page_title' => _T('Application added'),
                     'client' => $client,
-                    'issuer' => $this->provider->isEnabled() ? $this->provider->getIssuer() : null
+                    'issuer' => $this->provider->isAvailable() ? $this->provider->getIssuer() : null
                 ]
             );
             return $response;
@@ -313,7 +316,7 @@ class OAuthClientsController extends CrudController
      */
     private function needsURL(): bool
     {
-        return $this->provider->isEnabled() && $this->provider->getIssuer() === null;
+        return $this->provider->isAvailable() && $this->provider->getIssuer() === null;
     }
 
     /**

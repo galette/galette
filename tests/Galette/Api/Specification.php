@@ -121,8 +121,7 @@ class Specification extends GaletteApiTestCase
 
         $statuses = array_keys($operation['responses']);
         //the API answers 404 everywhere without its flag, and 403 while it is disabled
-        $always = ['post /oauth/revoke', 'get /oauth/keys', 'get /.well-known/openid-configuration'];
-        $expected = in_array($where, $always, strict: true) ? [200, 404] : [200, 403, 404];
+        $expected = $where === 'post /oauth/revoke' ? [200, 404] : [200, 403, 404];
         if (($operation['security'] ?? null) !== []) {
             $expected = [...$expected, 401, 429];
         }

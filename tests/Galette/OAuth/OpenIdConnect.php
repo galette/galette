@@ -49,6 +49,7 @@ class OpenIdConnect extends GaletteApiTestCase
         array $scopes = OpenIdProvider::DEFAULT_SCOPES
     ): void {
         $this->buildApi();
+        $this->assertTrue($this->preferences->updateOpenIdEnabled(enabled: true));
         $this->preferences->pref_galette_url = self::ISSUER . '/';
         $this->assertTrue($this->preferences->storeFeatureFlags($flags));
         $this->api_container->set(Preferences::class, $this->preferences);
@@ -457,6 +458,44 @@ class OpenIdConnect extends GaletteApiTestCase
         $this->assertSame('unauthorized_client', $this->decode($response)['error']);
         $this->setApiEnabled(enabled: true);
         $this->assertSame(200, $this->exchange($code)->getStatusCode());
+    }
+
+    /**
+     * Nobody signs in while it is disabled in the settings, and sites lose nothing
+     */
+    public function testSettingDisabled(): void
+    {
+        $this->build([OpenIdProvider::FLAG, 'api', 'api-oauth2'], [OpenIdProvider::SCOPE_OPENID, ApiToken::SCOPE_READ]);
+        $this->logMemberOne();
+        $tokens = $this->signIn();
+        $code = $this->getCode($this->authorize(agree: true));
+        $refresh = fn(): ResponseInterface => $this->send('POST', '/oauth/token', post: [
+            'grant_type' => 'refresh_token',
+            'client_id' => $this->client->getClientId(),
+            'client_secret' => self::notNull($this->client->getSecret()),
+            'refresh_token' => $tokens['refresh_token']
+        ]);
+
+        $this->assertTrue($this->preferences->updateOpenIdEnabled(enabled: false));
+        foreach (SlimApp::OPENID_PATHS as $path) {
+            $this->assertProblem($this->send('GET', $path, $tokens['access_token']), 403);
+        }
+        foreach ([false, true] as $agree) {
+            $response = $this->authorize(agree: $agree);
+            $this->assertSame(403, $response->getStatusCode());
+            $this->assertStringContainsString('Signing in on other sites is disabled', (string)$response->getBody());
+        }
+        foreach ([$this->exchange($code), $refresh()] as $response) {
+            $this->assertSame(403, $response->getStatusCode());
+            $this->assertSame('unauthorized_client', $this->decode($response)['error']);
+        }
+        //the API has its own setting
+        $this->assertSame(200, $this->apiRequest('/me', $tokens['access_token'])->getStatusCode());
+        $this->getCode($this->authorize(['scope' => ApiToken::SCOPE_READ], agree: true));
+
+        $this->assertTrue($this->preferences->updateOpenIdEnabled(enabled: true));
+        $this->assertArrayHasKey('id_token', $this->decode($this->exchange($code)));
+        $this->assertSame(200, $refresh()->getStatusCode());
     }
 
     /**

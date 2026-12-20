@@ -8,14 +8,16 @@
 
 {% block content %}
     {{ macros.experimentalBanner() }}
-    {% if not preferences.pref_api_enabled %}
+    {% if api_disabled %}
     <div class="ui visible warning message">
         <div class="header">{{ _T("The REST API is disabled on this instance") }}</div>
-        {% if can_sign_in %}
-        <p>{{ _T("Applications can only be used to sign in for now. Those that read Galette data will work again once the API is enabled.") }}</p>
-        {% else %}
-        <p>{{ _T("Applications cannot get any access for now. Those members already gave will work again once the API is enabled.") }}</p>
-        {% endif %}
+        <p>{{ _T("Applications cannot read Galette data for now. Accesses members already gave will work again once the API is enabled.") }}</p>
+    </div>
+    {% endif %}
+    {% if sign_in_disabled %}
+    <div class="ui visible warning message">
+        <div class="header">{{ _T("Signing in on other sites is disabled on this instance") }}</div>
+        <p>{{ _T("Applications can be prepared: members will sign in on them once it is enabled from the security parameters.") }}</p>
     </div>
     {% endif %}
     {% if needs_url %}

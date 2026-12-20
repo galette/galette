@@ -78,7 +78,7 @@ final readonly class ScopeRepository implements ScopeRepositoryInterface
             throw OAuthServerException::invalidScope(isset($scopes[0]) ? $scopes[0]->getIdentifier() : '');
         }
         if (!($this->can_issue)(array_map(static fn(ScopeEntityInterface $scope): string => $scope->getIdentifier(), $granted))) {
-            throw ServerFactory::apiDisabled();
+            throw ServerFactory::disabled();
         }
         return $granted;
     }

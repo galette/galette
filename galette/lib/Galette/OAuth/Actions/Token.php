@@ -42,7 +42,7 @@ class Token extends AbstractOAuthAction
             return $this->problem($response, 404);
         }
         if (!$this->factory->canIssue()) {
-            return $this->refuse(ServerFactory::apiDisabled(), $response);
+            return $this->refuse(ServerFactory::disabled(), $response);
         }
 
         $context = new GrantContext();

@@ -63,6 +63,24 @@ class OAuthClientsController extends GaletteRoutingTestCase
     }
 
     /**
+     * Applications can be prepared while signing in is disabled, the list tells it
+     */
+    public function testSignInDisabled(): void
+    {
+        $this->setFlags([OpenIdProvider::FLAG]);
+        $this->logSuperAdmin();
+        $message = 'Signing in on other sites is disabled on this instance';
+        $body = (string)$this->app->handle($this->createRequest('oauthClients'))->getBody();
+        $this->assertStringContainsString($message, $body);
+        $this->assertStringNotContainsString('The REST API is disabled', $body);
+        $this->expectOK($this->app->handle($this->createRequest('addOauthClient')));
+
+        $this->assertTrue($this->preferences->updateOpenIdEnabled(enabled: true));
+        $body = (string)$this->app->handle($this->createRequest('oauthClients'))->getBody();
+        $this->assertStringNotContainsString($message, $body);
+    }
+
+    /**
      * Add, change and remove an application
      */
     public function testLifecycle(): void

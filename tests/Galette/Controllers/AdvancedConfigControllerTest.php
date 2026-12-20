@@ -162,6 +162,8 @@ class AdvancedConfigControllerTest extends GaletteRoutingTestCase
         $steps = [
             ['saveAdvancedConfig', ['name' => 'pref_api_enabled', 'value' => '1'], 'REST API enabled', true],
             ['resetAdvancedConfig', ['name' => 'pref_api_enabled'], 'REST API disabled', false],
+            ['saveAdvancedConfig', ['name' => 'pref_openid_enabled', 'value' => '1'], 'Sign in on other sites enabled', true],
+            ['resetAdvancedConfig', ['name' => 'pref_openid_enabled'], 'Sign in on other sites disabled', false],
             ['saveAdvancedConfig', ['name' => 'pref_webhooks_enabled', 'value' => '1'], 'Webhooks enabled', true],
             ['resetAdvancedConfig', ['name' => 'pref_webhooks_enabled'], 'Webhooks disabled', false]
         ];

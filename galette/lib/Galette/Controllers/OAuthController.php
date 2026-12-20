@@ -15,6 +15,7 @@ use Galette\Controllers\Attributes\Route;
 use Galette\Api\Middleware\FeatureEnabled;
 use Galette\Core\Csp;
 use Galette\Core\FeatureFlagManager;
+use Galette\Entity\ApiToken;
 use Galette\Entity\OAuthClient;
 use Galette\Middleware\AuthenticateAuthorization;
 use Galette\OAuth\Entities\ClientEntity;
@@ -194,7 +195,7 @@ class OAuthController extends AbstractController
             throw new HttpNotFoundException($request);
         }
         if (!$this->server_factory->canIssue()) {
-            return $this->refuseWithoutApi($response);
+            return $this->refuseDisabled($response, $this->server_factory->getScopes());
         }
         //nobody is signed in, and the application does not want anybody to be asked to
         $error = $request->getAttribute(AuthenticateAuthorization::ATTRIBUTE);
@@ -218,7 +219,7 @@ class OAuthController extends AbstractController
             ServerFactory::checkCodeChallengeMethod($request, $this->getRedirectUri($authorization));
             $this->limitScopes($authorization);
             if (!$this->server_factory->canIssue(self::getScopes($authorization))) {
-                return $this->refuseWithoutApi($response);
+                return $this->refuseDisabled($response, self::getScopes($authorization));
             }
             if (in_array(OpenIdProvider::SCOPE_OPENID, self::getScopes($authorization), strict: true)) {
                 if ($this->provider->getIssuer() === null) {
@@ -250,15 +251,18 @@ class OAuthController extends AbstractController
     }
 
     /**
-     * Tell the member that the application can do nothing while the API is disabled
+     * Tell the member that the application can do nothing for now
      *
-     * @param Response $response Response
+     * @param Response     $response Response
+     * @param list<string> $scopes   What it could get
      */
-    private function refuseWithoutApi(Response $response): Response
+    private function refuseDisabled(Response $response, array $scopes): Response
     {
         return $this->refuse(
             $response,
-            _T('The REST API is disabled on this instance: no access can be given to an application for now.')
+            $scopes === [ApiToken::SCOPE_READ]
+                ? _T('The REST API is disabled on this instance: no access can be given to an application for now.')
+                : _T('Signing in on other sites is disabled on this instance for now.')
         )->withStatus(403);
     }
 
