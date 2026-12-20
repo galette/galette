@@ -13,6 +13,7 @@ namespace Galette\Tests\Api\Actions\Contribution;
 use Galette\Access\Roles;
 use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
+use Galette\Entity\ContributionsTypes;
 use Galette\Tests\GaletteApiTestCase;
 
 /**
@@ -89,6 +90,53 @@ class Contributions extends GaletteApiTestCase
         $this->assertProblem($this->apiRequest('/contributions/999999', $token), 404);
         $this->assertProblem($this->apiRequest('/contributions/99999999999', $token), 404);
         $this->assertProblem($this->apiRequest('/contributions', $token, query: ['member' => '99999999999']), 400);
+    }
+
+    /**
+     * Labels are sent as stored, and in the language of the token owner
+     */
+    public function testLabels(): void
+    {
+        $this->buildApi();
+        $member = $this->getMemberOne();
+        $contribution = $this->contributionFor($member);
+        $token = $this->createToken((int)$member->id);
+        $type = ['id' => (int)self::notNull($contribution->type)->id];
+        $payment_type = ['id' => $contribution->getPaymentTypeId()];
+
+        $original = $this->decode($this->apiRequest('/contributions/' . $contribution->id, $token))['data'];
+        $this->assertSame(
+            $type + ['label' => 'annual fee', 'translated_label' => 'annual fee'],
+            $original['type']
+        );
+
+        $update = $this->zdb->update(Adherent::TABLE);
+        $update->set(['pref_lang' => 'fr_FR'])->where([Adherent::PK => $member->id]);
+        $this->zdb->execute($update);
+
+        foreach (['/contributions/' . $contribution->id, '/contributions'] as $path) {
+            $data = $this->decode($this->apiRequest($path, $token))['data'];
+            $data = $data[0] ?? $data;
+            $this->assertSame(
+                $type + ['label' => 'annual fee', 'translated_label' => 'cotisation annuelle'],
+                $data['type']
+            );
+            $this->assertSame(
+                $payment_type + ['label' => 'Check', 'translated_label' => 'Chèque'],
+                $data['payment_type']
+            );
+        }
+
+        //a label nobody translated is sent as is
+        $update = $this->zdb->update(ContributionsTypes::TABLE);
+        $update->set(['libelle_type_cotis' => 'Family fee'])->where([ContributionsTypes::PK => $type['id']]);
+        $this->zdb->execute($update);
+        $this->buildApi();
+        $data = $this->decode($this->apiRequest('/contributions/' . $contribution->id, $token))['data'];
+        $this->assertSame(
+            $type + ['label' => 'Family fee', 'translated_label' => 'Family fee'],
+            $data['type']
+        );
     }
 
     /**

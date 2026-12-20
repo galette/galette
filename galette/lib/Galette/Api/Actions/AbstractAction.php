@@ -41,16 +41,43 @@ abstract class AbstractAction
     /**
      * Write data as JSON to the response
      *
+     * Labels found under the data key are sent translated as well.
+     *
      * @param Response $response Response
      * @param mixed    $data     Data to send
      * @param int      $status   HTTP status code
      */
     protected function json(Response $response, mixed $data, int $status = 200): Response
     {
+        if (is_array($data) && is_array($data['data'] ?? null)) {
+            $data['data'] = $this->translateLabels($data['data']);
+        }
         $response->getBody()->write(json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE));
         return $response
             ->withStatus($status)
             ->withHeader('Content-Type', self::CONTENT_TYPE);
+    }
+
+    /**
+     * Add translated labels, in the language of the token owner, next to original ones
+     *
+     * Done here rather than in normalizers: they are shared with webhooks, whose
+     * payloads must not depend on a language.
+     *
+     * @param array<mixed> $data Normalized data
+     *
+     * @return array<mixed>
+     */
+    private function translateLabels(array $data): array
+    {
+        if (array_keys($data) === ['id', 'label']) {
+            $data['translated_label'] = _T((string)$data['label'], nt: false);
+            return $data;
+        }
+        return array_map(
+            fn(mixed $value): mixed => is_array($value) ? $this->translateLabels($value) : $value,
+            $data
+        );
     }
 
     /**
