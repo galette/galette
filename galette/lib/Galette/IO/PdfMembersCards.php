@@ -14,6 +14,7 @@ use Galette\Core\Preferences;
 use Galette\Core\Db;
 use Galette\Core\Logo;
 use Galette\Core\I18n;
+use Galette\Core\Picture;
 use Galette\Core\PrintLogo;
 use Galette\Entity\Adherent;
 use Galette\Entity\Status;
@@ -321,20 +322,21 @@ class PdfMembersCards extends Pdf
     }
 
     /**
-     * Get line printed below member name
+     * Get line printed below member name, with the fields current user can see
      *
      * @param Adherent $member Member
      */
     private function getCardAddress(Adherent $member): string
     {
-        return match ($this->preferences->pref_card_address) {
-            0 => (string)$member->email,
-            5 => $member->zipcode . ' - ' . $member->town,
-            6 => (string)$member->nickname,
-            7 => (string)$member->job,
-            8 => (string)$member->number,
-            default => '',
+        $values = match ($this->preferences->pref_card_address) {
+            0 => ['email_adh' => $member->email],
+            5 => ['cp_adh' => $member->zipcode, 'ville_adh' => $member->town],
+            6 => ['pseudo_adh' => $member->nickname],
+            7 => ['prof_adh' => $member->job],
+            8 => ['num_adh' => $member->number],
+            default => [],
         };
+        return implode(' - ', array_filter($values, $member->canShowField(...), ARRAY_FILTER_USE_KEY));
     }
 
     /**
@@ -369,7 +371,7 @@ class PdfMembersCards extends Pdf
      */
     private function drawPhotoAndLogo(Adherent $member, float $x0, float $y0, float $xl): void
     {
-        $photo = $member->getPicture();
+        $photo = $member->canShowField('photo') ? $member->getPicture() : new Picture();
         $photofile = $photo->getPath();
 
         // Photo 100x130 (Add a mask to crop 1/1.3)
@@ -449,7 +451,9 @@ class PdfMembersCards extends Pdf
         //Write member number, center of available space
         $this->ratio = $this->wlogo / $this->hlogo;
 
-        $member_id = (!empty($member->number)) ? $member->number : $member->id;
+        $member_id = !empty($member->number) && $member->canShowField('num_adh')
+            ? $member->number
+            : $member->id;
         $this->adh_nbr = _T("Member") . ' n° : ' . $member_id;
         if ($this->hlogo + 1 > 7) {
             $this->fixSize(
