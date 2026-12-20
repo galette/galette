@@ -21,6 +21,10 @@ concurrency:
 
 jobs:
   playwright-tests:
+    # Copies opened for automated reviews only: CI already ran on the original pull request
+    if: >-
+      !(startsWith(github.head_ref, 'review/')
+      && github.event.pull_request.head.repo.full_name == github.repository)
     runs-on: ubuntu-latest
     name: Playwright — ${{ matrix.project }}
     env:
