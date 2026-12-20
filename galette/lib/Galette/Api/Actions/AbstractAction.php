@@ -30,6 +30,11 @@ abstract class AbstractAction
 {
     public const string CONTENT_TYPE = 'application/json';
 
+    /** Highest identifier databases accept */
+    protected const int MAX_ID = 2147483647;
+    /** Identifiers in paths: a longer one does not exist, and databases would not accept it */
+    protected const string ID_PATTERN = '\d{1,9}';
+
     /**
      * Write data as JSON to the response
      *

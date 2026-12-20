@@ -57,7 +57,10 @@ class GetMember extends GaletteApiTestCase
         $this->assertArrayHasKey('status', $body['data']);
         $this->assertArrayNotHasKey('mdp_adh', $body['data']);
 
-        $this->assertProblem($this->apiRequest('/members/999999', $token), 404);
+        //the last ones are more than databases, then PHP, can hold
+        foreach (['999999', '99999999999', str_repeat('9', 23)] as $id) {
+            $this->assertProblem($this->apiRequest('/members/' . $id, $token), 404);
+        }
     }
 
     /**

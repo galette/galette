@@ -73,9 +73,6 @@ class ListMembers extends AbstractAction
     /** Value of the group parameter for members who are in no group */
     private const string NO_GROUP = 'none';
 
-    /** Highest identifier databases accept */
-    private const int MAX_ID = 2147483647;
-
     public const int DEFAULT_PER_PAGE = 20;
     public const int MAX_PER_PAGE = 100;
 

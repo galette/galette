@@ -53,7 +53,7 @@ class GetMember extends AbstractAction
      * @param Response $response Response
      * @param int      $id       Member id
      */
-    #[Route(name: 'api.member', pattern: '/members/{id:\d+}', methods: ['GET'])]
+    #[Route(name: 'api.member', pattern: '/members/{id:' . self::ID_PATTERN . '}', methods: ['GET'])]
     public function __invoke(Request $request, Response $response, int $id): Response
     {
         //looked up first: loading a member that does not exist logs an error,
