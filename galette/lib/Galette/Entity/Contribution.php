@@ -1533,7 +1533,7 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
     public function getTypeLabel(): string
     {
         if ($this->isFee()) {
-            return _T("Membership");
+            return _T("Membership fee");
         } else {
             return _T("Donation");
         }
