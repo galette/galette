@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-20 02:32+0100\n"
+"POT-Creation-Date: 2026-12-20 09:28+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3472,6 +3472,7 @@ msgstr ""
 
 #: ../lib/Galette/Defaults/MembersFields.php:168
 #: ../templates/default/elements/preferences/identity.html.twig:183
+#: ../templates/default/pages/subscribe_email.html.twig:27
 msgid "E-Mail:"
 msgstr ""
 
@@ -13233,10 +13234,6 @@ msgstr ""
 msgid ""
 "Enter your email address: a code is sent there, to check it is yours. You "
 "can then fill in the registration form."
-msgstr ""
-
-#: ../templates/default/pages/subscribe_email.html.twig:27
-msgid "Email address:"
 msgstr ""
 
 #: ../templates/default/pages/subscribe_email.html.twig:42

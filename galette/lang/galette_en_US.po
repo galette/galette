@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-20 02:32+0100\n"
+"POT-Creation-Date: 2026-12-20 09:28+0100\n"
 "PO-Revision-Date: 2026-11-16 07:05+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -3589,6 +3589,7 @@ msgstr "Mobile phone:"
 
 #: ../lib/Galette/Defaults/MembersFields.php:168
 #: ../templates/default/elements/preferences/identity.html.twig:183
+#: ../templates/default/pages/subscribe_email.html.twig:27
 msgid "E-Mail:"
 msgstr "E-Mail:"
 
@@ -13918,12 +13919,6 @@ msgid ""
 "can then fill in the registration form."
 msgstr ""
 
-#: ../templates/default/pages/subscribe_email.html.twig:27
-#, fuzzy
-#| msgid "Email address"
-msgid "Email address:"
-msgstr "Email address"
-
 #: ../templates/default/pages/subscribe_email.html.twig:42
 #, fuzzy
 #| msgid "Recovery codes"
@@ -14390,6 +14385,11 @@ msgstr[1] "%1$s failed"
 #: ../templates/default/public_page.html.twig:69
 msgid "Public page content"
 msgstr "Public page content"
+
+#, fuzzy
+#~| msgid "Email address"
+#~ msgid "Email address:"
+#~ msgstr "Email address"
 
 #~ msgid "Membership"
 #~ msgstr "Membership"
