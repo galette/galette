@@ -20,6 +20,7 @@ Changes
 - Lists search forms had less space below their buttons than above their fields
 - Emails sent from public pages require the Galette base URL to be set in the preferences
 - Contributions list legend and mass contributions type choice wrongly named membership fees and donations
+- Advanced search criteria on contributions require to be allowed to see contributions
 - Installer wrote an invalid configuration file when the database password contained a quote or a backslash
 - Stricter checks on the page displayed after login
 - Members list filters, advanced search and sort order respect fields visibility

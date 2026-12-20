@@ -3928,6 +3928,125 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test criteria on contributions need to be allowed to see contributions
+     */
+    public function testAdvancedSearchOnContributions(): void
+    {
+        $controller = new \Galette\Controllers\Crud\MembersController($this->container);
+        $filter_name = $controller->getFilterName($controller::getDefaultFilterName());
+        $advanced = \Galette\Filters\AdvancedMembersList::class;
+
+        $group = $this->logGroupManager();
+        $this->login->logOut();
+        $this->logSuperAdmin();
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $this->assertTrue($group->setMembers([$member_one, $member_two]));
+        $field = $this->createDynamicField(\Galette\DynamicFields\DynamicField::LINE, 'Contribution note', ['form_name' => 'contrib']);
+        $contrib = $this->createContrib($this->getContribData());
+        $this->storeDynamicValues([[(int)$contrib->id, $field, 1, 'needle']], 'contrib');
+        $this->login->logOut();
+
+        $begin = (new \Safe\DateTime('-2 years'))->format('Y-m-d');
+        $end = (new \Safe\DateTime('+2 years'))->format('Y-m-d');
+        $criteria = [
+            ['contrib_min_amount' => '90'],
+            ['contrib_max_amount' => '95'],
+            ['contributions_types' => ['1']],
+            ['payments_types' => ['3']],
+            ['contrib_creation_date_begin' => $begin, 'contrib_creation_date_end' => $end],
+            ['contrib_begin_date_begin' => $begin],
+            ['contrib_end_date_end' => $end],
+            ['cds_' . $field => 'needle'],
+        ];
+        $inputs = [
+            'name="contrib_min_amount"',
+            'name="contributions_types[]"',
+            'name="payments_types[]"',
+            'name="contrib_creation_date_begin"',
+            'name="cds_' . $field . '"',
+        ];
+
+        $list = function (): array {
+            $test_response = $this->app->handle($this->createRequest('members'));
+            $this->assertSame(200, $test_response->getStatusCode());
+            preg_match_all('/id="member_checkbox_(\d+)"/', (string)$test_response->getBody(), $matches);
+            return array_map(intval(...), $matches[1]);
+        };
+        $search = function (array $post) use ($list, $filter_name): array {
+            unset($this->session->$filter_name);
+            $request = $this->createRequest('filter-memberslist', [], 'POST')
+                ->withParsedBody(['advanced_filtering' => '1'] + $post);
+            $this->assertSame(
+                ['Location' => [$this->routeparser->urlFor('members')]],
+                $this->app->handle($request)->getHeaders()
+            );
+            //simple filters, not counted yet, are copied into advanced ones
+            $this->expectLogEntry(\Analog\Analog::WARNING, 'Value for field `counter` should be a positive integer');
+            return $list();
+        };
+        $check = function (bool $allowed) use ($criteria, $inputs, $search, $member_two): void {
+            foreach ($criteria as $post) {
+                $this->assertSame($allowed ? [$member_two->id] : [], $search($post), json_encode($post));
+            }
+            $test_response = $this->app->handle($this->createRequest('advanced-search'));
+            $this->assertSame(200, $test_response->getStatusCode());
+            $body = (string)$test_response->getBody();
+            $this->assertStringContainsString('name="due_date_begin"', $body);
+            $this->assertStringContainsString('id="fs_sortable"', $body);
+            foreach ($inputs as $input) {
+                $this->assertSame($allowed, str_contains($body, $input), $input);
+            }
+        };
+
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+
+        //group managers do not see contributions by default
+        $this->assertFalse($this->preferences->pref_bool_groupsmanagers_see_contributions);
+        $check(false);
+
+        //criteria they can use still apply
+        $free = fn(string $name): array => [
+            'free_field' => ['nom_adh'],
+            'free_text' => [$name],
+            'free_type' => ['0'],
+            'free_logical_operator' => [(string)$advanced::OP_AND],
+            'free_query_operator' => [(string)$advanced::OP_EQUALS]
+        ];
+        $this->assertSame([$member_two->id], $search($free('Hoarau')));
+        $this->assertSame([], $search($free('Hoarau') + ['contrib_min_amount' => '1']));
+
+        //submitting the form again forgets them all
+        $request = $this->createRequest('filter-memberslist', [], 'POST')
+            ->withParsedBody(['advanced_filtering' => '1']);
+        $this->app->handle($request);
+        $this->assertFalse($this->session->$filter_name->withinContributions());
+        $this->assertCount(2, $list());
+
+        //as from a saved search
+        $filters = new $advanced();
+        $filters->contributions_types = [1];
+        $this->session->$filter_name = $filters;
+        $this->assertSame([], $list());
+
+        $this->preferences->pref_bool_groupsmanagers_see_contributions = true;
+        $check(true);
+        $this->login->logOut();
+
+        //administrators see contributions, whatever the preference
+        $this->preferences->pref_bool_groupsmanagers_see_contributions = false;
+        $this->logSuperAdmin();
+        $check(true);
+        $this->login->logOut();
+        unset($this->session->$filter_name);
+
+        //nothing is restricted when nobody is logged in, as from cron
+        $members = new \Galette\Repository\Members($filters);
+        $this->assertCount(1, $members->getList());
+    }
+
+    /**
      * Test disabled fields are well handled
      */
     public function testDisabledFields(): void
