@@ -50,7 +50,7 @@ class GetContribution extends AbstractAction
      * @param Response $response Response
      * @param int      $id       Contribution identifier
      */
-    #[Route(name: 'api.contribution', pattern: '/contributions/{id:\d+}', methods: ['GET'])]
+    #[Route(name: 'api.contribution', pattern: '/contributions/{id:' . self::ID_PATTERN . '}', methods: ['GET'])]
     public function __invoke(Request $request, Response $response, int $id): Response
     {
         $contribution = $this->factory->make(Contribution::class);

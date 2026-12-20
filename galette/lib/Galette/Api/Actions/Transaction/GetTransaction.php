@@ -50,7 +50,7 @@ class GetTransaction extends AbstractAction
      * @param Response $response Response
      * @param int      $id       Transaction identifier
      */
-    #[Route(name: 'api.transaction', pattern: '/transactions/{id:\d+}', methods: ['GET'])]
+    #[Route(name: 'api.transaction', pattern: '/transactions/{id:' . self::ID_PATTERN . '}', methods: ['GET'])]
     public function __invoke(Request $request, Response $response, int $id): Response
     {
         $transaction = $this->factory->make(Transaction::class);

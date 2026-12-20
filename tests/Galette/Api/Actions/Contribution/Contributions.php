@@ -87,6 +87,8 @@ class Contributions extends GaletteApiTestCase
         $problem = $this->assertProblem($this->apiRequest('/contributions/' . $other->id, $token), 404);
         $this->assertSame('Contribution not found.', $problem['detail']);
         $this->assertProblem($this->apiRequest('/contributions/999999', $token), 404);
+        $this->assertProblem($this->apiRequest('/contributions/99999999999', $token), 404);
+        $this->assertProblem($this->apiRequest('/contributions', $token, query: ['member' => '99999999999']), 400);
     }
 
     /**

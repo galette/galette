@@ -91,6 +91,8 @@ class Transactions extends GaletteApiTestCase
         $problem = $this->assertProblem($this->apiRequest('/transactions/' . $other->id, $token), 404);
         $this->assertSame('Transaction not found.', $problem['detail']);
         $this->assertProblem($this->apiRequest('/transactions/999999', $token), 404);
+        $this->assertProblem($this->apiRequest('/transactions/99999999999', $token), 404);
+        $this->assertProblem($this->apiRequest('/transactions', $token, query: ['member' => '99999999999']), 400);
     }
 
     /**

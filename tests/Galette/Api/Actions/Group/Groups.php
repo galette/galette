@@ -82,6 +82,7 @@ class Groups extends GaletteApiTestCase
             array_intersect_key($body['data'], ['id' => 1, 'name' => 1, 'parent_id' => 1])
         );
         $this->assertProblem($this->apiRequest('/groups/999999', $token), 404);
+        $this->assertProblem($this->apiRequest('/groups/99999999999', $token), 404);
     }
 
     /**

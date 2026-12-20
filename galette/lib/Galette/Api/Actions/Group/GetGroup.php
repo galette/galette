@@ -50,7 +50,7 @@ class GetGroup extends AbstractAction
      * @param Response $response Response
      * @param int      $id       Group identifier
      */
-    #[Route(name: 'api.group', pattern: '/groups/{id:\d+}', methods: ['GET'])]
+    #[Route(name: 'api.group', pattern: '/groups/{id:' . self::ID_PATTERN . '}', methods: ['GET'])]
     public function __invoke(Request $request, Response $response, int $id): Response
     {
         $group = $this->factory->make(Group::class);
