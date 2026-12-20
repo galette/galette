@@ -90,7 +90,9 @@ class TokenAuthentication implements MiddlewareInterface
             preg_match('/^Bearer\s+(\S+)$/i', $request->getHeaderLine('Authorization'), $matches) !== 1
             || !isset($matches[1])
         ) {
-            return $this->unauthorized('A bearer token is required.');
+            return $this->unauthorized(
+                'A bearer token is required. If one was sent, the web server did not pass the Authorization header on.'
+            );
         }
 
         $token = ApiToken::findByToken($this->zdb, $matches[1]);

@@ -46,7 +46,7 @@ class Authentication extends GaletteApiTestCase
 
         $response = $this->apiRequest('/me');
         $problem = $this->assertProblem($response, 401);
-        $this->assertSame('A bearer token is required.', $problem['detail']);
+        $this->assertStringStartsWith('A bearer token is required.', $problem['detail']);
         $this->assertSame('Bearer realm="galette"', $response->getHeaderLine('WWW-Authenticate'));
 
         //not a bearer one
