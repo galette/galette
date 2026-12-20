@@ -103,6 +103,18 @@ class Members
 
     public const int NON_STAFF_MEMBERS = 30;
 
+    /** Members fields each search applies to; FILTER_MAIL also applies to social networks */
+    public const array FILTER_FIELDS = [
+        self::FILTER_NAME => ['nom_adh', 'prenom_adh', 'pseudo_adh'],
+        self::FILTER_NUMBER => ['num_adh'],
+        self::FILTER_COMPANY_NAME => ['societe_adh'],
+        self::FILTER_ADDRESS => ['adresse_adh', 'cp_adh', 'ville_adh', 'pays_adh'],
+        self::FILTER_MAIL => ['email_adh'],
+        self::FILTER_JOB => ['prof_adh'],
+        self::FILTER_INFOS => ['info_public_adh', 'info_adh'],
+        self::FILTER_ID => ['id_adh']
+    ];
+
     private int $count = 0;
     /** @var array<string> */
     private array $errors = [];
@@ -1095,6 +1107,14 @@ class Members
      */
     private function canOrderBy(string $field_name, ?array $fields): bool
     {
+        if (!$this->isFieldVisible($field_name === 'priorite_statut' ? Status::PK : $field_name)) {
+            Analog::log(
+                'Cannot order members by ' . $field_name . ', current user cannot see it.',
+                Analog::INFO
+            );
+            return false;
+        }
+
         if ($fields === null) {
             return true;
         } elseif (in_array($field_name, $fields)) {
@@ -1110,6 +1130,96 @@ class Members
     }
 
     /**
+     * Can current user see a member field, or what it holds, in members lists?
+     *
+     * @param string $field Field name
+     */
+    private function isFieldVisible(string $field): bool
+    {
+        /** @var ?Login $login */
+        global $login, $container;
+
+        if (!$login instanceof Login || $login->isCron()) {
+            return true;
+        }
+
+        if ($field === 'mdp_adh') {
+            return false;
+        }
+
+        //lists always show the identifier, and tell active accounts, dues exemptions and administrators
+        if (in_array($field, [self::PK, 'activite_adh', 'bool_exempt_adh', 'bool_admin_adh'])) {
+            return true;
+        }
+
+        //members pages always show status and due date
+        if ($login->isLogged() && in_array($field, [Status::PK, 'date_echeance'])) {
+            return true;
+        }
+
+        $shown_with = [
+            'prenom_adh' => 'nom_adh', //full name
+            'date_echeance' => 'list_adh_contribstatus' //state of dues
+        ];
+        $access_level = $login->getAccessLevel();
+        $fields_config = $container->get(FieldsConfig::class);
+        $lists_config = $container->get(ListsConfig::class);
+        foreach (array_filter([$field, $shown_with[$field] ?? null]) as $name) {
+            if (
+                $fields_config->isVisibleFor($name, $access_level)
+                || $lists_config->isVisibleFor($name, $access_level)
+            ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Can members be filtered on a field?
+     *
+     * Only on fields current user can see. There is nothing to hide when nobody is logged in:
+     * filters are not set from a request.
+     *
+     * @param string $field Field name
+     */
+    public function canFilterOn(string $field): bool
+    {
+        /** @var ?Login $login */
+        global $login;
+
+        if (!$login instanceof Login || !$login->isLogged() || $login->isCron()) {
+            return $field !== 'info_adh';
+        }
+
+        return $this->isFieldVisible($field);
+    }
+
+    /**
+     * Check fields a criteria relies on; no member matches if none can be used.
+     *
+     * Ignoring the criteria would silently add members to the selection.
+     *
+     * @param Select        $select Original select
+     * @param array<string> $fields Fields names
+     *
+     * @return array<string> Fields that can be used
+     */
+    private function getUsableFields(Select $select, array $fields): array
+    {
+        $usable = array_values(array_filter($fields, $this->canFilterOn(...)));
+        if ($usable === []) {
+            Analog::log(
+                'Cannot filter members on ' . implode(', ', $fields) . ', current user cannot see it.',
+                Analog::INFO
+            );
+            $select->where('false = true');
+        }
+        return $usable;
+    }
+
+    /**
      * Builds where clause, for filtering on simple list mode
      *
      * @param Select $select Original select
@@ -1118,11 +1228,13 @@ class Members
     {
         /**
          * @var Db $zdb
-         * @var Login $login
          */
-        global $zdb, $login;
+        global $zdb;
 
         try {
+            if (in_array($this->filters->email_filter, [self::FILTER_W_EMAIL, self::FILTER_WO_EMAIL])) {
+                $this->getUsableFields($select, ['email_adh']);
+            }
             if ($this->filters->email_filter == self::FILTER_W_EMAIL) {
                 $select->where('(a.email_adh != \'\' OR a.parent_id IS NOT NULL AND parent.email_adh != \'\')');
             }
@@ -1132,8 +1244,15 @@ class Members
 
             if ($this->filters->filter_str != '') {
                 $token = '%' . mb_strtolower($this->filters->filter_str) . '%';
-                switch ($this->filters->field_filter) {
+                $field_filter = $this->filters->field_filter ?? self::FILTER_NAME;
+                $fields = isset(self::FILTER_FIELDS[$field_filter])
+                    ? $this->getUsableFields($select, self::FILTER_FIELDS[$field_filter])
+                    : [];
+                switch ($field_filter) {
                     case self::FILTER_NAME:
+                        if ($fields === []) {
+                            break;
+                        }
                         if ($zdb->isPostgres()) {
                             $sep = " || ' ' || ";
                             $pre = '';
@@ -1144,72 +1263,35 @@ class Members
                             $post = ')';
                         }
 
+                        $clauses = [];
+                        foreach ([$fields, ['prenom_adh', 'nom_adh', 'pseudo_adh']] as $names) {
+                            $columns = array_map(
+                                fn(string $field): string => 'LOWER(a.' . $field . ')',
+                                array_intersect($names, $fields)
+                            );
+                            $clauses[] = $pre . implode($sep, $columns) . $post . ' LIKE ?';
+                        }
                         $select->where(
-                            new Expression(
-                                '('
-                                . $pre . 'LOWER(a.nom_adh)' . $sep
-                                . 'LOWER(a.prenom_adh)' . $sep
-                                . 'LOWER(a.pseudo_adh)' . $post . ' LIKE ?'
-                                . ' OR '
-                                . $pre . 'LOWER(a.prenom_adh)' . $sep
-                                . 'LOWER(a.nom_adh)' . $sep
-                                . 'LOWER(a.pseudo_adh)' . $post . ' LIKE ?'
-                                . ')',
-                                [$token, $token]
-                            )
+                            new Expression('(' . implode(' OR ', $clauses) . ')', [$token, $token])
                         );
                         break;
                     case self::FILTER_COMPANY_NAME:
-                        $select->where(
-                            new Expression('LOWER(a.societe_adh) LIKE ?', [$token])
-                        );
-                        break;
                     case self::FILTER_ADDRESS:
-                        $select->where(
-                            new Expression(
-                                '('
-                                . 'LOWER(a.adresse_adh) LIKE ?'
-                                . ' OR '
-                                . 'a.cp_adh LIKE ?'
-                                . ' OR '
-                                . 'LOWER(a.ville_adh) LIKE ?'
-                                . ' OR '
-                                . 'LOWER(a.pays_adh) LIKE ?'
-                                . ')',
-                                [$token, $token, $token, $token]
-                            )
-                        );
-                        break;
                     case self::FILTER_MAIL:
-                        $select->where(
-                            new Expression(
-                                '('
-                                . 'LOWER(a.email_adh) LIKE ?'
-                                . ' OR '
-                                . 'LOWER(so.url) LIKE ?'
-                                . ')',
-                                [$token, $token]
-                            )
-                        );
-                        break;
                     case self::FILTER_JOB:
-                        $select->where(
-                            new Expression('LOWER(a.prof_adh) LIKE ?', [$token])
-                        );
-                        break;
                     case self::FILTER_INFOS:
-                        $more = '';
-                        $params = [$token];
-                        if ($login->isAdmin() || $login->isStaff()) {
-                            $more = ' OR LOWER(a.info_adh) LIKE ?';
-                            $params[] = $token;
-                        }
-                        $select->where(
-                            new Expression(
-                                '(LOWER(a.info_public_adh) LIKE ?' . $more . ')',
-                                $params
-                            )
+                        $clauses = array_map(
+                            fn(string $field): string => ($field === 'cp_adh' ? 'a.cp_adh' : 'LOWER(a.' . $field . ')') . ' LIKE ?',
+                            $fields
                         );
+                        if ($clauses !== []) {
+                            $select->where(
+                                new Expression(
+                                    '(' . implode(' OR ', $clauses) . ')',
+                                    array_fill(0, count($clauses), $token)
+                                )
+                            );
+                        }
                         break;
                     case self::FILTER_NUMBER:
                         $select->where->equalTo('a.num_adh', $this->filters->filter_str);
@@ -1460,6 +1542,10 @@ class Members
 
         foreach ($dates as $field => $property) {
             $bprop = "r{$property}_begin";
+            $eprop = "r{$property}_end";
+            if (str_starts_with($field, 'a.') && ($this->filters->$bprop || $this->filters->$eprop)) {
+                $this->getUsableFields($select, [substr($field, 2)]);
+            }
             if ($this->filters->$bprop) {
                 $d = new DateTime($this->filters->$bprop);
                 $select->where->greaterThanOrEqualTo(
@@ -1467,7 +1553,6 @@ class Members
                     $d->format('Y-m-d')
                 );
             }
-            $eprop = "r{$property}_end";
             if ($this->filters->$eprop) {
                 $d = new DateTime($this->filters->$eprop);
                 $select->where->lessThanOrEqualTo(
@@ -1480,9 +1565,11 @@ class Members
         if ($this->filters->show_public_infos) {
             switch ($this->filters->show_public_infos) {
                 case self::FILTER_W_PUBINFOS:
+                    $this->getUsableFields($select, ['bool_display_info']);
                     $select->where('a.bool_display_info = true');
                     break;
                 case self::FILTER_WO_PUBINFOS:
+                    $this->getUsableFields($select, ['bool_display_info']);
                     $select->where('a.bool_display_info = false');
                     break;
                 case self::FILTER_DC_PUBINFOS:
@@ -1690,6 +1777,15 @@ class Members
                     continue;
                 }
 
+                if (isset($allowed[(string)$fs['field']]) && !$this->canFilterOn((string)$fs['field'])) {
+                    //no member matches, whatever the operator; other criteria still apply
+                    $select->where(
+                        'false = true',
+                        $fs['log_op'] === AdvancedMembersList::OP_OR ? PredicateSet::OP_OR : PredicateSet::OP_AND
+                    );
+                    continue;
+                }
+
                 if (RelativeDate::isRelative($fs['search'])) {
                     $fs['search'] = $this->filters->resolveDate($fs['search']);
                     if ($fs['search'] === null) {
@@ -1754,7 +1850,7 @@ class Members
      * the real columns before they get anywhere.
      * Dynamic fields and socials are resolved apart, see buildAdvancedWhereClause().
      *
-     * This is a structural check only, not an ACL one, on purpose.
+     * This is a structural check only, not an ACL one, on purpose: see canFilterOn().
      *
      * @return array<string, string> Field name, as sent by the form, to the column to filter on
      */
