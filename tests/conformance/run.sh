@@ -23,14 +23,20 @@ rm -rf "$WORK/results"
 mkdir -p "$WORK/results"
 WORK="$(realpath "$WORK")"
 
-if [ ! -d "$WORK/suite-$CONFORMANCE_VERSION" ]; then
-    # only for the script that runs the tests
+SUITE="$WORK/suite-$CONFORMANCE_VERSION"
+if [ ! -d "$SUITE" ]; then
+    # only for the script that runs the tests; moved in place once complete
+    rm -rf "$SUITE.tmp"
     git clone --quiet --depth 1 --branch "$CONFORMANCE_VERSION" \
-        https://gitlab.com/openid/conformance-suite.git "$WORK/suite-$CONFORMANCE_VERSION"
+        https://gitlab.com/openid/conformance-suite.git "$SUITE.tmp"
+    mv "$SUITE.tmp" "$SUITE"
 fi
-if [ ! -d "$WORK/venv" ]; then
+# marked once installed, so that an interrupted installation is started again
+if [ ! -f "$WORK/venv/.installed-$CONFORMANCE_VERSION" ]; then
+    rm -rf "$WORK/venv"
     python3 -m venv "$WORK/venv"
-    "$WORK/venv/bin/pip" install --quiet -r "$WORK/suite-$CONFORMANCE_VERSION/scripts/requirements.txt"
+    "$WORK/venv/bin/pip" install --quiet -r "$SUITE/scripts/requirements.txt"
+    touch "$WORK/venv/.installed-$CONFORMANCE_VERSION"
 fi
 
 trap 'docker compose logs --no-color > "$WORK/results/suite.log" 2>&1; docker compose down --volumes' EXIT
@@ -48,7 +54,7 @@ for plan in "$@"; do
     PLANS+=("$plan" "$WORK/galette.json")
 done
 
-"$WORK/venv/bin/python" "$WORK/suite-$CONFORMANCE_VERSION/scripts/run-test-plan.py" \
+"$WORK/venv/bin/python" "$SUITE/scripts/run-test-plan.py" \
     --verbose \
     --export-dir "$WORK/results" \
     --expected-failures-file "$PWD/expected-failures.json" \
