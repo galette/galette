@@ -19,24 +19,37 @@ use function Safe\json_encode;
 /**
  * Problem details (RFC 9457) answered by the API on errors
  *
- * Title is the HTTP reason phrase, stable and in English, so clients can rely
- * on it; detail explains this occurrence.
+ * Title is the HTTP reason phrase, unless the problem has its own type; both are
+ * stable and in English, so clients can rely on them. Detail explains this
+ * occurrence.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 final readonly class Problem
 {
+    /** The status code says it all */
+    public const string TYPE_BLANK = 'about:blank';
+    /**
+     * The API is disabled in the preferences
+     *
+     * Tells it from a missing right, for applications to keep their access. An
+     * identifier, not a page: a published value, never to be changed.
+     */
+    public const string TYPE_DISABLED = 'tag:galette.eu,2026:api-disabled';
+
     /**
      * Constructor
      *
      * @param int     $status HTTP status code
      * @param string  $title  Short summary of the problem type
      * @param ?string $detail Explanation of this occurrence
+     * @param string  $type   Problem type, one of self::TYPE_*
      */
     public function __construct(
         public int $status,
         public string $title,
-        public ?string $detail = null
+        public ?string $detail = null,
+        public string $type = self::TYPE_BLANK
     ) {
     }
 
@@ -56,12 +69,25 @@ final readonly class Problem
     }
 
     /**
+     * Build the problem answered while the API is disabled in the preferences
+     */
+    public static function disabled(): self
+    {
+        return new self(
+            status: StatusCodeInterface::STATUS_FORBIDDEN,
+            title: 'API disabled',
+            detail: 'The API is disabled on this instance.',
+            type: self::TYPE_DISABLED
+        );
+    }
+
+    /**
      * Get problem as JSON
      */
     public function toJson(): string
     {
         $problem = [
-            'type' => 'about:blank',
+            'type' => $this->type,
             'title' => $this->title,
             'status' => $this->status
         ];

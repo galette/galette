@@ -58,6 +58,8 @@ info:
     ## Errors
 
     Errors are described with `application/problem+json` documents (RFC 9457).
+    Their `type` is `about:blank`, except while the API is disabled on the instance: the 403 answer
+    then has the type `tag:galette.eu,2026:api-disabled`. Keep the token, it will work again.
   license:
     name: GPL-3.0-or-later
     identifier: GPL-3.0-or-later
@@ -698,6 +700,8 @@ components:
       properties:
         type:
           type: string
+          description: |
+            `about:blank`, or `tag:galette.eu,2026:api-disabled` while the API is disabled on the instance
           example: about:blank
         title:
           type: string

@@ -61,7 +61,7 @@ class FeatureEnabled implements MiddlewareInterface
             return Problem::fromStatus(404)->toResponse(new Response());
         }
         if (!$this->preferences->pref_api_enabled) {
-            return Problem::fromStatus(403, 'The API is disabled on this instance.')->toResponse(new Response());
+            return Problem::disabled()->toResponse(new Response());
         }
         return $handler->handle($request);
     }

@@ -68,6 +68,9 @@ class Authentication extends GaletteApiTestCase
         $response = $this->apiRequest('/me', $token);
         $problem = $this->assertProblem($response, 403);
         $this->assertSame('The API is disabled on this instance.', $problem['detail']);
+        //published: applications tell it from a missing right with this value
+        $this->assertSame('tag:galette.eu,2026:api-disabled', $problem['type']);
+        $this->assertSame('API disabled', $problem['title']);
         $this->assertFalse($response->hasHeader('WWW-Authenticate'));
         $this->assertNull(
             self::notNull(\Galette\Entity\ApiToken::findByToken($this->zdb, $token))->getLastUsedDate()
