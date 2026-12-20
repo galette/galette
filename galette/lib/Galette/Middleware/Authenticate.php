@@ -55,8 +55,8 @@ class Authenticate
      * @param TwoFactorAuth $tfa         Second factor instance
      */
     public function __construct(
-        private readonly Login $login,
-        private readonly Session $session,
+        protected readonly Login $login,
+        protected readonly Session $session,
         private readonly RouteParser $routeparser,
         protected Messages $flash,
         private readonly TwoFactorAuth $tfa
@@ -75,9 +75,12 @@ class Authenticate
 
         if (!$this->login->isLogged()) {
             if ($request->getMethod() === 'GET') {
-                $this->session->set('urlRedirect', $request->getUri()->getPath());
+                //the member is about to log in for this page, not for an application
+                unset($this->session->oauth_session);
+                $this->keepRequestedPage($request);
                 Analog::log(
-                    'Login required to access ' . $this->session->get('urlRedirect'),
+                    //without the query, that may hold anything
+                    'Login required to access ' . $request->getUri()->getPath(),
                     Analog::DEBUG
                 );
             }
@@ -96,6 +99,10 @@ class Authenticate
         $cur_route = $route->getName() ?? '';
 
         if ($this->mustEnrolSecondFactor($cur_route)) {
+            //the first page asked for is the one to go back to, not those tried since
+            if ($request->getMethod() === 'GET' && ($this->session->urlRedirect ?? null) === null) {
+                $this->keepRequestedPage($request);
+            }
             $this->flash->addMessage(
                 'warning_detected',
                 _T("Two-factor authentication is required. Please enable it to keep using your account.")
@@ -126,6 +133,20 @@ class Authenticate
         //Galette base URL is set: a logged in user's browser sends the real one
         GaletteMail::trustRequest();
         return $handler->handle($request);
+    }
+
+    /**
+     * Keep the requested page, to be displayed once the member can reach it
+     *
+     * @param Request $request Request
+     */
+    private function keepRequestedPage(Request $request): void
+    {
+        $uri = $request->getUri();
+        $this->session->set(
+            'urlRedirect',
+            $uri->getPath() . ($uri->getQuery() !== '' ? '?' . $uri->getQuery() : '')
+        );
     }
 
     /**

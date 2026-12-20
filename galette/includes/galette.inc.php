@@ -85,7 +85,8 @@ if (!$installer) {
     \Galette\Debug\DebugBar::boot();
 }
 
-if (!isset($_COOKIE['show_galette_dashboard'])) {
+//a web interface preference: API clients get no cookie
+if (!isset($_COOKIE['show_galette_dashboard']) && !\Galette\Core\SlimApp::isApiRequest()) {
     setcookie(
         'show_galette_dashboard',
         '1',

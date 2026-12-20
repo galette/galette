@@ -216,6 +216,22 @@ final class SecretBox
     }
 
     /**
+     * Derive a key for another purpose, such as another encryption library
+     *
+     * Creates the key if it is missing. The one in use cannot be found back from
+     * a derived key.
+     *
+     * @param string $purpose What the derived key is for
+     *
+     * @return ?string 32 bytes, null when there is no valid key
+     */
+    public function deriveKey(string $purpose): ?string
+    {
+        $key = $this->key(create: true);
+        return $key === null ? null : hash_hkdf(algo: 'sha256', key: $key, length: 32, info: 'galette ' . $purpose);
+    }
+
+    /**
      * Path of the key file
      */
     public function getKeyFile(): string

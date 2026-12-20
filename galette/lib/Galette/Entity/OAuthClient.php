@@ -1,0 +1,407 @@
+<?php
+
+/**
+ * This file is part of Galette (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace Galette\Entity;
+
+use ArrayObject;
+use Galette\Core\Db;
+use Galette\Entity\Attributes\Column;
+use Galette\OAuth\Repositories\AuthCodeRepository;
+use Galette\Util\Html;
+use Safe\Exceptions\UrlException;
+
+use function Safe\parse_url;
+use function Safe\preg_match;
+use function Safe\preg_split;
+
+/**
+ * Application members can give an access to the API
+ *
+ * A confidential one runs on a server and proves who it is with a secret. A
+ * public one, on a phone or in a browser, cannot keep any: only its redirect
+ * URIs, and PKCE, tell it from another.
+ *
+ * @author Johan Cwiklinski <johan@x-tnd.be>
+ */
+class OAuthClient extends AbstractEntity
+{
+    public const string TABLE = 'oauth_clients';
+    public const string PK = 'id_client';
+
+    /**
+     * Scopes applications may be given
+     *
+     * Not the ones of personal tokens, even if they look the same for now:
+     * members must not be offered those only applications need.
+     */
+    public const array SCOPES = [ApiToken::SCOPE_READ];
+    public const int NAME_MAX_LENGTH = 100;
+    public const int MAX_REDIRECT_URIS = 10;
+    private const int REDIRECT_URI_MAX_LENGTH = 2048;
+    /** Secrets prefix, so that a leaked one can be recognized */
+    public const string SECRET_PREFIX = 'gos_';
+    private const string DATETIME_FORMAT = 'Y-m-d H:i:s';
+    private const array LOOPBACK_HOSTS = ['127.0.0.1'];
+
+    #[Column(self::PK)]
+    protected int $id;
+    #[Column('name')]
+    private string $name = '';
+    /** Public identifier; set at creation */
+    #[Column('client_id', updatable: false)]
+    private string $client_id = '';
+    /** Null for a public application; set at creation */
+    #[Column('secret_hash', updatable: false)]
+    private ?string $secret_hash = null;
+    /** One per line */
+    #[Column('redirect_uris')]
+    private string $redirect_uris = '';
+    /** Space separated scopes the application can ask for */
+    #[Column('scopes')]
+    private string $scopes = ApiToken::SCOPE_READ;
+    #[Column('active')]
+    private bool $active = true;
+    #[Column('creation_date', updatable: false)]
+    private string $creation_date;
+
+    private bool $confidential = false;
+    /** Secret itself, only known right after its creation */
+    private ?string $secret = null;
+
+    /**
+     * Main constructor
+     *
+     * @param Db                                       $zdb  Database instance
+     * @param int|ArrayObject<string, int|string>|null $args Application id, or database row
+     */
+    public function __construct(Db $zdb, int|ArrayObject|null $args = null)
+    {
+        parent::__construct($zdb);
+        if (is_int($args)) {
+            $this->load($args);
+        } elseif ($args instanceof ArrayObject) {
+            $this->loadFromRS($args);
+        }
+    }
+
+    /**
+     * Find an application from its public identifier
+     *
+     * @param Db     $zdb       Database instance
+     * @param string $client_id Public identifier
+     */
+    public static function findByClientId(Db $zdb, string $client_id): ?self
+    {
+        $select = $zdb->select(self::TABLE);
+        $select->where(['client_id' => $client_id])->limit(1);
+        $row = $zdb->execute($select)->current();
+        return $row instanceof ArrayObject ? new self($zdb, $row) : null;
+    }
+
+    /**
+     * Get all applications
+     *
+     * @return array<int, self>
+     */
+    public static function getList(Db $zdb): array
+    {
+        $select = $zdb->select(self::TABLE);
+        $select->order(['name', self::PK]);
+
+        $clients = [];
+        foreach ($zdb->execute($select) as $row) {
+            $client = new self($zdb, $row);
+            $clients[$client->getId()] = $client;
+        }
+        return $clients;
+    }
+
+    /**
+     * Generate identifier, and secret if there must be one
+     */
+    protected function preInsert(): bool
+    {
+        $this->client_id = bin2hex(random_bytes(16));
+        if ($this->confidential) {
+            $this->secret = self::SECRET_PREFIX
+                . rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+            $this->secret_hash = hash('sha256', $this->secret);
+        }
+        $this->creation_date = date(self::DATETIME_FORMAT);
+        return true;
+    }
+
+    /**
+     * Turning an application off revokes the accesses it has been given
+     */
+    protected function postUpdate(): bool
+    {
+        if (!$this->active) {
+            $this->zdb->dbal->delete(PREFIX_DB . ApiToken::TABLE, [self::PK => $this->id]);
+        }
+        return true;
+    }
+
+    /**
+     * Revoke the accesses a member gave to all applications
+     *
+     * Their personal tokens are kept.
+     *
+     * @param Db  $zdb    Database instance
+     * @param int $id_adh Member id
+     */
+    public static function revokeFromMember(Db $zdb, int $id_adh): void
+    {
+        //codes that have not been exchanged yet would give a new access
+        $zdb->dbal->delete(PREFIX_DB . AuthCodeRepository::TABLE, [Adherent::PK => $id_adh]);
+        //refresh tokens go along
+        $zdb->dbal->executeStatement(
+            'DELETE FROM ' . PREFIX_DB . ApiToken::TABLE . ' WHERE ' . Adherent::PK . ' = ? AND ' . self::PK . ' IS NOT NULL',
+            [$id_adh]
+        );
+    }
+
+    /**
+     * Validate application data
+     *
+     * @return array<string> Errors
+     */
+    public function validate(): array
+    {
+        $errors = [];
+        if (trim($this->name) === '') {
+            $errors[] = _T('Name is mandatory.');
+        } elseif (mb_strlen($this->name) > self::NAME_MAX_LENGTH) {
+            $errors[] = sprintf(
+                //TRANS: %1$d is the maximum number of characters
+                _T('Name must not exceed %1$d characters.'),
+                self::NAME_MAX_LENGTH
+            );
+        }
+
+        $scopes = $this->getScopes();
+        if ($scopes === [] || array_diff($scopes, self::SCOPES) !== []) {
+            $errors[] = _T('Invalid scopes.');
+        }
+
+        $uris = $this->getRedirectUris();
+        if ($uris === []) {
+            $errors[] = _T('At least one redirect URI is mandatory.');
+        } elseif (count($uris) > self::MAX_REDIRECT_URIS) {
+            $errors[] = sprintf(
+                //TRANS: %1$d is the maximum number of redirect URIs
+                _T('An application cannot have more than %1$d redirect URIs.'),
+                self::MAX_REDIRECT_URIS
+            );
+        }
+        foreach ($uris as $uri) {
+            if (self::getRedirectOrigin($uri) === null) {
+                $errors[] = sprintf(
+                    //TRANS: %1$s is what was entered in place of a redirect URI
+                    _T('"%1$s" is not a valid redirect URI: use https, http://127.0.0.1, or a scheme of your own like org.example.app:/callback.'),
+                    $uri
+                );
+            }
+        }
+        return $errors;
+    }
+
+    /**
+     * Where a redirect URI leads, as a Content Security Policy source
+     *
+     * Codes are sent there: https, the device itself, or the private scheme of
+     * a mobile application, a reversed domain name (RFC 8252). Schemes without a
+     * dot, such as javascript or data, are refused.
+     *
+     * @param string $uri Redirect URI
+     *
+     * @return ?string null when the URI is not a valid one
+     */
+    public static function getRedirectOrigin(string $uri): ?string
+    {
+        if (
+            strlen($uri) > self::REDIRECT_URI_MAX_LENGTH
+            || preg_match('/^[\x21-\x7e]+$/D', $uri) !== 1
+            || str_contains($uri, '#')
+        ) {
+            return null;
+        }
+
+        if (preg_match('~^([a-z][a-z0-9+-]*(?:\.[a-z0-9+-]+)+):/~D', $uri, $matches) === 1 && isset($matches[1])) {
+            return $matches[1] . ':';
+        }
+
+        try {
+            /** @var array{scheme?: string, host?: string, port?: int, user?: string, pass?: string} $parts */
+            $parts = parse_url($uri);
+        } catch (UrlException) {
+            // no log: a value typed by an administrator, reported to them as invalid
+            return null;
+        }
+        $scheme = $parts['scheme'] ?? '';
+        $host = $parts['host'] ?? '';
+        if (isset($parts['user']) || isset($parts['pass']) || preg_match('/^[a-z0-9.-]+$/iD', $host) !== 1) {
+            return null;
+        }
+        if ($scheme === 'http' && in_array($host, self::LOOPBACK_HOSTS, strict: true)) {
+            //the application listens on any port it finds free
+            return 'http://' . $host . ':*';
+        }
+        if ($scheme !== 'https') {
+            return null;
+        }
+        return 'https://' . $host . (isset($parts['port']) ? ':' . $parts['port'] : '');
+    }
+
+    /**
+     * Is a secret the one of the application?
+     *
+     * @param string $secret Secret
+     */
+    public function isSecretValid(string $secret): bool
+    {
+        return $this->secret_hash !== null && hash_equals($this->secret_hash, hash('sha256', $secret));
+    }
+
+    /**
+     * Is it an application not stored yet?
+     */
+    public function isNew(): bool
+    {
+        return !isset($this->id);
+    }
+
+    /**
+     * Get name
+     */
+    public function getName(): string
+    {
+        return $this->name;
+    }
+
+    /**
+     * Set name
+     *
+     * @param string $name Name, shown to members
+     */
+    public function setName(string $name): self
+    {
+        $this->name = trim(Html::strip($name));
+        return $this;
+    }
+
+    /**
+     * Get public identifier
+     */
+    public function getClientId(): string
+    {
+        return $this->client_id;
+    }
+
+    /**
+     * Can the application keep a secret?
+     */
+    public function isConfidential(): bool
+    {
+        return $this->confidential || $this->secret_hash !== null;
+    }
+
+    /**
+     * Set whether the application can keep a secret, before it is created
+     *
+     * @param bool $confidential Whether a secret must be generated
+     */
+    public function setConfidential(bool $confidential): self
+    {
+        if ($this->isNew()) {
+            $this->confidential = $confidential;
+        }
+        return $this;
+    }
+
+    /**
+     * Get the secret, right after its creation only
+     */
+    public function getSecret(): ?string
+    {
+        return $this->secret;
+    }
+
+    /**
+     * Get redirect URIs
+     *
+     * @return list<string>
+     */
+    public function getRedirectUris(): array
+    {
+        return $this->redirect_uris === '' ? [] : explode("\n", $this->redirect_uris);
+    }
+
+    /**
+     * Set redirect URIs
+     *
+     * @param string $uris URIs, separated with spaces or line breaks
+     */
+    public function setRedirectUris(string $uris): self
+    {
+        $list = preg_split(pattern: '/\s+/', subject: trim($uris), limit: -1, flags: PREG_SPLIT_NO_EMPTY);
+        $this->redirect_uris = implode("\n", array_unique($list));
+        return $this;
+    }
+
+    /**
+     * Get the scopes the application can ask for, also the ones it gets when
+     * it does not ask for any
+     *
+     * @return list<string>
+     */
+    public function getScopes(): array
+    {
+        return array_values(array_filter(explode(' ', $this->scopes)));
+    }
+
+    /**
+     * Set the scopes the application can ask for
+     *
+     * @param array<string> $scopes Scopes
+     */
+    public function setScopes(array $scopes): self
+    {
+        $this->scopes = implode(' ', array_unique($scopes));
+        return $this;
+    }
+
+    /**
+     * Can the application be used?
+     */
+    public function isActive(): bool
+    {
+        return $this->active;
+    }
+
+    /**
+     * Turn the application on or off
+     *
+     * @param bool $active Whether it can be used
+     */
+    public function setActive(bool $active): self
+    {
+        $this->active = $active;
+        return $this;
+    }
+
+    /**
+     * Get creation date
+     */
+    public function getCreationDate(): string
+    {
+        return $this->creation_date;
+    }
+}

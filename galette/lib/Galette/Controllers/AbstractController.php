@@ -12,8 +12,10 @@ namespace Galette\Controllers;
 
 use Analog\Analog;
 use Galette\Access\AccessControl;
+use Galette\Api\Middleware\FeatureEnabled;
 use Galette\Core\AuthThrottle;
 use Galette\Core\Db;
+use Galette\Core\FeatureFlagManager;
 use Galette\Core\History;
 use Galette\Core\I18n;
 use Galette\Core\L10n;
@@ -24,6 +26,7 @@ use Galette\Core\Mailing;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 use Galette\Core\PrintLogo;
+use Galette\Entity\ApiToken;
 use Galette\Entity\FieldsConfig;
 use Galette\Entity\ListsConfig;
 use Galette\Util\Text;
@@ -507,6 +510,27 @@ abstract class AbstractController
         return $response
             ->withStatus(301)
             ->withHeader('Location', $redirect_url);
+    }
+
+    /**
+     * Warnings for a member whose password has just been changed
+     *
+     * Applications are signed out, but not scripts using a personal token:
+     * whoever changes a password because it leaked has to know.
+     *
+     * @param int $id_adh Member id
+     *
+     * @return list<string>
+     */
+    protected function getPasswordChangeWarnings(int $id_adh): array
+    {
+        if (
+            !(new FeatureFlagManager($this->preferences))->isEnabled(FeatureEnabled::FLAG)
+            || !ApiToken::hasPersonal($this->zdb, $id_adh)
+        ) {
+            return [];
+        }
+        return [_T('Your API tokens still work: revoke those someone else may know.')];
     }
 
     /**

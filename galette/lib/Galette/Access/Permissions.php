@@ -122,6 +122,7 @@ class Permissions
             'plugin' => _T('Plugins'),
             'role' => _T('Roles'),
             'webhook' => _T('Webhooks'),
+            'api' => _T('API'),
             default => $this->plugins_domains[$domain] ?? ucfirst($domain),
         };
     }
@@ -410,6 +411,12 @@ class Permissions
             new Permission(
                 name: 'webhook:manage',
                 label: _T('Manage webhooks'),
+                level: $admin,
+                group: false
+            ),
+            new Permission(
+                name: 'api:manage',
+                label: _T('Manage API applications, and the tokens of all members'),
                 level: $admin,
                 group: false
             ),

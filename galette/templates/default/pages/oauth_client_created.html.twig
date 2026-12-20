@@ -1,0 +1,37 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+{% extends 'page.html.twig' %}
+
+{% block content %}
+    <p>{{ _T("Enter these values in the settings of %1$s.")|format(client.getName()) }}</p>
+    <div class="ui form">
+        <div class="field">
+            <label for="client_id">{{ _T("Identifier") }}</label>
+            <div class="ui action input">
+                <input type="text" id="client_id" value="{{ client.getClientId() }}" readonly="readonly" autocomplete="off"/>
+                {% include "components/copy_button.html.twig" with {target: "#client_id", label: _T("Copy the identifier")} only %}
+            </div>
+        </div>
+        {% if client.getSecret() %}
+        <div class="ui visible warning message">
+            <div class="header">{{ _T("Copy this secret now") }}</div>
+            <p>{{ _T("It is shown this once and cannot be displayed again. Should you lose it, remove the application and add it again.") }}</p>
+        </div>
+        <div class="field">
+            <label for="client_secret">{{ _T("Secret") }}</label>
+            <div class="ui action input">
+                <input type="text" id="client_secret" value="{{ client.getSecret() }}" readonly="readonly" autocomplete="off"/>
+                {% include "components/copy_button.html.twig" with {target: "#client_secret", label: _T("Copy the secret")} only %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+    <p>
+        {{ _T("Authorization address:") }} <code>{{ url_for('oauthAuthorize') }}</code><br/>
+        {{ _T("Token address:") }} <code>{{ base_path() }}/oauth/token</code>
+    </p>
+    <a href="{{ url_for('oauthClients') }}" class="ui primary button">{{ _T("Applications") }}</a>
+{% endblock %}

@@ -200,11 +200,46 @@ class Login extends Authentication
     }
 
     /**
+     * Log in the member an API token belongs to
+     *
+     * The token stands for the credentials: no password is checked, and no
+     * second factor is asked for, since the token was handed out to a member
+     * already fully logged in. An inactive member is refused, as on login.
+     *
+     * @param int $id Member id
+     */
+    public function logFromApiToken(int $id): bool
+    {
+        try {
+            $select = $this->select();
+            $select->where([Adherent::PK => $id]);
+            $row = $this->zdb->execute($select)->current();
+            if ($row === null) {
+                Analog::log('No member found for API token owner #' . $id, Analog::WARNING);
+                return false;
+            }
+            if (!$row->activite_adh) {
+                Analog::log('API token owner #' . $id . ' is inactive', Analog::WARNING);
+                return false;
+            }
+
+            $this->logUser($row, challenge: false);
+            return true;
+        } catch (Throwable $e) {
+            Logs::exception($e, 'An error occurred logging in API token owner #' . $id, Analog::WARNING);
+            //may have failed halfway
+            $this->resetState();
+            return false;
+        }
+    }
+
+    /**
      * Populate object after successful login
      *
-     * @param ArrayObject<string, int|string> $row User information
+     * @param ArrayObject<string, int|string> $row       User information
+     * @param bool                            $challenge Whether a second factor may be asked for
      */
-    private function logUser(ArrayObject $row): void
+    private function logUser(ArrayObject $row, bool $challenge = true): void
     {
         $this->resetState();
         Analog::log('User `' . $row->login_adh . '` logged in.', Analog::INFO);
@@ -247,7 +282,7 @@ class Login extends Authentication
             );
         }
 
-        if ($this->needsTwoFactor()) {
+        if ($challenge && $this->needsTwoFactor()) {
             $this->requireTwoFactor();
         }
     }

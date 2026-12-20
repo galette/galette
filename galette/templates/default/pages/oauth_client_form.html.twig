@@ -1,0 +1,52 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+{% extends 'page.html.twig' %}
+{% import "macros.twig" as macros %}
+
+{% block content %}
+    {{ macros.experimentalBanner() }}
+    <form action="{{ client.isNew() ? url_for('doAddOauthClient') : url_for('doEditOauthClient', {'id': client.getId()}) }}" method="post" class="ui form">
+        <div class="ui segment">
+            <div class="required field">
+                <label for="name">{{ _T("Name") }}</label>
+                <input type="text" name="name" id="name" value="{{ client.getName() }}" maxlength="{{ constant('Galette\\Entity\\OAuthClient::NAME_MAX_LENGTH') }}" aria-describedby="name-tip" required/>
+                <span class="tip" id="name-tip">{{ _T("Members see it when the application asks for an access.") }}</span>
+            </div>
+            <div class="required field">
+                <label for="redirect_uris">{{ _T("Redirect URIs") }}</label>
+                <textarea name="redirect_uris" id="redirect_uris" rows="3" spellcheck="false" aria-describedby="redirect_uris-tip" required>{{ client.getRedirectUris()|join("\n") }}</textarea>
+                <span class="tip" id="redirect_uris-tip">{{ _T("Where members are sent back to, exactly as the application gives it, one per line. Ask the author of the application.") }}</span>
+            </div>
+            {% if client.isNew() %}
+            <div class="field">
+                <div class="ui toggle checkbox">
+                    <input type="checkbox" name="confidential" id="confidential" value="1"{% if client.isConfidential() %} checked="checked"{% endif %} aria-describedby="confidential-tip"/>
+                    <label for="confidential">{{ _T("The application runs on a server") }}</label>
+                </div>
+                <span class="tip" id="confidential-tip">{{ _T("It is then given a secret. An application running on a phone, a computer or in a browser cannot keep any.") }}</span>
+            </div>
+            {% else %}
+            <div class="field">
+                <label for="client_id">{{ _T("Identifier") }}</label>
+                <input type="text" id="client_id" value="{{ client.getClientId() }}" readonly="readonly"/>
+            </div>
+            {% endif %}
+            <div class="field">
+                <div class="ui toggle checkbox">
+                    <input type="checkbox" name="active" id="active" value="1"{% if client.isActive() %} checked="checked"{% endif %} aria-describedby="active-tip"/>
+                    <label for="active">{{ _T("Active") }}</label>
+                </div>
+                <span class="tip" id="active-tip">{{ _T("Turning an application off revokes all the accesses members gave it.") }}</span>
+            </div>
+        </div>
+        <div class="ui basic center aligned segment">
+            <button type="submit" class="ui labeled icon primary button action">
+                <i class="save icon" aria-hidden="true"></i> {{ _T("Save") }}
+            </button>
+            <input type="submit" name="cancel" value="{{ _T("Cancel") }}" class="ui button" formnovalidate/>
+        </div>
+    </form>
+{% endblock %}

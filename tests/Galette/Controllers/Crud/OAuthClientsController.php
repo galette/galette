@@ -1,0 +1,134 @@
+<?php
+
+/**
+ * This file is part of Galette (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace Galette\Tests\Controllers;
+
+use Galette\Core\FeatureFlagManager;
+use Galette\Entity\OAuthClient;
+use Galette\Tests\GaletteRoutingTestCase;
+
+/**
+ * Applications controller tests
+ *
+ * @author Johan Cwiklinski <johan@x-tnd.be>
+ */
+class OAuthClientsController extends GaletteRoutingTestCase
+{
+    protected int $seed = 20261218233000;
+
+    /**
+     * Turn feature flags on
+     *
+     * @param list<string> $flags Flags
+     */
+    private function setFlags(array $flags): void
+    {
+        $this->assertTrue($this->preferences->storeFeatureFlags($flags));
+        $this->container->set(FeatureFlagManager::class, new FeatureFlagManager($this->preferences));
+    }
+
+    /**
+     * Pages answer 404 without the flag
+     */
+    public function testDisabled(): void
+    {
+        $this->setFlags(['api']);
+        $this->logSuperAdmin();
+        foreach (['oauthClients', 'addOauthClient'] as $route) {
+            $this->assertSame(404, $this->app->handle($this->createRequest($route))->getStatusCode());
+        }
+        $this->flash_data = [];
+    }
+
+    /**
+     * Members cannot manage applications
+     */
+    public function testMemberRefused(): void
+    {
+        $this->setFlags(['api', 'api-oauth2']);
+        $this->getMemberOne();
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        foreach (['oauthClients' => [], 'addOauthClient' => [], 'editOauthClient' => ['id' => '1'], 'removeOauthClient' => ['id' => '1']] as $route => $args) {
+            $this->expectAuthMiddlewareRefused($this->app->handle($this->createRequest($route, $args)));
+        }
+    }
+
+    /**
+     * Add, change and remove an application
+     */
+    public function testLifecycle(): void
+    {
+        $this->setFlags(['api', 'api-oauth2']);
+        $this->logSuperAdmin();
+
+        $test_response = $this->app->handle($this->createRequest('oauthClients'));
+        $this->expectOK($test_response);
+        $this->assertStringContainsString('galette-mobile', (string)$test_response->getBody());
+        $this->expectOK($this->app->handle($this->createRequest('addOauthClient')));
+
+        $test_response = $this->app->handle(
+            $this->createRequest('doAddOauthClient', [], 'POST')
+                ->withParsedBody(['name' => 'Website', 'redirect_uris' => 'javascript:<b>x</b>', 'active' => '1'])
+        );
+        $this->assertSame(200, $test_response->getStatusCode());
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('is not a valid redirect URI', $body);
+        $this->assertStringNotContainsString('<b>x</b>', $body);
+        $this->assertCount(1, OAuthClient::getList($this->zdb));
+        $this->flash_data = [];
+
+        $post = [
+            'name' => 'Website',
+            'redirect_uris' => 'https://example.org/callback',
+            'confidential' => '1',
+            'active' => '1'
+        ];
+        $test_response = $this->app->handle($this->createRequest('doAddOauthClient', [], 'POST')->withParsedBody($post));
+        $this->assertSame(200, $test_response->getStatusCode());
+        $this->assertStringContainsString('<code>/oauth/token</code>', (string)$test_response->getBody());
+        $this->assertSame(1, \Safe\preg_match('/value="(gos_[A-Za-z0-9_-]{43})"/', (string)$test_response->getBody(), $matches));
+        $secret = self::notNull($matches[1] ?? null);
+        $clients = array_filter(
+            OAuthClient::getList($this->zdb),
+            static fn(OAuthClient $client): bool => $client->getName() === 'Website'
+        );
+        $client = self::notNull(array_shift($clients));
+        $this->assertTrue($client->isSecretValid($secret));
+
+        $args = ['id' => (string)$client->getId()];
+        $test_response = $this->app->handle($this->createRequest('editOauthClient', $args));
+        $this->expectOK($test_response);
+        $this->assertStringNotContainsString($secret, (string)$test_response->getBody());
+
+        $test_response = $this->app->handle(
+            $this->createRequest('doEditOauthClient', $args, 'POST')
+                ->withParsedBody(['name' => 'Other', 'redirect_uris' => 'https://example.org/other'])
+        );
+        $this->expectRedirect(
+            $test_response,
+            $this->routeparser->urlFor('oauthClients'),
+            ['success_detected' => ['Application has been stored.']]
+        );
+        $stored = new OAuthClient($this->zdb, $client->getId());
+        $this->assertSame('Other', $stored->getName());
+        $this->assertFalse($stored->isActive());
+        $this->assertTrue($stored->isSecretValid($secret));
+
+        $this->assertSame(200, $this->app->handle($this->createRequest('removeOauthClient', $args))->getStatusCode());
+        $test_response = $this->app->handle(
+            $this->createRequest('doRemoveOauthClient', $args, 'POST')->withParsedBody(['confirm' => '1'])
+        );
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->assertCount(1, OAuthClient::getList($this->zdb));
+        $this->assertSame(404, $this->app->handle($this->createRequest('editOauthClient', $args))->getStatusCode());
+        $this->flash_data = [];
+    }
+}

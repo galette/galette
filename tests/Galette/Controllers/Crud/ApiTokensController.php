@@ -1,0 +1,329 @@
+<?php
+
+/**
+ * This file is part of Galette (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace Galette\Tests\Controllers;
+
+use Galette\Core\FeatureFlagManager;
+use Galette\Entity\ApiToken;
+use Galette\Navigation\MainMenu;
+use Galette\Tests\GaletteRoutingTestCase;
+
+use function Safe\strtotime;
+
+/**
+ * API tokens controller tests
+ *
+ * @author Johan Cwiklinski <johan@x-tnd.be>
+ */
+class ApiTokensController extends GaletteRoutingTestCase
+{
+    protected int $seed = 20261217143000;
+
+    /**
+     * Set up tests
+     */
+    public function setUp(): void
+    {
+        parent::setUp();
+        //always set by web servers, shown in the creation form
+        $_SERVER['REMOTE_ADDR'] = '198.51.100.1';
+    }
+
+    /**
+     * Tear down tests
+     */
+    public function tearDown(): void
+    {
+        unset($_SERVER['REMOTE_ADDR']);
+        parent::tearDown();
+    }
+
+    /**
+     * Turn the API on or off
+     *
+     * @param bool $enabled Whether the API is on
+     */
+    private function setApi(bool $enabled): void
+    {
+        $this->assertTrue($this->preferences->storeFeatureFlags($enabled ? ['api'] : []));
+        //the container one may have been built before
+        $this->container->set(FeatureFlagManager::class, new FeatureFlagManager($this->preferences));
+    }
+
+    /**
+     * Log member one in
+     */
+    private function logMemberOne(): \Galette\Entity\Adherent
+    {
+        $member = $this->getMemberOne();
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        return $member;
+    }
+
+    /**
+     * Store a token
+     *
+     * @param int    $id_adh Member id
+     * @param string $name   Token name
+     */
+    private function storeToken(int $id_adh, string $name): ApiToken
+    {
+        $token = (new ApiToken($this->zdb))
+            ->setMemberId($id_adh)
+            ->setName($name)
+            ->setScopes([ApiToken::SCOPE_READ]);
+        $this->assertTrue($token->save());
+        return $token;
+    }
+
+    /**
+     * Count stored tokens
+     */
+    private function countTokens(): int
+    {
+        return count(ApiToken::getList($this->zdb));
+    }
+
+    /**
+     * Routes answer 404 while the API is off, and the menus do not link them
+     */
+    public function testDisabled(): void
+    {
+        $this->setApi(enabled: false);
+        $member = $this->logMemberOne();
+        $this->assertNotContains('apiTokens', $this->routesOf('myaccount'));
+        $test_response = $this->app->handle($this->createRequest('apiTokens'));
+        $this->assertSame(404, $test_response->getStatusCode());
+        $test_response = $this->app->handle(
+            $this->createRequest('doAddApiToken', [], 'POST')->withParsedBody(['name' => 'Script'])
+        );
+        $this->assertSame(404, $test_response->getStatusCode());
+        $this->assertSame(0, $this->countTokens());
+
+        $token = $this->storeToken(self::notNull($member->id), 'Script');
+        $test_response = $this->app->handle(
+            $this->createRequest('doRemoveApiToken', ['id' => (string)$token->getId()], 'POST')
+                ->withParsedBody(['confirm' => '1'])
+        );
+        $this->assertSame(404, $test_response->getStatusCode());
+        $this->assertSame(1, $this->countTokens());
+        $this->login->logOut();
+
+        $this->logSuperAdmin();
+        $this->assertNotContains('allApiTokens', $this->routesOf('configuration'));
+        $test_response = $this->app->handle($this->createRequest('allApiTokens'));
+        $this->assertSame(404, $test_response->getStatusCode());
+        $this->flash_data = [];
+    }
+
+    /**
+     * The super administrator cannot create a token while impersonating a member
+     */
+    public function testImpersonated(): void
+    {
+        $this->setApi(enabled: true);
+        $member = $this->getMemberOne();
+        $this->logSuperAdmin();
+        $this->login->impersonate(self::notNull($member->id));
+        $this->assertTrue($this->login->isImpersonated());
+
+        $test_response = $this->app->handle($this->createRequest('apiTokens'));
+        $this->expectOK($test_response);
+        $this->assertStringNotContainsString('id="token_name"', (string)$test_response->getBody());
+
+        $this->expectRedirect(
+            $this->app->handle(
+                $this->createRequest('doAddApiToken', [], 'POST')->withParsedBody(['name' => 'Script'])
+            ),
+            $this->routeparser->urlFor('apiTokens'),
+            ['error_detected' => ['An API token cannot be created on behalf of someone else.']]
+        );
+        $this->assertSame(0, $this->countTokens());
+    }
+
+    /**
+     * A member creates a token, shown once, then listed without its value
+     */
+    public function testCreate(): void
+    {
+        $this->setApi(enabled: true);
+        $member = $this->logMemberOne();
+        $this->assertContains('apiTokens', $this->routesOf('myaccount'));
+
+        $test_response = $this->app->handle($this->createRequest('apiTokens'));
+        $this->expectOK($test_response);
+        $this->assertStringContainsString('You have no API token.', (string)$test_response->getBody());
+        $this->assertStringContainsString('198.51.100.1', (string)$test_response->getBody());
+
+        $test_response = $this->app->handle(
+            $this->createRequest('doAddApiToken', [], 'POST')->withParsedBody([
+                'name' => 'Synchronization',
+                'expiration_date' => date('Y-m-d', strtotime('+1 month')),
+                'allowed_addresses' => "192.0.2.10\r\n2001:db8::/32"
+            ])
+        );
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertSame(1, \Safe\preg_match('/value="(gal_[A-Za-z0-9_-]{43})"/', $body, $matches));
+        $raw = self::notNull($matches[1] ?? null);
+
+        $tokens = ApiToken::getList($this->zdb, self::notNull($member->id));
+        $this->assertCount(1, $tokens);
+        $token = self::notNull(array_shift($tokens));
+        $this->assertSame('Synchronization', $token->getName());
+        $this->assertSame([ApiToken::SCOPE_READ], $token->getScopes());
+        $this->assertSame(date('Y-m-d', strtotime('+1 month')) . ' 23:59:59', $token->getExpirationDate());
+        $this->assertSame(['192.0.2.10', '2001:db8::/32'], $token->getAllowedAddresses());
+        $this->assertSame($token->getId(), ApiToken::findByToken($this->zdb, $raw)?->getId());
+
+        $test_response = $this->app->handle($this->createRequest('apiTokens'));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('Synchronization', $body);
+        $this->assertStringContainsString('2001:db8::/32', $body);
+        $this->assertStringNotContainsString($raw, $body);
+    }
+
+    /**
+     * Invalid values are reported, the form keeping what was submitted
+     */
+    public function testCreateErrors(): void
+    {
+        $this->setApi(enabled: true);
+        $this->logMemberOne();
+
+        $cases = [
+            [['name' => '', 'expiration_date' => ''], 'Name is mandatory.'],
+            [['name' => 'Script', 'expiration_date' => 'tomorrow'], 'Expiration date is invalid.'],
+            [['name' => 'Script', 'expiration_date' => date('Y') . '-02-31'], 'Expiration date is invalid.'],
+            [['name' => 'Script', 'expiration_date' => '2020-01-01'], 'Expiration date must be in the future.'],
+        ];
+        foreach ($cases as [$post, $error]) {
+            $test_response = $this->app->handle(
+                $this->createRequest('doAddApiToken', [], 'POST')->withParsedBody($post)
+            );
+            $this->assertSame(200, $test_response->getStatusCode());
+            $body = (string)$test_response->getBody();
+            $this->assertStringContainsString($error, $body);
+            $this->assertStringContainsString('value="' . $post['expiration_date'] . '"', $body);
+            $this->assertStringNotContainsString('Copy this token now', $body);
+        }
+
+        $test_response = $this->app->handle(
+            $this->createRequest('doAddApiToken', [], 'POST')
+                ->withParsedBody(['name' => 'Script', 'allowed_addresses' => '<b>example.org</b>'])
+        );
+        $this->assertSame(200, $test_response->getStatusCode());
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('is not a valid IP address or range.', $body);
+        $this->assertStringContainsString('&lt;b&gt;example.org&lt;/b&gt;</textarea>', $body);
+        $this->assertStringNotContainsString('<b>example.org', $body);
+        $this->assertSame(0, $this->countTokens());
+    }
+
+    /**
+     * A member revokes their own tokens only
+     */
+    public function testRevoke(): void
+    {
+        $this->setApi(enabled: true);
+        $other = $this->storeToken(self::notNull($this->getMemberTwo()->id), 'Other');
+        $member = $this->logMemberOne();
+        $own = $this->storeToken(self::notNull($member->id), 'Mine');
+
+        //the token of someone else does not exist, for them
+        foreach (['removeApiToken' => 'GET', 'doRemoveApiToken' => 'POST'] as $route => $method) {
+            $test_response = $this->app->handle(
+                $this->createRequest($route, ['id' => (string)$other->getId()], $method)
+                    ->withParsedBody(['confirm' => '1'])
+            );
+            $this->assertSame(404, $test_response->getStatusCode(), $route);
+        }
+        $this->assertSame(2, $this->countTokens());
+
+        $test_response = $this->app->handle(
+            $this->createRequest('removeApiToken', ['id' => (string)$own->getId()])
+        );
+        $this->assertSame(200, $test_response->getStatusCode());
+        $this->assertStringContainsString('Revoke API token Mine', (string)$test_response->getBody());
+
+        $test_response = $this->app->handle(
+            $this->createRequest('doRemoveApiToken', ['id' => (string)$own->getId()], 'POST')
+                ->withParsedBody(['confirm' => '1'])
+        );
+        $this->expectRedirect(
+            $test_response,
+            $this->routeparser->urlFor('apiTokens'),
+            ['success_detected' => ['Successfully deleted!']]
+        );
+        $this->assertSame([$other->getId()], array_keys(ApiToken::getList($this->zdb)));
+    }
+
+    /**
+     * Tokens of all members are reserved to those allowed to manage the API
+     */
+    public function testAllTokens(): void
+    {
+        $this->setApi(enabled: true);
+        $member = $this->getMemberOne();
+        $token = $this->storeToken(self::notNull($member->id), 'Website');
+
+        $this->logMemberOne();
+        $test_response = $this->app->handle($this->createRequest('allApiTokens'));
+        $this->expectAuthMiddlewareRefused($test_response);
+        $test_response = $this->app->handle($this->createRequest('apiTokens'));
+        $this->assertStringNotContainsString('See the tokens of all members', (string)$test_response->getBody());
+        $this->flash_data = [];
+        $this->login->logOut();
+
+        $this->logSuperAdmin();
+        $this->assertContains('allApiTokens', $this->routesOf('configuration'));
+        $this->assertNotContains('apiTokens', $this->routesOf('myaccount'));
+        $test_response = $this->app->handle($this->createRequest('allApiTokens'));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('Website', $body);
+        $this->assertStringContainsString(self::notNull($member->sname), $body);
+
+        //the super administrator is no member: no token of its own
+        $test_response = $this->app->handle($this->createRequest('apiTokens'));
+        $this->expectOK($test_response);
+        $this->assertStringContainsString('cannot own API tokens', (string)$test_response->getBody());
+        $test_response = $this->app->handle(
+            $this->createRequest('doAddApiToken', [], 'POST')->withParsedBody(['name' => 'Mine'])
+        );
+        $this->expectRedirect($test_response, $this->routeparser->urlFor('apiTokens'));
+
+        $test_response = $this->app->handle(
+            $this->createRequest('doRemoveApiToken', ['id' => (string)$token->getId()], 'POST')
+                ->withParsedBody(['confirm' => '1'])
+        );
+        $this->expectRedirect(
+            $test_response,
+            $this->routeparser->urlFor('allApiTokens'),
+            ['success_detected' => ['Successfully deleted!']]
+        );
+        $this->assertSame(0, $this->countTokens());
+    }
+
+    /**
+     * Routes the entries of a menu lead to, for the logged in account
+     *
+     * @param string $menu Menu key
+     *
+     * @return list<string>
+     */
+    private function routesOf(string $menu): array
+    {
+        $menus = $this->container->make(MainMenu::class)->getMenus();
+        return isset($menus[$menu]) ? $menus[$menu]->getRouteNames() : [];
+    }
+}
