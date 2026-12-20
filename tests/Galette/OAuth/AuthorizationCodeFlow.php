@@ -548,6 +548,24 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
     }
 
     /**
+     * Who can use the application is checked each time the API is called
+     */
+    public function testAccessLevel(): void
+    {
+        $this->build();
+        $this->logMemberOne();
+        $tokens = $this->decode($this->exchange($this->getCode()));
+        $this->assertSame(200, $this->apiRequest('/me', $tokens['access_token'])->getStatusCode());
+
+        $client = self::notNull(OAuthClient::findByClientId($this->zdb, self::MOBILE));
+        $this->assertTrue($client->setAccessLevel(OAuthClient::ACCESS_STAFF)->save());
+        $this->assertProblem($this->apiRequest('/me', $tokens['access_token']), 401);
+
+        $this->assertTrue($client->setAccessLevel(OAuthClient::ACCESS_ACTIVE)->save());
+        $this->assertSame(200, $this->apiRequest('/me', $tokens['access_token'])->getStatusCode());
+    }
+
+    /**
      * Changing a password signs applications out, personal tokens are kept
      */
     public function testPasswordChanged(): void

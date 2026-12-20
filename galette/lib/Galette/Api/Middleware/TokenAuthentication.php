@@ -18,6 +18,8 @@ use Galette\Core\History;
 use Galette\Core\Login;
 use Galette\Core\Preferences;
 use Galette\Entity\ApiToken;
+use Galette\Entity\OAuthClient;
+use Galette\OAuth\MemberAccess;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -59,12 +61,14 @@ class TokenAuthentication implements MiddlewareInterface
      * @param Login        $login       Login, stateless in the API
      * @param Preferences  $preferences Preferences
      * @param AuthThrottle $throttle    Throttling
+     * @param MemberAccess $access      Who can use applications
      */
     public function __construct(
         private readonly Db $zdb,
         private readonly Login $login,
         private readonly Preferences $preferences,
-        private readonly AuthThrottle $throttle
+        private readonly AuthThrottle $throttle,
+        private readonly MemberAccess $access
     ) {
     }
 
@@ -113,6 +117,15 @@ class TokenAuthentication implements MiddlewareInterface
 
         if (!$this->login->logFromApiToken($token->getMemberId())) {
             return $this->unauthorized('Token owner cannot log in.', 'invalid_token');
+        }
+
+        $application = $token->getApplicationId();
+        if (
+            $application !== null
+            && !$this->access->isAllowed(new OAuthClient($this->zdb, $application), $token->getMemberId())
+        ) {
+            //who can use the application may have changed since the token was given
+            return $this->unauthorized('Token owner can no longer use this application.', 'invalid_token');
         }
 
         $scope = $this->getRequiredScope($request);
