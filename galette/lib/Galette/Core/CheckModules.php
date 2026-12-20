@@ -40,7 +40,7 @@ class CheckModules
         'pdo'       => true,
         'session'   => true,
         'curl'      => true,
-        'openssl'   => false
+        'openssl'   => true
     ];
 
 
