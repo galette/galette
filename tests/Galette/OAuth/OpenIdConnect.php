@@ -568,6 +568,8 @@ class OpenIdConnect extends GaletteApiTestCase
         $this->build();
         $this->assertSame('login_required', $this->getAnswer($this->authorize(['prompt' => 'none']))['error']);
         $this->assertNull($this->session->urlRedirect);
+        $this->assertSame('invalid_request', $this->getAnswer($this->authorize(['prompt' => 'none login']))['error']);
+        $this->assertNull($this->session->urlRedirect);
         //never sent to an address that is not registered
         $response = $this->authorize(['prompt' => 'none', 'redirect_uri' => 'https://evil.example.org/']);
         $this->assertSame(400, $response->getStatusCode());

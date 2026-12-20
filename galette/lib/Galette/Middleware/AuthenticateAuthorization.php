@@ -48,7 +48,7 @@ class AuthenticateAuthorization extends Authenticate
             //no need to sign in to be told that no access can be given
             return $handler->handle($request);
         }
-        if (($request->getQueryParams()['prompt'] ?? null) === 'none') {
+        if (in_array('none', self::getPrompts($request), strict: true)) {
             $error = match (true) {
                 !$this->login->isLogged() => 'login_required',
                 $this->mustEnrolSecondFactor('oauthAuthorize') => 'interaction_required',
@@ -84,5 +84,18 @@ class AuthenticateAuthorization extends Authenticate
             $message = _T('Sign in to authorize the application.');
         }
         $this->flash->addMessage('info_detected', $message);
+    }
+
+    /**
+     * Get what the application wants the member to be asked
+     *
+     * @param Request $request Request
+     *
+     * @return list<string>
+     */
+    public static function getPrompts(Request $request): array
+    {
+        $prompt = $request->getQueryParams()['prompt'] ?? '';
+        return is_string($prompt) ? array_values(array_filter(explode(' ', $prompt))) : [];
     }
 }

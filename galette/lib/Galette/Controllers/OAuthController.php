@@ -357,7 +357,7 @@ class OAuthController extends AbstractController
             throw $this->error('invalid_request', 'Invalid max_age', $authorization);
         }
 
-        $prompts = self::getPrompts($request);
+        $prompts = AuthenticateAuthorization::getPrompts($request);
         if (!in_array('none', $prompts, strict: true)) {
             return;
         }
@@ -372,19 +372,6 @@ class OAuthController extends AbstractController
     }
 
     /**
-     * Get what the application wants the member to be asked
-     *
-     * @param Request $request Request
-     *
-     * @return list<string>
-     */
-    private static function getPrompts(Request $request): array
-    {
-        $prompt = $request->getQueryParams()['prompt'] ?? '';
-        return is_string($prompt) ? array_values(array_filter(explode(' ', $prompt))) : [];
-    }
-
-    /**
      * Does the application want the member to sign in once more?
      *
      * @param Request $request Request
@@ -394,7 +381,7 @@ class OAuthController extends AbstractController
         $max_age = $request->getQueryParams()['max_age'] ?? null;
         $auth_time = $this->login->getAuthTime();
         if (
-            !in_array('login', self::getPrompts($request), strict: true)
+            !in_array('login', AuthenticateAuthorization::getPrompts($request), strict: true)
             && ($max_age === null || $auth_time !== null && time() - $auth_time <= (int)$max_age)
         ) {
             return false;
