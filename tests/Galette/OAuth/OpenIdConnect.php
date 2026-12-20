@@ -885,7 +885,7 @@ class OpenIdConnect extends GaletteApiTestCase
         $this->build();
         $back = 'https://cloud.example.org/bye';
         $this->assertTrue($this->client->setLogoutUris($back)->save());
-        $this->logMemberOne();
+        $one = $this->logMemberOne();
         $token = $this->signIn()['id_token'];
         $url = fn(array $params): string => $this->routeparser->urlFor('oauthLogout', [], $params);
         $params = ['id_token_hint' => $token, 'post_logout_redirect_uri' => $back, 'state' => 'a b'];
@@ -909,8 +909,14 @@ class OpenIdConnect extends GaletteApiTestCase
         $this->assertSame(200, $this->call('GET', $url($params))->getStatusCode());
         $this->assertTrue($this->login->isLogged());
 
+        //asked to somebody else: asked again
+        $response = $this->call('POST', $url($named), ['member_id' => (string)$one]);
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertStringContainsString('You have left <strong>Cloud</strong>', (string)$response->getBody());
+        $this->assertTrue($this->login->isLogged());
+
         //never sent to an address that is not registered
-        $response = $this->call('POST', $url(['post_logout_redirect_uri' => 'https://evil.example.org/'] + $named));
+        $response = $this->call('POST', $url(['post_logout_redirect_uri' => 'https://evil.example.org/'] + $named), ['member_id' => (string)$this->login->id]);
         $this->assertSame($this->routeparser->urlFor('slash'), $response->getHeaderLine('Location'));
         $this->assertFalse($this->login->isLogged());
         $this->assertSame($back, $this->call('GET', $url($named))->getHeaderLine('Location'));
@@ -925,17 +931,17 @@ class OpenIdConnect extends GaletteApiTestCase
     /**
      * Display a page of Galette, or submit a form
      *
-     * @param string $method HTTP method
-     * @param string $url    Address
+     * @param string                $method HTTP method
+     * @param string                $url    Address
+     * @param array<string, string> $post   Submitted fields
      */
-    private function call(string $method, string $url): ResponseInterface
+    private function call(string $method, string $url, array $post = []): ResponseInterface
     {
-        return $this->app->handle(
-            (new \Slim\Psr7\Factory\ServerRequestFactory())->createServerRequest(
-                $method,
-                (new \Slim\Psr7\Factory\UriFactory())->createUri($url)
-            )
+        $request = (new \Slim\Psr7\Factory\ServerRequestFactory())->createServerRequest(
+            $method,
+            (new \Slim\Psr7\Factory\UriFactory())->createUri($url)
         );
+        return $this->app->handle($post !== [] ? $request->withParsedBody($post) : $request);
     }
 
     /**

@@ -14,6 +14,7 @@
     {% endif %}
     </div>
     <form action="{{ form_url }}" method="post" class="ui form">
+        <input type="hidden" name="member_id" value="{{ member_id }}"/>
         <div class="ui basic center aligned segment">
             <button type="submit" class="ui labeled icon primary button">
                 <i class="sign out alternate icon" aria-hidden="true"></i> {{ _T("Log off") }}

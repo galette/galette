@@ -262,6 +262,7 @@ class OAuthController extends AbstractController
             [
                 'page_title' => _T('Log off'),
                 'application' => $client?->getName(),
+                'member_id' => $this->login->id,
                 'form_url' => $this->routeparser->urlFor('doOauthLogout', [], $request->getQueryParams())
             ]
         );
@@ -279,6 +280,11 @@ class OAuthController extends AbstractController
     )]
     public function doLogout(Request $request, Response $response, IdTokenReader $reader): ResponseInterface
     {
+        $post = $request->getParsedBody();
+        if ($this->login->isLogged() && (int)(is_array($post) ? $post['member_id'] ?? 0 : 0) !== (int)$this->login->id) {
+            //someone else signed in since the question was asked: ask again
+            return $this->logout($request, $response, $reader);
+        }
         return $this->endSession($response, $this->getLogoutRequest($request, $reader)[1]);
     }
 
