@@ -3501,7 +3501,7 @@ msgid "URL must be a valid http or https address, without credentials."
 msgstr "L'URL doit être une adresse http ou https valide, sans identifiants."
 
 msgid "Select at least one event."
-msgstr "Sélectionnez au moins un événement."
+msgstr "Sélectionnez au moins un évènement."
 
 msgid "Invalid access level."
 msgstr "Niveau d'accès invalide."
@@ -4949,7 +4949,7 @@ msgid "Group deleted"
 msgstr "Groupe supprimé"
 
 msgid "Test event"
-msgstr "Événement de test"
+msgstr "Évènement de test"
 
 msgid "No host"
 msgstr "Aucun hôte"
@@ -9857,7 +9857,7 @@ msgstr ""
 "passe volé inutile."
 
 msgid "Send a test event"
-msgstr "Envoyer un événement de test"
+msgstr "Envoyer un évènement de test"
 
 msgid "Edit webhook"
 msgstr "Modifier le webhook"
@@ -9867,7 +9867,7 @@ msgid ""
 "A test event is sent anyway."
 msgstr ""
 "Ce webhook est désactivé : les envois en attente patientent jusqu'à sa "
-"réactivation. Un événement de test est tout de même envoyé."
+"réactivation. Un évènement de test est tout de même envoyé."
 
 msgid "No delivery yet"
 msgstr "Aucun envoi pour l'instant"
@@ -9876,14 +9876,14 @@ msgid ""
 "Deliveries are listed here once a subscribed event occurs. Finished ones are "
 "kept 30 days."
 msgstr ""
-"Les envois apparaissent ici dès qu'un événement suivi se produit. Les envois "
+"Les envois apparaissent ici dès qu'un évènement suivi se produit. Les envois "
 "terminés sont conservés 30 jours."
 
 msgid "Latest deliveries"
 msgstr "Derniers envois"
 
 msgid "Event"
-msgstr "Événement"
+msgstr "Évènement"
 
 msgid "Attempts"
 msgstr "Tentatives"
@@ -9927,10 +9927,10 @@ msgid "It cannot be higher than your own access level."
 msgstr "Il ne peut pas être supérieur à votre propre niveau d'accès."
 
 msgid "Events"
-msgstr "Événements"
+msgstr "Évènements"
 
 msgid "Deliveries and test event"
-msgstr "Envois et événement de test"
+msgstr "Envois et évènement de test"
 
 msgid "Signing secret"
 msgstr "Secret de signature"
