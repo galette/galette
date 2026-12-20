@@ -476,6 +476,76 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
     }
 
     /**
+     * Changing a password signs applications out, personal tokens are kept
+     */
+    public function testPasswordChanged(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $personal = $this->createToken($id);
+        $newpass = 'Ch4nged-P@ss!2026';
+        $by_form = function () use ($id, $newpass): void {
+            $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $id]);
+            $check = $member->check(['mdp_adh' => $newpass, 'mdp_adh2' => $newpass] + $this->dataAdherentOne(), [], []);
+            $this->assertTrue($check, print_r($check, return: true));
+            $this->assertTrue($member->store());
+            $this->assertTrue($member->isPasswordChanged());
+        };
+        $by_recovery = fn() => $this->assertTrue(\Galette\Entity\Adherent::updatePassword($this->zdb, $id, $newpass));
+
+        foreach ([$by_form, $by_recovery] as $change) {
+            $tokens = $this->decode($this->exchange($this->getCode()));
+            $code = $this->getCode();
+            $change();
+            $this->assertProblem($this->apiRequest('/me', $tokens['access_token']), 401);
+            $this->assertRefused($this->refresh($tokens['refresh_token']), 400, 'invalid_grant');
+            $this->assertRefused($this->exchange($code), 400, 'invalid_grant');
+            $this->assertSame(200, $this->apiRequest('/me', $personal)->getStatusCode());
+        }
+
+        //other changes sign no one out
+        $tokens = $this->decode($this->exchange($this->getCode()));
+        $member = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $id]);
+        $data = $this->dataAdherentOne();
+        unset($data['mdp_adh'], $data['mdp_adh2']);
+        $check = $member->check(['ville_adh' => 'Elsewhere'] + $data, [], []);
+        $this->assertTrue($check, print_r($check, return: true));
+        $this->assertTrue($member->store());
+        $this->assertSame(200, $this->apiRequest('/me', $tokens['access_token'])->getStatusCode());
+    }
+
+    /**
+     * Members changing their password are reminded of their personal tokens
+     */
+    public function testPasswordChangeWarning(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $warning = 'Your API tokens still work: revoke those someone else may know.';
+        $change = function () use ($id): array {
+            $uri = (new \Slim\Psr7\Factory\UriFactory())->createUri($this->routeparser->urlFor('doEditMember', ['id' => (string)$id]));
+            $response = $this->app->handle(
+                (new \Slim\Psr7\Factory\ServerRequestFactory())
+                    ->createServerRequest('POST', $uri)
+                    ->withParsedBody(['id_adh' => (string)$id] + $this->dataAdherentOne())
+            );
+            $this->assertSame(301, $response->getStatusCode(), (string)$response->getBody());
+            $flash = $this->flash_data['slimFlash'] ?? [];
+            $this->flash_data = [];
+            $this->assertArrayNotHasKey('error_detected', $flash);
+            return $flash['warning_detected'] ?? [];
+        };
+
+        $this->assertSame([], $change());
+        $this->createToken($id);
+        $this->assertSame([$warning], $change());
+
+        //nothing about a feature that is off
+        $this->assertTrue($this->preferences->storeFeatureFlags([]));
+        $this->assertSame([], $change());
+    }
+
+    /**
      * An expired access token is still refreshed, then both expire
      */
     public function testExpiration(): void

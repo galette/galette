@@ -13,6 +13,7 @@ namespace Galette\Entity;
 use ArrayObject;
 use Galette\Core\Db;
 use Galette\Entity\Attributes\Column;
+use Galette\OAuth\Repositories\AuthCodeRepository;
 use Galette\Util\Html;
 use Safe\Exceptions\UrlException;
 
@@ -146,6 +147,25 @@ class OAuthClient extends AbstractEntity
             $this->zdb->dbal->delete(PREFIX_DB . ApiToken::TABLE, [self::PK => $this->id]);
         }
         return true;
+    }
+
+    /**
+     * Revoke the accesses a member gave to all applications
+     *
+     * Their personal tokens are kept.
+     *
+     * @param Db  $zdb    Database instance
+     * @param int $id_adh Member id
+     */
+    public static function revokeFromMember(Db $zdb, int $id_adh): void
+    {
+        //codes that have not been exchanged yet would give a new access
+        $zdb->dbal->delete(PREFIX_DB . AuthCodeRepository::TABLE, [Adherent::PK => $id_adh]);
+        //refresh tokens go along
+        $zdb->dbal->executeStatement(
+            'DELETE FROM ' . PREFIX_DB . ApiToken::TABLE . ' WHERE ' . Adherent::PK . ' = ? AND ' . self::PK . ' IS NOT NULL',
+            [$id_adh]
+        );
     }
 
     /**

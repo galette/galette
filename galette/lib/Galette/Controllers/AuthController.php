@@ -830,7 +830,8 @@ class AuthController extends AbstractController
                     return $this->redirect(
                         response: $response,
                         redirect_url: $this->routeparser->urlFor('slash'),
-                        successes: [_T("Your password has been changed!")]
+                        successes: [_T("Your password has been changed!")],
+                        warnings: $this->getPasswordChangeWarnings((int)$id_adh)
                     );
                 }
             }

@@ -155,6 +155,22 @@ class ApiToken extends AbstractEntity
     }
 
     /**
+     * Does a member have personal tokens that still work?
+     *
+     * @param Db  $zdb    Database instance
+     * @param int $id_adh Member id
+     */
+    public static function hasPersonal(Db $zdb, int $id_adh): bool
+    {
+        foreach (self::getList($zdb, $id_adh) as $token) {
+            if (!$token->isFromApplication() && !$token->isExpired()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Hash a token for storage and lookup
      *
      * Tokens are long random strings: a fast hash is enough, there is
