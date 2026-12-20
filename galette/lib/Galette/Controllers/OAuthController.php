@@ -225,7 +225,7 @@ class OAuthController extends AbstractController
      */
     private function mustAskConsent(Request $request, AuthorizationRequestInterface $authorization): bool
     {
-        if (in_array('consent', self::getPrompts($request), strict: true)) {
+        if (in_array('consent', AuthenticateAuthorization::getPrompts($request), strict: true)) {
             return true;
         }
         $client = $this->getClient($authorization);
