@@ -10,9 +10,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-20 09:28+0100\n"
-"PO-Revision-Date: 2026-12-20 08:28+0000\n"
-"Last-Translator: Johan Cwiklinski "
-"<trasher@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-20 21:59+0000\n"
+"Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
 "galette/sl/>\n"
 "Language: sl\n"
@@ -825,7 +825,7 @@ msgid "Registration"
 msgstr "Vpis"
 
 msgid "Please confirm your email address first."
-msgstr ""
+msgstr "Najprej potrdite svoj e-poštni naslov."
 
 msgid "Self registration throttled"
 msgstr "Samonaročnina zavrnjena"
@@ -1413,25 +1413,25 @@ msgid "An error occurred saving label `%1$s` for language `%2$s`"
 msgstr "Pri shranjevanju etikete »%1$s« za jezik »%2$s« je prišlo do napake"
 
 msgid "Confirm the email address"
-msgstr ""
+msgstr "Potrdite e-poštni naslov"
 
 msgid "Too many wrong codes. Please ask for a new one."
-msgstr ""
+msgstr "Preveč napačnih kod. Prosimo, zaprosite za novo."
 
 msgid "This is not the code we have sent. Please check it."
-msgstr ""
+msgstr "To ni koda, ki smo jo poslali. Prosimo, preverite jo."
 
 msgid "- This E-Mail address is already used by another member!"
 msgstr "- Ta e-poštni naslov že uporablja drug član!"
 
 msgid "The email address has been confirmed."
-msgstr ""
+msgstr "Elektronski naslov je bil potrjen."
 
 msgid "This code is no longer valid. Please start again."
-msgstr ""
+msgstr "Ta koda ni več veljavna. Prosimo, začnite znova."
 
 msgid "Set up Galette"
-msgstr ""
+msgstr "Pripravi galeto"
 
 msgid ""
 "An SQL error has occurred while saving preferences. Please try again, and "
@@ -1444,18 +1444,20 @@ msgid ""
 "The setup assistant is closed. You can run it again from \"Set up Galette\" "
 "in the configuration menu."
 msgstr ""
+"Pomočnik za namestitev je zaprt. Ponovno ga lahko zaženete z izbiro »"
+"Nastavitev sistema Galette« v konfiguracijskem meniju."
 
 msgid "An error occurred closing the setup assistant :("
-msgstr ""
+msgstr "Pri zapiranju pomočnika za namestitev je prišlo do napake :("
 
 msgid "Association"
 msgstr "Združenje"
 
 msgid "Emails"
-msgstr ""
+msgstr "E-poštna sporočila"
 
 msgid "Memberships"
-msgstr ""
+msgstr "Članstvo"
 
 msgid "Membership fees"
 msgstr "Članarine"
@@ -1718,27 +1720,30 @@ msgstr "Vsebina e-poštnih sporočil"
 msgid ""
 "Email '%1$s' is the same as the default one, and will follow its updates."
 msgstr ""
+"E-poštni naslov »%1$s« je enak privzetemu in bo sledil njegovim posodobitvam."
 
 #, php-format
 msgid "Email: '%1$s' has been successfully modified."
 msgstr "E-poštni naslov: '%1$s' je bil uspešno spremenjen."
 
 msgid "Back to the default text"
-msgstr ""
+msgstr "Nazaj na privzeto besedilo"
 
 #. TRANS: %1$s is the label of an email, %2$s the name of a language
 #, php-format
 msgid ""
 "Your text for '%1$s' (%2$s) will be lost, and the default one used instead."
 msgstr ""
+"Vaše besedilo za »%1$s« (%2$s) bo izgubljeno; namesto njega bo uporabljeno "
+"privzeto besedilo."
 
 msgid "Use the default text"
-msgstr ""
+msgstr "Uporabite privzeto besedilo"
 
 #. TRANS: %1$s is the label of an email
 #, php-format
 msgid "The default text is used again for email '%1$s'."
-msgstr ""
+msgstr "Za e-pošto »%1$s« se znova uporabi privzeto besedilo."
 
 msgid "Two-factor authentication"
 msgstr "Dvostopenjska avtentikacija"
@@ -1760,6 +1765,8 @@ msgid ""
 "Two-factor authentication cannot be enabled: secrets cannot be encrypted on "
 "this instance. Please contact your administrator."
 msgstr ""
+"Dvofaktorske avtentikacije ni mogoče omogočiti: na tej instanci ni mogoče "
+"šifrirati skrivnosti. Obrnite se na svojega administratorja."
 
 msgid "Enable two-factor authentication"
 msgstr "Omogoči dvostopenjsko avtentikacijo"
@@ -1893,25 +1900,27 @@ msgid "Ok"
 msgstr "V redu"
 
 msgid "Please confirm the currency change"
-msgstr ""
+msgstr "Prosimo, potrdite spremembo valute"
 
 msgid "Currency changed"
-msgstr ""
+msgstr "Valuta je bila spremenjena"
 
 #, php-format
 msgid "Minimum version for %1$s engine is %2$s, %1$s %3$s found!"
 msgstr "Najmanjša različica za iskalnik %1$s je %2$s, najdenih je %1$s %3$s!"
 
 msgid "Code to confirm an email address could not be sent"
-msgstr ""
+msgstr "Kode za potrditev e-poštnega naslova ni bilo mogoče poslati"
 
 msgid ""
 "The code could not be sent: your email address has not been confirmed. "
 "Please try again later, or contact a staff member."
 msgstr ""
+"Kode ni bilo mogoče poslati: vaš e-poštni naslov ni potrjen. Poskusite znova "
+"pozneje ali pa se obrnite na člana osebja."
 
 msgid "Code sent to confirm an email address"
-msgstr ""
+msgstr "Koda, poslana za potrditev e-poštnega naslova"
 
 msgid "Email cannot be sent. Please contact an administrator."
 msgstr "E-pošte ni mogoče poslati. Obrnite se na administratorja."
@@ -2163,6 +2172,8 @@ msgid ""
 "Secrets such as the SMTP password cannot be stored: encryption key %1$s "
 "cannot be created. The configuration directory must be writable."
 msgstr ""
+"Skrivnosti, kot je geslo za SMTP, ni mogoče shraniti: ključa za šifriranje "
+"%1$s ni mogoče ustvariti. V konfiguracijski imenik mora biti mogoče pisati."
 
 #. TRANS: parameter is the preference name
 #, php-format
@@ -2351,7 +2362,7 @@ msgstr ""
 #. TRANS: parameter is a currency code, such as EUR
 #, php-format
 msgid "- Unknown currency '%1$s'!"
-msgstr ""
+msgstr "- Neznana valuta »%1$s«!"
 
 #. TRANS: first parameter is the setting name, second a list of file extensions
 #, php-format
@@ -2364,6 +2375,8 @@ msgid ""
 "The code could not be sent. Please try again later, or contact a staff "
 "member."
 msgstr ""
+"Kode ni bilo mogoče poslati. Poskusite znova pozneje ali pa se obrnite na "
+"člana osebja."
 
 msgid "Member id:"
 msgstr "ID člana:"
@@ -2850,7 +2863,7 @@ msgid "Lost password email (disabled)"
 msgstr "E-poštno sporočilo za izgubljeno geslo (onemogočeno)"
 
 msgid "[{ASSO_NAME}] Confirm your email address"
-msgstr ""
+msgstr "[{ASSO_NAME}] Potrdite svoj e-poštni naslov"
 
 msgid ""
 "Hello,\n"
@@ -2867,9 +2880,22 @@ msgid ""
 "\n"
 "(this email was sent automatically)"
 msgstr ""
+"Pozdravljeni,\n"
+"\n"
+"Vnesite to kodo v {ASSO_NAME}, da potrdite ta e-poštni naslov za račun "
+"{NAME_ADH}:\n"
+"\n"
+"{EMAIL_CODE}\n"
+"\n"
+"Velja do {CODE_VALIDITY}.\n"
+"\n"
+"Če je niste zahtevali, prezrite to e-poštno sporočilo in je ne dajajte "
+"nikomur.\n"
+"\n"
+"(to e-poštno sporočilo je bilo poslano samodejno)"
 
 msgid "Code to confirm an email address"
-msgstr ""
+msgstr "Koda za potrditev e-poštnega naslova"
 
 msgid ""
 "Hello,\n"
@@ -2886,12 +2912,24 @@ msgid ""
 "\n"
 "(this email was sent automatically)"
 msgstr ""
+"Pozdravljeni\n"
+"\n"
+"Vnesite to kodo, da potrdite ta e-poštni naslov in nadaljujte z registracijo "
+"na {ASSO_NAME}:\n"
+"\n"
+"{EMAIL_CODE}\n"
+"\n"
+"Veljal bo do {CODE_VALIDITY}.\n"
+"\n"
+"Če je niste zahtevali, prezrite to e-pošto in nikomur ne dajte te kode.\n"
+"\n"
+"(to e-poštno sporočilo je bilo poslano samodejno)"
 
 msgid "Code to confirm the email address of a visitor who registers"
-msgstr ""
+msgstr "Koda za potrditev e-poštnega naslova obiskovalca, ki se registrira"
 
 msgid "[{ASSO_NAME}] You already have an account"
-msgstr ""
+msgstr "[{ASSO_NAME}] Že imate račun"
 
 msgid ""
 "Hello,\n"
@@ -2907,12 +2945,25 @@ msgid ""
 "\n"
 "(this email was sent automatically)"
 msgstr ""
+"Pozdravljeni,\n"
+"\n"
+"Nekdo je zahteval registracijo na {ASSO_NAME} s tem e-poštnim naslovom, "
+"vendar je z njim že povezan uporabniški račun. Uporabniško ime je {LOGIN}.\n"
+"\n"
+"Prijavite se lahko na tem naslovu; če ste pozabili geslo, pa lahko na isti "
+"povezavi zahtevate novo:\n"
+"{LOGIN_URI}\n"
+"\n"
+"Če tega niste zahtevali vi, to e-poštno sporočilo preprosto prezrite – nič "
+"se ni spremenilo.\n"
+"\n"
+"(to sporočilo je bilo poslano samodejno)"
 
 msgid "Registration with the email address of a member"
-msgstr ""
+msgstr "Registracija z e-poštnim naslovom člana"
 
 msgid "[{ASSO_NAME}] Your email address has been changed"
-msgstr ""
+msgstr "[{ASSO_NAME}] Vaš e-poštni naslov je bil spremenjen"
 
 msgid ""
 "Hello,\n"
@@ -2924,9 +2975,17 @@ msgid ""
 "\n"
 "(this email was sent automatically)"
 msgstr ""
+"Pozdravljeni,\n"
+"\n"
+"E-poštni naslov računa {NAME_ADH} pri {ASSO_NAME} je bil spremenjen ali "
+"odstranjen. Ta naslov se ne uporablja več.\n"
+"\n"
+"Če te spremembe niste pričakovali, se hitro obrnite na {ASSO_NAME}.\n"
+"\n"
+"(to e-poštno sporočilo je bilo poslano samodejno)"
 
 msgid "Tells the former address it has been replaced"
-msgstr ""
+msgstr "Obvesti prejšnji naslov, da je bil zamenjan"
 
 msgid "- Field name already used."
 msgstr "- Ime polja je že uporabljeno."
@@ -3089,7 +3148,7 @@ msgid "Member card updated"
 msgstr "Posodobljena članska izkaznica"
 
 msgid "Email address confirmed"
-msgstr ""
+msgstr "E-poštni naslov potrjen"
 
 msgid "Active"
 msgstr "Aktivno"
@@ -3424,10 +3483,10 @@ msgid "Galette's change password URI"
 msgstr "Galettein URI za spremembo gesla"
 
 msgid "Code to confirm the email address"
-msgstr ""
+msgstr "Koda za potrditev e-poštnega naslova"
 
 msgid "Code validity"
-msgstr ""
+msgstr "Veljavnost kode"
 
 msgid "Mail specific"
 msgstr "Pošta, specifična za"
@@ -3554,10 +3613,11 @@ msgid "Members with the same name: %1$s"
 msgstr "Člani z istim imenom: %1$s"
 
 msgid "Former email address told about its replacement"
-msgstr ""
+msgstr "Prejšnji e-poštni naslov je bil obveščen o njegovi zamenjavi"
 
 msgid "Former email address could not be told about its replacement"
 msgstr ""
+"Prejšnjega e-poštnega naslova ni bilo mogoče obvestiti o njegovi zamenjavi"
 
 #, php-format
 msgid "New account email sent to '%s'."
@@ -3596,12 +3656,12 @@ msgstr "Manjka obvezno polje %1$s"
 #. TRANS: parameter is a field name
 #, php-format
 msgid "File for %1$s could not be stored."
-msgstr ""
+msgstr "Datoteke za %1$s ni bilo mogoče shraniti."
 
 #. TRANS: parameter is a field name
 #, php-format
 msgid "File for %1$s has not been received, please send it again."
-msgstr ""
+msgstr "Datoteka za %1$s ni bila prejeta; prosimo, pošljite jo znova."
 
 #, php-format
 msgid "File extension is not allowed, only %s files are."
@@ -3764,7 +3824,7 @@ msgid "Amount (in letters)"
 msgstr "Znesek (z velikimi črkami)"
 
 msgid "Amount (with currency)"
-msgstr ""
+msgstr "Znesek (z valuto)"
 
 msgid "Full date"
 msgstr "Polni datum"
@@ -4501,7 +4561,7 @@ msgstr "Različna skrbniška orodja"
 
 msgid ""
 "Set the association, emails, memberships and public pages up, step by step"
-msgstr ""
+msgstr "Korak za korakom uredite združenje, e-pošto, članstva in javne strani"
 
 #. TRANS: title of the section of the configuration menu for tools seldom used: advanced configuration, administration tools, first launch assistant ("Set up Galette")
 msgid "Administration"
@@ -4746,16 +4806,16 @@ msgid "Unable to add foreign key on %1$s.%2$s: %3$s"
 msgstr "Tujega ključa %1$s ni mogoče dodati. %2$s: %3$s"
 
 msgid "Decimals are not allowed in amounts"
-msgstr ""
+msgstr "V zneskih decimalna mesta niso dovoljena"
 
 #. TRANS: parameter is a number of decimals
 #, php-format
 msgid "Amount cannot have more than %1$s decimal"
 msgid_plural "Amount cannot have more than %1$s decimals"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "Znesek ne sme imeti več kot %1$s decimalnih mest"
+msgstr[1] "Znesek ne sme imeti več kot %1$s decimalna mesta"
+msgstr[2] "Znesek ne sme imeti več kot %1$s decimalnih mest"
+msgstr[3] "Znesek ne sme imeti več kot %1$s decimalnih mest"
 
 msgid "Photo has not been stored!"
 msgstr "Fotografija ni bila shranjena!"
@@ -5188,6 +5248,8 @@ msgstr "Sistemske vloge so bile ustvarjene."
 msgid ""
 "Emails texts that were not customized now follow translations updates: %1$s."
 msgstr ""
+"Besedila e-poštnih sporočil, ki niso bila prilagojena, zdaj sledijo "
+"posodobitvam prevodov: %1$s."
 
 #. TRANS: %1$s is a file path
 #, php-format
@@ -5195,16 +5257,21 @@ msgid ""
 "Emails texts are all kept as customized ones: default ones of former "
 "versions are unknown, %1$s is missing."
 msgstr ""
+"Besedila e-poštnih sporočil so v celoti prilagojena; privzeta besedila iz "
+"prejšnjih različic niso znana, %1$s manjka."
 
 #. TRANS: %1$s is a number of texts, all languages included
 #, php-format
 msgid "Customized emails texts, kept as they are: %1$s."
 msgstr ""
+"Besedila e-poštnih sporočil po meri, ohranjena v nespremenjeni obliki: %1$s."
 
 msgid ""
 "The currency of the association is not set: amounts are displayed without "
 "any until it is chosen from the preferences."
 msgstr ""
+"Valuta združenja ni določena: zneski so prikazani brez oznake valute, dokler "
+"ta ni izbrana v nastavitvah."
 
 #. TRANS: %1$s is a file path, %2$s a command
 #, php-format
@@ -5212,9 +5279,12 @@ msgid ""
 "Secrets such as the SMTP password are still stored in clear: encryption key "
 "%1$s cannot be created. Make its directory writable, then run %2$s."
 msgstr ""
+"Skrivnosti, kot je geslo za SMTP, so še vedno shranjene v nešifrirani "
+"obliki: šifrirnega ključa %1$s ni mogoče ustvariti. Omogočite pisanje v "
+"njegov imenik in nato zaženite %2$s."
 
 msgid "Stored secrets have been encrypted."
-msgstr ""
+msgstr "Shranjene skrivnosti so bile šifrirane."
 
 msgid ""
 "Members positions from the maps plugin have been taken over, the plugin can "
@@ -5297,7 +5367,7 @@ msgid "Files permissions"
 msgstr "Dovoljenja za datoteke"
 
 msgid "Encryption key"
-msgstr ""
+msgstr "Šifrirni ključ"
 
 #. TRANS: %1$s is the path of the encryption key file
 #, php-format
@@ -5306,6 +5376,9 @@ msgid ""
 "a new one to be created, the secrets it encrypted (such as the SMTP "
 "password) will then have to be entered again."
 msgstr ""
+"Šifrirni ključ %1$s ni veljaven. Obnovite ga iz varnostne kopije ali ga "
+"odstranite, da se ustvari nov; v tem primeru bo treba ponovno vnesti "
+"šifrirane podatke (kot je geslo SMTP)."
 
 msgid "Files permissions are not OK!"
 msgstr "Dovoljenja za datoteke niso v redu!"
@@ -5378,7 +5451,7 @@ msgid "User:"
 msgstr "Uporabnik:"
 
 msgid "Provided by the server environment"
-msgstr ""
+msgstr "Zagotavlja strežniško okolje"
 
 msgid "Database:"
 msgstr "Zbirka podatkov:"
@@ -5834,10 +5907,10 @@ msgid "Not supplied"
 msgstr "Ni dobavljeno"
 
 msgid "Default text changed"
-msgstr ""
+msgstr "Spremenjeno privzeto besedilo"
 
 msgid "Customized"
-msgstr ""
+msgstr "Po meri"
 
 msgid "Default"
 msgstr "Privzeto"
@@ -5962,20 +6035,22 @@ msgstr "Družbeno omrežje"
 
 #, php-format
 msgid "%1$s is waiting to be confirmed."
-msgstr ""
+msgstr "%1$s čaka na potrditev."
 
 msgid "Enter the code received by email"
-msgstr ""
+msgstr "Vnesite kodo, ki ste jo prejeli po e-pošti"
 
 #, php-format
 msgid ""
 "A code has been sent to %1$s. Enter it below to confirm this address is "
 "yours."
 msgstr ""
+"Na %1$s je bila poslana koda. Vnesite jo spodaj, da potrdite, da je ta "
+"naslov vaš."
 
 #, php-format
 msgid "Until then, %1$s is still used."
-msgstr ""
+msgstr "Do takrat se še vedno uporablja %1$s."
 
 msgid "Code:"
 msgstr "Koda:"
