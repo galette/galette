@@ -74,17 +74,6 @@ class TokenAuthentication implements MiddlewareInterface
      */
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
     {
-        $address = AuthThrottle::normalizeAddress(History::findUserIPAddress($this->preferences));
-        //an unknown address is still counted, all together
-        $address = $address !== '' ? $address : 'unknown';
-
-        $delay = $this->throttle->getDelayForEvent(AuthThrottle::SCOPE_API_TOKEN_IP, $address);
-        if ($delay > 0) {
-            return Problem::fromStatus(429, 'Too many invalid tokens, retry later.')
-                ->toResponse(new Response())
-                ->withHeader('Retry-After', (string)$delay);
-        }
-
         $matches = [];
         if (
             preg_match('/^Bearer\s+(\S+)$/i', $request->getHeaderLine('Authorization'), $matches) !== 1
@@ -95,14 +84,12 @@ class TokenAuthentication implements MiddlewareInterface
             );
         }
 
-        $token = ApiToken::findByToken($this->zdb, $matches[1]);
+        $token = ApiToken::findByTokenEvenExpired($this->zdb, $matches[1]);
         if ($token === null) {
-            $this->throttle->recordEvent(
-                scope: AuthThrottle::SCOPE_API_TOKEN_IP,
-                identifier: $address,
-                attempts: self::MAX_FAILURES,
-                window: self::WINDOW
-            );
+            return $this->refuseUnknown();
+        }
+        if ($token->isExpired()) {
+            //not a guess: its owner has to renew it
             return $this->unauthorized('Invalid or expired token.', 'invalid_token');
         }
 
@@ -122,6 +109,35 @@ class TokenAuthentication implements MiddlewareInterface
 
         $token->touch();
         return $handler->handle($request->withAttribute(self::ATTRIBUTE, $token));
+    }
+
+    /**
+     * Refuse an unknown token, and count it
+     *
+     * Only such tokens are delayed: many clients may share an address, and the
+     * mistakes of one must not stop the others. Tokens are too long to be
+     * guessed anyway.
+     */
+    private function refuseUnknown(): ResponseInterface
+    {
+        $address = AuthThrottle::normalizeAddress(History::findUserIPAddress($this->preferences));
+        //an unknown address is still counted, all together
+        $address = $address !== '' ? $address : 'unknown';
+
+        $delay = $this->throttle->getDelayForEvent(AuthThrottle::SCOPE_API_TOKEN_IP, $address);
+        if ($delay > 0) {
+            return Problem::fromStatus(429, 'Too many invalid tokens, retry later.')
+                ->toResponse(new Response())
+                ->withHeader('Retry-After', (string)$delay);
+        }
+
+        $this->throttle->recordEvent(
+            scope: AuthThrottle::SCOPE_API_TOKEN_IP,
+            identifier: $address,
+            attempts: self::MAX_FAILURES,
+            window: self::WINDOW
+        );
+        return $this->unauthorized('Invalid or expired token.', 'invalid_token');
     }
 
     /**

@@ -58,7 +58,7 @@ class Authentication extends GaletteApiTestCase
     }
 
     /**
-     * Unknown and expired tokens are refused, and counted
+     * Unknown and expired tokens are refused
      */
     public function testInvalidToken(): void
     {
@@ -77,11 +77,15 @@ class Authentication extends GaletteApiTestCase
         $update = $this->zdb->update(\Galette\Entity\ApiToken::TABLE);
         $update->set(['expiration_date' => date('Y-m-d H:i:s', time() - 1)]);
         $this->zdb->execute($update);
-        $this->assertProblem($this->apiRequest('/me', $token), 401);
+        //more times than invalid tokens are accepted: an expired one is not a guess
+        for ($i = 0; $i <= TokenAuthentication::MAX_FAILURES; ++$i) {
+            $this->assertProblem($this->apiRequest('/me', $token), 401);
+        }
+        $this->assertSame([], (new AuthThrottle($this->zdb, $this->preferences))->getLocks());
     }
 
     /**
-     * Too many invalid tokens from an address lock it out, valid token included
+     * Too many invalid tokens from an address are refused for a while, valid ones still work
      */
     public function testThrottled(): void
     {
@@ -92,9 +96,12 @@ class Authentication extends GaletteApiTestCase
             $this->assertProblem($this->apiRequest('/me', 'gal_' . str_repeat('b', 43)), 401);
         }
 
-        $response = $this->apiRequest('/me', $token);
+        $response = $this->apiRequest('/me', 'gal_' . str_repeat('c', 43));
         $this->assertProblem($response, 429);
         $this->assertGreaterThan(0, (int)$response->getHeaderLine('Retry-After'));
+
+        //other clients behind the same address go on
+        $this->assertSame(200, $this->apiRequest('/me', $token)->getStatusCode());
 
         $locks = (new AuthThrottle($this->zdb, $this->preferences))->getLocks();
         $this->assertCount(1, $locks);

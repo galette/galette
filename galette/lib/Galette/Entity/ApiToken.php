@@ -96,6 +96,20 @@ class ApiToken extends AbstractEntity
      */
     public static function findByToken(Db $zdb, string $token): ?self
     {
+        $api_token = self::findByTokenEvenExpired($zdb, $token);
+        return $api_token?->isExpired() === false ? $api_token : null;
+    }
+
+    /**
+     * Find the token matching a presented one, that may have expired
+     *
+     * @param Db     $zdb   Database instance
+     * @param string $token Token presented by the client
+     *
+     * @return ?self null when the token is unknown or malformed
+     */
+    public static function findByTokenEvenExpired(Db $zdb, string $token): ?self
+    {
         if (preg_match(self::FORMAT, $token) !== 1) {
             return null;
         }
@@ -103,12 +117,7 @@ class ApiToken extends AbstractEntity
         $select = $zdb->select(self::TABLE);
         $select->where(['token_hash' => self::hash($token)])->limit(1);
         $row = $zdb->execute($select)->current();
-        if (!$row instanceof ArrayObject) {
-            return null;
-        }
-
-        $api_token = new self($zdb, $row);
-        return $api_token->isExpired() ? null : $api_token;
+        return $row instanceof ArrayObject ? new self($zdb, $row) : null;
     }
 
     /**
