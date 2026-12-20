@@ -987,6 +987,7 @@ class MembersController extends CrudController
                 'adh_socials'           => $social_types,
                 'statuts'               => $this->status->getList(),
                 'contributions_types'   => $ct->getList(),
+                'contributions_filters' => (new Members($filters))->canFilterOnContributions(),
                 'filters'               => $filters,
                 'payments_types'        => $ptlist,
                 'relative_anchors'      => RelativeDate::getAnchors(

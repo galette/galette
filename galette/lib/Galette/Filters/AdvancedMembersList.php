@@ -266,6 +266,8 @@ class AdvancedMembersList extends MembersList
         $this->contrib_end_date_end = null;
         $this->contributions_types = [];
         $this->payments_types = [];
+        $this->contrib_min_amount = null;
+        $this->contrib_max_amount = null;
 
         $this->free_search = [
             'empty' => [

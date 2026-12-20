@@ -1372,6 +1372,15 @@ class Members
             return;
         }
 
+        if ($this->filters->withinContributions() && !$this->canFilterOnContributions()) {
+            //ignoring the criteria would silently add members to the selection
+            Analog::log(
+                'Cannot filter members on contributions, current user cannot see them.',
+                Analog::INFO
+            );
+            $select->where('false = true');
+        }
+
         // Search members who belong to any (OR) or all (AND) listed groups.
         // Idea is to build an array of members ID that fits groups selection
         // we will use in the final query.
@@ -1745,6 +1754,29 @@ class Members
                 }
             }
         }
+    }
+
+    /**
+     * Can members be filtered on their contributions?
+     *
+     * Group managers need to be allowed to see contributions. There is nothing to hide when
+     * nobody is logged in: filters are not set from a request.
+     */
+    public function canFilterOnContributions(): bool
+    {
+        /**
+         * @var ?Login $login
+         * @var Preferences $preferences
+         */
+        global $login, $preferences;
+
+        if (!$login instanceof Login || !$login->isLogged() || $login->isCron()) {
+            return true;
+        }
+
+        return $login->isAdmin()
+            || $login->isStaff()
+            || $login->isGroupManager() && $preferences->pref_bool_groupsmanagers_see_contributions;
     }
 
     /**
