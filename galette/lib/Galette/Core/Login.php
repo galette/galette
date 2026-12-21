@@ -12,6 +12,7 @@ namespace Galette\Core;
 
 use ArrayObject;
 use Safe\DateTime;
+use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Select;
 use Throwable;
 use Galette\Repository\Groups;
@@ -32,6 +33,9 @@ class Login extends Authentication
     public const string TABLE = Adherent::TABLE;
     public const string PK = 'login_adh';
 
+    /** Preference holding the moment every session opened before has been closed */
+    private const string SESSIONS_VALID_FROM = 'pref_sessions_valid_from';
+
     private bool $impersonated = false;
 
     /**
@@ -41,6 +45,14 @@ class Login extends Authentication
      * A default value is required, see $tfa_pending.
      */
     private ?string $credentials = null;
+
+    /**
+     * When this session was opened; sessions from before an update have none.
+     *
+     * Impersonating does not change it: the session stays the one the super
+     * administrator opened.
+     */
+    private int $opened_at = 0;
 
     /**
      * Instanciate object
@@ -69,7 +81,7 @@ class Login extends Authentication
             if ($login->refresh()) {
                 return $login;
             }
-            Analog::log('Session of `' . $login->login . '` closed: account has changed.', Analog::INFO);
+            Analog::log('Session of `' . $login->login . '` closed: account has changed, or sessions have been closed.', Analog::INFO);
             $session->clearAll();
             $session->i18n = $i18n;
         }
@@ -86,8 +98,12 @@ class Login extends Authentication
      */
     public function logAdmin(string $login, Preferences $preferences, bool $challenge = true): bool
     {
+        $back_from_impersonation = $this->impersonated;
         parent::logAdmin($login, $preferences);
         $this->impersonated = false;
+        if (!$back_from_impersonation) {
+            $this->opened_at = time();
+        }
         $this->credentials = self::fingerprint(
             (string)$preferences->pref_admin_login,
             (string)$preferences->pref_admin_pass
@@ -285,6 +301,9 @@ class Login extends Authentication
         $this->resetState();
         Analog::log('User `' . $row->login_adh . '` logged in.', Analog::INFO);
         $this->id = (int)$row->id_adh;
+        if (!$this->impersonated) {
+            $this->opened_at = time();
+        }
         $this->lang = $row->pref_lang;
         $this->i18n->changeLanguage($this->lang);
         $this->logged = true;
@@ -350,7 +369,9 @@ class Login extends Authentication
         }
 
         if ($this->superadmin) {
-            return $this->checkCredentials($this->getSuperAdminFingerprint());
+            $values = $this->readSuperAdminPreferences();
+            return $this->opened_at >= (int)($values[self::SESSIONS_VALID_FROM] ?? 0)
+                && $this->checkCredentials(self::fingerprintSuperAdmin($values));
         }
 
         if (!isset($this->id)) {
@@ -365,6 +386,16 @@ class Login extends Authentication
             columns: [Group::PK],
             type: Select::JOIN_LEFT
         )->where(['a.' . Adherent::PK => $this->id]);
+        //read along, to keep a single query
+        $select->columns(
+            [
+                ...$select->getRawState(Select::COLUMNS),
+                'sessions_valid_from' => new Expression(
+                    '(SELECT val_pref FROM ' . PREFIX_DB . Preferences::TABLE
+                    . " WHERE nom_pref = '" . self::SESSIONS_VALID_FROM . "')"
+                ),
+            ]
+        );
 
         $row = null;
         $managed_groups = [];
@@ -380,6 +411,11 @@ class Login extends Authentication
             return false;
         }
 
+        //every session opened until then has been closed
+        if ($this->opened_at < (int)$row->sessions_valid_from) {
+            return false;
+        }
+
         $credentials = $this->impersonated
             ? $this->getSuperAdminFingerprint()
             : self::fingerprint((string)$row->mdp_adh);
@@ -391,6 +427,18 @@ class Login extends Authentication
         //as on login, staff members and admins do not need them
         $this->managed_groups = $this->admin || $this->staff ? [] : $managed_groups;
         return true;
+    }
+
+    /**
+     * Keep this session open once every session opened until a moment has been closed from it
+     *
+     * @param int $since Timestamp sessions must have been opened from
+     */
+    public function keepOpenSince(int $since): void
+    {
+        if ($this->logged) {
+            $this->opened_at = max($this->opened_at, $since);
+        }
     }
 
     /**
@@ -431,13 +479,33 @@ class Login extends Authentication
      */
     private function getSuperAdminFingerprint(): string
     {
+        return self::fingerprintSuperAdmin($this->readSuperAdminPreferences());
+    }
+
+    /**
+     * Read super administrator credentials, and when sessions have been closed
+     *
+     * @return array<string, string>
+     */
+    private function readSuperAdminPreferences(): array
+    {
         $select = $this->zdb->select(Preferences::TABLE);
         $select->columns(['nom_pref', 'val_pref'])
-            ->where(['nom_pref' => ['pref_admin_login', 'pref_admin_pass']]);
+            ->where(['nom_pref' => ['pref_admin_login', 'pref_admin_pass', self::SESSIONS_VALID_FROM]]);
         $values = [];
         foreach ($this->zdb->execute($select) as $row) {
             $values[$row->nom_pref] = (string)$row->val_pref;
         }
+        return $values;
+    }
+
+    /**
+     * Fingerprint super administrator credentials
+     *
+     * @param array<string, string> $values Preferences, as readSuperAdminPreferences() gives them
+     */
+    private static function fingerprintSuperAdmin(array $values): string
+    {
         return self::fingerprint($values['pref_admin_login'] ?? '', $values['pref_admin_pass'] ?? '');
     }
 

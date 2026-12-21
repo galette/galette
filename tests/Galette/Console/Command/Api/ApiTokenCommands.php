@@ -167,4 +167,41 @@ class ApiTokenCommands extends GaletteTestCase
 
         $this->assertSame([], ApiToken::getList($this->zdb));
     }
+
+    /**
+     * Revoke every API access at once
+     */
+    public function testRevokeAll(): void
+    {
+        $member = $this->getMemberOne();
+        $login = (string)$member->login;
+        foreach (['First', 'Second'] as $name) {
+            $tester = $this->runCommand(ApiTokenCreate::class, ['login' => $login, '--name' => $name]);
+            $this->assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        }
+
+        //one or the other
+        $tester = $this->runCommand(ApiTokenRevoke::class, ['id' => '1', '--all' => true]);
+        $this->assertSame(Command::FAILURE, $tester->getStatusCode());
+        $this->assertStringContainsString('Give a token id, or --all, not both.', $tester->getDisplay());
+        $this->assertCount(2, ApiToken::getList($this->zdb));
+
+        //not confirmed
+        $command = $this->container->make(ApiTokenRevoke::class, ['basepath' => GALETTE_ROOT]);
+        $tester = new CommandTester($command);
+        $tester->setInputs(['no']);
+        $tester->execute(['--all' => true]);
+        $this->assertSame(Command::FAILURE, $tester->getStatusCode());
+        $this->assertStringContainsString('2 API accesses will be revoked', $tester->getDisplay());
+        $this->assertCount(2, ApiToken::getList($this->zdb));
+
+        $tester = $this->runCommand(ApiTokenRevoke::class, ['--all' => true]);
+        $this->assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        $this->assertStringContainsString('2 API accesses have been revoked.', $tester->getDisplay());
+        $this->assertSame([], ApiToken::getList($this->zdb));
+
+        $tester = $this->runCommand(ApiTokenRevoke::class, ['--all' => true]);
+        $this->assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        $this->assertStringContainsString('There is no API access to revoke.', $tester->getDisplay());
+    }
 }

@@ -359,6 +359,86 @@ class SessionLoginTest extends GaletteRoutingTestCase
     }
 
     /**
+     * Sessions opened before every session has been closed
+     */
+    public function testSessionsClosed(): void
+    {
+        $this->getMemberOne();
+        $login = $this->openSession();
+        $this->updatePreference('pref_sessions_valid_from', (string)(time() - 10));
+        $this->assertSame($login, $this->nextRequest());
+
+        $this->updatePreference('pref_sessions_valid_from', (string)(time() + 10));
+        $this->assertClosed();
+
+        //signing in again opens a new session
+        $login = $this->openSession();
+        $this->updatePreference('pref_sessions_valid_from', (string)time());
+        $this->assertSame($login, $this->nextRequest());
+    }
+
+    /**
+     * The session every other one has been closed from stays open
+     */
+    public function testSessionsClosedButOne(): void
+    {
+        $login = $this->openSuperAdminSession();
+        $since = time() + 10;
+        $this->updatePreference('pref_sessions_valid_from', (string)$since);
+        $login->keepOpenSince($since);
+        $this->assertSame($login, $this->nextRequest());
+        $this->assertTrue($login->isSuperAdmin());
+
+        $this->updatePreference('pref_sessions_valid_from', (string)($since + 10));
+        $this->assertClosed();
+
+        //nobody is logged in: nothing to keep open
+        $login = new Login($this->zdb, $this->i18n);
+        $login->keepOpenSince($since);
+        $this->session->login = $login;
+        $this->assertFalse($this->nextRequest()->isLogged());
+    }
+
+    /**
+     * Sessions written before closing them was possible have no opening time
+     */
+    public function testSessionsClosedFormerSession(): void
+    {
+        $this->getMemberOne();
+        $login = $this->openSession();
+        $opened_at = new \ReflectionProperty(Login::class, 'opened_at');
+        $opened_at->setValue($login, 0);
+        $this->assertSame($login, $this->nextRequest());
+
+        $this->updatePreference('pref_sessions_valid_from', '1');
+        $this->assertClosed();
+    }
+
+    /**
+     * Impersonating keeps the session of the super administrator
+     */
+    public function testSessionsClosedWhileImpersonating(): void
+    {
+        $this->getMemberOne();
+        $login = $this->openSuperAdminSession();
+        $since = time() + 10;
+        $this->updatePreference('pref_sessions_valid_from', (string)$since);
+        //impersonating does not open a new session
+        $this->assertTrue($login->impersonate(self::notNull($this->adh->id)));
+        $this->assertClosed();
+
+        $login = $this->openSuperAdminSession();
+        $login->keepOpenSince($since);
+        $this->assertTrue($login->impersonate(self::notNull($this->adh->id)));
+        $this->assertSame($login, $this->nextRequest());
+        //back from impersonation neither
+        $login->logAdmin($this->preferences->pref_admin_login, $this->preferences, challenge: false);
+        $this->assertSame($login, $this->nextRequest());
+        $this->updatePreference('pref_sessions_valid_from', (string)($since + 10));
+        $this->assertClosed();
+    }
+
+    /**
      * Impersonated member has been removed
      */
     public function testImpersonatedRemoved(): void

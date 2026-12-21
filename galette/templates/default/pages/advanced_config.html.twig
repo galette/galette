@@ -26,6 +26,7 @@
 {% endif %}
         <a href="{{ url_for('advancedConfig') }}?tab=constants" class="item{{ tab == 'constants' ? ' active' }}" data-tab="constants">{{ _T("Constants") }}</a>
         <a href="{{ url_for('advancedConfig') }}?tab=cache" class="item{{ tab == 'cache' ? ' active' }}" data-tab="cache">{{ _T("Cache") }}</a>
+        <a href="{{ url_for('advancedConfig') }}?tab=emergency" class="item{{ tab == 'emergency' ? ' active' }}" data-tab="emergency">{{ _T("Emergency") }}</a>
     </div>
 
     <div class="ui{{ tab == 'settings' ? ' active' }} tab segment" data-tab="settings">
@@ -340,6 +341,85 @@
 {% endif %}
                 <p>{{ _T("To clear one cache only, as the web server user:") }} <code>bin/console galette:cache:clear --list</code></p>
             </div>
+        </div>
+    </div>
+
+    <div class="ui{{ tab == 'emergency' ? ' active' }} tab segment" data-tab="emergency">
+        <div class="ui icon warning message">
+            <i class="life ring icon" aria-hidden="true"></i>
+            <div class="content">
+                <p>{{ _T("When an account or an access is compromised, cut what is open without waiting. Change the compromised passwords first: otherwise, whoever holds them signs in again.") }}</p>
+                <p>{{ _T("Both actions below cannot be undone. Your password is asked for each of them.") }}</p>
+            </div>
+        </div>
+
+        <h2 class="ui header">{{ _T("Services") }}</h2>
+        <p>{{ _T("Webhooks, and the REST API, are turned off and on again from the security parameters of the preferences.") }}</p>
+        <div class="ui list">
+            <div class="item">
+                <i class="{{ preferences.pref_webhooks_enabled ? 'green check circle' : 'grey minus circle' }} icon" aria-hidden="true"></i>
+                <div class="content">{{ preferences.pref_webhooks_enabled ? _T("Webhooks are enabled.") : _T("Webhooks are disabled.") }}</div>
+            </div>
+{% if api_available %}
+            <div class="item">
+                <i class="{{ preferences.pref_api_enabled ? 'green check circle' : 'grey minus circle' }} icon" aria-hidden="true"></i>
+                <div class="content">{{ preferences.pref_api_enabled ? _T("The REST API is enabled.") : _T("The REST API is disabled.") }}</div>
+            </div>
+{% endif %}
+        </div>
+        <a href="{{ url_for('preferences') }}?tab=security" class="ui labeled icon button">
+            <i class="shield alternate icon" aria-hidden="true"></i>
+            {{ _T("Security parameters") }}
+        </a>
+
+    {% set show_api_card = api_available or api_accesses > 0 %}
+        <div class="ui hidden divider"></div>
+        <div class="ui {{ show_api_card ? 'two' : 'one' }} stackable cards" id="emergency_cards">
+            <div class="card">
+                <div class="content">
+                    <div class="header">{{ _T("Sign everybody out") }}</div>
+                    <div class="description">
+                        <p>{{ _T("Everybody but you will have to sign in again.") }}</p>
+                        <p>{{ _T("From the command line:") }} <code>bin/console galette:sessions:close</code></p>
+                    </div>
+                </div>
+                <div class="extra content">
+                    <form action="{{ url_for('closeSessionsAdvancedConfig') }}" method="post" class="ui form">
+                        <div class="field">
+                            <label for="sessions_password">{{ _T("Password:") }}</label>
+                            <input type="password" name="password" id="sessions_password" required="required" autocomplete="current-password"/>
+                        </div>
+                        <button type="submit" class="ui labeled icon red button">
+                            <i class="sign out alternate icon" aria-hidden="true"></i>
+                            {{ _T("Sign everybody out") }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+{% if show_api_card %}
+            <div class="card">
+                <div class="content">
+                    <div class="header">{{ _T("Revoke all API accesses") }}</div>
+                    <div class="description">
+                        <p>{{ _Tn("%1$d access is open: personal tokens, and accesses given to applications.", "%1$d accesses are open: personal tokens, and accesses given to applications.", api_accesses)|format(api_accesses) }}</p>
+                        <p>{{ _T("Applications stay declared: members have to give them access again.") }}</p>
+                        <p>{{ _T("From the command line:") }} <code>bin/console galette:api:token:revoke --all</code></p>
+                    </div>
+                </div>
+                <div class="extra content">
+                    <form action="{{ url_for('revokeApiAccessesAdvancedConfig') }}" method="post" class="ui form">
+                        <div class="field">
+                            <label for="api_password">{{ _T("Password:") }}</label>
+                            <input type="password" name="password" id="api_password" required="required" autocomplete="current-password"/>
+                        </div>
+                        <button type="submit" class="ui labeled icon red button"{% if api_accesses == 0 %} disabled="disabled"{% endif %}>
+                            <i class="ban icon" aria-hidden="true"></i>
+                            {{ _T("Revoke all API accesses") }}
+                        </button>
+                    </form>
+                </div>
+            </div>
+{% endif %}
         </div>
     </div>
 

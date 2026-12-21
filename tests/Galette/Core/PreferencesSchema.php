@@ -205,6 +205,8 @@ class PreferencesSchema extends GaletteTestCase
                 'pref_2fa_superadmin_timeslice',
                 //lifting every second factor for a while
                 'pref_2fa_suspended_until',
+                //closing every session at once
+                'pref_sessions_valid_from',
                 //preview features, which may lift what the instance allows
                 'pref_feature_flags',
             ],

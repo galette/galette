@@ -104,6 +104,8 @@ class AdvancedConfigControllerTest extends GaletteRoutingTestCase
                 'resetAdvancedConfig',
                 'saveFeatureFlagAdvancedConfig',
                 'clearCacheAdvancedConfig',
+                'closeSessionsAdvancedConfig',
+                'revokeApiAccessesAdvancedConfig',
             ] as $route
         ) {
             $this->assertSame(
@@ -339,7 +341,8 @@ class AdvancedConfigControllerTest extends GaletteRoutingTestCase
         $this->reachPage();
 
         $body = (string)$this->app->handle($this->createRequest('advancedConfig'))->getBody();
-        $this->assertStringNotContainsString('name="password"', $body);
+        //emergency actions ask for it again, the confirmation screen is gone
+        $this->assertStringNotContainsString('id="password"', $body);
         $this->assertStringContainsString('pref_numrows', $body);
     }
 
@@ -444,6 +447,110 @@ class AdvancedConfigControllerTest extends GaletteRoutingTestCase
                 unlink($cfile);
             }
         }
+    }
+
+    /**
+     * Signing everybody out, but the super administrator
+     */
+    public function testCloseSessions(): void
+    {
+        $this->reachPage();
+        //the password has just been changed, which closes the session otherwise
+        $this->login->logAdmin($this->preferences->pref_admin_login, $this->preferences, challenge: false);
+        //opened a while ago
+        (new \ReflectionProperty(\Galette\Core\Login::class, 'opened_at'))->setValue($this->login, time() - 60);
+        $this->session->login = $this->login;
+        $redirect = ['Location' => [$this->routeparser->urlFor('advancedConfig') . '?tab=emergency']];
+
+        $body = (string)$this->app->handle(
+            $this->createRequest('advancedConfig', query_params: ['tab' => 'emergency'])
+        )->getBody();
+        $this->assertStringContainsString('class="ui active tab segment" data-tab="emergency"', $body);
+        $this->assertStringContainsString('action="' . $this->routeparser->urlFor('closeSessionsAdvancedConfig') . '"', $body);
+        //no API, no token: nothing to revoke
+        $this->assertStringNotContainsString('revokeApiAccesses', $body);
+        $this->assertStringNotContainsString($this->routeparser->urlFor('revokeApiAccessesAdvancedConfig'), $body);
+
+        //password is asked again
+        $request = $this->createRequest('closeSessionsAdvancedConfig', method: 'POST')
+            ->withParsedBody(['password' => 'not the one']);
+        $test_response = $this->app->handle($request);
+        $this->assertSame($redirect, $test_response->getHeaders());
+        $this->expectFlashData(['error_detected' => ['Wrong password!']]);
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Wrong password given for an emergency action.');
+        $this->preferences->load();
+        $this->assertSame(0, $this->preferences->pref_sessions_valid_from);
+
+        $request = $this->createRequest('closeSessionsAdvancedConfig', method: 'POST')
+            ->withParsedBody(['password' => self::PASSWORD]);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->assertSame($redirect, $test_response->getHeaders());
+        $this->expectFlashData(['success_detected' => ['All sessions have been closed, but yours.']]);
+        $this->preferences->load();
+        $this->assertGreaterThan(0, $this->preferences->pref_sessions_valid_from);
+
+        //this session is still open
+        $login = \Galette\Core\Login::fromSession($this->session, $this->zdb, $this->i18n);
+        $this->assertTrue($login->isSuperAdmin());
+    }
+
+    /**
+     * Revoking every API access
+     */
+    public function testRevokeApiAccesses(): void
+    {
+        $this->reachPage();
+        $member = $this->getMemberOne();
+        foreach (['First', 'Second'] as $name) {
+            $token = (new \Galette\Entity\ApiToken($this->zdb))
+                ->setMemberId((int)$member->id)
+                ->setName($name)
+                ->setScopes([\Galette\Entity\ApiToken::SCOPE_READ]);
+            $this->assertTrue($token->save());
+        }
+
+        $body = (string)$this->app->handle(
+            $this->createRequest('advancedConfig', query_params: ['tab' => 'emergency'])
+        )->getBody();
+        $this->assertStringContainsString('2 accesses are open', $body);
+        $this->assertStringContainsString('action="' . $this->routeparser->urlFor('revokeApiAccessesAdvancedConfig') . '"', $body);
+
+        $request = $this->createRequest('revokeApiAccessesAdvancedConfig', method: 'POST')
+            ->withParsedBody([]);
+        $this->app->handle($request);
+        $this->expectFlashData(['error_detected' => ['Wrong password!']]);
+        $this->expectLogEntry(\Analog\Analog::WARNING, 'Wrong password given for an emergency action.');
+        $this->assertCount(2, \Galette\Entity\ApiToken::getList($this->zdb));
+
+        $request = $this->createRequest('revokeApiAccessesAdvancedConfig', method: 'POST')
+            ->withParsedBody(['password' => self::PASSWORD]);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('advancedConfig') . '?tab=emergency']],
+            $test_response->getHeaders()
+        );
+        $this->expectFlashData(['success_detected' => ['2 API accesses have been revoked.']]);
+        $this->assertCount(0, \Galette\Entity\ApiToken::getList($this->zdb));
+    }
+
+    /**
+     * Emergency actions need a recent confirmation, even with the password
+     */
+    public function testEmergencyRequiresConfirmation(): void
+    {
+        $this->reachPage();
+        $this->session->advanced_config_confirmed_at = time() - AdvancedConfigController::CONFIRM_LIFETIME - 1;
+
+        foreach (['closeSessionsAdvancedConfig', 'revokeApiAccessesAdvancedConfig'] as $route) {
+            $request = $this->createRequest($route, method: 'POST')
+                ->withParsedBody(['password' => self::PASSWORD]);
+            $test_response = $this->app->handle($request);
+            $this->assertSame(301, $test_response->getStatusCode());
+            $this->expectFlashData(['error_detected' => ['Please confirm your password again.']]);
+        }
+        $this->preferences->load();
+        $this->assertSame(0, $this->preferences->pref_sessions_valid_from);
     }
 
     /**

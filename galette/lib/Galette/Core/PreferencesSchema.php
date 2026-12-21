@@ -838,6 +838,18 @@ final class PreferencesSchema
                 'acl' => self::ACL_SUPERADMIN,
             ],
             // === /Two-factor authentication ===
+            /*
+             * Sessions opened before this timestamp are closed at their next
+             * request; written from the emergency tab of the advanced
+             * configuration, or galette:sessions:close only.
+             */
+            'pref_sessions_valid_from' => [
+                'type' => self::TYPE_INT,
+                'default' => 0,
+                'readonly' => true,
+                'demo_locked' => true,
+                'acl' => self::ACL_SUPERADMIN,
+            ],
             //on the settings form while the API feature flag is on only
             'pref_api_enabled' => ['type' => self::TYPE_BOOL, 'default' => false, 'conditional' => true],
             /*

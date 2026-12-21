@@ -180,6 +180,7 @@ use function Safe\preg_replace;
  * @property      bool     $pref_2fa_superadmin_enabled
  * @property      int      $pref_2fa_superadmin_timeslice
  * @property      int      $pref_2fa_suspended_until
+ * @property      int      $pref_sessions_valid_from
  * @property      string   $pref_feature_flags
  * @property      bool     $pref_api_enabled
  * @property      int      $pref_throttle_ip_attempts
@@ -1739,6 +1740,16 @@ class Preferences implements DynamicsInterface
     public function updateTwoFactorSuspension(int $until): bool
     {
         return $this->updateOneField('pref_2fa_suspended_until', $until);
+    }
+
+    /**
+     * Close the sessions opened before a moment, leaving other preferences alone
+     *
+     * @param int $since Timestamp sessions must have been opened from
+     */
+    public function updateSessionsValidFrom(int $since): bool
+    {
+        return $this->updateOneField('pref_sessions_valid_from', $since);
     }
 
     /**

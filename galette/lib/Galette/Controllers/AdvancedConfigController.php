@@ -10,13 +10,18 @@ declare(strict_types=1);
 
 namespace Galette\Controllers;
 
+use Analog\Analog;
 use DI\Attribute\Inject;
+use Galette\Api\Middleware\FeatureEnabled;
 use Galette\Controllers\Attributes\Route;
 use Galette\Core\AuthThrottle;
 use Galette\Core\BehaviorConstants;
 use Galette\Core\CacheManager;
 use Galette\Core\CurrencyChange;
+use Galette\Core\EmergencyActions;
 use Galette\Core\FeatureFlagManager;
+use Galette\Core\Galette;
+use Galette\Core\Logs;
 use Galette\Core\Opcache;
 use Galette\Core\PreferencesSchema;
 use Galette\Core\ProvidedSecret;
@@ -24,6 +29,7 @@ use Galette\Core\ServiceSwitches;
 use Galette\Util\Currency;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
+use Throwable;
 
 /**
  * Advanced configuration controller
@@ -42,7 +48,7 @@ class AdvancedConfigController extends AbstractController
     private const string CONFIRM_KEY = 'advanced_config_confirmed_at';
 
     /** Tabs of the page, the first one being the default */
-    private const array TABS = ['settings', 'features', 'constants', 'cache'];
+    private const array TABS = ['settings', 'features', 'constants', 'cache', 'emergency'];
 
     #[Inject]
     protected CurrencyChange $currencyChange;
@@ -62,7 +68,8 @@ class AdvancedConfigController extends AbstractController
         Response $response,
         CacheManager $cache,
         Opcache $opcache,
-        Currency $currency
+        Currency $currency,
+        EmergencyActions $emergency
     ): Response {
         $tab = $this->getTab($request->getQueryParams()['tab'] ?? null);
 
@@ -80,6 +87,8 @@ class AdvancedConfigController extends AbstractController
             'previews'      => $this->getPreviews(),
             'cache_entries' => $cache->getEntries(),
             'opcache'       => $opcache->getStatus(),
+            'api_accesses'  => $emergency->countApiAccesses(),
+            'api_available' => $this->getFeatureFlags()->isEnabled(FeatureEnabled::FLAG),
             'tab'           => $tab,
         ];
 
@@ -400,6 +409,95 @@ class AdvancedConfigController extends AbstractController
                     : _T("Previous versions caches have been deleted.")
             ] : [],
             errors: $cache->getErrors()
+        );
+    }
+
+    /**
+     * Close every session but the current one
+     */
+    #[Route(
+        name: 'closeSessionsAdvancedConfig',
+        pattern: '/advanced-config/sessions',
+        methods: ['POST']
+    )]
+    public function closeSessionsAdvancedConfig(
+        Request $request,
+        Response $response,
+        AuthThrottle $throttle,
+        EmergencyActions $emergency
+    ): Response {
+        $error = $this->checkEmergency($request, $throttle);
+        if ($error === null && !$emergency->closeSessions($this->login)) {
+            $error = _T("An error occurred :(");
+        }
+        if ($error === null) {
+            //this session is kept open
+            $this->session->login = $this->login;
+        }
+
+        return $this->redirect(
+            response: $response,
+            redirect_url: $this->getPageUrl('emergency'),
+            successes: $error === null ? [_T("All sessions have been closed, but yours.")] : [],
+            errors: $error !== null ? [$error] : []
+        );
+    }
+
+    /**
+     * Revoke every API access
+     */
+    #[Route(
+        name: 'revokeApiAccessesAdvancedConfig',
+        pattern: '/advanced-config/api-accesses',
+        methods: ['POST']
+    )]
+    public function revokeApiAccessesAdvancedConfig(
+        Request $request,
+        Response $response,
+        AuthThrottle $throttle,
+        EmergencyActions $emergency
+    ): Response {
+        $error = $this->checkEmergency($request, $throttle);
+        $count = 0;
+        if ($error === null) {
+            try {
+                $count = $emergency->revokeApiAccesses();
+            } catch (Throwable $e) {
+                Logs::exception($e, 'Unable to revoke all API accesses', Analog::ERROR);
+                $error = _T("An error occurred :(");
+            }
+        }
+
+        return $this->redirect(
+            response: $response,
+            redirect_url: $this->getPageUrl('emergency'),
+            successes: $error === null
+                ? [sprintf(_Tn('%1$d API access has been revoked.', '%1$d API accesses have been revoked.', $count), $count)]
+                : [],
+            errors: $error !== null ? [$error] : []
+        );
+    }
+
+    /**
+     * Can an emergency action run?
+     *
+     * The page must have been confirmed, and the password is asked again: these
+     * actions cannot be undone.
+     *
+     * @return ?string Error message, null when the action can run
+     */
+    private function checkEmergency(Request $request, AuthThrottle $throttle): ?string
+    {
+        if (!$this->isConfirmed()) {
+            return _T("Please confirm your password again.");
+        }
+        if (Galette::isDemo()) {
+            return _T("Application runs under demo mode. This functionnality is not enabled, sorry.");
+        }
+        return $this->checkSuperAdminPassword(
+            (string)($this->getPostedData($request)['password'] ?? ''),
+            $throttle,
+            'Wrong password given for an emergency action.'
         );
     }
 
