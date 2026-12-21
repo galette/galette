@@ -23,7 +23,7 @@
     }
 ] %}
 
-{% macro group_item(login, can_export, can_edit, group, level, parent_id, visible_groups) %}
+{% macro group_item(can_edit, group, level, parent_id) %}
     <tr data-label="{{ group.getName() }}" data-group="{{ group.getId() }}" data-orig-parent="{{ parent_id }}" data-parent="{{ parent_id }}" data-managed="{% if can('group:edit', group) %}1{% else %}0{% endif %}">
         <td class="left{% if can('group:edit', group) %} drag-handle{% endif %}" data-col-label="{{ _T("Field name") }}">
             {% for i in 0..level %}{% if not loop.first %}<i class="icon group-indent" aria-hidden="true"></i>{% endif %}{% endfor %}
@@ -59,15 +59,6 @@
             {% endif %}
         </td>
     </tr>
-    {% if group.getGroups()|length > 0 %}
-        {% set sublevel = level + 1 %}
-        {% for child_group in group.getGroups() %}
-            {% if visible_groups is null or child_group.getId() in visible_groups %}
-                {% set level = child_group.getParents()|length %}
-                {{ _self.group_item(login, can_export, can_edit, child_group, level, group.getId(), visible_groups) }}
-            {% endif %}
-        {% endfor %}
-    {% endif %}
 {% endmacro %}
 
 {% block infoline %}
@@ -109,9 +100,8 @@
 {% endblock %}
 
 {% block body %}
-    {% for group in groups_root %}
-        {% set level = group.getParents()|length %}
-        {{ _self.group_item(login, can_export, can_edit, group, level, 0, visible_groups) }}
+    {% for node in tree %}
+        {{ _self.group_item(can_edit, node.group, node.level, node.parent ?? 0) }}
     {% endfor %}
 {% endblock %}
 

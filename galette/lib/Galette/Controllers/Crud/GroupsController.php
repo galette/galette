@@ -65,34 +65,36 @@ class GroupsController extends CrudController
     public function doAdd(Request $request, Response $response): Response
     {
         $post = $this->getPostedData($request);
-
-        if (!isset($post['gname']) || $post['gname'] == '') {
-            return $this->withJson(
-                $response,
-                [
-                    'success' => false,
-                    'message' => htmlentities(_T("Group name is missing!"))
-                ]
-            );
-        }
-        $name = $post['gname'];
-
-        //check group name uniqueness
-        if (!Groups::isUnique($this->zdb, $post['gname'])) {
-            return $this->withJson(
-                $response,
-                [
-                    'success' => false,
-                    'message' => htmlentities(_T("Group name already exists!"))
-                ]
-            );
-        }
+        $refuse = fn(string $message): Response => $this->withJson(
+            $response,
+            [
+                'success' => false,
+                'message' => htmlentities($message)
+            ]
+        );
 
         $group = $this->factory->make(Group::class);
         $group
             ->setLogin($this->login)
-            ->setName($name)
-            ->store();
+            ->setName((string)($post['gname'] ?? ''));
+        if ($group->getName() === '') {
+            return $refuse(_T("Group name is missing!"));
+        }
+
+        $parent_id = (int)($post['parent_group'] ?? 0);
+        if (!$this->canMoveUnder($group, $parent_id)) {
+            return $refuse(_T("The selected parent group is not allowed."));
+        }
+
+        //check group name uniqueness
+        if (!Groups::isUnique($this->zdb, (string)$group->getName(), $parent_id ?: null)) {
+            return $refuse(_T("Group name already exists!"));
+        }
+
+        if ($parent_id !== 0) {
+            $group->setParentGroup($parent_id);
+        }
+        $group->store();
         if (!$this->login->isSuperAdmin()) {
             $group->setManagers([$this->factory->make(Adherent::class, ['args' => $this->login->id])]);
         }
@@ -138,28 +140,7 @@ class GroupsController extends CrudController
         ?string $option = null,
         int|string|null $value = null
     ): Response {
-        $groups = $this->factory->make(Groups::class);
-        $group = $this->factory->make(Group::class);
-        $group->setLogin($this->login);
-
-        $groups_root = $groups->getList(full: false);
-        $groups_list = $groups->getList();
-
-        //group managers only see the groups they manage, and their ancestors to keep the tree readable
-        $visible_groups = null;
-        if ($this->accessControl->getGroupScope('group:read') !== null) {
-            $visible_groups = [];
-            foreach ($groups_list as $visible_group) {
-                do {
-                    $visible_groups[] = $visible_group->getId();
-                } while ($visible_group = $visible_group->getParentGroup());
-            }
-            $visible_groups = array_values(array_unique($visible_groups));
-            $groups_root = array_filter(
-                $groups_root,
-                fn(Group $root): bool => in_array($root->getId(), $visible_groups, strict: true)
-            );
-        }
+        $tree = $this->factory->make(Groups::class)->getTree();
 
         // display page
         $this->view->render(
@@ -167,8 +148,7 @@ class GroupsController extends CrudController
             'pages/groups_list.html.twig',
             [
                 'page_title'            => _T("Groups"),
-                'groups_root'           => $groups_root,
-                'visible_groups'        => $visible_groups,
+                'tree'                  => $tree,
                 'is_paginated'          => false,
                 'form'                  => true,
                 'table'                 => [
@@ -178,7 +158,7 @@ class GroupsController extends CrudController
                         'class' => 'sortable-items'
                     ]
                 ],
-                'nb'                    => count($groups_list)
+                'nb'                    => count(array_filter($tree, fn(array $node): bool => $node['in_scope']))
             ]
         );
         return $response;
@@ -431,6 +411,10 @@ class GroupsController extends CrudController
 
     /**
      * Reorder action
+     *
+     * Moves a group under another one, or at the top. Answers with its previous
+     * parent (null at the top), so that the move can be undone; messages are plain
+     * text, to be escaped if inserted as HTML.
      */
     #[Route(
         name: 'ajax_groups_reorder',
@@ -440,34 +424,77 @@ class GroupsController extends CrudController
     public function reorder(Request $request, Response $response): Response
     {
         $post = $this->getPostedData($request);
+        $refuse = fn(string $message): Response => $this->withJson(
+            $response,
+            [
+                'success' => false,
+                'message' => $message
+            ]
+        );
+
         if (!isset($post['to']) || !isset($post['id_group']) || $post['id_group'] == '') {
             Analog::log(
                 'Trying to reorder without required parameters!',
                 Analog::INFO
             );
-            $result = false;
-        } else {
-            $id = $post['id_group'];
-            $group = $this->factory->make(Group::class, ['args' => (int)$id]);
-            if (!$group->canEdit($this->login)) {
-                throw new \RuntimeException('Trying to reorder groups without appropriate permissions');
-            }
-            if (!$this->canMoveUnder($group, (int)$post['to'])) {
-                $result = false;
-            } else {
-                if (!empty($post['to'])) {
-                    $group->setParentGroup((int)$post['to']);
-                } else {
-                    $group->detach();
-                }
-                $result = $group->store();
-            }
+            return $refuse(_T("An error occurred :("));
         }
+
+        $group = $this->factory->make(Group::class, ['args' => (int)$post['id_group']]);
+        if ($group->getId() === null) {
+            return $refuse(_T("Requested group does not exist."));
+        }
+        if (!$group->canEdit($this->login)) {
+            throw new \RuntimeException('Trying to reorder groups without appropriate permissions');
+        }
+
+        $previous_parent = $group->getParentGroup()?->getId();
+        $parent_id = (int)$post['to'];
+        if (!$this->canMoveUnder($group, $parent_id)) {
+            return $refuse(_T("The selected parent group is not allowed."));
+        }
+        $parent = $parent_id !== 0 ? $this->factory->make(Group::class, ['args' => $parent_id]) : null;
+        if ($parent !== null && !$group->canSetParentGroup($parent)) {
+            return $refuse(_T("A group cannot be moved under itself or one of its subgroups."));
+        }
+        //to be checked first: detaching the group is stored right away
+        $is_unique = Groups::isUnique(
+            zdb: $this->zdb,
+            name: (string)$group->getName(),
+            parent: $parent?->getId(),
+            current: $group->getId()
+        );
+        if (!$is_unique) {
+            return $refuse(
+                sprintf(
+                    _T('There is already a group named `%1$s` there.'),
+                    $group->getName()
+                )
+            );
+        }
+
+        if ($parent !== null) {
+            $group->setParentGroup($parent_id);
+            $message = sprintf(
+                _T('Group `%1$s` has been moved under `%2$s`.'),
+                $group->getName(),
+                $parent->getName()
+            );
+        } else {
+            $group->detach();
+            $message = sprintf(
+                _T('Group `%1$s` has been moved to the top level.'),
+                $group->getName()
+            );
+        }
+        $group->store();
 
         return $this->withJson(
             $response,
             [
-                'success'   =>  $result
+                'success'           => true,
+                'message'           => $message,
+                'previous_parent'   => $previous_parent
             ]
         );
     }
@@ -607,7 +634,7 @@ class GroupsController extends CrudController
         }
 
         Analog::log(
-            'Trying to move group ' . $group->getId() . ' under group ' . $parent_id
+            'Trying to move group ' . ($group->getId() ?? '(new)') . ' under group ' . $parent_id
                 . ' without appropriate permissions',
             Analog::WARNING
         );

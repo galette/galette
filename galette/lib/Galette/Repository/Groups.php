@@ -171,6 +171,145 @@ class Groups
     }
 
     /**
+     * Get groups as a tree, flattened in display order: each group is followed by its subgroups
+     *
+     * The whole tree takes two queries, whatever the number of groups. When permission is
+     * granted on some groups only, their ancestors are listed as well, to keep the tree
+     * readable: those are out of scope, and come without members count nor managers.
+     *
+     * @param string $permission Permission groups must be granted on
+     *
+     * @return list<array{group: Group, level: int, parent: ?int, in_scope: bool, managers: list<Adherent>}>
+     */
+    public function getTree(string $permission = 'group:read'): array
+    {
+        try {
+            $scope = $this->getGroupScope($permission, $this->login);
+
+            $select = $this->zdb->select(Group::TABLE, 'ggroup');
+            $select->join(
+                name: ['gusers' => PREFIX_DB . Group::GROUPSUSERS_TABLE],
+                on: 'ggroup.' . Group::PK . '=gusers.' . Group::PK,
+                columns: ['members' => new Expression('count(gusers.' . Group::PK . ')')],
+                type: $select::JOIN_LEFT
+            );
+            $select->group('ggroup.' . Group::PK)
+                ->group('ggroup.group_name')
+                ->group('ggroup.creation_date')
+                ->group('ggroup.parent_group')
+                ->order(['ggroup.group_name ASC', 'ggroup.' . Group::PK . ' ASC']);
+
+            $rows = [];
+            $children = [];
+            foreach ($this->zdb->execute($select) as $row) {
+                $id = (int)$row->{Group::PK};
+                $rows[$id] = $row;
+                $children[(int)$row->parent_group][] = $id;
+            }
+
+            $in_scope = $scope === null ? $rows : array_intersect_key($rows, array_flip($scope));
+            $visible = $this->withAncestors(array_keys($in_scope), $rows);
+            $managers = $this->getManagersByGroup(array_keys($in_scope));
+
+            $tree = [];
+            $groups = [];
+            //depth first; last in is first out, so siblings are stacked in reverse order
+            $stack = array_reverse($children[0] ?? []);
+            while (($id = array_pop($stack)) !== null) {
+                if (!isset($visible[$id])) {
+                    continue;
+                }
+
+                $row = $rows[$id];
+                $parent_id = $row->parent_group !== null ? (int)$row->parent_group : null;
+                if ($parent_id !== null) {
+                    $row->parent_group = $groups[$parent_id]['group'];
+                }
+                if (!isset($in_scope[$id])) {
+                    unset($row->members);
+                }
+                $group = $this->factory->make(Group::class, ['args' => $row]);
+                $group->setLogin($this->login);
+
+                $groups[$id] = [
+                    'group'     => $group,
+                    'level'     => $parent_id !== null ? $groups[$parent_id]['level'] + 1 : 0,
+                    'parent'    => $parent_id,
+                    'in_scope'  => isset($in_scope[$id]),
+                    'managers'  => $managers[$id] ?? []
+                ];
+                $tree[] = $groups[$id];
+                array_push($stack, ...array_reverse($children[$id] ?? []));
+            }
+
+            return $tree;
+        } catch (Throwable $e) {
+            Logs::exception($e, 'Cannot get groups tree', Analog::WARNING);
+            throw $e;
+        }
+    }
+
+    /**
+     * Get groups and all their ancestors
+     *
+     * @param array<int>                             $ids  Groups ids
+     * @param array<int, ArrayObject<string, mixed>> $rows Every group, indexed by id
+     *
+     * @return array<int, true> indexed by group id
+     */
+    private function withAncestors(array $ids, array $rows): array
+    {
+        $groups = [];
+        foreach ($ids as $id) {
+            while ($id !== 0 && !isset($groups[$id])) {
+                $groups[$id] = true;
+                $id = (int)$rows[$id]->parent_group;
+            }
+        }
+        return $groups;
+    }
+
+    /**
+     * Get managers of several groups at once
+     *
+     * @param array<int> $ids Groups ids
+     *
+     * @return array<int, list<Adherent>> indexed by group id
+     */
+    private function getManagersByGroup(array $ids): array
+    {
+        if (count($ids) === 0) {
+            return [];
+        }
+
+        $select = $this->zdb->select(Adherent::TABLE, 'a');
+        $select->join(
+            ['status' => PREFIX_DB . Status::TABLE],
+            'a.' . Status::PK . '=status.' . Status::PK,
+            ['priorite_statut']
+        )->join(
+            ['g' => PREFIX_DB . Group::GROUPSMANAGERS_TABLE],
+            'g.' . Adherent::PK . '=a.' . Adherent::PK,
+            [Group::PK]
+        )->order(['nom_adh ASC', 'prenom_adh ASC']);
+        $select->where->in('g.' . Group::PK, $ids);
+
+        $deps = [
+            'picture'   => false,
+            'groups'    => false,
+            'dues'      => false
+        ];
+        $managers = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $managers[(int)$row->{Group::PK}][] = $this->factory->make(
+                Adherent::class,
+                ['args' => $row, 'deps' => $deps]
+            );
+        }
+        return $managers;
+    }
+
+    /**
      * Add all descendants of a group to list.
      *
      * @param array<string, Group> $groups

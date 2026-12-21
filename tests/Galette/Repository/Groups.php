@@ -175,6 +175,91 @@ class Groups extends GaletteTestCase
     }
 
     /**
+     * Test groups tree: order, members count and managers of each level
+     */
+    public function testGetTree(): void
+    {
+        $this->logSuperAdmin();
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+
+        /** @var array<string, \Galette\Entity\Group> $created */
+        $created = [];
+        foreach (
+            [
+                'Bravo' => null,
+                'Alpha' => null,
+                'Zulu' => 'Alpha',
+                'Delta' => 'Alpha',
+                'Echo' => 'Delta'
+            ] as $name => $parent
+        ) {
+            $created[$name] = $this->container->make(\Galette\Entity\Group::class);
+            $created[$name]->setName($name);
+            if ($parent !== null) {
+                $created[$name]->setParentGroup(self::notNull($created[$parent]->getId()));
+            }
+            $this->assertTrue($created[$name]->store());
+        }
+        $this->assertTrue($created['Alpha']->setMembers([$member_one]));
+        $this->assertTrue($created['Delta']->setMembers([$member_two]));
+        $this->assertTrue($created['Echo']->setMembers([$member_one, $member_two]));
+        $this->assertTrue($created['Echo']->setManagers([$member_one]));
+
+        $tree = fn(): array => array_map(
+            fn(array $node): array => [
+                $node['group']->getFullName(),
+                $node['level'],
+                $node['parent'],
+                $node['in_scope'],
+                $node['group']->getMemberCount(),
+                array_map(fn(\Galette\Entity\Adherent $manager): int => (int)$manager->id, $node['managers'])
+            ],
+            $this->container->make(\Galette\Repository\Groups::class)->getTree()
+        );
+
+        $alpha = $created['Alpha']->getId();
+        $delta = $created['Delta']->getId();
+        $this->assertSame(
+            [
+                ['Alpha', 0, null, true, 1, []],
+                ['Alpha / Delta', 1, $alpha, true, 1, []],
+                ['Alpha / Delta / Echo', 2, $delta, true, 2, [(int)$member_one->id]],
+                ['Alpha / Zulu', 1, $alpha, true, 0, []],
+                ['Bravo', 0, null, true, 0, []]
+            ],
+            $tree()
+        );
+
+        //a manager gets managed group; ancestors come without members count nor managers
+        $this->assertTrue($created['Alpha']->setManagers([$member_two]));
+        $this->login->impersonate(self::notNull($member_one->id));
+        $this->assertSame(
+            [
+                ['Alpha', 0, null, false, 0, []],
+                ['Alpha / Delta', 1, $alpha, false, 0, []],
+                ['Alpha / Delta / Echo', 2, $delta, true, 2, [(int)$member_one->id]]
+            ],
+            $tree()
+        );
+    }
+
+    /**
+     * Test groups tree of someone who cannot see any group
+     */
+    public function testGetTreeWithoutScope(): void
+    {
+        $group = $this->container->make(\Galette\Entity\Group::class);
+        $group->setName('Alone');
+        $this->assertTrue($group->store());
+
+        $this->logSuperAdmin();
+        $member = $this->getMemberOne();
+        $this->login->impersonate(self::notNull($member->id));
+        $this->assertSame([], $this->container->make(\Galette\Repository\Groups::class)->getTree());
+    }
+
+    /**
      * Test group name uniqueness
      */
     public function testUniqueness(): void
