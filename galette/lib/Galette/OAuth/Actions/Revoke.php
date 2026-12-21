@@ -15,6 +15,7 @@ use Galette\Entity\ApiToken;
 use Galette\Entity\OAuthClient;
 use Galette\OAuth\GrantContext;
 use Galette\OAuth\Repositories\RefreshTokenRepository;
+use Galette\OAuth\ServerFactory;
 use League\OAuth2\Server\Exception\OAuthServerException;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -40,13 +41,9 @@ class Revoke extends AbstractOAuthAction
      * @param Request  $request  Request
      * @param Response $response Response
      */
-    #[Route(name: 'oauth.revoke', pattern: '/oauth/revoke', methods: ['POST'], requiresAuth: false)]
+    #[Route(name: 'oauth.revoke', pattern: '/oauth/revoke', methods: ['POST'], requiresAuth: false, extensions: [ServerFactory::EXTENSION])]
     public function __invoke(Request $request, Response $response): Response
     {
-        if (!$this->factory->isEnabled()) {
-            return $this->problem($response, 404);
-        }
-
         $post = (array)$request->getParsedBody();
         $params = [];
         foreach (['token', 'client_id', 'client_secret'] as $name) {

@@ -13,9 +13,11 @@ namespace Galette\Entity;
 use ArrayObject;
 use Galette\Core\Db;
 use Galette\Entity\Attributes\Column;
-use Galette\OAuth\Repositories\AuthCodeRepository;
+use Galette\OAuth\Consents;
+use Galette\OAuth\OpenIdProvider;
 use Galette\Util\Html;
 use Safe\Exceptions\UrlException;
+use SensitiveParameter;
 
 use function Safe\parse_url;
 use function Safe\preg_match;
@@ -38,10 +40,25 @@ class OAuthClient extends AbstractEntity
     /**
      * Scopes applications may be given
      *
-     * Not the ones of personal tokens, even if they look the same for now:
-     * members must not be offered those only applications need.
+     * Not the ones of personal tokens: members must not be offered those only
+     * applications need.
      */
-    public const array SCOPES = [ApiToken::SCOPE_READ];
+    public const array SCOPES = [...OpenIdProvider::SCOPES, ApiToken::SCOPE_READ];
+    /** Who can use the application: any active member */
+    public const string ACCESS_ACTIVE = 'active';
+    /** Members whose dues are up to date */
+    public const string ACCESS_UP_TO_DATE = 'uptodate';
+    /** Staff members and administrators */
+    public const string ACCESS_STAFF = 'staff';
+    /** Same, along with groups managers */
+    public const string ACCESS_MANAGERS = 'managers';
+    public const array ACCESS_LEVELS = [
+        self::ACCESS_ACTIVE,
+        self::ACCESS_UP_TO_DATE,
+        self::ACCESS_MANAGERS,
+        self::ACCESS_STAFF
+    ];
+    private const int CLIENT_ID_MAX_LENGTH = 64;
     public const int NAME_MAX_LENGTH = 100;
     public const int MAX_REDIRECT_URIS = 10;
     private const int REDIRECT_URI_MAX_LENGTH = 2048;
@@ -68,6 +85,15 @@ class OAuthClient extends AbstractEntity
     private string $scopes = ApiToken::SCOPE_READ;
     #[Column('active')]
     private bool $active = true;
+    /** Application of the association itself: members are not asked whether they agree */
+    #[Column('trusted')]
+    private bool $trusted = false;
+    /** One of self::ACCESS_LEVELS */
+    #[Column('access_level')]
+    private string $access_level = self::ACCESS_ACTIVE;
+    /** Where members may be sent back to once logged out, one per line */
+    #[Column('logout_uris')]
+    private ?string $logout_uris = null;
     #[Column('creation_date', updatable: false)]
     private string $creation_date;
 
@@ -128,11 +154,11 @@ class OAuthClient extends AbstractEntity
      */
     protected function preInsert(): bool
     {
-        $this->client_id = bin2hex(random_bytes(16));
-        if ($this->confidential) {
-            $this->secret = self::SECRET_PREFIX
-                . rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
-            $this->secret_hash = hash('sha256', $this->secret);
+        if ($this->client_id === '') {
+            $this->client_id = bin2hex(random_bytes(16));
+        }
+        if ($this->confidential && $this->secret_hash === null) {
+            $this->generateSecret();
         }
         $this->creation_date = date(self::DATETIME_FORMAT);
         return true;
@@ -144,28 +170,39 @@ class OAuthClient extends AbstractEntity
     protected function postUpdate(): bool
     {
         if (!$this->active) {
-            $this->zdb->dbal->delete(PREFIX_DB . ApiToken::TABLE, [self::PK => $this->id]);
+            (new Consents($this->zdb))->revokeAll($this);
         }
         return true;
     }
 
     /**
-     * Revoke the accesses a member gave to all applications
+     * Replace the secret: the previous one is refused from now on
      *
-     * Their personal tokens are kept.
-     *
-     * @param Db  $zdb    Database instance
-     * @param int $id_adh Member id
+     * Accesses members gave are kept, the application needs its new secret to
+     * go on using them.
      */
-    public static function revokeFromMember(Db $zdb, int $id_adh): void
+    public function renewSecret(): bool
     {
-        //codes that have not been exchanged yet would give a new access
-        $zdb->dbal->delete(PREFIX_DB . AuthCodeRepository::TABLE, [Adherent::PK => $id_adh]);
-        //refresh tokens go along
-        $zdb->dbal->executeStatement(
-            'DELETE FROM ' . PREFIX_DB . ApiToken::TABLE . ' WHERE ' . Adherent::PK . ' = ? AND ' . self::PK . ' IS NOT NULL',
-            [$id_adh]
+        if ($this->isNew() || !$this->isConfidential()) {
+            return false;
+        }
+        $this->generateSecret();
+        $this->zdb->dbal->update(
+            PREFIX_DB . self::TABLE,
+            ['secret_hash' => $this->secret_hash],
+            [self::PK => $this->id]
         );
+        return true;
+    }
+
+    /**
+     * Generate a secret, and what is stored of it
+     */
+    private function generateSecret(): void
+    {
+        $this->secret = self::SECRET_PREFIX
+            . rtrim(strtr(base64_encode(random_bytes(32)), '+/', '-_'), '=');
+        $this->secret_hash = hash('sha256', $this->secret);
     }
 
     /**
@@ -183,6 +220,14 @@ class OAuthClient extends AbstractEntity
                 //TRANS: %1$d is the maximum number of characters
                 _T('Name must not exceed %1$d characters.'),
                 self::NAME_MAX_LENGTH
+            );
+        }
+
+        if (strlen($this->client_id) > self::CLIENT_ID_MAX_LENGTH) {
+            $errors[] = sprintf(
+                //TRANS: %1$d is the maximum number of characters
+                _T('Identifier must not exceed %1$d characters.'),
+                self::CLIENT_ID_MAX_LENGTH
             );
         }
 
@@ -206,6 +251,42 @@ class OAuthClient extends AbstractEntity
                 $errors[] = sprintf(
                     //TRANS: %1$s is what was entered in place of a redirect URI
                     _T('"%1$s" is not a valid redirect URI: use https, http://127.0.0.1, or a scheme of your own like org.example.app:/callback.'),
+                    $uri
+                );
+            }
+        }
+        $errors = array_merge($errors, $this->validateLogoutUris());
+
+        if ($this->trusted && !$this->isConfidential()) {
+            $errors[] = _T('Members can only be spared from agreeing for an application running on a server: nothing proves who any other one is.');
+        }
+        if (!in_array($this->access_level, self::ACCESS_LEVELS, strict: true)) {
+            $errors[] = _T('Choose who can use the application.');
+        }
+        return $errors;
+    }
+
+    /**
+     * Validate where members may be sent back to once logged out
+     *
+     * @return array<string> Errors
+     */
+    private function validateLogoutUris(): array
+    {
+        $errors = [];
+        $logout_uris = $this->getLogoutUris();
+        if (count($logout_uris) > self::MAX_REDIRECT_URIS) {
+            $errors[] = sprintf(
+                //TRANS: %1$d is the maximum number of addresses
+                _T('An application cannot have more than %1$d addresses after logging out.'),
+                self::MAX_REDIRECT_URIS
+            );
+        }
+        foreach ($logout_uris as $uri) {
+            if (self::getRedirectOrigin($uri) === null) {
+                $errors[] = sprintf(
+                    //TRANS: %1$s is what was entered in place of an address
+                    _T('"%1$s" is not a valid address after logging out: it must start with https.'),
                     $uri
                 );
             }
@@ -306,6 +387,22 @@ class OAuthClient extends AbstractEntity
     }
 
     /**
+     * Keep the identifier and the secret an application already uses, rather
+     * than generating them, before it is created
+     *
+     * @param string $client_id Public identifier
+     * @param string $secret    Secret
+     */
+    public function setCredentials(string $client_id, #[SensitiveParameter] string $secret): self
+    {
+        if ($this->isNew()) {
+            $this->client_id = $client_id;
+            $this->secret_hash = hash('sha256', $secret);
+        }
+        return $this;
+    }
+
+    /**
      * Can the application keep a secret?
      */
     public function isConfidential(): bool
@@ -323,6 +420,68 @@ class OAuthClient extends AbstractEntity
         if ($this->isNew()) {
             $this->confidential = $confidential;
         }
+        return $this;
+    }
+
+    /**
+     * Can it be used without asking members whether they agree?
+     *
+     * Never for a public application: nothing proves who it is.
+     */
+    public function isTrusted(): bool
+    {
+        return $this->trusted && $this->isConfidential();
+    }
+
+    /**
+     * Set whether members are spared from agreeing
+     *
+     * @param bool $trusted Whether the application belongs to the association
+     */
+    public function setTrusted(bool $trusted): self
+    {
+        $this->trusted = $trusted;
+        return $this;
+    }
+
+    /**
+     * Get who can use the application
+     */
+    public function getAccessLevel(): string
+    {
+        return $this->access_level;
+    }
+
+    /**
+     * Set who can use the application
+     *
+     * @param string $level One of self::ACCESS_LEVELS
+     */
+    public function setAccessLevel(string $level): self
+    {
+        $this->access_level = $level;
+        return $this;
+    }
+
+    /**
+     * Get where members may be sent back to once logged out
+     *
+     * @return list<string>
+     */
+    public function getLogoutUris(): array
+    {
+        return $this->logout_uris === null ? [] : explode("\n", $this->logout_uris);
+    }
+
+    /**
+     * Set where members may be sent back to once logged out
+     *
+     * @param string $uris URIs, separated with spaces or line breaks
+     */
+    public function setLogoutUris(string $uris): self
+    {
+        $list = self::splitUris($uris);
+        $this->logout_uris = $list === '' ? null : $list;
         return $this;
     }
 
@@ -351,9 +510,20 @@ class OAuthClient extends AbstractEntity
      */
     public function setRedirectUris(string $uris): self
     {
-        $list = preg_split(pattern: '/\s+/', subject: trim($uris), limit: -1, flags: PREG_SPLIT_NO_EMPTY);
-        $this->redirect_uris = implode("\n", array_unique($list));
+        $this->redirect_uris = self::splitUris($uris);
         return $this;
+    }
+
+    /**
+     * Put each URI on its own line, once
+     *
+     * @param string $uris URIs, separated with spaces or line breaks
+     */
+    private static function splitUris(string $uris): string
+    {
+        return implode("\n", array_unique(
+            preg_split(pattern: '/\s+/', subject: trim($uris), limit: -1, flags: PREG_SPLIT_NO_EMPTY)
+        ));
     }
 
     /**

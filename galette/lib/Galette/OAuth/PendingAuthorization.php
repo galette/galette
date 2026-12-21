@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\OAuth;
 
+use Galette\Core\Csp;
 use Galette\Core\Db;
 use Galette\Entity\OAuthClient;
 use RKA\Session;
@@ -28,17 +29,42 @@ final readonly class PendingAuthorization
     /**
      * Constructor
      *
-     * @param Db            $zdb         Database instance
-     * @param Session       $session     Session
-     * @param RouteParser   $routeparser Route parser
-     * @param ServerFactory $factory     Authorization server factory
+     * @param Db          $zdb         Database instance
+     * @param Session     $session     Session
+     * @param RouteParser $routeparser Route parser
+     * @param Csp         $csp         Content Security Policy
      */
     public function __construct(
         private Db $zdb,
         private Session $session,
         private RouteParser $routeparser,
-        private ServerFactory $factory
+        private Csp $csp
     ) {
+    }
+
+    /**
+     * Get the name of the application, and let the form of the page lead to it
+     *
+     * Browsers check every redirection that follows a form: a member who has
+     * nothing to agree to goes straight from the login form to the application.
+     *
+     * @return ?string null when no application is waiting
+     */
+    public function prepareForm(): ?string
+    {
+        $client = $this->getClient();
+        if ($client === null) {
+            return null;
+        }
+        if ($client->isConfidential()) {
+            foreach ($client->getRedirectUris() as $uri) {
+                $origin = OAuthClient::getRedirectOrigin($uri);
+                if ($origin !== null) {
+                    $this->csp->addSource('form-action', $origin);
+                }
+            }
+        }
+        return $client->getName();
     }
 
     /**
@@ -55,7 +81,7 @@ final readonly class PendingAuthorization
     private function getClient(): ?OAuthClient
     {
         $page = $this->session->urlRedirect ?? null;
-        if (!is_string($page) || !$this->factory->isEnabled()) {
+        if (!is_string($page) || !ServerFactory::isAvailable()) {
             return null;
         }
         try {

@@ -40,36 +40,6 @@ declare(strict_types=1);
 /** @var array<string, string|array{description: string, requires?: array<string>}> $feature_flags_registry */
 $feature_flags_registry = [
     /**
-     * REST API
-     *
-     * Read access to members over HTTP, under /api/v1, authenticated with
-     * personal access tokens (galette:api:token:* console commands).
-     * Without this flag every /api/ URL answers 404. With it, the API still
-     * has to be enabled in the settings (pref_api_enabled).
-     *
-     * Status: Testing
-     * Added: 2026-12-17
-     * Target: 1.4.0
-     */
-    'api' => 'REST API',
-
-    /**
-     * Access to the REST API for third party applications
-     *
-     * OAuth 2 authorization code grant: members sign in on Galette and agree,
-     * the application gets tokens of its own (Galette\OAuth).
-     * Without this flag its pages and endpoints answer 404.
-     *
-     * Status: Testing
-     * Added: 2026-12-18
-     * Target: 1.4.0
-     */
-    'api-oauth2' => [
-        'description' => 'Access to the REST API for third party applications, with OAuth 2',
-        'requires' => ['api'],
-    ],
-
-    /**
      * Mandatory two-factor authentication policies
      *
      * The second factor itself ships since 1.3.0, disabled by default; it is

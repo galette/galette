@@ -32,6 +32,7 @@ tests/e2e/
 │   ├── groups.spec.ts        # Group CRUD operations
 │   ├── groups.fixture.spec.ts     # Group tests using fixture data
 │   ├── forms.fixture.spec.ts      # Form validation tests
+│   ├── openid-connect.spec.ts     # Sign in on other sites with a Galette account
 │   ├── a11y.spec.ts          # Accessibility compliance tests (WCAG 2.1 A/AA + RGAA)
 │   └── a11y-public-anonymous.spec.ts  # Accessibility tests for public pages (anonymous)
 ```
@@ -129,6 +130,18 @@ test.describe('Members', () => {
 - Required field checks
 - Email format validation
 - Form navigation (cancel/back buttons)
+
+#### OpenID Connect Tests (`openid-connect.spec.ts`)
+- Add a site from the applications pages
+- Sign in from a site, agree or refuse, disconnect the site
+- Check the identity token as the site does
+- Log out from the site, with or without confirmation
+- Second factor setup and challenge on the way to the site
+- Accessibility of those pages
+
+They set the address of the instance and enrol a member: they run in the
+`two-factor` project (`npx playwright test --project two-factor`), with a single
+worker. The site is played by `helpers/relyingparty.ts`, a local web server.
 
 #### Public Pages Tests
 - **`public-pages.spec.ts`**: Public pages accessible without authentication

@@ -68,6 +68,8 @@ parameters:
     ignoreErrors:
         # class size is not a criterion: only methods are kept under the threshold
         - identifier: complexity.classLike
+          # a small plugin may have none
+          reportUnmatched: false
 includes:
     - galette/vendor/thecodingmachine/phpstan-safe-rule/phpstan-safe-rule.neon
     - galette/vendor/phpstan/phpstan-deprecation-rules/rules.neon

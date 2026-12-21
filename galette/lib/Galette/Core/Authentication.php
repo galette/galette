@@ -52,6 +52,8 @@ abstract class Authentication
     //without __sleep, so a session written before this property existed must
     //still unserialize
     protected bool $tfa_pending = false;
+    /** When credentials were accepted, as a timestamp; unknown for older sessions */
+    protected ?int $auth_time = null;
 
     /**
      * Logs in user.
@@ -78,6 +80,7 @@ abstract class Authentication
     {
         $this->resetState();
         $this->logged = true;
+        $this->auth_time = time();
         $this->name = 'Admin';
         $this->login = $login;
         $this->admin = true;
@@ -120,6 +123,7 @@ abstract class Authentication
         unset($this->id);
         $this->logged = false;
         $this->tfa_pending = false;
+        $this->auth_time = null;
         unset($this->name);
         $this->surname = null;
         unset($this->login);
@@ -170,6 +174,17 @@ abstract class Authentication
     public function validateTwoFactor(): void
     {
         $this->tfa_pending = false;
+        $this->auth_time = time();
+    }
+
+    /**
+     * When did the user sign in?
+     *
+     * @return ?int Timestamp, null if unknown
+     */
+    public function getAuthTime(): ?int
+    {
+        return $this->auth_time;
     }
 
     /**

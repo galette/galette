@@ -309,6 +309,8 @@ class Install extends BaseGaletteTestCase
                 'FOREIGN KEY-galette_api_tokens-id_client--' => 'FOREIGN KEY-galette_api_tokens-id_client-galette_oauth_clients-id_client',
                 'FOREIGN KEY-galette_oauth_codes-id_client--' => 'FOREIGN KEY-galette_oauth_codes-id_client-galette_oauth_clients-id_client',
                 'FOREIGN KEY-galette_oauth_codes-id_adh--' => 'FOREIGN KEY-galette_oauth_codes-id_adh-galette_adherents-id_adh',
+                'FOREIGN KEY-galette_oauth_consents-id_adh--' => 'FOREIGN KEY-galette_oauth_consents-id_adh-galette_adherents-id_adh',
+                'FOREIGN KEY-galette_oauth_consents-id_client--' => 'FOREIGN KEY-galette_oauth_consents-id_client-galette_oauth_clients-id_client',
                 'FOREIGN KEY-galette_oauth_refresh_tokens-id_token--' => 'FOREIGN KEY-galette_oauth_refresh_tokens-id_token-galette_api_tokens-id_token',
                 'FOREIGN KEY-galette_cotisations-id_adh--' => 'FOREIGN KEY-galette_cotisations-id_adh-galette_adherents-id_adh',
                 'FOREIGN KEY-galette_cotisations-id_type_cotis--' => 'FOREIGN KEY-galette_cotisations-id_type_cotis-galette_types_cotisation-id_type_cotis',

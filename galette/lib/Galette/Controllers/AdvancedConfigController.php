@@ -12,7 +12,6 @@ namespace Galette\Controllers;
 
 use Analog\Analog;
 use DI\Attribute\Inject;
-use Galette\Api\Middleware\FeatureEnabled;
 use Galette\Controllers\Attributes\Route;
 use Galette\Core\AuthThrottle;
 use Galette\Core\BehaviorConstants;
@@ -88,7 +87,6 @@ class AdvancedConfigController extends AbstractController
             'cache_entries' => $cache->getEntries(),
             'opcache'       => $opcache->getStatus(),
             'api_accesses'  => $emergency->countApiAccesses(),
-            'api_available' => $this->getFeatureFlags()->isEnabled(FeatureEnabled::FLAG),
             'tab'           => $tab,
         ];
 

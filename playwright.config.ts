@@ -77,6 +77,7 @@ export default defineConfig({
         'tests/e2e/specs/*-queue.spec.ts',
         'tests/e2e/specs/email-check.spec.ts',
         'tests/e2e/specs/two-factor.spec.ts',
+        'tests/e2e/specs/openid-connect.spec.ts',
         'tests/e2e/specs/roles-changes.spec.ts',
         'tests/e2e/specs/maps.spec.ts',
         'tests/e2e/specs/plugins-db.spec.ts',
@@ -104,10 +105,14 @@ export default defineConfig({
     // other spec logging in lands on the challenge or on enrolment instead of
     // the dashboard. They get a project of their own, which CI runs as its own
     // job against its own instance, and a single worker so they do not do it
-    // to each other either.
+    // to each other either. Signing in on other sites goes with them: it also
+    // enrols an account, and sets the address of the instance.
     {
       name: 'two-factor',
-      testMatch: 'tests/e2e/specs/two-factor.spec.ts',
+      testMatch: [
+        'tests/e2e/specs/two-factor.spec.ts',
+        'tests/e2e/specs/openid-connect.spec.ts',
+      ],
       fullyParallel: false,
       workers: 1,
       use: { ...devices['Desktop Chrome'] },

@@ -1,0 +1,25 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+{% extends 'page.html.twig' %}
+
+{% block content %}
+    <div class="ui segment">
+    {% if application %}
+        <p>{{ _T("You have left %1$s. Do you also want to log off from Galette?")|format('<strong>' ~ application|e ~ '</strong>')|raw }}</p>
+    {% else %}
+        <p>{{ _T("Do you want to log off from Galette?") }}</p>
+    {% endif %}
+    </div>
+    <form action="{{ form_url }}" method="post" class="ui form">
+        <input type="hidden" name="member_id" value="{{ member_id }}"/>
+        <div class="ui basic center aligned segment">
+            <button type="submit" class="ui labeled icon primary button">
+                <i class="sign out alternate icon" aria-hidden="true"></i> {{ _T("Log off") }}
+            </button>
+            <a href="{{ url_for('slash') }}" class="ui button">{{ _T("Stay logged in") }}</a>
+        </div>
+    </form>
+{% endblock %}

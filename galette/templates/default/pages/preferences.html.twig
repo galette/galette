@@ -659,12 +659,12 @@
                         <input type="checkbox" name="pref_webhooks_enabled" id="pref_webhooks_enabled" aria-describedby="pref_webhooks_enabled-tip" value="1"{% if pref.pref_webhooks_enabled %} checked="checked"{% endif %}/>
                         <label for="pref_webhooks_enabled">{{ _T("Enable webhooks:") }}</label>
                     </div>
+                    <span class="ui small text">{{ macros.experimentalMark(_T('Experimental')) }}</span>
                     {% include "components/forms/tip.html.twig" with {
                         tip: _T("Lets Galette notify the external services set up from the webhooks page. While disabled, nothing is sent to any of them: notifications are kept, and sent once webhooks are enabled. Remove beforehand the webhooks that must not get them."),
                         id: "pref_webhooks_enabled"
                     } only %}
                 </div>
-    {% if api_available %}
                 <div class="inline field">
                     {# an unchecked box sends nothing, as a form displayed without it does #}
                     <input type="hidden" name="pref_api_enabled" value="0"/>
@@ -673,6 +673,7 @@
                         <input type="checkbox" name="pref_api_enabled" id="pref_api_enabled" aria-describedby="pref_api_enabled-tip" value="1"{% if pref.pref_api_enabled %} checked="checked"{% endif %}/>
                         <label for="pref_api_enabled">{{ _T("Enable the REST API:") }}</label>
                     </div>
+                    <span class="ui small text">{{ macros.experimentalMark(_T('Experimental')) }}</span>
                     {% include "components/forms/tip.html.twig" with {
                         tip: _T("Lets other applications read Galette data, on behalf of the members who allow them to. Disabling it deletes nothing: tokens and applications work again once it is back on."),
                         id: "pref_api_enabled"
@@ -681,6 +682,34 @@
         {% if pref.pref_api_enabled %}
                 <p>{{ _T("API address:") }} <code id="api_address">{{ preferences.getURL() }}{{ base_path() }}{{ constant('Galette\\Core\\SlimApp::API_PATH') }}{{ constant('Galette\\Core\\SlimApp::API_VERSION_PATH') }}</code></p>
         {% endif %}
+    {% if applications_available %}
+                <div class="inline field">
+        {% if openid_kept_by %}
+                    {# nothing is sent: the stored setting is left as it is #}
+                    <div class="ui right aligned toggle checkbox disabled">
+                        <input type="checkbox" id="pref_openid_enabled" aria-describedby="pref_openid_enabled-tip" checked="checked" disabled="disabled"/>
+                        <label for="pref_openid_enabled">{{ _T("Enable signing in on other sites:") }}</label>
+                    </div>
+                    <span class="ui small text">{{ macros.experimentalMark(_T('Experimental')) }}</span>
+                    {% include "components/forms/tip.html.twig" with {
+                        tip: _T("Always enabled while the %1$s plugin is active: it relies on it.")|format(openid_kept_by),
+                        id: "pref_openid_enabled"
+                    } only %}
+        {% else %}
+                    {# an unchecked box sends nothing, as a form displayed without it does #}
+                    <input type="hidden" name="pref_openid_enabled" value="0"/>
+                    <input type="hidden" name="displayed_pref_openid_enabled" value="{{ preferences.pref_openid_enabled ? 1 : 0 }}"/>
+                    <div class="ui right aligned toggle checkbox">
+                        <input type="checkbox" name="pref_openid_enabled" id="pref_openid_enabled" aria-describedby="pref_openid_enabled-tip" value="1"{% if pref.pref_openid_enabled %} checked="checked"{% endif %}/>
+                        <label for="pref_openid_enabled">{{ _T("Enable signing in on other sites:") }}</label>
+                    </div>
+                    <span class="ui small text">{{ macros.experimentalMark(_T('Experimental')) }}</span>
+                    {% include "components/forms/tip.html.twig" with {
+                        tip: _T("Lets members sign in on the sites set up from the applications page with their Galette account. Disabling it deletes nothing: sites work again once it is back on. Members already signed in on a site stay so until the site asks Galette again."),
+                        id: "pref_openid_enabled"
+                    } only %}
+        {% endif %}
+                </div>
     {% endif %}
         </div>{# /tab segment #}
 {% endif %}

@@ -1,0 +1,26 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+{% extends 'page.html.twig' %}
+
+{% block content %}
+    <div class="ui warning message">
+        <div class="header">{{ _T("You cannot use %1$s")|format(application) }}</div>
+    {% if level == constant('Galette\\Entity\\OAuthClient::ACCESS_UP_TO_DATE') %}
+        <p>{{ _T("It is reserved to members whose dues are up to date, and yours are not. Once they have been paid, try again.") }}</p>
+    {% elseif level == constant('Galette\\Entity\\OAuthClient::ACCESS_STAFF') %}
+        <p>{{ _T("It is reserved to staff members and administrators.") }}</p>
+    {% elseif level == constant('Galette\\Entity\\OAuthClient::ACCESS_MANAGERS') %}
+        <p>{{ _T("It is reserved to groups managers, staff members and administrators.") }}</p>
+    {% else %}
+        <p>{{ _T("It is reserved to active members.") }}</p>
+    {% endif %}
+        <p>{{ _T("If you think this is a mistake, contact your association.") }}</p>
+    </div>
+    {% if level == constant('Galette\\Entity\\OAuthClient::ACCESS_UP_TO_DATE') %}
+    <a href="{{ url_for('contributions', {'type': 'contributions'}) }}" class="ui primary button">{{ _T("See my contributions") }}</a>
+    {% endif %}
+    <a href="{{ back_url }}" class="ui button">{{ _T("Go back to %1$s")|format(application) }}</a>
+{% endblock %}
