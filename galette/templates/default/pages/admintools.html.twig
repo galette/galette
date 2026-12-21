@@ -23,7 +23,7 @@
                     <div class="ui toggle checkbox">
                         {% set reset_texts_tip = _T('Reset all emails contents to their default values') %}
                         <input type="checkbox" name="inittexts" id="inittexts" aria-describedby="inittexts-tip"/>
-                        <label for="inittexts" title="{{ reset_texts_tip }}">
+                        <label for="inittexts">
                             {{ _T('Reset emails contents') }}
                             {% include "components/forms/tip.html.twig" with {
                                 tip: reset_texts_tip,
@@ -42,7 +42,7 @@
                     <div class="ui toggle checkbox">
                         {% set reset_fields_tip %}{{ _T('Reset all fields configuration to its default values') }}<br/>{{ _T('This includes fields positions, order, visibility, access levels and mandatory marks.') }}{% endset %}
                         <input type="checkbox" name="initfields" id="initfields" aria-describedby="initfields-tip"/>
-                        <label for="initfields" title="{{ _T('Reset all fields configuration to its default values') }}">
+                        <label for="initfields">
                             {{ _T('Reset fields configuration') }}
                             {% include "components/forms/tip.html.twig" with {
                                 tip: reset_fields_tip,
@@ -63,7 +63,7 @@
                     <div class="ui toggle checkbox">
                         {% set reset_models_tip = _T('Reset all PDF models to their default values') %}
                         <input type="checkbox" name="initpdfmodels" id="initpdfmodels" aria-describedby="initpdfmodels-tip"/>
-                        <label for="initpdfmodels" title="{{ reset_models_tip }}">
+                        <label for="initpdfmodels">
                             {{ _T('Reinitialize PDF models') }}
                             {% include "components/forms/tip.html.twig" with {
                                 tip: reset_models_tip,
@@ -82,7 +82,7 @@
                     <div class="ui toggle checkbox">
                         {% set empty_logins_tip = _T('Fill all empty login and passwords') %}
                         <input type="checkbox" name="emptylogins" id="emptylogins" aria-describedby="emptylogins-tip"/>
-                        <label for="emptylogins" title="{{ empty_logins_tip }}">
+                        <label for="emptylogins">
                             {{ _T('Generate empty logins and passwords') }}
                             {% include "components/forms/tip.html.twig" with {
                                 tip: empty_logins_tip,
@@ -100,7 +100,7 @@
                     <div class="ui toggle checkbox">
                         {% set dynamic_dates_tip = _T('Fix dynamic fields dates format') %}
                         <input type="checkbox" name="dynamicdates" id="dynamicdates" aria-describedby="dynamicdates-tip"/>
-                        <label for="dynamicdates" title="{{ dynamic_dates_tip }}">
+                        <label for="dynamicdates">
                             {{ _T('Fix dynamic fields dates format') }}
                             {% include "components/forms/tip.html.twig" with {
                                 tip: dynamic_dates_tip,
