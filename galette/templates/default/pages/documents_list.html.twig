@@ -139,20 +139,23 @@
             <td class="collapsing" data-col-label="{{ _T("Creation date") }}">{{ document.getCreationDate() }}</td>
             {% if mode != 'ajax' %}
                 <td class="actions_row center collapsing">
-                    <a
+                    {% set row_actions %}
+                    <a title="{{ _T("Edit document") }}"
                             href="{{ url_for("editDocument", {"id": document.getID()}) }}"
-                            class="action icon-only"
+                            class="action item"
                     >
                         <i class="ui edit icon" aria-hidden="true"></i>
-                        <span class="visually-hidden">{{ _T("Edit document") }}</span>
+                        <span class="text">{{ _T("Edit") }}</span>
                     </a>
-                    <a
+                    <a title="{{ _T("Delete document") }}"
                             href="{{ url_for("removeDocument", {"id": document.getID()}) }}"
-                            class="delete icon-only"
+                            class="delete item"
                     >
                         <i class="ui trash red icon" aria-hidden="true"></i>
-                        <span class="visually-hidden">{{ _T("Delete document") }}</span>
+                        <span class="text">{{ _T("Delete") }}</span>
                     </a>
+                    {% endset %}
+                    {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format(document.getDocumentFilename())} %}
                 </td>
             {% endif %}
         </tr>

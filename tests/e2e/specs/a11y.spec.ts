@@ -13,6 +13,7 @@ import { test } from '../fixtures/auth.fixture';
 import { axeBuilder, formatViolations } from '../fixtures/a11y.fixture';
 import { MemberListPage } from '../pages/MemberListPage';
 import { InstallerHelper } from '../helpers';
+import { RowActionsHelper } from '../helpers/row-actions';
 
 let animationTimeout = 500;
 
@@ -184,9 +185,10 @@ test.describe('Accessibility', () => {
     const listPage = new MemberListPage(page);
     await listPage.goto();
     await listPage.filterByName('SKYWALKER Luke');
-    await listPage.getMemberRowByName('SKYWALKER Luke')
-      .locator('a:has(i.receipt.green.icon)')
-      .click();
+    await RowActionsHelper.click(
+      listPage.getMemberRowByName('SKYWALKER Luke').first(),
+      'a[href*="/contributions/member/"]'
+    );
     await page.locator('form a[href*="/contribution/fee/add"]').click();
     await page.locator('#montant_cotis').waitFor({ state: 'visible' });
 
@@ -258,7 +260,7 @@ test.describe('Accessibility', () => {
 
     if (count > 0) {
       // Navigate to first group's edit page
-      await groupRows.first().locator('a[href*="/group/edit/"]').click();
+      await RowActionsHelper.click(groupRows.first(), 'a[href*="/group/edit/"]');
       await page.locator('h1, h2').waitFor({ state: 'visible' });
       await page.waitForTimeout(animationTimeout);
 
@@ -396,7 +398,10 @@ test.describe('Accessibility', () => {
   test('A11y - Role edit page, with members', async ({ loggedInPage: page }) => {
     // Role seeded by fixtures and given to a member
     await page.goto('/roles');
-    await page.locator('table.listing a', { hasText: 'Trésorerie' }).first().click();
+    await RowActionsHelper.click(
+      page.locator('table.listing tbody tr', { hasText: 'Trésorerie' }).first(),
+      'a[href*="/roles/edit/"]'
+    );
     await page.locator('form[action$="/members"]').waitFor({ state: 'visible' });
 
     const results = await axeBuilder(page).exclude('*[autocomplete="fomantic-search"]').analyze();

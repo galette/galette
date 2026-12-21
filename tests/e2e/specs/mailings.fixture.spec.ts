@@ -14,6 +14,7 @@
 
 import { test } from '../fixtures/auth.fixture';
 import { expect, Page } from '@playwright/test';
+import { RowActionsHelper } from '../helpers/row-actions';
 
 /**
  * Rows of the mailings listing
@@ -223,7 +224,7 @@ test.describe('Mailing Fixtures', () => {
     const firstRow = mailingRows(page).first();
     const subject = (await firstRow.locator('td').nth(4).textContent() ?? '').trim();
 
-    await firstRow.locator('a.showdetails').click();
+    await RowActionsHelper.click(firstRow, 'a.showdetails');
 
     const modal = page.locator('.ui.modal.visible');
     await expect(modal).toBeVisible({ timeout: 10000 });

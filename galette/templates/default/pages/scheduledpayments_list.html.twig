@@ -308,22 +308,25 @@
             <td data-col-label="{{ _T("Payment type") }}">{{ scheduled.getPaymentType() }}</td>
             {% if (login.isAdmin() or login.isStaff()) and mode != 'ajax' %}
                 <td class="actions_row center collapsing">
+                    {% set row_actions %}
                     {% if (login.isAdmin() or login.isStaff()) %}
-                        <a
+                        <a title="{{ _T("Edit scheduled payment") }}"
                             href="{{ url_for("editScheduledPayment", {"id": scheduled.getId()}) }}"
-                            class="action icon-only"
+                            class="action item"
                         >
                             <i class="ui edit icon" aria-hidden="true"></i>
-                            <span class="visually-hidden">{{ _T("Edit scheduled payment") }}</span>
+                            <span class="text">{{ _T("Edit") }}</span>
                         </a>
-                        <a
+                        <a title="{{ _T("Delete scheduled payment") }}"
                             href="{{ url_for("removeScheduledPayment", {"id": scheduled.getId()}) }}"
-                            class="delete icon-only"
+                            class="delete item"
                         >
                             <i class="ui trash red icon" aria-hidden="true"></i>
-                            <span class="visually-hidden">{{ _T("Delete scheduled payment") }}</span>
+                            <span class="text">{{ _T("Delete") }}</span>
                         </a>
                     {% endif %}
+                    {% endset %}
+                    {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format('#' ~ scheduled.getId())} %}
                 </td>
             {% endif %}
         </tr>
@@ -337,27 +340,6 @@
         <div id="legende" class="ui modal">
             <div class="header">{{ _T("Legend") }}</div>
             <div class="content">
-        {% if login.isAdmin() or login.isStaff() %}
-                <table class="ui stripped table">
-                    <thead>
-                        <tr>
-                            <th scope="colgroup" colspan="4">{{ _T('Actions') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr>
-                            <th scope="row">
-                                <i class="ui edit blue icon" aria-hidden="true"></i>
-                            </th>
-                            <td class="back">{{ _T("Modification") }}</td>
-                            <th scope="row">
-                                <i class="ui trash red icon" aria-hidden="true"></i>
-                            </th>
-                            <td class="back">{{ _T("Deletion") }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-        {% endif %}
                 <table class="ui stripped table">
                     <thead>
                         <tr>

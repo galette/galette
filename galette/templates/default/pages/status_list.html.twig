@@ -21,7 +21,7 @@
                     <th scope="col" class="id_row collapsing">#</th>
                     <th scope="col">{{ _T("Name") }}</th>
                     <th scope="col">{{ _T("Priority") }}</th>
-                    <th scope="col" class="collapsing">{{ _T("Actions") }}</th>
+                    <th scope="col" class="collapsing"><span class="visually-hidden">{{ _T("Actions") }}</span></th>
                 </tr>
                 </thead>
                 <tfoot>
@@ -73,27 +73,30 @@
                             {{ entry.extra }}
                         </td>
                         <td class="center actions_row collapsing">
-                            <a
+                            {% set row_actions %}
+                            <a title="{{ _T("Edit '%s' field")|replace({'%s': entry.name}) }}"
                                 href="{{ url_for('editStatus', {'id': eid}) }}"
-                                class="action single-edit icon-only"
+                                class="action single-edit item"
                             >
                                 <i class="ui edit icon" aria-hidden="true"></i>
-                                <span class="visually-hidden">{{ _T("Edit '%s' field")|replace({'%s': entry.name}) }}</span>
+                                <span class="text">{{ _T("Edit") }}</span>
                             </a>
-                            <a
+                            <a title="{{ _T("Translate '%s'")|replace({'%s': entry.name}) }}"
                                 href="{{ url_for('dynamicTranslations', {}, {'text_orig': entry.text_orig}) }}"
-                                class="action single-translate icon-only"
+                                class="action single-translate item"
                             >
                                 <i class="ui language grey icon" aria-hidden="true"></i>
-                                <span class="visually-hidden">{{ _T("Translate '%s'")|replace({'%s': entry.name}) }}</span>
+                                <span class="text">{{ _T("Translate") }}</span>
                             </a>
-                            <a
+                            <a title="{{ _T("Delete '%s' field")|replace({'%s': entry.name}) }}"
                                 href="{{ url_for('removeStatus', {'id': eid}) }}"
-                                class="delete icon-only"
+                                class="delete item"
                             >
                                 <i class="ui trash red icon" aria-hidden="true"></i>
-                                <span class="visually-hidden">{{ _T("Delete '%s' field")|replace({'%s': entry.name}) }}</span>
+                                <span class="text">{{ _T("Delete") }}</span>
                             </a>
+                            {% endset %}
+                            {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format(entry.name)} %}
                         </td>
                     </tr>
                 {% endfor %}

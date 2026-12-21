@@ -229,25 +229,28 @@
             <td data-col-label="{{ _T("Payment type") }}">{{ transaction.getPaymentType() }}</td>
             {% if can_act and mode != 'ajax' %}
                 <td class="center actions_row collapsing">
+                    {% set row_actions %}
                     {# attaching contributions happens on the edit page #}
                     {% if transaction.canEdit(login) or transaction.canAttachAndDetach(login) %}
-                    <a
+                    <a title="{{ _T('Edit transaction #%1$s')|format(transaction.id) }}"
                         href="{{ url_for("editTransaction", {"id": transaction.id}) }}"
-                        class="action icon-only"
+                        class="action item"
                     >
                         <i class="ui edit icon" aria-hidden="true"></i>
-                        <span class="visually-hidden">{{ _T('Edit transaction #%1$s')|format(transaction.id) }}</span>
+                        <span class="text">{{ _T("Edit") }}</span>
                     </a>
                     {% endif %}
                     {% if transaction.canDelete(login) %}
-                    <a
+                    <a title="{{ _T('Remove transaction #%1$s')|format(transaction.id) }}"
                         href="{{ url_for("removeContribution", {"type": "transactions", "id": transaction.id}) }}"
-                        class="delete icon-only"
+                        class="delete item"
                     >
                         <i class="ui trash red icon" aria-hidden="true"></i>
-                        <span class="visually-hidden">{{ _T('Remove transaction #%1$s')|format(transaction.id) }}</span>
+                        <span class="text">{{ _T("Delete") }}</span>
                     </a>
                     {% endif %}
+                    {% endset %}
+                    {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format('#' ~ transaction.id)} %}
                 </td>
             {% endif %}
         </tr>
@@ -275,31 +278,6 @@
                     </tr>
                 </tbody>
             </table>
-    {% if can_act %}
-            <table class="ui stripped table">
-                <thead>
-                    <tr>
-                        <th scope="colgroup" colspan="4">{{ _T("Actions") }}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-        {% if can('transaction:edit') or can('transaction:attach') %}
-                        <th scope="row">
-                            <i class="ui edit blue icon" aria-hidden="true"></i>
-                        </th>
-                        <td class="back">{{ _T("Modification") }}</td>
-        {% endif %}
-        {% if can('transaction:delete') %}
-                        <th scope="row">
-                            <i class="ui trash red icon" aria-hidden="true"></i>
-                        </th>
-                        <td class="back">{{ _T("Deletion") }}</td>
-        {% endif %}
-                    </tr>
-                </tbody>
-            </table>
-    {% endif %}
             <table class="ui stripped table">
                 <thead>
                     <tr>

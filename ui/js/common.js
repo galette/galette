@@ -17,7 +17,7 @@ var _bindFomanticComponents = function() {
         $accordion       = $('.ui.accordion'),
         $checkbox        = $('.ui.checkbox, .ui.radio.checkbox'),
         $tabulation      = $('.ui.tabbed .item'),
-        $popup           = $('a[title], button[title], .tooltip').not('.phpdebugbar *'),
+        $popup           = $('a[title], button[title], .tooltip').not('.phpdebugbar *, .row-actions, .row-actions-menu *'),
         $iconOnly        = $('.icon-only'),
         $inlinePopup     = $('.inline-tooltip'),
         $infoPopup       = $('i.circular.basic.question.icon.tooltip'),
@@ -95,6 +95,65 @@ var _bindFomanticComponents = function() {
             });
         })
     ;
+    /* Row actions of the lists: a "⋮" button opens a menu, moved under the
+     * body so a scrolling table does not cut it; arrows walk the entries,
+     * Escape and Tab close it and give the focus back to the button.
+     * Set up on the first click, so rows loaded later work as well. */
+    const _rowActions = function($button) {
+        const $menu = $button.next('.row-actions-menu'),
+            close = function() {
+                $button.popup('hide');
+                $button.trigger('focus');
+            };
+        $button.popup({
+            popup: $menu,
+            on: 'click',
+            position: 'bottom right',
+            lastResort: 'bottom right',
+            inline: false,
+            movePopup: true,
+            exclusive: true,
+            addTouchEvents: true,
+            onShow: function() {
+                $button.attr('aria-expanded', 'true');
+            },
+            onVisible: function() {
+                $menu.find('.item').first().trigger('focus');
+            },
+            onHidden: function() {
+                $button.attr('aria-expanded', 'false');
+            }
+        });
+        $menu.on('click', '.item', function() {
+            $button.popup('hide');
+        });
+        $menu.on('keydown', function(event) {
+            const $items = $menu.find('.item'),
+                index = $items.index(document.activeElement);
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                close();
+            } else if (event.key === 'Tab') {
+                close();
+            } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+                event.preventDefault();
+                const step = event.key === 'ArrowDown' ? 1 : -1;
+                $items.eq((index + step + $items.length) % $items.length).trigger('focus');
+            } else if (event.key === 'Home' || event.key === 'End') {
+                event.preventDefault();
+                $items.eq(event.key === 'Home' ? 0 : -1).trigger('focus');
+            }
+        });
+    };
+    $(document).on('click', '.row-actions', function() {
+        const $button = $(this);
+        if (!$button.data('rowActions')) {
+            $button.data('rowActions', true);
+            _rowActions($button);
+            $button.popup('show');
+        }
+    });
+
     $inlinePopup
         .popup({
             variation: 'inverted',

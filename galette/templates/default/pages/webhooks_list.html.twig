@@ -56,7 +56,7 @@
                 <th>{{ _T("Events") }}</th>
                 <th class="collapsing">{{ _T("Active") }}</th>
                 <th>{{ _T("Last delivery") }}</th>
-                <th class="collapsing">{{ _T("Actions") }}</th>
+                <th class="collapsing"><span class="visually-hidden">{{ _T("Actions") }}</span></th>
             </tr>
         </thead>
         <tbody>
@@ -102,18 +102,21 @@
                     {% endif %}
                 </td>
                 <td class="center actions_row collapsing">
-                    <a href="{{ url_for('editWebhook', {'id': webhook.getId()}) }}" class="action icon-only">
+                    {% set row_actions %}
+                    <a title="{{ _T("Edit webhook %1$s")|format(webhook.getName()) }}" href="{{ url_for('editWebhook', {'id': webhook.getId()}) }}" class="action item">
                         <i class="ui edit icon" aria-hidden="true"></i>
-                        <span class="visually-hidden">{{ _T("Edit webhook %1$s")|format(webhook.getName()) }}</span>
+                        <span class="text">{{ _T("Edit") }}</span>
                     </a>
-                    <a href="{{ url_for('webhookDeliveries', {'id': webhook.getId()}) }}" class="action icon-only">
+                    <a title="{{ _T("Deliveries of webhook %1$s")|format(webhook.getName()) }}" href="{{ url_for('webhookDeliveries', {'id': webhook.getId()}) }}" class="action item">
                         <i class="ui list alternate outline icon" aria-hidden="true"></i>
-                        <span class="visually-hidden">{{ _T("Deliveries of webhook %1$s")|format(webhook.getName()) }}</span>
+                        <span class="text">{{ _T("Deliveries") }}</span>
                     </a>
-                    <a href="{{ url_for('removeWebhook', {'id': webhook.getId()}) }}" class="action icon-only delete">
+                    <a title="{{ _T("Remove webhook %1$s")|format(webhook.getName()) }}" href="{{ url_for('removeWebhook', {'id': webhook.getId()}) }}" class="action item delete">
                         <i class="ui trash red icon" aria-hidden="true"></i>
-                        <span class="visually-hidden">{{ _T("Remove webhook %1$s")|format(webhook.getName()) }}</span>
+                        <span class="text">{{ _T("Delete") }}</span>
                     </a>
+                    {% endset %}
+                    {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format(webhook.getName())} %}
                 </td>
             </tr>
         {% endfor %}

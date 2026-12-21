@@ -52,29 +52,32 @@
                 </details>
             </td>
             <td class="center actions_row collapsing">
-                <a
+                {% set row_actions %}
+                <a title="{{ _T("Load saved search") }}"
                         href="{{ url_for("loadSearch", {"id": search.id}) }}"
-                        class="icon-only"
+                        class="item"
                 >
                     <i class="ui search icon" aria-hidden="true"></i>
-                    <span class="visually-hidden">{{ _T("Load saved search") }}</span>
+                    <span class="text">{{ _T("Search") }}</span>
                 </a>
 
-                <a
+                <a title="{{ _T("Edit saved search") }}"
                         href="{{ url_for("editSearch", {"id": search.id}) }}"
-                        class="icon-only"
+                        class="item"
                 >
                     <i class="ui edit icon" aria-hidden="true"></i>
-                    <span class="visually-hidden">{{ _T("Edit saved search") }}</span>
+                    <span class="text">{{ _T("Edit") }}</span>
                 </a>
 
-                <a
+                <a title="{{ _T("Remove saved search") }}"
                         href="{{ url_for("removeSearch", {"id": search.id}) }}"
-                        class="delete icon-only"
+                        class="delete item"
                 >
                     <i class="ui trash red icon" aria-hidden="true"></i>
-                    <span class="visually-hidden">{{ _T("Remove saved search") }}</span>
+                    <span class="text">{{ _T("Delete") }}</span>
                 </a>
+                {% endset %}
+                {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format(search.name|default("-"))} %}
             </td>
         </tr>
     {% else %}

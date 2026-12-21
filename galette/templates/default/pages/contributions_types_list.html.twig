@@ -18,7 +18,7 @@
                     <th scope="col">{{ _T('Amount') }}</th>
                     <th scope="col">{{ _T("Kind") }}</th>
                     <th scope="col">{{ _T("Membership extension") }}</th>
-                    <th scope="col" class="collapsing">{{ _T("Actions") }}</th>
+                    <th scope="col" class="collapsing"><span class="visually-hidden">{{ _T("Actions") }}</span></th>
                 </tr>
             </thead>
             <tfoot>
@@ -107,28 +107,31 @@
     {% endif %}
                     </td>
                     <td class="center actions_row collapsing">
-                        <a
+                        {% set row_actions %}
+                        <a title="{{ _T("Edit '%s' field")|replace({'%s': entry.name}) }}"
                             href="{{ url_for('editContributionType', {'id': eid}) }}"
-                            class="action single-edit icon-only"
+                            class="action single-edit item"
                             data-modal-title="{{ _T('Contribution type') }} - {{ entry.name }}"
                         >
-                            <i class="ui edit icon tooltip" aria-hidden="true"></i>
-                            <span class="visually-hidden">{{ _T("Edit '%s' field")|replace({'%s': entry.name}) }}</span>
+                            <i class="ui edit icon" aria-hidden="true"></i>
+                            <span class="text">{{ _T("Edit") }}</span>
                         </a>
-                        <a
+                        <a title="{{ _T("Translate '%s'")|replace({'%s': entry.name}) }}"
                             href="{{ url_for('dynamicTranslations', {}, {'text_orig': entry.text_orig}) }}"
-                            class="action single-translate icon-only"
+                            class="action single-translate item"
                         >
-                            <i class="ui language grey icon tooltip" aria-hidden="true"></i>
-                            <span class="visually-hidden">{{ _T("Translate '%s'")|replace({'%s': entry.name}) }}</span>
+                            <i class="ui language grey icon" aria-hidden="true"></i>
+                            <span class="text">{{ _T("Translate") }}</span>
                         </a>
-                        <a
+                        <a title="{{ _T("Delete '%s' field")|replace({'%s': entry.name}) }}"
                             href="{{ url_for('removeContributionType', {'id': eid}) }}"
-                            class="delete icon-only"
+                            class="delete item"
                         >
-                            <i class="ui trash red icon tooltip" aria-hidden="true"></i>
-                            <span class="visually-hidden">{{ _T("Delete '%s' field")|replace({'%s': entry.name}) }}</span>
+                            <i class="ui trash red icon" aria-hidden="true"></i>
+                            <span class="text">{{ _T("Delete") }}</span>
                         </a>
+                        {% endset %}
+                        {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format(entry.name)} %}
                     </td>
                 </tr>
 {% endfor %}
@@ -199,7 +202,8 @@
                 single_action: "true"
             } %}
 
-            activateHtmlEditor($('#description_new'), true);
+            //the add row is at the bottom of the list: do not scroll down to it
+            activateHtmlEditor($('#description_new'), true, undefined, undefined, true);
         });
     </script>
 {% endblock %}
