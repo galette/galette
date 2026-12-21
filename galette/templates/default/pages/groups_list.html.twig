@@ -7,36 +7,64 @@
 {% extends 'elements/list.html.twig' %}
 
 {% set can_export = can('group:export') %}
-{% set can_edit = permission_scope('group:edit') != 'none' %}
-
-{% if can_edit %}
-    {% set form = {
-        'route': {
-            'name': "reorderGroups"
-        }
-    } %}
-{% endif %}
+{% set can_change = can('group:create') or permission_scope('group:edit') != 'none' %}
 
 {% set columns = [
     {
         'label': _T("Name")
+    },
+    {
+        'label': _T("Members"),
+        'collapse': true
+    },
+    {
+        'label': _T("Managers")
     }
 ] %}
 
-{% macro group_item(can_edit, group, level, parent_id) %}
-    <tr data-label="{{ group.getName() }}" data-group="{{ group.getId() }}" data-orig-parent="{{ parent_id }}" data-parent="{{ parent_id }}" data-managed="{% if can('group:edit', group) %}1{% else %}0{% endif %}">
-        <td class="left{% if can('group:edit', group) %} drag-handle{% endif %}" data-col-label="{{ _T("Field name") }}">
-            {% for i in 0..level %}{% if not loop.first %}<i class="icon group-indent" aria-hidden="true"></i>{% endif %}{% endfor %}
-            {% if can('group:edit', group) %}
-                <i class="arrows alternate icon" aria-hidden="true"></i>
-            {% elseif not can_edit and permission_scope('group:read') != 'none' %}
-                {% if level >= '1' %}
-                    <i class="chevron left icon" aria-hidden="true" style="transform:rotate(-45deg);"></i>
-                {% endif %}
+{#
+ # One group of the tree. Parents out of the scope of the user are displayed to
+ # locate the groups below them only: no link, no count, no managers.
+ #}
+{% macro group_item(node, has_children) %}
+    {% set group = node.group %}
+    {% set managers = node.managers|map(m => m.sname|trim)|join(', ') %}
+    <tr
+        data-group="{{ group.getId() }}"
+        data-parent="{{ node.parent }}"
+        data-level="{{ node.level }}"
+        data-name="{{ group.getName() }}"
+        data-managers="{{ managers }}"
+        data-editable="{{ can('group:edit', group) ? 1 : 0 }}"
+    >
+        <td class="left" data-col-label="{{ _T("Name") }}">
+            {% for i in 0..node.level %}{% if not loop.first %}<i class="icon group-indent" aria-hidden="true"></i>{% endif %}{% endfor %}
+            {% if has_children %}
+                <button type="button" class="ui mini compact tertiary icon button group-fold" aria-expanded="true">
+                    <i class="angle down icon" aria-hidden="true"></i>
+                    <span class="visually-hidden">{{ _T("Subgroups of %1$s")|format(group.getName()) }}</span>
+                </button>
             {% else %}
-                <i class="arrows alternate disabled icon" aria-hidden="true"></i>
+                {# same width as the button, to keep names aligned #}
+                <span class="ui mini compact tertiary icon button" style="visibility:hidden" aria-hidden="true"><i class="angle down icon"></i></span>
             {% endif %}
-            {{ group.getName() }}
+            {% if node.in_scope %}
+                <a href="{{ url_for("editGroup", {"id": group.getId()}) }}">{{ group.getName() }}</a>
+            {% else %}
+                {{ group.getName() }}
+            {% endif %}
+        </td>
+        <td class="left" data-col-label="{{ _T("Members") }}">
+            {% if node.in_scope %}{{ group.getMemberCount() }}{% endif %}
+        </td>
+        <td class="left" data-col-label="{{ _T("Managers") }}">
+            {% if node.in_scope %}
+                {% if managers is not empty %}
+                    {{ managers }}
+                {% else %}
+                    <span class="ui mini orange basic label">{{ _T("No manager") }}</span>
+                {% endif %}
+            {% endif %}
         </td>
         <td class="center actions_row collapsing">
             {% set row_actions %}
@@ -52,6 +80,18 @@
                     <span class="text">{% if can('group:edit', group) %}{{ _T("Edit") }}{% else %}{{ _T("Display") }}{% endif %}</span>
                 </a>
             {% endif %}
+            {% if can('group:edit', group) %}
+                <button type="button" class="item group-move" data-group="{{ group.getId() }}">
+                    <i class="arrows alternate icon" aria-hidden="true"></i>
+                    <span class="text">{{ _T("Move to...") }}</span>
+                </button>
+                {% if can('group:create') %}
+                    <button type="button" class="item group-add" data-group="{{ group.getId() }}">
+                        <i class="plus circle green icon" aria-hidden="true"></i>
+                        <span class="text">{{ _T("Add a subgroup") }}</span>
+                    </button>
+                {% endif %}
+            {% endif %}
             {% if can('group:delete', group) %}
                 <a href="{{ url_for("removeGroup", {"id": group.getId()}) }}" class="delete item">
                     <i class="ui trash red icon" aria-hidden="true"></i>
@@ -63,6 +103,24 @@
         </td>
     </tr>
 {% endmacro %}
+
+{% block search %}
+    <div class="ui form">
+        <div class="inline fields">
+            <div class="twelve wide field">
+                <label for="groups_search" class="visually-hidden">{{ _T("Search for a group or a manager") }}</label>
+                <div class="ui fluid left icon input">
+                    <i class="search icon" aria-hidden="true"></i>
+                    <input type="search" id="groups_search" autocomplete="off" placeholder="{{ _T("Search for a group or a manager") }}"/>
+                </div>
+            </div>
+            <div class="four wide field">
+                <button type="button" id="groups_fold" class="ui fluid button displaynone"></button>
+            </div>
+        </div>
+    </div>
+    <div id="groups_message" role="status"></div>
+{% endblock %}
 
 {% block infoline %}
     {% set infoline = {
@@ -80,7 +138,7 @@
             </a>
         {% endif %}
         {% if can('group:create') %}
-            <button class="ui tiny labeled icon button tooltip" id="newgroup" type="button">
+            <button class="ui tiny labeled icon button" id="newgroup" type="button">
                 <i class="plus circle green icon" aria-hidden="true"></i>
                 {{ _T("New group") }}
             </button>
@@ -88,342 +146,57 @@
     {% endif %}
 {% endblock %}
 
-{% block header %}
-    {{ parent() }}
-{% endblock %}
-
-{% block extra_header %}
-    {% if can_edit %}
-        <tr>
-            <th class="blue " colspan="3" style="padding-top:2px;padding-bottom:4px;" scope="colgroup">
-                <span class="ui small text"><i class="info icon"></i> {{ _T("Move an item at the top of the list to reset its parent") }}</span>
-            </th>
-        </tr>
-    {% endif %}
-{% endblock %}
-
 {% block body %}
     {% for node in tree %}
-        {{ _self.group_item(can_edit, node.group, node.level, node.parent ?? 0) }}
+        {{ _self.group_item(node, (tree[loop.index].level ?? 0) > node.level) }}
+    {% else %}
+        <tr><td colspan="{{ columns_count }}" class="emptylist">{{ _T("No group") }}</td></tr>
     {% endfor %}
 {% endblock %}
 
-{% block extra_form %}
-    {% if can_edit %}
-        <div class="ui basic center aligned segment">
-            <button type="submit" class="ui labeled icon primary button action">
-                <i class="save icon" aria-hidden="true"></i> {{ _T("Save") }}
+{% block footer %}
+    <tr>
+        <td colspan="{{ columns_count }}">{{ _T("Members of subgroups are not counted in their parent group.") }}</td>
+    </tr>
+{% endblock %}
+
+{% block content %}
+    {{ parent() }}
+    {% if can_change %}
+    {# Same dialog to create a group and to move one, see elements/js/groups_list.js.twig #}
+    <div id="group_modal" class="ui tiny modal" role="dialog" aria-modal="true" aria-labelledby="group_modal_title">
+        <div class="header" id="group_modal_title"></div>
+        <div class="scrolling content">
+            <form id="group_modal_form" class="ui form">
+                <div id="group_modal_error" class="ui visible error message displaynone" role="alert"></div>
+                <div class="required field" id="group_modal_name">
+                    <label for="new_group_name">{{ _T("Name:") }}</label>
+                    <input type="text" id="new_group_name" maxlength="250"/>
+                </div>
+                <div class="grouped fields" id="group_modal_parents" role="radiogroup" aria-label="{{ _T("Parent group") }}"></div>
+            </form>
+        </div>
+        <div class="actions">
+            <button type="button" class="ui labeled icon deny button">
+                <i class="times icon" aria-hidden="true"></i>
+                {{ _T("Cancel") }}
+            </button>
+            <button type="submit" form="group_modal_form" id="group_modal_submit" class="ui labeled icon primary button">
+                <i class="check icon" aria-hidden="true"></i>
+                <span></span>
             </button>
         </div>
+    </div>
     {% endif %}
 {% endblock %}
 
 {% block javascripts %}
-    <script nonce="{{ csp_nonce() }}" type="module">
-        {% if can_edit %}
-            // Selecting necessary DOM elements
-            const listForm = document.getElementById('listform');
-            const listedGroups = document.getElementById('listed_groups');
-            const tableFooter = document.getElementsByTagName('tfoot')[0];
-            const submitButton = listForm.querySelector('button[type="submit"]');
-
-            // Arrays and variables to keep track of row children and indentations
-            let children = [];
-            let origItemIndents = null;
-            let newItemIndents = null;
-            let diffIndents = null;
-
-            /**
-             * Counts the number of indent elements in the first cell of a row.
-             * @param {HTMLElement} row - The row element to count indents in.
-             * @returns {number} The number of indent elements.
-             */
-            function countIndents(row) {
-                return row.cells[0] ? row.cells[0].children.length : 0;
-            }
-
-            /**
-             * Updates the indent elements in the first cell of a row.
-             * @param {HTMLElement} elt - The row element to update indents for.
-             * @param {number} nb - The new number of indent elements.
-             */
-            function updateIndents(elt, nb) {
-                // Remove existing indents
-                const eltIndents = elt.cells[0].getElementsByClassName('group-indent');
-                Array.from(eltIndents).forEach(child => {
-                    elt.cells[0].removeChild(child);
-                });
-                // Add new indents
-                for (let i = 1; i < nb; i++) {
-                    const indent = document.createElement('i');
-                    indent.setAttribute('class', 'icon group-indent');
-                    indent.setAttribute('aria-hidden', 'true');
-                    elt.cells[0].insertAdjacentElement('afterbegin', indent);
-                }
-            }
-
-            /**
-             * Selects child rows of a given row and hides them.
-             * @param {HTMLElement} row - The row element to select children from.
-             */
-            function selectChildren(row) {
-                children = [];
-                origItemIndents = null;
-                newItemIndents = null;
-                diffIndents = null;
-                const indentsCount = countIndents(row);
-                let nextRow = row.nextElementSibling;
-                // Select children until a row with fewer indents is encountered
-                while (nextRow) {
-                    const nextRowIndentsCount = countIndents(nextRow);
-                    if (nextRowIndentsCount > indentsCount) {
-                        children.push(nextRow);
-                        nextRow.classList.add('visually-hidden');
-                    } else {
-                        // Exit the loop if the indents are not greater
-                        break;
-                    }
-                    nextRow = nextRow.nextElementSibling;
-                }
-                // Remove the selected children from the list
-                children.forEach((child) => {
-                    listedGroups.removeChild(child);
-                });
-            }
-
-            /**
-             * Creates a hidden input element.
-             * @param {string} name - The name attribute of the input element.
-             * @param {string} value - The value attribute of the input element.
-             * @returns {HTMLElement} The created input element.
-             */
-            function createHiddenInput(name, value) {
-                const input = document.createElement('input');
-                input.setAttribute('type', 'hidden');
-                input.setAttribute('name', name);
-                input.setAttribute('value', value);
-                return input;
-            }
-
-            /**
-             * Creates a warning message in the table footer.
-             * @returns {HTMLElement} The table footer element with the warning message.
-             */
-            function createTableFooterWarning() {
-                const tfootRow = document.createElement('tr');
-                const tfootCell = document.createElement('th');
-                const warningIcon = document.createElement('i');
-                const warningMessage = document.createTextNode(
-                    ' ' + '{{ _T("Some of the changes you made (highlighted in red above) are not allowed. Saving your changes in the list will only be possible if all of them are allowed.")|e("js") }}'
-                );
-                warningIcon.setAttribute('class', 'exclamation triangle icon');
-                tfootCell.setAttribute('class', 'yellow');
-                tfootCell.setAttribute('colspan', '3');
-                tfootCell.setAttribute('scope', 'colgroup');
-                tableFooter.appendChild(tfootRow);
-                tfootRow.appendChild(tfootCell);
-                tfootCell.appendChild(warningIcon);
-                tfootCell.appendChild(warningMessage);
-                return tableFooter;
-            }
-
-            /**
-             * Creates a warning message when changes must be saved.
-             * @returns {HTMLElement} The warning message element.
-             */
-            function createSaveWarning() {
-                const messageContainer = document.createElement('div');
-                const contentContainer = document.createElement('div');
-                const warningIcon = document.createElement('i');
-                const warningMessage = document.createTextNode(
-                    '{{ _T("Items in this list have been modified. Don't forget to save your changes.")|e('js') }}'
-                );
-                warningIcon.setAttribute('class', 'exclamation triangle icon');
-                contentContainer.setAttribute('class', 'content');
-                messageContainer.setAttribute('class', 'ui icon yellow message with-transition');
-                messageContainer.setAttribute('id', 'save_warning');
-                listForm.insertAdjacentElement('beforebegin', messageContainer);
-                messageContainer.appendChild(warningIcon);
-                messageContainer.appendChild(contentContainer);
-                contentContainer.appendChild(warningMessage);
-                return messageContainer;
-            }
-
-            /**
-             * Initializes the sortable functionality for the listed groups.
-             */
-            function initSortable() {
-                new Sortable(listedGroups, {
-                    group: 'lists',
-                    handle: '.drag-handle',
-                    animation: 150,
-                    ghostClass: 'yellow',
-                    onChoose: function (evt) {
-                        // Select children when an item is chosen
-                        selectChildren(evt.item);
-                        // Store original indents
-                        origItemIndents = countIndents(evt.item);
-                    },
-                    onUnchoose: function(evt) {
-                        // Reinsert the children after the item is unchosen
-                        const item = evt.item;
-                        children.reverse();
-                        children.forEach((child) => {
-                            child.classList.remove('visually-hidden');
-                            updateIndents(child, countIndents(child) + diffIndents);
-                            item.insertAdjacentElement('afterend', child);
-                        });
-                    },
-                    onChange: function (evt) {
-                        // Update the indents while moving the item in the list
-                        const index = evt.newIndex;
-                        const item = listedGroups.children[index];
-                        const newParent = listedGroups.children[index - 1];
-                        if (newParent === undefined) {
-                            newItemIndents = 1;
-                        } else {
-                            newItemIndents = countIndents(newParent) + 1;
-                        }
-                        diffIndents = newItemIndents - origItemIndents;
-                        updateIndents(item, newItemIndents);
-                    },
-                    onEnd: function (evt) {
-                        const item = evt.item;
-                        const newParent = item.previousElementSibling != null ? item.previousElementSibling.dataset.group : 0;
-                        const newParentIsManaged = item.previousElementSibling != null ? item.previousElementSibling.dataset.managed : 1;
-                        const existingInput = item.getElementsByTagName('input')[0];
-                        // Remove existing input if found
-                        if (existingInput) {
-                            existingInput.remove();
-                        }
-                        item.dataset.parent = newParent;
-                        const groupId = item.dataset.group;
-                        const parentId = item.dataset.parent;
-                        const origParentId = item.dataset.origParent;
-                        // Add the hidden input to the item and set the appropriate class
-                        if (newParentIsManaged == 1 || parentId == origParentId) {
-                            // Change in the list is allowed
-                            const hiddenInput = createHiddenInput('reordered[]', groupId + '|' + parentId);
-                            item.classList.add('yellow');
-                            item.insertAdjacentElement('beforeend', hiddenInput);
-                        } else {
-                            // Change in the list is not allowed
-                            const hiddenInput = createHiddenInput('unallowed[]', groupId + '|' + parentId);
-                            item.classList.add('red');
-                            item.insertAdjacentElement('beforeend', hiddenInput);
-                        }
-                        // Check for unallowed changes and update the footer warning
-                        const unallowedChanges = document.getElementsByName('unallowed[]');
-                        const existingWarning = tableFooter.getElementsByTagName('tr')[0];
-                        if (unallowedChanges.length > 0) {
-                            if (existingWarning == null) {
-                                // Create warning if it doesn't exist and changes in the list are not allowed
-                                const warningInFooter = createTableFooterWarning();
-                                listedGroups.insertAdjacentElement('afterend', warningInFooter);
-                            }
-                            // Disable the submit button
-                            submitButton.setAttribute('disabled', 'true');
-                        } else {
-                            if (existingWarning != null) {
-                                // Remove existing warning if all changes in the list are allowed
-                                existingWarning.remove();
-                            }
-                            // Enable the submit button
-                            submitButton.removeAttribute('disabled');
-                        }
-                        // Inform the user about unsaved changes
-                        const existingSaveWarning = document.getElementById('save_warning');
-                        if (existingSaveWarning == null) {
-                            createSaveWarning();
-                            $('.message.with-transition').transition('flash');
-                        }
-                    }
-                });
-            }
-        {% endif %}
-
-        $(function() {
-            {% if can('group:create') %}
-                {# New group #}
-                $('#newgroup').click(function(){
-                    var _input = '<div class="ui labeled input"><label for="new_group_name" class="ui label">{{ _T("Name:") }}</label><input type="text" name="new_group_name" id="new_group_name" required/></div>';
-                    $('body').modal({
-                        title: '{{ _T("New group") }}',
-                        class: 'tiny',
-                        content: _input,
-                        onApprove: function() {
-                            const _name = $('#new_group_name').val();
-                            if ( _name === '' ) {
-                                {% include "elements/js/modal.js.twig" with {
-                                    modal_title_twig: _T("Group name is missing!")|e("js"),
-                                    modal_without_content: true,
-                                    modal_class: "mini",
-                                    modal_deny_only: true,
-                                    modal_cancel_text: _T("Close")|e("js"),
-                                    modal_classname: "redalert",
-                                } %}
-                                return false;
-                            }
-                            //add group (and check uniqueness)
-                            $.ajax({
-                                url: '{{ url_for("doAddGroup") }}',
-                                type: "POST",
-                                data: {
-                                    ajax: true,
-                                    gname: _name
-                                },
-                                {% include "elements/js/loader.js.twig" with {
-                                    selector: ".segment:not(.tab).loader_selector",
-                                    loader: "button"
-                                } %},
-                                success: function(res){
-                                //display message
-                                    if (res.success === true) {
-                                        window.location.href = res.redirect;
-                                    } else {
-                                        {% include "elements/js/modal.js.twig" with {
-                                            modal_title: "res.message",
-                                            modal_without_content: false,
-                                            modal_class: "mini",
-                                            modal_deny_only: true,
-                                            modal_cancel_text: _T("Close")|e("js"),
-                                            modal_classname: "redalert",
-                                        } %}
-                                    }
-                                },
-                                error: function() {
-                                    {% include "elements/js/modal.js.twig" with {
-                                        modal_title_twig: _T("An error occurred :(")|e("js"),
-                                        modal_without_content: true,
-                                        modal_class: "mini",
-                                        modal_deny_only: true,
-                                        modal_cancel_text: _T("Close")|e("js"),
-                                        modal_classname: "redalert",
-                                    } %}
-                                }
-                            });
-                        },
-                        actions: [{
-                            text    : '{{ _T("Create")|e('js') }}',
-                            icon    : 'plus',
-                            class   : 'icon labeled green approve'
-                        },{
-                            text    : '{{ _T("Close")|e('js') }}',
-                            icon    : 'times',
-                            class   : 'icon labeled deny'
-                        },]
-                    }).modal('show');
-                    return false;
-                });
-
-                {% include "elements/js/removal.js.twig" with {
-                    single_action: "true"
-                } %}
-            {% endif %}
-
-            {% if can_edit %}
-                initSortable();
-            {% endif %}
-        });
-    </script>
+<script nonce="{{ csp_nonce() }}" type="text/javascript">
+    $(function() {
+        {% include "elements/js/removal.js.twig" with {
+            single_action: "true"
+        } %}
+        {% include "elements/js/groups_list.js.twig" %}
+    });
+</script>
 {% endblock %}

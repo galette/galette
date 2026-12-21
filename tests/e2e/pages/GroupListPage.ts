@@ -14,11 +14,17 @@ export class GroupListPage {
   readonly page: Page;
   readonly groupsTable: Locator;
   readonly newGroupButton: Locator;
+  readonly searchInput: Locator;
+  readonly message: Locator;
+  readonly dialog: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.groupsTable = page.locator('table.listing');
     this.newGroupButton = page.locator('#newgroup');
+    this.searchInput = page.locator('#groups_search');
+    this.message = page.locator('#groups_message');
+    this.dialog = page.locator('#group_modal');
   }
 
   /**
@@ -44,22 +50,44 @@ export class GroupListPage {
   }
 
   /**
-   * Click the "New group" button and fill the modal
+   * Row of a group, by its exact name
+   */
+  getGroup(name: string): Locator {
+    return this.page.locator(`#listed_groups tr[data-name="${name}"]`);
+  }
+
+  /**
+   * Pick an entry of the actions menu of a group
+   */
+  async pickAction(name: string, entry: 'group-move' | 'group-add'): Promise<void> {
+    await RowActionsHelper.click(this.getGroup(name), `.${entry}`);
+    await this.dialog.waitFor({ state: 'visible' });
+  }
+
+  /**
+   * Choose a parent in the dialog; an empty name stands for the top level
+   */
+  async chooseParent(name: string): Promise<void> {
+    const id = name === '' ? 'none' : await this.getGroup(name).getAttribute('data-group');
+    await this.dialog.locator(`label[for="group_parent_${id}"]`).click();
+  }
+
+  /**
+   * Fill the creation dialog, once opened
+   */
+  async submitNewGroup(groupName: string): Promise<void> {
+    await this.dialog.locator('#new_group_name').fill(groupName);
+    await this.dialog.locator('#group_modal_submit').click();
+    await this.page.waitForURL(/\/group\/edit\/\d+/);
+  }
+
+  /**
+   * Create a group from the "New group" button
    */
   async createGroup(groupName: string): Promise<void> {
     await this.newGroupButton.click();
-    
-    // Wait for modal to appear
-    await this.page.locator('.ui.modal.visible').waitFor({ state: 'visible' });
-    
-    // Fill in the group name
-    await this.page.locator('#new_group_name').fill(groupName);
-    
-    // Click the Create button
-    await this.page.locator('.ui.modal .approve.button').click();
-    
-    // Wait for navigation to edit page
-    await this.page.waitForURL(/\/group\/edit\/\d+/);
+    await this.dialog.waitFor({ state: 'visible' });
+    await this.submitNewGroup(groupName);
   }
 
   /**

@@ -181,7 +181,6 @@ class AccessControlTest extends GaletteTestCase
             'groups' => 'group:read',
             'editGroup' => 'group:read',
             'doEditGroup' => 'group:read',
-            'reorderGroups' => 'group:read',
             'ajax_groups' => 'group:read',
             'doAddGroup' => 'group:create',
             'removeGroup' => 'group:delete',

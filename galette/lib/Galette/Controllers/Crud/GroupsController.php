@@ -150,74 +150,15 @@ class GroupsController extends CrudController
                 'page_title'            => _T("Groups"),
                 'tree'                  => $tree,
                 'is_paginated'          => false,
-                'form'                  => true,
                 'table'                 => [
-                    'class' => 'unstackable',
                     'tbody' => [
-                        'id'    => 'listed_groups',
-                        'class' => 'sortable-items'
+                        'id'    => 'listed_groups'
                     ]
                 ],
                 'nb'                    => count(array_filter($tree, fn(array $node): bool => $node['in_scope']))
             ]
         );
         return $response;
-    }
-
-    /**
-     * List reorder
-     */
-    #[Route(
-        name: 'reorderGroups',
-        pattern: '/groups/reorder',
-        methods: ['POST']
-    )]
-    public function reorderList(Request $request, Response $response): Response
-    {
-        $post = $this->getPostedData($request);
-        $list = '<ul>';
-        if (isset($post['reordered']) && !empty($post['reordered'])) {
-            foreach ($post['reordered'] as $value) {
-                $item = explode('|', (string)$value);
-                $id = $item[0];
-                $parentId = $item[1];
-                $group = $this->factory->make(Group::class, ['args' => (int)$id]);
-                if (!$group->canEdit($this->login)) {
-                    Analog::log(
-                        'Trying to reorder group ' . $id . ' without appropriate permissions',
-                        Analog::WARNING
-                    );
-                    continue;
-                }
-                if (!$this->canMoveUnder($group, (int)$parentId)) {
-                    continue;
-                }
-                $parentGroup = $this->factory->make(Group::class, ['args' => (int)$parentId]);
-                if ($parentId != '0') {
-                    $group->setParentGroup((int)$parentId);
-                    $change = sprintf(
-                        _T('New parent is %1$s'),
-                        $parentGroup->getName()
-                    );
-                } else {
-                    $group->detach();
-                    $change = _T("Parent removed");
-                }
-                $group->store();
-                $list .= '<li>' . $group->getName() . ' (' . $change . ')</li>';
-            }
-            $list .= '</ul>';
-            $this->flash->addMessage(
-                'success_detected',
-                sprintf(
-                    _T('The parent of the following groups has been successfully modified : %1$s'),
-                    $list
-                )
-            );
-        }
-        return $response
-            ->withStatus(301)
-            ->withHeader('Location', $this->routeparser->urlFor('groups'));
     }
 
     /**

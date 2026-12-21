@@ -2008,6 +2008,12 @@ class SeedFixtures extends AbstractCommand
                 'members' => ['arya.stark', 'maestro', 'neo.anderson', 'obiwan.kenobi'],
             ],
             [
+                'name' => 'Comité des fêtes',
+                'parent' => 'Le Conseil',
+                'managers' => [],
+                'members' => ['ulysse'],
+            ],
+            [
                 'name' => 'Skywalker Family',
                 'managers' => ['anakin.skywalker'],
                 'members' => ['luke.skywalker', 'leia.organa', 'ben.skywalker'],
