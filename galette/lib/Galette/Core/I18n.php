@@ -144,7 +144,7 @@ class I18n
 
     /**
      * Warn, in debug mode, when a MO file is missing or older than its PO source.
-     * MO files are not versioned, they are built with galette:compile-locales.
+     * MO files are not versioned, they are built with dev:compile-locales.
      *
      * @param string $lang_dir Lang directory
      * @param string $domain   Translation domain
@@ -156,7 +156,7 @@ class I18n
         if ($mo !== null) {
             Analog::log(
                 sprintf(
-                    '%s is missing or outdated; run bin/console galette:compile-locales',
+                    '%s is missing or outdated; run bin/console dev:compile-locales',
                     $mo
                 ),
                 Analog::WARNING
@@ -204,9 +204,10 @@ class I18n
 
         return [
             sprintf(
-                //TRANS: %1$s is the path to a translation file
-                _T('Translation file %1$s is missing or outdated; run bin/console galette:compile-locales.'),
-                htmlspecialchars(str_replace(GALETTE_ROOT, '', $mo))
+                //TRANS: %1$s is the path to a translation file, %2$s a console command
+                _T('Translation file %1$s is missing or outdated; run %2$s.'),
+                htmlspecialchars(str_replace(GALETTE_ROOT, '', $mo)),
+                'bin/console dev:compile-locales'
             )
         ];
     }

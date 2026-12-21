@@ -1927,14 +1927,10 @@ msgstr "Imam %1$s kolača i dajem %2$s. Koliko kolača imam?"
 msgid "None"
 msgstr "Nema"
 
-#. TRANS: %1$s is the path to a translation file
+#. TRANS: %1$s is the path to a translation file, %2$s a console command
 #, php-format
-msgid ""
-"Translation file %1$s is missing or outdated; run bin/console "
-"galette:compile-locales."
-msgstr ""
-"Datoteka prijevoda %1$s nedostaje ili je zastarjela; pokrenite bin/console "
-"galette:compile-locales."
+msgid "Translation file %1$s is missing or outdated; run %2$s."
+msgstr "Datoteka prijevoda %1$s nedostaje ili je zastarjela; pokrenite %2$s."
 
 #, php-format
 msgid "Unknown lang (%1$s)"
@@ -6417,8 +6413,7 @@ msgstr "Održavanje"
 #, php-format
 msgid ""
 "Two-factor authentication is suspended until %1$s: members log in with their "
-"password alone. It resumes on its own, or with galette:twofactor:suspend --"
-"resume."
+"password alone. It resumes on its own, or with %2$s."
 msgstr ""
 
 msgid "Two-factor suspended"

@@ -2982,15 +2982,11 @@ msgstr ""
 msgid "None"
 msgstr "None"
 
-#. TRANS: %1$s is the path to a translation file
+#. TRANS: %1$s is the path to a translation file, %2$s a console command
 #: ../lib/Galette/Core/I18n.php:208
 #, php-format
-msgid ""
-"Translation file %1$s is missing or outdated; run bin/console "
-"galette:compile-locales."
-msgstr ""
-"Translation file %1$s is missing or outdated; run bin/console "
-"galette:compile-locales."
+msgid "Translation file %1$s is missing or outdated; run %2$s."
+msgstr "Translation file %1$s is missing or outdated; run %2$s."
 
 #: ../lib/Galette/Core/I18n.php:276 ../lib/Galette/IO/CsvIn.php:560
 #, php-format
@@ -9656,12 +9652,10 @@ msgstr "Maintenance"
 #, php-format
 msgid ""
 "Two-factor authentication is suspended until %1$s: members log in with their "
-"password alone. It resumes on its own, or with galette:twofactor:suspend --"
-"resume."
+"password alone. It resumes on its own, or with %2$s."
 msgstr ""
 "Two-factor authentication is suspended until %1$s: members log in with their "
-"password alone. It resumes on its own, or with galette:twofactor:suspend --"
-"resume."
+"password alone. It resumes on its own, or with %2$s."
 
 #: ../templates/default/elements/modes.html.twig:29
 msgid "Two-factor suspended"

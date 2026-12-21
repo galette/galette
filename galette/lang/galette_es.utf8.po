@@ -2008,14 +2008,10 @@ msgstr "Tengo %1$s Galettes, doy %2$s de ellas. ¿Cuántas Galettes tengo?"
 msgid "None"
 msgstr "Ninguno"
 
-#. TRANS: %1$s is the path to a translation file
+#. TRANS: %1$s is the path to a translation file, %2$s a console command
 #, php-format
-msgid ""
-"Translation file %1$s is missing or outdated; run bin/console "
-"galette:compile-locales."
-msgstr ""
-"El archivo de traducción %1$s está missing o obsoleto; ejecuta bin/console "
-"galette:compile-locales."
+msgid "Translation file %1$s is missing or outdated; run %2$s."
+msgstr "El archivo de traducción %1$s está missing o obsoleto; ejecuta %2$s."
 
 #, php-format
 msgid "Unknown lang (%1$s)"
@@ -6572,12 +6568,10 @@ msgstr "Mantenimiento"
 #, php-format
 msgid ""
 "Two-factor authentication is suspended until %1$s: members log in with their "
-"password alone. It resumes on its own, or with galette:twofactor:suspend --"
-"resume."
+"password alone. It resumes on its own, or with %2$s."
 msgstr ""
 "La autenticación de dos factores está suspendida hasta %1$s: los socios se "
-"identificarán con su contraseña sola. Se reanuda automáticamente o con "
-"galette:twofactor:suspend --resume."
+"identificarán con su contraseña sola. Se reanuda automáticamente o con %2$s."
 
 msgid "Two-factor suspended"
 msgstr "Suspensión de autenticación de dos factores"
