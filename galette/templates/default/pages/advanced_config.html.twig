@@ -339,7 +339,7 @@
 {% if opcache is not null %}
                 <p>{{ _T("Resetting OPcache applies to every application of the same PHP pool.") }}</p>
 {% endif %}
-                <p>{{ _T("To clear one cache only, as the web server user:") }} <code>bin/console galette:cache:clear --list</code></p>
+                <p>{{ _T("To clear one cache only, as the web server user:") }} <code>bin/console cache:clear --list</code></p>
             </div>
         </div>
     </div>
@@ -377,7 +377,7 @@
                     <div class="header">{{ _T("Sign everybody out") }}</div>
                     <div class="description">
                         <p>{{ _T("Everybody but you will have to sign in again.") }}</p>
-                        <p>{{ _T("From the command line:") }} <code>bin/console galette:sessions:close</code></p>
+                        <p>{{ _T("From the command line:") }} <code>bin/console sessions:close</code></p>
                     </div>
                 </div>
                 <div class="extra content">
@@ -399,7 +399,7 @@
                     <div class="description">
                         <p>{{ _Tn("%1$d access is open: personal tokens, and accesses given to applications.", "%1$d accesses are open: personal tokens, and accesses given to applications.", api_accesses)|format(api_accesses) }}</p>
                         <p>{{ _T("Applications stay declared: members have to give them access again.") }}</p>
-                        <p>{{ _T("From the command line:") }} <code>bin/console galette:api:token:revoke --all</code></p>
+                        <p>{{ _T("From the command line:") }} <code>bin/console api:token:revoke --all</code></p>
                     </div>
                 </div>
                 <div class="extra content">

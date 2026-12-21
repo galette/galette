@@ -546,7 +546,7 @@ class Login extends Authentication
     }
 
     /**
-     * Has galette:twofactor:suspend stopped asking for codes?
+     * Has twofactor:suspend stopped asking for codes?
      *
      * Preferences are not injected: this object is serialized into the session,
      * and carrying the whole preference set in there would both bloat it and

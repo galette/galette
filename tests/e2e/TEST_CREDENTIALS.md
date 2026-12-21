@@ -26,19 +26,19 @@ the `maps` project: `npx playwright test --project maps`.
 
 ```bash
 # Seed fixtures (idempotent — safe to re-run)
-bin/console galette:seed-fixtures
+bin/console dev:seed-fixtures
 
 # Remove all fixture data
-bin/console galette:seed-fixtures --clean
+bin/console dev:seed-fixtures --clean
 
 # List fixtures sets, with the ones they require
-bin/console galette:seed-fixtures --list
+bin/console dev:seed-fixtures --list
 
 # Seed again some sets only (and the ones depending on them), keeping others
-bin/console galette:seed-fixtures plugin-events mailings
+bin/console dev:seed-fixtures plugin-events mailings
 
 # Remove some sets only: here transactions, and contributions depending on them
-bin/console galette:seed-fixtures --clean transactions
+bin/console dev:seed-fixtures --clean transactions
 ```
 
 Seeding a set removes it first, with the sets depending on it: `members` plays

@@ -31,7 +31,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:cache:clear',
+    name: 'cache:clear',
     description: 'Clear Galette cache, or some of its parts only'
 )]
 class CacheClear extends AbstractCommand

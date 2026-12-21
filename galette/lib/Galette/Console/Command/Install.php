@@ -30,7 +30,7 @@ use function Safe\define;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:install',
+    name: 'install',
     description: 'Install Galette'
 )]
 class Install extends AbstractCommand

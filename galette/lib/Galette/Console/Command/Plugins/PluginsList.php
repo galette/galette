@@ -28,7 +28,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * @phpstan-import-type Module from Plugins
  */
 #[AsCommand(
-    name: 'galette:plugins:list',
+    name: 'plugins:list',
     description: 'List existing Galette plugins'
 )]
 class PluginsList extends AbstractCommand

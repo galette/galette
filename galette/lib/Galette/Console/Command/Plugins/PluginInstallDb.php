@@ -28,7 +28,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * @phpstan-import-type PluginRunResult from PluginInstall
  */
 #[AsCommand(
-    name: 'galette:plugins:install-db',
+    name: 'plugins:install-db',
     description: 'Install Galette plugins database'
 )]
 class PluginInstallDb extends AbstractPlugins

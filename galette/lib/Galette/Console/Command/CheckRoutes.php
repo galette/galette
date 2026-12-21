@@ -28,7 +28,7 @@ use function Safe\preg_replace;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:check-routes',
+    name: 'dev:routes',
     description: 'Check Galette routes naming conventions'
 )]
 class CheckRoutes extends AbstractCommand

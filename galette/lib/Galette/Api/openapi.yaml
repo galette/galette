@@ -11,7 +11,7 @@ info:
   summary: Read members, contributions, transactions and groups of a Galette instance.
   description: |
     **Experimental**: the API may still change.
-    It has to be enabled in the settings of the instance, or with the `galette:api:enable`
+    It has to be enabled in the settings of the instance, or with the `api:enable`
     console command. While it is disabled, every URL answers 403 and applications get no token;
     tokens are kept, and work again once it is enabled.
 
@@ -24,7 +24,7 @@ info:
     ```
 
     Members create and revoke their tokens from their account ("API tokens" page);
-    administrators can also use the `galette:api:token:*` console commands.
+    administrators can also use the `api:token:*` console commands.
     A token is only shown once, at its creation.
 
     A request is made on behalf of the token owner: it sees what the owner sees on the web

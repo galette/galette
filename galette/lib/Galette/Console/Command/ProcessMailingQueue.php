@@ -26,7 +26,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:mailing:process-queue',
+    name: 'mailing:process',
     description: 'Process the pending mass mailing queue, respecting configured limits'
 )]
 class ProcessMailingQueue extends AbstractCommand

@@ -24,7 +24,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:feature:status',
+    name: 'feature:status',
     description: 'List all feature flags and their status'
 )]
 class FeatureStatus extends AbstractCommand
@@ -131,7 +131,7 @@ class FeatureStatus extends AbstractCommand
         if ($enabledCount > 0) {
             $io->success(sprintf('%d feature flag(s) currently active.', $enabledCount));
         } else {
-            $io->note('No flags are currently enabled. Turn them on from the advanced configuration page or with galette:feature:enable.');
+            $io->note('No flags are currently enabled. Turn them on from the advanced configuration page or with feature:enable.');
         }
 
         return Command::SUCCESS;

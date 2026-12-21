@@ -25,7 +25,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:openid:disable',
+    name: 'openid:disable',
     description: 'Disable signing in on other sites with OpenID Connect; applications are kept'
 )]
 class OpenIdDisable extends AbstractServiceSwitch

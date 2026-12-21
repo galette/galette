@@ -31,7 +31,7 @@ use Throwable;
  * an update broke the authenticator library. Members log in with their
  * password alone until the suspension ends; their second factor stays in
  * place and is asked for again afterwards, nobody has to enrol anew - which is
- * what galette:twofactor:reset, account by account, would mean.
+ * what twofactor:reset, account by account, would mean.
  *
  * The suspension always ends on its own, so it cannot be forgotten switched
  * on; it never touches the policy the instance chose. Running this command
@@ -40,7 +40,7 @@ use Throwable;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:twofactor:suspend',
+    name: 'twofactor:suspend',
     description: 'Stop asking for a second factor for a few hours, on the whole instance'
 )]
 class TwoFactorSuspend extends AbstractCommand

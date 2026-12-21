@@ -23,7 +23,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:feature:enable',
+    name: 'feature:enable',
     description: 'Turn on an experimental feature'
 )]
 class FeatureEnable extends AbstractFeature

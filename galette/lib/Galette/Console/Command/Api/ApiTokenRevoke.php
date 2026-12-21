@@ -31,7 +31,7 @@ use Throwable;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:api:token:revoke',
+    name: 'api:token:revoke',
     description: 'Revoke an API token'
 )]
 class ApiTokenRevoke extends AbstractApiToken
@@ -47,7 +47,7 @@ class ApiTokenRevoke extends AbstractApiToken
         $this->addArgument(
             name: 'id',
             mode: InputArgument::OPTIONAL,
-            description: 'Token id, as shown by galette:api:token:list'
+            description: 'Token id, as shown by api:token:list'
         );
         $this->addOption(
             name: 'all',

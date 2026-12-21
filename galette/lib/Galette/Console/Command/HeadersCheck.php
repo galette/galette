@@ -36,7 +36,7 @@ use function Safe\realpath;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:headers:check',
+    name: 'dev:headers',
     description: 'Check Galette files headers'
 )]
 

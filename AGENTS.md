@@ -15,7 +15,7 @@
 bin/install_deps
 
 # Set up database for testing
-bin/console galette:install [options]
+bin/console install [options]
 
 # Build frontend assets
 npm run build
@@ -42,7 +42,7 @@ galette/
 ├── .github/workflows/    # CI/CD pipelines
 ├── bin/
 │   ├── install_deps      # Install all dependencies (USE THIS)
-│   └── console           # CLI tool (includes galette:install)
+│   └── console           # CLI tool (includes install)
 ├── galette/              # Main application
 │   ├── lib/              # Core PHP code
 │   ├── templates/        # Twig templates
@@ -96,7 +96,7 @@ Minor PHP, MySQL, Postgres versions are defined in `galette/includes/sys_config/
 
 2. **Set up database (required for tests):**
    ```bash
-   bin/console galette:install \
+   bin/console install \
      --db-type mysql \
      --db-host localhost \
      --db-name galette_test \
@@ -135,7 +135,7 @@ bin/serve --stop          # stop the database containers, keep their data
 ```
 
 It starts a database container of its own (`compose.yaml`), runs
-`galette:install` and `galette:seed-fixtures` on first use, then serves the
+`install` and `dev:seed-fixtures` on first use, then serves the
 application with the PHP built-in server through `bin/router.php`. It prints the
 URL it picked; the administrator account is `admin`/`admin`.
 
@@ -261,10 +261,10 @@ E2E tests use Playwright and require a running PHP built-in server.
 php tests/init_test_data.php
 
 # 2. Set up test database (once)
-GALETTE_TESTS=1 DB=mysql bin/console galette:install ...
+GALETTE_TESTS=1 DB=mysql bin/console install ...
 
 # 3. Seed fixture data (for *.fixture.spec.ts tests)
-GALETTE_TESTS=1 DB=mysql bin/console galette:seed-fixtures
+GALETTE_TESTS=1 DB=mysql bin/console dev:seed-fixtures
 
 # 4. Start the server (in a separate terminal or background)
 DB=mysql php -S 0.0.0.0:8090 -t galette/webroot tests/router_e2e.php
@@ -314,7 +314,7 @@ import { test } from '@e2e/fixtures/auth.fixture';
 
 ### Test Requirements
 
-- Database must be installed via `bin/console galette:install`
+- Database must be installed via `bin/console install`
 - Database user needs full privileges: CREATE, DROP, INSERT, UPDATE, DELETE, SELECT
 - Always use `--test-suffix=.php` flag
 - Always set `DB` environment variable (mysql or pgsql)
@@ -400,10 +400,10 @@ vendor/bin/twigcs galette/templates/default --severity error --display blocking
 
 ```bash
 # Check license headers in PHP files
-./bin/console galette:headers:check
+./bin/console dev:headers
 
 # Fix license headers
-./bin/console galette:headers:check --fix
+./bin/console dev:headers --fix
 ```
 
 **Note:** Ensures all PHP files have correct license headers.
@@ -437,7 +437,7 @@ The `.github/workflows/ci-linux.yml` workflow runs on every push/PR:
 6. Frontend build verification
 7. Twig template linting (TwigCS)
 8. Rector refactoring check
-9. License header check (`galette:headers:check`)
+9. License header check (`dev:headers`)
 10. Dependency analysis (`composer-dependency-analyser`)
 
 ### Replicate CI Locally
@@ -445,7 +445,7 @@ The `.github/workflows/ci-linux.yml` workflow runs on every push/PR:
 ```bash
 # Full CI check sequence
 bin/install_deps
-bin/console galette:install [options]
+bin/console install [options]
 npm run build
 DB=mysql galette/vendor/bin/phpunit --test-suffix=.php tests/Galette/
 vendor/bin/php-cs-fixer fix --dry-run
@@ -461,7 +461,7 @@ vendor/bin/phpstan analyse
 
 1. Branch from `develop`: `git checkout -b feature/feature-name develop`
 2. Install dependencies: `bin/install_deps`
-3. Set up test database if needed: `bin/console galette:install [options]`
+3. Set up test database if needed: `bin/console install [options]`
 4. Write code in `galette/lib/` or `galette/templates/`
 5. Add tests in `tests/`
 6. If frontend changes: modify `ui/` and run `npm run build`
@@ -521,7 +521,7 @@ npm run build
 
 ### Tests fail: "Connection refused"
 1. Verify database server is running
-2. Run: `bin/console galette:install [options]`
+2. Run: `bin/console install [options]`
 3. Check database credentials
 4. Ensure `DB` environment variable is set
 
@@ -638,10 +638,10 @@ failure, without asking to enable debug mode.
 - Translation files: `galette/lang/`
 - Format: gettext; only `.po` sources are versioned, `.mo` files are built and git-ignored
 - Managed via Weblate: https://hosted.weblate.org/projects/galette/
-- Build MO files (core and plugins, only those older than their PO): `bin/console galette:compile-locales`
+- Build MO files (core and plugins, only those older than their PO): `bin/console dev:compile-locales`
   (`--force` to rebuild all, `plugin-name` argument for a single plugin; requires `msgfmt` from gettext tools)
 - Runs automatically after `composer install`/`composer update`, and from `bin/serve`; after a `git pull`, run it again,
-  or install a git hook: `printf '#!/bin/sh\nbin/console galette:compile-locales\n' > .git/hooks/post-merge && chmod +x .git/hooks/post-merge`
+  or install a git hook: `printf '#!/bin/sh\nbin/console dev:compile-locales\n' > .git/hooks/post-merge && chmod +x .git/hooks/post-merge`
 - In debug mode, a missing or outdated MO file is logged as a warning
 - Hashes of the default emails texts of former releases (`galette/install/scripts/mail-texts-sums.php`) are not versioned
   either: `bin/mail-texts-sums` writes them from git tags, after `composer install`/`composer update` and from `bin/release`
@@ -680,7 +680,7 @@ failure, without asking to enable debug mode.
 
 2. **Use provided scripts.** Always use `bin/install_deps` for dependencies (it's what CI uses).
 
-3. **Database is required for tests.** Set it up with `bin/console galette:install` before testing.
+3. **Database is required for tests.** Set it up with `bin/console install` before testing.
 
 4. **Use correct test command.** Always include `DB=mysql` (or `pgsql`) and `--test-suffix=.php`:
    ```bash

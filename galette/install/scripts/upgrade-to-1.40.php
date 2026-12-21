@@ -230,7 +230,7 @@ class UpgradeTo140 extends AbstractUpdater
                     //TRANS: %1$s is a file path, %2$s a command
                     _T('Secrets such as the SMTP password are still stored in clear: encryption key %1$s cannot be created. Make its directory writable, then run %2$s.'),
                     GALETTE_CONFIG_PATH . \Galette\Core\SecretBox::KEY_FILE,
-                    'bin/console galette:secrets:encrypt'
+                    'bin/console secrets:encrypt'
                 ),
                 self::REPORT_WARNING
             );

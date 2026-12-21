@@ -13,7 +13,7 @@ namespace Galette\Core\Plugins;
 /**
  * Fixtures provider interface
  *
- * Lets `galette:seed-fixtures` fill a plugin with sample data, tied to core
+ * Lets `dev:seed-fixtures` fill a plugin with sample data, tied to core
  * fixture members and groups - for end-to-end tests and demonstration.
  *
  * Unlike other provider interfaces, it is not implemented by the plugin main
@@ -22,7 +22,7 @@ namespace Galette\Core\Plugins;
  * nothing else than the command ever loads it.
  *
  * Plugin fixtures require core members and groups. They can be seeded or
- * removed alone, from the plugin id: `galette:seed-fixtures plugin-xxx`
+ * removed alone, from the plugin id: `dev:seed-fixtures plugin-xxx`
  * cleans then seeds the plugin only, keeping core fixtures in place.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>

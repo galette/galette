@@ -94,7 +94,7 @@ jobs:
 
       - name: Initialize Galette database (PostgreSQL)
         run: |
-          bin/console galette:install -v \
+          bin/console install -v \
             --dbtype=pgsql \
             --dbhost=localhost \
             --dbname=galette_tests \
@@ -105,7 +105,7 @@ jobs:
             --no-interaction
 
       - name: Seed fixtures
-        run: bin/console galette:seed-fixtures -v
+        run: bin/console dev:seed-fixtures -v
 
       - name: Start PHP built-in server
         run: |

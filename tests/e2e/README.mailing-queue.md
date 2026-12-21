@@ -23,13 +23,13 @@ npx playwright install --with-deps chromium
 php tests/init_test_data.php
 
 # install the test database (MySQL example) — DROPS AND RECREATES galette_tests
-GALETTE_TESTS=1 DB=mysql bin/console galette:install \
+GALETTE_TESTS=1 DB=mysql bin/console install \
   --dbtype=mysql --dbhost=localhost --dbname=galette_tests \
   --dbuser=galette_tests --dbpass=g@l3tte \
   --admin=admin --password=admin --no-interaction
 
 # seed fixture members (needed: the test selects members to mail)
-GALETTE_TESTS=1 DB=mysql bin/console galette:seed-fixtures
+GALETTE_TESTS=1 DB=mysql bin/console dev:seed-fixtures
 ```
 
 Then start the E2E PHP server in a dedicated terminal:
@@ -38,7 +38,7 @@ Then start the E2E PHP server in a dedicated terminal:
 DB=mysql php -S 0.0.0.0:8090 -t galette/webroot tests/router_e2e.php
 ```
 
-> Use `DB=pgsql` and the matching `galette:install` command if you test against
+> Use `DB=pgsql` and the matching `install` command if you test against
 > PostgreSQL.
 >
 > If your local database credentials differ from the ones above, override them

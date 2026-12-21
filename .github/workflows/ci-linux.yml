@@ -133,7 +133,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y gettext
           # Test mode would boot on a database not installed yet
-          GALETTE_TESTS= bin/console galette:compile-locales
+          GALETTE_TESTS= bin/console dev:compile-locales
 
       - name: Install libfaketime
         # Allows date-sensitive tests to freeze "now" (see tests/lib/FakeTime.php).
@@ -148,14 +148,14 @@ jobs:
           POSTGRES_HOST: localhost
           POSTGRES_PORT: 5432
         run: |
-          bin/console galette:install -v --dbprefix=latest_galette_ --dbtype=pgsql --dbhost=localhost --dbname=galette_tests --dbuser=galette_tests --dbpass=g@l3tte --admin=admin --password=admin --no-interaction
+          bin/console install -v --dbprefix=latest_galette_ --dbtype=pgsql --dbhost=localhost --dbname=galette_tests --dbuser=galette_tests --dbpass=g@l3tte --admin=admin --password=admin --no-interaction
           PGPASSWORD=g@l3tte PGCLIENTENCODING=LATIN1 psql -v ON_ERROR_STOP=1 -d galette_tests -a -f tests/pgsql_06.sql -U galette_tests -h localhost
         if: startsWith(matrix.db-image, 'postgres')
 
       - name: Init for MariaDB (update)
         run: |
           mysql -e 'create database IF NOT EXISTS galette_tests;' -u galette_tests --password=g@l3tte -h 127.0.0.1 -P 3306
-          bin/console galette:install -v --dbprefix=latest_galette_ --dbtype=mysql --dbhost=127.0.0.1 --dbname=galette_tests --dbuser=galette_tests --dbpass=g@l3tte --admin=admin --password=admin --no-interaction
+          bin/console install -v --dbprefix=latest_galette_ --dbtype=mysql --dbhost=127.0.0.1 --dbname=galette_tests --dbuser=galette_tests --dbpass=g@l3tte --admin=admin --password=admin --no-interaction
           mysql --default-character-set=latin1 -e 'use galette_tests; source tests/mysql_06.sql;' -u galette_tests --password=g@l3tte -h 127.0.0.1 -P 3306
         if: startsWith(matrix.db-image, 'mysql') || startsWith(matrix.db-image, 'mariadb')
 
@@ -172,13 +172,13 @@ jobs:
           POSTGRES_HOST: localhost
           POSTGRES_PORT: 5432
         run: |
-          bin/console galette:install -v --dbtype=pgsql --dbhost=localhost --dbname=galette_tests --dbuser=galette_tests --dbpass=g@l3tte --admin=admin --password=admin --no-interaction
+          bin/console install -v --dbtype=pgsql --dbhost=localhost --dbname=galette_tests --dbuser=galette_tests --dbpass=g@l3tte --admin=admin --password=admin --no-interaction
         if: startsWith(matrix.db-image, 'postgres')
 
       - name: Init for MariaDB
         run: |
           mysql -e 'create database IF NOT EXISTS galette_tests;' -u galette_tests --password=g@l3tte -h 127.0.0.1 -P 3306
-          bin/console galette:install -v --dbtype=mysql --dbhost=127.0.0.1 --dbname=galette_tests --dbuser=galette_tests --dbpass=g@l3tte --admin=admin --password=admin --no-interaction
+          bin/console install -v --dbtype=mysql --dbhost=127.0.0.1 --dbname=galette_tests --dbuser=galette_tests --dbpass=g@l3tte --admin=admin --password=admin --no-interaction
         if: startsWith(matrix.db-image, 'mysql') || startsWith(matrix.db-image, 'mariadb')
 
       - name: Unit tests
@@ -311,7 +311,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y gettext
           # Test mode would boot on a database not installed yet
-          GALETTE_TESTS= bin/console galette:compile-locales
+          GALETTE_TESTS= bin/console dev:compile-locales
 
       - name: Fail database tests
         run: TESTENV=FAIL DB=${{ matrix.db-image }} galette/vendor/bin/phpunit --test-suffix=.php --no-coverage tests/GaletteDbFails/
@@ -426,8 +426,8 @@ jobs:
 
       - name: Headers checks
         run: |
-          ./bin/console galette:headers:check
+          ./bin/console dev:headers
 
       - name: Check routes
         run: |
-          ./bin/console galette:check-routes
+          ./bin/console dev:routes

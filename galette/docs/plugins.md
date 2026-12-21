@@ -467,7 +467,7 @@ them, to display a legend.
 
 ### FixturesProviderInterface
 
-Lets `galette:seed-fixtures` create sample data tied to core fixture members
+Lets `dev:seed-fixtures` create sample data tied to core fixture members
 and groups. It is implemented by a `Fixtures` class in the plugin namespace,
 not by the main class.
 
@@ -1032,7 +1032,7 @@ _T('My string', 'myplugin');
 ```
 
 Sources are `lang/<domain>.pot` and `lang/<domain>_<locale>.utf8.po`; MO files
-are compiled by `bin/console galette:compile-locales` and are not
+are compiled by `bin/console dev:compile-locales` and are not
 versioned.
 
 ## Code quality {#plugins_quality}

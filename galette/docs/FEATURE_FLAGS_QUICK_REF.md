@@ -36,9 +36,9 @@ Lifecycle: registered → stable (flag removed from the registry).
 
 ### Turn features on or off from the command line
 ```bash
-bin/console galette:feature:enable my-flag
-bin/console galette:feature:disable my-flag
-bin/console galette:feature:disable --all
+bin/console feature:enable my-flag
+bin/console feature:disable my-flag
+bin/console feature:disable --all
 ```
 
 Both need an installed Galette: like every command using the database, they
@@ -60,7 +60,7 @@ if ($featureFlags->isEnabled('my-flag')) {
 
 ### Check
 ```bash
-bin/console galette:feature:status
+bin/console feature:status
 ```
 
 ---
@@ -108,7 +108,7 @@ if ($featureFlags->isEnabled('api-v2')) {
 ## 🚀 Result
 
 ```bash
-$ bin/console galette:feature:status
+$ bin/console feature:status
 
  Galette Feature Flags Status
 ===================================

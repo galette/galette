@@ -38,13 +38,13 @@ use Symfony\Component\Console\Output\OutputInterface;
  * server, which stands as the authentication here - just like the installer.
  *
  * When nobody can produce an accepted code - the server clock drifted -
- * resetting every account is the wrong tool: galette:twofactor:suspend stops
+ * resetting every account is the wrong tool: twofactor:suspend stops
  * asking for codes for a while and keeps every enrolment in place.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:twofactor:reset',
+    name: 'twofactor:reset',
     description: 'Reset two-factor authentication of the super administrator or of a member'
 )]
 class TwoFactorReset extends AbstractCommand

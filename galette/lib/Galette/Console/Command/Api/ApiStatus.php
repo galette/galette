@@ -22,7 +22,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:api:status',
+    name: 'api:status',
     description: 'Tell whether the REST API is enabled'
 )]
 class ApiStatus extends AbstractServiceSwitch

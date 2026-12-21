@@ -23,7 +23,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:checks',
+    name: 'checks',
     description: 'Check Galette requirements'
 )]
 class Checks extends AbstractCommand

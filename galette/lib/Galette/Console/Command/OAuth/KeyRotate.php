@@ -24,7 +24,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:oauth:key:rotate',
+    name: 'oauth:key:rotate',
     description: 'Replace the key OpenID Connect identity tokens are signed with'
 )]
 class KeyRotate extends AbstractCommand

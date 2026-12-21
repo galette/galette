@@ -275,7 +275,7 @@ class StoredSecretsTest extends GaletteTestCase
 
         $tester->execute([]);
         $this->assertSame(Command::FAILURE, $tester->getStatusCode(), $tester->getDisplay());
-        $this->assertStringContainsString('galette:secrets:encrypt', $tester->getDisplay());
+        $this->assertStringContainsString('secrets:encrypt', $tester->getDisplay());
 
         $this->assertNotNull((new StoredSecrets($this->zdb))->encrypt());
         $tester->execute([]);

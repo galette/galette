@@ -25,7 +25,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  */
 
 #[AsCommand(
-    name: 'galette:plugins:enable',
+    name: 'plugins:enable',
     description: 'Enable Galette plugins'
 )]
 class PluginEnable extends AbstractPlugins

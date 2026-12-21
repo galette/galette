@@ -138,7 +138,7 @@
             "@php galette/vendor/tecnickcom/tc-lib-pdf-font/util/build_fonts.php"
         ],
         "compile-locales": [
-            "bin/console galette:compile-locales || echo 'Translations have not been compiled, see above.'"
+            "bin/console dev:compile-locales || echo 'Translations have not been compiled, see above.'"
         ],
         "mail-texts-sums": [
             "test ! -f bin/mail-texts-sums || bin/mail-texts-sums || echo 'Emails texts of former versions would all be kept as customized on update, see above.'"

@@ -22,7 +22,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:openid:enable',
+    name: 'openid:enable',
     description: 'Enable signing in on other sites with OpenID Connect'
 )]
 class OpenIdEnable extends AbstractServiceSwitch

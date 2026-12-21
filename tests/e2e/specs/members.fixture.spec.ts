@@ -6,7 +6,7 @@
 
 /**
  * E2E Tests for Galette Member Fixtures
- * Tests the galette:seed-fixtures command by verifying fixture data
+ * Tests the dev:seed-fixtures command by verifying fixture data
  */
 import { test } from '../fixtures/auth.fixture';
 import { expect } from '@playwright/test';

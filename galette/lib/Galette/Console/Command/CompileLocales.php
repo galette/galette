@@ -39,7 +39,7 @@ use function Safe\unlink;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:compile-locales',
+    name: 'dev:compile-locales',
     description: 'Compile translation files (PO) into MO files, for the core and plugins'
 )]
 class CompileLocales extends AbstractCommand

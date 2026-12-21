@@ -30,7 +30,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:superadmin:password',
+    name: 'superadmin:password',
     description: 'Change the super administrator password'
 )]
 class SuperAdminPassword extends AbstractCommand

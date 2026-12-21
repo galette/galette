@@ -41,7 +41,7 @@ use function Safe\unlink;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:twig-cache',
+    name: 'dev:twig-cache',
     description: 'Compile Twig templates in cache'
 )]
 class MakeTwigCache extends AbstractCommand

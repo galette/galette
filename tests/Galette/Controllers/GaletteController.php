@@ -242,7 +242,7 @@ class GaletteController extends GaletteRoutingTestCase
             $this->expectOK($test_response);
             $body = (string)$test_response->getBody();
             $this->assertStringContainsString($label, $body);
-            $this->assertStringContainsString('galette:twofactor:suspend --resume', $body);
+            $this->assertStringContainsString('twofactor:suspend --resume', $body);
 
             $this->getMemberOne();
             $mdata = $this->dataAdherentOne();

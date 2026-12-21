@@ -24,7 +24,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:api:token:list',
+    name: 'api:token:list',
     description: 'List API tokens'
 )]
 class ApiTokenList extends AbstractApiToken

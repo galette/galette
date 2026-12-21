@@ -111,7 +111,7 @@ fi
 mkdir -p "$STATE"
 
 #MO files are not versioned; only rebuilds those older than their PO
-"$PHP_BIN" bin/console galette:compile-locales \
+"$PHP_BIN" bin/console dev:compile-locales \
     || echo "Translations have not been compiled, see above." >&2
 
 #neither are plugins assets; only rebuilds those whose sources have changed
@@ -205,7 +205,7 @@ else
     # installer reloads the configuration file already sitting in this checkout,
     # and would run its schema scripts against whatever database that file names.
     # -n skips the confirmation prompt that would otherwise guard exactly that.
-    "$PHP_BIN" bin/console galette:install -n --ignore-config --write-config \
+    "$PHP_BIN" bin/console install -n --ignore-config --write-config \
         --dbtype="$DB" \
         --dbhost=127.0.0.1 \
         --dbport="$DB_PORT" \
@@ -219,7 +219,7 @@ else
 
     if [[ "$FIXTURES" == "1" ]]; then
         echo "==> Seeding E2E fixtures"
-        "$PHP_BIN" bin/console galette:seed-fixtures
+        "$PHP_BIN" bin/console dev:seed-fixtures
     fi
 fi
 

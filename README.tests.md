@@ -23,7 +23,7 @@ This document explains how to set up and run tests for Galette.
 
    **MySQL Example:**
    ```bash
-   GALETTE_TESTS=1 DB=mysql bin/console galette:install \
+   GALETTE_TESTS=1 DB=mysql bin/console install \
      --dbtype=mysql --dbhost=localhost --dbname=galette_tests \
      --dbuser=galette_tests --dbpass=g@l3tte \
      --admin=admin --password=admin --no-interaction
@@ -31,7 +31,7 @@ This document explains how to set up and run tests for Galette.
 
    **PostgreSQL Example:**
    ```bash
-   GALETTE_TESTS=1 DB=pgsql bin/console galette:install \
+   GALETTE_TESTS=1 DB=pgsql bin/console install \
      --dbtype=pgsql --dbhost=localhost --dbname=galette_tests \
      --dbuser=galette_tests --dbpass=g@l3tte \
      --admin=admin --password=admin --no-interaction
@@ -61,7 +61,7 @@ E2E tests require a running PHP built-in server configured for the test environm
 
 1. **Seed fixture data** (for `*.fixture.spec.ts` tests):
    ```bash
-   GALETTE_TESTS=1 DB=mysql bin/console galette:seed-fixtures
+   GALETTE_TESTS=1 DB=mysql bin/console dev:seed-fixtures
    ```
 
 2. **Start the PHP server** (in a separate terminal):

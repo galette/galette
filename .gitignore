@@ -115,7 +115,7 @@ test-results/
 /.serve/
 /compose.override.yaml
 
-# compiled translations, built by bin/console galette:compile-locales
+# compiled translations, built by bin/console dev:compile-locales
 galette/lang/*/LC_MESSAGES/*.mo
 
 # hashes of released emails texts, written by bin/mail-texts-sums

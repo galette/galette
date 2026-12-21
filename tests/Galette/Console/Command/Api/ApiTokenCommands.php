@@ -144,7 +144,7 @@ class ApiTokenCommands extends GaletteTestCase
 
         $tester = $this->runCommand(ApiTokenCreate::class, ['login' => $login, '--name' => 'other']);
         $this->assertSame(Command::FAILURE, $tester->getStatusCode());
-        $this->assertStringContainsString('galette:api:enable', $tester->getDisplay());
+        $this->assertStringContainsString('api:enable', $tester->getDisplay());
         $this->assertCount(1, ApiToken::getList($this->zdb));
 
         $tester = $this->runCommand(ApiTokenList::class, []);

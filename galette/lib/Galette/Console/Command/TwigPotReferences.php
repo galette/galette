@@ -27,14 +27,14 @@ use function Safe\realpath;
 /**
  * Point references of a POT file to Twig templates instead of their compiled versions
  *
- * Strings are extracted from templates compiled by galette:twig-cache; this
+ * Strings are extracted from templates compiled by dev:twig-cache; this
  * rewrites the "#:" references so they target the template file and line,
  * using the debug information Twig stores in each compiled template.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:twig-pot-references',
+    name: 'dev:pot-references',
     description: 'Point POT file references to Twig templates instead of compiled ones'
 )]
 class TwigPotReferences extends AbstractCommand

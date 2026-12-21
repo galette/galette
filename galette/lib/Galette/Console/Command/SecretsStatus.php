@@ -27,7 +27,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:secrets:status',
+    name: 'secrets:status',
     description: 'Tell how secrets such as the SMTP password are stored'
 )]
 class SecretsStatus extends AbstractCommand
@@ -73,7 +73,7 @@ class SecretsStatus extends AbstractCommand
             );
         }
         if (array_sum($status['clear']) > 0) {
-            $this->io->warning('Some secrets are stored in clear: run galette:secrets:encrypt.');
+            $this->io->warning('Some secrets are stored in clear: run secrets:encrypt.');
         }
         if (array_sum($status['unreadable']) > 0) {
             $this->io->warning(

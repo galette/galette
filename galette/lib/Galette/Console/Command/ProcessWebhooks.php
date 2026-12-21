@@ -24,7 +24,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:webhooks:process',
+    name: 'webhooks:process',
     description: 'Send pending webhooks deliveries, and retry failed ones that are due'
 )]
 class ProcessWebhooks extends AbstractCommand

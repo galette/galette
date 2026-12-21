@@ -6,7 +6,7 @@
 
 /**
  * E2E Tests for Galette Mailings Fixtures
- * Tests the mailings history seeded by the galette:seed-fixtures command
+ * Tests the mailings history seeded by the dev:seed-fixtures command
  *
  * IMPORTANT: These tests DO NOT send real emails. They only browse the
  * mailings history stored in database by the fixtures.

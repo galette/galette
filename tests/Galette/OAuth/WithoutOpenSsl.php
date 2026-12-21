@@ -119,8 +119,8 @@ class WithoutOpenSsl extends GaletteRoutingTestCase
     {
         $application = new GaletteApplication(GALETTE_ROOT);
         $application->init($this->container, $this->app, $this->app->getRouteCollector());
-        $this->assertTrue($application->has('galette:api:enable'));
-        foreach (['galette:openid:enable', 'galette:openid:disable', 'galette:oauth:key:rotate', 'galette:oauth:import-plugin'] as $name) {
+        $this->assertTrue($application->has('api:enable'));
+        foreach (['openid:enable', 'openid:disable', 'oauth:key:rotate', 'oauth:import-plugin'] as $name) {
             $this->assertFalse($application->has($name), $name);
         }
     }

@@ -31,7 +31,7 @@ use Throwable;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:secrets:encrypt',
+    name: 'secrets:encrypt',
     description: 'Encrypt the secrets still stored in clear, such as the SMTP password'
 )]
 class SecretsEncrypt extends AbstractCommand

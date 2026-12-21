@@ -23,7 +23,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:webhooks:disable',
+    name: 'webhooks:disable',
     description: 'Stop sending webhooks on the whole instance; notifications are kept'
 )]
 class WebhooksDisable extends AbstractServiceSwitch

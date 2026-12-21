@@ -6,7 +6,7 @@
 
 /**
  * E2E Tests for Galette Group Fixtures
- * Tests the galette:seed-fixtures command group data
+ * Tests the dev:seed-fixtures command group data
  */
 
 import { test } from '../fixtures/auth.fixture';

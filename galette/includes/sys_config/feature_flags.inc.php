@@ -45,7 +45,7 @@ $feature_flags_registry = [
      * The second factor itself ships since 1.3.0, disabled by default; it is
      * no longer experimental since 1.3.4. Making it compulsory -- for administrators and staff, or
      * for everyone.
-     * The galette:twofactor:reset console command is the way back.
+     * The twofactor:reset console command is the way back.
      * Without this flag both policies read as "optional", so a member already
      * enrolled keeps being asked for their code.
      *

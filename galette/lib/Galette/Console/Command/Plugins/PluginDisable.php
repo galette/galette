@@ -25,7 +25,7 @@ use Symfony\Component\Console\Style\SymfonyStyle;
  */
 
 #[AsCommand(
-    name: 'galette:plugins:disable',
+    name: 'plugins:disable',
     description: 'Disable Galette plugins'
 )]
 class PluginDisable extends AbstractPlugins

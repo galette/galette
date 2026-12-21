@@ -26,7 +26,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:sessions:close',
+    name: 'sessions:close',
     description: 'Sign everybody out: every session is closed at its next request'
 )]
 class SessionsClose extends AbstractCommand

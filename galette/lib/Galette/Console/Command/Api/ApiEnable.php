@@ -22,7 +22,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:api:enable',
+    name: 'api:enable',
     description: 'Enable the REST API'
 )]
 class ApiEnable extends AbstractServiceSwitch

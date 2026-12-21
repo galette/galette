@@ -50,7 +50,7 @@ See also `AGENTS.md` for project instructions.
 - **`ui/`** - Frontend source files (Semantic UI customization)
 - **`bin/`** - Executable scripts
   - `bin/install_deps` - Install all dependencies (Composer + npm) - **USE THIS**
-  - `bin/console` - Galette console tool (includes `galette:install` command for database setup)
+  - `bin/console` - Galette console tool (includes `install` command for database setup)
 - **`patches/`** - Database patches/migrations
 - **`stubs/`** - IDE helper stubs
 - **`.github/`** - GitHub workflows and CI/CD configuration
@@ -141,9 +141,9 @@ npx gulp watch      # Development with file watching
 
 ```bash
 # Install/configure database using command line installer
-bin/console galette:install [options]
+bin/console install [options]
 
-# Required parameters (check bin/console galette:install or .github/workflows/*.yml for exact usage):
+# Required parameters (check bin/console install or .github/workflows/*.yml for exact usage):
 # - Database type (mysql or pgsql)
 # - Database host
 # - Database name
@@ -178,7 +178,7 @@ DB=mysql galette/vendor/bin/phpunit --test-suffix=.php --coverage-filter galette
 - The `DB` environment variable is **required** - it specifies which database type to test against
 - Always use `--test-suffix=.php` flag when running tests
 - Tests use the configured database - ensure it's accessible and properly initialized
-- Database must be installed via `bin/console galette:install` before running tests
+- Database must be installed via `bin/console install` before running tests
 - Database user needs full privileges: CREATE, DROP, INSERT, UPDATE, DELETE, SELECT
 - **Code Coverage:** Galette uses **pcov** (not Xdebug) for coverage. Install with: `pecl install pcov`
   - Coverage is filtered to `galette/lib` directory only
@@ -267,7 +267,7 @@ vendor/bin/rector process galette/lib/
 The CI runs on every push and pull request. It performs:
 1. **PHP Compatibility Check** (multiple PHP versions: 8.3 → 8.5)
 2. **Install Dependencies** - Via `bin/install_deps`
-3. **Database Setup** - Using `bin/console galette:install` with test database
+3. **Database Setup** - Using `bin/console install` with test database
 4. **NPM Build** - Build frontend assets
 5. **PHPUnit Tests** - Run test suite with `DB=mysql galette/vendor/bin/phpunit --test-suffix=.php tests/Galette/`
 6. **Code Quality Checks:**
@@ -281,7 +281,7 @@ The CI runs on every push and pull request. It performs:
 bin/install_deps
 
 # 2. Set up test database
-bin/console galette:install [options]
+bin/console install [options]
 # See .github/workflows/*.yml for example parameters
 
 # 3. Build assets
@@ -305,7 +305,7 @@ vendor/bin/phpcs
 ### Adding a New Feature
 1. Create feature branch from `develop`: `git checkout -b feature/my-feature develop`
 2. Install dependencies: `bin/install_deps`
-3. Set up test database: `bin/console galette:install [options]` (if not already done)
+3. Set up test database: `bin/console install [options]` (if not already done)
 4. Make code changes in appropriate directory (`galette/lib/`, `galette/templates/`, etc.)
 5. If modifying frontend: Update files in `ui/` and run `npm run build`
 6. Add/update tests in `tests/`
@@ -358,7 +358,7 @@ vendor/bin/phpcs
 **Issue:** Tests fail with "Connection refused", "Access denied", or "Database not found"
 **Solution:**
 1. Ensure database server is running (MySQL/MariaDB or PostgreSQL)
-2. Install/initialize the test database: `bin/console galette:install [options]`
+2. Install/initialize the test database: `bin/console install [options]`
 3. Grant necessary permissions to database user (CREATE, DROP, INSERT, UPDATE, DELETE, SELECT)
 4. Verify the `DB` environment variable matches your database type: `DB=mysql` or `DB=pgsql`
 
@@ -453,7 +453,7 @@ Preferences do this declaratively rather than one call at a time: `PreferencesSc
 
 1. **Trust these instructions.** Only search for additional information if incomplete or contradictory.
 2. **Use `bin/install_deps`** for installing dependencies — it's what CI uses.
-3. **Database is required for tests.** Set it up with `bin/console galette:install` before testing.
+3. **Database is required for tests.** Set it up with `bin/console install` before testing.
 4. **Correct test command:** Always include `DB=mysql` (or `pgsql`) and `--test-suffix=.php`.
 5. **Code quality is mandatory.** Run PHP-CS-Fixer, PHPCS (`phpcbf` as last step), and PHPStan before every commit.
 6. **Build frontend when needed.** If you modify `ui/`, run `npm run build`.

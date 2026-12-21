@@ -28,7 +28,7 @@ use Symfony\Component\Yaml\Exception\ParseException;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:oauth:import-plugin',
+    name: 'oauth:import-plugin',
     description: 'Import the applications of the OAuth2 plugin'
 )]
 class ImportPlugin extends AbstractCommand

@@ -26,7 +26,7 @@ use Throwable;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:api:token:create',
+    name: 'api:token:create',
     description: 'Create an API token for a member'
 )]
 class ApiTokenCreate extends AbstractApiToken
@@ -78,7 +78,7 @@ class ApiTokenCreate extends AbstractApiToken
         $this->io->title('Create an API token');
 
         if (!$this->preferences->pref_api_enabled) {
-            $this->io->error('The REST API is disabled. Enable it with galette:api:enable first.');
+            $this->io->error('The REST API is disabled. Enable it with api:enable first.');
             return Command::FAILURE;
         }
 

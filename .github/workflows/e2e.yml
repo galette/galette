@@ -101,14 +101,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y gettext
           # Test mode would boot on a database not installed yet
-          GALETTE_TESTS= bin/console galette:compile-locales
+          GALETTE_TESTS= bin/console dev:compile-locales
 
       - name: Initialize test data
         run: php tests/init_test_data.php
 
       - name: Initialize Galette database (PostgreSQL)
         run: |
-          bin/console galette:install -v \
+          bin/console install -v \
             --dbtype=pgsql \
             --dbhost=localhost \
             --dbname=galette_tests \
@@ -122,7 +122,7 @@ jobs:
           POSTGRES_PORT: 5432
 
       - name: Seed E2E fixtures
-        run: bin/console galette:seed-fixtures -v
+        run: bin/console dev:seed-fixtures -v
 
       # Served instead of tests/plugins, for this job only
       - name: Gather test plugins with a database

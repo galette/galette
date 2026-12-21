@@ -827,7 +827,7 @@ final class PreferencesSchema
             ],
             /*
              * Timestamp until which no second factor is asked for, written by
-             * galette:twofactor:suspend only. Locked on a demonstration
+             * twofactor:suspend only. Locked on a demonstration
              * instance like the rest of the section.
              */
             'pref_2fa_suspended_until' => [
@@ -841,7 +841,7 @@ final class PreferencesSchema
             /*
              * Sessions opened before this timestamp are closed at their next
              * request; written from the emergency tab of the advanced
-             * configuration, or galette:sessions:close only.
+             * configuration, or sessions:close only.
              */
             'pref_sessions_valid_from' => [
                 'type' => self::TYPE_INT,

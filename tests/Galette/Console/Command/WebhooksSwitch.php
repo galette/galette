@@ -55,7 +55,7 @@ class WebhooksSwitch extends GaletteTestCase
     public function testEnableAndDisable(): void
     {
         $this->assertFalse($this->runCommand(WebhooksDisable::class, 'already disabled'));
-        $this->assertTrue($this->runCommand(WebhooksEnable::class, 'galette:webhooks:process'));
+        $this->assertTrue($this->runCommand(WebhooksEnable::class, 'webhooks:process'));
         $this->assertTrue($this->runCommand(WebhooksEnable::class, 'already enabled'));
         $this->assertFalse($this->runCommand(WebhooksDisable::class, 'is disabled'));
 

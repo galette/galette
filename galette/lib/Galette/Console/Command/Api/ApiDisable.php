@@ -22,7 +22,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:api:disable',
+    name: 'api:disable',
     description: 'Disable the REST API; tokens and applications are kept'
 )]
 class ApiDisable extends AbstractServiceSwitch

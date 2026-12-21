@@ -68,10 +68,12 @@ class PluginsCommands extends GaletteTestCase
         $plugins = $this->createStub(Plugins::class);
         $plugins->method('getActiveModules')->willReturn([
             'fake' => ['route' => 'fake'],
-            'other' => ['route' => 'other']
+            'other' => ['route' => 'other'],
+            //a group of Galette commands
+            'clash' => ['route' => 'api']
         ]);
         $plugins->method('getPlugin')->willReturnCallback(
-            fn(string $id): GalettePlugin => $id === 'fake' ? $plugin : $other
+            fn(string $id): GalettePlugin => $id === 'other' ? $other : $plugin
         );
 
         $application = new GaletteApplication(GALETTE_ROOT);
@@ -86,6 +88,10 @@ class PluginsCommands extends GaletteTestCase
         $this->assertSame(0, $tester->execute([]));
         $this->assertStringContainsString('FakePluginCommand', $tester->getDisplay());
 
+        $this->expectLogEntry(
+            \Analog\Analog::WARNING,
+            'Commands of plugin "clash" are ignored: "api" is a group of commands of Galette.'
+        );
         $this->expectLogEntry(
             \Analog\Analog::WARNING,
             'Command "hello" of plugin "fake" is ignored: its name must start with "fake:"'

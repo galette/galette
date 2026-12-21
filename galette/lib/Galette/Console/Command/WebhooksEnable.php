@@ -23,7 +23,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:webhooks:enable',
+    name: 'webhooks:enable',
     description: 'Send webhooks to external services'
 )]
 class WebhooksEnable extends AbstractServiceSwitch
@@ -42,7 +42,7 @@ class WebhooksEnable extends AbstractServiceSwitch
 
         $result = $this->change(ServiceSwitches::WEBHOOKS, enabled: true);
         if ($result === Command::SUCCESS) {
-            $this->io->text('Run galette:webhooks:process to send the notifications kept until now.');
+            $this->io->text('Run webhooks:process to send the notifications kept until now.');
         }
         return $result;
     }

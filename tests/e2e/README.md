@@ -50,7 +50,7 @@ Test files follow two patterns:
 
 2. **`<feature>.fixture.spec.ts`** - Tests that use pre-seeded fixture data
    - Example: `members.fixture.spec.ts` searches for "Luke Skywalker" from fixtures
-   - These tests **depend on** `bin/console galette:seed-fixtures` being run first
+   - These tests **depend on** `bin/console dev:seed-fixtures` being run first
    - See `TEST_CREDENTIALS.md` for available fixture users
 
 ### Test Structure Philosophy
@@ -483,23 +483,23 @@ import { PreferencesHelper, PUBLIC_PAGES_VISIBILITY, PUBLIC_PAGE_PREFS } from '.
 
 ### Fixture Data (Seeded)
 
-Run `bin/console galette:seed-fixtures` to populate the database with rich test data:
+Run `bin/console dev:seed-fixtures` to populate the database with rich test data:
 
 ```bash
 # Seed fixtures (idempotent — safe to re-run)
-bin/console galette:seed-fixtures
+bin/console dev:seed-fixtures
 
 # Remove all fixture data
-bin/console galette:seed-fixtures --clean
+bin/console dev:seed-fixtures --clean
 
 # List fixtures sets, with the ones they require
-bin/console galette:seed-fixtures --list
+bin/console dev:seed-fixtures --list
 
 # Seed again some sets only (and the ones depending on them), keeping others
-bin/console galette:seed-fixtures plugin-events mailings
+bin/console dev:seed-fixtures plugin-events mailings
 
 # Remove some sets only: here transactions, and contributions depending on them
-bin/console galette:seed-fixtures --clean transactions
+bin/console dev:seed-fixtures --clean transactions
 ```
 
 Seeding a set removes it first, with the sets depending on it: `members` plays
@@ -547,7 +547,7 @@ const TEST_MEMBER = {
 
 3. **Initialize test database**:
    ```bash
-   GALETTE_TESTS=1 DB=mysql bin/console galette:install \
+   GALETTE_TESTS=1 DB=mysql bin/console install \
      --dbtype=mysql --dbhost=localhost --dbname=galette_tests \
      --dbuser=galette_tests --dbpass=g@l3tte \
      --admin=admin --password=admin --no-interaction
@@ -555,7 +555,7 @@ const TEST_MEMBER = {
 
 4. **Seed fixture data** (for `*.fixture.spec.ts` tests):
    ```bash
-   GALETTE_TESTS=1 DB=mysql bin/console galette:seed-fixtures
+   GALETTE_TESTS=1 DB=mysql bin/console dev:seed-fixtures
    ```
 
 5. **Start PHP server** (in separate terminal):
@@ -750,9 +750,9 @@ from core, and what is generic belongs here rather than in a plugin.
   ```
 
 - Plugin data comes from a `Fixtures` class of the plugin namespace, implementing
-  `Galette\Core\Plugins\FixturesProviderInterface`: `galette:seed-fixtures` seeds it
+  `Galette\Core\Plugins\FixturesProviderInterface`: `dev:seed-fixtures` seeds it
   after core fixtures, for each active plugin, and `--clean` removes it. The
-  plugin id seeds or removes it alone: `galette:seed-fixtures plugin-xxx`.
+  plugin id seeds or removes it alone: `dev:seed-fixtures plugin-xxx`.
 - A helper only the plugin needs stays in the plugin `tests/e2e/`; one another
   plugin could use comes here, in `helpers/`.
 - Specs run in parallel with those of other plugins: an entry a spec changes is
@@ -767,9 +767,9 @@ the server, since test mode otherwise loads `tests/plugins/`.
 
 ```bash
 export GALETTE_TESTS=1 DB=pgsql GALETTE_PLUGINS_PATH=$(pwd)/galette/plugins
-bin/console galette:install ...            # see Prerequisites
-bin/console galette:plugins:install-db --all
-bin/console galette:seed-fixtures
+bin/console install ...            # see Prerequisites
+bin/console plugins:install-db --all
+bin/console dev:seed-fixtures
 (cd galette/plugins/plugin-xxx && npm install && npm run build)
 php -S 0.0.0.0:8090 -t galette/webroot tests/router_e2e.php &
 
@@ -841,7 +841,7 @@ DB=mysql php -S 0.0.0.0:8090 -t galette/webroot tests/router_e2e.php
 
 Ensure fixture data is seeded:
 ```bash
-GALETTE_TESTS=1 DB=mysql bin/console galette:seed-fixtures
+GALETTE_TESTS=1 DB=mysql bin/console dev:seed-fixtures
 ```
 
 ### Tests are slow

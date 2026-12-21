@@ -55,7 +55,7 @@ use function Safe\unlink;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:seed-fixtures',
+    name: 'dev:seed-fixtures',
     description: 'Seed database with E2E test fixtures (fictional members, contributions, groups, etc.)'
 )]
 class SeedFixtures extends AbstractCommand

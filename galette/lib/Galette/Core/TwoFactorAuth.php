@@ -36,7 +36,7 @@ class TwoFactorAuth
      * Making it compulsory is a feature flag the super administrator turns
      * on from the advanced configuration page: a clock
      * that drifts or a botched enrolment can put members outside their own
-     * instance, and galette:twofactor:reset is the way back. Until the flag is
+     * instance, and twofactor:reset is the way back. Until the flag is
      * on, those two policies read as "optional" -- see clampMode().
      */
     public const string FEATURE_REQUIRED = 'two-factor-required';
@@ -51,7 +51,7 @@ class TwoFactorAuth
     /** Everyone must enrol */
     public const int MODE_REQUIRED_ALL = 3;
 
-    /** Longest suspension galette:twofactor:suspend grants, in hours */
+    /** Longest suspension twofactor:suspend grants, in hours */
     public const int SUSPEND_MAX_HOURS = 72;
 
     /** How many periods either side of the current one are accepted */
@@ -153,7 +153,7 @@ class TwoFactorAuth
     /**
      * End of the running suspension of the second factor, if any.
      *
-     * galette:twofactor:suspend stops asking for codes until a given instant,
+     * twofactor:suspend stops asking for codes until a given instant,
      * for when the whole instance cannot check them: a server clock that
      * drifted, an authenticator library broken by an update. Unlike a reset,
      * it leaves every enrolment in place; unlike a policy, it ends on its own

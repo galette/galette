@@ -24,7 +24,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 #[AsCommand(
-    name: 'galette:feature:disable',
+    name: 'feature:disable',
     description: 'Turn off experimental features'
 )]
 class FeatureDisable extends AbstractFeature

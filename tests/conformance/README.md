@@ -18,7 +18,7 @@ Docker Compose, Git, Python 3 and about 2.5 GB for the images are needed.
 
 ```bash
 export GALETTE_TESTS=1 DB=pgsql
-bin/console galette:seed-fixtures
+bin/console dev:seed-fixtures
 # containers must be able to reach it: not only on 127.0.0.1
 PHP_CLI_SERVER_WORKERS=6 php -S 0.0.0.0:8090 -t galette/webroot tests/router_e2e.php &
 
