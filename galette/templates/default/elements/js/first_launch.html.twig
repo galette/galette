@@ -10,6 +10,8 @@
  # Links to the assistant (header button, menu entry) open it in a modal;
  # its steps are loaded and sent over AJAX. Closing the modal leaves the
  # assistant for later: it does not open by itself again in the session.
+ # Dismissing or finishing it does not reload the page, unless a step has
+ # been saved meanwhile: what the page displays may then be outdated.
  #
  # Parameters:
  # - open_first_launch: true to open the assistant once the page is loaded
@@ -18,8 +20,10 @@
             $(function() {
                 var _flUrl = '{{ url_for('firstLaunch')|e('js') }}';
                 var _flModal = null;
-                //the page goes elsewhere: closing the modal is not leaving the assistant for later
+                //the assistant is closed or the page reloads: hiding the modal is not leaving it for later
                 var _flLeaving = false;
+                //a step has been saved: the page may display outdated settings
+                var _flSaved = false;
 
                 //toasts due at page load waited for the assistant
                 var _flReleaseToasts = function() {
@@ -45,10 +49,11 @@
                         autofocus: false,
                         allowMultiple: true,
                         onHidden: function() {
+                            _flReleaseToasts();
                             if (_flLeaving) {
+                                _flLeaving = false;
                                 return;
                             }
-                            _flReleaseToasts();
                             $.ajax({
                                 url: '{{ url_for('firstLaunchLater')|e('js') }}',
                                 method: 'POST'
@@ -106,6 +111,27 @@
                     _flModal.find('.scrolling.content').scrollTop(0);
                 };
 
+                //dismissed or finished: the header button goes away, the outcome is displayed on the page
+                var _flClose = function(successes) {
+                    _flLeaving = true;
+                    _flModal.modal('hide');
+                    $('#first_launch_open').closest('.segment').remove();
+                    $.each(successes, function(index, success) {
+                        $('body').toast({
+                            position: 'top attached',
+                            closeIcon: true,
+                            message: success,
+                            preserveHTML: false,
+                            showIcon: 'check circle outline',
+                            class: 'success',
+                            displayTime: 'auto',
+                            minDisplayTime: 5000,
+                            wordsPerMinute: 80,
+                            showProgress: 'bottom'
+                        });
+                    });
+                };
+
                 $(document).on('click', 'a[href="' + _flUrl + '"], #first_launch_modal a[data-first-launch-load]', function(event) {
                     event.preventDefault();
                     _flLoad($(this).attr('href'));
@@ -126,6 +152,9 @@
                     if (_submitter && _submitter.name) {
                         _data.set(_submitter.name, _submitter.value);
                     }
+                    if (_flSaved) {
+                        _data.set('reload', '1');
+                    }
                     $.ajax({
                         url: $(this).attr('action'),
                         method: 'POST',
@@ -137,16 +166,21 @@
                             selector: '#first_launch_modal'
                         } %},
                         success: function(res) {
-                            if (res.redirect) {
+                            if (res.reload) {
                                 _flLeaving = true;
-                                window.location.href = res.redirect;
+                                window.location.reload();
                             } else if (res.next) {
+                                if (_submitter && _submitter.value === 'save') {
+                                    _flSaved = true;
+                                }
                                 if (typeof res.handled !== 'undefined') {
                                     $('#first_launch_handled').text(res.handled);
                                 }
                                 _flLoad(res.next);
-                            } else if (res.errors) {
+                            } else if (res.errors && res.errors.length) {
                                 _flShowErrors(res.errors);
+                            } else if (res.successes) {
+                                _flClose(res.successes);
                             }
                         },
                         error: _flError

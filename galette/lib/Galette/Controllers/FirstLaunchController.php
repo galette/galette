@@ -550,8 +550,10 @@ class FirstLaunchController extends AbstractController
     /**
      * Mark the assistant as done, it is no longer offered
      *
-     * The modal sends the page to the dashboard as well: it displays the
-     * outcome, and the header button goes away.
+     * The modal displays the outcome on the page it stands over, without
+     * reloading it. When a step has been saved while it was open, the page
+     * may display outdated settings: the modal asks for the outcome to be
+     * kept for its reload instead.
      */
     private function finish(Request $request, Response $response): Response
     {
@@ -564,21 +566,27 @@ class FirstLaunchController extends AbstractController
             $errors[] = _T("An error occurred closing the setup assistant :(");
         }
 
-        $redirect_url = $this->routeparser->urlFor('dashboard');
         if ($this->isAjax($request)) {
-            //messages are read on the page the browser goes to
-            foreach ($successes as $success) {
-                $this->flash->addMessage('success_detected', $success);
+            $post = $this->getPostedData($request);
+            if (!empty($post['reload'])) {
+                //messages are read once the page has been reloaded
+                foreach ($successes as $success) {
+                    $this->flash->addMessage('success_detected', $success);
+                }
+                foreach ($errors as $error) {
+                    $this->flash->addMessage('error_detected', $error);
+                }
+                return $this->withJson($response, ['success' => $errors === [], 'reload' => true]);
             }
-            foreach ($errors as $error) {
-                $this->flash->addMessage('error_detected', $error);
-            }
-            return $this->withJson($response, ['success' => $errors === [], 'redirect' => $redirect_url]);
+            return $this->withJson(
+                $response,
+                ['success' => $errors === [], 'successes' => $successes, 'errors' => $errors]
+            );
         }
 
         return $this->redirect(
             response: $response,
-            redirect_url: $redirect_url,
+            redirect_url: $this->routeparser->urlFor('dashboard'),
             successes: $successes,
             errors: $errors
         );

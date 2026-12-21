@@ -55,6 +55,22 @@ async function expectStep(modal: Locator, step: string): Promise<void> {
   await expect(modal.locator('#first_launch_steps [aria-current="step"]')).toHaveAttribute('href', `/first-launch/${step}`);
 }
 
+/**
+ * Mark the page: the mark is gone once it has been reloaded
+ */
+async function markPage(page: Page): Promise<void> {
+  await page.evaluate(() => {
+    (window as unknown as { galetteE2eMark?: boolean }).galetteE2eMark = true;
+  });
+}
+
+/**
+ * Whether the page still is the marked one
+ */
+async function isMarked(page: Page): Promise<boolean> {
+  return await page.evaluate(() => (window as unknown as { galetteE2eMark?: boolean }).galetteE2eMark === true);
+}
+
 test.describe.configure({ mode: 'serial' });
 
 test.describe('First launch assistant', () => {
@@ -119,8 +135,13 @@ test.describe('First launch assistant', () => {
     await expect(modal.locator('#first_launch_summary')).toBeVisible();
     await expect(modal.locator('#first_launch_summary .green.check.icon')).toHaveCount(1);
     await expect(modal.locator('#first_launch_summary a.button[data-first-launch-load]')).toHaveCount(4);
+    // a step has been saved: the page is reloaded, the header displays it
+    await markPage(page);
+    const reloaded = page.waitForEvent('load');
     await modal.locator('button[value="finish"]').click();
-    await page.waitForURL('/dashboard');
+    await reloaded;
+    expect(await isMarked(page)).toBe(false);
+    await expect(page).toHaveURL('/dashboard');
     await FlashMessageHelper.expectSuccess(page);
     await expect(page.locator('#first_launch_modal')).toHaveCount(0);
     await expect(page.locator('#first_launch_open')).toHaveCount(0);
@@ -150,10 +171,19 @@ test.describe('First launch assistant', () => {
 
     await page.locator('#first_launch_open').click();
     await expect(page.locator('#first_launch_modal #first_launch_welcome')).toBeVisible();
+    // nothing has been saved: the page is not reloaded
+    await markPage(page);
     await page.locator('#first_launch_modal button[value="dismiss"]').click();
-    await page.waitForURL('/dashboard');
+    await expect(page.locator('#first_launch_modal')).toBeHidden();
     await FlashMessageHelper.expectSuccess(page);
     await expect(page.locator('#first_launch_open')).toHaveCount(0);
+    expect(await isMarked(page)).toBe(true);
+    await expect(page).toHaveURL('/dashboard');
+
+    // not offered anymore
+    await page.goto('/dashboard');
+    await expect(page.locator('#first_launch_open')).toHaveCount(0);
+    await expect(page.locator('#first_launch_modal')).toHaveCount(0);
   });
 
   test('First launch - staff members are not offered it', async ({ loggedInAs }) => {
