@@ -26,14 +26,14 @@
 # Артур <atter192837@gmail.com>, 2026.
 # Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
 # Alexey Carterline <carterline@users.noreply.hosted.weblate.org>, 2026.
+# Dmitry Barandov <nebiurg@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-20 09:28+0100\n"
-"PO-Revision-Date: 2026-12-21 09:46+0000\n"
-"Last-Translator: Alexey Carterline "
-"<carterline@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-21 19:50+0000\n"
+"Last-Translator: Dmitry Barandov <nebiurg@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/galette/galette/"
 "ru/>\n"
 "Language: ru\n"
@@ -630,7 +630,7 @@ msgid "Remove %1$s #%2$s"
 msgstr "Удалить %1$s #%2$s"
 
 msgid "contribution"
-msgstr "вклад"
+msgstr "взнос"
 
 msgid "transaction"
 msgstr "транзакция"
@@ -1035,7 +1035,7 @@ msgid "Search has been saved."
 msgstr "Поиск сохранен."
 
 msgid "Saved searches"
-msgstr "История поиска"
+msgstr "Сохранённые поиски"
 
 msgid "Saved search does not exist."
 msgstr ""
@@ -1044,7 +1044,7 @@ msgid "Edit saved search"
 msgstr ""
 
 msgid "Remove saved search"
-msgstr "Удалить историю поиска"
+msgstr "Удалить сохранённый поиск"
 
 #, php-format
 msgid "You are about to remove %1$s searches."
@@ -1061,7 +1061,7 @@ msgid "Saved search loaded, but some of its criteria have been ignored: %1$s"
 msgstr ""
 
 msgid "Saved search loaded"
-msgstr "История поиска загружена"
+msgstr "Сохранённый поиск загружен"
 
 msgid "Contribution is fully scheduled!"
 msgstr "Взнос полностью запланирован!"
@@ -3296,7 +3296,7 @@ msgid "Scheduled date:"
 msgstr "Запланированная дата:"
 
 msgid "Paid"
-msgstr "Оплачивается"
+msgstr "Оплачено"
 
 msgid "Mastodon"
 msgstr "Mastodon"
@@ -4505,7 +4505,7 @@ msgid "Log in as %1$s"
 msgstr "Войти как %1$s"
 
 msgid "Geolocalize"
-msgstr "Геолокализация"
+msgstr "Геолокация"
 
 #. TRANS: parameter is the member name
 #, php-format
@@ -7782,7 +7782,7 @@ msgstr ""
 "действия."
 
 msgid "Begin"
-msgstr "Начать"
+msgstr "Начало"
 
 msgid "End"
 msgstr "Конец"
