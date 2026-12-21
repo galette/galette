@@ -10,9 +10,8 @@ info:
   version: 1.0.0
   summary: Read members, contributions, transactions and groups of a Galette instance.
   description: |
-    **Experimental**: the API is only available once the `api` feature flag has been enabled;
-    until then, every URL answers 404.
-    It also has to be enabled in the settings of the instance, or with the `galette:api:enable`
+    **Experimental**: the API may still change.
+    It has to be enabled in the settings of the instance, or with the `galette:api:enable`
     console command. While it is disabled, every URL answers 403 and applications get no token;
     tokens are kept, and work again once it is enabled.
 
@@ -31,8 +30,7 @@ info:
     A request is made on behalf of the token owner: it sees what the owner sees on the web
     interface, within the scopes of the token. Version 1 only knows the `read` scope.
 
-    Third party applications do not ask members for a token: once the `api-oauth2` feature flag
-    has been enabled, they get their own with OAuth 2 (authorization code grant, RFC 6749).
+    Third party applications do not ask members for a token: they get their own with OAuth 2 (authorization code grant, RFC 6749).
     An administrator adds the application first, which gives its identifier.
 
     OAuth endpoints are at the root of the instance, not under `/api/v1`.
@@ -44,6 +42,11 @@ info:
        to exchange on `/oauth/token` within 5 minutes.
     3. Access tokens last one hour. Each refresh gives a new refresh token, valid for 90 days;
        the previous one can no longer be used, and presenting it again revokes the access.
+
+    Members can also sign in on other sites with their
+    account (OpenID Connect): applications read `/.well-known/openid-configuration`, then get an
+    identity token along with the access token. It has its own setting: it works without the API
+    being enabled, and does not give any access to it.
 
     A token can be limited to some IP addresses: it is refused from any other one with a 403 answer.
 
@@ -543,6 +546,9 @@ paths:
                   scope:
                     type: string
                     description: Scopes the application has been given, separated with spaces
+                  id_token:
+                    type: string
+                    description: OpenID Connect identity token, when the `openid` scope has been granted; not sent on refreshes
                   token_type:
                     type: string
                     enum: [Bearer]
@@ -610,6 +616,130 @@ paths:
           $ref: '#/components/responses/NotFound'
         '429':
           $ref: '#/components/responses/TooManyRequests'
+
+  /oauth/userinfo:
+    get:
+      operationId: getUserInfo
+      servers:
+        - url: /
+          description: Instance root, these endpoints are not part of the API
+      tags: [oauth]
+      summary: Member who signed in
+      description: |
+        Data the scopes of the token give. Values do not depend on any language, and those
+        that are not set are not sent. The token needs the `openid` scope.
+      responses:
+        '200':
+          description: Member
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserInfo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+    post:
+      operationId: postUserInfo
+      servers:
+        - url: /
+          description: Instance root, these endpoints are not part of the API
+      tags: [oauth]
+      summary: Member who signed in
+      description: |
+        Data the scopes of the token give. Values do not depend on any language, and those
+        that are not set are not sent. The token needs the `openid` scope.
+      responses:
+        '200':
+          description: Member
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserInfo'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /oauth/keys:
+    get:
+      operationId: getKeys
+      servers:
+        - url: /
+          description: Instance root, these endpoints are not part of the API
+      tags: [oauth]
+      summary: Keys identity tokens are signed with
+      description: JSON Web Key Set (RFC 7517). A replaced key is still there for one day.
+      security: []
+      responses:
+        '200':
+          description: Public keys
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [keys]
+                additionalProperties: false
+                properties:
+                  keys:
+                    type: array
+                    items:
+                      type: object
+                      required: [kty, n, e, kid, use, alg]
+                      additionalProperties: false
+                      properties:
+                        kty:
+                          type: string
+                        n:
+                          type: string
+                        e:
+                          type: string
+                        kid:
+                          type: string
+                        use:
+                          type: string
+                        alg:
+                          type: string
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /.well-known/openid-configuration:
+    get:
+      operationId: getOpenIdConfiguration
+      servers:
+        - url: /
+          description: Instance root, these endpoints are not part of the API
+      tags: [oauth]
+      summary: OpenID Connect configuration
+      description: What applications configure themselves from (OpenID Connect Discovery).
+      security: []
+      responses:
+        '200':
+          description: Configuration
+          content:
+            application/json:
+              schema:
+                type: object
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '503':
+          description: The https address of the instance is not set in its preferences
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
 
   /openapi.json:
     get:
@@ -710,13 +840,13 @@ components:
               message:
                 type: string
     Forbidden:
-      description: Token owner not allowed, token without the needed scope or used from an address it is not allowed from, or API disabled in the settings
+      description: Token owner not allowed, token without the needed scope or used from an address it is not allowed from, or API (signing in, for what is only about it) disabled in the settings
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
     NotFound:
-      description: Unknown, not visible to the token owner, or API feature flag off
+      description: Unknown, or not visible to the token owner
       content:
         application/problem+json:
           schema:
@@ -734,6 +864,90 @@ components:
             $ref: '#/components/schemas/Problem'
 
   schemas:
+    UserInfo:
+      type: object
+      description: Member who signed in (OpenID Connect claims)
+      required: [sub]
+      additionalProperties: false
+      properties:
+        sub:
+          type: string
+          description: Member id
+        name:
+          type: string
+        given_name:
+          type: string
+        family_name:
+          type: string
+        preferred_username:
+          type: string
+        locale:
+          type: string
+        email:
+          type: string
+        email_verified:
+          type: boolean
+          description: Whether the member has confirmed this address
+        phone_number:
+          type: string
+        membership_status:
+          type: string
+          description: From `membership`
+        membership_due_date:
+          type: string
+          description: From `membership`
+        birthdate:
+          type: string
+        birthplace:
+          type: string
+        gender:
+          type: string
+        job:
+          type: string
+        gpg_id:
+          type: string
+        membership_up_to_date:
+          type: boolean
+          description: From `membership`
+        address:
+          type: object
+          additionalProperties: false
+          properties:
+            formatted:
+              type: string
+            street_address:
+              type: string
+            locality:
+              type: string
+            region:
+              type: string
+            postal_code:
+              type: string
+            country:
+              type: string
+        groups:
+          type: array
+          description: From `groups`, names of the groups
+          items:
+            type: string
+        roles:
+          type: array
+          description: From `roles`
+          items:
+            type: string
+            enum: [admin, staff, groupmanager]
+        socials:
+          type: array
+          description: From `socials`
+          items:
+            type: object
+            required: [type, url]
+            additionalProperties: false
+            properties:
+              type:
+                type: string
+              url:
+                type: string
     Problem:
       type: object
       description: Problem details (RFC 9457)
@@ -785,7 +999,8 @@ components:
           type: array
           items:
             type: string
-            enum: [read]
+            enum: [read, openid, profile, email, phone, address, groups, roles, membership, personal, socials]
+          description: What the token gives. Only `read` is about the API, others are for signing in.
         expiration_date:
           type: [string, 'null']
           format: date-time

@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Console\Command\Api;
 
+use Galette\Console\Command\AbstractServiceSwitch;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -24,7 +25,7 @@ use Symfony\Component\Console\Output\OutputInterface;
     name: 'galette:api:status',
     description: 'Tell whether the REST API is enabled'
 )]
-class ApiStatus extends AbstractApiSwitch
+class ApiStatus extends AbstractServiceSwitch
 {
     /**
      * Command execution
@@ -33,16 +34,9 @@ class ApiStatus extends AbstractApiSwitch
     {
         $this->io->title('REST API status');
 
-        $enabled = $this->preferences->pref_api_enabled;
-        $flag = $this->isFlagOn();
         $this->io->definitionList(
-            ['Setting' => $enabled ? 'enabled' : 'disabled'],
-            ['Feature flag' => $flag ? 'on' : 'off'],
-            ['Requests are answered' => $enabled && $flag ? 'yes' : 'no']
+            ['Setting' => $this->preferences->pref_api_enabled ? 'enabled' : 'disabled']
         );
-        if ($enabled && !$flag) {
-            $this->warnFlagOff();
-        }
         return Command::SUCCESS;
     }
 }

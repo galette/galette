@@ -56,6 +56,7 @@ class Route
      * @param bool            $debugOnly    Only declared when debug mode is enabled
      * @param bool            $fallback     Declared after plugins routes, for a
      *                                      pattern that would shadow some of them
+     * @param string[]        $extensions   Only declared when these PHP extensions are loaded
      */
     public function __construct(
         public readonly string $name,
@@ -66,7 +67,8 @@ class Route
         public readonly ?string $handler = null,
         public readonly array $middleware = [],
         public readonly bool $debugOnly = false,
-        public readonly bool $fallback = false
+        public readonly bool $fallback = false,
+        public readonly array $extensions = []
     ) {
     }
 

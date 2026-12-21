@@ -16,6 +16,7 @@ use DI\Attribute\Inject;
 use Galette\Core\EmergencyActions;
 use Galette\Core\Logs;
 use Galette\Entity\ApiToken;
+use Galette\OAuth\Consents;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -83,7 +84,11 @@ class ApiTokenRevoke extends AbstractApiToken
         }
         $token = new ApiToken($this->zdb, $row);
 
-        if (!$token->delete()) {
+        $application = $token->getApplicationId();
+        if ($application !== null) {
+            //the application would silently get another one
+            (new Consents($this->zdb))->revoke($application, $token->getMemberId());
+        } elseif (!$token->delete()) {
             $this->io->error('Token cannot be revoked, see logs.');
             return Command::FAILURE;
         }

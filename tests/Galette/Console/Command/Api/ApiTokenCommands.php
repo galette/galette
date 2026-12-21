@@ -14,7 +14,10 @@ use Galette\Console\Command\Api\ApiTokenCreate;
 use Galette\Console\Command\Api\ApiTokenList;
 use Galette\Console\Command\Api\ApiTokenRevoke;
 use Galette\Entity\ApiToken;
+use Galette\Entity\OAuthClient;
+use Galette\OAuth\Consents;
 use Galette\Tests\GaletteTestCase;
+use Safe\DateTimeImmutable;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
@@ -98,6 +101,34 @@ class ApiTokenCommands extends GaletteTestCase
 
         $tester = $this->runCommand(ApiTokenList::class, []);
         $this->assertStringContainsString('No API token.', $tester->getDisplay());
+    }
+
+    /**
+     * Revoking the token of an application also takes back what the member agreed to,
+     * the application would silently get another one
+     */
+    public function testRevokeApplicationToken(): void
+    {
+        $id_adh = (int)$this->getMemberOne()->id;
+        $client = self::notNull(OAuthClient::findByClientId($this->zdb, 'galette-mobile'));
+        $token = (new ApiToken($this->zdb))
+            ->setMemberId($id_adh)
+            ->setName('Galette Mobile')
+            ->setScopes([ApiToken::SCOPE_READ])
+            ->setClient($client);
+        $this->assertTrue($token->save());
+        $this->zdb->dbal->insert(PREFIX_DB . Consents::TABLE, [
+            'id_client' => $client->getId(),
+            'id_adh' => $id_adh,
+            'scopes' => ApiToken::SCOPE_READ,
+            'consent_date' => (new DateTimeImmutable())->format('Y-m-d H:i:s'),
+        ]);
+
+        $tester = $this->runCommand(ApiTokenRevoke::class, ['id' => (string)$token->getId()]);
+        $this->assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        $count = fn(string $table): int => (int)$this->zdb->dbal->fetchOne('SELECT COUNT(*) FROM ' . PREFIX_DB . $table);
+        $this->assertSame(0, $count(ApiToken::TABLE));
+        $this->assertSame(0, $count(Consents::TABLE));
     }
 
     /**

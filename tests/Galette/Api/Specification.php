@@ -50,8 +50,8 @@ class Specification extends GaletteApiTestCase
      */
     public function testDisabled(): void
     {
-        $this->buildApi(enabled: false);
-        $this->assertProblem($this->apiRequest('/openapi.json'), 404);
+        $this->buildApi(setting: false);
+        $this->assertProblem($this->apiRequest('/openapi.json'), 403);
     }
 
     /**
@@ -120,7 +120,7 @@ class Specification extends GaletteApiTestCase
         $this->assertNotEmpty($operation['summary'] ?? null, $where);
 
         $statuses = array_keys($operation['responses']);
-        //the API answers 404 everywhere without its flag, and 403 while it is disabled
+        //the API answers 403 everywhere while it is disabled
         $expected = $where === 'post /oauth/revoke' ? [200, 404] : [200, 403, 404];
         if (($operation['security'] ?? null) !== []) {
             $expected = [...$expected, 401, 429];
@@ -140,7 +140,8 @@ class Specification extends GaletteApiTestCase
             }
             $this->assertNotEmpty($response['description'] ?? null, $where . ' ' . $status);
             //OAuth libraries expect the errors of RFC 6749
-            $oauth = in_array($status, [400, 401, 403], strict: true) && str_starts_with($where, 'post /oauth/');
+            $oauth = in_array($status, [400, 401, 403], strict: true)
+                && in_array($where, ['post /oauth/token', 'post /oauth/revoke'], strict: true);
             $this->assertSame(
                 [$status === 200 || $oauth ? 'application/json' : 'application/problem+json'],
                 array_keys($response['content']),

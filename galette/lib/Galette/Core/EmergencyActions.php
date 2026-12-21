@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Core;
 
 use Galette\Entity\ApiToken;
+use Galette\OAuth\Consents;
 use Galette\OAuth\Repositories\AuthCodeRepository;
 use Galette\OAuth\Repositories\RefreshTokenRepository;
 use Throwable;
@@ -71,7 +72,7 @@ class EmergencyActions
 
     /**
      * Revoke every API access: personal tokens, applications accesses, their
-     * refresh tokens and authorization codes not used yet
+     * refresh tokens, authorization codes not used yet, and what members agreed to
      *
      * @return int Number of revoked tokens
      *
@@ -86,6 +87,8 @@ class EmergencyActions
             //the ones kept a few seconds once used, to detect a replay
             $this->zdb->dbal->executeStatement('DELETE FROM ' . PREFIX_DB . RefreshTokenRepository::TABLE);
             $this->zdb->dbal->executeStatement('DELETE FROM ' . PREFIX_DB . AuthCodeRepository::TABLE);
+            //applications would otherwise silently get a new access from members still signed in
+            $this->zdb->dbal->executeStatement('DELETE FROM ' . PREFIX_DB . Consents::TABLE);
             $this->zdb->commit();
         } catch (Throwable $e) {
             $this->zdb->rollback();

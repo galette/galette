@@ -18,6 +18,7 @@ use Galette\Core\TwoFactorAuth;
 use Galette\Entity\Adherent;
 use Galette\Core\TwoFactorSecret;
 use Galette\Core\TwoFactorSuperAdmin;
+use Galette\OAuth\PendingAuthorization;
 use Slim\Exception\HttpNotFoundException;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
@@ -41,7 +42,7 @@ class TwoFactorController extends AbstractController
         methods: ['GET'],
         requiresAuth: false
     )]
-    public function challenge(Response $response): Response
+    public function challenge(Response $response, PendingAuthorization $pending): Response
     {
         if (!$this->login->isTwoFactorPending()) {
             return $this->redirectHome($response);
@@ -51,7 +52,8 @@ class TwoFactorController extends AbstractController
             $response,
             'pages/two_factor_challenge.html.twig',
             [
-                'page_title' => _T("Two-factor authentication")
+                'page_title' => _T("Two-factor authentication"),
+                'application' => $pending->prepareForm()
             ]
         );
         return $response;

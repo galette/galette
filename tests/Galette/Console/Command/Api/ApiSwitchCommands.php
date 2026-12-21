@@ -72,34 +72,19 @@ class ApiSwitchCommands extends GaletteTestCase
         $this->assertFalse($this->isEnabled());
         $this->assertStringContainsString('Setting disabled', $this->runCommand(ApiStatus::class));
 
-        //enabled, but nothing answers without the flag
         $display = $this->runCommand(ApiEnable::class);
         $this->assertStringContainsString('The REST API is enabled.', $display);
-        $this->assertStringContainsString('galette:feature:enable api', $display);
         $this->assertTrue($this->isEnabled());
         $this->assertSame(1, $this->countHistory('REST API enabled'));
-
-        $display = $this->runCommand(ApiStatus::class);
-        $this->assertStringContainsString('Setting enabled', $display);
-        $this->assertStringContainsString('Feature flag off', $display);
-        $this->assertStringContainsString('Requests are answered no', $display);
-        $this->assertStringContainsString('galette:feature:enable api', $display);
-
-        $this->assertTrue($this->preferences->storeFeatureFlags(['api']));
-        $display = $this->runCommand(ApiEnable::class);
-        $this->assertStringContainsString('already enabled', $display);
-        $this->assertStringNotContainsString('galette:feature:enable', $display);
+        $this->assertStringContainsString('Setting enabled', $this->runCommand(ApiStatus::class));
+        $this->assertStringContainsString('already enabled', $this->runCommand(ApiEnable::class));
         $this->assertSame(1, $this->countHistory('REST API enabled'));
-
-        $display = $this->runCommand(ApiStatus::class);
-        $this->assertStringContainsString('Feature flag on', $display);
-        $this->assertStringContainsString('Requests are answered yes', $display);
 
         $this->assertStringContainsString('The REST API is disabled.', $this->runCommand(ApiDisable::class));
         $this->assertFalse($this->isEnabled());
         $this->assertSame(1, $this->countHistory('REST API disabled'));
         $this->assertStringContainsString('already disabled', $this->runCommand(ApiDisable::class));
         $this->assertSame(1, $this->countHistory('REST API disabled'));
-        $this->assertStringContainsString('Requests are answered no', $this->runCommand(ApiStatus::class));
+        $this->assertStringContainsString('Setting disabled', $this->runCommand(ApiStatus::class));
     }
 }

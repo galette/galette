@@ -54,8 +54,12 @@ class AuthController extends AbstractController
         methods: ['GET'],
         requiresAuth: false
     )]
-    public function login(Request $request, Response $response, ?string $r = null): Response
-    {
+    public function login(
+        Request $request,
+        Response $response,
+        PendingAuthorization $pending,
+        ?string $r = null
+    ): Response {
         //store redirect path if any
         if (
             $r !== null
@@ -72,6 +76,7 @@ class AuthController extends AbstractController
                 'pages/index.html.twig',
                 [
                     'page_title'    => _T("Login"),
+                    'application'   => $pending->prepareForm()
                 ]
             );
             return $response;

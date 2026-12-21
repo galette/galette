@@ -34,13 +34,11 @@ abstract class GaletteApiTestCase extends GaletteTestCase
     /**
      * Build the API application
      *
-     * @param bool $enabled Whether the API feature flag is on
      * @param bool $setting Whether the API is enabled in the preferences
      */
-    protected function buildApi(bool $enabled = true, bool $setting = true): void
+    protected function buildApi(bool $setting = true): void
     {
         $this->assertTrue($this->preferences->updateApiEnabled($setting));
-        $this->assertTrue($this->preferences->storeFeatureFlags($enabled ? ['api'] : []));
 
         //always set by web servers, invalid tokens are counted by address
         $_SERVER['REMOTE_ADDR'] = '127.0.0.1';

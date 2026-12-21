@@ -10,14 +10,12 @@ declare(strict_types=1);
 
 namespace Galette\Controllers\Crud;
 
-use DI\Attribute\Inject;
-use Galette\Api\Middleware\FeatureEnabled;
 use Galette\Controllers\Attributes\Route;
 use Galette\Controllers\CrudController;
-use Galette\Core\FeatureFlagManager;
 use Galette\Core\History;
 use Galette\Entity\Adherent;
 use Galette\Entity\ApiToken;
+use Galette\OAuth\Consents;
 use Safe\DateTimeImmutable;
 use Safe\Exceptions\DatetimeException;
 use Slim\Exception\HttpNotFoundException;
@@ -49,9 +47,6 @@ use Throwable;
 )]
 class ApiTokensController extends CrudController
 {
-    #[Inject]
-    protected FeatureFlagManager $flags;
-
     // CRUD - Create
 
     /**
@@ -59,7 +54,6 @@ class ApiTokensController extends CrudController
      */
     public function add(Request $request, Response $response): Response
     {
-        $this->ensureEnabled($request);
         return $this->redirect($response, $this->routeparser->urlFor('apiTokens'));
     }
 
@@ -73,7 +67,6 @@ class ApiTokensController extends CrudController
     )]
     public function doAdd(Request $request, Response $response): Response
     {
-        $this->ensureEnabled($request);
         if (!$this->ownsTokens()) {
             return $this->redirect($response, $this->routeparser->urlFor('apiTokens'));
         }
@@ -162,7 +155,6 @@ class ApiTokensController extends CrudController
     )]
     public function list(Request $request, Response $response, ?string $option = null, int|string|null $value = null): Response
     {
-        $this->ensureEnabled($request);
         return $this->renderOwnList($response);
     }
 
@@ -176,7 +168,6 @@ class ApiTokensController extends CrudController
     )]
     public function listAll(Request $request, Response $response): Response
     {
-        $this->ensureEnabled($request);
 
         $tokens = ApiToken::getList($this->zdb);
         $this->view->render(
@@ -253,7 +244,6 @@ class ApiTokensController extends CrudController
     )]
     public function confirmDeleteSelection(Request $request, Response $response): Response
     {
-        $this->ensureEnabled($request);
         $args = $this->getArgs($request);
         if ($this->getIdsToRemove($args, $this->getPostedData($request)) === []) {
             return $this->redirectWithErrors(
@@ -276,7 +266,6 @@ class ApiTokensController extends CrudController
     )]
     public function deleteSelection(Request $request, Response $response): Response
     {
-        $this->ensureEnabled($request);
         return parent::delete($request, $response);
     }
 
@@ -415,7 +404,11 @@ class ApiTokensController extends CrudController
     private function revoke(ApiToken $token): bool
     {
         $description = sprintf('#%d "%s"', $token->getId(), $token->getName());
-        if (!$token->delete()) {
+        $application = $token->getApplicationId();
+        if ($application !== null) {
+            //the application would silently get another one
+            (new Consents($this->zdb))->revoke($application, $token->getMemberId());
+        } elseif (!$token->delete()) {
             return false;
         }
         $this->history->add(_T('API token revoked'), $description);
@@ -443,7 +436,11 @@ class ApiTokensController extends CrudController
                     && $this->ownsTokens()
                     && !$this->login->isImpersonated(),
                 'can_manage' => $this->accessControl->can('api:manage', login: $this->login),
-                'tokens' => $this->ownsTokens() ? ApiToken::getList($this->zdb, (int)$this->login->id) : [],
+                //those of applications have their own page
+                'tokens' => array_filter(
+                    $this->ownsTokens() ? ApiToken::getList($this->zdb, (int)$this->login->id) : [],
+                    static fn(ApiToken $token): bool => !$token->isFromApplication()
+                ),
                 'form' => $form + ['name' => '', 'expiration_date' => '', 'allowed_addresses' => ''],
                 'client_address' => History::findUserIPAddress($this->preferences)
             ]
@@ -499,17 +496,6 @@ class ApiTokensController extends CrudController
         return $row === null ? null : new ApiToken($this->zdb, $row);
     }
 
-    /**
-     * Answer 404 when the API is off
-     *
-     * @param Request $request Request
-     */
-    private function ensureEnabled(Request $request): void
-    {
-        if (!$this->flags->isEnabled(FeatureEnabled::FLAG)) {
-            throw new HttpNotFoundException($request);
-        }
-    }
 
     /**
      * Answer 404 for a token that does not exist or cannot be revoked by the
@@ -519,7 +505,6 @@ class ApiTokensController extends CrudController
      */
     private function ensureRevocable(Request $request): void
     {
-        $this->ensureEnabled($request);
         $token = $this->loadToken((int)($this->getArgs($request)['id'] ?? 0));
         if ($token === null || !$this->isRevocable($token)) {
             throw new HttpNotFoundException($request);

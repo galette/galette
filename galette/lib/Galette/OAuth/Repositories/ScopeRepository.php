@@ -10,9 +10,11 @@ declare(strict_types=1);
 
 namespace Galette\OAuth\Repositories;
 
-use Galette\Entity\OAuthClient;
+use Closure;
 use Galette\OAuth\Entities\ClientEntity;
 use Galette\OAuth\Entities\ScopeEntity;
+use Galette\OAuth\MemberAccess;
+use Galette\OAuth\ServerFactory;
 use League\OAuth2\Server\Entities\ClientEntityInterface;
 use League\OAuth2\Server\Entities\ScopeEntityInterface;
 use League\OAuth2\Server\Exception\OAuthServerException;
@@ -23,8 +25,19 @@ use League\OAuth2\Server\Repositories\ScopeRepositoryInterface;
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
-final class ScopeRepository implements ScopeRepositoryInterface
+final readonly class ScopeRepository implements ScopeRepositoryInterface
 {
+    /**
+     * Constructor
+     *
+     * @param list<string>                $enabled   Scopes applications may be given
+     * @param MemberAccess                $access    Who can use applications
+     * @param Closure(list<string>): bool $can_issue Can an access with these scopes be given for now?
+     */
+    public function __construct(private array $enabled, private MemberAccess $access, private Closure $can_issue)
+    {
+    }
+
     /**
      * Get a scope
      *
@@ -32,7 +45,7 @@ final class ScopeRepository implements ScopeRepositoryInterface
      */
     public function getScopeEntityByIdentifier(string $identifier): ?ScopeEntityInterface
     {
-        return $identifier !== '' && in_array($identifier, OAuthClient::SCOPES, strict: true)
+        return $identifier !== '' && in_array($identifier, $this->enabled, strict: true)
             ? new ScopeEntity($identifier)
             : null;
     }
@@ -53,16 +66,25 @@ final class ScopeRepository implements ScopeRepositoryInterface
         array $scopes,
         string $grantType, //phpcs:ignore SlevomatCodingStandard.Functions.UnusedParameter.UnusedParameter -- required by interface
         ClientEntityInterface $clientEntity,
-        ?string $userIdentifier = null, //phpcs:ignore SlevomatCodingStandard.Functions.UnusedParameter.UnusedParameter -- required by interface
+        ?string $userIdentifier = null,
         ?string $authCodeId = null //phpcs:ignore SlevomatCodingStandard.Functions.UnusedParameter.UnusedParameter -- required by interface
     ): array {
-        $allowed = $clientEntity instanceof ClientEntity ? $clientEntity->client->getScopes() : [];
+        //things may have changed since the member signed in: dues, or who can use the application
+        if ($clientEntity instanceof ClientEntity && !$this->access->isAllowed($clientEntity->client, (int)$userIdentifier)) {
+            throw OAuthServerException::invalidGrant('The member can no longer use this application.');
+        }
+        $allowed = $clientEntity instanceof ClientEntity
+            ? array_intersect($clientEntity->client->getScopes(), $this->enabled)
+            : [];
         $granted = array_values(array_filter(
             $scopes,
             static fn(ScopeEntityInterface $scope): bool => in_array($scope->getIdentifier(), $allowed, strict: true)
         ));
         if ($granted === []) {
             throw OAuthServerException::invalidScope(isset($scopes[0]) ? $scopes[0]->getIdentifier() : '');
+        }
+        if (!($this->can_issue)(array_map(static fn(ScopeEntityInterface $scope): string => $scope->getIdentifier(), $granted))) {
+            throw ServerFactory::disabled();
         }
         return $granted;
     }

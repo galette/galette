@@ -15,6 +15,7 @@ use Galette\Core\History;
 use Galette\Core\Login;
 use Galette\Entity\ApiToken;
 use Galette\Entity\OAuthClient;
+use Galette\OAuth\Consents;
 use Galette\OAuth\Repositories\AuthCodeRepository;
 use Galette\OAuth\Repositories\RefreshTokenRepository;
 use Galette\Tests\GaletteApiTestCase;
@@ -121,6 +122,14 @@ class EmergencyActions extends GaletteApiTestCase
             'expiration_date' => $expiration,
         ]);
 
+        //members signed in would otherwise give it a new access without being asked
+        $this->zdb->dbal->insert(PREFIX_DB . Consents::TABLE, [
+            'id_client' => $client->getId(),
+            'id_adh' => $id_adh,
+            'scopes' => ApiToken::SCOPE_READ,
+            'consent_date' => $expiration,
+        ]);
+
         $actions = $this->getActions();
         $this->assertSame(3, $actions->countApiAccesses());
 
@@ -129,6 +138,7 @@ class EmergencyActions extends GaletteApiTestCase
         $this->assertSame(0, $actions->countApiAccesses());
         $this->assertSame(0, $this->countRows(RefreshTokenRepository::TABLE));
         $this->assertSame(0, $this->countRows(AuthCodeRepository::TABLE));
+        $this->assertSame(0, $this->countRows(Consents::TABLE));
         $this->assertNotNull(OAuthClient::findByClientId($this->zdb, 'galette-mobile'));
         $this->assertSame(
             ['action' => 'All API accesses revoked', 'argument' => '3 tokens'],

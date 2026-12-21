@@ -360,21 +360,18 @@
                 <i class="{{ preferences.pref_webhooks_enabled ? 'green check circle' : 'grey minus circle' }} icon" aria-hidden="true"></i>
                 <div class="content">{{ preferences.pref_webhooks_enabled ? _T("Webhooks are enabled.") : _T("Webhooks are disabled.") }}</div>
             </div>
-{% if api_available %}
             <div class="item">
                 <i class="{{ preferences.pref_api_enabled ? 'green check circle' : 'grey minus circle' }} icon" aria-hidden="true"></i>
                 <div class="content">{{ preferences.pref_api_enabled ? _T("The REST API is enabled.") : _T("The REST API is disabled.") }}</div>
             </div>
-{% endif %}
         </div>
         <a href="{{ url_for('preferences') }}?tab=security" class="ui labeled icon button">
             <i class="shield alternate icon" aria-hidden="true"></i>
             {{ _T("Security parameters") }}
         </a>
 
-    {% set show_api_card = api_available or api_accesses > 0 %}
         <div class="ui hidden divider"></div>
-        <div class="ui {{ show_api_card ? 'two' : 'one' }} stackable cards" id="emergency_cards">
+        <div class="ui two stackable cards" id="emergency_cards">
             <div class="card">
                 <div class="content">
                     <div class="header">{{ _T("Sign everybody out") }}</div>
@@ -396,7 +393,6 @@
                     </form>
                 </div>
             </div>
-{% if show_api_card %}
             <div class="card">
                 <div class="content">
                     <div class="header">{{ _T("Revoke all API accesses") }}</div>
@@ -419,7 +415,6 @@
                     </form>
                 </div>
             </div>
-{% endif %}
         </div>
     </div>
 

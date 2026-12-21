@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Console\Command\Api;
 
+use Galette\Console\Command\AbstractServiceSwitch;
 use Galette\Core\ServiceSwitches;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
@@ -24,7 +25,7 @@ use Symfony\Component\Console\Output\OutputInterface;
     name: 'galette:api:enable',
     description: 'Enable the REST API'
 )]
-class ApiEnable extends AbstractApiSwitch
+class ApiEnable extends AbstractServiceSwitch
 {
     /**
      * Command execution
@@ -33,10 +34,6 @@ class ApiEnable extends AbstractApiSwitch
     {
         $this->io->title('Enable the REST API');
 
-        $result = $this->change(ServiceSwitches::API, enabled: true);
-        if (!$this->isFlagOn()) {
-            $this->warnFlagOff();
-        }
-        return $result;
+        return $this->change(ServiceSwitches::API, enabled: true);
     }
 }

@@ -55,7 +55,7 @@ class Explorer extends GaletteApiTestCase
      */
     public function testDisabled(): void
     {
-        $this->buildApi(enabled: false);
-        $this->assertProblem($this->apiRequest('/explorer'), 404);
+        $this->buildApi(setting: false);
+        $this->assertProblem($this->apiRequest('/explorer'), 403);
     }
 }

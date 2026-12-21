@@ -8,6 +8,11 @@
 
 {% block content %}
     {{ macros.experimentalBanner() }}
+    {% if needs_url %}
+    <div class="ui warning message">
+        <p>{{ _T("Nobody can sign in with Galette until its address is set in the preferences. It must start with https.") }}</p>
+    </div>
+    {% endif %}
     <form action="{{ client.isNew() ? url_for('doAddOauthClient') : url_for('doEditOauthClient', {'id': client.getId()}) }}" method="post" class="ui form">
         <div class="ui segment">
             <div class="required field">
@@ -15,18 +20,56 @@
                 <input type="text" name="name" id="name" value="{{ client.getName() }}" maxlength="{{ constant('Galette\\Entity\\OAuthClient::NAME_MAX_LENGTH') }}" aria-describedby="name-tip" required/>
                 <span class="tip" id="name-tip">{{ _T("Members see it when the application asks for an access.") }}</span>
             </div>
+            {% if model and model.getName() %}
+            <div class="required field">
+                <input type="hidden" name="model" value="{{ model.value }}"/>
+                <label for="address">{{ _T("Address of the site") }}</label>
+                <input type="url" name="address" id="address" value="{{ address }}" placeholder="https://example.org" pattern="https://.*" aria-describedby="address-tip" required/>
+                <span class="tip" id="address-tip">{{ _T("As members type it. It must start with https.") }}</span>
+            </div>
+            {% else %}
+            {% if model %}
+            <input type="hidden" name="model" value="{{ model.value }}"/>
+            {% endif %}
             <div class="required field">
                 <label for="redirect_uris">{{ _T("Redirect URIs") }}</label>
                 <textarea name="redirect_uris" id="redirect_uris" rows="3" spellcheck="false" aria-describedby="redirect_uris-tip" required>{{ client.getRedirectUris()|join("\n") }}</textarea>
                 <span class="tip" id="redirect_uris-tip">{{ _T("Where members are sent back to, exactly as the application gives it, one per line. Ask the author of the application.") }}</span>
             </div>
+            <div class="field">
+                <label for="logout_uris">{{ _T("Addresses after logging out") }}</label>
+                <textarea name="logout_uris" id="logout_uris" rows="2" spellcheck="false" aria-describedby="logout_uris-tip">{{ client.getLogoutUris()|join("\n") }}</textarea>
+                <span class="tip" id="logout_uris-tip">{{ _T("Where the application may send members back to once they logged off from Galette, one per line. Leave empty if you do not know.") }}</span>
+            </div>
+            {% endif %}
+            <div class="field">
+                <label for="access_level">{{ _T("Who can use it") }}</label>
+                <select name="access_level" id="access_level" class="ui dropdown">
+                {% for level, label in levels %}
+                    <option value="{{ level }}"{% if level == client.getAccessLevel() %} selected="selected"{% endif %}>{{ label }}</option>
+                {% endfor %}
+                </select>
+            </div>
+            <fieldset class="grouped fields">
+                <legend>{{ _T("What the application gets") }}</legend>
+                {% for scope in scopes %}
+                <div class="field">
+                    <div class="ui checkbox">
+                        <input type="checkbox" name="scopes[]" id="scope_{{ scope }}" value="{{ scope }}"{% if scope in client.getScopes() %} checked="checked"{% endif %}/>
+                        <label for="scope_{{ scope }}">
+                            {{ scopes_labels[scope] }}
+                        </label>
+                    </div>
+                </div>
+                {% endfor %}
+            </fieldset>
             {% if client.isNew() %}
             <div class="field">
                 <div class="ui toggle checkbox">
                     <input type="checkbox" name="confidential" id="confidential" value="1"{% if client.isConfidential() %} checked="checked"{% endif %} aria-describedby="confidential-tip"/>
                     <label for="confidential">{{ _T("The application runs on a server") }}</label>
                 </div>
-                <span class="tip" id="confidential-tip">{{ _T("It is then given a secret. An application running on a phone, a computer or in a browser cannot keep any.") }}</span>
+                <div class="tip" id="confidential-tip">{{ _T("It is then given a secret. An application running on a phone, a computer or in a browser cannot keep any.") }}</div>
             </div>
             {% else %}
             <div class="field">
@@ -34,12 +77,21 @@
                 <input type="text" id="client_id" value="{{ client.getClientId() }}" readonly="readonly"/>
             </div>
             {% endif %}
+            {% if client.isNew() or client.isConfidential() %}
+            <div class="field">
+                <div class="ui toggle checkbox">
+                    <input type="checkbox" name="trusted" id="trusted" value="1"{% if client.isTrusted() %} checked="checked"{% endif %} aria-describedby="trusted-tip"/>
+                    <label for="trusted">{{ _T("Application of the association") }}</label>
+                </div>
+                <div class="tip" id="trusted-tip">{{ _T("Members are not asked whether they agree to send it their data. Only for a site the association is in charge of.") }}</div>
+            </div>
+            {% endif %}
             <div class="field">
                 <div class="ui toggle checkbox">
                     <input type="checkbox" name="active" id="active" value="1"{% if client.isActive() %} checked="checked"{% endif %} aria-describedby="active-tip"/>
                     <label for="active">{{ _T("Active") }}</label>
                 </div>
-                <span class="tip" id="active-tip">{{ _T("Turning an application off revokes all the accesses members gave it.") }}</span>
+                <div class="tip" id="active-tip">{{ _T("Turning an application off revokes all the accesses members gave it.") }}</div>
             </div>
         </div>
         <div class="ui basic center aligned segment">
@@ -49,4 +101,21 @@
             <input type="submit" name="cancel" value="{{ _T("Cancel") }}" class="ui button" formnovalidate/>
         </div>
     </form>
+    {% if not client.isNew() and client.isConfidential() %}
+    <form action="{{ url_for('doRenewOauthClientSecret', {'id': client.getId()}) }}" method="post" class="ui form">
+        <fieldset class="ui segment">
+            <legend>{{ _T("New secret") }}</legend>
+            <p>{{ _T("If the secret has been lost, or if somebody else may know it. The application stops working until it is given the new one.") }}</p>
+            <div class="required field">
+                <div class="ui checkbox">
+                    <input type="checkbox" name="confirm" id="confirm" value="1" required/>
+                    <label for="confirm">{{ _T("I can change the settings of the application") }}</label>
+                </div>
+            </div>
+            <button type="submit" class="ui labeled icon button">
+                <i class="key icon" aria-hidden="true"></i> {{ _T("Replace the secret") }}
+            </button>
+        </fieldset>
+    </form>
+    {% endif %}
 {% endblock %}
