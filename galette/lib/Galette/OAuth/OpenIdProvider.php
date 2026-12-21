@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\OAuth;
 
+use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 use Galette\Entity\ApiToken;
 use Safe\Exceptions\UrlException;
@@ -49,6 +50,9 @@ final readonly class OpenIdProvider
     /** What most sites need */
     public const array DEFAULT_SCOPES = [self::SCOPE_OPENID, self::SCOPE_PROFILE, self::SCOPE_EMAIL];
 
+    /** Route of the OAuth2 plugin, whose former addresses rely on signing in */
+    public const string PLUGIN_ROUTE = 'oauth2';
+
     /** Hosts that can do without https: nothing leaves the computer */
     private const array LOOPBACK_HOSTS = ['127.0.0.1', 'localhost'];
 
@@ -56,17 +60,44 @@ final readonly class OpenIdProvider
      * Constructor
      *
      * @param Preferences $preferences Preferences
+     * @param Plugins     $plugins     Plugins
      */
-    public function __construct(private Preferences $preferences)
+    public function __construct(private Preferences $preferences, private Plugins $plugins)
     {
     }
 
     /**
      * Can members sign in elsewhere with their account?
+     *
+     * Always, while the OAuth2 plugin is active: sites still using its former
+     * addresses would lose their access.
      */
     public function isEnabled(): bool
     {
-        return $this->preferences->pref_openid_enabled;
+        return $this->preferences->pref_openid_enabled || $this->getKeepingPlugin() !== null;
+    }
+
+    /**
+     * Get the name of the active plugin that keeps signing in enabled
+     */
+    public function getKeepingPlugin(): ?string
+    {
+        return self::findKeepingPlugin($this->plugins);
+    }
+
+    /**
+     * Get the name of the active plugin that keeps signing in enabled
+     *
+     * @param Plugins $plugins Plugins
+     */
+    public static function findKeepingPlugin(Plugins $plugins): ?string
+    {
+        foreach ($plugins->getActiveModules() as $module) {
+            if ($module['route'] === self::PLUGIN_ROUTE) {
+                return $module['name'];
+            }
+        }
+        return null;
     }
 
     /**

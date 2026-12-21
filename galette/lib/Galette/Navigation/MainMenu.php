@@ -17,6 +17,7 @@ use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 use Galette\DynamicFields\DynamicField;
 use Galette\Entity\Contribution;
+use Galette\OAuth\OpenIdProvider;
 
 /**
  * Main menu
@@ -764,7 +765,9 @@ class MainMenu
      */
     private function hasApplications(): bool
     {
-        return $this->preferences->pref_api_enabled || $this->preferences->pref_openid_enabled;
+        return $this->preferences->pref_api_enabled
+            || $this->preferences->pref_openid_enabled
+            || OpenIdProvider::findKeepingPlugin($this->plugins) !== null;
     }
 
     /**

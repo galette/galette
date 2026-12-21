@@ -11,7 +11,10 @@ declare(strict_types=1);
 namespace Galette\Console\Command\OAuth;
 
 use Galette\Console\Command\AbstractServiceSwitch;
+use DI\Attribute\Inject;
 use Galette\Core\ServiceSwitches;
+use Galette\OAuth\OpenIdProvider;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -27,6 +30,9 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class OpenIdDisable extends AbstractServiceSwitch
 {
+    #[Inject]
+    protected OpenIdProvider $provider;
+
     /**
      * Command execution
      */
@@ -34,6 +40,11 @@ class OpenIdDisable extends AbstractServiceSwitch
     {
         $this->io->title('Disable signing in on other sites');
 
+        $plugin = $this->provider->getKeepingPlugin();
+        if ($plugin !== null) {
+            $this->io->error(sprintf('Signing in on other sites stays enabled while the "%s" plugin is active: it relies on it.', $plugin));
+            return Command::FAILURE;
+        }
         return $this->change(ServiceSwitches::OPENID, enabled: false);
     }
 }

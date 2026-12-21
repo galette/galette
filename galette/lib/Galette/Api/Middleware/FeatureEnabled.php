@@ -13,6 +13,7 @@ namespace Galette\Api\Middleware;
 use Galette\Api\Problem;
 use Galette\Core\Preferences;
 use Galette\Core\SlimApp;
+use Galette\OAuth\OpenIdProvider;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -34,10 +35,12 @@ class FeatureEnabled implements MiddlewareInterface
     /**
      * Constructor
      *
-     * @param Preferences $preferences Preferences
+     * @param Preferences    $preferences Preferences
+     * @param OpenIdProvider $provider    OpenID Connect provider
      */
     public function __construct(
-        private readonly Preferences $preferences
+        private readonly Preferences $preferences,
+        private readonly OpenIdProvider $provider
     ) {
     }
 
@@ -51,7 +54,7 @@ class FeatureEnabled implements MiddlewareInterface
     {
         $path = $request->getUri()->getPath();
         if (SlimApp::isOAuthPath($path, SlimApp::OPENID_PATHS)) {
-            return $this->preferences->pref_openid_enabled
+            return $this->provider->isEnabled()
                 ? $handler->handle($request)
                 : Problem::fromStatus(403, 'Signing in on other sites is disabled on this instance.')->toResponse(new Response());
         }

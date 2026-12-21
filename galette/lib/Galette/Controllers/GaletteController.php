@@ -16,6 +16,7 @@ use DI\Attribute\Inject;
 use Galette\Controllers\Attributes\Route;
 use Galette\Entity\FieldsConfig;
 use Galette\Entity\Social;
+use Galette\OAuth\OpenIdProvider;
 use Galette\Repository\PaymentTypes;
 use Galette\Navigation\NewsFeed;
 use Galette\Util\Currency;
@@ -277,6 +278,7 @@ class GaletteController extends AbstractController
                 //goes straight to the flag manager, which knows nothing of the
                 //override the test suite needs
                 'tfa_required_available' => TwoFactorAuth::isRequiredAvailable($this->preferences),
+                'openid_kept_by'        => OpenIdProvider::findKeepingPlugin($this->plugins),
                 'staff_members'         => $m->getStaffMembersList(as_members: true),
                 'time'                  => time(),
                 'pref'                  => $pref,
