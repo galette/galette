@@ -3,7 +3,8 @@
 *******************************/
 
 .ui.toast {
-  &.sucess,
+  &.info,
+  &.success,
   &.error {
     color: @white;
   }
