@@ -133,16 +133,10 @@ test.describe('Group Fixtures', () => {
     const count = await groupRows.count();
 
     if (count > 0) {
-      // Each group should have action buttons (edit, delete)
+      // Actions of each group are in a menu
       const menu = await RowActionsHelper.open(groupRows.first());
-      const editButton = menu.locator('a[href*="/group/edit/"]');
-      const deleteButton = menu.locator('a[href*="/group/remove/"]');
-
-      // At least edit button should be visible for admins
-      const editVisible = await editButton.isVisible();
-      const deleteVisible = await deleteButton.isVisible();
-
-      expect(editVisible || deleteVisible).toBeTruthy();
+      await expect(menu.locator('a[href*="/group/edit/"]')).toBeVisible();
+      await expect(menu.locator('a[href*="/group/remove/"]')).toBeVisible();
     }
   });
 

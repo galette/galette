@@ -244,6 +244,7 @@ Plugins and development
 - Saved searches can use dates relative to the search day - and can now be renamed or updated
 - Member's groups are managed from a dedicated table instead of modals
 - Group's members and managers are managed from a single table instead of modals
+- Groups list displays members count and managers, can be searched and folded; groups are moved from a dialog instead of being dragged, with a way to undo, and created right under their parent
 - Several persons can be added to a group at once, and a single choice sets whether each one is a member, a manager, or both
 - Member actions menu is the same on display and edit pages
 - A loader is displayed while the dark mode stylesheet is generated

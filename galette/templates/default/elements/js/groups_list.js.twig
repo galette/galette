@@ -1,0 +1,347 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # Groups list: search, folding, creation and moves; see pages/groups_list.html.twig.
+ #
+ # Rows are a flat view of the tree, in display order; each one knows its parent.
+ #}
+        var _foldedKey = 'galette_groups_folded',
+            _folded = {},
+            $groups = $('#listed_groups'),
+            $groupsSearch = $('#groups_search'),
+            $groupsMessage = $('#groups_message'),
+            $foldAll = $('#groups_fold');
+
+        {# Storage may be unavailable: groups are then unfolded on each visit #}
+        try {
+            $.each(JSON.parse(window.localStorage.getItem(_foldedKey)) || [], function(i, id) {
+                _folded[id] = true;
+            });
+        } catch (e) {
+            _folded = {};
+        }
+        var _storeFolded = function() {
+            try {
+                window.localStorage.setItem(_foldedKey, JSON.stringify(Object.keys(_folded)));
+            } catch (e) {
+                //not kept, then
+            }
+        };
+
+        var _normalize = function(text) {
+            return String(text).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+        };
+
+        var _groupRows = function() {
+            return $groups.children('tr[data-group]');
+        };
+
+        var _groupRow = function(id) {
+            return _groupRows().filter('[data-group="' + id + '"]');
+        };
+
+        {# Identifiers of the parents of a group, closest first #}
+        var _ancestors = function($row) {
+            var _ids = [],
+                _parent = $row.attr('data-parent');
+            while (_parent) {
+                _ids.push(_parent);
+                _parent = _groupRow(_parent).attr('data-parent');
+            }
+            return _ids;
+        };
+
+        var _refreshGroups = function() {
+            var _query = _normalize($groupsSearch.val()),
+                _searching = _query !== '',
+                _shown = {},
+                _found = 0,
+                $rows = _groupRows();
+
+            $rows.each(function() {
+                var $row = $(this),
+                    _parents = _ancestors($row);
+                if (_searching) {
+                    if (_normalize($row.attr('data-name') + ' ' + $row.attr('data-managers')).indexOf(_query) !== -1) {
+                        _found++;
+                        $.each(_parents.concat($row.attr('data-group')), function(i, id) {
+                            _shown[id] = true;
+                        });
+                    }
+                } else if (!_parents.some(function(id) { return _folded[id]; })) {
+                    _shown[$row.attr('data-group')] = true;
+                }
+            });
+            $rows.each(function() {
+                var $row = $(this),
+                    _id = $row.attr('data-group'),
+                    _open = _searching || !_folded[_id];
+                $row.toggleClass('displaynone', !_shown[_id]);
+                $row.find('.group-fold')
+                    .attr('aria-expanded', _open ? 'true' : 'false')
+                    .prop('disabled', _searching)
+                    .children('.icon').toggleClass('down', _open).toggleClass('right', !_open);
+            });
+
+            var $folds = $rows.find('.group-fold');
+            $foldAll
+                .toggleClass('displaynone', $folds.length === 0)
+                .prop('disabled', _searching)
+                .text(
+                    $rows.filter(function() { return _folded[$(this).attr('data-group')]; }).find('.group-fold').length > 0
+                        ? '{{ _T("Unfold all")|e("js") }}'
+                        : '{{ _T("Fold all")|e("js") }}'
+                );
+            if (_searching && _found === 0) {
+                _showMessage('', '{{ _T("No group or manager matches your search.")|e("js") }}');
+            } else if ($groupsMessage.data('search')) {
+                $groupsMessage.empty();
+            }
+            $groupsMessage.data('search', _searching && _found === 0);
+        };
+
+        {# Displays, and announces, a message above the list; an action can be added #}
+        var _showMessage = function(type, text, action, callback) {
+            var $message = $('<div class="ui visible message"/>').addClass(type).append($('<span/>').text(text));
+            if (action) {
+                $message.append(' ', $('<button type="button" class="ui mini button"/>').text(action).on('click', callback));
+            }
+            $groupsMessage.data('search', false).empty().append($message);
+        };
+
+        $groupsSearch.on('input', _refreshGroups);
+
+        $groups.on('click', '.group-fold', function() {
+            var _id = $(this).closest('tr').attr('data-group');
+            if (_folded[_id]) {
+                delete _folded[_id];
+            } else {
+                _folded[_id] = true;
+            }
+            _storeFolded();
+            _refreshGroups();
+        });
+
+        $foldAll.on('click', function() {
+            var $parents = _groupRows().has('.group-fold'),
+                _unfold = $parents.filter(function() { return _folded[$(this).attr('data-group')]; }).length > 0;
+            _folded = {};
+            if (!_unfold) {
+                $parents.each(function() {
+                    _folded[$(this).attr('data-group')] = true;
+                });
+            }
+            _storeFolded();
+            _refreshGroups();
+        });
+
+        _refreshGroups();
+
+    {% if can_change %}
+        var $groupModal = $('#group_modal'),
+            $modalParents = $('#group_modal_parents'),
+            $modalError = $('#group_modal_error'),
+            $modalSubmit = $('#group_modal_submit'),
+            _moved = null,
+            $opener = null;
+
+        var _modalError = function(message) {
+            $modalError.text(message).toggleClass('displaynone', message === '');
+        };
+
+        {# Parents that can be chosen; a group cannot go under itself, nor under its subgroups #}
+        var _listParents = function(moved, current) {
+            var _add = function(id, name, level) {
+                var _input_id = 'group_parent_' + (id || 'none'),
+                    $label = $('<label/>', {'for': _input_id}).text(name);
+                if (moved !== null && id === current) {
+                    $label.append(' ', $('<em/>').text('{{ _T("(current)")|e("js") }}'));
+                }
+                $('<div class="field"/>').css('margin-left', (level * 1.5) + 'em').append(
+                    $('<div class="ui radio checkbox"/>').append(
+                        $('<input/>', {type: 'radio', name: 'group_parent', id: _input_id, value: id}).prop('checked', id === current),
+                        $label
+                    )
+                ).appendTo($modalParents);
+            };
+
+            $modalParents.empty();
+            _add('', '{{ _T("None (top level)")|e("js") }}', 0);
+            _groupRows().each(function() {
+                var $row = $(this),
+                    _id = $row.attr('data-group');
+                if (
+                    _id !== current && $row.attr('data-editable') !== '1'
+                    || moved !== null && (_id === moved || _ancestors($row).indexOf(moved) !== -1)
+                ) {
+                    return;
+                }
+                _add(_id, $row.attr('data-name'), parseInt($row.attr('data-level'), 10) + 1);
+            });
+        };
+
+        var _openGroupModal = function(moved, parent, title, submit) {
+            _moved = moved;
+            _modalError('');
+            _listParents(moved, parent);
+            $('#group_modal_title').text(title);
+            $('#group_modal_name').toggleClass('displaynone', moved !== null);
+            $('#new_group_name').val('').prop('required', moved === null);
+            $modalSubmit.removeClass('loading').children('span').text(submit);
+            $groupModal.modal('show');
+        };
+
+        $groupModal.modal({
+            autofocus: false,
+            restoreFocus: false,
+            onVisible: function() {
+                (_moved === null ? $('#new_group_name') : $modalParents.find('input:checked')).trigger('focus');
+            },
+            onHidden: function() {
+                $opener.trigger('focus');
+            }
+        });
+
+        $('#newgroup').on('click', function() {
+            $opener = $(this);
+            _openGroupModal(null, '', '{{ _T("New group")|e("js") }}', '{{ _T("Create")|e("js") }}');
+        });
+
+        {# Entries of row actions menus, which are moved out of the table once opened #}
+        $(document).on('click', '.group-add', function() {
+            var $row = _groupRow($(this).attr('data-group'));
+            $opener = $row.find('.row-actions');
+            _openGroupModal(
+                null,
+                $row.attr('data-group'),
+                '{{ _T("New subgroup of %1$s")|e("js") }}'.replace('%1$s', function() { return $row.attr('data-name'); }),
+                '{{ _T("Create")|e("js") }}'
+            );
+        });
+
+        $(document).on('click', '.group-move', function() {
+            var $row = _groupRow($(this).attr('data-group'));
+            $opener = $row.find('.row-actions');
+            _openGroupModal(
+                $row.attr('data-group'),
+                $row.attr('data-parent'),
+                '{{ _T("Move %1$s to...")|e("js") }}'.replace('%1$s', function() { return $row.attr('data-name'); }),
+                '{{ _T("Move")|e("js") }}'
+            );
+        });
+
+        {# Loads the rows again: the server knows where the group goes in the list #}
+        var _reloadGroups = function(id, done) {
+            $.get('{{ url_for('groups') }}').done(function(res) {
+                $('body > .row-actions-menu').remove();
+                $groups.empty().append(
+                    $('<div/>').append($.parseHTML(res)).find('#listed_groups').children()
+                );
+                _removeItems();
+                $.each(_ancestors(_groupRow(id)), function(i, parent) {
+                    delete _folded[parent];
+                });
+                _storeFolded();
+                $groupsSearch.val('');
+                _refreshGroups();
+                done(_groupRow(id).find('.row-actions'));
+            }).fail(function() {
+                //moved anyway
+                window.location.reload();
+            });
+        };
+
+        var _moveGroup = function(id, to, refused, done) {
+            $.ajax({
+                url: '{{ url_for('ajax_groups_reorder') }}',
+                type: 'POST',
+                data: {
+                    id_group: id,
+                    to: to
+                },
+                success: function(res) {
+                    if (res.success !== true) {
+                        refused(res.message);
+                        return;
+                    }
+                    _reloadGroups(id, function($button) {
+                        done(res, $button);
+                    });
+                },
+                error: function() {
+                    refused('{{ _T("An error occurred :(")|e("js") }}');
+                }
+            });
+        };
+
+        var _undoMove = function(id, parent) {
+            _moveGroup(id, parent, function(message) {
+                _showMessage('error', message);
+            }, function(res, $button) {
+                _showMessage('success', res.message);
+                $button.trigger('focus');
+            });
+        };
+
+        $('#group_modal_form').on('submit', function(event) {
+            event.preventDefault();
+            if ($modalSubmit.hasClass('loading')) {
+                return;
+            }
+            var _parent = $modalParents.find('input:checked').val(),
+                _refused = function(message) {
+                    $modalSubmit.removeClass('loading');
+                    _modalError(message);
+                };
+            _modalError('');
+
+            if (_moved !== null) {
+                if (_parent === _groupRow(_moved).attr('data-parent')) {
+                    $groupModal.modal('hide');
+                    return;
+                }
+                $modalSubmit.addClass('loading');
+                var _id = _moved;
+                _moveGroup(_id, _parent, _refused, function(res, $button) {
+                    var _previous = res.previous_parent === null ? '' : String(res.previous_parent);
+                    $opener = $button;
+                    $groupModal.modal('hide');
+                    if (_previous === '' || _groupRow(_previous).attr('data-editable') === '1') {
+                        _showMessage('success', res.message, '{{ _T("Undo")|e("js") }}', function() {
+                            _undoMove(_id, _previous);
+                        });
+                    } else {
+                        //nobody can move a group back under one they cannot edit
+                        _showMessage('success', res.message);
+                    }
+                });
+                return;
+            }
+
+            $modalSubmit.addClass('loading');
+            $.ajax({
+                url: '{{ url_for('doAddGroup') }}',
+                type: 'POST',
+                data: {
+                    ajax: true,
+                    gname: $('#new_group_name').val(),
+                    parent_group: _parent
+                },
+                success: function(res) {
+                    if (res.success === true) {
+                        window.location.href = res.redirect;
+                    } else {
+                        //already escaped
+                        _refused($('<div/>').html(res.message).text());
+                    }
+                },
+                error: function() {
+                    _refused('{{ _T("An error occurred :(")|e("js") }}');
+                }
+            });
+        });
+    {% endif %}

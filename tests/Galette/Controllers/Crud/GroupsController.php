@@ -263,13 +263,12 @@ class GroupsController extends GaletteRoutingTestCase
         $this->assertTrue($this->login->isGroupManager($managed_parent->getId()));
         $this->assertFalse($this->login->isGroupManager($other->getId()));
 
-        $reorder = function (string $reordered): ?int {
-            $request = $this->createRequest('reorderGroups', method: 'POST')
-                ->withParsedBody(['reordered' => [$reordered]]);
-            $test_response = $this->app->handle($request);
-            $this->assertSame(301, $test_response->getStatusCode());
-            $this->flash_data = [];
-            return $this->container->make(\Galette\Entity\Group::class, ['args' => (int)explode('|', $reordered)[0]])->getParentGroup()?->getId();
+        $reorder = function (string $reordered, bool $can_edit = true): ?int {
+            [$id, $to] = explode('|', $reordered);
+            $request = $this->createRequest('ajax_groups_reorder', method: 'POST')
+                ->withParsedBody(['id_group' => $id, 'to' => $to]);
+            $this->assertSame($can_edit ? 200 : 500, $this->app->handle($request)->getStatusCode());
+            return $this->container->make(\Galette\Entity\Group::class, ['args' => (int)$id])->getParentGroup()?->getId();
         };
 
         foreach ([false, true] as $allowed) {
@@ -280,40 +279,24 @@ class GroupsController extends GaletteRoutingTestCase
             }
 
             //group not managed cannot be moved
-            $this->assertNull($reorder($other->getId() . '|' . $group->getId()));
-            $this->expectLogEntry(
-                \Analog\Analog::WARNING,
-                'Trying to reorder group ' . $other->getId() . ' without appropriate permissions'
-            );
+            $this->assertNull($reorder($other->getId() . '|' . $group->getId(), can_edit: false));
 
             //managed group cannot be moved under a group not managed
-            $this->assertNull($reorder($group->getId() . '|' . $other->getId()));
-            $this->expectLogEntry(
-                \Analog\Analog::WARNING,
-                $allowed
-                    ? 'Trying to move group ' . $group->getId() . ' under group ' . $other->getId()
+            $this->assertNull($reorder($group->getId() . '|' . $other->getId(), $allowed));
+            if ($allowed) {
+                $this->expectLogEntry(
+                    \Analog\Analog::WARNING,
+                    'Trying to move group ' . $group->getId() . ' under group ' . $other->getId()
                         . ' without appropriate permissions'
-                    : 'Trying to reorder group ' . $group->getId() . ' without appropriate permissions'
-            );
+                );
+            }
 
             //managed group can be moved under a managed group, and back to the top, when preferences allow it
             $this->assertSame(
                 $allowed ? $managed_parent->getId() : null,
-                $reorder($group->getId() . '|' . $managed_parent->getId())
+                $reorder($group->getId() . '|' . $managed_parent->getId(), $allowed)
             );
-            if (!$allowed) {
-                $this->expectLogEntry(
-                    \Analog\Analog::WARNING,
-                    'Trying to reorder group ' . $group->getId() . ' without appropriate permissions'
-                );
-            }
-            $this->assertNull($reorder($group->getId() . '|0'));
-            if (!$allowed) {
-                $this->expectLogEntry(
-                    \Analog\Analog::WARNING,
-                    'Trying to reorder group ' . $group->getId() . ' without appropriate permissions'
-                );
-            }
+            $this->assertNull($reorder($group->getId() . '|0', $allowed));
         }
         $this->login->logOut();
 
@@ -405,12 +388,6 @@ class GroupsController extends GaletteRoutingTestCase
         $this->expectFlashData(['error_detected' => [sprintf('Group `%1$s` cannot be set as parent!', $unknown)]]);
         $this->assertSame($other->getId(), $parent_id());
         $this->assertFalse($ajax_reorder($unknown));
-        $this->expectLogEntry(\Analog\Analog::WARNING, $unknown_warning);
-        $this->assertSame($other->getId(), $parent_id());
-        $request = $this->createRequest('reorderGroups', method: 'POST')
-            ->withParsedBody(['reordered' => [$group->getId() . '|' . $unknown]]);
-        $this->assertSame(301, $this->app->handle($request)->getStatusCode());
-        $this->flash_data = [];
         $this->expectLogEntry(\Analog\Analog::WARNING, $unknown_warning);
         $this->assertSame($other->getId(), $parent_id());
         $this->login->logOut();
@@ -588,7 +565,7 @@ class GroupsController extends GaletteRoutingTestCase
         $this->assertTrue($group->store());
 
         $listed = function (string $body): array {
-            preg_match_all('/<tr data-label="([^"]+)" data-group=/', $body, $matches);
+            preg_match_all('/<tr\s+data-group=[^>]+data-name="([^"]+)"/', $body, $matches);
             return $matches[1];
         };
 
@@ -705,11 +682,11 @@ class GroupsController extends GaletteRoutingTestCase
             $this->expectOK($test_response);
             $body = (string)$test_response->getBody();
             $this->assertMatchesRegularExpression(
-                '/data-group="' . $group->getId() . '"[^>]+data-managed="1"/',
+                '/data-group="' . $group->getId() . '"[^>]+data-editable="1"/',
                 $body
             );
             $this->assertMatchesRegularExpression(
-                '/data-group="' . $other->getId() . '"[^>]+data-managed="0"/',
+                '/data-group="' . $other->getId() . '"[^>]+data-editable="0"/',
                 $body
             );
         } finally {
