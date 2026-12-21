@@ -958,7 +958,7 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
     public function testSignInWithoutApplication(): void
     {
         $this->build();
-        $turned_off = $this->storeClient(false)->setActive(false);
+        $turned_off = $this->storeClient(false)->setActive(active: false);
         $this->assertTrue($turned_off->save());
         foreach (['unknown', $turned_off->getClientId(), null] as $client_id) {
             $this->assertSame(302, $this->consent($this->params(['client_id' => $client_id]))->getStatusCode());
