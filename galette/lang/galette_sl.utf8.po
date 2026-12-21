@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-20 09:28+0100\n"
-"PO-Revision-Date: 2026-12-21 12:40+0000\n"
+"PO-Revision-Date: 2026-12-21 17:59+0000\n"
 "Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
 "\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
@@ -467,7 +467,7 @@ msgid "Email sent to '%s' for password recovery."
 msgstr "E-pošta za obnovitev gesla je bila poslana na '%s'."
 
 msgid "An email has been sent to the member."
-msgstr "Članu je bilo poslano e-sporočilo."
+msgstr "Uporabniku je bilo poslano e-sporočilo."
 
 #, php-format
 msgid "A problem happened while sending password for account '%s'"
@@ -2385,7 +2385,7 @@ msgid "Status:"
 msgstr "Stanje:"
 
 msgid "Name:"
-msgstr "Priimek:"
+msgstr "Ime:"
 
 msgid "First name:"
 msgstr "Ime:"
@@ -3483,7 +3483,7 @@ msgid "Galette's change password URI"
 msgstr "Galettein URI za spremembo gesla"
 
 msgid "Code to confirm the email address"
-msgstr "Koda za potrditev e-poštnega naslova"
+msgstr "Koda potrditve e-poštnega naslova"
 
 msgid "Code validity"
 msgstr "Veljavnost kode"
@@ -4305,7 +4305,7 @@ msgid "Member's Labels"
 msgstr "Etikete članov"
 
 msgid "Labels"
-msgstr "Etikete"
+msgstr "Oznake"
 
 msgid "About 100 km"
 msgstr "Približno 100 km"
@@ -4635,7 +4635,7 @@ msgstr "Varnostni parametri"
 
 #. TRANS: generic label of the settings page of a plugin
 msgid "Preferences"
-msgstr "Izbire"
+msgstr "Nastavitve"
 
 #. TRANS: parameter is the member name
 #, php-format
@@ -4689,7 +4689,7 @@ msgid "Generate Member Cards"
 msgstr "Ustvari članske izkaznice"
 
 msgid "Export as CSV"
-msgstr "Izvozi kot CSV"
+msgstr "Izvozi v CSV"
 
 msgid "Galette news"
 msgstr "Novice iz Galette"
@@ -7917,7 +7917,7 @@ msgid "Recipient"
 msgstr "Prejemnik"
 
 msgid "State"
-msgstr "Država"
+msgstr "Stanje"
 
 #, php-format
 msgid "Defined by plugin %1$s"
@@ -8044,7 +8044,7 @@ msgid ""
 msgstr "Za izvedbo tega dejanja izberite vsaj en prispevek s seznama."
 
 msgid "Begin"
-msgstr "Začetni"
+msgstr "Začetek"
 
 msgid "End"
 msgstr "Konec"
