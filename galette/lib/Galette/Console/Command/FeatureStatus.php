@@ -101,7 +101,7 @@ class FeatureStatus extends AbstractCommand
         );
 
         // Display statistics
-        $enabledCount = count(array_filter($allFlags, fn($info) => $info['enabled']));
+        $enabledCount = count($featureFlags->getEnabledFlags());
         $declaredCount = count(array_filter($allFlags, fn($info) => $info['declared']));
         $accessedCount = count(array_filter($allFlags, fn($info) => $info['accessed']));
         $registeredCount = count($registryFlags);

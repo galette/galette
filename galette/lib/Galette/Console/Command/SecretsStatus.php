@@ -66,19 +66,13 @@ class SecretsStatus extends AbstractCommand
         }
         $this->io->table(['Secrets', 'In clear', 'Unreadable'], $rows);
 
-        if ($status['key_id'] === null) {
-            $this->io->error(
-                'There is no valid encryption key: secrets cannot be stored. Restore the key from a backup, '
-                . 'or make the configuration directory writable for a new one to be created.'
-            );
+        $problems = StoredSecrets::problems($status);
+        if (isset($problems['key'])) {
+            $this->io->error($problems['key']);
+            unset($problems['key']);
         }
-        if (array_sum($status['clear']) > 0) {
-            $this->io->warning('Some secrets are stored in clear: run secrets:encrypt.');
-        }
-        if (array_sum($status['unreadable']) > 0) {
-            $this->io->warning(
-                'Some secrets were encrypted with another key: restore that key, or enter them again.'
-            );
+        foreach ($problems as $problem) {
+            $this->io->warning($problem);
         }
 
         if ($status['exposed'] !== []) {

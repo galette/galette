@@ -102,9 +102,30 @@ final readonly class StoredSecrets
      */
     public static function isSound(array $status): bool
     {
-        return $status['key_id'] !== null
-            && array_sum($status['clear']) === 0
-            && array_sum($status['unreadable']) === 0;
+        return self::problems($status) === [];
+    }
+
+    /**
+     * What is wrong with how secrets are stored
+     *
+     * @param array{key_id: ?string, clear: array<string, int>, unreadable: array<string, int>} $status Status
+     *
+     * @return array{key?: string, clear?: string, unreadable?: string} Messages, none when sound
+     */
+    public static function problems(array $status): array
+    {
+        $problems = [];
+        if ($status['key_id'] === null) {
+            $problems['key'] = 'There is no valid encryption key: secrets cannot be stored. Restore the key from a backup, '
+                . 'or make the configuration directory writable for a new one to be created.';
+        }
+        if (array_sum($status['clear']) > 0) {
+            $problems['clear'] = 'Some secrets are stored in clear: run secrets:encrypt.';
+        }
+        if (array_sum($status['unreadable']) > 0) {
+            $problems['unreadable'] = 'Some secrets were encrypted with another key: restore that key, or enter them again.';
+        }
+        return $problems;
     }
 
     /**

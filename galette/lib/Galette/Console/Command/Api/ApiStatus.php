@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Console\Command\Api;
 
 use Galette\Console\Command\AbstractServiceSwitch;
+use Galette\Core\ServiceSwitches;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
@@ -35,7 +36,7 @@ class ApiStatus extends AbstractServiceSwitch
         $this->io->title('REST API status');
 
         $this->io->definitionList(
-            ['Setting' => $this->preferences->pref_api_enabled ? 'enabled' : 'disabled']
+            ['Setting' => $this->switches->getStates()[ServiceSwitches::API] ? 'enabled' : 'disabled']
         );
         return Command::SUCCESS;
     }

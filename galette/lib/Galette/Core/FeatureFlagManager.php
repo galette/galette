@@ -383,6 +383,19 @@ class FeatureFlagManager
     }
 
     /**
+     * Flags in force: declared, and with their dependencies satisfied
+     *
+     * @return array<string>
+     */
+    public function getEnabledFlags(): array
+    {
+        return array_keys(array_filter(
+            $this->getAllFlagsWithStatus(),
+            fn(array $info): bool => $info['enabled']
+        ));
+    }
+
+    /**
      * Where a flag is declared
      *
      * @param string $flag Feature flag name

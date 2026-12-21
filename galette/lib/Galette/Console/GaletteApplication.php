@@ -178,6 +178,7 @@ class GaletteApplication extends Application
             Command\Checks::class => [],
             Command\Install::class => [],
             Command\CacheClear::class => [],
+            Command\Status::class => ['installed' => true],
             Command\FeatureStatus::class => [
                 'parameters' => fn(): array => defined('GALETTE_INSTALLER')
                     ? []
