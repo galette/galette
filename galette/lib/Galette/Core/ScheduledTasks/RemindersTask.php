@@ -14,11 +14,15 @@ use Galette\Core\MailingQueue;
 use Galette\Core\ObjectFactory;
 use Galette\Core\Preferences;
 use Galette\Repository\Reminders;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 
 /**
  * Queue due membership reminders, and send them
+ *
+ * Nothing is sent before the hour set in preferences: the cron command runs
+ * every few minutes, and members are not to be emailed right after midnight.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -27,12 +31,14 @@ final readonly class RemindersTask implements ScheduledTaskInterface
     /**
      * Constructor
      *
-     * @param ObjectFactory $factory     Objects factory
-     * @param Preferences   $preferences Preferences
+     * @param ObjectFactory  $factory     Objects factory
+     * @param Preferences    $preferences Preferences
+     * @param ClockInterface $clock       Clock to read the hour from
      */
     public function __construct(
         private ObjectFactory $factory,
-        private Preferences $preferences
+        private Preferences $preferences,
+        private ClockInterface $clock
     ) {
     }
 
@@ -74,6 +80,15 @@ final readonly class RemindersTask implements ScheduledTaskInterface
                 . ' or define the "GALETTE_URI" constant.'
             );
             return Command::FAILURE;
+        }
+
+        $hour = (int)$this->preferences->pref_reminders_hour;
+        if ((int)$this->clock->now()->format('G') < $hour) {
+            $output->writeln(
+                sprintf('Reminders are not sent before %02d:00.', $hour),
+                OutputInterface::VERBOSITY_VERBOSE
+            );
+            return Command::SUCCESS;
         }
 
         $queue->enqueueReminders($reminders);

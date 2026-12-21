@@ -17,6 +17,7 @@
                 </div>
             </div>
     {% else %}
+        {% set mail_off = pref.pref_mail_method == constant('Galette\\Core\\GaletteMail::METHOD_DISABLED') %}
             <div class="ui stackable two column grid">
                 <div class="column">
                     <div class="field">
@@ -85,6 +86,17 @@
                             tip: _T("Sends an email each time a member card or a contribution has been added or edited. This can be disabled for each case."),
                             id: "pref_bool_mailowner"
                         } only %}
+                    </div>
+                    {# nothing to send while emailing is disabled #}
+                    <div id="reminders_hour" class="field{% if mail_off %} displaynone{% endif %}">
+                        <label for="pref_reminders_hour">{{ _T("Send membership reminders from:") }}</label>
+                        <select name="pref_reminders_hour" id="pref_reminders_hour" class="ui dropdown" aria-describedby="pref_reminders_hour-description">
+        {% for hour in 0..23 %}
+                            <option value="{{ hour }}"{% if hour == pref.pref_reminders_hour %} selected="selected"{% endif %}>{{ '%02d:00'|format(hour) }}</option>
+        {% endfor %}
+                        </select>
+                        {# TRANS: %1$s is a console command #}
+                        <span class="field-description" id="pref_reminders_hour-description">{{ _T("Due reminders are not sent before this time of the day by the %1$s command, which usually runs every few minutes.")|format('cron') }}</span>
                     </div>
                     <div class="field inline">
                         <div class="ui right aligned toggle checkbox">
@@ -183,7 +195,6 @@
                             <input type="password" name="pref_mail_smtp_password" id="pref_mail_smtp_password" value="" autocomplete="off" maxlength="100" size="30"{% if smtp_password_provided %} disabled="disabled" placeholder="{{ _T("Provided by the server environment") }}"{% else %} placeholder="{{ _T("Leave empty to keep the current one") }}"{% endif %}/>
                         </div>
                     </div>
-        {% set mail_off = pref.pref_mail_method == constant('Galette\\Core\\GaletteMail::METHOD_DISABLED') %}
                     <div class="ui basic fitted segment">
                         <div id="mailtest_off" class="ui small yellow message{% if not mail_off %} displaynone{% endif %}">
                             {{ _T("Emailing is disabled: pick a sending method to run a test.") }}

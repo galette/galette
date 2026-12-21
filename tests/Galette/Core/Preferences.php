@@ -1061,6 +1061,37 @@ class Preferences extends GaletteTestCase
     }
 
     /**
+     * Membership reminders hour is an hour of the day
+     */
+    public function testRemindersHour(): void
+    {
+        $this->preferences->load();
+        $this->assertSame(8, $this->preferences->pref_reminders_hour);
+
+        foreach ([0, 23] as $hour) {
+            $this->assertTrue(
+                $this->preferences->setValue('pref_reminders_hour', $hour, $this->login),
+                print_r($this->preferences->getErrors(), return: true)
+            );
+            $this->preferences->load();
+            $this->assertSame($hour, $this->preferences->pref_reminders_hour);
+        }
+
+        foreach ([24, -1, 'abc'] as $value) {
+            $this->assertFalse(
+                $this->preferences->setValue('pref_reminders_hour', $value, $this->login),
+                var_export($value, return: true) . ' was accepted'
+            );
+        }
+        $this->preferences->load();
+        $this->assertSame(23, $this->preferences->pref_reminders_hour);
+
+        $this->assertTrue($this->preferences->resetValue('pref_reminders_hour', $this->login));
+        $this->preferences->load();
+        $this->assertSame(8, $this->preferences->pref_reminders_hour);
+    }
+
+    /**
      * The settings form offers every visibility, inheriting where it makes sense
      */
     public function testPublicPagesVisibilityChoices(): void

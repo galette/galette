@@ -10,11 +10,15 @@ declare(strict_types=1);
 
 namespace Galette\Tests\Core;
 
+use Galette\Core\GaletteMail;
 use Galette\Core\MailingQueue;
 use Galette\Core\ScheduledTasks\MailingTask;
 use Galette\Core\ScheduledTasks\RemindersTask;
 use Galette\Core\ScheduledTasks\WebhooksTask;
+use Galette\Entity\Reminder;
+use Galette\Tests\Fixtures\RecordsMails;
 use Galette\Tests\GaletteTestCase;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -26,13 +30,20 @@ use Symfony\Component\Console\Output\OutputInterface;
  */
 class ScheduledTasks extends GaletteTestCase
 {
+    use RecordsMails;
+
+    protected int $seed = 20261222081500;
+
     /**
      * Tear down tests
      */
     public function tearDown(): void
     {
         $this->zdb->execute($this->zdb->delete(MailingQueue::TABLE));
+        $this->zdb->execute($this->zdb->delete(Reminder::TABLE));
+        $this->cleanMembers();
         $this->preferences->pref_galette_url = '';
+        $this->preferences->pref_reminders_hour = 8;
         parent::tearDown();
     }
 
@@ -94,5 +105,88 @@ class ScheduledTasks extends GaletteTestCase
 
         //nothing has been sent
         $this->assertSame(2, $this->container->make(MailingQueue::class)->getStats()['remaining']);
+    }
+
+    /**
+     * The cron command sends no membership reminder before the hour set in preferences
+     */
+    public function testRemindersHour(): void
+    {
+        $this->logSuperAdmin();
+        $this->recordMails();
+        $mail_method = $this->preferences->pref_mail_method;
+        $this->preferences->pref_mail_method = GaletteMail::METHOD_PHPMAIL;
+        $this->preferences->pref_galette_url = 'https://galette.example.org/';
+        $this->assertSame(8, $this->preferences->pref_reminders_hour);
+
+        $reminder = $this->container->make(Reminder::class);
+        $reminder->type = Reminder::LATE;
+        $reminder->dest = $this->getMemberOne();
+        $queue = $this->container->make(MailingQueue::class);
+        $this->assertSame(1, $queue->enqueueReminders([$reminder]));
+        $remaining = fn(): int => (int)$queue->getStats(kind: MailingQueue::KIND_REMINDER)['remaining'];
+
+        try {
+            //first cron run after midnight
+            $output = new BufferedOutput(OutputInterface::VERBOSITY_VERBOSE);
+            $this->assertSame(Command::SUCCESS, $this->getRemindersTask('00:05')->run($output));
+            $this->assertStringContainsString('not sent before 08:00', $output->fetch());
+
+            $output = new BufferedOutput();
+            $this->assertSame(Command::SUCCESS, $this->getRemindersTask('07:59')->run($output));
+            $this->assertSame('', $output->fetch());
+            $this->assertSame([], $this->getRecordedMails());
+            $this->assertSame(1, $remaining());
+
+            //a missing instance URL is reported whatever the hour
+            $this->preferences->pref_galette_url = '';
+            $output = new BufferedOutput();
+            $this->assertSame(Command::FAILURE, $this->getRemindersTask('00:05')->run($output));
+            $this->assertStringContainsString('instance URL', $output->fetch());
+            $this->preferences->pref_galette_url = 'https://galette.example.org/';
+
+            $output = new BufferedOutput();
+            $this->assertSame(Command::SUCCESS, $this->getRemindersTask('08:00')->run($output), $output->fetch());
+            $this->assertSame(0, $remaining());
+            $mails = $this->getRecordedMails();
+            $this->assertNotSame([], $mails);
+            $this->assertSame([$this->getMemberOne()->getEmail()], $mails[0]['recipients']);
+
+            //an earlier hour from preferences
+            $this->assertSame(1, $queue->enqueueReminders([$reminder]));
+            $this->preferences->pref_reminders_hour = 0;
+            $this->assertSame(Command::SUCCESS, $this->getRemindersTask('00:05')->run(new BufferedOutput()));
+            $this->assertSame(0, $remaining());
+        } finally {
+            $this->preferences->pref_mail_method = $mail_method;
+        }
+    }
+
+    /**
+     * Get the reminders task, with a clock stopped at a time of today
+     *
+     * @param string $time Time, as HH:MM
+     */
+    private function getRemindersTask(string $time): RemindersTask
+    {
+        $clock = new readonly class (new \Safe\DateTimeImmutable('today ' . $time)) implements ClockInterface {
+            /**
+             * Constructor
+             *
+             * @param \DateTimeImmutable $now Stopped time
+             */
+            public function __construct(private \DateTimeImmutable $now)
+            {
+            }
+
+            /**
+             * Current point in time
+             */
+            public function now(): \DateTimeImmutable
+            {
+                return $this->now;
+            }
+        };
+        return $this->container->make(RemindersTask::class, ['clock' => $clock]);
     }
 }

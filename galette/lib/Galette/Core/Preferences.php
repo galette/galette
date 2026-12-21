@@ -83,6 +83,7 @@ use function Safe\preg_replace;
  * @property      int      $pref_mail_batch_delay                      Delay (seconds) between messages
  * @property      int      $pref_mail_hourly_limit                     Max emails sent per hour, 0 = unlimited
  * @property      int      $pref_mail_daily_limit                      Max emails sent per day, 0 = unlimited
+ * @property      int      $pref_reminders_hour                        Hour of the day from which the cron command sends membership reminders
  * @property      int|''   $pref_membership_ext
  * @property      string   $pref_beg_membership
  * @property      int      $pref_membership_offermonths

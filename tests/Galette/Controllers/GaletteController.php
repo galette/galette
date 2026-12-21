@@ -346,6 +346,16 @@ class GaletteController extends GaletteRoutingTestCase
         $this->assertSame(5, substr_count($documents, '<option '));
         $this->assertStringContainsString('>Inherit<', $documents);
 
+        //membership reminders hour, hidden while emailing is disabled
+        $hours = $this->getSelect($body, 'pref_reminders_hour');
+        $this->assertSame(24, substr_count($hours, '<option '));
+        $this->assertMatchesRegularExpression('/value="8"\s+selected="selected"\s*>\s*08:00/', $hours);
+        $this->assertSame(
+            \Galette\Core\GaletteMail::METHOD_DISABLED,
+            $this->preferences->pref_mail_method
+        );
+        $this->assertStringContainsString('<div id="reminders_hour" class="field displaynone">', $body);
+
         //plugin-test1 declares a public page: it is offered with the core ones
         $plugin = $this->getSelect($body, 'pref_plugin1_publicpages_visibility_page');
         $this->assertStringContainsString(
@@ -515,7 +525,10 @@ class GaletteController extends GaletteRoutingTestCase
         //superadmin can store preferences
         $this->logSuperAdmin();
 
-        $request = $request->withParsedBody(['pref_nom' => 'Name changed from test suite', 'valid' => 1] + $this->postedDefaults());
+        $request = $request->withParsedBody(
+            ['pref_nom' => 'Name changed from test suite', 'pref_reminders_hour' => '10', 'valid' => 1]
+            + $this->postedDefaults()
+        );
         $test_response = $this->app->handle($request);
         $this->assertEquals(301, $test_response->getStatusCode());
         $this->assertSame(['Location' => [$this->routeparser->urlFor('preferences')]], $test_response->getHeaders());
@@ -525,6 +538,7 @@ class GaletteController extends GaletteRoutingTestCase
         //check for change
         $preferences = new \Galette\Core\Preferences($this->zdb);
         $this->assertSame('Name changed from test suite', $preferences->pref_nom);
+        $this->assertSame(10, $preferences->pref_reminders_hour);
 
         //restore
         $request = $request->withParsedBody(['pref_nom' => 'Galette', 'valid' => 1] + $this->postedDefaults());
@@ -532,6 +546,7 @@ class GaletteController extends GaletteRoutingTestCase
         $this->assertEquals(301, $test_response->getStatusCode());
         $preferences = new \Galette\Core\Preferences($this->zdb);
         $this->assertSame('Galette', $preferences->pref_nom);
+        $this->assertSame(8, $preferences->pref_reminders_hour);
     }
 
     /**
