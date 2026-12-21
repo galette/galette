@@ -403,7 +403,8 @@ class AjaxController extends AbstractController
         return $this->withJson(
             $response,
             [
-                'results'   => $members
+                'results'   => $members,
+                'pages'     => $filters->pages
             ]
         );
     }

@@ -243,6 +243,7 @@ Plugins and development
 - Saved searches can use dates relative to the search day - and can now be renamed or updated
 - Member's groups are managed from a dedicated table instead of modals
 - Group's members and managers are managed from a single table instead of modals
+- Several persons can be added to a group at once, and a single choice sets whether each one is a member, a manager, or both
 - Member actions menu is the same on display and edit pages
 - A loader is displayed while the dark mode stylesheet is generated
 - Some improvements have been done on logging; some information were often missing

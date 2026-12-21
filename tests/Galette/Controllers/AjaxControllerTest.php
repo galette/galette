@@ -277,8 +277,9 @@ class AjaxControllerTest extends GaletteRoutingTestCase
         $this->expectLogin($this->app->handle($request));
 
         $this->logSuperAdmin();
-        $results = $this->getJson($request)['results'];
-        $this->assertContains($member->id, array_column($results, 'value'));
+        $json = $this->getJson($request);
+        $this->assertSame(1, $json['pages']);
+        $this->assertContains($member->id, array_column($json['results'], 'value'));
 
         //search on identifier
         $results = $this->getJson(

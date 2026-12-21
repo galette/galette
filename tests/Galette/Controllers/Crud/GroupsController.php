@@ -182,7 +182,7 @@ class GroupsController extends GaletteRoutingTestCase
         $this->expectOK($test_response);
         $body = (string)$test_response->getBody();
         $this->assertSame(1, substr_count($body, 'id="person_row_' . $member_one->id . '"'));
-        $this->assertStringContainsString('id="person_manager_' . $member_one->id . '"', $body);
+        $this->assertStringContainsString('id="person_role_' . $member_one->id . '_manager"', $body);
         $this->assertStringContainsString('id="person_add"', $body);
 
         //row of a person added from the page
@@ -193,6 +193,23 @@ class GroupsController extends GaletteRoutingTestCase
         $body = (string)$test_response->getBody();
         $this->assertStringContainsString('id="person_row_' . $member_two->id . '"', $body);
         $this->assertStringContainsString('data-linked="0"', $body);
+        $this->assertStringContainsString('data-role="member"', $body);
+
+        //several persons at once, with the same role
+        foreach (['member', 'manager', 'both'] as $role) {
+            $request = $this->createRequest('ajaxGroupMembers', [], 'POST')
+                ->withParsedBody([
+                    'id_adh' => [(string)$member_one->id, (string)$member_two->id, (string)$member_two->id],
+                    'id_group' => (string)$group->getId(),
+                    'role' => $role
+                ]);
+            $test_response = $this->app->handle($request);
+            $this->expectOK($test_response);
+            $body = (string)$test_response->getBody();
+            $this->assertSame(1, substr_count($body, 'id="person_row_' . $member_one->id . '"'));
+            $this->assertSame(1, substr_count($body, 'id="person_row_' . $member_two->id . '"'));
+            $this->assertSame(2, substr_count($body, 'data-role="' . $role . '"'));
+        }
 
         $request = $this->createRequest('ajaxGroupMembers', [], 'POST')
             ->withParsedBody(['id_adh' => '0']);
@@ -792,9 +809,24 @@ class GroupsController extends GaletteRoutingTestCase
             $this->assertStringContainsString('name="members[]" value=""', $body);
 
             //managers are changed only with member:manage on the group
-            $this->assertStringNotContainsString('name="managers[]" value=""', $body);
+            $this->assertStringNotContainsString('name="managers[]"', $body);
             $member_one = $this->getMemberOne();
             $member_two = $this->getMemberTwo();
+            //a manager stays so, but can become a member as well
+            $this->assertMatchesRegularExpression('/id="person_role_' . $member_one->id . '_member"[^>]+disabled/', $body);
+            $this->assertDoesNotMatchRegularExpression('/id="person_role_' . $member_one->id . '_both"[^>]+disabled/', $body);
+            $this->assertStringNotContainsString('button person-remove"', $body);
+            $test_response = $this->app->handle(
+                $this->createRequest('ajaxGroupMembers', [], 'POST')->withParsedBody([
+                    'id_adh' => [(string)$member_two->id],
+                    'id_group' => (string)$group->getId(),
+                    'role' => 'both'
+                ])
+            );
+            $this->expectOK($test_response);
+            $added = (string)$test_response->getBody();
+            $this->assertStringContainsString('data-role="member"', $added);
+            $this->assertStringNotContainsString('name="managers[]"', $added);
             $post = $this->createRequest('doEditGroup', ['id' => (string)$group->getId()], 'POST')
                 ->withParsedBody([
                     'group_name' => 'Managed by member one',

@@ -64,15 +64,32 @@ export class GroupFormPage {
   }
 
   /**
-   * Add a member to the group, through the search dropdown and the add button
+   * Search for a person to add, and check it
+   */
+  async checkPerson(search: string): Promise<void> {
+    await this.page.locator('#person_add_search').fill(search);
+    await this.page.locator('#person_add_results label').filter({ hasText: search }).first().click();
+  }
+
+  /**
+   * Add persons to the group, all with the same role
+   */
+  async addPersons(searches: string[], role: 'member' | 'manager' | 'both' = 'member'): Promise<void> {
+    for (const search of searches) {
+      await this.checkPerson(search);
+    }
+    await this.page.locator(`label[for="person_add_role_${role}"]`).click();
+    await this.addMemberButton.click();
+    for (const search of searches) {
+      await this.page.locator('#group_persons_list tr[data-linked="0"]').filter({ hasText: search }).waitFor({ state: 'visible' });
+    }
+  }
+
+  /**
+   * Add a member to the group
    */
   async addMember(search: string): Promise<void> {
-    await this.page.locator('#person_add input.search').fill(search);
-    const item = this.page.locator('#person_add .menu .item').first();
-    await item.waitFor({ state: 'visible' });
-    await item.click();
-    await this.addMemberButton.click();
-    await this.page.locator('#group_persons_list tr[data-linked="0"]').filter({ hasText: search }).waitFor({ state: 'visible' });
+    await this.addPersons([search]);
   }
 
   /**
@@ -87,7 +104,7 @@ export class GroupFormPage {
    */
   getMembersList(): Locator {
     return this.page.locator('#group_persons_list tbody tr[data-person]').filter({
-      has: this.page.locator('.person-member:checked'),
+      has: this.page.locator('.person-role input:checked:not([value="manager"])'),
     });
   }
 
@@ -96,7 +113,7 @@ export class GroupFormPage {
    */
   getManagersList(): Locator {
     return this.page.locator('#group_persons_list tbody tr[data-person]').filter({
-      has: this.page.locator('.person-manager:checked'),
+      has: this.page.locator('.person-role input:checked:not([value="member"])'),
     });
   }
 

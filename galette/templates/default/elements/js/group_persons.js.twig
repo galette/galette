@@ -7,16 +7,32 @@
 {#
  # Group's persons table, see elements/group_persons.html.twig.
  #
- # Nothing is stored here: rows are added, hidden, checked and unchecked,
- # and the form posts the checkboxes that are left checked and enabled.
+ # Nothing is stored here: rows are added, hidden and given a role, and the
+ # form posts the members[] and managers[] inputs that are left enabled.
  #}
         var $groupPersons = $('#group_persons_list');
         if ($groupPersons.length) {
-            var _setToggle = function($input, checked, enabled) {
-                var $toggle = $input.closest('.ui.checkbox');
-                $toggle.checkbox(checked ? 'set checked' : 'set unchecked');
-                //managers toggles stay disabled for who cannot change them
-                $toggle.checkbox(enabled && $input.data('locked') != 1 ? 'set enabled' : 'set disabled');
+            var _getRole = function($row) {
+                return $row.find('.person-role input:checked').val();
+            };
+
+            var _setRole = function($row, role) {
+                var $input = $row.find('.person-role input[value="' + role + '"]');
+                //some roles stay disabled for who cannot change managers
+                if ($input.data('locked') != 1) {
+                    $input.prop('checked', true);
+                }
+            };
+
+            var _toggleRemoved = function($row, removed) {
+                $row.data('removed', removed ? 1 : 0);
+                $row.find('.person-role input').each(function() {
+                    var _disabled = removed || $(this).data('locked') == 1;
+                    $(this).prop('disabled', _disabled)
+                        .closest('.ui.checkbox').toggleClass('disabled', _disabled);
+                });
+                $row.find('.person-remove').toggleClass('displaynone', removed);
+                $row.find('.person-undo').toggleClass('displaynone', !removed);
             };
 
             var _rowState = function($row) {
@@ -26,12 +42,7 @@
                 if ($row.data('removed') == 1) {
                     return 'removed';
                 }
-                var _member = $row.find('.person-member').is(':checked'),
-                    _manager = $row.find('.person-manager').is(':checked');
-                if (_member != ($row.data('member') == 1) || _manager != ($row.data('manager') == 1)) {
-                    return 'changed';
-                }
-                return null;
+                return _getRole($row) !== $row.data('role') ? 'changed' : null;
             };
 
             var _refreshPersons = function() {
@@ -39,89 +50,193 @@
                     _rows = $groupPersons.find('tr[data-person]');
                 _rows.each(function() {
                     var $row = $(this),
-                        _state = _rowState($row);
+                        _state = _rowState($row),
+                        _role = _getRole($row),
+                        _removed = _state === 'removed';
                     if (_state !== null) {
                         _pending = true;
                     }
+                    $row.find('.person-member').prop('disabled', _removed || _role === 'manager');
+                    $row.find('.person-manager').prop('disabled', _removed || _role === 'member');
                     $row.toggleClass('warning', _state !== null);
                     $row.find('.person-state').each(function() {
                         $(this).toggleClass('displaynone', $(this).data('state') !== _state);
                     });
                 });
-                $('#group_persons_empty').prop('hidden', _rows.length > 0);
+                $('#group_persons_empty').toggleClass('displaynone', _rows.length > 0);
                 $('#group_persons_status .message').toggleClass('displaynone', !_pending);
             };
 
-            var _initRow = function($row) {
-                $row.find('.ui.checkbox').checkbox();
-                $row.find('.tooltip').popup();
-            };
-
-            $groupPersons.on('change', 'input[type=checkbox]', _refreshPersons);
+            $groupPersons.on('change', '.person-role input', _refreshPersons);
 
             $groupPersons.on('click', '.person-remove', function() {
                 var $row = $(this).closest('tr');
                 if ($row.data('linked') == 1) {
-                    $row.data('removed', 1);
-                    $row.find('input[type=checkbox]').each(function() {
-                        _setToggle($(this), false, false);
-                    });
-                    $(this).addClass('displaynone');
-                    $row.find('.person-undo').removeClass('displaynone').trigger('focus');
+                    _toggleRemoved($row, true);
+                    $row.find('.person-undo').trigger('focus');
                 } else {
                     //a person added during this edition is simply dropped
                     $row.remove();
-                    $('#person_add').find('input.search').trigger('focus');
+                    $('#person_add_search').trigger('focus');
                 }
                 _refreshPersons();
             });
 
             $groupPersons.on('click', '.person-undo', function() {
                 var $row = $(this).closest('tr');
-                $row.data('removed', 0);
-                _setToggle($row.find('.person-member'), $row.data('member') == 1, true);
-                _setToggle($row.find('.person-manager'), $row.data('manager') == 1, true);
-                $(this).addClass('displaynone');
-                $row.find('.person-remove').removeClass('displaynone').trigger('focus');
+                _toggleRemoved($row, false);
+                _setRole($row, $row.data('role'));
+                $row.find('.person-remove').trigger('focus');
                 _refreshPersons();
             });
 
-            $('#person_add_btn').on('click', function() {
-                var _pid = $('#person_add_input').val();
-                if (!_pid) {
-                    $('#person_add').find('input.search').trigger('focus');
-                    return;
-                }
-                var $existing = $('#person_row_' + _pid);
-                if ($existing.length) {
-                    //already listed: make it a member again
-                    if ($existing.data('removed') == 1) {
-                        $existing.find('.person-undo').trigger('click');
+            //browsers may restore the roles chosen before the page was reloaded
+            if ($('#person_add').length) {
+                _refreshPersons();
+            }
+
+            {# Persons to add: checked ones are kept from a search to another #}
+            var $personSearch = $('#person_add_search'),
+                $personResults = $('#person_add_results'),
+                _maxResults = 12,
+                _searched = null,
+                _searchTimer = null,
+                _searchRequest = null;
+
+            var _refreshAdd = function() {
+                $('#person_add_btn').prop('disabled', $personResults.find('input:checked:enabled').length === 0);
+            };
+
+            var _isListed = function(id) {
+                var $row = $('#person_row_' + id);
+                return $row.length > 0 && $row.data('removed') != 1;
+            };
+
+            var _showResults = function(res) {
+                var _more = res.pages > 1 || res.results.length > _maxResults;
+                $personResults.find('input:not(:checked), input:disabled').closest('.column').remove();
+                $.each(res.results.slice(0, _maxResults), function(i, person) {
+                    var _id = 'person_add_' + person.value,
+                        _listed = _isListed(person.value);
+                    if (document.getElementById(_id)) {
+                        return;
                     }
-                    _setToggle($existing.find('.person-member'), true, true);
-                    $('#person_add').dropdown('clear');
-                    _refreshPersons();
-                    $existing.find('.person-member').trigger('focus');
+                    var $label = $('<label/>', {'for': _id}).text(person.name),
+                        $input = $('<input/>', {type: 'checkbox', id: _id, value: person.value});
+                    if (_listed) {
+                        $input.prop({checked: true, disabled: true});
+                        $label.append(' ', $('<em/>').text('{{ _T("(already in the list)")|e("js") }}'));
+                    }
+                    $('<div class="column"/>').append(
+                        $('<div class="ui checkbox"/>').toggleClass('disabled', _listed).append($input, $label)
+                    ).appendTo($personResults);
+                });
+                $personResults.toggleClass('displaynone', $personResults.children().length === 0);
+                $('#person_add_hint').text(
+                    res.results.length === 0
+                        ? '{{ _T("No member found.")|e("js") }}'
+                        : (_more ? '{{ _T("Other members match: refine your search to find them.")|e("js") }}' : '')
+                );
+                _refreshAdd();
+            };
+
+            var _searchPersons = function() {
+                var _query = $.trim($personSearch.val());
+                clearTimeout(_searchTimer);
+                if (_query === _searched) {
                     return;
                 }
+                _searched = _query;
+                if (_searchRequest !== null) {
+                    _searchRequest.abort();
+                }
+                _searchRequest = $.ajax({
+                    url: '{{ url_for('contributionMembers') }}',
+                    type: 'POST',
+                    data: _query === '' ? {} : {search: _query},
+                    success: _showResults,
+                    error: function(xhr, status) {
+                        if (status === 'abort') {
+                            return;
+                        }
+                        _searched = null;
+                        {% include "elements/js/modal.js.twig" with {
+                            modal_title_twig: _T("An error occurred retrieving members :(")|e("js"),
+                            modal_without_content: true,
+                            modal_class: "mini",
+                            modal_deny_only: true,
+                            modal_cancel_text: _T("Close")|e("js"),
+                            modal_classname: "redalert",
+                        } %}
+                    }
+                });
+            };
+
+            $personSearch.on('focus', _searchPersons);
+            $personSearch.on('input', function() {
+                clearTimeout(_searchTimer);
+                _searchTimer = setTimeout(_searchPersons, 300);
+            });
+            $personSearch.on('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    //search, instead of storing the group
+                    e.preventDefault();
+                    _searchPersons();
+                }
+            });
+            $personResults.on('change', 'input', _refreshAdd);
+
+            $('#person_add_btn').on('click', function() {
+                var _role = $('input[name="person_add_role"]:checked').val(),
+                    _ids = [],
+                    $first = null;
+
+                $personResults.find('input:checked:enabled').each(function() {
+                    var $row = $('#person_row_' + $(this).val());
+                    if ($row.length) {
+                        //about to be removed: keep it, with the chosen role
+                        _toggleRemoved($row, false);
+                        _setRole($row, _role);
+                        $first = $first || $row;
+                    } else {
+                        _ids.push($(this).val());
+                    }
+                });
+                _refreshPersons();
+
+                var _done = function() {
+                    $personSearch.val('');
+                    _searched = null;
+                    $personResults.empty().addClass('displaynone');
+                    $('#person_add_hint').text('');
+                    _refreshPersons();
+                    _refreshAdd();
+                    $first.find('.person-role input:checked').trigger('focus');
+                };
+
+                if (_ids.length === 0) {
+                    _done();
+                    return;
+                }
+
                 $.ajax({
                     url: '{{ url_for('ajaxGroupMembers') }}',
                     type: 'POST',
                     data: {
-                        id_adh: _pid,
-                        id_group: {{ group.getId() ?? 0 }}
+                        id_adh: _ids,
+                        id_group: {{ group.getId() ?? 0 }},
+                        role: _role
                     },
                     {% include "elements/js/loader.js.twig" with {
                         selector: "#person_add_btn",
                         loader: "button"
                     } %},
                     success: function(res) {
-                        var $row = $($.parseHTML($.trim(res))).filter('tr');
-                        $('#group_persons_empty').before($row);
-                        _initRow($row);
-                        $('#person_add').dropdown('clear');
-                        _refreshPersons();
-                        $row.find('.person-member').trigger('focus');
+                        var $rows = $($.parseHTML($.trim(res))).filter('tr');
+                        $groupPersons.find('tbody').prepend($rows);
+                        $rows.find('.tooltip').popup();
+                        $first = $rows.first();
+                        _done();
                     },
                     error: function() {
                         {% include "elements/js/modal.js.twig" with {
