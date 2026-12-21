@@ -64,6 +64,16 @@ class Authenticate
     }
 
     /**
+     * Tell the visitor why the login page is shown
+     *
+     * @param Request $request PSR7 request
+     */
+    protected function askToSignIn(Request $request): void //phpcs:ignore SlevomatCodingStandard.Functions.UnusedParameter.UnusedParameter -- used by AuthenticateAuthorization
+    {
+        $this->flash->addMessage('error_detected', _T("Login required"));
+    }
+
+    /**
      * Middleware invokable class
      *
      * @param Request        $request PSR7 request
@@ -85,7 +95,7 @@ class Authenticate
                 );
             }
 
-            $this->flash->addMessage('error_detected', _T("Login required"));
+            $this->askToSignIn($request);
             return $response
                 ->withHeader(
                     'Location',

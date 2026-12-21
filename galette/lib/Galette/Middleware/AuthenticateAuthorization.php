@@ -11,6 +11,8 @@ declare(strict_types=1);
 namespace Galette\Middleware;
 
 use DI\Attribute\Inject;
+use Galette\Core\Db;
+use Galette\Entity\OAuthClient;
 use Galette\OAuth\ServerFactory;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
@@ -27,6 +29,8 @@ class AuthenticateAuthorization extends Authenticate
 {
     #[Inject]
     protected ServerFactory $server_factory;
+    #[Inject]
+    protected Db $zdb;
 
     /**
      * Middleware invokable class
@@ -48,5 +52,23 @@ class AuthenticateAuthorization extends Authenticate
             $this->session->oauth_session = is_string($client_id) ? $client_id : null;
         }
         return $response;
+    }
+
+    /**
+     * Tell the member an application waits for them, rather than show an error
+     *
+     * @param Request $request PSR7 request
+     */
+    protected function askToSignIn(Request $request): void
+    {
+        $client_id = $request->getQueryParams()['client_id'] ?? null;
+        $client = is_string($client_id) ? OAuthClient::findByClientId($this->zdb, $client_id) : null;
+        if ($client?->isActive() === true) {
+            //TRANS: %1$s is the name of the application asking for access
+            $message = sprintf(_T('Sign in to authorize the application %1$s.'), $client->getName());
+        } else {
+            $message = _T('Sign in to authorize the application.');
+        }
+        $this->flash->addMessage('info_detected', $message);
     }
 }
