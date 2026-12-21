@@ -11,9 +11,7 @@ declare(strict_types=1);
 namespace Galette\Console\Command\OAuth;
 
 use Galette\Console\Command\AbstractServiceSwitch;
-use Galette\Core\FeatureFlagManager;
 use Galette\Core\ServiceSwitches;
-use Galette\OAuth\OpenIdProvider;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -36,13 +34,6 @@ class OpenIdEnable extends AbstractServiceSwitch
     {
         $this->io->title('Enable signing in on other sites');
 
-        $result = $this->change(ServiceSwitches::OPENID, enabled: true);
-        if (!(new FeatureFlagManager($this->preferences))->isEnabled(OpenIdProvider::FLAG)) {
-            $this->io->warning(sprintf(
-                'Members cannot sign in on other sites yet: it is experimental, turn it on with galette:feature:enable %s.',
-                OpenIdProvider::FLAG
-            ));
-        }
-        return $result;
+        return $this->change(ServiceSwitches::OPENID, enabled: true);
     }
 }

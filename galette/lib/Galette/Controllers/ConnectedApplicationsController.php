@@ -97,7 +97,7 @@ class ConnectedApplicationsController extends AbstractController
      */
     private function getMemberId(Request $request): int
     {
-        if (!$this->server_factory->isEnabled() || $this->login->isSuperAdmin() || $this->login->id === null) {
+        if ($this->login->isSuperAdmin() || $this->login->id === null) {
             throw new HttpNotFoundException($request);
         }
         return (int)$this->login->id;

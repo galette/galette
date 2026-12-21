@@ -44,7 +44,7 @@ class AuthenticateAuthorization extends Authenticate
      */
     public function __invoke(Request $request, RequestHandler $handler): Response
     {
-        if ($this->server_factory->isEnabled() && !$this->server_factory->canIssue()) {
+        if (!$this->server_factory->canIssue()) {
             //no need to sign in to be told that no access can be given
             return $handler->handle($request);
         }

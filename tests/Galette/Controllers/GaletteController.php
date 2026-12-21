@@ -470,7 +470,7 @@ class GaletteController extends GaletteRoutingTestCase
         $body = (string)$this->app->handle($request)->getBody();
         $this->assertStringContainsString('name="pref_2fa_mode"', $body);
         //the setting no longer carries the experimental mark
-        $this->assertStringNotContainsString('circular basic flask icon', $body);
+        $this->assertStringNotContainsString('flask', explode('name="pref_2fa_mode"', $body)[0]);
         $this->assertStringContainsString('Required for administrators and staff', $body);
         $this->assertStringContainsString('Required for everyone', $body);
 
@@ -535,7 +535,7 @@ class GaletteController extends GaletteRoutingTestCase
     }
 
     /**
-     * The API is only on the settings form while its feature flag is on
+     * The API is enabled and disabled from the settings form
      */
     public function testApiSetting(): void
     {
@@ -561,14 +561,6 @@ class GaletteController extends GaletteRoutingTestCase
             return $this->zdb->execute($select)->count();
         };
 
-        //flag off: not displayed, and left alone
-        $this->assertStringNotContainsString('pref_api_enabled', $display());
-        $this->assertFalse($store([]));
-        $this->assertTrue($this->preferences->updateApiEnabled(enabled: true));
-        $this->assertTrue($store([]));
-        $this->assertTrue($this->preferences->updateApiEnabled(enabled: false));
-
-        $this->assertTrue($this->preferences->storeFeatureFlags(['api']));
         $body = $display();
         $this->assertMatchesRegularExpression('/type="hidden" name="pref_api_enabled" value="0"/', $body);
         $this->assertDoesNotMatchRegularExpression('/id="pref_api_enabled"[^>]* checked/', $body);
@@ -593,7 +585,6 @@ class GaletteController extends GaletteRoutingTestCase
     {
         $this->logSuperAdmin();
         $names = ['pref_api_enabled', 'pref_openid_enabled', 'pref_webhooks_enabled'];
-        $this->assertTrue($this->preferences->storeFeatureFlags(['api', 'openid-connect']));
         $store = function (array $post) use ($names): array {
             $posted = array_diff_key($this->postedDefaults(), array_flip($names));
             $test_response = $this->app->handle(

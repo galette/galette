@@ -11,7 +11,6 @@ declare(strict_types=1);
 namespace Galette\Tests\OAuth;
 
 use Galette\Console\Command\OAuth\ImportPlugin;
-use Galette\Core\FeatureFlagManager;
 use Galette\Entity\OAuthClient;
 use Galette\OAuth\ImportedApplication;
 use Galette\OAuth\OpenIdProvider;
@@ -88,7 +87,6 @@ class PluginImportTest extends GaletteRoutingTestCase
         parent::setUp();
         $this->file = tempnam(sys_get_temp_dir(), 'galette-oauth2-');
         file_put_contents($this->file, self::CONFIG);
-        $this->setFlags([OpenIdProvider::FLAG]);
     }
 
     /**
@@ -104,19 +102,6 @@ class PluginImportTest extends GaletteRoutingTestCase
             }
         }
         parent::tearDown();
-    }
-
-    /**
-     * Turn feature flags on
-     *
-     * @param list<string> $flags Flags
-     */
-    private function setFlags(array $flags): void
-    {
-        $this->assertTrue($this->preferences->storeFeatureFlags($flags));
-        $manager = new FeatureFlagManager($this->preferences);
-        $this->container->set(FeatureFlagManager::class, $manager);
-        $this->container->set(OpenIdProvider::class, new OpenIdProvider($this->preferences, $manager));
     }
 
     /**
@@ -233,11 +218,6 @@ class PluginImportTest extends GaletteRoutingTestCase
         $this->assertSame(Command::FAILURE, $tester->getStatusCode());
         $this->assertStringContainsString('not a valid YAML file', $tester->getDisplay());
         $this->assertStringNotContainsString('unclosed-secret', $tester->getDisplay());
-
-        $this->setFlags([]);
-        $tester = $this->runImport();
-        $this->assertSame(Command::FAILURE, $tester->getStatusCode());
-        $this->assertStringContainsString('openid-connect', $tester->getDisplay());
     }
 
     /**

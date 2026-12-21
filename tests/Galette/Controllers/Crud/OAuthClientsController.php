@@ -10,10 +10,8 @@ declare(strict_types=1);
 
 namespace Galette\Tests\Controllers;
 
-use Galette\Core\FeatureFlagManager;
 use Galette\Entity\OAuthClient;
 use Galette\OAuth\ApplicationModel;
-use Galette\OAuth\OpenIdProvider;
 use Galette\Tests\GaletteRoutingTestCase;
 
 /**
@@ -26,35 +24,10 @@ class OAuthClientsController extends GaletteRoutingTestCase
     protected int $seed = 20261218233000;
 
     /**
-     * Turn feature flags on
-     *
-     * @param list<string> $flags Flags
-     */
-    private function setFlags(array $flags): void
-    {
-        $this->assertTrue($this->preferences->storeFeatureFlags($flags));
-        $this->container->set(FeatureFlagManager::class, new FeatureFlagManager($this->preferences));
-    }
-
-    /**
-     * Pages answer 404 without the flag
-     */
-    public function testDisabled(): void
-    {
-        $this->setFlags(['api']);
-        $this->logSuperAdmin();
-        foreach (['oauthClients', 'addOauthClient'] as $route) {
-            $this->assertSame(404, $this->app->handle($this->createRequest($route))->getStatusCode());
-        }
-        $this->flash_data = [];
-    }
-
-    /**
      * Members cannot manage applications
      */
     public function testMemberRefused(): void
     {
-        $this->setFlags(['api', 'api-oauth2']);
         $this->getMemberOne();
         $mdata = $this->dataAdherentOne();
         $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
@@ -68,7 +41,7 @@ class OAuthClientsController extends GaletteRoutingTestCase
      */
     public function testSignInDisabled(): void
     {
-        $this->setFlags([OpenIdProvider::FLAG]);
+        $this->assertTrue($this->preferences->updateApiEnabled(enabled: true));
         $this->logSuperAdmin();
         $message = 'Signing in on other sites is disabled on this instance';
         $body = (string)$this->app->handle($this->createRequest('oauthClients'))->getBody();
@@ -86,7 +59,6 @@ class OAuthClientsController extends GaletteRoutingTestCase
      */
     public function testLifecycle(): void
     {
-        $this->setFlags(['api', 'api-oauth2']);
         $this->logSuperAdmin();
 
         $test_response = $this->app->handle($this->createRequest('oauthClients'));
@@ -102,7 +74,7 @@ class OAuthClientsController extends GaletteRoutingTestCase
 
         $test_response = $this->app->handle(
             $this->createRequest('doAddOauthClient', [], 'POST')
-                ->withParsedBody(['name' => 'Website', 'redirect_uris' => 'javascript:<b>x</b>', 'active' => '1'])
+                ->withParsedBody(['name' => 'Website', 'redirect_uris' => 'javascript:<b>x</b>', 'active' => '1', 'scopes' => ['read']])
         );
         $this->assertSame(200, $test_response->getStatusCode());
         $body = (string)$test_response->getBody();
@@ -115,7 +87,8 @@ class OAuthClientsController extends GaletteRoutingTestCase
             'name' => 'Website',
             'redirect_uris' => 'https://example.org/callback',
             'confidential' => '1',
-            'active' => '1'
+            'active' => '1',
+            'scopes' => ['read']
         ];
         $test_response = $this->app->handle($this->createRequest('doAddOauthClient', [], 'POST')->withParsedBody($post));
         $this->assertSame(200, $test_response->getStatusCode());
@@ -136,7 +109,7 @@ class OAuthClientsController extends GaletteRoutingTestCase
 
         $test_response = $this->app->handle(
             $this->createRequest('doEditOauthClient', $args, 'POST')
-                ->withParsedBody(['name' => 'Other', 'redirect_uris' => 'https://example.org/other'])
+                ->withParsedBody(['name' => 'Other', 'redirect_uris' => 'https://example.org/other', 'scopes' => ['read']])
         );
         $this->expectRedirect(
             $test_response,
@@ -195,7 +168,6 @@ class OAuthClientsController extends GaletteRoutingTestCase
     public function testModel(): void
     {
         $this->preferences->pref_galette_url = 'https://asso.example.org/';
-        $this->setFlags([OpenIdProvider::FLAG]);
         $this->logSuperAdmin();
 
         $body = (string)$this->app->handle($this->createModelRequest('nextcloud'))->getBody();
@@ -291,7 +263,6 @@ class OAuthClientsController extends GaletteRoutingTestCase
     public function testOpenIdApplication(): void
     {
         $this->preferences->pref_galette_url = '';
-        $this->setFlags([OpenIdProvider::FLAG, 'api', 'api-oauth2']);
         $this->logSuperAdmin();
 
         $warning = 'until its address is set in the preferences';

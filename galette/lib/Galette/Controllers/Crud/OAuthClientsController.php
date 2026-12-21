@@ -14,7 +14,6 @@ use Analog\Analog;
 use DI\Attribute\Inject;
 use Galette\Controllers\Attributes\Route;
 use Galette\Controllers\CrudController;
-use Galette\Entity\ApiToken;
 use Galette\Entity\OAuthClient;
 use Galette\OAuth\ApplicationModel;
 use Galette\OAuth\ImportedApplication;
@@ -65,11 +64,7 @@ class OAuthClientsController extends CrudController
     )]
     public function add(Request $request, Response $response): Response
     {
-        $this->ensureEnabled($request);
         $client = new OAuthClient($this->zdb);
-        if (!$this->provider->isAvailable()) {
-            return $this->renderForm($response, $client);
-        }
 
         $model = $this->getModel($request->getQueryParams());
         if ($model === null) {
@@ -101,7 +96,6 @@ class OAuthClientsController extends CrudController
     )]
     public function doAdd(Request $request, Response $response): Response
     {
-        $this->ensureEnabled($request);
         return $this->store($request, $response, new OAuthClient($this->zdb));
     }
 
@@ -121,7 +115,6 @@ class OAuthClientsController extends CrudController
     )]
     public function list(Request $request, Response $response, ?string $option = null, int|string|null $value = null): Response
     {
-        $this->ensureEnabled($request);
         $this->view->render(
             $response,
             'pages/oauth_clients_list.html.twig',
@@ -131,9 +124,8 @@ class OAuthClientsController extends CrudController
                 'levels' => MemberAccess::describeLevels(),
                 'importable' => $this->readPlugin() !== [],
                 'needs_url' => $this->needsURL(),
-                'api_disabled' => !$this->preferences->pref_api_enabled
-                    && in_array(ApiToken::SCOPE_READ, $this->server_factory->getScopes(), strict: true),
-                'sign_in_disabled' => $this->provider->isAvailable() && !$this->provider->isEnabled()
+                'api_disabled' => !$this->preferences->pref_api_enabled,
+                'sign_in_disabled' => !$this->provider->isEnabled()
             ]
         );
         return $response;
@@ -149,7 +141,6 @@ class OAuthClientsController extends CrudController
     )]
     public function import(Request $request, Response $response): Response
     {
-        $this->ensureEnabled($request);
         $applications = $this->readPlugin();
         if ($applications === []) {
             throw new HttpNotFoundException($request);
@@ -177,7 +168,6 @@ class OAuthClientsController extends CrudController
     )]
     public function doImport(Request $request, Response $response): Response
     {
-        $this->ensureEnabled($request);
         $count = $this->plugin_import->import($this->readPlugin());
         return $this->redirect(
             response: $response,
@@ -199,7 +189,7 @@ class OAuthClientsController extends CrudController
      */
     private function readPlugin(): array
     {
-        $file = $this->provider->isAvailable() ? $this->plugin_import->findFile() : null;
+        $file = $this->plugin_import->findFile();
         if ($file === null) {
             return [];
         }
@@ -240,7 +230,6 @@ class OAuthClientsController extends CrudController
     )]
     public function edit(Request $request, Response $response, int $id): Response
     {
-        $this->ensureEnabled($request);
         return $this->renderForm($response, $this->loadClient($id) ?? throw new HttpNotFoundException($request));
     }
 
@@ -256,7 +245,6 @@ class OAuthClientsController extends CrudController
     )]
     public function doEdit(Request $request, Response $response, int $id): Response
     {
-        $this->ensureEnabled($request);
         return $this->store($request, $response, $this->loadClient($id) ?? throw new HttpNotFoundException($request));
     }
 
@@ -272,7 +260,6 @@ class OAuthClientsController extends CrudController
     )]
     public function renewSecret(Request $request, Response $response, int $id): Response
     {
-        $this->ensureEnabled($request);
         $client = $this->loadClient($id) ?? throw new HttpNotFoundException($request);
         if (!isset($this->getPostedData($request)['confirm'])) {
             return $this->redirect(
@@ -453,7 +440,7 @@ class OAuthClientsController extends CrudController
             [
                 'page_title' => $title,
                 'client' => $client,
-                'issuer' => $this->provider->isAvailable() ? $this->provider->getIssuer() : null
+                'issuer' => $this->provider->getIssuer()
             ]
         );
         return $response;
@@ -467,7 +454,7 @@ class OAuthClientsController extends CrudController
     private function getModel(array $params): ?ApplicationModel
     {
         $model = $params['model'] ?? null;
-        return is_string($model) && $this->provider->isAvailable() ? ApplicationModel::tryFrom($model) : null;
+        return is_string($model) ? ApplicationModel::tryFrom($model) : null;
     }
 
     /**
@@ -481,11 +468,6 @@ class OAuthClientsController extends CrudController
     private function getPostedScopes(array $post, OAuthClient $client): array
     {
         $enabled = $this->server_factory->getScopes();
-        if (count($enabled) === 1) {
-            //no choice on the form
-            return $client->isNew() ? $enabled : $client->getScopes();
-        }
-
         $posted = is_array($post['scopes'] ?? null) ? $post['scopes'] : [];
         $scopes = array_values(array_intersect($enabled, $posted));
         if (array_intersect($scopes, OpenIdProvider::SCOPES) !== []) {
@@ -501,7 +483,7 @@ class OAuthClientsController extends CrudController
      */
     private function needsURL(): bool
     {
-        return $this->provider->isAvailable() && $this->provider->getIssuer() === null;
+        return $this->provider->getIssuer() === null;
     }
 
     /**
@@ -527,7 +509,6 @@ class OAuthClientsController extends CrudController
                 'model' => $model,
                 'address' => $address,
                 'levels' => MemberAccess::describeLevels(),
-                'openid' => $this->provider->isAvailable(),
                 'scopes' => $this->server_factory->getScopes(),
                 'scopes_labels' => OpenIdProvider::describeScopes(),
                 'needs_url' => $this->needsURL()
@@ -549,17 +530,6 @@ class OAuthClientsController extends CrudController
         return $row === null ? null : new OAuthClient($this->zdb, $row);
     }
 
-    /**
-     * Answer 404 when applications cannot be authorized
-     *
-     * @param Request $request Request
-     */
-    private function ensureEnabled(Request $request): void
-    {
-        if (!$this->server_factory->isEnabled()) {
-            throw new HttpNotFoundException($request);
-        }
-    }
 
     /**
      * Answer 404 for an application that does not exist
@@ -568,7 +538,6 @@ class OAuthClientsController extends CrudController
      */
     private function ensureExists(Request $request): void
     {
-        $this->ensureEnabled($request);
         if ($this->loadClient((int)($this->getArgs($request)['id'] ?? 0)) === null) {
             throw new HttpNotFoundException($request);
         }

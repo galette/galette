@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace Galette\Tests\OAuth;
 
-use Galette\Core\FeatureFlagManager;
 use Galette\Core\Preferences;
 use Galette\Core\SlimApp;
 use Galette\Entity\ApiToken;
@@ -42,21 +41,14 @@ class OpenIdConnect extends GaletteApiTestCase
     /**
      * Build both applications, and store a site members sign in on
      *
-     * @param list<string> $flags  Feature flags
      * @param list<string> $scopes Scopes of the site
      */
-    private function build(
-        array $flags = [OpenIdProvider::FLAG],
-        array $scopes = OpenIdProvider::DEFAULT_SCOPES
-    ): void {
+    private function build(array $scopes = OpenIdProvider::DEFAULT_SCOPES): void
+    {
         $this->buildApi();
         $this->assertTrue($this->preferences->updateOpenIdEnabled(enabled: true));
         $this->preferences->pref_galette_url = self::ISSUER . '/';
-        $this->assertTrue($this->preferences->storeFeatureFlags($flags));
         $this->api_container->set(Preferences::class, $this->preferences);
-        foreach ([$this->container, $this->api_container] as $container) {
-            $container->set(FeatureFlagManager::class, new FeatureFlagManager($this->preferences));
-        }
 
         $this->client = (new OAuthClient($this->zdb))
             ->setName('Cloud')
@@ -323,7 +315,7 @@ class OpenIdConnect extends GaletteApiTestCase
      */
     public function testScopesAreKeptApart(): void
     {
-        $this->build([OpenIdProvider::FLAG, 'api', 'api-oauth2']);
+        $this->build();
         $id = $this->logMemberOne();
         $tokens = $this->signIn();
         $this->assertProblem($this->apiRequest('/me', $tokens['access_token']), 403);
@@ -345,7 +337,7 @@ class OpenIdConnect extends GaletteApiTestCase
      */
     public function testAllScopes(): void
     {
-        $this->build(scopes: OpenIdProvider::SCOPES);
+        $this->build(OpenIdProvider::SCOPES);
         $id = $this->logMemberOne();
         $member = $this->getMemberOne();
         $group = $this->container->make(\Galette\Entity\Group::class);
@@ -426,7 +418,7 @@ class OpenIdConnect extends GaletteApiTestCase
         $path = '/.well-known/openid-configuration';
         $configuration = $this->decode($this->send('GET', $path));
         $this->assertSame(self::ISSUER, $configuration['issuer']);
-        $this->assertSame(OpenIdProvider::SCOPES, $configuration['scopes_supported']);
+        $this->assertSame([...OpenIdProvider::SCOPES, ApiToken::SCOPE_READ], $configuration['scopes_supported']);
         $this->assertSame(['S256'], $configuration['code_challenge_methods_supported']);
         $this->assertSame(self::ISSUER . $this->routeparser->urlFor('oauthAuthorize'), $configuration['authorization_endpoint']);
         $routes = $this->api->getRouteCollector()->getRouteParser();
@@ -450,7 +442,7 @@ class OpenIdConnect extends GaletteApiTestCase
      */
     public function testApiDisabled(): void
     {
-        $this->build([OpenIdProvider::FLAG, 'api', 'api-oauth2'], [OpenIdProvider::SCOPE_OPENID, ApiToken::SCOPE_READ]);
+        $this->build([OpenIdProvider::SCOPE_OPENID, ApiToken::SCOPE_READ]);
         $this->logMemberOne();
         $refresh_token = $this->signIn()['refresh_token'];
 
@@ -491,7 +483,7 @@ class OpenIdConnect extends GaletteApiTestCase
      */
     public function testSettingDisabled(): void
     {
-        $this->build([OpenIdProvider::FLAG, 'api', 'api-oauth2'], [OpenIdProvider::SCOPE_OPENID, ApiToken::SCOPE_READ]);
+        $this->build([OpenIdProvider::SCOPE_OPENID, ApiToken::SCOPE_READ]);
         $this->logMemberOne();
         $tokens = $this->signIn();
         $code = $this->getCode($this->authorize(agree: true));
@@ -525,27 +517,16 @@ class OpenIdConnect extends GaletteApiTestCase
     }
 
     /**
-     * Nothing answers without the flag
-     */
-    public function testDisabled(): void
-    {
-        $this->build(['api', 'api-oauth2']);
-        foreach (SlimApp::OPENID_PATHS as $path) {
-            $this->assertProblem($this->send('GET', $path), 404);
-        }
-        $this->logMemberOne();
-        $this->assertSame('invalid_scope', $this->getAnswer($this->authorize())['error']);
-    }
-
-    /**
-     * The page does not exist when no feature needs it, even for a silent request
+     * Nothing is given while both the API and signing in are disabled, even for a silent request
      */
     public function testAllDisabled(): void
     {
-        $this->build([]);
-        $this->assertSame(404, $this->authorize(['prompt' => 'none'])->getStatusCode());
+        $this->build();
+        $this->assertTrue($this->preferences->updateOpenIdEnabled(enabled: false));
+        $this->setApiEnabled(enabled: false);
+        $this->assertSame(403, $this->authorize(['prompt' => 'none'])->getStatusCode());
         $this->logMemberOne();
-        $this->assertSame(404, $this->authorize()->getStatusCode());
+        $this->assertSame(403, $this->authorize()->getStatusCode());
     }
 
     /**
@@ -608,7 +589,7 @@ class OpenIdConnect extends GaletteApiTestCase
         $this->assertSame('invalid_request', $this->getAnswer($this->authorize(['prompt' => 'none login']))['error']);
 
         $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_REQUIRED_ALL;
-        $this->assertTrue($this->preferences->storeFeatureFlags([OpenIdProvider::FLAG, 'two-factor-required']));
+        $this->assertTrue($this->preferences->storeFeatureFlags(['two-factor-required']));
         $this->assertSame('interaction_required', $this->getAnswer($this->authorize(['prompt' => 'none']))['error']);
     }
 
@@ -884,7 +865,7 @@ class OpenIdConnect extends GaletteApiTestCase
      */
     public function testConnectedApplications(): void
     {
-        $this->build([OpenIdProvider::FLAG, 'api']);
+        $this->build();
         $list = $this->routeparser->urlFor('connectedApplications');
         $id = $this->logMemberOne();
         $this->assertStringContainsString('No application uses your account', (string)$this->call('GET', $list)->getBody());

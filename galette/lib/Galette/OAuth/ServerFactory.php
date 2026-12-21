@@ -16,7 +16,6 @@ use Defuse\Crypto\Encoding;
 use Defuse\Crypto\Exception\WrongKeyOrModifiedCiphertextException;
 use Defuse\Crypto\Key;
 use Galette\Core\Db;
-use Galette\Core\FeatureFlagManager;
 use Galette\Core\Preferences;
 use Galette\Core\SecretBox;
 use Galette\Entity\ApiToken;
@@ -43,8 +42,6 @@ use function Safe\json_decode;
  */
 final readonly class ServerFactory
 {
-    public const string FLAG = 'api-oauth2';
-
     /** Time an application has to exchange a code */
     public const string CODE_TTL = 'PT5M';
     public const string ACCESS_TOKEN_TTL = 'PT1H';
@@ -58,7 +55,6 @@ final readonly class ServerFactory
      * Constructor
      *
      * @param Db                 $zdb         Database instance
-     * @param FeatureFlagManager $flags       Feature flags manager
      * @param Preferences        $preferences Preferences
      * @param OpenIdProvider     $provider    OpenID Connect provider
      * @param IdTokenBuilder     $id_token    Identity tokens
@@ -66,22 +62,11 @@ final readonly class ServerFactory
      */
     public function __construct(
         private Db $zdb,
-        private FeatureFlagManager $flags,
         private Preferences $preferences,
         private OpenIdProvider $provider,
         private IdTokenBuilder $id_token,
         private MemberAccess $access
     ) {
-    }
-
-    /**
-     * Do applications exist here?
-     *
-     * They may still give an access back while none is given, see canIssue().
-     */
-    public function isEnabled(): bool
-    {
-        return $this->getScopes() !== [];
     }
 
     /**
@@ -93,8 +78,8 @@ final readonly class ServerFactory
     public function getScopes(): array
     {
         return [
-            ...($this->provider->isAvailable() ? OpenIdProvider::SCOPES : []),
-            ...($this->flags->isEnabled(self::FLAG) ? [ApiToken::SCOPE_READ] : [])
+            ...OpenIdProvider::SCOPES,
+            ApiToken::SCOPE_READ
         ];
     }
 

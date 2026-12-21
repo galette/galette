@@ -32,14 +32,12 @@ final readonly class PendingAuthorization
      * @param Db            $zdb         Database instance
      * @param Session       $session     Session
      * @param RouteParser   $routeparser Route parser
-     * @param ServerFactory $factory     Authorization server factory
      * @param Csp           $csp         Content Security Policy
      */
     public function __construct(
         private Db $zdb,
         private Session $session,
         private RouteParser $routeparser,
-        private ServerFactory $factory,
         private Csp $csp
     ) {
     }
@@ -83,7 +81,7 @@ final readonly class PendingAuthorization
     private function getClient(): ?OAuthClient
     {
         $page = $this->session->urlRedirect ?? null;
-        if (!is_string($page) || !$this->factory->isEnabled()) {
+        if (!is_string($page)) {
             return null;
         }
         try {

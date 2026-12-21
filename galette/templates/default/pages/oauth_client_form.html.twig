@@ -36,13 +36,11 @@
                 <textarea name="redirect_uris" id="redirect_uris" rows="3" spellcheck="false" aria-describedby="redirect_uris-tip" required>{{ client.getRedirectUris()|join("\n") }}</textarea>
                 <span class="tip" id="redirect_uris-tip">{{ _T("Where members are sent back to, exactly as the application gives it, one per line. Ask the author of the application.") }}</span>
             </div>
-            {% if openid %}
             <div class="field">
                 <label for="logout_uris">{{ _T("Addresses after logging out") }}</label>
                 <textarea name="logout_uris" id="logout_uris" rows="2" spellcheck="false" aria-describedby="logout_uris-tip">{{ client.getLogoutUris()|join("\n") }}</textarea>
                 <span class="tip" id="logout_uris-tip">{{ _T("Where the application may send members back to once they logged off from Galette, one per line. Leave empty if you do not know.") }}</span>
             </div>
-            {% endif %}
             {% endif %}
             <div class="field">
                 <label for="access_level">{{ _T("Who can use it") }}</label>
@@ -52,7 +50,6 @@
                 {% endfor %}
                 </select>
             </div>
-            {% if scopes|length > 1 %}
             <fieldset class="grouped fields">
                 <legend>{{ _T("What the application gets") }}</legend>
                 {% for scope in scopes %}
@@ -66,7 +63,6 @@
                 </div>
                 {% endfor %}
             </fieldset>
-            {% endif %}
             {% if client.isNew() %}
             <div class="field">
                 <div class="ui toggle checkbox">

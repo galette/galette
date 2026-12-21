@@ -38,9 +38,6 @@ class Token extends AbstractOAuthAction
     #[Route(name: 'oauth.token', pattern: '/oauth/token', methods: ['POST'], requiresAuth: false)]
     public function __invoke(Request $request, Response $response): Response
     {
-        if (!$this->factory->isEnabled()) {
-            return $this->problem($response, 404);
-        }
         if (!$this->factory->canIssue()) {
             return $this->refuse(ServerFactory::disabled(), $response);
         }

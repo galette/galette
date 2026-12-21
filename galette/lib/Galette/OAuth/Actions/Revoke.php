@@ -43,10 +43,6 @@ class Revoke extends AbstractOAuthAction
     #[Route(name: 'oauth.revoke', pattern: '/oauth/revoke', methods: ['POST'], requiresAuth: false)]
     public function __invoke(Request $request, Response $response): Response
     {
-        if (!$this->factory->isEnabled()) {
-            return $this->problem($response, 404);
-        }
-
         $post = (array)$request->getParsedBody();
         $params = [];
         foreach (['token', 'client_id', 'client_secret'] as $name) {

@@ -25,33 +25,20 @@ class Authentication extends GaletteApiTestCase
     protected int $seed = 20261217113000;
 
     /**
-     * The whole API answers 404 while its flag is off
-     */
-    public function testDisabled(): void
-    {
-        $this->buildApi(enabled: false);
-        $token = $this->createToken((int)$this->getMemberOne()->id);
-
-        $problem = $this->assertProblem($this->apiRequest('/me', $token), 404);
-        $this->assertSame('Not Found', $problem['title']);
-        $this->assertProblem($this->apiRequest('/members', $token), 404);
-    }
-
-    /**
-     * The API only answers when both its flag and its setting are on
+     * The API only answers when its setting is on
      */
     public function testActivation(): void
     {
         $this->assertFalse((new \Galette\Core\Preferences($this->zdb))->pref_api_enabled);
         $token = $this->createToken((int)$this->getMemberOne()->id);
 
-        foreach ([[false, false, 404], [false, true, 404], [true, false, 403], [true, true, 200]] as [$flag, $setting, $expected]) {
-            $this->buildApi(enabled: $flag, setting: $setting);
+        foreach ([[false, 403], [true, 200]] as [$setting, $expected]) {
+            $this->buildApi(setting: $setting);
             foreach (['/me', '/openapi.json', '/explorer'] as $path) {
                 $this->assertSame(
                     $expected,
                     $this->apiRequest($path, $token)->getStatusCode(),
-                    sprintf('%s, flag %d, setting %d', $path, $flag, $setting)
+                    sprintf('%s, setting %d', $path, $setting)
                 );
             }
         }

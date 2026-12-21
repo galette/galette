@@ -14,7 +14,6 @@ use DI\Attribute\Inject;
 use Galette\Console\Command\AbstractCommand;
 use Galette\Core\Login;
 use Galette\Core\Preferences;
-use Galette\OAuth\OpenIdProvider;
 use Galette\OAuth\PluginImport;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -36,8 +35,6 @@ class ImportPlugin extends AbstractCommand
 {
     #[Inject]
     protected PluginImport $import;
-    #[Inject]
-    protected OpenIdProvider $provider;
     #[Inject]
     protected Login $login;
     #[Inject]
@@ -68,11 +65,6 @@ class ImportPlugin extends AbstractCommand
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
-        if (!$this->provider->isAvailable()) {
-            $this->io->error(sprintf('Turn the "%s" feature on first.', OpenIdProvider::FLAG));
-            return Command::FAILURE;
-        }
-
         $file = $input->getOption('file') ?? $this->import->findFile();
         if (!is_string($file) || !is_file($file)) {
             $this->io->error('Configuration file not found, use --file to tell where it is.');

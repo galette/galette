@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace Galette\OAuth;
 
-use Galette\Core\FeatureFlagManager;
 use Galette\Core\Preferences;
 use Galette\Entity\ApiToken;
 use Safe\Exceptions\UrlException;
@@ -24,8 +23,6 @@ use function Safe\parse_url;
  */
 final readonly class OpenIdProvider
 {
-    public const string FLAG = 'openid-connect';
-
     /** Asks for an identity token; any other one only adds data to it */
     public const string SCOPE_OPENID = 'openid';
     public const string SCOPE_PROFILE = 'profile';
@@ -58,20 +55,10 @@ final readonly class OpenIdProvider
     /**
      * Constructor
      *
-     * @param Preferences        $preferences Preferences
-     * @param FeatureFlagManager $flags       Feature flags manager
+     * @param Preferences $preferences Preferences
      */
-    public function __construct(private Preferences $preferences, private FeatureFlagManager $flags)
+    public function __construct(private Preferences $preferences)
     {
-    }
-
-    /**
-     * Is the feature there? Applications can be prepared, even while members
-     * cannot sign in on them yet
-     */
-    public function isAvailable(): bool
-    {
-        return $this->flags->isEnabled(self::FLAG);
     }
 
     /**
@@ -79,7 +66,7 @@ final readonly class OpenIdProvider
      */
     public function isEnabled(): bool
     {
-        return $this->isAvailable() && $this->preferences->pref_openid_enabled;
+        return $this->preferences->pref_openid_enabled;
     }
 
     /**

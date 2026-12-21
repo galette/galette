@@ -10,7 +10,6 @@ declare(strict_types=1);
 
 namespace Galette\Tests\Controllers;
 
-use Galette\Core\FeatureFlagManager;
 use Galette\Core\History;
 use Galette\Entity\ApiToken;
 use Galette\Entity\OAuthClient;
@@ -51,15 +50,11 @@ class ApiTokensController extends GaletteRoutingTestCase
     /**
      * Turn the API on or off
      *
-     * @param bool $enabled Whether the API feature flag is on
      * @param bool $setting Whether the API is enabled in the preferences
      */
-    private function setApi(bool $enabled, bool $setting = true): void
+    private function setApi(bool $setting = true): void
     {
         $this->assertTrue($this->preferences->updateApiEnabled($setting));
-        $this->assertTrue($this->preferences->storeFeatureFlags($enabled ? ['api'] : []));
-        //the container one may have been built before
-        $this->container->set(FeatureFlagManager::class, new FeatureFlagManager($this->preferences));
     }
 
     /**
@@ -98,51 +93,16 @@ class ApiTokensController extends GaletteRoutingTestCase
     }
 
     /**
-     * Routes answer 404 while the API is off, and the menus do not link them
-     */
-    public function testDisabled(): void
-    {
-        $this->setApi(enabled: false);
-        $member = $this->logMemberOne();
-        $this->assertNotContains('apiTokens', $this->routesOf('myaccount'));
-        $test_response = $this->app->handle($this->createRequest('apiTokens'));
-        $this->assertSame(404, $test_response->getStatusCode());
-        $test_response = $this->app->handle(
-            $this->createRequest('doAddApiToken', [], 'POST')->withParsedBody(['name' => 'Script'])
-        );
-        $this->assertSame(404, $test_response->getStatusCode());
-        $this->assertSame(0, $this->countTokens());
-
-        $token = $this->storeToken(self::notNull($member->id), 'Script');
-        $test_response = $this->app->handle(
-            $this->createRequest('doRemoveApiToken', ['id' => (string)$token->getId()], 'POST')
-                ->withParsedBody(['confirm' => '1'])
-        );
-        $this->assertSame(404, $test_response->getStatusCode());
-        foreach (['removeApiTokens', 'doRemoveApiTokens'] as $route) {
-            $test_response = $this->postSelection($route, 'own', ['id' => [$token->getId()], 'confirm' => '1']);
-            $this->assertSame(404, $test_response->getStatusCode(), $route);
-        }
-        $this->assertSame(1, $this->countTokens());
-        $this->login->logOut();
-
-        $this->logSuperAdmin();
-        $this->assertNotContains('allApiTokens', $this->routesOf('configuration'));
-        $test_response = $this->app->handle($this->createRequest('allApiTokens'));
-        $this->assertSame(404, $test_response->getStatusCode());
-        $this->flash_data = [];
-    }
-
-    /**
-     * Tokens can be listed and revoked, not created, while the API is disabled
+     * Tokens can be listed and revoked, not created, while the API is disabled; only
+     * administrators are shown the way to them
      */
     public function testSettingOff(): void
     {
-        $this->setApi(enabled: true, setting: false);
+        $this->setApi(setting: false);
         $message = 'The REST API is disabled on this instance';
         $member = $this->logMemberOne();
         $token = $this->storeToken(self::notNull($member->id), 'Script');
-        $this->assertContains('apiTokens', $this->routesOf('myaccount'));
+        $this->assertNotContains('apiTokens', $this->routesOf('myaccount'));
 
         $test_response = $this->app->handle($this->createRequest('apiTokens'));
         $this->expectOK($test_response);
@@ -178,7 +138,7 @@ class ApiTokensController extends GaletteRoutingTestCase
         $this->assertStringContainsString($message, (string)$test_response->getBody());
 
         //no message once enabled
-        $this->setApi(enabled: true);
+        $this->setApi();
         $test_response = $this->app->handle($this->createRequest('allApiTokens'));
         $this->assertStringNotContainsString($message, (string)$test_response->getBody());
     }
@@ -188,7 +148,7 @@ class ApiTokensController extends GaletteRoutingTestCase
      */
     public function testImpersonated(): void
     {
-        $this->setApi(enabled: true);
+        $this->setApi();
         $member = $this->getMemberOne();
         $this->logSuperAdmin();
         $this->login->impersonate(self::notNull($member->id));
@@ -213,7 +173,7 @@ class ApiTokensController extends GaletteRoutingTestCase
      */
     public function testCreate(): void
     {
-        $this->setApi(enabled: true);
+        $this->setApi();
         $member = $this->logMemberOne();
         $this->assertContains('apiTokens', $this->routesOf('myaccount'));
 
@@ -256,7 +216,7 @@ class ApiTokensController extends GaletteRoutingTestCase
      */
     public function testCreateErrors(): void
     {
-        $this->setApi(enabled: true);
+        $this->setApi();
         $this->logMemberOne();
 
         $cases = [
@@ -293,7 +253,7 @@ class ApiTokensController extends GaletteRoutingTestCase
      */
     public function testRevoke(): void
     {
-        $this->setApi(enabled: true);
+        $this->setApi();
         $other = $this->storeToken(self::notNull($this->getMemberTwo()->id), 'Other');
         $member = $this->logMemberOne();
         $own = $this->storeToken(self::notNull($member->id), 'Mine');
@@ -331,7 +291,7 @@ class ApiTokensController extends GaletteRoutingTestCase
      */
     public function testRevokeSelection(): void
     {
-        $this->setApi(enabled: true);
+        $this->setApi();
         $member = $this->logMemberOne();
         $id_adh = self::notNull($member->id);
         $first = $this->storeToken($id_adh, 'First');
@@ -392,7 +352,7 @@ class ApiTokensController extends GaletteRoutingTestCase
      */
     public function testRevokeSelectionRefused(): void
     {
-        $this->setApi(enabled: true);
+        $this->setApi();
         $other = $this->storeToken(self::notNull($this->getMemberTwo()->id), 'Other');
         $member = $this->logMemberOne();
         $own = $this->storeToken(self::notNull($member->id), 'Mine');
@@ -430,7 +390,7 @@ class ApiTokensController extends GaletteRoutingTestCase
      */
     public function testRevokeSelectionOfAll(): void
     {
-        $this->setApi(enabled: true);
+        $this->setApi();
         $personal = $this->storeToken(self::notNull($this->getMemberOne()->id), 'Website');
         $client = (new OAuthClient($this->zdb))->setName('Agenda');
         $client->setRedirectUris('https://example.org/callback');
@@ -498,7 +458,7 @@ class ApiTokensController extends GaletteRoutingTestCase
      */
     public function testAllTokens(): void
     {
-        $this->setApi(enabled: true);
+        $this->setApi();
         $member = $this->getMemberOne();
         $token = $this->storeToken(self::notNull($member->id), 'Website');
 

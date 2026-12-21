@@ -299,9 +299,6 @@ class OAuthController extends AbstractController
      */
     private function getLogoutRequest(Request $request, IdTokenReader $reader): array
     {
-        if (!$this->provider->isAvailable()) {
-            throw new HttpNotFoundException($request);
-        }
         $params = array_filter($request->getQueryParams(), is_string(...));
         $hint = $reader->read($params['id_token_hint'] ?? '');
         $client_id = $params['client_id'] ?? $hint['client_id'] ?? '';
@@ -350,11 +347,11 @@ class OAuthController extends AbstractController
      */
     private function withAuthorizationRequest(Request $request, Response $response, callable $handle): ResponseInterface
     {
-        if (!$this->server_factory->isEnabled()) {
-            throw new HttpNotFoundException($request);
-        }
         if (!$this->server_factory->canIssue()) {
-            return $this->refuseDisabled($response, $this->server_factory->getScopes());
+            //told what the application is meant for, before anything else is checked
+            $client_id = $request->getQueryParams()['client_id'] ?? null;
+            $client = is_string($client_id) ? OAuthClient::findByClientId($this->zdb, $client_id) : null;
+            return $this->refuseDisabled($response, $client?->getScopes() ?? []);
         }
         //nobody is signed in, and the application does not want anybody to be asked to
         $error = $request->getAttribute(AuthenticateAuthorization::ATTRIBUTE);
