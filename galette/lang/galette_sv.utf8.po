@@ -431,8 +431,8 @@ msgid ""
 "If an account matches, an email has been sent to its address.<br/>Please "
 "check your inbox and follow the instructions."
 msgstr ""
-"Om ett konto matchar har ett e-postmeddelande skickats till dess adress.<br>"
-"Kontrollera din inkorg och följ anvisningarna."
+"Om ett konto matchar har ett e-postmeddelande skickats till dess adress."
+"<br>Kontrollera din inkorg och följ anvisningarna."
 
 msgid "Too many requests. Please try again later."
 msgstr "För många förfrågningar. Försök igen senare."
@@ -453,7 +453,8 @@ msgstr ""
 
 #, php-format
 msgid "Email sent to '%s' for password recovery."
-msgstr "Ett e-postmeddelande för lösenordsåterställning har skickats till '%s'."
+msgstr ""
+"Ett e-postmeddelande för lösenordsåterställning har skickats till '%s'."
 
 msgid "An email has been sent to the member."
 msgstr "Ett e-postmeddelande har skickats till medlemmen."
@@ -2210,7 +2211,8 @@ msgstr "- Du måste ange en förlängning av medlemskapet eller när det börjar
 msgid ""
 "- Default membership extension and beginning of membership are mutually "
 "exclusive."
-msgstr "- Förvald förlängning och starttid för medlemskapet utesluter varandra."
+msgstr ""
+"- Förvald förlängning och starttid för medlemskapet utesluter varandra."
 
 msgid "- Offering months is only compatible with beginning of membership."
 msgstr "- Att erbjuda månader fungerar bara när medlemskapets starttid anges."
@@ -2882,7 +2884,8 @@ msgstr ""
 "(det här meddelandet skickades automatiskt)"
 
 msgid "Code to confirm the email address of a visitor who registers"
-msgstr "Kod för att bekräfta e-postadressen för en besökare som registrerar sig"
+msgstr ""
+"Kod för att bekräfta e-postadressen för en besökare som registrerar sig"
 
 msgid "[{ASSO_NAME}] You already have an account"
 msgstr "[{ASSO_NAME}] Du har redan ett konto"
@@ -3646,7 +3649,8 @@ msgstr "Det går inte att uppdatera den dynamiska översättningen för %1$s :("
 #. TRANS: paramter is a field name
 #, php-format
 msgid "Unable to remove old dynamic translation for %1$s :("
-msgstr "Det går inte att ta bort den gamla dynamiska översättningen för %1$s :("
+msgstr ""
+"Det går inte att ta bort den gamla dynamiska översättningen för %1$s :("
 
 msgid "Inaccessible"
 msgstr "Oåtkomligt"
@@ -3964,7 +3968,8 @@ msgstr "Kolumnerna ”nom_adh” och ”prenom_adh” hör ihop."
 #. TRANS: parameter is a list of column names
 #, php-format
 msgid "No column to find members from; add one of: %1$s."
-msgstr "Ingen kolumn kan identifiera medlemmar. Lägg till en av följande: %1$s."
+msgstr ""
+"Ingen kolumn kan identifiera medlemmar. Lägg till en av följande: %1$s."
 
 #. TRANS: parameter is a column name
 #, php-format
@@ -4047,7 +4052,8 @@ msgstr "betalningstypen ”%1$s” finns inte"
 #, php-format
 msgid ""
 "several payment types are named \"%1$s\", use the identifier of one of them"
-msgstr "flera betalningstyper heter ”%1$s”, använd identifieraren för en av dem"
+msgstr ""
+"flera betalningstyper heter ”%1$s”, använd identifieraren för en av dem"
 
 msgid "An error occurred while importing contributions"
 msgstr "Ett fel uppstod vid import av bidrag"
@@ -4693,8 +4699,8 @@ msgstr "Ta bort medlemskort, transaktioner och avgifter för medlemmarna"
 
 msgid "Cannot remove a member who still have dependencies (mailings, ...)"
 msgstr ""
-"Det går inte att ta bort en medlem som fortfarande har beroenden (utskick, "
-"...)"
+"Det går inte att ta bort en medlem som fortfarande har beroenden "
+"(utskick, ...)"
 
 msgid "Member Picture deleted"
 msgstr "Medlemsbild borttagen"
@@ -7085,8 +7091,8 @@ msgid ""
 "You can review below the raw data that would be send if you press the 'Send' "
 "button."
 msgstr ""
-"Nedan kan du granska de rådata som skulle skickas om du trycker på knappen ”"
-"Skicka”."
+"Nedan kan du granska de rådata som skulle skickas om du trycker på knappen "
+"”Skicka”."
 
 msgid "An error occurred sending telemetry information :("
 msgstr "Ett fel uppstod när telemetriinformationen skulle skickas :("
@@ -7478,7 +7484,8 @@ msgid "Had a membership"
 msgstr "Har haft medlemskap"
 
 msgid "Donations and members exempted from dues are not counted."
-msgstr "Donationer och medlemmar som är befriade från avgifter räknas inte med."
+msgstr ""
+"Donationer och medlemmar som är befriade från avgifter räknas inte med."
 
 msgid "during"
 msgstr "under"
@@ -7957,7 +7964,8 @@ msgstr "Inget bidrag valt"
 msgid ""
 "Please make sure to select at least one contribution from the list to "
 "perform this action."
-msgstr "Se till att välja minst ett bidrag från listan för att utföra åtgärden."
+msgstr ""
+"Se till att välja minst ett bidrag från listan för att utföra åtgärden."
 
 msgid "Begin"
 msgstr "Början"
@@ -8832,7 +8840,8 @@ msgid "Releases repository:"
 msgstr "Utgåvans kodförråd:"
 
 msgid "Check its compatibility with your Galette version before upgrading."
-msgstr "Kontrollera kompatibiliteten med din Galette-version före uppgradering."
+msgstr ""
+"Kontrollera kompatibiliteten med din Galette-version före uppgradering."
 
 #, php-format
 msgid "New version: %1$s"
