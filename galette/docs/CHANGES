@@ -26,7 +26,6 @@ New features
 Improvements
 
 - Console commands have been reviewed
-- The cron command sends membership reminders from an hour of the day set in the email preferences, 08:00 by default
 - Plugins with an invalid definition file are disabled and reported as such, instead of stopping Galette or being reported as incompatible
 - Installing or updating a plugin database only asks for a confirmation: installation mode and installed version are detected, database permissions are shown only when they are insufficient, and an up to date plugin can no longer be reinstalled over its data
 - Databases of all outdated plugins can be updated at once, from a message of the plugins page
