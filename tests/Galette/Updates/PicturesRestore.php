@@ -20,7 +20,7 @@ use function Safe\tempnam;
 use function Safe\unlink;
 
 /**
- * 1.40 upgrade script tests: pictures stored in the database are written to disk
+ * 2.00 upgrade script tests: pictures stored in the database are written to disk
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -41,7 +41,7 @@ class PicturesRestore extends GaletteTestCase
     {
         parent::setUp();
         $this->seed = 20261121;
-        include_once GALETTE_BASE_PATH . '/install/scripts/upgrade-to-1.40.php';
+        include_once GALETTE_BASE_PATH . '/install/scripts/upgrade-to-2.00.php';
         $this->zdb->drop(self::TABLE, maymiss: true);
     }
 
@@ -94,9 +94,9 @@ class PicturesRestore extends GaletteTestCase
     /**
      * Get updater
      */
-    private function getUpdater(): \Galette\Updates\UpgradeTo140
+    private function getUpdater(): \Galette\Updates\UpgradeTo200
     {
-        $updater = new \Galette\Updates\UpgradeTo140();
+        $updater = new \Galette\Updates\UpgradeTo200();
         (new \ReflectionProperty($updater, 'zdb'))->setValue($updater, $this->zdb);
         return $updater;
     }

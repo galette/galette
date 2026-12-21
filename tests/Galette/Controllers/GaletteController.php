@@ -402,7 +402,7 @@ class GaletteController extends GaletteRoutingTestCase
                 $body
             );
             $this->assertStringContainsString(
-                'The post contribution script is deprecated and will be removed in Galette 1.5: use webhooks instead.',
+                'The post contribution script is deprecated and will be removed in Galette 2.1: use webhooks instead.',
                 $body
             );
             $this->assertStringContainsString(

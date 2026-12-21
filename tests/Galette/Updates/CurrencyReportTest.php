@@ -16,7 +16,7 @@ use Galette\Updater\AbstractUpdater;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * Request to choose a currency in the update report (1.40 upgrade script)
+ * Request to choose a currency in the update report (2.00 upgrade script)
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -54,8 +54,8 @@ class CurrencyReportTest extends GaletteTestCase
             $this->zdb->execute($insert);
         }
 
-        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-1.40.php';
-        $updater = new \Galette\Updates\UpgradeTo140();
+        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-2.00.php';
+        $updater = new \Galette\Updates\UpgradeTo200();
         $zdb = new \ReflectionProperty($updater, 'zdb');
         $zdb->setValue($updater, $this->zdb);
         $post_update = new \ReflectionMethod($updater, 'postUpdate');

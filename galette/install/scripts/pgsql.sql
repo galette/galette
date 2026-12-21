@@ -620,4 +620,4 @@ CREATE TABLE galette_database (
   version decimal NOT NULL
 );
 
-INSERT INTO galette_database (version) VALUES(1.400);
+INSERT INTO galette_database (version) VALUES(2.000);

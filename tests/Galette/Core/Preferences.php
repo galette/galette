@@ -287,7 +287,7 @@ class Preferences extends GaletteTestCase
         $this->logSuperAdmin();
         $this->preferences->load();
         $this->assertSame('', $this->preferences->pref_new_contrib_script);
-        $deprecated = 'The post contribution script is deprecated and will be removed in Galette 1.5: use webhooks instead.';
+        $deprecated = 'The post contribution script is deprecated and will be removed in Galette 2.1: use webhooks instead.';
 
         //from the advanced configuration
         $this->assertFalse(

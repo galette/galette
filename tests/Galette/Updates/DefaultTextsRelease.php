@@ -19,7 +19,7 @@ use function Safe\tempnam;
 use function Safe\unlink;
 
 /**
- * Removal of emails texts that were never customized (1.40 upgrade script)
+ * Removal of emails texts that were never customized (2.00 upgrade script)
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -148,8 +148,8 @@ class DefaultTextsRelease extends GaletteTestCase
      */
     private function release(string $file): AbstractUpdater
     {
-        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-1.40.php';
-        $updater = new \Galette\Updates\UpgradeTo140();
+        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-2.00.php';
+        $updater = new \Galette\Updates\UpgradeTo200();
         (new \ReflectionProperty($updater, 'zdb'))->setValue($updater, $this->zdb);
         (new \ReflectionMethod($updater, 'releaseDefaultTexts'))->invoke($updater, $file);
         return $updater;

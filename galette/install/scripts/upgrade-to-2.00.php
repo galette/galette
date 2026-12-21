@@ -31,11 +31,11 @@ use Safe\Exceptions\FilesystemException;
 use function Safe\copy;
 
 /**
- * Galette 1.4.0 upgrade script
+ * Galette 2.0.0 upgrade script
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
-class UpgradeTo140 extends AbstractUpdater
+class UpgradeTo200 extends AbstractUpdater
 {
     /** Members positions, created by the maps plugin before it became part of Galette */
     private const string MAPS_TABLE = 'maps_coordinates';
@@ -44,7 +44,7 @@ class UpgradeTo140 extends AbstractUpdater
     /** Id the custom print logo was stored under in the pictures table */
     private const int PRINT_LOGO_ID = 999999;
 
-    protected ?string $db_version = '1.40';
+    protected ?string $db_version = '2.00';
 
     /**
      * Main constructor

@@ -12,7 +12,7 @@ parameters:
 		-
 			message: '''
 				#^Call to deprecated method callPostContributionScript\(\) of class Galette\\Events\\ContribListener\:
-				1\.4\.0 Webhooks replace the post contribution script, removed in 1\.5$#
+				2\.0\.0 Webhooks replace the post contribution script, removed in 2\.1$#
 			'''
 			identifier: method.deprecated
 			count: 1

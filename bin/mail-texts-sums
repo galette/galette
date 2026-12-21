@@ -10,8 +10,8 @@
 declare(strict_types=1);
 
 /*
- * Write the hashes of all the default emails texts released before 1.4.0, read
- * from git tags. The 1.4.0 upgrade script relies on them to tell texts copied at
+ * Write the hashes of all the default emails texts released before 2.0.0, read
+ * from git tags. The 2.0.0 upgrade script relies on them to tell texts copied at
  * installation from customized ones.
  *
  * The file is not versioned: it is written on composer install, and by bin/release
@@ -134,7 +134,7 @@ function defaults(string $tag): array
 $tags = array_values(
     array_filter(
         explode("\n", (string)git('tag', '--sort=version:refname')),
-        static fn(string $tag): bool => preg_match('/^\d+(\.\d+)+$/', $tag) === 1 && version_compare($tag, '1.4.0', '<')
+        static fn(string $tag): bool => preg_match('/^\d+(\.\d+)+$/', $tag) === 1 && version_compare($tag, '2.0.0', '<')
     )
 );
 if ($tags === []) {

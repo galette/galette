@@ -16,7 +16,7 @@ use Galette\Updater\AbstractUpdater;
 use Laminas\Db\Sql\Expression;
 
 /**
- * Members name keys, computed for existing members (1.40 upgrade script)
+ * Members name keys, computed for existing members (2.00 upgrade script)
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -34,19 +34,19 @@ class NameKeysFill extends GaletteTestCase
     }
 
     /**
-     * Get 1.40 upgrade script
+     * Get 2.00 upgrade script
      */
     private function getUpdater(): AbstractUpdater
     {
-        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-1.40.php';
-        $updater = new \Galette\Updates\UpgradeTo140();
+        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-2.00.php';
+        $updater = new \Galette\Updates\UpgradeTo200();
         $zdb = new \ReflectionProperty($updater, 'zdb');
         $zdb->setValue($updater, $this->zdb);
         return $updater;
     }
 
     /**
-     * Members stored before 1.4.0 get their key
+     * Members stored before 2.0.0 get their key
      */
     public function testFill(): void
     {
@@ -59,7 +59,7 @@ class NameKeysFill extends GaletteTestCase
             'fingerprint' => 'FAKER' . $this->seed
         ]);
 
-        //as versions before 1.4.0 stored them
+        //as versions before 2.0.0 stored them
         $update = $this->zdb->update(Adherent::TABLE);
         $update->set([Adherent::NAME_KEY => new Expression('NULL')])
             ->where(['fingerprint' => 'FAKER' . $this->seed]);

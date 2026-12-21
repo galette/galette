@@ -1,6 +1,6 @@
-# Upgrading plugins to Galette 1.4 {#upgrade14}
+# Upgrading plugins to Galette 2.0 {#upgrade20}
 
-This page lists what a plugin must change to run on Galette 1.4. It is
+This page lists what a plugin must change to run on Galette 2.0. It is
 updated with the code: every change that breaks plugins documents itself
 here, in the same pull request.
 
@@ -12,7 +12,7 @@ For plugins development in general, see [Plugin development](@ref plugins).
 
 PHP 8.3 minimum, as for 1.3.
 
-The compatibility version is now `1.4.0`: plugins must declare ``compver: '1.4.0'``,
+The compatibility version is now `2.0.0`: plugins must declare ``compver: '2.0.0'``,
 those still declaring `1.3.0` are disabled.
 
 ## Removed methods and classes
@@ -349,7 +349,7 @@ provides all three.
 Since Galette 1.3.4, files a web server could run are refused on every upload
 going through `FileTrait`, whatever the plugin allows.
 
-Galette 1.4 adds a list of allowed extensions, set by the administrator from
+Galette 2.0 adds a list of allowed extensions, set by the administrator from
 the advanced configuration, that documents, mailings attachments and dynamic
 fields files follow. A plugin storing files of the same kind can follow it too:
 
@@ -409,7 +409,7 @@ return new PluginDefinition(
     desc: 'My plugin description',
     author: 'Your Name',
     version: '1.0.0',
-    compver: '1.4.0',
+    compver: '2.0.0',
     route: 'myplugin',
     date: '2026-01-15',
     acls: ['myplugin_list' => 'member'],
@@ -707,7 +707,7 @@ transaction.
 
 Laminas queries are kept so that plugins have time to migrate. They will be deprecated, then
 removed in a later major version, which will be announced beforehand: nothing has to be
-rewritten for Galette 1.4.
+rewritten for Galette 2.0.
 
 New code should write its queries with DBAL: `$zdb->qb()` returns a query builder, and
 `$zdb->dbal` runs plain SQL. Values are always bound as parameters, never concatenated; tables
@@ -870,7 +870,7 @@ Positions are absolute, in millimeters from the top left corner of the page.
 tc-lib-pdf has no current position; `Galette\IO\Pdf` keeps one, so documents
 can still be written sequentially.
 
-| TCPDF | Galette 1.4 |
+| TCPDF | Galette 2.0 |
 |-------|-------------|
 | `AddPage()` | `newPage(?string $orientation = null)` |
 | `SetMargins()`, `setPageOrientation()` | `setPageMargins()`, `$this->orientation`, in `init()` |

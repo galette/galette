@@ -18,7 +18,7 @@ use function Safe\preg_match;
  * A permission, named "domain:action"
  *
  * Level, groups managers and members describe what access levels and
- * rights settings of Galette before 1.4 granted: system roles get their
+ * rights settings of Galette before 2.0 granted: system roles get their
  * default permissions from them.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>

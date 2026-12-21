@@ -40,7 +40,7 @@ class Roles
     public const string ADMIN = 'admin';
 
     /**
-     * Rights settings of Galette before 1.4, with their default values
+     * Rights settings of Galette before 2.0, with their default values
      *
      * They have been replaced by system roles permissions: their values are
      * read once, when upgrading.
@@ -101,7 +101,7 @@ class Roles
     /**
      * Default permissions of system roles
      *
-     * What access levels and rights settings of Galette before 1.4 granted;
+     * What access levels and rights settings of Galette before 2.0 granted;
      * inherited permissions are not repeated.
      *
      * @param array<string, bool> $rights Former rights settings values

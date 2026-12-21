@@ -41,7 +41,7 @@ final class Themes
     /** Directory of base templates, whatever the theme is */
     public const string TEMPLATES_BASE = 'default';
 
-    /** Name of the base theme before Galette 1.4; its directory may remain after an update */
+    /** Name of the base theme before Galette 2.0; its directory may remain after an update */
     public const string LEGACY = 'default';
 
     /** Directory, next to themes ones, of files the administrator adds whatever the theme is */

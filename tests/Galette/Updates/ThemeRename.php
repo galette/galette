@@ -22,7 +22,7 @@ use function Safe\rmdir;
 use function Safe\unlink;
 
 /**
- * Default theme renaming (1.40 upgrade script)
+ * Default theme renaming (2.00 upgrade script)
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -40,8 +40,8 @@ class ThemeRename extends GaletteTestCase
         $this->themes_path = sys_get_temp_dir() . '/galette-themes-' . uniqid() . '/';
         mkdir($this->themes_path . 'classic', recursive: true);
 
-        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-1.40.php';
-        $this->updater = new \Galette\Updates\UpgradeTo140();
+        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-2.00.php';
+        $this->updater = new \Galette\Updates\UpgradeTo200();
         $zdb = new \ReflectionProperty($this->updater, 'zdb');
         $zdb->setValue($this->updater, $this->zdb);
     }

@@ -15,4 +15,4 @@ API documentation is built by Read the Docs through a webhook;
 you can see it at: https://apidoc.galette.eu
 
 Plugin authors: see [Plugin development](@ref plugins) and
-[Upgrading plugins to Galette 1.4](@ref upgrade14).
+[Upgrading plugins to Galette 2.0](@ref upgrade20).

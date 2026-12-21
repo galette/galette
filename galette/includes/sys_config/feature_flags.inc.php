@@ -51,7 +51,7 @@ $feature_flags_registry = [
      *
      * Status: Testing
      * Added: 2026-09-06
-     * Target: 1.4.0
+     * Target: 2.0.0
      */
     'two-factor-required' => 'Mandatory two-factor authentication policies',
 
