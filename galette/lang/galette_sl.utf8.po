@@ -10,7 +10,7 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-20 09:28+0100\n"
-"PO-Revision-Date: 2026-12-20 21:59+0000\n"
+"PO-Revision-Date: 2026-12-21 09:46+0000\n"
 "Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
 "\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
@@ -6060,9 +6060,11 @@ msgstr "Potrdi"
 
 msgid "Nothing received? Check your spam folder, or ask for another code."
 msgstr ""
+"Niste ničesar prejeli? Preverite mapo z neželeno pošto ali zahtevajte novo "
+"kodo."
 
 msgid "Send another code"
-msgstr ""
+msgstr "Pošlji drugo kodo"
 
 msgid ""
 "If you'd rather not register online, you can download an empty adhesion form"
@@ -6074,101 +6076,117 @@ msgid ""
 "Name and contact details of your association are displayed on public pages, "
 "on documents and in emails."
 msgstr ""
+"Ime in kontaktni podatki vašega društva so prikazani na javnih straneh, na "
+"dokumentih in v e-poštnih sporočilih."
 
 msgid ""
 "Galette sends emails to members and administrators: password recovery, "
 "online subscription, reminders... Choose how they are sent, then run a test."
 msgstr ""
+"Galette pošilja e-poštna sporočila članom in administratorjem: obnovitev "
+"gesla, spletna naročnina, opomniki ... Izberite način pošiljanja in nato "
+"izvedite preizkus."
 
 msgid ""
 "Set the amount of each membership fee, and the membership it gives. "
 "Donations, and new contribution types, are managed from the contributions "
 "types."
 msgstr ""
+"Določite znesek posamezne članarine in članstvo, ki ga ta prinaša. Donacije "
+"ter nove vrste prispevkov se upravljajo v razdelku za vrste prispevkov."
 
 msgid ""
 "Choose what visitors can see without being logged in, and whether they can "
 "subscribe online."
 msgstr ""
+"Izberite, kaj lahko obiskovalci vidijo, ne da bi bili prijavljeni, in ali se "
+"lahko naročijo prek spleta."
 
 msgid ""
 "A membership either lasts a number of months from its payment, or follows a "
 "membership year starting on a fixed date."
 msgstr ""
+"Članstvo bodisi traja določeno število mesecev od trenutka plačila bodisi "
+"sledi članskemu letu, ki se začne na določen datum."
 
 msgid "No contribution type"
-msgstr ""
+msgstr "Brez vrste prispevka"
 
 msgid "Set up Galette steps"
-msgstr ""
+msgstr "Koraki za pripravo galette"
 
 msgid "Skipped"
-msgstr ""
+msgstr "Preskočeno"
 
 msgid "Saved"
-msgstr ""
+msgstr "Shranjeno"
 
 msgid "Summary"
-msgstr ""
+msgstr "Povzetek"
 
 msgid "Your Galette is ready"
-msgstr ""
+msgstr "Vaša galeta je pripravljena"
 
 #, php-format
 msgid "%saved of %count steps saved."
-msgstr ""
+msgstr "Shranjeno %saved od %count korakov."
 
 msgid "Edit"
 msgstr "Uredi"
 
 msgid "Set up now"
-msgstr ""
+msgstr "Nastavite zdaj"
 
 msgid "Not visited"
-msgstr ""
+msgstr "Ni obiskano"
 
 msgid "Current values are kept"
-msgstr ""
+msgstr "Trenutne vrednosti se ohranijo"
 
 msgid "What next?"
-msgstr ""
+msgstr "Kaj pa zdaj?"
 
 msgid "Import your members"
-msgstr ""
+msgstr "Uvozite svoje člane"
 
 msgid "From a CSV file"
-msgstr ""
+msgstr "Iz datoteke CSV"
 
 msgid "Gather members, with their managers"
-msgstr ""
+msgstr "Zberite člane skupaj z njihovimi vodji"
 
 msgid "Add plugins"
-msgstr ""
+msgstr "Dodaj vtičnike"
 
 msgid "Extend what Galette does"
-msgstr ""
+msgstr "Razširi to, kar počne Galette"
 
 msgid "Opens in a new window"
-msgstr ""
+msgstr "Odpre se v novem oknu"
 
 msgid ""
 "Every one of these settings, and many more, can be changed at any time from "
 "the settings page."
 msgstr ""
+"Vsako od teh nastavitev – in še veliko drugih – je mogoče kadar koli "
+"spremeniti na strani z nastavitvami."
 
 msgid "Welcome to Galette!"
-msgstr ""
+msgstr "Dobrodošli v Galette!"
 
 msgid ""
 "A few minutes to introduce your association and choose how memberships are "
 "handled."
 msgstr ""
+"Nekaj minut za predstavitev vašega združenja in določitev načina upravljanja "
+"članstev."
 
 msgid "Every step can be skipped, and every setting can be changed later."
 msgstr ""
+"Vsak korak je mogoče preskočiti, vsako nastavitev pa pozneje spremeniti."
 
 msgid "About 5 minutes"
-msgstr ""
+msgstr "Približno 5 minut"
 
 msgid "Information"
 msgstr "Informacije"
@@ -6649,17 +6667,17 @@ msgid "Register"
 msgstr "Vpišite se"
 
 msgid "Currency:"
-msgstr ""
+msgstr "Valuta:"
 
 msgid "Not set"
-msgstr ""
+msgstr "Ni nastavljeno"
 
 msgid ""
 "Amounts are already stored: changing the currency does not convert them."
-msgstr ""
+msgstr "Zneski so že shranjeni: sprememba valute jih ne preračuna."
 
 msgid "Confirm the currency change"
-msgstr ""
+msgstr "Potrdite spremembo valute"
 
 msgid "Default payment type:"
 msgstr "Privzeta vrsta plačila:"
@@ -7158,10 +7176,10 @@ msgid "Update your information"
 msgstr "Posodobite svoje podatke"
 
 msgid "Finish setting up"
-msgstr ""
+msgstr "Dokončaj nastavitev"
 
 msgid "Steps done"
-msgstr ""
+msgstr "Koraki opravljeni"
 
 msgid "Language menu"
 msgstr "Jezikovni meni"
@@ -7677,6 +7695,7 @@ msgstr "Poročila o kršitvah varnostne politike z enega naslova"
 msgid ""
 "Codes asked to confirm email addresses, by one account or for one address"
 msgstr ""
+"Kode za potrditev e-poštnih naslovov – za posamezen račun ali določen naslov"
 
 msgid "Lift"
 msgstr "Dvigalo"
@@ -7857,18 +7876,20 @@ msgstr "Izbriši vrsto plačila '%s'"
 
 #, php-format
 msgid "All emails (%1$s)"
-msgstr ""
+msgstr "Vsa e-poštna sporočila (%1$s)"
 
 msgid ""
 "The default text has changed since you customized this one. Your text is "
 "still used."
 msgstr ""
+"Privzeto besedilo se je spremenilo, odkar ste tega prilagodili. Vaše "
+"besedilo se še vedno uporablja."
 
 msgid "Compare"
-msgstr ""
+msgstr "Primerjaj"
 
 msgid "Keep mine"
-msgstr ""
+msgstr "Obdrži mojega"
 
 msgid "Email Subject"
 msgstr "Zadeva e-pošte"
@@ -7880,27 +7901,27 @@ msgid "Email Body:"
 msgstr "Telo e-pošte:"
 
 msgid "Default text"
-msgstr ""
+msgstr "Privzeto besedilo"
 
 msgid "Show the default text"
-msgstr ""
+msgstr "Prikaži privzeto besedilo"
 
 msgid "All texts are the default ones"
-msgstr ""
+msgstr "Vsa besedila so privzeta"
 
 #, php-format
 msgid "Customized texts: %1$s of %2$s"
-msgstr ""
+msgstr "Prilagojena besedila: %1$s od %2$s"
 
 msgid "Recipient"
-msgstr ""
+msgstr "Prejemnik"
 
 msgid "State"
-msgstr ""
+msgstr "Država"
 
 #, php-format
 msgid "Defined by plugin %1$s"
-msgstr ""
+msgstr "Določeno z vtičnikom %1$s"
 
 msgid "Short form:"
 msgstr "Kratka oblika:"
@@ -8234,22 +8255,22 @@ msgid "Table name"
 msgstr "Ime tabele"
 
 msgid "Do not show again"
-msgstr ""
+msgstr "Ne prikaži več"
 
 msgid "Close the assistant"
-msgstr ""
+msgstr "Zapri pomočnika"
 
 msgid "Start"
-msgstr ""
+msgstr "Začetek"
 
 msgid "Finish"
-msgstr ""
+msgstr "Zaključi"
 
 msgid "Skip this step"
-msgstr ""
+msgstr "Preskoči ta korak"
 
 msgid "Save and continue"
-msgstr ""
+msgstr "Shrani in nadaljuj"
 
 #, php-format
 msgid "%1$s entry"
@@ -8672,10 +8693,10 @@ msgstr "Mesto ni bilo najdeno."
 
 #, php-format
 msgid "%1$s is confirmed. You can now fill in the form."
-msgstr ""
+msgstr "%1$s je potrjen. Zdaj lahko izpolnite obrazec."
 
 msgid "Use another address"
-msgstr ""
+msgstr "Uporabite drug naslov"
 
 msgid "Same birth date"
 msgstr "Isti datum rojstva"
@@ -8763,10 +8784,10 @@ msgstr "Vloge:"
 
 #, php-format
 msgid "Address verified on %1$s"
-msgstr ""
+msgstr "Naslov potrjen na %1$s"
 
 msgid "Confirm this address"
-msgstr ""
+msgstr "Potrdite ta naslov"
 
 msgid "Not managed group"
 msgstr "Ni upravljana skupina"
@@ -9612,9 +9633,12 @@ msgid ""
 "Enter your email address: a code is sent there, to check it is yours. You "
 "can then fill in the registration form."
 msgstr ""
+"Vnesite svoj e-poštni naslov: na ta naslov bo poslana koda, s katero bomo "
+"preverili, ali je naslov res vaš. Nato lahko izpolnite obrazec za "
+"registracijo."
 
 msgid "Receive a code"
-msgstr ""
+msgstr "Prejmite kodo"
 
 msgid "Copy system information"
 msgstr "Kopiraj sistemske informacije"
