@@ -12,14 +12,16 @@
   font-family: monospace;
 }
 
-/* --------------------------------------------
-    Fix missing FUI invalid textarea's style
-----------------------------------------------*/
-.ui.form:not(.initial) .field textarea:invalid {
+/* ---------------------------------------------------------
+    Invalid fields, once the user has left or submitted them
+    (Fomantic's own rule colors a required empty field as
+    soon as the page shows, and forgets textareas)
+----------------------------------------------------------*/
+.ui.form:not(.initial) .field input:user-invalid,
+.ui.form:not(.initial) .field textarea:user-invalid {
   color: @formErrorColor;
   background: @formErrorBackground;
   border-color: @formErrorBorder;
-  border-radius: @inputErrorBorderRadius;
   box-shadow: @inputErrorBoxShadow;
 }
 
