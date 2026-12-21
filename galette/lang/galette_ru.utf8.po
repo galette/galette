@@ -25,14 +25,15 @@
 # Andrei Stepanov <adem4ik@gmail.com>, 2026.
 # Артур <atter192837@gmail.com>, 2026.
 # Johan Cwiklinski <trasher@users.noreply.hosted.weblate.org>, 2026.
+# Alexey Carterline <carterline@users.noreply.hosted.weblate.org>, 2026.
 msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-20 09:28+0100\n"
-"PO-Revision-Date: 2026-10-18 05:50+0000\n"
-"Last-Translator: Johan Cwiklinski "
-"<trasher@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-21 09:46+0000\n"
+"Last-Translator: Alexey Carterline "
+"<carterline@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Russian <https://hosted.weblate.org/projects/galette/galette/"
 "ru/>\n"
 "Language: ru\n"
@@ -41,7 +42,7 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
 "n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
-"X-Generator: Weblate 2026.11.dev0\n"
+"X-Generator: Weblate 2027.1.0.dev0\n"
 
 msgid "Members"
 msgstr "Пользователи"
@@ -74,19 +75,19 @@ msgid "System information"
 msgstr "Информация о системе"
 
 msgid "Security"
-msgstr ""
+msgstr "Безопасность"
 
 msgid "Plugins"
 msgstr "Плагины"
 
 msgid "Roles"
-msgstr ""
+msgstr "Роли"
 
 msgid "Webhooks"
-msgstr ""
+msgstr "Вебхуки"
 
 msgid "Create members"
-msgstr ""
+msgstr "Создать участника"
 
 msgid "Create child members"
 msgstr ""
@@ -95,10 +96,10 @@ msgid "Display members"
 msgstr ""
 
 msgid "Edit members"
-msgstr ""
+msgstr "Редактировать участников"
 
 msgid "Delete members"
-msgstr ""
+msgstr "Удалить участников"
 
 msgid ""
 "Manage members administrative information (status, exemption, account, "
@@ -106,19 +107,22 @@ msgid ""
 msgstr ""
 
 msgid "Grant administrator rights to members"
-msgstr ""
+msgstr "Предоставить участникам права администратора"
 
 msgid "Change or delete members in mass"
 msgstr ""
 
+#, fuzzy
 msgid "Send members new password links, reset their two-factor authentication"
 msgstr ""
+"Отправить участников ссылки на новые пароли, сбросить их двухфакторную "
+"аутентификацию"
 
 msgid "Import members"
-msgstr ""
+msgstr "Импортировать участников"
 
 msgid "Export members as CSV"
-msgstr ""
+msgstr "Экспортировать участников в CSV"
 
 msgid "Print members cards, labels and attendance sheets"
 msgstr ""
