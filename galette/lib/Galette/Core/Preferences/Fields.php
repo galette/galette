@@ -316,7 +316,7 @@ final class Fields
     {
         if ((string)$value !== '' && (string)$preferences->pref_new_contrib_script === '') {
             Analog::log('Refused to set a new post contribution script.', Analog::WARNING);
-            $this->errors[] = _T("The post contribution script is deprecated and will be removed in Galette 1.5: use webhooks instead.");
+            $this->errors[] = _T("The post contribution script is deprecated and will be removed in Galette 2.1: use webhooks instead.");
         }
 
         return $value;

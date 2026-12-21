@@ -1433,7 +1433,7 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
      *
      * @return string|bool Script return value on success, values and script output on fail
      *
-     * @deprecated 1.4.0 Webhooks replace the post contribution script, removed in 1.5
+     * @deprecated 2.0.0 Webhooks replace the post contribution script, removed in 2.1
      */
     public function executePostScript(
         ExternalScript $es,

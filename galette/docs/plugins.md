@@ -2,7 +2,7 @@
 
 A plugin extends Galette with additional features without modifying the
 core code. For changes required by a new Galette version, see
-[Upgrading plugins to Galette 1.4](@ref upgrade14).
+[Upgrading plugins to Galette 2.0](@ref upgrade20).
 
 [TOC]
 
@@ -17,7 +17,7 @@ A plugin **must** contain:
 - `lib/{Namespace}/PluginGalette{Route}.php`: the main plugin class.
 
 A plugin without `_define.php` is not loaded. Routes are declared with
-attributes on controllers; `_routes.php` is optional since Galette 1.4.0.
+attributes on controllers; `_routes.php` is optional since Galette 2.0.0.
 
 Typical layout:
 
@@ -53,7 +53,7 @@ plugin-myplugin/
 
 ## Registration: _define.php {#plugins_define}
 
-Since Galette 1.4.0, `_define.php` returns a
+Since Galette 2.0.0, `_define.php` returns a
 `Galette\Core\Plugins\PluginDefinition`:
 
 ```php
@@ -68,7 +68,7 @@ return new PluginDefinition(
     desc: 'My plugin description',
     author: 'Your Name',
     version: '1.0.0',              // Plugin version
-    compver: '1.4.0',              // Galette compatibility version
+    compver: '2.0.0',              // Galette compatibility version
     route: 'myplugin',             // Routes prefix and translation domain
     date: '2026-01-15',            // Release date
     acls: [                        // Routes access, see below
@@ -100,9 +100,9 @@ an error, or that neither returns a definition nor calls the deprecated
 
 ### Deprecated: $this->register()
 
-Before Galette 1.4.0, `_define.php` called `$this->register()` with the
+Before Galette 2.0.0, `_define.php` called `$this->register()` with the
 same named arguments, except `csrf_exclusions`. It still works, but is
-deprecated since 1.4.0: a notice is logged in debug mode. A plugin that
+deprecated since 2.0.0: a notice is logged in debug mode. A plugin that
 must still run on Galette 1.3 keeps it, `PluginDefinition` does not exist
 there.
 
@@ -164,7 +164,7 @@ class PluginGaletteMyPlugin extends GalettePlugin implements InstallableInterfac
 ```
 
 Menus, dashboards, members actions and news come from the interfaces
-below. Since Galette 1.4.0, `GalettePlugin` no longer defines their methods,
+below. Since Galette 2.0.0, `GalettePlugin` no longer defines their methods,
 and the `*Contents()` static methods deprecated since 1.2.2 are no longer
 called. `Plugins::getProviders($interface)` returns the installed plugins
 implementing an interface.
@@ -176,7 +176,7 @@ class, unless stated otherwise.
 
 ### PermissionsProviderInterface
 
-Since Galette 1.4.0, declares the plugin permissions; see
+Since Galette 2.0.0, declares the plugin permissions; see
 [Permissions](@ref plugins_permissions).
 
 ### InstallableInterface
@@ -502,7 +502,7 @@ not by the main class.
 
 ## Routes {#plugins_routes}
 
-Since Galette 1.4.0, routes are declared with
+Since Galette 2.0.0, routes are declared with
 `Galette\Controllers\Attributes\Route` attributes on controllers methods.
 Controllers of `lib/{Namespace}/Controllers/` are scanned; patterns are
 relative to the plugin group, `/plugins/<route>`.
@@ -546,7 +546,7 @@ class MyController extends AbstractPluginController
 ### _routes.php
 
 Routes that cannot be declared with attributes still go in `_routes.php`,
-with Slim 4. It is optional since Galette 1.4.0, and was required before.
+with Slim 4. It is optional since Galette 2.0.0, and was required before.
 
 ```php
 <?php
@@ -581,7 +581,7 @@ definition, with what it requires:
 - `staff`: staff members and above;
 - `admin`: administrators;
 - `superadmin`: super administrator only;
-- since Galette 1.4.0, a permission name, `domain:action`; several
+- since Galette 2.0.0, a permission name, `domain:action`; several
   permissions separated with a pipe mean any of them. See
   [Permissions](@ref plugins_permissions).
 
@@ -600,7 +600,7 @@ acls: [
 
 ### Permissions {#plugins_permissions}
 
-Since Galette 1.4.0, roles made of permissions replace access levels and
+Since Galette 2.0.0, roles made of permissions replace access levels and
 group managers preferences. A plugin can declare its own permissions,
 named `domain:action`, from its main class implementing
 `Galette\Core\Plugins\PermissionsProviderInterface`:
@@ -734,7 +734,7 @@ return new PluginDefinition(
 );
 ```
 
-Before Galette 1.4.0, `_define.php` called
+Before Galette 2.0.0, `_define.php` called
 `$this->setCsrfExclusions([...])` next to `$this->register()`.
 
 ## Controllers

@@ -16,19 +16,19 @@ use Galette\Tests\GaletteTestCase;
 use Galette\Updater\AbstractUpdater;
 
 /**
- * Rights settings conversion into system roles permissions (1.40 upgrade script)
+ * Rights settings conversion into system roles permissions (2.00 upgrade script)
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 class RightsSettingsConversion extends GaletteTestCase
 {
     /**
-     * Get 1.40 upgrade script
+     * Get 2.00 upgrade script
      */
     private function getUpdater(): AbstractUpdater
     {
-        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-1.40.php';
-        $updater = new \Galette\Updates\UpgradeTo140();
+        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-2.00.php';
+        $updater = new \Galette\Updates\UpgradeTo200();
         $zdb = new \ReflectionProperty($updater, 'zdb');
         $zdb->setValue($updater, $this->zdb);
         return $updater;

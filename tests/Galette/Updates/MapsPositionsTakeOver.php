@@ -17,7 +17,7 @@ use Galette\Tests\GaletteTestCase;
 use Laminas\Db\Adapter\Adapter;
 
 /**
- * 1.40 upgrade script tests: maps plugin positions are taken over
+ * 2.00 upgrade script tests: maps plugin positions are taken over
  *
  * Only maps steps are run: the script also creates roles tables, which exist
  * already.
@@ -39,7 +39,7 @@ class MapsPositionsTakeOver extends GaletteTestCase
     {
         parent::setUp();
         $this->seed = 20261015;
-        include_once GALETTE_BASE_PATH . '/install/scripts/upgrade-to-1.40.php';
+        include_once GALETTE_BASE_PATH . '/install/scripts/upgrade-to-2.00.php';
         $this->zdb->execute($this->zdb->delete(Positions::TABLE));
         $this->deleteEnabledPreference();
     }
@@ -116,9 +116,9 @@ class MapsPositionsTakeOver extends GaletteTestCase
     /**
      * Run maps step of the upgrade script
      */
-    private function runUpgrade(): \Galette\Updates\UpgradeTo140
+    private function runUpgrade(): \Galette\Updates\UpgradeTo200
     {
-        $updater = new \Galette\Updates\UpgradeTo140();
+        $updater = new \Galette\Updates\UpgradeTo200();
         (new \ReflectionProperty($updater, 'zdb'))->setValue($updater, $this->zdb);
         (new \ReflectionMethod($updater, 'takeOverMapsPositions'))->invoke($updater);
 
@@ -192,7 +192,7 @@ class MapsPositionsTakeOver extends GaletteTestCase
         $member = $this->getMemberOne();
         $this->createPluginTable([self::notNull($member->id) => ['48.856614', '2.352222']]);
 
-        $updater = new \Galette\Updates\UpgradeTo140();
+        $updater = new \Galette\Updates\UpgradeTo200();
         (new \ReflectionProperty($updater, 'zdb'))->setValue($updater, $this->zdb);
 
         //roles cannot be stored: their table is missing

@@ -519,7 +519,7 @@ class Texts
     /**
      * Tie customized texts that are not yet to the current default ones
      *
-     * Those stored before Galette 1.4.0 do not tell which default text they come from:
+     * Those stored before Galette 2.0.0 do not tell which default text they come from:
      * changes are reported from the version they have been updated to.
      */
     public function tieToDefaults(): void

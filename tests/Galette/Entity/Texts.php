@@ -170,7 +170,7 @@ class Texts extends GaletteTestCase
     }
 
     /**
-     * Test texts stored before 1.4.0 are tied to current default ones
+     * Test texts stored before 2.0.0 are tied to current default ones
      */
     public function testTieToDefaults(): void
     {

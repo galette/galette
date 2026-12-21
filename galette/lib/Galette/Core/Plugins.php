@@ -74,7 +74,7 @@ class Plugins
      * preferences as the core.
      */
     public const array INTEGRATED = [
-        'maps' => '1.4.0',
+        'maps' => '2.0.0',
     ];
 
     /** @var array<string> */
@@ -544,7 +544,7 @@ class Plugins
      * @param ?string               $repository GitHub repository releases are published on,
      *                                          as owner/name. Defaults to galette-plugins/<plugin directory>
      *
-     * @deprecated 1.4.0 Return a PluginDefinition from _define.php
+     * @deprecated 2.0.0 Return a PluginDefinition from _define.php
      */
     public function register(
         string $name,
@@ -1137,7 +1137,7 @@ class Plugins
      *
      * @return string  Base templates path for requested module
      *
-     * @deprecated 1.4.0 Templates may be overridden by the theme, use getTemplatesPaths()
+     * @deprecated 2.0.0 Templates may be overridden by the theme, use getTemplatesPaths()
      */
     public function getTemplatesPath(string $id): string
     {
@@ -1169,7 +1169,7 @@ class Plugins
      *
      * @return string Base templates path for requested module
      *
-     * @deprecated 1.4.0 Use getWebrootPath() for public files, getTemplatesPaths() for templates
+     * @deprecated 2.0.0 Use getWebrootPath() for public files, getTemplatesPaths() for templates
      */
     public function getTemplatesPathFromName(string $name): string
     {

@@ -19,6 +19,6 @@ define('GALETTE_MYSQL_MIN', '8.0'); //@phpstan-ignore theCodingMachineSafe.funct
 define('GALETTE_MARIADB_MIN', '10.5'); //@phpstan-ignore theCodingMachineSafe.function
 define('GALETTE_PGSQL_MIN', '15'); //@phpstan-ignore theCodingMachineSafe.function
 define('GALETTE_NIGHTLY', value: false); //@phpstan-ignore theCodingMachineSafe.function
-define('GALETTE_VERSION', 'v1.4-dev'); //@phpstan-ignore theCodingMachineSafe.function
-define('GALETTE_COMPAT_VERSION', '1.4.0'); //@phpstan-ignore theCodingMachineSafe.function
-define('GALETTE_DB_VERSION', '1.400'); //@phpstan-ignore theCodingMachineSafe.function
+define('GALETTE_VERSION', 'v2.0-dev'); //@phpstan-ignore theCodingMachineSafe.function
+define('GALETTE_COMPAT_VERSION', '2.0.0'); //@phpstan-ignore theCodingMachineSafe.function
+define('GALETTE_DB_VERSION', '2.000'); //@phpstan-ignore theCodingMachineSafe.function

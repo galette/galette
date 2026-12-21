@@ -44,5 +44,5 @@ define("NAME_DB", "galette");
 /* tables name prefix (default is galette_) */
 define("PREFIX_DB", "galette_");
 /* authentication token to use in your post contribution script
- * (deprecated: webhooks replace the post contribution script, removed in 1.5) */
+ * (deprecated: webhooks replace the post contribution script, removed in 2.1) */
 define("SCRIPT_AUTH_TOKEN", "change_this_value_with_a_very_strong_password");

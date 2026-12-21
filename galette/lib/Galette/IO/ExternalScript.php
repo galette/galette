@@ -30,7 +30,7 @@ use function Safe\stream_get_contents;
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  *
- * @deprecated 1.4.0 Webhooks replace the post contribution script, removed in 1.5
+ * @deprecated 2.0.0 Webhooks replace the post contribution script, removed in 2.1
  */
 class ExternalScript
 {

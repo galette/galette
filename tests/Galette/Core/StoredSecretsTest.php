@@ -47,7 +47,7 @@ class StoredSecretsTest extends GaletteTestCase
     private string $webhook_secret;
 
     /**
-     * Store one secret of each kind in clear, as versions before 1.4.0 did
+     * Store one secret of each kind in clear, as versions before 2.0.0 did
      */
     public function setUp(): void
     {
@@ -198,12 +198,12 @@ class StoredSecretsTest extends GaletteTestCase
     }
 
     /**
-     * 1.40 upgrade script
+     * 2.00 upgrade script
      */
     public function testUpgrade(): void
     {
-        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-1.40.php';
-        $updater = new \Galette\Updates\UpgradeTo140();
+        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-2.00.php';
+        $updater = new \Galette\Updates\UpgradeTo200();
         $zdb = new \ReflectionProperty($updater, 'zdb');
         $zdb->setValue($updater, $this->zdb);
 

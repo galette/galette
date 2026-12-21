@@ -15,7 +15,7 @@ use Galette\Tests\GaletteTestCase;
 use Galette\Updater\AbstractUpdater;
 
 /**
- * Labels translations keys, from md5 to the current hash (1.40 upgrade script)
+ * Labels translations keys, from md5 to the current hash (2.00 upgrade script)
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -33,12 +33,12 @@ class L10nKeysRehash extends GaletteTestCase
     }
 
     /**
-     * Get 1.40 upgrade script
+     * Get 2.00 upgrade script
      */
     private function getUpdater(): AbstractUpdater
     {
-        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-1.40.php';
-        $updater = new \Galette\Updates\UpgradeTo140();
+        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-2.00.php';
+        $updater = new \Galette\Updates\UpgradeTo200();
         $zdb = new \ReflectionProperty($updater, 'zdb');
         $zdb->setValue($updater, $this->zdb);
         return $updater;
@@ -57,7 +57,7 @@ class L10nKeysRehash extends GaletteTestCase
         foreach ($translations as [$orig, $locale, $trans]) {
             $insert = $this->zdb->insert(L10n::TABLE);
             $insert->values([
-                //as versions before 1.4.0 stored them
+                //as versions before 2.0.0 stored them
                 'text_orig_sum' => md5($orig),
                 'text_orig'     => $orig,
                 'text_locale'   => $locale,

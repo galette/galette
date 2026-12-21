@@ -643,12 +643,12 @@ class Group
     /**
      * Get the indented short name of the group "  >> bar"
      *
-     * @deprecated 1.3.2 will be removed in 1.4.0, use getFullName() instead.
+     * @deprecated 1.3.2 will be removed in 2.0.0, use getFullName() instead.
      */
     public function getIndentName(): ?string
     {
         Analog::log(
-            'Group::getIndentName() is deprecated and will be removed in 1.4.0, use Group::getFullName() instead.',
+            'Group::getIndentName() is deprecated and will be removed in 2.0.0, use Group::getFullName() instead.',
             Analog::WARNING
         );
         if ($level = $this->getLevel()) {

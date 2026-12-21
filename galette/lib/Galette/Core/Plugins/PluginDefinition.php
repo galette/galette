@@ -23,7 +23,7 @@ namespace Galette\Core\Plugins;
  *     desc: 'Maps features',
  *     author: 'Johan Cwiklinski',
  *     version: '2.3.0',
- *     compver: '1.4.0',
+ *     compver: '2.0.0',
  *     route: 'maps',
  *     date: '2026-10-03',
  *     acls: ['maps_mymap' => 'member'],
