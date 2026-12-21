@@ -17,6 +17,12 @@ if (extension_loaded('Zend OPcache')) {
     $config->ignoreErrorsOnExtension('ext-zend-opcache', [ErrorType::SHADOW_DEPENDENCY]);
 }
 
+// Optional, checked before use: OAuth 2 applications and signing in on other
+// sites only exist with it
+if (extension_loaded('openssl')) {
+    $config->ignoreErrorsOnExtension('ext-openssl', [ErrorType::SHADOW_DEPENDENCY]);
+}
+
 // Optional, paragonie/sodium_compat provides it where it is missing
 if (extension_loaded('sodium')) {
     $config->ignoreErrorsOnExtension('ext-sodium', [ErrorType::SHADOW_DEPENDENCY]);

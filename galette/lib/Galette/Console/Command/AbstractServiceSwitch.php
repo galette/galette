@@ -19,7 +19,7 @@ use Symfony\Component\Console\Command\Command;
 use Throwable;
 
 /**
- * Turn the REST API or webhooks on or off from the command line
+ * Turn the REST API, signing in on other sites or webhooks on or off from the command line
  *
  * The same as the setting, for when the interface is out of reach.
  *
@@ -42,7 +42,11 @@ abstract class AbstractServiceSwitch extends AbstractCommand
      */
     protected function change(string $name, bool $enabled): int
     {
-        $service = $name === ServiceSwitches::API ? 'REST API' : 'webhooks service';
+        $service = match ($name) {
+            ServiceSwitches::API => 'REST API',
+            ServiceSwitches::OPENID => 'sign in on other sites',
+            default => 'webhooks service'
+        };
         $state = $enabled ? 'enabled' : 'disabled';
         $previous = $this->switches->getStates();
         if ($previous[$name] === $enabled) {
@@ -50,9 +54,11 @@ abstract class AbstractServiceSwitch extends AbstractCommand
             return Command::SUCCESS;
         }
 
-        $stored = $name === ServiceSwitches::API
-            ? $this->preferences->updateApiEnabled($enabled)
-            : $this->preferences->updateWebhooksEnabled($enabled);
+        $stored = match ($name) {
+            ServiceSwitches::API => $this->preferences->updateApiEnabled($enabled),
+            ServiceSwitches::OPENID => $this->preferences->updateOpenIdEnabled($enabled),
+            default => $this->preferences->updateWebhooksEnabled($enabled)
+        };
         if (!$stored) {
             $this->io->error('The setting could not be stored, see logs.');
             return Command::FAILURE;

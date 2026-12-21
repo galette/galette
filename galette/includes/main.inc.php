@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 use Galette\Core\Plugins;
 use Galette\Core\SlimApp;
+use Galette\OAuth\PostedAuthorization;
 use RKA\SessionMiddleware;
 
 use function Safe\define;
@@ -36,6 +37,13 @@ require_once GALETTE_ROOT . 'includes/galette.inc.php';
 //REST API requests: no session, answered with JSON
 if (!defined('GALETTE_INSTALLER') && SlimApp::isApiRequest()) {
     require GALETTE_ROOT . 'includes/api.inc.php';
+    return;
+}
+
+//applications may post their request: sent again as a link, before any session is started
+$authorization_location = defined('GALETTE_INSTALLER') ? null : PostedAuthorization::getLocation($_SERVER, $_POST);
+if ($authorization_location !== null) {
+    header('Location: ' . $authorization_location, replace: true, response_code: 303);
     return;
 }
 

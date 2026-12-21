@@ -15,6 +15,7 @@ use DI\Container;
 use Galette\Core\Galette;
 use Galette\Core\Plugins;
 use Galette\Core\Plugins\ConsoleCommandsProviderInterface;
+use Galette\OAuth\ServerFactory;
 use Psr\Container\ContainerInterface;
 use Slim\App;
 use Slim\Interfaces\RouteCollectorInterface;
@@ -93,6 +94,14 @@ class GaletteApplication extends Application
                 $this->make($container, Command\Api\ApiTokenList::class),
                 $this->make($container, Command\Api\ApiTokenRevoke::class)
             ]);
+            if (ServerFactory::isAvailable()) {
+                $this->addCommands([
+                    $this->make($container, Command\OAuth\OpenIdEnable::class),
+                    $this->make($container, Command\OAuth\OpenIdDisable::class),
+                    $this->make($container, Command\OAuth\KeyRotate::class),
+                    $this->make($container, Command\OAuth\ImportPlugin::class)
+                ]);
+            }
             $this->addPluginsCommands($container, $container->get(Plugins::class));
         }
         $this->addCommand($this->make($container, Command\CacheClear::class));

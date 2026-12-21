@@ -78,7 +78,9 @@ final readonly class AuthCodeRepository implements AuthCodeRepositoryInterface
             'id_adh' => (int)$authCodeEntity->getUserIdentifier(),
             'expiration_date' => $authCodeEntity->getExpiryDateTime()
                 ->setTimezone((new DateTimeImmutable())->getTimezone())
-                ->format('Y-m-d H:i:s')
+                ->format('Y-m-d H:i:s'),
+            'nonce' => $this->context->nonce,
+            'auth_time' => $this->context->auth_time
         ]);
     }
 
@@ -93,6 +95,10 @@ final readonly class AuthCodeRepository implements AuthCodeRepositoryInterface
      */
     public function revokeAuthCode(string $codeId): void
     {
+        $row = $this->zdb->dbal->fetchAssociative(
+            'SELECT nonce, auth_time FROM ' . PREFIX_DB . self::TABLE . ' WHERE code_hash = ?',
+            [hash('sha256', $codeId)]
+        );
         $used = $this->zdb->dbal->executeStatement(
             'UPDATE ' . PREFIX_DB . self::TABLE . ' SET family = ?, used_date = ? WHERE code_hash = ? AND family IS NULL',
             [$this->context->family, (new DateTimeImmutable())->format('Y-m-d H:i:s'), hash('sha256', $codeId)]
@@ -100,6 +106,10 @@ final readonly class AuthCodeRepository implements AuthCodeRepositoryInterface
         if ((int)$used !== 1) {
             throw OAuthServerException::invalidGrant('Authorization code has been revoked');
         }
+
+        $this->context->from_code = true;
+        $this->context->nonce = isset($row['nonce']) ? (string)$row['nonce'] : null;
+        $this->context->auth_time = isset($row['auth_time']) ? (int)$row['auth_time'] : null;
     }
 
     /**

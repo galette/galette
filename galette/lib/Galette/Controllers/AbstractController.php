@@ -12,10 +12,8 @@ namespace Galette\Controllers;
 
 use Analog\Analog;
 use Galette\Access\AccessControl;
-use Galette\Api\Middleware\FeatureEnabled;
 use Galette\Core\AuthThrottle;
 use Galette\Core\Db;
-use Galette\Core\FeatureFlagManager;
 use Galette\Core\History;
 use Galette\Core\I18n;
 use Galette\Core\L10n;
@@ -524,10 +522,7 @@ abstract class AbstractController
      */
     protected function getPasswordChangeWarnings(int $id_adh): array
     {
-        if (
-            !(new FeatureFlagManager($this->preferences))->isEnabled(FeatureEnabled::FLAG)
-            || !ApiToken::hasPersonal($this->zdb, $id_adh)
-        ) {
+        if (!ApiToken::hasPersonal($this->zdb, $id_adh)) {
             return [];
         }
         return [_T('Your API tokens still work: revoke those someone else may know.')];

@@ -13,6 +13,7 @@ namespace Galette\Core\Routing;
 use Galette\Controllers\AjaxController;
 use Galette\Controllers\Attributes\Route;
 use Galette\Core\Galette;
+use Galette\Core\PhpExtensions;
 use Galette\Core\Plugins;
 use Galette\Middleware\Authenticate;
 use Galette\Repository\DynamicFieldsSet;
@@ -124,13 +125,15 @@ class RouteLoader
      *
      * @template TContainerInterface of (\Psr\Container\ContainerInterface|null)
      *
-     * @param RouteCollectorProxyInterface<TContainerInterface> $app Application
+     * @param RouteCollectorProxyInterface<TContainerInterface> $app            Application
+     * @param string                                            $authentication Middleware authenticating requests
      */
-    public function loadOAuth(RouteCollectorProxyInterface $app): void
+    public function loadOAuth(RouteCollectorProxyInterface $app, string $authentication): void
     {
         $this->register(
             $app,
-            $this->collect(GALETTE_ROOT . 'lib/Galette/OAuth/Actions', 'Galette\\OAuth\\Actions')
+            $this->collect(GALETTE_ROOT . 'lib/Galette/OAuth/Actions', 'Galette\\OAuth\\Actions'),
+            $authentication
         );
     }
 
@@ -247,7 +250,7 @@ class RouteLoader
     ): void {
         foreach ($routes as $entry) {
             $route = $entry['route'];
-            if ($route->debugOnly && !Galette::isDebugEnabled()) {
+            if (!$this->isDeclared($route)) {
                 continue;
             }
 
@@ -267,6 +270,25 @@ class RouteLoader
                 $slim_route->add($authentication);
             }
         }
+    }
+
+    /**
+     * Is a route declared here? Not in production when it is for debugging, nor
+     * without the PHP extensions it needs
+     *
+     * @param Route $route Route
+     */
+    private function isDeclared(Route $route): bool
+    {
+        if ($route->debugOnly && !Galette::isDebugEnabled()) {
+            return false;
+        }
+        foreach ($route->extensions as $extension) {
+            if (!PhpExtensions::isLoaded($extension)) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /**

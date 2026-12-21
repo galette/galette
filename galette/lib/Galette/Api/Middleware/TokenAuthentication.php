@@ -18,6 +18,9 @@ use Galette\Core\History;
 use Galette\Core\Login;
 use Galette\Core\Preferences;
 use Galette\Entity\ApiToken;
+use Galette\Entity\OAuthClient;
+use Galette\OAuth\MemberAccess;
+use Galette\OAuth\ServerFactory;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
@@ -59,12 +62,14 @@ class TokenAuthentication implements MiddlewareInterface
      * @param Login        $login       Login, stateless in the API
      * @param Preferences  $preferences Preferences
      * @param AuthThrottle $throttle    Throttling
+     * @param MemberAccess $access      Who can use applications
      */
     public function __construct(
         private readonly Db $zdb,
         private readonly Login $login,
         private readonly Preferences $preferences,
-        private readonly AuthThrottle $throttle
+        private readonly AuthThrottle $throttle,
+        private readonly MemberAccess $access
     ) {
     }
 
@@ -115,7 +120,19 @@ class TokenAuthentication implements MiddlewareInterface
             return $this->unauthorized('Token owner cannot log in.', 'invalid_token');
         }
 
-        $scope = in_array($request->getMethod(), self::SAFE_METHODS, strict: true) ? ApiToken::SCOPE_READ : 'write';
+        $application = $token->getApplicationId();
+        if ($application !== null && !ServerFactory::isAvailable()) {
+            return $this->unauthorized('Applications do not exist on this instance.', 'invalid_token');
+        }
+        if (
+            $application !== null
+            && !$this->access->isAllowed(new OAuthClient($this->zdb, $application), $token->getMemberId())
+        ) {
+            //who can use the application may have changed since the token was given
+            return $this->unauthorized('Token owner can no longer use this application.', 'invalid_token');
+        }
+
+        $scope = $this->getRequiredScope($request);
         if (!$token->hasScope($scope)) {
             return Problem::fromStatus(403, sprintf('Token lacks the "%s" scope.', $scope))
                 ->toResponse(new Response())
@@ -156,6 +173,16 @@ class TokenAuthentication implements MiddlewareInterface
             window: self::WINDOW
         );
         return $this->unauthorized('Invalid or expired token.', 'invalid_token');
+    }
+
+    /**
+     * Get the scope a request needs
+     *
+     * @param ServerRequestInterface $request Request
+     */
+    protected function getRequiredScope(ServerRequestInterface $request): string
+    {
+        return in_array($request->getMethod(), self::SAFE_METHODS, strict: true) ? ApiToken::SCOPE_READ : 'write';
     }
 
     /**
