@@ -945,7 +945,30 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
             $this->session->urlRedirect
         );
         $this->session->urlRedirect = null;
+        $this->assertSame(
+            ['info_detected' => ['Sign in to authorize the application Galette Mobile.']],
+            $this->flash_data['slimFlash'] ?? []
+        );
         $this->flash_data = [];
+    }
+
+    /**
+     * Signing in is asked without naming an application that cannot be used
+     */
+    public function testSignInWithoutApplication(): void
+    {
+        $this->build();
+        $turned_off = $this->storeClient(confidential: false)->setActive(active: false);
+        $this->assertTrue($turned_off->save());
+        foreach (['unknown', $turned_off->getClientId(), null] as $client_id) {
+            $this->assertSame(302, $this->consent($this->params(['client_id' => $client_id]))->getStatusCode());
+            $this->session->urlRedirect = null;
+            $this->assertSame(
+                ['info_detected' => ['Sign in to authorize the application.']],
+                $this->flash_data['slimFlash'] ?? []
+            );
+            $this->flash_data = [];
+        }
     }
 
     /**
