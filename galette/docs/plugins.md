@@ -329,6 +329,23 @@ used, is ignored and logged.
 A command runs without a logged in member, and without a request to guess
 the instance URL from: check `pref_galette_url` is set before sending links.
 
+### ScheduledTasksProviderInterface
+
+Adds tasks of the plugin to the `cron` command, so the single cron job of
+the instance runs them too, after those of Galette. `getScheduledTasks()`
+returns the tasks classes, which implement
+`Galette\Core\ScheduledTasks\ScheduledTaskInterface` and are built from the
+container. Their names start with the plugin route and a colon, as
+`myplugin:reminders`; a task named otherwise, or whose name is already used,
+is ignored and logged.
+
+`cron` may run every few minutes: a task decides itself whether something is
+due, and keeps what it needs for that (the date of its last daily run, for
+instance). It stays silent when everything went fine, writing only with
+`OutputInterface::VERBOSITY_VERBOSE`, and returns `Command::FAILURE` when
+something went wrong; the next tasks run anyway. It runs logged in as the
+cron user, without a request to guess the instance URL from.
+
 ### TextsProviderInterface
 
 Adds emails of the plugin to the "Emails content" page: they are edited, and

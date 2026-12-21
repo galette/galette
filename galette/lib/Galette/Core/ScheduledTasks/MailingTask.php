@@ -1,0 +1,87 @@
+<?php
+
+/**
+ * This file is part of Galette (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace Galette\Core\ScheduledTasks;
+
+use Galette\Core\MailingQueue;
+use Galette\Core\ObjectFactory;
+use Galette\Core\Preferences;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Output\OutputInterface;
+
+/**
+ * Send the queued messages, mass mailings spread over time first
+ *
+ * @author Johan Cwiklinski <johan@x-tnd.be>
+ */
+final readonly class MailingTask implements ScheduledTaskInterface
+{
+    /**
+     * Constructor
+     *
+     * @param ObjectFactory $factory     Objects factory
+     * @param Preferences   $preferences Preferences
+     */
+    public function __construct(
+        private ObjectFactory $factory,
+        private Preferences $preferences
+    ) {
+    }
+
+    /**
+     * Name
+     */
+    public function getName(): string
+    {
+        return 'mailing';
+    }
+
+    /**
+     * Description
+     */
+    public function getDescription(): string
+    {
+        return 'Send the pending mass mailing queue, respecting configured limits';
+    }
+
+    /**
+     * Run the task
+     *
+     * @param OutputInterface $output Output
+     */
+    public function run(OutputInterface $output): int
+    {
+        $queue = $this->factory->make(MailingQueue::class, ['preferences' => $this->preferences]);
+        if ($queue->getStats()['remaining'] === 0) {
+            $output->writeln('The mailing queue is empty.', OutputInterface::VERBOSITY_VERBOSE);
+            return Command::SUCCESS;
+        }
+
+        //the queue may hold reminders, whose messages carry links back to the
+        //instance; there is no request to guess its URL from
+        if (empty($this->preferences->getConfigValue('pref_galette_url'))) {
+            $output->writeln(
+                'The mailing queue cannot be sent: set the instance URL from the advanced configuration,'
+                . ' or define the "GALETTE_URI" constant.'
+            );
+            return Command::FAILURE;
+        }
+
+        //a reached rate limit is no failure: the rest goes on next runs
+        $result = $queue->drain();
+        $message = sprintf('Mailing queue processed: %1$d sent, %2$d failed.', $result['sent'], $result['failed']);
+        if ($result['failed'] > 0) {
+            $output->writeln($message);
+            return Command::FAILURE;
+        }
+        $output->writeln($message, OutputInterface::VERBOSITY_VERBOSE);
+        return Command::SUCCESS;
+    }
+}
