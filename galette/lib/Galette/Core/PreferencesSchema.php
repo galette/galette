@@ -621,6 +621,16 @@ final class PreferencesSchema
                 'alpha' => true,
             ],
             // === /Mass mailing throttling ===
+            /* Hour of the day before which the cron command sends no membership reminders */
+            'pref_reminders_hour' => [
+                'type' => self::TYPE_INT,
+                'default' => 8,
+                'min' => 0,
+                'max' => 23,
+                'error' => self::ERR_POSITIVE_NUMBER,
+                //email settings are not on the form in demo mode
+                'conditional' => true,
+            ],
             'pref_membership_ext' => [
                 'type' => self::TYPE_INT,
                 'default' => 12,
