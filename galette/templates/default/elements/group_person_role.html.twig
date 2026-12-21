@@ -1,0 +1,35 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # Role of persons in the group: member, manager, or both.
+ #
+ # Expects name (of the radio buttons), label, role (the current one) and
+ # roles (those that can be chosen). Radio buttons are not used by the server,
+ # see elements/js/group_persons.js.twig.
+ #}
+{% set role_labels = {
+    'member': _Tx("member groups", "Member"),
+    'manager': _Tx("member groups", "Manager"),
+    'both': _Tx("member groups", "Both")
+} %}
+<div class="ui horizontal list person-role" role="radiogroup" aria-label="{{ label }}">
+{% for value, text in role_labels %}
+    <div class="item">
+        <div class="ui radio checkbox{% if value not in roles %} disabled{% endif %}">
+            <input
+                type="radio"
+                name="{{ name }}"
+                id="{{ name }}_{{ value }}"
+                value="{{ value }}"
+                {% if value == role %}checked="checked"{% endif %}
+                {% if value not in roles %}disabled="disabled" data-locked="1"{% endif %}
+            />
+            <label for="{{ name }}_{{ value }}">{{ text }}</label>
+        </div>
+    </div>
+{% endfor %}
+</div>

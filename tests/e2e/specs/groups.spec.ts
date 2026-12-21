@@ -81,7 +81,7 @@ test.describe('Groups', () => {
       // Add a member (using fixture member Luke Skywalker)
       await formPage.addMember('SKYWALKER Luke');
       const row = formPage.getPersonRow('SKYWALKER Luke');
-      await expect(row.locator('.person-member')).toBeChecked();
+      await expect(row.getByRole('radio', { checked: true })).toHaveValue('member');
       await expect(row.locator('.person-state[data-state="added"]')).toBeVisible();
       await expect(page.locator('#group_persons_status .message')).toBeVisible();
 
@@ -91,6 +91,33 @@ test.describe('Groups', () => {
       // Verify the member has been stored
       await formPage.goto(parseInt(createdGroupId));
       expect(await formPage.hasMember('SKYWALKER Luke')).toBeTruthy();
+    });
+
+    test('Groups - Add several persons at once', async ({ loggedInPage: page }) => {
+      const formPage = new GroupFormPage(page);
+      await formPage.goto(parseInt(createdGroupId));
+
+      // Persons of the group are found, but cannot be added again
+      await page.locator('#person_add_search').fill('SKYWALKER Luke');
+      await expect(page.locator('#person_add_results input:disabled')).toBeChecked();
+      await expect(formPage.addMemberButton).toBeDisabled();
+
+      // Checked persons are kept from a search to another
+      await formPage.addPersons(['SOLO Han', 'ORGANA Leia'], 'both');
+      await expect(page.locator('#group_persons_list tr[data-linked="0"]')).toHaveCount(2);
+      await expect(page.locator('#person_add_search')).toHaveValue('');
+      await formPage.save();
+
+      await formPage.goto(parseInt(createdGroupId));
+      await expect(formPage.getMembersList()).toHaveCount(3);
+      await expect(formPage.getManagersList()).toHaveCount(2);
+
+      // A manager does not have to be a member
+      await formPage.getPersonRow('SOLO Han').locator('input[value="manager"] + label').click();
+      await formPage.save();
+      await formPage.goto(parseInt(createdGroupId));
+      await expect(formPage.getMembersList()).toHaveCount(2);
+      await expect(formPage.getManagersList()).toHaveCount(2);
     });
 
     test('Groups - Delete group', async ({ loggedInPage: page }) => {

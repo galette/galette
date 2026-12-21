@@ -7,9 +7,8 @@
 {#
  # Members and managers of the group, one row per person.
  #
- # Persons are added to the table without being stored; unchecked or disabled
- # checkboxes are not posted, so members[] and managers[] carry exactly the
- # persons to store. The empty values are always posted, so that an emptied
+ # Persons are added to the table without being stored; disabled inputs are not
+ # posted, so members[] and managers[] carry exactly the persons to store. The empty values are always posted, so that an emptied
  # list is stored as such; managers only for who can change them.
  #}
 {% set can_edit_persons = group.canEdit(login) and permission_scope('member:read') == 'all' %}
@@ -32,14 +31,54 @@
                 <input type="hidden" name="managers[]" value=""/>
     {% endif %}
 {% endif %}
+                <div class="ui visible info message" id="group_roles_help">
+                    <div class="ui stackable three column grid">
+                        <div class="column">
+                            <strong>{{ _Tx("member groups", "Member") }}</strong><br/>
+                            {{ _T("Is part of the group.") }}
+                        </div>
+                        <div class="column">
+                            <strong>{{ _Tx("member groups", "Manager") }}</strong><br/>
+                            {{ _T("Sees the cards of the members of this group; other rights depend on the \"Group manager\" role. Has no right on subgroups.") }}
+                        </div>
+                        <div class="column">
+                            <strong>{{ _Tx("member groups", "Both") }}</strong><br/>
+                            {{ _T("For managers who also take part in the group: otherwise, they are not counted among its members.") }}
+                        </div>
+                    </div>
+                </div>
+{% if can_edit_persons %}
+                <div id="person_add" class="ui segment" role="group" aria-labelledby="person_add_title">
+                    <div class="field">
+                        <label for="person_add_search" id="person_add_title">{{ _T("Add persons to the group") }}</label>
+                        <div class="ui fluid left icon input">
+                            <i class="search icon" aria-hidden="true"></i>
+                            <input type="search" id="person_add_search" autocomplete="off" placeholder="{{ _T("Search for name or ID") }}" aria-describedby="person_add_hint"/>
+                        </div>
+                    </div>
+                    <div id="person_add_results" class="ui stackable four column grid displaynone" role="group" aria-label="{{ _T("Persons to add") }}"></div>
+                    <p id="person_add_hint" aria-live="polite"></p>
+                    <div class="field">
+                        {% include "elements/group_person_role.html.twig" with {
+                            'name': 'person_add_role',
+                            'label': _T("Role of the persons to add"),
+                            'role': 'member',
+                            'roles': can_edit_managers ? ['member', 'manager', 'both'] : ['member']
+                        } only %}
+                    </div>
+                    <button type="button" id="person_add_btn" class="ui labeled icon button" disabled="disabled">
+                        <i class="plus green icon" aria-hidden="true"></i>
+                        {{ _T("Add") }}
+                    </button>
+                </div>
+{% endif %}
                 <table class="listing ui celled striped table" id="group_persons_list">
                     <caption class="visually-hidden">{{ _T("Members") }}</caption>
                     <thead>
                         <tr>
                             <th scope="col" class="left">{{ _T("Name") }}</th>
                             <th scope="col" class="left">{{ _T("Nickname") }}</th>
-                            <th scope="col" class="center aligned collapsing">{{ _T("Member of group") }}</th>
-                            <th scope="col" class="center aligned collapsing">{{ _T("Group manager") }}</th>
+                            <th scope="col" class="left">{{ _T("Role") }}</th>
                             <th scope="col" class="collapsing"><span class="visually-hidden">{{ _T("Actions") }}</span></th>
                         </tr>
                     </thead>
@@ -51,28 +90,11 @@
         'linked': true
     } %}
 {% endfor %}
-                        <tr id="group_persons_empty"{% if persons|length > 0 %} hidden{% endif %}>
-                            <td colspan="5" class="emptylist">{{ _T("No member attached") }}</td>
+                        <tr id="group_persons_empty"{% if persons|length > 0 %} class="displaynone"{% endif %}>
+                            <td colspan="4" class="emptylist">{{ _T("No member attached") }}</td>
                         </tr>
                     </tbody>
                 </table>
-{% if can_edit_persons %}
-                <div class="fields">
-                    {% include 'components/forms/member_dropdown.html.twig' with {
-                        'label': _T("Add a member"),
-                        'id': 'person_add',
-                        'value': null,
-                        'component_class': 'twelve wide field'
-                    } %}
-                    <div class="four wide field">
-                        <label aria-hidden="true">&nbsp;</label>
-                        <button type="button" id="person_add_btn" class="ui fluid labeled icon button">
-                            <i class="plus green icon" aria-hidden="true"></i>
-                            {{ _T("Add") }}
-                        </button>
-                    </div>
-                </div>
-{% endif %}
                 <div id="group_persons_status" aria-live="polite">
                     <div class="ui small visible warning message displaynone">
                         <i class="info circle icon" aria-hidden="true"></i>

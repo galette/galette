@@ -231,8 +231,15 @@ class GroupsController extends CrudController
     public function ajaxMembers(Request $request, Response $response): Response
     {
         $post = $this->getPostedData($request);
-        $m = $this->factory->make(Members::class);
-        $persons = $m->getArrayList([(int)($post['id_adh'] ?? 0)]);
+        $ids = array_values(array_unique(array_filter(
+            array_map(intval(...), (array)($post['id_adh'] ?? [])),
+            fn(int $id): bool => $id > 0
+        )));
+        $persons = false;
+        if (count($ids) > 0) {
+            $m = $this->factory->make(Members::class);
+            $persons = $m->getArrayList($ids, ['nom_adh', 'prenom_adh']);
+        }
         if (!is_array($persons) || count($persons) === 0) {
             Analog::log(
                 'Missing or unknown person for ajaxGroupMembers',
@@ -241,22 +248,27 @@ class GroupsController extends CrudController
             return $response->withStatus(404);
         }
 
-        // display page
-        $this->view->render(
-            $response,
-            'elements/group_person_row.html.twig',
-            [
-                'person'            => reset($persons),
-                'is_member'         => true,
-                'is_manager'        => false,
-                'linked'            => false,
-                'can_edit_persons'  => true,
-                'can_edit_managers' => $this->accessControl->can(
-                    'member:manage',
-                    $this->factory->make(Group::class, ['args' => (int)($post['id_group'] ?? 0)])
-                )
-            ]
+        $can_edit_managers = $this->accessControl->can(
+            'member:manage',
+            $this->factory->make(Group::class, ['args' => (int)($post['id_group'] ?? 0)])
         );
+        $role = $can_edit_managers ? ($post['role'] ?? 'member') : 'member';
+
+        // display page
+        foreach ($persons as $person) {
+            $this->view->render(
+                $response,
+                'elements/group_person_row.html.twig',
+                [
+                    'person'            => $person,
+                    'is_member'         => $role !== 'manager',
+                    'is_manager'        => in_array($role, ['manager', 'both'], strict: true),
+                    'linked'            => false,
+                    'can_edit_persons'  => true,
+                    'can_edit_managers' => $can_edit_managers
+                ]
+            );
+        }
         return $response;
     }
 
@@ -310,16 +322,6 @@ class GroupsController extends CrudController
             'parent_groups'         => $parent_groups,
             'group'                 => $group
         ];
-
-        //members that can be added to the group
-        if ($group->canEdit($this->login) && $this->accessControl->getGroupScope('member:read') === null) {
-            $m = $this->factory->make(Members::class);
-            $list = $m->getDropdownMembers();
-            $params['members'] = [
-                'filters'   => $m->getFilters(),
-                'list'      => $list
-            ];
-        }
 
         // display page
         $this->view->render(
