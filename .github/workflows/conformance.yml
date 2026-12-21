@@ -1,0 +1,133 @@
+name: OpenID Connect conformance
+
+on:
+  push:
+    branches:
+      - master
+      - develop
+      - '*.x'
+    paths: &paths
+      - '.github/workflows/conformance.yml'
+      - 'composer.lock'
+      - 'galette/includes/api.inc.php'
+      - 'galette/includes/dependencies.php'
+      - 'galette/includes/main.inc.php'
+      - 'galette/install/scripts/pgsql.sql'
+      - 'galette/lib/Galette/Controllers/AuthController.php'
+      - 'galette/lib/Galette/Controllers/OAuthController.php'
+      - 'galette/lib/Galette/Core/Login.php'
+      - 'galette/lib/Galette/Core/SlimApp.php'
+      - 'galette/lib/Galette/Entity/ApiToken.php'
+      - 'galette/lib/Galette/Entity/OAuthClient.php'
+      - 'galette/lib/Galette/Middleware/**'
+      - 'galette/lib/Galette/OAuth/**'
+      - 'galette/templates/default/pages/index.html.twig'
+      - 'galette/templates/default/pages/oauth_*.twig'
+      - 'tests/conformance/**'
+  pull_request:
+    paths: *paths
+  # Enable manual run
+  workflow_dispatch:
+  # Run once a month
+  schedule:
+    - cron: '0 0 1 * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  conformance:
+    runs-on: ubuntu-latest
+    name: OpenID Connect conformance suite
+    timeout-minutes: 30
+    env:
+      DB: pgsql
+      GALETTE_TESTS: 1
+
+    services:
+      # Label used to access the service container
+      db:
+        image: ${{ github.event.pull_request.head.repo.fork && 'mirror.gcr.io/library/' || '' }}postgres:17
+        credentials:
+          username: ${{ vars.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+        env:
+          POSTGRES_USER: galette_tests
+          POSTGRES_PASSWORD: g@l3tte
+          POSTGRES_DB: galette_tests
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+
+      - name: PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.5"
+          tools: composer, pecl
+          coverage: none
+          extensions: apcu, pdo_pgsql
+          ini-values: apc.enable_cli=1
+
+      - name: Build Galette
+        uses: galette/.github/actions/build-galette@main
+        with:
+          php-version: "8.5"
+          enable-assets-cache: true
+          skip-checkout: true
+
+      - name: Initialize test data
+        run: php tests/init_test_data.php
+
+      - name: Initialize Galette database (PostgreSQL)
+        run: |
+          bin/console galette:install -v \
+            --dbtype=pgsql \
+            --dbhost=localhost \
+            --dbname=galette_tests \
+            --dbuser=galette_tests \
+            --dbpass=g@l3tte \
+            --admin=admin \
+            --password=admin \
+            --no-interaction
+
+      - name: Seed fixtures
+        run: bin/console galette:seed-fixtures -v
+
+      - name: Start PHP built-in server
+        run: |
+          php -S 0.0.0.0:8090 -t galette/webroot tests/router_e2e.php > "$RUNNER_TEMP/php-server.log" 2>&1 &
+          # Wait for service being up
+          timeout 15 bash -c 'until curl -sf http://127.0.0.1:8090/login > /dev/null; do sleep 1; done'
+        env:
+          PHP_CLI_SERVER_WORKERS: 6
+
+      - name: Run the conformance suite
+        run: tests/conformance/run.sh
+        env:
+          CONFORMANCE_WORK: ${{ runner.temp }}/conformance
+
+      - name: Upload results
+        uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: conformance-results
+          path: |
+            ${{ runner.temp }}/conformance/results/
+            ${{ runner.temp }}/php-server.log
+            tests/tests-data/logs/
+          retention-days: 7
+          if-no-files-found: ignore
