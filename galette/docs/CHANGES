@@ -123,6 +123,7 @@ Plugins and development
 - Last part of a transaction, or of a scheduled payment, could be refused with decimal amounts (i.e. 0.20 when 0.20 was remaining)
 - Message on an invalid contribution or transaction amount wrongly asked for an integer
 - Lists search forms had less space below their buttons than above their fields
+- Super administrator could not log in while Galette was under maintenance
 - Lists with several pages could skip some entries and repeat others, when many of them shared the same date, amount, type...
 - Open sessions are kept in step with the state of the account
 - System information page manual link pointed to an unrelated section

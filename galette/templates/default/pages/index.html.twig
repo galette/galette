@@ -14,8 +14,14 @@
     {% if application|default(null) %}
                 <p class="ui center aligned segment">{{ _T("Log in to continue to %1$s.")|format('<strong>' ~ application|e ~ '</strong>')|raw }}</p>
     {% endif %}
+    {% set maintenance = maintenance|default(false) %}
+    {% if maintenance %}
+                <div class="ui warning message">
+                    <p>{{ _T("Galette is currently under maintenance, only the super administrator can log in.") }}</p>
+                </div>
+    {% endif %}
                 <form action="{{ block('form_url') }}" method="post" class="ui form">
-    {% set recovery = preferences.pref_mail_method != constant('\\Galette\\Core\\GaletteMail::METHOD_DISABLED') and preferences.hasConfiguredURL() %}
+    {% set recovery = not maintenance and preferences.pref_mail_method != constant('\\Galette\\Core\\GaletteMail::METHOD_DISABLED') and preferences.hasConfiguredURL() %}
     {% if recovery %}
                     <div class="ui segments">
     {% endif %}

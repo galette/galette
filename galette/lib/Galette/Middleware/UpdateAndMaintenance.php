@@ -14,6 +14,8 @@ use Galette\Core\I18n;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
+use Slim\Interfaces\RouteInterface;
+use Slim\Routing\RouteContext;
 use Slim\Routing\RouteParser;
 
 /**
@@ -32,9 +34,32 @@ class UpdateAndMaintenance
     public const int NEED_UPDATE = 1;
 
     /**
+     * Routes still served under maintenance, so that the super administrator
+     * can log in: the login page and its form, the second factor challenge,
+     * the logout link it offers, and what the login page itself loads.
+     * Refusing any other account is the login's job.
+     *
+     * @var array<string>
+     */
+    public const array MAINTENANCE_ROUTES = [
+        'login',
+        'dologin',
+        'two-factor',
+        'do-two-factor',
+        'logout',
+        'logo',
+        'getDarkCSS',
+    ];
+
+    /**
      * @var callable
      */
     protected $callback;
+
+    /**
+     * Whether the login routes are let through
+     */
+    private bool $login_allowed = false;
 
     /**
      * Constructor
@@ -50,6 +75,7 @@ class UpdateAndMaintenance
     ) {
         if ($callback === self::MAINTENANCE) {
             $this->callback = $this->maintenancePage(...);
+            $this->login_allowed = true;
         } elseif ($callback === self::NEED_UPDATE) {
             $this->callback = $this->needsUpdatePage(...);
         } elseif (!is_callable($callback)) {
@@ -67,11 +93,17 @@ class UpdateAndMaintenance
      */
     public function __invoke(Request $request, RequestHandler $handler): Response
     {
-        $response = new \Slim\Psr7\Response();
-        $response
+        if ($this->login_allowed) {
+            $route = $request->getAttribute(RouteContext::ROUTE);
+            if ($route instanceof RouteInterface && in_array($route->getName(), self::MAINTENANCE_ROUTES, strict: true)) {
+                return $handler->handle($request);
+            }
+        }
+
+        $response = (new \Slim\Psr7\Response())
             ->withStatus(503)
-            ->withHeader('Content-type', 'text/html')
-            ->getBody()->write(call_user_func($this->callback, $request));
+            ->withHeader('Content-type', 'text/html');
+        $response->getBody()->write(call_user_func($this->callback, $request));
         return $response;
     }
 
