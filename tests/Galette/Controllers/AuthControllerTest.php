@@ -1267,7 +1267,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
         $this->assertTrue($secret->load(self::notNull($member->id)));
         $body = (string)$this->app->handle($this->enrolRequest($tfa->getCodeAt($secret->getSecret())))->getBody();
         $this->assertStringContainsString(
-            'href="' . $this->routeparser->urlFor('slash') . '" class="ui primary button"',
+            'href="' . $this->routeparser->urlFor('slash') . '" class="ui labeled icon primary button"',
             $body
         );
 
