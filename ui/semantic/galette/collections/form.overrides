@@ -198,7 +198,9 @@ fieldset {
 }
 /* Fields in error stay red, darker so the focus shows */
 .ui.form .field.error input:not([type="checkbox"]):not([type="radio"]):focus,
-.ui.form .field.error textarea:focus {
+.ui.form .field.error textarea:focus,
+.ui.form:not(.initial) .field input:not([type="checkbox"]):not([type="radio"]):user-invalid:focus,
+.ui.form:not(.initial) .field textarea:user-invalid:focus {
   border-color: @formErrorColor;
   box-shadow: 0 0 0 1px @formErrorColor;
 }
