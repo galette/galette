@@ -12,13 +12,13 @@ namespace Galette\Tests\OAuth;
 
 use Galette\Core\AuthThrottle;
 use Galette\Core\Csp;
-use Galette\Core\FeatureFlagManager;
 use Galette\Core\SlimApp;
 use Galette\Core\TwoFactorAuth;
 use Galette\Core\SecretBox;
 use Galette\Entity\ApiToken;
 use Galette\Entity\OAuthClient;
 use Galette\OAuth\Actions\AbstractOAuthAction;
+use Galette\OAuth\PostedAuthorization;
 use Galette\OAuth\Repositories\AuthCodeRepository;
 use Galette\OAuth\Repositories\RefreshTokenRepository;
 use Galette\Tests\GaletteApiTestCase;
@@ -43,17 +43,11 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
     protected int $seed = 20261218230000;
 
     /**
-     * Build both applications, with given flags
-     *
-     * @param list<string> $flags Feature flags
+     * Build both applications
      */
-    private function build(array $flags = ['api', 'api-oauth2']): void
+    private function build(): void
     {
         $this->buildApi();
-        $this->assertTrue($this->preferences->storeFeatureFlags($flags));
-        foreach ([$this->container, $this->api_container] as $container) {
-            $container->set(FeatureFlagManager::class, new FeatureFlagManager($this->preferences));
-        }
     }
 
     /**
@@ -499,6 +493,38 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
     }
 
     /**
+     * Requests applications post are sent again as a link, answers of members are not
+     */
+    public function testPostedRequest(): void
+    {
+        $server = $_SERVER;
+        $params = ['client_id' => 'cloud', 'scope' => 'openid email', 'state' => "a&b\r\nc"];
+        try {
+            foreach (['' => '/index.php', '/galette' => '/galette/index.php'] as $base => $script) {
+                $_SERVER['SCRIPT_NAME'] = $script;
+                $_SERVER['REQUEST_METHOD'] = 'POST';
+                $_SERVER['REQUEST_URI'] = $base . '/oauth/authorize';
+                $this->assertSame(
+                    $base . '/oauth/authorize?client_id=cloud&scope=openid+email&state=a%26b%0D%0Ac',
+                    PostedAuthorization::getLocation($_SERVER, $params + ['nested' => ['x']])
+                );
+                $this->assertNull(PostedAuthorization::getLocation($_SERVER, ['authorize' => '1']));
+
+                $_SERVER['REQUEST_METHOD'] = 'GET';
+                $this->assertNull(PostedAuthorization::getLocation($_SERVER, $params));
+
+                $_SERVER['REQUEST_METHOD'] = 'POST';
+                foreach (['/oauth/token', '/login'] as $path) {
+                    $_SERVER['REQUEST_URI'] = $base . $path;
+                    $this->assertNull(PostedAuthorization::getLocation($_SERVER, $params), $path);
+                }
+            }
+        } finally {
+            $_SERVER = $server;
+        }
+    }
+
+    /**
      * Secrets cannot be guessed, whatever the endpoint
      */
     public function testWrongSecretsAreThrottled(): void
@@ -545,6 +571,45 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
         $this->assertRefused($this->refresh($tokens['refresh_token']), 401, 'invalid_client');
         $this->assertRefused($this->exchange($code), 401, 'invalid_client');
         $this->assertSame(400, $this->consent($this->params())->getStatusCode());
+    }
+
+    /**
+     * Who can use the application is checked each time the API is called
+     */
+    public function testAccessLevel(): void
+    {
+        $this->build();
+        $this->logMemberOne();
+        $tokens = $this->decode($this->exchange($this->getCode()));
+        $this->assertSame(200, $this->apiRequest('/me', $tokens['access_token'])->getStatusCode());
+
+        $client = self::notNull(OAuthClient::findByClientId($this->zdb, self::MOBILE));
+        $this->assertTrue($client->setAccessLevel(OAuthClient::ACCESS_STAFF)->save());
+        $this->assertProblem($this->apiRequest('/me', $tokens['access_token']), 401);
+
+        $this->assertTrue($client->setAccessLevel(OAuthClient::ACCESS_ACTIVE)->save());
+        $this->assertSame(200, $this->apiRequest('/me', $tokens['access_token'])->getStatusCode());
+    }
+
+    /**
+     * Without the PHP extension applications need, their tokens no longer open
+     * the API; personal tokens still do
+     */
+    public function testWithoutOpenSsl(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $personal = $this->createToken($id);
+        $tokens = $this->decode($this->exchange($this->getCode()));
+
+        \Galette\Core\PhpExtensions::pretendMissing(\Galette\OAuth\ServerFactory::EXTENSION);
+        try {
+            $this->assertProblem($this->apiRequest('/me', $tokens['access_token']), 401);
+            $this->assertSame(200, $this->apiRequest('/me', $personal)->getStatusCode());
+        } finally {
+            \Galette\Core\PhpExtensions::pretendMissing();
+        }
+        $this->assertSame(200, $this->apiRequest('/me', $tokens['access_token'])->getStatusCode());
     }
 
     /**
@@ -695,10 +760,6 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
         $this->assertSame([$warning], $change(['photo' => $photo], fails: true));
         $this->expectLogEntry(\Analog\Analog::WARNING, 'The uploaded file was only partially uploaded');
         $this->expectLogEntry(\Analog\Analog::ERROR, 'Some errors has been thew attempting to edit/store a member files');
-
-        //nothing about a feature that is off
-        $this->assertTrue($this->preferences->storeFeatureFlags([]));
-        $this->assertSame([], $change());
     }
 
     /**
@@ -1065,19 +1126,6 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
     }
 
     /**
-     * Nothing answers without the flag
-     */
-    public function testDisabled(): void
-    {
-        $this->build(['api']);
-        $this->logMemberOne();
-        $this->assertSame(404, $this->consent($this->params())->getStatusCode());
-        $this->assertSame(404, $this->consent($this->params(), ['authorize' => '1'])->getStatusCode());
-        $this->assertProblem($this->exchange('code'), 404);
-        $this->assertProblem($this->post('revoke', ['token' => 'x', 'client_id' => self::MOBILE]), 404);
-    }
-
-    /**
      * No access is given nor renewed while the API is disabled, but they can be given back
      */
     public function testApiDisabled(): void
@@ -1195,14 +1243,11 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
             $_SERVER = $server;
         }
 
-        $this->build([]);
-        $this->assertProblem($this->exchange('code'), 404);
-        $this->assertProblem($this->apiRequest('/me'), 404);
+        $this->build();
         //reached, unlike the API
         $request = (new \Slim\Psr7\Factory\ServerRequestFactory())->createServerRequest('GET', '/oauth/token');
         $this->assertProblem($this->api->handle($request), 405);
         //no longer part of the API
-        $this->build();
         $request = (new \Slim\Psr7\Factory\ServerRequestFactory())->createServerRequest('POST', '/api/v1/oauth/token');
         $this->assertProblem($this->api->handle($request), 404);
     }

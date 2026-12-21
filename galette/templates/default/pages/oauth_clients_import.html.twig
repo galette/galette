@@ -1,0 +1,64 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+{% extends 'page.html.twig' %}
+{% import "macros.twig" as macros %}
+
+{% block content %}
+    {{ macros.experimentalBanner() }}
+    <p>{{ _T("Applications keep their identifier and their secret. Members will be asked whether they agree: for a site of the association, you can spare them from its page once it has been imported.") }}</p>
+    <table class="listing ui celled striped table">
+        <caption class="visually-hidden">{{ _T("Applications") }}</caption>
+        <thead>
+            <tr>
+                <th>{{ _T("Name") }}</th>
+                <th>{{ _T("Who can use it") }}</th>
+                <th>{{ _T("What the application gets") }}</th>
+                <th>{{ _T("Result") }}</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for application in applications %}
+            {% set client = application.client %}
+            <tr>
+                <td class="left" data-scope="row" data-col-label="{{ _T("Name") }}">
+                    {% if client %}{{ client.getName() }}<br/>{% endif %}
+                    <code>{{ application.identifier }}</code>
+                </td>
+                <td class="left" data-col-label="{{ _T("Who can use it") }}">{{ client ? levels[client.getAccessLevel()] : '-' }}</td>
+                <td class="left" data-col-label="{{ _T("What the application gets") }}">
+                {% if client %}
+                    <ul class="ui list">
+                    {% for scope in client.getScopes() %}
+                        <li>{{ scopes_labels[scope] }}</li>
+                    {% endfor %}
+                    </ul>
+                {% else %}
+                    -
+                {% endif %}
+                </td>
+                <td class="left" data-col-label="{{ _T("Result") }}">
+                    <strong>{{ application.known ? _T("Already imported") : (client ? _T("Will be imported") : _T("Cannot be imported")) }}</strong>
+                    {% if application.errors or application.warnings %}
+                    <ul class="ui list">
+                    {% for message in application.errors|merge(application.warnings) %}
+                        <li>{{ message }}</li>
+                    {% endfor %}
+                    </ul>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+    <form action="{{ url_for('doImportOauthClients') }}" method="post" class="ui form">
+        <div class="ui basic center aligned segment">
+            <button type="submit" class="ui labeled icon primary button">
+                <i class="file import icon" aria-hidden="true"></i> {{ _T("Import") }}
+            </button>
+            <a href="{{ url_for('oauthClients') }}" class="ui button">{{ _T("Cancel") }}</a>
+        </div>
+    </form>
+{% endblock %}

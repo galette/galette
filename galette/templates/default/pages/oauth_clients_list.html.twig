@@ -8,18 +8,35 @@
 
 {% block content %}
     {{ macros.experimentalBanner() }}
-    {% if not preferences.pref_api_enabled %}
+    {% if api_disabled %}
     <div class="ui visible warning message">
         <div class="header">{{ _T("The REST API is disabled on this instance") }}</div>
-        <p>{{ _T("Applications cannot get any access for now. Those members already gave will work again once the API is enabled.") }}</p>
+        <p>{{ _T("Applications cannot read Galette data for now. Accesses members already gave will work again once the API is enabled.") }}</p>
     </div>
     {% endif %}
-    <p>{{ _T("Members can let these applications read Galette data on their behalf. They sign in on Galette itself: applications never see their password.") }}</p>
+    {% if sign_in_disabled %}
+    <div class="ui visible warning message">
+        <div class="header">{{ _T("Signing in on other sites is disabled on this instance") }}</div>
+        <p>{{ _T("Applications can be prepared: members will sign in on them once it is enabled from the security parameters.") }}</p>
+    </div>
+    {% endif %}
+    {% if needs_url %}
+    <div class="ui warning message">
+        <p>{{ _T("Nobody can sign in with Galette until its address is set in the preferences. It must start with https.") }}</p>
+    </div>
+    {% endif %}
+    <p>{{ _T("Members can sign in on these applications with their Galette account, or let them read Galette data. They sign in on Galette itself: applications never see their password.") }}</p>
     <div class="ui basic fitted segment">
         <a class="ui tiny labeled icon button" href="{{ url_for('addOauthClient') }}">
             <i class="plus circle green icon" aria-hidden="true"></i>
             {{ _T("Add an application") }}
         </a>
+        {% if importable %}
+        <a class="ui tiny labeled icon button" href="{{ url_for('importOauthClients') }}">
+            <i class="file import icon" aria-hidden="true"></i>
+            {{ _T("Import applications of the OAuth2 plugin") }}
+        </a>
+        {% endif %}
     </div>
     {% if clients|length == 0 %}
     <div class="ui info message">
@@ -32,7 +49,7 @@
             <tr>
                 <th>{{ _T("Name") }}</th>
                 <th>{{ _T("Identifier") }}</th>
-                <th>{{ _T("Redirect URIs") }}</th>
+                <th>{{ _T("Who can use it") }}</th>
                 <th class="collapsing">{{ _T("Secret") }}</th>
                 <th class="collapsing">{{ _T("Active") }}</th>
                 <th class="collapsing">{{ _T("Actions") }}</th>
@@ -43,13 +60,12 @@
             <tr>
                 <td class="left" data-scope="row" data-col-label="{{ _T("Name") }}">
                     <a href="{{ url_for('editOauthClient', {'id': client.getId()}) }}">{{ client.getName() }}</a>
+                    {% if client.isTrusted() %}
+                    <span class="ui tiny label">{{ _T("Application of the association") }}</span>
+                    {% endif %}
                 </td>
                 <td class="left" data-col-label="{{ _T("Identifier") }}"><code>{{ client.getClientId() }}</code></td>
-                <td class="left" data-col-label="{{ _T("Redirect URIs") }}">
-                {% for uri in client.getRedirectUris() %}
-                    <code>{{ uri }}</code>{% if not loop.last %}<br/>{% endif %}
-                {% endfor %}
-                </td>
+                <td class="left" data-col-label="{{ _T("Who can use it") }}">{{ levels[client.getAccessLevel()] }}</td>
                 <td class="center collapsing" data-col-label="{{ _T("Secret") }}">{{ client.isConfidential() ? _T("Yes") : _T("No") }}</td>
                 <td class="center collapsing" data-col-label="{{ _T("Active") }}">{{ client.isActive() ? _T("Yes") : _T("No") }}</td>
                 <td class="center actions_row collapsing">

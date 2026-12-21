@@ -600,6 +600,8 @@ class Db extends BaseGaletteTestCase
             'galette_api_tokens',
             'galette_oauth_clients',
             'galette_oauth_codes',
+            'galette_oauth_consents',
+            'galette_oauth_keys',
             'galette_oauth_refresh_tokens'
         ];
 

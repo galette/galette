@@ -139,7 +139,7 @@ class MainMenuTest extends GaletteTestCase
                 ]],
                 ['Reference lists' => ['contributionsTypes', 'paymentTypes', 'status', 'titles']],
                 ['Templates' => ['pdfModels', 'texts']],
-                ['Access and integrations' => ['roles', 'webhooks', 'plugins']]
+                ['Access and integrations' => ['roles', 'webhooks', 'allApiTokens', 'oauthClients', 'plugins']]
             ],
             $this->outline($menus['configuration'])
         );

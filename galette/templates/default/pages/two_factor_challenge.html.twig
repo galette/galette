@@ -8,6 +8,9 @@
 {% set body_class = "front_page" %}
 
 {% block content %}
+    {% if application|default(null) %}
+                <p class="ui center aligned segment">{{ _T("Log in to continue to %1$s.")|format('<strong>' ~ application|e ~ '</strong>')|raw }}</p>
+    {% endif %}
                 <form action="{{ url_for('do-two-factor') }}" method="post" class="ui form">
                     <div class="ui segments">
                         <div class="ui segment">
