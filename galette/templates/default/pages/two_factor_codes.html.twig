@@ -6,20 +6,27 @@
 {% extends 'page.html.twig' %}
 
 {% block content %}
-        <div class="ui warning message">
-            <div class="header">{{ _T("Write these codes down now") }}</div>
-            <p>{{ _T("They are shown this once and cannot be displayed again. Each one works a single time, and lets you log in when you no longer have your device.") }}</p>
-        </div>
+        <div class="ui text container">
+            <h2 class="ui top attached accordion-styled header">
+                <i class="exclamation triangle icon" aria-hidden="true"></i>
+                <span class="content">{{ _T("Write these codes down now") }}</span>
+            </h2>
+            <div class="ui bottom attached accordion-styled segment">
+                <p>{{ _T("They are shown this once and cannot be displayed again. Each one works a single time, and lets you log in when you no longer have your device.") }}</p>
 
-        <ul class="ui list" id="tfa_recovery_codes">
+                <ul class="tfa-codes" id="tfa_recovery_codes">
     {% for code in codes %}
-            <li><code>{{ code }}</code></li>
+                    <li><code>{{ code }}</code></li>
     {% endfor %}
-        </ul>
-        {% include "components/copy_button.html.twig" with {target: "#tfa_recovery_codes", label: _T("Copy the codes")} only %}
+                </ul>
 
-        <a href="{{ url_for(next_route) }}" class="ui primary button">
-            <i class="check icon" aria-hidden="true"></i>
-            {{ _T("I have written them down") }}
-        </a>
+                <div class="tfa-actions">
+                    {% include "components/copy_button.html.twig" with {target: "#tfa_recovery_codes", label: _T("Copy the codes")} only %}
+                    <a href="{{ url_for(next_route) }}" class="ui labeled icon primary button">
+                        <i class="check icon" aria-hidden="true"></i>
+                        {{ _T("I have written them down") }}
+                    </a>
+                </div>
+            </div>
+        </div>
 {% endblock %}
