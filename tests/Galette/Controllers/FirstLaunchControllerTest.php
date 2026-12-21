@@ -434,14 +434,28 @@ class FirstLaunchControllerTest extends GaletteRoutingTestCase
         $this->assertStringContainsString('id="first_launch_summary"', $body);
         $this->assertStringContainsString('form="first_launch_form" name="action" value="finish"', $body);
 
-        //closing it sends the page to the dashboard, where its outcome is displayed
+        //closing it displays its outcome on the page, which is not reloaded
+        $closed = 'The setup assistant is closed. You can run it again from "Set up Galette" in the configuration menu.';
         $request = $this->ajaxRequest('doFirstLaunchSummary', [], 'POST')
             ->withParsedBody(['action' => 'finish']);
         $test_response = $this->app->handle($request);
         $this->assertSame(
-            ['success' => true, 'redirect' => $this->routeparser->urlFor('dashboard')],
+            ['success' => true, 'successes' => [$closed], 'errors' => []],
             json_decode((string)$test_response->getBody(), associative: true)
         );
+        $this->assertSame([], $this->flash_data['slimFlash'] ?? []);
+        $this->assertFalse((new Preferences($this->zdb))->isFirstLaunchPending());
+
+        //a step has been saved: the page is reloaded, and displays the outcome
+        $this->pending();
+        $request = $this->ajaxRequest('doFirstLaunch', ['step' => 'mail'], 'POST')
+            ->withParsedBody(['action' => 'dismiss', 'reload' => '1']);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(
+            ['success' => true, 'reload' => true],
+            json_decode((string)$test_response->getBody(), associative: true)
+        );
+        $this->assertSame(['success_detected' => [$closed]], $this->flash_data['slimFlash'] ?? []);
         $this->assertFalse((new Preferences($this->zdb))->isFirstLaunchPending());
     }
 
