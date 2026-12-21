@@ -11,8 +11,14 @@
 {% block form_url %}{{ url_for('dologin') }}{% endblock %}
 
 {% block content %}
+    {% set maintenance = maintenance|default(false) %}
+    {% if maintenance %}
+                <div class="ui warning message">
+                    <p>{{ _T("Galette is currently under maintenance, only the super administrator can log in.") }}</p>
+                </div>
+    {% endif %}
                 <form action="{{ block('form_url') }}" method="post" class="ui form">
-    {% set recovery = preferences.pref_mail_method != constant('\\Galette\\Core\\GaletteMail::METHOD_DISABLED') and preferences.hasConfiguredURL() %}
+    {% set recovery = not maintenance and preferences.pref_mail_method != constant('\\Galette\\Core\\GaletteMail::METHOD_DISABLED') and preferences.hasConfiguredURL() %}
     {% if recovery %}
                     <div class="ui segments">
     {% endif %}

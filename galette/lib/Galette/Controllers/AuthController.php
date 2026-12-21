@@ -11,12 +11,14 @@ declare(strict_types=1);
 namespace Galette\Controllers;
 
 use Analog\Analog;
+use DI\Attribute\Inject;
 use Galette\Core\Logs;
 use Slim\Exception\HttpForbiddenException;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 use Galette\Controllers\Attributes\Route;
 use Galette\Core\AuthThrottle;
+use Galette\Core\Galette;
 use Galette\Core\Login;
 use Galette\Core\TwoFactorAuth;
 use Galette\Core\Password;
@@ -41,6 +43,22 @@ class AuthController extends AbstractController
      * would answer for everybody logging in after them.
      */
     public const string TFA_SUGGESTION_COOKIE = 'hide_galette_2fa_suggestion';
+
+    /**
+     * Application mode, read from the container rather than from GALETTE_MODE
+     * so that the maintenance mode can be tested
+     */
+    #[Inject("galette.mode")]
+    protected string $galette_mode;
+
+    /**
+     * Whether Galette is under maintenance, when only the super administrator
+     * can log in
+     */
+    private function isUnderMaintenance(): bool
+    {
+        return $this->galette_mode === Galette::MODE_MAINT;
+    }
 
     /**
      * Log in
@@ -71,6 +89,7 @@ class AuthController extends AbstractController
                 'pages/index.html.twig',
                 [
                     'page_title'    => _T("Login"),
+                    'maintenance'   => $this->isUnderMaintenance(),
                 ]
             );
             return $response;
@@ -104,6 +123,19 @@ class AuthController extends AbstractController
             $this->flash->addMessage(
                 'loginfault',
                 _T("You must provide both login and password.")
+            );
+            return $response
+                ->withStatus(301)
+                ->withHeader('Location', $this->routeparser->urlFor('login'));
+        }
+
+        //under maintenance, only the super administrator logs in. Other
+        //accounts are refused before their credentials are checked: nothing
+        //tells whether the account exists, and nothing counts as a failure.
+        if ($this->isUnderMaintenance() && $nick !== $this->preferences->pref_admin_login) {
+            $this->flash->addMessage(
+                'loginfault',
+                _T("Galette is currently under maintenance, only the super administrator can log in.")
             );
             return $response
                 ->withStatus(301)
