@@ -4,51 +4,57 @@
  # SPDX-License-Identifier: GPL-3.0-or-later
  #}
 {% extends 'page.html.twig' %}
-{% import "macros.twig" as macros %}
 
 {% block content %}
-        <ol class="ui list">
-            <li>{{ _T("Install an authentication application, for instance FreeOTP, Aegis or KeePassXC.") }}</li>
-            <li>{{ _T("Scan the code below with it, or type the key in by hand.") }}</li>
-            <li>{{ _T("Enter the code it then shows, to confirm it works.") }}</li>
-        </ol>
-
-        <div class="ui stackable two column grid">
-            <div class="column">
-                <img src="{{ qrcode.getImage() }}" alt="{{ _T("QR code to register the key in an authentication application") }}" width="240" height="240"/>
-            </div>
-            <div class="column ui form">
-                <div class="field">
-                    <label for="tfa_secret">{{ _T("Key, to type in by hand:") }}</label>
-                    <div class="ui action input">
-                        <input type="text" id="tfa_secret" value="{{ secret }}" readonly="readonly" size="40"/>
-                        {% include "components/copy_button.html.twig" with {target: "#tfa_secret", label: _T("Copy the key")} only %}
-                    </div>
+        <div class="ui text container">
+            <form action="{{ url_for('do-two-factor-enrol') }}" method="post" class="ui form">
+                <h2 class="ui top attached accordion-styled header">
+                    {{ _T("Set up your authentication application") }}
+                </h2>
+                <div class="ui bottom attached accordion-styled segment">
+                    <ol class="numbered-steps">
+                        <li>
+                            <p class="step-title">{{ _T("Install an authentication application, for instance FreeOTP, Aegis or KeePassXC.") }}</p>
+                        </li>
+                        <li>
+                            <p class="step-title">{{ _T("Scan the code below with it, or type the key in by hand.") }}</p>
+                            <div class="tfa-key">
+                                <img class="tfa-qrcode" src="{{ qrcode.getImage() }}" alt="{{ _T("QR code to register the key in an authentication application") }}" width="200" height="200"/>
+                                <div class="field">
+                                    <label for="tfa_secret">{{ _T("Key, to type in by hand:") }}</label>
+                                    <div class="ui action input">
+                                        <input type="text" id="tfa_secret" class="tfa-secret" value="{{ secret }}" readonly="readonly"/>
+                                        {% include "components/copy_button.html.twig" with {target: "#tfa_secret", label: _T("Copy the key")} only %}
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+                        <li>
+                            <p class="step-title">{{ _T("Enter the code it then shows, to confirm it works.") }}</p>
+                            <div class="field">
+                                <label for="code">{{ _T("Code shown by the application:") }}</label>
+                                <div class="ui left icon input tfa-code">
+                                    <i class="mobile alternate icon" aria-hidden="true"></i>
+                                    <input
+                                        type="text"
+                                        name="code"
+                                        id="code"
+                                        autofocus
+                                        autocomplete="one-time-code"
+                                        inputmode="numeric"
+                                        spellcheck="false"
+                                        required="required"
+                                    />
+                                </div>
+                            </div>
+                            <button type="submit" class="ui labeled icon primary button">
+                                <i class="check icon" aria-hidden="true"></i>
+                                {{ _T("Confirm and enable") }}
+                            </button>
+                            <a href="{{ url_for('two-factor-manage') }}" class="ui button">{{ _T("Cancel") }}</a>
+                        </li>
+                    </ol>
                 </div>
-                <br>
-                <form action="{{ url_for('do-two-factor-enrol') }}" method="post">
-                    <div class="field">
-                        <label for="code">{{ _T("Code shown by the application:") }}</label>
-                        <div class="ui left icon input">
-                            <i class="mobile alternate icon" aria-hidden="true"></i>
-                            <input
-                                type="text"
-                                name="code"
-                                id="code"
-                                autofocus
-                                autocomplete="one-time-code"
-                                inputmode="numeric"
-                                spellcheck="false"
-                                required="required"
-                            />
-                        </div>
-                    </div>
-                    <button type="submit" class="ui primary button">
-                        <i class="check icon" aria-hidden="true"></i>
-                        {{ _T("Confirm and enable") }}
-                    </button>
-                    <a href="{{ url_for('two-factor-manage') }}" class="ui button">{{ _T("Cancel") }}</a>
-                </form>
-            </div>
+            </form>
         </div>
 {% endblock %}

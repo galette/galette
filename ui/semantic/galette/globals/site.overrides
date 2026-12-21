@@ -838,3 +838,128 @@ a.first-launch-next-item:focus {
     display: block;
     font-size: .9em;
 }
+
+/*---------------------------------------------------
+     Numbered steps, each one followed by what it
+     asks for (two-factor authentication enrolment)
+----------------------------------------------------*/
+ol.numbered-steps {
+    list-style: none;
+    counter-reset: step;
+    margin: 0;
+    padding: 0;
+
+    & > li {
+        counter-increment: step;
+        position: relative;
+        padding-left: 3em;
+        min-height: 2em;
+
+        &:not(:last-child) {
+            padding-bottom: 1.5em;
+        }
+        &::before {
+            content: counter(step);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 2em;
+            height: 2em;
+            line-height: 2em;
+            border-radius: 50%;
+            text-align: center;
+            font-weight: bold;
+            background: @primaryColor;
+            color: @primaryTextColor;
+        }
+        /* a line that ties a step to the next one */
+        &:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 2.25em;
+            bottom: .25em;
+            left: calc(1em - 1px);
+            border-left: 2px solid @internalBorderColor;
+        }
+    }
+
+    .step-title {
+        margin: 0 0 1em;
+        padding-top: .25em;
+        font-weight: bold;
+    }
+    & > li > .step-title:last-child {
+        margin-bottom: 0;
+    }
+}
+
+/*---------------------------------
+     Two-factor authentication
+----------------------------------*/
+h2.ui.attached.accordion-styled.header {
+    font-size: @relativeLarge;
+
+    & > .icon {
+        font-size: 1em;
+    }
+}
+.tfa-block:not(:last-child) {
+    margin-bottom: 1.5em;
+}
+.ui.message + .tfa-block {
+    margin-top: 1.5em;
+}
+.tfa-key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1em 1.5em;
+
+    & > .field {
+        flex: 1 1 14em;
+        min-width: 0;
+    }
+}
+/* the code stays black on white, so that it can be scanned in any theme */
+img.tfa-qrcode {
+    flex: none;
+    padding: .5em;
+    background: #fff;
+    border: 1px solid @internalBorderColor;
+    border-radius: @defaultBorderRadius;
+}
+.ui.form .tfa-secret,
+.tfa-codes code {
+    font-family: monospace;
+    letter-spacing: .05em;
+}
+.ui.form .field .ui.input.tfa-code,
+.ui.form .inline.field input.tfa-code,
+.ui.form .field input.tfa-code {
+    width: 12em;
+    max-width: 100%;
+}
+ul.tfa-codes {
+    columns: 2 10em;
+    column-gap: 2em;
+    margin: 1.5em 0;
+    padding: 1em 1.5em;
+    list-style: none;
+    border: 1px dashed @internalBorderColor;
+    border-radius: @defaultBorderRadius;
+
+    li {
+        padding: .25em 0;
+        font-size: 1.15em;
+    }
+}
+.tfa-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .5em;
+
+    & > .button {
+        margin: 0;
+    }
+}
