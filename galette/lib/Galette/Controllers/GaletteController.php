@@ -93,8 +93,7 @@ class GaletteController extends AbstractController
             'pages/sysinfos.html.twig',
             [
                 'page_title'    => _T("System information"),
-                'rawinfos'      => $raw_infos,
-                'documentation' => 'usermanual/avancee.html#galette-modes'
+                'rawinfos'      => $raw_infos
             ]
         );
         return $response;
