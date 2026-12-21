@@ -1,0 +1,58 @@
+#
+# This file is part of Galette (https://galette.eu).
+# SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+
+# OpenID Connect conformance suite, and the https address Galette needs.
+# See README.md
+name: galette-conformance
+
+services:
+  mongodb:
+    # mirror of Docker Hub, without its rate limit
+    image: mirror.gcr.io/library/mongo:6.0.13
+
+  server:
+    image: registry.gitlab.com/openid/conformance-suite:${CONFORMANCE_VERSION:?}
+    environment:
+      BASE_URL: https://localhost.emobix.co.uk:8443
+      BASE_MTLS_URL: https://localhost.emobix.co.uk:8444
+      MONGODB_HOST: mongodb
+      # no account needed to run tests
+      SPRING_PROFILES_ACTIVE: dev
+      OIDC_GOOGLE_CLIENTID: unused
+      OIDC_GOOGLE_SECRET: unused
+      OIDC_GITLAB_CLIENTID: unused
+      OIDC_GITLAB_SECRET: unused
+    depends_on:
+      - mongodb
+
+  nginx:
+    image: registry.gitlab.com/openid/conformance-suite/nginx:${CONFORMANCE_VERSION:?}
+    ports:
+      - "127.0.0.1:8443:8443"
+    networks:
+      default:
+        aliases:
+          # the suite calls itself by its public name
+          - localhost.emobix.co.uk
+    depends_on:
+      - server
+
+  # https in front of the PHP built-in server, that runs on the host. The image
+  # of the suite already comes with a self-signed certificate.
+  galette:
+    image: registry.gitlab.com/openid/conformance-suite/nginx:${CONFORMANCE_VERSION:?}
+    environment:
+      GALETTE_PORT: ${GALETTE_PORT:-8090}
+    volumes:
+      - ./nginx.conf.template:/etc/nginx/templates/galette.conf.template:ro,z
+    # default configuration of the image is the one of the suite
+    command: ["nginx", "-g", "daemon off;", "-c", "/etc/nginx/conf.d/galette.conf"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    networks:
+      default:
+        aliases:
+          - galette.test

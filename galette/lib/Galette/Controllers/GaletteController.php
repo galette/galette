@@ -10,13 +10,13 @@ declare(strict_types=1);
 
 namespace Galette\Controllers;
 
-use Galette\Api\Middleware\FeatureEnabled;
 use Galette\Core\AuthThrottle;
 use Galette\Core\Csp;
 use DI\Attribute\Inject;
 use Galette\Controllers\Attributes\Route;
 use Galette\Entity\FieldsConfig;
 use Galette\Entity\Social;
+use Galette\OAuth\OpenIdProvider;
 use Galette\Repository\PaymentTypes;
 use Galette\Navigation\NewsFeed;
 use Galette\Util\Currency;
@@ -24,7 +24,6 @@ use Galette\Util\Telemetry;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 use Galette\Core\CurrencyChange;
-use Galette\Core\FeatureFlagManager;
 use Galette\Core\Logo;
 use Galette\Core\PrintLogo;
 use Galette\Core\ServiceSwitches;
@@ -278,7 +277,7 @@ class GaletteController extends AbstractController
                 //goes straight to the flag manager, which knows nothing of the
                 //override the test suite needs
                 'tfa_required_available' => TwoFactorAuth::isRequiredAvailable($this->preferences),
-                'api_available'         => (new FeatureFlagManager($this->preferences))->isEnabled(FeatureEnabled::FLAG),
+                'openid_kept_by'        => OpenIdProvider::findKeepingPlugin($this->plugins),
                 'staff_members'         => $m->getStaffMembersList(as_members: true),
                 'time'                  => time(),
                 'pref'                  => $pref,

@@ -1,0 +1,74 @@
+[
+    {
+        "test-name": "oidcc-userinfo-post-body",
+        "variant": "*",
+        "configuration-filename": "*",
+        "current-block": "",
+        "condition": "UserInfoEndpointWithAccessTokenInBodyNotSupported",
+        "expected-result": "warning",
+        "comment": "Optional: tokens are only read from the Authorization header"
+    },
+    {
+        "test-name": "oidcc-scope-profile",
+        "variant": "*",
+        "configuration-filename": "*",
+        "current-block": "",
+        "condition": "VerifyScopesReturnedInUserInfoClaims",
+        "expected-result": "warning",
+        "comment": "Only what Galette knows is sent; birth date and gender have a scope of their own"
+    },
+    {
+        "test-name": "oidcc-scope-email",
+        "variant": "*",
+        "configuration-filename": "*",
+        "current-block": "Verify authorization endpoint response",
+        "condition": "EnsureIdTokenDoesNotContainEmailForScopeEmail",
+        "expected-result": "warning",
+        "comment": "Claims are also in the identity token: many sites read nothing else"
+    },
+    {
+        "test-name": "oidcc-scope-phone",
+        "variant": "*",
+        "configuration-filename": "*",
+        "current-block": "",
+        "condition": "VerifyScopesReturnedInUserInfoClaims",
+        "expected-result": "warning",
+        "comment": "phone_number_verified is missing: Galette does not check phone numbers"
+    },
+    {
+        "test-name": "oidcc-scope-all",
+        "variant": "*",
+        "configuration-filename": "*",
+        "current-block": "",
+        "condition": "VerifyScopesReturnedInUserInfoClaims",
+        "expected-result": "warning",
+        "comment": "Only what Galette knows is sent; birth date and gender have a scope of their own. phone_number_verified is missing, see oidcc-scope-phone"
+    },
+    {
+        "test-name": "oidcc-alternate-happy-flow",
+        "variant": "*",
+        "configuration-filename": "*",
+        "current-block": "Verify authorization endpoint response",
+        "condition": "EnsureIdTokenDoesNotContainEmailForScopeEmail",
+        "expected-result": "warning",
+        "comment": "Claims are also in the identity token: many sites read nothing else"
+    },
+    {
+        "test-name": "oidcc-ensure-request-with-acr-values-succeeds",
+        "variant": "*",
+        "configuration-filename": "*",
+        "current-block": "Verify authorization endpoint response",
+        "condition": "ValidateIdTokenACRClaimAgainstAcrValuesRequest",
+        "expected-result": "warning",
+        "comment": "Optional: Galette defines no authentication context class"
+    },
+    {
+        "test-name": "oidcc-claims-essential",
+        "variant": "*",
+        "configuration-filename": "*",
+        "current-block": "",
+        "condition": "EnsureUserInfoContainsName",
+        "expected-result": "warning",
+        "comment": "Optional: the claims parameter is not supported, as the configuration tells"
+    }
+]

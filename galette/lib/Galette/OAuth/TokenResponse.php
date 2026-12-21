@@ -52,6 +52,16 @@ final class TokenResponse extends BearerTokenResponse
     }
 
     /**
+     * Constructor
+     *
+     * @param IdTokenBuilder $id_token Identity tokens
+     * @param GrantContext   $context  Context of the token request
+     */
+    public function __construct(private readonly IdTokenBuilder $id_token, private readonly GrantContext $context)
+    {
+    }
+
+    /**
      * Get what is sent along with the tokens
      *
      * @param AccessTokenEntityInterface $accessToken Access token
@@ -62,12 +72,16 @@ final class TokenResponse extends BearerTokenResponse
         #[SensitiveParameter]
         AccessTokenEntityInterface $accessToken
     ): array {
-        return [
-            //they may not be the ones the application asked for
-            'scope' => implode(' ', array_map(
-                static fn(ScopeEntityInterface $scope): string => $scope->getIdentifier(),
-                $accessToken->getScopes()
-            ))
-        ];
+        $scopes = array_map(
+            static fn(ScopeEntityInterface $scope): string => $scope->getIdentifier(),
+            $accessToken->getScopes()
+        );
+        //scopes may not be the ones the application asked for
+        $params = ['scope' => implode(' ', $scopes)];
+        //refreshing does not sign the member in again
+        if ($this->context->from_code && in_array(OpenIdProvider::SCOPE_OPENID, $scopes, strict: true)) {
+            $params['id_token'] = $this->id_token->build($accessToken, $this->context);
+        }
+        return $params;
     }
 }

@@ -91,7 +91,11 @@ class GaletteApplication extends Application
                 $this->make($container, Command\Api\ApiStatus::class),
                 $this->make($container, Command\Api\ApiTokenCreate::class),
                 $this->make($container, Command\Api\ApiTokenList::class),
-                $this->make($container, Command\Api\ApiTokenRevoke::class)
+                $this->make($container, Command\Api\ApiTokenRevoke::class),
+                $this->make($container, Command\OAuth\OpenIdEnable::class),
+                $this->make($container, Command\OAuth\OpenIdDisable::class),
+                $this->make($container, Command\OAuth\KeyRotate::class),
+                $this->make($container, Command\OAuth\ImportPlugin::class)
             ]);
             $this->addPluginsCommands($container, $container->get(Plugins::class));
         }

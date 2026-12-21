@@ -164,6 +164,8 @@ class AdvancedConfigControllerTest extends GaletteRoutingTestCase
         $steps = [
             ['saveAdvancedConfig', ['name' => 'pref_api_enabled', 'value' => '1'], 'REST API enabled', true],
             ['resetAdvancedConfig', ['name' => 'pref_api_enabled'], 'REST API disabled', false],
+            ['saveAdvancedConfig', ['name' => 'pref_openid_enabled', 'value' => '1'], 'Sign in on other sites enabled', true],
+            ['resetAdvancedConfig', ['name' => 'pref_openid_enabled'], 'Sign in on other sites disabled', false],
             ['saveAdvancedConfig', ['name' => 'pref_webhooks_enabled', 'value' => '1'], 'Webhooks enabled', true],
             ['resetAdvancedConfig', ['name' => 'pref_webhooks_enabled'], 'Webhooks disabled', false]
         ];
@@ -467,9 +469,8 @@ class AdvancedConfigControllerTest extends GaletteRoutingTestCase
         )->getBody();
         $this->assertStringContainsString('class="ui active tab segment" data-tab="emergency"', $body);
         $this->assertStringContainsString('action="' . $this->routeparser->urlFor('closeSessionsAdvancedConfig') . '"', $body);
-        //no API, no token: nothing to revoke
-        $this->assertStringNotContainsString('revokeApiAccesses', $body);
-        $this->assertStringNotContainsString($this->routeparser->urlFor('revokeApiAccessesAdvancedConfig'), $body);
+        //no token: nothing to revoke
+        $this->assertMatchesRegularExpression('/<button type="submit" class="ui labeled icon red button" disabled="disabled">\s*<i class="ban icon"/', $body);
 
         //password is asked again
         $request = $this->createRequest('closeSessionsAdvancedConfig', method: 'POST')

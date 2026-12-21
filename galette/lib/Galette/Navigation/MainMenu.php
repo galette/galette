@@ -11,15 +11,13 @@ declare(strict_types=1);
 namespace Galette\Navigation;
 
 use Galette\Access\AccessControl;
-use Galette\Api\Middleware\FeatureEnabled;
-use Galette\Core\FeatureFlagManager;
 use Galette\Core\Galette;
 use Galette\Core\Login;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 use Galette\DynamicFields\DynamicField;
 use Galette\Entity\Contribution;
-use Galette\OAuth\ServerFactory;
+use Galette\OAuth\OpenIdProvider;
 
 /**
  * Main menu
@@ -207,6 +205,14 @@ class MainMenu
                 label: _T('API tokens'),
                 route: new RouteTarget('apiTokens'),
                 title: _T('Let other applications read data on my behalf')
+            );
+        }
+
+        if (!$this->login->isSuperAdmin() && $this->hasApplications()) {
+            $items[] = new MenuEntry(
+                label: _T('Connected applications'),
+                route: new RouteTarget('connectedApplications'),
+                title: _T('See and disconnect the applications that use my account')
             );
         }
 
@@ -570,16 +576,16 @@ class MainMenu
                         route: new RouteTarget('webhooks', aliases: ['addWebhook', 'editWebhook', 'webhookDeliveries']),
                         title: _T("Notify external services when data changes")
                     )],
-                    ...($this->isApiEnabled() ? [['api:manage', new MenuEntry(
+                    ['api:manage', new MenuEntry(
                         label: _T("API tokens"),
                         route: new RouteTarget('allApiTokens'),
                         title: _T("See and revoke the API tokens of all members")
-                    )]] : []),
-                    ...($this->isFlagEnabled(ServerFactory::FLAG) ? [['api:manage', new MenuEntry(
+                    )],
+                    ['api:manage', new MenuEntry(
                         label: _T("Applications"),
                         route: new RouteTarget('oauthClients', aliases: ['addOauthClient', 'editOauthClient']),
                         title: _T("Manage the applications members can give an access to")
-                    )]] : []),
+                    )],
                     ['plugin:manage', new MenuEntry(
                         label: _T("Plugins"),
                         route: new RouteTarget('plugins'),
@@ -755,21 +761,21 @@ class MainMenu
     }
 
     /**
+     * Can members use applications with their account?
+     */
+    private function hasApplications(): bool
+    {
+        return $this->preferences->pref_api_enabled
+            || $this->preferences->pref_openid_enabled
+            || OpenIdProvider::findKeepingPlugin($this->plugins) !== null;
+    }
+
+    /**
      * Whether the REST API is turned on
      */
     private function isApiEnabled(): bool
     {
-        return $this->isFlagEnabled(FeatureEnabled::FLAG);
-    }
-
-    /**
-     * Whether a feature flag is turned on
-     *
-     * @param string $flag Feature flag
-     */
-    private function isFlagEnabled(string $flag): bool
-    {
-        return (new FeatureFlagManager($this->preferences))->isEnabled($flag);
+        return $this->preferences->pref_api_enabled;
     }
 
     /**
