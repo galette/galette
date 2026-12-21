@@ -158,14 +158,17 @@ class Group
     /**
      * Populate object from a resultset row
      *
-     * @param ArrayObject<string, int|string> $r the resultset row
+     * @param ArrayObject<string, covariant int|string|Group> $r the resultset row; parent group may be
+     *                                                           an already loaded one, to save a query
      */
     private function loadFromRS(ArrayObject $r): void
     {
         $this->id = (int)$r->id_group;
         $this->group_name = $r->group_name;
         $this->creation_date = $r->creation_date;
-        if ($r->parent_group) {
+        if ($r->parent_group instanceof self) {
+            $this->parent_group = $r->parent_group;
+        } elseif ($r->parent_group) {
             $this->parent_group = $this->newGroup((int)$r->parent_group);
         }
         if (isset($r->members)) {

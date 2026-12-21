@@ -402,6 +402,145 @@ class GroupsController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test a group is moved, or not, from ajax route
+     */
+    public function testAjaxReorder(): void
+    {
+        $this->logSuperAdmin();
+        $create = function (string $name, ?int $parent = null): int {
+            $group = $this->container->make(\Galette\Entity\Group::class);
+            $group->setName($name);
+            if ($parent !== null) {
+                $group->setParentGroup($parent);
+            }
+            $this->assertTrue($group->store());
+            return self::notNull($group->getId());
+        };
+        $sports = $create('Sports');
+        $youth = $create('Youth');
+        $football = $create('Football', $sports);
+        $juniors = $create('Juniors', $football);
+        $youth_juniors = $create('Juniors', $youth);
+        $top_football = $create('Football');
+
+        $move = function (int|string $id, int|string $to): array {
+            $request = $this->createRequest('ajax_groups_reorder', method: 'POST')
+                ->withParsedBody(['id_group' => (string)$id, 'to' => (string)$to]);
+            $test_response = $this->app->handle($request);
+            $this->assertSame(200, $test_response->getStatusCode());
+            return json_decode((string)$test_response->getBody(), associative: true);
+        };
+        $assert_parent = function (?int $expected, int $id): void {
+            $group = $this->container->make(\Galette\Entity\Group::class, ['args' => $id]);
+            $this->assertSame($expected, $group->getParentGroup()?->getId());
+        };
+
+        //moved, then undone with previous parent
+        $this->assertSame(
+            ['success' => true, 'message' => 'Group `Football` has been moved under `Youth`.', 'previous_parent' => $sports],
+            $move($football, $youth)
+        );
+        $assert_parent($youth, $football);
+        $this->assertSame($youth, $move($football, $sports)['previous_parent']);
+        $assert_parent($sports, $football);
+
+        //to the top level, and back
+        $this->assertSame(
+            ['success' => true, 'message' => 'Group `Juniors` has been moved to the top level.', 'previous_parent' => $football],
+            $move($juniors, 0)
+        );
+        $assert_parent(null, $juniors);
+        $this->assertNull($move($juniors, $football)['previous_parent']);
+        $assert_parent($football, $juniors);
+
+        //under itself, or a subgroup
+        foreach ([$football, $juniors] as $to) {
+            $this->assertSame(
+                ['success' => false, 'message' => 'A group cannot be moved under itself or one of its subgroups.'],
+                $move($football, $to)
+            );
+            $assert_parent($sports, $football);
+        }
+
+        //name already used by target parent, or at the top level: group stays where it was
+        $this->assertSame(
+            ['success' => false, 'message' => 'There is already a group named `Juniors` there.'],
+            $move($juniors, $youth)
+        );
+        $assert_parent($football, $juniors);
+        $this->assertSame(
+            ['success' => false, 'message' => 'There is already a group named `Football` there.'],
+            $move($football, '')
+        );
+        $assert_parent($sports, $football);
+        $assert_parent($youth, $youth_juniors);
+        $assert_parent(null, $top_football);
+
+        //unknown group, missing group
+        $this->assertSame(
+            ['success' => false, 'message' => 'Requested group does not exist.'],
+            $move(999999, $sports)
+        );
+        $this->assertSame(
+            ['success' => false, 'message' => 'An error occurred :('],
+            $move('', $sports)
+        );
+    }
+
+    /**
+     * Test a group is created under a parent
+     */
+    public function testAddUnderParent(): void
+    {
+        $this->logSuperAdmin();
+        $add = function (array $post): array {
+            $request = $this->createRequest('doAddGroup', method: 'POST')
+                ->withHeader('X-Requested-With', 'XMLHttpRequest')
+                ->withParsedBody($post);
+            $test_response = $this->app->handle($request);
+            $this->assertSame(200, $test_response->getStatusCode());
+            $this->flash_data = [];
+            return json_decode((string)$test_response->getBody(), associative: true);
+        };
+        $full_names = fn(): array => array_map(
+            fn(array $node): ?string => $node['group']->getFullName(),
+            $this->container->make(\Galette\Repository\Groups::class)->getTree()
+        );
+
+        $this->assertTrue($add(['gname' => 'Sports'])['success']);
+        $this->assertTrue($add(['gname' => 'Youth', 'parent_group' => ''])['success']);
+        $ids = array_flip(\Galette\Repository\Groups::getSimpleList($this->zdb));
+
+        //same name under different parents
+        $this->assertTrue($add(['gname' => 'Juniors', 'parent_group' => (string)$ids['Sports']])['success']);
+        $this->assertTrue($add(['gname' => 'Juniors', 'parent_group' => (string)$ids['Youth']])['success']);
+        $expected = ['Sports', 'Sports / Juniors', 'Youth', 'Youth / Juniors'];
+        $this->assertSame($expected, $full_names());
+
+        //but not twice under the same one, tags being removed from names
+        foreach (['Juniors', '<b>Juniors</b>'] as $name) {
+            $this->assertSame(
+                ['success' => false, 'message' => 'Group name already exists!'],
+                $add(['gname' => $name, 'parent_group' => (string)$ids['Youth']])
+            );
+        }
+        foreach ([[], ['gname' => ''], ['gname' => '<b></b>']] as $post) {
+            $this->assertSame(['success' => false, 'message' => 'Group name is missing!'], $add($post));
+        }
+
+        //unknown parent
+        $this->assertSame(
+            ['success' => false, 'message' => 'The selected parent group is not allowed.'],
+            $add(['gname' => 'Lost', 'parent_group' => '999999'])
+        );
+        $this->expectLogEntry(
+            \Analog\Analog::WARNING,
+            'Trying to move group (new) under group 999999 without appropriate permissions'
+        );
+        $this->assertSame($expected, $full_names());
+    }
+
+    /**
      * Test group managers only see their groups and their ancestors in the list
      */
     public function testListScope(): void

@@ -63,6 +63,7 @@ Improvements
 - Emails texts that are not customized follow translations updates; only customized ones are stored, existing ones that are the same as a released default text are released on update
 - Emails contents are listed with their recipient and state; a customized text can be compared with the default one, and a single text can go back to it
 - Lists search forms have the same space below their last fields as above the first ones, when buttons are on the same row
+- Groups list no longer queries each of its groups
 
 Removals and requirements
 
