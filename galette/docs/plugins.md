@@ -90,8 +90,9 @@ an error, or that neither returns a definition nor calls the deprecated
   written for. A plugin whose `compver` is older than the current
   `GALETTE_COMPAT_VERSION` is disabled. A newer one is accepted.
 - `dbver` is mandatory as soon as the plugin has a `scripts/` directory;
-  the plugin is disabled otherwise. When it differs from the installed
-  version, the plugin is marked for update.
+  the plugin is disabled otherwise. When it is greater than the installed
+  version, the plugin is marked for update; when it is lower, after a
+  downgrade, the plugin is disabled.
 - `priority` (default `1000`) sorts plugins, lowest first.
 - `repository` (`owner/name`) is where new releases are looked for; it
   defaults to `galette-plugins/<plugin ID>`.
@@ -158,7 +159,7 @@ class PluginGaletteMyPlugin extends GalettePlugin implements InstallableInterfac
      */
     public function isInstalled(): bool
     {
-        return $this->zdb->tableExists('myplugin_items')  // Without prefix;
+        return $this->zdb->tableExists('myplugin_items');  // Without prefix
     }
 }
 ```
@@ -224,6 +225,32 @@ public function getPublicMenus(): array
 ```
 
 `$this->login` is a `Galette\Core\Login` injected with `#[Inject]`.
+
+A menu named after a core one (`myaccount`, `members`, `contributions`,
+`management`, `configuration`) adds its items to it.
+
+#### Settings in the configuration menu {#plugins_settings_menu}
+
+Since Galette 2.0.0, settings pages of a plugin belong to the `configuration`
+menu. Entries with a `route` go to its "Plugin settings" section; an entry with
+`children` and no `route` becomes a section of its own. Name them after the
+plugin, not just "Settings" or "Preferences":
+
+```php
+$menus['configuration'] = [
+    'items' => [
+        [
+            'label' => _T('My plugin', 'myplugin'),
+            'title' => _T('My plugin preferences', 'myplugin'),
+            'route' => ['name' => 'myplugin_preferences'],
+        ],
+    ],
+];
+```
+
+The menu search also finds an entry by its `keywords`, a list of words that are
+never displayed, and by its `shortcuts`, entries the menu does not display, such
+as the tabs of a page (`'route' => ['name' => ..., 'query' => ['tab' => 'mails']]`).
 
 ### DashboardProviderInterface
 
@@ -317,7 +344,7 @@ settings page next to the core public pages.
 Declaring a page does not protect it: its routes still need the
 `Galette\Middleware\PublicPages` middleware.
 
-### ConsoleCommandsProviderInterface
+### ConsoleCommandsProviderInterface {#plugins_console}
 
 Adds commands of the plugin to `bin/console`, to be run from a cron job for
 instance. `getConsoleCommands()` returns the commands classes, which extend
@@ -351,7 +378,7 @@ night: let it take `Galette\Core\ScheduledTasks\SendingHour` in its
 constructor, and send only once `isReached($hour)` is true, `$hour` coming
 from a preference. `cron --now` makes it true whatever the time.
 
-### TextsProviderInterface
+### TextsProviderInterface {#plugins_texts}
 
 Adds emails of the plugin to the "Emails content" page: they are edited, and
 sent through `Galette\Entity\Texts`, like core ones.
@@ -381,7 +408,7 @@ $mail->setSubject($texts->getSubject());
 $mail->setMessage($texts->getBody());
 ```
 
-### DynamicFormsProviderInterface
+### DynamicFormsProviderInterface {#plugins_dynamic_fields}
 
 Gives the plugin objects dynamic fields: each declared form gets a tab on
 the dynamic fields configuration page, next to the core forms, and its
@@ -486,6 +513,15 @@ Mails and PDF of a plugin object get its dynamic fields with
 are named after the form, `{DYNFIELD_<field id>_<FORM>}` and
 `{LABEL_DYNFIELD_<field id>_<FORM>}`; `getDynamicPatterns($form)` lists
 them, to display a legend.
+
+### ContentSecurityPolicyProviderInterface
+
+Declares other sites the plugin pages load files from, or send forms to; see
+[Content Security Policy](@ref plugins_csp).
+
+### InstallInitInterface
+
+Creates default data on install; see [Default data](@ref plugins_default_data).
 
 ### FixturesProviderInterface
 
@@ -780,7 +816,15 @@ class MyController extends AbstractPluginController
 Other services are injected the same way, with `#[Inject]` on typed
 properties.
 
-## Templates
+Core entities and repositories, and those of the plugin that need services, are
+built with the `Galette\Core\ObjectFactory`, available in controllers as
+`$this->factory`. Only runtime values are given, by name:
+
+```php
+$member = $this->factory->make(Adherent::class, ['args' => $id]);
+```
+
+## Templates {#plugins_templates}
 
 Templates are in `templates/default/`, in the `@PluginGalette{Route}`
 Twig namespace, and usually extend the core layout:
@@ -824,6 +868,56 @@ scripts and stylesheets of the core:
 <script nonce="{{ csp_nonce() }}" src="{{ base_path() }}/{{ asset('js/chartjs.min.js') }}"></script>
 ```
 
+Static files of `webroot/` are served by the `plugin_res` route:
+
+```twig
+<link rel="stylesheet" href="{{ url_for('plugin_res', {'plugin': module_id, 'path': 'myplugin.css'}) }}">
+<script nonce="{{ csp_nonce() }}" src="{{ url_for('plugin_res', {'plugin': module_id, 'path': 'myplugin.js'}) }}"></script>
+```
+
+### Content Security Policy {#plugins_csp}
+
+Since Galette 2.0.0, a [Content Security Policy](https://developer.mozilla.org/docs/Web/HTTP/Guides/CSP)
+is sent and enforced with every page.
+
+Every `<script>` tag, inline or not, carries the nonce of the request:
+
+```twig
+<script nonce="{{ csp_nonce() }}">
+    $('#my_button').on('click', function () { /* ... */ });
+</script>
+```
+
+So do scripts of HTML fragments loaded with jQuery or the Fomantic API: Galette
+sends the nonce of the page along with these requests. Fragments loaded with
+`fetch()` must send it themselves, in the `X-Galette-Csp-Nonce` header.
+
+Inline event handlers (`onclick="..."`), `javascript:` URLs, `eval()` and
+`setTimeout()` with a string cannot be allowed: use event listeners.
+
+Images can come from any `https:` origin. Any other content from outside of
+Galette must be declared by the main class of the plugin, implementing
+`Galette\Core\Plugins\ContentSecurityPolicyProviderInterface`: scripts and
+frames of a payment provider, APIs called from the browser, the site a form
+posts or redirects to...
+
+```php
+public function getCspSources(): array
+{
+    return [
+        'form-action' => ['https://checkout.example.org'],
+    ];
+}
+```
+
+Directives are those of `Galette\Core\Csp::PLUGIN_DIRECTIVES`. Sources are
+`https://` or `wss://` origins, with an optional wildcard on the first label
+(`https://*.example.org`) and an optional path, or `data:` and `blob:` (except
+for `script-src`). Invalid ones are logged and ignored.
+
+To check a plugin, open the browser console on its pages: each violation is
+reported there, and in Galette logs, as a warning.
+
 ### Colors {#plugins_colors}
 
 Rather than hardcoded colors, stylesheets of plugins use the main colors of
@@ -849,13 +943,6 @@ the theme, exposed as CSS variables, with the current color as a fallback:
 Each theme has a dark stylesheet of its own, which gives these variables their
 dark values: a stylesheet using them follows the dark mode, hardcoded colors
 stay as they are.
-
-Static files of `webroot/` are served by the `plugin_res` route:
-
-```twig
-<link rel="stylesheet" href="{{ url_for('plugin_res', {'plugin': module_id, 'path': 'myplugin.css'}) }}">
-<script src="{{ url_for('plugin_res', {'plugin': module_id, 'path': 'myplugin.js'}) }}"></script>
-```
 
 ### Amounts and currency {#plugins_currency}
 
@@ -901,7 +988,7 @@ Upgrades are `scripts/upgrade-to-<version>-mysql.sql` and
 scripts with a version greater than the installed one are run, in order.
 Bump `dbver` in `_define.php` accordingly.
 
-### Update classes
+### Update classes {#plugins_updates}
 
 When SQL is not enough (translated values, data depending on the instance…),
 `scripts/upgrade-to-<version>.php` declares an update class, in the
@@ -950,7 +1037,7 @@ of its own, and replaced by the update class of the same version.
 Plugin translations are loaded, in the language of the user running the update.
 The plugin version is stored once all scripts have run.
 
-### Default data
+### Default data {#plugins_default_data}
 
 A plugin creating data on install implements
 `Galette\Core\Plugins\InstallInitInterface`; its `installInit()` runs once
@@ -991,6 +1078,35 @@ $id = $this->zdb->getLastGeneratedValue($this);  // From the entity
 Store a date that is not set as `NULL`. Data written by old versions may
 hold `Galette\Core\Db::UNSET_DATE` (`1901-01-01`) instead: compare to the
 constant rather than to the literal when reading it.
+
+### Doctrine DBAL {#plugins_dbal}
+
+Since Galette 2.0.0, [Doctrine DBAL](https://www.doctrine-project.org/projects/dbal.html)
+is available on the same connection, and in the same transactions, as Laminas
+queries. Prefer it for new code: Laminas queries will be deprecated, then
+removed in a later major version, announced beforehand.
+
+`$zdb->qb()` returns a query builder, and `$zdb->dbal` runs plain SQL. Values are
+always bound as parameters, never concatenated; unlike with Laminas, tables are
+not prefixed for you:
+
+```php
+$name = $this->zdb->qb()
+    ->select('i.name')
+    ->from(PREFIX_DB . 'myplugin_items', 'i')
+    ->where('i.id_item = :id')
+    ->setParameter('id', $id)
+    ->fetchOne();
+
+$this->zdb->dbal->insert(PREFIX_DB . 'myplugin_items', ['name' => $name]);
+```
+
+`$zdb->rows($query)` runs a select query and returns the same kind of result as
+`$zdb->execute()`. `Pagination::setLimits()` accepts both kinds of queries.
+
+Transactions are started from `Galette\Core\Db` (`beginTransaction()`,
+`commit()`, `rollback()`), not from `$zdb->dbal`. They can be nested: a
+`rollback()` only cancels what was done since the matching `beginTransaction()`.
 
 ### AbstractEntity
 
@@ -1039,6 +1155,20 @@ Entities are handled with `save()` (insert or update), `load(int $id)`,
 `loadFromRS()` and `delete()`; `preInsert()`, `postInsert()`,
 `preUpdate()`, `postUpdate()`, `preDelete()` and `postDelete()` hooks can
 be overridden.
+
+### Geographic positions {#plugins_positions}
+
+Since Galette 2.0.0, a plugin can store positions of its own objects, under a
+type prefixed with its name:
+
+```php
+$positions = $this->factory->make(\Galette\Maps\Positions::class);
+$positions->set('myplugin_place', $id, $latitude, $longitude);
+$position = $positions->get('myplugin_place', $id);  // null, or latitude and longitude
+```
+
+Nothing removes a position along with its object: the plugin calls
+``$positions->remove('myplugin_place', $ids)``.
 
 ## Events
 
@@ -1177,6 +1307,6 @@ and migrated automatically.
 Existing plugins, on [galette-plugins](https://github.com/galette-plugins),
 are the best examples:
 
-- `plugin-events`: CRUD, public pages, events, fixtures;
-- `plugin-paypal`: payment callbacks and CSRF exclusions;
-- `plugin-maps`: JavaScript integration.
+- `plugin-events`: CRUD, permissions, public pages, emails, console commands, fixtures;
+- `plugin-objectslend`: PDF, pictures, update classes, scheduled tasks;
+- `plugin-stripe`: payments, public pages, external origins.
