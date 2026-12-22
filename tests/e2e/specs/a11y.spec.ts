@@ -284,8 +284,6 @@ test.describe('Accessibility', () => {
 
     const results = await axeBuilder(page)
       .exclude('*[autocomplete="fomantic-search"]')
-      .exclude('.note-editable') // Summernote related issue
-      .exclude('.note-resizebar') //Summernote issue
       .analyze();
     expect(results.violations, formatViolations(results.violations)).toEqual([]);
   });
@@ -430,8 +428,16 @@ test.describe('Accessibility', () => {
 
     const results = await axeBuilder(page)
       .exclude('*[autocomplete="fomantic-search"]')
-      .exclude('.note-editable') // Summernote related issue
-      .exclude('.note-resizebar') //Summernote issue
+      .analyze();
+    expect(results.violations, formatViolations(results.violations)).toEqual([]);
+  });
+
+  test('A11y - PDF models page', async ({ loggedInPage: page }) => {
+    await page.goto('/models/pdf');
+    await page.locator('.note-editable').first().waitFor({ state: 'visible' });
+
+    const results = await axeBuilder(page)
+      .exclude('*[autocomplete="fomantic-search"]')
       .analyze();
     expect(results.violations, formatViolations(results.violations)).toEqual([]);
   });

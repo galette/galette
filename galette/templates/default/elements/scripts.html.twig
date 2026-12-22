@@ -254,6 +254,33 @@
         <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/assets/js/summernote.min.js"></script>
         <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/assets/js/lang/summernote-{{ i18n.getWebID() }}.min.js"></script>
         <script nonce="{{ csp_nonce() }}" type="text/javascript">
+            // Summernote leaves its editable areas without a name, and puts an
+            // aria-label on its mouse-only resize bar, a div without a role.
+            // Name the areas from the label of the textarea it stands for, and
+            // hide the resize bar from assistive technologies. Bound once on
+            // the document, this covers every editor of the page.
+            $(document).on('summernote.init', 'textarea', function(event, layoutInfo) {
+                var _note = $(this);
+                // the code view is a textarea of its own, named the same way
+                var _editable = layoutInfo.editable.add(layoutInfo.codable);
+                var _id = _note.attr('id');
+                var _label = _id ? $('label[for="' + _id + '"]').first() : $();
+                if (_label.length) {
+                    if (!_label.attr('id')) {
+                        _label.attr('id', _id + '_label');
+                    }
+                    _editable.attr('aria-labelledby', _label.attr('id'));
+                } else {
+                    var _name = _note.attr('aria-label') || _note.attr('title') || _note.attr('placeholder');
+                    if (_name) {
+                        _editable.attr('aria-label', _name);
+                    }
+                }
+                layoutInfo.statusbar.find('.note-resizebar')
+                    .removeAttr('aria-label')
+                    .attr('aria-hidden', 'true');
+            });
+
             function activateHtmlEditor(elt, basic, styletags, insert, nofocus) {
                 var _styletags = ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
                 var _insert = ['link', 'picture'];
