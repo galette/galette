@@ -14,7 +14,6 @@ use Galette\Core\MailingQueue;
 use Galette\Core\ObjectFactory;
 use Galette\Core\Preferences;
 use Galette\Repository\Reminders;
-use Psr\Clock\ClockInterface;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -31,14 +30,14 @@ final readonly class RemindersTask implements ScheduledTaskInterface
     /**
      * Constructor
      *
-     * @param ObjectFactory  $factory     Objects factory
-     * @param Preferences    $preferences Preferences
-     * @param ClockInterface $clock       Clock to read the hour from
+     * @param ObjectFactory $factory     Objects factory
+     * @param Preferences   $preferences Preferences
+     * @param SendingHour   $sendingHour Hour from which messages are sent
      */
     public function __construct(
         private ObjectFactory $factory,
         private Preferences $preferences,
-        private ClockInterface $clock
+        private SendingHour $sendingHour
     ) {
     }
 
@@ -83,7 +82,7 @@ final readonly class RemindersTask implements ScheduledTaskInterface
         }
 
         $hour = (int)$this->preferences->pref_reminders_hour;
-        if ((int)$this->clock->now()->format('G') < $hour) {
+        if (!$this->sendingHour->isReached($hour)) {
             $output->writeln(
                 sprintf('Reminders are not sent before %02d:00.', $hour),
                 OutputInterface::VERBOSITY_VERBOSE

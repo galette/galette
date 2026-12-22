@@ -346,6 +346,11 @@ instance). It stays silent when everything went fine, writing only with
 something went wrong; the next tasks run anyway. It runs logged in as the
 cron user, without a request to guess the instance URL from.
 
+A task sending messages to people should not do it in the middle of the
+night: let it take `Galette\Core\ScheduledTasks\SendingHour` in its
+constructor, and send only once `isReached($hour)` is true, `$hour` coming
+from a preference. `cron --now` makes it true whatever the time.
+
 ### TextsProviderInterface
 
 Adds emails of the plugin to the "Emails content" page: they are edited, and

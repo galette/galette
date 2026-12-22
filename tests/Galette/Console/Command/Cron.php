@@ -14,6 +14,7 @@ use Galette\Console\Command\Cron as CronCommand;
 use Galette\Core\GalettePlugin;
 use Galette\Core\Plugins;
 use Galette\Core\Plugins\ScheduledTasksProviderInterface;
+use Galette\Core\ScheduledTasks\SendingHour;
 use Galette\Tests\Fixtures\FakeFailingTask;
 use Galette\Tests\Fixtures\FakeTask;
 use Galette\Tests\Fixtures\FakeThrowingTask;
@@ -100,6 +101,23 @@ class Cron extends GaletteTestCase
             ]
         );
         return $tester;
+    }
+
+    /**
+     * --now lifts the hour set in preferences for the tasks of the run
+     */
+    public function testNow(): void
+    {
+        $hour = $this->container->get(SendingHour::class);
+        $this->assertFalse($hour->isReached(24));
+
+        $tester = $this->runCron($this->getCommand([FakeTask::class]));
+        $this->assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getErrorOutput());
+        $this->assertFalse($hour->isReached(24));
+
+        $tester = $this->runCron($this->getCommand([FakeTask::class]), ['--now' => true]);
+        $this->assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getErrorOutput());
+        $this->assertTrue($hour->isReached(24));
     }
 
     /**

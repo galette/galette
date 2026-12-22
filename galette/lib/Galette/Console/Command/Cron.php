@@ -21,6 +21,7 @@ use Galette\Core\Preferences;
 use Galette\Core\ScheduledTasks\MailingTask;
 use Galette\Core\ScheduledTasks\RemindersTask;
 use Galette\Core\ScheduledTasks\ScheduledTaskInterface;
+use Galette\Core\ScheduledTasks\SendingHour;
 use Galette\Core\ScheduledTasks\WebhooksTask;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -64,6 +65,8 @@ class Cron extends AbstractCommand
     protected Login $login;
     #[Inject]
     protected Preferences $preferences;
+    #[Inject]
+    protected SendingHour $sendingHour;
 
     /** @var ?resource Lock file, while tasks run */
     private $lock = null;
@@ -85,6 +88,12 @@ class Cron extends AbstractCommand
                 shortcut: null,
                 mode: InputOption::VALUE_NONE,
                 description: 'List the tasks, without running them'
+            )
+            ->addOption(
+                name: 'now',
+                shortcut: null,
+                mode: InputOption::VALUE_NONE,
+                description: 'Send what is due without waiting for the hour set in preferences'
             );
     }
 
@@ -121,6 +130,10 @@ class Cron extends AbstractCommand
         if (!$this->lock()) {
             $errors->writeln('Scheduled tasks are already running, nothing has been done.');
             return Command::FAILURE;
+        }
+
+        if ($input->getOption('now')) {
+            $this->sendingHour->ignore();
         }
 
         //what the cron scripts did: members lists and messages need it

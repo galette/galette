@@ -14,6 +14,7 @@ use Galette\Core\GaletteMail;
 use Galette\Core\MailingQueue;
 use Galette\Core\ScheduledTasks\MailingTask;
 use Galette\Core\ScheduledTasks\RemindersTask;
+use Galette\Core\ScheduledTasks\SendingHour;
 use Galette\Core\ScheduledTasks\WebhooksTask;
 use Galette\Entity\Reminder;
 use Galette\Tests\Fixtures\RecordsMails;
@@ -157,6 +158,13 @@ class ScheduledTasks extends GaletteTestCase
             $this->preferences->pref_reminders_hour = 0;
             $this->assertSame(Command::SUCCESS, $this->getRemindersTask('00:05')->run(new BufferedOutput()));
             $this->assertSame(0, $remaining());
+
+            //cron --now does not wait for the hour
+            $this->preferences->pref_reminders_hour = 23;
+            $this->assertSame(1, $queue->enqueueReminders([$reminder]));
+            $task = $this->getRemindersTask('00:05', now: true);
+            $this->assertSame(Command::SUCCESS, $task->run(new BufferedOutput()));
+            $this->assertSame(0, $remaining());
         } finally {
             $this->preferences->pref_mail_method = $mail_method;
         }
@@ -166,8 +174,9 @@ class ScheduledTasks extends GaletteTestCase
      * Get the reminders task, with a clock stopped at a time of today
      *
      * @param string $time Time, as HH:MM
+     * @param bool   $now  Whatever the hour, as with cron --now
      */
-    private function getRemindersTask(string $time): RemindersTask
+    private function getRemindersTask(string $time, bool $now = false): RemindersTask
     {
         $clock = new readonly class (new \Safe\DateTimeImmutable('today ' . $time)) implements ClockInterface {
             /**
@@ -187,6 +196,10 @@ class ScheduledTasks extends GaletteTestCase
                 return $this->now;
             }
         };
-        return $this->container->make(RemindersTask::class, ['clock' => $clock]);
+        $hour = new SendingHour($clock);
+        if ($now) {
+            $hour->ignore();
+        }
+        return $this->container->make(RemindersTask::class, ['sendingHour' => $hour]);
     }
 }
