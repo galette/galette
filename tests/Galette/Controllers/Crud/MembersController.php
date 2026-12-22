@@ -1281,6 +1281,71 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test email search of members list also looks into social networks
+     */
+    public function testListFilterOnSocials(): void
+    {
+        $members = \Galette\Repository\Members::class;
+        $group = $this->logGroupManager();
+        $this->login->logOut();
+        $this->logSuperAdmin();
+        $one = $this->createMember([
+            'nom_adh' => 'Zed',
+            'prenom_adh' => 'Found',
+            'login_adh' => 'needle.one',
+            'email_adh' => 'needle.one@galette.eu',
+            'fingerprint' => 'FAKER' . $this->seed
+        ]);
+        $two = $this->createMember([
+            'nom_adh' => 'Abe',
+            'prenom_adh' => 'Other',
+            'login_adh' => 'needle.two',
+            'email_adh' => 'needle.two@galette.eu',
+            'fingerprint' => 'FAKER' . $this->seed
+        ]);
+        $social = new \Galette\Entity\Social($this->zdb);
+        $this->assertTrue(
+            $social
+                ->setType(\Galette\Entity\Social::MASTODON)
+                ->setUrl('https://mastodon.example/@NeedleSocial')
+                ->setLinkedMember(id: $one->id)
+                ->store()
+        );
+        $this->assertTrue($group->setMembers([$one, $two]));
+        $this->login->logOut();
+
+        $search = fn(string $value): array => ['field_filter' => $members::FILTER_MAIL, 'filter_str' => $value];
+        $offered = function (): bool {
+            $test_response = $this->app->handle($this->createRequest('members'));
+            $this->expectOK($test_response);
+            return str_contains((string)$test_response->getBody(), '>Email,URL,IM</option>');
+        };
+
+        $this->logSuperAdmin();
+        $this->assertSame([$one->id], $this->getFilteredList($search('needlesocial')));
+        $this->assertSame([$two->id], $this->getFilteredList($search('needle.two')));
+        $this->login->logOut();
+
+        //social networks are searched even when email is hidden
+        $this->setFieldsVisibility(['email_adh' => \Galette\Entity\FieldsConfig::STAFF]);
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $this->assertSame([$one->id], $this->getFilteredList($search('needlesocial')));
+        $this->assertSame([], $this->getFilteredList($search('needle.two')));
+        $this->assertTrue($offered());
+
+        //but not when they are disabled
+        $this->preferences->pref_disable_members_socials = true;
+        try {
+            $this->assertSame([], $this->getFilteredList($search('needlesocial')));
+            $this->assertFalse($offered());
+        } finally {
+            $this->preferences->pref_disable_members_socials = false;
+        }
+        $this->login->logOut();
+    }
+
+    /**
      * Test public members list filters
      */
     public function testPublicMembersListFilter(): void
