@@ -397,6 +397,14 @@ class OAuthController extends AbstractController
             if (!$this->access->isAllowed($this->getClient($authorization), (int)$this->login->id)) {
                 return $this->refuseMember($request, $response, $authorization);
             }
+            if ($this->access->lacksEmail(self::getScopes($authorization), (int)$this->login->id)) {
+                return $this->refuseMember(
+                    request: $request,
+                    response: $response,
+                    authorization: $authorization,
+                    lacks_email: true
+                );
+            }
             return $handle($server, $authorization);
         } catch (OAuthServerException $e) {
             // no log: answered to the application, or displayed
@@ -544,7 +552,8 @@ class OAuthController extends AbstractController
             $error = 'login_required';
         }
         $error ??= match (true) {
-            !$this->access->isAllowed($this->getClient($authorization), (int)$this->login->id) => 'access_denied',
+            !$this->access->isAllowed($this->getClient($authorization), (int)$this->login->id),
+            $this->access->lacksEmail(self::getScopes($authorization), (int)$this->login->id) => 'access_denied',
             $this->mustAskConsent($request, $authorization) => 'consent_required',
             default => null
         };
@@ -560,11 +569,13 @@ class OAuthController extends AbstractController
      * @param Request                       $request       Request
      * @param Response                      $response      Response
      * @param AuthorizationRequestInterface $authorization Authorization request
+     * @param bool                          $lacks_email   Whether an email address is all they lack
      */
     private function refuseMember(
         Request $request,
         Response $response,
-        AuthorizationRequestInterface $authorization
+        AuthorizationRequestInterface $authorization,
+        bool $lacks_email = false
     ): Response {
         $client = $this->getClient($authorization);
         $this->history->add(_T('Access to an application refused'), $client->getName());
@@ -580,6 +591,8 @@ class OAuthController extends AbstractController
                 'page_title' => _T('Access refused'),
                 'application' => $client->getName(),
                 'level' => $client->getAccessLevel(),
+                'lacks_email' => $lacks_email,
+                'member_id' => $this->login->id,
                 'back_url' => $back->getHeaderLine('Location')
             ]
         );

@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\OAuth;
 
+use Galette\Core\GaletteMail;
 use Galette\Core\ObjectFactory;
 use Galette\Entity\Adherent;
 use Galette\Entity\OAuthClient;
@@ -54,6 +55,24 @@ final readonly class MemberAccess
                 || $member->getManagedGroups() !== [],
             default => false
         };
+    }
+
+    /**
+     * Does an application ask for the email address of a member who has none?
+     *
+     * Most sites refuse such a member, without telling why. Checked before the
+     * access is given only: the ones already given are kept.
+     *
+     * @param list<string> $scopes Requested scopes
+     * @param int          $id_adh Member id
+     */
+    public function lacksEmail(array $scopes, int $id_adh): bool
+    {
+        if (!in_array(OpenIdProvider::SCOPE_EMAIL, $scopes, strict: true)) {
+            return false;
+        }
+        $member = $this->factory->make(Adherent::class);
+        return !$member->load($id_adh) || !GaletteMail::isValidEmail((string)$member->email);
     }
 
     /**
