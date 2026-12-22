@@ -293,19 +293,38 @@ body:not(.loggedin) main.pusher.dimmed.closing ~ footer.page-footer {
   }
 }
 
+/* menu button instead of the top bar entries: small screens, or entries that do not fit */
+.foldedTopbar() {
+  button.toc {
+    width: 52px;
+    margin-right: 0;
+    justify-content: center;
+    .icon {
+      margin-right: 0;
+    }
+  }
+  nav {
+    display: none;
+  }
+}
+body.topbar-folded #top-navbar {
+  .foldedTopbar();
+}
+/* entries reduced to their icon, their name being a tooltip */
+body.topbar-icons #top-navbar nav > .item {
+  & > .icon:not(.dropdown) ~ .text {
+    .visually-hidden();
+  }
+  /* the arrow of the tooltip is mixed up with the divider of the menu */
+  &[data-tooltip]::before,
+  /* the tooltip would cover the open menu */
+  &.active.dropdown::after {
+    display: none !important;
+  }
+}
 @media only screen and (max-width: 991px) {
   #top-navbar {
-    button.toc {
-      width: 52px;
-      margin-right: 0;
-      justify-content: center;
-      .icon {
-        margin-right: 0;
-      }
-    }
-    nav {
-      display: none;
-    }
+    .foldedTopbar();
   }
   .sidebar.uncover + .fixed.menu .toc i::before {
     content: '\f00d';
@@ -318,18 +337,18 @@ body:not(.loggedin) main.pusher.dimmed.closing ~ footer.page-footer {
       -webkit-overflow-scrolling: auto;
   }
   .loggedin .ui.top.menu:not(.vertical):not(.tabular):not(.tabs),
-  .ui.top.menu:not(.vertical):not(.tabular):not(.tabs) .item.header:not(.ext-auth),
-  .ui.top.menu:not(.vertical):not(.tabular):not(.tabs) .item.toc {
+  body:not(.topbar-folded) .ui.top.menu:not(.vertical):not(.tabular):not(.tabs) .item.header:not(.ext-auth),
+  body:not(.topbar-folded) .ui.top.menu:not(.vertical):not(.tabular):not(.tabs) .item.toc {
     display: none;
   }
   .loggedin .ui.fixed.menu + .pusher {
     padding-top: 0;
   }
 
-  #sidebarmenu {
+  body:not(.topbar-folded) #sidebarmenu {
     display: none;
   }
-  .ui.visible.left.sidebar ~ .pusher {
+  body:not(.topbar-folded) > .ui.visible.left.sidebar ~ .pusher {
     transform: translate3d(0, 0, 0) !important;
     &.dimmed::after {
       display: none;

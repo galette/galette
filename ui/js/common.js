@@ -262,6 +262,50 @@ var _bindRequiredDropdowns = function() {
     });
 }
 
+/* Top bar of the public pages: how wide it is depends on the language and on
+ * the plugins. When it does not fit, its entries keep their icon only; when it
+ * still does not, the menu of small screens replaces it. */
+var _fitTopbar = function() {
+    const nav = document.querySelector('body:not(.loggedin) #top-navbar > nav');
+    if (!nav) {
+        return;
+    }
+    const steps = ['topbar-icons', 'topbar-folded'],
+        overflows = function() {
+            return Array.from(nav.children).some(item => {
+                const box = item.getBoundingClientRect();
+                /* a pixel of tolerance, for rounded sizes */
+                return box.width > 0 && (box.left < -1 || box.right > document.documentElement.clientWidth + 1);
+            });
+        },
+        fit = function() {
+            document.body.classList.remove(...steps);
+            steps.forEach(step => {
+                if (overflows()) {
+                    document.body.classList.add(step);
+                }
+            });
+            const icons = document.body.classList.contains('topbar-icons');
+            nav.querySelectorAll('[data-label]').forEach(item => {
+                item.toggleAttribute('data-inverted', icons);
+                if (icons) {
+                    item.dataset.tooltip = item.dataset.label;
+                    /* or the name would be read twice, with the tooltip */
+                    item.setAttribute('aria-label', item.dataset.label);
+                    /* not centered: the first one would be cut by the edge of the page */
+                    item.dataset.position = 'bottom left';
+                } else {
+                    delete item.dataset.tooltip;
+                    item.removeAttribute('aria-label');
+                }
+            });
+        };
+    fit();
+    window.addEventListener('resize', fit);
+    /* texts are wider or narrower once the font is there */
+    void document.fonts?.ready.then(fit);
+}
+
 /* Required for keyboard navigation accessibility.
  */
 var _keyboardNavigation = function() {
@@ -664,6 +708,8 @@ $(function() {
     _whenToastsAllowed(_bind_messages);
 
     _bindFomanticComponents();
+
+    _fitTopbar();
 
     /* Add the accessibility semantics and keyboard behaviour for Fomantic
      * dropdowns, including form submission for autosubmit dropdowns.

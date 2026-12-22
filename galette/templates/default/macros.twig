@@ -67,11 +67,13 @@
                 {% if title %}title="{{ title }}"{% endif %}
                 {% if tips_position %}data-position="{{ tips_position }}"{% endif %}
                 {% if mode == "compact" %}tabindex="-1"{% endif %}
+                {% if mode == "topbar" and icon and not title %}data-label="{{ label }}"{% endif %}
         >
         {% if icon and mode != 'compact' %}
             <i class="{{ icon }} icon" aria-hidden="true"></i>
         {% endif %}
-            {{ label }}
+            {% if mode == "topbar" %}<span class="text">{{ label }}</span>{% else %}{{ label }}{% endif %}
+
         {% if badge %}
             <span class="ui mini orange label" aria-hidden="true"><i class="arrow alternate circle up icon"></i>{{ badge }}</span>
             <span class="visually-hidden">{{ title }}</span>
@@ -118,12 +120,12 @@
     {% for item in children %}
         {% set my_routes = my_routes|merge([item.route.name])|merge(item.route.aliases ?? []) %}
     {% endfor %}
-    <div class="{{ mode != 'sidebar' ? 'focus-visible ui dropdown navigation ' }}{% if cur_route in my_routes %} active-menu {% endif %}item">
+    <div class="{{ mode != 'sidebar' ? 'focus-visible ui dropdown navigation ' }}{% if cur_route in my_routes %} active-menu {% endif %}item"{% if mode == 'topbar' and icon %} data-label="{{ label }}"{% endif %}>
     {% if mode == 'sidebar' %}
         <div class="image header title" data-fold="fold-{{ icon|replace({' ': '-'}) }}">
     {% endif %}
             <i class="{{ icon }} icon" aria-hidden="true"></i>
-            <span>{{ label }}</span>
+            <span class="text">{{ label }}</span>
             <i class="dropdown icon" aria-hidden="true"></i>
     {% if mode == 'sidebar' %}
         </div>
