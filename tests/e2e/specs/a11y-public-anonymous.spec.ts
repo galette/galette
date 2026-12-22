@@ -130,7 +130,8 @@ test.describe('Accessibility - Public Pages (Anonymous)', () => {
     expect(results.violations, formatViolations(results.violations)).toEqual([]);
 
     await mailing.click();
-    await expect(page).toHaveURL(/\/public\/mailings\/\d+$/);
+    // waits for the page to be loaded, not only for its address
+    await page.waitForURL(/\/public\/mailings\/\d+$/);
 
     // headings of the message itself are up to its author
     results = await axeBuilder(page).exclude('#mailing_message').analyze();
