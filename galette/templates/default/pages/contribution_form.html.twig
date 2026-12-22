@@ -88,68 +88,76 @@
     {% if contribution.isTransactionPart() or contribution.hasSchedule() %}
                         <div class="ten wide column">
         {% if contribution.isTransactionPart() %}
-                            <div class="ui yellow segment">
-                                <div class="ui tiny header">
-                                    <a
-                                        href="{{ url_for("editTransaction", {"id": contribution.transaction.id}) }}"
-                                        class="ui mini icon blue compact button tooltip"
-                                    >
-                                        <i class="eye icon tooltip" aria-hidden="true"></i>
-                                        <span class="ui special popup">{{ _T("View transaction") }}</span>
-                                    </a>
-                                    {{ _T("Related transaction information") }}
-                                </div>
+            {% set transaction = contribution.transaction %}
+            {% set missing = transaction.getMissingAmount() %}
+            {% set percent = transaction.amount > 0 ? min(100, (transaction.getDispatchedAmount() / transaction.amount * 100)|round) : 0 %}
+                            <div class="ui fluid card">
                                 <div class="content">
-                                    <div class="ui relaxed horizontal list">
-                                        <div class="item">
-                                            <div class="content">
-                                                <div class="header">{{ _T("Date") }}</div>
-                                                {{ contribution.transaction.date }}
+                                    <div class="right floated header"><span class="visually-hidden">{{ _T("Amount") }}</span> {{ transaction.amount }}</div>
+                                    <div class="header">
+                                        <a
+                                            id="view_transaction"
+                                            href="{{ url_for("editTransaction", {"id": transaction.id}) }}"
+                                            class="ui mini icon blue compact button tooltip"
+                                        >
+                                            <i class="eye icon tooltip" aria-hidden="true"></i>
+                                            <span class="ui special popup">{{ _T("View transaction") }}</span>
+                                        </a>
+                                        <span class="visually-hidden">{{ _T("Related transaction information") }}</span>
+                                        {{ transaction.description }}
+                                    </div>
+                                    <div class="meta">
+                                        <div class="ui horizontal list">
+                                            <div class="item">
+                                                <i class="user icon" aria-hidden="true"></i>
+                                                <div class="content"><span class="visually-hidden">{{ _T("Member") }}</span> {{ memberName({'id': transaction.member}) }}</div>
+                                            </div>
+                                            <div class="item">
+                                                <i class="calendar icon" aria-hidden="true"></i>
+                                                <div class="content"><span class="visually-hidden">{{ _T("Date") }}</span> {{ transaction.date }}</div>
                                             </div>
                                         </div>
-                                        <div class="item">
-                                            <div class="content">
-                                                <div class="header">{{ _T("Member") }}</div>
-                                                {{ memberName({'id': contribution.transaction.member}) }}
-                                            </div>
-                                        </div>
-                                        <div class="item">
-                                            <div class="content">
-                                                <div class="header">{{ _T("Amount") }}</div>
-                                                {{ contribution.transaction.amount }}
-                                            </div>
-                                        </div>
-            {% if contribution.transaction.getMissingAmount() > 0 %}
-                                        <div class="item">
-                                            <div class="content">
-                                                <div class="header">{{ _T("Not dispatched amount") }}</div>
-                                                {{ contribution.transaction.getMissingAmount() }}
-                {% if contribution.id != '' %}
-                                                    <a
-                                                        href="{{ url_for("addContribution", {"type": constant('Galette\\Entity\\Contribution::TYPE_FEE')}) }}?trans_id={{ contribution.transaction.id }}"
-                                                        class="ui mini icon green compact button tooltip"
-                                                        title="{{ _T("Create a new fee that will be attached to the current transaction") }}"
-                                                    >
-                                                        <i class="plus tiny icon" aria-hidden="true"></i>
-                                                        <i class="user check icon" aria-hidden="true"></i>
-                                                        <span class="visually-hidden">{{ _T("Create a new fee that will be attached to the current transaction") }}</span>
-                                                    </a>
-                                                    <a
-                                                        href="{{ url_for("addContribution", {"type": constant('Galette\\Entity\\Contribution::TYPE_DONATION')}) }}?trans_id={{ contribution.transaction.id }}"
-                                                        class="ui mini icon green compact button tooltip"
-                                                        title="{{ _T("Create a new donation that will be attached to the current transaction") }}"
-                                                    >
-                                                        <i class="plus tiny icon" aria-hidden="true"></i>
-                                                        <i class="gift icon" aria-hidden="true"></i>
-                                                        <span class="visually-hidden">{{ _T("Create a new donation that will be attached to the current transaction") }}</span>
-                                                    </a>
-                {% endif %}
-                                            </div>
-                                        </div>
+                                    </div>
+                                    <div
+                                        class="ui tiny yellow progress"
+                                        data-percent="{{ percent }}"
+                                        role="progressbar"
+                                        aria-valuemin="0"
+                                        aria-valuemax="100"
+                                        aria-valuenow="{{ percent }}"
+                                        aria-labelledby="transaction_dispatched"
+                                        style="margin: .5em 0"
+                                    >
+                                        <div class="bar" style="width: {{ percent }}%"></div>
+                                    </div>
+                                    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 1em">
+                                        <div id="transaction_dispatched">{{ _T("Dispatched amount:") }} <strong>{{ transaction.getDispatchedAmount() }}</strong></div>
+                                        <div>
+                                            {{ _T("Not dispatched amount:") }} <strong>{{ missing }}</strong>
+            {% if contribution.id != '' and missing > 0 %}
+                                                <a
+                                                    href="{{ url_for("addContribution", {"type": constant('Galette\\Entity\\Contribution::TYPE_FEE')}) }}?trans_id={{ transaction.id }}"
+                                                    class="ui mini icon green compact button tooltip"
+                                                    title="{{ _T("Create a new fee that will be attached to the current transaction") }}"
+                                                >
+                                                    <i class="plus tiny icon" aria-hidden="true"></i>
+                                                    <i class="user check icon" aria-hidden="true"></i>
+                                                    <span class="visually-hidden">{{ _T("Create a new fee that will be attached to the current transaction") }}</span>
+                                                </a>
+                                                <a
+                                                    href="{{ url_for("addContribution", {"type": constant('Galette\\Entity\\Contribution::TYPE_DONATION')}) }}?trans_id={{ transaction.id }}"
+                                                    class="ui mini icon green compact button tooltip"
+                                                    title="{{ _T("Create a new donation that will be attached to the current transaction") }}"
+                                                >
+                                                    <i class="plus tiny icon" aria-hidden="true"></i>
+                                                    <i class="gift icon" aria-hidden="true"></i>
+                                                    <span class="visually-hidden">{{ _T("Create a new donation that will be attached to the current transaction") }}</span>
+                                                </a>
             {% endif %}
+                                        </div>
                                     </div>
             {% if contribution.id == '' %}
-                                    <div class="inline fields">
+                                    <div class="inline fields" style="margin: .5em 0 0">
                                         {% include "components/forms/tip.html.twig" with {
                                             label: _T("Dispatch type:"),
                                             tip: _T("Select a contribution type to create for dispatch transaction"),
@@ -413,6 +421,18 @@
                 }
             });
         {%- endif %}
+
+        {% if contribution.isTransactionPart() %}
+            {# Transaction details popup, so contribution form is not left #}
+            {% include "elements/js/modal_action.js.twig" with {
+                selector: "#view_transaction",
+                loader: "button",
+                loader_selector: "#view_transaction",
+                modal_title_twig: _T("Transaction details")|e("js"),
+                modal_content_class: "scrolling",
+                modal_action_onshow: "$('.modal-form .ui.accordion').accordion();"
+            } %}
+        {% endif %}
 
         {% if contribution.isTransactionPart() and contribution.transaction.getMissingAmount() %}
             $('#transaction_related').hide();

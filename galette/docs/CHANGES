@@ -33,6 +33,7 @@ Changes
 - Open sessions are kept in step with the state of the account
 - System information page manual link pointed to an unrelated section
 - Frontend assets are built much faster; only minified Fomantic UI files are built, components are no longer available as separate files
+- Transaction details are displayed in a popup from the contribution form, instead of leaving it and losing unsaved data
 
 1.3.4 -> 1.3.5
 
