@@ -203,7 +203,7 @@ test.describe('First launch assistant', () => {
   test('First launch - preview a theme, then keep it', async ({ page, request }) => {
     await preferences(request, { action: 'set_values', values: { pref_theme: 'biscuit' } });
     const modal = await logInToAssistant(page);
-    const stylesheet = page.locator('head link[href*="/ui/semantic"]');
+    const stylesheet = page.locator('head link[href*="/ui/semantic.min.css"]');
     await expect(stylesheet).toHaveAttribute('href', /themes\/biscuit\//);
     await modal.locator('a[href="/first-launch/identity"]').click();
     await modal.locator('#first_launch_steps a[href="/first-launch/appearance"]').click();

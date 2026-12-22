@@ -727,4 +727,27 @@ class Login extends GaletteTestCase
         $this->assertTrue($login->logFromApiToken($id));
         $this->assertTrue($login->isLogged());
     }
+
+    /**
+     * Test color scheme: the one of the device until one is chosen
+     */
+    public function testColorScheme(): void
+    {
+        $cookies = $_COOKIE;
+        try {
+            unset($_COOKIE['galette_dark_mode']);
+            $this->assertSame('auto', $this->login->getColorScheme());
+            $this->assertFalse($this->login->isDarkModeEnabled());
+
+            $_COOKIE['galette_dark_mode'] = '1';
+            $this->assertSame('dark', $this->login->getColorScheme());
+            $this->assertTrue($this->login->isDarkModeEnabled());
+
+            $_COOKIE['galette_dark_mode'] = '0';
+            $this->assertSame('light', $this->login->getColorScheme());
+            $this->assertFalse($this->login->isDarkModeEnabled());
+        } finally {
+            $_COOKIE = $cookies;
+        }
+    }
 }

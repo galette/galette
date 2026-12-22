@@ -60,6 +60,10 @@
             const labelLine = themeFade(themeInk, 0.25);
             Chart.defaults.color = themeInk;
             Chart.defaults.borderColor = themeFade(themeInk, 0.12);
+            {% if login.getColorScheme() == 'auto' %}
+            // the page follows the device: draw the charts again in the new colours
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => window.location.reload());
+            {% endif %}
             // on a dark page, pastel colours glare: deeper ones instead
             const themeDark = Chart.helpers.color(themePaper).rgb.r < 128;
             const soften = (color) => themeDark ? color : lighten(color, 0.2);

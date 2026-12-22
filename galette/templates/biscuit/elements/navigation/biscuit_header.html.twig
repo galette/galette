@@ -30,14 +30,7 @@
             {% include "elements/modes.html.twig" %}
         </span>
         <span class="sep" aria-hidden="true"></span>
-        <button
-            type="button"
-            class="darkmode"
-            title="{% if login.isDarkModeEnabled() %}{{ _T("Disable dark mode") }}{% else %}{{ _T("Enable dark mode") }}{% endif %}"
-        >
-            <i class="icon adjust" aria-hidden="true"></i>
-            <span class="visually-hidden">{% if login.isDarkModeEnabled() %}{{ _T("Disable dark mode") }}{% else %}{{ _T("Enable dark mode") }}{% endif %}</span>
-        </button>
+        {% include "elements/color_scheme.html.twig" with {ui: 'menu', button_class: 'scheme'} %}
 {% if debugbar_available and login.isSuperAdmin() %}
         <button
             type="button"

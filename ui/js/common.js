@@ -17,7 +17,7 @@ var _bindFomanticComponents = function() {
         $accordion       = $('.ui.accordion'),
         $checkbox        = $('.ui.checkbox, .ui.radio.checkbox'),
         $tabulation      = $('.ui.tabbed .item[data-tab]'),
-        $popup           = $('a[title], button[title], .tooltip').not('.phpdebugbar *, .row-actions, .row-actions-menu *'),
+        $popup           = $('a[title], button[title], .tooltip').not('.phpdebugbar *, .row-actions, .menu-button, .row-actions-menu *'),
         $iconOnly        = $('.icon-only'),
         $inlinePopup     = $('.inline-tooltip'),
         $infoPopup       = $('i.circular.basic.question.icon.tooltip'),
@@ -98,7 +98,8 @@ var _bindFomanticComponents = function() {
     /* Row actions of the lists: a "⋮" button opens a menu, moved under the
      * body so a scrolling table does not cut it; arrows walk the entries,
      * Escape and Tab close it and give the focus back to the button.
-     * Set up on the first click, so rows loaded later work as well. */
+     * Set up on the first click, so rows loaded later work as well.
+     * The "menu-button" class gives the same menu to buttons out of the lists. */
     const _rowActions = function($button) {
         const $menu = $button.next('.row-actions-menu').appendTo('body'),
             close = function() {
@@ -131,7 +132,7 @@ var _bindFomanticComponents = function() {
             popup: $menu,
             on: 'click',
             position: 'bottom right',
-            lastResort: 'bottom right',
+            lastResort: $button.data('position') || 'bottom right',
             inline: false,
             /* Fomantic would move it in the cell, and ignore how far the table is scrolled */
             movePopup: false,
@@ -141,7 +142,9 @@ var _bindFomanticComponents = function() {
                 $button.attr('aria-expanded', 'true');
             },
             onVisible: function() {
-                $menu.find('.item').first().trigger('focus');
+                /* the current choice, in a menu of choices */
+                const $checked = $menu.find('.item[aria-checked="true"]');
+                ($checked.length ? $checked : $menu.find('.item').first()).trigger('focus');
             },
             onHide: function() {
                 $tooltips.popup('hide');
@@ -174,7 +177,7 @@ var _bindFomanticComponents = function() {
             }
         });
     };
-    $(document).on('click', '.row-actions', function() {
+    $(document).on('click', '.row-actions, .menu-button', function() {
         const $button = $(this);
         if (!$button.data('rowActions')) {
             $button.data('rowActions', true);

@@ -1108,3 +1108,41 @@ body table .actions_row > .ui.tertiary.icon.button.row-actions {
     }
   }
 }
+
+/*-------------------------
+     Color scheme choice
+--------------------------*/
+.ui.popup.row-actions-menu > .ui.vertical.menu > .item {
+  & > .text > small {
+    display: block;
+    opacity: .85;
+  }
+  & > .check.icon {
+    margin-left: auto;
+  }
+}
+.menu-button[aria-expanded="true"] {
+  /* its tooltip would cover the menu */
+  &::before,
+  &::after {
+    display: none !important;
+  }
+}
+body .color-schemes {
+  display: flex;
+  gap: .25rem;
+  margin: .5rem 0;
+  & > .ui.basic.button {
+    flex: 1 1 0;
+    margin: 0;
+    padding: .7em .25em;
+    & > .icon {
+      display: block;
+      margin: 0 auto .35em !important;
+    }
+    &.active {
+      font-weight: bold;
+      box-shadow: 0 0 0 2px @primaryColor inset !important;
+    }
+  }
+}

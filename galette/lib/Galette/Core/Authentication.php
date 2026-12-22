@@ -294,11 +294,25 @@ abstract class Authentication
     }
 
     /**
-     * Is dark mode enabled?
+     * Has dark mode been chosen? False as well when the page follows the
+     * device, which may be dark: see getColorScheme()
      */
     public function isDarkModeEnabled(): bool
     {
         return isset($_COOKIE['galette_dark_mode']) && $_COOKIE['galette_dark_mode'];
+    }
+
+    /**
+     * Get chosen color scheme
+     *
+     * @return 'auto'|'light'|'dark' auto to follow the device, as long as nothing has been chosen
+     */
+    public function getColorScheme(): string
+    {
+        if (!isset($_COOKIE['galette_dark_mode'])) {
+            return 'auto';
+        }
+        return $this->isDarkModeEnabled() ? 'dark' : 'light';
     }
 
     /**

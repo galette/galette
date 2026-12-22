@@ -50,13 +50,14 @@ export async function expectContrasted(page: Page, selector: string): Promise<vo
 }
 
 /**
- * Switches the page to dark mode, from the button the theme shows (side menu
- * or header); the page is reloaded with the dark stylesheet of the theme.
+ * Switches the page to dark mode, from the menu of the button the theme shows
+ * (side menu or header); the page is reloaded with the dark stylesheet of the theme.
  */
 export async function enableDarkMode(page: Page): Promise<void> {
+  await page.locator('.darkmode:visible').first().click();
   await Promise.all([
     page.waitForEvent('load'),
-    page.locator('.darkmode:visible').first().click(),
+    page.locator('.item[data-color-scheme="dark"]:visible').click(),
   ]);
   await expect(
     page.locator('link[rel="stylesheet"][href*="/ui/semantic.dark."]')

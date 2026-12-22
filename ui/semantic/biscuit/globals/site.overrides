@@ -2021,15 +2021,6 @@ body > .ui.fixed.menu ~ .pusher {
   }
 }
 
-/* dark mode switch of the side menu: basic black is unreadable on dark */
-body .ui.basic.black.darkmode.button {
-  color: @textColor !important;
-  box-shadow: 0 0 0 1px @biscuitLine inset !important;
-  .icon {
-    color: inherit;
-  }
-}
-
 /*--- Small screens: page title in the top bar once the page scrolled ---*/
 #top-navbar .header.item .page-title {
   display: none;
@@ -2121,4 +2112,52 @@ body #main p > a:not(.ui) {
 /* experimental mark on an active, yellow, accordion title */
 body .ui.accordion .active.title .experimental {
   color: @biscuitPrimaryText;
+}
+
+/*-------------------------
+     Color scheme choice
+--------------------------*/
+body .ui.popup.row-actions-menu > .ui.vertical.menu > .item {
+  & > .text > small {
+    display: block;
+    opacity: .85;
+  }
+  & > .check.icon {
+    margin-left: auto;
+  }
+}
+body .menu-button[aria-expanded="true"] {
+  /* its tooltip would cover the menu */
+  &::before,
+  &::after {
+    display: none !important;
+  }
+}
+body .color-schemes {
+  display: flex;
+  gap: .5rem;
+  padding: .75rem 0 0;
+  & > .ui.basic.button {
+    flex: 1 1 0;
+    margin: 0;
+    padding: .7rem .25rem;
+    background: transparent !important;
+    color: @biscuitNavText !important;
+    box-shadow: 0 0 0 1px @biscuitNavLine inset !important;
+    border-radius: 6px;
+    & > .icon {
+      display: block;
+      margin: 0 auto .35em !important;
+      color: inherit;
+    }
+    &:hover,
+    &:focus-visible {
+      background: @biscuitNavHover !important;
+      color: @biscuitNavHead !important;
+    }
+    &.active {
+      color: @biscuitNavHead !important;
+      box-shadow: 0 0 0 2px @biscuitPrimary inset !important;
+    }
+  }
 }

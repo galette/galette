@@ -1,0 +1,69 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # Choice of the color scheme: automatic (the one of the device), light or dark.
+ #
+ # - ui: "menu" (default), a button opening a menu; "buttons", the three
+ #   choices side by side, for the side menu of small screens;
+ # - button_class: classes of the button, with ui "menu";
+ # - tips_position: where the menu and the tooltip of the button show, with ui "menu".
+ #}
+{% set color_scheme = login.getColorScheme() %}
+{% set color_schemes = {
+    'auto': {'label': _T("Automatic"), 'short': _T("Auto"), 'icon': 'adjust', 'help': _T("Same as my device")},
+    'light': {'label': _T("Light"), 'short': _T("Light"), 'icon': 'sun', 'help': null},
+    'dark': {'label': _T("Dark"), 'short': _T("Dark"), 'icon': 'moon', 'help': null}
+} %}
+{% if ui|default('menu') == 'buttons' %}
+<div class="color-schemes" role="group" aria-label="{{ _T("Color scheme") }}">
+    {% for scheme, entry in color_schemes %}
+    <button
+        type="button"
+        class="ui basic button{% if scheme == color_scheme %} active{% endif %}"
+        data-color-scheme="{{ scheme }}"
+        aria-pressed="{{ scheme == color_scheme ? 'true' : 'false' }}"
+    >
+        <i class="{{ entry.icon }} icon" aria-hidden="true"></i>
+        {{ entry.short }}
+    </button>
+    {% endfor %}
+</div>
+{% else %}
+{% set color_scheme_label = _T("Color scheme: %1$s")|format(color_schemes[color_scheme].label) %}
+<button
+    type="button"
+    class="{{ button_class|default('ui icon button') }} darkmode menu-button"
+    aria-haspopup="menu"
+    aria-expanded="false"
+    aria-label="{{ color_scheme_label }}"
+    data-tooltip="{{ color_scheme_label }}"
+    data-inverted=""
+    data-position="{{ tips_position|default('bottom right') }}"
+>
+    <i class="{{ color_schemes[color_scheme].icon }} icon" aria-hidden="true"></i>
+</button>
+<div class="ui popup row-actions-menu">
+    <div class="ui vertical fluid menu" role="menu" aria-label="{{ _T("Color scheme") }}">
+    {% for scheme, entry in color_schemes %}
+        <button
+            type="button"
+            class="item"
+            role="menuitemradio"
+            aria-checked="{{ scheme == color_scheme ? 'true' : 'false' }}"
+            data-color-scheme="{{ scheme }}"
+        >
+            <i class="{{ entry.icon }} icon" aria-hidden="true"></i>
+            <span class="text">
+                {{ entry.label }}
+                {% if entry.help %}<small>{{ entry.help }}</small>{% endif %}
+            </span>
+            {% if scheme == color_scheme %}<i class="check icon" aria-hidden="true"></i>{% endif %}
+        </button>
+    {% endfor %}
+    </div>
+</div>
+{% endif %}

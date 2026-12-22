@@ -223,17 +223,6 @@
       &:active {
         background-color: @darkmodeActive;
       }
-      &.black {
-        background-color: @darkmodeItemBackgroundInverted;
-        color: @invertedTextColor;
-        &:hover,
-        &:focus {
-          background-color: @blackHover;
-        }
-        &:active {
-          background-color: @blackDown;
-        }
-      }
     }
     &.purple {
       background-color: @logoutItemBackgroundImpersonated;

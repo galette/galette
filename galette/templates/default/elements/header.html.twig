@@ -10,8 +10,14 @@
         <meta name="viewport" content="width=device-width" />
         {# a theme without a dark stylesheet keeps its light one, rather than the base theme dark one #}
         {% set css_suffix = (i18n.isRtl() ? '.rtl' : '') ~ '.min.css' %}
-        {% set dark_suffix = login.isDarkModeEnabled() and theme_asset_exists('ui/semantic.dark' ~ css_suffix, fallback: false) ? '.dark' : '' %}
-        <link rel="stylesheet" type="text/css" href="{{ base_path() }}/{{ theme_asset('ui/semantic' ~ dark_suffix ~ css_suffix) }}" />
+        {% set color_scheme = theme_asset_exists('ui/semantic.dark' ~ css_suffix, fallback: false) ? login.getColorScheme() : 'light' %}
+        {# no choice from the member: the browser picks the stylesheet, and follows the device #}
+        {% if color_scheme != 'dark' %}
+        <link rel="stylesheet" type="text/css" href="{{ base_path() }}/{{ theme_asset('ui/semantic' ~ css_suffix) }}"{% if color_scheme == 'auto' %} media="(prefers-color-scheme: light)"{% endif %} />
+        {% endif %}
+        {% if color_scheme != 'light' %}
+        <link rel="stylesheet" type="text/css" href="{{ base_path() }}/{{ theme_asset('ui/semantic.dark' ~ css_suffix) }}"{% if color_scheme == 'auto' %} media="(prefers-color-scheme: dark)"{% endif %} />
+        {% endif %}
 
     {% if html_editor %}
         <link rel="stylesheet" type="text/css" href="{{ base_path() }}/{{ asset('css/codemirror.css') }}">

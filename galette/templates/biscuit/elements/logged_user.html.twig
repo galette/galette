@@ -18,15 +18,8 @@
             <div class="ui basic center aligned fitted segment">
                 <span class="ui tiny header">{{ login.loggedInAs()|raw }}</span>
             </div>
+            {% include "elements/color_scheme.html.twig" with {ui: 'buttons'} %}
             <div class="user-actions">
-                <button
-                    type="button"
-                    class="ui darkmode{% if login.isDarkModeEnabled() %} black{% endif %} basic icon button"
-                    title="{% if login.isDarkModeEnabled() %}{{ _T("Disable dark mode") }}{% else %}{{ _T("Enable dark mode") }}{% endif %}"
-                >
-                    <i class="icon adjust" aria-hidden="true"></i>
-                    <span class="visually-hidden">{% if login.isDarkModeEnabled() %}{{ _T("Disable dark mode") }}{% else %}{{ _T("Enable dark mode") }}{% endif %}</span>
-                </button>
     {% if debugbar_toggle %}
                 <button
                     type="button"
@@ -60,14 +53,7 @@
                 <div class="right menu">
                     <div class="item">
                         <div class="ui icon buttons">
-                            <button
-                                type="button"
-                                class="ui darkmode{% if login.isDarkModeEnabled() %} black{% endif %} icon button"
-                                title="{% if login.isDarkModeEnabled() %}{{ _T("Disable dark mode") }}{% else %}{{ _T("Enable dark mode") }}{% endif %}"
-                            >
-                                <i class="icon adjust" aria-hidden="true"></i>
-                                <span class="visually-hidden">{% if login.isDarkModeEnabled() %}{{ _T("Disable dark mode") }}{% else %}{{ _T("Enable dark mode") }}{% endif %}</span>
-                            </button>
+                            {% include "elements/color_scheme.html.twig" with {ui: 'menu', button_class: 'ui icon button'} %}
         {% if debugbar_toggle %}
                             <button
                                 type="button"
@@ -125,15 +111,7 @@
                         </div>
                     </div>
                 </div>
-                <button
-                    type="button"
-                    class="ui item darkmode button{% if login.isDarkModeEnabled() %} black{% endif %}"
-                    title="{% if login.isDarkModeEnabled() %}{{ _T("Disable dark mode") }}{% else %}{{ _T("Enable dark mode") }}{% endif %}"
-                    data-position="right center"
-                >
-                    <i class="icon adjust" aria-hidden="true"></i>
-                    <span class="visually-hidden">{% if login.isDarkModeEnabled() %}{{ _T("Disable dark mode") }}{% else %}{{ _T("Enable dark mode") }}{% endif %}</span>
-                </button>
+                {% include "elements/color_scheme.html.twig" with {ui: 'menu', button_class: 'ui item button', tips_position: 'right center'} %}
             {% if debugbar_toggle %}
                 <button
                     type="button"
