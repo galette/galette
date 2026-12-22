@@ -8,6 +8,7 @@
  # Association name, logo and contact details.
  # With first_launch set, what the first launch assistant leaves out is not
  # displayed: translations of the slogan, address and phone of a staff member.
+ # It requires the instance URL, which remains optional in the settings.
  #}
             <div class="ui stackable two column grid">
                 <div class="column">
@@ -38,6 +39,11 @@
                         </div>
 {% endif %}
                     </div>
+{% if not (first_launch ?? false) %}
+                    {% include "elements/preferences/instance_url.html.twig" %}
+{% elseif ask_url ?? false %}
+                    {% include "elements/first_launch/instance_url.html.twig" %}
+{% endif %}
                 </div>
                 <div class="column">
                     {# a submission displayed again has lost its logo, see AbstractController::pullFormFiles() #}

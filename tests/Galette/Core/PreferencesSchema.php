@@ -428,12 +428,18 @@ class PreferencesSchema extends GaletteTestCase
         $templates = GALETTE_ROOT . 'templates/default/';
         $form = file_get_contents($templates . 'pages/preferences.html.twig');
 
-        //the sections the first launch assistant shares are included fragments
-        preg_match_all('/\{% include "(elements\/preferences\/[a-z_]+\.html\.twig)"/', $form, $includes);
-        $this->assertNotEmpty($includes[1]);
-        foreach (array_unique($includes[1]) as $include) {
-            $form .= file_get_contents($templates . $include);
-        }
+        //the sections the first launch assistant shares are included fragments,
+        //which may include others
+        $included = [];
+        do {
+            preg_match_all('/\{% include "(elements\/preferences\/[a-z_]+\.html\.twig)"/', $form, $includes);
+            $missing = array_diff(array_unique($includes[1]), $included);
+            foreach ($missing as $include) {
+                $form .= file_get_contents($templates . $include);
+                $included[] = $include;
+            }
+        } while ($missing !== []);
+        $this->assertNotEmpty($included);
 
         foreach (array_keys(Schema::getCore()) as $name) {
             //what the payload carries is what a field is named after. A

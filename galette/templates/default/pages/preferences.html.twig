@@ -225,7 +225,21 @@
             </div>
             <div class="ui stackable two column grid">
                 <div class="column">
-                    {% include "elements/preferences/instance_url.html.twig" %}
+                    <div class="field">
+                        <label for="pref_rss_url">{{ _T("RSS feed URL") }}</label>
+                        <div class="ui right corner labeled input">
+                            <div class="ui corner label">
+                                {% include "components/forms/tip.html.twig" with {
+                                    tip: _T("Enter the full URL to the RSS feed. It will be displayed on Galette desktop."),
+                                    id: "pref_rss_url",
+                                    small: false
+                                } only %}
+                            </div>
+                            <input type="text" name="pref_rss_url" id="pref_rss_url" aria-describedby="pref_rss_url-tip" value="{{ pref.pref_rss_url }}"/>
+                        </div>
+                    </div>
+                </div>{# /column #}
+                <div class="column">
                     {# deprecated, removed in 1.5: no new script can be set, an existing one can still be changed or removed #}
                     {% if pref.pref_new_contrib_script is not empty %}
                     <div class="field">
@@ -249,21 +263,6 @@
                         </div>
                     </div>
                     {% endif %}
-                </div>{# /column #}
-                <div class="column">
-                    <div class="field">
-                        <label for="pref_rss_url">{{ _T("RSS feed URL") }}</label>
-                        <div class="ui right corner labeled input">
-                            <div class="ui corner label">
-                                {% include "components/forms/tip.html.twig" with {
-                                    tip: _T("Enter the full URL to the RSS feed. It will be displayed on Galette desktop."),
-                                    id: "pref_rss_url",
-                                    small: false
-                                } only %}
-                            </div>
-                            <input type="text" name="pref_rss_url" id="pref_rss_url" aria-describedby="pref_rss_url-tip" value="{{ pref.pref_rss_url }}"/>
-                        </div>
-                    </div>
                 </div>{# /column #}
             </div>{# /column grid #}
         </div>{# /tab segment #}

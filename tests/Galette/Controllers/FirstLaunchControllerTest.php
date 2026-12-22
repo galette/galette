@@ -17,6 +17,7 @@ use Galette\Core\Preferences\Storage;
 use Galette\Core\ProvidedSecret;
 use Galette\Entity\ContributionsTypes;
 use Galette\Tests\GaletteRoutingTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 use function Safe\json_decode;
 use function Safe\putenv;
@@ -250,11 +251,11 @@ class FirstLaunchControllerTest extends GaletteRoutingTestCase
             $this->assertStringContainsString('aria-current="step"', $body, $step);
         }
 
-        //the mail step has its tests, and the instance URL
+        //the mail step has its tests
         $test_response = $this->app->handle($this->createRequest('firstLaunch', ['step' => 'mail']));
         $body = (string)$test_response->getBody();
         $this->assertStringContainsString('id="btnmail"', $body);
-        $this->assertStringContainsString('name="pref_galette_url"', $body);
+        $this->assertStringNotContainsString('name="pref_galette_url"', $body);
         $this->assertStringNotContainsString('name="pref_mail_sign"', $body);
 
         //membership fees have a step of their own
@@ -319,6 +320,7 @@ class FirstLaunchControllerTest extends GaletteRoutingTestCase
                 'action' => 'save',
                 'pref_nom' => 'Les amis de Galette',
                 'pref_ville' => 'Avignon',
+                'pref_galette_url' => ' https://galette.example.org/ ',
                 //not part of the step
                 'pref_email' => 'not.stored@galette.eu',
             ]);
@@ -331,6 +333,7 @@ class FirstLaunchControllerTest extends GaletteRoutingTestCase
         $prefs = new Preferences($this->zdb);
         $this->assertSame('Les amis de Galette', $prefs->pref_nom);
         $this->assertSame('Avignon', $prefs->pref_ville);
+        $this->assertSame('https://galette.example.org', $prefs->pref_galette_url);
         $this->assertSame($footer, $prefs->pref_footer);
         $this->assertSame($email, $prefs->pref_email);
         $this->assertTrue($prefs->isFirstLaunchPending());
@@ -386,7 +389,11 @@ class FirstLaunchControllerTest extends GaletteRoutingTestCase
         $this->pending();
 
         $request = $this->ajaxRequest('doFirstLaunch', ['step' => 'identity'], 'POST')
-            ->withParsedBody(['action' => 'save', 'pref_nom' => 'Les amis de Galette']);
+            ->withParsedBody([
+                'action' => 'save',
+                'pref_nom' => 'Les amis de Galette',
+                'pref_galette_url' => 'https://galette.example.org',
+            ]);
         $test_response = $this->app->handle($request);
         $this->assertSame(200, $test_response->getStatusCode());
         $this->assertSame(
@@ -460,6 +467,97 @@ class FirstLaunchControllerTest extends GaletteRoutingTestCase
     }
 
     /**
+     * URLs refused by the identity step
+     *
+     * @return array<string, array{0: ?string, 1: string}>
+     */
+    public static function refusedUrlsProvider(): array
+    {
+        $empty = '- Mandatory field Galette base URL empty.';
+        $invalid = '- Invalid Galette base URL, it must start with http:// or https://.';
+        return [
+            'missing' => [null, $empty],
+            'empty' => ['', $empty],
+            'spaces' => ['  ', $empty],
+            'no scheme' => ['galette.example.org', $invalid],
+            'other scheme' => ['ftp://galette.example.org', $invalid],
+            'no host' => ['https://', $invalid],
+            'query' => ['https://galette.example.org/?page=1', $invalid],
+            'credentials' => ['https://user@galette.example.org', $invalid],
+            'markup' => ['https://galette.example.org/"><b>', $invalid],
+            'port not a number' => ['http://galette.example.org:abc', $invalid],
+            'port out of range' => ['http://galette.example.org:70000', $invalid],
+            'IPv6 bracket not closed' => ['https://[::1:8443/asso', $invalid],
+            'IPv6 without brackets' => ['https://::1/asso', $invalid],
+        ];
+    }
+
+    /**
+     * The instance URL is required, and nothing is stored without a valid one
+     *
+     * @param ?string $url   URL sent, null for none
+     * @param string  $error Expected error
+     */
+    #[DataProvider('refusedUrlsProvider')]
+    public function testRefusedUrl(?string $url, string $error): void
+    {
+        $this->logSuperAdmin();
+        $this->pending();
+
+        $post = ['action' => 'save', 'pref_nom' => 'Not stored'];
+        if ($url !== null) {
+            $post['pref_galette_url'] = $url;
+        }
+        $request = $this->createRequest('doFirstLaunch', ['step' => 'identity'], 'POST')->withParsedBody($post);
+        $this->expectRedirect(
+            $this->app->handle($request),
+            $this->routeparser->urlFor('firstLaunch', ['step' => 'identity']),
+            ['error_detected' => [$error]]
+        );
+        $prefs = new Preferences($this->zdb);
+        $this->assertNotSame('Not stored', $prefs->pref_nom);
+        $this->assertSame('', $prefs->pref_galette_url);
+        $this->assertNull($this->session->{FirstLaunch::SESSION_STEPS} ?? null);
+
+        //the step can still be skipped
+        $this->flash_data = [];
+        $request = $this->createRequest('doFirstLaunch', ['step' => 'identity'], 'POST')
+            ->withParsedBody(['action' => 'skip'] + $post);
+        $this->expectRedirect(
+            $this->app->handle($request),
+            $this->routeparser->urlFor('firstLaunch', ['step' => 'mail'])
+        );
+    }
+
+    /**
+     * The detected URL is proposed, unless one is stored; local ones are accepted
+     */
+    public function testProposedUrl(): void
+    {
+        $this->logSuperAdmin();
+        $this->assertSame('', $this->preferences->pref_galette_url);
+
+        $test_response = $this->app->handle($this->createRequest('firstLaunch', ['step' => 'identity']));
+        $this->assertStringContainsString(
+            'value="' . $this->preferences->getDefaultURL() . '" required="required"/>',
+            (string)$test_response->getBody()
+        );
+
+        foreach (['http://localhost:8080', 'http://192.168.1.9', 'http://galette_web', 'https://[::1]:8443/asso'] as $url) {
+            $request = $this->createRequest('doFirstLaunch', ['step' => 'identity'], 'POST')
+                ->withParsedBody(['action' => 'save', 'pref_nom' => 'Les amis de Galette', 'pref_galette_url' => $url]);
+            $this->expectRedirect(
+                $this->app->handle($request),
+                $this->routeparser->urlFor('firstLaunch', ['step' => 'mail'])
+            );
+            $this->assertSame($url, (new Preferences($this->zdb))->pref_galette_url);
+        }
+
+        $test_response = $this->app->handle($this->createRequest('firstLaunch', ['step' => 'identity']));
+        $this->assertStringContainsString('value="https://[::1]:8443/asso"', (string)$test_response->getBody());
+    }
+
+    /**
      * A refused step is displayed again, with what has been sent
      */
     public function testSaveRefused(): void
@@ -523,7 +621,11 @@ class FirstLaunchControllerTest extends GaletteRoutingTestCase
 
         try {
             $request = $this->ajaxRequest('doFirstLaunch', ['step' => 'identity'], 'POST')
-                ->withParsedBody(['action' => 'save', 'pref_nom' => 'Not stored']);
+                ->withParsedBody([
+                    'action' => 'save',
+                    'pref_nom' => 'Not stored',
+                    'pref_galette_url' => 'https://galette.example.org',
+                ]);
             $test_response = $this->app->handle($request);
             $this->assertSame(
                 [

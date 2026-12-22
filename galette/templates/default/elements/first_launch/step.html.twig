@@ -27,11 +27,6 @@
                 <div id="mail_settings">
                     {% include "elements/preferences/mail.html.twig" with {first_launch: true} %}
                 </div>
-                <div class="ui stackable two column grid">
-                    <div class="column">
-                        {% include "elements/preferences/instance_url.html.twig" %}
-                    </div>
-                </div>
     {% elseif step == 'membership' %}
                 <div class="ui stackable two column grid">
                     <div class="column">

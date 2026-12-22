@@ -27,6 +27,8 @@ use Galette\Util\Currency;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 
+use function Safe\preg_match;
+
 /**
  * First launch assistant
  *
@@ -56,6 +58,7 @@ class FirstLaunchController extends AbstractController
             'fields' => [
                 'pref_nom',
                 'pref_slogan',
+                'pref_galette_url',
                 'pref_adresse',
                 'pref_adresse2',
                 'pref_cp',
@@ -79,7 +82,6 @@ class FirstLaunchController extends AbstractController
                 'pref_mail_smtp_port',
                 'pref_mail_smtp_user',
                 'pref_mail_smtp_password',
-                'pref_galette_url',
             ],
             'booleans' => [
                 'pref_mail_smtp_auth',
@@ -179,6 +181,9 @@ class FirstLaunchController extends AbstractController
         ];
 
         switch ($step) {
+            case FirstLaunch::STEP_IDENTITY:
+                $params['ask_url'] = $this->isUrlAsked();
+                break;
             case FirstLaunch::STEP_MAIL:
                 $params['smtp_password_provided'] = ProvidedSecret::isProvided(ProvidedSecret::SMTP_PASSWORD);
                 break;
@@ -254,6 +259,7 @@ class FirstLaunchController extends AbstractController
             $values['pref_currency'] ?? $currency,
             isset($post[CurrencyChange::CONFIRM_FIELD])
         );
+        $errors = array_merge($errors, $this->checkUrl($step, $values));
         if ($errors === []) {
             if ($step === FirstLaunch::STEP_FEES) {
                 $errors = $this->storeMembershipFees($post);
@@ -291,6 +297,52 @@ class FirstLaunchController extends AbstractController
         $this->currencyChange->log($currency);
         $this->firstLaunch->setState($step, FirstLaunch::STATE_SAVED);
         return $this->goToNextStep($request, $response, $step);
+    }
+
+    /**
+     * Is the instance URL asked? The GALETTE_URI constant wins over what would be stored
+     */
+    private function isUrlAsked(): bool
+    {
+        return !defined((string)PreferencesSchema::getConstant('pref_galette_url'));
+    }
+
+    /**
+     * Check the instance URL, which the identity step requires
+     *
+     * Any host is accepted, a local network name or an IP address included.
+     *
+     * @param string               $step   Step
+     * @param array<string, mixed> $values Values of the step
+     *
+     * @return list<string> Errors
+     */
+    private function checkUrl(string $step, array $values): array
+    {
+        if ($step !== FirstLaunch::STEP_IDENTITY || !$this->isUrlAsked()) {
+            return [];
+        }
+
+        $url = $values['pref_galette_url'] ?? '';
+        if ($url === '') {
+            return [sprintf(
+                //TRANS: parameter is a field name
+                _T('- Mandatory field %1$s empty.'),
+                _T("Galette base URL")
+            )];
+        }
+
+        //a host name or an IPv4 address, or an IPv6 one in brackets, then a port and a path
+        $host = '(?:\[[0-9a-f:.]+\]|[^\s/?\#@:"<>\\\\\[\]]+)';
+        if (
+            !is_string($url)
+            || preg_match('#^https?://' . $host . '(?::(\d+))?(?:/[^\s?\#"<>\\\\]*)?$#iD', $url, $matches) !== 1
+            || (int)($matches[1] ?? 0) > 65535
+        ) {
+            return [_T("- Invalid Galette base URL, it must start with http:// or https://.")];
+        }
+
+        return [];
     }
 
     /**
@@ -618,6 +670,11 @@ class FirstLaunchController extends AbstractController
             if (array_key_exists($field, $post)) {
                 $values[$field] = $post[$field];
             }
+        }
+
+        if (is_string($values['pref_galette_url'] ?? null)) {
+            //paths appended to it start with a slash
+            $values['pref_galette_url'] = rtrim(trim($values['pref_galette_url']), '/');
         }
 
         foreach (self::STEPS[$step]['booleans'] as $field) {
