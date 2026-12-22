@@ -1035,11 +1035,12 @@ class MailingsController extends CrudController
         $public = $state === 'public';
         $mailhist = new MailingHistory(zdb: $this->zdb, login: $this->login, preferences: $this->preferences);
         $done = $mailhist->setPublic($id, $public);
+        $message = $public ? _T("Mailing is now public.") : _T("Mailing is now private.");
 
         return $this->redirect(
             response: $response,
             redirect_url: $this->routeparser->urlFor('mailings'),
-            successes: $done ? [$public ? _T("Mailing is now public.") : _T("Mailing is now private.")] : [],
+            successes: $done ? [$message] : [],
             errors: $done ? [] : [_T("Mailing does not exist.")]
         );
     }

@@ -368,130 +368,96 @@ if (count($error_detected) > 0) {
                     <div class="ui mobile reversed stackable two column grid">
                         <div class="four wide column">
                             <div class="ui stackable mini vertical steps fluid">
-                                <div
-                                    class="step<?php echo $install->isCheckStep() ? ' active' : (!$install->isStepPassed(GaletteInstall::STEP_CHECK) ? ' disabled' : ''); ?>"
-                                    <?php if (!$install->isCheckStep() && !$install->isStepPassed(GaletteInstall::STEP_CHECK)) {
-                                        echo 'aria-disabled="true"';
-                                    } ?>
-                                >
-                                    <i class="tasks icon<?php echo $install->isStepPassed(GaletteInstall::STEP_CHECK) ? ' green' : ''; ?>"></i>
-                                    <div class="content">
-                                        <div class="title"><?php /* TRANS: installation step title, where the system requirements are verified */ echo _Tx("installation step", "Checks"); ?></div>
-                                    </div>
-                                </div>
-                                <div
-                                    class="step<?php echo $install->isDbStep() ? ' active' : (!$install->isStepPassed(GaletteInstall::STEP_DB) ? ' disabled' : ''); ?>"
-                                    <?php if (!$install->isDbStep() && !$install->isStepPassed(GaletteInstall::STEP_DB)) {
-                                        echo 'aria-disabled="true"';
-                                    } ?>
-                                >
-                                    <i class="database icon<?php echo $install->isStepPassed(GaletteInstall::STEP_DB) ? ' green' : ''; ?>"></i>
-                                    <div class="content">
-                                        <div class="title"><?php echo _T("Database"); ?></div>
-                                    </div>
-                                </div>
-                                <div
-                                    class="step<?php echo $install->isDbCheckStep() ? ' active' : (!$install->isStepPassed(GaletteInstall::STEP_DB_CHECKS) ? ' disabled' : ''); ?>"
-                                    <?php if (!$install->isDbCheckStep() && !$install->isStepPassed(GaletteInstall::STEP_DB_CHECKS)) {
-                                        echo 'aria-disabled="true"';
-                                    } ?>
-                                >
-                                    <i class="key icon<?php echo $install->isStepPassed(GaletteInstall::STEP_DB_CHECKS) ? ' green' : ''; ?>"></i>
-                                    <div class="content">
-                                        <div class="title"><?php echo _T("Database access and permissions"); ?></div>
-                                    </div>
-                                </div>
 <?php
+$steps = [
+    [
+        'id' => GaletteInstall::STEP_CHECK,
+        'current' => $install->isCheckStep(),
+        'icon' => 'tasks',
+        //TRANS: installation step title, where the system requirements are verified
+        'title' => _Tx("installation step", "Checks")
+    ],
+    [
+        'id' => GaletteInstall::STEP_DB,
+        'current' => $install->isDbStep(),
+        'icon' => 'database',
+        'title' => _T("Database")
+    ],
+    [
+        'id' => GaletteInstall::STEP_DB_CHECKS,
+        'current' => $install->isDbCheckStep(),
+        'icon' => 'key',
+        'title' => _T("Database access and permissions")
+    ]
+];
 if ($install->isUpgrade()) {
-    ?>
-                                <div
-                                    class="step<?php echo $install->isVersionSelectionStep() ? ' active' : (!$install->isStepPassed(GaletteInstall::STEP_VERSION) ? ' disabled' : ''); ?>"
-                                    <?php if (!$install->isVersionSelectionStep() && !$install->isStepPassed(GaletteInstall::STEP_VERSION)) {
-                                        echo 'aria-disabled="true"';
-                                    } ?>
-                                >
-                                    <i class="tag icon<?php echo $install->isStepPassed(GaletteInstall::STEP_VERSION) ? ' green' : ''; ?>"></i>
-                                    <div class="content">
-                                        <div class="title"><?php echo _T("Version selection"); ?></div>
-                                    </div>
-                                </div>
-                                <div
-                                    class="step<?php echo $install->isDbUpgradeStep() ? ' active' : (!$install->isStepPassed(GaletteInstall::STEP_DB_UPGRADE) ? ' disabled' : ''); ?>"
-                                    <?php if (!$install->isDbUpgradeStep() && !$install->isStepPassed(GaletteInstall::STEP_DB_UPGRADE)) {
-                                        echo 'aria-disabled="true"';
-                                    } ?>
-                                >
-                                    <i class="sync alt icon<?php echo $install->isStepPassed(GaletteInstall::STEP_DB_UPGRADE) ? ' green' : ''; ?>"></i>
-                                    <div class="content">
-                                        <div class="title"><?php echo _T("Database upgrade"); ?></div>
-                                    </div>
-                                </div>
-    <?php
+    $steps[] = [
+        'id' => GaletteInstall::STEP_VERSION,
+        'current' => $install->isVersionSelectionStep(),
+        'icon' => 'tag',
+        'title' => _T("Version selection")
+    ];
+    $steps[] = [
+        'id' => GaletteInstall::STEP_DB_UPGRADE,
+        'current' => $install->isDbUpgradeStep(),
+        'icon' => 'sync alt',
+        'title' => _T("Database upgrade")
+    ];
 } else {
-    ?>
-                                <div
-                                    class="step<?php echo $install->isDbinstallStep() ? ' active' : (!$install->isStepPassed(GaletteInstall::STEP_DB_INSTALL) ? ' disabled' : ''); ?>"
-                                    <?php if (!$install->isDbinstallStep() && !$install->isStepPassed(GaletteInstall::STEP_DB_INSTALL)) {
-                                        echo 'aria-disabled="true"';
-                                    } ?>
-                                >
-                                    <i class="spinner icon<?php echo $install->isStepPassed(GaletteInstall::STEP_DB_INSTALL) ? ' green' : ''; ?>"></i>
-                                    <div class="content">
-                                        <div class="title"><?php echo _T("Database installation"); ?></div>
-                                    </div>
-                                </div>
-    <?php
+    $steps[] = [
+        'id' => GaletteInstall::STEP_DB_INSTALL,
+        'current' => $install->isDbinstallStep(),
+        'icon' => 'spinner',
+        'title' => _T("Database installation")
+    ];
+    $steps[] = [
+        'id' => GaletteInstall::STEP_ADMIN,
+        'current' => $install->isAdminStep(),
+        'icon' => 'user',
+        'title' => _T("Admin parameters")
+    ];
 }
+$steps[] = [
+    'id' => GaletteInstall::STEP_TELEMETRY,
+    'current' => $install->isTelemetryStep(),
+    'icon' => 'chart bar',
+    'title' => _T("Telemetry")
+];
+$steps[] = [
+    'id' => GaletteInstall::STEP_GALETTE_INIT,
+    'current' => $install->isGaletteInitStep(),
+    'icon' => 'cogs',
+    'title' => _T("Galette initialization")
+];
+$steps[] = [
+    'id' => GaletteInstall::STEP_END,
+    'current' => $install->isEndStep(),
+    'icon' => 'flag checkered',
+    'title' => _T("End!")
+];
 
-if (!$install->isUpgrade()) {
+foreach ($steps as $step) {
+    $passed = $install->isStepPassed($step['id']);
+    $disabled = !$step['current'] && !$passed;
+    $state = $disabled ? ' disabled' : '';
+    if ($step['current']) {
+        $state = ' active';
+    }
     ?>
                                 <div
-                                    class="step<?php echo $install->isAdminStep() ? ' active' : (!$install->isStepPassed(GaletteInstall::STEP_ADMIN) ? ' disabled' : ''); ?>"
-                                    <?php if (!$install->isAdminStep() && !$install->isStepPassed(GaletteInstall::STEP_ADMIN)) {
+                                    class="step<?php echo $state; ?>"
+                                    <?php if ($disabled) {
                                         echo 'aria-disabled="true"';
                                     } ?>
                                 >
-                                    <i class="user icon<?php echo $install->isStepPassed(GaletteInstall::STEP_ADMIN) ? ' green' : ''; ?>"></i>
+                                    <i class="<?php echo $step['icon']; ?> icon<?php echo $passed ? ' green' : ''; ?>"></i>
                                     <div class="content">
-                                        <div class="title"><?php echo _T("Admin parameters"); ?></div>
+                                        <div class="title"><?php echo $step['title']; ?></div>
                                     </div>
                                 </div>
     <?php
 }
 ?>
-                                <div
-                                    class="step<?php echo $install->isTelemetryStep() ? ' active' : (!$install->isStepPassed(GaletteInstall::STEP_TELEMETRY) ? ' disabled' : ''); ?>"
-                                    <?php if (!$install->isTelemetryStep() && !$install->isStepPassed(GaletteInstall::STEP_TELEMETRY)) {
-                                        echo 'aria-disabled="true"';
-                                    } ?>
-                                >
-                                    <i class="chart bar icon<?php echo $install->isStepPassed(GaletteInstall::STEP_TELEMETRY) ? ' green' : ''; ?>"></i>
-                                    <div class="content">
-                                        <div class="title"><?php echo _T("Telemetry"); ?></div>
-                                    </div>
-                                </div>
-                                <div
-                                    class="step<?php echo $install->isGaletteInitStep() ? ' active' : (!$install->isStepPassed(GaletteInstall::STEP_GALETTE_INIT) ? ' disabled' : '') ?>"
-                                    <?php if (!$install->isGaletteInitStep() && !$install->isStepPassed(GaletteInstall::STEP_GALETTE_INIT)) {
-                                        echo 'aria-disabled="true"';
-                                    } ?>
-                                >
-                                    <i class="cogs icon<?php echo $install->isStepPassed(GaletteInstall::STEP_GALETTE_INIT) ? ' green' : ''; ?>"></i>
-                                    <div class="content">
-                                        <div class="title"><?php echo _T("Galette initialization"); ?></div>
-                                    </div>
-                                </div>
-                                <div
-                                    class="step<?php echo $install->isEndStep() ? ' active' : (!$install->isStepPassed(GaletteInstall::STEP_END) ? ' disabled' : ''); ?>"
-                                    <?php if (!$install->isEndStep() && !$install->isStepPassed(GaletteInstall::STEP_END)) {
-                                        echo 'aria-disabled="true"';
-                                    } ?>
-                                >
-                                    <i class="flag checkered icon<?php echo $install->isStepPassed(GaletteInstall::STEP_END) ? ' green' : ''; ?>"></i>
-                                    <div class="content">
-                                        <div class="title"><?php echo _T("End!"); ?></div>
-                                    </div>
-                                </div>
                             </div>
                         </div>
                         <div class="twelve wide column">

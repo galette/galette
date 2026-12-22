@@ -59,9 +59,12 @@ if ($authorization_location !== null) {
 //GALETTE_TIMEOUT is deliberately not defined from the preference: doing so
 //would make the setting look overridden by behavior.inc.php on the advanced
 //configuration page, and log a bogus warning on every read.
-$session_lifetime = isset($preferences)
-    ? (int)$preferences->getConfigValue('pref_session_timeout')
-    : (defined('GALETTE_TIMEOUT') ? (int)GALETTE_TIMEOUT : 0);
+$session_lifetime = 0;
+if (isset($preferences)) {
+    $session_lifetime = (int)$preferences->getConfigValue('pref_session_timeout');
+} elseif (defined('GALETTE_TIMEOUT')) {
+    $session_lifetime = (int)GALETTE_TIMEOUT;
+}
 
 $session_name = '';
 //since PREFIX_DB and NAME_DB are required to properly instantiate sessions,

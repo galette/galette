@@ -28,7 +28,7 @@ trait BooleanQuoting
      */
     public function quoteValue(mixed $value): string
     {
-        return parent::quoteValue(is_bool($value) ? ($value ? '1' : '0') : $value);
+        return parent::quoteValue($this->booleanToDigit($value));
     }
 
     /**
@@ -38,6 +38,19 @@ trait BooleanQuoting
      */
     public function quoteTrustedValue(mixed $value): string
     {
-        return parent::quoteTrustedValue(is_bool($value) ? ($value ? '1' : '0') : $value);
+        return parent::quoteTrustedValue($this->booleanToDigit($value));
+    }
+
+    /**
+     * Turn a boolean into the digit every engine accepts, leave the rest as is
+     *
+     * @param mixed $value Value to convert
+     */
+    private function booleanToDigit(mixed $value): mixed
+    {
+        if (!is_bool($value)) {
+            return $value;
+        }
+        return $value ? '1' : '0';
     }
 }
