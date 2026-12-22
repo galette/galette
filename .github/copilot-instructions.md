@@ -33,7 +33,7 @@ See also `AGENTS.md` for project instructions.
 - `rector.php` - Rector refactoring configuration
 - `semantic.json` - Semantic UI configuration
 - `composer-dependency-analyser.php` - Dependency analysis tool
-- `CONTRIBUTING.rst` - Contribution guidelines
+- `CONTRIBUTING.md` - Contribution guidelines
 - `LICENSE.md` - GPL-3.0 license
 - `README.md` - Project readme
 - `SECURITY.md` - Security policy
@@ -51,7 +51,7 @@ See also `AGENTS.md` for project instructions.
 - **`bin/`** - Executable scripts
   - `bin/install_deps` - Install all dependencies (Composer + npm) - **USE THIS**
   - `bin/console` - Galette console tool (includes `install` command for database setup)
-- **`patches/`** - Database patches/migrations
+- **`patches/`** - Patches applied to Composer dependencies
 - **`stubs/`** - IDE helper stubs
 - **`.github/`** - GitHub workflows and CI/CD configuration
 
@@ -322,8 +322,8 @@ vendor/bin/phpcs
 6. Commit and create PR
 
 ### Modifying Database Schema
-1. Create new migration file in `patches/`
-2. Follow existing naming convention: `YYYY-MM-DD_description.sql`
+1. Change the structure in `galette/install/scripts/mysql.sql` and `pgsql.sql`
+2. Add the update to `galette/install/scripts/sql/upgrade-to-<version>-mysql.sql` and `-pgsql.sql`, run by `galette/install/scripts/upgrade-to-<version>.php`
 3. Test migration on clean database and on existing database with data
 4. Update relevant model classes
 5. Add tests for new schema changes
