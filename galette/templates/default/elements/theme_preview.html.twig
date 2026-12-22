@@ -10,7 +10,8 @@
         <form action="{{ url_for('themePreview') }}" method="post" id="theme_preview" role="region" aria-label="{{ _T("Theme preview") }}">
             <span class="theme-preview-text">
                 <i class="eye icon" aria-hidden="true"></i>
-                {{ _T("Preview of the %theme theme: only you can see it.")|replace({'%theme': preview_label}) }}
+                {# TRANS: %1$s is the name of a theme #}
+                {{ _T("Preview of the %1$s theme: only you can see it.")|format(preview_label) }}
             </span>
             <span class="theme-preview-actions">
                 <button type="submit" name="action" value="cancel" class="ui small button">{{ _T("Cancel") }}</button>

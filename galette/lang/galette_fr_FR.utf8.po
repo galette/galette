@@ -7712,8 +7712,9 @@ msgstr "Activer l’éditeur HTML"
 msgid "Theme preview"
 msgstr "Prévisualisation du thème"
 
-msgid "Preview of the %theme theme: only you can see it."
-msgstr "Prévisualisation du thème %theme : vous seul pouvez la voir."
+#, php-format
+msgid "Preview of the %1$s theme: only you can see it."
+msgstr "Prévisualisation du thème %1$s : vous seul pouvez la voir."
 
 msgid "Keep this theme"
 msgstr "Conserver ce thème"

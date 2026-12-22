@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-22 19:22+0100\n"
+"POT-Creation-Date: 2026-12-22 19:49+0100\n"
 "PO-Revision-Date: 2026-11-16 07:05+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -8650,7 +8650,7 @@ msgstr "and"
 #: ../templates/default/elements/js/modal.js.twig:131
 #: ../templates/default/elements/js/preferences_mail.js.twig:121
 #: ../templates/default/elements/mailing_recipient_row.html.twig:34
-#: ../templates/default/elements/theme_preview.html.twig:16
+#: ../templates/default/elements/theme_preview.html.twig:17
 #: ../templates/default/modals/confirm_removal.html.twig:49
 #: ../templates/default/modals/mass_add_contributions.html.twig:30
 #: ../templates/default/modals/mass_change.html.twig:42
@@ -11251,11 +11251,12 @@ msgstr "Activate HTML editor"
 msgid "Theme preview"
 msgstr "preview"
 
-#: ../templates/default/elements/theme_preview.html.twig:13
-msgid "Preview of the %theme theme: only you can see it."
+#: ../templates/default/elements/theme_preview.html.twig:14
+#, php-format
+msgid "Preview of the %1$s theme: only you can see it."
 msgstr ""
 
-#: ../templates/default/elements/theme_preview.html.twig:17
+#: ../templates/default/elements/theme_preview.html.twig:18
 #, fuzzy
 #| msgid "Skip to content"
 msgid "Keep this theme"
