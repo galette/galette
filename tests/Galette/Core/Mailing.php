@@ -114,6 +114,42 @@ class Mailing extends GaletteTestCase
     }
 
     /**
+     * Test files attached to the mailing being composed are found again
+     */
+    public function testDraftAttachments(): void
+    {
+        $tmp = \Safe\tempnam(sys_get_temp_dir(), 'galette');
+        \Safe\file_put_contents($tmp, 'Attached text');
+
+        $mailing = $this->container->make(\Galette\Core\Mailing::class);
+        $this->assertTrue(
+            $mailing->storeFile(
+                new \Slim\Psr7\UploadedFile(
+                    fileNameOrStream: $tmp,
+                    name: 'attached.txt',
+                    type: 'text/plain',
+                    size: \Safe\filesize($tmp)
+                )
+            )
+        );
+
+        $draft = unserialize(serialize($mailing->toDraft()));
+        $restored = ($this->container->make(\Galette\Core\Mailing::class))->restoreDraft($draft);
+        try {
+            $this->assertCount(1, $restored->attachments);
+            $attachment = $restored->attachments[0];
+            $this->assertSame('attached.txt', $attachment->getFileName());
+            $this->assertStringEqualsFile(
+                $attachment->getDestDir() . $attachment->getFileName(),
+                'Attached text'
+            );
+        } finally {
+            $restored->removeAttachments(temp: true);
+        }
+        $this->assertDirectoryDoesNotExist((string)$mailing->tmp_path);
+    }
+
+    /**
      * Test cleanHTML
      */
     public function testCleanHTML(): void

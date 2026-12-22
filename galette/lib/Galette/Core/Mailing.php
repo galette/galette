@@ -154,7 +154,7 @@ class Mailing extends GaletteMail
     private function generateTmpPath(?string $id = null): string
     {
         $id ??= $this->generateNewId();
-        $this->tmp_path = GALETTE_ATTACHMENTS_PATH . '/' . $id;
+        $this->tmp_path = GALETTE_ATTACHMENTS_PATH . $id . '/';
         return $this->tmp_path;
     }
 
