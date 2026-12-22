@@ -185,10 +185,8 @@ class Links
 
             $result = $this->zdb->execute($select)->current();
 
-            if ($result !== null) {
-                if (password_verify($code, (string)$result->hash)) {
-                    return [(int)$result->target, (int)$result->id];
-                }
+            if ($result !== null && password_verify($code, (string)$result->hash)) {
+                return [(int)$result->target, (int)$result->id];
             }
             return false;
         } catch (Throwable $e) {

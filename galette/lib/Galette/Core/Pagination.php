@@ -370,9 +370,8 @@ abstract class Pagination
     private function getLink(string $content, string $url, string $title, bool $current = false): string
     {
         $active = $current === true ? "active " : "";
-        $link = "<a href=\"" . $url . "\" "
+        return "<a href=\"" . $url . "\" "
             . "title=\"" . $title . "\" class=\"" . $active . "item\">" . $content . "</a>\n";
-        return $link;
     }
 
     /**
@@ -395,11 +394,10 @@ abstract class Pagination
             $args['type'] = $this->view->getEnvironment()->getGlobals()['cur_subroute'];
         }
 
-        $href = $this->routeparser->urlFor(
+        return $this->routeparser->urlFor(
             $this->view->getEnvironment()->getGlobals()['cur_route'],
             $args
         );
-        return $href;
     }
 
     /**

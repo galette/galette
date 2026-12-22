@@ -310,14 +310,18 @@ class ContributionsTypesController extends CrudController
         $amount = $this->getPostedAmount($post);
         $amount = $amount === '' ? null : (float)$amount;
 
-        return ($action === 'add' ? $ctype->add(label: $label, description: $description, amount: $amount, extension: $field) : $ctype->update(
+        if ($action === 'add') {
+            return $ctype->add(label: $label, description: $description, amount: $amount, extension: $field);
+        }
+
+        return $ctype->update(
             id: $id ?? throw new \LogicException('A contribution type id is required to update it.'),
             label: $label,
             description: $description,
             amount: $amount,
             extension: $field,
             keep_translations: isset($post['keep_translations'])
-        ));
+        );
     }
 
     // /CRUD - Update

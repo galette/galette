@@ -261,9 +261,6 @@ abstract class Csv
             $char = $record[$i];
             if ($char === self::DEFAULT_SEPARATOR || $char === "\n" || $char === "\r") {
                 $field_start = true;
-            } elseif ($field_start && ($char === ' ' || $char === "\t")) {
-                //leading spaces are ignored
-                continue;
             } elseif ($field_start && $char === self::DEFAULT_QUOTE) {
                 $closing = $this->findClosingQuote($record, $i + 1);
                 if ($closing === null) {
@@ -271,7 +268,8 @@ abstract class Csv
                 }
                 $i = $closing;
                 $field_start = false;
-            } else {
+            } elseif ($char !== ' ' && $char !== "\t") {
+                //leading spaces are ignored
                 $field_start = false;
             }
         }

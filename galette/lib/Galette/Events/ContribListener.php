@@ -116,7 +116,7 @@ class ContribListener implements ListenerSubscriber
         $this->callPostContributionScript($contrib);
 
         if ($contrib->sendEMail()) {
-            $this->sendContribEmail($contrib, new: true);
+            $this->sendContribEmail($contrib);
         }
         $this->sendAdminEmail($contrib, new: true);
     }
@@ -125,9 +125,8 @@ class ContribListener implements ListenerSubscriber
      * Send account email to member
      *
      * @param Contribution $contrib Contribution
-     * @param bool         $new     New contribution or editing existing one
      */
-    private function sendContribEmail(Contribution $contrib, bool $new): void
+    private function sendContribEmail(Contribution $contrib): void
     {
         if ($this->preferences->pref_mail_method == GaletteMail::METHOD_DISABLED) {
             //if email has been disabled in the preferences, we should not be here ;
