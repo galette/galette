@@ -67,6 +67,11 @@
     {% endfor %}
 {% endif %}
         onShow: function() {
+            {# Fomantic saves the focused element once shown: a change of the
+               content while showing moves the focus first, and it is lost #}
+            if (!$.contains(this, document.activeElement) && document.activeElement !== document.body) {
+                $(this).data('opener', document.activeElement);
+            }
 {% if modal_onshow is defined %}
             {{ modal_onshow|raw }}
 {% else %}
@@ -74,6 +79,10 @@
 {% endif %}
         },
         onHidden: function() {
+            var _opener = $(this).data('opener');
+            if (_opener && $(_opener).is(':visible')) {
+                _opener.focus();
+            }
 {% if modal_onhidden is defined %}
             {{ modal_onhidden|raw }}
 {% else %}
