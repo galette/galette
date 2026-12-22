@@ -20,6 +20,9 @@ import {
 } from '../helpers/preferences';
 
 test.describe('Accessibility - Public Pages (Anonymous)', () => {
+  // One worker only: each one restores the preferences when it is done, while
+  // others may still need them
+  test.describe.configure({ mode: 'default' });
 
   // Configure public pages with PUBLIC visibility before tests
   test.beforeAll(async ({ browser }) => {
