@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-22 19:49+0100\n"
+"POT-Creation-Date: 2026-12-22 21:42+0100\n"
 "PO-Revision-Date: 2026-12-21 10:38+0000\n"
 "Last-Translator: Daniel Nylander "
 "<yeagersthlm2@users.noreply.hosted.weblate.org>\n"
@@ -5992,12 +5992,6 @@ msgstr ""
 "Observera också att alla data skickas via en <strong>HTTPS-säkrad "
 "anslutning</strong>."
 
-msgid "Disable dark mode"
-msgstr "Inaktivera mörkt läge"
-
-msgid "Enable dark mode"
-msgstr "Aktivera mörkt läge"
-
 msgid "Disable debug bar"
 msgstr "Inaktivera felsökningsfält"
 
@@ -6331,6 +6325,28 @@ msgstr "Anpassad"
 
 msgid "Default"
 msgstr "Standard"
+
+msgid "Automatic"
+msgstr ""
+
+msgid "Auto"
+msgstr ""
+
+msgid "Same as my device"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Color scheme"
+msgstr ""
+
+#, php-format
+msgid "Color scheme: %1$s"
+msgstr ""
 
 msgid "Kind"
 msgstr "Typ"
@@ -10992,6 +11008,12 @@ msgstr ""
 
 msgid "Public page content"
 msgstr "Innehåll på offentlig sida"
+
+#~ msgid "Disable dark mode"
+#~ msgstr "Inaktivera mörkt läge"
+
+#~ msgid "Enable dark mode"
+#~ msgstr "Aktivera mörkt läge"
 
 #, php-format
 #~ msgid "New parent is %1$s"

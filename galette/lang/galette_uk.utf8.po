@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-22 19:49+0100\n"
+"POT-Creation-Date: 2026-12-22 21:42+0100\n"
 "PO-Revision-Date: 2026-12-20 08:28+0000\n"
 "Last-Translator: Johan Cwiklinski "
 "<trasher@users.noreply.hosted.weblate.org>\n"
@@ -5865,12 +5865,6 @@ msgstr ""
 "Також запримітьте, що всі дані надсилаються через <strong>захищене з'єднання "
 "HTTPS</strong>."
 
-msgid "Disable dark mode"
-msgstr "Вимкніть темний режим"
-
-msgid "Enable dark mode"
-msgstr "Увімкніть темний режим"
-
 msgid "Disable debug bar"
 msgstr ""
 
@@ -6205,6 +6199,28 @@ msgstr ""
 
 msgid "Default"
 msgstr "За замовчуванням"
+
+msgid "Automatic"
+msgstr ""
+
+msgid "Auto"
+msgstr ""
+
+msgid "Same as my device"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Color scheme"
+msgstr ""
+
+#, php-format
+msgid "Color scheme: %1$s"
+msgstr ""
 
 msgid "Kind"
 msgstr ""
@@ -10756,6 +10772,12 @@ msgstr ""
 
 msgid "Public page content"
 msgstr "Зміст загальнодоступної сторінки"
+
+#~ msgid "Disable dark mode"
+#~ msgstr "Вимкніть темний режим"
+
+#~ msgid "Enable dark mode"
+#~ msgstr "Увімкніть темний режим"
 
 #, php-format
 #~ msgid "New parent is %1$s"

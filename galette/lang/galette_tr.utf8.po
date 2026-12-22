@@ -27,7 +27,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-22 19:49+0100\n"
+"POT-Creation-Date: 2026-12-22 21:42+0100\n"
 "PO-Revision-Date: 2026-11-18 10:05+0000\n"
 "Last-Translator: \"Ahmet Hakan Çelikağı (Student)\" "
 "<ahmet.celikagi@users.noreply.hosted.weblate.org>\n"
@@ -5655,12 +5655,6 @@ msgid ""
 "strong>."
 msgstr ""
 
-msgid "Disable dark mode"
-msgstr ""
-
-msgid "Enable dark mode"
-msgstr ""
-
 msgid "Disable debug bar"
 msgstr ""
 
@@ -5983,6 +5977,28 @@ msgid "Customized"
 msgstr ""
 
 msgid "Default"
+msgstr ""
+
+msgid "Automatic"
+msgstr ""
+
+msgid "Auto"
+msgstr ""
+
+msgid "Same as my device"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Color scheme"
+msgstr ""
+
+#, php-format
+msgid "Color scheme: %1$s"
 msgstr ""
 
 msgid "Kind"
