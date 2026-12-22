@@ -186,44 +186,47 @@
                 </span>
             </td>
             <td class="center actions_row collapsing">
-                <a
+                {% set row_actions %}
+                <a title="{{ _T("Display mailing '%1$s' details in preview window")|format(log.mailing_subject) }}"
                         href="{{ url_for("mailingPreview", {"id": log.mailing_id}) }}"
-                        class="showdetails icon-only"
+                        class="showdetails item"
                 >
                     <i class="ui eye green icon" aria-hidden="true"></i>
-                    <span class="visually-hidden">{{ _T("Display mailing '%1$s' details in preview window")|format(log.mailing_subject) }}</span>
+                    <span class="text">{{ _T("Preview") }}</span>
                 </a>
                 {% if not can_send %}
                 {% elseif log.mailing_sending %}
-                <a
+                <a title="{{ _T("Follow the sending of mailing '%1$s'")|format(log.mailing_subject) }}"
                         href="{{ url_for('mailingQueue', {'id': log.mailing_id}) }}"
-                        class="icon-only"
+                        class="item"
                 >
                     <i class="ui hourglass half orange icon" aria-hidden="true"></i>
-                    <span class="visually-hidden">{{ _T("Follow the sending of mailing '%1$s'")|format(log.mailing_subject) }}</span>
+                    <span class="text">{{ _T("Follow the sending") }}</span>
                 </a>
                 {% else %}
-                <a
+                <a title="{% if log.mailing_sent == 1 %}{{ _T("Use mailing '%1$s' as a template for a new one")|format(log.mailing_subject) }}{% else %}{{ _T("Edit mailing '%1$s'")|format(log.mailing_subject) }}{% endif %}"
                         href="{{ url_for('mailing') }}?from={{ log.mailing_id }}"
-                        class="icon-only"
+                        class="item"
                 >
                     <i class="ui {% if log.mailing_sent == 1 %}clone{% else %}edit{% endif %} blue icon" aria-hidden="true"></i>
-                    <span class="visually-hidden">
+                    <span class="text">
                         {% if log.mailing_sent == 1 %}
-                            {{ _T("Use mailing '%1$s' as a template for a new one")|format(log.mailing_subject) }}
+                            {{ _T("Duplicate") }}
                         {% else %}
-                            {{ _T("Edit mailing '%1$s'")|format(log.mailing_subject) }}
+                            {{ _T("Edit") }}
                         {% endif %}
                     </span>
                 </a>
                 {% endif %}
-                <a
+                <a title="{{ _T("Delete mailing '%1$s'")|format(log.mailing_subject) }}"
                         href="{{ url_for("removeMailing", {"id": log.mailing_id}) }}"
-                        class="delete icon-only"
+                        class="delete item"
                 >
                     <i class="ui trash red icon" aria-hidden="true"></i>
-                    <span class="visually-hidden">{{ _T("Delete mailing '%1$s'")|format(log.mailing_subject) }}</span>
+                    <span class="text">{{ _T("Delete") }}</span>
                 </a>
+                {% endset %}
+                {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format(log.mailing_subject)} %}
             </td>
         </tr>
     {% else %}
@@ -235,35 +238,6 @@
     <div id="legende" class="ui modal">
         <div class="header">{{ _T("Legend") }}</div>
         <div class="content">
-            <table class="ui stripped table">
-                <thead>
-                    <tr>
-                        <th scope="colgroup" colspan="4">{{ _T("Actions") }}</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr>
-                        <th scope="row">
-                            <i class="ui eye green icon" aria-hidden="true"></i>
-                        </th>
-                        <td class="back">{{ _T('Mailing preview') }}</td>
-                        <th scope="row">
-                            <i class="ui edit icon" aria-hidden="true"></i>
-                        </th>
-                        <td class="back">{{ _T("Modification") }}</td>
-                    </tr>
-                    <tr>
-                        <th scope="row">
-                            <i class="ui clone blue icon" aria-hidden="true"></i>
-                        </th>
-                        <td class="back">{{ _T("Use as a template for a new mailing") }}</td>
-                        <th scope="row">
-                            <i class="ui trash red icon" aria-hidden="true"></i>
-                        </th>
-                        <td class="back">{{ _T("Deletion") }}</td>
-                    </tr>
-                </tbody>
-            </table>
             <table class="ui stripped table">
                 <thead>
                     <tr>

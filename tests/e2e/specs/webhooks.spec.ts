@@ -14,6 +14,7 @@
 
 import { expect, type Browser } from '@playwright/test';
 import { test } from '../fixtures/auth.fixture';
+import { RowActionsHelper } from '../helpers/row-actions';
 
 const TEST_WEBHOOK = {
   name: `E2E Test Webhook ${Date.now()}`,
@@ -148,8 +149,8 @@ test.describe('Webhooks', () => {
       await page.goto('/webhooks');
 
       const row = page.locator('table.listing tbody tr', { hasText: `${TEST_WEBHOOK.name} - Modified` });
-      await row.locator(`a[href$="/webhooks/remove/${webhookId}"]`).click();
-      await page.locator('.ui.modal').waitFor({ state: 'visible' });
+      await RowActionsHelper.click(row, `a[href$="/webhooks/remove/${webhookId}"]`);
+      await page.locator('.ui.modal.visible').waitFor({ state: 'visible' });
       await page.getByRole('button', { name: 'Remove' }).click();
 
       await expect(page).toHaveURL(/\/webhooks$/);

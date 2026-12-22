@@ -5,6 +5,7 @@
  */
 
 import { type Page, type Locator } from '@playwright/test';
+import { RowActionsHelper } from '../helpers/row-actions';
 
 /**
  * Page Object for Groups List Page
@@ -66,7 +67,7 @@ export class GroupListPage {
    */
   async editGroupByName(name: string): Promise<void> {
     const row = this.getGroupRowByName(name);
-    await row.locator('a[href*="/group/edit/"]').click();
+    await RowActionsHelper.click(row, 'a[href*="/group/edit/"]');
     await this.page.waitForURL(/\/group\/edit\/\d+/);
   }
 
@@ -75,8 +76,8 @@ export class GroupListPage {
    */
   async deleteGroupByName(name: string): Promise<void> {
     const row = this.getGroupRowByName(name);
-    await row.locator('a[href*="/group/remove/"]').click();
-    await this.page.locator('.ui.modal').waitFor({ state: 'visible' });
+    await RowActionsHelper.click(row, 'a[href*="/group/remove/"]');
+    await this.page.locator('.ui.modal.visible').waitFor({ state: 'visible' });
   }
 
   /**

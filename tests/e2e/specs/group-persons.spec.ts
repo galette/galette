@@ -12,6 +12,7 @@ import { type Page } from '@playwright/test';
 import { test, expect } from '../fixtures/auth.fixture';
 import { axeBuilder, formatViolations } from '../fixtures/a11y.fixture';
 import { GroupListPage } from '../pages/GroupListPage';
+import { RowActionsHelper } from '../helpers/row-actions';
 
 /**
  * Open the edition form of the first group of the list
@@ -19,7 +20,7 @@ import { GroupListPage } from '../pages/GroupListPage';
 async function editFirstGroup(page: Page): Promise<void> {
   const listPage = new GroupListPage(page);
   await listPage.goto();
-  await listPage.getGroupRows().first().locator('a[href*="/group/edit/"]').click();
+  await RowActionsHelper.click(listPage.getGroupRows().first(), 'a[href*="/group/edit/"]');
   await expect(page).toHaveURL(/\/group\/edit\/\d+/);
   await expect(page.locator('#group_persons_list')).toBeVisible();
 }

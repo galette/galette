@@ -15,7 +15,7 @@
                         <th scope="col" class="id_row collapsing">#</th>
                         <th scope="col">{{ _T("Short form") }}</th>
                         <th scope="col">{{ _T("Long form") }}</th>
-                        <th scope="col" class="collapsing">{{ _T("Actions") }}</th>
+                        <th scope="col" class="collapsing"><span class="visually-hidden">{{ _T("Actions") }}</span></th>
                     </tr>
                 </thead>
                 <tfoot>
@@ -55,24 +55,25 @@
                         <td class="left" data-col-label="{{ _T("Short form") }}">{{ title.short|escape }}</td>
                         <td class="left" data-col-label="{{ _T("Long form") }}">{{ title.long|escape }}</td>
                         <td class="center actions_row collapsing">
-                            <a
+                            {% set row_actions %}
+                            <a title="{{ _T("Edit '%s' title")|replace({'%s': title.short|escape}) }}"
                                 href="{{ url_for('editTitle', {'id': title.id}) }}"
-                                class="action single-edit icon-only"
+                                class="action single-edit item"
                             >
-                                <i class="ui edit icon tooltip" aria-hidden="true"></i>
-                                <span class="visually-hidden">{{ _T("Edit '%s' title")|replace({'%s': title.short|escape}) }}</span>
+                                <i class="ui edit icon" aria-hidden="true"></i>
+                                <span class="text">{{ _T("Edit") }}</span>
                             </a>
-            {% if title.id == 1 or title.id == 2 %}
-                            <i class="ui icon">&nbsp;</i>
-            {% else %}
-                            <a
+            {% if title.id != 1 and title.id != 2 %}
+                            <a title="{{ _T("Delete '%s' title")|replace({'%s': title.short|escape}) }}"
                                 href="{{ url_for('removeTitle', {'id': title.id}) }}"
-                                class="delete icon-only"
+                                class="delete item"
                             >
-                                <i class="ui trash red icon tooltip" aria-hidden="true"></i>
-                                <span class="visually-hidden">{{ _T("Delete '%s' title")|replace({'%s': title.short|escape}) }}</span>
+                                <i class="ui trash red icon" aria-hidden="true"></i>
+                                <span class="text">{{ _T("Delete") }}</span>
                             </a>
             {% endif %}
+                            {% endset %}
+                            {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format(title.short)} %}
                         </td>
                     </tr>
         {% endfor %}

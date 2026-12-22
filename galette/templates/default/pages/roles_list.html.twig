@@ -19,7 +19,7 @@
                         <th scope="col">{{ _T("Inherits from") }}</th>
                         <th scope="col" class="collapsing">{{ _T("Permissions") }}</th>
                         <th scope="col" class="collapsing">{{ _T("Members") }}</th>
-                        <th scope="col" class="collapsing">{{ _T("Actions") }}</th>
+                        <th scope="col" class="collapsing"><span class="visually-hidden">{{ _T("Actions") }}</span></th>
                     </tr>
                 </thead>
                 <tfoot>
@@ -69,24 +69,25 @@
                             {{ members_count[role.getId()] }}
                         </td>
                         <td class="center actions_row collapsing">
-                            <a
+                            {% set row_actions %}
+                            <a title="{{ _T("Edit role '%1$s'")|format(role.getLabel()) }}"
                                 href="{{ url_for('editRole', {'id': role.getId()}) }}"
-                                class="action icon-only"
+                                class="action item"
                             >
-                                <i class="ui edit icon tooltip" aria-hidden="true"></i>
-                                <span class="visually-hidden">{{ _T("Edit role '%1$s'")|format(role.getLabel()) }}</span>
+                                <i class="ui edit icon" aria-hidden="true"></i>
+                                <span class="text">{{ _T("Edit") }}</span>
                             </a>
-            {% if role.isSystem() %}
-                            <i class="ui icon">&nbsp;</i>
-            {% else %}
-                            <a
+            {% if not role.isSystem() %}
+                            <a title="{{ _T("Delete role '%1$s'")|format(role.getLabel()) }}"
                                 href="{{ url_for('removeRole', {'id': role.getId()}) }}"
-                                class="delete icon-only"
+                                class="delete item"
                             >
-                                <i class="ui trash red icon tooltip" aria-hidden="true"></i>
-                                <span class="visually-hidden">{{ _T("Delete role '%1$s'")|format(role.getLabel()) }}</span>
+                                <i class="ui trash red icon" aria-hidden="true"></i>
+                                <span class="text">{{ _T("Delete") }}</span>
                             </a>
             {% endif %}
+                            {% endset %}
+                            {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format(role.getLabel())} %}
                         </td>
                     </tr>
         {% endfor %}

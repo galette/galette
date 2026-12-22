@@ -32,7 +32,7 @@
                                         <th scope="col">{{ _T('Name') }}</th>
                                         <th scope="col" class="collapsing">{{ _T('Date') }}</th>
                                         <th scope="col" class="collapsing">{{ _T('Size') }}</th>
-                                        <th scope="col" class="actions_row collapsing">{{ _T('Actions') }}</th>
+                                        <th scope="col" class="actions_row collapsing"><span class="visually-hidden">{{ _T('Actions') }}</span></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -54,13 +54,16 @@
                                             {{ import.size }}
                                         </td>
                                         <td class="actions_row collapsing">
-                                            <a
+                                            {% set row_actions %}
+                                            <a title="{{ _T('Remove \'%1$s\' from disk')|format(import.name) }}"
                                                 href="{{ url_for("removeCsv", {"type": "import", "file": import.name}) }}"
-                                                class="delete icon-only"
+                                                class="delete item"
                                             >
                                                 <i class="ui trash red icon" aria-hidden="true"></i>
-                                                <span class="visually-hidden">{{ _T('Remove \'%1$s\' from disk')|format(import.name) }}</span>
+                                                <span class="text">{{ _T("Delete") }}</span>
                                             </a>
+                                            {% endset %}
+                                            {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format(import.name)} %}
                                         </td>
                                     </tr>
     {% endfor %}

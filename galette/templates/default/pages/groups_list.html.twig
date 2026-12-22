@@ -39,24 +39,27 @@
             {{ group.getName() }}
         </td>
         <td class="center actions_row collapsing">
+            {% set row_actions %}
             {% if can('group:read', group) and can('group:export', group) %}
-                <a href="{{ url_for("pdf_groups", {"id": group.getId()}) }}" class="icon-only">
+                <a href="{{ url_for("pdf_groups", {"id": group.getId()}) }}" class="item">
                     <i class="file pdf green icon" aria-hidden="true"></i>
-                    <span class="visually-hidden">{{ _T("Export as PDF") }}</span>
+                    <span class="text">{{ _T("Export as PDF") }}</span>
                 </a>
             {% endif %}
             {% if can('group:read', group) %}
-                <a href="{{ url_for("editGroup", {"id": group.getId()}) }}" class="icon-only">
+                <a href="{{ url_for("editGroup", {"id": group.getId()}) }}" class="item">
                     <i class="ui {% if can('group:edit', group) %}edit{% else %}eye outline{% endif %} icon" aria-hidden="true"></i>
-                    <span class="visually-hidden">{% if can('group:edit', group) %}{{ _T("Edit") }}{% else %}{{ _T("Display") }}{% endif %}</span>
+                    <span class="text">{% if can('group:edit', group) %}{{ _T("Edit") }}{% else %}{{ _T("Display") }}{% endif %}</span>
                 </a>
             {% endif %}
             {% if can('group:delete', group) %}
-                <a href="{{ url_for("removeGroup", {"id": group.getId()}) }}" class="delete icon-only">
-                    <i class="ui trash red icon tooltip" aria-hidden="true"></i>
-                    <span class="visually-hidden">{{ _T("Delete") }}</span>
+                <a href="{{ url_for("removeGroup", {"id": group.getId()}) }}" class="delete item">
+                    <i class="ui trash red icon" aria-hidden="true"></i>
+                    <span class="text">{{ _T("Delete") }}</span>
                 </a>
             {% endif %}
+            {% endset %}
+            {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format(group.getName())} %}
         </td>
     </tr>
 {% endmacro %}

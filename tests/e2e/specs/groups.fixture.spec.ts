@@ -13,6 +13,7 @@ import { test } from '../fixtures/auth.fixture';
 import { expect } from '@playwright/test';
 import { GroupListPage } from '../pages/GroupListPage';
 import { GroupFormPage } from '../pages/GroupFormPage';
+import { RowActionsHelper } from '../helpers/row-actions';
 
 test.describe('Group Fixtures', () => {
 
@@ -59,7 +60,7 @@ test.describe('Group Fixtures', () => {
 
     if (firstGroupCount > 0) {
       // Click on the edit button of the first group
-      await groupRows.first().locator('a[href*="/group/edit/"]').click();
+      await RowActionsHelper.click(groupRows.first(), 'a[href*="/group/edit/"]');
 
       await expect(page).toHaveURL(/\/group\/edit\/\d+/);
       await expect(page.locator('h1, h2')).toBeVisible({ timeout: 10000 });
@@ -75,7 +76,7 @@ test.describe('Group Fixtures', () => {
 
     if (groupCount > 0) {
       // Navigate to first group
-      await groupRows.first().locator('a[href*="/group/edit/"]').click();
+      await RowActionsHelper.click(groupRows.first(), 'a[href*="/group/edit/"]');
       await expect(page).toHaveURL(/\/group\/edit\/\d+/);
 
       const formPage = new GroupFormPage(page);
@@ -133,9 +134,9 @@ test.describe('Group Fixtures', () => {
 
     if (count > 0) {
       // Each group should have action buttons (edit, delete)
-      const firstRow = groupRows.first();
-      const editButton = firstRow.locator('a[href*="/group/edit/"]');
-      const deleteButton = firstRow.locator('a[href*="/group/remove/"]');
+      const menu = await RowActionsHelper.open(groupRows.first());
+      const editButton = menu.locator('a[href*="/group/edit/"]');
+      const deleteButton = menu.locator('a[href*="/group/remove/"]');
 
       // At least edit button should be visible for admins
       const editVisible = await editButton.isVisible();

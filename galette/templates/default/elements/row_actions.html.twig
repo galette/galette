@@ -1,0 +1,36 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # Actions of a list row, in a menu behind a "⋮" button.
+ #
+ # - items: the entries, links or buttons with the "item" class, an icon
+ #   and their label in a "text" span; a removal carries the "delete" class
+ #   and comes last;
+ # - label: optional name of the button for screen readers, such as
+ #   "Actions for John Doe".
+ #
+ # The menu is a popup moved under the page body when it opens, so a
+ # scrolling table does not cut it.
+ #}
+{% if items|trim is not empty %}
+    {% set row_actions_label = label ?? _T("Actions") %}
+    <button
+        type="button"
+        class="ui icon tertiary button row-actions"
+        aria-haspopup="true"
+        aria-expanded="false"
+        title="{{ row_actions_label }}"
+    >
+        <i class="ellipsis vertical icon" aria-hidden="true"></i>
+        <span class="visually-hidden">{{ row_actions_label }}</span>
+    </button>
+    <div class="ui popup row-actions-menu">
+        <div class="ui vertical fluid menu">
+            {{ items }}
+        </div>
+    </div>
+{% endif %}

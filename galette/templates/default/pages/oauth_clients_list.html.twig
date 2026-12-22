@@ -52,7 +52,7 @@
                 <th>{{ _T("Who can use it") }}</th>
                 <th class="collapsing">{{ _T("Secret") }}</th>
                 <th class="collapsing">{{ _T("Active") }}</th>
-                <th class="collapsing">{{ _T("Actions") }}</th>
+                <th class="collapsing"><span class="visually-hidden">{{ _T("Actions") }}</span></th>
             </tr>
         </thead>
         <tbody>
@@ -69,14 +69,17 @@
                 <td class="center collapsing" data-col-label="{{ _T("Secret") }}">{{ client.isConfidential() ? _T("Yes") : _T("No") }}</td>
                 <td class="center collapsing" data-col-label="{{ _T("Active") }}">{{ client.isActive() ? _T("Yes") : _T("No") }}</td>
                 <td class="center actions_row collapsing">
-                    <a href="{{ url_for('editOauthClient', {'id': client.getId()}) }}" class="action icon-only">
+                    {% set row_actions %}
+                    <a title="{{ _T("Edit application %1$s")|format(client.getName()) }}" href="{{ url_for('editOauthClient', {'id': client.getId()}) }}" class="action item">
                         <i class="ui edit icon" aria-hidden="true"></i>
-                        <span class="visually-hidden">{{ _T("Edit application %1$s")|format(client.getName()) }}</span>
+                        <span class="text">{{ _T("Edit") }}</span>
                     </a>
-                    <a href="{{ url_for('removeOauthClient', {'id': client.getId()}) }}" class="action icon-only delete">
+                    <a title="{{ _T("Remove application %1$s")|format(client.getName()) }}" href="{{ url_for('removeOauthClient', {'id': client.getId()}) }}" class="action item delete">
                         <i class="ui trash red icon" aria-hidden="true"></i>
-                        <span class="visually-hidden">{{ _T("Remove application %1$s")|format(client.getName()) }}</span>
+                        <span class="text">{{ _T("Delete") }}</span>
                     </a>
+                    {% endset %}
+                    {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format(client.getName())} %}
                 </td>
             </tr>
         {% endfor %}

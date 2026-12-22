@@ -58,44 +58,44 @@ class MemberActions
         $actions = [];
 
         if ($member->canEdit($this->login)) {
-            $label = sprintf(
+            $title = sprintf(
                 //TRANS: parameter is the member name
                 _T('%1$s: edit information'),
                 $member->sname
             );
             $actions[] = new MenuEntry(
-                label: $label,
+                label: _T('Edit'),
                 route: new RouteTarget('editMember', ['id' => $member->id]),
-                title: $label,
+                title: $title,
                 icon: 'user edit'
             );
         }
 
         if ($this->login->isAdmin() || $this->login->isStaff()) {
-            $label = sprintf(
+            $title = sprintf(
                 //TRANS: parameter is the member name
                 _T('%1$s: contributions'),
                 $member->sname
             );
             $actions[] = new MenuEntry(
-                label: $label,
+                label: _T('Contributions'),
                 route: new RouteTarget(
                     'contributions',
                     ['type' => 'contributions', 'option' => 'member', 'value' => $member->id]
                 ),
-                title: $label,
+                title: $title,
                 icon: 'receipt green'
             );
 
-            $label = sprintf(
+            $title = sprintf(
                 //TRANS: parameter is the member name
                 _T('%1$s: remove from database'),
                 $member->sname
             );
             $actions[] = new MenuEntry(
-                label: $label,
+                label: _T('Delete'),
                 route: new RouteTarget('removeMember', ['id' => $member->id]),
-                title: $label,
+                title: $title,
                 icon: 'user times red',
                 extraClass: 'delete'
             );
@@ -104,15 +104,15 @@ class MemberActions
         array_push($actions, ...$this->getLocalizeActions($member));
 
         if ($this->login->isSuperAdmin()) {
-            $label = sprintf(
+            $title = sprintf(
                 //TRANS: parameter is the member name
                 _T('Log in as %1$s'),
                 $member->sname
             );
             $actions[] = new MenuEntry(
-                label: $label,
+                label: _T('Impersonate'),
                 route: new RouteTarget('impersonate', ['id' => $member->id]),
-                title: $label,
+                title: $title,
                 icon: 'user secret grey'
             );
         }

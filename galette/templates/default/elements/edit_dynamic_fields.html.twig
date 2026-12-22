@@ -25,7 +25,7 @@
 {% if preferences.pref_member_form_grid != 'one' %}
                     <th scope="col" class="date_row collapsing">{{ _T("Width in forms") }}</th>
 {% endif %}
-                    <th scope="col" class="collapsing">{{ _T("Actions") }}</th>
+                    <th scope="col" class="collapsing"><span class="visually-hidden">{{ _T("Actions") }}</span></th>
                 </tr>
             </thead>
             <tbody>
@@ -52,49 +52,48 @@
                     </td>
     {% endif %}
                     <td class="center actions_row collapsing">
-                        <a
+                        {% set row_actions %}
+                        <a title="{{ _T("Edit '%s' field")|replace({'%s': field.getName()}) }}"
                             href="{{ url_for('editDynamicField', {'form_name': form_name, 'id': field.getId()}) }}"
-                            class="action single-edit icon-only"
+                            class="action single-edit item"
                         >
                             <i class="ui user edit blue icon" aria-hidden="true"></i>
-                            <span class="visually-hidden">{{ _T("Edit '%s' field")|replace({'%s': field.getName()}) }}</span>
+                            <span class="text">{{ _T("Edit") }}</span>
                         </a>
-                        <a
+                        <a title="{{ _T("Translate '%s' field")|replace({'%s': field.getName()}) }}"
                             href="{{ url_for('dynamicTranslations', {'text_orig': field.getName(false)}) }}"
-                            class="action single-translate icon-only"
+                            class="action single-translate item"
                         >
                             <i class="ui language grey icon" aria-hidden="true"></i>
-                            <span class="visually-hidden">{{ _T("Translate '%s' field")|replace({'%s': field.getName()}) }}</span>
+                            <span class="text">{{ _T("Translate") }}</span>
                         </a>
-                        <a
-                            href="{{ url_for('removeDynamicField', {'form_name': form_name, 'id': field.getId()}) }}"
-                            class="delete icon-only"
-                        >
-                            <i class="ui trash red icon" aria-hidden="true"></i>
-                            <span class="visually-hidden">{{ _T("Delete '%s' field")|replace({'%s': field.getName()}) }}</span>
-                        </a>
-    {% if field.getIndex() == 1 %}
-                        <i class="ui icon">&nbsp;</i>
-    {% else %}
-                        <a
+    {% if field.getIndex() != 1 %}
+                        <a title="{{ _T("Move up '%s' field")|replace({'%s': field.getName()}) }}"
                             href="{{ url_for('moveDynamicField', {'form_name': form_name, 'direction': 'up', 'id': field.getId()}) }}"
-                            class="icon-only"
+                            class="item"
                         >
                             <i class="ui caret up grey icon" aria-hidden="true"></i>
-                            <span class="visually-hidden">{{ _T("Move up '%s' field")|replace({'%s': field.getName()}) }}</span>
+                            <span class="text">{{ _T("Move up") }}</span>
                         </a>
     {% endif %}
-    {% if field.getIndex() == fields_list|length %}
-                        <i class="ui icon">&nbsp;</i>
-    {% else %}
-                        <a
+    {% if field.getIndex() != fields_list|length %}
+                        <a title="{{ _T("Move down '%s' field")|replace({'%s': field.getName()}) }}"
                             href="{{ url_for('moveDynamicField', {'form_name': form_name, 'direction': 'down', 'id': field.getId()}) }}"
-                            class="icon-only"
+                            class="item"
                         >
                             <i class="ui caret down grey icon" aria-hidden="true"></i>
-                            <span class="visually-hidden">{{ _T("Move down '%s' field")|replace({'%s': field.getName()}) }}</span>
+                            <span class="text">{{ _T("Move down") }}</span>
                         </a>
     {% endif %}
+                        <a title="{{ _T("Delete '%s' field")|replace({'%s': field.getName()}) }}"
+                            href="{{ url_for('removeDynamicField', {'form_name': form_name, 'id': field.getId()}) }}"
+                            class="delete item"
+                        >
+                            <i class="ui trash red icon" aria-hidden="true"></i>
+                            <span class="text">{{ _T("Delete") }}</span>
+                        </a>
+                        {% endset %}
+                        {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format(field.getName())} %}
                     </td>
                 </tr>
 {% else %}

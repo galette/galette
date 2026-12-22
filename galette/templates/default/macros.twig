@@ -153,13 +153,14 @@
     </a>
 {% endmacro %}
 
-{% macro drawListAction(title, route, icon, extra_class) %}
+{% macro drawListAction(title, route, icon, extra_class, tooltip) %}
     <a
             href="{{ url_for(route.name, route.args|default([])) }}"
-            class="{{ extra_class|default('') }} icon-only"
+            class="{{ extra_class|default('') }} item"
+            {% if tooltip is not empty and tooltip != title %}title="{{ tooltip }}"{% endif %}
     >
         <i class="ui {{ icon }} icon" aria-hidden="true"></i>
-        <span class="visually-hidden">{{ title }}</span>
+        <span class="text">{{ title }}</span>
     </a>
 {% endmacro %}
 
