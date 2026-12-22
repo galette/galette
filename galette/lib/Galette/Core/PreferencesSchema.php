@@ -222,7 +222,7 @@ final class PreferencesSchema
         $prefix = 'pref_' . $plugin . '_';
 
         foreach ($entries as $name => $entry) {
-            $error = self::rejectEntry(plugin: $plugin, prefix: $prefix, name: $name, entry: $entry);
+            $error = self::rejectEntry(prefix: $prefix, name: $name, entry: $entry);
             if ($error !== null) {
                 Analog::log(
                     sprintf('Plugin "%s" declares an invalid preference: %s', $plugin, $error),
@@ -326,12 +326,11 @@ final class PreferencesSchema
      * The prefix rule is what keeps a plugin off core preferences: no core
      * name can ever carry a plugin prefix.
      *
-     * @param string $plugin Plugin route name
      * @param string $prefix Prefix every name of that plugin must carry
      * @param string $name   Preference name
      * @param mixed  $entry  Candidate entry
      */
-    private static function rejectEntry(string $plugin, string $prefix, string $name, mixed $entry): ?string
+    private static function rejectEntry(string $prefix, string $name, mixed $entry): ?string
     {
         if (!is_array($entry)) {
             return sprintf('"%s" is not an array', $name);

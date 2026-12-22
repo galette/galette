@@ -166,7 +166,7 @@ class ApiTokensController extends CrudController
         pattern: '/api-tokens/all',
         methods: ['GET']
     )]
-    public function listAll(Request $request, Response $response): Response
+    public function listAll(Response $response): Response
     {
 
         $tokens = ApiToken::getList($this->zdb);

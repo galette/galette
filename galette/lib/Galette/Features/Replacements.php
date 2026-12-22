@@ -854,7 +854,7 @@ trait Replacements
 
         //documents may have changed since patterns were set: values must match patterns, not current list
         foreach (array_keys($this->patterns) as $key) {
-            if (preg_match('/^document_([0-9]+)$/', $key, $match)) {
+            if (preg_match('/^document_(\d+)$/', $key, $match)) {
                 $d_replacements[$key] = $links[(int)$match[1]] ?? '';
             }
         }

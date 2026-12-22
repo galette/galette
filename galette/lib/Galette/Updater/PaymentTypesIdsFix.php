@@ -37,11 +37,9 @@ trait PaymentTypesIdsFix
             $select = $this->zdb->select(PaymentType::TABLE);
             $select->where([PaymentType::PK => $type]);
             $result = $this->zdb->execute($select)->current();
-            if ($result !== null) {
-                if (strtolower((string)$result->type_name) != $name) {
-                    //existing type is not same as new one. Move it.
-                    $toupdate[$type] = $result->type_name;
-                }
+            if ($result !== null && strtolower((string)$result->type_name) != $name) {
+                //existing type is not same as new one. Move it.
+                $toupdate[$type] = $result->type_name;
             }
         }
 

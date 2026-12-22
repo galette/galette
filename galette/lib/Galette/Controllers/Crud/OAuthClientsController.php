@@ -174,7 +174,7 @@ class OAuthClientsController extends CrudController
         methods: ['POST'],
         extensions: [ServerFactory::EXTENSION]
     )]
-    public function doImport(Request $request, Response $response): Response
+    public function doImport(Response $response): Response
     {
         $count = $this->plugin_import->import($this->readPlugin());
         return $this->redirect(

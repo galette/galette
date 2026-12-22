@@ -33,7 +33,7 @@ class LaminasConnection extends Connection
      * @param Db             $zdb  Database instance, handling transactions
      * @param DbalConnection $dbal DBAL connection owning the PDO instance
      */
-    public function __construct(private readonly Db $zdb, private readonly DbalConnection $dbal)
+    public function __construct(private readonly Db $zdb, DbalConnection $dbal)
     {
         $pdo = $dbal->getNativeConnection();
         if (!$pdo instanceof \PDO) {

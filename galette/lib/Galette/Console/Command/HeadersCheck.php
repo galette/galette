@@ -272,7 +272,7 @@ final class HeadersCheck extends AbstractCommand
             // `#!/usr/bin/env php [options]` format
             preg_match('/^#!\/usr\/bin\/env\s+(?<binary>[^\s]+)(\s+.*)?$/', $first_line, $shebang_matches)
             // `#!/bin/bash [options]` format
-            || preg_match('/^#!(.{0}|\/([^\/]+\/)*(?<binary>[^\/\s]+))(\s+.*)?$/', $first_line, $shebang_matches)
+            || preg_match('/^#!(\/([^\/]+\/)*(?<binary>[^\/\s]+))?(\s+.*)?$/', $first_line, $shebang_matches)
         ) {
             $binary = $shebang_matches['binary'] ?? '';
             $extension = match ($binary) {

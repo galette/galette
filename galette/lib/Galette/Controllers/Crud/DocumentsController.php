@@ -136,8 +136,6 @@ class DocumentsController extends CrudController
         ?string $option = null,
         int|string|null $value = null,
     ): Response {
-        $filters = new DocumentsList($this->preferences);
-
         $session_varname = $this->getFilterName(static::getDefaultFilterName());
 
         if (isset($this->session->$session_varname)) {

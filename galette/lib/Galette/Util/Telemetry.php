@@ -639,7 +639,7 @@ class Telemetry
      */
     public function isSent(): bool
     {
-        return $this->getSentDate() != false;
+        return (bool)$this->getSentDate();
     }
 
     /**
@@ -647,7 +647,7 @@ class Telemetry
      */
     public function isRegistered(): bool
     {
-        return $this->getRegistrationDate() != false;
+        return (bool)$this->getRegistrationDate();
     }
 
     /**

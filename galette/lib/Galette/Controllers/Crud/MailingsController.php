@@ -1356,7 +1356,7 @@ class MailingsController extends CrudController
         pattern: '/mailing/queue/{id:\d+}',
         methods: ['GET']
     )]
-    public function queue(Request $request, Response $response, int $id): Response
+    public function queue(Response $response, int $id): Response
     {
         if (!$this->accessControl->can('mailing:send')) {
             return $this->redirectWithErrors(
@@ -1467,7 +1467,7 @@ class MailingsController extends CrudController
         pattern: '/reminders/queue',
         methods: ['GET']
     )]
-    public function remindersQueue(Request $request, Response $response): Response
+    public function remindersQueue(Response $response): Response
     {
         $queue = $this->factory->make(MailingQueue::class);
 
@@ -1506,7 +1506,7 @@ class MailingsController extends CrudController
         pattern: '/ajax/reminders/process-queue',
         methods: ['POST']
     )]
-    public function remindersProcessQueue(Request $request, Response $response): Response
+    public function remindersProcessQueue(Response $response): Response
     {
         $queue = $this->factory->make(MailingQueue::class);
         $progress = $queue->processBatch(only_mailing_id: null, kind: MailingQueue::KIND_REMINDER);
