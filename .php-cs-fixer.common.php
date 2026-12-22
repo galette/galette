@@ -1,7 +1,7 @@
 <?php
 
 // Configuration shared by Galette and its plugins; each one adds its own
-// finder and cache file, see galette/docs/plugins.md
+// finder and cache file, see galette/docs/PLUGINS.md
 return (new PhpCsFixer\Config())
     ->setParallelConfig(PhpCsFixer\Runner\Parallel\ParallelConfigFactory::detect())
     ->setUnsupportedPhpVersionAllowed(true)
