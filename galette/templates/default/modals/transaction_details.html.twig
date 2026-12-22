@@ -1,0 +1,77 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # Read-only: displayed over the contribution form, it must not provide any way
+ # to leave the page, unsaved data would be lost.
+ #}
+{% extends "ajax.html.twig" %}
+
+{% block content %}
+{% set show_member = login.isAdmin() or login.isStaff() or login.isGroupManager() %}
+<div data-modal-readonly>
+    <div class="ui three column doubling grid">
+        <div class="column">
+            <strong>{{ _T("Description:") }}</strong>
+            <div>{{ transaction.description }}</div>
+        </div>
+        <div class="column">
+            <strong>{{ _T("Originator:") }}</strong>
+            <div>{{ memberName({'id': transaction.member}) }}</div>
+        </div>
+        <div class="column">
+            <strong>{{ _T("Date:") }}</strong>
+            <div>{{ transaction.date }}</div>
+        </div>
+        <div class="column">
+            <strong>{{ _T("Amount:") }}</strong>
+            <div>{{ transaction.amount }}</div>
+        </div>
+        <div class="column">
+            <strong>{{ _T("Payment type:") }}</strong>
+            <div>{{ transaction.getPaymentType() }}</div>
+        </div>
+    </div>
+    <div class="ui small header">{{ _T("Attached contributions") }}</div>
+    <table class="ui unstackable very compact small celled yellow table">
+        <thead>
+            <tr>
+                <th scope="col" class="collapsing">{{ _T("Date") }}</th>
+{% if show_member %}
+                <th scope="col">{{ _T("Member") }}</th>
+{% endif %}
+                <th scope="col">{{ _T("Type") }}</th>
+                <th scope="col" class="right aligned collapsing">{{ _T("Amount") }}</th>
+            </tr>
+        </thead>
+        <tbody>
+{% for contrib in contribs %}
+            <tr>
+                <td class="collapsing">{{ contrib.date }}</td>
+    {% if show_member %}
+                <td>{{ memberName({'id': contrib.member}) }}</td>
+    {% endif %}
+                <td>{{ contrib.type.libelle }}</td>
+                <td class="right aligned collapsing">{{ contrib.amount }}</td>
+            </tr>
+{% else %}
+            <tr><td colspan="{{ show_member ? 4 : 3 }}" class="emptylist">{{ _T("no contribution") }}</td></tr>
+{% endfor %}
+        </tbody>
+        <tfoot>
+            <tr>
+                <th scope="row" class="right aligned" colspan="{{ show_member ? 3 : 2 }}">{{ _T("Dispatched amount:") }}</th>
+                <th class="right aligned">{{ transaction.getDispatchedAmount() }}</th>
+            </tr>
+            <tr>
+                <th scope="row" class="right aligned" colspan="{{ show_member ? 3 : 2 }}">{{ _T("Not dispatched amount:") }}</th>
+                <th class="right aligned">{{ transaction.getMissingAmount() }}</th>
+            </tr>
+        </tfoot>
+    </table>
+    {% include "elements/display_dynamic_fields.html.twig" with {object: transaction} %}
+</div>
+{% endblock %}

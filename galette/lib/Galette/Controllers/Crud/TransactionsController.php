@@ -115,6 +115,10 @@ class TransactionsController extends ContributionsController
             $trans->load($id);
             if ($trans->id == '') {
                 //not possible to load transaction, exit
+                if ($this->isAjax($request)) {
+                    //a redirection would be followed, and its page displayed in the popup
+                    return $response->withStatus(404);
+                }
                 return $this->redirectWithErrors(
                     response: $response,
                     errors: [
@@ -135,12 +139,28 @@ class TransactionsController extends ContributionsController
                     'Trying to edit transaction without appropriate ACLs',
                     Analog::WARNING
                 );
+                if ($this->isAjax($request)) {
+                    return $response->withStatus(403);
+                }
                 return $response
                     ->withStatus(301)
                     ->withHeader(
                         'Location',
                         $this->routeparser->urlFor('slash')
                     );
+            }
+            if ($this->isAjax($request)) {
+                //read-only details, displayed from contribution form
+                $contribs = new Contributions($this->zdb, $this->login);
+                $this->view->render(
+                    $response,
+                    'modals/transaction_details.html.twig',
+                    [
+                        'transaction'   => $trans,
+                        'contribs'      => $contribs->getListFromTransaction($trans->id)
+                    ]
+                );
+                return $response;
             }
         } elseif (!$trans->canCreate($this->login)) {
             Analog::log(

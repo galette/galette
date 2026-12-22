@@ -759,6 +759,96 @@ class TransactionsController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test transaction details popup
+     */
+    public function testDetailsPopup(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+
+        $this->logSuperAdmin();
+        $this->createTransaction();
+        $id = $this->transaction->id;
+
+        $popup = fn(int $id): \Psr\Http\Message\ResponseInterface => $this->app->handle(
+            $this->createRequest('editTransaction', ['id' => (string)$id])
+                ->withHeader('X-Requested-With', 'XMLHttpRequest')
+        );
+
+        //popup content only, without any way to edit
+        $test_response = $popup($id);
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringNotContainsString('<html', $body);
+        $this->assertStringNotContainsString('<form', $body);
+        $this->assertStringNotContainsString('<button', $body);
+        $this->assertStringNotContainsString('<a ', $body);
+        $this->assertStringContainsString('data-modal-readonly', $body);
+        $this->assertStringContainsString('FAKER' . $this->seed, $body);
+        $this->assertStringContainsString('class="emptylist"', $body);
+
+        //attached contributions are listed
+        $contribution = new \Galette\Entity\Contribution($this->zdb, $this->login);
+        $check = $contribution->check(
+            [
+                'id_adh' => $member_one->id,
+                'id_type_cotis' => 4, //donation
+                'montant_cotis' => 32,
+                'type_paiement_cotis' => 3,
+                'info_cotis' => 'FAKER' . $this->seed,
+                'date_enreg' => date('Y-m-d'),
+                'date_debut_cotis' => date('Y-m-d'),
+                'trans_id' => $id
+            ],
+            [],
+            []
+        );
+        $this->assertTrue($check);
+        $this->assertTrue($contribution->store());
+
+        $body = (string)$popup($id)->getBody();
+        $this->assertStringNotContainsString('class="emptylist"', $body);
+        $this->assertMatchesRegularExpression('/<td class="right aligned collapsing">32<\/td>/', $body);
+        $this->assertMatchesRegularExpression('/<th class="right aligned">60<\/th>/', $body);
+
+        //contribution form gives access to the popup, and shows what is dispatched: 32 out of 92
+        $test_response = $this->app->handle(
+            $this->createRequest('addContribution', ['type' => \Galette\Entity\Contribution::TYPE_FEE])
+                ->withQueryParams(['trans_id' => (string)$id])
+        );
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('id="view_transaction"', $body);
+        $this->assertStringContainsString('aria-valuenow="35"', $body);
+
+        //missing transaction: an error, not the page a redirection would lead to
+        $test_response = $popup(999999);
+        $this->assertSame(404, $test_response->getStatusCode());
+        $this->assertSame([], $test_response->getHeader('Location'));
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'No transaction #999999');
+
+        //groups manager: refused per default configuration
+        $g1 = new \Galette\Entity\Group();
+        $g1->setName('Group 1');
+        $this->assertTrue($g1->store());
+        $this->assertTrue($g1->setManagers([$member_two]));
+        $this->assertTrue($g1->setMembers([$member_one, $member_two]));
+        $this->login->logout();
+
+        $m2data = $this->dataAdherentTwo();
+        $this->assertTrue($this->login->login($m2data['login_adh'], $m2data['mdp_adh']));
+        $test_response = $popup($id);
+        $this->assertSame(403, $test_response->getStatusCode());
+        $this->assertSame([], $test_response->getHeader('Location'));
+        $this->assertSame('', (string)$test_response->getBody());
+        $this->expectLogEntry(
+            \Analog\Analog::WARNING,
+            'Trying to edit transaction without appropriate ACLs'
+        );
+        $this->login->logout();
+    }
+
+    /**
      * Test add transactions
      */
     public function testAddTransaction(): void
