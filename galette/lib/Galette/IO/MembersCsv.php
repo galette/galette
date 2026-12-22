@@ -19,6 +19,7 @@ use Galette\Entity\Status;
 use Galette\Entity\Adherent;
 use Galette\Entity\Group;
 use Galette\Entity\Title;
+use Galette\DynamicFields\Boolean;
 use Galette\DynamicFields\DynamicField;
 use Galette\Repository\DynamicFieldsSet;
 use Galette\Features\AccessControlled;
@@ -125,6 +126,10 @@ class MembersCsv extends CsvOut
 
             foreach ($dynamic_columns as $k => [$field, $pos]) {
                 $value = $members_dynamics[(int)$field->getId()][(int)$member->{Adherent::PK}][$pos] ?? null;
+                if ($value === null && $pos === 0 && $field instanceof Boolean) {
+                    //unchecked booleans are not stored
+                    $value = '0';
+                }
                 $member->$k = $value === null ? '' : DynamicFieldsSet::getTextValue($field, $value);
             }
         }

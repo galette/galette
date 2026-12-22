@@ -997,7 +997,8 @@ class CsvController extends GaletteRoutingTestCase
             . "\r\n",
             $body
         );
-        $this->assertStringContainsString('"";"";"XL";"";"";"";"";""' . "\r\n", $body);
+        //unchecked booleans are not stored, but still exported
+        $this->assertStringContainsString('"";"";"XL";"";"No";"";"";""' . "\r\n", $body);
         $this->login->logOut();
 
         //group manager does not see staff fields, nor members out of their groups
