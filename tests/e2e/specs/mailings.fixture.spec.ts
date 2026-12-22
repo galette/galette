@@ -57,6 +57,17 @@ test.describe('Mailing Fixtures', () => {
     await expect(page.locator('table.listing')).toBeVisible({ timeout: 10000 });
   });
 
+  test('Fixtures - Attachments column is headed by an icon with a textual alternative', async ({ loggedInPage: page }) => {
+    await page.goto('/mailings');
+    await page.locator('table.listing').waitFor({ state: 'visible', timeout: 10000 });
+
+    const header = page.getByRole('columnheader', { name: 'Attachments', exact: true });
+    await expect(header.locator('i.paperclip.icon')).toBeVisible();
+
+    await header.locator('.icon-only').hover();
+    await expect(page.locator('.ui.popup.visible')).toHaveText('Attachments');
+  });
+
   test('Fixtures - List contains seeded mailings', async ({ loggedInPage: page }) => {
     await page.goto('/mailings');
     await page.locator('table.listing').waitFor({ state: 'visible', timeout: 10000 });

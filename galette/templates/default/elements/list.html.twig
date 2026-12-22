@@ -95,6 +95,11 @@
                                             {% endif %}
                                         {% endif %}
                                     </a>
+                                    {% elseif column.icon is defined %}
+                                        <span class="icon-only">
+                                            <i class="ui {{ column.icon }} icon" aria-hidden="true"></i>
+                                            <span class="visually-hidden">{{ column.label }}</span>
+                                        </span>
                                     {% else %}
                                         {% if column.abbr_title is defined %}
                                             <abbr title="{{ column.abbr_title }}">
