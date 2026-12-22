@@ -21,16 +21,26 @@
                 <div class="ui segment">
                     <div class="inline field">
                         <label>{{ _T("To:") }}</label>
-                        <div class="ui horizontal bulleted link list">
+        {% set count = recipients|length %}
+        {% set max_displayed = 12 %}
+                        <span>{{ _Tn("%1$s member", "%1$s members", count)|format(count) }}</span>
+                        <ul class="mailing-recipients" id="preview_recipients">
     {% for recipient in recipients %}
         {% if recipient.email is null and recipient.hasParent() %}
             {% set email = recipient.parent.email %}
         {% else %}
             {% set email = recipient.email %}
         {% endif %}
-                            <a href="mailto:{{ email }}" class="item">{{ recipient.sname }} &lt;{{ email }}&gt;</a>
+                            <li{% if loop.index > max_displayed %} class="displaynone"{% endif %}><a href="mailto:{{ email }}">{{ recipient.sname }} <small>{{ email }}</small></a></li>
     {% endfor %}
-                        </div>
+                        </ul>
+    {% if count > max_displayed %}
+        {% set more = count - max_displayed %}
+                        <button type="button" class="ui small labeled icon button show-more" aria-expanded="false" aria-controls="preview_recipients" data-less="{{ _T("Show less") }}">
+                            <i class="angle down icon" aria-hidden="true"></i>
+                            <span>{{ _Tn("Show %1$s more", "Show %1$s more", more)|format(more) }}</span>
+                        </button>
+    {% endif %}
                     </div>
                 </div>
                 <div class="ui segment">

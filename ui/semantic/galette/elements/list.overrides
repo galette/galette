@@ -1,3 +1,35 @@
 /*******************************
        Galette Overrides
 *******************************/
+
+/*------------------------------
+       Mailing recipients
+-------------------------------*/
+.mailing-recipients {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: .5em 1.5em;
+    max-height: 22em;
+    margin: .7em 0;
+    padding: 0;
+    overflow-y: auto;
+    list-style: none;
+}
+.mailing-recipients.expanded {
+    padding: .5em .7em;
+    border: 1px solid @borderColor;
+    border-radius: @defaultBorderRadius;
+}
+.mailing-recipients a {
+    color: inherit;
+}
+.mailing-recipients small {
+    display: block;
+    overflow-wrap: anywhere;
+}
+@media only screen and (max-width: @largestMobileScreen) {
+    .mailing-recipients {
+        grid-template-columns: 1fr;
+        max-height: 37em;
+    }
+}

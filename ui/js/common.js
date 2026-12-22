@@ -317,6 +317,37 @@ var _bindCopyButtons = function() {
         });
 }
 
+/* Show or hide the end of a long list, whose last entries are not displayed.
+ * Bound on document: such lists are also loaded in modals.
+ */
+var _bindShowMore = function() {
+    $(document).on('click', '.show-more', function() {
+        var
+            $button   = $(this),
+            $label    = $button.find('span'),
+            $list     = $('#' + $button.attr('aria-controls')),
+            _expanded = $button.attr('aria-expanded') === 'true',
+            _label    = $label.text()
+        ;
+
+        if (_expanded) {
+            $list.children('.show-more-entry').addClass('displaynone').removeClass('show-more-entry');
+            $list.scrollTop(0);
+        } else {
+            var $entries = $list.children('.displaynone').addClass('show-more-entry').removeClass('displaynone');
+            /* The list may already be as high as it can be: bring the new entries in sight. */
+            $list.scrollTop($entries[0].getBoundingClientRect().top - $list[0].getBoundingClientRect().top - $list.height() * .6);
+        }
+        $list.toggleClass('expanded', !_expanded);
+
+        $label.text($button.data('less'));
+        $button.data('less', _label);
+        $button.attr('aria-expanded', !_expanded);
+        $button.find('i.icon').toggleClass('down up');
+        $button.closest('.ui.modal').modal('refresh');
+    });
+}
+
 $(function() {
     /* First, so that a failure further down never costs the user a message. */
     _bind_messages();
@@ -333,6 +364,8 @@ $(function() {
     _bindRequiredDropdowns();
 
     _bindCopyButtons();
+
+    _bindShowMore();
 
     var _back2Top = document.getElementById("back2top");
     if (_back2Top) {
