@@ -95,6 +95,16 @@
                 _refreshPersons();
             }
 
+            {# Explains the role chosen for the persons to add #}
+            var _refreshRoleHelp = function() {
+                var _role = $('input[name="person_add_role"]:checked').val();
+                $('#person_add_role_help [data-role]').each(function() {
+                    $(this).toggleClass('displaynone', $(this).data('role') !== _role);
+                });
+            };
+            $('#person_add').on('change', 'input[name="person_add_role"]', _refreshRoleHelp);
+            _refreshRoleHelp();
+
             {# Persons to add: checked ones are kept from a search to another #}
             var $personSearch = $('#person_add_search'),
                 $personResults = $('#person_add_results'),

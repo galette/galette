@@ -18,6 +18,16 @@
 {% set manager_ids = group_managers|map(p => p.id) %}
 {% set member_ids = group_members|map(p => p.id) %}
 {% set persons = group_managers|merge(group_members|filter(p => p.id not in manager_ids))|sort((a, b) => a.sname|lower <=> b.sname|lower) %}
+{% set roles_help = {
+    'member': _T("Is part of the group."),
+    'manager': _T("Sees the cards of the members of this group; other rights depend on the \"Group manager\" role. Has no right on subgroups."),
+    'both': _T("For managers who also take part in the group: otherwise, they are not counted among its members.")
+} %}
+{% set roles_tip %}
+<strong>{{ _Tx("member groups", "Member") }}</strong><br/>{{ roles_help.member }}<br/>
+<strong>{{ _Tx("member groups", "Manager") }}</strong><br/>{{ roles_help.manager }}<br/>
+<strong>{{ _Tx("member groups", "Both") }}</strong><br/>{{ roles_help.both }}
+{% endset %}
     <div id="group_persons" class="ui basic fitted segment">
         <div class="ui styled fluid accordion row">
             <div class="active title">
@@ -31,22 +41,6 @@
                 <input type="hidden" name="managers[]" value=""/>
     {% endif %}
 {% endif %}
-                <div class="ui visible info message" id="group_roles_help">
-                    <div class="ui stackable three column grid">
-                        <div class="column">
-                            <strong>{{ _Tx("member groups", "Member") }}</strong><br/>
-                            {{ _T("Is part of the group.") }}
-                        </div>
-                        <div class="column">
-                            <strong>{{ _Tx("member groups", "Manager") }}</strong><br/>
-                            {{ _T("Sees the cards of the members of this group; other rights depend on the \"Group manager\" role. Has no right on subgroups.") }}
-                        </div>
-                        <div class="column">
-                            <strong>{{ _Tx("member groups", "Both") }}</strong><br/>
-                            {{ _T("For managers who also take part in the group: otherwise, they are not counted among its members.") }}
-                        </div>
-                    </div>
-                </div>
 {% if can_edit_persons %}
                 <div id="person_add" class="ui segment" role="group" aria-labelledby="person_add_title">
                     <div class="field">
@@ -65,6 +59,11 @@
                             'role': 'member',
                             'roles': can_edit_managers ? ['member', 'manager', 'both'] : ['member']
                         } only %}
+                        <p id="person_add_role_help" class="field-description" aria-live="polite">
+    {% for value, text in roles_help %}
+                            <span data-role="{{ value }}"{% if value != 'member' %} class="displaynone"{% endif %}>{{ text }}</span>
+    {% endfor %}
+                        </p>
                     </div>
                     <button type="button" id="person_add_btn" class="ui labeled icon button" disabled="disabled">
                         <i class="plus green icon" aria-hidden="true"></i>
@@ -72,13 +71,22 @@
                     </button>
                 </div>
 {% endif %}
-                <table class="listing ui celled striped table" id="group_persons_list">
+                {# out of the header cell, which would be read again with each role #}
+                <div id="group_roles-tip" class="visually-hidden">{{ roles_tip }}</div>
+                <table class="listing ui celled striped table" id="group_persons_list" aria-describedby="group_roles-tip">
                     <caption class="visually-hidden">{{ _T("Members") }}</caption>
                     <thead>
                         <tr>
                             <th scope="col" class="left">{{ _T("Name") }}</th>
                             <th scope="col" class="left">{{ _T("Nickname") }}</th>
-                            <th scope="col" class="left">{{ _T("Role") }}</th>
+                            <th scope="col" class="left">
+                                {{ _T("Role") }}
+                                {% include "components/forms/tip.html.twig" with {
+                                    'tip': roles_tip,
+                                    'html': true,
+                                    'text': false
+                                } only %}
+                            </th>
                             <th scope="col" class="collapsing"><span class="visually-hidden">{{ _T("Actions") }}</span></th>
                         </tr>
                     </thead>

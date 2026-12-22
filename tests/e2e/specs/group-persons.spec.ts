@@ -53,6 +53,20 @@ test.describe('Group persons', () => {
     await expect(page.locator('#group_persons_status .message')).toBeHidden();
   });
 
+  test('Group persons - Role of the persons to add is explained', async ({ loggedInPage: page }) => {
+    await editFirstGroup(page);
+
+    const help = page.locator('#person_add_role_help span:visible');
+    for (const role of ['member', 'manager', 'both']) {
+      await page.locator(`label[for="person_add_role_${role}"]`).click();
+      await expect(help).toHaveCount(1);
+      await expect(help).toHaveAttribute('data-role', role);
+    }
+
+    await page.locator('#group_persons_list th .question.icon').hover();
+    await expect(page.locator('.ui.popup.visible strong')).toHaveCount(3);
+  });
+
   test('Group persons - Group managers cannot change persons', async ({ loggedInAs }) => {
     const page = await loggedInAs('groupManager');
     await editFirstGroup(page);
