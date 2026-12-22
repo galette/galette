@@ -124,3 +124,16 @@ body .maplibregl-ctrl-attrib {
 }
 body .leaflet-control-attribution a,
 body .maplibregl-ctrl-attrib a { color: @linkColor; }
+
+/* what the browser draws itself: arrows of number fields, date pickers, scrollbars */
+@media screen {
+  :root {
+    color-scheme: dark;
+  }
+}
+
+/* experimental mark: white disc in light mode */
+body .experimental i.circular.basic.flask.icon.tooltip {
+  background: transparent;
+  color: @orangeTextColor;
+}

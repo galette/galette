@@ -78,15 +78,54 @@ body .ui.fixed.menu .item:not(.active) {
   background: rgba(0, 0, 0, .25);
 }
 
+/* Amber areas: the text is light there */
+body .ui.attached.accordion-styled.header,
+body .ui.vertical.accordion.menu a.active.item > .title,
+body .ui.menu .dropdown.item.active-menu {
+  color: @onLightGaletteColor;
+}
+body .ui.accordion > .title.active .permissions-meter i:not(.granted):not(.inherited),
+body .ui.accordion > .title:hover .permissions-meter i:not(.granted):not(.inherited) {
+  background: ~"color-mix(in srgb, currentColor 20%, transparent)";
+}
+
+/* page titles: softer than white on such a large text */
+body .ui.horizontal.segments.header,
+body .ui.horizontal.segments.header h1 {
+  color: @onLightGaletteColor;
+}
+
+/* primary buttons and labels: dark text in light mode */
+body .ui.primary.button,
+body .ui.primary.buttons .button,
+body .ui.primary.labels .label,
+body .ui.ui.ui.primary.label {
+  color: @primaryTextColor;
+}
+
+/* Colored icons: lighter tones, on dark buttons and lists */
+body i.blue.icon.icon.icon.icon.icon.icon:not(.inverted) { color: #63bad8; }
+body i.green.icon.icon.icon.icon.icon.icon:not(.inverted) { color: #7ed78d; }
+body i.red.icon.icon.icon.icon.icon.icon:not(.inverted) { color: #e0726f; }
+body i.teal.icon.icon.icon.icon.icon.icon:not(.inverted) { color: #64d8ce; }
+
 /*--- Contrasts found by axe (AA) ---*/
 /* grey texts (hints) */
 body .ui.grey.text,
 body span.ui.grey.text {
   color: #a2a7ab;
 }
-/* experimental mark on an active, yellow, accordion title */
+/* experimental mark on an active accordion title: as the title, which may have custom colors */
 body .ui.accordion .active.title .experimental {
-  color: @primaryTextColor;
+  color: inherit;
+}
+/* blue tertiary buttons (list selection links, legend): the tone of links */
+body .ui.blue.tertiary.button {
+  color: @blueTextColor;
+  &:hover,
+  &:focus {
+    color: @blueTextColor;
+  }
 }
 /* basic orange labels */
 body .ui.orange.basic.label {
@@ -151,3 +190,16 @@ body .maplibregl-ctrl-attrib {
 }
 body .leaflet-control-attribution a,
 body .maplibregl-ctrl-attrib a { color: @linkColor; }
+
+/* what the browser draws itself: arrows of number fields, date pickers, scrollbars */
+@media screen {
+  :root {
+    color-scheme: dark;
+  }
+}
+
+/* experimental mark: white disc in light mode */
+body .experimental i.circular.basic.flask.icon.tooltip {
+  background: transparent;
+  color: @orangeTextColor;
+}

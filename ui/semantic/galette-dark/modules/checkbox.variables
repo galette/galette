@@ -3,3 +3,8 @@
 @checkboxActiveBackground: #202022;
 @checkboxActiveFocusBackground: #202022;
 @disabledCheckboxLabelColor: #dddcd8;
+@radioActiveBulletColor: @onLightGaletteColor;
+@radioActiveFocusBulletColor: @onLightGaletteColor;
+/* switches: a dark handle with a ring, the lane stays visible when off */
+@handleBackground: #242525;
+@handleBoxShadow: 0 0 0 1px #8a8a8d inset;

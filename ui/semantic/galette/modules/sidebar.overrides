@@ -7,7 +7,7 @@
 ---------------*/
 
 body.pushable {
-  background: @white;
+  background: @pageBackground;
   &.dimmed {
     background: @canvasBackground;
   }

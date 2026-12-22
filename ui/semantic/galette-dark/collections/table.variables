@@ -6,3 +6,6 @@
 @definitionPageBackground: #19191a;
 @definitionHeaderBackground: #19191a;
 @stuckHeaderBackground: #202022;
+@stripedBackground: rgba(255, 255, 255, .03);
+@basicTableStripedBackground: rgba(255, 255, 255, .03);
+@definitionColumnBackground: transparent;

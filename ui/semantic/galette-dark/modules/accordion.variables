@@ -1,3 +1,4 @@
 @styledBackground: #19191a;
 @secondaryBackground: #202022;
 @styledTitleBackground: #2a2a2c;
+@styledActiveTitleColor: @onLightGaletteColor;

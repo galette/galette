@@ -8,7 +8,12 @@
 @textColor                  : #dddcd8;
 @darkTextColor              : #ffffff;
 @linkColor                  : #8ccbe6;
-@primaryTextColor           : #19191a;
+@primaryTextColor           : #ffffff;
+
+/* The yellow is darkened, under a light text: DarkReader's tones, that members knew */
+@galetteColor               : #8c6615;
+@lightGaletteColor          : #5e4712;
+@onLightGaletteColor        : #cfc9bf;
 @focusRingColor             : @linkColor;
 
 @mutedTextColor             : #b4b7b9;
@@ -57,12 +62,12 @@
 @blueBackground             : #1d3540;
 @greyBackground             : #2a2a2c;
 
-@cotisOkBackgroundColor     : #1f3324;
+@cotisOkBackgroundColor     : #234714;
 @cotisNeverBackgroundColor  : #19191a;
-@cotisExemptBackgroundColor : #1d3540;
-@cotisSoonBackgroundColor   : #3a3019;
-@cotisLateBackgroundColor   : #4a2523;
-@cotisLastdayBackgroundColor: #3e2a18;
+@cotisExemptBackgroundColor : #234714;
+@cotisSoonBackgroundColor   : #514011;
+@cotisLateBackgroundColor   : #430f0e;
+@cotisLastdayBackgroundColor: #513411;
 
 @pluginsActiveBackground    : #1f3324;
 @pluginsInactiveBackground  : #3e2a18;

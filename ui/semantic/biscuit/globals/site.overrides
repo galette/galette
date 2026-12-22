@@ -1814,6 +1814,10 @@ body .ui.tertiary.icon.button:not(.dropdown) {
     outline: 3px solid @focusRingColor;
   }
 }
+/* the button does not make the row higher than its text; Fomantic sets this margin as important */
+body table .actions_row > .ui.tertiary.icon.button.row-actions {
+  margin: -.55em 0 !important;
+}
 body .ui.popup.row-actions-menu {
   padding: 4px;
   border-color: @biscuitLine;
