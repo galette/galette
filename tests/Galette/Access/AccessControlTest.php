@@ -204,6 +204,7 @@ class AccessControlTest extends GaletteTestCase
             'mailings_filter' => 'mailing:history',
             'removeMailing' => 'mailing:history',
             'doRemoveMailing' => 'mailing:history',
+            'setMailingPublic' => 'mailing:history',
             'mailing' => 'mailing:send',
             'mailingPreview' => 'mailing:send|mailing:history',
             'previewAttachment' => 'mailing:send|mailing:history',

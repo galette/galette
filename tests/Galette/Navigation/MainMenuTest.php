@@ -45,7 +45,12 @@ class MainMenuTest extends GaletteTestCase
      */
     private function publicMenu(): \Galette\Navigation\PublicMenu
     {
-        return new \Galette\Navigation\PublicMenu($this->login, $this->preferences, $this->plugins);
+        return new \Galette\Navigation\PublicMenu(
+            login: $this->login,
+            preferences: $this->preferences,
+            plugins: $this->plugins,
+            zdb: $this->zdb
+        );
     }
 
     /**
@@ -308,7 +313,12 @@ class MainMenuTest extends GaletteTestCase
             plugins: $plugins,
             access: $this->container->get(\Galette\Access\AccessControl::class),
             releases: $this->releases(),
-            publicMenu: new \Galette\Navigation\PublicMenu($this->login, $this->preferences, $plugins)
+            publicMenu: new \Galette\Navigation\PublicMenu(
+                login: $this->login,
+                preferences: $this->preferences,
+                plugins: $plugins,
+                zdb: $this->zdb
+            )
         ))->getMenus();
         $this->login->logOut();
 
@@ -404,7 +414,12 @@ class MainMenuTest extends GaletteTestCase
             plugins: $plugins,
             access: $this->container->get(\Galette\Access\AccessControl::class),
             releases: $this->releases(),
-            publicMenu: new \Galette\Navigation\PublicMenu($this->login, $this->preferences, $plugins)
+            publicMenu: new \Galette\Navigation\PublicMenu(
+                login: $this->login,
+                preferences: $this->preferences,
+                plugins: $plugins,
+                zdb: $this->zdb
+            )
         ))->getMenus();
 
         //a single section would only repeat the menu title

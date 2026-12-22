@@ -34,6 +34,7 @@ export const PUBLIC_PAGE_PREFS = {
   STAFF_LIST: 'pref_publicpages_visibility_stafflist',
   STAFF_GALLERY: 'pref_publicpages_visibility_staffgallery',
   DOCUMENTS: 'pref_publicpages_visibility_documents',
+  MAILINGS: 'pref_publicpages_visibility_mailings',
 } as const;
 
 /**

@@ -451,7 +451,12 @@ class TwoFactorAuthTest extends GaletteTestCase
             releases: new \Galette\Navigation\ReleaseNotices(
                 fn(): \Galette\Util\Release => $this->container->get(\Galette\Util\Release::class)
             ),
-            publicMenu: new \Galette\Navigation\PublicMenu($this->login, $this->preferences, $this->plugins)
+            publicMenu: new \Galette\Navigation\PublicMenu(
+                login: $this->login,
+                preferences: $this->preferences,
+                plugins: $this->plugins,
+                zdb: $this->zdb
+            )
         ))->getMenus();
         $routes = [];
         foreach ($menus['myaccount']->items ?? [] as $item) {

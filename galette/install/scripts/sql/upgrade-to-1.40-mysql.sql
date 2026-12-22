@@ -211,3 +211,6 @@ CREATE TABLE galette_oauth_keys (
   PRIMARY KEY (id_key),
   UNIQUE KEY galette_oauth_keys_kid (kid)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;
+
+-- mailings anyone allowed to see the public page can read; existing ones stay private
+ALTER TABLE galette_mailing_history ADD COLUMN mailing_public tinyint(1) NOT NULL DEFAULT 0;

@@ -21,6 +21,7 @@ use Galette\Core\MailingHistory;
 use Galette\Core\MailingQueue;
 use Galette\Filters\MailingsList;
 use Galette\Filters\MembersList;
+use Galette\Middleware\PublicPages;
 use Galette\Repository\Members;
 use Slim\Exception\HttpNotFoundException;
 use Analog\Analog;
@@ -489,6 +490,10 @@ class MailingsController extends CrudController
         }
 
         $mailing->html = isset($post['mailing_html']);
+        //publishing is for those who can browse history; others leave the choice as it is
+        if ($this->accessControl->can('mailing:history')) {
+            $mailing->public = isset($post['mailing_public']);
+        }
 
         //handle attachments
         $res = $mailing->upload($request->getUploadedFiles(), 'attachment');
@@ -978,6 +983,17 @@ class MailingsController extends CrudController
             members: $this->factory->make(Members::class),
             new: false
         );
+        return $this->withAttachment(request: $request, response: $response, mailing: $mailing, pos: $pos);
+    }
+
+    /**
+     * Send a mailing attachment
+     *
+     * @param Mailing $mailing Mailing, loaded from history
+     * @param int     $pos     Attachment position in list
+     */
+    private function withAttachment(Request $request, Response $response, Mailing $mailing, int $pos): Response
+    {
         $attachments = $mailing->attachments;
         if (!isset($attachments[$pos])) {
             throw new HttpNotFoundException($request);
@@ -1001,6 +1017,193 @@ class MailingsController extends CrudController
         $body = $response->getBody();
         $body->write(file_get_contents($filepath));
         return $response;
+    }
+
+    /**
+     * Make a mailing public or private, from mailings history
+     *
+     * @param int    $id    Mailing id
+     * @param string $state Either 'public' or 'private'
+     */
+    #[Route(
+        name: 'setMailingPublic',
+        pattern: '/mailings/{id:\d+}/{state:public|private}',
+        methods: ['POST']
+    )]
+    public function setPublic(Response $response, int $id, string $state): Response
+    {
+        $public = $state === 'public';
+        $mailhist = new MailingHistory(zdb: $this->zdb, login: $this->login, preferences: $this->preferences);
+        $done = $mailhist->setPublic($id, $public);
+
+        return $this->redirect(
+            response: $response,
+            redirect_url: $this->routeparser->urlFor('mailings'),
+            successes: $done ? [$public ? _T("Mailing is now public.") : _T("Mailing is now private.")] : [],
+            errors: $done ? [] : [_T("Mailing does not exist.")]
+        );
+    }
+
+    // Public pages
+
+    /**
+     * Get the session name of public mailings list filters
+     */
+    private function getPublicFilterName(): string
+    {
+        return $this->getFilterName('mailings', ['prefix' => 'public']);
+    }
+
+    /**
+     * Public mailings list
+     *
+     * @param string|null $option One of 'page' or 'order'
+     * @param int|null    $value  Value of the option
+     */
+    #[Route(
+        name: 'publicMailingsList',
+        pattern: '/public/mailings[/{option:page|order}/{value:\d+}]',
+        methods: ['GET'],
+        requiresAuth: false,
+        middleware: [PublicPages::class]
+    )]
+    public function publicList(Response $response, ?string $option = null, ?int $value = null): Response
+    {
+        $varname = $this->getPublicFilterName();
+        $filters = $this->session->$varname ?? new MailingsList($this->preferences);
+
+        if ($option === 'page') {
+            $filters->current_page = $value;
+        } elseif (
+            $option === 'order'
+            && in_array($value, [MailingsList::ORDERBY_DATE, MailingsList::ORDERBY_SUBJECT], strict: true)
+        ) {
+            //the other orders would tell about data that is not displayed
+            $filters->orderby = $value;
+        }
+
+        $mailhist = new MailingHistory(
+            zdb: $this->zdb,
+            login: $this->login,
+            preferences: $this->preferences,
+            filters: $filters
+        );
+        $mailings = $mailhist->getPublicList();
+        $this->session->$varname = $filters;
+
+        //assign pagination variables to the template and add pagination links
+        $filters->setViewPagination($this->routeparser, $this->view);
+
+        // display page
+        $this->view->render(
+            $response,
+            'pages/public/mailings_list.html.twig',
+            [
+                'page_title'    => _T("Mailings"),
+                'mailings'      => $mailings,
+                'nb_mailings'   => $mailhist->getCount(),
+                'filters'       => $filters
+            ]
+        );
+        return $response;
+    }
+
+    /**
+     * Set the number of public mailings per page
+     *
+     * Same path as the list: visibility of the page is found from it.
+     */
+    #[Route(
+        name: 'filterPublicMailingsList',
+        pattern: '/public/mailings',
+        methods: ['POST'],
+        requiresAuth: false,
+        middleware: [PublicPages::class]
+    )]
+    public function filterPublicList(Request $request, Response $response): Response
+    {
+        $varname = $this->getPublicFilterName();
+        $filters = $this->session->$varname ?? new MailingsList($this->preferences);
+        $this->setShownRows($filters, $this->getPostedData($request));
+        $this->session->$varname = $filters;
+
+        return $response
+            ->withStatus(301)
+            ->withHeader('Location', $this->routeparser->urlFor('publicMailingsList'));
+    }
+
+    /**
+     * Public mailing page
+     *
+     * @param int $id Mailing id
+     */
+    #[Route(
+        name: 'publicMailing',
+        pattern: '/public/mailings/{id:\d+}',
+        methods: ['GET'],
+        requiresAuth: false,
+        middleware: [PublicPages::class]
+    )]
+    public function publicShow(Request $request, Response $response, int $id): Response
+    {
+        [$mailing, $date] = $this->getPublicMailing($request, $id);
+
+        // display page
+        $this->view->render(
+            $response,
+            'pages/public/mailing.html.twig',
+            [
+                'page_title'    => $mailing->subject,
+                'mailing_id'    => $id,
+                'mailing_date'  => $date,
+                'mailing'       => $mailing,
+                'attachments'   => $mailing->attachments
+            ]
+        );
+        return $response;
+    }
+
+    /**
+     * Attachment of a public mailing
+     *
+     * @param int $id  Mailing id
+     * @param int $pos Attachment position in list
+     */
+    #[Route(
+        name: 'publicMailingAttachment',
+        pattern: '/public/mailings/{id:\d+}/attachment/{pos:\d+}',
+        methods: ['GET'],
+        requiresAuth: false,
+        middleware: [PublicPages::class]
+    )]
+    public function publicAttachment(Request $request, Response $response, int $id, int $pos): Response
+    {
+        [$mailing] = $this->getPublicMailing($request, $id);
+        return $this->withAttachment(request: $request, response: $response, mailing: $mailing, pos: $pos);
+    }
+
+    /**
+     * Get a public mailing and its date
+     *
+     * Whether a mailing does not exist, is private or has not been sent, the
+     * answer is the same: nothing tells which one it is.
+     *
+     * @param int $id Mailing id
+     *
+     * @return array{Mailing, string}
+     *
+     * @throws HttpNotFoundException
+     */
+    private function getPublicMailing(Request $request, int $id): array
+    {
+        $mailing = $this->factory->make(Mailing::class);
+        $date = MailingHistory::loadPublic(
+            zdb: $this->zdb,
+            id: $id,
+            mailing: $mailing,
+            members: $this->factory->make(Members::class)
+        );
+        return [$mailing, $date ?? throw new HttpNotFoundException($request)];
     }
 
     /**

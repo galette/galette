@@ -126,8 +126,19 @@
                                 <button type="button" class="ui blue tertiary button" id="activate_editor">{{ _T("Activate HTML editor") }}</button>
                             </div>
                         </div>
-                        <div class="inline field">
+                        {% if can('mailing:history') %}
+                        <div class="field">
+                            <div class="ui toggle checkbox">
+                                <input type="checkbox" name="mailing_public" id="mailing_public" value="1" aria-describedby="mailing_public-tip"{% if mailing.public %} checked="checked"{% endif %}/>
+                                {% include "components/forms/tip.html.twig" with {
+                                    label: _T("Public mailing"),
+                                    for: "mailing_public",
+                                    tip: _T("Once sent, the mailing and its attachments can be read by anyone who has access to the mailings public page. Sender and recipients are never displayed there."),
+                                    id: "mailing_public"
+                                } only %}
+                            </div>
                         </div>
+                        {% endif %}
                     </div>
                 </div>
             </div>
@@ -200,6 +211,9 @@
                     </button>
 
                     <input type="hidden" name="mailing_objet" value="{{ mailing.subject }}"/>
+            {% if mailing.public %}
+                    <input type="hidden" name="mailing_public" value="1"/>
+            {% endif %}
                     <input type="hidden" name="mailing_corps" value="{% if mailing.message %}{{ mailing.message|escape }}{% endif %}"/>
                 </div>
             </div>

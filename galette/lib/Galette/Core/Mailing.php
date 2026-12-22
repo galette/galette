@@ -51,6 +51,7 @@ use function Safe\unlink;
  * @property-read string             $sender_name
  * @property-read string             $sender_address
  * @property      int                $history_id
+ * @property      bool               $public
  */
 class Mailing extends GaletteMail
 {
@@ -77,6 +78,8 @@ class Mailing extends GaletteMail
 
     private ?string $tmp_path = null;
     private int $history_id;
+    /** Listed on the public page once sent */
+    private bool $public = false;
 
     /**
      * Default constructor
@@ -198,6 +201,7 @@ class Mailing extends GaletteMail
             'subject' => $this->getSubject(),
             'message' => $this->getMessage(),
             'html' => $this->isHTML(),
+            'public' => $this->public,
             'sender' => $this->getStoredSender(),
             'recipients' => array_merge($this->mrecipients, $this->unreachables),
         ];
@@ -220,6 +224,8 @@ class Mailing extends GaletteMail
         $this->setSubject($draft['subject']);
         $this->setMessage($draft['message']);
         $this->isHTML($draft['html']);
+        //a draft kept in session before an update does not have it
+        $this->public = $draft['public'] ?? false;
         if ($draft['sender']['name'] !== null || $draft['sender']['address'] !== null) {
             $this->setStoredSender($draft['sender']['name'], $draft['sender']['address']);
         }
@@ -279,6 +285,8 @@ class Mailing extends GaletteMail
                 $this->loadAttachments();
             }
             $this->history_id = (int)$rs->mailing_id;
+            //a copy of a sent mailing is private, until its author says otherwise
+            $this->public = (bool)$rs->mailing_public;
         }
         return true;
     }
@@ -608,6 +616,7 @@ class Mailing extends GaletteMail
                 case 'sender_address':
                     return $this->getSenderAddress();
                 case 'history_id':
+                case 'public':
                     return $this->$name;
                 default:
                     Analog::log(
@@ -636,7 +645,7 @@ class Mailing extends GaletteMail
         $forbidden = ['ordered'];
         if (!in_array($name, $forbidden)) {
             return match ($name) {
-                'alt_message', 'step', 'subject', 'message', 'wrapped_message', 'html', 'mail', 'errors', 'recipients', 'tmp_path', 'attachments', 'sender_name', 'sender_address' => true,
+                'alt_message', 'step', 'subject', 'message', 'wrapped_message', 'html', 'mail', 'errors', 'recipients', 'tmp_path', 'attachments', 'sender_name', 'sender_address', 'public' => true,
                 default => isset($this->$name),
             };
         }
@@ -672,6 +681,9 @@ class Mailing extends GaletteMail
                         Analog::WARNING
                     );
                 }
+                break;
+            case 'public':
+                $this->public = (bool)$value;
                 break;
             case 'current_step':
                 if (

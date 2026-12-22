@@ -43,6 +43,10 @@
         'label': _T("Sent"),
         'order': constant("Galette\\Filters\\MailingsList::ORDERBY_SENT"),
         'collapse': true
+    },
+    {
+        'label': _T("Public"),
+        'collapse': true
     }
 ] %}
 
@@ -185,6 +189,17 @@
                 {% endif %}
                 </span>
             </td>
+            <td class="collapsing" data-col-label="{{ _T('Public') }}">
+                <span class="icon-only">
+                {% if log.mailing_public %}
+                    <i class="ui eye outline green icon" aria-hidden="true"></i>
+                    <span class="visually-hidden">{{ _T('Public') }}</span>
+                {% else %}
+                    <i class="ui eye slash outline grey icon" aria-hidden="true"></i>
+                    <span class="visually-hidden">{{ _T('Private') }}</span>
+                {% endif %}
+                </span>
+            </td>
             <td class="center actions_row collapsing">
                 {% set row_actions %}
                 <a title="{{ _T("Display mailing '%1$s' details in preview window")|format(log.mailing_subject) }}"
@@ -218,6 +233,19 @@
                     </span>
                 </a>
                 {% endif %}
+                {% if log.mailing_sent == 1 or log.mailing_sending %}
+                {# the menu is moved out of the form when it opens #}
+                <button
+                        type="submit"
+                        form="listform"
+                        formaction="{{ url_for('setMailingPublic', {'id': log.mailing_id, 'state': log.mailing_public ? 'private' : 'public'}) }}"
+                        title="{% if log.mailing_public %}{{ _T("Remove mailing '%1$s' and its attachments from the public page")|format(log.mailing_subject) }}{% else %}{{ _T("Display mailing '%1$s' and its attachments on the public page")|format(log.mailing_subject) }}{% endif %}"
+                        class="item"
+                >
+                    <i class="ui {% if log.mailing_public %}eye slash outline{% else %}eye outline{% endif %} blue icon" aria-hidden="true"></i>
+                    <span class="text">{% if log.mailing_public %}{{ _T("Make private") }}{% else %}{{ _T("Make public") }}{% endif %}</span>
+                </button>
+                {% endif %}
                 <a title="{{ _T("Delete mailing '%1$s'")|format(log.mailing_subject) }}"
                         href="{{ url_for("removeMailing", {"id": log.mailing_id}) }}"
                         class="delete item"
@@ -230,7 +258,7 @@
             </td>
         </tr>
     {% else %}
-        <tr><td colspan="8" class="emptylist">{{ _T('No sent mailing has been stored in the database yet.') }}</td></tr>
+        <tr><td colspan="9" class="emptylist">{{ _T('No sent mailing has been stored in the database yet.') }}</td></tr>
     {% endfor %}
 {% endblock %}
 
@@ -264,6 +292,16 @@
                             <i class="ui hourglass half orange icon" aria-hidden="true"></i>
                         </th>
                         <td class="back">{{ _T('Follow the sending') }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">
+                            <i class="ui eye outline green icon" aria-hidden="true"></i>
+                        </th>
+                        <td class="back">{{ _T('Public') }}</td>
+                        <th scope="row">
+                            <i class="ui eye slash outline grey icon" aria-hidden="true"></i>
+                        </th>
+                        <td class="back">{{ _T('Private') }}</td>
                     </tr>
                 </tbody>
             </table>

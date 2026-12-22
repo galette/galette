@@ -115,6 +115,7 @@ $core_acls = [
     'mailings_filter'                   => 'mailing:history',
     'removeMailing'                     => 'mailing:history',
     'doRemoveMailing'                   => 'mailing:history',
+    'setMailingPublic'                  => 'mailing:history',
     '/(.+)?mailing(.+)?/i'              => 'staff',
     'mailing'                           => 'mailing:send',
     'doMailing'                         => 'mailing:send',

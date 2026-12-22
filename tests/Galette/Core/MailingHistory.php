@@ -459,4 +459,154 @@ class MailingHistory extends GaletteTestCase
         $this->assertTrue(\Galette\Core\MailingHistory::loadFrom(zdb: $this->zdb, id: $mailing_id, mailing: $mailing, members: $this->container->make(\Galette\Repository\Members::class), new: false));
         $this->assertSame($prefs_sender, $mailing->getSender(stored: true));
     }
+
+    /**
+     * Store a mailing to member one
+     *
+     * @param string $subject Subject
+     * @param bool   $sent    Whether it has been sent
+     * @param bool   $public  Whether it is public
+     *
+     * @return int Mailing identifier
+     */
+    private function storeMailing(string $subject, bool $sent, bool $public): int
+    {
+        $members = ($this->container->make(\Galette\Repository\Members::class))->getArrayList([self::notNull($this->getMemberOne()->id)]);
+        $mailing = $this->container->make(\Galette\Core\Mailing::class, ['members' => $members]);
+        $mailing->subject = $subject;
+        $mailing->message = 'Body of ' . $subject;
+        if ($public) {
+            $mailing->public = true;
+        }
+
+        $mh = new \Galette\Core\MailingHistory(
+            zdb: $this->zdb,
+            login: $this->login,
+            preferences: $this->preferences,
+            filters: null,
+            mailing: $mailing
+        );
+        $this->assertTrue($mh->storeMailing(sent: $sent));
+        return (int)$mailing->id;
+    }
+
+    /**
+     * Load a stored mailing
+     *
+     * @param int  $id  Mailing identifier
+     * @param bool $new Whether it is loaded to create a new one
+     */
+    private function loadMailing(int $id, bool $new): \Galette\Core\Mailing
+    {
+        $mailing = $this->container->make(\Galette\Core\Mailing::class);
+        $this->assertTrue(
+            \Galette\Core\MailingHistory::loadFrom(
+                zdb: $this->zdb,
+                id: $id,
+                mailing: $mailing,
+                members: $this->container->make(\Galette\Repository\Members::class),
+                new: $new
+            )
+        );
+        return $mailing;
+    }
+
+    /**
+     * Only sent mailings explicitly made public are listed on the public page
+     */
+    public function testPublicMailings(): void
+    {
+        $this->logSuperAdmin();
+        $this->zdb->execute($this->zdb->delete(\Galette\Core\MailingHistory::TABLE));
+        $this->assertFalse(\Galette\Core\MailingHistory::hasPublic($this->zdb));
+
+        //private unless told otherwise
+        $private = $this->storeMailing('Private one', sent: true, public: false);
+        $draft = $this->storeMailing('Public draft', sent: false, public: true);
+        $this->assertFalse(\Galette\Core\MailingHistory::hasPublic($this->zdb));
+
+        $public = $this->storeMailing('Public one', sent: true, public: true);
+        $this->assertTrue(\Galette\Core\MailingHistory::hasPublic($this->zdb));
+
+        $mh = new \Galette\Core\MailingHistory($this->zdb, $this->login, $this->preferences);
+        $list = $mh->getPublicList();
+        $this->assertCount(1, $list);
+        $this->assertSame(1, $mh->getCount());
+        $this->assertSame($public, (int)$list[0]['mailing_id']);
+        $this->assertSame(0, $list[0]['attachments']);
+        $this->assertEqualsCanonicalizing(
+            ['mailing_id', 'mailing_date', 'mailing_subject', 'attachments'],
+            array_keys($list[0]->getArrayCopy())
+        );
+
+        $members = $this->container->make(\Galette\Repository\Members::class);
+        foreach ([$private, $draft, 0] as $id) {
+            $mailing = $this->container->make(\Galette\Core\Mailing::class);
+            $this->assertNull(\Galette\Core\MailingHistory::loadPublic(zdb: $this->zdb, id: $id, mailing: $mailing, members: $members));
+        }
+
+        $mailing = $this->container->make(\Galette\Core\Mailing::class);
+        $this->assertNotNull(\Galette\Core\MailingHistory::loadPublic(zdb: $this->zdb, id: $public, mailing: $mailing, members: $members));
+        $this->assertSame('Body of Public one', $mailing->message);
+        $this->assertSame([], $mailing->recipients);
+
+        //existing mailings can be made public, or private again; doing it twice is harmless
+        $this->assertTrue($mh->setPublic($private, public: true));
+        $this->assertTrue($mh->setPublic($private, public: true));
+        $this->assertCount(2, $mh->getPublicList());
+        $this->assertTrue($mh->setPublic($private, public: false));
+        $this->assertTrue($mh->setPublic($public, public: false));
+        $this->assertCount(0, $mh->getPublicList());
+        $this->assertFalse($mh->setPublic(0, public: true));
+    }
+
+    /**
+     * Public mailings are ordered and paginated
+     */
+    public function testPublicMailingsPagination(): void
+    {
+        $this->logSuperAdmin();
+        $this->zdb->execute($this->zdb->delete(\Galette\Core\MailingHistory::TABLE));
+        foreach (['B', 'C', 'A'] as $subject) {
+            $this->storeMailing($subject, sent: true, public: true);
+        }
+
+        $filters = new \Galette\Filters\MailingsList($this->preferences);
+        $filters->show = 2;
+        $filters->orderby = \Galette\Filters\MailingsList::ORDERBY_SUBJECT;
+        $filters->setDirection(\Galette\Enums\SQLOrder::ASC);
+        $mh = new \Galette\Core\MailingHistory(
+            zdb: $this->zdb,
+            login: $this->login,
+            preferences: $this->preferences,
+            filters: $filters
+        );
+        $this->assertSame(['A', 'B'], array_column($mh->getPublicList(), 'mailing_subject'));
+        $this->assertSame(3, $mh->getCount());
+        $filters->current_page = 2;
+        $this->assertSame(['C'], array_column($mh->getPublicList(), 'mailing_subject'));
+    }
+
+    /**
+     * A draft keeps its visibility, the copy of a sent mailing is private
+     */
+    public function testPublicKeptOrNot(): void
+    {
+        $this->logSuperAdmin();
+
+        $draft = $this->loadMailing($this->storeMailing('Public draft', sent: false, public: true), new: true);
+        $this->assertTrue($draft->public);
+
+        //kept in session while it is composed
+        $restored = $this->container->make(\Galette\Core\Mailing::class)->restoreDraft($draft->toDraft());
+        $this->assertTrue($restored->public);
+        $former = $draft->toDraft();
+        unset($former['public']);
+        $restored = $this->container->make(\Galette\Core\Mailing::class)->restoreDraft($former);
+        $this->assertFalse($restored->public);
+
+        $sent = $this->storeMailing('Public one', sent: true, public: true);
+        $this->assertTrue($this->loadMailing($sent, new: false)->public);
+        $this->assertFalse($this->loadMailing($sent, new: true)->public);
+    }
 }

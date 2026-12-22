@@ -1,0 +1,58 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{% extends 'elements/list.html.twig' %}
+
+{% set nb = nb_mailings %}
+{% set no_action = true %}
+{% set is_public = not login.isLogged() %}
+
+{% set form = {
+    'order': {
+        'name': 'publicMailingsList'
+    }
+} %}
+
+{% set columns = [
+    {
+        'label': _T("Date"),
+        'order': constant("Galette\\Filters\\MailingsList::ORDERBY_DATE"),
+        'collapse': true
+    },
+    {
+        'label': _T('Subject'),
+        'order': constant("Galette\\Filters\\MailingsList::ORDERBY_SUBJECT")
+    },
+    {
+        'label': _T('Att.'),
+        'collapse': true,
+        'abbr_title': _T('Attachments')
+    }
+] %}
+
+{% block infoline %}
+    {% set infoline = {
+        'label': _Tn("%1$s mailing", "%1$s mailings", nb_mailings)|format(nb_mailings),
+        'route': {
+            'name': 'filterPublicMailingsList'
+        }
+    } %}
+    {{ parent() }}
+{% endblock %}
+
+{% block body %}
+    {% for mailing in mailings %}
+        <tr>
+            <td class="collapsing" data-col-label="{{ _T('Date') }}">{{ mailing.mailing_date|date(_T('Y-m-d')) }}</td>
+            <td data-scope="row" data-col-label="{{ _T('Subject') }}">
+                <a href="{{ url_for('publicMailing', {'id': mailing.mailing_id}) }}">{{ mailing.mailing_subject }}</a>
+            </td>
+            <td class="collapsing" data-col-label="{{ _T('Attachments') }}">{{ mailing.attachments }}</td>
+        </tr>
+    {% else %}
+        <tr><td colspan="3" class="emptylist">{{ _T('No public mailing') }}</td></tr>
+    {% endfor %}
+{% endblock %}

@@ -13,7 +13,9 @@ import { test } from '../fixtures/auth.fixture';
 import {
   NavigationHelper,
   PreferencesHelper,
+  PUBLIC_PAGE_PREFS,
   PUBLIC_PAGES_VISIBILITY,
+  RowActionsHelper,
 } from '../helpers';
 
 
@@ -174,6 +176,51 @@ test.describe('Public Pages', () => {
       const hasMessage = await page.locator('.ui.message').count() > 0;
 
       expect(hasTable || hasList || hasMessage).toBeTruthy();
+    });
+
+  });
+
+  // Public Mailings
+  test.describe('Public Mailings', () => {
+
+    test('Public - A mailing is read by anyone once made public, and no longer once private', async ({ browser, loggedInPage: page }) => {
+      // sent and private in the fixtures
+      const subject = 'Budget prévisionnel : vos retours';
+      await PreferencesHelper.setPublicPageVisibility(page, PUBLIC_PAGE_PREFS.MAILINGS, PUBLIC_PAGES_VISIBILITY.PUBLIC);
+
+      const row = page.locator('table.listing tbody tr', { hasText: subject });
+      const setPublic = async (state: 'public' | 'private') => {
+        await page.goto('/mailings');
+        await page.locator('#subject_filter').fill(subject);
+        await page.locator('form.filters button[name="filter"]').click();
+        await expect(row).toHaveCount(1);
+        await RowActionsHelper.click(row, `button[formaction$="/${state}"]`);
+        await expect(row.locator('td:nth-child(8)')).toContainText(state === 'public' ? 'Public' : 'Private');
+      };
+
+      const context = await browser.newContext();
+      const visitor = await context.newPage();
+      try {
+        await setPublic('public');
+
+        await visitor.goto('/public/mailings');
+        await visitor.getByRole('link', { name: subject }).click();
+        await expect(visitor).toHaveURL(/\/public\/mailings\/\d+$/);
+        await expect(visitor.locator('h1')).toHaveText(subject);
+        await expect(visitor.locator('main')).toContainText('Voici la première version du budget prévisionnel');
+        // the sender is not told
+        await expect(visitor.locator('body')).not.toContainText(/dumbledore/i);
+
+        await setPublic('private');
+
+        const response = await visitor.reload();
+        expect(response?.status()).toBe(404);
+        await visitor.goto('/public/mailings');
+        await expect(visitor.getByRole('link', { name: subject })).toHaveCount(0);
+      } finally {
+        await context.close();
+        await PreferencesHelper.setPublicPageVisibility(page, PUBLIC_PAGE_PREFS.MAILINGS, PUBLIC_PAGES_VISIBILITY.INHERIT);
+      }
     });
 
   });

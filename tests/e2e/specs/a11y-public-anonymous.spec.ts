@@ -117,6 +117,22 @@ test.describe('Accessibility - Public Pages (Anonymous)', () => {
     expect(results.violations, formatViolations(results.violations)).toEqual([]);
   });
 
+  // Public Mailings - Anonymous; some of the seeded mailings are public
+  base('A11y - Public mailings (anonymous)', async ({ page }) => {
+    await page.goto('/public/mailings');
+    const mailing = page.locator('table.listing tbody a').first();
+    await expect(mailing).toBeVisible();
+
+    let results = await axeBuilder(page).analyze();
+    expect(results.violations, formatViolations(results.violations)).toEqual([]);
+
+    await mailing.click();
+    await expect(page).toHaveURL(/\/public\/mailings\/\d+$/);
+
+    results = await axeBuilder(page).analyze();
+    expect(results.violations, formatViolations(results.violations)).toEqual([]);
+  });
+
   // Test deprecated routes accessibility (they redirect)
   base('A11y - Deprecated route /public/list (anonymous)', async ({ page }) => {
     await page.goto('/public/list');
