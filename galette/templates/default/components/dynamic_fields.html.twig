@@ -106,8 +106,8 @@
                 </div>
             {% elseif get_class(field) == 'Galette\\DynamicFields\\File' %}
                 {% if object.getID() is not null and valuedata %}
-                <a href="{{ url_for("getDynamicFile", {"form_name": object.getFormName(), "id": object.getID(), "fid": field.getId(), "pos": idx, "name": valuedata}) }}">
-                    {{ valuedata }}
+                <a href="{{ url_for("getDynamicFile", {"form_name": object.getFormName(), "id": object.getID(), "fid": field.getId(), "pos": idx, "name": field_data.field_val}) }}">
+                    {{ field_data.field_val }}
                     <i class="external alternate icon" aria-hidden="true"></i>
                 </a>
                 {% endif %}
