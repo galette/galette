@@ -38,7 +38,7 @@ export function formatViolations(
 /**
  * Asserts texts of the matched elements are contrasted enough, and that axe did
  * check some of them: a selector matching nothing would pass silently.
- * Dark mode is applied by Dark Reader, call it again after switching.
+ * Call it again after switching to dark mode, which reloads the page.
  */
 export async function expectContrasted(page: Page, selector: string): Promise<void> {
   const results = await axeBuilder(page).include(selector).withRules(['color-contrast']).analyze();
@@ -50,17 +50,15 @@ export async function expectContrasted(page: Page, selector: string): Promise<vo
 }
 
 /**
- * Switches the page to dark mode, from the side menu; the page is reloaded.
- * Dark Reader styles it live until a staff member got the generated stylesheet
- * stored, which is then linked instead.
+ * Switches the page to dark mode, from the button the theme shows (side menu
+ * or header); the page is reloaded with the dark stylesheet of the theme.
  */
 export async function enableDarkMode(page: Page): Promise<void> {
   await Promise.all([
     page.waitForEvent('load'),
-    page.locator('#sidemenu button.darkmode').click(),
+    page.locator('.darkmode:visible').first().click(),
   ]);
   await expect(
-    page.locator('html[data-darkreader-scheme="dark"], link[rel="stylesheet"][href$="/get-dark-css"]').first()
+    page.locator('link[rel="stylesheet"][href*="/ui/semantic.dark."]')
   ).toBeAttached();
-  await expect(page.locator('.darkmode-loader')).toHaveCount(0, { timeout: 15000 });
 }

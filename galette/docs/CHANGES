@@ -24,9 +24,11 @@ New features
 - Members can sign in on other sites (Nextcloud, WordPress...) with their Galette account, second factor included (experimental): Galette is an OpenID Connect provider, with nothing to generate nor configuration file to edit; the administrator chooses what each site knows about members and who can use it, and whether members are asked; sites are told whether the email address of a member is verified; members see and disconnect these sites from their account; applications of the OAuth2 plugin are imported from the interface or with the oauth:import-plugin console command; it needs the PHP OpenSSL extension, and does not exist without it; it is disabled by default, and enabled from the security parameters or with the openid:enable command
 - The theme is chosen from the settings, and when installing Galette (--theme option of the install command), when there are several ones
 - Mailings can be made public, one by one, when they are written or later from the mailings list, former ones included: they are listed with their attachments on a new public page, without sender nor recipients; visibility of the page is set from the preferences, along with other public pages
+- New Biscuit theme, in the colors of the Galette sites, with a dark mode of its own; it is the theme of new instances, updated ones keep the classic one
 
 Improvements
 
+- The dark mode of each theme is a stylesheet of its own, built along with the light one, instead of being generated in the browser
 - Console commands have been reviewed
 - Plugins with an invalid definition file are disabled and reported as such, instead of stopping Galette or being reported as incompatible
 - Installing or updating a plugin database only asks for a confirmation: installation mode and installed version are detected, database permissions are shown only when they are insufficient, and an up to date plugin can no longer be reinstalled over its data

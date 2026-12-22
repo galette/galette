@@ -408,7 +408,7 @@
                 {% else %}
                     {% set value = '<i class="ui icon" aria-hidden="true"></i>' %}
                 {% endif %}
-                {% set value = value ~ member.contribstatus %}
+                {% set value = value ~ '<span class="dues-state">' ~ member.contribstatus ~ '</span>' %}
                 {% set escaped = true %}
             {% endif %}
 

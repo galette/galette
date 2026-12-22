@@ -14,8 +14,8 @@ npm ci --prefer-offline --no-audit
 if [[ "$ASSETS_CACHE_RESTORED" == "true" ]]; then
     echo "Assets restored from cache, skipping build"
 else
-    # Check if themes directory and main JS bundle exist
-    if [[ ! -f $DIR/webroot/themes/classic/ui/semantic.min.js ]] || [[ ! -f $DIR/webroot/assets/js/galette-main.bundle.min.js ]]; then
+    # Check if themes and main JS bundle exist; an older build may lack a theme, or its dark stylesheet
+    if [[ ! -f $DIR/webroot/themes/classic/ui/semantic.min.js ]] || [[ ! -f $DIR/webroot/themes/classic/ui/semantic.dark.rtl.min.css ]] || [[ ! -f $DIR/webroot/themes/biscuit/ui/semantic.dark.rtl.min.css ]] || [[ ! -f $DIR/webroot/assets/js/galette-main.bundle.min.js ]]; then
         npm run first-build
     fi
 fi

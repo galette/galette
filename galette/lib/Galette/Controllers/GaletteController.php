@@ -48,10 +48,6 @@ use Galette\IO\Charts;
 use Galette\Repository\Members;
 use Galette\Repository\Reminders;
 
-use function Safe\file_get_contents;
-use function Safe\file_put_contents;
-use function Safe\rename;
-
 /**
  * Galette main controller
  *
@@ -60,9 +56,6 @@ use function Safe\rename;
 
 class GaletteController extends AbstractController
 {
-    /** Largest dark mode stylesheet accepted, in bytes */
-    private const int DARK_CSS_MAX_SIZE = 5 * 1024 * 1024;
-
     #[Inject]
     protected Status $status;
 
@@ -317,8 +310,6 @@ class GaletteController extends AbstractController
         }
         $tab = isset($post['tab']) && $post['tab'] != 'general' ? '?tab=' . $post['tab'] : '';
 
-        // Reset dark mode CSS file if required
-        $this->preferences->resetDarkCss($this->flash);
         return $this->redirect(
             response: $response,
             redirect_url: $this->routeparser->urlFor('preferences') . $tab,
@@ -1098,55 +1089,6 @@ class GaletteController extends AbstractController
     )]
     public function empty(Response $response): Response
     {
-        return $response;
-    }
-
-    /**
-     * Store dark mode CSS in cache directory.
-     *
-     * The stylesheet is served to every visitor, so only staff may write it.
-     */
-    #[Route(
-        name: 'writeDarkCSS',
-        pattern: '/write-dark-css',
-        methods: ['POST']
-    )]
-    public function writeDarkCss(Request $request, Response $response): Response
-    {
-        //raw body: a parsed form body would mangle the CSS
-        $css = (string)$request->getBody();
-        if (trim($css) === '') {
-            return $response->withStatus(400);
-        }
-        if (strlen($css) > self::DARK_CSS_MAX_SIZE) {
-            return $response->withStatus(413);
-        }
-
-        //never let a reader get a partially written file
-        $cssfile = GALETTE_CACHE_DIR . '/dark.css';
-        $tmpfile = $cssfile . '.' . bin2hex(random_bytes(4)) . '.tmp';
-        file_put_contents($tmpfile, $css);
-        rename($tmpfile, $cssfile);
-
-        return $response->withStatus(200);
-    }
-
-    /**
-     * Serve cached dark mode CSS.
-     */
-    #[Route(
-        name: 'getDarkCSS',
-        pattern: '/get-dark-css',
-        methods: ['GET'],
-        requiresAuth: false
-    )]
-    public function getDarkCss(Response $response): Response
-    {
-        $cssfile = GALETTE_CACHE_DIR . '/dark.css';
-        if (file_exists($cssfile)) {
-            $response = $response->withHeader('Content-type', 'text/css');
-            $response->getBody()->write(file_get_contents($cssfile));
-        }
         return $response;
     }
 }

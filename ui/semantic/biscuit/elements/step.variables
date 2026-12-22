@@ -1,0 +1,15 @@
+/*******************************
+    Galette Variable Overrides
+*******************************/
+
+/* -------------------
+       States
+-------------------- */
+
+/* Active */
+@activeBackground: @lightPrimaryColor;
+@activeColor: @primaryTextColor;
+@activeIconColor: @primaryTextColor;
+
+/* Circular steps titles hide the line behind them: same colour as the page */
+@circularStepContentCenterAlignedBackground: @pageBackground;

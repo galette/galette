@@ -1,0 +1,106 @@
+/*******************************
+     Galette Global Variables
+*******************************/
+
+@fontName                   : 'PT Sans';
+@importFonts                : false;
+@pageBackground             : #f7f7f5;
+@darkTextColor              : #19191a;
+@defaultBorderRadius        : 5px;
+
+@red                        : #d22828;
+@blue                       : #007baa;
+@green                      : #087d24;
+@grey                       : #636b70;
+@darkGrey                   : #242424;
+
+@galetteColor               : #ffb619;
+@lightGaletteColor          : saturate(lighten(@galetteColor, 22), 15);
+@galetteHeaderBackground    : @galetteColor;
+@galetteNavBackground       : #f3f3f2;
+@galetteBackgroundImage     : 'themes/galette/assets/images/bg.png';
+@galetteBackgroundImageRtl  : 'themes/galette/assets/images/bg-rtl.png';
+
+@primaryColor               : @galetteColor;
+@secondaryColor             : @grey;
+
+@lightPrimaryColor          : @lightGaletteColor;
+@lightSecondaryColor        : @lightGrey;
+
+@textColor                  : #2c2c2d;
+
+@linkColor                  : #005f85;
+
+@primaryColorHover          : if(iscolor(@primaryColor), saturate(darken(@primaryColor, 7), 10, relative), @primaryColor);
+
+@primaryTextColor           : @darkGrey;
+@redTextColor               : darken(@red, 9);
+@orangeTextColor            : darken(@orange, 25);
+@yellowTextColor            : #714f00;
+@greenTextColor             : darken(@green, 8);
+@blueTextColor              : darken(@blue, 8);
+@infoTextColor              : #1f657b;
+
+@oddLineBackgroundColor     : #ffffff;
+@evenLineBackgroundColor    : #ffffff;
+@activeLineBackgroundColor  : #f3f3f2;
+
+@borderColor                : #b9bcbe;
+@solidBorderColor           : #b9bcbe;
+@internalBorderColor        : #d9dadb;
+
+@inputColor                 : @textColor;
+@inputPlaceholderColor      : #595d60;
+@inputPlaceholderFocusColor : #595d60;
+
+@toggleLaneBackground       : rgba(0,0,0,.15);
+
+@cotisOkBackgroundColor     : #e1fde1;
+@cotisNeverBackgroundColor  : @oddLineBackgroundColor;
+@cotisExemptBackgroundColor : @cotisOkBackgroundColor;
+@cotisSoonBackgroundColor   : #ffe9ab;
+@cotisLateBackgroundColor   : #ffe9e9;
+@cotisLastdayBackgroundColor: #ffebd3;
+
+@pluginsActiveBackground    : #d9f7d8;
+@pluginsInactiveBackground  : #ffead8;
+
+@infoColor: @blue;
+@warningColor: #e35a00;
+
+/* Fields left empty are only shown in error once the user has tried
+   to fill or submit them: see form.overrides */
+@variationFormInvalid: false;
+
+/* Biscuit: palette of the websites (galette.eu, documentation) */
+@biscuitBlack               : #19191a;
+@biscuitSoft                : #595d60;
+@biscuitLine                : #d9dadb;
+@biscuitBox                 : #f3f3f2;
+@biscuitNavText             : #595d60;
+@biscuitNavHead             : #19191a;
+@biscuitNavHover            : #e4e5e5;
+@biscuitNavAccent           : #595d60;
+@biscuitNavLine             : #d9dadb;
+@biscuitOk                  : #2f9e4a;
+@biscuitLate                : #d4402f;
+@biscuitSoon                : #e2a100;
+@biscuitFree                : #2b8bbf;
+@biscuitSurface             : #ffffff;
+@biscuitOkBackground        : #e6f4ea;
+@biscuitOkText              : #1c6b2c;
+@biscuitLateBackground      : #fde6e3;
+@biscuitLateText            : #a12a1f;
+@biscuitSoonBackground      : #fff3d6;
+@biscuitSoonText            : #7a4f00;
+@biscuitFreeBackground      : #e4f1f7;
+@biscuitFreeText            : #00597c;
+
+/* Biscuit: focus as on the websites, a ring in the text colour set a little
+   apart from the field, whose own border only darkens */
+@focusRingColor: @textColor;
+@focusedFormBorderColor: @selectedBorderColor;
+
+@rowActionsDelete            : #c62828;
+
+@biscuitGreyText            : @grey;

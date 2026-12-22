@@ -1,0 +1,118 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{% set first_launch_opens = login.isLogged() and first_launch_assistant.isAvailable() and cur_route == 'dashboard' and first_launch_assistant.opensItself() %}
+<!DOCTYPE html>
+
+<html lang="{{ i18n.getWebID() }}"{% if i18n.isRtl() %} dir="rtl"{% endif %}>
+    <head>
+        {% include 'elements/header.html.twig' %}
+    </head>
+    <body id="galette_body" class="pushable dimmable{% if login.isLogged() %} loggedin{% endif %}{% if preferences.pref_enable_custom_colors %} custom-colors{% endif %}{{ (preferences.pref_hide_bg_image) ? ' without-bg' : ' with-bg' }}"{% if first_launch_opens %} data-defer-toasts{% endif %}>
+        <a href="#main-content" class="skiptocontent visually-hidden focusable">{{ _T("Skip to content") }}</a>
+        {% include 'elements/navigation/navigation_sidebar.html.twig' %}
+        {% include 'elements/navigation/navigation_topbar.html.twig' %}
+{% if login.isLogged() %}
+        {% include 'elements/navigation/biscuit_header.html.twig' %}
+{% endif %}
+        <main class="pusher">
+            <div id="main" class="{% if not login.isLogged() %}container{% else %} full height{% if i18n.isRtl() %} rtl{% endif %}{% endif %}">
+{%  if login.isLogged() %}
+    {% include 'elements/navigation/navigation_aside.html.twig' %}
+{% endif %}
+                <section class="content{% if contentcls is defined %} {{ contentcls }}{% endif %}{% if login.getCompactMenu() %} extended{% endif %}">
+{% if not login.isLogged() %}
+                    <div class="ui basic center aligned fitted segment">
+    {% if preferences.pref_website is not empty %}
+                        <a href="{{ preferences.pref_website }}" target="_blank">
+                            <img src="{{ url_for("logo") }}" width="{{ logo.getOptimalWidth() }}" height="{{ logo.getOptimalHeight() }}" alt="{{ preferences.pref_nom }}" class="icon" title="{{ _T("Open '%s' in a new window")|replace({"%s": preferences.pref_website}) }}"/>
+                        </a>
+    {% else %}
+                        <img src="{{ url_for("logo") }}" width="{{ logo.getOptimalWidth() }}" height="{{ logo.getOptimalHeight() }}" alt="{{ preferences.pref_nom }}" class="icon"/>
+    {% endif %}
+                        <div class="ui large header">
+                            {{ preferences.pref_nom }}
+                            <div class="sub header">{% if preferences.pref_slogan %}{{ __(preferences.pref_slogan) }}{% endif %}</div>
+                        </div>
+                    </div>
+                    <a id="main-content" tabindex="-1"></a>
+                    <h1 class="ui block center aligned header" style="position: relative">
+{% else %}
+                    <div class="ui horizontal basic segments header">
+                        <a id="main-content" tabindex="-1"></a>
+                        <div class="ui center aligned segment">
+                            <h1>
+{% endif %}
+                                {% block page_title %}{{ page_title }}{% endblock %}
+                            </h1>
+{% if login.isLogged() %}
+                        </div>
+    {% if first_launch_assistant.isOffered() %}
+                        <div class="ui compact segment">
+                            <a id="first_launch_open" class="ui small orange basic button" href="{{ url_for('firstLaunch') }}">
+                                <i class="magic icon" aria-hidden="true"></i>
+                                <span class="first-launch-open-text">{{ _T("Finish setting up") }}</span>
+                                <span class="ui mini orange circular label" title="{{ _T("Steps done") }}">
+                                    <span id="first_launch_handled">{{ first_launch_assistant.getHandledCount() }}</span>/{{ first_launch_assistant.getStepsCount() }}
+                                </span>
+                            </a>
+                        </div>
+    {% endif %}
+    {% if login.isAdmin() or login.isStaff() or login.isGroupManager() %}
+        {% set documentation_path = documentation ?? '' %}
+        {% if documentation_path is not empty %}
+            {% if documentation_path starts with 'https' %}
+                {% set documentation_url = documentation_path %}
+            {% else %}
+                {% set documentation_url = i18n.getDocumentationBaseUrl() ~ documentation_path %}
+            {% endif %}
+                        <div class="ui compact segment">
+                            <a class="circular ui basic mini icon button" href="{{ documentation_url }}" target="_blank" data-position="left center" title="{{ _T("Read the manual") }}">
+                                <i class="question icon" aria-hidden="true"></i>
+                                <span class="visually-hidden">{{ _T("Read the manual") }}</span>
+                            </a>
+                        </div>
+        {% endif %}
+    {% endif %}
+                        <div class="ui compact segment languages">
+                            <nav class="ui compact tiny menu" aria-label="{{ _T('Language menu') }}">
+                                {% include "elements/language.html.twig" with {
+                                        ui: "dropdown"
+                                } %}
+                            </nav>
+                        </div>
+                    </div>
+{% endif %}
+                    <div class="main-content">
+                        {% include 'elements/noscript.html.twig' %}
+                        {% include "elements/messages_inline.html.twig" %}
+                        {% block content %}{{ _T('Page content') }}{% endblock %}
+                    </div>
+                </section>
+            </div>
+        </main>
+        {% include "elements/footer.html.twig" %}
+        <a href="#" id="back2top" class="circular big ui icon button" title="{{ _T("Back to top") }}">
+            <i class="arrow up icon" aria-hidden="true"></i>
+            <span class="visually-hidden">{{ _T("Back to top") }}</span>
+        </a>
+        {% include "elements/scripts.html.twig" %}
+        {# The preferences page already holds the fields of the steps, with the same ids: links go to the assistant page from there. #}
+        {% if login.isLogged() and first_launch_assistant.isAvailable() and cur_route not in ['firstLaunch', 'firstLaunchSummary', 'preferences'] %}
+            {% include "elements/js/first_launch.html.twig" with {
+                open_first_launch: first_launch_opens
+            } %}
+        {% endif %}
+        {% block javascripts %}{% endblock %}
+        {# If some additional scripts should be added from plugins, we load the relevant template file
+           We have to use a template file, so Twig will do its work (like replacing variables). #}
+        {% if plugin_scripts|length != 0 %}
+            {% for mid, script in plugin_scripts %}
+                {% include script with {'module_id': mid} %}
+            {% endfor %}
+        {% endif %}
+    </body>
+</html>

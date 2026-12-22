@@ -8,7 +8,10 @@
         <title>{% if preferences.pref_slogan != "" %}{{ __(preferences.pref_slogan) }} - {% endif %}{% if page_title != "" %}{{ page_title }} - {% endif %}Galette</title>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width" />
-        <link rel="stylesheet" type="text/css" href="{{ base_path() }}/{{ theme_asset('ui/semantic' ~ (i18n.isRtl() ? '.rtl' : '') ~ '.min.css') }}" />
+        {# a theme without a dark stylesheet keeps its light one, rather than the base theme dark one #}
+        {% set css_suffix = (i18n.isRtl() ? '.rtl' : '') ~ '.min.css' %}
+        {% set dark_suffix = login.isDarkModeEnabled() and theme_asset_exists('ui/semantic.dark' ~ css_suffix, fallback: false) ? '.dark' : '' %}
+        <link rel="stylesheet" type="text/css" href="{{ base_path() }}/{{ theme_asset('ui/semantic' ~ dark_suffix ~ css_suffix) }}" />
 
     {% if html_editor %}
         <link rel="stylesheet" type="text/css" href="{{ base_path() }}/assets/css/codemirror.css">
@@ -43,11 +46,6 @@
     {% for mid, header in plugin_headers %}
         {% include header with {'module_id': mid} %}
     {% endfor %}
-{% endif %}
-
-{% set darkcssfile = constant('GALETTE_CACHE_DIR') ~ "dark.css" %}
-{% if login.isDarkModeEnabled() and file_exists(darkcssfile) %}
-    <link rel="stylesheet" type="text/css" href="{{ url_for('getDarkCSS') }}">
 {% endif %}
 
 {% if preferences.pref_noindex %}

@@ -1,0 +1,14 @@
+/*******************************
+    Galette Variable Overrides
+*******************************/
+
+/* Biscuit: plain buttons are white with a border, as on the websites */
+@backgroundColor: #ffffff;
+@textColor: #2c2c2d;
+@borderBoxShadowColor: #b9bcbe;
+@hoverBackgroundColor: #f3f3f2;
+@downBackgroundColor: #e6e6e4;
+@activeBackgroundColor: #e6e6e4;
+
+/* Labeled icon buttons: text closer to the icon */
+@labeledIconPadding: (@labeledIconWidth + .85em);

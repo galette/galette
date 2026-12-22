@@ -1,0 +1,6 @@
+@backgroundColor: #2a2a2c;
+@color: #dddcd8;
+@basicBackground: none #2a2a2c;
+@labelHoverBackgroundColor: #3a3a3d;
+@labelActiveBackgroundColor: #414143;
+@labelActiveHoverBackgroundColor: #4a4a4d;

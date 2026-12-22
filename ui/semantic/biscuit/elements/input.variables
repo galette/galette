@@ -1,0 +1,6 @@
+/*******************************
+    Galette Variable Overrides
+*******************************/
+
+/* file chooser: its button gets the hover shade of buttons on focus */
+@fileButtonBackgroundHover: #f3f3f2;

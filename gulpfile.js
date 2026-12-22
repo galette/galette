@@ -50,7 +50,8 @@ const paths = {
   },
   src: {
     semantic: './semantic.json',
-    theme: './ui/semantic/galette*/**/*',
+    theme: './ui/semantic/{galette,biscuit}*/**/*',
+    theme_files: './ui/themes/**/*',
     config: './ui/semantic/theme*',
     css: './ui/css/**/*.css',
     js: './ui/js/*.js',
@@ -112,9 +113,6 @@ const paths = {
     ],
     codemirrorformatting: [
       'https://cdnjs.cloudflare.com/ajax/libs/codemirror/2.36.0/formatting.js'
-    ],
-    darkreader: [
-      './node_modules/darkreader/darkreader.js'
     ],
     maps: [
       './node_modules/leaflet/dist/leaflet.js',
@@ -288,16 +286,6 @@ function scripts() {
     .pipe(gulp.dest(paths.assets.js))
     .pipe(browserSync.stream());
 
-  const darkreader = gulp.src(paths.scripts.darkreader)
-    .pipe(concat('darkreader.min.js'))
-    .pipe(uglify({
-      output: {
-        comments: /^!/
-      }
-    }))
-    .pipe(gulp.dest(paths.assets.js))
-    .pipe(browserSync.stream());
-
   const maps = gulp.src(paths.scripts.maps)
     .pipe(concat('maps.min.js'))
     .pipe(uglify({
@@ -313,7 +301,7 @@ function scripts() {
     .pipe(gulp.dest(paths.assets.js))
     .pipe(browserSync.stream());
 
-  return merge(main, masschanges, chartjs, sortablejs, summernote, codemirror, codemirrorxml, codemirrorformatting, darkreader, maps, mapslocate);
+  return merge(main, masschanges, chartjs, sortablejs, summernote, codemirror, codemirrorxml, codemirrorformatting, maps, mapslocate);
 }
 
 function mapsgl() {
@@ -356,12 +344,12 @@ function watch() {
   })
 
   gulp.watch([paths.src.favicon, paths.src.logo, paths.src.photo], gulp.series(galette)).on('change', browserSync.reload)
-  gulp.watch([paths.src.semantic], gulp.series('build ui')).on('change', browserSync.reload)
+  gulp.watch([paths.src.semantic, paths.src.theme_files], gulp.series('build ui')).on('change', browserSync.reload)
   gulp.watch([paths.src.theme, paths.src.config], gulp.series('build-css')).on('change', browserSync.reload)
   gulp.watch([paths.src.css], gulp.series(styles)).on('change', browserSync.reload)
   gulp.watch([paths.src.js], gulp.series(scripts)).on('change', browserSync.reload)
   gulp.watch(['./ui/js/maps/*.js'], gulp.series(mapsgl)).on('change', browserSync.reload)
-  gulp.watch([paths.assets.theme.css, paths.assets.theme.js, paths.assets.theme.images]).on('change', browserSync.reload)
+  gulp.watch(['./galette/webroot/themes/*/ui/*.min.{css,js}', './galette/webroot/themes/*/images/*']).on('change', browserSync.reload)
 }
 
 exports.galette = galette;

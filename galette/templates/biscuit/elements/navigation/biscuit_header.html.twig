@@ -1,0 +1,94 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{# Full width header, shrinks on scroll #}
+<header id="biscuit-header">
+    <a class="brand" href="{{ preferences.pref_website is not empty ? preferences.pref_website : url_for('slash') }}"{% if preferences.pref_website is not empty %} target="_blank"{% endif %}>
+        <img src="{{ url_for('logo') }}" width="{{ logo.getOptimalWidth() }}" height="{{ logo.getOptimalHeight() }}" alt="" class="logo"/>
+        <span class="names">
+            <span class="name">{{ preferences.pref_nom }}</span>
+            {% if preferences.pref_slogan %}<span class="slogan">{{ __(preferences.pref_slogan) }}</span>{% endif %}
+        </span>
+    </a>
+    <span class="page-title" aria-hidden="true"></span>
+    <span class="spacer"></span>
+    <nav class="ui compact tiny menu languages" aria-label="{{ _T('Language menu') }}">
+        {% include "elements/language.html.twig" with {
+                ui: "dropdown"
+        } %}
+    </nav>
+    <div class="userbox">
+        <span class="who" title="{{ login.loggedInAs()|replace({'<br/>': ' ', '<br />': ' ', '<br>': ' '})|striptags }}">
+            <i class="user circle icon" aria-hidden="true"></i>
+            <span class="visually-hidden">{{ login.loggedInAs()|replace({'<br/>': ' ', '<br />': ' ', '<br>': ' '})|striptags }}</span>
+            <span aria-hidden="true">{{ login.loggedInAs(true) }}</span>
+        </span>
+        <span class="modes">
+            {% include "elements/modes.html.twig" %}
+        </span>
+        <span class="sep" aria-hidden="true"></span>
+        <button
+            type="button"
+            class="darkmode"
+            title="{% if login.isDarkModeEnabled() %}{{ _T("Disable dark mode") }}{% else %}{{ _T("Enable dark mode") }}{% endif %}"
+        >
+            <i class="icon adjust" aria-hidden="true"></i>
+            <span class="visually-hidden">{% if login.isDarkModeEnabled() %}{{ _T("Disable dark mode") }}{% else %}{{ _T("Enable dark mode") }}{% endif %}</span>
+        </button>
+{% if debugbar_available and login.isSuperAdmin() %}
+        <button
+            type="button"
+            data-url="{{ url_for('debugbarToggle') }}"
+            class="debugbar-toggle"
+            title="{% if debugbar_active %}{{ _T("Disable debug bar") }}{% else %}{{ _T("Enable debug bar") }}{% endif %}"
+        >
+            <i class="icon bug" aria-hidden="true"></i>
+            <span class="visually-hidden">{% if debugbar_active %}{{ _T("Disable debug bar") }}{% else %}{{ _T("Enable debug bar") }}{% endif %}</span>
+        </button>
+{% endif %}
+        <a
+            class="logout"
+            href="{% if login.isImpersonated() %}{{ url_for("unimpersonate") }}{% else %}{{ url_for("logout") }}{% endif %}"
+            title="{% if login.isImpersonated() %}{{ _T("Unimpersonate") }}{% else %}{{ _T("Log off") }}{% endif %}"
+        >
+            <i class="icon {% if login.isImpersonated() %}user secret{% else %}sign out alternate{% endif %}" aria-hidden="true"></i>
+            <span class="visually-hidden">{% if login.isImpersonated() %}{{ _T("Unimpersonate") }}{% else %}{{ _T("Log off") }}{% endif %}</span>
+        </a>
+    </div>
+</header>
+<script nonce="{{ csp_nonce() }}">
+    (function() {
+        document.addEventListener('DOMContentLoaded', function() {
+            var _title = document.querySelector('#main .ui.horizontal.segments.header h1');
+            if (_title) {
+                document.querySelector('#biscuit-header .page-title').textContent = _title.textContent.trim();
+                /* small screens: same title in the top bar, shown on scroll */
+                var _bar = document.querySelector('#top-navbar .header.item');
+                if (_bar) {
+                    var _span = document.createElement('span');
+                    _span.className = 'page-title';
+                    _span.setAttribute('aria-hidden', 'true');
+                    _span.textContent = _title.textContent.trim();
+                    _bar.appendChild(_span);
+                }
+            }
+        });
+        var _pusher = null;
+        var _shrink = function() {
+            _pusher = _pusher || document.querySelector('body > .pusher');
+            var _top = Math.max(document.body.scrollTop, document.documentElement.scrollTop, _pusher ? _pusher.scrollTop : 0);
+            document.body.classList.toggle('biscuit-scrolled', _top > 40);
+        };
+        document.body.addEventListener('scroll', _shrink, {passive: true});
+        window.addEventListener('scroll', _shrink, {passive: true});
+        document.addEventListener('DOMContentLoaded', function() {
+            var _p = document.querySelector('body > .pusher');
+            if (_p) {
+                _p.addEventListener('scroll', _shrink, {passive: true});
+            }
+        });
+    })();
+</script>

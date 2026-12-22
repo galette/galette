@@ -69,7 +69,6 @@
     "chart.js": "^4.6.3",
     "chartjs-plugin-autocolors": "^0.5.2",
     "chartjs-plugin-datalabels": "^2.2.0",
-    "darkreader": "^4.9.135",
     "fomantic-ui": "^2.9.4",
     "jquery": "^3.8.0",
     "js-cookie": "^3.0.8",

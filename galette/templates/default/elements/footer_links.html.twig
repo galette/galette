@@ -1,0 +1,37 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{# Galette links: page footer, and foot of the main menu (Biscuit) #}
+{% set new_release = new_release() %}
+{% set release_tooltip = new_release.new and login.isLogged() and (login.isAdmin() or login.isStaff()) and ext_auth is not defined %}
+{% set galette_label = 'Galette' ~ (login.isLogged() and ext_auth is not defined ? ' ' ~ display_version : '') %}
+                <div class="{{ list_class }}">
+                    <a{% if with_ids ?? true %} id="copyright"{% endif %} href="https://galette.eu/" class="item{% if new_release.new and login.isLogged() and (login.isAdmin() or login.isStaff()) and ext_auth is not defined %} tooltip" data-title="{{ _T("A new Galette release is available.") }}" data-content="{{ _T("You currently use Galette %1$s, and %2$s is available.")|replace({"%1$s": display_version, "%2$s": new_release.version}) }}"{% else %}"{% if icons_only ?? false %} title="{{ galette_label }}" data-position="top left"{% endif %}{% endif %}>
+{% if new_release.new and login.isLogged() and (login.isAdmin() or login.isStaff()) and ext_auth is not defined %}
+                        <div class="ui transition looping pulsating blue circular horizontal icon label">
+                            <i class="arrow alternate circle up icon" aria-hidden="true"></i>
+                            <span class="visually-hidden">{{ _T("A new Galette release is available.") }}</span>
+                        </div>
+{% else %}
+                        <i class="icon cookie bite" aria-hidden="true"></i>
+{% endif %}
+                        <span class="text">{{ galette_label }}</span>
+                    </a>
+                    <a href="https://doc.galette.eu" class="item"{% if icons_only ?? false %} title="{{ _T("Documentation") }}" data-position="top left"{% endif %}>
+                        <i class="icon book" aria-hidden="true"></i>
+                        <span class="text">{{ _T("Documentation") }}</span>
+                    </a>
+                    <a href="https://framapiaf.org/@galette" class="item"{% if icons_only ?? false %} title="@galette" data-position="top left"{% endif %}>
+                        <i class="icon mastodon" aria-hidden="true"></i>
+                        <span class="text">@galette</span>
+                    </a>
+{% if login.isLogged() and can('system:info') and ext_auth is not defined %}
+                    <a{% if with_ids ?? true %} id="sysinfos"{% endif %} href="{{ url_for('sysinfos') }}" class="item"{% if icons_only ?? false %} title="{{ _T("System information") }}" data-position="top left"{% endif %}>
+                        <i class="icon cogs" aria-hidden="true"></i>
+                        <span class="text">{{ _T("System information") }}</span>
+                    </a>
+{% endif %}
+                </div>

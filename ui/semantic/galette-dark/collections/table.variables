@@ -1,0 +1,8 @@
+@background: #19191a;
+@headerBackground: #202022;
+@headerBackgroundHex: #202022;
+@footerBackground: #202022;
+@footerBackgroundHex: #202022;
+@definitionPageBackground: #19191a;
+@definitionHeaderBackground: #19191a;
+@stuckHeaderBackground: #202022;

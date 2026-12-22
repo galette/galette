@@ -1,0 +1,5 @@
+@background: #19191a;
+@dropdownBackground: #202022;
+@verticalBackground: #19191a;
+@tabularActiveBackground: #19191a;
+@invertedBackground: #2a2a2c;

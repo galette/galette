@@ -14,25 +14,17 @@ use Analog\Analog;
 use Galette\Core\Logo;
 use Galette\Core\PrintLogo;
 use Psr\Http\Message\UploadedFileInterface;
-use Slim\Flash\Messages;
-
-use function Safe\unlink;
 
 /**
- * The files and stylesheets preferences produce
+ * The files preferences produce
  *
- * Uploading a logo, purifying the HTML an administrator typed, and dropping
- * the generated dark mode stylesheet have nothing to do with reading or
- * writing a preference. They only live next to them because a preference is
- * what triggers them.
+ * Uploading a logo has nothing to do with reading or writing a preference.
+ * It only lives next to them because a preference is what triggers it.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 final class Assets
 {
-    /** Generated stylesheet, rebuilt from the custom colours on next request */
-    private const string DARK_CSS = 'dark.css';
-
     /**
      * Store an uploaded logo
      *
@@ -63,51 +55,5 @@ final class Assets
         }
 
         return $errors;
-    }
-
-    /**
-     * Would storing those values make the dark stylesheet stale?
-     *
-     * Current values have to be read the way they are exposed, not the way
-     * they are stored: a boolean kept as an empty string does not compare to a
-     * submitted one the same way.
-     *
-     * @param array<string, mixed> $submitted Values about to be stored
-     * @param array<string, mixed> $current   Current values, as exposed
-     */
-    public function isCssImpacted(array $submitted, array $current): bool
-    {
-        foreach ($current as $name => $value) {
-            if (($submitted[$name] ?? '') != $value) {
-                return true;
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * Drop the generated dark mode stylesheet
-     *
-     * @param Messages $flash Flash messages instance
-     *
-     * @return bool Whether there was one to drop
-     */
-    public function resetDarkCss(Messages $flash): bool
-    {
-        $cssfile = GALETTE_CACHE_DIR . '/' . self::DARK_CSS;
-
-        if (!file_exists($cssfile)) {
-            return false;
-        }
-
-        unlink($cssfile);
-        // Inform user when the dark mode CSS file has been reset
-        $flash->addMessage(
-            'info_detected',
-            _T("Dark mode CSS file has been reset.")
-        );
-
-        return true;
     }
 }

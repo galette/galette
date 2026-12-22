@@ -1,0 +1,8 @@
+@backgroundColor: #202022;
+@textColor: #dddcd8;
+@borderBoxShadowColor: #5a5a5d;
+@hoverBackgroundColor: #2a2a2c;
+@downBackgroundColor: #333335;
+@activeBackgroundColor: #333335;
+@basicHoverBackground: #2a2a2c;
+@orBackgroundColor: #19191a;

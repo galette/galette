@@ -488,6 +488,8 @@ test.describe('Accessibility', () => {
   test('A11y - Import page', async ({ loggedInPage: page }) => {
     await page.goto('/import');
     await page.waitForSelector('form, h1', { timeout: 10000 });
+    //the message flashes on load: contrasts are wrong until it stops
+    await expect(page.locator('.message.with-transition:not(.animating)')).toBeVisible();
 
     const results = await axeBuilder(page).analyze();
     expect(results.violations, formatViolations(results.violations)).toEqual([]);
@@ -578,8 +580,8 @@ test.describe('Accessibility', () => {
   // Navigation
   test('A11y - Main navigation', async ({ loggedInPage: page }) => {
     await page.goto('/dashboard');
-    const nav = page.locator('#sidemenu nav, [role="navigation"]');
-    await nav.first().waitFor({ state: 'visible' });
+    //the theme decides which navigation areas are shown
+    await page.locator('#sidemenu nav:visible, [role="navigation"]:visible').first().waitFor();
 
     const results = await axeBuilder(page).include('nav, [role="navigation"]').analyze();
     expect(results.violations, formatViolations(results.violations)).toEqual([]);
