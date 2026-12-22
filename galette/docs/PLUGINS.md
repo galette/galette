@@ -26,6 +26,7 @@ plugin-myplugin/
 ├── _define.php              # Plugin metadata (required)
 ├── _routes.php              # Routes not declared with attributes (optional)
 ├── _config.inc.php          # Constants, loaded with _define.php
+├── _preferences.php         # Replacement of the adhesion form (optional)
 ├── lib/
 │   └── GaletteMyPlugin/     # Plugin namespace
 │       ├── PluginGaletteMyPlugin.php  # Main plugin class (required)
@@ -250,7 +251,7 @@ $menus['configuration'] = [
 
 The menu search also finds an entry by its `keywords`, a list of words that are
 never displayed, and by its `shortcuts`, entries the menu does not display, such
-as the tabs of a page (`'route' => ['name' => ..., 'query' => ['tab' => 'mails']]`).
+as the tabs of a page (``'route' => ['name' => ..., 'query' => ['tab' => 'mails']]``).
 
 ### DashboardProviderInterface
 
@@ -329,6 +330,25 @@ and a row on the advanced configuration page.
 optionally `min`, `max`, `error`, `sensitive`, `acl`. Anything else is
 dropped and reported.
 
+#### Replacing the adhesion form {#plugins_adhesion_form}
+
+A plugin can print its own adhesion form instead of the core one, with a
+`_preferences.php` file at its root:
+
+```php
+<?php
+
+declare(strict_types=1);
+
+$_preferences = [
+    'pref_adhesion_form' => \GaletteMyPlugin\PdfMyForm::class,
+];
+```
+
+The class extends `Galette\IO\PdfAdhesionForm`. `pref_adhesion_form` is the only
+preference that can be replaced this way, others are ignored. `plugin-fullcard`
+is an example.
+
 ### PublicPagesProviderInterface
 
 Gives each public page of the plugin its own visibility, set on the
@@ -390,8 +410,8 @@ sent through `Galette\Entity\Texts`, like core ones.
   reference is too long or taken is ignored and logged. Never change a
   reference once released.
 - `getTextsPatterns()` returns the patterns the plugin texts may use besides
-  core ones, keyed by replacement key: `['object_name' => ['title' => ...,
-  'pattern' => '/{OBJECT_NAME}/']]`. They are shown in the variables legend
+  core ones, keyed by replacement key: ``['object_name' => ['title' => ...,
+  'pattern' => '/{OBJECT_NAME}/']]``. They are shown in the variables legend
   of the plugin texts.
 
 Only customized texts are stored in the database: the others are always those
@@ -811,6 +831,9 @@ class MyController extends AbstractPluginController
     }
 }
 ```
+
+CRUD controllers, removal with its confirmation page, and PDF or CSV files work as in
+the core: see [Controllers](@ref development_controllers).
 
 ``$this->module_info['module']['route']`` gives the plugin route.
 Other services are injected the same way, with `#[Inject]` on typed
@@ -1240,6 +1263,25 @@ Sources are `lang/<domain>.pot` and `lang/<domain>_<locale>.utf8.po`; MO files
 are compiled by `bin/console dev:compile-locales` and are not
 versioned.
 
+Plurals, contexts and placeholders are explained in
+[Translations](@ref development_translations); give the plugin domain as last
+parameter: ``_Tn($singular, $plural, $count, 'myplugin')``.
+
+## Third-party libraries {#plugins_libraries}
+
+A plugin that needs a PHP library Galette does not have requires it in a
+`composer.json` file of its own, and loads it from the plugin, at the top of
+`_routes.php` for example:
+
+```php
+require_once __DIR__ . '/vendor/autoload.php';
+```
+
+`vendor/` is not versioned: run `composer install` in the plugin directory after a
+checkout, and ship `vendor/` in the release archives, as users do not have
+Composer. Do not require a library Galette already ships, two versions of it
+would conflict. `plugin-stripe` is an example.
+
 ## Code quality {#plugins_quality}
 
 A plugin is checked with the core tools and rules, from its directory under
@@ -1295,6 +1337,29 @@ right away go in a baseline, generated with
 The `plugin-lint.yml` reusable workflow of
 [galette/.github](https://github.com/galette/.github) runs all these checks,
 plus Twig CS and the headers check, on a plugin repository.
+
+## License {#plugins_license}
+
+Official plugins are released under GPL version 3 or later, like Galette. Put the
+text of the license in the plugin directory (`LICENSE` or `COPYING`), and a header
+in each PHP file:
+
+```php
+/**
+ * This file is part of Galette My Plugin (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+```
+
+From the core root, this command checks headers, and writes them with `--fix`:
+
+```bash
+bin/console dev:headers --directory=galette/plugins/plugin-myplugin \
+    --project-name="Galette My Plugin" --start-year=2026
+```
+
+`--owner` and `--project-url` replace the copyright owner and the address.
 
 ## Disabling a plugin
 
