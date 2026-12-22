@@ -83,6 +83,39 @@ class TransactionsController extends ContributionsController
     // CRUD - Update
 
     /**
+     * Read-only details, displayed in a popup from contribution form
+     *
+     * Errors are not redirections: they would be followed, and their page displayed in the popup.
+     *
+     * @param int $id Transaction id
+     */
+    private function detailsPopup(Response $response, int $id): Response
+    {
+        $trans = $this->factory->make(Transaction::class);
+        if (!$trans->load($id)) {
+            return $response->withStatus(404);
+        }
+
+        if (!$trans->canEdit($this->login) && !$trans->canAttachAndDetach($this->login)) {
+            Analog::log(
+                'Trying to edit transaction without appropriate ACLs',
+                Analog::WARNING
+            );
+            return $response->withStatus(403);
+        }
+
+        $this->view->render(
+            $response,
+            'modals/transaction_details.html.twig',
+            [
+                'transaction'   => $trans,
+                'contribs'      => $this->factory->make(Contributions::class)->getListFromTransaction($id)
+            ]
+        );
+        return $response;
+    }
+
+    /**
      * Edit page
      *
      * @param ?int    $id     Transaction id
@@ -95,6 +128,10 @@ class TransactionsController extends ContributionsController
     )]
     public function edit(Request $request, Response $response, ?int $id = null, ?string $action = 'edit'): Response
     {
+        if ($id !== null && $this->isAjax($request)) {
+            return $this->detailsPopup($response, $id);
+        }
+
         $trans = $this->factory->make(Transaction::class);
 
         // flagging required fields
