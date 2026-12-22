@@ -1590,10 +1590,13 @@ html[dir=rtl] #main .ui.horizontal.segments.header {
       }
     }
   }
-  body.loggedin footer.page-footer .footer-wrapper > .row:first-child {
-    display: none;
+  /* links of Galette are at the foot of the menu, those added by plugins stay here */
+  body.loggedin footer.page-footer .core-link,
+  body.loggedin footer.page-footer .core-link:first-child ~ .core-link + .item:not(.core-link):before,
+  body.loggedin footer.page-footer .footer-wrapper > .row:first-child:not(:has(.item:not(.core-link))) {
+    display: none !important;
   }
-  body.loggedin footer.page-footer .footer-wrapper:not(:has(> .row + .row)) {
+  body.loggedin footer.page-footer .footer-wrapper:not(:has(> .row + .row)):not(:has(.item:not(.core-link))) {
     display: none;
   }
   /* these now live in the header */
