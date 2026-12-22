@@ -44,6 +44,7 @@ galette/
 │   ├── install_deps      # Install all dependencies (USE THIS)
 │   └── console           # CLI tool (includes install)
 ├── galette/              # Main application
+│   ├── install/scripts/  # Database creation and update scripts
 │   ├── lib/              # Core PHP code
 │   ├── templates/        # Twig templates
 │   ├── webroot/          # Public web root
@@ -52,7 +53,7 @@ galette/
 │   └── lang/             # Translations (gettext .po sources, .mo built)
 ├── tests/                # PHPUnit test suite
 ├── ui/                   # Frontend source files
-├── patches/              # Database migrations
+├── patches/              # Patches applied to Composer dependencies
 ├── stubs/                # IDE helper stubs
 ├── composer.json         # PHP dependencies
 ├── package.json          # JavaScript dependencies
@@ -495,12 +496,18 @@ vendor/bin/phpstan analyse
 
 ### Database Changes
 
-1. Create migration in `patches/` following naming: `YYYY-MM-DD_description.sql`
-2. Test on clean database
-3. Test on existing database with data
-4. Update model classes in `galette/lib/`
-5. Add tests for schema changes
-6. Test on both MySQL and PostgreSQL if possible
+1. Change the structure in `galette/install/scripts/mysql.sql` and `pgsql.sql` (new instances)
+2. Add the update of existing instances to `galette/install/scripts/sql/upgrade-to-<version>-mysql.sql` and
+   `upgrade-to-<version>-pgsql.sql`, run by the update class `galette/install/scripts/upgrade-to-<version>.php`;
+   complete the files of the next version when they exist
+3. For a new version, set `GALETTE_DB_VERSION` in `galette/includes/sys_config/versions.inc.php`
+4. Test on clean database
+5. Test on existing database with data
+6. Update model classes in `galette/lib/`
+7. Add tests for schema changes
+8. Test on both MySQL and PostgreSQL
+
+See `galette/docs/DEVELOPMENT.md` for more.
 
 ## File Permissions
 
@@ -705,7 +712,7 @@ failure, without asking to enable debug mode.
 
 10. **Consider performance.** Galette handles thousands of members; optimize accordingly.
 
-11. **Create migrations for schema changes.** Never modify database structure without a migration file in `patches/`.
+11. **Create migrations for schema changes.** Never modify database structure without an update script in `galette/install/scripts/`.
 
 12. **Work on develop branch.** Unless told otherwise, branch from and merge to `develop`.
 
