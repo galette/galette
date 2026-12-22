@@ -31,8 +31,6 @@ class Group extends GaletteTestCase
         $this->assertSame(0, $group->getLevel());
         $this->assertNull($group->getName());
         $this->assertNull($group->getFullName());
-        $this->assertNull($group->getIndentName()); // @phpstan-ignore method.deprecated (tests the deprecated API)
-        $this->expectLogEntry(\Analog\Analog::WARNING, 'Group::getIndentName() is deprecated');
         $this->assertNull($group->getParentGroup());
     }
 
@@ -53,8 +51,6 @@ class Group extends GaletteTestCase
         $this->assertSame(0, $group->getLevel());
         $this->assertSame('A group', $group->getName());
         $this->assertSame('A group', $group->getFullName());
-        $this->assertSame('A group', $group->getIndentName()); // @phpstan-ignore method.deprecated (tests the deprecated API)
-        $this->expectLogEntry(\Analog\Analog::WARNING, 'Group::getIndentName() is deprecated');
         $this->assertEmpty($group->getMembers());
         $this->assertSame(0, $group->getMemberCount());
         $this->assertEmpty($group->getManagers());
