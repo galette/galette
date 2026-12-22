@@ -163,6 +163,35 @@ class OAuthClientsController extends GaletteRoutingTestCase
     }
 
     /**
+     * Sites send members back to a path that depends on their extension
+     */
+    public function testModelRedirectUris(): void
+    {
+        $address = 'https://example.org/site/';
+        $this->assertSame(
+            ['https://example.org/site/openid-connect/generic'],
+            ApplicationModel::Drupal->getRedirectUris($address)
+        );
+        $this->assertSame(
+            ['https://example.org/site/auth/oidc?provider=galette'],
+            ApplicationModel::Flarum->getRedirectUris($address)
+        );
+
+        foreach ([ApplicationModel::Drupal, ApplicationModel::Flarum] as $model) {
+            $this->assertSame([], $model->getLogoutUris($address, 'fr_FR'));
+            $this->assertSame(['openid', 'profile', 'email'], $model->getScopes());
+
+            $this->logSuperAdmin();
+            $body = (string)$this->app->handle($this->createRequest('addOauthClient'))->getBody();
+            $this->assertStringContainsString('model=' . $model->value, $body);
+            $this->assertStringContainsString($model->getExtension(), $body);
+            $body = (string)$this->app->handle($this->createModelRequest($model->value))->getBody();
+            $this->assertStringContainsString('value="' . $model->getName() . '"', $body);
+            $this->assertStringContainsString('name="address"', $body);
+        }
+    }
+
+    /**
      * Only the address of a common site is needed
      */
     public function testModel(): void
