@@ -2,3 +2,4 @@
 @descriptionColor: #dddcd8;
 @metaColor: #b4b7b9;
 @linkHoverBackground: #2a2a2c;
+@loaderDimmerColor: fade(@pageBackground, 80%);

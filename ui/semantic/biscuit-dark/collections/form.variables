@@ -1,2 +1,3 @@
 @selectBackground: #202022;
 @promptBackground: #19191a;
+@loaderDimmerColor: fade(@pageBackground, 80%);

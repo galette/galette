@@ -1,1 +1,2 @@
 @background: #19191a;
+@loaderDimmerColor: fade(@pageBackground, 80%);

@@ -1,0 +1,8 @@
+/* veil over a content being loaded: "inverted" is meant for light pages, it would flash in white */
+@invertedBackgroundColor: fade(@pageBackground, 85%);
+@invertedTextColor: @textColor;
+@blurredInvertedBackgroundColor: fade(@pageBackground, 60%);
+@mediumInvertedBackgroundColor: fade(@pageBackground, 65%);
+@lightInvertedBackgroundColor: fade(@pageBackground, 45%);
+@veryLightInvertedBackgroundColor: fade(@pageBackground, 25%);
+@simpleInvertedStartBackgroundColor: fade(@pageBackground, 0%);
