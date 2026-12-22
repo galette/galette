@@ -68,6 +68,7 @@ Improvements
 - Lists search forms have the same space below their last fields as above the first ones, when buttons are on the same row
 - Groups list no longer queries each of its groups
 - Actions of each row of the lists are gathered in a menu, with a label for each one
+- Dynamic fields are displayed along with other information in the transaction details popup
 
 Removals and requirements
 

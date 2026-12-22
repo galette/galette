@@ -897,6 +897,97 @@ class TransactionsController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test dynamic fields in transaction details popup
+     */
+    public function testDetailsPopupDynamicFields(): void
+    {
+        $this->getMemberOne();
+        $this->logSuperAdmin();
+        $this->createTransaction();
+        $id = $this->notNull($this->transaction->id);
+
+        $fields = [
+            'Bank reference' => [\Galette\DynamicFields\DynamicField::LINE, '<b>REF</b>'],
+            'Reconciled by' => [\Galette\DynamicFields\DynamicField::LINE, null],
+            'Papers' => [\Galette\DynamicFields\DynamicField::SEPARATOR, null],
+            'Receipt' => [\Galette\DynamicFields\DynamicField::FILE, 'receipt.pdf'],
+            'Missing receipt' => [\Galette\DynamicFields\DynamicField::FILE, null],
+            'Bank site' => [\Galette\DynamicFields\DynamicField::LINE, 'https://bank.example.org'],
+            'Remark' => [\Galette\DynamicFields\DynamicField::TEXT, "First line\nSecond line"]
+        ];
+        $file_field_id = 0;
+        foreach ($fields as $name => [$type, $value]) {
+            $field = \Galette\DynamicFields\DynamicField::getFieldType($this->zdb, $type);
+            $this->assertTrue(
+                $field->store([
+                    'field_name' => $name,
+                    'field_perm' => (string)\Galette\Entity\FieldsConfig::USER_WRITE,
+                    'field_type' => (string)$type,
+                    'field_required' => '0',
+                    'form_name' => 'trans'
+                ]),
+                implode(' ', $field->getErrors() + $field->getWarnings())
+            );
+            $field_id = $this->notNull($field->getId());
+            if ($value !== null) {
+                if ($type === \Galette\DynamicFields\DynamicField::FILE) {
+                    $file_field_id = $field_id;
+                }
+                $insert = $this->zdb->insert(\Galette\Entity\DynamicFieldsHandle::TABLE);
+                $insert->values([
+                    'item_id' => $id,
+                    'field_id' => $field_id,
+                    'field_form' => 'trans',
+                    'val_index' => 1,
+                    'field_val' => $value
+                ]);
+                $this->zdb->execute($insert);
+            }
+        }
+
+        $test_response = $this->app->handle(
+            $this->createRequest('editTransaction', ['id' => (string)$id])
+                ->withHeader('X-Requested-With', 'XMLHttpRequest')
+        );
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $displayed = fn(string $name, string $value): string => sprintf(
+            '#<strong>%1$s</strong>\s*<div[^>]*>\s*%2$s\s*</div>#',
+            preg_quote($name, '#'),
+            $value
+        );
+
+        //same display as other information, before contributions
+        $this->assertStringNotContainsString('accordion', $body);
+        $previous = 0;
+        foreach (array_keys($fields) as $name) {
+            $position = strpos($body, '>' . $name . '<');
+            $this->assertIsInt($position, $name);
+            $this->assertGreaterThan($previous, $position, $name);
+            $previous = $position;
+        }
+        $this->assertGreaterThan($previous, strpos($body, 'Attached contributions'));
+
+        $this->assertMatchesRegularExpression($displayed('Bank reference', '&lt;b&gt;REF&lt;/b&gt;'), $body);
+        $this->assertStringContainsString('<div class="ui small header">Papers</div>', $body);
+        $this->assertMatchesRegularExpression($displayed('Remark', 'First line<br />\s*Second line'), $body);
+
+        //fields without value
+        $this->assertMatchesRegularExpression($displayed('Reconciled by', '-'), $body);
+        $this->assertMatchesRegularExpression($displayed('Missing receipt', '-'), $body);
+
+        //links do not replace the contribution form
+        $file_url = $this->routeparser->urlFor(
+            'getDynamicFile',
+            ['form_name' => 'trans', 'id' => (string)$id, 'fid' => (string)$file_field_id, 'pos' => '1', 'name' => 'receipt.pdf']
+        );
+        $this->assertStringContainsString('<a href="' . $file_url . '" target="_blank">receipt.pdf</a>', $body);
+        $this->assertStringContainsString('<a href="https://bank.example.org" target="_blank"', $body);
+        $this->assertSame(2, substr_count($body, '<a '));
+        $this->login->logout();
+    }
+
+    /**
      * Test add transactions
      */
     public function testAddTransaction(): void
