@@ -50,6 +50,7 @@ class MailingHistory extends History
     private ?string $sender_name = null;
     private ?string $sender_address = null;
     private bool $sent = false;
+    private bool $public = false;
 
     /**
      * Default constructor
@@ -104,23 +105,7 @@ class MailingHistory extends History
 
                 $this->handleRecipients($r);
 
-                $attachments = 0;
-                if (file_exists(GALETTE_ATTACHMENTS_PATH . $r[self::PK])) {
-                    $rdi = new \RecursiveDirectoryIterator(
-                        GALETTE_ATTACHMENTS_PATH . $r[self::PK],
-                        \FilesystemIterator::SKIP_DOTS
-                    );
-                    $contents = new \RecursiveIteratorIterator(
-                        $rdi,
-                        \RecursiveIteratorIterator::CHILD_FIRST
-                    );
-                    foreach ($contents as $path) {
-                        if ($path->isFile()) {
-                            $attachments++;
-                        }
-                    }
-                }
-                $r['attachments'] = $attachments;
+                $r['attachments'] = $this->countAttachments((int)$r[self::PK]);
                 $ret[] = $r;
             }
 
@@ -129,6 +114,162 @@ class MailingHistory extends History
             return $ret;
         } catch (Throwable $e) {
             Logs::exception($e, 'Unable to get history', Analog::WARNING);
+            throw $e;
+        }
+    }
+
+    /**
+     * Count the attachments stored with a mailing
+     *
+     * @param int $id Mailing identifier
+     */
+    private function countAttachments(int $id): int
+    {
+        $attachments = 0;
+        if (file_exists(GALETTE_ATTACHMENTS_PATH . $id)) {
+            $rdi = new \RecursiveDirectoryIterator(
+                GALETTE_ATTACHMENTS_PATH . $id,
+                \FilesystemIterator::SKIP_DOTS
+            );
+            $contents = new \RecursiveIteratorIterator(
+                $rdi,
+                \RecursiveIteratorIterator::CHILD_FIRST
+            );
+            foreach ($contents as $path) {
+                if ($path->isFile()) {
+                    $attachments++;
+                }
+            }
+        }
+        return $attachments;
+    }
+
+    /**
+     * Get the mailings displayed on the public page
+     *
+     * Neither the sender nor the recipients are read. Only pagination and
+     * order are taken from the filters.
+     *
+     * @return array<int, ArrayObject<string, mixed>>
+     */
+    public function getPublicList(): array
+    {
+        try {
+            $select = $this->zdb->select($this->getTableName(), 'a');
+            $select->columns([self::PK, 'mailing_date', 'mailing_subject']);
+            self::restrictToPublic($select);
+            $select->order($this->buildOrderClause());
+            $this->count = $this->countRows(select: $select, pk: self::PK, label: 'public mailings');
+            $this->filters->setCounter($this->count);
+            //add limits to retrieve only relevant rows
+            $this->filters->setLimits($select);
+
+            $list = [];
+            foreach ($this->zdb->execute($select) as $r) {
+                $r['attachments'] = $this->countAttachments((int)$r[self::PK]);
+                $list[] = $r;
+            }
+            return $list;
+        } catch (Throwable $e) {
+            Logs::exception($e, 'Unable to get public mailings', Analog::WARNING);
+            throw $e;
+        }
+    }
+
+    /**
+     * Is there any mailing to display on the public page?
+     *
+     * @param Db $zdb Database instance
+     */
+    public static function hasPublic(Db $zdb): bool
+    {
+        try {
+            $select = $zdb->select(self::TABLE);
+            $select->columns([self::PK]);
+            self::restrictToPublic($select);
+            $select->limit(1);
+
+            return $zdb->execute($select)->count() > 0;
+        } catch (Throwable $e) {
+            //menus are part of every page, error ones included
+            Logs::exception($e, 'Unable to look for public mailings', Analog::WARNING);
+            return false;
+        }
+    }
+
+    /**
+     * Load a mailing for the public page
+     *
+     * @param Db      $zdb     Database instance
+     * @param int     $id      Mailing identifier
+     * @param Mailing $mailing Mailing object
+     * @param Members $members Members repository
+     *
+     * @return ?string Date of the mailing; null when there is no such mailing, or when it is not public or not sent
+     */
+    public static function loadPublic(Db $zdb, int $id, Mailing $mailing, Members $members): ?string
+    {
+        $select = $zdb->select(self::TABLE);
+        $select->columns([self::PK, 'mailing_subject', 'mailing_body', 'mailing_date', 'mailing_sent', 'mailing_public']);
+        $select->where([self::PK => $id]);
+        self::restrictToPublic($select);
+
+        $results = $zdb->execute($select);
+        if ($results->count() === 0) {
+            Analog::log('No public mailing #' . $id, Analog::INFO);
+            return null;
+        }
+
+        /** @var ArrayObject<string, mixed> $row */
+        $row = $results->current();
+        //neither the recipients nor the sender are needed: they are not even read
+        $row['mailing_recipients'] = '[]';
+        $row['mailing_sender_name'] = null;
+        $row['mailing_sender_address'] = null;
+        $mailing->loadFromHistory(rs: $row, members: $members, new: false);
+        //messages from former releases may have been stored without being cleaned
+        $mailing->message = $mailing->getMessage();
+        return (string)$row['mailing_date'];
+    }
+
+    /**
+     * Keep only mailings that are public, and have been sent
+     *
+     * @param Select $select Original select
+     */
+    private static function restrictToPublic(Select $select): void
+    {
+        $select->where('mailing_public = true');
+        $select->where('mailing_sent = true');
+    }
+
+    /**
+     * Make a mailing public, or private
+     *
+     * @param int  $id     Mailing identifier
+     * @param bool $public Whether the mailing is public
+     *
+     * @return bool False when there is no such mailing
+     */
+    public function setPublic(int $id, bool $public): bool
+    {
+        try {
+            //an update to the current value changes no row on MySQL
+            $select = $this->zdb->select(self::TABLE);
+            $select->columns([self::PK]);
+            $select->where([self::PK => $id]);
+            if ($this->zdb->execute($select)->count() === 0) {
+                Analog::log('No mailing #' . $id . ' to make public or private', Analog::INFO);
+                return false;
+            }
+
+            $update = $this->zdb->update(self::TABLE);
+            $update->set(['mailing_public' => $public]);
+            $update->where([self::PK => $id]);
+            $this->zdb->execute($update);
+            return true;
+        } catch (Throwable $e) {
+            Logs::exception($e, 'Unable to change visibility of mailing #' . $id, Analog::ERROR);
             throw $e;
         }
     }
@@ -340,6 +481,7 @@ class MailingHistory extends History
             $this->message = $this->mailing->message;
             $this->recipients = $this->mailing->recipients;
             $this->sent = $sent;
+            $this->public = $this->mailing->public;
             $this->date = date('Y-m-d H:i:s');
             if (!$this->mailing->existsInHistory()) {
                 $this->store();
@@ -391,7 +533,8 @@ class MailingHistory extends History
             'mailing_body'              => $this->message,
             'mailing_date'              => $this->date,
             'mailing_recipients'        => Galette::jsonEncode($_recipients),
-            'mailing_sent'              => $this->sent
+            'mailing_sent'              => $this->sent,
+            'mailing_public'            => $this->public
         ];
     }
 

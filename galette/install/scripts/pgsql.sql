@@ -271,6 +271,7 @@ CREATE TABLE galette_mailing_history (
   mailing_sent boolean DEFAULT FALSE,
   mailing_sender_name character varying(255) DEFAULT NULL,
   mailing_sender_address character varying(255) DEFAULT NULL,
+  mailing_public boolean NOT NULL DEFAULT FALSE,
   PRIMARY KEY (mailing_id)
 );
 

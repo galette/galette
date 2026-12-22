@@ -15,6 +15,7 @@ use Galette\Core\Mailing;
 use Galette\Core\MailingHistory;
 use Galette\Core\MailingQueue;
 use Galette\Entity\Reminder;
+use Galette\Enums\PublicPageVisibility;
 use Galette\Filters\MembersList;
 use Galette\Tests\Fixtures\RecordsMails;
 use Galette\Tests\GaletteRoutingTestCase;
@@ -904,6 +905,296 @@ class MailingsController extends GaletteRoutingTestCase
                 \Safe\unlink($dir . $name);
             }
             \Safe\rmdir($dir);
+        }
+    }
+
+    /**
+     * Store a mailing
+     *
+     * @param string               $subject Subject
+     * @param array<string, mixed> $values  Other values
+     *
+     * @return int Mailing identifier
+     */
+    private function insertMailing(string $subject, array $values = []): int
+    {
+        $member_two = $this->getMemberTwo();
+        $insert = $this->zdb->insert(MailingHistory::TABLE);
+        $insert->values(
+            $values + [
+                'mailing_sender' => $this->getMemberOne()->id,
+                'mailing_sender_name' => 'Secret Sender',
+                'mailing_sender_address' => 'secret.sender@galette.eu',
+                'mailing_subject' => $subject,
+                'mailing_body' => 'Tom &amp; Jerry' . "\n" . 'second line',
+                'mailing_date' => '2026-01-01 00:00:00',
+                'mailing_recipients' => \Safe\json_encode([$member_two->id => 'Secret Recipient <' . $member_two->email . '>']),
+                'mailing_sent' => true,
+                'mailing_public' => true
+            ]
+        );
+        $this->zdb->execute($insert);
+        $select = $this->zdb->select(MailingHistory::TABLE);
+        $select->where(['mailing_subject' => $subject]);
+        return (int)$this->zdb->executeRow($select)->mailing_id;
+    }
+
+    /**
+     * Test the public choice is kept from the form to the sent mailing
+     */
+    public function testComposePublic(): void
+    {
+        //private by default
+        $this->prepareMailing();
+        $this->app->handle($this->mailingRequest('mailing_confirm'));
+        $this->expectFlashData(['success_detected' => ['Mailing has been successfully sent!']]);
+        $stored = $this->getStoredMailings();
+        $this->assertCount(1, $stored);
+        $this->assertFalse((bool)$stored[0]['mailing_public']);
+        $this->zdb->execute($this->zdb->delete(MailingHistory::TABLE));
+
+        //previewed, then sent
+        $this->prepareMailing();
+        $this->app->handle($this->mailingRequest('mailing_go', ['mailing_public' => '1']));
+        $this->assertTrue(self::notNull($this->getKeptMailing())->public);
+        $body = (string)$this->app->handle($this->createRequest('mailing'))->getBody();
+        $this->assertStringContainsString('<input type="hidden" name="mailing_public" value="1"/>', $body);
+        $this->app->handle($this->mailingRequest('mailing_confirm', ['mailing_public' => '1']));
+        $this->expectFlashData(['success_detected' => ['Mailing has been successfully sent!']]);
+        $stored = $this->getStoredMailings();
+        $this->assertCount(1, $stored);
+        $this->assertTrue((bool)$stored[0]['mailing_public']);
+        $this->zdb->execute($this->zdb->delete(MailingHistory::TABLE));
+
+        //queued
+        $this->prepareMailing();
+        $this->preferences->pref_mail_hourly_limit = 10;
+        $this->app->handle($this->mailingRequest('mailing_confirm', ['mailing_public' => '1']));
+        $stored = $this->getStoredMailings();
+        $this->assertCount(1, $stored);
+        $this->assertTrue((bool)$stored[0]['mailing_public']);
+        $this->assertFalse((bool)$stored[0]['mailing_sent']);
+    }
+
+    /**
+     * Test the public choice is reserved to those who can browse mailings history
+     */
+    public function testComposePublicWithoutHistory(): void
+    {
+        $this->prepareMailing();
+        $this->assertStringContainsString(
+            'name="mailing_public"',
+            (string)$this->app->handle($this->createRequest('mailing'))->getBody()
+        );
+        $filters = $this->session->{$this->getMailingFilterName()};
+        $this->login->logOut();
+
+        $this->grantToRole(\Galette\Access\Roles::MANAGER, 'mailing:send');
+        $this->logGroupManager();
+        //the only one of the group
+        $filters->selected = [self::notNull($this->getMemberOne()->id)];
+        $this->session->{$this->getMailingFilterName()} = $filters;
+        unset($this->session->mailing_draft);
+
+        $test_response = $this->app->handle($this->createRequest('mailing'));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('name="mailing_objet"', $body);
+        $this->assertStringNotContainsString('mailing_public', $body);
+
+        //neither can it be forged
+        $this->app->handle($this->mailingRequest('mailing_go', ['mailing_public' => '1']));
+        $mailing = self::notNull($this->getKeptMailing());
+        $this->assertSame('Test mailing subject', $mailing->subject);
+        $this->assertFalse($mailing->public);
+
+        //a choice already made is left as it is
+        $mailing->public = true;
+        $this->session->mailing_draft = $mailing->toDraft();
+        $this->app->handle($this->mailingRequest('mailing_go'));
+        $this->assertTrue(self::notNull($this->getKeptMailing())->public);
+    }
+
+    /**
+     * Test making a mailing public or private from the history
+     */
+    public function testSetPublic(): void
+    {
+        $id = $this->insertMailing('To publish', ['mailing_public' => false]);
+        $is_public = fn(): bool => (bool)$this->getStoredMailings()[0]['mailing_public'];
+        $request = fn(string $state, int $mailing_id): \Psr\Http\Message\ServerRequestInterface
+            => $this->createRequest('setMailingPublic', ['id' => (string)$mailing_id, 'state' => $state], 'POST');
+
+        //sending mailings is not enough
+        $this->grantToRole(\Galette\Access\Roles::MANAGER, 'mailing:send');
+        $this->logGroupManager();
+        $this->expectAuthMiddlewareRefused($this->app->handle($request('public', $id)));
+        $this->assertFalse($is_public());
+        $this->login->logOut();
+
+        $this->logSuperAdmin();
+        $test_response = $this->app->handle($request('public', $id));
+        $this->assertSame(['Location' => [$this->routeparser->urlFor('mailings')]], $test_response->getHeaders());
+        $this->expectFlashData(['success_detected' => ['Mailing is now public.']]);
+        $this->assertTrue($is_public());
+
+        $this->app->handle($request('private', $id));
+        $this->expectFlashData(['success_detected' => ['Mailing is now private.']]);
+        $this->assertFalse($is_public());
+
+        $this->app->handle($request('public', $id + 1000));
+        $this->expectFlashData(['error_detected' => ['Mailing does not exist.']]);
+    }
+
+    /**
+     * Test public pages, as an anonymous visitor
+     */
+    public function testPublicPages(): void
+    {
+        $public = $this->insertMailing('Public one');
+        $script = $this->insertMailing('Public HTML', ['mailing_body' => '<p>Hello</p><script>alert(1)</script>']);
+        $hidden = [
+            $this->insertMailing('Private one', ['mailing_public' => false]),
+            $this->insertMailing('Public draft', ['mailing_sent' => false]),
+            $public + 1000
+        ];
+        $dirs = [];
+        foreach ([$public, $hidden[0], $hidden[1]] as $id) {
+            $dirs[] = $dir = GALETTE_ATTACHMENTS_PATH . $id . '/';
+            \Safe\mkdir($dir, recursive: true);
+            \Safe\file_put_contents($dir . 'a.html', '<!DOCTYPE html><html><body>Attached</body></html>');
+        }
+
+        $secrets = [
+            'Secret Sender',
+            'secret.sender@galette.eu',
+            'Secret Recipient',
+            $this->getMemberOne()->getEmail(),
+            $this->getMemberTwo()->getEmail()
+        ];
+        $this->login->logOut();
+        $this->preferences->pref_bool_publicpages = true;
+        $this->preferences->pref_publicpages_visibility_generic = PublicPageVisibility::Hidden->value;
+        $this->preferences->pref_publicpages_visibility_mailings = PublicPageVisibility::Everyone->value;
+
+        try {
+            $test_response = $this->app->handle($this->createRequest('publicMailingsList'));
+            $this->expectOK($test_response);
+            $body = (string)$test_response->getBody();
+            $this->assertStringContainsString('Public one', $body);
+            $this->assertStringContainsString($this->routeparser->urlFor('publicMailing', ['id' => (string)$public]), $body);
+            $this->assertStringNotContainsString('Private one', $body);
+            $this->assertStringNotContainsString('Public draft', $body);
+            foreach ($secrets as $secret) {
+                $this->assertStringNotContainsString($secret, $body);
+            }
+
+            $test_response = $this->app->handle($this->createRequest('publicMailing', ['id' => (string)$public]));
+            $this->expectOK($test_response);
+            $body = (string)$test_response->getBody();
+            $this->assertStringContainsString("Tom &amp; Jerry<br />\nsecond line", $body);
+            $this->assertStringContainsString('2026-01-01', $body);
+            $this->assertStringContainsString('a.html', $body);
+            foreach ($secrets as $secret) {
+                $this->assertStringNotContainsString($secret, $body);
+            }
+
+            //messages from former releases are cleaned as well
+            $test_response = $this->app->handle($this->createRequest('publicMailing', ['id' => (string)$script]));
+            $this->expectOK($test_response);
+            $body = (string)$test_response->getBody();
+            $this->assertStringContainsString('<p>Hello</p>', $body);
+            $this->assertStringNotContainsString('alert(1)', $body);
+
+            $test_response = $this->app->handle(
+                $this->createRequest('publicMailingAttachment', ['id' => (string)$public, 'pos' => '0'])
+            );
+            $this->assertSame(200, $test_response->getStatusCode());
+            $this->assertStringContainsString('Attached', (string)$test_response->getBody());
+            $this->assertSame('nosniff', $test_response->getHeaderLine('X-Content-Type-Options'));
+            $this->assertStringStartsWith('attachment;', $test_response->getHeaderLine('Content-Disposition'));
+
+            $test_response = $this->app->handle(
+                $this->createRequest('publicMailingAttachment', ['id' => (string)$public, 'pos' => '42'])
+            );
+            $this->assertSame(404, $test_response->getStatusCode());
+
+            //private, not sent and unknown mailings all get the same answer
+            foreach ($hidden as $id) {
+                $test_response = $this->app->handle($this->createRequest('publicMailing', ['id' => (string)$id]));
+                $this->assertSame(404, $test_response->getStatusCode());
+                $test_response = $this->app->handle(
+                    $this->createRequest('publicMailingAttachment', ['id' => (string)$id, 'pos' => '0'])
+                );
+                $this->assertSame(404, $test_response->getStatusCode());
+                $this->assertStringNotContainsString('Attached', (string)$test_response->getBody());
+            }
+        } finally {
+            foreach ($dirs as $dir) {
+                \Safe\unlink($dir . 'a.html');
+                \Safe\rmdir($dir);
+            }
+            $this->preferences->load();
+        }
+    }
+
+    /**
+     * Test order and number of rows of the public list
+     */
+    public function testPublicListOptions(): void
+    {
+        $this->login->logOut();
+        $this->preferences->pref_bool_publicpages = true;
+        $this->preferences->pref_publicpages_visibility_generic = PublicPageVisibility::Hidden->value;
+        $this->preferences->pref_publicpages_visibility_mailings = PublicPageVisibility::Everyone->value;
+        $filters = fn(): \Galette\Filters\MailingsList => $this->session->public_mailings_filter;
+
+        try {
+            $test_response = $this->app->handle(
+                $this->createRequest('filterPublicMailingsList', [], 'POST')->withParsedBody(['nbshow' => '50'])
+            );
+            $this->assertSame(
+                ['Location' => [$this->routeparser->urlFor('publicMailingsList')]],
+                $test_response->getHeaders()
+            );
+            $this->assertSame(50, $filters()->show);
+
+            //only what is displayed can be ordered
+            $sender = (string)\Galette\Filters\MailingsList::ORDERBY_SENDER;
+            $this->expectOK($this->app->handle($this->createRequest('publicMailingsList', ['option' => 'order', 'value' => $sender])));
+            $this->assertSame(\Galette\Filters\MailingsList::ORDERBY_DATE, $filters()->orderby);
+        } finally {
+            $this->preferences->load();
+        }
+    }
+
+    /**
+     * Every public mailings route follows the visibility of the page, not the default one
+     */
+    public function testPublicPagesVisibility(): void
+    {
+        $id = (string)$this->insertMailing('Public one');
+        $this->login->logOut();
+        $this->preferences->pref_bool_publicpages = true;
+        $this->preferences->pref_publicpages_visibility_generic = PublicPageVisibility::Everyone->value;
+        $this->preferences->pref_publicpages_visibility_mailings = PublicPageVisibility::Hidden->value;
+
+        try {
+            $requests = [
+                $this->createRequest('publicMailingsList'),
+                $this->createRequest('publicMailingsList', ['option' => 'page', 'value' => '1']),
+                $this->createRequest('filterPublicMailingsList', [], 'POST')->withParsedBody(['nbshow' => '50']),
+                $this->createRequest('publicMailing', ['id' => $id]),
+                $this->createRequest('publicMailingAttachment', ['id' => $id, 'pos' => '0'])
+            ];
+            foreach ($requests as $request) {
+                $test_response = $this->app->handle($request);
+                $this->assertSame(302, $test_response->getStatusCode());
+                $this->assertSame(['Location' => ['/']], $test_response->getHeaders());
+                $this->expectFlashData(['error_detected' => ['Unauthorized']]);
+            }
+        } finally {
+            $this->preferences->load();
         }
     }
 }

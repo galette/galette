@@ -943,6 +943,7 @@ class Preferences extends GaletteTestCase
             'pref_publicpages_visibility_stafflist',
             'pref_publicpages_visibility_staffgallery',
             'pref_publicpages_visibility_documents',
+            'pref_publicpages_visibility_mailings',
         ];
 
         foreach ($visibilities as $visibility) {

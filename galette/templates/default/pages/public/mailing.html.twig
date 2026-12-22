@@ -1,0 +1,41 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{% extends login.isLogged() ? "page.html.twig" : "public_page.html.twig" %}
+
+{% block content %}
+        <p>
+            <i class="calendar alternate outline icon" aria-hidden="true"></i>
+            {{ _T('Sent on %1$s')|format(mailing_date|date(_T('Y-m-d'))) }}
+        </p>
+        <div class="ui segment" id="mailing_message">
+    {# the message has been cleaned when loaded, a text one included #}
+    {% if mailing.html %}
+            {{ mailing.message|raw }}
+    {% else %}
+            {{ mailing.message|raw|nl2br }}
+    {% endif %}
+        </div>
+    {% if attachments|length > 0 %}
+        <h2 class="ui small header">{{ _T("Attachments") }}</h2>
+        <ul class="ui list">
+        {% for attachment in attachments %}
+            <li>
+                <a href="{{ url_for('publicMailingAttachment', {'id': mailing_id, 'pos': loop.index0}) }}" target="_blank">
+                    <i class="paperclip icon" aria-hidden="true"></i>
+                    {{ attachment.getFileName() }}
+                </a>
+            </li>
+        {% endfor %}
+        </ul>
+    {% endif %}
+        <div class="ui basic center aligned segment">
+            <a href="{{ url_for('publicMailingsList') }}" class="ui labeled icon button">
+                <i class="arrow left icon" aria-hidden="true"></i>
+                {{ _T("Back to mailings") }}
+            </a>
+        </div>
+{% endblock %}

@@ -1274,6 +1274,7 @@ class SeedFixtures extends AbstractCommand
                 'mailing_date'              => $mailing_data['date'],
                 'mailing_recipients'        => Galette::jsonEncode($recipients),
                 'mailing_sent'              => (bool)$mailing_data['sent'],
+                'mailing_public'            => $mailing_data['public'] ?? false,
             ]);
             $this->zdb->execute($insert);
 
@@ -2655,6 +2656,7 @@ class SeedFixtures extends AbstractCommand
                 'body' => "<p>Bonjour,</p><p>Vous trouverez ci-dessous le compte-rendu de notre dernière assemblée générale, ainsi que la composition du nouveau bureau.</p><p>Merci à toutes et tous pour votre participation record cette année.</p>",
                 'date' => $ago('22 months'),
                 'sent' => true,
+                'public' => true,
                 'recipients' => $everyone,
             ],
             [
@@ -2679,6 +2681,7 @@ class SeedFixtures extends AbstractCommand
                 'body' => "<h3>Au sommaire ce mois-ci</h3><ul><li>Le retour des ateliers du samedi</li><li>Portrait de membre : une vie d'aventures</li><li>Les comptes de l'association en toute transparence</li><li>Agenda des prochaines sorties</li></ul><p>Bonne lecture !</p>",
                 'date' => $ago('18 months'),
                 'sent' => true,
+                'public' => true,
                 'recipients' => $everyone,
             ],
             [
@@ -2687,6 +2690,7 @@ class SeedFixtures extends AbstractCommand
                 'body' => "<h3>Au sommaire ce mois-ci</h3><ul><li>Bilan de la saison</li><li>Les permanences pendant les vacances</li><li>Appel à bénévoles pour le forum des associations</li></ul>",
                 'date' => $ago('15 months'),
                 'sent' => true,
+                'public' => true,
                 'recipients' => $everyone,
             ],
             [
@@ -2695,6 +2699,7 @@ class SeedFixtures extends AbstractCommand
                 'body' => "<h3>Au sommaire ce mois-ci</h3><ul><li>Reprise des activités</li><li>Nouveaux tarifs d'adhésion</li><li>Le coin des enfants</li></ul>",
                 'date' => $ago('12 months'),
                 'sent' => true,
+                'public' => true,
                 'recipients' => $everyone,
             ],
             [
@@ -2703,6 +2708,7 @@ class SeedFixtures extends AbstractCommand
                 'body' => "<h3>Au sommaire ce mois-ci</h3><ul><li>Retour en images sur la fête de fin d'année</li><li>Les projets pour la saison prochaine</li><li>Rappel sur le renouvellement des cotisations</li></ul>",
                 'date' => $ago('9 months'),
                 'sent' => true,
+                'public' => true,
                 'recipients' => $everyone,
             ],
             [

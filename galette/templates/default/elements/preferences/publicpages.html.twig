@@ -59,6 +59,14 @@
                             choices: visibility_choices
                         } only %}
                     </div>
+                    <div class="field">
+                        <label for="pref_publicpages_visibility_mailings">{{ _T("Mailings") }}</label>
+                        {% include "components/forms/public_page_visibility.html.twig" with {
+                            name: "pref_publicpages_visibility_mailings",
+                            value: pref.pref_publicpages_visibility_mailings,
+                            choices: visibility_choices
+                        } only %}
+                    </div>
                 </div>{# /column #}
                 <div class="column">
                     <div class="field">

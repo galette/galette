@@ -33,7 +33,12 @@ class PublicMenuTest extends GaletteTestCase
      */
     private function publicMenu(): \Galette\Navigation\PublicMenu
     {
-        return new \Galette\Navigation\PublicMenu($this->login, $this->preferences, $this->plugins);
+        return new \Galette\Navigation\PublicMenu(
+            login: $this->login,
+            preferences: $this->preferences,
+            plugins: $this->plugins,
+            zdb: $this->zdb
+        );
     }
 
     /**
@@ -86,6 +91,20 @@ class PublicMenuTest extends GaletteTestCase
             ['publicMembersList', 'publicStaffList', 'publicMembersGallery', 'publicStaffGallery', 'documentsPublicList'],
             $menu->getRouteNames()
         );
+
+        //mailings are listed as soon as one of them is public
+        $insert = $this->zdb->insert(\Galette\Core\MailingHistory::TABLE);
+        $insert->values([
+            'mailing_subject' => 'Public one',
+            'mailing_body' => 'Body',
+            'mailing_date' => '2026-01-01 00:00:00',
+            'mailing_recipients' => '[]',
+            'mailing_sent' => true,
+            'mailing_public' => true
+        ]);
+        $this->zdb->execute($insert);
+        $menu = $this->publicMenu()->getMenus()['public'];
+        $this->assertSame(['Directories', 'Galleries', 'Documents', 'Mailings'], array_column($menu->items, 'label'));
     }
 
     /**

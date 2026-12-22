@@ -728,6 +728,9 @@ final class PreferencesSchema
             'pref_publicpages_visibility_staffgallery' => [
                 'default' => PublicPageVisibility::UpToDateMembers->value,
             ] + $visibility,
+            'pref_publicpages_visibility_mailings' => [
+                'default' => PublicPageVisibility::Inherit->value,
+            ] + $visibility,
             'pref_publicpages_visibility_maps' => [
                 'default' => PublicPageVisibility::Inherit->value,
             ] + $visibility,

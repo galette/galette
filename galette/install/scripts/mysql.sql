@@ -277,6 +277,7 @@ CREATE TABLE galette_mailing_history (
   mailing_sent tinyint(1) NOT NULL,
   mailing_sender_name varchar(255) DEFAULT NULL,
   mailing_sender_address varchar(255) DEFAULT NULL,
+  mailing_public tinyint(1) NOT NULL DEFAULT 0,
   PRIMARY KEY (mailing_id),
   FOREIGN KEY (mailing_sender) REFERENCES galette_adherents (id_adh) ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_520_ci;

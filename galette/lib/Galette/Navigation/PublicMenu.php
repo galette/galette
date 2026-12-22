@@ -10,7 +10,9 @@ declare(strict_types=1);
 
 namespace Galette\Navigation;
 
+use Galette\Core\Db;
 use Galette\Core\Login;
+use Galette\Core\MailingHistory;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 
@@ -27,11 +29,13 @@ class PublicMenu
      * @param Login       $login       Login instance
      * @param Preferences $preferences Preferences instance
      * @param Plugins     $plugins     Plugins instance
+     * @param Db          $zdb         Database instance
      */
     public function __construct(
         private readonly Login $login,
         private readonly Preferences $preferences,
-        private readonly Plugins $plugins
+        private readonly Plugins $plugins,
+        private readonly Db $zdb
     ) {
     }
 
@@ -105,6 +109,8 @@ class PublicMenu
             );
         }
 
+        array_push($items, ...$this->getMailingsEntries());
+
         if (
             $this->preferences->pref_maps_enabled
             && $this->preferences->showPublicPage($this->login, 'pref_publicpages_visibility_maps')
@@ -126,5 +132,32 @@ class PublicMenu
         }
 
         return ['public' => new Menu(_T("Public pages"), 'eye outline', $items)];
+    }
+
+    /**
+     * Get public mailings entry
+     *
+     * An empty page would only be noise for associations that do not make
+     * their mailings public.
+     *
+     * @return list<MenuEntry>
+     */
+    private function getMailingsEntries(): array
+    {
+        if (
+            !$this->preferences->showPublicPage($this->login, 'pref_publicpages_visibility_mailings')
+            || !MailingHistory::hasPublic($this->zdb)
+        ) {
+            return [];
+        }
+
+        return [
+            new MenuEntry(
+                label: _T("Mailings"),
+                route: new RouteTarget('publicMailingsList', aliases: ['publicMailing']),
+                title: _T("Read the mailings your association made public"),
+                icon: 'mail bulk'
+            )
+        ];
     }
 }
