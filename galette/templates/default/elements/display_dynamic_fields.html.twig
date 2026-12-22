@@ -24,7 +24,7 @@
                     <td>
                         {% for field_data in object.getDynamicFields().getValues(field.getId()) %}
                             {% if not loop.first %}<br />{% endif %}
-                            {% set value = field_data.field_val|escape|default("") %}
+                            {% set value = field_data.field_val|default("") %}
 
                             {% if get_class(field) == 'Galette\\DynamicFields\\File' %}
                                 <a href="{{ url_for("getDynamicFile", {"form_name": object.getFormName(), "id": object.getID(), "fid": field.getId(), "pos": field_data.val_index, "name": value}) }}">{{ value }}</a>
@@ -33,7 +33,7 @@
                             {% elseif get_class(field) == 'Galette\\DynamicFields\\Line' and callstatic("Galette\\Core\\GaletteMail", "isUrl", value) %}
                                 <a href="{{ value }}" target="_blank" title="{{ _T("Open '%s' in a new window")|replace({"%s": value}) }}">{{ value }}</a>
                             {% else %}
-                                {{ field.getDisplayValue(value)|raw }}
+                                {{ field.getDisplayValue(value|escape)|raw }}
                             {% endif %}
                         {% endfor %}
                     </td>

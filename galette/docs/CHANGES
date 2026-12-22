@@ -38,6 +38,7 @@ Changes
 - Attachments column of the mailings list was headed by an abbreviation that is hard to translate; it is now an icon
 - Mailing preview only shows the first recipients, and how many they are; a button displays the others
 - HTML mailings sent from the preview step displayed when JavaScript is disabled were sent as plain text
+- Links of dynamic fields were wrong when the address, or the file name, contained an ampersand or a quote
 
 1.3.4 -> 1.3.5
 
