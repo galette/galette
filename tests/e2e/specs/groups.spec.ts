@@ -12,6 +12,7 @@ import { expect } from '@playwright/test';
 import { test } from '../fixtures/auth.fixture';
 import { GroupListPage } from '../pages/GroupListPage';
 import { GroupFormPage } from '../pages/GroupFormPage';
+import { RowActionsHelper } from '../helpers/row-actions';
 
 // Generate unique group name with timestamp to avoid conflicts
 const TEST_GROUP = {
@@ -153,7 +154,7 @@ test.describe('Groups', () => {
 
     if (count > 0) {
       // Click edit on first group
-      await groupRows.first().locator('a[href*="/group/edit/"]').click();
+      await RowActionsHelper.click(groupRows.first(), 'a[href*="/group/edit/"]');
       await expect(page).toHaveURL(/\/group\/edit\/\d+/);
     }
   });

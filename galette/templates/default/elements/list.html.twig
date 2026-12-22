@@ -107,7 +107,7 @@
                                 </th>
                             {% endfor %}
                             {% if mode != 'ajax' and (no_action is not defined or no_action == false) %}
-                                <th scope="col" class="actions_row collapsing">{{ _T('Actions') }}</th>
+                                <th scope="col" class="actions_row collapsing"><span class="visually-hidden">{{ _T('Actions') }}</span></th>
                             {% endif %}
                         {% endblock %}
                             </tr>

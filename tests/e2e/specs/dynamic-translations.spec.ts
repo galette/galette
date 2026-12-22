@@ -12,13 +12,15 @@ import { expect } from '@playwright/test';
 import { test } from '../fixtures/auth.fixture';
 import { axeBuilder, formatViolations } from '../fixtures/a11y.fixture';
 import { ModalHelper } from '../helpers';
+import { RowActionsHelper } from '../helpers/row-actions';
 
 test.describe('Dynamic translations', () => {
   test.describe.configure({ mode: 'serial' });
 
   test('Translations - core label is read-only', async ({ loggedInPage: page }) => {
     await page.goto('/contributions-types');
-    await page.locator('a.single-translate[href$="text_orig=annual+fee"]').click();
+    const selector = 'a.single-translate[href$="text_orig=annual+fee"]';
+    await RowActionsHelper.click(RowActionsHelper.rowWith(page.locator('tbody tr'), selector), selector);
 
     const modal = await ModalHelper.waitForOpen(page);
     await expect(modal.locator('> .header')).toContainText('annual fee');
@@ -49,7 +51,7 @@ test.describe('Dynamic translations', () => {
     await page.waitForURL(/\/contributions-types/);
 
     const row = page.locator('tbody tr', { hasText: label });
-    await row.locator('a.single-translate').click();
+    await RowActionsHelper.click(row, 'a.single-translate');
 
     let modal = await ModalHelper.waitForOpen(page);
     await expect(modal.locator('> .header')).toContainText(label);
@@ -73,14 +75,14 @@ test.describe('Dynamic translations', () => {
     await reloaded;
 
     //translation has been stored
-    await row.locator('a.single-translate').click();
+    await RowActionsHelper.click(row, 'a.single-translate');
     modal = await ModalHelper.waitForOpen(page);
     await expect(modal.locator('#text_trans_fr_FR\\.utf8')).toHaveValue('Type traduit E2E');
     await ModalHelper.clickCancel(page);
     await modal.waitFor({ state: 'hidden' });
 
     //cleanup
-    await row.locator('a.delete').click();
+    await RowActionsHelper.click(row, 'a.delete');
     await ModalHelper.clickConfirm(page);
     await expect(page.locator('tbody tr', { hasText: label })).toHaveCount(0);
   });

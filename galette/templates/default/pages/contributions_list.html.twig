@@ -403,31 +403,34 @@
             <td class="collapsing" data-col-label="{{ _T("Duration") }}">{{ contribution.duration }}</td>
             {% if mode != 'ajax' %}
                 <td class="actions_row center collapsing">
-                    <a
+                    {% set row_actions %}
+                    <a title="{{ _T("Print an invoice or a receipt (depending on contribution type)") }}"
                             href="{{ url_for("printContribution", {"id": contribution.id}) }}"
-                            class="icon-only"
+                            class="item"
                     >
                         <i class="ui file pdf green icon" aria-hidden="true"></i>
-                        <span class="visually-hidden">{{ _T("Print an invoice or a receipt (depending on contribution type)") }}</span>
+                        <span class="text">{{ _T("Export as PDF") }}</span>
                     </a>
                     {% if can('contribution:edit') %}
-                        <a
+                        <a title="{{ _T("Edit the contribution") }}"
                                 href="{{ url_for("editContribution", {"type": ctype, "id": contribution.id}) }}"
-                                class="action icon-only"
+                                class="action item"
                         >
                             <i class="ui edit icon" aria-hidden="true"></i>
-                            <span class="visually-hidden">{{ _T("Edit the contribution") }}</span>
+                            <span class="text">{{ _T("Edit") }}</span>
                         </a>
                     {% endif %}
                     {% if can('contribution:delete') %}
-                        <a
+                        <a title="{{ _T("Delete the contribution") }}"
                                 href="{{ url_for("removeContribution", {"type": "contributions", "id": contribution.id}) }}"
-                                class="delete icon-only"
+                                class="delete item"
                         >
                             <i class="ui trash red icon" aria-hidden="true"></i>
-                            <span class="visually-hidden">{{ _T("Delete the contribution") }}</span>
+                            <span class="text">{{ _T("Delete") }}</span>
                         </a>
                     {% endif %}
+                    {% endset %}
+                    {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format('#' ~ contribution.id)} %}
                 </td>
             {% endif %}
         </tr>
@@ -453,35 +456,6 @@
                             <td class="back">{{ _T("Membership fee") }}</td>
                             <th scope="row"  class="cotis-give color-sample">&nbsp;</th>
                             <td class="back">{{ _T("Donation") }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-                <table class="ui stripped table">
-                    <thead>
-                        <tr>
-                            <th scope="colgroup" colspan="4">{{ _T('Actions') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-            {% if can('contribution:edit') or can('contribution:delete') %}
-                    <tr>
-                        <th scope="row">
-                            <i class="ui edit blue icon" aria-hidden="true"></i>
-                        </th>
-                        <td class="back">{{ _T("Modification") }}</td>
-                        <th scope="row">
-                            <i class="ui trash red icon" aria-hidden="true"></i>
-                        </th>
-                        <td class="back">{{ _T("Deletion") }}</td>
-                    </tr>
-                {% endif %}
-                        <tr>
-                            <th scope="row">
-                                <i class="ui file pdf green icon" aria-hidden="true"></i>
-                            </th>
-                            <td class="back">{{ _T("Print an invoice or a receipt (depending on contribution type)") }}</td>
-                            <th scope="row"></th>
-                            <td class="back"></td>
                         </tr>
                     </tbody>
                 </table>

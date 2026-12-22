@@ -23,10 +23,17 @@
 
 {% macro draw_actions(member, login) %}
                     <td class="center actions_row collapsing">
+                        {% set row_actions %}
     {% set actions = member_list_actions(member) %}
-    {% for action in actions %}
-        {{ macros.drawListAction(action.label, action.route, action.icon, action.extraClass) }}
+    {# the removal comes last, apart from the other entries #}
+    {% for action in actions|filter(a => 'delete' not in (a.extraClass ?? '')|split(' ')) %}
+        {{ macros.drawListAction(action.label, action.route, action.icon, action.extraClass, action.title) }}
     {% endfor %}
+    {% for action in actions|filter(a => 'delete' in (a.extraClass ?? '')|split(' ')) %}
+        {{ macros.drawListAction(action.label, action.route, action.icon, action.extraClass, action.title) }}
+    {% endfor %}
+                        {% endset %}
+                        {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format(member.sname)} %}
                     </td>
 {% endmacro %}
 
@@ -248,39 +255,6 @@
                             <td class="back">{{ _T('Never contributed') }}</td>
                             <th scope="row"  class="cotis-late color-sample">&nbsp;</th>
                             <td class="back">{{ _T('Lateness in fee') }}</td>
-                        </tr>
-                    </tbody>
-                </table>
-                <table class="ui stripped table">
-                    <thead>
-                        <tr>
-                            <th scope="colgroup" colspan="4">{{ _T('Actions') }}</th>
-                        </tr>
-                    <thead>
-                    <tbody>
-                        <tr>
-                            <th scope="row">
-                                <i class="ui user edit blue icon" aria-hidden="true"></i>
-                            </th>
-                            <td class="back">{{ _T('Modification') }}</td>
-        {% if login.isAdmin() or login.isStaff() %}
-                            <th scope="row" >
-                                <i class="ui receipt green icon" aria-hidden="true"></i>
-                            </th>
-                            <td class="back">{{ _T('Contributions') }}</td>
-                        </tr>
-                        <tr>
-                            <th scope="row"  class="delete">
-                                <i class="ui user times red icon" aria-hidden="true"></i>
-                            </th>
-                            <td class="back">{{ _T('Deletion') }}</td>
-        {% endif %}
-        {% if login.isSuperAdmin() %}
-                            <th scope="row"  class="delete">
-                                <i class="ui user secret grey icon" aria-hidden="true"></i>
-                            </th>
-                            <td class="back">{{ _T('Log in as %1$s')|format(_T('Member')) }}</td>
-        {% endif %}
                         </tr>
                     </tbody>
                 </table>

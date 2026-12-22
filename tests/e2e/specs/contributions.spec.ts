@@ -12,6 +12,7 @@ import { expect } from '@playwright/test';
 import { test } from '../fixtures/auth.fixture';
 import { MemberListPage } from '../pages/MemberListPage';
 import { DropdownHelper } from '../helpers/dropdown';
+import { RowActionsHelper } from '../helpers/row-actions';
 
 /**
  * Navigates to a member's contributions page via the members list,
@@ -26,9 +27,10 @@ async function openContributionFormForMember(
   await listPage.goto();
   await listPage.filterByName(memberName);
 
-  await listPage.getMemberRowByName(memberName)
-    .locator('a:has(i.receipt.green.icon)').nth(1)
-    .click();
+  await RowActionsHelper.click(
+    listPage.getMemberRowByName(memberName).first(),
+    'a[href*="/contributions/member/"]'
+  );
 
   await expect(page).toHaveURL(/\/contributions\/member\//);
 

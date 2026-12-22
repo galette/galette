@@ -64,6 +64,7 @@ Improvements
 - Emails contents are listed with their recipient and state; a customized text can be compared with the default one, and a single text can go back to it
 - Lists search forms have the same space below their last fields as above the first ones, when buttons are on the same row
 - Groups list no longer queries each of its groups
+- Actions of each row of the lists are gathered in a menu, with a label for each one
 
 Removals and requirements
 

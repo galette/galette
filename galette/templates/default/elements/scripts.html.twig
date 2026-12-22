@@ -254,7 +254,7 @@
         <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/assets/js/summernote.min.js"></script>
         <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/assets/js/lang/summernote-{{ i18n.getWebID() }}.min.js"></script>
         <script nonce="{{ csp_nonce() }}" type="text/javascript">
-            function activateHtmlEditor(elt, basic, styletags, insert) {
+            function activateHtmlEditor(elt, basic, styletags, insert, nofocus) {
                 var _styletags = ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6'];
                 var _insert = ['link', 'picture'];
                 if (basic === true) {
@@ -287,7 +287,9 @@
                     styleTags: _styletags,
                     allowClipboardImagePasting: false,
                 });
-                elt.summernote('focus');
+                if (nofocus !== true) {
+                    elt.summernote('focus');
+                }
             }
 
             function deactivateHtmlEditor(elt) {

@@ -20,6 +20,7 @@
 
 import { type APIRequestContext, type Locator, type Page } from '@playwright/test';
 import { test, expect } from '../fixtures/auth.fixture';
+import { RowActionsHelper } from '../helpers/row-actions';
 
 const INSTALL_ID = 'plugin-db-install';
 const UPGRADE_ID = 'plugin-db-upgrade';
@@ -90,6 +91,11 @@ async function closeModal(page: Page, modal: Locator): Promise<void> {
 async function expectActive(page: Page, plugin: string): Promise<void> {
   await expect(page.locator('a.info-plugin', { hasText: `(${plugin})` })).toBeVisible();
   await expect(page.locator(`#initdb_${plugin}`)).toHaveCount(0);
+}
+
+async function toggleActivation(page: Page, action: 'activate' | 'deactivate'): Promise<void> {
+  const entry = `a.toggleActivation[href$="/${action}/${INSTALL_ID}"]`;
+  await RowActionsHelper.click(RowActionsHelper.rowWith(page.locator('table tbody tr'), entry), entry);
 }
 
 test.describe('Plugins database', () => {
@@ -172,13 +178,14 @@ test.describe('Plugins database', () => {
 
   test('Plugins database - activation opens database update', async ({ loggedInPage: page, request }) => {
     await page.goto('/plugins');
-    await page.locator(`a.toggleActivation[href$="/deactivate/${INSTALL_ID}"]`).click();
-    await expect(page.locator(`a.toggleActivation[href$="/activate/${INSTALL_ID}"]`)).toBeVisible();
+    await toggleActivation(page, 'deactivate');
+    //entries are in the actions menu, not shown until it is opened
+    await expect(page.locator(`a.toggleActivation[href$="/activate/${INSTALL_ID}"]`)).toHaveCount(1);
 
     //database got outdated while the plugin was disabled
     await setDbVersion(request, INSTALL_ID, '0.05');
     await page.goto('/plugins');
-    await page.locator(`a.toggleActivation[href$="/activate/${INSTALL_ID}"]`).click();
+    await toggleActivation(page, 'activate');
 
     //update is proposed right away, without looking for the plugin button
     const modal = await initDbModal(page);
