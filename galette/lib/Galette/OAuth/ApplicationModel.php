@@ -22,6 +22,8 @@ enum ApplicationModel: string
     case Nextcloud = 'nextcloud';
     case WordPress = 'wordpress';
     case DokuWiki = 'dokuwiki';
+    case Drupal = 'drupal';
+    case Flarum = 'flarum';
     case Other = 'other';
 
     /**
@@ -33,6 +35,8 @@ enum ApplicationModel: string
             self::Nextcloud => 'Nextcloud',
             self::WordPress => 'WordPress',
             self::DokuWiki => 'DokuWiki',
+            self::Drupal => 'Drupal',
+            self::Flarum => 'Flarum',
             self::Other => ''
         };
     }
@@ -46,6 +50,8 @@ enum ApplicationModel: string
             self::Nextcloud => 'OpenID Connect user backend (user_oidc)',
             self::WordPress => 'OpenID Connect Generic Client',
             self::DokuWiki => 'oauth + oauthgeneric',
+            self::Drupal => 'OpenID Connect (openid_connect)',
+            self::Flarum => 'OIDC (floxum/flarum-ext-oidc)',
             self::Other => ''
         };
     }
@@ -60,7 +66,7 @@ enum ApplicationModel: string
         return match ($this) {
             //they can map groups to their own ones
             self::Nextcloud, self::DokuWiki => [...OpenIdProvider::DEFAULT_SCOPES, OpenIdProvider::SCOPE_GROUPS],
-            self::WordPress, self::Other => OpenIdProvider::DEFAULT_SCOPES
+            self::WordPress, self::Drupal, self::Flarum, self::Other => OpenIdProvider::DEFAULT_SCOPES
         };
     }
 
@@ -80,6 +86,10 @@ enum ApplicationModel: string
                 '/openid-connect-authorize'
             ],
             self::DokuWiki => ['/doku.php'],
+            //its "Generic" client
+            self::Drupal => ['/openid-connect/generic'],
+            //administrators choose the identifier of the provider: the manual tells which one
+            self::Flarum => ['/auth/oidc?provider=galette'],
             self::Other => []
         });
     }
@@ -106,7 +116,8 @@ enum ApplicationModel: string
                 ''
             ],
             self::DokuWiki => ['/doku.php'],
-            self::Other => []
+            //they do not log members out from Galette
+            self::Drupal, self::Flarum, self::Other => []
         });
     }
 
