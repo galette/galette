@@ -72,6 +72,9 @@
             </div>
         </main>
         {% include "elements/footer.html.twig" %}
+{% if login.isLogged() and ext_auth is not defined %}
+        {% include "elements/theme_preview.html.twig" %}
+{% endif %}
         <a href="#" id="back2top" class="circular big ui icon button" title="{{ _T("Back to top") }}">
             <i class="arrow up icon" aria-hidden="true"></i>
             <span class="visually-hidden">{{ _T("Back to top") }}</span>

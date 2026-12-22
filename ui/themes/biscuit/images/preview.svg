@@ -1,17 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 96">
-  <path fill="#f7f7f5" d="M0 0h240v96H0z"/>
-  <path fill="#ffb619" d="M0 0h240v20H0z"/>
-  <circle cx="10" cy="10" r="5" fill="#e3a052"/>
-  <path fill="#19191a" d="M19 8h22v4H19z"/>
-  <path fill="none" stroke="#19191a" d="M178 5.5h40a4.5 4.5 0 0 1 0 9h-40a4.5 4.5 0 0 1 0-9z"/>
-  <path fill="#efefec" d="M0 20h60v76H0z"/>
-  <path fill="#dcdcd8" d="M60 20h1v76h-1z"/>
-  <path fill="#ffb619" d="M6 38h48v6H6z"/>
-  <path fill="#c4c4c0" d="M6 28h36v3H6zM6 50h30v3H6zM6 58h38v3H6z"/>
-  <path fill="#19191a" d="M70 28h70v6H70z"/>
-  <path fill="#fff" stroke="#dcdcd8" d="M70.5 42.5h159v45h-159z"/>
-  <path fill="#ffb619" d="M71 43h158v2H71z"/>
-  <path fill="#fde3e1" d="M150 55h60v6h-60z"/>
-  <path fill="#e3f4df" d="M150 69h60v6h-60z"/>
-  <path fill="#c4c4c0" d="M78 57h50v3H78zM78 71h44v3H78z"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0a015"/><stop offset="1" stop-color="#ffd585"/></linearGradient><linearGradient id="gs" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd585"/><stop offset="1" stop-color="#e8960c"/></linearGradient></defs><g fill="none" stroke="#000" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><defs><mask id="m"><path d="M0 0h128v128H0z" fill="#fff" stroke="none"/><g fill="#000" stroke="none"><circle cx="106" cy="22" r="19"/><circle cx="88" cy="10" r="13"/><circle cx="118" cy="44" r="14"/></g></mask><clipPath id="c"><ellipse rx="54" ry="48.6" transform="translate(63.6 70) rotate(-38)"/><ellipse rx="54" ry="48.6" transform="translate(60 64) rotate(-38)"/></clipPath></defs><g mask="url(#m)"><ellipse rx="54" ry="48.6" transform="translate(63.6 70) rotate(-38)" fill="url(#gs)"/><ellipse rx="54" ry="48.6" transform="translate(60 64) rotate(-38)" fill="url(#gb)"/><g clip-path="url(#c)" fill="#000" stroke="none"><circle cx="106" cy="22" r="23"/><circle cx="88" cy="10" r="17"/><circle cx="118" cy="44" r="18"/></g></g><g stroke="none" fill="#242424"><circle cx="42" cy="48" r="4"/><circle cx="66" cy="62" r="4"/><circle cx="40" cy="80" r="4"/><circle cx="66" cy="92" r="4"/><circle cx="88" cy="76" r="4"/></g><g stroke-width="3" fill="#ffb619"><circle cx="100" cy="24" r="5"/><circle cx="114" cy="14" r="3.5"/><circle cx="116" cy="34" r="3.5"/></g></g></svg>

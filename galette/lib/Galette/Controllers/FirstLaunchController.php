@@ -19,6 +19,7 @@ use Galette\Core\Galette;
 use Galette\Core\Preferences;
 use Galette\Core\PreferencesSchema;
 use Galette\Core\ProvidedSecret;
+use Galette\Core\Themes;
 use Galette\Entity\ContributionsTypes;
 use Galette\Entity\Status;
 use Galette\Enums\PublicPageVisibility;
@@ -118,6 +119,12 @@ class FirstLaunchController extends AbstractController
                 'pref_noindex',
             ],
         ],
+        FirstLaunch::STEP_APPEARANCE => [
+            'fields' => [
+                'pref_theme',
+            ],
+            'booleans' => [],
+        ],
     ];
 
     #[Inject]
@@ -140,7 +147,7 @@ class FirstLaunchController extends AbstractController
      */
     #[Route(
         name: 'firstLaunch',
-        pattern: '/first-launch[/{step:identity|mail|membership|fees|publicpages}]',
+        pattern: '/first-launch[/{step:identity|mail|membership|fees|publicpages|appearance}]',
         methods: ['GET']
     )]
     public function show(Request $request, Response $response, PaymentTypes $ptypes, ?string $step = null): Response
@@ -206,6 +213,11 @@ class FirstLaunchController extends AbstractController
                 $params['default_visibility_choices'] = PublicPageVisibility::choices(inherit: false);
                 $params['plugin_public_pages'] = $this->plugins->getPublicPages();
                 break;
+            case FirstLaunch::STEP_APPEARANCE:
+                //the previewed one, if any
+                $params['themes'] = Themes::getList();
+                $params['selected_theme'] = Themes::current();
+                break;
         }
 
         $this->view->render(
@@ -223,7 +235,7 @@ class FirstLaunchController extends AbstractController
      */
     #[Route(
         name: 'doFirstLaunch',
-        pattern: '/first-launch/{step:identity|mail|membership|fees|publicpages}',
+        pattern: '/first-launch/{step:identity|mail|membership|fees|publicpages|appearance}',
         methods: ['POST']
     )]
     public function doStep(Request $request, Response $response, string $step): Response
@@ -233,9 +245,11 @@ class FirstLaunchController extends AbstractController
         }
 
         $post = $this->getPostedData($request);
-        $action = $post['action'] ?? 'save';
 
-        switch ($action) {
+        switch ($this->getAction($post)) {
+            case 'preview':
+                $this->previewTheme($post[Themes::PREVIEW_FIELD]);
+                return $this->displayTheme($request, $response, $step);
             case 'later':
                 return $this->later($request, $response);
             case 'dismiss':
@@ -297,6 +311,26 @@ class FirstLaunchController extends AbstractController
         $this->currencyChange->log($currency);
         $this->firstLaunch->setState($step, FirstLaunch::STATE_SAVED);
         return $this->goToNextStep($request, $response, $step);
+    }
+
+    /**
+     * Display another theme: a whole page is needed, the modal opens again on it
+     *
+     * @param string $step Step to come back to, or FirstLaunch::SUMMARY
+     */
+    private function displayTheme(Request $request, Response $response, string $step): Response
+    {
+        if ($this->isAjax($request)) {
+            $this->firstLaunch->reopenAt($step);
+            return $this->withJson($response, ['success' => true, 'reload' => true]);
+        }
+
+        return $this->redirect(
+            response: $response,
+            redirect_url: $step === FirstLaunch::SUMMARY
+                ? $this->routeparser->urlFor('firstLaunchSummary')
+                : $this->routeparser->urlFor('firstLaunch', ['step' => $step])
+        );
     }
 
     /**
@@ -645,6 +679,16 @@ class FirstLaunchController extends AbstractController
     }
 
     /**
+     * Get what is asked for: buttons previewing a theme name it, other ones an action
+     *
+     * @param array<string, mixed> $post Posted data
+     */
+    private function getAction(array $post): mixed
+    {
+        return isset($post[Themes::PREVIEW_FIELD]) ? 'preview' : $post['action'] ?? 'save';
+    }
+
+    /**
      * Get the values a step stores out of the payload
      *
      * @param string               $step Step
@@ -713,6 +757,13 @@ class FirstLaunchController extends AbstractController
     private function goToNextStep(Request $request, Response $response, string $step): Response
     {
         $next = $this->getNextStep($step);
+        if ($step === FirstLaunch::STEP_APPEARANCE) {
+            //once chosen, the theme of the instance is displayed instead of the previewed one
+            $this->previewTheme(theme: null);
+            if (Themes::current() !== Themes::resolve((string)$this->preferences->pref_theme)) {
+                return $this->displayTheme($request, $response, $next ?? FirstLaunch::SUMMARY);
+            }
+        }
         return $this->goTo(
             $request,
             $response,
@@ -785,6 +836,7 @@ class FirstLaunchController extends AbstractController
             FirstLaunch::STEP_MEMBERSHIP => _T("Memberships"),
             FirstLaunch::STEP_FEES => _T("Membership fees"),
             FirstLaunch::STEP_PUBLICPAGES => _T("Public pages"),
+            FirstLaunch::STEP_APPEARANCE => _T("Appearance"),
         ];
     }
 }

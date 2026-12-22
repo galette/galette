@@ -39,7 +39,7 @@ test.describe('Preferences', () => {
 
     await page.locator('form.ui.form').waitFor({ state: 'visible', timeout: 10000 });
 
-    const saveButton = page.locator('button[type="submit"], button:has-text("Save"), button:has-text("Enregistrer")').first();
+    const saveButton = page.locator('form.ui.form button[type="submit"].action');
     await expect(saveButton).toBeVisible({ timeout: 5000 });
   });
 

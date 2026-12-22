@@ -79,6 +79,7 @@ $core_acls = [
     'firstLaunchSummary'                => 'config:preferences',
     'doFirstLaunchSummary'              => 'config:preferences',
     'firstLaunchLater'                  => 'config:preferences',
+    'themePreview'                      => 'config:preferences',
     'testEmail'                         => 'config:preferences',
     'testEmailConnection'               => 'config:preferences',
     'dashboard'                         => 'member',

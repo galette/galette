@@ -15,6 +15,7 @@
  #
  # Parameters:
  # - open_first_launch: true to open the assistant once the page is loaded
+ # - reopened_step: step it opens at, null for the first one not done yet
  #}
         <script nonce="{{ csp_nonce() }}" type="text/javascript">
             $(function() {
@@ -188,7 +189,13 @@
                 });
     {% if open_first_launch %}
 
+        {% if reopened_step is null %}
                 _flLoad(_flUrl);
+        {% elseif reopened_step == 'summary' %}
+                _flLoad('{{ url_for('firstLaunchSummary')|e('js') }}');
+        {% else %}
+                _flLoad('{{ url_for('firstLaunch', {'step': reopened_step})|e('js') }}');
+        {% endif %}
     {% endif %}
             });
         </script>

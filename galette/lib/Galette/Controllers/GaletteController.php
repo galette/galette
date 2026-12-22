@@ -56,6 +56,8 @@ use Galette\Repository\Reminders;
 
 class GaletteController extends AbstractController
 {
+    use RefererUrlTrait;
+
     #[Inject]
     protected Status $status;
 
@@ -239,8 +241,11 @@ class GaletteController extends AbstractController
         //would silently write "optional" over a policy in force.
         $pref['pref_2fa_mode'] = TwoFactorAuth::clampMode((int)$pref['pref_2fa_mode'], $this->preferences);
 
-        //one that is no longer available is not proposed: show the one in use
-        $pref['pref_theme'] = Themes::resolve((string)$pref['pref_theme']);
+        //one that is no longer available is not proposed: show the one in use;
+        //a previewed one is selected, saving the form then keeps it
+        $selected_theme = Themes::getPreviewLabel() !== null
+            ? Themes::current()
+            : Themes::resolve((string)$pref['pref_theme']);
 
         //List payment types for default to be selected
         $ptlist = $ptypes->getList(schedulable: false);
@@ -271,6 +276,7 @@ class GaletteController extends AbstractController
                 'print_logo'            => $this->print_logo,
                 'required'              => $required,
                 'themes'                => Themes::getList(),
+                'selected_theme'        => $selected_theme,
                 'statuts'               => $this->status->getList(),
                 'accounts_options'      => [
                     Members::ALL_ACCOUNTS       => _T("All accounts"),
@@ -304,6 +310,10 @@ class GaletteController extends AbstractController
         $error_detected = [];
         $success_detected = [];
 
+        if (isset($post[Themes::PREVIEW_FIELD])) {
+            return $this->previewFromPreferences($request, $response);
+        }
+
         // Validation
         if (isset($post['valid']) && $post['valid'] == '1') {
             [$error_detected, $success_detected] = $this->savePreferences($request, $post);
@@ -315,6 +325,65 @@ class GaletteController extends AbstractController
             redirect_url: $this->routeparser->urlFor('preferences') . $tab,
             successes: $success_detected,
             errors: $error_detected
+        );
+    }
+
+    /**
+     * Preview a theme from the settings form: what is not saved yet is displayed again
+     */
+    private function previewFromPreferences(Request $request, Response $response): Response
+    {
+        $post = $this->getPostedData($request);
+        $this->previewTheme($post[Themes::PREVIEW_FIELD]);
+
+        $kept = array_filter(
+            $post,
+            fn($key) => $key !== Themes::PREVIEW_FIELD && !PreferencesSchema::isSensitive((string)$key),
+            ARRAY_FILTER_USE_KEY
+        );
+        //an unchecked box sends nothing, the stored value would be displayed
+        foreach ($this->preferences->getFieldsNames() as $name) {
+            if (PreferencesSchema::getType($name) === PreferencesSchema::TYPE_BOOL && !PreferencesSchema::isConditional($name)) {
+                $kept += [$name => false];
+            }
+        }
+        $kept['pref_theme'] = $post[Themes::PREVIEW_FIELD];
+        $this->keepFormValues('preferences', $kept, $request->getUploadedFiles());
+
+        return $this->redirect(
+            response: $response,
+            redirect_url: $this->routeparser->urlFor('preferences') . '?tab=appearance'
+        );
+    }
+
+    /**
+     * Keep the previewed theme, or go back to the one of the instance
+     */
+    #[Route(
+        name: 'themePreview',
+        pattern: '/theme-preview',
+        methods: ['POST']
+    )]
+    public function themePreview(Request $request, Response $response): Response
+    {
+        $theme = $this->session->{Themes::SESSION_PREVIEW} ?? null;
+        $this->previewTheme(theme: null);
+
+        $successes = [];
+        $errors = [];
+        if (($this->getPostedData($request)['action'] ?? null) === 'keep' && $theme !== null) {
+            if ($this->preferences->setValues(['pref_theme' => $theme], $this->login)) {
+                $successes[] = _T("The theme has been changed.");
+            } else {
+                $errors = $this->preferences->getErrors() ?: [_T("An SQL error has occurred while saving preferences. Please try again, and contact the administrator if the problem persists.")];
+            }
+        }
+
+        return $this->redirect(
+            response: $response,
+            redirect_url: $this->getRefererUrl($request),
+            successes: $successes,
+            errors: $errors
         );
     }
 
@@ -349,6 +418,9 @@ class GaletteController extends AbstractController
                 $error_detected[] = _T("An SQL error has occurred while saving preferences. Please try again, and contact the administrator if the problem persists.");
             } else {
                 $success_detected[] = _T("Preferences has been saved.");
+                if (isset($post['pref_theme'])) {
+                    $this->previewTheme(theme: null);
+                }
             }
 
             if (!Galette::isDemo()) {

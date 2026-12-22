@@ -22,7 +22,6 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use RKA\Session;
 use Slim\Exception\HttpForbiddenException;
 use Slim\Exception\HttpNotFoundException;
-use Slim\Psr7\Factory\UriFactory;
 use Slim\Routing\RouteParser;
 
 /**
@@ -36,6 +35,8 @@ use Slim\Routing\RouteParser;
  */
 class DebugBarController
 {
+    use RefererUrlTrait;
+
     /**
      * @param Login       $login       Login instance
      * @param Session     $session     Session instance
@@ -72,7 +73,7 @@ class DebugBarController
 
         return $response
             ->withStatus(302)
-            ->withHeader('Location', $this->getReturnUrl($request));
+            ->withHeader('Location', $this->getRefererUrl($request));
     }
 
     /**
@@ -123,30 +124,6 @@ class DebugBarController
             throw new HttpNotFoundException($request, $e->getMessage(), $e);
         }
         return $this->respond($bar, $response, $content);
-    }
-
-    /**
-     * Where to go back after toggling
-     *
-     * @param Request $request PSR7 request
-     */
-    private function getReturnUrl(Request $request): string
-    {
-        $referer = $request->getHeaderLine('Referer');
-        if ($referer !== '') {
-            try {
-                $uri = (new UriFactory())->createUri($referer);
-                if (
-                    $uri->getHost() === $request->getUri()->getHost()
-                    && $uri->getPort() === $request->getUri()->getPort()
-                ) {
-                    return (string)$uri;
-                }
-            } catch (\InvalidArgumentException) {
-                // no log: a malformed referer just sends back home
-            }
-        }
-        return $this->routeparser->urlFor('slash');
     }
 
     /**

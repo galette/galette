@@ -43,10 +43,9 @@ class Install
     public const int STEP_DB_UPGRADE = 5;
     public const int STEP_DB_INSTALL = 6;
     public const int STEP_ADMIN = 7;
-    public const int STEP_THEME = 8; //only for install, when there are several themes
-    public const int STEP_TELEMETRY = 9;
-    public const int STEP_GALETTE_INIT = 10;
-    public const int STEP_END = 11;
+    public const int STEP_TELEMETRY = 8;
+    public const int STEP_GALETTE_INIT = 9;
+    public const int STEP_END = 10;
 
     public const string INSTALL = 'i';
     public const string UPDATE = 'u';
@@ -138,10 +137,6 @@ class Install
             case self::STEP_ADMIN:
                 $step_title = _T("Admin parameters");
                 $step_documentation = 'installation/galette.html#admin-parameters';
-                break;
-            case self::STEP_THEME:
-                $step_title = _T("Theme");
-                $step_documentation = 'installation/galette.html';
                 break;
             case self::STEP_TELEMETRY:
                 $step_title = _T("Telemetry");
@@ -270,15 +265,6 @@ class Install
     }
 
     /**
-     * Get step before the current one, leaving out the theme one when there is none
-     */
-    private function getPreviousStep(): int
-    {
-        $previous = $this->step - 1;
-        return $previous === self::STEP_THEME && !$this->hasThemeStep() ? self::STEP_ADMIN : $previous;
-    }
-
-    /**
      * Go back to previous step
      */
     public function atPreviousStep(): void
@@ -297,7 +283,7 @@ class Install
                 if ($this->step === self::STEP_DB_UPGRADE) {
                     $this->setInstalledVersion(version: null);
                 }
-                $this->step = $this->getPreviousStep();
+                $this->step -= 1;
             }
         } else {
             if ($this->step === self::STEP_END) {
@@ -1063,32 +1049,6 @@ class Install
     public function getAdminPass(): string
     {
         return $this->admin_pass;
-    }
-
-    /**
-     * Is there a theme to choose?
-     *
-     * Updated instances keep the look they have.
-     */
-    public function hasThemeStep(): bool
-    {
-        return $this->isInstall() && count(Themes::getList()) > 1;
-    }
-
-    /**
-     * Set step to theme choice
-     */
-    public function atThemeStep(): void
-    {
-        $this->step = self::STEP_THEME;
-    }
-
-    /**
-     * Are we at theme choice step?
-     */
-    public function isThemeStep(): bool
-    {
-        return $this->step === self::STEP_THEME;
     }
 
     /**

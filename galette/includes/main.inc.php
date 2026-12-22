@@ -86,6 +86,10 @@ if (session_status() === PHP_SESSION_NONE) {
     ini_set('session.cookie_samesite', 'Lax');
     $session->start();
 }
+//an administrator may preview another theme; to be set before the view is built
+if (!$needs_update) {
+    Themes::setPreview($_SESSION[Themes::SESSION_PREVIEW] ?? null);
+}
 //Galette needs database update!
 if ($needs_update) {
     //preferences are not loaded

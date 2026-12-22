@@ -29,11 +29,18 @@ class FirstLaunch
     /** Session key telling the assistant has been left for later */
     public const string SESSION_LATER = 'first_launch_later';
 
+    /** Session key holding the step to open again once the page is reloaded */
+    public const string SESSION_REOPEN = 'first_launch_reopen';
+
     public const string STEP_IDENTITY = 'identity';
     public const string STEP_MAIL = 'mail';
     public const string STEP_MEMBERSHIP = 'membership';
     public const string STEP_FEES = 'fees';
     public const string STEP_PUBLICPAGES = 'publicpages';
+    /** Comes last: name and logo are then set, a previewed theme displays them */
+    public const string STEP_APPEARANCE = 'appearance';
+    /** Not a step: what follows the last one */
+    public const string SUMMARY = 'summary';
 
     /** Steps, in order */
     public const array STEPS = [
@@ -42,6 +49,7 @@ class FirstLaunch
         self::STEP_MEMBERSHIP,
         self::STEP_FEES,
         self::STEP_PUBLICPAGES,
+        self::STEP_APPEARANCE,
     ];
 
     public const string STATE_SAVED = 'saved';
@@ -104,6 +112,28 @@ class FirstLaunch
     }
 
     /**
+     * Open the assistant again once the page is reloaded, to display another theme
+     *
+     * @param string $step Step, or self::SUMMARY
+     */
+    public function reopenAt(string $step): void
+    {
+        $this->session->{self::SESSION_REOPEN} = $step;
+    }
+
+    /**
+     * Get the step the assistant opens again at, only once
+     *
+     * @return ?string Step, or self::SUMMARY; null if it does not open again
+     */
+    public function pullReopened(): ?string
+    {
+        $step = $this->session->{self::SESSION_REOPEN} ?? null;
+        unset($this->session->{self::SESSION_REOPEN});
+        return in_array($step, [...self::STEPS, self::SUMMARY], strict: true) ? $step : null;
+    }
+
+    /**
      * What has been done with the steps during this session
      *
      * @return array<string, string> One of self::STATE_*, by step
@@ -150,5 +180,6 @@ class FirstLaunch
     {
         unset($this->session->{self::SESSION_STEPS});
         unset($this->session->{self::SESSION_LATER});
+        unset($this->session->{self::SESSION_REOPEN});
     }
 }

@@ -24,6 +24,7 @@ use Galette\Core\Mailing;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 use Galette\Core\PrintLogo;
+use Galette\Core\Themes;
 use Galette\Entity\ApiToken;
 use Galette\Entity\FieldsConfig;
 use Galette\Entity\ListsConfig;
@@ -462,6 +463,25 @@ abstract class AbstractController
             redirect_url: $redirect_url,
             errors: $errors
         );
+    }
+
+    /**
+     * Preview a theme: it is displayed instead of the one of the instance,
+     * from next page and in current session only
+     *
+     * @param mixed $theme Theme name, as posted; null to display the theme of the instance again
+     */
+    protected function previewTheme(mixed $theme): void
+    {
+        if (
+            is_string($theme)
+            && Themes::exists($theme)
+            && $theme !== Themes::resolve((string)$this->preferences->pref_theme)
+        ) {
+            $this->session->{Themes::SESSION_PREVIEW} = $theme;
+        } else {
+            unset($this->session->{Themes::SESSION_PREVIEW});
+        }
     }
 
     /**

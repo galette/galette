@@ -15,6 +15,7 @@ use Galette\Core\FirstLaunch;
 use Galette\Core\Preferences;
 use Galette\Core\Preferences\Storage;
 use Galette\Core\ProvidedSecret;
+use Galette\Core\Themes;
 use Galette\Entity\ContributionsTypes;
 use Galette\Tests\GaletteRoutingTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -38,6 +39,9 @@ class FirstLaunchControllerTest extends GaletteRoutingTestCase
     {
         unset($this->session->{FirstLaunch::SESSION_STEPS});
         unset($this->session->{FirstLaunch::SESSION_LATER});
+        unset($this->session->{FirstLaunch::SESSION_REOPEN});
+        unset($this->session->{Themes::SESSION_PREVIEW});
+        Themes::setPreview(theme: null);
         parent::tearDown();
         //database changes are rolled back, the values held must follow
         $this->preferences->load();
@@ -105,7 +109,7 @@ class FirstLaunchControllerTest extends GaletteRoutingTestCase
         $this->assertSame(200, $test_response->getStatusCode());
         $body = (string)$test_response->getBody();
         $this->assertStringContainsString('id="first_launch_open"', $body);
-        $this->assertStringContainsString('<span id="first_launch_handled">0</span>/5', $body);
+        $this->assertStringContainsString('<span id="first_launch_handled">0</span>/6', $body);
         $this->assertStringContainsString('_flLoad(_flUrl);', $body);
 
         //other pages have the button, and do not open the assistant
@@ -167,6 +171,64 @@ class FirstLaunchControllerTest extends GaletteRoutingTestCase
         $this->assertStringContainsString('<html', $body);
         $this->assertStringContainsString('name="pref_nom"', $body);
         $this->assertStringNotContainsString('#first_launch_modal', $body);
+    }
+
+    /**
+     * A theme is previewed from the appearance step, the page reloads and the
+     * assistant opens again; nothing is stored until the step is saved
+     */
+    public function testPreviewTheme(): void
+    {
+        $this->logSuperAdmin();
+        $stored = Themes::current();
+        $other = $stored === Themes::BASE ? Themes::DEFAULT : Themes::BASE;
+        $this->assertTrue($this->preferences->setValue('pref_theme', $stored, $this->login));
+
+        $request = $this->ajaxRequest('doFirstLaunch', ['step' => 'appearance'], 'POST')
+            ->withParsedBody([Themes::PREVIEW_FIELD => $other, 'pref_theme' => $stored]);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(
+            ['success' => true, 'reload' => true],
+            json_decode((string)$test_response->getBody(), associative: true)
+        );
+        $this->assertSame($other, $this->session->{Themes::SESSION_PREVIEW});
+        $this->assertSame($stored, $this->preferences->pref_theme);
+        $this->assertArrayNotHasKey('appearance', $this->session->{FirstLaunch::SESSION_STEPS} ?? []);
+
+        //the assistant opens again on the page, only once, with the theme and the way out of the preview
+        Themes::setPreview($this->session->{Themes::SESSION_PREVIEW});
+        $reopened = "_flLoad('" . $this->routeparser->urlFor('firstLaunch', ['step' => 'appearance']) . "');";
+        $body = html_entity_decode((string)$this->app->handle($this->createRequest('siteMap'))->getBody());
+        $body = str_replace(['\\/', '\\u002D', '\\u002F'], ['/', '-', '/'], $body);
+        $this->assertStringContainsString($reopened, $body);
+        $this->assertStringContainsString('themes/' . $other . '/ui/semantic', $body);
+        $this->assertStringContainsString('id="theme_preview"', $body);
+        $body = (string)$this->app->handle($this->createRequest('siteMap'))->getBody();
+        $this->assertStringNotContainsString("                _flLoad('", $body);
+
+        //once saved it is the one of the instance: nothing to reload, no preview anymore
+        $request = $this->ajaxRequest('doFirstLaunch', ['step' => 'appearance'], 'POST')
+            ->withParsedBody(['action' => 'save', 'pref_theme' => $other]);
+        $result = json_decode((string)$this->app->handle($request)->getBody(), associative: true);
+        $this->assertSame($this->routeparser->urlFor('firstLaunchSummary'), $result['next']);
+        $this->assertSame($other, $this->preferences->pref_theme);
+        $this->assertNull($this->session->{Themes::SESSION_PREVIEW} ?? null);
+
+        //skipping the step gives the preview up: back to the theme of the instance, then the summary
+        $this->assertTrue($this->preferences->setValue('pref_theme', $stored, $this->login));
+        $request = $this->ajaxRequest('doFirstLaunch', ['step' => 'appearance'], 'POST')
+            ->withParsedBody(['action' => 'skip', 'pref_theme' => $other]);
+        $result = json_decode((string)$this->app->handle($request)->getBody(), associative: true);
+        $this->assertTrue($result['reload']);
+        $this->assertSame(FirstLaunch::SUMMARY, $this->session->{FirstLaunch::SESSION_REOPEN});
+        $this->assertSame($stored, $this->preferences->pref_theme);
+
+        //without javascript, the page of the step is displayed again
+        $request = $this->createRequest('doFirstLaunch', ['step' => 'appearance'], 'POST')
+            ->withParsedBody([Themes::PREVIEW_FIELD => 'unknown']);
+        $test_response = $this->app->handle($request);
+        $this->expectRedirect($test_response, $this->routeparser->urlFor('firstLaunch', ['step' => 'appearance']));
+        $this->assertNull($this->session->{Themes::SESSION_PREVIEW} ?? null);
     }
 
     /**
@@ -242,6 +304,7 @@ class FirstLaunchControllerTest extends GaletteRoutingTestCase
             'membership' => 'name="pref_beg_membership"',
             'fees' => 'name="ctypes[1][amount]"',
             'publicpages' => 'name="pref_noindex"',
+            'appearance' => 'name="pref_theme"',
         ];
         foreach ($fields as $step => $field) {
             $test_response = $this->app->handle($this->createRequest('firstLaunch', ['step' => $step]));
@@ -363,7 +426,7 @@ class FirstLaunchControllerTest extends GaletteRoutingTestCase
         $request = $this->createRequest('doFirstLaunch', ['step' => 'publicpages'], 'POST')
             ->withParsedBody(['action' => 'save', 'pref_noindex' => '1', 'pref_bool_selfsubscribe' => '1']);
         $test_response = $this->app->handle($request);
-        $this->expectRedirect($test_response, $this->routeparser->urlFor('firstLaunchSummary'));
+        $this->expectRedirect($test_response, $this->routeparser->urlFor('firstLaunch', ['step' => 'appearance']));
         $prefs = new Preferences($this->zdb);
         $this->assertFalse($prefs->pref_bool_publicpages);
         $this->assertTrue($prefs->pref_noindex);
@@ -371,12 +434,12 @@ class FirstLaunchControllerTest extends GaletteRoutingTestCase
 
         $test_response = $this->app->handle($this->createRequest('firstLaunchSummary'));
         $body = (string)$test_response->getBody();
-        $this->assertSame(3, substr_count($body, 'Current values are kept'));
+        $this->assertSame(4, substr_count($body, 'Current values are kept'));
         $this->assertSame(2, substr_count($body, '<i class="green check icon" aria-hidden="true"></i>'));
         $this->assertSame(1, substr_count($body, '<span class="ui small basic label">Skipped</span>'));
-        $this->assertSame(2, substr_count($body, '<span class="ui small basic label">Not visited</span>'));
-        $this->assertSame(3, substr_count($body, 'class="ui small basic blue labeled icon button"'));
-        $this->assertStringContainsString('2 of 5 steps saved.', $body);
+        $this->assertSame(3, substr_count($body, '<span class="ui small basic label">Not visited</span>'));
+        $this->assertSame(4, substr_count($body, 'class="ui small basic blue labeled icon button"'));
+        $this->assertStringContainsString('2 of 6 steps saved.', $body);
         $this->assertStringContainsString('aria-valuenow="2"', $body);
     }
 
@@ -430,7 +493,7 @@ class FirstLaunchControllerTest extends GaletteRoutingTestCase
         $this->assertSame(
             [
                 'success' => true,
-                'next' => $this->routeparser->urlFor('firstLaunchSummary'),
+                'next' => $this->routeparser->urlFor('firstLaunch', ['step' => 'appearance']),
                 'handled' => 2
             ],
             json_decode((string)$test_response->getBody(), associative: true)

@@ -16,7 +16,7 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test';
 import { test, expect } from '../fixtures/auth.fixture';
 import { FlashMessageHelper } from '../helpers/flash';
 
-const IDENTITY = ['pref_nom', 'pref_ville', 'pref_galette_url'];
+const IDENTITY = ['pref_nom', 'pref_ville', 'pref_galette_url', 'pref_theme'];
 
 let original: Record<string, unknown> = {};
 
@@ -92,7 +92,7 @@ test.describe('First launch assistant', () => {
 
   test('First launch - set up step by step, then finish', async ({ page }) => {
     const modal = await logInToAssistant(page);
-    await expect(page.locator('#first_launch_open')).toContainText('0/5');
+    await expect(page.locator('#first_launch_open')).toContainText('0/6');
 
     // Welcome screen, without the steps
     await expect(modal.locator('#first_launch_welcome')).toBeVisible();
@@ -116,7 +116,7 @@ test.describe('First launch assistant', () => {
     // Emails: skipped, the association is marked done
     await expectStep(modal, 'mail');
     await expect(modal.locator('#first_launch_steps a[href="/first-launch/identity"]')).toHaveClass(/completed/);
-    await expect(page.locator('#first_launch_open')).toContainText('1/5');
+    await expect(page.locator('#first_launch_open')).toContainText('1/6');
     await expect(modal.locator('#btnmail')).toBeVisible();
     await modal.locator('button[value="skip"]').click();
 
@@ -139,11 +139,15 @@ test.describe('First launch assistant', () => {
     await expect(modal.locator('input#pref_noindex')).toBeAttached();
     await modal.locator('button[value="skip"]').click();
 
+    // Appearance: skipped
+    await expectStep(modal, 'appearance');
+    await modal.locator('button[value="skip"]').click();
+
     // Summary, and the way out
     await expectStep(modal, 'summary');
     await expect(modal.locator('#first_launch_summary')).toBeVisible();
     await expect(modal.locator('#first_launch_summary .green.check.icon')).toHaveCount(1);
-    await expect(modal.locator('#first_launch_summary a.button[data-first-launch-load]')).toHaveCount(4);
+    await expect(modal.locator('#first_launch_summary a.button[data-first-launch-load]')).toHaveCount(5);
     // a step has been saved: the page is reloaded, the header displays it
     await markPage(page);
     const reloaded = page.waitForEvent('load');
@@ -194,6 +198,45 @@ test.describe('First launch assistant', () => {
     await page.goto('/dashboard');
     await expect(page.locator('#first_launch_open')).toHaveCount(0);
     await expect(page.locator('#first_launch_modal')).toHaveCount(0);
+  });
+
+  test('First launch - preview a theme, then keep it', async ({ page, request }) => {
+    await preferences(request, { action: 'set_values', values: { pref_theme: 'biscuit' } });
+    const modal = await logInToAssistant(page);
+    const stylesheet = page.locator('head link[href*="/ui/semantic"]');
+    await expect(stylesheet).toHaveAttribute('href', /themes\/biscuit\//);
+    await modal.locator('a[href="/first-launch/identity"]').click();
+    await modal.locator('#first_launch_steps a[href="/first-launch/appearance"]').click();
+    await expect(modal.locator('input#pref_theme_biscuit')).toBeChecked();
+
+    // the page is reloaded with the other theme, the assistant opens again on the same step
+    await modal.locator('button[name="preview_theme"][value="classic"]').click();
+    await expect(stylesheet).toHaveAttribute('href', /themes\/classic\//);
+    await expectStep(modal, 'appearance');
+    await expect(modal.locator('input#pref_theme_classic')).toBeChecked();
+    let stored = await preferences(request, { action: 'get_values', names: ['pref_theme'] });
+    expect(stored.values).toEqual({ pref_theme: 'biscuit' });
+
+    // it stays while browsing, until it is given up
+    await modal.locator('button.first-launch-later').click();
+    await page.goto('/members');
+    await expect(stylesheet).toHaveAttribute('href', /themes\/classic\//);
+    await page.locator('#theme_preview button[value="cancel"]').click();
+    await expect(stylesheet).toHaveAttribute('href', /themes\/biscuit\//);
+    await expect(page).toHaveURL('/members');
+    await expect(page.locator('#theme_preview')).toHaveCount(0);
+
+    // from the settings: what is not saved yet is still there; then kept
+    await page.goto('/preferences?tab=appearance');
+    await page.locator('input#pref_cc_primary').fill('#123456');
+    await page.locator('button[name="preview_theme"][value="classic"]').click();
+    await expect(stylesheet).toHaveAttribute('href', /themes\/classic\//);
+    await expect(page.locator('input#pref_cc_primary')).toHaveValue('#123456');
+    await page.locator('#theme_preview button[value="keep"]').click();
+    await expect(page.locator('#theme_preview')).toHaveCount(0);
+    await expect(stylesheet).toHaveAttribute('href', /themes\/classic\//);
+    stored = await preferences(request, { action: 'get_values', names: ['pref_theme'] });
+    expect(stored.values).toEqual({ pref_theme: 'classic' });
   });
 
   test('First launch - staff members are not offered it', async ({ loggedInAs }) => {

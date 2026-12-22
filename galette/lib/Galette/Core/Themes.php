@@ -47,24 +47,64 @@ final class Themes
     /** Directory, next to themes ones, of files the administrator adds whatever the theme is */
     public const string LOCAL = 'local';
 
-    /** Picture of a theme, displayed by the installer */
+    /** Picture of a theme, displayed where it is chosen */
     public const string PREVIEW = 'images/preview.svg';
 
     /** Script the administrator may add to every page */
     public const string TRACKING_SCRIPT = 'tracking.js';
 
+    /** Session key holding the theme an administrator previews */
+    public const string SESSION_PREVIEW = 'theme_preview';
+
+    /** Form field asking for a preview: the theme to display */
+    public const string PREVIEW_FIELD = 'preview_theme';
+
+    /** Theme displayed instead of the one of the instance */
+    private static ?string $preview = null;
+
     /**
      * Current theme name
      *
      * It is chosen when Galette boots, from preferences; the base theme is
-     * used while Galette is installed or updated.
+     * used while Galette is installed or updated. An administrator may preview
+     * another one, for their session only.
      */
     public static function current(): string
+    {
+        return self::$preview ?? self::ofInstance();
+    }
+
+    /**
+     * Name of the theme of the instance, whatever is previewed
+     */
+    private static function ofInstance(): string
     {
         if (defined('GALETTE_THEME')) {
             return self::sanitize(basename((string)GALETTE_THEME));
         }
         return self::BASE;
+    }
+
+    /**
+     * Display a theme instead of the one of the instance
+     *
+     * To be called before the view is built, which holds the templates of the
+     * current theme. A theme that cannot be used, or that is the one of the
+     * instance, is not a preview.
+     *
+     * @param mixed $theme Theme name, as found in session; null for no preview
+     */
+    public static function setPreview(mixed $theme): void
+    {
+        self::$preview = is_string($theme) && self::exists($theme) && $theme !== self::ofInstance() ? $theme : null;
+    }
+
+    /**
+     * Get displayed name of the previewed theme, null if there is none
+     */
+    public static function getPreviewLabel(): ?string
+    {
+        return self::$preview !== null ? self::getLabel(self::$preview) : null;
     }
 
     /**

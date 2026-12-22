@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Tests\Controllers;
 
+use Galette\Core\Themes;
 use Galette\Tests\GaletteRoutingTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Safe\DateTime;
@@ -858,6 +859,71 @@ class GaletteController extends GaletteRoutingTestCase
 
         //check logo has been removed
         $this->assertFalse(file_exists(GALETTE_PHOTOS_PATH . '/custom_print_logo.png'));
+    }
+
+    /**
+     * Test theme preview from the settings, which is then kept or given up
+     */
+    public function testThemePreview(): void
+    {
+        $authenticate = $this->container->get(\Galette\Middleware\Authenticate::class);
+        $this->assertSame('config:preferences', $authenticate->getAclFor('themePreview'));
+
+        $this->logSuperAdmin();
+        $this->assertTrue($this->preferences->setValue('pref_theme', Themes::BASE, $this->login));
+        $this->assertTrue($this->preferences->setValue('pref_bool_dedup_check', value: true, login: $this->login));
+        $name = $this->preferences->pref_nom;
+
+        try {
+            //nothing is stored, what has been changed is displayed again
+            $post = ['valid' => 1, 'pref_nom' => 'Not stored yet', Themes::PREVIEW_FIELD => Themes::DEFAULT] + $this->postedDefaults();
+            unset($post['pref_bool_dedup_check']);
+            $test_response = $this->app->handle(
+                $this->createRequest('store-preferences', [], 'POST')->withParsedBody($post)
+            );
+            $this->assertSame(
+                ['Location' => [$this->routeparser->urlFor('preferences') . '?tab=appearance']],
+                $test_response->getHeaders()
+            );
+            $this->assertSame(Themes::DEFAULT, $this->session->{Themes::SESSION_PREVIEW});
+            $this->assertSame(Themes::BASE, $this->preferences->pref_theme);
+            $this->assertSame($name, $this->preferences->pref_nom);
+
+            Themes::setPreview($this->session->{Themes::SESSION_PREVIEW});
+            $body = (string)$this->app->handle($this->createRequest('preferences'))->getBody();
+            $this->assertStringContainsString('value="Not stored yet"', $body);
+            $this->assertMatchesRegularExpression('/id="pref_bool_dedup_check" value="1"\/>/', $body);
+            $this->assertMatchesRegularExpression('/id="pref_theme_biscuit" value="biscuit" checked="checked"/', $body);
+            $this->assertStringContainsString('id="theme_preview"', $body);
+
+            //given up: back to the page it comes from
+            $request = $this->createRequest('themePreview', [], 'POST');
+            $referer = (string)$request->getUri()->withPath('/members');
+            $test_response = $this->app->handle(
+                $request->withHeader('Referer', $referer)->withParsedBody(['action' => 'cancel'])
+            );
+            $this->assertSame(['Location' => [$referer]], $test_response->getHeaders());
+            $this->assertNull($this->session->{Themes::SESSION_PREVIEW} ?? null);
+            $this->assertSame(Themes::BASE, $this->preferences->pref_theme);
+
+            //nothing to keep anymore
+            $request = $this->createRequest('themePreview', [], 'POST')
+                ->withHeader('Referer', 'https://elsewhere.example.org/')
+                ->withParsedBody(['action' => 'keep']);
+            $test_response = $this->app->handle($request);
+            $this->assertSame(['Location' => [$this->routeparser->urlFor('slash')]], $test_response->getHeaders());
+            $this->assertSame(Themes::BASE, $this->preferences->pref_theme);
+
+            //kept
+            $this->session->{Themes::SESSION_PREVIEW} = Themes::DEFAULT;
+            $this->app->handle($request);
+            $this->assertSame(Themes::DEFAULT, $this->preferences->pref_theme);
+            $this->assertNull($this->session->{Themes::SESSION_PREVIEW} ?? null);
+            $this->expectFlashData(['success_detected' => ['The theme has been changed.']]);
+        } finally {
+            unset($this->session->{Themes::SESSION_PREVIEW});
+            Themes::setPreview(theme: null);
+        }
     }
 
     /**

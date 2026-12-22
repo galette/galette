@@ -4,7 +4,10 @@
  # SPDX-License-Identifier: GPL-3.0-or-later
  #}
 
-{% set first_launch_opens = login.isLogged() and first_launch_assistant.isAvailable() and cur_route == 'dashboard' and first_launch_assistant.opensItself() %}
+{# the preferences page and the assistant one do not have the modal #}
+{% set first_launch_modal = login.isLogged() and first_launch_assistant.isAvailable() and cur_route not in ['firstLaunch', 'firstLaunchSummary', 'preferences'] %}
+{% set first_launch_reopened = first_launch_modal ? first_launch_assistant.pullReopened() : null %}
+{% set first_launch_opens = first_launch_modal and (first_launch_reopened is not null or (cur_route == 'dashboard' and first_launch_assistant.opensItself())) %}
 <!DOCTYPE html>
 
 <html lang="{{ i18n.getWebID() }}"{% if i18n.isRtl() %} dir="rtl"{% endif %}>
@@ -92,15 +95,17 @@
             </div>
         </main>
         {% include "elements/footer.html.twig" %}
+        {% include "elements/theme_preview.html.twig" %}
         <a href="#" id="back2top" class="circular big ui icon button" title="{{ _T("Back to top") }}">
             <i class="arrow up icon" aria-hidden="true"></i>
             <span class="visually-hidden">{{ _T("Back to top") }}</span>
         </a>
         {% include "elements/scripts.html.twig" %}
         {# The preferences page already holds the fields of the steps, with the same ids: links go to the assistant page from there. #}
-        {% if login.isLogged() and first_launch_assistant.isAvailable() and cur_route not in ['firstLaunch', 'firstLaunchSummary', 'preferences'] %}
+        {% if first_launch_modal %}
             {% include "elements/js/first_launch.html.twig" with {
-                open_first_launch: first_launch_opens
+                open_first_launch: first_launch_opens,
+                reopened_step: first_launch_reopened
             } %}
         {% endif %}
         {% block javascripts %}{% endblock %}

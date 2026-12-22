@@ -723,6 +723,7 @@ tfoot .note-editor .note-editable,
   .actions_row,
   .ui.pagination.menu,
   footer.page-footer,
+  #theme_preview,
   #back2top {
     display: none !important;
   }
@@ -853,6 +854,46 @@ a.first-launch-next-item:focus {
 .first-launch-next-description {
     display: block;
     font-size: .9em;
+}
+
+/*---------------------------------------------------
+     Choice of the theme, and the bar displayed
+     while one is previewed
+----------------------------------------------------*/
+.ui.cards.theme-choice > .card > label.content {
+    cursor: pointer;
+}
+/* a button in one card, a label in the other: same height */
+.ui.cards.theme-choice > .card > .extra.content {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    height: 4.25em;
+}
+#theme_preview {
+    position: fixed;
+    bottom: .75rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 90;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .5rem 1rem;
+    width: max-content;
+    max-width: calc(100vw - 1.5rem);
+    padding: .6rem 1rem;
+    border: 1px solid @borderColor;
+    border-radius: @defaultBorderRadius;
+    background: @pageBackground;
+    color: @textColor;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, .3);
+}
+.theme-preview-actions {
+    display: flex;
+    gap: .5rem;
 }
 
 /*---------------------------------------------------

@@ -41,6 +41,7 @@ class ThemesTest extends BaseGaletteTestCase
             }
         }
         $this->created = [];
+        Themes::setPreview(theme: null);
         parent::tearDown();
     }
 
@@ -84,6 +85,26 @@ class ThemesTest extends BaseGaletteTestCase
         $this->assertSame(Themes::BASE, Themes::sanitize("biscuit\n"));
         //former name of the base theme
         $this->assertSame(Themes::BASE, Themes::sanitize('default'));
+    }
+
+    /**
+     * Test a previewed theme takes over the one of the instance, when it can be used
+     */
+    public function testPreview(): void
+    {
+        $this->assertNull(Themes::getPreviewLabel());
+
+        Themes::setPreview(Themes::DEFAULT);
+        $this->assertSame(Themes::DEFAULT, Themes::current());
+        $this->assertSame('Biscuit', Themes::getPreviewLabel());
+
+        //neither the theme of the instance, nor what is not a theme, are previews
+        foreach ([Themes::BASE, 'unknown', '../biscuit', '', ['biscuit'], null] as $theme) {
+            Themes::setPreview(Themes::DEFAULT);
+            Themes::setPreview($theme);
+            $this->assertSame(Themes::BASE, Themes::current());
+            $this->assertNull(Themes::getPreviewLabel());
+        }
     }
 
     /**

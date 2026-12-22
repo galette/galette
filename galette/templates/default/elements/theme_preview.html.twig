@@ -1,0 +1,20 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{# A theme is previewed: for this session only, until it is kept or not #}
+{% set preview_label = theme_preview_label() %}
+{% if preview_label is not null and can('config:preferences') %}
+        <form action="{{ url_for('themePreview') }}" method="post" id="theme_preview" role="region" aria-label="{{ _T("Theme preview") }}">
+            <span class="theme-preview-text">
+                <i class="eye icon" aria-hidden="true"></i>
+                {{ _T("Preview of the %theme theme: only you can see it.")|replace({'%theme': preview_label}) }}
+            </span>
+            <span class="theme-preview-actions">
+                <button type="submit" name="action" value="cancel" class="ui small button">{{ _T("Cancel") }}</button>
+                <button type="submit" name="action" value="keep" class="ui small primary button">{{ _T("Keep this theme") }}</button>
+            </span>
+        </form>
+{% endif %}

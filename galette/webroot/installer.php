@@ -225,18 +225,7 @@ if ($install_disabled) {
             $_POST['install_adminlogin'],
             $_POST['install_adminpass']
         );
-        if ($install->hasThemeStep()) {
-            $install->atThemeStep();
-        } else {
-            $install->atTelemetryStep();
-        }
-    }
-} elseif (isset($_POST['install_theme']) && $install->isThemeStep()) {
-    try {
-        $install->setTheme((string)$_POST['install_theme']);
         $install->atTelemetryStep();
-    } catch (InvalidArgumentException $e) {
-        $error_detected[] = $e->getMessage();
     }
 } elseif (isset($_POST['install_telemetry_ok'])) {
     if (isset($_POST['send_telemetry'])) {
@@ -468,22 +457,6 @@ if (!$install->isUpgrade()) {
                                 </div>
     <?php
 }
-
-if ($install->hasThemeStep()) {
-    $theme_step_attributes = match (true) {
-        $install->isThemeStep() => 'class="step active"',
-        $install->isStepPassed(GaletteInstall::STEP_THEME) => 'class="step"',
-        default => 'class="step disabled" aria-disabled="true"'
-    };
-    ?>
-                                <div <?php echo $theme_step_attributes; ?>>
-                                    <i class="palette icon<?php echo $install->isStepPassed(GaletteInstall::STEP_THEME) ? ' green' : ''; ?>"></i>
-                                    <div class="content">
-                                        <div class="title"><?php echo _T("Theme"); ?></div>
-                                    </div>
-                                </div>
-    <?php
-}
 ?>
                                 <div
                                     class="step<?php echo $install->isTelemetryStep() ? ' active' : (!$install->isStepPassed(GaletteInstall::STEP_TELEMETRY) ? ' disabled' : ''); ?>"
@@ -536,8 +509,6 @@ if ($install_disabled) {
     include_once __DIR__ . '/../install/steps/db_install.php';
 } elseif ($install->isAdminStep()) {
     include_once __DIR__ . '/../install/steps/admin.php';
-} elseif ($install->isThemeStep()) {
-    include_once __DIR__ . '/../install/steps/theme.php';
 } elseif ($install->isTelemetryStep()) {
     include_once __DIR__ . '/../install/steps/telemetry.php';
 } elseif ($install->isGaletteInitStep()) {

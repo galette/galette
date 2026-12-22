@@ -17,6 +17,8 @@
                     <p>{{ _T("Set the amount of each membership fee, and the membership it gives. Donations, and new contribution types, are managed from the contributions types.") }}</p>
     {% elseif step == 'publicpages' %}
                     <p>{{ _T("Choose what visitors can see without being logged in, and whether they can subscribe online.") }}</p>
+    {% elseif step == 'appearance' %}
+                    <p>{{ _T("The theme applies to the whole instance: administration, members area and public pages.") }} {{ _T("Preview one to see your Galette with it, before you choose.") }}</p>
     {% endif %}
                 </div>
 {% endif %}
@@ -108,4 +110,8 @@
                 {% include "elements/preferences/publicpages.html.twig" %}
                 <div class="ui hidden divider"></div>
                 {% include "elements/preferences/noindex.html.twig" %}
+    {% elseif step == 'appearance' %}
+                {# Enter saves the step, not the first button found, which previews a theme #}
+                <input type="submit" name="action" value="save" hidden="hidden"/>
+                {% include "elements/preferences/theme.html.twig" %}
     {% endif %}

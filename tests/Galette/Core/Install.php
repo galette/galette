@@ -373,46 +373,16 @@ class Install extends BaseGaletteTestCase
     }
 
     /**
-     * Test theme step: only when installing, and when there is a choice
+     * Test theme of the new instance: default one unless another is asked for
      */
-    public function testThemeStep(): void
+    public function testTheme(): void
     {
-        $theme = 'test_' . uniqid();
-        $dir = GALETTE_THEMES_PATH . $theme;
-        mkdir($dir);
-        try {
-            file_put_contents($dir . '/theme.json', '{"name": "Test"}');
-
-            $this->install->setMode(\Galette\Core\Install::UPDATE);
-            $this->assertFalse($this->install->hasThemeStep());
-            $this->install->setMode(\Galette\Core\Install::INSTALL);
-            $this->assertTrue($this->install->hasThemeStep());
-
-            $this->install->atThemeStep();
-            $this->assertTrue($this->install->isThemeStep());
-            $this->assertTrue($this->install->isStepPassed(\Galette\Core\Install::STEP_ADMIN));
-            $this->assertFalse($this->install->isStepPassed(\Galette\Core\Install::STEP_THEME));
-            $this->assertSame('Theme', $this->install->getStepDetail('title'));
-
-            $this->install->atTelemetryStep();
-            $this->install->atPreviousStep();
-            $this->assertTrue($this->install->isThemeStep());
-
-            $this->assertNull($this->install->getTheme());
-            $this->install->setTheme($theme);
-            $this->assertSame($theme, $this->install->getTheme());
-        } finally {
-            unlink($dir . '/theme.json');
-            rmdir($dir);
-        }
-
-        $this->install->setMode(\Galette\Core\Install::UPDATE);
-        $this->install->atTelemetryStep();
-        $this->install->atPreviousStep();
-        $this->assertTrue($this->install->isAdminStep());
+        $this->assertNull($this->install->getTheme());
+        $this->install->setTheme(\Galette\Core\Themes::BASE);
+        $this->assertSame(\Galette\Core\Themes::BASE, $this->install->getTheme());
 
         $this->expectException(\InvalidArgumentException::class);
-        $this->install->setTheme($theme);
+        $this->install->setTheme('test_' . uniqid());
     }
 
     /**

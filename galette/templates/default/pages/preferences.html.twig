@@ -9,10 +9,13 @@
 
 {% block content %}
         <form action="{{ url_for('store-preferences') }}" method="post" enctype="multipart/form-data" class="ui form">
+        {# Enter in a field saves the form, not the first button found, which previews a theme #}
+        <input type="submit" hidden="hidden"/>
         <div class="ui stackable pointing inverted wrapping centered fluid menu tabbed">
             <a href="{{ url_for('preferences') }}?tab=general" class="item{{ tab == 'general' ? ' active' }}" data-tab="general">{{ _T("General") }}</a>
             <a href="{{ url_for('preferences') }}?tab=social" class="item{{ tab == 'social' ? ' active' }}" data-tab="social">{{ _T("Social networks") }}</a>
             <a href="{{ url_for('preferences') }}?tab=parameters" class="item{{ tab == 'parameters' ? ' active' }}" data-tab="parameters">{{ _T("Parameters") }}</a>
+            <a href="{{ url_for('preferences') }}?tab=appearance" class="item{{ tab == 'appearance' ? ' active' }}" data-tab="appearance">{{ _T("Appearance") }}</a>
             <a href="{{ url_for('preferences') }}?tab=rights" class="item{{ tab == 'rights' ? ' active' }}" data-tab="rights">{{ _T("Rights") }}</a>
             <a href="{{ url_for('preferences') }}?tab=mail" class="item{{ tab == 'mail' ? ' active' }}" data-tab="mail">{{ _T("E-Mail") }}</a>
             <a href="{{ url_for('preferences') }}?tab=labels" class="item{{ tab == 'labels' ? ' active' }}" data-tab="labels">{{ _T("Labels") }}</a>
@@ -40,9 +43,6 @@
                         </div>
                     </div>
                     {% include "elements/preferences/noindex.html.twig" %}
-                    {% if themes|length > 1 %}
-                    {% include "elements/preferences/theme.html.twig" %}
-                    {% endif %}
                 </div>{# /column #}
                 <div class="column">
                     <div class="field">
@@ -164,8 +164,64 @@
             {% include "elements/preferences/membership.html.twig" %}
             {% include "elements/preferences/publicpages.html.twig" %}
             <div class="ui horizontal divider small header">
-                <i class="palette icon"></i>
-                {{ __('Appearance') }}
+                <i class="cogs icon"></i>
+                {{ __('Advanced parameters') }}
+            </div>
+            <div class="ui stackable two column grid">
+                <div class="column">
+                    <div class="field">
+                        <label for="pref_rss_url">{{ _T("RSS feed URL") }}</label>
+                        <div class="ui right corner labeled input">
+                            <div class="ui corner label">
+                                {% include "components/forms/tip.html.twig" with {
+                                    tip: _T("Enter the full URL to the RSS feed. It will be displayed on Galette desktop."),
+                                    id: "pref_rss_url",
+                                    small: false
+                                } only %}
+                            </div>
+                            <input type="text" name="pref_rss_url" id="pref_rss_url" aria-describedby="pref_rss_url-tip" value="{{ pref.pref_rss_url }}"/>
+                        </div>
+                    </div>
+                </div>{# /column #}
+                <div class="column">
+                    {# deprecated, removed in 1.5: no new script can be set, an existing one can still be changed or removed #}
+                    {% if pref.pref_new_contrib_script is not empty %}
+                    <div class="field">
+                        <label for="pref_new_contrib_script">{{ _T("Post new contribution script URI") }}</label>
+                        <div class="ui right corner labeled input">
+                            <div class="ui corner label">
+                                {% include "components/forms/tip.html.twig" with {
+                                    tip: _T("Enter a script URI that would be called after adding a new contribution.<br/>Script URI must be prefixed by one of '<em>galette://</em>' for Galette internal call. '<em>file://</em>' for a direct file call, '<em>get://</em>' or '<em>post://</em>' for HTTP calls (prefix will be replaced by http:// in those cases)."),
+                                    id: "pref_new_contrib_script",
+                                    html: true,
+                                    small: false
+                                } only %}
+                            </div>
+                            <input type="text" name="pref_new_contrib_script" id="pref_new_contrib_script" aria-describedby="pref_new_contrib_script-tip pref_new_contrib_script-deprecated" value="{{ pref.pref_new_contrib_script }}"/>
+                        </div>
+                        <div id="pref_new_contrib_script-deprecated" class="ui small yellow message">
+                            <p>{{ _T("The post contribution script is deprecated and will be removed in Galette 1.5: use webhooks instead.") }}</p>
+                            {% if can('webhook:manage') %}
+                            <a href="{{ url_for('webhooks') }}" class="ui small labeled icon button"><i class="plug icon" aria-hidden="true"></i> {{ _T("Manage webhooks") }}</a>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>{# /column #}
+            </div>{# /column grid #}
+        </div>{# /tab segment #}
+        <div class="ui{{ tab == 'appearance' ? ' active' }} tab segment" data-tab="appearance">
+{% if themes|length > 1 %}
+            <div class="ui horizontal divider small header">
+                <i class="paint brush icon" aria-hidden="true"></i>
+                {{ _T("Theme") }}
+            </div>
+            <p class="ui center aligned basic fitted segment">{{ _T("The theme applies to the whole instance: administration, members area and public pages.") }}</p>
+            {% include "elements/preferences/theme.html.twig" %}
+{% endif %}
+            <div class="ui horizontal divider small header">
+                <i class="palette icon" aria-hidden="true"></i>
+                {{ _T("Colors") }}
             </div>
             <div class="ui stackable three column grid">
                 <div class="column">
@@ -217,52 +273,6 @@
                             id: "pref_cc_secondary_text"
                         } only %}
                     </div>
-                </div>{# /column #}
-            </div>{# /column grid #}
-            <div class="ui horizontal divider small header">
-                <i class="cogs icon"></i>
-                {{ __('Advanced parameters') }}
-            </div>
-            <div class="ui stackable two column grid">
-                <div class="column">
-                    <div class="field">
-                        <label for="pref_rss_url">{{ _T("RSS feed URL") }}</label>
-                        <div class="ui right corner labeled input">
-                            <div class="ui corner label">
-                                {% include "components/forms/tip.html.twig" with {
-                                    tip: _T("Enter the full URL to the RSS feed. It will be displayed on Galette desktop."),
-                                    id: "pref_rss_url",
-                                    small: false
-                                } only %}
-                            </div>
-                            <input type="text" name="pref_rss_url" id="pref_rss_url" aria-describedby="pref_rss_url-tip" value="{{ pref.pref_rss_url }}"/>
-                        </div>
-                    </div>
-                </div>{# /column #}
-                <div class="column">
-                    {# deprecated, removed in 1.5: no new script can be set, an existing one can still be changed or removed #}
-                    {% if pref.pref_new_contrib_script is not empty %}
-                    <div class="field">
-                        <label for="pref_new_contrib_script">{{ _T("Post new contribution script URI") }}</label>
-                        <div class="ui right corner labeled input">
-                            <div class="ui corner label">
-                                {% include "components/forms/tip.html.twig" with {
-                                    tip: _T("Enter a script URI that would be called after adding a new contribution.<br/>Script URI must be prefixed by one of '<em>galette://</em>' for Galette internal call. '<em>file://</em>' for a direct file call, '<em>get://</em>' or '<em>post://</em>' for HTTP calls (prefix will be replaced by http:// in those cases)."),
-                                    id: "pref_new_contrib_script",
-                                    html: true,
-                                    small: false
-                                } only %}
-                            </div>
-                            <input type="text" name="pref_new_contrib_script" id="pref_new_contrib_script" aria-describedby="pref_new_contrib_script-tip pref_new_contrib_script-deprecated" value="{{ pref.pref_new_contrib_script }}"/>
-                        </div>
-                        <div id="pref_new_contrib_script-deprecated" class="ui small yellow message">
-                            <p>{{ _T("The post contribution script is deprecated and will be removed in Galette 1.5: use webhooks instead.") }}</p>
-                            {% if can('webhook:manage') %}
-                            <a href="{{ url_for('webhooks') }}" class="ui small labeled icon button"><i class="plug icon" aria-hidden="true"></i> {{ _T("Manage webhooks") }}</a>
-                            {% endif %}
-                        </div>
-                    </div>
-                    {% endif %}
                 </div>{# /column #}
             </div>{# /column grid #}
         </div>{# /tab segment #}
