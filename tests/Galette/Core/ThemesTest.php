@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Tests\Core;
 
+use Galette\Core\Assets;
 use Galette\Core\Themes;
 use Galette\Tests\BaseGaletteTestCase;
 
@@ -171,12 +172,23 @@ class ThemesTest extends BaseGaletteTestCase
     }
 
     /**
+     * Check address of a theme file, which ends with its version
+     *
+     * @param string $expected File path, from the themes directory
+     * @param string $url      Address
+     */
+    private function assertAssetUrl(string $expected, string $url): void
+    {
+        $this->assertSame('themes/' . $expected . Assets::version(GALETTE_THEMES_PATH . $expected), $url);
+    }
+
+    /**
      * Test public files of the base theme
      */
     public function testBaseAsset(): void
     {
-        $this->assertSame('themes/classic/images/favicon.png', Themes::assetUrl('images/favicon.png'));
-        $this->assertSame('themes/classic/images/favicon.png', Themes::assetUrl('/images/favicon.png'));
+        $this->assertAssetUrl('classic/images/favicon.png', Themes::assetUrl('images/favicon.png'));
+        $this->assertAssetUrl('classic/images/favicon.png', Themes::assetUrl('/images/favicon.png'));
         $this->assertSame(
             GALETTE_THEMES_PATH . 'classic/images/favicon.png',
             Themes::assetPath('images/favicon.png')
@@ -194,7 +206,7 @@ class ThemesTest extends BaseGaletteTestCase
         $theme = 'test_' . uniqid();
 
         //theme without any directory
-        $this->assertSame('themes/classic/images/favicon.png', Themes::assetUrl('images/favicon.png', $theme));
+        $this->assertAssetUrl('classic/images/favicon.png', Themes::assetUrl('images/favicon.png', $theme));
         $this->assertSame(
             GALETTE_THEMES_PATH . 'classic/images/default.png',
             Themes::assetPath('images/default.png', $theme)
@@ -202,18 +214,18 @@ class ThemesTest extends BaseGaletteTestCase
 
         //theme with its own favicon only
         $file = $this->createFile(rtrim(GALETTE_THEMES_PATH, '/'), $theme . '/images/favicon.png');
-        $this->assertSame("themes/$theme/images/favicon.png", Themes::assetUrl('images/favicon.png', $theme));
+        $this->assertAssetUrl("$theme/images/favicon.png", Themes::assetUrl('images/favicon.png', $theme));
         $this->assertSame($file, Themes::assetPath('images/favicon.png', $theme));
-        $this->assertSame('themes/classic/images/default.png', Themes::assetUrl('images/default.png', $theme));
+        $this->assertAssetUrl('classic/images/default.png', Themes::assetUrl('images/default.png', $theme));
 
         //an invalid name is the base theme
-        $this->assertSame('themes/classic/images/favicon.png', Themes::assetUrl('images/favicon.png', '../' . $theme));
+        $this->assertAssetUrl('classic/images/favicon.png', Themes::assetUrl('images/favicon.png', '../' . $theme));
 
         //files added by the administrator are not taken from the base theme
         $local = $this->createFile(rtrim(GALETTE_THEMES_PATH, '/'), 'classic/galette_local.css');
         $this->assertTrue(Themes::hasAsset('galette_local.css', $theme));
         $this->assertFalse(Themes::hasAsset('galette_local.css', $theme, fallback: false));
-        $this->assertSame("themes/$theme/galette_local.css", Themes::assetUrl('galette_local.css', $theme, fallback: false));
+        $this->assertAssetUrl("$theme/galette_local.css", Themes::assetUrl('galette_local.css', $theme, fallback: false));
         $this->assertTrue(Themes::hasAsset('galette_local.css', Themes::BASE, fallback: false));
         $this->assertSame($local, Themes::assetPath('galette_local.css', Themes::BASE, fallback: false));
     }

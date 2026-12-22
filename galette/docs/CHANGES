@@ -28,6 +28,7 @@ New features
 
 Improvements
 
+- Browsers load the scripts and stylesheets of Galette again once they have changed: the address of these files ends with their version, there is no need to empty the browser cache after an update
 - The dark mode of each theme is a stylesheet of its own, built along with the light one, instead of being generated in the browser
 - Console commands have been reviewed
 - Plugins with an invalid definition file are disabled and reported as such, instead of stopping Galette or being reported as incompatible

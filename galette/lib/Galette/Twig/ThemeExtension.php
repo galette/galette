@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Twig;
 
+use Galette\Core\Assets;
 use Galette\Core\Themes;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFunction;
@@ -32,6 +33,7 @@ class ThemeExtension extends AbstractExtension
     public function getFunctions(): array
     {
         return [
+            new TwigFunction('asset', Assets::url(...)),
             new TwigFunction('theme_asset', Themes::assetUrl(...)),
             new TwigFunction('theme_asset_exists', Themes::hasAsset(...)),
             new TwigFunction('current_theme', Themes::current(...)),

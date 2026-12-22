@@ -11,7 +11,7 @@
         company: base_path() ~ "/assets/images/maps/marker-galette-pro.png"
     },
     tiles: tiles,
-    gl_script: base_path() ~ "/assets/js/maps-gl.min.js",
+    gl_script: base_path() ~ "/" ~ asset("js/maps-gl.min.js"),
     center: town is defined ? {lat: town['latitude'], lng: town['longitude'], zoom: 12} : maps_center,
     locate: locate,
     strings: {

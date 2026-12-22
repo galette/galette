@@ -14,16 +14,16 @@
         <link rel="stylesheet" type="text/css" href="{{ base_path() }}/{{ theme_asset('ui/semantic' ~ dark_suffix ~ css_suffix) }}" />
 
     {% if html_editor %}
-        <link rel="stylesheet" type="text/css" href="{{ base_path() }}/assets/css/codemirror.css">
-        <link rel="stylesheet" type="text/css" href="{{ base_path() }}/assets/css/summernote.min.css" />
+        <link rel="stylesheet" type="text/css" href="{{ base_path() }}/{{ asset('css/codemirror.css') }}">
+        <link rel="stylesheet" type="text/css" href="{{ base_path() }}/{{ asset('css/summernote.min.css') }}" />
     {% endif %}
     {% if require_maps %}
-        <link rel="stylesheet" type="text/css" href="{{ base_path() }}/assets/css/maps.min.css" />
+        <link rel="stylesheet" type="text/css" href="{{ base_path() }}/{{ asset('css/maps.min.css') }}" />
         {% if tiles.vector or (maps_gl ?? false) %}
-        <link rel="stylesheet" type="text/css" href="{{ base_path() }}/assets/css/maps-gl.min.css" />
+        <link rel="stylesheet" type="text/css" href="{{ base_path() }}/{{ asset('css/maps-gl.min.css') }}" />
         {% endif %}
         {% if maps_locate ?? false %}
-        <link rel="stylesheet" type="text/css" href="{{ base_path() }}/assets/css/maps-locate.min.css" />
+        <link rel="stylesheet" type="text/css" href="{{ base_path() }}/{{ asset('css/maps-locate.min.css') }}" />
         {% endif %}
     {% endif %}
     {% include 'elements/inline_styles.html.twig' %}
@@ -38,7 +38,7 @@
         <link rel="icon" type="image/png" href="{{ base_path() }}/{{ theme_asset('images/favicon.png') }}" />
         <link rel="apple-touch-icon" type="image/png" href="{{ base_path() }}/{{ theme_asset('images/favicon.png') }}">
 
-        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/assets/js/jquery.min.js"></script>
+        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/{{ asset('js/jquery.min.js') }}"></script>
 
 {# If some additional headers should be added from plugins, we load the relevant template file
    We have to use a template file, so Twig will do its work (like replacing variables). #}

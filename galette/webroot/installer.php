@@ -14,6 +14,7 @@ use Galette\Core\Db as GaletteDb;
 use Analog\Analog;
 use Analog\Handler;
 use Analog\Handler\LevelName;
+use Galette\Core\Assets;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 use Galette\Core\Themes;
@@ -250,7 +251,7 @@ if ($install_disabled) {
 $i18n = $gapp->getContainer()->get(\Galette\Core\I18n::class);
 
 //preferences do not exist yet, or may not be up to date
-$theme_path = 'themes/' . Themes::resolve(Themes::DEFAULT) . '/';
+$theme = Themes::resolve(Themes::DEFAULT);
 
 header('Content-Type: text/html; charset=UTF-8');
 ?>
@@ -260,9 +261,9 @@ header('Content-Type: text/html; charset=UTF-8');
         <title><?php echo _T("Galette Installation") . ' - ' . $install->getStepDetail('title'); ?></title>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width" />
-        <link rel="stylesheet" type="text/css" href="./<?php echo $theme_path; ?>ui/semantic<?php echo $i18n->isRtl() ? '.rtl' : ''; ?>.min.css" />
-        <link rel="shortcut icon" href="./<?php echo $theme_path; ?>images/favicon.png" />
-        <script type="text/javascript" src="./assets/js/jquery.min.js"></script>
+        <link rel="stylesheet" type="text/css" href="./<?php echo Themes::assetUrl('ui/semantic' . ($i18n->isRtl() ? '.rtl' : '') . '.min.css', $theme); ?>" />
+        <link rel="shortcut icon" href="./<?php echo Themes::assetUrl('images/favicon.png', $theme); ?>" />
+        <script type="text/javascript" src="./<?php echo Assets::url('js/jquery.min.js'); ?>"></script>
     </head>
     <body class="pushable">
         <a href="#main-content" class="skiptocontent visually-hidden focusable"><?php echo _T("Skip to content"); ?></a>
@@ -340,7 +341,7 @@ foreach ($i18n->getList() as $langue) {
                 </noscript>
                 <div class="ui basic segment">
                     <div class="ui basic center aligned fitted segment">
-                        <img class="icon" width="200" alt="" src="./<?php echo $theme_path; ?>images/galette.webp"/>
+                        <img class="icon" width="200" alt="" src="./<?php echo Themes::assetUrl('images/galette.webp', $theme); ?>"/>
                     </div>
                     <a id="main-content" tabindex="-1"></a>
                     <h1 class="ui block center aligned header">
@@ -540,8 +541,8 @@ if ($install_disabled) {
                 </footer>
             </section>
         </main>
-        <script type="text/javascript" src="./assets/js/galette-main.bundle.min.js"></script>
-        <script type="text/javascript" src="./<?php echo $theme_path; ?>ui/semantic.min.js"></script>
+        <script type="text/javascript" src="./<?php echo Assets::url('js/galette-main.bundle.min.js'); ?>"></script>
+        <script type="text/javascript" src="./<?php echo Themes::assetUrl('ui/semantic.min.js', $theme); ?>"></script>
     </body>
 </html>
 <?php

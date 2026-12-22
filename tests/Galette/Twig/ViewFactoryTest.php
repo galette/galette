@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Tests\Twig;
 
+use Galette\Core\Assets;
 use Galette\Core\Plugins;
 use Galette\Tests\GaletteTestCase;
 use Galette\Twig\ThemeExtension;
@@ -176,14 +177,16 @@ class ViewFactoryTest extends GaletteTestCase
         ]));
         $twig->addExtension(new ThemeExtension());
 
-        $this->assertSame('themes/classic/images/favicon.png', $twig->render('base'));
-        $this->assertSame('themes/classic/images/favicon.png', $twig->render('fallback'));
+        $favicon = 'themes/classic/images/favicon.png'
+            . Assets::version(GALETTE_THEMES_PATH . 'classic/images/favicon.png');
+        $this->assertSame($favicon, $twig->render('base'));
+        $this->assertSame($favicon, $twig->render('fallback'));
         $this->assertSame('yes', $twig->render('exists'));
         $this->assertSame('no', $twig->render('missing'));
 
         //registered in Galette view
         $this->assertSame(
-            'themes/classic/images/favicon.png',
+            $favicon,
             $this->view->getEnvironment()->createTemplate("{{ theme_asset('images/favicon.png') }}")->render()
         );
     }

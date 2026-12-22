@@ -251,6 +251,8 @@ final class Themes
      * Get path of a theme public file, relative to Galette base URL,
      * with the base theme as a fallback
      *
+     * It ends with the version of the file: browsers load it again once changed.
+     *
      * @param string  $asset    File path, relative to the theme directory (images/favicon.png)
      * @param ?string $theme    Theme name, current one if null
      * @param bool    $fallback Use the base theme file if the theme has none; not for
@@ -259,7 +261,8 @@ final class Themes
     public static function assetUrl(string $asset, ?string $theme = null, bool $fallback = true): string
     {
         $asset = ltrim($asset, '/');
-        return 'themes/' . self::assetTheme($asset, $theme, $fallback) . '/' . $asset;
+        return 'themes/' . self::assetTheme($asset, $theme, $fallback) . '/' . $asset
+            . Assets::version(self::assetPath($asset, $theme, $fallback));
     }
 
     /**

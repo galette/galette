@@ -5,7 +5,7 @@
  #}
 
         <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/{{ theme_asset('ui/semantic.min.js') }}"></script>
-        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/assets/js/galette-main.bundle.min.js"></script>
+        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/{{ asset('js/galette-main.bundle.min.js') }}"></script>
         <script nonce="{{ csp_nonce() }}" type="text/javascript">
             //scripts of the HTML fragments loaded from Galette run with the nonce of the page
             $.ajaxPrefilter(function(options, original, xhr) {
@@ -176,20 +176,20 @@
             });
         </script>
     {% if login.isLogged() and ext_aut is not defined %}
-        <script nonce="{{ csp_nonce() }}" type="module" src="{{ base_path() }}/assets/js/sortable.min.js"></script>
+        <script nonce="{{ csp_nonce() }}" type="module" src="{{ base_path() }}/{{ asset('js/sortable.min.js') }}"></script>
     {% endif %}
     {% if require_charts %}
-        <script nonce="{{ csp_nonce() }}" type="module" src="{{ base_path() }}/assets/js/chartjs.min.js"></script>
+        <script nonce="{{ csp_nonce() }}" type="module" src="{{ base_path() }}/{{ asset('js/chartjs.min.js') }}"></script>
     {% endif %}
     {% if require_mass %}
-        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/assets/js/masschanges.min.js"></script>
+        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/{{ asset('js/masschanges.min.js') }}"></script>
     {% endif %}
     {% if html_editor %}
-        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/assets/js/codemirror.js"></script>
-        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/assets/js/xml.js"></script>
-        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/assets/js/formatting.js"></script>
-        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/assets/js/summernote.min.js"></script>
-        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/assets/js/lang/summernote-{{ i18n.getWebID() }}.min.js"></script>
+        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/{{ asset('js/codemirror.js') }}"></script>
+        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/{{ asset('js/xml.js') }}"></script>
+        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/{{ asset('js/formatting.js') }}"></script>
+        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/{{ asset('js/summernote.min.js') }}"></script>
+        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/{{ asset('js/lang/summernote-' ~ i18n.getWebID() ~ '.min.js') }}"></script>
         <script nonce="{{ csp_nonce() }}" type="text/javascript">
             // Summernote leaves its editable areas without a name, and puts an
             // aria-label on its mouse-only resize bar, a div without a role.

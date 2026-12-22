@@ -816,6 +816,14 @@ Public files of the current theme, such as images, are given by
 
 `Galette\Core\Themes::assetPath()` gives the file path of the same file from PHP.
 
+The address ends with the version of the file (`?v=...`), so browsers load it
+again once it has changed: add nothing after it. `asset()` does the same for
+scripts and stylesheets of the core:
+
+```twig
+<script nonce="{{ csp_nonce() }}" src="{{ base_path() }}/{{ asset('js/chartjs.min.js') }}"></script>
+```
+
 ### Colors {#plugins_colors}
 
 Rather than hardcoded colors, stylesheets of plugins use the main colors of

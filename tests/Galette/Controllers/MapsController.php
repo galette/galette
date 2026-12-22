@@ -591,7 +591,7 @@ class MapsController extends GaletteRoutingTestCase
         $this->assertSame(['latitude' => '48.850000', 'longitude' => '2.350000'], $config['member']['position']);
         $this->assertTrue($config['member']['can_edit']);
         //MapLibre is loaded when the modal needs it
-        $this->assertStringEndsWith('/assets/js/maps-gl.min.js', $config['gl_script']);
+        $this->assertStringContainsString('/assets/js/maps-gl.min.js', $config['gl_script']);
     }
 
     /**
@@ -727,11 +727,11 @@ class MapsController extends GaletteRoutingTestCase
         $this->assertSame(array_keys(\Galette\Maps\Precision::getSelectValues()), array_keys($preview['precisions']));
         $this->assertSame(['step' => 0.1, 'maxzoom' => 11], $preview['precisions']['5km']);
         $this->assertSame(['step' => null, 'maxzoom' => null], $preview['precisions']['exact']);
-        $this->assertStringEndsWith('/assets/js/maps-gl.min.js', $preview['gl_script']);
+        $this->assertStringContainsString('/assets/js/maps-gl.min.js', $preview['gl_script']);
         //vector style sheet, whatever the stored provider
         $this->assertStringContainsString('assets/css/maps-gl.min.css', $body);
         $this->assertStringContainsString('assets/js/maps.min.js', $body);
-        $this->assertStringNotContainsString('assets/js/maps-gl.min.js"', $body);
+        $this->assertDoesNotMatchRegularExpression('/<script[^>]+maps-gl\.min\.js/', $body);
     }
 
     /**

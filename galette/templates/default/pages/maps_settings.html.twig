@@ -148,7 +148,7 @@
         no_town: _T("No town found."),
         search_error: _T("Town search is not available for now, you can still enter coordinates.")
     },
-    gl_script: base_path() ~ "/assets/js/maps-gl.min.js"
+    gl_script: base_path() ~ "/" ~ asset("js/maps-gl.min.js")
 }))|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT'))|raw }}</script>
 {% endblock %}
 
