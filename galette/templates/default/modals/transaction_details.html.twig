@@ -79,11 +79,11 @@
         <tfoot>
             <tr>
                 <th scope="row" class="right aligned" colspan="{{ show_member ? 3 : 2 }}">{{ _T("Dispatched amount:") }}</th>
-                <th class="right aligned">{{ transaction.getDispatchedAmount()|amount }}</th>
+                <td class="right aligned">{{ transaction.getDispatchedAmount()|amount }}</td>
             </tr>
             <tr>
                 <th scope="row" class="right aligned" colspan="{{ show_member ? 3 : 2 }}">{{ _T("Not dispatched amount:") }}</th>
-                <th class="right aligned">{{ transaction.getMissingAmount()|amount }}</th>
+                <td class="right aligned">{{ transaction.getMissingAmount()|amount }}</td>
             </tr>
         </tfoot>
     </table>

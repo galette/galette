@@ -840,7 +840,7 @@ class TransactionsController extends GaletteRoutingTestCase
         $body = (string)$popup($id)->getBody();
         $this->assertStringNotContainsString('class="emptylist"', $body);
         $this->assertMatchesRegularExpression('/<td class="right aligned collapsing">€32\.00<\/td>/', $body);
-        $this->assertMatchesRegularExpression('/<th class="right aligned">€60\.00<\/th>/', $body);
+        $this->assertMatchesRegularExpression('/<td class="right aligned">€60\.00<\/td>/', $body);
 
         //contribution form gives access to the popup, and shows what is dispatched: 32 out of 92
         $test_response = $this->app->handle(
