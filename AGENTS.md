@@ -131,7 +131,8 @@ bin/serve                 # MariaDB container, schema installed, fixtures seeded
 bin/serve --db=pgsql      # same, on PostgreSQL
 bin/serve --no-fixtures   # empty database
 bin/serve --fresh         # discard the database and reinstall
-bin/serve --stop          # stop the database containers, keep their data
+bin/serve --stop          # remove the database containers, keep their data (after a kill)
+bin/serve --clean         # remove containers, network and data
 ```
 
 It starts a database container of its own (`compose.yaml`), runs
@@ -143,6 +144,10 @@ URL it picked; the administrator account is `admin`/`admin`.
 name, credentials and port all belong to the container. Ports and per-engine
 configurations are remembered under `.serve/`, so a given checkout keeps the
 same URL, and both engines can be installed side by side.
+
+The container and its network are removed when the server stops; the data stays in
+a volume for the next run. Run `bin/serve --clean` before removing a worktree,
+nothing else removes that volume.
 
 Each checkout gets a schema named after its directory. That is what keeps two
 worktrees served at once from logging each other out, since
