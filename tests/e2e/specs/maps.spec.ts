@@ -131,10 +131,13 @@ test.describe.serial('Member position', () => {
     await page.locator('.maps-member-none a.maps-localize').click();
     let modal = await mapModal(page);
     await modal.locator('#map').click();
+    const tile = page.waitForRequest(/^https:\/\/tile\.openstreetmap\.org\//);
     await modal.locator('.leaflet-popup button').click();
     await expect(modal).toHaveCount(0);
     await closeMessage(page);
     await expect(page.locator('.maps-member-position .maps-minimap.leaflet-container')).toBeVisible();
+    //OpenStreetMap refuses its tiles without a referrer: the origin is sent, not the address of the page
+    expect(await (await tile).headerValue('referer')).toBe(`${new URL(page.url()).origin}/`);
     await expect(page.locator('.maps-member-none')).toBeHidden();
     await expectFormKept(page);
 

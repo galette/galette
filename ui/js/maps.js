@@ -255,6 +255,30 @@
     }
 
     /**
+     * Add raster tiles
+     *
+     * OpenStreetMap refuses tiles to sites that do not tell who they are, and
+     * Galette pages send no referrer to other sites. Only the origin is sent,
+     * never the address of the page.
+     *
+     * @param {L.Map}  map    Map
+     * @param {Object} raster Raster background description
+     *
+     * @return {L.TileLayer} Tiles layer
+     */
+    function addRasterTiles(map, raster) {
+        const options = {
+            maxZoom: raster.maxzoom,
+            attribution: raster.attribution,
+            referrerPolicy: 'strict-origin'
+        };
+        if (raster.subdomains) {
+            options.subdomains = raster.subdomains;
+        }
+        return L.tileLayer(raster.url, options).addTo(map);
+    }
+
+    /**
      * Add background map
      *
      * @param {L.Map}  map   Map
@@ -274,14 +298,7 @@
         }
 
         const raster = tiles.vector ? tiles.fallback : tiles;
-        const options = {
-            maxZoom: raster.maxzoom,
-            attribution: raster.attribution
-        };
-        if (raster.subdomains) {
-            options.subdomains = raster.subdomains;
-        }
-        return {layer: L.tileLayer(raster.url, options).addTo(map), maxzoom: raster.maxzoom};
+        return {layer: addRasterTiles(map, raster), maxzoom: raster.maxzoom};
     }
 
     /**
@@ -601,14 +618,7 @@
             zoomControl: false
         }).setView(latlng, zoom);
 
-        const options = {
-            maxZoom: data.tiles.maxzoom,
-            attribution: data.tiles.attribution
-        };
-        if (data.tiles.subdomains) {
-            options.subdomains = data.tiles.subdomains;
-        }
-        L.tileLayer(data.tiles.url, options).addTo(map);
+        addRasterTiles(map, data.tiles);
         const marker = L.marker(latlng, {
             icon: L.icon($.extend({iconUrl: data.icon}, ICON_OPTIONS)),
             interactive: false,
