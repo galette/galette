@@ -20,6 +20,7 @@ You'll find a [detailled description on Galette's website](https://galette.eu/si
 * mailing list: https://lists.mailman3.com/postorius/lists/galette-users.mailman3.com/
 * chat rooms (Matrix, Discord, IRC): https://galette.eu/site/contact/#instant-messaging
 * documentation: https://doc.galette.eu/en/develop
+* plugins development: https://apidoc.galette.eu/en/develop/plugins.html
 * translation: https://hosted.weblate.org/engage/galette/ - https://hosted.weblate.org/projects/galette/
 
 To use Galette, you can either:
@@ -46,6 +47,7 @@ Vous trouverez une [description détaillée sur le site web de Galette](https://
 * liste de diffusion : https://lists.mailman3.com/postorius/lists/galette-users.mailman3.com/
 * salons de discussion (Matrix, Discord, IRC) : https://galette.eu/site/fr/contact/#discussions-instantanées
 * documentation : https://doc.galette.eu/fr/develop
+* développement de plugins (en anglais) : https://apidoc.galette.eu/en/develop/plugins.html
 * traduction : https://hosted.weblate.org/engage/galette/ - https://hosted.weblate.org/projects/galette/
 
 Pour utiliser Galette, vous pouvez, au choix :
