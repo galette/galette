@@ -345,7 +345,8 @@ class OpenIdConnect extends GaletteApiTestCase
         $this->assertTrue($group->store());
         $this->assertTrue($group->setMembers([$member]));
 
-        $claims = $this->decode($this->send('GET', '/oauth/userinfo', $this->signIn()['access_token']));
+        $token = $this->signIn()['access_token'];
+        $claims = $this->decode($this->send('GET', '/oauth/userinfo', $token));
         $this->assertSame((string)$id, $claims['sub']);
         //a group does not give any role
         $this->assertSame(['admin'], $claims['groups']);
@@ -360,7 +361,7 @@ class OpenIdConnect extends GaletteApiTestCase
         //what is not set is not sent, lists are
         $this->zdb->dbal->update(PREFIX_DB . 'adherents', ['email_adh' => null, 'ville_adh' => '', 'cp_adh' => '', 'adresse_adh' => '', 'pays_adh' => '', 'region_adh' => ''], ['id_adh' => $id]);
         $this->assertTrue($group->setMembers([]));
-        $claims = $this->decode($this->send('GET', '/oauth/userinfo', $this->signIn()['access_token']));
+        $claims = $this->decode($this->send('GET', '/oauth/userinfo', $token));
         $this->assertArrayNotHasKey('email', $claims);
         $this->assertArrayNotHasKey('email_verified', $claims);
         $this->assertArrayNotHasKey('address', $claims);
@@ -813,6 +814,47 @@ class OpenIdConnect extends GaletteApiTestCase
         $this->assertCount(1, $list);
         $this->assertSame(OpenIdProvider::DEFAULT_SCOPES, $list[0]['scopes']);
         $this->assertNotNull($list[0]['last_used']);
+    }
+
+    /**
+     * Most sites refuse members without an email address: they are told before
+     */
+    public function testEmailRequired(): void
+    {
+        $this->build();
+        $id = $this->logMemberOne();
+        $tokens = $this->signIn();
+        $email = $this->getMemberOne()->email;
+
+        foreach ([null, '', 'not-an-address'] as $address) {
+            $this->zdb->dbal->update(PREFIX_DB . 'adherents', ['email_adh' => $address], ['id_adh' => $id]);
+            foreach ([false, true] as $agree) {
+                $response = $this->authorize(agree: $agree);
+                $this->assertSame(403, $response->getStatusCode());
+                $body = (string)$response->getBody();
+                $this->assertStringContainsString('It asks for your email address', $body);
+                $this->assertStringContainsString('/member/edit/' . $id, $body);
+                $this->assertStringContainsString('error=access_denied', $body);
+                $this->assertStringContainsString('state=some-state', $body);
+            }
+            $this->assertSame('access_denied', $this->getAnswer($this->authorize(['prompt' => 'none']))['error']);
+        }
+
+        //the access already given is kept
+        $this->assertSame(200, $this->send('GET', '/oauth/userinfo', $tokens['access_token'])->getStatusCode());
+        $tokens = $this->decode($this->refresh($tokens['refresh_token']));
+        $this->assertArrayHasKey('access_token', $tokens);
+
+        //a site that does not ask for it does not need it
+        $this->assertSame(200, $this->authorize(['scope' => 'openid profile', 'prompt' => 'consent'])->getStatusCode());
+
+        //who can use the application comes first
+        $this->assertTrue($this->client->setAccessLevel(OAuthClient::ACCESS_STAFF)->save());
+        $this->assertStringContainsString('reserved to staff', (string)$this->authorize()->getBody());
+        $this->assertTrue($this->client->setAccessLevel(OAuthClient::ACCESS_ACTIVE)->save());
+
+        $this->zdb->dbal->update(PREFIX_DB . 'adherents', ['email_adh' => $email], ['id_adh' => $id]);
+        $this->getCode($this->authorize());
     }
 
     /**
