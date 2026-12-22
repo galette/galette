@@ -38,5 +38,6 @@ extract : twig ${PHP_SOURCES} Makefile
 	cd ../../ && bin/console galette:twig-pot-references galette/lang/galette.pot;
 	echo "Generating en_US:"
 	@for d in ${DOMAINS}; do \
+	  rm -f $${d}_en_US.po; \
 	  sed 's/charset=CHARSET/charset=UTF-8/' $$d.pot | LANG=C msginit --no-translator -i - --locale=en_US.utf8 -o $${d}_en_US.po; \
 	done
