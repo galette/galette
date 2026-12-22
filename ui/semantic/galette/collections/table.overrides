@@ -181,6 +181,18 @@ td.emptylist {
         border: @rowBorder;
     }
 }
+/* on phones, keep each sample beside its text */
+@media only screen and (max-width: @largestMobileScreen) {
+    #legende .ui.table:not(.unstackable) > tbody > tr {
+        display: grid !important;
+        grid-template-columns: 4.5rem 1fr;
+        align-items: center;
+        & > th,
+        & > td {
+            padding: .4em .5em !important;
+        }
+    }
+}
 
 /*-----------------------------
      <th> outside <thead>

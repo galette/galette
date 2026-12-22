@@ -181,6 +181,18 @@ td.emptylist {
         border: @rowBorder;
     }
 }
+/* on phones, keep each sample beside its text */
+@media only screen and (max-width: @largestMobileScreen) {
+    #legende .ui.table:not(.unstackable) > tbody > tr {
+        display: grid !important;
+        grid-template-columns: 4.5rem 1fr;
+        align-items: center;
+        & > th,
+        & > td {
+            padding: .4em .5em !important;
+        }
+    }
+}
 
 /*-----------------------------
      <th> outside <thead>
@@ -478,10 +490,38 @@ tr.inactives.plugins th {
     background: @biscuitBox;
     color: @biscuitSoft;
 }
-tr.cotis-ok .dues-state, tr.cotis-normal .dues-state, th.cotis-ok, th.cotis-normal, th.transaction-normal { background: @biscuitOkBackground !important; color: @biscuitOkText; }
-tr.cotis-late .dues-state, tr.cotis-give .dues-state, th.cotis-late, th.cotis-give, th.transaction-uncomplete { background: @biscuitLateBackground !important; color: @biscuitLateText; }
-tr.cotis-soon .dues-state, tr.cotis-lastday .dues-state, th.cotis-soon, th.cotis-lastday { background: @biscuitSoonBackground !important; color: @biscuitSoonText; }
-tr.cotis-exempt .dues-state, th.cotis-exempt { background: @biscuitFreeBackground !important; color: @biscuitFreeText; }
+tr.cotis-ok .dues-state, tr.cotis-normal .dues-state { background: @biscuitOkBackground !important; color: @biscuitOkText; }
+tr.cotis-late .dues-state, tr.cotis-give .dues-state { background: @biscuitLateBackground !important; color: @biscuitLateText; }
+tr.cotis-soon .dues-state, tr.cotis-lastday .dues-state { background: @biscuitSoonBackground !important; color: @biscuitSoonText; }
+tr.cotis-exempt .dues-state { background: @biscuitFreeBackground !important; color: @biscuitFreeText; }
+/* legends: a sample is a small row, with the stripe lists have */
+.biscuit-sample(@color) {
+    &:before {
+        box-shadow: inset 4px 0 0 @color;
+    }
+}
+#legende .table th[class*="cotis-"],
+#legende .table th[class*="transaction-"] {
+    background: transparent;
+    border: 0;
+    font-size: 0;
+    &:before {
+        content: "";
+        display: inline-block;
+        box-sizing: border-box;
+        width: 3rem;
+        height: 1.4rem;
+        border: 1px solid @borderColor;
+        border-left-width: 0;
+        background: @biscuitSurface;
+        vertical-align: middle;
+    }
+    &.cotis-ok, &.cotis-normal, &.transaction-normal { .biscuit-sample(@biscuitOk); }
+    &.cotis-late, &.cotis-give, &.transaction-uncomplete { .biscuit-sample(@biscuitLate); }
+    &.cotis-soon, &.cotis-lastday { .biscuit-sample(@biscuitSoon); }
+    &.cotis-exempt { .biscuit-sample(@biscuitFree); }
+    &.cotis-never:before { border-left-width: 1px; }
+}
 
 /*--- Biscuit: yellow rule under the headers of lists ---*/
 #main table.listing.ui.table > thead > tr > th {
