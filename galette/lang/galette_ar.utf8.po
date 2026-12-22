@@ -17,7 +17,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-20 09:28+0100\n"
+"POT-Creation-Date: 2026-12-22 19:49+0100\n"
 "PO-Revision-Date: 2026-12-04 06:50+0000\n"
 "Last-Translator: Mansoour MEN'S "
 "<dngooll77@users.noreply.hosted.weblate.org>\n"
@@ -70,6 +70,9 @@ msgid "Roles"
 msgstr ""
 
 msgid "Webhooks"
+msgstr ""
+
+msgid "API"
 msgstr ""
 
 msgid "Create members"
@@ -207,6 +210,9 @@ msgstr ""
 msgid "Manage webhooks"
 msgstr ""
 
+msgid "Manage API applications, and the tokens of all members"
+msgstr ""
+
 msgid "Manage roles and their permissions"
 msgstr ""
 
@@ -243,6 +249,12 @@ msgstr[3] ""
 msgstr[4] ""
 msgstr[5] ""
 
+msgid "API token created"
+msgstr ""
+
+msgid "API token revoked"
+msgstr ""
+
 msgid ""
 "Please set your instance URL from the advanced configuration, or define the "
 "\"GALETTE_URI\" constant."
@@ -268,6 +280,9 @@ msgstr ""
 
 msgid "Delete failed"
 msgstr "فشل الحذف"
+
+msgid "Your API tokens still work: revoke those someone else may know."
+msgstr ""
 
 msgid "Authentication throttled"
 msgstr ""
@@ -373,6 +388,23 @@ msgstr ""
 msgid "Previous versions caches have been deleted."
 msgstr ""
 
+msgid "All sessions have been closed, but yours."
+msgstr ""
+
+#, php-format
+msgid "%1$d API access has been revoked."
+msgid_plural "%1$d API accesses have been revoked."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+msgid ""
+"Application runs under demo mode. This functionnality is not enabled, sorry."
+msgstr ""
+
 msgid "- ERROR -"
 msgstr ""
 
@@ -385,11 +417,16 @@ msgstr ""
 msgid "Thank you for registering!"
 msgstr "شكراً على التسجيل!"
 
-msgid "Login"
-msgstr "الولوج"
-
 msgid "You must provide both login and password."
 msgstr ""
+
+msgid ""
+"Galette is currently under maintenance, only the super administrator can log "
+"in."
+msgstr ""
+
+msgid "Login"
+msgstr "الولوج"
 
 msgid "Your password is too weak! Please consider updating it."
 msgstr ""
@@ -523,6 +560,63 @@ msgstr ""
 msgid "Nothing to lift; it may have expired on its own."
 msgstr ""
 
+msgid "Connected applications"
+msgstr ""
+
+msgid "Application disconnected"
+msgstr ""
+
+#. TRANS: %1$s is the name of an application
+#, php-format
+msgid "%1$s no longer has any access to your account."
+msgstr ""
+
+msgid "An API token cannot be created while the REST API is disabled."
+msgstr ""
+
+msgid "An API token cannot be created on behalf of someone else."
+msgstr ""
+
+msgid "Expiration date is invalid."
+msgstr ""
+
+msgid "An error occurred while storing the token."
+msgstr ""
+
+msgid "API tokens of all members"
+msgstr ""
+
+msgid "No API token was selected, please check at least one."
+msgstr ""
+
+#. TRANS: %1$d is the number of API tokens
+#, php-format
+msgid "You are about to revoke %1$d API token."
+msgid_plural "You are about to revoke %1$d API tokens."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+#. TRANS: %1$s is the name of an API token
+#, php-format
+msgid "Revoke API token %1$s"
+msgstr ""
+
+msgid ""
+"Nothing has been revoked: some of the selected API tokens no longer exist, "
+"or cannot be revoked by you. Reload the list, and try again."
+msgstr ""
+
+msgid "API tokens"
+msgstr ""
+
+#. TRANS: see https://www.php.net/manual/datetime.format.php
+msgid "Y-m-d"
+msgstr ""
+
 msgid "New membership fee"
 msgstr ""
 
@@ -534,10 +628,6 @@ msgstr "مستحقات العضوية"
 
 msgid "Donation"
 msgstr "تبرع"
-
-#. TRANS: see https://www.php.net/manual/datetime.format.php
-msgid "Y-m-d"
-msgstr ""
 
 msgid "No related contribution type available, please create a new one."
 msgstr ""
@@ -720,22 +810,13 @@ msgstr "حدث خطأ أثناء نقل الحقل :("
 msgid "Group name is missing!"
 msgstr "اسم المجموعة مفقود!"
 
+msgid "The selected parent group is not allowed."
+msgstr ""
+
 msgid "Group name already exists!"
 msgstr ""
 
 msgid "Group added"
-msgstr ""
-
-#, php-format
-msgid "New parent is %1$s"
-msgstr ""
-
-msgid "Parent removed"
-msgstr ""
-
-#, php-format
-msgid ""
-"The parent of the following groups has been successfully modified : %1$s"
 msgstr ""
 
 msgid "Group"
@@ -751,6 +832,24 @@ msgstr ""
 
 msgid "An error occurred while saving the group."
 msgstr "حدث خطأ أثناء تخزين الفريق."
+
+msgid "Requested group does not exist."
+msgstr ""
+
+msgid "A group cannot be moved under itself or one of its subgroups."
+msgstr ""
+
+#, php-format
+msgid "There is already a group named `%1$s` there."
+msgstr ""
+
+#, php-format
+msgid "Group `%1$s` has been moved under `%2$s`."
+msgstr ""
+
+#, php-format
+msgid "Group `%1$s` has been moved to the top level."
+msgstr ""
 
 #, php-format
 msgid "Remove group %1$s"
@@ -768,10 +867,6 @@ msgstr "مراسلة"
 
 msgid "No member selected for mailing!"
 msgstr "لم يتم اختيار اعضاء للمراسلة"
-
-msgid ""
-"Application runs under demo mode. This functionnality is not enabled, sorry."
-msgstr ""
 
 msgid "Mailing has been successfully saved."
 msgstr "تم حفظ البريد بنجاح."
@@ -805,6 +900,15 @@ msgstr ""
 
 msgid "Mailing preview"
 msgstr "معاينة البريد"
+
+msgid "Mailing is now public."
+msgstr ""
+
+msgid "Mailing is now private."
+msgstr ""
+
+msgid "Mailing does not exist."
+msgstr ""
 
 msgid "Sending mailing"
 msgstr ""
@@ -931,6 +1035,58 @@ msgstr ""
 msgid "No member #%1$s."
 msgstr "لايوجد عضو #%1$s."
 
+msgid "New application"
+msgstr ""
+
+msgid "Applications"
+msgstr ""
+
+msgid "Import applications of the OAuth2 plugin"
+msgstr ""
+
+#. TRANS: %1$d is the number of applications
+#, php-format
+msgid "%1$d application has been imported."
+msgid_plural "%1$d applications have been imported."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+msgid "Confirm that you can change the settings of the application."
+msgstr ""
+
+msgid "Secret of an application replaced"
+msgstr ""
+
+msgid "New secret"
+msgstr ""
+
+#. TRANS: %1$s is the name of an application
+#, php-format
+msgid "Remove application %1$s, and revoke all its accesses"
+msgstr ""
+
+msgid "Application removed"
+msgstr ""
+
+msgid "An error occurred while storing the application."
+msgstr ""
+
+msgid "Application added"
+msgstr ""
+
+msgid "Application changed"
+msgstr ""
+
+msgid "Application has been stored."
+msgstr ""
+
+msgid "Edit application"
+msgstr ""
+
 msgid "Payment types"
 msgstr "أنواع السداد"
 
@@ -994,9 +1150,6 @@ msgid "System roles are given from members data."
 msgstr ""
 
 msgid "Please choose a member."
-msgstr ""
-
-msgid "Requested group does not exist."
 msgstr ""
 
 msgid "Member already has this role."
@@ -1204,6 +1357,9 @@ msgstr ""
 #. TRANS: %1$s is the webhook name
 #, php-format
 msgid "Deliveries of webhook %1$s"
+msgstr ""
+
+msgid "Webhooks are disabled, nothing has been sent."
 msgstr ""
 
 msgid "This delivery is being sent already."
@@ -1423,6 +1579,18 @@ msgid ""
 "contact the administrator if the problem persists."
 msgstr ""
 
+#. TRANS: parameter is a field name
+#. TRANS: parameter is an HTML link to the field with its name
+#, php-format
+msgid "- Mandatory field %1$s empty."
+msgstr ""
+
+msgid "Galette base URL"
+msgstr ""
+
+msgid "- Invalid Galette base URL, it must start with http:// or https://."
+msgstr ""
+
 msgid ""
 "The setup assistant is closed. You can run it again from \"Set up Galette\" "
 "in the configuration menu."
@@ -1445,6 +1613,9 @@ msgstr ""
 
 msgid "Public pages"
 msgstr "الصفحات العامة"
+
+msgid "Appearance"
+msgstr ""
 
 msgid "Site map"
 msgstr ""
@@ -1473,6 +1644,9 @@ msgstr "الحسابات النشطة"
 
 msgid "Inactive accounts"
 msgstr "الحسابات غير النشطة"
+
+msgid "The theme has been changed."
+msgstr ""
 
 msgid "Preferences has been saved."
 msgstr ""
@@ -1618,6 +1792,49 @@ msgstr ""
 
 msgid "Coordinates have not been stored :("
 msgstr "لم يتم تخزين الإحداثيات :("
+
+msgid "Authorize an application"
+msgstr ""
+
+msgid ""
+"You are not logged in with the account this page was displayed for. Please "
+"answer again."
+msgstr ""
+
+msgid "Application authorized"
+msgstr ""
+
+msgid ""
+"Nobody can sign in with Galette until its address is set in the preferences. "
+"It must start with https."
+msgstr ""
+
+msgid ""
+"The request of the application is not valid, or the application is not known "
+"here."
+msgstr ""
+
+msgid ""
+"The super administrator is not a member and cannot give an access to an "
+"application."
+msgstr ""
+
+msgid "An access cannot be given to an application on behalf of someone else."
+msgstr ""
+
+msgid ""
+"The REST API is disabled on this instance: no access can be given to an "
+"application for now."
+msgstr ""
+
+msgid "Signing in on other sites is disabled on this instance for now."
+msgstr ""
+
+msgid "Access to an application refused"
+msgstr ""
+
+msgid "Access refused"
+msgstr ""
 
 msgid "Unable to generate PDF file."
 msgstr ""
@@ -1861,6 +2078,22 @@ msgstr ""
 
 msgid "Code sent to confirm an email address"
 msgstr ""
+
+msgid "All sessions closed"
+msgstr ""
+
+msgid "All API accesses revoked"
+msgstr ""
+
+#, php-format
+msgid "%1$d token"
+msgid_plural "%1$d tokens"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
 
 msgid "Email cannot be sent. Please contact an administrator."
 msgstr ""
@@ -2137,12 +2370,9 @@ msgstr "معلومات عامة"
 msgid "Social networks"
 msgstr "الشبكات الاجتماعية"
 
-msgid "Dark mode CSS file has been reset."
-msgstr ""
-
 msgid ""
 "The post contribution script is deprecated and will be removed in Galette "
-"1.5: use webhooks instead."
+"2.1: use webhooks instead."
 msgstr ""
 
 #. TRANS: first parameter is name, second is status
@@ -2186,12 +2416,6 @@ msgid "- Offering months is only compatible with beginning of membership."
 msgstr ""
 
 msgid "- Membership continuity is only compatible with membership extension."
-msgstr ""
-
-#. TRANS: parameter is a field name
-#. TRANS: parameter is an HTML link to the field with its name
-#, php-format
-msgid "- Mandatory field %1$s empty."
 msgstr ""
 
 msgid "- The numbers and measures have to be integers!"
@@ -2283,14 +2507,41 @@ msgstr ""
 msgid "- Unknown currency '%1$s'!"
 msgstr ""
 
+#. TRANS: parameter is a theme name
+#, php-format
+msgid "- Unknown theme '%1$s'!"
+msgstr ""
+
 #. TRANS: first parameter is the setting name, second a list of file extensions
 #, php-format
 msgid "- '%1$s' cannot allow %2$s: a web server could run such files."
 msgstr ""
 
+msgid "REST API enabled"
+msgstr ""
+
+msgid "REST API disabled"
+msgstr ""
+
+msgid "Sign in on other sites enabled"
+msgstr ""
+
+msgid "Sign in on other sites disabled"
+msgstr ""
+
+msgid "Webhooks enabled"
+msgstr ""
+
+msgid "Webhooks disabled"
+msgstr ""
+
 msgid ""
 "The code could not be sent. Please try again later, or contact a staff "
 "member."
+msgstr ""
+
+#. TRANS: name of a theme, the historical look of Galette
+msgid "Classic"
 msgstr ""
 
 msgid "Member id:"
@@ -2914,6 +3165,33 @@ msgstr ""
 msgid "Duplicated from %1$s (%2$s)"
 msgstr ""
 
+msgid "A token must belong to a member."
+msgstr ""
+
+msgid "Name is mandatory."
+msgstr ""
+
+#. TRANS: %1$d is the maximum number of characters
+#, php-format
+msgid "Name must not exceed %1$d characters."
+msgstr ""
+
+msgid "Invalid scopes."
+msgstr ""
+
+#. TRANS: %1$s is what was entered in place of an IP address
+#, php-format
+msgid "\"%1$s\" is not a valid IP address or range."
+msgstr ""
+
+#. TRANS: %1$d is the maximum number of addresses
+#, php-format
+msgid "A token cannot have more than %1$d allowed addresses."
+msgstr ""
+
+msgid "Expiration date must be in the future."
+msgstr ""
+
 msgid "Contribution id"
 msgstr ""
 
@@ -3039,6 +3317,45 @@ msgid "Phone"
 msgstr "الهاتف"
 
 msgid "Public"
+msgstr ""
+
+#. TRANS: %1$d is the maximum number of characters
+#, php-format
+msgid "Identifier must not exceed %1$d characters."
+msgstr ""
+
+msgid "At least one redirect URI is mandatory."
+msgstr ""
+
+#. TRANS: %1$d is the maximum number of redirect URIs
+#, php-format
+msgid "An application cannot have more than %1$d redirect URIs."
+msgstr ""
+
+#. TRANS: %1$s is what was entered in place of a redirect URI
+#, php-format
+msgid ""
+"\"%1$s\" is not a valid redirect URI: use https, http://127.0.0.1, or a "
+"scheme of your own like org.example.app:/callback."
+msgstr ""
+
+msgid ""
+"Members can only be spared from agreeing for an application running on a "
+"server: nothing proves who any other one is."
+msgstr ""
+
+msgid "Choose who can use the application."
+msgstr ""
+
+#. TRANS: %1$d is the maximum number of addresses
+#, php-format
+msgid "An application cannot have more than %1$d addresses after logging out."
+msgstr ""
+
+#. TRANS: %1$s is what was entered in place of an address
+#, php-format
+msgid ""
+"\"%1$s\" is not a valid address after logging out: it must start with https."
 msgstr ""
 
 msgid "You cannot delete system payment types!"
@@ -3250,14 +3567,6 @@ msgstr ""
 
 msgid "Transaction updated"
 msgstr "تحديث الصفقة"
-
-msgid "Name is mandatory."
-msgstr ""
-
-#. TRANS: %1$d is the maximum number of characters
-#, php-format
-msgid "Name must not exceed %1$d characters."
-msgstr ""
 
 msgid "URL must be a valid http or https address, without credentials."
 msgstr ""
@@ -4090,6 +4399,14 @@ msgstr ""
 msgid "Route '%1$s' is not registered in ACLs!"
 msgstr ""
 
+#. TRANS: %1$s is the name of the application asking for access
+#, php-format
+msgid "Sign in to authorize the application %1$s."
+msgstr ""
+
+msgid "Sign in to authorize the application."
+msgstr ""
+
 msgid "Failed CSRF check!"
 msgstr ""
 
@@ -4173,6 +4490,12 @@ msgid "Add a child member"
 msgstr ""
 
 msgid "Add new child member in database"
+msgstr ""
+
+msgid "Let other applications read data on my behalf"
+msgstr ""
+
+msgid "See and disconnect the applications that use my account"
 msgstr ""
 
 msgid "Manage my two-factor authentication"
@@ -4316,6 +4639,12 @@ msgstr ""
 msgid "Notify external services when data changes"
 msgstr ""
 
+msgid "See and revoke the API tokens of all members"
+msgstr ""
+
+msgid "Manage the applications members can give an access to"
+msgstr ""
+
 msgid "General"
 msgstr ""
 
@@ -4343,6 +4672,9 @@ msgstr ""
 msgid "%1$s: edit information"
 msgstr ""
 
+msgid "Edit"
+msgstr "تعديل"
+
 #. TRANS: parameter is the member name
 #, php-format
 msgid "%1$s: contributions"
@@ -4353,9 +4685,15 @@ msgstr ""
 msgid "%1$s: remove from database"
 msgstr ""
 
+msgid "Delete"
+msgstr "حذف"
+
 #. TRANS: parameter is the member name
 #, php-format
 msgid "Log in as %1$s"
+msgstr ""
+
+msgid "Impersonate"
 msgstr ""
 
 msgid "Geolocalize"
@@ -4380,9 +4718,6 @@ msgstr ""
 msgid "Mass add contributions"
 msgstr ""
 
-msgid "Delete"
-msgstr "حذف"
-
 msgid "Generate labels"
 msgstr "توليد الملصقات"
 
@@ -4405,6 +4740,82 @@ msgid "Galleries"
 msgstr ""
 
 msgid "See where members live"
+msgstr ""
+
+msgid "Read the mailings your association made public"
+msgstr ""
+
+msgid "All active members"
+msgstr ""
+
+msgid "Members whose dues are up to date"
+msgstr ""
+
+msgid "Groups managers, staff members and administrators"
+msgstr ""
+
+msgid "Staff members and administrators"
+msgstr ""
+
+msgid "Sign in with the Galette account"
+msgstr ""
+
+msgid "Name, login and language"
+msgstr ""
+
+msgid "Email address"
+msgstr "عنوان البريد الإلكتروني"
+
+msgid "Phone number"
+msgstr ""
+
+msgid "Postal address"
+msgstr ""
+
+msgid "Role: administrator, staff member, group manager"
+msgstr ""
+
+msgid "Membership: status and due date"
+msgstr ""
+
+msgid "Birth date and place, gender, job and GPG key"
+msgstr ""
+
+msgid "Read Galette on behalf of members, with their own rights"
+msgstr ""
+
+msgid "Application imported from the OAuth2 plugin"
+msgstr ""
+
+msgid "It has no secret of its own: the plugin already refuses it."
+msgstr ""
+
+msgid "Its secret is short. Replace it from the page of the application."
+msgstr ""
+
+msgid ""
+"Its data were sent in an older format (\"legacy_data\"), that OpenID Connect "
+"does not have."
+msgstr ""
+
+msgid ""
+"Who can use it is not valid: the most restricted access has been kept, as "
+"the plugin does."
+msgstr ""
+
+msgid ""
+"It only got the town of members. It no longer does, unless you give it their "
+"whole postal address."
+msgstr ""
+
+#. TRANS: %1$s is a technical name
+#, php-format
+msgid "\"%1$s\" is not known and has been ignored."
+msgstr ""
+
+#. TRANS: %1$s is an address
+#, php-format
+msgid "Address %1$s has been left out: it must start with https."
 msgstr ""
 
 msgid "Galette error"
@@ -4873,9 +5284,6 @@ msgstr "بتاريخ .......... / .......... / .......... "
 msgid "Username"
 msgstr "اسم المستخدِم"
 
-msgid "Email address"
-msgstr "عنوان البريد الإلكتروني"
-
 msgid "City"
 msgstr "المدينة"
 
@@ -4944,6 +5352,31 @@ msgid "Unable to migrate choices for field %d: %s"
 msgstr ""
 
 msgid "System roles have been created."
+msgstr ""
+
+#. TRANS: %1$s is a file name, %2$s a directory
+#, php-format
+msgid "%1$s has been copied to %2$s."
+msgstr ""
+
+#. TRANS: %1$s is a file name, %2$s and %3$s are directories
+#, php-format
+msgid ""
+"%1$s cannot be copied from %2$s to %3$s: copy it, or it will not be used."
+msgstr ""
+
+#. TRANS: %1$s and %2$s are files names, %3$s a directory
+#, php-format
+msgid ""
+"If you had added %1$s or %2$s to the theme, copy them from the former "
+"version to %3$s."
+msgstr ""
+
+#. TRANS: %1$s is a file name, %2$s and %3$s are directories
+#, php-format
+msgid ""
+"%1$s is still used from %2$s, which is no longer part of Galette: move it to "
+"%3$s."
 msgstr ""
 
 #. TRANS: %1$s is a number of texts, all languages included
@@ -5292,6 +5725,69 @@ msgid ""
 "strong>."
 msgstr ""
 
+msgid "Disable dark mode"
+msgstr ""
+
+msgid "Enable dark mode"
+msgstr ""
+
+msgid "Disable debug bar"
+msgstr ""
+
+msgid "Enable debug bar"
+msgstr ""
+
+msgid "Unimpersonate"
+msgstr ""
+
+msgid "User menu"
+msgstr ""
+
+#, php-format
+msgid "Open '%s' in a new window"
+msgstr ""
+
+msgid "Language menu"
+msgstr ""
+
+msgid "Search in menu"
+msgstr ""
+
+msgid "Main menu"
+msgstr ""
+
+msgid "Compact menu"
+msgstr ""
+
+msgid "Finish setting up"
+msgstr ""
+
+msgid "Steps done"
+msgstr ""
+
+msgid "Back to top"
+msgstr "عودة إلى الأعلى"
+
+msgid "Page content"
+msgstr "محتوى الصفحة"
+
+#, php-format
+msgid "Log in to continue to %1$s."
+msgstr ""
+
+msgid "Lost your password?"
+msgstr "هل فقدت كلمتك السرية؟"
+
+msgid "Demonstration accounts"
+msgstr ""
+
+msgid "Log in with one of them to discover Galette."
+msgstr ""
+
+#, php-format
+msgid "Log in as %s"
+msgstr ""
+
 msgid "Ajax page content"
 msgstr ""
 
@@ -5570,10 +6066,6 @@ msgid ""
 "the preferences, \"Parameters\" tab."
 msgstr ""
 
-#, php-format
-msgid "Open '%s' in a new window"
-msgstr ""
-
 msgid "Permissions"
 msgstr ""
 
@@ -5619,16 +6111,29 @@ msgstr ""
 msgid "Translate '%s' field"
 msgstr ""
 
-#, php-format
-msgid "Delete '%s' field"
+msgid "Translate"
 msgstr ""
 
 #, php-format
 msgid "Move up '%s' field"
 msgstr ""
 
+msgid "Move up"
+msgstr ""
+
 #, php-format
 msgid "Move down '%s' field"
+msgstr ""
+
+msgid "Move down"
+msgstr ""
+
+#, php-format
+msgid "Delete '%s' field"
+msgstr ""
+
+#, php-format
+msgid "Actions for %1$s"
 msgstr ""
 
 #, php-format
@@ -5708,6 +6213,12 @@ msgid ""
 "If you'd rather not register online, you can download an empty adhesion form"
 msgstr ""
 
+#, php-format
+msgid ""
+"Used for links in emails, scheduled tasks and connections from other sites. "
+"Members should reach the login page at %1$s: change this address otherwise."
+msgstr ""
+
 msgid ""
 "Name and contact details of your association are displayed on public pages, "
 "on documents and in emails."
@@ -5727,6 +6238,14 @@ msgstr ""
 msgid ""
 "Choose what visitors can see without being logged in, and whether they can "
 "subscribe online."
+msgstr ""
+
+msgid ""
+"The theme applies to the whole instance: administration, members area and "
+"public pages."
+msgstr ""
+
+msgid "Preview one to see your Galette with it, before you choose."
 msgstr ""
 
 msgid ""
@@ -5755,9 +6274,6 @@ msgstr ""
 #, php-format
 msgid "%saved of %count steps saved."
 msgstr ""
-
-msgid "Edit"
-msgstr "تعديل"
 
 msgid "Set up now"
 msgstr ""
@@ -5814,15 +6330,26 @@ msgstr ""
 msgid "Parent group:"
 msgstr ""
 
+msgctxt "member groups"
+msgid "Member"
+msgstr ""
+
+msgctxt "member groups"
+msgid "Manager"
+msgstr ""
+
+msgctxt "member groups"
+msgid "Both"
+msgstr ""
+
 msgid "Company"
 msgstr ""
 
 #, php-format
-msgid "%1$s is member of the group"
+msgid "Role of %1$s in the group"
 msgstr ""
 
-#, php-format
-msgid "%1$s is manager of the group"
+msgid "Member and manager"
 msgstr ""
 
 #, php-format
@@ -5833,7 +6360,32 @@ msgstr ""
 msgid "Keep %1$s in the group"
 msgstr ""
 
+msgid "Is part of the group."
+msgstr ""
+
+msgid ""
+"Sees the cards of the members of this group; other rights depend on the "
+"\"Group manager\" role. Has no right on subgroups."
+msgstr ""
+
+msgid ""
+"For managers who also take part in the group: otherwise, they are not "
+"counted among its members."
+msgstr ""
+
 msgid "Managers"
+msgstr ""
+
+msgid "Add persons to the group"
+msgstr ""
+
+msgid "Search for name or ID"
+msgstr ""
+
+msgid "Persons to add"
+msgstr ""
+
+msgid "Role of the persons to add"
 msgstr ""
 
 msgid "No member attached"
@@ -5926,7 +6478,51 @@ msgstr ""
 msgid "An error occurred retrieving dates :("
 msgstr ""
 
+msgid "(already in the list)"
+msgstr ""
+
+msgid "No member found."
+msgstr ""
+
+msgid "Other members match: refine your search to find them."
+msgstr ""
+
 msgid "An error occurred displaying members interface :("
+msgstr ""
+
+msgid "Unfold all"
+msgstr ""
+
+msgid "Fold all"
+msgstr ""
+
+msgid "No group or manager matches your search."
+msgstr ""
+
+msgid "(current)"
+msgstr ""
+
+msgid "None (top level)"
+msgstr ""
+
+msgid "New group"
+msgstr "فريق جديد"
+
+msgid "Create"
+msgstr "إنشاء"
+
+#, php-format
+msgid "New subgroup of %1$s"
+msgstr ""
+
+#, php-format
+msgid "Move %1$s to..."
+msgstr ""
+
+msgid "Move"
+msgstr ""
+
+msgid "Undo"
 msgstr ""
 
 msgid "Loading..."
@@ -6010,24 +6606,6 @@ msgstr ""
 
 msgid "Invert selection"
 msgstr "اعكس الإختيار"
-
-msgid "Disable dark mode"
-msgstr ""
-
-msgid "Enable dark mode"
-msgstr ""
-
-msgid "Disable debug bar"
-msgstr ""
-
-msgid "Enable debug bar"
-msgstr ""
-
-msgid "Unimpersonate"
-msgstr ""
-
-msgid "User menu"
-msgstr ""
 
 msgid "No email address"
 msgstr ""
@@ -6232,19 +6810,10 @@ msgstr "السابق"
 msgid "Next"
 msgstr ""
 
-msgid "Search in menu"
-msgstr ""
-
 msgid "No result"
 msgstr ""
 
 msgid "No menu entry matches your search."
-msgstr ""
-
-msgid "Main menu"
-msgstr ""
-
-msgid "Compact menu"
 msgstr ""
 
 msgid "Go to Galette's dashboard"
@@ -6346,9 +6915,6 @@ msgstr ""
 msgid "Website:"
 msgstr "موقع الويب:"
 
-msgid "Galette base URL"
-msgstr ""
-
 #, php-format
 msgid ""
 "Enter the base URL to your Galette instance. You should only change this "
@@ -6402,6 +6968,15 @@ msgstr "إرسال بريد إلكتروني إلى الأعضاء؟"
 msgid ""
 "Sends an email each time a member card or a contribution has been added or "
 "edited. This can be disabled for each case."
+msgstr ""
+
+msgid "Send membership reminders from:"
+msgstr ""
+
+#, php-format
+msgid ""
+"Due reminders are not sent before this time of the day by the %1$s command, "
+"which usually runs every few minutes."
 msgstr ""
 
 msgid "Activate HTML editor?"
@@ -6552,16 +7127,29 @@ msgstr ""
 msgid "Include groups managers with staff?"
 msgstr ""
 
-msgid "Generating dark theme..."
+msgid "Theme"
 msgstr ""
 
-msgid "Unable to store dark theme."
+msgid "Currently displayed"
+msgstr ""
+
+msgid "Preview"
 msgstr ""
 
 msgid "Deactivate HTML editor"
 msgstr ""
 
 msgid "Activate HTML editor"
+msgstr ""
+
+msgid "Theme preview"
+msgstr ""
+
+#, php-format
+msgid "Preview of the %1$s theme: only you can see it."
+msgstr ""
+
+msgid "Keep this theme"
 msgstr ""
 
 #, php-format
@@ -6614,6 +7202,42 @@ msgstr ""
 
 msgid "To:"
 msgstr "إلى:"
+
+#, php-format
+msgid "%1$s member"
+msgid_plural "%1$s members"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+msgid "Name or email address"
+msgstr ""
+
+#, php-format
+msgid "%1$s of %2$s member"
+msgid_plural "%1$s of %2$s members"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+msgid "Show less"
+msgstr ""
+
+#, php-format
+msgid "Show %1$s more"
+msgid_plural "Show %1$s more"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
 
 msgid "Subject:"
 msgstr ""
@@ -6730,20 +7354,17 @@ msgstr ""
 msgid "Update your information"
 msgstr "تحديث معلوماتك"
 
-msgid "Finish setting up"
+msgid "Attached contributions"
 msgstr ""
 
-msgid "Steps done"
+msgid "no contribution"
 msgstr ""
 
-msgid "Language menu"
+msgid "Dispatched amount:"
 msgstr ""
 
-msgid "Back to top"
-msgstr "عودة إلى الأعلى"
-
-msgid "Page content"
-msgstr "محتوى الصفحة"
+msgid "Not dispatched amount:"
+msgstr ""
 
 msgid "You don’t have permission to access this resource."
 msgstr ""
@@ -6825,6 +7446,9 @@ msgid "Experimental features"
 msgstr ""
 
 msgid "Constants"
+msgstr ""
+
+msgid "Emergency"
 msgstr ""
 
 msgid "Filter settings"
@@ -6983,6 +7607,63 @@ msgid "Resetting OPcache applies to every application of the same PHP pool."
 msgstr ""
 
 msgid "To clear one cache only, as the web server user:"
+msgstr ""
+
+msgid ""
+"When an account or an access is compromised, cut what is open without "
+"waiting. Change the compromised passwords first: otherwise, whoever holds "
+"them signs in again."
+msgstr ""
+
+msgid ""
+"Both actions below cannot be undone. Your password is asked for each of them."
+msgstr ""
+
+msgid "Services"
+msgstr ""
+
+msgid ""
+"Webhooks, and the REST API, are turned off and on again from the security "
+"parameters of the preferences."
+msgstr ""
+
+msgid "Webhooks are enabled."
+msgstr ""
+
+msgid "Webhooks are disabled."
+msgstr ""
+
+msgid "The REST API is enabled."
+msgstr ""
+
+msgid "The REST API is disabled."
+msgstr ""
+
+msgid "Sign everybody out"
+msgstr ""
+
+msgid "Everybody but you will have to sign in again."
+msgstr ""
+
+msgid "From the command line:"
+msgstr ""
+
+msgid "Revoke all API accesses"
+msgstr ""
+
+#, php-format
+msgid ""
+"%1$d access is open: personal tokens, and accesses given to applications."
+msgid_plural ""
+"%1$d accesses are open: personal tokens, and accesses given to applications."
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+msgid "Applications stay declared: members have to give them access again."
 msgstr ""
 
 msgid "Statuses"
@@ -7160,6 +7841,118 @@ msgstr ""
 msgid "Choice"
 msgstr ""
 
+msgid "Copy this token now"
+msgstr ""
+
+msgid ""
+"It is shown this once and cannot be displayed again. Should you lose it, "
+"revoke it and create another one."
+msgstr ""
+
+#, php-format
+msgid "Token %1$s"
+msgstr ""
+
+msgid "Copy the token"
+msgstr ""
+
+msgid "Send it in the Authorization header of each request:"
+msgstr ""
+
+msgid "I have copied it"
+msgstr ""
+
+msgid "The REST API is disabled on this instance"
+msgstr ""
+
+msgid ""
+"Existing tokens do not work for now, and none can be created. They will work "
+"again once the API is enabled; those that are no longer needed can be "
+"revoked."
+msgstr ""
+
+msgid ""
+"Tokens members created to reach Galette data from other applications. "
+"Revoking one stops these applications at once."
+msgstr ""
+
+msgid ""
+"A token lets another application, such as a script or a website, read "
+"Galette data on your behalf, with your own rights. Keep it secret, and "
+"revoke it as soon as it is no longer used."
+msgstr ""
+
+msgid "See the tokens of all members"
+msgstr ""
+
+msgid "No tokens for this account"
+msgstr ""
+
+msgid "The super administrator is not a member and cannot own API tokens."
+msgstr ""
+
+msgid "New token"
+msgstr ""
+
+msgid "What the token is used for, to recognize it later."
+msgstr ""
+
+msgid "Expiration date"
+msgstr ""
+
+msgid "Leave empty for a token that never expires."
+msgstr ""
+
+msgid "Allowed IP addresses"
+msgstr ""
+
+msgid ""
+"Addresses or ranges of the servers that use the token, one per line, like "
+"192.0.2.10 or 2001:db8::/32. Leave empty to allow any address."
+msgstr ""
+
+#, php-format
+msgid "Galette currently sees you with address %1$s."
+msgstr ""
+
+msgid "Create token"
+msgstr ""
+
+msgid "No member has an API token."
+msgstr ""
+
+msgid "You have no API token."
+msgstr ""
+
+msgid "Revoke"
+msgstr ""
+
+msgid "Scopes"
+msgstr ""
+
+msgid "Last used"
+msgstr ""
+
+msgid "Application"
+msgstr ""
+
+msgid "Any"
+msgstr ""
+
+msgid "Renewed by the application"
+msgstr ""
+
+msgid "Expired"
+msgstr ""
+
+msgid "No API token selected"
+msgstr ""
+
+msgid ""
+"Please make sure to select at least one API token from the list to perform "
+"this action."
+msgstr ""
+
 msgid ""
 "Repeated failures get further attempts refused for a while. What is refused "
 "right now is listed below; lifting a line lets whoever it stands for try "
@@ -7215,6 +8008,12 @@ msgstr ""
 
 msgid ""
 "Codes asked to confirm email addresses, by one account or for one address"
+msgstr ""
+
+msgid "Invalid API tokens from one address"
+msgstr ""
+
+msgid "Failed authentications of applications from one address"
 msgstr ""
 
 msgid "Lift"
@@ -7457,6 +8256,27 @@ msgstr ""
 msgid "Delete '%s' title"
 msgstr ""
 
+msgid ""
+"These applications use your Galette account. Once disconnected, an "
+"application no longer gets anything from Galette, but it keeps what it "
+"already knows, and you may still be logged in on it."
+msgstr ""
+
+msgid "No application uses your account."
+msgstr ""
+
+msgid "What it gets"
+msgstr ""
+
+msgid "Since"
+msgstr ""
+
+msgid "Application of the association"
+msgstr ""
+
+msgid "Disconnect"
+msgstr ""
+
 msgid "Select contributor and membership fee type"
 msgstr "حدد المساهِم ونوع مستحقات العضوية"
 
@@ -7481,9 +8301,6 @@ msgstr ""
 msgid "Related transaction information"
 msgstr ""
 
-msgid "Not dispatched amount"
-msgstr ""
-
 msgid "Create a new fee that will be attached to the current transaction"
 msgstr ""
 
@@ -7500,6 +8317,9 @@ msgid "View scheduled payments"
 msgstr ""
 
 msgid "Scheduled payments"
+msgstr ""
+
+msgid "Not dispatched amount"
 msgstr ""
 
 msgid "Create a new scheduled payment"
@@ -7532,6 +8352,9 @@ msgid "Unfortunately, there is no member in your database yet,"
 msgstr ""
 
 msgid "please create a member"
+msgstr ""
+
+msgid "Transaction details"
 msgstr ""
 
 #, php-format
@@ -7626,19 +8449,16 @@ msgstr ""
 msgid "Print an invoice or a receipt (depending on contribution type)"
 msgstr ""
 
+msgid "Export as PDF"
+msgstr ""
+
 msgid "Edit the contribution"
 msgstr ""
 
 msgid "Delete the contribution"
 msgstr ""
 
-msgid "no contribution"
-msgstr ""
-
 msgid "Reading the list"
-msgstr ""
-
-msgid "Deletion"
 msgstr ""
 
 msgid "Statuses and interactions"
@@ -7775,6 +8595,9 @@ msgstr ""
 msgid "Save and continue"
 msgstr ""
 
+msgid "Search for a group or a manager"
+msgstr ""
+
 #, php-format
 msgid "%1$s entry"
 msgid_plural "%1$s entries"
@@ -7801,25 +8624,29 @@ msgstr ""
 msgid "All groups PDF"
 msgstr ""
 
-msgid "New group"
-msgstr "فريق جديد"
-
-msgid "Move an item at the top of the list to reset its parent"
+msgid "No group"
 msgstr ""
 
-msgid ""
-"Some of the changes you made (highlighted in red above) are not allowed. "
-"Saving your changes in the list will only be possible if all of them are "
-"allowed."
+msgid "Members of subgroups are not counted in their parent group."
 msgstr ""
 
-msgid "Create"
-msgstr "إنشاء"
+msgid "Parent group"
+msgstr ""
 
-msgid "Export as PDF"
+#, php-format
+msgid "Subgroups of %1$s"
+msgstr ""
+
+msgid "No manager"
 msgstr ""
 
 msgid "Display"
+msgstr ""
+
+msgid "Move to..."
+msgstr ""
+
+msgid "Add a subgroup"
 msgstr ""
 
 msgid "IP"
@@ -7942,19 +8769,6 @@ msgid ""
 "action."
 msgstr ""
 
-msgid "Lost your password?"
-msgstr "هل فقدت كلمتك السرية؟"
-
-msgid "Demonstration accounts"
-msgstr ""
-
-msgid "Log in with one of them to discover Galette."
-msgstr ""
-
-#, php-format
-msgid "Log in as %s"
-msgstr ""
-
 msgid "Mailing information"
 msgstr ""
 
@@ -7984,7 +8798,13 @@ msgstr ""
 msgid "Interpret HTML"
 msgstr ""
 
-msgid "Preview"
+msgid "Public mailing"
+msgstr ""
+
+msgid ""
+"Once sent, the mailing and its attachments can be read by anyone who has "
+"access to the mailings public page. Sender and recipients are never "
+"displayed there."
 msgstr ""
 
 msgid "Cancel mailing"
@@ -8046,9 +8866,6 @@ msgstr ""
 msgid "Subject"
 msgstr ""
 
-msgid "Att."
-msgstr ""
-
 msgid "Create new mailing"
 msgstr ""
 
@@ -8069,12 +8886,18 @@ msgstr ""
 msgid "Not sent"
 msgstr ""
 
+msgid "Private"
+msgstr ""
+
 #, php-format
 msgid "Display mailing '%1$s' details in preview window"
 msgstr ""
 
 #, php-format
 msgid "Follow the sending of mailing '%1$s'"
+msgstr ""
+
+msgid "Follow the sending"
 msgstr ""
 
 #, php-format
@@ -8086,19 +8909,27 @@ msgid "Edit mailing '%1$s'"
 msgstr ""
 
 #, php-format
+msgid "Remove mailing '%1$s' and its attachments from the public page"
+msgstr ""
+
+#, php-format
+msgid "Display mailing '%1$s' and its attachments on the public page"
+msgstr ""
+
+msgid "Make private"
+msgstr ""
+
+msgid "Make public"
+msgstr ""
+
+#, php-format
 msgid "Delete mailing '%1$s'"
 msgstr ""
 
 msgid "No sent mailing has been stored in the database yet."
 msgstr ""
 
-msgid "Use as a template for a new mailing"
-msgstr ""
-
 msgid "No sent"
-msgstr ""
-
-msgid "Follow the sending"
 msgstr ""
 
 msgid "Display members positions on maps"
@@ -8166,6 +8997,9 @@ msgstr ""
 msgid ""
 "Public map as the form sets it, with sample positions: where they are "
 "stored, and where visitors see them."
+msgstr ""
+
+msgid "Preview of the map"
 msgstr ""
 
 msgid "No town found."
@@ -8284,16 +9118,6 @@ msgid ""
 "action."
 msgstr ""
 
-#, php-format
-msgid "%1$s member"
-msgid_plural "%1$s members"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
-msgstr[4] ""
-msgstr[5] ""
-
 msgid "among:"
 msgstr "بين:"
 
@@ -8372,6 +9196,264 @@ msgid "An error occurred displaying attendance sheet details interface :("
 msgstr ""
 
 msgid "Required field!"
+msgstr ""
+
+#, php-format
+msgid "%1$s would like to sign you in with your Galette account."
+msgstr ""
+
+msgid "It will receive the following information about you:"
+msgstr ""
+
+#, php-format
+msgid "%1$s would like to access Galette on your behalf."
+msgstr ""
+
+msgid "It will be able to:"
+msgstr ""
+
+msgid "read your own data;"
+msgstr ""
+
+msgid ""
+"read everything else you can see in Galette, such as other members, with "
+"your own rights."
+msgstr ""
+
+msgid "It cannot change anything, and will never know your password."
+msgstr ""
+
+msgid "You will not be asked again, unless it wants to know more."
+msgstr ""
+
+msgid ""
+"You can change your mind at any time from the \"Connected applications\" "
+"page of your account."
+msgstr ""
+
+msgid "Only accept if you have just asked to sign in from this application."
+msgstr ""
+
+msgid "You will be sent back to:"
+msgstr ""
+
+msgid "Authorize"
+msgstr ""
+
+msgid "Refuse"
+msgstr ""
+
+#, php-format
+msgid "Enter these values in the settings of %1$s."
+msgstr ""
+
+msgid "Identifier"
+msgstr ""
+
+msgid "Copy the identifier"
+msgstr ""
+
+msgid "Copy this secret now"
+msgstr ""
+
+msgid ""
+"It is shown this once and cannot be displayed again. Should you lose it, ask "
+"for a new one from the page of the application."
+msgstr ""
+
+msgid "Secret"
+msgstr ""
+
+msgid "Copy the secret"
+msgstr ""
+
+msgid "Address of the OpenID Connect provider"
+msgstr ""
+
+msgid "Copy the address"
+msgstr ""
+
+msgid "Some applications ask for the configuration address instead:"
+msgstr ""
+
+msgid "Authorization address:"
+msgstr ""
+
+msgid "Token address:"
+msgstr ""
+
+msgid "Members see it when the application asks for an access."
+msgstr ""
+
+msgid "Address of the site"
+msgstr ""
+
+msgid "As members type it. It must start with https."
+msgstr ""
+
+msgid "Redirect URIs"
+msgstr ""
+
+msgid ""
+"Where members are sent back to, exactly as the application gives it, one per "
+"line. Ask the author of the application."
+msgstr ""
+
+msgid "Addresses after logging out"
+msgstr ""
+
+msgid ""
+"Where the application may send members back to once they logged off from "
+"Galette, one per line. Leave empty if you do not know."
+msgstr ""
+
+msgid "Who can use it"
+msgstr ""
+
+msgid "What the application gets"
+msgstr ""
+
+msgid "The application runs on a server"
+msgstr ""
+
+msgid ""
+"It is then given a secret. An application running on a phone, a computer or "
+"in a browser cannot keep any."
+msgstr ""
+
+msgid ""
+"Members are not asked whether they agree to send it their data. Only for a "
+"site the association is in charge of."
+msgstr ""
+
+msgid "Turning an application off revokes all the accesses members gave it."
+msgstr ""
+
+msgid ""
+"If the secret has been lost, or if somebody else may know it. The "
+"application stops working until it is given the new one."
+msgstr ""
+
+msgid "I can change the settings of the application"
+msgstr ""
+
+msgid "Replace the secret"
+msgstr ""
+
+msgid "Which application will members sign in on?"
+msgstr ""
+
+msgid "Another application"
+msgstr ""
+
+#, php-format
+msgid "With the extension: %1$s"
+msgstr ""
+
+msgid "Any application that supports OpenID Connect or OAuth 2"
+msgstr ""
+
+msgid ""
+"Applications keep their identifier and their secret. Members will be asked "
+"whether they agree: for a site of the association, you can spare them from "
+"its page once it has been imported."
+msgstr ""
+
+msgid "Result"
+msgstr ""
+
+msgid "Already imported"
+msgstr ""
+
+msgid "Will be imported"
+msgstr ""
+
+msgid "Cannot be imported"
+msgstr ""
+
+msgid "Import"
+msgstr "استيراد"
+
+msgid ""
+"Applications cannot read Galette data for now. Accesses members already gave "
+"will work again once the API is enabled."
+msgstr ""
+
+msgid "Signing in on other sites is disabled on this instance"
+msgstr ""
+
+msgid ""
+"Applications can be prepared: members will sign in on them once it is "
+"enabled from the security parameters."
+msgstr ""
+
+msgid ""
+"Members can sign in on these applications with their Galette account, or let "
+"them read Galette data. They sign in on Galette itself: applications never "
+"see their password."
+msgstr ""
+
+msgid "Add an application"
+msgstr ""
+
+msgid "No application yet."
+msgstr ""
+
+#, php-format
+msgid "Edit application %1$s"
+msgstr ""
+
+#, php-format
+msgid "Remove application %1$s"
+msgstr ""
+
+msgid "This application cannot be authorized"
+msgstr ""
+
+#, php-format
+msgid "You have left %1$s. Do you also want to log off from Galette?"
+msgstr ""
+
+msgid "Do you want to log off from Galette?"
+msgstr ""
+
+msgid "Stay logged in"
+msgstr ""
+
+#, php-format
+msgid "You cannot use %1$s"
+msgstr ""
+
+msgid ""
+"It asks for your email address, and there is no valid one on your card. Add "
+"it, then try again."
+msgstr ""
+
+msgid ""
+"It is reserved to members whose dues are up to date, and yours are not. Once "
+"they have been paid, try again."
+msgstr ""
+
+msgid "It is reserved to staff members and administrators."
+msgstr ""
+
+msgid "It is reserved to groups managers, staff members and administrators."
+msgstr ""
+
+msgid "It is reserved to active members."
+msgstr ""
+
+msgid "If you think this is a mistake, contact your association."
+msgstr ""
+
+msgid "Edit my card"
+msgstr ""
+
+msgid "See my contributions"
+msgstr ""
+
+#, php-format
+msgid "Go back to %1$s"
 msgstr ""
 
 msgid "Username or email:"
@@ -8559,7 +9641,28 @@ msgstr ""
 msgid "Select a ratio"
 msgstr ""
 
-msgid "Appearance"
+msgid "Advanced parameters"
+msgstr ""
+
+msgid "RSS feed URL"
+msgstr ""
+
+msgid ""
+"Enter the full URL to the RSS feed. It will be displayed on Galette desktop."
+msgstr ""
+
+msgid "Post new contribution script URI"
+msgstr ""
+
+msgid ""
+"Enter a script URI that would be called after adding a new contribution.<br/"
+">Script URI must be prefixed by one of '<em>galette://</em>' for Galette "
+"internal call. '<em>file://</em>' for a direct file call, '<em>get://</em>' "
+"or '<em>post://</em>' for HTTP calls (prefix will be replaced by http:// in "
+"those cases)."
+msgstr ""
+
+msgid "Colors"
 msgstr ""
 
 msgid "Hide default background image"
@@ -8593,27 +9696,6 @@ msgid "Text on secondary color"
 msgstr ""
 
 msgid "Color applied to text displayed over the Secondary color."
-msgstr ""
-
-msgid "Advanced parameters"
-msgstr ""
-
-msgid "Post new contribution script URI"
-msgstr ""
-
-msgid ""
-"Enter a script URI that would be called after adding a new contribution.<br/"
-">Script URI must be prefixed by one of '<em>galette://</em>' for Galette "
-"internal call. '<em>file://</em>' for a direct file call, '<em>get://</em>' "
-"or '<em>post://</em>' for HTTP calls (prefix will be replaced by http:// in "
-"those cases)."
-msgstr ""
-
-msgid "RSS feed URL"
-msgstr ""
-
-msgid ""
-"Enter the full URL to the RSS feed. It will be displayed on Galette desktop."
 msgstr ""
 
 msgid "Rights are managed with roles."
@@ -8810,7 +9892,63 @@ msgid ""
 "Do not forget to save your preferences if you're happy with the result ;)"
 msgstr ""
 
+msgid "Enable webhooks:"
+msgstr ""
+
+msgid ""
+"Lets Galette notify the external services set up from the webhooks page. "
+"While disabled, nothing is sent to any of them: notifications are kept, and "
+"sent once webhooks are enabled. Remove beforehand the webhooks that must not "
+"get them."
+msgstr ""
+
+msgid "Enable the REST API:"
+msgstr ""
+
+msgid ""
+"Lets other applications read Galette data, on behalf of the members who "
+"allow them to. Disabling it deletes nothing: tokens and applications work "
+"again once it is back on."
+msgstr ""
+
+msgid "API address:"
+msgstr ""
+
+msgid "Enable signing in on other sites:"
+msgstr ""
+
+#, php-format
+msgid "Always enabled while the %1$s plugin is active: it relies on it."
+msgstr ""
+
+msgid ""
+"Lets members sign in on the sites set up from the applications page with "
+"their Galette account. Disabling it deletes nothing: sites work again once "
+"it is back on. Members already signed in on a site stay so until the site "
+"asks Galette again."
+msgstr ""
+
 msgid "Manages:"
+msgstr ""
+
+#, php-format
+msgid "Sent on %1$s"
+msgstr ""
+
+msgid "Back to mailings"
+msgstr ""
+
+#, php-format
+msgid "%1$s mailing"
+msgid_plural "%1$s mailings"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+msgid "No public mailing"
 msgstr ""
 
 #, php-format
@@ -9082,18 +10220,6 @@ msgstr ""
 msgid "Copy system information"
 msgstr ""
 
-msgid "Transaction details"
-msgstr ""
-
-msgid "Attached contributions"
-msgstr ""
-
-msgid "Dispatched amount:"
-msgstr ""
-
-msgid "Not dispatched amount:"
-msgstr ""
-
 msgid ""
 "Select an existing contribution in the database, and attach it to the "
 "current transaction"
@@ -9176,15 +10302,15 @@ msgstr ""
 msgid "I have written them down"
 msgstr ""
 
+msgid "Set up your authentication application"
+msgstr ""
+
 msgid ""
 "Install an authentication application, for instance FreeOTP, Aegis or "
 "KeePassXC."
 msgstr ""
 
 msgid "Scan the code below with it, or type the key in by hand."
-msgstr ""
-
-msgid "Enter the code it then shows, to confirm it works."
 msgstr ""
 
 msgid "QR code to register the key in an authentication application"
@@ -9194,6 +10320,9 @@ msgid "Key, to type in by hand:"
 msgstr ""
 
 msgid "Copy the key"
+msgstr ""
+
+msgid "Enter the code it then shows, to confirm it works."
 msgstr ""
 
 msgid "Code shown by the application:"
@@ -9341,16 +10470,18 @@ msgid ""
 "doing so exist for most languages."
 msgstr ""
 
-msgid "Secret"
-msgstr ""
-
-msgid "Copy the secret"
-msgstr ""
-
 msgid "Generate a new secret"
 msgstr ""
 
 msgid "The receiver will refuse requests until it is given the new secret."
+msgstr ""
+
+msgid "Webhooks are disabled on this instance"
+msgstr ""
+
+msgid ""
+"Nothing is sent for now. Notifications are kept, and will be sent once "
+"webhooks are enabled, from the security parameters."
 msgstr ""
 
 msgid ""
@@ -9418,6 +10549,9 @@ msgstr[3] ""
 msgstr[4] ""
 msgstr[5] ""
 
+msgid "Deliveries"
+msgstr ""
+
 msgid "Public page content"
 msgstr ""
 
@@ -9426,9 +10560,6 @@ msgstr ""
 
 #~ msgid "Gift"
 #~ msgstr "هدية"
-
-#~ msgid "Import"
-#~ msgstr "استيراد"
 
 #, fuzzy, php-format
 #~| msgid "Remove group %1$s"
