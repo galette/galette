@@ -213,6 +213,8 @@ class AdvancedConfigController extends AbstractController
         if ($stored) {
             $this->currencyChange->log($currency);
             $this->switches->applyChanges($switches);
+        } elseif ($errors === []) {
+            $errors = $this->preferences->getErrors();
         }
 
         return $this->redirect(
@@ -223,7 +225,7 @@ class AdvancedConfigController extends AbstractController
                 _T('Preference \'%1$s\' has been stored.'),
                 $name
             )] : [],
-            errors: $stored ? [] : ($errors ?: $this->preferences->getErrors())
+            errors: $errors
         );
     }
 
@@ -257,6 +259,8 @@ class AdvancedConfigController extends AbstractController
         if ($reset) {
             $this->currencyChange->log($currency);
             $this->switches->applyChanges($switches);
+        } elseif ($errors === []) {
+            $errors = $this->preferences->getErrors();
         }
 
         return $this->redirect(
@@ -267,7 +271,7 @@ class AdvancedConfigController extends AbstractController
                 _T('Preference \'%1$s\' has been reset to its default.'),
                 $name
             )] : [],
-            errors: $reset ? [] : ($errors ?: $this->preferences->getErrors())
+            errors: $errors
         );
     }
 
@@ -324,6 +328,7 @@ class AdvancedConfigController extends AbstractController
         }
 
         $changed = $turn_on ? $change['added'] : $change['removed'];
+        $successes = [];
         if ($changed !== []) {
             $this->history->add(
                 $turn_on
@@ -331,19 +336,20 @@ class AdvancedConfigController extends AbstractController
                     : _Tn("Feature turned off", "Features turned off", count($changed)),
                 implode(', ', $changed)
             );
-        }
-
-        return $this->redirect(
-            response: $response,
-            redirect_url: $redirect_url,
-            successes: $changed === [] ? [] : [sprintf(
+            $successes[] = sprintf(
                 $turn_on
                     //TRANS: parameter is a comma separated list of feature names
                     ? _Tn('Feature turned on: %1$s.', 'Features turned on: %1$s.', count($changed))
                     //TRANS: parameter is a comma separated list of feature names
                     : _Tn('Feature turned off: %1$s.', 'Features turned off: %1$s.', count($changed)),
                 implode(', ', $changed)
-            )]
+            );
+        }
+
+        return $this->redirect(
+            response: $response,
+            redirect_url: $redirect_url,
+            successes: $successes
         );
     }
 
@@ -398,16 +404,17 @@ class AdvancedConfigController extends AbstractController
             );
         }
 
-        $cleared = $cache->clear($key);
+        $successes = [];
+        if ($cache->clear($key)) {
+            $successes[] = $key === CacheManager::ALL
+                ? _T("Cache has been cleared.")
+                : _T("Previous versions caches have been deleted.");
+        }
 
         return $this->redirect(
             response: $response,
             redirect_url: $redirect_url,
-            successes: $cleared ? [
-                $key === CacheManager::ALL
-                    ? _T("Cache has been cleared.")
-                    : _T("Previous versions caches have been deleted.")
-            ] : [],
+            successes: $successes,
             errors: $cache->getErrors()
         );
     }
