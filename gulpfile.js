@@ -22,17 +22,16 @@ var gulp = require('gulp'),
   concat = require('gulp-concat'),
   replace = require('gulp-replace'),
   download = require("gulp-download2"),
-  browserSync = require('browser-sync').create(),
-  build = require('./semantic/tasks/build'),
-  buildJS = require('./semantic/tasks/build/javascript'),
-  buildCSS = require('./semantic/tasks/build/css'),
-  buildAssets = require('./semantic/tasks/build/assets')
+  browserSync = require('browser-sync').create()
 ;
 
-gulp.task('build ui', build);
-gulp.task('build-css', buildCSS);
-gulp.task('build-javascript', buildJS);
-gulp.task('build-assets', buildAssets);
+// an ES module, loaded once needed
+const fomantic = () => import('./bin/build-fomantic.mjs');
+
+gulp.task('build ui', async () => (await fomantic()).buildAll());
+gulp.task('build-css', async () => (await fomantic()).buildCSS());
+gulp.task('build-javascript', async () => (await fomantic()).buildJS());
+gulp.task('build-assets', async () => (await fomantic()).buildAssets());
 
 var paths = {
   webroot: './galette/webroot/',
@@ -50,26 +49,15 @@ var paths = {
   },
   src: {
     semantic: './semantic.json',
-    theme: './ui/semantic/galette/**/*',
+    theme: './ui/semantic/galette*/**/*',
     config: './ui/semantic/theme*',
-    files: [
-      './ui/semantic/galette/*',
-      './ui/semantic/galette/**/*.*'
-    ],
     css: './ui/css/**/*.css',
     js: './ui/js/*.js',
     favicon:'./ui/images/favicon.png',
     logo: './ui/images/galette.webp',
     halloween_logo: './ui/images/galette_halloween.webp',
     xmas_logo: './ui/images/galette_xmas.webp',
-    background:'./ui/images/bg.png',
-    background_rtl:'./ui/images/bg-rtl.png',
-    photo:'./ui/images/default.png',
-    emojis: './node_modules/@twemoji/svg/*.svg'
-  },
-  semantic: {
-    src: './semantic/src/',
-    theme: './semantic/src/themes/galette/'
+    photo:'./ui/images/default.png'
   },
   styles: {
     summernote: [
@@ -149,30 +137,6 @@ function galette() {
     .pipe(browserSync.stream());
 
   return merge(favicon, logo, halloween_logo, xmas_logo, photo);
-}
-
-function theme() {
-  config = gulp.src(paths.src.config)
-    .pipe(gulp.dest(paths.semantic.src))
-    .pipe(browserSync.stream());
-
-  theme =  gulp.src(paths.src.files)
-    .pipe(gulp.dest(paths.semantic.theme))
-    .pipe(browserSync.stream());
-
-  background = gulp.src(paths.src.background, {encoding: false})
-    .pipe(gulp.dest(paths.semantic.theme + 'assets/images'))
-    .pipe(browserSync.stream());
-
-  background_rtl = gulp.src(paths.src.background_rtl, {encoding: false})
-    .pipe(gulp.dest(paths.semantic.theme + 'assets/images'))
-    .pipe(browserSync.stream());
-
-  emojis = gulp.src(paths.src.emojis)
-    .pipe(gulp.dest(paths.semantic.theme + 'assets/emojis'))
-    .pipe(browserSync.stream());
-
-  return merge(config, theme, emojis);
 }
 
 function clean() {
@@ -277,20 +241,19 @@ function watch() {
   })
 
   gulp.watch([paths.src.favicon, paths.src.logo, paths.src.photo], gulp.series(galette)).on('change', browserSync.reload)
-  gulp.watch([paths.src.semantic], gulp.series(theme, 'build ui')).on('change', browserSync.reload)
-  gulp.watch([paths.src.theme, paths.src.config], gulp.series(theme, 'build-css')).on('change', browserSync.reload)
+  gulp.watch([paths.src.semantic], gulp.series('build ui')).on('change', browserSync.reload)
+  gulp.watch([paths.src.theme, paths.src.config], gulp.series('build-css')).on('change', browserSync.reload)
   gulp.watch([paths.src.css], gulp.series(styles)).on('change', browserSync.reload)
   gulp.watch([paths.src.js], gulp.series(scripts)).on('change', browserSync.reload)
   gulp.watch([paths.assets.theme.css, paths.assets.theme.js, paths.assets.theme.images]).on('change', browserSync.reload)
 }
 
 exports.galette = galette;
-exports.theme = theme;
 exports.clean = clean;
 exports.styles = styles;
 exports.scripts = scripts;
 exports.movefiles = movefiles;
 exports.watch = watch;
 
-var build = gulp.series(theme, clean, styles, scripts, movefiles, 'build ui', galette);
+var build = gulp.series(clean, styles, scripts, movefiles, 'build ui', galette);
 exports.default = build;

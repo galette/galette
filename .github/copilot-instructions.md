@@ -421,8 +421,9 @@ Preferences do this declaratively rather than one call at a time: `PreferencesSc
 
 ### Frontend Configuration
 - **gulpfile.js** - Build task definitions
-- **semantic.json** - Semantic UI theme configuration
-- **ui/semantic/src/theme.config** - Theme selection
+- **semantic.json** - Fomantic UI components to build, and palettes
+- **bin/build-fomantic.mjs** - Build of Fomantic UI with the Galette theme, called by gulp
+- **ui/semantic/theme.config** - Theme selection
 
 ### Quality Tools Configuration
 - **.php-cs-fixer.dist.php** - Code style rules (PSR-12 based)

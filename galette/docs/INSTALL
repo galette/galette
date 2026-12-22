@@ -23,7 +23,6 @@ Once these commands have been run, here is the list of useful commands in the de
 Gulp tasks can still be run individually if required :
 
     gulp clean (clean the assets only)
-    gulp theme (copy Galette's semantic theme in Semantic's src folder ; required before using Semantic's tasks)
     gulp styles (build CSS bundles ; only one for the moment)
     gulp scripts (build JS bundles)
     gulp extras (copy required extra assets)
