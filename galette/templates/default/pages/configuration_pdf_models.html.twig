@@ -48,7 +48,7 @@
                     ]
                 });
                 // Disable wysiwyg edition
-                $('textarea.codeeditor').next().find('.note-editable').attr('contenteditable', false);
+                $('textarea.codeeditor').next().find('.note-editable').attr({'contenteditable': false, 'aria-readonly': 'true', 'tabindex': 0});
             }
             _initCodeEditor();
 
