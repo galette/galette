@@ -106,8 +106,12 @@ var _bindFomanticComponents = function() {
                 $button.trigger('focus');
             };
         /* Full labels, naming the row, as tooltips of the entries; shown
-         * on focus too, for keyboard users. */
-        const $tooltips = $menu.find('.item[title]');
+         * on focus too, for keyboard users.
+         * No tooltip without a mouse, nor on small screens: it would cover
+         * the next entry. */
+        const $tooltips = window.matchMedia('(hover: hover) and (min-width: 768px)').matches
+            ? $menu.find('.item[title]')
+            : $();
         $tooltips.popup({
             variation: 'inverted',
             inline: false,
