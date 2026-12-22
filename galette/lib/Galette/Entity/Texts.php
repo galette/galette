@@ -115,7 +115,7 @@ class Texts
                 ->setDocuments()
                 ->setMail();
             //plugins only give values for their own texts, once built
-            $this->setReplacements(array_fill_keys(array_keys($this->getPluginsPatterns()), null));
+            $this->setReplacements(array_fill_keys(array_keys($this->getPluginsPatterns()), value: null));
         }
     }
 
