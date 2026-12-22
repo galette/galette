@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-22 19:49+0100\n"
+"POT-Creation-Date: 2026-12-22 21:42+0100\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -566,9 +566,9 @@ msgstr ""
 #: ../templates/default/elements/js/modal_action.js.twig:98
 #: ../templates/default/elements/js/removal.js.twig:92
 #: ../templates/default/elements/js/removal.js.twig:118
-#: ../templates/default/elements/scripts.html.twig:103
-#: ../templates/default/elements/scripts.html.twig:125
-#: ../templates/default/elements/scripts.html.twig:147
+#: ../templates/default/elements/scripts.html.twig:86
+#: ../templates/default/elements/scripts.html.twig:108
+#: ../templates/default/elements/scripts.html.twig:130
 #: ../templates/default/pages/configuration_dynamic_fields.html.twig:70
 #: ../templates/default/pages/configuration_dynamic_fields.html.twig:144
 #: ../templates/default/pages/configuration_payment_types.html.twig:133
@@ -724,19 +724,19 @@ msgstr[1] ""
 #: ../lib/Galette/Controllers/OAuthController.php:220
 #: ../lib/Galette/Controllers/OAuthController.php:268
 #: ../lib/Galette/Controllers/OAuthController.php:344
-#: ../templates/biscuit/elements/logged_user.html.twig:44
-#: ../templates/biscuit/elements/logged_user.html.twig:47
-#: ../templates/biscuit/elements/logged_user.html.twig:85
-#: ../templates/biscuit/elements/logged_user.html.twig:89
-#: ../templates/biscuit/elements/logged_user.html.twig:152
-#: ../templates/biscuit/elements/logged_user.html.twig:156
-#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:55
-#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:58
-#: ../templates/default/elements/logged_user.html.twig:43
-#: ../templates/default/elements/logged_user.html.twig:78
-#: ../templates/default/elements/logged_user.html.twig:82
-#: ../templates/default/elements/logged_user.html.twig:144
-#: ../templates/default/elements/logged_user.html.twig:148
+#: ../templates/biscuit/elements/logged_user.html.twig:37
+#: ../templates/biscuit/elements/logged_user.html.twig:40
+#: ../templates/biscuit/elements/logged_user.html.twig:71
+#: ../templates/biscuit/elements/logged_user.html.twig:75
+#: ../templates/biscuit/elements/logged_user.html.twig:130
+#: ../templates/biscuit/elements/logged_user.html.twig:134
+#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:48
+#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:51
+#: ../templates/default/elements/logged_user.html.twig:37
+#: ../templates/default/elements/logged_user.html.twig:65
+#: ../templates/default/elements/logged_user.html.twig:69
+#: ../templates/default/elements/logged_user.html.twig:123
+#: ../templates/default/elements/logged_user.html.twig:127
 #: ../templates/default/pages/oauth_logout.html.twig:20
 msgid "Log off"
 msgstr ""
@@ -2980,7 +2980,7 @@ msgid "Recovery codes"
 msgstr ""
 
 #. TRANS: parameter is the logged in user name
-#: ../lib/Galette/Core/Authentication.php:325
+#: ../lib/Galette/Core/Authentication.php:339
 #, php-format
 msgid "Logged in as:<br/>%1$s"
 msgstr ""
@@ -8284,102 +8284,66 @@ msgid ""
 "strong>."
 msgstr ""
 
-#: ../templates/biscuit/elements/logged_user.html.twig:25
 #: ../templates/biscuit/elements/logged_user.html.twig:28
-#: ../templates/biscuit/elements/logged_user.html.twig:66
-#: ../templates/biscuit/elements/logged_user.html.twig:69
-#: ../templates/biscuit/elements/logged_user.html.twig:131
-#: ../templates/biscuit/elements/logged_user.html.twig:135
-#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:36
+#: ../templates/biscuit/elements/logged_user.html.twig:31
+#: ../templates/biscuit/elements/logged_user.html.twig:62
+#: ../templates/biscuit/elements/logged_user.html.twig:65
+#: ../templates/biscuit/elements/logged_user.html.twig:120
+#: ../templates/biscuit/elements/logged_user.html.twig:124
 #: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:39
-#: ../templates/default/elements/logged_user.html.twig:26
+#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:42
+#: ../templates/default/elements/logged_user.html.twig:29
+#: ../templates/default/elements/logged_user.html.twig:56
 #: ../templates/default/elements/logged_user.html.twig:59
-#: ../templates/default/elements/logged_user.html.twig:62
-#: ../templates/default/elements/logged_user.html.twig:123
-#: ../templates/default/elements/logged_user.html.twig:127
-#: ../templates/default/elements/navigation/public_pages.html.twig:55
-#: ../templates/default/elements/navigation/public_pages.html.twig:58
-msgid "Disable dark mode"
-msgstr ""
-
-#: ../templates/biscuit/elements/logged_user.html.twig:25
-#: ../templates/biscuit/elements/logged_user.html.twig:28
-#: ../templates/biscuit/elements/logged_user.html.twig:66
-#: ../templates/biscuit/elements/logged_user.html.twig:69
-#: ../templates/biscuit/elements/logged_user.html.twig:131
-#: ../templates/biscuit/elements/logged_user.html.twig:135
-#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:36
-#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:39
-#: ../templates/default/elements/logged_user.html.twig:26
-#: ../templates/default/elements/logged_user.html.twig:59
-#: ../templates/default/elements/logged_user.html.twig:62
-#: ../templates/default/elements/logged_user.html.twig:123
-#: ../templates/default/elements/logged_user.html.twig:127
-#: ../templates/default/elements/navigation/public_pages.html.twig:55
-#: ../templates/default/elements/navigation/public_pages.html.twig:58
-msgid "Enable dark mode"
-msgstr ""
-
-#: ../templates/biscuit/elements/logged_user.html.twig:35
-#: ../templates/biscuit/elements/logged_user.html.twig:38
-#: ../templates/biscuit/elements/logged_user.html.twig:76
-#: ../templates/biscuit/elements/logged_user.html.twig:79
-#: ../templates/biscuit/elements/logged_user.html.twig:142
-#: ../templates/biscuit/elements/logged_user.html.twig:146
-#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:46
-#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:49
-#: ../templates/default/elements/logged_user.html.twig:35
-#: ../templates/default/elements/logged_user.html.twig:69
-#: ../templates/default/elements/logged_user.html.twig:72
-#: ../templates/default/elements/logged_user.html.twig:134
-#: ../templates/default/elements/logged_user.html.twig:138
+#: ../templates/default/elements/logged_user.html.twig:113
+#: ../templates/default/elements/logged_user.html.twig:117
 msgid "Disable debug bar"
 msgstr ""
 
-#: ../templates/biscuit/elements/logged_user.html.twig:35
-#: ../templates/biscuit/elements/logged_user.html.twig:38
-#: ../templates/biscuit/elements/logged_user.html.twig:76
-#: ../templates/biscuit/elements/logged_user.html.twig:79
-#: ../templates/biscuit/elements/logged_user.html.twig:142
-#: ../templates/biscuit/elements/logged_user.html.twig:146
-#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:46
-#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:49
-#: ../templates/default/elements/logged_user.html.twig:35
-#: ../templates/default/elements/logged_user.html.twig:69
-#: ../templates/default/elements/logged_user.html.twig:72
-#: ../templates/default/elements/logged_user.html.twig:134
-#: ../templates/default/elements/logged_user.html.twig:138
+#: ../templates/biscuit/elements/logged_user.html.twig:28
+#: ../templates/biscuit/elements/logged_user.html.twig:31
+#: ../templates/biscuit/elements/logged_user.html.twig:62
+#: ../templates/biscuit/elements/logged_user.html.twig:65
+#: ../templates/biscuit/elements/logged_user.html.twig:120
+#: ../templates/biscuit/elements/logged_user.html.twig:124
+#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:39
+#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:42
+#: ../templates/default/elements/logged_user.html.twig:29
+#: ../templates/default/elements/logged_user.html.twig:56
+#: ../templates/default/elements/logged_user.html.twig:59
+#: ../templates/default/elements/logged_user.html.twig:113
+#: ../templates/default/elements/logged_user.html.twig:117
 msgid "Enable debug bar"
 msgstr ""
 
-#: ../templates/biscuit/elements/logged_user.html.twig:44
-#: ../templates/biscuit/elements/logged_user.html.twig:47
-#: ../templates/biscuit/elements/logged_user.html.twig:85
-#: ../templates/biscuit/elements/logged_user.html.twig:89
-#: ../templates/biscuit/elements/logged_user.html.twig:152
-#: ../templates/biscuit/elements/logged_user.html.twig:156
-#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:55
-#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:58
-#: ../templates/default/elements/logged_user.html.twig:43
-#: ../templates/default/elements/logged_user.html.twig:78
-#: ../templates/default/elements/logged_user.html.twig:82
-#: ../templates/default/elements/logged_user.html.twig:144
-#: ../templates/default/elements/logged_user.html.twig:148
+#: ../templates/biscuit/elements/logged_user.html.twig:37
+#: ../templates/biscuit/elements/logged_user.html.twig:40
+#: ../templates/biscuit/elements/logged_user.html.twig:71
+#: ../templates/biscuit/elements/logged_user.html.twig:75
+#: ../templates/biscuit/elements/logged_user.html.twig:130
+#: ../templates/biscuit/elements/logged_user.html.twig:134
+#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:48
+#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:51
+#: ../templates/default/elements/logged_user.html.twig:37
+#: ../templates/default/elements/logged_user.html.twig:65
+#: ../templates/default/elements/logged_user.html.twig:69
+#: ../templates/default/elements/logged_user.html.twig:123
+#: ../templates/default/elements/logged_user.html.twig:127
 msgid "Unimpersonate"
 msgstr ""
 
-#: ../templates/biscuit/elements/logged_user.html.twig:55
-#: ../templates/biscuit/elements/logged_user.html.twig:101
-#: ../templates/default/elements/logged_user.html.twig:48
-#: ../templates/default/elements/logged_user.html.twig:93
+#: ../templates/biscuit/elements/logged_user.html.twig:48
+#: ../templates/biscuit/elements/logged_user.html.twig:87
+#: ../templates/default/elements/logged_user.html.twig:42
+#: ../templates/default/elements/logged_user.html.twig:80
 msgid "User menu"
 msgstr ""
 
-#: ../templates/biscuit/elements/logged_user.html.twig:111
+#: ../templates/biscuit/elements/logged_user.html.twig:97
 #: ../templates/biscuit/elements/navigation/navigation_aside.html.twig:15
 #: ../templates/biscuit/page.html.twig:34
 #: ../templates/default/elements/display_dynamic_field_value.html.twig:24
-#: ../templates/default/elements/logged_user.html.twig:103
+#: ../templates/default/elements/logged_user.html.twig:90
 #: ../templates/default/elements/navigation/navigation_aside.html.twig:16
 #: ../templates/default/page.html.twig:31 ../templates/default/public_page.html.twig:41
 #, php-format
@@ -8938,6 +8902,36 @@ msgstr ""
 #: ../templates/default/elements/preferences/publicpages.html.twig:39
 #: ../templates/default/pages/configuration_dynamic_field_form.html.twig:112
 msgid "Default"
+msgstr ""
+
+#: ../templates/default/elements/color_scheme.html.twig:16
+msgid "Automatic"
+msgstr ""
+
+#: ../templates/default/elements/color_scheme.html.twig:16
+msgid "Auto"
+msgstr ""
+
+#: ../templates/default/elements/color_scheme.html.twig:16
+msgid "Same as my device"
+msgstr ""
+
+#: ../templates/default/elements/color_scheme.html.twig:16
+msgid "Light"
+msgstr ""
+
+#: ../templates/default/elements/color_scheme.html.twig:16
+msgid "Dark"
+msgstr ""
+
+#: ../templates/default/elements/color_scheme.html.twig:22
+#: ../templates/default/elements/color_scheme.html.twig:50
+msgid "Color scheme"
+msgstr ""
+
+#: ../templates/default/elements/color_scheme.html.twig:36
+#, php-format
+msgid "Color scheme: %1$s"
 msgstr ""
 
 #: ../templates/default/elements/contribution_type_extension.html.twig:34
@@ -9637,9 +9631,9 @@ msgstr ""
 #: ../templates/default/elements/list.html.twig:168
 #: ../templates/default/elements/maps/config.html.twig:16
 #: ../templates/default/elements/maps/libraries.html.twig:22
-#: ../templates/default/elements/scripts.html.twig:103
-#: ../templates/default/elements/scripts.html.twig:125
-#: ../templates/default/elements/scripts.html.twig:147
+#: ../templates/default/elements/scripts.html.twig:86
+#: ../templates/default/elements/scripts.html.twig:108
+#: ../templates/default/elements/scripts.html.twig:130
 #: ../templates/default/modals/replacements_legend.html.twig:32
 #: ../templates/default/modals/telemetry.html.twig:49
 #: ../templates/default/modals/telemetry.html.twig:58
@@ -10620,11 +10614,11 @@ msgstr ""
 msgid "Preview"
 msgstr ""
 
-#: ../templates/default/elements/scripts.html.twig:270
+#: ../templates/default/elements/scripts.html.twig:253
 msgid "Deactivate HTML editor"
 msgstr ""
 
-#: ../templates/default/elements/scripts.html.twig:277
+#: ../templates/default/elements/scripts.html.twig:260
 #: ../templates/default/pages/mailing_form.html.twig:126
 msgid "Activate HTML editor"
 msgstr ""
@@ -11887,22 +11881,22 @@ msgid "Lift them all"
 msgstr ""
 
 #: ../templates/default/pages/charts.html.twig:12
-#: ../templates/default/pages/charts.html.twig:75
+#: ../templates/default/pages/charts.html.twig:79
 msgid "Members by status"
 msgstr ""
 
 #: ../templates/default/pages/charts.html.twig:16
-#: ../templates/default/pages/charts.html.twig:126
+#: ../templates/default/pages/charts.html.twig:130
 msgid "Members by state of dues"
 msgstr ""
 
 #: ../templates/default/pages/charts.html.twig:20
-#: ../templates/default/pages/charts.html.twig:176
+#: ../templates/default/pages/charts.html.twig:180
 msgid "Contributions types repartition"
 msgstr ""
 
 #: ../templates/default/pages/charts.html.twig:24
-#: ../templates/default/pages/charts.html.twig:226
+#: ../templates/default/pages/charts.html.twig:230
 msgid "Individuals and Companies"
 msgstr ""
 
@@ -11918,11 +11912,11 @@ msgstr ""
 msgid "Removed members and members exempted from dues are not counted."
 msgstr ""
 
-#: ../templates/default/pages/charts.html.twig:292
+#: ../templates/default/pages/charts.html.twig:296
 msgid "Total contributions for the month"
 msgstr ""
 
-#: ../templates/default/pages/charts.html.twig:330
+#: ../templates/default/pages/charts.html.twig:334
 msgid "Members over the period"
 msgstr ""
 
