@@ -380,9 +380,9 @@ var _dropdownA11y = (function() {
             return;
         }
 
-        var description = $.trim(
+        var description = (
             $description.attr('data-autosubmit-description') || ''
-        );
+        ).trim();
 
         if (!description) {
             return;
@@ -402,7 +402,7 @@ var _dropdownA11y = (function() {
         var describedBy = ($control.attr('aria-describedby') || '')
             .split(/\s+/)
             .filter(Boolean);
-        if (describedBy.indexOf(descriptionId) === -1) {
+        if (!describedBy.includes(descriptionId)) {
             describedBy.push(descriptionId);
         }
         $control.attr(
@@ -421,7 +421,7 @@ var _dropdownA11y = (function() {
         if (!$dd.data('autosubmitBound')) {
             $dd.dropdown({
                 action: function(text, value, element) {
-                    var $element = element && element.jquery
+                    var $element = element?.jquery
                             ? element
                             : $(element),
                         $dropdown = $element.closest('.ui.dropdown'),
