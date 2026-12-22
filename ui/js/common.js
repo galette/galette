@@ -100,7 +100,7 @@ var _bindFomanticComponents = function() {
      * Escape and Tab close it and give the focus back to the button.
      * Set up on the first click, so rows loaded later work as well. */
     const _rowActions = function($button) {
-        const $menu = $button.next('.row-actions-menu'),
+        const $menu = $button.next('.row-actions-menu').appendTo('body'),
             close = function() {
                 $button.popup('hide');
                 $button.trigger('focus');
@@ -129,7 +129,8 @@ var _bindFomanticComponents = function() {
             position: 'bottom right',
             lastResort: 'bottom right',
             inline: false,
-            movePopup: true,
+            /* Fomantic would move it in the cell, and ignore how far the table is scrolled */
+            movePopup: false,
             exclusive: true,
             addTouchEvents: true,
             onShow: function() {
