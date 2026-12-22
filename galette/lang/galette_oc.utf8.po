@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-22 19:49+0100\n"
+"POT-Creation-Date: 2026-12-22 21:42+0100\n"
 "PO-Revision-Date: 2026-12-01 07:51+0000\n"
 "Last-Translator: Pèire Bréchet <osm-oc@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Occitan <https://hosted.weblate.org/projects/galette/galette/"
@@ -5833,12 +5833,6 @@ msgstr ""
 "Remarcaretz que totei lei donadas se trasmeton per una "
 "connexion<strong>HTTPS segura</strong>."
 
-msgid "Disable dark mode"
-msgstr "Desactivar lo mòde sorn"
-
-msgid "Enable dark mode"
-msgstr "Activar lo mòde sorn"
-
 msgid "Disable debug bar"
 msgstr ""
 
@@ -6174,6 +6168,28 @@ msgstr ""
 
 msgid "Default"
 msgstr "Per defaut"
+
+msgid "Automatic"
+msgstr ""
+
+msgid "Auto"
+msgstr ""
+
+msgid "Same as my device"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Color scheme"
+msgstr ""
+
+#, php-format
+msgid "Color scheme: %1$s"
+msgstr ""
 
 msgid "Kind"
 msgstr ""
@@ -10630,6 +10646,12 @@ msgstr ""
 
 msgid "Public page content"
 msgstr ""
+
+#~ msgid "Disable dark mode"
+#~ msgstr "Desactivar lo mòde sorn"
+
+#~ msgid "Enable dark mode"
+#~ msgstr "Activar lo mòde sorn"
 
 #~ msgid "Deletion"
 #~ msgstr "Supression"

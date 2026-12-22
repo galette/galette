@@ -48,7 +48,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-22 19:49+0100\n"
+"POT-Creation-Date: 2026-12-22 21:42+0100\n"
 "PO-Revision-Date: 2026-12-20 08:27+0000\n"
 "Last-Translator: Johan Cwiklinski "
 "<trasher@users.noreply.hosted.weblate.org>\n"
@@ -5920,12 +5920,6 @@ msgstr ""
 "Alle Daten werden über eine <strong>verschlüsselte HTTPS Verbindung</strong> "
 "gesendet."
 
-msgid "Disable dark mode"
-msgstr "Dunkel Modus deaktivieren"
-
-msgid "Enable dark mode"
-msgstr "Dunkel Modus aktivieren"
-
 msgid "Disable debug bar"
 msgstr ""
 
@@ -6265,6 +6259,28 @@ msgstr ""
 
 msgid "Default"
 msgstr "Standard"
+
+msgid "Automatic"
+msgstr ""
+
+msgid "Auto"
+msgstr ""
+
+msgid "Same as my device"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Color scheme"
+msgstr ""
+
+#, php-format
+msgid "Color scheme: %1$s"
+msgstr ""
 
 msgid "Kind"
 msgstr ""
@@ -10812,6 +10828,12 @@ msgstr ""
 
 msgid "Public page content"
 msgstr "Inhalt der öffentlichen Seite"
+
+#~ msgid "Disable dark mode"
+#~ msgstr "Dunkel Modus deaktivieren"
+
+#~ msgid "Enable dark mode"
+#~ msgstr "Dunkel Modus aktivieren"
 
 #, php-format
 #~ msgid "New parent is %1$s"

@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-22 19:49+0100\n"
+"POT-Creation-Date: 2026-12-22 21:42+0100\n"
 "PO-Revision-Date: 2026-12-22 18:36+0000\n"
 "Last-Translator: Jože Felicijan "
 "<felicijan@users.noreply.hosted.weblate.org>\n"
@@ -6055,12 +6055,6 @@ msgstr ""
 "Upoštevajte tudi, da se vsi podatki pošiljajo prek <strong>zaščitene "
 "povezave HTTPS</strong>."
 
-msgid "Disable dark mode"
-msgstr "Onemogoči temni način"
-
-msgid "Enable dark mode"
-msgstr "Omogoči temni način"
-
 msgid "Disable debug bar"
 msgstr "Onemogoči vrstico za odpravljanje napak"
 
@@ -6396,6 +6390,28 @@ msgstr "Po meri"
 
 msgid "Default"
 msgstr "Privzeto"
+
+msgid "Automatic"
+msgstr ""
+
+msgid "Auto"
+msgstr ""
+
+msgid "Same as my device"
+msgstr ""
+
+msgid "Light"
+msgstr ""
+
+msgid "Dark"
+msgstr ""
+
+msgid "Color scheme"
+msgstr ""
+
+#, php-format
+msgid "Color scheme: %1$s"
+msgstr ""
 
 msgid "Kind"
 msgstr "Način"
@@ -11120,6 +11136,12 @@ msgstr ""
 
 msgid "Public page content"
 msgstr "Vsebina javne strani"
+
+#~ msgid "Disable dark mode"
+#~ msgstr "Onemogoči temni način"
+
+#~ msgid "Enable dark mode"
+#~ msgstr "Omogoči temni način"
 
 #, php-format
 #~ msgid "New parent is %1$s"
