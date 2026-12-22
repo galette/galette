@@ -147,6 +147,9 @@ var _bindFomanticComponents = function() {
         });
         $menu.on('click', '.item', function() {
             $button.popup('hide');
+            /* the menu is gone: give the focus back to its button, as Escape does;
+               a modal opened by the entry takes it next, and gives it back when closed */
+            $button.trigger('focus');
         });
         $menu.on('keydown', function(event) {
             const $items = $menu.find('.item'),
