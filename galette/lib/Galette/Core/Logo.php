@@ -59,11 +59,7 @@ class Logo extends Picture
         $this->mime = 'image/webp';
         $this->custom = false;
         $this->setDefaultPath(
-            sprintf(
-                '%s/images/galette%s.webp',
-                _CURRENT_THEME_PATH,
-                $special
-            )
+            Themes::assetPath(sprintf('images/galette%s.webp', $special))
         );
     }
 

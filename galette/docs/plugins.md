@@ -798,6 +798,48 @@ Twig namespace, and usually extend the core layout:
 When they exist, `headers.html.twig` is included in `<head>` and
 `scripts.html.twig` before `</body>` of every page.
 
+`templates/default/` holds the base templates. A theme may override some of
+them in a directory named after it (`templates/<theme>/`): Twig takes the
+template from the theme directory when it exists there, from the base one
+otherwise. A plugin with base templates only works with every theme.
+`Plugins::getTemplatesPaths($id)` gives these directories, by priority.
+
+Public files of the plugin are in its `webroot/` directory, given by
+`Plugins::getWebrootPath($id)`; do not build it from templates paths.
+
+Public files of the current theme, such as images, are given by
+`theme_asset()`, which falls back to the base theme:
+
+```twig
+<img src="{{ base_path() }}/{{ theme_asset('images/galette.webp') }}" alt=""/>
+```
+
+`Galette\Core\Themes::assetPath()` gives the file path of the same file from PHP.
+
+### Colors {#plugins_colors}
+
+Rather than hardcoded colors, stylesheets of plugins use the main colors of
+the theme, exposed as CSS variables, with the current color as a fallback:
+
+```css
+.myplugin-box {
+    color: var(--galette-ink, #606060);
+    border: 1px solid var(--galette-line, #adadad);
+}
+```
+
+| Variable | Use |
+|----------|-----|
+| `--galette-primary` | Main color (custom primary color if set) |
+| `--galette-primary-text` | Text on the main color |
+| `--galette-secondary` | Secondary color (custom secondary color if set) |
+| `--galette-bg` | Page background |
+| `--galette-ink` | Text |
+| `--galette-line` | Borders |
+| `--galette-link` | Links |
+
+The dark mode is generated from the page, these variables included.
+
 Static files of `webroot/` are served by the `plugin_res` route:
 
 ```twig

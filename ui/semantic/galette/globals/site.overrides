@@ -3,6 +3,22 @@
 *******************************/
 
 /*---------------
+  Theme colors
+----------------*/
+/* Main colors of the theme, for plugins and local stylesheets. Use them with
+   the current color as a fallback: color: var(--galette-ink, #606060);
+   The dark mode is generated from the page, these variables included. */
+:root {
+  --galette-primary: @primaryColor;
+  --galette-primary-text: @primaryTextColor;
+  --galette-secondary: @secondaryColor;
+  --galette-bg: @pageBackground;
+  --galette-ink: @textColor;
+  --galette-line: @borderColor;
+  --galette-link: @linkColor;
+}
+
+/*---------------
      Global
 ----------------*/
 /* Content using displaynone is ignored by screen readers */

@@ -12,6 +12,7 @@ namespace Galette\Console\Command;
 
 use Symfony\Component\Console\Exception\InvalidOptionException;
 
+use function Safe\glob;
 use function Safe\realpath;
 
 /**
@@ -48,6 +49,39 @@ trait TwigCacheDirectories
         }
 
         return $directory;
+    }
+
+    /**
+     * Get directories of templates overridden by themes, next to the base one
+     *
+     * @param ?string $plugin Plugin directory name, null for the core
+     *
+     * @return array<string, string> Directories, indexed by theme name
+     */
+    protected function getOverridesDirectories(?string $plugin): array
+    {
+        $base = $this->getTemplatesDirectory($plugin);
+        $directories = [];
+        foreach (glob(dirname($base) . '/*', GLOB_ONLYDIR) as $directory) {
+            $directory = realpath($directory);
+            if ($directory === $base || !is_readable($directory)) {
+                continue;
+            }
+            $directories[basename($directory)] = $directory;
+        }
+        ksort($directories);
+        return $directories;
+    }
+
+    /**
+     * Get directory where templates overridden by a theme are compiled,
+     * relative to the compiled templates directory
+     *
+     * @param string $theme Theme name
+     */
+    protected function getOverridesCacheSubdirectory(string $theme): string
+    {
+        return '_themes/' . $theme;
     }
 
     /**

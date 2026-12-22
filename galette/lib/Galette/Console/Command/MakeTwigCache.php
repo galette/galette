@@ -72,15 +72,30 @@ class MakeTwigCache extends AbstractCommand
         }
         mkdir($cache_dir);
 
-        $loader = new FilesystemLoader($directory, dirname($directory));
-        $twig = $this->getMockedTwigEnvironment($loader);
-        $twig->setCache($this->getTwigCacheHandler($cache_dir));
-
-        $files = $this->getTemplatesFiles($directory);
+        //base templates, then the ones overridden by themes; those are compiled
+        //apart, and may extend or include base templates
+        $sets = [
+            [
+                'directories' => [$directory],
+                'cache' => $cache_dir,
+            ]
+        ];
+        foreach ($this->getOverridesDirectories($plugin) as $theme => $overrides_dir) {
+            $sets[] = [
+                'directories' => [$overrides_dir, $directory],
+                'cache' => $cache_dir . '/' . $this->getOverridesCacheSubdirectory($theme),
+            ];
+        }
 
         $progress_bar = new ProgressBar($output);
-        foreach ($progress_bar->iterate($files) as $file) {
-            $twig->load($file);
+        foreach ($sets as $set) {
+            $loader = new FilesystemLoader($set['directories'], dirname($directory));
+            $twig = $this->getMockedTwigEnvironment($loader);
+            $twig->setCache($this->getTwigCacheHandler($set['cache']));
+
+            foreach ($progress_bar->iterate($this->getTemplatesFiles($set['directories'][0])) as $file) {
+                $twig->load($file);
+            }
         }
 
         $output->writeln(''); // New to next line after progress bar display

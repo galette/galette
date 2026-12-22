@@ -62,6 +62,7 @@ class TwigPotReferences extends AbstractCommand
     {
         $plugin = $input->getArgument('plugin');
         $templates_dir = $this->getTemplatesDirectory($plugin);
+        $overrides_dirs = $this->getOverridesDirectories($plugin);
         $cache_dir = $this->getCacheDirectory($plugin);
 
         $pot = $input->getArgument('pot');
@@ -91,7 +92,8 @@ class TwigPotReferences extends AbstractCommand
                     reference: $reference,
                     pot_dir: $pot_dir,
                     templates_dir: $templates_dir,
-                    cache_dir: $cache_dir
+                    cache_dir: $cache_dir,
+                    overrides_dirs: $overrides_dirs
                 );
                 if (!isset($entry_references[$reference])) {
                     $entry_references[$reference] = true;
@@ -111,13 +113,19 @@ class TwigPotReferences extends AbstractCommand
     /**
      * Fix a reference if it targets a compiled template
      *
-     * @param string $reference     Reference, as "path:line"
-     * @param string $pot_dir       Directory of the POT file, references are relative to it
-     * @param string $templates_dir Templates directory
-     * @param string $cache_dir     Compiled templates directory
+     * @param string                $reference      Reference, as "path:line"
+     * @param string                $pot_dir        Directory of the POT file, references are relative to it
+     * @param string                $templates_dir  Templates directory
+     * @param string                $cache_dir      Compiled templates directory
+     * @param array<string, string> $overrides_dirs Directories of templates overridden by themes, by theme name
      */
-    private function fixReference(string $reference, string $pot_dir, string $templates_dir, string $cache_dir): string
-    {
+    private function fixReference(
+        string $reference,
+        string $pot_dir,
+        string $templates_dir,
+        string $cache_dir,
+        array $overrides_dirs = []
+    ): string {
         if (!preg_match('/^(.+):(\d+)$/', $reference, $matches)) {
             return $reference;
         }
@@ -132,6 +140,14 @@ class TwigPotReferences extends AbstractCommand
         }
 
         $template = substr($compiled, strlen($cache_dir) + 1);
+        foreach ($overrides_dirs as $theme => $overrides_dir) {
+            $prefix = $this->getOverridesCacheSubdirectory($theme) . '/';
+            if (str_starts_with($template, $prefix)) {
+                $template = substr($template, strlen($prefix));
+                $templates_dir = $overrides_dir;
+                break;
+            }
+        }
         $fixed = $this->getRelativePath($pot_dir, $templates_dir . '/' . $template);
 
         $template_line = $this->getTemplateLine($compiled, (int)$matches[2]);

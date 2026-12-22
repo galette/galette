@@ -335,6 +335,48 @@ class Plugins extends GaletteTestCase
     }
 
     /**
+     * Test templates and public files paths
+     */
+    public function testTemplatesAndWebrootPaths(): void
+    {
+        $root = GALETTE_PLUGINS_PATH . 'plugin-test1';
+
+        //deprecated, base templates whatever the theme
+        $this->assertSame(
+            $root . '/templates/default',
+            $this->plugins->getTemplatesPath('plugin-test1') // @phpstan-ignore method.deprecated (tests the deprecated API)
+        );
+        $this->assertSame(
+            $root . '/templates/default',
+            $this->plugins->getTemplatesPathFromName('Galette Test1 Plugin') // @phpstan-ignore method.deprecated (tests the deprecated API)
+        );
+        $this->assertSame(
+            '',
+            $this->plugins->getTemplatesPathFromName('Unknown plugin') // @phpstan-ignore method.deprecated (tests the deprecated API)
+        );
+
+        $this->assertSame([$root . '/templates/default'], $this->plugins->getTemplatesPaths('plugin-test1'));
+        $this->assertSame([$root . '/templates/default'], $this->plugins->getTemplatesPaths('plugin-test1', 'biscuit'));
+        //no templates at all
+        $this->assertSame([], $this->plugins->getTemplatesPaths('plugin-test2'));
+        $this->assertSame([], $this->plugins->getTemplatesPaths('plugin-unknown'));
+
+        $this->assertSame($root . '/webroot', $this->plugins->getWebrootPath('plugin-test1'));
+        $this->expectException(\Galette\Exception\MissingPluginException::class);
+        $this->plugins->getWebrootPath('plugin-unknown');
+    }
+
+    /**
+     * Test plugins headers and scripts, without templates loader
+     */
+    public function testTplHeadersAndScripts(): void
+    {
+        //plugin-test1 has a headers.tpl, from the Smarty days: not a Twig template
+        $this->assertSame([], $this->plugins->getTplHeaders());
+        $this->assertSame([], $this->plugins->getTplScripts());
+    }
+
+    /**
      * Test reset modules list
      */
     public function testResetModulesList(): void
