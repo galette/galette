@@ -7,7 +7,6 @@ New features
 
 - Access is managed through roles made of permissions, instead of a few hardcoded access levels: roles are managed from the configuration menu, granted globally or for some groups only, and given or taken back from the member card and form
 - Roles granted for some groups never reach beyond these groups; administrator rights, reminders and staff statuses stay global
-- A debug bar is available to the super administrator in debug mode, when development dependencies are installed
 - Members maps are part of Galette, replacing the maps plugin: members set their position, shown next to their card and on a public map; positions precision, background map and maps center are chosen from the maps settings, with a preview
 - Caches can be inspected and cleared from a new tab of the advanced configuration, which also resets OPcache, or with the cache:clear command
 - An emergency tab of the advanced configuration signs everybody out, or revokes every API access, when an account or an access is compromised; the sessions:close and api:token:revoke --all commands do the same
@@ -38,7 +37,7 @@ Improvements
 - Activating a plugin whose database is missing or outdated opens its installation or update right away; plugins list shows Install and Update buttons instead of an icon
 - A plugin whose database is newer than the version it supports, once the plugin has been downgraded, is disabled as incompatible instead of being offered an update
 - PDF are generated with tc-lib-pdf instead of TCPDF; default PDF models use standard HTML
-- Fewer database queries: one connection per request, reference data (statuses, titles, contribution and payment types, fields configuration, dynamic translations) read once, members, contributions, transactions, scheduled payments and roles lists no longer query each of their rows
+- Pages are served faster, with fewer database queries: one connection per request, reference data (statuses, titles, contribution and payment types, fields configuration, dynamic translations) read once, members, contributions, transactions, scheduled payments, groups and roles lists no longer query each of their rows
 - Two-factor authentication is always available: every member can turn it on from their account, nobody has to
 - New twofactor:suspend console command, to stop asking for a second factor on the whole instance for a few hours (when the server clock drifted, for instance), keeping every enrolment
 - Documents, mailings attachments and dynamic fields files are restricted to a list of extensions, set from the advanced configuration; it defaults to office documents, pictures, text and zip archives, and an empty list lets any file in
@@ -47,7 +46,6 @@ Improvements
 - Charts page shows the number of members per membership period
 - Recipients can be searched by name or email address in the mailing preview, matches are highlighted
 - Warn about members with the same name when adding or renaming a member, and when importing members
-- Pages are served faster
 - Several values can be picked in a single list for repeatable choice dynamic fields, instead of one list per value
 - Removing a member other members are attached to is refused with an explicit message; a member can be removed along with the members attached to it
 - Main menu entries are grouped in folding sections, plugins settings join the configuration menu, and a menu search (/ or Ctrl+K) finds entries along with the tabs and forms they lead to
@@ -56,24 +54,20 @@ Improvements
 - Member, contribution and transaction forms displayed again after an error show everything that was submitted, groups, roles and notification choices included; files have to be selected again, a message names them
 - With a membership extension, a renewal paid a few months late can continue the previous membership instead of starting on the payment date; the number of months late is set from the preferences (membership continuity), none by default
 - Logos chosen in the settings are no longer lost without a word when the settings cannot be saved: a message asks to select them again, and the SMTP password is not kept in session anymore
-- Screen readers announce the label of a few more fields: groups and search filters of members lists, document comment and telemetry choice at install; transaction totals are no longer read as table headers
-- Screen readers name groups of fields (dates and amounts of the advanced search, emailing method, mailing recipients), say whether main menu sections are expanded and open them with Space too; Cancel buttons keep their visible name for voice control
-- Screen readers announce the label of rich text editors, and no longer read their resize handle; read-only editors of PDF models are announced as such and can be scrolled with the keyboard
+- Better support of screen readers and keyboard: labels of more fields and of rich text editors are announced, groups of fields are named, transaction totals are no longer read as table headers, read-only editors of PDF models can be scrolled with the keyboard, and Cancel buttons keep their visible name for voice control
 - Contribution types are either membership fees or donations, chosen first; the default membership extension is named after the preferences it follows, a number of months or the end of the membership period
 - The contributions list can be filtered on all membership fees or all donations, and its contribution types are grouped by kind
-- Secrets Galette has to read back, such as the SMTP password, are stored encrypted, with a key created in the configuration directory (to be backed up along with the database); secrets:status console command and system information tell how they are stored, secrets:encrypt encrypts those still in clear
-- secrets:status and system information warn when any user of the server can read the configuration file or the encryption key
+- Secrets Galette has to read back, such as the SMTP password, are stored encrypted, with a key created in the configuration directory (to be backed up along with the database); secrets:status console command and system information tell how they are stored, and warn when any user of the server can read the configuration file or that key; secrets:encrypt encrypts those still in clear
 - SMTP and database passwords can be provided by the server environment instead of being stored, from the GALETTE_SMTP_PASSWORD and GALETTE_DB_PASSWORD variables, or from the files GALETTE_SMTP_PASSWORD_FILE and GALETTE_DB_PASSWORD_FILE give the path of
-- A comma is accepted as decimal separator in contribution types, scheduled payments and advanced search amounts; decimals were lost, or the amount refused
+- A comma is accepted as decimal separator in contribution types, scheduled payments and advanced search amounts; decimals were lost, or the amount refused. The warning on an amount exceeding the rest of a transaction takes it into account
 - An invalid amount of a contribution type is refused, instead of being stored as zero
-- The warning on an amount exceeding the rest of a transaction is also shown when the amount is entered with a comma
+- Yes/no values were exported empty instead of 0 in CSV files on PostgreSQL
 - Emails texts have real line breaks in translations; {BR} and {NEWLINE} are no longer proposed, and still work in existing texts
 - Emails texts that are not customized follow translations updates; only customized ones are stored, existing ones that are the same as a released default text are released on update
 - Emails contents are listed with their recipient and state; a customized text can be compared with the default one, and a single text can go back to it
-- Lists search forms have the same space below their last fields as above the first ones, when buttons are on the same row
-- Groups list no longer queries each of its groups
 - Actions of each row of the lists are gathered in a menu, with a label for each one
-- Dynamic fields are displayed along with other information in the transaction details popup
+- Groups list displays members count and managers, can be searched and folded; groups are moved from a dialog instead of being dragged, with a way to undo, and created right under their parent
+- Several persons can be added to a group at once, and a single choice sets whether each one is a member, a manager, or both
 
 Removals and requirements
 
@@ -89,25 +83,22 @@ Removals and requirements
 
 Plugins and development
 
+- A debug bar is available to the super administrator in debug mode, when development dependencies are installed
 - Plugins can declare their own permissions, and check them from PHP and Twig; access levels in plugins ACLs still work
 - Plugins _define.php files return a PluginDefinition object; calling $this->register() is deprecated
 - Routes are now only declared from #[Route] attributes on controllers; the includes/routes files have been removed
 - Plugins routes can be declared from their controllers attributes; _routes.php becomes optional
-- Galette is configured from SlimApp and declarative container definitions; menus, dashboards, actions and news come from navigation services
+- Menus, dashboards, actions and news come from navigation services, instead of static methods of Galette\Core\Galette
 - Deprecated container aliases, LightSlimApp, GalettePlugin static contents fallbacks, the adaptative cards class and unused methods have been removed
 - Plugins can store geographic positions of their own objects
 - Plugins add their settings to the configuration menu; menu entries take keywords and shortcuts for the menu search
-- Small reference tables can be read once per request with RowsCache; raw SQL writes to them must forget cached rows
-- List filters are built with preferences, and check criteria against the database from validate(); the $zdb, $preferences and $login globals are no longer set
+- The $zdb, $preferences, $login and other globals are no longer set: services are injected, and core objects built with Galette\Core\ObjectFactory; list filters are given preferences
 - Plugins configuration file is loaded before their database is installed or updated, so update scripts can use the constants it declares
 - Plugins can add their own console commands, named after their route
 - Plugins can add their own emails, edited and translated from the emails content page like core ones
-- Entity\Texts no longer copies default texts into the database: installInit() is replaced with resetAll(), getRefs() returns arrays with the state of each text; the tcomment column is gone
 - Database connection is opened with Doctrine DBAL, available from $zdb->dbal and $zdb->qb() alongside existing queries; nested transactions use savepoints, so an inner rollback no longer cancels the outer transaction
 - Plugins can give their own objects dynamic fields: their forms get a tab on the dynamic fields configuration page, values are checked, stored and displayed by the core, and replaced in mails and PDF
-- Galette\Util\Currency gives the currency of the instance, and writes amounts with it in the language of the user; templates use the amount filter
-- Contributions and transactions sent by webhooks have a currency
-- Amount inputs share the components/forms/amount.html.twig template
+- Galette\Util\Currency gives the currency of the instance, and writes amounts with it in the language of the user; templates use the amount filter, and the components/forms/amount.html.twig template for inputs
 - Templates are layered: a theme may override some templates of the core or of a plugin, the other ones are taken from templates/default; Plugins::getTemplatesPaths() and getWebrootPath() are added, getTemplatesPath() is deprecated; theme_asset() gives public files of the theme, and the theme exposes its main colors as --galette-* CSS variables
 
 1.3.5 -> 1.3.6
@@ -174,6 +165,7 @@ Plugins and development
 - Installer did not check documents and plugins data directories are writable
 - "Reset fields configuration" tooltip described emails contents reset
 - Development files are no longer shipped in release archives
+- Requests with a malformed origin failed with an error instead of being refused
 - Saving a dynamic field removed in the meantime failed with an error page
 - Sending a new password link from a member page failed with an error page when the member had no email address
 - Scheduled payments list failed with an error when a scheduled payment had no valid date
@@ -182,7 +174,6 @@ Plugins and development
 - Parameted exports set as inactive were still listed, while those explicitly set as active were not
 - A dynamic choice stored as text (i.e. by an import) was not recognized when it was the first one
 - Exporting contributions or scheduled payments as CSV without any selection failed with an error page
-- Yes/no values were exported empty instead of 0 in CSV files on PostgreSQL
 - Updating an instance installed before Galette 0.7 failed at the database step of the installer
 - Galette failed to load plugins when one of the configured plugins directories did not exist
 - Members forms and saving members, contributions or transactions were slow on PostgreSQL
@@ -263,8 +254,6 @@ Plugins and development
 - Saved searches can use dates relative to the search day - and can now be renamed or updated
 - Member's groups are managed from a dedicated table instead of modals
 - Group's members and managers are managed from a single table instead of modals
-- Groups list displays members count and managers, can be searched and folded; groups are moved from a dialog instead of being dragged, with a way to undo, and created right under their parent
-- Several persons can be added to a group at once, and a single choice sets whether each one is a member, a manager, or both
 - Member actions menu is the same on display and edit pages
 - A loader is displayed while the dark mode stylesheet is generated
 - Some improvements have been done on logging; some information were often missing
