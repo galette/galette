@@ -20,6 +20,7 @@ use Galette\Tests\Fixtures\RecordsMails;
 use Galette\Tests\GaletteRoutingTestCase;
 
 use function Safe\json_decode;
+use function Safe\preg_match_all;
 
 /**
  * Mailings controller tests
@@ -564,6 +565,49 @@ class MailingsController extends GaletteRoutingTestCase
 
         $this->assertSame([], $this->getRecordedMails());
         $this->assertSame([], $this->getStoredMailings());
+    }
+
+    /**
+     * HTML choice is kept from the preview step, displayed when JavaScript is disabled
+     */
+    public function testPreviewStepKeepsHtml(): void
+    {
+        foreach ([true, false] as $html) {
+            foreach (['mailing_confirm', 'mailing_reset'] as $action) {
+                $this->prepareMailing();
+                $this->expectRedirect(
+                    $this->app->handle(
+                        $this->mailingRequest('mailing_go', $html ? ['mailing_html' => '1'] : [])
+                    ),
+                    $this->routeparser->urlFor('mailing')
+                );
+
+                $test_response = $this->app->handle($this->createRequest('mailing'));
+                $this->expectOK($test_response);
+
+                //post back what the preview step holds, as a browser would do
+                preg_match_all(
+                    '/<input type="hidden" name="([^"]+)" value="([^"]*)"/',
+                    (string)$test_response->getBody(),
+                    $fields
+                );
+                $values = array_map(html_entity_decode(...), array_combine($fields[1], $fields[2]));
+                $this->assertSame('Test mailing subject', $values['mailing_objet']);
+
+                $this->app->handle(
+                    $this->createRequest('doMailing', [], 'POST')->withParsedBody($values + [$action => '1'])
+                );
+                $this->flash_data = [];
+
+                if ($action === 'mailing_reset') {
+                    $this->assertSame($html, self::notNull($this->getKeptMailing())->html);
+                    continue;
+                }
+                $mails = $this->getRecordedMails();
+                $this->assertCount(1, $mails);
+                $this->assertSame($html, str_contains($mails[0]['body'], '<div'));
+            }
+        }
     }
 
     /**
