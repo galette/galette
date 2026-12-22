@@ -911,6 +911,71 @@ class DynamicFieldsController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test values are escaped, once, on display and edit pages
+     */
+    public function testDisplayedValues(): void
+    {
+        $this->logSuperAdmin();
+        $member = $this->getMemberOne();
+
+        $values = [
+            [\Galette\DynamicFields\DynamicField::LINE, 'https://galette.eu/?a=1&b="2"'],
+            [\Galette\DynamicFields\DynamicField::LINE, "d'artagnan@galette.eu"],
+            [\Galette\DynamicFields\DynamicField::LINE, '<b>line</b>'],
+            [\Galette\DynamicFields\DynamicField::TEXT, "<i>first</i>\nsecond & last"],
+            [\Galette\DynamicFields\DynamicField::FILE, 'R&D <1>.pdf']
+        ];
+        $field_id = 0;
+        foreach ($values as $i => [$type, $value]) {
+            $field_id = $this->createDynamicField(name: 'Field ' . $i, type: $type);
+            $insert = $this->zdb->insert(\Galette\Entity\DynamicFieldsHandle::TABLE);
+            $insert->values([
+                'item_id' => $member->id,
+                'field_id' => $field_id,
+                'field_form' => 'adh',
+                'val_index' => 1,
+                'field_val' => $value
+            ]);
+            $this->zdb->execute($insert);
+        }
+        $file_href = sprintf(
+            '<a href="/adh/%1$s/file/%2$s/1/R&amp;D &lt;1&gt;.pdf">',
+            $member->id,
+            $field_id
+        );
+
+        $test_response = $this->app->handle($this->createRequest('member', ['id' => (string)$member->id]));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+
+        $url = 'https://galette.eu/?a=1&amp;b=&quot;2&quot;';
+        $this->assertStringContainsString('<a href="' . $url . '" target="_blank"', $body);
+        $this->assertStringContainsString('>' . $url . '</a>', $body);
+        $email = 'd&#039;artagnan@galette.eu';
+        $this->assertStringContainsString('<a href="mailto:' . $email . '">' . $email . '</a>', $body);
+        $this->assertStringContainsString($file_href . 'R&amp;D &lt;1&gt;.pdf</a>', $body);
+        $this->assertStringContainsString('&lt;b&gt;line&lt;/b&gt;', $body);
+        $this->assertStringContainsString("&lt;i&gt;first&lt;/i&gt;<br />\nsecond &amp; last", $body);
+        $this->assertStringNotContainsString('<b>line', $body);
+        $this->assertStringNotContainsString('<i>first', $body);
+        $this->assertStringNotContainsString('&amp;amp;', $body);
+        $this->assertStringNotContainsString('&amp;lt;', $body);
+
+        $test_response = $this->app->handle($this->createRequest('editMember', ['id' => (string)$member->id]));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('value="' . $url . '"', $body);
+        $this->assertMatchesRegularExpression(
+            '#' . preg_quote($file_href, '#') . '\s*R&amp;D &lt;1&gt;\.pdf\s#',
+            $body
+        );
+        $this->assertStringNotContainsString('<b>line', $body);
+        $this->assertStringNotContainsString('<i>first', $body);
+        $this->assertStringNotContainsString('&amp;amp;', $body);
+        $this->login->logOut();
+    }
+
+    /**
      * Create a dynamic field for tests
      *
      * @param string $name      Name of the field to create
