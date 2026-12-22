@@ -72,15 +72,41 @@ class MakeTwigCache extends AbstractCommand
         }
         mkdir($cache_dir);
 
-        $loader = new FilesystemLoader($directory, dirname($directory));
-        $twig = $this->getMockedTwigEnvironment($loader);
-        $twig->setCache($this->getTwigCacheHandler($cache_dir));
+        //base templates compiled at the cache root must not mix with themes ones
+        if (file_exists($directory . '/' . self::OVERRIDES_CACHE_DIRECTORY)) {
+            throw new InvalidOptionException(
+                sprintf(
+                    'Templates directory "%s" cannot contain a "%s" entry, it is reserved for themes',
+                    $directory,
+                    self::OVERRIDES_CACHE_DIRECTORY
+                )
+            );
+        }
 
-        $files = $this->getTemplatesFiles($directory);
+        //base templates, then the ones overridden by themes; those are compiled
+        //apart, and may extend or include base templates
+        $sets = [
+            [
+                'directories' => [$directory],
+                'cache' => $cache_dir,
+            ]
+        ];
+        foreach ($this->getOverridesDirectories($plugin) as $theme => $overrides_dir) {
+            $sets[] = [
+                'directories' => [$overrides_dir, $directory],
+                'cache' => $cache_dir . '/' . $this->getOverridesCacheSubdirectory((string)$theme),
+            ];
+        }
 
         $progress_bar = new ProgressBar($output);
-        foreach ($progress_bar->iterate($files) as $file) {
-            $twig->load($file);
+        foreach ($sets as $set) {
+            $loader = new FilesystemLoader($set['directories'], dirname($directory));
+            $twig = $this->getMockedTwigEnvironment($loader);
+            $twig->setCache($this->getTwigCacheHandler($set['cache']));
+
+            foreach ($progress_bar->iterate($this->getTemplatesFiles($set['directories'][0])) as $file) {
+                $twig->load($file);
+            }
         }
 
         $output->writeln(''); // New to next line after progress bar display
@@ -182,8 +208,9 @@ class MakeTwigCache extends AbstractCommand
                     // $name($parameter, ...)`, e.g. `_T('str')` or `_Tn('str', 'strs', 5)`.
                     return new TwigFunction($name, $name);
                 }
-                return parent::getFunction($name) ?? new TwigFunction($name, function (): void {
-                });
+                //variadic, so calls with named arguments compile too
+                return parent::getFunction($name) ?? new TwigFunction($name, function (mixed ...$args): void {
+                }, ['is_variadic' => true]);
             }
 
             /**

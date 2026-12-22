@@ -98,6 +98,7 @@ Plugins and development
 - Galette\Util\Currency gives the currency of the instance, and writes amounts with it in the language of the user; templates use the amount filter
 - Contributions and transactions sent by webhooks have a currency
 - Amount inputs share the components/forms/amount.html.twig template
+- Templates are layered: a theme may override some templates of the core or of a plugin, the other ones are taken from templates/default; Plugins::getTemplatesPaths() and getWebrootPath() are added, getTemplatesPath() is deprecated; theme_asset() gives public files of the theme, and the theme exposes its main colors as --galette-* CSS variables
 
 1.3.5 -> 1.3.6
 

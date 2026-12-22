@@ -47,6 +47,20 @@ Removed without replacement:
 `config/local_acls.inc.php` is no longer looked for. It was never included,
 so ACLs overrides must still be declared in the plugin `_define.php`.
 
+## Templates and public files paths
+
+Templates are layered: a theme may override some of them, so a plugin no
+longer has one templates directory.
+
+| Deprecated | Use instead |
+|------------|-------------|
+| `Plugins::getTemplatesPath($id)` | `$plugins->getTemplatesPaths($id)`, the directories by priority |
+| `Plugins::getTemplatesPathFromName($name) . '/../../webroot/...'` | `$plugins->getWebrootPath($id) . '/...'` |
+| `constant('GALETTE_THEME') ~ 'images/...'` in templates | `theme_asset('images/...')` |
+
+The deprecated methods return the base templates directory,
+`templates/default/`, whatever the theme.
+
 ## Container aliases
 
 Deprecated since 1.2.1, the string aliases of the container are removed.

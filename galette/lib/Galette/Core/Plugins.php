@@ -25,6 +25,7 @@ use ReflectionClass;
 use RuntimeException;
 use Safe\Exceptions\FilesystemException;
 use Throwable;
+use Twig\Loader\LoaderInterface;
 
 use function Safe\dir;
 use function Safe\file_put_contents;
@@ -1130,66 +1131,124 @@ class Plugins
     }
 
     /**
-     * Get the templates path for a specified module
+     * Get the base templates path for a specified module
      *
      * @param string $id Module's ID
      *
-     * @return string  Concatenated templates path for requested module
+     * @return string  Base templates path for requested module
+     *
+     * @deprecated 1.4.0 Templates may be overridden by the theme, use getTemplatesPaths()
      */
     public function getTemplatesPath(string $id): string
     {
-        return $this->moduleRoot($id) . '/templates/' . $this->preferences->pref_theme;
+        return $this->moduleRoot($id) . '/templates/' . Themes::BASE;
     }
 
     /**
-     * Get the templates path for a specified module name
+     * Get the templates paths for a specified module, by priority:
+     * the current theme ones if they exist, then the base ones
+     *
+     * @param string  $id    Module's ID
+     * @param ?string $theme Theme name, current one if null
+     *
+     * @return string[] Existing templates paths for requested module
+     */
+    public function getTemplatesPaths(string $id, ?string $theme = null): array
+    {
+        $root = $this->moduleRoot($id);
+        if ($root === null) {
+            return [];
+        }
+        return Themes::templatesPaths($root . '/templates/' . Themes::BASE, $theme);
+    }
+
+    /**
+     * Get the base templates path for a specified module name
      *
      * @param string $name Module's name
      *
-     * @return string Concatenated templates path for requested module
+     * @return string Base templates path for requested module
+     *
+     * @deprecated 1.4.0 Use getWebrootPath() for public files, getTemplatesPaths() for templates
      */
     public function getTemplatesPathFromName(string $name): string
     {
         foreach ($this->getActiveModules() as $r => $mod) {
             if ($mod['name'] === $name) {
-                return $this->getTemplatesPath($r);
+                return $this->moduleRoot($r) . '/templates/' . Themes::BASE;
             }
         }
         return '';
     }
 
     /**
+     * Get the public files (webroot) directory of a module
+     *
+     * @param string $id Module's ID
+     *
+     * @throws MissingPluginException
+     */
+    public function getWebrootPath(string $id): string
+    {
+        if (!$this->moduleExists($id)) {
+            throw new MissingPluginException($id);
+        }
+        return $this->modules[$id]['root'] . '/webroot';
+    }
+
+    /**
      * For each module, returns the headers template file namespaced path, if present.
+     *
+     * @param ?LoaderInterface $loader Twig templates loader; checked from the module templates paths if null
      *
      * @return array<string> of headers to include for all modules
      */
-    public function getTplHeaders(): array
+    public function getTplHeaders(?LoaderInterface $loader = null): array
     {
-        $_headers = [];
-        foreach (array_keys($this->getActiveModules()) as $key) {
-            $headers_path = $this->getTemplatesPath($key) . '/headers.html.twig';
-            if (file_exists($headers_path)) {
-                $_headers[$key] = sprintf('@%s/%s.html.twig', $this->getClassName($key), 'headers');
-            }
-        }
-        return $_headers;
+        return $this->getTplIncludes('headers', $loader);
     }
 
     /**
      * For each module, returns the scripts template file namespaced path, if present.
      *
+     * @param ?LoaderInterface $loader Twig templates loader; checked from the module templates paths if null
+     *
      * @return array<string> of scripts to include for all modules
      */
-    public function getTplScripts(): array
+    public function getTplScripts(?LoaderInterface $loader = null): array
     {
-        $_scripts = [];
+        return $this->getTplIncludes('scripts', $loader);
+    }
+
+    /**
+     * For each module, returns a template file namespaced path, if present.
+     *
+     * @param string           $name   Template name, without extension
+     * @param ?LoaderInterface $loader Twig templates loader; checked from the module templates paths if null
+     *
+     * @return array<string> of templates to include for all modules
+     */
+    private function getTplIncludes(string $name, ?LoaderInterface $loader): array
+    {
+        $templates = [];
         foreach (array_keys($this->getActiveModules()) as $key) {
-            $scripts_path = $this->getTemplatesPath($key) . '/scripts.html.twig';
-            if (file_exists($scripts_path)) {
-                $_scripts[$key] = sprintf('@%s/%s.html.twig', $this->getClassName($key), 'scripts');
+            $template = sprintf('@%s/%s.html.twig', $this->getClassName($key), $name);
+            if ($loader !== null) {
+                $exists = $loader->exists($template);
+            } else {
+                $exists = false;
+                foreach ($this->getTemplatesPaths($key) as $path) {
+                    if (file_exists($path . '/' . $name . '.html.twig')) {
+                        $exists = true;
+                        break;
+                    }
+                }
+            }
+            if ($exists) {
+                $templates[$key] = $template;
             }
         }
-        return $_scripts;
+        return $templates;
     }
 
     /**

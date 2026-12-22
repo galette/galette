@@ -107,6 +107,102 @@ class TwigPotReferences extends TestCase
     }
 
     /**
+     * Test templates overridden by a theme are compiled apart,
+     * and their references point to the theme directory
+     */
+    public function testThemeOverrides(): void
+    {
+        $theme = 'test_' . uniqid();
+        $theme_dir = GALETTE_ROOT . 'templates/' . $theme;
+        mkdir($theme_dir . '/pages', recursive: true);
+        try {
+            file_put_contents(
+                $theme_dir . '/pages/saved_searches_list.html.twig',
+                "{% extends 'page.html.twig' %}\n{% block content %}\n{{ _T(\"Overridden list\") }}\n{% endblock %}\n"
+            );
+
+            $tester = new CommandTester(new MakeTwigCache(GALETTE_BASE_PATH));
+            $tester->execute([]);
+            $this->assertSame(Command::SUCCESS, $tester->getStatusCode());
+
+            $compiled = '_themes/' . $theme . '/pages/saved_searches_list.html.twig';
+            $this->assertFileExists(GALETTE_BASE_PATH . '../tempcache/' . $compiled);
+            //base templates are not compiled again with the theme
+            $this->assertFileDoesNotExist(GALETTE_BASE_PATH . '../tempcache/_themes/' . $theme . '/page.html.twig');
+
+            $line = $this->getCompiledLine($compiled, '_T("Overridden list")');
+            $pot = $this->lang_dir . '/galette.pot';
+            file_put_contents(
+                $pot,
+                <<<POT
+                    #: ../../tempcache/{$compiled}:{$line}
+                    msgid "Overridden list"
+                    msgstr ""
+
+                    POT
+            );
+
+            $tester = new CommandTester(new TwigPotReferencesCommand(GALETTE_BASE_PATH));
+            $tester->execute(['pot' => $pot]);
+            $this->assertSame(Command::SUCCESS, $tester->getStatusCode());
+
+            $this->assertSame(
+                <<<POT
+                    #: ../templates/{$theme}/pages/saved_searches_list.html.twig:3
+                    msgid "Overridden list"
+                    msgstr ""
+
+                    POT,
+                file_get_contents($pot)
+            );
+        } finally {
+            unlink($theme_dir . '/pages/saved_searches_list.html.twig');
+            rmdir($theme_dir . '/pages');
+            rmdir($theme_dir);
+        }
+    }
+
+    /**
+     * Test empty override directories are skipped, and numeric theme names handled
+     */
+    public function testEmptyAndNumericOverrides(): void
+    {
+        $empty_dir = GALETTE_ROOT . 'templates/test_empty_' . uniqid();
+        $numeric = (string)random_int(100000, 999999);
+        $numeric_dir = GALETTE_ROOT . 'templates/' . $numeric;
+        mkdir($empty_dir);
+        mkdir($numeric_dir);
+        try {
+            file_put_contents($numeric_dir . '/page.html.twig', "{{ _T(\"Numeric theme\") }}\n");
+
+            $tester = new CommandTester(new MakeTwigCache(GALETTE_BASE_PATH));
+            $tester->execute([]);
+            $this->assertSame(Command::SUCCESS, $tester->getStatusCode());
+            $this->assertFileExists(GALETTE_BASE_PATH . '../tempcache/_themes/' . $numeric . '/page.html.twig');
+            $this->assertDirectoryDoesNotExist(GALETTE_BASE_PATH . '../tempcache/_themes/' . basename($empty_dir));
+
+            $compiled = '_themes/' . $numeric . '/page.html.twig';
+            $line = $this->getCompiledLine($compiled, '_T("Numeric theme")');
+            $pot = $this->lang_dir . '/galette.pot';
+            file_put_contents(
+                $pot,
+                "#: ../../tempcache/{$compiled}:{$line}\nmsgid \"Numeric theme\"\nmsgstr \"\"\n"
+            );
+            $tester = new CommandTester(new TwigPotReferencesCommand(GALETTE_BASE_PATH));
+            $tester->execute(['pot' => $pot]);
+            $this->assertSame(Command::SUCCESS, $tester->getStatusCode());
+            $this->assertStringContainsString(
+                "#: ../templates/{$numeric}/page.html.twig:1\n",
+                file_get_contents($pot)
+            );
+        } finally {
+            unlink($numeric_dir . '/page.html.twig');
+            rmdir($numeric_dir);
+            rmdir($empty_dir);
+        }
+    }
+
+    /**
      * Get line of compiled template where a string is output
      *
      * @param string $template Template path, relative to the cache directory

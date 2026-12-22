@@ -18,6 +18,7 @@ use Galette\Core\Login;
 use Galette\Core\Logo;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
+use Galette\Core\Themes;
 use Galette\Debug\DebugBar;
 use Galette\Util\Telemetry;
 use Psr\Container\ContainerInterface;
@@ -26,6 +27,7 @@ use RKA\Session;
 use Slim\Flash\Messages;
 use Slim\Views\Twig;
 use Twig\Extension\DebugExtension;
+use Twig\Loader\FilesystemLoader;
 use Twig\Extra\Intl\IntlExtension;
 use Twig\Extra\String\StringExtension;
 
@@ -52,17 +54,8 @@ class ViewFactory
         /** @var Login $login */
         $login = $c->get(Login::class);
 
-        $templates = ['__main__' => GALETTE_TPL_THEME_DIR];
-        foreach ($plugins->getActiveModules() as $module_id => $module) {
-            $dir = $module['root'] . '/templates/' . $preferences->pref_theme;
-            if (!is_dir($dir)) {
-                continue;
-            }
-            $templates[$plugins->getClassName($module_id)] = $dir;
-        }
-
-        $view = Twig::create(
-            $templates,
+        $view = new Twig(
+            $this->getLoader($plugins, Themes::current()),
             [
                 'cache' => rtrim(GALETTE_CACHE_DIR, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR . 'templates',
                 'debug' => Galette::isDebugEnabled(),
@@ -78,6 +71,7 @@ class ViewFactory
         $view->addExtension($c->get(AccessControlExtension::class));
         $view->addExtension($c->get(NavigationExtension::class));
         $view->addExtension($c->get(CurrencyExtension::class));
+        $view->addExtension(new ThemeExtension());
         $view->addExtension(new StringExtension());
         $view->addExtension(new IntlExtension());
         if (Galette::isDebugEnabled()) {
@@ -96,8 +90,8 @@ class ViewFactory
         $env->addGlobal('flash', $c->get(Messages::class));
         $env->addGlobal('login', $login);
         $env->addGlobal('logo', $c->get(Logo::class));
-        $env->addGlobal('plugin_headers', $plugins->getTplHeaders());
-        $env->addGlobal('plugin_scripts', $plugins->getTplScripts());
+        $env->addGlobal('plugin_headers', $plugins->getTplHeaders($view->getLoader()));
+        $env->addGlobal('plugin_scripts', $plugins->getTplScripts($view->getLoader()));
         $env->addGlobal('display_version', Galette::gitVersion(time: false));
         $env->addGlobal('languages', $i18n->getList());
         $env->addGlobal('i18n', $i18n);
@@ -131,5 +125,43 @@ class ViewFactory
         $env->addGlobal('fui_dateformatter', __("YYYY-MM-DD"));
 
         return $view;
+    }
+
+    /**
+     * Get templates loader, with the templates paths of the core and plugins for a theme
+     *
+     * @param Plugins $plugins Plugins instance
+     * @param string  $theme   Theme name
+     */
+    public function getLoader(Plugins $plugins, string $theme): FilesystemLoader
+    {
+        $loader = new FilesystemLoader();
+        foreach ($this->getTemplatesPaths($plugins, $theme) as $namespace => $paths) {
+            $loader->setPaths($paths, $namespace);
+        }
+        return $loader;
+    }
+
+    /**
+     * Get templates paths for each Twig namespace, by priority:
+     * the theme ones if they exist, then the base ones.
+     * Twig takes the first template found: a theme only overrides what it needs.
+     *
+     * @param Plugins $plugins Plugins instance
+     * @param string  $theme   Theme name
+     *
+     * @return array<string, string[]>
+     */
+    public function getTemplatesPaths(Plugins $plugins, string $theme): array
+    {
+        $templates = ['__main__' => Themes::templatesPaths(GALETTE_TPL_THEME_DIR, $theme)];
+        foreach (array_keys($plugins->getActiveModules()) as $module_id) {
+            $paths = $plugins->getTemplatesPaths($module_id, $theme);
+            if ($paths === []) {
+                continue;
+            }
+            $templates[$plugins->getClassName($module_id)] = $paths;
+        }
+        return $templates;
     }
 }

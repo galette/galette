@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace Galette\Middleware;
 
 use Galette\Core\I18n;
+use Galette\Core\Themes;
 use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
@@ -126,22 +127,21 @@ class UpdateAndMaintenance
             $path .= '/';
         }
 
-        $theme_path = $path . GALETTE_THEME;
 
         return "<!DOCTYPE html>
 <html class=\"public_page\" lang=\"" . $this->i18n->getWebID() . "\"" . ($this->i18n->isRTL() ? " dir=\"rtl\"" : "") . ">
     <head>
         <title>" . $contents['title'] . "</title>
         <meta charset=\"UTF-8\"/>
-        <link rel=\"stylesheet\" type=\"text/css\" href=\"" . $theme_path . "ui/semantic.min.css\"/>
-        <link rel=\"shortcut icon\" href=\"" . $theme_path . "images/favicon.png\"/>
+        <link rel=\"stylesheet\" type=\"text/css\" href=\"" . $path . Themes::assetUrl('ui/semantic.min.css') . "\"/>
+        <link rel=\"shortcut icon\" href=\"" . $path . Themes::assetUrl('images/favicon.png') . "\"/>
     </head>
     <body class=\"notup2date pushable\">
         <div class=\"pusher\">
             <div id=\"main\" class=\"ui container\">
                 <div class=\"ui basic segment\">
                     <div class=\"ui basic center aligned fitted segment\">
-                        <img width=\"200\" src=\"" . $theme_path . "images/galette.webp\" alt=\"\"/>
+                        <img width=\"200\" src=\"" . $path . Themes::assetUrl('images/galette.webp') . "\" alt=\"\"/>
                     </div>
                     <div class=\"ui center aligned message\">" . $contents['body'] . "</div>
                 </div>

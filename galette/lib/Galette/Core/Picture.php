@@ -183,7 +183,7 @@ class Picture
         $this->format = 'png';
         $this->mime = 'image/png';
         $this->has_picture = false;
-        $this->setDefaultPath(_CURRENT_THEME_PATH . 'images/default.png');
+        $this->setDefaultPath(Themes::assetPath('images/default.png'));
     }
 
     /**

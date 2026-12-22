@@ -4,7 +4,7 @@
  # SPDX-License-Identifier: GPL-3.0-or-later
  #}
 
-        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/{{ constant('GALETTE_THEME') }}ui/semantic.min.js"></script>
+        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/{{ theme_asset('ui/semantic.min.js') }}"></script>
         <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/assets/js/galette-main.bundle.min.js"></script>
         <script nonce="{{ csp_nonce() }}" type="text/javascript">
             //scripts of the HTML fragments loaded from Galette run with the nonce of the page
@@ -352,7 +352,6 @@
         {% endif %}
         </script>
     {% endif %}
-    {% set localjstracking = constant('_CURRENT_THEME_PATH') ~ "tracking.js" %}
-    {% if file_exists(localjstracking) %}
-        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/{{ constant('GALETTE_THEME') }}tracking.js"></script>
+    {% if theme_asset_exists('tracking.js', fallback: false) %}
+        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/{{ theme_asset('tracking.js', fallback: false) }}"></script>
     {% endif %}
