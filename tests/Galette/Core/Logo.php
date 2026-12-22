@@ -27,9 +27,9 @@ class Logo extends BaseGaletteTestCase
     public function testDefaults(): void
     {
         $expected_paths = [
-            realpath(GALETTE_ROOT . 'webroot/themes/default/images/galette.webp'),
-            realpath(GALETTE_ROOT . 'webroot/themes/default/images/galette_halloween.webp'),
-            realpath(GALETTE_ROOT . 'webroot/themes/default/images/galette_xmas.webp'),
+            realpath(GALETTE_ROOT . 'webroot/themes/classic/images/galette.webp'),
+            realpath(GALETTE_ROOT . 'webroot/themes/classic/images/galette_halloween.webp'),
+            realpath(GALETTE_ROOT . 'webroot/themes/classic/images/galette_xmas.webp'),
         ];
 
         $instance = new \Galette\Core\Logo();

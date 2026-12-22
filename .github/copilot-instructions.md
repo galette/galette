@@ -129,7 +129,7 @@ npx gulp build      # Production build
 npx gulp watch      # Development with file watching
 ```
 
-**Build Artifacts:** Built assets are output to `galette/webroot/themes/default/ui/` and `galette/webroot/themes/default/plugins/`.
+**Build Artifacts:** Built assets are output to `galette/webroot/themes/classic/ui/` and `galette/webroot/themes/classic/plugins/`.
 
 ## Testing
 
@@ -334,7 +334,7 @@ vendor/bin/phpcs
 2. Build: `npm run build`
 3. Test in browser
 4. For development, use watch mode: `npm run dev`
-5. Built files appear in `galette/webroot/themes/default/ui/`
+5. Built files appear in `galette/webroot/themes/classic/ui/`
 
 ## File Permissions & Directories
 

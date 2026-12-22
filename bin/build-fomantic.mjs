@@ -37,7 +37,7 @@ const IMAGES = join(ROOT, 'ui/images');
 const EMOJIS = join(ROOT, 'node_modules/@twemoji/svg');
 //LESS imports are relative: sources of Fomantic and of Galette have to be gathered
 const SOURCES = join(ROOT, 'semantic/src');
-const OUTPUT = join(ROOT, 'galette/webroot/themes/default/ui');
+const OUTPUT = join(ROOT, 'galette/webroot/themes/classic/ui');
 
 //same as the ones of Fomantic, see tasks/config/tasks.js there
 const BROWSERS = [

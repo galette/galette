@@ -61,6 +61,11 @@ longer has one templates directory.
 The deprecated methods return the base templates directory,
 `templates/default/`, whatever the theme.
 
+Public files of the former `default` theme are now those of the `classic` one,
+in `webroot/themes/classic/`: use `theme_asset()` or `Themes::assetPath()`
+instead of a hardcoded `themes/default/` path. Templates do not move, base ones
+are still in `templates/default/`, for the core as for plugins.
+
 ## Container aliases
 
 Deprecated since 1.2.1, the string aliases of the container are removed.

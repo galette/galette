@@ -17,6 +17,7 @@ use Galette\Core\GaletteMail;
 use Galette\Core\Login;
 use Galette\Core\Preferences;
 use Galette\Core\PreferencesSchema;
+use Galette\Core\Themes;
 use Galette\IO\UploadExtensions;
 use Galette\Util\Currency;
 use Galette\Util\Password;
@@ -82,6 +83,7 @@ final class Fields
             PreferencesSchema::TYPE_CSP_ORIGINS => $this->validateCspOrigins($fieldname, $value),
             PreferencesSchema::TYPE_EXTENSIONS => $this->validateExtensions($fieldname, $value),
             PreferencesSchema::TYPE_CURRENCY => $this->validateCurrency($value),
+            PreferencesSchema::TYPE_THEME => $this->validateTheme($value, $preferences->$fieldname),
             default => $value,
         };
     }
@@ -383,6 +385,26 @@ final class Fields
     {
         if ((string)$value !== '' && !Currency::exists((string)$value)) {
             $this->errors[] = PreferencesSchema::getErrorMessage(PreferencesSchema::ERR_CURRENCY, (string)$value);
+        }
+
+        return $value;
+    }
+
+    /**
+     * Check a theme, which has to be available
+     *
+     * The stored one is left as is even if it is not: other settings could no
+     * longer be saved once its files are removed. The default one can always be
+     * set back: the base theme is used until it is available.
+     *
+     * @param mixed $value  Value to check
+     * @param mixed $stored Current value
+     */
+    private function validateTheme(mixed $value, mixed $stored): mixed
+    {
+        $theme = (string)$value;
+        if ($theme !== (string)$stored && $theme !== Themes::DEFAULT && !Themes::exists($theme)) {
+            $this->errors[] = PreferencesSchema::getErrorMessage(PreferencesSchema::ERR_THEME, $theme);
         }
 
         return $value;

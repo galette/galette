@@ -157,12 +157,12 @@ if (!defined('GALETTE_TPL_SUBDIR')) {
 }
 
 if (!defined('GALETTE_THEME')) {
-    define('GALETTE_THEME', 'themes/default/'); //@phpstan-ignore theCodingMachineSafe.function
+    define('GALETTE_THEME', 'themes/classic/'); //@phpstan-ignore theCodingMachineSafe.function
 }
 
 if (!defined('_CURRENT_THEME_PATH')) {
     define( //@phpstan-ignore theCodingMachineSafe.function
         '_CURRENT_THEME_PATH',
-        GALETTE_ROOT . 'webroot/themes/default/'
+        GALETTE_ROOT . 'webroot/themes/classic/'
     );
 }

@@ -169,14 +169,14 @@ class ViewFactoryTest extends GaletteTestCase
         ]));
         $twig->addExtension(new ThemeExtension());
 
-        $this->assertSame('themes/default/images/favicon.png', $twig->render('base'));
-        $this->assertSame('themes/default/images/favicon.png', $twig->render('fallback'));
+        $this->assertSame('themes/classic/images/favicon.png', $twig->render('base'));
+        $this->assertSame('themes/classic/images/favicon.png', $twig->render('fallback'));
         $this->assertSame('yes', $twig->render('exists'));
         $this->assertSame('no', $twig->render('missing'));
 
         //registered in Galette view
         $this->assertSame(
-            'themes/default/images/favicon.png',
+            'themes/classic/images/favicon.png',
             $this->view->getEnvironment()->createTemplate("{{ theme_asset('images/favicon.png') }}")->render()
         );
     }

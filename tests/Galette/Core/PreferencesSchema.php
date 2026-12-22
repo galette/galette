@@ -68,6 +68,7 @@ class PreferencesSchema extends GaletteTestCase
             Schema::TYPE_CSP_ORIGINS,
             Schema::TYPE_EXTENSIONS,
             Schema::TYPE_CURRENCY,
+            Schema::TYPE_THEME,
         ];
 
         $schema = Schema::getAll();

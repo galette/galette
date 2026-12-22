@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 use Galette\Core\Plugins;
 use Galette\Core\SlimApp;
+use Galette\Core\Themes;
 use Galette\OAuth\PostedAuthorization;
 use RKA\SessionMiddleware;
 
@@ -87,7 +88,8 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 //Galette needs database update!
 if ($needs_update) {
-    define('GALETTE_THEME', 'themes/default/');
+    //preferences are not loaded
+    define('GALETTE_THEME', 'themes/' . Themes::resolve(Themes::DEFAULT) . '/');
     $gapp = new SlimApp(plugins: $plugins, mode: SlimApp::MODE_NEED_UPDATE, zdb: $zdb ?? null);
 } else {
     //database and preferences opened while booting are not opened again

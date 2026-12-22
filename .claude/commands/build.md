@@ -11,4 +11,4 @@ Detect the intent:
 
 **Critical rule**: source files live in `ui/`. Never edit files in `galette/webroot/themes/` — they are generated and overwritten by the next build.
 
-Report which files were compiled. If the build succeeds, confirm: "Frontend assets built to galette/webroot/themes/default/ui/".
+Report which files were compiled. If the build succeeds, confirm: "Frontend assets built to galette/webroot/themes/classic/ui/".

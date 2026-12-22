@@ -1,0 +1,25 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+                    <div class="field">
+                        {% set theme_tip = _T("The theme applies to the whole instance: administration, members area and public pages.") %}
+                        <label for="pref_theme">
+                            {{ _T("Theme:") }}
+                            {% include "components/forms/tip.html.twig" with {
+                                tip: theme_tip,
+                                text: false
+                            } only %}
+                        </label>
+                        {% include "components/forms/tip.html.twig" with {
+                            tip: theme_tip,
+                            id: "pref_theme",
+                            icon: false
+                        } only %}
+                        <select name="pref_theme" id="pref_theme" class="ui dropdown" aria-describedby="pref_theme-tip">
+                            {% for theme, name in themes %}
+                                <option value="{{ theme }}"{% if theme == pref.pref_theme %} selected="selected"{% endif %}>{{ name }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>

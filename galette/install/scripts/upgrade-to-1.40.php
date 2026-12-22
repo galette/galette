@@ -10,12 +10,15 @@ declare(strict_types=1);
 
 namespace Galette\Updates;
 
+use Analog\Analog;
 use Galette\Access\Permissions;
 use Galette\Access\Roles;
 use Galette\Core\StoredSecrets;
 use Galette\Core\L10n;
+use Galette\Core\Logs;
 use Galette\Core\Preferences;
 use Galette\Core\I18n;
+use Galette\Core\Themes;
 use Galette\Entity\Adherent;
 use Galette\Entity\Texts;
 use Galette\Maps\Coordinates;
@@ -23,6 +26,9 @@ use Galette\Maps\Positions;
 use Galette\Updater\AbstractUpdater;
 use Galette\Util\Text;
 use Laminas\Db\Adapter\Adapter;
+use Safe\Exceptions\FilesystemException;
+
+use function Safe\copy;
 
 /**
  * Galette 1.4.0 upgrade script
@@ -125,8 +131,93 @@ class UpgradeTo140 extends AbstractUpdater
         $this->addReportEntry(_T('System roles have been created.'), self::REPORT_SUCCESS);
 
         $this->askForCurrency();
+        $this->keepTheme();
+        $this->keepLocalFiles();
 
         return true;
+    }
+
+    /**
+     * Keep the look of the instance: the former default theme is now the classic one
+     */
+    private function keepTheme(): void
+    {
+        $update = $this->zdb->update(Preferences::TABLE);
+        $update->set(['val_pref' => Themes::BASE])->where(['nom_pref' => 'pref_theme']);
+        $this->zdb->execute($update);
+    }
+
+    /**
+     * Keep files the administrator added to the former default theme directory
+     *
+     * @param string $themes_path Themes directory, with a trailing slash
+     */
+    private function keepLocalFiles(string $themes_path = GALETTE_THEMES_PATH): void
+    {
+        $former = $themes_path . Themes::LEGACY . '/';
+        $target = $themes_path . Themes::BASE . '/';
+
+        $found = false;
+        foreach (['galette_local.css', 'galette_print_local.css'] as $file) {
+            if (file_exists($target . $file)) {
+                $found = true;
+                continue;
+            }
+            if (!file_exists($former . $file)) {
+                continue;
+            }
+            $found = true;
+            try {
+                copy($former . $file, $target . $file);
+                $this->addReportEntry(
+                    //TRANS: %1$s is a file name, %2$s a directory
+                    sprintf(_T('%1$s has been copied to %2$s.'), $file, 'themes/' . Themes::BASE . '/'),
+                    self::REPORT_SUCCESS
+                );
+            } catch (FilesystemException | \ErrorException $e) {
+                Logs::exception($e, sprintf('%1$s cannot be copied', $file), Analog::WARNING);
+                $this->addReportEntry(
+                    sprintf(
+                        //TRANS: %1$s is a file name, %2$s and %3$s are directories
+                        _T('%1$s cannot be copied from %2$s to %3$s: copy it, or it will not be used.'),
+                        $file,
+                        'themes/' . Themes::LEGACY . '/',
+                        'themes/' . Themes::BASE . '/'
+                    ),
+                    self::REPORT_WARNING
+                );
+            }
+        }
+
+        if (!$found && !is_dir($former)) {
+            //new files have not been extracted over the former ones: nobody knows if there were some
+            $this->addReportEntry(
+                sprintf(
+                    //TRANS: %1$s and %2$s are files names, %3$s a directory
+                    _T('If you had added %1$s or %2$s to the theme, copy them from the former version to %3$s.'),
+                    'galette_local.css',
+                    'galette_print_local.css',
+                    'themes/' . Themes::BASE . '/'
+                ),
+                self::REPORT_WARNING
+            );
+        }
+
+        if (
+            file_exists($former . Themes::TRACKING_SCRIPT)
+            && !file_exists($themes_path . Themes::LOCAL . '/' . Themes::TRACKING_SCRIPT)
+        ) {
+            $this->addReportEntry(
+                sprintf(
+                    //TRANS: %1$s is a file name, %2$s and %3$s are directories
+                    _T('%1$s is still used from %2$s, which is no longer part of Galette: move it to %3$s.'),
+                    Themes::TRACKING_SCRIPT,
+                    'themes/' . Themes::LEGACY . '/',
+                    'themes/' . Themes::LOCAL . '/'
+                ),
+                self::REPORT_WARNING
+            );
+        }
     }
 
     /**

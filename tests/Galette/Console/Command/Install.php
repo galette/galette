@@ -84,4 +84,25 @@ class Install extends TestCase
             $installer = $previous_installer;
         }
     }
+
+    /**
+     * Test unknown theme is refused before installation
+     */
+    public function testRefusesUnknownTheme(): void
+    {
+        global $installer;
+        $previous_installer = $installer;
+
+        try {
+            $tester = new CommandTester(new InstallCommand(GALETTE_ROOT));
+            $tester->execute(
+                ['--ignore-config' => true, '--theme' => 'default'],
+                ['interactive' => false]
+            );
+            $this->assertSame(Command::FAILURE, $tester->getStatusCode());
+            $this->assertStringContainsString('Unknown theme "default"', $tester->getDisplay());
+        } finally {
+            $installer = $previous_installer;
+        }
+    }
 }

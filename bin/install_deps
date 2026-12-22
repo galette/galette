@@ -15,7 +15,7 @@ if [[ "$ASSETS_CACHE_RESTORED" == "true" ]]; then
     echo "Assets restored from cache, skipping build"
 else
     # Check if themes directory and main JS bundle exist
-    if [[ ! -f $DIR/webroot/themes/default/ui/semantic.min.js ]] || [[ ! -f $DIR/webroot/assets/js/galette-main.bundle.min.js ]]; then
+    if [[ ! -f $DIR/webroot/themes/classic/ui/semantic.min.js ]] || [[ ! -f $DIR/webroot/assets/js/galette-main.bundle.min.js ]]; then
         npm run first-build
     fi
 fi

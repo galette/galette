@@ -36,6 +36,7 @@ use Galette\Core\Preferences;
 use Galette\Core\PreferencesSchema;
 use Galette\Core\ProvidedSecret;
 use Galette\Core\SysInfos;
+use Galette\Core\Themes;
 use Galette\Core\TwoFactorAuth;
 use Galette\Entity\FieldsCategories;
 use Galette\Entity\Status;
@@ -47,7 +48,6 @@ use Galette\IO\Charts;
 use Galette\Repository\Members;
 use Galette\Repository\Reminders;
 
-use function Safe\dir;
 use function Safe\file_get_contents;
 use function Safe\file_put_contents;
 use function Safe\rename;
@@ -246,21 +246,8 @@ class GaletteController extends AbstractController
         //would silently write "optional" over a policy in force.
         $pref['pref_2fa_mode'] = TwoFactorAuth::clampMode((int)$pref['pref_2fa_mode'], $this->preferences);
 
-        //List available themes
-        $themes = [];
-        $d = dir(GALETTE_THEMES_PATH);
-        while (($entry = $d->read()) !== false) {
-            $full_entry = GALETTE_THEMES_PATH . $entry;
-            if (
-                $entry != '.'
-                && $entry != '..'
-                && is_dir($full_entry)
-                && file_exists($full_entry . '/page.html.twig')
-            ) {
-                $themes[] = $entry;
-            }
-        }
-        $d->close();
+        //one that is no longer available is not proposed: show the one in use
+        $pref['pref_theme'] = Themes::resolve((string)$pref['pref_theme']);
 
         //List payment types for default to be selected
         $ptlist = $ptypes->getList(schedulable: false);
@@ -290,7 +277,7 @@ class GaletteController extends AbstractController
                 'pref_numrows_options'  => Pagination::getShowOptions((int)$pref['pref_numrows']),
                 'print_logo'            => $this->print_logo,
                 'required'              => $required,
-                'themes'                => $themes,
+                'themes'                => Themes::getList(),
                 'statuts'               => $this->status->getList(),
                 'accounts_options'      => [
                     Members::ALL_ACCOUNTS       => _T("All accounts"),

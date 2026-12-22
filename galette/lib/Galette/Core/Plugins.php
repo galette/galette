@@ -1141,7 +1141,7 @@ class Plugins
      */
     public function getTemplatesPath(string $id): string
     {
-        return $this->moduleRoot($id) . '/templates/' . Themes::BASE;
+        return $this->moduleRoot($id) . '/templates/' . Themes::TEMPLATES_BASE;
     }
 
     /**
@@ -1159,7 +1159,7 @@ class Plugins
         if ($root === null) {
             return [];
         }
-        return Themes::templatesPaths($root . '/templates/' . Themes::BASE, $theme);
+        return Themes::templatesPaths($root . '/templates/' . Themes::TEMPLATES_BASE, $theme);
     }
 
     /**
@@ -1175,7 +1175,7 @@ class Plugins
     {
         foreach ($this->getActiveModules() as $r => $mod) {
             if ($mod['name'] === $name) {
-                return $this->moduleRoot($r) . '/templates/' . Themes::BASE;
+                return $this->moduleRoot($r) . '/templates/' . Themes::TEMPLATES_BASE;
             }
         }
         return '';

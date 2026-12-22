@@ -12,6 +12,7 @@ namespace Galette\Console\Command;
 
 use Galette\Core\ProvidedSecret;
 use Galette\Core\SecretBox;
+use Galette\Core\Themes;
 use Galette\Core\Translation;
 use Throwable;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -103,6 +104,12 @@ class Install extends AbstractCommand
                 description: 'Administrator password'
             )
             ->addOption(
+                name: 'theme',
+                shortcut: null,
+                mode: InputOption::VALUE_REQUIRED,
+                description: 'Theme of the new instance (directory name in webroot/themes)'
+            )
+            ->addOption(
                 name: 'ignore-config',
                 shortcut: null,
                 mode: InputOption::VALUE_NONE,
@@ -155,7 +162,7 @@ class Install extends AbstractCommand
         }
 
         //check before touching the database, the config file could not be written afterwards
-        if (!$this->checkConfigWritable($input, $io)) {
+        if (!$this->checkOptions($input, $io, $install)) {
             return Command::FAILURE;
         }
 
@@ -320,6 +327,45 @@ class Install extends AbstractCommand
 
         $io->success('Galette installation is complete!');
         return Command::SUCCESS;
+    }
+
+    /**
+     * Check what can be before the database is touched
+     *
+     * @param InputInterface        $input   Input
+     * @param SymfonyStyle          $io      IO
+     * @param \Galette\Core\Install $install Installer
+     */
+    private function checkOptions(InputInterface $input, SymfonyStyle $io, \Galette\Core\Install $install): bool
+    {
+        return $this->checkConfigWritable($input, $io) && $this->chooseTheme($input, $io, $install);
+    }
+
+    /**
+     * Set theme from command line, if any
+     *
+     * @param InputInterface        $input   Input
+     * @param SymfonyStyle          $io      IO
+     * @param \Galette\Core\Install $install Installer
+     */
+    private function chooseTheme(InputInterface $input, SymfonyStyle $io, \Galette\Core\Install $install): bool
+    {
+        $theme = $input->getOption('theme');
+        if ($theme === null) {
+            return true;
+        }
+
+        if (!Themes::exists($theme)) {
+            $io->error(sprintf(
+                'Unknown theme "%1$s", expected one of: %2$s.',
+                $theme,
+                implode(', ', array_keys(Themes::getList()))
+            ));
+            return false;
+        }
+
+        $install->setTheme($theme);
+        return true;
     }
 
     /**

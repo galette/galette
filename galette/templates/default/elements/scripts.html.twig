@@ -58,7 +58,7 @@
                                 method: 'post',
                                 contentType: 'text/css',
                                 processData: false,
-                                data: cssdata.replaceAll('themes/galette/assets', 'themes/default/ui/themes/galette/assets')
+                                data: cssdata.replaceAll('themes/galette/assets', '{{ theme_asset('ui/themes/galette/assets') }}')
                             });
                         }).then(function() {
                             console.log('Dark theme CSS stored');
@@ -352,6 +352,7 @@
         {% endif %}
         </script>
     {% endif %}
-    {% if theme_asset_exists('tracking.js', fallback: false) %}
-        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/{{ theme_asset('tracking.js', fallback: false) }}"></script>
+    {% set tracking = tracking_script() %}
+    {% if tracking %}
+        <script nonce="{{ csp_nonce() }}" type="text/javascript" src="{{ base_path() }}/{{ tracking }}"></script>
     {% endif %}

@@ -27,21 +27,25 @@ $compat_ok = $phpok
         && isset($cm) //@phpstan-ignore isset.variable
         && $cm->isValid();
 
+//Themes::resolve(Themes::DEFAULT) cannot be loaded by an unsupported PHP version. The manifest it
+//also accepts is not enough here: this page links the stylesheet without falling back to the base one
+$theme = file_exists(__DIR__ . '/themes/biscuit/ui/semantic.min.css') ? 'biscuit' : 'classic';
+
 ?>
 <!DOCTYPE html>
 <html lang="en">
     <head>
         <title>Galette compatibility tests</title>
         <link rel="stylesheet" type="text/css" href="./assets/css/galette-main.bundle.min.css" />
-        <link rel="stylesheet" type="text/css" href="./themes/default/ui/semantic.min.css" />
-        <link rel="shortcut icon" href="./themes/default/images/favicon.png" />
+        <link rel="stylesheet" type="text/css" href="./themes/<?php echo $theme; ?>/ui/semantic.min.css" />
+        <link rel="shortcut icon" href="./themes/<?php echo $theme; ?>/images/favicon.png" />
     </head>
     <body class="pushable">
         <div class="pusher">
             <main id="main" class="ui container">
                 <div class="ui basic segment">
                     <div class="ui basic center aligned fitted segment">
-                        <img class="icon" width="200" alt="" src="./themes/default/images/galette.webp"/>
+                        <img class="icon" width="200" alt="" src="./themes/<?php echo $theme; ?>/images/galette.webp"/>
                     </div>
                     <h1 class="ui block center aligned header">Compatibility tests</h1>
                     <div class="ui segment">

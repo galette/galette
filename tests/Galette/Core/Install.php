@@ -373,6 +373,49 @@ class Install extends BaseGaletteTestCase
     }
 
     /**
+     * Test theme step: only when installing, and when there is a choice
+     */
+    public function testThemeStep(): void
+    {
+        $theme = 'test_' . uniqid();
+        $dir = GALETTE_THEMES_PATH . $theme;
+        mkdir($dir);
+        try {
+            file_put_contents($dir . '/theme.json', '{"name": "Test"}');
+
+            $this->install->setMode(\Galette\Core\Install::UPDATE);
+            $this->assertFalse($this->install->hasThemeStep());
+            $this->install->setMode(\Galette\Core\Install::INSTALL);
+            $this->assertTrue($this->install->hasThemeStep());
+
+            $this->install->atThemeStep();
+            $this->assertTrue($this->install->isThemeStep());
+            $this->assertTrue($this->install->isStepPassed(\Galette\Core\Install::STEP_ADMIN));
+            $this->assertFalse($this->install->isStepPassed(\Galette\Core\Install::STEP_THEME));
+            $this->assertSame('Theme', $this->install->getStepDetail('title'));
+
+            $this->install->atTelemetryStep();
+            $this->install->atPreviousStep();
+            $this->assertTrue($this->install->isThemeStep());
+
+            $this->assertNull($this->install->getTheme());
+            $this->install->setTheme($theme);
+            $this->assertSame($theme, $this->install->getTheme());
+        } finally {
+            unlink($dir . '/theme.json');
+            rmdir($dir);
+        }
+
+        $this->install->setMode(\Galette\Core\Install::UPDATE);
+        $this->install->atTelemetryStep();
+        $this->install->atPreviousStep();
+        $this->assertTrue($this->install->isAdminStep());
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->install->setTheme($theme);
+    }
+
+    /**
      * Test installer enable file lifecycle (fail-safe: presence enables)
      */
     public function testInstallEnabledLifecycle(): void

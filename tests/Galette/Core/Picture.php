@@ -178,9 +178,9 @@ class Picture extends GaletteTestCase
             //landscape, 800x400
             'jpg' => [GALETTE_ROOT . '../tests/fake_image.jpg', 100, 50],
             //portrait, 350x450
-            'png' => [GALETTE_ROOT . '../galette/webroot/themes/default/images/default.png', 78, 100],
+            'png' => [GALETTE_ROOT . '../galette/webroot/themes/classic/images/default.png', 78, 100],
             //landscape, 2208x1024
-            'webp' => [GALETTE_ROOT . '../galette/webroot/themes/default/images/galette.webp', 100, 46],
+            'webp' => [GALETTE_ROOT . '../galette/webroot/themes/classic/images/galette.webp', 100, 46],
         ];
 
         foreach ($sources as $ext => [$source, $expected_width, $expected_height]) {
@@ -268,10 +268,10 @@ class Picture extends GaletteTestCase
         $url = realpath(GALETTE_ROOT . '../tests/fake_image.jpg');
         $this->assertSame('image/jpeg', $this->picture->getMimeType($url));
 
-        $url = realpath(GALETTE_ROOT . '../galette/webroot/themes/default/images/default.png');
+        $url = realpath(GALETTE_ROOT . '../galette/webroot/themes/classic/images/default.png');
         $this->assertSame('image/png', $this->picture->getMimeType($url));
 
-        $url = realpath(GALETTE_ROOT . '../galette/webroot/themes/default/images/galette.webp');
+        $url = realpath(GALETTE_ROOT . '../galette/webroot/themes/classic/images/galette.webp');
         $this->assertSame('image/webp', $this->picture->getMimeType($url));
 
         $url = realpath(GALETTE_ROOT . '../tests/test.gif');

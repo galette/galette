@@ -156,7 +156,7 @@ if [[ ! -f "$ROOT/galette/vendor/autoload.php" ]]; then
     exit 1
 fi
 
-if [[ ! -d "$ROOT/galette/webroot/themes" || ! -d "$ROOT/galette/webroot/assets" ]]; then
+if [[ ! -f "$ROOT/galette/webroot/themes/classic/ui/semantic.min.css" || ! -d "$ROOT/galette/webroot/assets" ]]; then
     echo "Built assets are missing, run npm run build first." >&2
     exit 1
 fi

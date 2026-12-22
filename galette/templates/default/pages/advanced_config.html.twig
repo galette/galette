@@ -111,6 +111,15 @@
                                 <option value="{{ code }}"{% if code == entry.value %} selected="selected"{% endif %}>{{ name }} ({{ code }})</option>
             {% endfor %}
                             </select>
+        {% elseif entry.type == 'theme' %}
+                            <select id="value_{{ entry.name }}" name="value" class="ui dropdown">
+            {% if themes[entry.value] is not defined %}
+                                <option value="{{ entry.value }}" selected="selected">{{ entry.value }}</option>
+            {% endif %}
+            {% for theme, name in themes %}
+                                <option value="{{ theme }}"{% if theme == entry.value %} selected="selected"{% endif %}>{{ name }}</option>
+            {% endfor %}
+                            </select>
         {% elseif entry.type == 'url' %}
                             <input type="url" id="value_{{ entry.name }}" name="value" value="{{ entry.value }}"/>
         {% else %}

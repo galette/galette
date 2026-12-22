@@ -99,6 +99,7 @@ final class PreferencesSchema
     public const string TYPE_CSP_ORIGINS = 'csp_origins';
     public const string TYPE_EXTENSIONS = 'extensions';
     public const string TYPE_CURRENCY = 'currency';
+    public const string TYPE_THEME = 'theme';
 
     public const string ACL_ADMIN = 'admin';
     public const string ACL_SUPERADMIN = 'superadmin';
@@ -126,6 +127,7 @@ final class PreferencesSchema
     public const string ERR_EXTENSIONS = 'extensions';
     public const string ERR_UNSAFE_EXTENSIONS = 'unsafe_extensions';
     public const string ERR_CURRENCY = 'currency';
+    public const string ERR_THEME = 'theme';
 
     /** @var array<int, string> Every type an entry may declare */
     private const array TYPES = [
@@ -145,6 +147,7 @@ final class PreferencesSchema
         self::TYPE_CSP_ORIGINS,
         self::TYPE_EXTENSIONS,
         self::TYPE_CURRENCY,
+        self::TYPE_THEME,
     ];
 
     /** @var array<string, Entry>|null Core and plugin entries, merged */
@@ -702,7 +705,8 @@ final class PreferencesSchema
             'pref_card_vspace' => $measure + ['default' => 5, 'required' => true],
             'pref_card_hspace' => $measure + ['default' => 10, 'required' => true],
             'pref_card_self' => ['type' => self::TYPE_BOOL, 'default' => 1],
-            'pref_theme' => ['type' => self::TYPE_STRING, 'default' => 'default'],
+            //only on the settings form when there are several themes
+            'pref_theme' => ['type' => self::TYPE_THEME, 'default' => Themes::DEFAULT, 'conditional' => true],
             'pref_bool_publicpages' => ['type' => self::TYPE_BOOL, 'default' => true],
             //the default right has nothing to inherit from
             'pref_publicpages_visibility_generic' => [
@@ -996,7 +1000,7 @@ final class PreferencesSchema
             ],
             /* External sites pages may load scripts, styles, fonts and frames
                from, or send data to - such as the statistics service of the
-               theme tracking.js - space separated */
+               tracking.js script - space separated */
             'pref_csp_external_sources' => [
                 'type' => self::TYPE_CSP_ORIGINS,
                 'default' => '',
@@ -1355,6 +1359,8 @@ final class PreferencesSchema
             self::ERR_EXTENSIONS => _T("- Value for '%1\$s' must be file extensions such as pdf or odt separated by spaces!"),
             //TRANS: parameter is a currency code, such as EUR
             self::ERR_CURRENCY => _T('- Unknown currency \'%1$s\'!'),
+            //TRANS: parameter is a theme name
+            self::ERR_THEME => _T('- Unknown theme \'%1$s\'!'),
             //TRANS: first parameter is the setting name, second a list of file extensions
             self::ERR_UNSAFE_EXTENSIONS => _T("- '%1\$s' cannot allow %2\$s: a web server could run such files."),
             default => throw new \InvalidArgumentException(sprintf('Unknown error identifier "%s".', $id)),

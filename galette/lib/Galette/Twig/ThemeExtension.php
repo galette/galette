@@ -34,6 +34,7 @@ class ThemeExtension extends AbstractExtension
         return [
             new TwigFunction('theme_asset', Themes::assetUrl(...)),
             new TwigFunction('theme_asset_exists', Themes::hasAsset(...)),
+            new TwigFunction('tracking_script', Themes::trackingScriptUrl(...)),
         ];
     }
 }

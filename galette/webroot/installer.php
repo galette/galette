@@ -16,6 +16,7 @@ use Analog\Handler;
 use Analog\Handler\LevelName;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
+use Galette\Core\Themes;
 use Galette\Util\Telemetry;
 
 define('GALETTE_ROOT', __DIR__ . '/../'); //@phpstan-ignore theCodingMachineSafe.function
@@ -224,7 +225,18 @@ if ($install_disabled) {
             $_POST['install_adminlogin'],
             $_POST['install_adminpass']
         );
+        if ($install->hasThemeStep()) {
+            $install->atThemeStep();
+        } else {
+            $install->atTelemetryStep();
+        }
+    }
+} elseif (isset($_POST['install_theme']) && $install->isThemeStep()) {
+    try {
+        $install->setTheme((string)$_POST['install_theme']);
         $install->atTelemetryStep();
+    } catch (InvalidArgumentException $e) {
+        $error_detected[] = $e->getMessage();
     }
 } elseif (isset($_POST['install_telemetry_ok'])) {
     if (isset($_POST['send_telemetry'])) {
@@ -248,6 +260,9 @@ if ($install_disabled) {
 
 $i18n = $gapp->getContainer()->get(\Galette\Core\I18n::class);
 
+//preferences do not exist yet, or may not be up to date
+$theme_path = 'themes/' . Themes::resolve(Themes::DEFAULT) . '/';
+
 header('Content-Type: text/html; charset=UTF-8');
 ?>
 <!DOCTYPE html>
@@ -256,8 +271,8 @@ header('Content-Type: text/html; charset=UTF-8');
         <title><?php echo _T("Galette Installation") . ' - ' . $install->getStepDetail('title'); ?></title>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width" />
-        <link rel="stylesheet" type="text/css" href="./themes/default/ui/semantic<?php echo $i18n->isRtl() ? '.rtl' : ''; ?>.min.css" />
-        <link rel="shortcut icon" href="./themes/default/images/favicon.png" />
+        <link rel="stylesheet" type="text/css" href="./<?php echo $theme_path; ?>ui/semantic<?php echo $i18n->isRtl() ? '.rtl' : ''; ?>.min.css" />
+        <link rel="shortcut icon" href="./<?php echo $theme_path; ?>images/favicon.png" />
         <script type="text/javascript" src="./assets/js/jquery.min.js"></script>
     </head>
     <body class="pushable">
@@ -336,7 +351,7 @@ foreach ($i18n->getList() as $langue) {
                 </noscript>
                 <div class="ui basic segment">
                     <div class="ui basic center aligned fitted segment">
-                        <img class="icon" width="200" alt="" src="./themes/default/images/galette.webp"/>
+                        <img class="icon" width="200" alt="" src="./<?php echo $theme_path; ?>images/galette.webp"/>
                     </div>
                     <a id="main-content" tabindex="-1"></a>
                     <h1 class="ui block center aligned header">
@@ -453,6 +468,22 @@ if (!$install->isUpgrade()) {
                                 </div>
     <?php
 }
+
+if ($install->hasThemeStep()) {
+    $theme_step_attributes = match (true) {
+        $install->isThemeStep() => 'class="step active"',
+        $install->isStepPassed(GaletteInstall::STEP_THEME) => 'class="step"',
+        default => 'class="step disabled" aria-disabled="true"'
+    };
+    ?>
+                                <div <?php echo $theme_step_attributes; ?>>
+                                    <i class="palette icon<?php echo $install->isStepPassed(GaletteInstall::STEP_THEME) ? ' green' : ''; ?>"></i>
+                                    <div class="content">
+                                        <div class="title"><?php echo _T("Theme"); ?></div>
+                                    </div>
+                                </div>
+    <?php
+}
 ?>
                                 <div
                                     class="step<?php echo $install->isTelemetryStep() ? ' active' : (!$install->isStepPassed(GaletteInstall::STEP_TELEMETRY) ? ' disabled' : ''); ?>"
@@ -505,6 +536,8 @@ if ($install_disabled) {
     include_once __DIR__ . '/../install/steps/db_install.php';
 } elseif ($install->isAdminStep()) {
     include_once __DIR__ . '/../install/steps/admin.php';
+} elseif ($install->isThemeStep()) {
+    include_once __DIR__ . '/../install/steps/theme.php';
 } elseif ($install->isTelemetryStep()) {
     include_once __DIR__ . '/../install/steps/telemetry.php';
 } elseif ($install->isGaletteInitStep()) {
@@ -537,7 +570,7 @@ if ($install_disabled) {
             </section>
         </main>
         <script type="text/javascript" src="./assets/js/galette-main.bundle.min.js"></script>
-        <script type="text/javascript" src="./themes/default/ui/semantic.min.js"></script>
+        <script type="text/javascript" src="./<?php echo $theme_path; ?>ui/semantic.min.js"></script>
     </body>
 </html>
 <?php

@@ -42,10 +42,10 @@ const paths = {
     js: './galette/webroot/assets/js/',
     webfonts: './galette/webroot/assets/webfonts/',
     theme: {
-      public: './galette/webroot/themes/default/',
-      css: './galette/webroot/themes/default/ui/semantic.min.css',
-      js: './galette/webroot/themes/default/ui/semantic.min.js',
-      images: './galette/webroot/themes/default/images/'
+      public: './galette/webroot/themes/classic/',
+      css: './galette/webroot/themes/classic/ui/semantic.min.css',
+      js: './galette/webroot/themes/classic/ui/semantic.min.js',
+      images: './galette/webroot/themes/classic/images/'
     }
   },
   src: {
@@ -55,6 +55,7 @@ const paths = {
     css: './ui/css/**/*.css',
     js: './ui/js/*.js',
     favicon:'./ui/images/favicon.png',
+    preview: './ui/images/preview.svg',
     logo: './ui/images/galette.webp',
     halloween_logo: './ui/images/galette_halloween.webp',
     xmas_logo: './ui/images/galette_xmas.webp',
@@ -191,7 +192,11 @@ function galette() {
     .pipe(gulp.dest(paths.assets.theme.images))
     .pipe(browserSync.stream());
 
-  return merge(favicon, logo, halloween_logo, xmas_logo, photo);
+  const preview = gulp.src(paths.src.preview)
+    .pipe(gulp.dest(paths.assets.theme.images))
+    .pipe(browserSync.stream());
+
+  return merge(favicon, logo, halloween_logo, xmas_logo, photo, preview);
 }
 
 function clean() {

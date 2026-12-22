@@ -750,6 +750,65 @@ class Preferences extends GaletteTestCase
     }
 
     /**
+     * New instances get the biscuit theme, unless another one is chosen
+     */
+    public function testInstallInitTheme(): void
+    {
+        $password = \Galette\Util\Password::hash('da_secret');
+        $this->assertTrue($this->preferences->installInit('en_US', 'da_admin', $password));
+        $this->assertSame('biscuit', (new \Galette\Core\Preferences($this->zdb))->pref_theme);
+
+        $this->assertTrue($this->preferences->installInit(
+            lang: 'en_US',
+            adm_login: 'da_admin',
+            adm_pass: $password,
+            theme: 'classic'
+        ));
+        $this->assertSame('classic', (new \Galette\Core\Preferences($this->zdb))->pref_theme);
+    }
+
+    /**
+     * Only available themes are stored
+     */
+    public function testThemeValidation(): void
+    {
+        $this->logSuperAdmin();
+        $this->assertTrue($this->preferences->setValue('pref_theme', 'classic', $this->login));
+
+        foreach (['unknown', 'default', '../classic'] as $theme) {
+            $this->assertFalse($this->preferences->setValue('pref_theme', $theme, $this->login));
+            $this->assertSame(["- Unknown theme '$theme'!"], array_values($this->preferences->getErrors()));
+            $this->assertSame('classic', $this->preferences->pref_theme);
+            $this->assertSame('classic', (new \Galette\Core\Preferences($this->zdb))->pref_theme);
+        }
+
+        //default value can be set back, available or not
+        $this->assertTrue($this->preferences->resetValue('pref_theme', $this->login));
+        $this->assertSame('biscuit', $this->preferences->pref_theme);
+    }
+
+    /**
+     * Settings can be saved while the stored theme is not available, and a
+     * form without any theme keeps it
+     */
+    public function testUnavailableThemeIsKept(): void
+    {
+        $this->logSuperAdmin();
+        $update = $this->zdb->update(\Galette\Core\Preferences::TABLE);
+        $update->set(['val_pref' => 'removed'])->where(['nom_pref' => 'pref_theme']);
+        $this->zdb->execute($update);
+        $this->preferences->load();
+
+        $posted = $this->postedDefaults();
+        unset($posted['pref_theme']);
+        $this->assertTrue(
+            $this->preferences->check($posted, $this->login),
+            implode(' ', $this->preferences->getErrors())
+        );
+        $this->assertSame('removed', $this->preferences->pref_theme);
+    }
+
+    /**
      * Installation keeps what the telemetry step, which comes first, stored
      */
     public function testInstallInitKeepsTelemetry(): void

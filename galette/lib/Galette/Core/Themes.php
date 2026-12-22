@@ -10,7 +10,14 @@ declare(strict_types=1);
 
 namespace Galette\Core;
 
+use Analog\Analog;
+use Safe\Exceptions\FilesystemException;
+use Safe\Exceptions\JsonException;
+
+use function Safe\file_get_contents;
+use function Safe\json_decode;
 use function Safe\preg_match;
+use function Safe\scandir;
 
 /**
  * Themes: public files and templates layers
@@ -18,14 +25,33 @@ use function Safe\preg_match;
  * A theme is made of public files (stylesheets, scripts, images) in
  * webroot/themes/<name>/, and may override some templates in
  * templates/<name>/, of the core as of plugins.
- * Anything a theme does not provide is taken from the base one.
+ * Any public file a theme does not provide is taken from the base one, and any
+ * template from templates/default/, which belongs to no theme.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 final class Themes
 {
     /** Theme providing every file other themes do not */
-    public const string BASE = 'default';
+    public const string BASE = 'classic';
+
+    /** Theme of new instances, and of pages displayed without preferences */
+    public const string DEFAULT = 'biscuit';
+
+    /** Directory of base templates, whatever the theme is */
+    public const string TEMPLATES_BASE = 'default';
+
+    /** Name of the base theme before Galette 1.4; its directory may remain after an update */
+    public const string LEGACY = 'default';
+
+    /** Directory, next to themes ones, of files the administrator adds whatever the theme is */
+    public const string LOCAL = 'local';
+
+    /** Picture of a theme, displayed by the installer */
+    public const string PREVIEW = 'images/preview.svg';
+
+    /** Script the administrator may add to every page */
+    public const string TRACKING_SCRIPT = 'tracking.js';
 
     /**
      * Current theme name
@@ -48,10 +74,104 @@ final class Themes
      */
     public static function sanitize(?string $theme): string
     {
-        if ($theme === null || !preg_match('/^[a-z0-9_-]+$/i', $theme)) {
+        if ($theme === null || $theme === self::LEGACY || !preg_match('/^[a-z0-9_-]+$/iD', $theme)) {
             return self::BASE;
         }
         return $theme;
+    }
+
+    /**
+     * Can that theme be used?
+     *
+     * The base theme always can; any other one needs a manifest (theme.json),
+     * or at least its stylesheet.
+     *
+     * @param string $theme Theme name
+     */
+    public static function exists(string $theme): bool
+    {
+        if ($theme === self::BASE) {
+            return true;
+        }
+        if (self::sanitize($theme) !== $theme) {
+            return false;
+        }
+        $path = GALETTE_THEMES_PATH . $theme . '/';
+        return file_exists($path . 'theme.json') || file_exists($path . 'ui/semantic.min.css');
+    }
+
+    /**
+     * Get the theme to use: the requested one, or the base one if it cannot be used
+     *
+     * @param ?string $theme Theme name
+     */
+    public static function resolve(?string $theme): string
+    {
+        return $theme !== null && self::exists($theme) ? $theme : self::BASE;
+    }
+
+    /**
+     * Get themes that can be used
+     *
+     * @return array<string, string> Displayed names, indexed by theme name; base theme first
+     */
+    public static function getList(): array
+    {
+        $themes = [];
+        foreach (scandir(GALETTE_THEMES_PATH) as $entry) {
+            if ($entry !== self::BASE && self::exists($entry)) {
+                $themes[$entry] = self::getLabel($entry);
+            }
+        }
+        asort($themes);
+        return [self::BASE => self::getLabel(self::BASE)] + $themes;
+    }
+
+    /**
+     * Get displayed name of a theme: from its manifest, or from its directory name
+     *
+     * @param string $theme Theme name
+     */
+    private static function getLabel(string $theme): string
+    {
+        if ($theme === self::BASE) {
+            //TRANS: name of a theme, the historical look of Galette
+            return _T("Classic");
+        }
+
+        $manifest = GALETTE_THEMES_PATH . $theme . '/theme.json';
+        if (file_exists($manifest)) {
+            try {
+                $content = json_decode(file_get_contents($manifest), associative: true);
+                if (is_array($content) && is_string($content['name'] ?? null) && trim($content['name']) !== '') {
+                    return trim($content['name']);
+                }
+            } catch (FilesystemException | JsonException $e) {
+                Logs::exception($e, sprintf('Manifest of theme %1$s cannot be read', $theme), Analog::WARNING);
+            }
+        }
+        return ucfirst($theme);
+    }
+
+    /**
+     * Get path of the script the administrator adds to every page, relative to Galette base URL
+     *
+     * It does not depend on the theme, and is looked for in themes/local/. It used
+     * to be in the theme directory, where it is still found. As the theme does not
+     * matter, the base theme and former default one directories are looked up too:
+     * this is not the fallback of theme files.
+     *
+     * @return ?string null if there is none
+     */
+    public static function trackingScriptUrl(): ?string
+    {
+        foreach (array_unique([self::LOCAL, self::current(), self::BASE, self::LEGACY]) as $directory) {
+            $script = $directory . '/' . self::TRACKING_SCRIPT;
+            if (file_exists(GALETTE_THEMES_PATH . $script)) {
+                return 'themes/' . $script;
+            }
+        }
+        return null;
     }
 
     /**

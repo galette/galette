@@ -426,13 +426,14 @@ class Preferences implements DynamicsInterface
     /**
      * Set default preferences at installation time
      *
-     * @param string $lang      language selected at install screen
-     * @param string $adm_login admin login entered at install time
-     * @param string $adm_pass  admin password entered at install time
+     * @param string  $lang      language selected at install screen
+     * @param string  $adm_login admin login entered at install time
+     * @param string  $adm_pass  admin password entered at install time
+     * @param ?string $theme     theme chosen at install time, default one if null
      *
      * @throws Throwable
      */
-    public function installInit(string $lang, string $adm_login, string $adm_pass): bool
+    public function installInit(string $lang, string $adm_login, string $adm_pass, ?string $theme = null): bool
     {
         //replace default values with the ones user has selected
         $values = self::defaults();
@@ -440,6 +441,9 @@ class Preferences implements DynamicsInterface
         $values['pref_admin_login'] = $adm_login;
         $values['pref_admin_pass'] = $adm_pass;
         $values['pref_card_year'] = date('Y');
+        if ($theme !== null) {
+            $values['pref_theme'] = $theme;
+        }
         //only a new installation has nothing set up yet
         $values['pref_first_launch'] = self::FIRST_LAUNCH_PENDING;
         //nor any amount yet; the first launch assistant asks for the currency

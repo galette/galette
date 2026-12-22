@@ -25,6 +25,7 @@ use Galette\Core\Opcache;
 use Galette\Core\PreferencesSchema;
 use Galette\Core\ProvidedSecret;
 use Galette\Core\ServiceSwitches;
+use Galette\Core\Themes;
 use Galette\Util\Currency;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
@@ -81,6 +82,7 @@ class AdvancedConfigController extends AbstractController
             'documentation' => 'usermanual/avancee.html#advanced-configuration',
             'entries'       => $this->getEntries(),
             'currencies'    => $currency->getList(),
+            'themes'        => Themes::getList(),
             'currency_guarded' => $this->currencyChange->isGuarded(),
             'constants'     => BehaviorConstants::getStatus(),
             'previews'      => $this->getPreviews(),

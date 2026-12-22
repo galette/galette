@@ -35,7 +35,7 @@
     define('GALETTE_TPL_THEME_DIR', dirname(__FILE__, 2) . '/galette/templates/default/');
     define('GALETTE_DOWNLOADS_URI', 'https://galette.eu/download/');
     define('GALETTE_RELEASES_API_URI', 'https://api.github.com/repos/');
-    define('_CURRENT_THEME_PATH', GALETTE_THEMES_PATH . '/default/');
+    define('_CURRENT_THEME_PATH', GALETTE_THEMES_PATH . '/classic/');
 
     // Optional constants
     if ($random_val([false, true]) === true) {
@@ -51,7 +51,7 @@
     define('GALETTE_MODE', $random_val([\Galette\Core\Galette::MODE_PROD, \Galette\Core\Galette::MODE_DEV, \Galette\Core\Galette::MODE_MAINT, \Galette\Core\Galette::MODE_DEMO]));
     define('GALETTE_DEBUG', $random_val([false, true]));
     define('GALETTE_LOG_LVL', $random_val([\Analog\Analog::URGENT, \Analog\Analog::ALERT, \Analog\Analog::CRITICAL, \Analog\Analog::ERROR, \Analog\Analog::WARNING, \Analog\Analog::NOTICE, \Analog\Analog::INFO, \Analog\Analog::DEBUG]));
-    define('GALETTE_THEME', $random_val(['themes/default/', 'themes/alternative/']));
+    define('GALETTE_THEME', $random_val(['themes/classic/', 'themes/alternative/']));
     define('GALETTE_TIMEOUT', $random_val([0, 5, 10]));
     define('GALETTE_NIGHTLY', $random_val([false, true]));
 })();

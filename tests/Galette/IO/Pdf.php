@@ -111,7 +111,7 @@ class Pdf extends BaseGaletteTestCase
         };
         $pdf->newPage();
         $pdf->image(
-            file: GALETTE_ROOT . 'webroot/../webroot/themes/default/images/default.png',
+            file: GALETTE_ROOT . 'webroot/../webroot/themes/classic/images/default.png',
             x: 10,
             y: 10,
             w: 30

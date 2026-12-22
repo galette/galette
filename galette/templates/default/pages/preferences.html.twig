@@ -40,6 +40,9 @@
                         </div>
                     </div>
                     {% include "elements/preferences/noindex.html.twig" %}
+                    {% if themes|length > 1 %}
+                    {% include "elements/preferences/theme.html.twig" %}
+                    {% endif %}
                 </div>{# /column #}
                 <div class="column">
                     <div class="field">
@@ -715,7 +718,6 @@
 {% endif %}
         <div class="ui basic center aligned segment">
             <input type="hidden" name="valid" value="1"/>
-            <input type="hidden" name="pref_theme" value="default"/>
             <input type="hidden" name="pref_telemetry_date" value="{{ pref.pref_telemetry_date }}"/>
             <input type="hidden" name="pref_instance_uuid" value="{{ pref.pref_instance_uuid }}"/>
             <input type="hidden" name="pref_registration_date" value="{{ pref.pref_registration_date }}"/>

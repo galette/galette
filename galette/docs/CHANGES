@@ -22,6 +22,7 @@ New features
 - Amounts are entered next to the symbol of the currency; those with more decimals than the currency has, or more than two, are refused, unless they are already stored
 - REST API (experimental): members, contributions, transactions and groups are read under /api/v1 with personal access tokens, within the rights of the token owner; a token can be limited to some IP addresses; members create and revoke their tokens from their account, administrators see and revoke those of everyone, and the api:token:* console commands do the same; the OpenAPI description is served at /api/v1/openapi.json, and can be browsed and tried from /api/v1/explorer; members can give third party applications an access with OAuth 2, without giving their password, where the PHP OpenSSL extension is loaded; the API is disabled by default, and enabled from the security parameters or with the api:enable command
 - Members can sign in on other sites (Nextcloud, WordPress...) with their Galette account, second factor included (experimental): Galette is an OpenID Connect provider, with nothing to generate nor configuration file to edit; the administrator chooses what each site knows about members and who can use it, and whether members are asked; sites are told whether the email address of a member is verified; members see and disconnect these sites from their account; applications of the OAuth2 plugin are imported from the interface or with the oauth:import-plugin console command; it needs the PHP OpenSSL extension, and does not exist without it; it is disabled by default, and enabled from the security parameters or with the openid:enable command
+- The theme is chosen from the settings, and when installing Galette (--theme option of the install command), when there are several ones
 
 Improvements
 
@@ -70,6 +71,8 @@ Improvements
 Removals and requirements
 
 - Database version is now 1.400
+- The "default" theme is now named "classic", its files are in webroot/themes/classic; updated instances keep it, and galette_local.css and galette_print_local.css are copied there on update when they are found
+- The tracking.js script no longer depends on the theme: it belongs to webroot/themes/local, and is still read from the former directory
 - The maps plugin cannot be enabled anymore; members positions it stored are taken over on update
 - The "disabled" two-factor authentication policy has been removed: "optional" is the default, and instances where it was disabled switch to it on update; twofactor:reset --policy-off has been replaced by twofactor:suspend, which ends on its own
 - The post contribution script is deprecated, webhooks replace it: it will be removed in Galette 1.5, and can no longer be set when none is

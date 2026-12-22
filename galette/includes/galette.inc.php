@@ -166,19 +166,21 @@ if (!$installer && !defined('GALETTE_TESTS')) {
         $preferences = new Core\Preferences($zdb);
 
         /**
-         * Set the path to the current theme templates
+         * Set the path to the current theme; an unknown one, or one that has
+         * been removed, gives way to the base theme
          */
+        $theme = Core\Themes::resolve((string)$preferences->pref_theme);
         if (!defined('_CURRENT_THEME_PATH')) {
             define(
                 '_CURRENT_THEME_PATH',
-                GALETTE_THEMES_PATH . $preferences->pref_theme . '/'
+                GALETTE_THEMES_PATH . $theme . '/'
             );
         }
 
         if (!defined('GALETTE_THEME')) {
             define(
                 'GALETTE_THEME',
-                'themes/' . $preferences->pref_theme . '/'
+                'themes/' . $theme . '/'
             );
         }
     } else {

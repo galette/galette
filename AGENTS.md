@@ -491,7 +491,7 @@ vendor/bin/phpstan analyse
 3. Test in browser
 4. For development, use watch mode: `npm run watch`
 
-**Build Artifacts:** Built assets are output to `galette/webroot/themes/default/ui/`.
+**Build Artifacts:** Built assets are output to `galette/webroot/themes/classic/ui/`.
 
 ### Database Changes
 

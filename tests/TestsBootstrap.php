@@ -38,7 +38,7 @@ if (session_status() === PHP_SESSION_NONE) {
 if (!defined('_CURRENT_THEME_PATH')) {
     define(
         '_CURRENT_THEME_PATH',
-        GALETTE_THEMES_PATH . 'default/'
+        GALETTE_THEMES_PATH . 'classic/'
     );
 }
 
