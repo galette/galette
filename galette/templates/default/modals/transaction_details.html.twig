@@ -34,6 +34,21 @@
             <strong>{{ _T("Payment type:") }}</strong>
             <div>{{ transaction.getPaymentType() }}</div>
         </div>
+{% for field in transaction.getDynamicFields().getFields() %}
+    {% if transaction.isDynamicFieldHidden(field) %}
+        {# not used by this transaction #}
+    {% elseif get_class(field) == 'Galette\\DynamicFields\\Separator' %}
+        <div class="column" style="width: 100% !important; padding-bottom: 0">
+            <div class="ui small header">{{ field.getName() }}</div>
+        </div>
+    {% else %}
+        {% set field_value %}{% include "elements/display_dynamic_field_value.html.twig" with {object: transaction, new_tab: true} %}{% endset %}
+        <div class="column"{% if get_class(field) == 'Galette\\DynamicFields\\Text' %} style="width: 100% !important"{% endif %}>
+            <strong>{{ field.getName() }}</strong>
+            <div style="overflow-wrap: anywhere">{{ field_value|trim is empty ? "-" : field_value }}</div>
+        </div>
+    {% endif %}
+{% endfor %}
     </div>
     <div class="ui small header">{{ _T("Attached contributions") }}</div>
     <table class="ui unstackable very compact small celled yellow table">
@@ -72,6 +87,5 @@
             </tr>
         </tfoot>
     </table>
-    {% include "elements/display_dynamic_fields.html.twig" with {object: transaction} %}
 </div>
 {% endblock %}

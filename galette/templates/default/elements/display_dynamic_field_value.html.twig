@@ -1,0 +1,28 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{#
+ # Values of a dynamic field, one per line.
+ #
+ # - object: the object holding the values
+ # - field: the dynamic field
+ # - new_tab: open files in a new tab, for pages that must not be left
+ #}
+{% for field_data in object.getDynamicFields().getValues(field.getId()) %}
+    {% if not loop.first %}<br />{% endif %}
+    {% set value = field_data.field_val|escape|default("") %}
+    {% if get_class(field) == 'Galette\\DynamicFields\\File' %}
+        {% if value %}
+    <a href="{{ url_for("getDynamicFile", {"form_name": object.getFormName(), "id": object.getID(), "fid": field.getId(), "pos": field_data.val_index, "name": value}) }}"{% if new_tab|default(false) %} target="_blank"{% endif %}>{{ value }}</a>
+        {% endif %}
+    {% elseif get_class(field) == 'Galette\\DynamicFields\\Line' and callstatic("Galette\\Core\\GaletteMail", "isValidEmail", value) %}
+    <a href="mailto:{{ value }}">{{ value }}</a>
+    {% elseif get_class(field) == 'Galette\\DynamicFields\\Line' and callstatic("Galette\\Core\\GaletteMail", "isUrl", value) %}
+    <a href="{{ value }}" target="_blank" title="{{ _T("Open '%s' in a new window")|replace({"%s": value}) }}">{{ value }}</a>
+    {% else %}
+    {{ field.getDisplayValue(value)|raw }}
+    {% endif %}
+{% endfor %}

@@ -24,20 +24,7 @@
                 <tr>
                     <th scope="row" class="three wide column">{{ field.getName()|escape }}</th>
                     <td>
-                        {% for field_data in object.getDynamicFields().getValues(field.getId()) %}
-                            {% if not loop.first %}<br />{% endif %}
-                            {% set value = field_data.field_val|escape|default("") %}
-
-                            {% if get_class(field) == 'Galette\\DynamicFields\\File' %}
-                                <a href="{{ url_for("getDynamicFile", {"form_name": object.getFormName(), "id": object.getID(), "fid": field.getId(), "pos": field_data.val_index, "name": value}) }}">{{ value }}</a>
-                            {% elseif get_class(field) == 'Galette\\DynamicFields\\Line' and callstatic("Galette\\Core\\GaletteMail", "isValidEmail", value) %}
-                                <a href="mailto:{{ value }}">{{ value }}</a>
-                            {% elseif get_class(field) == 'Galette\\DynamicFields\\Line' and callstatic("Galette\\Core\\GaletteMail", "isUrl", value) %}
-                                <a href="{{ value }}" target="_blank" title="{{ _T("Open '%s' in a new window")|replace({"%s": value}) }}">{{ value }}</a>
-                            {% else %}
-                                {{ field.getDisplayValue(value)|raw }}
-                            {% endif %}
-                        {% endfor %}
+                        {% include "elements/display_dynamic_field_value.html.twig" %}
                     </td>
                 </tr>
                     {% endif %}
