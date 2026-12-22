@@ -104,13 +104,13 @@ class Members
 
     public const int NON_STAFF_MEMBERS = 30;
 
-    /** Members fields each search applies to; FILTER_MAIL also applies to social networks */
+    /** Members fields each search applies to; 'socials' stands for social networks URLs */
     public const array FILTER_FIELDS = [
         self::FILTER_NAME => ['nom_adh', 'prenom_adh', 'pseudo_adh'],
         self::FILTER_NUMBER => ['num_adh'],
         self::FILTER_COMPANY_NAME => ['societe_adh'],
         self::FILTER_ADDRESS => ['adresse_adh', 'cp_adh', 'ville_adh', 'pays_adh'],
-        self::FILTER_MAIL => ['email_adh'],
+        self::FILTER_MAIL => ['email_adh', 'socials'],
         self::FILTER_JOB => ['prof_adh'],
         self::FILTER_INFOS => ['info_public_adh', 'info_adh'],
         self::FILTER_ID => ['id_adh']
@@ -1208,14 +1208,22 @@ class Members
      * Can members be filtered on a field?
      *
      * Only on fields current user can see. There is nothing to hide when nobody is logged in:
-     * filters are not set from a request.
+     * filters are not set from a request. Social networks are shown along the member,
+     * unless they are disabled.
      *
      * @param string $field Field name
      */
     public function canFilterOn(string $field): bool
     {
-        /** @var ?Login $login */
-        global $login;
+        /**
+         * @var ?Login       $login
+         * @var ?Preferences $preferences
+         */
+        global $login, $preferences;
+
+        if ($field === 'socials') {
+            return !($preferences instanceof Preferences && $preferences->pref_disable_members_socials);
+        }
 
         if (!$login instanceof Login || !$login->isLogged() || $login->isCron()) {
             return $field !== 'info_adh';
@@ -1309,7 +1317,11 @@ class Members
                     case self::FILTER_JOB:
                     case self::FILTER_INFOS:
                         $clauses = array_map(
-                            fn(string $field): string => ($field === 'cp_adh' ? 'a.cp_adh' : 'LOWER(a.' . $field . ')') . ' LIKE ?',
+                            fn(string $field): string => match ($field) {
+                                'cp_adh' => 'a.cp_adh',
+                                'socials' => 'LOWER(so.url)',
+                                default => 'LOWER(a.' . $field . ')'
+                            } . ' LIKE ?',
                             $fields
                         );
                         if ($clauses !== []) {

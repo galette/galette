@@ -286,8 +286,7 @@ class MembersList extends Pagination
         $members = new Members($this);
         $filter_options = array_filter(
             $filter_options,
-            fn(int $filter): bool => $filter === Members::FILTER_MAIL //also applies to social networks
-                || array_filter(Members::FILTER_FIELDS[$filter], $members->canFilterOn(...)) !== [],
+            fn(int $filter): bool => array_filter(Members::FILTER_FIELDS[$filter], $members->canFilterOn(...)) !== [],
             ARRAY_FILTER_USE_KEY
         );
         $fields = [
