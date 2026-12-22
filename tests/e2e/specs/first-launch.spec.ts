@@ -16,7 +16,7 @@ import type { APIRequestContext, Locator, Page } from '@playwright/test';
 import { test, expect } from '../fixtures/auth.fixture';
 import { FlashMessageHelper } from '../helpers/flash';
 
-const IDENTITY = ['pref_nom', 'pref_ville'];
+const IDENTITY = ['pref_nom', 'pref_ville', 'pref_galette_url'];
 
 let original: Record<string, unknown> = {};
 
@@ -81,6 +81,7 @@ test.describe('First launch assistant', () => {
   });
 
   test.beforeEach(async ({ request }) => {
+    await preferences(request, { action: 'set_values', values: { pref_galette_url: '' } });
     await preferences(request, { action: 'set_first_launch', state: 'pending' });
   });
 
@@ -98,10 +99,18 @@ test.describe('First launch assistant', () => {
     await expect(modal.locator('#first_launch_steps')).toHaveCount(0);
     await modal.locator('a[href="/first-launch/identity"]').click();
 
-    // Association: saved
+    // Association: refused without a valid instance URL, then saved with the detected one
     await expectStep(modal, 'identity');
     await modal.locator('input#pref_nom').fill('Les amis de Galette');
     await modal.locator('input#pref_ville').fill('Avignon');
+    const url = modal.locator('input#pref_galette_url');
+    const detected = new URL(page.url()).origin;
+    await expect(url).toHaveValue(detected);
+    await url.fill('ftp://galette.example.org');
+    await modal.locator('button[value="save"]').click();
+    await expect(modal.locator('#first_launch_errors')).toBeVisible();
+    await expectStep(modal, 'identity');
+    await url.fill(detected);
     await modal.locator('button[value="save"]').click();
 
     // Emails: skipped, the association is marked done
@@ -150,6 +159,7 @@ test.describe('First launch assistant', () => {
     await page.goto('/preferences');
     await expect(page.locator('input#pref_nom')).toHaveValue('Les amis de Galette');
     await expect(page.locator('input#pref_ville')).toHaveValue('Avignon');
+    await expect(page.locator('input#pref_galette_url')).toHaveValue(detected);
 
     // Still available as a page of its own, not offered anymore
     await page.goto('/first-launch');

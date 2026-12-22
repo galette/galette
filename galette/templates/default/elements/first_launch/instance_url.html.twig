@@ -1,0 +1,13 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{# Instance URL, required by the first launch assistant: the detected one is proposed #}
+{% set instance_url = pref.pref_galette_url ?: preferences.getDefaultURL() %}
+                    <div class="required field">
+                        <label for="pref_galette_url">{{ _T("Galette base URL") }}</label>
+                        <input type="url" name="pref_galette_url" id="pref_galette_url" aria-describedby="pref_galette_url-description" value="{{ instance_url }}" required="required"/>
+                        <span class="field-description" id="pref_galette_url-description">{{ _T('Used for links in emails, scheduled tasks and connections from other sites. Members should reach the login page at %1$s: change this address otherwise.')|format(preferences.getDefaultURL() ~ url_for('login')) }}</span>
+                    </div>
