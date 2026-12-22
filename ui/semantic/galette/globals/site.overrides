@@ -1098,7 +1098,7 @@ body table .actions_row > .ui.tertiary.icon.button.row-actions {
         box-shadow: 0 0 0 2px @focusedFormBorderColor inset;
       }
       &.delete {
-        color: @red;
+        color: @rowActionsDelete;
       }
       &.delete:not(:first-child) {
         margin-top: 4px;

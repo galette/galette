@@ -56,6 +56,47 @@
 @blueBackground             : #1d3540;
 @greyBackground             : #2a2a2c;
 
+/* Texts and backgrounds of the other colors, so none keeps the light ones */
+@oliveTextColor             : #c9d86a;
+@tealTextColor              : #6fd6cf;
+@violetTextColor            : #b9a8f5;
+@purpleTextColor            : #d9a0ec;
+@pinkTextColor              : #f59cc8;
+@brownTextColor             : #d9a982;
+@greyTextColor              : #b4b7b9;
+
+@oliveBackground            : #2f341a;
+@tealBackground             : #173533;
+@violetBackground           : #2c2547;
+@purpleBackground           : #3a2145;
+@pinkBackground             : #452033;
+@brownBackground            : #3a291d;
+@blackBackground            : #0e0e0f;
+
+/* Colored rows and cells of tables */
+@redBright                  : @redBackground;
+@orangeBright               : @orangeBackground;
+@yellowBright               : @yellowBackground;
+@oliveBright                : @oliveBackground;
+@greenBright                : @greenBackground;
+@tealBright                 : @tealBackground;
+@blueBright                 : @blueBackground;
+@violetBright               : @violetBackground;
+@purpleBright               : @purpleBackground;
+@pinkBright                 : @pinkBackground;
+@brownBright                : @brownBackground;
+@redBrightHover             : lighten(@redBackground, 5);
+@orangeBrightHover          : lighten(@orangeBackground, 5);
+@yellowBrightHover          : lighten(@yellowBackground, 5);
+@oliveBrightHover           : lighten(@oliveBackground, 5);
+@greenBrightHover           : lighten(@greenBackground, 5);
+@tealBrightHover            : lighten(@tealBackground, 5);
+@blueBrightHover            : lighten(@blueBackground, 5);
+@violetBrightHover          : lighten(@violetBackground, 5);
+@purpleBrightHover          : lighten(@purpleBackground, 5);
+@pinkBrightHover            : lighten(@pinkBackground, 5);
+@brownBrightHover           : lighten(@brownBackground, 5);
+
 @cotisOkBackgroundColor     : #1f3324;
 @cotisNeverBackgroundColor  : #19191a;
 @cotisExemptBackgroundColor : #1d3540;

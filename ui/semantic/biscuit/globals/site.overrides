@@ -2097,7 +2097,9 @@ body #sidebarmenu.ui.menu {
 body .ui.blue.tertiary.button {
   color: @blueTextColor;
   &:hover,
-  &:focus {
+  &:focus,
+  &:active,
+  &.active {
     color: @blueTextColor;
   }
 }

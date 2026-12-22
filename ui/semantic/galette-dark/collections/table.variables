@@ -9,3 +9,6 @@
 @stripedBackground: rgba(255, 255, 255, .03);
 @basicTableStripedBackground: rgba(255, 255, 255, .03);
 @definitionColumnBackground: transparent;
+@activeBackgroundColor: #47474a;
+@activeBackgroundHover: #545458;
+@activeColor: #ffffff;

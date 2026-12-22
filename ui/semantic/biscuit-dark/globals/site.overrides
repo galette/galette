@@ -65,10 +65,6 @@ body .ui.labeled.icon.button:not(.primary):not(.secondary):not(.red):not(.orange
   background-color: rgba(255, 255, 255, .06);
 }
 
-/* basic orange labels */
-body .ui.orange.basic.label {
-  color: @orangeTextColor !important;
-}
 
 /* CodeMirror, the html editor code view */
 body .CodeMirror {
@@ -137,3 +133,56 @@ body .experimental i.circular.basic.flask.icon.tooltip {
   background: transparent;
   color: @orangeTextColor;
 }
+
+/* Colors as texts: basic labels and buttons, statistics, texts */
+@darkTextTones: red, orange, yellow, olive, green, teal, blue, violet, purple, pink, brown, grey;
+each(@darkTextTones, {
+  @tone: ~"@{value}TextColor";
+  body .ui.basic.@{value}.label {
+    color: @@tone !important;
+    border-color: @@tone !important;
+  }
+  body .ui.basic.@{value}.button,
+  body .ui.basic.@{value}.buttons .button {
+    color: @@tone;
+    box-shadow: 0 0 0 1px @@tone inset;
+  }
+  body .ui.@{value}.statistic > .value,
+  body .ui.statistics .ui.@{value}.statistic > .value,
+  body span.ui.@{value}.text {
+    color: @@tone;
+  }
+});
+body .ui.basic.black.label,
+body .ui.basic.secondary.label {
+  color: @textColor !important;
+}
+body .ui.basic.black.button,
+body .ui.basic.secondary.button,
+body .ui.black.statistic > .value,
+body .ui.statistics .ui.black.statistic > .value,
+body span.ui.black.text,
+body span.ui.secondary.text {
+  color: @textColor;
+}
+/* rows and cells of the colors Fomantic does not take "bright" tones for */
+each({
+  primary: @yellowBackground @yellowTextColor;
+  secondary: @midWhite @textColor;
+  grey: @greyBackground @greyTextColor;
+  black: @blackBackground @textColor;
+}, {
+  body .ui.ui.ui.ui.ui.table tr.@{key},
+  body .ui.ui.ui.ui.ui.table td.@{key} {
+    background: extract(@value, 1);
+    color: extract(@value, 2);
+  }
+});
+/* plain labels and buttons: a dark text on the lightest colors */
+@darkTextOn: orange, yellow, olive, teal;
+each(@darkTextOn, {
+  body .ui.ui.ui.@{value}.label:not(.basic),
+  body .ui.@{value}.button:not(.basic):not(.tertiary) {
+    color: #19191a;
+  }
+});

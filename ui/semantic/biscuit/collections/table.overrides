@@ -451,6 +451,13 @@ tr.inactives.plugins th {
         }
     }
 }
+/* the row itself shows between stacked cells: the stripe is enough there too */
+@media only screen and (max-width: @largestMobileScreen) {
+    #main .ui.table.listing > tbody > tr {
+        background-color: @biscuitSurface;
+        box-shadow: 0 1px 0 0 @borderColor inset !important;
+    }
+}
 .biscuit-stripe(@color) {
     & > td:first-child {
         box-shadow: inset 4px 0 0 @color;

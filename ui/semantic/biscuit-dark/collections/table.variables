@@ -6,3 +6,6 @@
 @definitionPageBackground: #19191a;
 @definitionHeaderBackground: #19191a;
 @stuckHeaderBackground: #202022;
+@activeBackgroundColor: #47474a;
+@activeBackgroundHover: #545458;
+@activeColor: #ffffff;
