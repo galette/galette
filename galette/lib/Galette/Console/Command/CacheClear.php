@@ -25,6 +25,9 @@ use Symfony\Component\Console\Output\OutputInterface;
  * Files are removed as the user running the command: run it as the web server
  * user, or the web server may not be able to write its cache again.
  *
+ * The instance bin/serve runs keeps its cache in .serve/cache/, see
+ * bin/router.php: it is cleared along with the default one when it exists.
+ *
  * OPcache is not handled here: the command line has its own, the web server
  * one can only be reset from the advanced configuration page.
  *
@@ -36,17 +39,28 @@ use Symfony\Component\Console\Output\OutputInterface;
 )]
 class CacheClear extends AbstractCommand
 {
+    /** Cache of the instance bin/serve runs, relative to the root of the checkout */
+    private const string SERVE_CACHE = '.serve/cache';
+
     private readonly CacheManager $cache;
+    private readonly ?CacheManager $serve_cache;
 
     /**
      * Default constructor
      *
-     * @param string        $basepath Base path to Galette installation
-     * @param ?CacheManager $cache    Cache manager, the default one when omitted
+     * @param string        $basepath    Base path to Galette installation
+     * @param ?CacheManager $cache       Cache manager, the default one when omitted
+     * @param ?CacheManager $serve_cache Cache manager of the bin/serve instance;
+     *                                   looked for only when $cache is omitted too
      */
-    public function __construct(string $basepath, ?CacheManager $cache = null)
+    public function __construct(string $basepath, ?CacheManager $cache = null, ?CacheManager $serve_cache = null)
     {
+        if ($cache === null && $serve_cache === null) {
+            $directory = \dirname($basepath) . '/' . self::SERVE_CACHE;
+            $serve_cache = is_dir($directory) ? new CacheManager($directory) : null;
+        }
         $this->cache = $cache ?? new CacheManager();
+        $this->serve_cache = $serve_cache;
         parent::__construct($basepath);
     }
 
@@ -77,7 +91,11 @@ class CacheClear extends AbstractCommand
         $cache = $this->cache;
 
         if ($input->getOption('list')) {
-            $this->listCaches();
+            $this->listCaches($this->cache);
+            if ($this->serve_cache !== null) {
+                $this->io->section('bin/serve instance (' . self::SERVE_CACHE . ')');
+                $this->listCaches($this->serve_cache);
+            }
             return Command::SUCCESS;
         }
 
@@ -115,11 +133,13 @@ class CacheClear extends AbstractCommand
 
     /**
      * Display caches and what they hold
+     *
+     * @param CacheManager $cache Cache manager
      */
-    private function listCaches(): void
+    private function listCaches(CacheManager $cache): void
     {
         $rows = [];
-        foreach ($this->cache->getEntries() as $entry) {
+        foreach ($cache->getEntries() as $entry) {
             $rows[] = [
                 $entry['key'],
                 $entry['key'] === CacheManager::OLD_VERSIONS || $entry['sensitive'] ? 'no' : 'yes',
@@ -141,11 +161,15 @@ class CacheClear extends AbstractCommand
     private function clearCaches(array $keys): bool
     {
         $failed = false;
-        foreach ($keys as $key) {
-            if (!$this->cache->clear($key)) {
-                $failed = true;
-                foreach ($this->cache->getErrors() as $error) {
-                    $this->io->error($error);
+        foreach (array_filter([$this->cache, $this->serve_cache]) as $cache) {
+            //bin/serve instance has no previous versions caches
+            $known = array_intersect($keys, [CacheManager::ALL, ...$cache->getKeys()]);
+            foreach ($known as $key) {
+                if (!$cache->clear($key)) {
+                    $failed = true;
+                    foreach ($cache->getErrors() as $error) {
+                        $this->io->error($error);
+                    }
                 }
             }
         }
