@@ -16,3 +16,12 @@
     background-color: @red;
     color: @invertedHeaderColor;
 }
+
+/*------------------------------
+         Veil of the page
+-------------------------------*/
+/* fading in is an animation: a transition on opacity as well would start once
+   it is over, and make the veil flicker */
+.ui.dimmer.modals {
+    transition: background-color .5s linear;
+}
