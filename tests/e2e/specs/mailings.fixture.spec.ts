@@ -242,6 +242,42 @@ test.describe('Mailing Fixtures', () => {
     await expect(modal).toContainText(subject);
   });
 
+  test('Fixtures - Preview displays the first recipients only, then all of them on demand', async ({ loggedInPage: page }) => {
+    const modal = page.locator('.ui.modal.visible');
+    const recipients = modal.locator('.mailing-recipients li:visible');
+    const preview = async (count: number) => {
+      await page.goto('/mailings');
+      const row = mailingRows(page).filter({ has: page.locator(`td:nth-child(4):text-is("${count}")`) }).first();
+      await RowActionsHelper.click(row, 'a.showdetails');
+      await expect(modal).toBeVisible({ timeout: 10000 });
+      await expect(modal).toContainText(`${count} members`);
+    };
+
+    await preview(3);
+    await expect(recipients).toHaveCount(3);
+    await expect(modal.locator('.show-more')).toHaveCount(0);
+
+    await preview(50);
+    await expect(recipients).toHaveCount(12);
+
+    const button = modal.locator('.show-more');
+    await expect(button).toContainText('Show 38 more');
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await button.click();
+    await expect(recipients).toHaveCount(50);
+    await expect(button).toContainText('Show less');
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+
+    // the list scrolls instead of growing over the message
+    const [height, scroll] = await modal.locator('.mailing-recipients').evaluate((list) => [list.clientHeight, list.scrollHeight]);
+    expect(scroll).toBeGreaterThan(height);
+    await expect(modal.locator('.mailing-recipients li').nth(12)).toBeInViewport();
+
+    await button.click();
+    await expect(recipients).toHaveCount(12);
+    await expect(button).toContainText('Show 38 more');
+  });
+
   test('Fixtures - Each mailing offers preview, reuse and removal', async ({ loggedInPage: page }) => {
     await page.goto('/mailings');
     await page.locator('table.listing').waitFor({ state: 'visible', timeout: 10000 });
