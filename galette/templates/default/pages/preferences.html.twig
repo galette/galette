@@ -587,13 +587,15 @@
         <div class="ui{{ tab == 'security' ? ' active' }} tab segment" data-tab="security">
                 <div class="inline field">
                     <label for="pref_2fa_mode" title="{{ _T("Asks for a code from an application on the member's phone in addition to their password, so that a stolen password is not enough on its own. Every member can turn it on from their account; members who have to hold one are sent to enrolment at their next login.") }}">{{ _T("Two-factor authentication:") }}</label>
-                    <select name="pref_2fa_mode" id="pref_2fa_mode" class="ui dropdown">
+                    <select name="pref_2fa_mode" id="pref_2fa_mode" aria-describedby="pref_2fa_mode-tip" class="ui dropdown">
                         <option value="{{ constant('Galette\\Core\\TwoFactorAuth::MODE_OPTIONAL') }}"{% if pref.pref_2fa_mode == constant('Galette\\Core\\TwoFactorAuth::MODE_OPTIONAL') %} selected="selected"{% endif %}>{{ _T("Optional, each member decides") }}</option>
-{% if tfa_required_available %}
                         <option value="{{ constant('Galette\\Core\\TwoFactorAuth::MODE_REQUIRED_STAFF') }}"{% if pref.pref_2fa_mode == constant('Galette\\Core\\TwoFactorAuth::MODE_REQUIRED_STAFF') %} selected="selected"{% endif %}>{{ _T("Required for administrators and staff") }}</option>
                         <option value="{{ constant('Galette\\Core\\TwoFactorAuth::MODE_REQUIRED_ALL') }}"{% if pref.pref_2fa_mode == constant('Galette\\Core\\TwoFactorAuth::MODE_REQUIRED_ALL') %} selected="selected"{% endif %}>{{ _T("Required for everyone") }}</option>
-{% endif %}
                     </select>
+                    {% include "components/forms/tip.html.twig" with {
+                        tip: _T("When it is required, members who cannot give a code are locked out. From the server, the twofactor:reset console command removes the second factor of an account, and twofactor:suspend stops asking for codes for a few hours."),
+                        id: "pref_2fa_mode"
+                    } only %}
                 </div>
                 <div class="inline field required">
                     <label for="pref_password_length">{{ _T("Password length:") }}</label>

@@ -44,7 +44,6 @@
         define('GALETTE_LOGGER_CHECKED', $random_val([false, true]));
         define('GALETTE_TESTS', $random_val([false, true]));
         define('GALETTE_BCRYPT_COST', $random_val([4, 10, 12]));
-        define('GALETTE_FEATURE_FLAGS', [$random_val(['acls', 'oauth2']), $random_val(['api-v2', 'new-dashboard'])]);
     }
 
     // Other constants

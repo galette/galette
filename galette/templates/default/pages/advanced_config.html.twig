@@ -21,9 +21,6 @@
 
     <div class="ui stackable pointing inverted wrapping centered fluid menu tabbed">
         <a href="{{ url_for('advancedConfig') }}?tab=settings" class="item{{ tab == 'settings' ? ' active' }}" data-tab="settings">{{ _T("Settings") }}</a>
-{% if previews|length > 0 %}
-        <a href="{{ url_for('advancedConfig') }}?tab=features" class="item{{ tab == 'features' ? ' active' }}" data-tab="features">{{ _T("Experimental features") }}</a>
-{% endif %}
         <a href="{{ url_for('advancedConfig') }}?tab=constants" class="item{{ tab == 'constants' ? ' active' }}" data-tab="constants">{{ _T("Constants") }}</a>
         <a href="{{ url_for('advancedConfig') }}?tab=cache" class="item{{ tab == 'cache' ? ' active' }}" data-tab="cache">{{ _T("Cache") }}</a>
         <a href="{{ url_for('advancedConfig') }}?tab=emergency" class="item{{ tab == 'emergency' ? ' active' }}" data-tab="emergency">{{ _T("Emergency") }}</a>
@@ -152,72 +149,6 @@
             </tbody>
         </table>
     </div>
-
-{% if previews|length > 0 %}
-    <div class="ui{{ tab == 'features' ? ' active' }} tab segment" data-tab="features">
-        <div class="ui icon info message">
-            <i class="flask icon" aria-hidden="true"></i>
-            <div class="content">
-                <p>{{ _T("These features are meant to be tested. Enable one to try it on this instance, and tell us how it goes; disable it again at any time.") }}</p>
-            </div>
-        </div>
-
-        <table class="listing ui celled striped table">
-            <thead>
-            <tr>
-                <th>{{ _T("Name") }}</th>
-                <th>{{ _T("Description") }}</th>
-                <th class="collapsing">{{ _T("Requirements") }}</th>
-                <th class="collapsing"></th>
-            </tr>
-            </thead>
-            <tbody>
-    {% for preview in previews %}
-        <tr data-name="{{ preview.name }}" id="{{ preview.name }}">
-            <td data-scope="row" data-col-label="{{ _T("Name") }}">
-                <code>{{ preview.name }}</code>
-            </td>
-            <td data-col-label="{{ _T("Description") }}">
-                {{ preview.label }}
-            </td>
-            <td class="collapsing" data-col-label="{{ _T("Requirements") }}">
-        {% if preview.requires|length > 0 %}
-                    <div class="extra">
-            {% for requirement in preview.requires %}
-                        <code>{{ requirement }}</code>
-                {% if not loop.last %}, {% endif %}
-            {% endfor %}
-                    </div>
-        {%- endif %}
-            </td>
-            <td class="collapsing">
-        {% if not preview.locked %}
-                <form action="{{ url_for('saveFeatureFlagAdvancedConfig') }}" method="post" class="ui form">
-                    <input type="hidden" name="flag" value="{{ preview.name }}"/>
-                    {% if preview.stored %}
-                        <input type="hidden" name="value" value="0"/>
-                        <button type="submit" class="ui button">
-                            <i class="power off icon" aria-hidden="true"></i>
-                            {{ _T("Disable") }}
-                        </button>
-                    {% else %}
-                        <input type="hidden" name="value" value="1"/>
-                        <button type="submit" class="ui primary button">
-                            <i class="flask icon" aria-hidden="true"></i>
-                            {{ _T("Enable") }}
-                        </button>
-                    {% endif %}
-                </form>
-        {% else %}
-            <span class="ui red label" title="{{ _T("Declared in behavior.inc.php or in the environment, which takes precedence.") }}">{{ _T("locked") }}</span>
-        {% endif %}
-            </td>
-        </tr>
-    {% endfor %}
-            </tbody>
-        </table>
-    </div>
-{% endif %}
 
     <div class="ui{{ tab == 'constants' ? ' active' }} tab segment" data-tab="constants">
         <div class="ui icon info message">

@@ -234,12 +234,8 @@ class GaletteController extends AbstractController
         //would register a reference that can never be found back
         $pref['pref_registration_uuid'] = $telemetry->getRegistrationUuid();
 
-        //the mandatory second factor policies are held back by a flag. An
-        //instance that stored one keeps it, but the form must offer -- and
-        //re-post -- what actually applies: rendering a stored 3 with only two
-        //options selects none, the browser keeps the first, and the next save
-        //would silently write "optional" over a policy in force.
-        $pref['pref_2fa_mode'] = TwoFactorAuth::clampMode((int)$pref['pref_2fa_mode'], $this->preferences);
+        //show the policy that applies: a stored value that is none reads as "optional"
+        $pref['pref_2fa_mode'] = TwoFactorAuth::clampMode((int)$pref['pref_2fa_mode']);
 
         //one that is no longer available is not proposed: show the one in use;
         //a previewed one is selected, saving the form then keeps it
@@ -259,10 +255,6 @@ class GaletteController extends AbstractController
             'pages/preferences.html.twig',
             [
                 'page_title'            => _T("Settings"),
-                //asked here rather than in the template: is_feature_enabled()
-                //goes straight to the flag manager, which knows nothing of the
-                //override the test suite needs
-                'tfa_required_available' => TwoFactorAuth::isRequiredAvailable($this->preferences),
                 'applications_available' => ServerFactory::isAvailable(),
                 'openid_kept_by'        => OpenIdProvider::findKeepingPlugin($this->plugins),
                 'staff_members'         => $m->getStaffMembersList(as_members: true),

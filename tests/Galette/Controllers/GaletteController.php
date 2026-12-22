@@ -467,15 +467,13 @@ class GaletteController extends GaletteRoutingTestCase
     }
 
     /**
-     * The second factor is no longer experimental, and only the two policies that
-     * cannot lock an association out are offered
+     * Every second factor policy is offered, and the one that applies is selected
      */
     public function testPreferencesOfferTheSecondFactorPolicies(): void
     {
         $request = $this->createRequest('preferences');
         $this->logSuperAdmin();
 
-        //the flag is forced on for the suite, so all four are there
         $body = (string)$this->app->handle($request)->getBody();
         $this->assertStringContainsString('name="pref_2fa_mode"', $body);
         //the setting no longer carries the experimental mark
@@ -483,30 +481,26 @@ class GaletteController extends GaletteRoutingTestCase
         $this->assertStringContainsString('Required for administrators and staff', $body);
         $this->assertStringContainsString('Required for everyone', $body);
 
+        //there is no policy below "optional" any more
+        $this->assertStringNotContainsString('Disabled (default)', $body);
+
         try {
-            \Galette\Core\TwoFactorAuth::forceRequiredAvailable(available: false);
-
-            //as shipped: the setting is there, the two mandatory policies are not
-            $body = (string)$this->app->handle($request)->getBody();
-            $this->assertStringContainsString('name="pref_2fa_mode"', $body);
-            //and there is no policy below "optional" any more
-            $this->assertStringNotContainsString('Disabled (default)', $body);
-            $this->assertStringNotContainsString('Required for administrators and staff', $body);
-            $this->assertStringNotContainsString('Required for everyone', $body);
-
-            //an instance carrying a mandatory policy keeps it stored, and the
-            //form re-posts what applies: rendering none of the options as
-            //selected would have the browser keep the first, and the next save
-            //would write whatever comes first over a policy in force
-            $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_REQUIRED_ALL;
-            $body = (string)$this->app->handle($request)->getBody();
-            $this->assertStringContainsString(
-                'value="' . \Galette\Core\TwoFactorAuth::MODE_OPTIONAL . '" selected="selected"',
-                $body
-            );
+            //or a mandatory policy sends to enrolment first
+            $this->preferences->pref_2fa_suspended_until = time() + 3600;
+            foreach (
+                [
+                    \Galette\Core\TwoFactorAuth::MODE_OPTIONAL,
+                    \Galette\Core\TwoFactorAuth::MODE_REQUIRED_STAFF,
+                    \Galette\Core\TwoFactorAuth::MODE_REQUIRED_ALL,
+                ] as $mode
+            ) {
+                $this->preferences->pref_2fa_mode = $mode;
+                $select = $this->getSelect((string)$this->app->handle($request)->getBody(), 'pref_2fa_mode');
+                $this->assertStringContainsString('value="' . $mode . '" selected="selected"', $select);
+            }
         } finally {
-            \Galette\Core\TwoFactorAuth::forceRequiredAvailable(available: true);
             $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+            $this->preferences->pref_2fa_suspended_until = 0;
         }
     }
 

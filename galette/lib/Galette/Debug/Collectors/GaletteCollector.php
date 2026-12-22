@@ -13,7 +13,6 @@ namespace Galette\Debug\Collectors;
 use DebugBar\DataCollector\DataCollector;
 use DebugBar\DataCollector\Renderable;
 use Galette\Core\Db;
-use Galette\Core\FeatureFlagManager;
 use Galette\Core\Galette;
 use Galette\Core\Login;
 use Galette\Core\Plugins;
@@ -184,13 +183,6 @@ class GaletteCollector extends DataCollector implements Renderable
         } catch (Throwable $e) {
             // no log: the failure is shown in the bar itself
             $data['plugins'] = 'Unavailable: ' . $e->getMessage();
-        }
-
-        try {
-            $data['feature flags'] = $this->container->get(FeatureFlagManager::class)->getDeclaredFlags();
-        } catch (Throwable $e) {
-            // no log: the failure is shown in the bar itself
-            $data['feature flags'] = 'Unavailable: ' . $e->getMessage();
         }
 
         return $data;

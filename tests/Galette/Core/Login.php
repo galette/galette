@@ -483,10 +483,10 @@ class Login extends GaletteTestCase
     }
 
     /**
-     * A mandatory policy is held back by a flag, and reads as optional: the
-     * member enrolled while it applied is still asked for a code.
+     * A member enrolled while a mandatory policy applied is still asked for a
+     * code once it is optional again
      */
-    public function testMandatoryPolicyStillChallengesWithoutTheFlag(): void
+    public function testEnrolledMemberIsStillChallengedOnceOptional(): void
     {
         $this->createUser();
         $this->login->logOut();
@@ -501,14 +501,13 @@ class Login extends GaletteTestCase
         $secret->enable();
 
         try {
-            \Galette\Core\TwoFactorAuth::forceRequiredAvailable(available: false);
+            $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
 
             $this->assertTrue($this->login->logIn($this->login_adh, $this->mdp_adh));
             $this->assertFalse($this->login->isLogged());
             $this->assertTrue($this->login->isTwoFactorPending());
             $this->login->logOut();
         } finally {
-            \Galette\Core\TwoFactorAuth::forceRequiredAvailable(available: true);
             $this->login->logOut();
             $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
         }

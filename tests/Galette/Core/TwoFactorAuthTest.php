@@ -276,7 +276,6 @@ class TwoFactorAuthTest extends GaletteTestCase
             $this->assertFalse($tfa->isSuspended());
             $this->assertTrue($tfa->isRequiredFor($this->login));
         } finally {
-            TwoFactorAuth::forceRequiredAvailable(available: true);
             $this->login->logOut();
             $this->preferences->pref_2fa_mode = TwoFactorAuth::MODE_OPTIONAL;
             $this->preferences->pref_2fa_suspended_until = 0;
@@ -323,82 +322,54 @@ class TwoFactorAuthTest extends GaletteTestCase
         $this->assertTrue($state->enable());
         return $state;
     }
+
     /**
-     * The two mandatory policies are held back by a flag: what is stored stays
-     * stored, but it applies as "optional" -- a member already enrolled keeps
-     * being asked for their code, and nobody is driven to enrolment
+     * Who each policy holds
      */
-    public function testMandatoryPoliciesAreBehindAFlag(): void
+    public function testRequiredFor(): void
     {
-        $this->preferences->pref_2fa_mode = TwoFactorAuth::MODE_REQUIRED_ALL;
         $tfa = new TwoFactorAuth($this->preferences, new \Galette\Core\SystemClock(), $this->zdb);
-        $this->assertSame(TwoFactorAuth::MODE_REQUIRED_ALL, $tfa->getMode());
-        $this->assertTrue($tfa->isRequiredFor($this->login));
+        $member = $this->createMember($this->dataAdherentOne());
 
         try {
-            TwoFactorAuth::forceRequiredAvailable(available: false);
+            foreach (
+                [
+                    //policy => [super administrator, member]
+                    TwoFactorAuth::MODE_OPTIONAL => [false, false],
+                    TwoFactorAuth::MODE_REQUIRED_STAFF => [true, false],
+                    TwoFactorAuth::MODE_REQUIRED_ALL => [true, true],
+                ] as $mode => [$superadmin, $simple]
+            ) {
+                $this->preferences->pref_2fa_mode = $mode;
+                $this->assertSame($mode, $tfa->getMode());
 
-            $this->assertFalse(TwoFactorAuth::isRequiredAvailable($this->preferences));
-            $this->assertSame(TwoFactorAuth::MODE_OPTIONAL, $tfa->getMode());
-            //nothing is compulsory any more, which is what could lock an
-            //association out of its own instance
-            $this->assertFalse($tfa->isRequiredFor($this->login));
+                $this->logSuperAdmin();
+                $this->assertSame($superadmin, $tfa->isRequiredFor($this->login));
+                $this->login->logOut();
 
-            //not even for the super administrator, the account the staff
-            //policy would hold first
-            $this->preferences->pref_2fa_mode = TwoFactorAuth::MODE_REQUIRED_STAFF;
-            $this->logSuperAdmin();
-            $this->assertFalse($tfa->isRequiredFor($this->login));
-            $this->login->logOut();
-
-            //and the entry to manage one stays in the menus: members enrolled
-            //under the mandatory policy must be able to reach it
-            $member = $this->createMember($this->dataAdherentOne());
-            $this->assertTrue($this->login->logIn(self::notNull($member->login), 'J^B-()f'));
-            $this->assertContains('two-factor-manage', $this->myAccountRoutes());
+                $this->assertTrue($this->login->logIn(self::notNull($member->login), 'J^B-()f'));
+                $this->assertSame($simple, $tfa->isRequiredFor($this->login));
+                //whatever the policy, members can reach the page to manage theirs
+                $this->assertContains('two-factor-manage', $this->myAccountRoutes());
+                $this->login->logOut();
+            }
         } finally {
-            TwoFactorAuth::forceRequiredAvailable(available: true);
+            $this->login->logOut();
+            $this->preferences->pref_2fa_mode = TwoFactorAuth::MODE_OPTIONAL;
         }
-
-        $this->login->logOut();
-        $this->preferences->pref_2fa_mode = TwoFactorAuth::MODE_OPTIONAL;
     }
 
     /**
-     * Clamping a stored policy: nothing reads below "optional", nothing above
-     * what the flag allows
+     * Clamping a stored policy: a value that is none, such as the former
+     * "disabled", reads as "optional"
      */
     public function testClampMode(): void
     {
-        try {
-            TwoFactorAuth::forceRequiredAvailable(available: false);
-
-            //the former "disabled", left by an instance that skipped its
-            //upgrade, does not switch off anybody's second factor
-            $this->assertSame(TwoFactorAuth::MODE_OPTIONAL, TwoFactorAuth::clampMode(0, $this->preferences));
-            $this->assertSame(TwoFactorAuth::MODE_OPTIONAL, TwoFactorAuth::clampMode(-1, $this->preferences));
-            $this->assertSame(TwoFactorAuth::MODE_OPTIONAL, TwoFactorAuth::clampMode(TwoFactorAuth::MODE_OPTIONAL, $this->preferences));
-            $this->assertSame(
-                TwoFactorAuth::MODE_OPTIONAL,
-                TwoFactorAuth::clampMode(TwoFactorAuth::MODE_REQUIRED_STAFF, $this->preferences)
-            );
-            $this->assertSame(
-                TwoFactorAuth::MODE_OPTIONAL,
-                TwoFactorAuth::clampMode(TwoFactorAuth::MODE_REQUIRED_ALL, $this->preferences)
-            );
-            //a stored value that is no policy at all does not read as one
-            $this->assertSame(TwoFactorAuth::MODE_OPTIONAL, TwoFactorAuth::clampMode(7, $this->preferences));
-        } finally {
-            TwoFactorAuth::forceRequiredAvailable(available: true);
-        }
-
-        //with the flag, a stored policy is what applies
         foreach ([1, 2, 3] as $mode) {
-            $this->assertSame($mode, TwoFactorAuth::clampMode($mode, $this->preferences));
+            $this->assertSame($mode, TwoFactorAuth::clampMode($mode));
         }
-        //and anything else still reads as "optional"
         foreach ([-1, 0, 7] as $mode) {
-            $this->assertSame(TwoFactorAuth::MODE_OPTIONAL, TwoFactorAuth::clampMode($mode, $this->preferences));
+            $this->assertSame(TwoFactorAuth::MODE_OPTIONAL, TwoFactorAuth::clampMode($mode));
         }
     }
 

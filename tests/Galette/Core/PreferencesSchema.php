@@ -208,8 +208,6 @@ class PreferencesSchema extends GaletteTestCase
                 'pref_2fa_suspended_until',
                 //closing every session at once
                 'pref_sessions_valid_from',
-                //preview features, which may lift what the instance allows
-                'pref_feature_flags',
             ],
             $superadmin
         );
@@ -247,8 +245,6 @@ class PreferencesSchema extends GaletteTestCase
             'pref_mail_batch_delay',
             'pref_mail_hourly_limit',
             'pref_mail_daily_limit',
-            //preview features turned on
-            'pref_feature_flags',
         ];
         foreach ($alpha as $name) {
             $this->assertTrue(Schema::isAlpha($name), $name . ' should be flagged as alpha');

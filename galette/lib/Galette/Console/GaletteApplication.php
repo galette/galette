@@ -48,9 +48,6 @@ class GaletteApplication extends Application
         'galette:plugins:enable' => 'plugins:enable',
         'galette:plugins:disable' => 'plugins:disable',
         'galette:plugins:install-db' => 'plugins:install-db',
-        'galette:feature:status' => 'feature:status',
-        'galette:feature:enable' => 'feature:enable',
-        'galette:feature:disable' => 'feature:disable',
         'galette:api:enable' => 'api:enable',
         'galette:api:disable' => 'api:disable',
         'galette:api:status' => 'api:status',
@@ -180,13 +177,6 @@ class GaletteApplication extends Application
             Command\CacheClear::class => [],
             Command\Status::class => ['installed' => true],
             Command\Cron::class => ['installed' => true],
-            Command\FeatureStatus::class => [
-                'parameters' => fn(): array => defined('GALETTE_INSTALLER')
-                    ? []
-                    : ['preferences' => $container->get(\Galette\Core\Preferences::class)]
-            ],
-            Command\FeatureEnable::class => ['installed' => true],
-            Command\FeatureDisable::class => ['installed' => true],
             Command\Plugins\PluginsList::class => ['installed' => true],
             Command\Plugins\PluginEnable::class => ['installed' => true],
             Command\Plugins\PluginDisable::class => ['installed' => true],

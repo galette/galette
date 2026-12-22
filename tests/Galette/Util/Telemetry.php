@@ -219,48 +219,8 @@ class Telemetry extends GaletteTestCase
             'mail_method'       => 'smtp',
             'two_factor'        => 'optional',
             'password_strength' => 'very_strong',
-            'feature_flags'     => [],
         ];
         $this->assertSame($expected, $telemetry->grabFeaturesInfos());
-
-        //only flags Galette knows are sent
-        $this->assertTrue($this->preferences->storeFeatureFlags(['two-factor-required', 'not-a-flag']));
-        try {
-            $this->assertSame(['two-factor-required'], $telemetry->getFeatureFlags());
-            $this->expectLogEntry(
-                \Analog\Analog::WARNING,
-                'Feature flag "not-a-flag" is stored as enabled but is not registered; it is ignored.'
-            );
-        } finally {
-            $this->preferences->storeFeatureFlags([]);
-        }
-    }
-
-    /**
-     * A flag whose dependencies are not turned on is not sent
-     */
-    #[AllowMockObjectsWithoutExpectations]
-    public function testFeatureFlagsDependencies(): void
-    {
-        $manager = $this->getMockBuilder(\Galette\Core\FeatureFlagManager::class)
-            ->disableOriginalConstructor()
-            ->onlyMethods(['getConfiguration', 'getDeclarations', 'getStoredDeclarations', 'isLockedByConstant'])
-            ->getMock();
-        $manager->method('getConfiguration')->willReturn(include GALETTE_TESTS_PATH . '/fixtures/feature_flags.inc.php');
-        //api-v2 requires oauth2, which is not turned on
-        $manager->method('getDeclarations')->willReturn(['acls', 'api-v2']);
-        $manager->method('getStoredDeclarations')->willReturn([]);
-        $manager->method('isLockedByConstant')->willReturn(true);
-        $manager->load();
-        $this->assertSame(['acls', 'api-v2'], $manager->getDeclaredFlags());
-
-        $telemetry = $this->getMockBuilder(\Galette\Util\Telemetry::class)
-            ->setConstructorArgs([$this->zdb, $this->preferences, $this->plugins])
-            ->onlyMethods(['getFeatureFlagManager'])
-            ->getMock();
-        $telemetry->method('getFeatureFlagManager')->willReturn($manager);
-
-        $this->assertSame(['acls'], $telemetry->getFeatureFlags());
     }
 
     /**

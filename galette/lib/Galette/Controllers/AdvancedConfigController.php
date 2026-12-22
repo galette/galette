@@ -18,7 +18,6 @@ use Galette\Core\BehaviorConstants;
 use Galette\Core\CacheManager;
 use Galette\Core\CurrencyChange;
 use Galette\Core\EmergencyActions;
-use Galette\Core\FeatureFlagManager;
 use Galette\Core\Galette;
 use Galette\Core\Logs;
 use Galette\Core\Opcache;
@@ -48,7 +47,7 @@ class AdvancedConfigController extends AbstractController
     private const string CONFIRM_KEY = 'advanced_config_confirmed_at';
 
     /** Tabs of the page, the first one being the default */
-    private const array TABS = ['settings', 'features', 'constants', 'cache', 'emergency'];
+    private const array TABS = ['settings', 'constants', 'cache', 'emergency'];
 
     #[Inject]
     protected CurrencyChange $currencyChange;
@@ -85,7 +84,6 @@ class AdvancedConfigController extends AbstractController
             'themes'        => Themes::getList(),
             'currency_guarded' => $this->currencyChange->isGuarded(),
             'constants'     => BehaviorConstants::getStatus(),
-            'previews'      => $this->getPreviews(),
             'cache_entries' => $cache->getEntries(),
             'opcache'       => $opcache->getStatus(),
             'api_accesses'  => $emergency->countApiAccesses(),
@@ -276,84 +274,6 @@ class AdvancedConfigController extends AbstractController
     }
 
     /**
-     * Turn an experimental feature on or off
-     */
-    #[Route(
-        name: 'saveFeatureFlagAdvancedConfig',
-        pattern: '/advanced-config/feature',
-        methods: ['POST']
-    )]
-    public function saveFeatureFlagAdvancedConfig(Request $request, Response $response): Response
-    {
-        $redirect_url = $this->getPageUrl('features');
-
-        if (!$this->isConfirmed()) {
-            return $this->redirect(
-                response: $response,
-                redirect_url: $redirect_url,
-                errors: [_T("Please confirm your password again.")]
-            );
-        }
-
-        $post = $this->getPostedData($request);
-        $flag = strtolower((string)($post['flag'] ?? ''));
-        $turn_on = ($post['value'] ?? '0') === '1';
-        $flags = $this->getFeatureFlags();
-
-        try {
-            $change = $turn_on ? $flags->computeTurnOn($flag) : $flags->computeTurnOff($flag);
-        } catch (\DomainException $e) {
-            // no log: a refused change, reported to the user; the page offers
-            // no such change, only a forged request gets here
-            $error = match ($e->getCode()) {
-                FeatureFlagManager::ERR_LOCKED => sprintf(
-                    _T("Set by the %s constant in behavior.inc.php, which takes precedence."),
-                    'GALETTE_FEATURE_FLAGS'
-                ),
-                default => _T("An error occurred :("),
-            };
-            return $this->redirect(
-                response: $response,
-                redirect_url: $redirect_url,
-                errors: [$error]
-            );
-        }
-
-        if (!$this->preferences->storeFeatureFlags($change['flags'])) {
-            return $this->redirect(
-                response: $response,
-                redirect_url: $redirect_url,
-                errors: [_T("An error occurred :(")]
-            );
-        }
-
-        $changed = $turn_on ? $change['added'] : $change['removed'];
-        $successes = [];
-        if ($changed !== []) {
-            $this->history->add(
-                $turn_on
-                    ? _Tn("Feature turned on", "Features turned on", count($changed))
-                    : _Tn("Feature turned off", "Features turned off", count($changed)),
-                implode(', ', $changed)
-            );
-            $successes[] = sprintf(
-                $turn_on
-                    //TRANS: parameter is a comma separated list of feature names
-                    ? _Tn('Feature turned on: %1$s.', 'Features turned on: %1$s.', count($changed))
-                    //TRANS: parameter is a comma separated list of feature names
-                    : _Tn('Feature turned off: %1$s.', 'Features turned off: %1$s.', count($changed)),
-                implode(', ', $changed)
-            );
-        }
-
-        return $this->redirect(
-            response: $response,
-            redirect_url: $redirect_url,
-            successes: $successes
-        );
-    }
-
-    /**
      * Clear the cache, previous versions ones, or OPcache
      */
     #[Route(
@@ -506,50 +426,6 @@ class AdvancedConfigController extends AbstractController
             $throttle,
             'Wrong password given for an emergency action.'
         );
-    }
-
-    /**
-     * Feature flags, as stored right now
-     *
-     * Built here rather than taken from the container: the shared instance
-     * may have been loaded before the preferences it reads changed.
-     */
-    private function getFeatureFlags(): FeatureFlagManager
-    {
-        return new FeatureFlagManager($this->preferences);
-    }
-
-    /**
-     * Build what the page displays, one entry per registered feature
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    private function getPreviews(): array
-    {
-        $flags = $this->getFeatureFlags();
-        $status = $flags->getAllFlagsWithStatus();
-        $locked = $flags->isLockedByConstant();
-        $previews = [];
-
-        foreach (array_keys($flags->getRegistryFlags()) as $flag) {
-            $previews[] = [
-                'name'     => $flag,
-                'label'    => $status[$flag]['description'],
-                'enabled'  => $status[$flag]['enabled'],
-                'stored'   => in_array($flag, $flags->getStoredFlags(), strict: true),
-                'source'   => $status[$flag]['source'],
-                //declared in behavior.inc.php or the environment, or the
-                //constant is defined: nothing can be changed from here
-                'locked'   => $locked || !in_array(
-                    $status[$flag]['source'],
-                    [null, FeatureFlagManager::SOURCE_DATABASE],
-                    strict: true
-                ),
-                'requires' => $status[$flag]['requires'],
-            ];
-        }
-
-        return $previews;
     }
 
     /**

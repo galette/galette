@@ -183,7 +183,6 @@ use function Safe\preg_replace;
  * @property      int      $pref_2fa_superadmin_timeslice
  * @property      int      $pref_2fa_suspended_until
  * @property      int      $pref_sessions_valid_from
- * @property      string   $pref_feature_flags
  * @property      bool     $pref_api_enabled
  * @property      bool     $pref_openid_enabled
  * @property      int      $pref_throttle_ip_attempts
@@ -1781,43 +1780,6 @@ class Preferences implements DynamicsInterface
     public function updateWebhooksEnabled(bool $enabled): bool
     {
         return $this->updateOneField('pref_webhooks_enabled', $enabled);
-    }
-
-    /**
-     * Get the experimental features the super administrator turned on
-     *
-     * @return array<string> Lowercased flag names
-     */
-    public function getFeatureFlags(): array
-    {
-        $stored = (string)($this->prefs['pref_feature_flags'] ?? '');
-        if (trim($stored) === '') {
-            return [];
-        }
-
-        return array_values(array_unique(array_filter(array_map(
-            fn(string $flag): string => strtolower(trim($flag)),
-            explode(',', $stored)
-        ))));
-    }
-
-    /**
-     * Store the experimental features turned on
-     *
-     * Checking that each flag may be turned on from here is up to the caller:
-     * the registry, not the preferences, knows what a flag is.
-     *
-     * @param array<string> $flags Flag names
-     */
-    public function storeFeatureFlags(array $flags): bool
-    {
-        $flags = array_values(array_unique(array_map(
-            fn(string $flag): string => strtolower(trim($flag)),
-            $flags
-        )));
-        sort($flags);
-
-        return $this->updateOneField('pref_feature_flags', implode(',', $flags));
     }
 
     /**

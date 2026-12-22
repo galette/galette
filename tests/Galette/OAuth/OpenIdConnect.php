@@ -603,7 +603,6 @@ class OpenIdConnect extends GaletteApiTestCase
         $this->assertSame('invalid_request', $this->getAnswer($this->authorize(['prompt' => 'none login']))['error']);
 
         $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_REQUIRED_ALL;
-        $this->assertTrue($this->preferences->storeFeatureFlags(['two-factor-required']));
         $this->assertSame('interaction_required', $this->getAnswer($this->authorize(['prompt' => 'none']))['error']);
     }
 

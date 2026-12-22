@@ -12,7 +12,6 @@ namespace Galette\Console\Command;
 
 use DI\Attribute\Inject;
 use Galette\Core\Db;
-use Galette\Core\FeatureFlagManager;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 use Galette\Core\ServiceSwitches;
@@ -63,7 +62,6 @@ class Status extends AbstractCommand
         }
 
         $suspended = TwoFactorAuth::suspendedUntil($this->preferences);
-        $features = (new FeatureFlagManager($this->preferences))->getEnabledFlags();
         $active = array_keys($this->plugins->getActiveModules());
 
         $this->io->definitionList(
@@ -77,7 +75,6 @@ class Status extends AbstractCommand
                     : sprintf('suspended until %s', date('Y-m-d H:i:s', $suspended))
             ],
             ['Secrets' => $secrets === [] ? 'encrypted with the current key' : 'need attention'],
-            ['Experimental features' => $features === [] ? 'none' : implode(', ', $features)],
             [
                 'Plugins' => sprintf(
                     '%1$d active out of %2$d%3$s',

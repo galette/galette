@@ -19,6 +19,7 @@ use Galette\Core\Logs;
 use Galette\Core\Preferences;
 use Galette\Core\I18n;
 use Galette\Core\Themes;
+use Galette\Core\TwoFactorAuth;
 use Galette\Entity\Adherent;
 use Galette\Entity\Texts;
 use Galette\Maps\Coordinates;
@@ -131,10 +132,71 @@ class UpgradeTo200 extends AbstractUpdater
         $this->addReportEntry(_T('System roles have been created.'), self::REPORT_SUCCESS);
 
         $this->askForCurrency();
+        $this->dropFeatureFlags();
         $this->keepTheme();
         $this->keepLocalFiles();
 
         return true;
+    }
+
+    /**
+     * Drop feature flags, and keep the two-factor policy that applied
+     *
+     * Mandatory policies were held back by a flag: stored without it, they read
+     * as "optional" and must not start to apply because of the upgrade.
+     */
+    private function dropFeatureFlags(): void
+    {
+        $select = $this->zdb->select(Preferences::TABLE);
+        $select->where(['nom_pref' => ['pref_feature_flags', 'pref_2fa_mode']]);
+        $stored = [];
+        foreach ($this->zdb->execute($select) as $row) {
+            $stored[$row->nom_pref] = (string)$row->val_pref;
+        }
+
+        $mandatory = (int)($stored['pref_2fa_mode'] ?? 0) > TwoFactorAuth::MODE_OPTIONAL;
+        if ($mandatory && !$this->hadMandatoryTwoFactor($stored['pref_feature_flags'] ?? '')) {
+            $update = $this->zdb->update(Preferences::TABLE);
+            $update
+                ->set(['val_pref' => (string)TwoFactorAuth::MODE_OPTIONAL])
+                ->where(['nom_pref' => 'pref_2fa_mode']);
+            $this->zdb->execute($update);
+            $this->addReportEntry(
+                _T('Two-factor authentication remains optional: the mandatory policy that was stored did not apply. It can be chosen from the security settings.'),
+                self::REPORT_WARNING
+            );
+        }
+
+        //last: an interrupted upgrade still knows which flags were on
+        $delete = $this->zdb->delete(Preferences::TABLE);
+        $delete->where(['nom_pref' => 'pref_feature_flags']);
+        $this->zdb->execute($delete);
+    }
+
+    /**
+     * Was the flag allowing mandatory two-factor policies on?
+     *
+     * It came from the environment, from the GALETTE_FEATURE_FLAGS constant, or
+     * from the database when that constant was not declared.
+     *
+     * @param string $stored Flags stored in database, comma separated
+     */
+    private function hadMandatoryTwoFactor(string $stored): bool
+    {
+        $environment = array_merge(getenv(), $_ENV);
+        foreach (['GALETTE_FEATURE_TWO_FACTOR_REQUIRED', 'GALETTE_FEATURE_TWO-FACTOR-REQUIRED'] as $name) {
+            if (in_array($environment[$name] ?? null, ['1', 'true', 'on'], strict: true)) {
+                return true;
+            }
+        }
+
+        $flags = defined('GALETTE_FEATURE_FLAGS') ? constant('GALETTE_FEATURE_FLAGS') : explode(',', $stored);
+        return is_array($flags)
+            && in_array(
+                'two-factor-required',
+                array_map(static fn(mixed $flag): string => strtolower(trim((string)$flag)), $flags),
+                strict: true
+            );
     }
 
     /**

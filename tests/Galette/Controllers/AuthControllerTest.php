@@ -1433,30 +1433,24 @@ class AuthControllerTest extends GaletteRoutingTestCase
     }
 
     /**
-     * Without the flag, a stored mandatory policy drives nobody to enrolment:
-     * that middleware is the one that can put a whole association outside its
-     * own instance
+     * Under a mandatory policy, a member without a second factor is sent to
+     * enrolment; the optional one drives nobody there
      */
-    public function testMandatoryPolicyDoesNotDivertWithoutTheFlag(): void
+    public function testOnlyMandatoryPolicyDivertsToEnrolment(): void
     {
         $member = $this->createMember($this->dataAdherentOne());
         $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_REQUIRED_ALL;
         $this->assertTrue($this->login->logIn(self::notNull($member->login), 'J^B-()f'));
         $this->assertTrue($this->login->isLogged());
 
-        //with the flag, an unenrolled member cannot go anywhere else
+        //an unenrolled member cannot go anywhere else
         $test_response = $this->app->handle($this->createRequest('me'));
         $this->assertSame(302, $test_response->getStatusCode());
         $this->flash_data = [];
 
-        try {
-            \Galette\Core\TwoFactorAuth::forceRequiredAvailable(available: false);
-
-            $test_response = $this->app->handle($this->createRequest('me'));
-            $this->assertSame(200, $test_response->getStatusCode());
-        } finally {
-            \Galette\Core\TwoFactorAuth::forceRequiredAvailable(available: true);
-        }
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $test_response = $this->app->handle($this->createRequest('me'));
+        $this->assertSame(200, $test_response->getStatusCode());
 
         $this->login->logOut();
         $this->flash_data = [];

@@ -22,7 +22,6 @@ use Galette\Access\Roles;
 use Galette\Core\AclsFactory;
 use Galette\Core\CachedGettextLoader;
 use Galette\Core\Db;
-use Galette\Core\FeatureFlagManager;
 use Galette\Core\FlashMessages;
 use Galette\Core\History;
 use Galette\Core\I18n;
@@ -101,11 +100,6 @@ return [
     //permissions come from roles
     PermissionResolverInterface::class => get(RoleResolver::class),
     AccessControl::class => autowire(),
-    //preferences are optional in the constructor: autowiring would leave them
-    //out, and flags turned on from the interface or the console would be ignored
-    FeatureFlagManager::class => factory(
-        fn(Preferences $preferences): FeatureFlagManager => new FeatureFlagManager($preferences)
-    ),
     ReleaseNotices::class => autowire()->constructorParameter(
         'release',
         factory(fn(ContainerInterface $c): Closure => fn(): Release => $c->get(Release::class))

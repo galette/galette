@@ -29,21 +29,6 @@ use Psr\Clock\ClockInterface;
  */
 class TwoFactorAuth
 {
-    /**
-     * Feature flag the two mandatory policies live behind.
-     *
-     * The second factor itself is always available, optional by default.
-     * Making it compulsory is a feature flag the super administrator turns
-     * on from the advanced configuration page: a clock
-     * that drifts or a botched enrolment can put members outside their own
-     * instance, and twofactor:reset is the way back. Until the flag is
-     * on, those two policies read as "optional" -- see clampMode().
-     */
-    public const string FEATURE_REQUIRED = 'two-factor-required';
-
-    /** Forced answer of isRequiredAvailable(), for the test suite */
-    private static ?bool $required_available = null;
-
     /** Members may enrol if they want to; the lowest policy there is */
     public const int MODE_OPTIONAL = 1;
     /** Administrators and staff must enrol */
@@ -123,27 +108,23 @@ class TwoFactorAuth
      */
     public static function modeFrom(Preferences $preferences): int
     {
-        return self::clampMode((int)$preferences->pref_2fa_mode, $preferences);
+        return self::clampMode((int)$preferences->pref_2fa_mode);
     }
 
     /**
      * Policy actually applied for a stored value.
      *
-     * Without the flag, anything above "optional" reads as "optional": the
-     * mandatory policies are held back, but a member who enrolled while one was
-     * in force keeps being asked for their code. Nothing reads lower than
-     * "optional" either: the "disabled" policy is gone, and a 0 left by an
-     * instance that skipped its upgrade, or a preference blanked by a form,
-     * must not switch off the second factor of the members who hold one. Any
-     * value that is no policy at all reads as "optional" for the same reason.
+     * Nothing reads lower than "optional": the "disabled" policy is gone, and a
+     * 0 left by an instance that skipped its upgrade, or a preference blanked
+     * by a form, must not switch off the second factor of the members who hold
+     * one. Any value that is no policy at all reads as "optional" for the same
+     * reason.
      *
-     * @param int         $mode        Stored policy
-     * @param Preferences $preferences Preferences holding the feature flags
+     * @param int $mode Stored policy
      */
-    public static function clampMode(int $mode, Preferences $preferences): int
+    public static function clampMode(int $mode): int
     {
-        $ceiling = self::isRequiredAvailable($preferences) ? self::MODE_REQUIRED_ALL : self::MODE_OPTIONAL;
-        if ($mode < self::MODE_OPTIONAL || $mode > $ceiling) {
+        if ($mode < self::MODE_OPTIONAL || $mode > self::MODE_REQUIRED_ALL) {
             return self::MODE_OPTIONAL;
         }
 
@@ -177,41 +158,6 @@ class TwoFactorAuth
     public function isSuspended(): bool
     {
         return self::suspendedUntil($this->preferences, $this->clock->now()->getTimestamp()) !== null;
-    }
-
-    /**
-     * Are the mandatory policies available on this instance?
-     *
-     * Static, as the policy it bounds is read from static helpers. The
-     * manager is cheap to build -- it reads the registry, a constant and one
-     * preference.
-     *
-     * @param Preferences $preferences Preferences holding the feature flags
-     */
-    public static function isRequiredAvailable(Preferences $preferences): bool
-    {
-        return self::$required_available
-            ?? (new FeatureFlagManager($preferences))->isEnabled(self::FEATURE_REQUIRED);
-    }
-
-    /**
-     * Answer the question above without asking the flag, or stop doing so.
-     *
-     * For the test suite only: tests checking the mandatory policies should
-     * not depend on what the test database stores, nor on the constant the
-     * end to end server declares, which exercises the flag itself.
-     *
-     * @param ?bool $available true or false to force, null to ask the flag again
-     */
-    public static function forceRequiredAvailable(?bool $available): void
-    {
-        if (!defined('GALETTE_TESTS')) {
-            //without this, any included file could lift the policy the
-            //instance chose
-            return;
-        }
-
-        self::$required_available = $available;
     }
 
     /**

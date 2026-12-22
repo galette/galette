@@ -15,7 +15,6 @@ use Closure;
 use DateInterval;
 use Exception;
 use Galette\Core\Db;
-use Galette\Core\FeatureFlagManager;
 use Galette\Core\GaletteMail;
 use Galette\Core\Logs;
 use Galette\Core\MailingHistory;
@@ -181,42 +180,7 @@ class Telemetry
             'password_strength' => $strength === null
                 ? 'unknown'
                 : strtolower(preg_replace('/(?<!^)[A-Z]/', '_$0', $strength->name)),
-            'feature_flags'     => $this->getFeatureFlags(),
         ];
-    }
-
-    /**
-     * Experimental features turned on; only flags Galette knows are sent, and
-     * a flag whose dependencies are not turned on is not
-     *
-     * @return list<string>
-     */
-    public function getFeatureFlags(): array
-    {
-        try {
-            $flags = $this->getFeatureFlagManager();
-        } catch (Throwable $e) {
-            Logs::exception($e, 'Unable to load feature flags', Analog::INFO);
-            return [];
-        }
-
-        $registry = $flags->getRegistryFlags();
-        $enabled = [];
-        foreach ($flags->getAllFlagsWithStatus() as $flag => $status) {
-            if ($status['enabled'] && isset($registry[$flag])) {
-                $enabled[] = $flag;
-            }
-        }
-        sort($enabled);
-        return $enabled;
-    }
-
-    /**
-     * Feature flags manager
-     */
-    protected function getFeatureFlagManager(): FeatureFlagManager
-    {
-        return new FeatureFlagManager($this->prefs);
     }
 
     /**

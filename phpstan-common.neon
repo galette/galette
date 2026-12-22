@@ -58,7 +58,6 @@ parameters:
         - _CURRENT_THEME_PATH
         - GALETTE_TESTS_PATH
         - GALETTE_TESTS
-        - GALETTE_FEATURE_FLAGS
         # set by the installer in config.inc.php, its .dist sample says pgsql
         - TYPE_DB
     universalObjectCratesClasses:
