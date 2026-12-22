@@ -10,9 +10,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-22 21:42+0100\n"
-"PO-Revision-Date: 2026-12-22 18:36+0000\n"
-"Last-Translator: Jože Felicijan "
-"<felicijan@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-23 03:00+0000\n"
+"Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
 "galette/sl/>\n"
 "Language: sl\n"
@@ -66,7 +66,7 @@ msgid "Webhooks"
 msgstr "Spletni kljuke"
 
 msgid "API"
-msgstr ""
+msgstr "API"
 
 msgid "Create members"
 msgstr "Ustvari člane"
@@ -208,7 +208,7 @@ msgid "Manage webhooks"
 msgstr "Upravljanje spletnih kljukic"
 
 msgid "Manage API applications, and the tokens of all members"
-msgstr ""
+msgstr "Upravljajte aplikacije API in žetone vseh članov"
 
 msgid "Manage roles and their permissions"
 msgstr "Upravljajte vloge in njihova dovoljenja"
@@ -243,10 +243,10 @@ msgstr[2] "Funkcije izklopljene"
 msgstr[3] "Funkcij izklopljenih"
 
 msgid "API token created"
-msgstr ""
+msgstr "Žeton API je ustvarjen"
 
 msgid "API token revoked"
-msgstr ""
+msgstr "Žeton API je preklican"
 
 msgid ""
 "Please set your instance URL from the advanced configuration, or define the "
@@ -279,6 +279,8 @@ msgstr "Brisanje ni uspelo"
 
 msgid "Your API tokens still work: revoke those someone else may know."
 msgstr ""
+"Vaši žetoni API še vedno delujejo: prekličite tiste, ki bi jih lahko poznal "
+"kdo drug."
 
 msgid "Authentication throttled"
 msgstr "Preverjanje pristnosti zadušeno"
@@ -382,15 +384,15 @@ msgid "Previous versions caches have been deleted."
 msgstr "Predpomnilniki prejšnjih različic so bili izbrisani."
 
 msgid "All sessions have been closed, but yours."
-msgstr ""
+msgstr "Vse seje so bile zaprte, razen vaše."
 
 #, php-format
 msgid "%1$d API access has been revoked."
 msgid_plural "%1$d API accesses have been revoked."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "%1$d dostop do API-ja je bil preklican."
+msgstr[1] "%1$d dostopa do API-ja sta bila preklicana."
+msgstr[2] "%1$d dostopi do API-ja so bili preklicani."
+msgstr[3] "%1$d dostopov do API-ja je bilo preklicanih."
 
 msgid ""
 "Application runs under demo mode. This functionnality is not enabled, sorry."
@@ -415,6 +417,7 @@ msgid ""
 "Galette is currently under maintenance, only the super administrator can log "
 "in."
 msgstr ""
+"Galette je trenutno v vzdrževanju, prijavi se lahko samo glavni skrbnik."
 
 msgid "Login"
 msgstr "Prijava"
@@ -555,55 +558,57 @@ msgid "Nothing to lift; it may have expired on its own."
 msgstr "Nič za dvig; morda je potekel sam od sebe."
 
 msgid "Connected applications"
-msgstr ""
+msgstr "Povezane aplikacije"
 
 msgid "Application disconnected"
-msgstr ""
+msgstr "Aplikacija je odklopljena"
 
 #. TRANS: %1$s is the name of an application
 #, php-format
 msgid "%1$s no longer has any access to your account."
-msgstr ""
+msgstr "Aplikacija %1$s nima več dostopa do vašega računa."
 
 msgid "An API token cannot be created while the REST API is disabled."
-msgstr ""
+msgstr "Žetona API ni mogoče ustvariti, dokler je REST API onemogočen."
 
 msgid "An API token cannot be created on behalf of someone else."
-msgstr ""
+msgstr "Žetona API ni mogoče ustvariti v imenu nekoga drugega."
 
 msgid "Expiration date is invalid."
-msgstr ""
+msgstr "Datum poteka veljavnosti ni veljaven."
 
 msgid "An error occurred while storing the token."
-msgstr ""
+msgstr "Pri shranjevanju žetona je prišlo do napake."
 
 msgid "API tokens of all members"
-msgstr ""
+msgstr "Žetoni API vseh članov"
 
 msgid "No API token was selected, please check at least one."
-msgstr ""
+msgstr "Izbran ni bil noben žeton API, označite vsaj enega."
 
 #. TRANS: %1$d is the number of API tokens
 #, php-format
 msgid "You are about to revoke %1$d API token."
 msgid_plural "You are about to revoke %1$d API tokens."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "Preklicali boste %1$d žeton API."
+msgstr[1] "Preklicali boste %1$d žetona API."
+msgstr[2] "Preklicali boste %1$d žetone API."
+msgstr[3] "Preklicali boste %1$d žetonov API."
 
 #. TRANS: %1$s is the name of an API token
 #, php-format
 msgid "Revoke API token %1$s"
-msgstr ""
+msgstr "Prekliči žeton API %1$s"
 
 msgid ""
 "Nothing has been revoked: some of the selected API tokens no longer exist, "
 "or cannot be revoked by you. Reload the list, and try again."
 msgstr ""
+"Nič ni bilo preklicano: nekateri izbrani žetoni API ne obstajajo več ali pa "
+"jih ne morete preklicati. Ponovno naložite seznam in poskusite znova."
 
 msgid "API tokens"
-msgstr ""
+msgstr "Žetoni API"
 
 #. TRANS: see https://www.php.net/manual/datetime.format.php
 msgid "Y-m-d"
@@ -801,7 +806,7 @@ msgid "Group name is missing!"
 msgstr "Manjka ime skupine!"
 
 msgid "The selected parent group is not allowed."
-msgstr ""
+msgstr "Izbrana nadrejena skupina ni dovoljena."
 
 msgid "Group name already exists!"
 msgstr "Ime skupine že obstaja!"
@@ -828,18 +833,19 @@ msgstr "Zahtevana skupina ne obstaja."
 
 msgid "A group cannot be moved under itself or one of its subgroups."
 msgstr ""
+"Skupine ni mogoče premakniti pod samo sebe ali pod eno od njenih podskupin."
 
 #, php-format
 msgid "There is already a group named `%1$s` there."
-msgstr ""
+msgstr "Tam že obstaja skupina z imenom `%1$s`."
 
 #, php-format
 msgid "Group `%1$s` has been moved under `%2$s`."
-msgstr ""
+msgstr "Skupina `%1$s` je bila premaknjena pod `%2$s`."
 
 #, php-format
 msgid "Group `%1$s` has been moved to the top level."
-msgstr ""
+msgstr "Skupina `%1$s` je bila premaknjena na najvišjo raven."
 
 #, php-format
 msgid "Remove group %1$s"
@@ -898,13 +904,13 @@ msgid "Mailing preview"
 msgstr "Predogled pošte"
 
 msgid "Mailing is now public."
-msgstr ""
+msgstr "Pošiljka je zdaj javna."
 
 msgid "Mailing is now private."
-msgstr ""
+msgstr "Pošiljka je zdaj zasebna."
 
 msgid "Mailing does not exist."
-msgstr ""
+msgstr "Pošiljka ne obstaja."
 
 msgid "Sending mailing"
 msgstr "Pošiljanje pošte"
@@ -1031,54 +1037,54 @@ msgid "No member #%1$s."
 msgstr "Ni člana #%1$s."
 
 msgid "New application"
-msgstr ""
+msgstr "Nova aplikacija"
 
 msgid "Applications"
-msgstr ""
+msgstr "Aplikacije"
 
 msgid "Import applications of the OAuth2 plugin"
-msgstr ""
+msgstr "Uvozi aplikacije vtičnika OAuth2"
 
 #. TRANS: %1$d is the number of applications
 #, php-format
 msgid "%1$d application has been imported."
 msgid_plural "%1$d applications have been imported."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "Uvožena je bila %1$d aplikacija."
+msgstr[1] "Uvoženi sta bili %1$d aplikaciji."
+msgstr[2] "Uvožene so bile %1$d aplikacije."
+msgstr[3] "Uvoženih je bilo %1$d aplikacij."
 
 msgid "Confirm that you can change the settings of the application."
-msgstr ""
+msgstr "Potrdite, da lahko spreminjate nastavitve aplikacije."
 
 msgid "Secret of an application replaced"
-msgstr ""
+msgstr "Skrivni ključ aplikacije je zamenjan"
 
 msgid "New secret"
-msgstr ""
+msgstr "Nov skrivni ključ"
 
 #. TRANS: %1$s is the name of an application
 #, php-format
 msgid "Remove application %1$s, and revoke all its accesses"
-msgstr ""
+msgstr "Odstrani aplikacijo %1$s in prekliči vse njene dostope"
 
 msgid "Application removed"
-msgstr ""
+msgstr "Aplikacija je odstranjena"
 
 msgid "An error occurred while storing the application."
-msgstr ""
+msgstr "Pri shranjevanju aplikacije je prišlo do napake."
 
 msgid "Application added"
-msgstr ""
+msgstr "Aplikacija je dodana"
 
 msgid "Application changed"
-msgstr ""
+msgstr "Aplikacija je spremenjena"
 
 msgid "Application has been stored."
-msgstr ""
+msgstr "Aplikacija je bila shranjena."
 
 msgid "Edit application"
-msgstr ""
+msgstr "Uredi aplikacijo"
 
 msgid "Payment types"
 msgstr "Vrste plačil"
@@ -1354,7 +1360,7 @@ msgid "Deliveries of webhook %1$s"
 msgstr "Dostave spletnega kavlja %1$s"
 
 msgid "Webhooks are disabled, nothing has been sent."
-msgstr ""
+msgstr "Spletni kavlji (webhooks) so onemogočeni, nič ni bilo poslano."
 
 msgid "This delivery is being sent already."
 msgstr "Ta pošiljka je že na poti."
@@ -1601,6 +1607,7 @@ msgstr "Osnovni URL Galette"
 
 msgid "- Invalid Galette base URL, it must start with http:// or https://."
 msgstr ""
+"- Neveljaven osnovni URL za Galette, začeti se mora s http:// ali https://."
 
 msgid ""
 "The setup assistant is closed. You can run it again from \"Set up Galette\" "
@@ -1663,7 +1670,7 @@ msgid "Inactive accounts"
 msgstr "Neaktivni računi"
 
 msgid "The theme has been changed."
-msgstr ""
+msgstr "Tema je bila spremenjena."
 
 msgid "Preferences has been saved."
 msgstr "Nastavitve so bile shranjene."
@@ -1818,47 +1825,54 @@ msgid "Coordinates have not been stored :("
 msgstr "Koordinate niso shranjene :("
 
 msgid "Authorize an application"
-msgstr ""
+msgstr "Pooblasti aplikacijo"
 
 msgid ""
 "You are not logged in with the account this page was displayed for. Please "
 "answer again."
 msgstr ""
+"Niste prijavljeni z računom, za katerega je bila prikazana ta stran. "
+"Prosimo, odgovorite znova."
 
 msgid "Application authorized"
-msgstr ""
+msgstr "Aplikacija je pooblaščena"
 
 msgid ""
 "Nobody can sign in with Galette until its address is set in the preferences. "
 "It must start with https."
 msgstr ""
+"Nihče se ne more prijaviti z Galette, dokler njen naslov ni nastavljen v "
+"nastavitvah. Začeti se mora s https."
 
 msgid ""
 "The request of the application is not valid, or the application is not known "
 "here."
-msgstr ""
+msgstr "Zahteva aplikacije ni veljavna ali pa aplikacija tukaj ni poznana."
 
 msgid ""
 "The super administrator is not a member and cannot give an access to an "
 "application."
-msgstr ""
+msgstr "Glavni skrbnik ni član in ne more odobriti dostopa aplikaciji."
 
 msgid "An access cannot be given to an application on behalf of someone else."
-msgstr ""
+msgstr "Dostopa aplikaciji ni mogoče odobriti v imenu nekoga drugega."
 
 msgid ""
 "The REST API is disabled on this instance: no access can be given to an "
 "application for now."
 msgstr ""
+"REST API je na tem primerku onemogočen: aplikaciji trenutno ni mogoče "
+"odobriti dostopa."
 
 msgid "Signing in on other sites is disabled on this instance for now."
 msgstr ""
+"Prijava na drugih spletnih mestih je na tem primerku trenutno onemogočena."
 
 msgid "Access to an application refused"
-msgstr ""
+msgstr "Dostop aplikaciji je zavrnjen"
 
 msgid "Access refused"
-msgstr ""
+msgstr "Dostop zavrnjen"
 
 msgid "Unable to generate PDF file."
 msgstr "Datoteke PDF ni mogoče ustvariti."
@@ -2134,18 +2148,18 @@ msgid "Code sent to confirm an email address"
 msgstr "Koda, poslana za potrditev e-poštnega naslova"
 
 msgid "All sessions closed"
-msgstr ""
+msgstr "Vse seje so zaprte"
 
 msgid "All API accesses revoked"
-msgstr ""
+msgstr "Vsi dostopi do API-ja so preklicani"
 
 #, php-format
 msgid "%1$d token"
 msgid_plural "%1$d tokens"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "%1$d žeton"
+msgstr[1] "%1$d žetona"
+msgstr[2] "%1$d žetoni"
+msgstr[3] "%1$d žetonov"
 
 msgid "Email cannot be sent. Please contact an administrator."
 msgstr "E-pošte ni mogoče poslati. Obrnite se na administratorja."
@@ -2433,6 +2447,8 @@ msgid ""
 "The post contribution script is deprecated and will be removed in Galette "
 "2.1: use webhooks instead."
 msgstr ""
+"Skripta po prispevku je opuščena in bo odstranjena v različici Galette 2.1: "
+"namesto nje uporabite spletne kavlje (webhooks)."
 
 #. TRANS: first parameter is name, second is status
 #, php-format
@@ -2577,7 +2593,7 @@ msgstr "- Neznana valuta »%1$s«!"
 #. TRANS: parameter is a theme name
 #, php-format
 msgid "- Unknown theme '%1$s'!"
-msgstr ""
+msgstr "- Neznana tema »%1$s«!"
 
 #. TRANS: first parameter is the setting name, second a list of file extensions
 #, php-format
@@ -2587,22 +2603,22 @@ msgstr ""
 "datoteke."
 
 msgid "REST API enabled"
-msgstr ""
+msgstr "REST API je omogočen"
 
 msgid "REST API disabled"
-msgstr ""
+msgstr "REST API je onemogočen"
 
 msgid "Sign in on other sites enabled"
-msgstr ""
+msgstr "Prijava na drugih spletnih mestih je omogočena"
 
 msgid "Sign in on other sites disabled"
-msgstr ""
+msgstr "Prijava na drugih spletnih mestih je onemogočena"
 
 msgid "Webhooks enabled"
-msgstr ""
+msgstr "Spletni kavlji (webhooks) so omogočeni"
 
 msgid "Webhooks disabled"
-msgstr ""
+msgstr "Spletni kavlji (webhooks) so onemogočeni"
 
 msgid ""
 "The code could not be sent. Please try again later, or contact a staff "
@@ -2613,7 +2629,7 @@ msgstr ""
 
 #. TRANS: name of a theme, the historical look of Galette
 msgid "Classic"
-msgstr ""
+msgstr "Klasična"
 
 msgid "Member id:"
 msgstr "ID člana:"
@@ -2622,7 +2638,7 @@ msgid "Status:"
 msgstr "Stanje:"
 
 msgid "Name:"
-msgstr "Ime:"
+msgstr "Ime in priimek:"
 
 msgid "First name:"
 msgstr "Ime:"
@@ -2724,7 +2740,7 @@ msgid "Picture:"
 msgstr "Slika:"
 
 msgid "Name"
-msgstr "Ime"
+msgstr "Ime in priimek"
 
 msgid "State of dues"
 msgstr "Stanje dolgov"
@@ -3413,7 +3429,7 @@ msgid "Duplicated from %1$s (%2$s)"
 msgstr "Podvojeno iz %1$s (%2$s)"
 
 msgid "A token must belong to a member."
-msgstr ""
+msgstr "Žeton mora pripadati članu."
 
 msgid "Name is mandatory."
 msgstr "Ime je obvezno."
@@ -3424,20 +3440,20 @@ msgid "Name must not exceed %1$d characters."
 msgstr "Ime ne sme presegati %1$d znakov."
 
 msgid "Invalid scopes."
-msgstr ""
+msgstr "Neveljavni obsegi."
 
 #. TRANS: %1$s is what was entered in place of an IP address
 #, php-format
 msgid "\"%1$s\" is not a valid IP address or range."
-msgstr ""
+msgstr "\"%1$s\" ni veljaven naslov IP ali obseg."
 
 #. TRANS: %1$d is the maximum number of addresses
 #, php-format
 msgid "A token cannot have more than %1$d allowed addresses."
-msgstr ""
+msgstr "Žeton ne sme imeti več kot %1$d dovoljenih naslovov."
 
 msgid "Expiration date must be in the future."
-msgstr ""
+msgstr "Datum poteka veljavnosti mora biti v prihodnosti."
 
 msgid "Contribution id"
 msgstr "Id prispevka"
@@ -3569,15 +3585,15 @@ msgstr "Javno"
 #. TRANS: %1$d is the maximum number of characters
 #, php-format
 msgid "Identifier must not exceed %1$d characters."
-msgstr ""
+msgstr "Identifikator ne sme presegati %1$d znakov."
 
 msgid "At least one redirect URI is mandatory."
-msgstr ""
+msgstr "Obvezen je vsaj en preusmeritveni URI."
 
 #. TRANS: %1$d is the maximum number of redirect URIs
 #, php-format
 msgid "An application cannot have more than %1$d redirect URIs."
-msgstr ""
+msgstr "Aplikacija ne sme imeti več kot %1$d preusmeritvenih URI-jev."
 
 #. TRANS: %1$s is what was entered in place of a redirect URI
 #, php-format
@@ -3585,25 +3601,30 @@ msgid ""
 "\"%1$s\" is not a valid redirect URI: use https, http://127.0.0.1, or a "
 "scheme of your own like org.example.app:/callback."
 msgstr ""
+"http://127.0.0.1, or a scheme of your own like org.example.app:/"
+"callback.,\"\"\"%1$s\"\"\" ni veljaven preusmeritveni URI: uporabite https, "
+"http://127.0.0.1 ali lastno shemo, kot je org.example.app:/callback."
 
 msgid ""
 "Members can only be spared from agreeing for an application running on a "
 "server: nothing proves who any other one is."
 msgstr ""
+"Članom je privolitev mogoče prihraniti le za aplikacijo, ki teče na "
+"strežniku: nič ne dokazuje identitete katere koli druge aplikacije."
 
 msgid "Choose who can use the application."
-msgstr ""
+msgstr "Izberite, kdo lahko uporablja aplikacijo."
 
 #. TRANS: %1$d is the maximum number of addresses
 #, php-format
 msgid "An application cannot have more than %1$d addresses after logging out."
-msgstr ""
+msgstr "Aplikacija ne sme imeti več kot %1$d naslovov po odjavi."
 
 #. TRANS: %1$s is what was entered in place of an address
 #, php-format
 msgid ""
 "\"%1$s\" is not a valid address after logging out: it must start with https."
-msgstr ""
+msgstr "\"%1$s\" ni veljaven naslov po odjavi: začeti se mora s https."
 
 msgid "You cannot delete system payment types!"
 msgstr "Vrst plačil sistema ni mogoče izbrisati!"
@@ -4678,10 +4699,10 @@ msgstr "Pot '%1$s' ni registrirana v ACL-jih!"
 #. TRANS: %1$s is the name of the application asking for access
 #, php-format
 msgid "Sign in to authorize the application %1$s."
-msgstr ""
+msgstr "Prijavite se za pooblastitev aplikacije %1$s."
 
 msgid "Sign in to authorize the application."
-msgstr ""
+msgstr "Prijavite se za pooblastitev aplikacije."
 
 msgid "Failed CSRF check!"
 msgstr "Preverjanje CSRF ni uspelo!"
@@ -4773,10 +4794,10 @@ msgid "Add new child member in database"
 msgstr "Dodaj novega podrejenega člana v bazo podatkov"
 
 msgid "Let other applications read data on my behalf"
-msgstr ""
+msgstr "Dovoli drugim aplikacijam branje podatkov v mojem imenu"
 
 msgid "See and disconnect the applications that use my account"
-msgstr ""
+msgstr "Oglejte si in odklopite aplikacije, ki uporabljajo moj račun"
 
 msgid "Manage my two-factor authentication"
 msgstr "Upravljaj mojo dvostopenjsko avtentikacijo"
@@ -4925,10 +4946,10 @@ msgid "Notify external services when data changes"
 msgstr "Obvesti zunanje storitve, ko se podatki spremenijo"
 
 msgid "See and revoke the API tokens of all members"
-msgstr ""
+msgstr "Oglejte si in prekličite žetone API vseh članov"
 
 msgid "Manage the applications members can give an access to"
-msgstr ""
+msgstr "Upravljajte aplikacije, katerim lahko člani odobrijo dostop"
 
 msgid "General"
 msgstr "Splošno"
@@ -4979,7 +5000,7 @@ msgid "Log in as %1$s"
 msgstr "Prijavi se kot %1$s"
 
 msgid "Impersonate"
-msgstr ""
+msgstr "Prevzemi identiteto"
 
 msgid "Geolocalize"
 msgstr "Geolokaliziraj"
@@ -5028,80 +5049,86 @@ msgid "See where members live"
 msgstr "Poglejte, kje živijo člani"
 
 msgid "Read the mailings your association made public"
-msgstr ""
+msgstr "Preberite pošiljke, ki jih je vaše društvo objavilo javno"
 
 msgid "All active members"
-msgstr ""
+msgstr "Vsi aktivni člani"
 
 msgid "Members whose dues are up to date"
-msgstr ""
+msgstr "Člani s poravnano članarino"
 
 msgid "Groups managers, staff members and administrators"
-msgstr ""
+msgstr "Vodje skupin, osebje in skrbniki"
 
 msgid "Staff members and administrators"
-msgstr ""
+msgstr "Osebje in skrbniki"
 
 msgid "Sign in with the Galette account"
-msgstr ""
+msgstr "Prijava z računom Galette"
 
 msgid "Name, login and language"
-msgstr ""
+msgstr "Ime, uporabniško ime in jezik"
 
 msgid "Email address"
 msgstr "E-poštni naslov"
 
 msgid "Phone number"
-msgstr ""
+msgstr "Telefonska številka"
 
 msgid "Postal address"
-msgstr ""
+msgstr "Poštni naslov"
 
 msgid "Role: administrator, staff member, group manager"
-msgstr ""
+msgstr "Vloga: skrbnik, član osebja, vodja skupine"
 
 msgid "Membership: status and due date"
-msgstr ""
+msgstr "Članstvo: status in datum zapadlosti"
 
 msgid "Birth date and place, gender, job and GPG key"
-msgstr ""
+msgstr "Datum in kraj rojstva, spol, poklic in ključ GPG"
 
 msgid "Read Galette on behalf of members, with their own rights"
-msgstr ""
+msgstr "Branje Galette v imenu članov z njihovimi lastnimi pravicami"
 
 msgid "Application imported from the OAuth2 plugin"
-msgstr ""
+msgstr "Aplikacija je uvožena iz vtičnika OAuth2"
 
 msgid "It has no secret of its own: the plugin already refuses it."
-msgstr ""
+msgstr "Nima lastnega skrivnega ključa: vtičnik jo že zavrača."
 
 msgid "Its secret is short. Replace it from the page of the application."
-msgstr ""
+msgstr "Njen skrivni ključ je kratek. Zamenjajte ga na strani aplikacije."
 
 msgid ""
 "Its data were sent in an older format (\"legacy_data\"), that OpenID Connect "
 "does not have."
 msgstr ""
+"Njeni podatki so bili poslani v starejši obliki (\"legacy_data\"), ki je "
+"OpenID Connect nima."
 
 msgid ""
 "Who can use it is not valid: the most restricted access has been kept, as "
 "the plugin does."
 msgstr ""
+"Določilo, kdo jo lahko uporablja, ni veljavno: ohranjen je bil najbolj "
+"omejen dostop, kot to počne vtičnik."
 
 msgid ""
 "It only got the town of members. It no longer does, unless you give it their "
 "whole postal address."
 msgstr ""
+"Prejela je le kraj članov. Tega ne prejema več, razen če ji posredujete "
+"njihov celoten poštni naslov."
 
 #. TRANS: %1$s is a technical name
 #, php-format
 msgid "\"%1$s\" is not known and has been ignored."
-msgstr ""
+msgstr "\"%1$s\" ni znan in je bil prezrt."
 
 #. TRANS: %1$s is an address
 #, php-format
 msgid "Address %1$s has been left out: it must start with https."
-msgstr ""
+msgstr "Naslov %1$s je bil izpuščen: začeti se mora s https."
 
 msgid "Galette error"
 msgstr "Galettejeva napaka"
@@ -5456,7 +5483,7 @@ msgid "Founder member"
 msgstr "Ustanovni član"
 
 msgid "Old-timer"
-msgstr "Starec"
+msgstr "Starodobnik"
 
 msgid "Legal entity"
 msgstr "Pravna oseba"
@@ -5640,13 +5667,15 @@ msgstr "Sistemske vloge so bile ustvarjene."
 #. TRANS: %1$s is a file name, %2$s a directory
 #, php-format
 msgid "%1$s has been copied to %2$s."
-msgstr ""
+msgstr "Datoteka %1$s je bila kopirana v %2$s."
 
 #. TRANS: %1$s is a file name, %2$s and %3$s are directories
 #, php-format
 msgid ""
 "%1$s cannot be copied from %2$s to %3$s: copy it, or it will not be used."
 msgstr ""
+"Datoteke %1$s ni mogoče kopirati iz %2$s v %3$s: kopirajte jo, sicer ne bo "
+"uporabljena."
 
 #. TRANS: %1$s and %2$s are files names, %3$s a directory
 #, php-format
@@ -5654,6 +5683,7 @@ msgid ""
 "If you had added %1$s or %2$s to the theme, copy them from the former "
 "version to %3$s."
 msgstr ""
+"Če ste temi dodali %1$s ali %2$s, ju kopirajte iz prejšnje različice v %3$s."
 
 #. TRANS: %1$s is a file name, %2$s and %3$s are directories
 #, php-format
@@ -5661,6 +5691,8 @@ msgid ""
 "%1$s is still used from %2$s, which is no longer part of Galette: move it to "
 "%3$s."
 msgstr ""
+"%1$s se še vedno uporablja iz %2$s, ki ni več del Galette: premaknite jo v "
+"%3$s."
 
 #. TRANS: %1$s is a number of texts, all languages included
 #, php-format
@@ -6097,7 +6129,7 @@ msgstr "Vsebine strani"
 
 #, php-format
 msgid "Log in to continue to %1$s."
-msgstr ""
+msgstr "Prijavite se za nadaljevanje v %1$s."
 
 msgid "Lost your password?"
 msgstr "Ste pozabili geslo?"
@@ -6392,26 +6424,26 @@ msgid "Default"
 msgstr "Privzeto"
 
 msgid "Automatic"
-msgstr ""
+msgstr "Samodejno"
 
 msgid "Auto"
-msgstr ""
+msgstr "Samodejno"
 
 msgid "Same as my device"
-msgstr ""
+msgstr "Enako kot moja naprava"
 
 msgid "Light"
-msgstr ""
+msgstr "Svetla"
 
 msgid "Dark"
-msgstr ""
+msgstr "Temna"
 
 msgid "Color scheme"
-msgstr ""
+msgstr "Barvna shema"
 
 #, php-format
 msgid "Color scheme: %1$s"
-msgstr ""
+msgstr "Barvna shema: %1$s"
 
 msgid "Kind"
 msgstr "Način"
@@ -6472,21 +6504,21 @@ msgid "Translate '%s' field"
 msgstr "Prevedi polje '%s'"
 
 msgid "Translate"
-msgstr ""
+msgstr "Prevedi"
 
 #, php-format
 msgid "Move up '%s' field"
 msgstr "Premakni polje '%s' navzgor"
 
 msgid "Move up"
-msgstr ""
+msgstr "Premakni gor"
 
 #, php-format
 msgid "Move down '%s' field"
 msgstr "Premakni polje '%s' navzdol"
 
 msgid "Move down"
-msgstr ""
+msgstr "Premakni dol"
 
 #, php-format
 msgid "Delete '%s' field"
@@ -6494,7 +6526,7 @@ msgstr "Izbriši polje '%s'"
 
 #, php-format
 msgid "Actions for %1$s"
-msgstr ""
+msgstr "Dejanja za %1$s"
 
 #, php-format
 msgid "There is not yet any dynamic field configured for '%1$s'"
@@ -6584,6 +6616,9 @@ msgid ""
 "Used for links in emails, scheduled tasks and connections from other sites. "
 "Members should reach the login page at %1$s: change this address otherwise."
 msgstr ""
+"Uporablja se za povezave v e-pošti, načrtovana opravila in povezave z drugih "
+"spletnih mest. Člani naj bi do prijavne strani dostopali na %1$s: sicer "
+"spremenite ta naslov."
 
 msgid ""
 "Name and contact details of your association are displayed on public pages, "
@@ -6619,9 +6654,12 @@ msgid ""
 "The theme applies to the whole instance: administration, members area and "
 "public pages."
 msgstr ""
+"Tema velja za celoten primerek: skrbništvo, območje za člane in javne strani."
 
 msgid "Preview one to see your Galette with it, before you choose."
 msgstr ""
+"Pred izbiro si oglejte predogled, da vidite, kako je z njo videti vaš "
+"Galette."
 
 msgid ""
 "A membership either lasts a number of months from its payment, or follows a "
@@ -6714,25 +6752,25 @@ msgstr "Starševska skupina:"
 
 msgctxt "member groups"
 msgid "Member"
-msgstr ""
+msgstr "Član"
 
 msgctxt "member groups"
 msgid "Manager"
-msgstr ""
+msgstr "Vodja"
 
 msgctxt "member groups"
 msgid "Both"
-msgstr ""
+msgstr "Oboje"
 
 msgid "Company"
 msgstr "Podjetje"
 
 #, php-format
 msgid "Role of %1$s in the group"
-msgstr ""
+msgstr "Vloga osebe %1$s v skupini"
 
 msgid "Member and manager"
-msgstr ""
+msgstr "Član in vodja"
 
 #, php-format
 msgid "Remove %1$s from the group"
@@ -6743,32 +6781,36 @@ msgid "Keep %1$s in the group"
 msgstr "Obdrži %1$s v skupini"
 
 msgid "Is part of the group."
-msgstr ""
+msgstr "Je del skupine."
 
 msgid ""
 "Sees the cards of the members of this group; other rights depend on the "
 "\"Group manager\" role. Has no right on subgroups."
 msgstr ""
+"Vidi kartoteke članov te skupine; druge pravice so odvisne od vloge \"Vodja "
+"skupine\". Nima pravic za podskupine."
 
 msgid ""
 "For managers who also take part in the group: otherwise, they are not "
 "counted among its members."
 msgstr ""
+"Za vodje, ki prav tako sodelujejo v skupini: sicer niso šteti med njene "
+"člane."
 
 msgid "Managers"
 msgstr "Vodje"
 
 msgid "Add persons to the group"
-msgstr ""
+msgstr "Dodaj osebe v skupino"
 
 msgid "Search for name or ID"
-msgstr ""
+msgstr "Išči po imenu ali ID-ju"
 
 msgid "Persons to add"
-msgstr ""
+msgstr "Osebe za dodajanje"
 
 msgid "Role of the persons to add"
-msgstr ""
+msgstr "Vloga oseb za dodajanje"
 
 msgid "No member attached"
 msgstr "Ni priloženega člana"
@@ -6861,31 +6903,31 @@ msgid "An error occurred retrieving dates :("
 msgstr "Pri pridobivanju datumov je prišlo do napake :("
 
 msgid "(already in the list)"
-msgstr ""
+msgstr "(že na seznamu)"
 
 msgid "No member found."
-msgstr ""
+msgstr "Noben član ni bil najden."
 
 msgid "Other members match: refine your search to find them."
-msgstr ""
+msgstr "Ujema se več drugih članov: zožite iskanje, da jih najdete."
 
 msgid "An error occurred displaying members interface :("
 msgstr "Pri prikazu vmesnika za člane je prišlo do napake :("
 
 msgid "Unfold all"
-msgstr ""
+msgstr "Razširi vse"
 
 msgid "Fold all"
-msgstr ""
+msgstr "Strni vse"
 
 msgid "No group or manager matches your search."
-msgstr ""
+msgstr "Nobena skupina ali vodja ne ustreza vašemu iskanju."
 
 msgid "(current)"
-msgstr ""
+msgstr "(trenutno)"
 
 msgid "None (top level)"
-msgstr ""
+msgstr "Brez (najvišja raven)"
 
 msgid "New group"
 msgstr "Nova skupina"
@@ -6895,17 +6937,17 @@ msgstr "Ustvari"
 
 #, php-format
 msgid "New subgroup of %1$s"
-msgstr ""
+msgstr "Nova podskupina skupine %1$s"
 
 #, php-format
 msgid "Move %1$s to..."
-msgstr ""
+msgstr "Premakni %1$s v ..."
 
 msgid "Move"
-msgstr ""
+msgstr "Premakni"
 
 msgid "Undo"
-msgstr ""
+msgstr "Razveljavi"
 
 msgid "Loading..."
 msgstr "Nalaganje ..."
@@ -7386,13 +7428,15 @@ msgstr ""
 "prispevek. To je mogoče onemogočiti za vsak primer posebej."
 
 msgid "Send membership reminders from:"
-msgstr ""
+msgstr "Pošlji opomnike za članarino od:"
 
 #, php-format
 msgid ""
 "Due reminders are not sent before this time of the day by the %1$s command, "
 "which usually runs every few minutes."
 msgstr ""
+"Opomniki o zapadlosti se ne pošljejo pred to uro v dnevu z ukazom %1$s, ki "
+"se običajno zažene vsakih nekaj minut."
 
 msgid "Activate HTML editor?"
 msgstr "Aktivirati urejevalnik HTML?"
@@ -7562,10 +7606,10 @@ msgid "Include groups managers with staff?"
 msgstr "Vključite vodje skupin z osebjem?"
 
 msgid "Theme"
-msgstr ""
+msgstr "Tema"
 
 msgid "Currently displayed"
-msgstr ""
+msgstr "Trenutno prikazano"
 
 msgid "Preview"
 msgstr "Predogled"
@@ -7577,14 +7621,14 @@ msgid "Activate HTML editor"
 msgstr "Aktiviraj urejevalnik HTML"
 
 msgid "Theme preview"
-msgstr ""
+msgstr "Predogled teme"
 
 #, php-format
 msgid "Preview of the %1$s theme: only you can see it."
-msgstr ""
+msgstr "Predogled teme %1$s: vidite ga samo vi."
 
 msgid "Keep this theme"
-msgstr ""
+msgstr "Obdrži to temo"
 
 #, php-format
 msgid ""
@@ -7648,26 +7692,26 @@ msgstr[2] "%1$s članov"
 msgstr[3] "%1$s člani"
 
 msgid "Name or email address"
-msgstr ""
+msgstr "Ime ali e-poštni naslov"
 
 #, php-format
 msgid "%1$s of %2$s member"
 msgid_plural "%1$s of %2$s members"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "%1$s od %2$s člana"
+msgstr[1] "%1$s od %2$s članov"
+msgstr[2] "%1$s od %2$s članov"
+msgstr[3] "%1$s od %2$s članov"
 
 msgid "Show less"
-msgstr ""
+msgstr "Prikaži manj"
 
 #, php-format
 msgid "Show %1$s more"
 msgid_plural "Show %1$s more"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "Prikaži še %1$s"
+msgstr[1] "Prikaži še %1$s"
+msgstr[2] "Prikaži še %1$s"
+msgstr[3] "Prikaži še %1$s"
 
 msgid "Subject:"
 msgstr "Zadeva:"
@@ -7893,7 +7937,7 @@ msgid "Constants"
 msgstr "Konstante"
 
 msgid "Emergency"
-msgstr ""
+msgstr "Nujni primer"
 
 msgid "Filter settings"
 msgstr "Nastavitve filtra"
@@ -8068,55 +8112,65 @@ msgid ""
 "waiting. Change the compromised passwords first: otherwise, whoever holds "
 "them signs in again."
 msgstr ""
+"Ko je račun ali dostop ogrožen, nemudoma prekinite vse odprte povezave. "
+"Najprej spremenite ogrožena gesla: sicer se bo kdor koli, ki jih ima, znova "
+"prijavil."
 
 msgid ""
 "Both actions below cannot be undone. Your password is asked for each of them."
 msgstr ""
+"Obema spodnjima dejanjema ni mogoče razveljaviti. Za vsako od njiju boste "
+"morali vnesti svoje geslo."
 
 msgid "Services"
-msgstr ""
+msgstr "Storitve"
 
 msgid ""
 "Webhooks, and the REST API, are turned off and on again from the security "
 "parameters of the preferences."
 msgstr ""
+"Spletni kavlji (webhooks) in REST API se izklopijo in znova vklopijo v "
+"varnostnih parametrih nastavitev."
 
 msgid "Webhooks are enabled."
-msgstr ""
+msgstr "Spletni kavlji (webhooks) so omogočeni."
 
 msgid "Webhooks are disabled."
-msgstr ""
+msgstr "Spletni kavlji (webhooks) so onemogočeni."
 
 msgid "The REST API is enabled."
-msgstr ""
+msgstr "REST API je omogočen."
 
 msgid "The REST API is disabled."
-msgstr ""
+msgstr "REST API je onemogočen."
 
 msgid "Sign everybody out"
-msgstr ""
+msgstr "Odjavi vse"
 
 msgid "Everybody but you will have to sign in again."
-msgstr ""
+msgstr "Vsi razen vas se bodo morali znova prijaviti."
 
 msgid "From the command line:"
-msgstr ""
+msgstr "Iz ukazne vrstice:"
 
 msgid "Revoke all API accesses"
-msgstr ""
+msgstr "Prekliči vse dostope do API-ja"
 
 #, php-format
 msgid ""
 "%1$d access is open: personal tokens, and accesses given to applications."
 msgid_plural ""
 "%1$d accesses are open: personal tokens, and accesses given to applications."
-msgstr[0] ""
+msgstr[0] "Odprt je %1$d dostop: osebni žetoni in dostopi, odobreni aplikacijam."
 msgstr[1] ""
-msgstr[2] ""
+"Odprta sta %1$d dostopa: osebni žetoni in dostopi, odobreni aplikacijam."
+msgstr[2] "Odprti so %1$d dostopi: osebni žetoni in dostopi, odobreni aplikacijam."
 msgstr[3] ""
+"Odprtih je %1$d dostopov: osebni žetoni in dostopi, odobreni aplikacijam."
 
 msgid "Applications stay declared: members have to give them access again."
 msgstr ""
+"Aplikacije ostanejo prijavljene: člani jim morajo znova odobriti dostop."
 
 msgid "Statuses"
 msgstr "Statusi"
@@ -8309,116 +8363,130 @@ msgid "Choice"
 msgstr "Izbira"
 
 msgid "Copy this token now"
-msgstr ""
+msgstr "Kopirajte ta žeton zdaj"
 
 msgid ""
 "It is shown this once and cannot be displayed again. Should you lose it, "
 "revoke it and create another one."
 msgstr ""
+"Prikazan je samo enkrat in ga ni več mogoče prikazati. Če ga izgubite, ga "
+"prekličite in ustvarite novega."
 
 #, php-format
 msgid "Token %1$s"
-msgstr ""
+msgstr "Žeton %1$s"
 
 msgid "Copy the token"
-msgstr ""
+msgstr "Kopiraj žeton"
 
 msgid "Send it in the Authorization header of each request:"
-msgstr ""
+msgstr "Pošljite ga v glavi Authorization vsake zahteve:"
 
 msgid "I have copied it"
-msgstr ""
+msgstr "Kopiral sem ga"
 
 msgid "The REST API is disabled on this instance"
-msgstr ""
+msgstr "REST API je na tem primerku onemogočen"
 
 msgid ""
 "Existing tokens do not work for now, and none can be created. They will work "
 "again once the API is enabled; those that are no longer needed can be "
 "revoked."
 msgstr ""
+"Obstoječi žetoni trenutno ne delujejo in ni mogoče ustvariti novih. Znova "
+"bodo delovali, ko bo API omogočen; tiste, ki niso več potrebni, lahko "
+"prekličete."
 
 msgid ""
 "Tokens members created to reach Galette data from other applications. "
 "Revoking one stops these applications at once."
 msgstr ""
+"Žetoni, ki so jih ustvarili člani za dostop do podatkov Galette iz drugih "
+"aplikacij. Preklic žetona takoj ustavi te aplikacije."
 
 msgid ""
 "A token lets another application, such as a script or a website, read "
 "Galette data on your behalf, with your own rights. Keep it secret, and "
 "revoke it as soon as it is no longer used."
 msgstr ""
+"Žeton omogoča drugi aplikaciji, kot je skripta ali spletno mesto, da bere "
+"podatke Galette v vašem imenu z vašimi pravicami. Hranite ga na varnem in ga "
+"prekličite takoj, ko ga ne uporabljate več."
 
 msgid "See the tokens of all members"
-msgstr ""
+msgstr "Oglejte si žetone vseh članov"
 
 msgid "No tokens for this account"
-msgstr ""
+msgstr "Za ta račun ni žetonov"
 
 msgid "The super administrator is not a member and cannot own API tokens."
-msgstr ""
+msgstr "Glavni skrbnik ni član in ne more imeti žetonov API."
 
 msgid "New token"
-msgstr ""
+msgstr "Nov žeton"
 
 msgid "What the token is used for, to recognize it later."
-msgstr ""
+msgstr "Čemu je žeton namenjen, da ga boste pozneje prepoznali."
 
 msgid "Expiration date"
-msgstr ""
+msgstr "Datum poteka veljavnosti"
 
 msgid "Leave empty for a token that never expires."
-msgstr ""
+msgstr "Pustite prazno za žeton, ki nikoli ne poteče."
 
 msgid "Allowed IP addresses"
-msgstr ""
+msgstr "Dovoljeni naslovi IP"
 
 msgid ""
 "Addresses or ranges of the servers that use the token, one per line, like "
 "192.0.2.10 or 2001:db8::/32. Leave empty to allow any address."
 msgstr ""
+"Naslovi ali obsegi strežnikov, ki uporabljajo žeton, po en na vrstico, npr. "
+"192.0.2.10 ali 2001:db8::/32. Pustite prazno, da dovolite kateri koli naslov."
 
 #, php-format
 msgid "Galette currently sees you with address %1$s."
-msgstr ""
+msgstr "Galette vas trenutno vidi z naslovom %1$s."
 
 msgid "Create token"
-msgstr ""
+msgstr "Ustvari žeton"
 
 msgid "No member has an API token."
-msgstr ""
+msgstr "Noben član nima žetona API."
 
 msgid "You have no API token."
-msgstr ""
+msgstr "Nimate žetona API."
 
 msgid "Revoke"
-msgstr ""
+msgstr "Prekliči"
 
 msgid "Scopes"
-msgstr ""
+msgstr "Obsegi"
 
 msgid "Last used"
-msgstr ""
+msgstr "Nazadnje uporabljeno"
 
 msgid "Application"
-msgstr ""
+msgstr "Aplikacija"
 
 msgid "Any"
-msgstr ""
+msgstr "Kateri koli"
 
 msgid "Renewed by the application"
-msgstr ""
+msgstr "Obnovila aplikacija"
 
 msgid "Expired"
-msgstr ""
+msgstr "Poteklo"
 
 msgid "No API token selected"
-msgstr ""
+msgstr "Izbran ni noben žeton API"
 
 msgid ""
 "Please make sure to select at least one API token from the list to perform "
 "this action."
 msgstr ""
+"Prepričajte se, da ste s seznama izbrali vsaj en žeton API za izvedbo tega "
+"dejanja."
 
 msgid ""
 "Repeated failures get further attempts refused for a while. What is refused "
@@ -8484,10 +8552,10 @@ msgstr ""
 "Kode za potrditev e-poštnih naslovov – za posamezen račun ali določen naslov"
 
 msgid "Invalid API tokens from one address"
-msgstr ""
+msgstr "Neveljavni žetoni API z enega naslova"
 
 msgid "Failed authentications of applications from one address"
-msgstr ""
+msgstr "Neuspešne overitve aplikacij z enega naslova"
 
 msgid "Lift"
 msgstr "Dvigalo"
@@ -8743,21 +8811,24 @@ msgid ""
 "application no longer gets anything from Galette, but it keeps what it "
 "already knows, and you may still be logged in on it."
 msgstr ""
+"Te aplikacije uporabljajo vaš račun Galette. Ko aplikacijo odklopite, iz "
+"Galette ne prejema več ničesar, vendar obdrži podatke, ki jih že pozna, in v "
+"njej ste morda še vedno prijavljeni."
 
 msgid "No application uses your account."
-msgstr ""
+msgstr "Nobena aplikacija ne uporablja vašega računa."
 
 msgid "What it gets"
-msgstr ""
+msgstr "Kaj prejme"
 
 msgid "Since"
-msgstr ""
+msgstr "Od"
 
 msgid "Application of the association"
-msgstr ""
+msgstr "Aplikacija društva"
 
 msgid "Disconnect"
-msgstr ""
+msgstr "Odklopi"
 
 msgid "Select contributor and membership fee type"
 msgstr "Izberite sodelavca in vrsto članarine"
@@ -9086,7 +9157,7 @@ msgid "Save and continue"
 msgstr "Shrani in nadaljuj"
 
 msgid "Search for a group or a manager"
-msgstr ""
+msgstr "Išči skupino ali vodjo"
 
 #, php-format
 msgid "%1$s entry"
@@ -9111,29 +9182,29 @@ msgid "All groups PDF"
 msgstr "Vse skupine PDF"
 
 msgid "No group"
-msgstr ""
+msgstr "Brez skupine"
 
 msgid "Members of subgroups are not counted in their parent group."
-msgstr ""
+msgstr "Člani podskupin niso všteti v njihovo nadrejeno skupino."
 
 msgid "Parent group"
-msgstr ""
+msgstr "Nadrejena skupina"
 
 #, php-format
 msgid "Subgroups of %1$s"
-msgstr ""
+msgstr "Podskupine skupine %1$s"
 
 msgid "No manager"
-msgstr ""
+msgstr "Brez vodje"
 
 msgid "Display"
 msgstr "Prikaz"
 
 msgid "Move to..."
-msgstr ""
+msgstr "Premakni v ..."
 
 msgid "Add a subgroup"
-msgstr ""
+msgstr "Dodaj podskupino"
 
 msgid "IP"
 msgstr "IP-naslov"
@@ -9289,13 +9360,16 @@ msgid "Interpret HTML"
 msgstr "Interpretacija HTML-ja"
 
 msgid "Public mailing"
-msgstr ""
+msgstr "Javna pošiljka"
 
 msgid ""
 "Once sent, the mailing and its attachments can be read by anyone who has "
 "access to the mailings public page. Sender and recipients are never "
 "displayed there."
 msgstr ""
+"Ko je pošiljka poslana, jo lahko skupaj s prilogami prebere vsak, ki ima "
+"dostop do javne strani s pošiljkami. Pošiljatelj in prejemniki tam niso "
+"nikoli prikazani."
 
 msgid "Cancel mailing"
 msgstr "Prekliči pošiljanje po pošti"
@@ -9383,7 +9457,7 @@ msgid "Not sent"
 msgstr "Neodposlano"
 
 msgid "Private"
-msgstr ""
+msgstr "Zasebno"
 
 #, php-format
 msgid "Display mailing '%1$s' details in preview window"
@@ -9406,17 +9480,17 @@ msgstr "Uredi e-poštno sporočilo '%1$s'"
 
 #, php-format
 msgid "Remove mailing '%1$s' and its attachments from the public page"
-msgstr ""
+msgstr "Odstrani pošiljko »%1$s« in njene priloge z javne strani"
 
 #, php-format
 msgid "Display mailing '%1$s' and its attachments on the public page"
-msgstr ""
+msgstr "Prikaži pošiljko »%1$s« in njene priloge na javni strani"
 
 msgid "Make private"
-msgstr ""
+msgstr "Naredi zasebno"
 
 msgid "Make public"
-msgstr ""
+msgstr "Naredi javno"
 
 #, php-format
 msgid "Delete mailing '%1$s'"
@@ -9509,7 +9583,7 @@ msgstr ""
 "in kje jih obiskovalci vidijo."
 
 msgid "Preview of the map"
-msgstr ""
+msgstr "Predogled zemljevida"
 
 msgid "No town found."
 msgstr "Mesto ni bilo najdeno."
@@ -9711,66 +9785,72 @@ msgstr "Obvezno polje!"
 
 #, php-format
 msgid "%1$s would like to sign you in with your Galette account."
-msgstr ""
+msgstr "Aplikacija %1$s vas želi prijaviti z vašim računom Galette."
 
 msgid "It will receive the following information about you:"
-msgstr ""
+msgstr "Prejela bo naslednje podatke o vas:"
 
 #, php-format
 msgid "%1$s would like to access Galette on your behalf."
-msgstr ""
+msgstr "Aplikacija %1$s želi dostopati do Galette v vašem imenu."
 
 msgid "It will be able to:"
-msgstr ""
+msgstr "Lahko bo:"
 
 msgid "read your own data;"
-msgstr ""
+msgstr "brala vaše lastne podatke;"
 
 msgid ""
 "read everything else you can see in Galette, such as other members, with "
 "your own rights."
 msgstr ""
+"brala vse drugo, kar lahko vidite v Galette, na primer druge člane, z vašimi "
+"lastnimi pravicami."
 
 msgid "It cannot change anything, and will never know your password."
-msgstr ""
+msgstr "Ničesar ne more spremeniti in nikoli ne bo poznala vašega gesla."
 
 msgid "You will not be asked again, unless it wants to know more."
-msgstr ""
+msgstr "Znova vas ne bomo vprašali, razen če bo želela izvedeti več."
 
 msgid ""
 "You can change your mind at any time from the \"Connected applications\" "
 "page of your account."
 msgstr ""
+"Svojo odločitev lahko kadar koli spremenite na strani \"Povezane "
+"aplikacije\" v svojem računu."
 
 msgid "Only accept if you have just asked to sign in from this application."
-msgstr ""
+msgstr "Sprejmite le, če ste pravkar zahtevali prijavo iz te aplikacije."
 
 msgid "You will be sent back to:"
-msgstr ""
+msgstr "Preusmerjeni boste nazaj na:"
 
 msgid "Authorize"
-msgstr ""
+msgstr "Pooblasti"
 
 msgid "Refuse"
-msgstr ""
+msgstr "Zavrni"
 
 #, php-format
 msgid "Enter these values in the settings of %1$s."
-msgstr ""
+msgstr "Vnesite te vrednosti v nastavitve aplikacije %1$s."
 
 msgid "Identifier"
-msgstr ""
+msgstr "Identifikator"
 
 msgid "Copy the identifier"
-msgstr ""
+msgstr "Kopiraj identifikator"
 
 msgid "Copy this secret now"
-msgstr ""
+msgstr "Kopirajte ta skrivni ključ zdaj"
 
 msgid ""
 "It is shown this once and cannot be displayed again. Should you lose it, ask "
 "for a new one from the page of the application."
 msgstr ""
+"Prikazan je samo enkrat in ga ni več mogoče prikazati. Če ga izgubite, "
+"zahtevajte novega na strani aplikacije."
 
 msgid "Secret"
 msgstr "Skrivnost"
@@ -9779,108 +9859,121 @@ msgid "Copy the secret"
 msgstr "Kopiraj skrivnost"
 
 msgid "Address of the OpenID Connect provider"
-msgstr ""
+msgstr "Naslov ponudnika OpenID Connect"
 
 msgid "Copy the address"
-msgstr ""
+msgstr "Kopiraj naslov"
 
 msgid "Some applications ask for the configuration address instead:"
-msgstr ""
+msgstr "Nekatere aplikacije namesto tega zahtevajo konfiguracijski naslov:"
 
 msgid "Authorization address:"
-msgstr ""
+msgstr "Naslov za pooblastitev:"
 
 msgid "Token address:"
-msgstr ""
+msgstr "Naslov za žetone:"
 
 msgid "Members see it when the application asks for an access."
-msgstr ""
+msgstr "Člani ga vidijo, ko aplikacija zahteva dostop."
 
 msgid "Address of the site"
-msgstr ""
+msgstr "Naslov spletnega mesta"
 
 msgid "As members type it. It must start with https."
-msgstr ""
+msgstr "Kot ga vpišejo člani. Začeti se mora s https."
 
 msgid "Redirect URIs"
-msgstr ""
+msgstr "Preusmeritveni URI-ji"
 
 msgid ""
 "Where members are sent back to, exactly as the application gives it, one per "
 "line. Ask the author of the application."
 msgstr ""
+"Kam so člani preusmerjeni nazaj, natančno tako, kot poda aplikacija, po en "
+"na vrstico. Vprašajte avtorja aplikacije."
 
 msgid "Addresses after logging out"
-msgstr ""
+msgstr "Naslovi po odjavi"
 
 msgid ""
 "Where the application may send members back to once they logged off from "
 "Galette, one per line. Leave empty if you do not know."
 msgstr ""
+"Kam lahko aplikacija preusmeri člane nazaj, ko se odjavijo iz Galette, po en "
+"na vrstico. Pustite prazno, če ne veste."
 
 msgid "Who can use it"
-msgstr ""
+msgstr "Kdo jo lahko uporablja"
 
 msgid "What the application gets"
-msgstr ""
+msgstr "Kaj aplikacija prejme"
 
 msgid "The application runs on a server"
-msgstr ""
+msgstr "Aplikacija teče na strežniku"
 
 msgid ""
 "It is then given a secret. An application running on a phone, a computer or "
 "in a browser cannot keep any."
 msgstr ""
+"Takrat prejme skrivni ključ. Aplikacija, ki teče na telefonu, računalniku "
+"ali v brskalniku, ga ne more varno hraniti."
 
 msgid ""
 "Members are not asked whether they agree to send it their data. Only for a "
 "site the association is in charge of."
 msgstr ""
+"Članov se ne sprašuje, ali se strinjajo s pošiljanjem svojih podatkov. Samo "
+"za spletno mesto, za katero skrbi društvo."
 
 msgid "Turning an application off revokes all the accesses members gave it."
-msgstr ""
+msgstr "Izklop aplikacije prekliče vse dostope, ki so ji jih odobrili člani."
 
 msgid ""
 "If the secret has been lost, or if somebody else may know it. The "
 "application stops working until it is given the new one."
 msgstr ""
+"Če je bil skrivni ključ izgubljen ali bi ga lahko poznal kdo drug. "
+"Aplikacija preneha delovati, dokler ne dobi novega."
 
 msgid "I can change the settings of the application"
-msgstr ""
+msgstr "Lahko spreminjam nastavitve aplikacije"
 
 msgid "Replace the secret"
-msgstr ""
+msgstr "Zamenjaj skrivni ključ"
 
 msgid "Which application will members sign in on?"
-msgstr ""
+msgstr "V katero aplikacijo se bodo člani prijavljali?"
 
 msgid "Another application"
-msgstr ""
+msgstr "Druga aplikacija"
 
 #, php-format
 msgid "With the extension: %1$s"
-msgstr ""
+msgstr "Z razširitvijo: %1$s"
 
 msgid "Any application that supports OpenID Connect or OAuth 2"
-msgstr ""
+msgstr "Katera koli aplikacija, ki podpira OpenID Connect ali OAuth 2"
 
 msgid ""
 "Applications keep their identifier and their secret. Members will be asked "
 "whether they agree: for a site of the association, you can spare them from "
 "its page once it has been imported."
 msgstr ""
+"Aplikacije obdržijo svoj identifikator in skrivni ključ. Člane bomo "
+"vprašali, ali se strinjajo: za spletno mesto društva jim lahko to prihranite "
+"na njegovi strani, ko je enkrat uvoženo."
 
 msgid "Result"
-msgstr ""
+msgstr "Rezultat"
 
 msgid "Already imported"
-msgstr ""
+msgstr "Že uvoženo"
 
 msgid "Will be imported"
-msgstr ""
+msgstr "Bo uvoženo"
 
 msgid "Cannot be imported"
-msgstr ""
+msgstr "Ni mogoče uvoziti"
 
 msgid "Import"
 msgstr "Uvoz"
@@ -9889,83 +9982,94 @@ msgid ""
 "Applications cannot read Galette data for now. Accesses members already gave "
 "will work again once the API is enabled."
 msgstr ""
+"Aplikacije trenutno ne morejo brati podatkov Galette. Dostopi, ki so jih "
+"člani že odobrili, bodo znova delovali, ko bo API omogočen."
 
 msgid "Signing in on other sites is disabled on this instance"
-msgstr ""
+msgstr "Prijava na drugih spletnih mestih je na tem primerku onemogočena"
 
 msgid ""
 "Applications can be prepared: members will sign in on them once it is "
 "enabled from the security parameters."
 msgstr ""
+"Aplikacije je mogoče pripraviti: člani se bodo vanje prijavili, ko bo to "
+"omogočeno v varnostnih parametrih."
 
 msgid ""
 "Members can sign in on these applications with their Galette account, or let "
 "them read Galette data. They sign in on Galette itself: applications never "
 "see their password."
 msgstr ""
+"Člani se lahko v te aplikacije prijavijo s svojim računom Galette ali jim "
+"dovolijo branje podatkov Galette. Prijavijo se v sami Galette: aplikacije "
+"nikoli ne vidijo njihovega gesla."
 
 msgid "Add an application"
-msgstr ""
+msgstr "Dodaj aplikacijo"
 
 msgid "No application yet."
-msgstr ""
+msgstr "Še ni nobene aplikacije."
 
 #, php-format
 msgid "Edit application %1$s"
-msgstr ""
+msgstr "Uredi aplikacijo %1$s"
 
 #, php-format
 msgid "Remove application %1$s"
-msgstr ""
+msgstr "Odstrani aplikacijo %1$s"
 
 msgid "This application cannot be authorized"
-msgstr ""
+msgstr "Te aplikacije ni mogoče pooblastiti"
 
 #, php-format
 msgid "You have left %1$s. Do you also want to log off from Galette?"
-msgstr ""
+msgstr "Zapustili ste %1$s. Ali se želite odjaviti tudi iz Galette?"
 
 msgid "Do you want to log off from Galette?"
-msgstr ""
+msgstr "Ali se želite odjaviti iz Galette?"
 
 msgid "Stay logged in"
-msgstr ""
+msgstr "Ostani prijavljen"
 
 #, php-format
 msgid "You cannot use %1$s"
-msgstr ""
+msgstr "Ne morete uporabljati %1$s"
 
 msgid ""
 "It asks for your email address, and there is no valid one on your card. Add "
 "it, then try again."
 msgstr ""
+"Zahteva vaš e-poštni naslov, na vaši kartoteki pa ni veljavnega. Dodajte ga "
+"in poskusite znova."
 
 msgid ""
 "It is reserved to members whose dues are up to date, and yours are not. Once "
 "they have been paid, try again."
 msgstr ""
+"Rezervirano je za člane s poravnano članarino, vaša pa ni poravnana. Ko bo "
+"plačana, poskusite znova."
 
 msgid "It is reserved to staff members and administrators."
-msgstr ""
+msgstr "Rezervirano je za osebje in skrbnike."
 
 msgid "It is reserved to groups managers, staff members and administrators."
-msgstr ""
+msgstr "Rezervirano je za vodje skupin, osebje in skrbnike."
 
 msgid "It is reserved to active members."
-msgstr ""
+msgstr "Rezervirano je za aktivne člane."
 
 msgid "If you think this is a mistake, contact your association."
-msgstr ""
+msgstr "Če menite, da gre za napako, se obrnite na svoje društvo."
 
 msgid "Edit my card"
-msgstr ""
+msgstr "Uredi mojo kartoteko"
 
 msgid "See my contributions"
-msgstr ""
+msgstr "Oglej si moje prispevke"
 
 #, php-format
 msgid "Go back to %1$s"
-msgstr ""
+msgstr "Nazaj na %1$s"
 
 msgid "Username or email:"
 msgstr "Uporabniško ime ali e-pošta:"
@@ -10186,7 +10290,7 @@ msgstr ""
 "http://)."
 
 msgid "Colors"
-msgstr ""
+msgstr "Barve"
 
 msgid "Hide default background image"
 msgstr "Skrij privzeto sliko ozadja"
@@ -10433,7 +10537,7 @@ msgstr ""
 "Ne pozabite shraniti svojih nastavitev, če ste zadovoljni z rezultatom ;)"
 
 msgid "Enable webhooks:"
-msgstr ""
+msgstr "Omogoči spletne kavlje (webhooks):"
 
 msgid ""
 "Lets Galette notify the external services set up from the webhooks page. "
@@ -10441,25 +10545,32 @@ msgid ""
 "sent once webhooks are enabled. Remove beforehand the webhooks that must not "
 "get them."
 msgstr ""
+"Omogoča, da Galette obvešča zunanje storitve, nastavljene na strani s "
+"spletnimi kavlji. Dokler so onemogočeni, se nobeni od njih nič ne pošlje: "
+"obvestila se shranijo in pošljejo, ko so spletni kavlji omogočeni. Predhodno "
+"odstranite spletne kavlje, ki jih ne smejo prejeti."
 
 msgid "Enable the REST API:"
-msgstr ""
+msgstr "Omogoči REST API:"
 
 msgid ""
 "Lets other applications read Galette data, on behalf of the members who "
 "allow them to. Disabling it deletes nothing: tokens and applications work "
 "again once it is back on."
 msgstr ""
+"Omogoča drugim aplikacijam branje podatkov Galette v imenu članov, ki jim to "
+"dovolijo. Onemogočanje ne izbriše ničesar: žetoni in aplikacije znova "
+"delujejo, ko je funkcija spet vklopljena."
 
 msgid "API address:"
-msgstr ""
+msgstr "Naslov API-ja:"
 
 msgid "Enable signing in on other sites:"
-msgstr ""
+msgstr "Omogoči prijavo na drugih spletnih mestih:"
 
 #, php-format
 msgid "Always enabled while the %1$s plugin is active: it relies on it."
-msgstr ""
+msgstr "Vedno omogočeno, dokler je aktiven vtičnik %1$s: zanaša se nanj."
 
 msgid ""
 "Lets members sign in on the sites set up from the applications page with "
@@ -10467,27 +10578,32 @@ msgid ""
 "it is back on. Members already signed in on a site stay so until the site "
 "asks Galette again."
 msgstr ""
+"Omogoča članom prijavo na spletna mesta, nastavljena na strani aplikacij, z "
+"njihovim računom Galette. Onemogočanje ne izbriše ničesar: spletna mesta "
+"znova delujejo, ko je funkcija spet vklopljena. Člani, ki so že prijavljeni "
+"na spletnem mestu, ostanejo prijavljeni, dokler spletno mesto znova ne "
+"povpraša Galette."
 
 msgid "Manages:"
 msgstr "Upravlja:"
 
 #, php-format
 msgid "Sent on %1$s"
-msgstr ""
+msgstr "Poslano dne %1$s"
 
 msgid "Back to mailings"
-msgstr ""
+msgstr "Nazaj na pošiljke"
 
 #, php-format
 msgid "%1$s mailing"
 msgid_plural "%1$s mailings"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "%1$s pošiljka"
+msgstr[1] "%1$s pošiljki"
+msgstr[2] "%1$s pošiljke"
+msgstr[3] "%1$s pošiljk"
 
 msgid "No public mailing"
-msgstr ""
+msgstr "Ni javnih pošiljk"
 
 #, php-format
 msgid "\"%1$s\" group managers"
@@ -10856,7 +10972,7 @@ msgid "I have written them down"
 msgstr "Zapisal sem jih"
 
 msgid "Set up your authentication application"
-msgstr ""
+msgstr "Nastavite svojo aplikacijo za overjanje"
 
 msgid ""
 "Install an authentication application, for instance FreeOTP, Aegis or "
@@ -11056,12 +11172,14 @@ msgid "The receiver will refuse requests until it is given the new secret."
 msgstr "Sprejemnik bo zavračal zahteve, dokler ne prejme nove skrivnosti."
 
 msgid "Webhooks are disabled on this instance"
-msgstr ""
+msgstr "Spletni kavlji (webhooks) so na tem primerku onemogočeni"
 
 msgid ""
 "Nothing is sent for now. Notifications are kept, and will be sent once "
 "webhooks are enabled, from the security parameters."
 msgstr ""
+"Trenutno se nič ne pošilja. Obvestila se shranijo in bodo poslana, ko bodo "
+"spletni kavlji omogočeni v varnostnih parametrih."
 
 msgid ""
 "Webhooks notify external services, such as an automation tool or a website, "
@@ -11132,7 +11250,7 @@ msgstr[2] "%1$s niso uspeli"
 msgstr[3] "%1$s ni uspelo"
 
 msgid "Deliveries"
-msgstr ""
+msgstr "Dostave"
 
 msgid "Public page content"
 msgstr "Vsebina javne strani"
