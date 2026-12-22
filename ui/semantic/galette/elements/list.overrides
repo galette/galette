@@ -27,6 +27,18 @@
     display: block;
     overflow-wrap: anywhere;
 }
+.mailing-recipients mark {
+    border-radius: 2px;
+    background: #ffdb80;
+    color: #222;
+}
+.mailing-recipients-search {
+    margin-top: .6em;
+}
+.ui.form .inline.field:not(.wide) .mailing-recipients-search .ui.input {
+    width: 26em;
+    max-width: 100%;
+}
 @media only screen and (max-width: @largestMobileScreen) {
     .mailing-recipients {
         grid-template-columns: 1fr;

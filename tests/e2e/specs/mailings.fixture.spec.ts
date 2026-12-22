@@ -278,6 +278,59 @@ test.describe('Mailing Fixtures', () => {
     await expect(button).toContainText('Show 38 more');
   });
 
+  test('Fixtures - Search recipients in the preview', async ({ loggedInPage: page }) => {
+    const modal = page.locator('.ui.modal.visible');
+    const recipients = modal.locator('.mailing-recipients li:visible');
+    const search = modal.locator('.recipients-search');
+    const button = modal.locator('.show-more');
+
+    await page.goto('/mailings');
+    const row = mailingRows(page).filter({ has: page.locator('td:nth-child(4):text-is("50")') }).first();
+    await RowActionsHelper.click(row, 'a.showdetails');
+    await expect(modal).toBeVisible({ timeout: 10000 });
+    await expect(recipients).toHaveCount(12);
+    // no keyboard popping up on phones
+    await expect(modal.locator('.mailing-recipients')).toBeFocused();
+
+    // focus never leaves the modal
+    const close = modal.locator('.actions .cancel');
+    await search.focus();
+    await page.keyboard.press('Shift+Tab');
+    await expect(close).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(search).toBeFocused();
+
+    // one of the recipients that are not displayed
+    const hidden = modal.locator('.mailing-recipients li').last();
+    const name = (await hidden.locator('span').textContent() ?? '').trim();
+    const email = (await hidden.locator('small').textContent() ?? '').trim();
+    await expect(hidden).toBeHidden();
+
+    await search.fill(email.toUpperCase());
+    await expect(recipients).toHaveCount(1);
+    await expect(hidden).toBeVisible();
+    await expect(hidden.locator('small mark')).toHaveText(email);
+    await expect(modal).toContainText('1 of 50 members');
+    await expect(button).toBeHidden();
+
+    // words match in any order, without their accents
+    const words = name.normalize('NFD').replace(/[\u0300-\u036f]/g, '').split(/\s+/).reverse().join(' ');
+    await search.fill(words);
+    await expect(hidden).toBeVisible();
+    await expect(hidden.locator('span')).toHaveText(name);
+    await expect(hidden.locator('span mark').first()).toBeVisible();
+
+    await search.fill('nobody has this name');
+    await expect(recipients).toHaveCount(0);
+    await expect(modal).toContainText('0 of 50 members');
+
+    await search.fill('');
+    await expect(recipients).toHaveCount(12);
+    await expect(modal.locator('.mailing-recipients mark')).toHaveCount(0);
+    await expect(modal).toContainText('50 members');
+    await expect(button).toBeVisible();
+  });
+
   test('Fixtures - Each mailing offers preview, reuse and removal', async ({ loggedInPage: page }) => {
     await page.goto('/mailings');
     await page.locator('table.listing').waitFor({ state: 'visible', timeout: 10000 });

@@ -520,7 +520,7 @@ var _bindCopyButtons = function() {
         });
 }
 
-/* Show or hide the end of a long list, whose last entries are not displayed.
+/* Show or hide the end of a long list: entries with the show-more-entry class.
  * Bound on document: such lists are also loaded in modals.
  */
 var _bindShowMore = function() {
@@ -529,15 +529,15 @@ var _bindShowMore = function() {
             $button   = $(this),
             $label    = $button.find('span'),
             $list     = $('#' + $button.attr('aria-controls')),
+            $entries  = $list.children('.show-more-entry'),
             _expanded = $button.attr('aria-expanded') === 'true',
             _label    = $label.text()
         ;
 
+        $entries.toggleClass('displaynone', _expanded);
         if (_expanded) {
-            $list.children('.show-more-entry').addClass('displaynone').removeClass('show-more-entry');
             $list.scrollTop(0);
         } else {
-            var $entries = $list.children('.displaynone').addClass('show-more-entry').removeClass('displaynone');
             /* The list may already be as high as it can be: bring the new entries in sight. */
             $list.scrollTop($entries[0].getBoundingClientRect().top - $list[0].getBoundingClientRect().top - $list.height() * .6);
         }
@@ -548,6 +548,106 @@ var _bindShowMore = function() {
         $button.attr('aria-expanded', !_expanded);
         $button.find('i.icon').toggleClass('down up');
         $button.closest('.ui.modal').modal('refresh');
+    });
+}
+
+/* Search in mailing recipients, whatever the case, the accents and the order of
+ * the words. All recipients are searched, those that are not displayed included.
+ * Bound on document: recipients are also loaded in modals.
+ */
+var _bindRecipientsSearch = function() {
+    var _normalize = function(text) {
+        return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    };
+
+    /* Text is only ever set as text: names come from members. */
+    var _highlight = function(element, words) {
+        var
+            _text   = element.textContent,
+            _plain  = '',
+            _origin = [],
+            _marked = [],
+            _parts  = []
+        ;
+
+        /* Normalizing may change the length: keep where each character comes from. */
+        Array.from(_text).forEach(function(character, index) {
+            var _normalized = _normalize(character);
+            _plain += _normalized;
+            for (var i = 0; i < _normalized.length; i++) {
+                _origin.push(index);
+            }
+        });
+        words.forEach(function(word) {
+            for (var at = _plain.indexOf(word); at !== -1; at = _plain.indexOf(word, at + word.length)) {
+                for (var i = at; i < at + word.length; i++) {
+                    _marked[_origin[i]] = true;
+                }
+            }
+        });
+
+        Array.from(_text).forEach(function(character, index) {
+            var _mark = _marked[index] === true;
+            if (!_parts.length || _parts[_parts.length - 1].mark !== _mark) {
+                _parts.push({mark: _mark, text: ''});
+            }
+            _parts[_parts.length - 1].text += character;
+        });
+        element.replaceChildren(..._parts.map(function(part) {
+            if (!part.mark) {
+                return part.text;
+            }
+            var _element = document.createElement('mark');
+            _element.textContent = part.text;
+            return _element;
+        }));
+    };
+
+    $(document).on('input', '.recipients-search', function() {
+        var
+            $search    = $(this),
+            $list      = $('#' + $search.attr('aria-controls')),
+            $status    = $('#' + $search.data('status')),
+            $more      = $('.show-more[aria-controls="' + $search.attr('aria-controls') + '"]'),
+            _words     = _normalize($search.val()).split(/\s+/).filter(Boolean),
+            _searching = _words.length > 0,
+            _expanded  = $more.attr('aria-expanded') === 'true',
+            _found     = 0
+        ;
+
+        if ($status.data('all') === undefined) {
+            $status.data('all', $status.text());
+        }
+
+        $list.children().each(function() {
+            var
+                $entry = $(this),
+                _text  = $entry.data('search')
+            ;
+            if (_text === undefined) {
+                _text = _normalize($entry.text());
+                $entry.data('search', _text);
+            }
+
+            var _matches = _words.every(function(word) {
+                return _text.includes(word);
+            });
+            if (_matches) {
+                _found++;
+                $entry.find('span, small').each(function() {
+                    _highlight(this, _words);
+                });
+            }
+            $entry.toggleClass('displaynone', _searching ? !_matches : !_expanded && $entry.hasClass('show-more-entry'));
+        });
+
+        $status.text(_searching ? $search.data('found').replace('%found', _found) : $status.data('all'));
+        $more.toggleClass('displaynone', _searching);
+
+        /* Results are only framed when they have to be scrolled. */
+        $list.removeClass('expanded').scrollTop(0);
+        $list.toggleClass('expanded', _searching ? $list[0].scrollHeight > $list[0].clientHeight : _expanded);
+        $search.closest('.ui.modal').modal('refresh');
     });
 }
 
@@ -571,6 +671,8 @@ $(function() {
     _bindCopyButtons();
 
     _bindShowMore();
+
+    _bindRecipientsSearch();
 
     var _back2Top = document.getElementById("back2top");
     if (_back2Top) {
