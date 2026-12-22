@@ -8,33 +8,9 @@
     <footer class="page-footer">
         <div class="ui center aligned basic padded segment footer-wrapper{% if login.getCompactMenu() %} extended"{% endif %}">
             <div class="row">
-                <div class="ui horizontal bulleted link list">
-                    <a id="copyright" href="https://galette.eu/" class="item{% if new_release.new and login.isLogged() and (login.isAdmin() or login.isStaff()) and ext_auth is not defined %} tooltip" data-title="{{ _T("A new Galette release is available.") }}" data-content="{{ _T("You currently use Galette %1$s, and %2$s is available.")|replace({"%1$s": display_version, "%2$s": new_release.version}) }}"{% else %}"{% endif %}>
-{% if new_release.new and login.isLogged() and (login.isAdmin() or login.isStaff()) and ext_auth is not defined %}
-                        <div class="ui transition looping pulsating blue circular horizontal icon label">
-                            <i class="arrow alternate circle up icon" aria-hidden="true"></i>
-                            <span class="visually-hidden">{{ _T("A new Galette release is available.") }}</span>
-                        </div>
-{% else %}
-                        <i class="icon cookie bite" aria-hidden="true"></i>
-{% endif %}
-                        Galette{% if login.isLogged() and ext_auth is not defined %} {{ display_version }}{% endif %}
-                    </a>
-                    <a href="https://doc.galette.eu" class="item">
-                        <i class="icon book" aria-hidden="true"></i>
-                       {{ _T("Documentation") }}
-                    </a>
-                    <a href="https://framapiaf.org/@galette" class="item">
-                        <i class="icon mastodon" aria-hidden="true"></i>
-                        @galette
-                    </a>
-{% if login.isLogged() and can('system:info') and ext_auth is not defined %}
-                    <a id="sysinfos" href="{{ url_for('sysinfos') }}" class="item">
-                        <i class="icon cogs" aria-hidden="true"></i>
-                        {{ _T("System information") }}
-                    </a>
-{% endif %}
-                </div>
+                {% include "elements/footer_links.html.twig" with {
+                        list_class: "ui horizontal bulleted link list"
+                } %}
             </div>
 {# Display footer line, if it does exists #}
 {% if preferences.pref_footer != '' %}

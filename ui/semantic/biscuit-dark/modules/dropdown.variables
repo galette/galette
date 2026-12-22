@@ -1,0 +1,4 @@
+@menuBackground: #202022;
+@pointingArrowBackground: #202022;
+@selectedBackground: #2a2a2c;
+@hoveredItemBackground: #2a2a2c;

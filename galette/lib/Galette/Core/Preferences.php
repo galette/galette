@@ -278,8 +278,6 @@ class Preferences implements DynamicsInterface
         'pref_registration_date',
     ];
 
-    /** Dark mode CSS file should be deleted from cache */
-    private bool $delete_dark_css = false;
     /**
      * Preferences defaults, lazily derived from PreferencesSchema
      *
@@ -482,8 +480,6 @@ class Preferences implements DynamicsInterface
     {
         $this->errors = [];
         $required = $this->getRequiredFields();
-
-        $this->checkCssImpacted($values);
 
         $insert_values = $this->completeValues($values);
 
@@ -728,8 +724,6 @@ class Preferences implements DynamicsInterface
 
         //merge the changes into what is currently stored
         $merged = array_merge($this->storedValues(), $values);
-
-        $this->checkCssImpacted($merged);
 
         $insert_values = $this->completeValues($merged);
         $this->errors = array_merge(
@@ -1851,48 +1845,6 @@ class Preferences implements DynamicsInterface
     public function getRequiredFields(): array
     {
         return $this->required;
-    }
-
-    /**
-     * Check if CSS is impacted when storing preferences
-     *
-     * @param array<string, mixed> $values Values to check
-     */
-    protected function checkCssImpacted(array $values): void
-    {
-        $watched = ['pref_enable_custom_colors'];
-        foreach (array_keys($this->prefs) as $field) {
-            if (str_starts_with((string)$field, 'pref_cc_')) {
-                $watched[] = $field;
-            }
-        }
-
-        $current = [];
-        foreach ($watched as $field) {
-            //read through __get: a boolean stored as an empty string does not
-            //compare to a submitted one the way the raw value would
-            $current[$field] = $this->$field;
-        }
-
-        //the flag latches: it is cleared by resetDarkCss() acting on it, not by
-        //a later check that happens to leave the colours alone
-        if ($this->assets->isCssImpacted(submitted: $values, current: $current)) {
-            $this->delete_dark_css = true;
-        }
-    }
-
-    /**
-     * Reset dark mode CSS file
-     *
-     * @param \Slim\Flash\Messages $flash Flash messages instance
-     */
-    public function resetDarkCss(\Slim\Flash\Messages $flash): void
-    {
-        if (!$this->delete_dark_css) {
-            return;
-        }
-
-        $this->assets->resetDarkCss(flash: $flash);
     }
 
     /**

@@ -1,0 +1,109 @@
+/*******************************
+  Biscuit dark: palette of the websites in dark mode.
+  Built a second time with this folder as Fomantic's "site" folder,
+  loaded after the theme: only what differs from the light build.
+*******************************/
+
+@pageBackground             : #141415;
+@textColor                  : #dddcd8;
+@darkTextColor              : #ffffff;
+@linkColor                  : #8ccbe6;
+@primaryTextColor           : #19191a;
+
+@mutedTextColor             : #b4b7b9;
+@lightTextColor             : #9a9da0;
+@unselectedTextColor        : #9a9da0;
+@hoveredTextColor           : #ffffff;
+@pressedTextColor           : #ffffff;
+@selectedTextColor          : #ffffff;
+@disabledTextColor          : #7c7f82;
+
+@borderColor                : #5a5a5d;
+@solidBorderColor           : #5a5a5d;
+@internalBorderColor        : #414143;
+@solidInternalBorderColor   : #2f2f31;
+@solidSelectedBorderColor   : #6a6a6d;
+@strongBorderColor          : #6a6a6d;
+@selectedBorderColor        : #8a8a8d;
+
+@offWhite                   : #202022;
+@darkWhite                  : #2a2a2c;
+@midWhite                   : #333335;
+@subtleTransparentBlack     : rgba(255, 255, 255, .06);
+@transparentBlack           : rgba(255, 255, 255, .1);
+@strongTransparentBlack     : rgba(255, 255, 255, .15);
+
+@inputBackground            : #202022;
+@inputColor                 : #dddcd8;
+@inputPlaceholderColor      : #9a9da0;
+@inputPlaceholderFocusColor : #b4b7b9;
+
+@oddLineBackgroundColor     : #19191a;
+@evenLineBackgroundColor    : #19191a;
+@activeLineBackgroundColor  : #2a2a2c;
+
+@redTextColor               : #f2a49a;
+@orangeTextColor            : #ffc07a;
+@yellowTextColor            : #ffd36a;
+@greenTextColor             : #9bd6a5;
+@blueTextColor              : #8ccbe6;
+@infoTextColor              : #8ccbe6;
+
+@redBackground              : #4a2523;
+@orangeBackground           : #3e2a18;
+@yellowBackground           : #3a3019;
+@greenBackground            : #1f3324;
+@blueBackground             : #1d3540;
+@greyBackground             : #2a2a2c;
+
+@cotisOkBackgroundColor     : #1f3324;
+@cotisNeverBackgroundColor  : #19191a;
+@cotisExemptBackgroundColor : #1d3540;
+@cotisSoonBackgroundColor   : #3a3019;
+@cotisLateBackgroundColor   : #4a2523;
+@cotisLastdayBackgroundColor: #3e2a18;
+
+@pluginsActiveBackground    : #1f3324;
+@pluginsInactiveBackground  : #3e2a18;
+
+@biscuitSoft                : #b4b7b9;
+@biscuitLine                : #414143;
+@biscuitBox                 : #2a2a2c;
+@biscuitSurface             : #19191a;
+@galetteNavBackground       : #0e0e0f;
+@biscuitNavText             : #c9c8c4;
+@biscuitNavHead             : #ffffff;
+@biscuitNavHover            : #242426;
+@biscuitNavAccent           : #ffb619;
+@biscuitNavLine             : #2a2a2c;
+
+@biscuitOkBackground        : #1f3324;
+@biscuitOkText              : #9bd6a5;
+@biscuitLateBackground      : #4a2523;
+@biscuitLateText            : #f2a49a;
+@biscuitSoonBackground      : #3a3019;
+@biscuitSoonText            : #ffc07a;
+@biscuitFreeBackground      : #1d3540;
+@biscuitFreeText            : #8ccbe6;
+
+/* States (messages, and form fields: an empty required one is :invalid) */
+@positiveBackgroundColor    : #18261b;
+@positiveBorderColor        : #2f6b3a;
+@positiveTextColor          : #9bd6a5;
+@negativeBackgroundColor    : #2e1c1b;
+@negativeBorderColor        : #8f3b33;
+@negativeTextColor          : #f2a49a;
+@infoBackgroundColor        : #16262e;
+@infoBorderColor            : #2f5d70;
+@warningBackgroundColor     : #2e2616;
+@warningBorderColor         : #7a5a1c;
+@warningTextColor           : #ffc07a;
+@positiveHeaderColor        : #b5e3bc;
+@negativeHeaderColor        : #f7bdb5;
+@infoHeaderColor            : #b3def0;
+@warningHeaderColor         : #ffd29e;
+@secondaryBackground        : #202022;
+
+@rowActionsDelete            : #ff7a7a;
+
+@biscuitGreyText            : #a2a7ab;

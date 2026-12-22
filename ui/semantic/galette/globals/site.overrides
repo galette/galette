@@ -83,7 +83,7 @@ a,
 .ui.dropdown.focus-visible,
 .infoline .ui.dropdown:not(.tertiary) {
     &:focus-visible {
-        outline: 3px solid @blueFocus;
+        outline: 3px solid @focusRingColor;
     }
 }
 
@@ -992,6 +992,17 @@ ul.tfa-codes {
   &[aria-expanded="true"] {
     background: @transparentBlack;
     box-shadow: none;
+  }
+}
+/* icon only buttons: a ring on keyboard focus, as other buttons, rather than
+   the underline of tertiary buttons that only makes sense under a text */
+.ui.tertiary.icon.button:not(.dropdown) {
+  &:hover,
+  &:focus {
+    box-shadow: none;
+  }
+  &:focus-visible {
+    outline: 3px solid @focusRingColor;
   }
 }
 .ui.popup.row-actions-menu {

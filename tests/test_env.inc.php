@@ -156,11 +156,12 @@ if (!defined('GALETTE_TPL_SUBDIR')) {
     define('GALETTE_TPL_SUBDIR', 'templates/default/'); //@phpstan-ignore theCodingMachineSafe.function
 }
 
-if (!defined('GALETTE_THEME')) {
+//the e2e server follows the theme of the preferences, as an instance does
+if (PHP_SAPI === 'cli' && !defined('GALETTE_THEME')) {
     define('GALETTE_THEME', 'themes/classic/'); //@phpstan-ignore theCodingMachineSafe.function
 }
 
-if (!defined('_CURRENT_THEME_PATH')) {
+if (PHP_SAPI === 'cli' && !defined('_CURRENT_THEME_PATH')) {
     define( //@phpstan-ignore theCodingMachineSafe.function
         '_CURRENT_THEME_PATH',
         GALETTE_ROOT . 'webroot/themes/classic/'

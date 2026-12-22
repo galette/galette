@@ -1,0 +1,39 @@
+/*******************************
+         Galette Overrides
+*******************************/
+
+/* First launch assistant: on mobile, only the current step keeps its title
+   on screen; the others are still read by screen readers */
+@media only screen and (max-width: @largestMobileScreen) {
+    .ui.circular.steps.first-launch-steps .step:not(.active) .content {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+}
+
+/* Biscuit: the current step is yellow, its title in the text colour
+   (the template asks for blue, which reads poorly on dark) */
+.ui.ui.ui.ui.circular.steps .step.active {
+    &::before {
+        border-color: @primaryColor;
+    }
+    &::after {
+        background: @primaryColor;
+    }
+    .content .title {
+        color: @textColor;
+        font-weight: bold;
+    }
+}
+.ui.ui.ui.ui.circular.steps:not(.vertical) .step.active {
+    background: @primaryColor;
+}
+
+/* In a modal, the titles take the modal colour */
+.ui.modal .ui.circular.steps .step > .center.aligned.content {
+    background: @biscuitSurface;
+}

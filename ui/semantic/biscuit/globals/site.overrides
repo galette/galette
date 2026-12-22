@@ -1,0 +1,2071 @@
+/*******************************
+         Galette Overrides
+*******************************/
+
+/*---------------
+  Theme colors
+----------------*/
+/* Main colors of the theme, for plugins and local stylesheets. Use them with
+   the current color as a fallback: color: var(--galette-ink, #606060);
+   The dark mode is generated from the page, these variables included. */
+:root {
+  --galette-primary: @primaryColor;
+  --galette-primary-text: @primaryTextColor;
+  --galette-secondary: @secondaryColor;
+  --galette-bg: @pageBackground;
+  --galette-ink: @textColor;
+  --galette-line: @borderColor;
+  --galette-link: @linkColor;
+}
+
+/*---------------
+     Global
+----------------*/
+/* Content using displaynone is ignored by screen readers */
+.displaynone {
+  display: none !important;
+}
+
+.ui.corner.label .btnlegend {
+    cursor: pointer;
+}
+
+/* Content using visually-hidden is read by screen readers */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  clip: rect(1px,1px,1px,1px);
+  word-wrap: normal;
+  overflow: hidden;
+
+  &.focusable:active,
+  &.focusable:focus {
+      position: static !important;
+      width: auto;
+      height: auto;
+      clip: auto;
+      overflow: visible;
+  }
+}
+
+.disabled,
+.disabled a {
+  color: @unselectedTextColor;
+}
+
+.field-description {
+  color: lighten(@textColor, 8.5);
+  font-style: italic;
+
+  & .error {
+    display: block;
+    color: @redTextColor;
+    font-weight: bold;
+  }
+}
+
+.inactive-account {
+  color: lighten(@grey, 15);
+  font-style: italic;
+}
+
+.error-trace pre {
+  overflow-x: auto;
+}
+
+/*---------------------------------------------------------------
+     Override outline on links and navigation elements
+----------------------------------------------------------------*/
+a,
+.ui.button:not(.tertiary),
+.compact_menu .ui.dropdown.item,
+.ui.dropdown.focus-visible,
+.infoline .ui.dropdown:not(.tertiary) {
+    &:focus-visible {
+        outline: 3px solid @focusRingColor;
+    }
+}
+
+/*---------------------------------
+     Go to main content link
+----------------------------------*/
+.skiptocontent {
+  display: block;
+  width: 100%;
+  text-decoration: none;
+  color: @invertedTextColor;
+  outline: 0;
+  background-color: @black;
+
+  &.focusable:hover,
+  &.focusable:focus {
+    position: absolute !important;
+    width: 100%;
+    z-index: 102;
+    padding: 1rem .5rem;
+    text-align: center;
+    outline: none;
+  }
+
+  &.focusable:hover {
+    color: @invertedTextColor;
+    text-decoration: underline;
+  }
+}
+
+/*--------------------------------
+     Base layout and navigation
+---------------------------------*/
+html {
+  overflow: hidden;
+
+  &.public_page {
+    section.vertically.centered {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      height: 100%;
+      padding-bottom: 120px;
+
+      img.logo {
+        margin-top: 1rem;
+      }
+    }
+  }
+}
+
+body.pushable:not(.loggedin) {
+  & > .pusher {
+    display: flex;
+    justify-content: center;
+  }
+  footer.page-footer {
+    position: relative;
+    z-index: 2;
+    margin-top: -115px;
+  }
+}
+
+.loggedin #main {
+  background-image: url(@galetteBackgroundImage);
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  .main-content {
+    padding: 1.25rem;
+  }
+}
+.loggedin #main.rtl {
+  background-image: url(@galetteBackgroundImageRtl);
+  background-position: left top;
+}
+#top-navbar {
+  background: @lightGrey;
+}
+
+#top-navbar.ui.menu .item img.logo {
+  margin-right: 1.5rem;
+  max-height: 2.5rem;
+  width: auto;
+}
+
+#top-navbar div.item .button:not(:first-child) {
+  margin-left: .5rem;
+}
+
+.ui.grid.align-items-center {
+  align-items: center;
+}
+
+.ui.grid > aside.column:not(.row) {
+  padding-bottom: 2rem;
+}
+
+.ui.fixed.menu + .pusher {
+  padding-top: 3.8rem;
+}
+
+aside.toc,
+.ui.segments.header .compact.segment.languages {
+  display: none;
+}
+
+aside {
+  .ui.vertical.menu {
+    width: auto;
+    max-width: 100%;
+  }
+
+  .ui.small.compact.fluid.menu .ui.item {
+    max-width: 14.688rem;
+  }
+
+  .ui.toggle.checkbox.mini label {
+    color: darken(@textColor, 5);
+  }
+}
+
+footer,
+footer .ui.horizontal.list .list > .item,
+footer .ui.horizontal.list > .item{
+  font-size: .95rem;
+}
+footer.page-footer {
+  position: relative;
+  background-color: @pageBackground;
+
+  #copyright .pulsating.label i {
+    margin-right: 0;
+  }
+}
+main.pusher ~ footer.page-footer {
+  transition: transform .5s ease;
+  &:after {
+    position: absolute;
+    top: 0;
+    right: 0;
+    content: "";
+    background: @lightTextColor;
+    overflow: hidden;
+    opacity: 0;
+    transition: all .5s;
+    will-change: opacity;
+  }
+}
+main.pusher.dimmed {
+  & ~ footer.page-footer {
+    transform: translate3d(260px, 0, 0);
+    &:after {
+      width: 100% !important;
+      height: 100% !important;
+      opacity: 1 !important;
+    }
+  }
+  &.closing ~ footer.page-footer {
+    transform: translate3d(0, 0, 0);
+    z-index: 1;
+    &:after {
+      opacity: 0 !important;
+    }
+  }
+}
+body:not(.loggedin) main.pusher.dimmed.closing ~ footer.page-footer {
+  z-index: 2;
+}
+
+@media only screen and (max-width: @largestMobileScreen) {
+  html.public_page .ui.ui.ui.container:not(.fluid) {
+    width: 100%;
+  }
+  .core-lists-properties,
+  .core-fields-properties {
+    display: none !important;
+  }
+  .core-lists-listing,
+  .core-fields-listing {
+    i.arrows.alternate {
+      display: block;
+      margin: 1rem auto;
+      &::before {
+        display: block;
+      }
+    }
+  }
+  .core-lists-listing {
+    span[data-prop-label] {
+      display: block;
+      text-align: center;
+      &::before {
+          display: block;
+          content: attr(data-prop-label);
+          text-align: center;
+          font-weight: bold;
+      }
+    }
+  }
+  .core-fields-listing {
+    span[data-prop-label]::before {
+        display: inline-block;
+        content: attr(data-prop-label);
+        width: 10em;
+        font-weight: bold;
+    }
+  }
+}
+
+@media only screen and (max-width: 991px) {
+  #top-navbar {
+    button.toc {
+      width: 52px;
+      margin-right: 0;
+      justify-content: center;
+      .icon {
+        margin-right: 0;
+      }
+    }
+    nav {
+      display: none;
+    }
+  }
+  .sidebar.uncover + .fixed.menu .toc i::before {
+    content: '\f00d';
+  }
+}
+
+@media only screen and (min-width: 992px) {
+  html {
+      overflow-x: visible;
+      -webkit-overflow-scrolling: auto;
+  }
+  .loggedin .ui.top.menu:not(.vertical):not(.tabular):not(.tabs),
+  .ui.top.menu:not(.vertical):not(.tabular):not(.tabs) .item.header:not(.ext-auth),
+  .ui.top.menu:not(.vertical):not(.tabular):not(.tabs) .item.toc {
+    display: none;
+  }
+  .loggedin .ui.fixed.menu + .pusher {
+    padding-top: 0;
+  }
+
+  #sidebarmenu {
+    display: none;
+  }
+  .ui.visible.left.sidebar ~ .pusher {
+    transform: translate3d(0, 0, 0) !important;
+    &.dimmed::after {
+      display: none;
+    }
+  }
+  #top-navbar div.item .button.darkmode {
+    align-self: stretch;
+  }
+
+  aside.computer.toc {
+    background: @galetteNavBackground;
+  }
+
+  aside.toc {
+    display: block;
+    position: fixed !important;
+    height: 100%;
+    overflow-y: scroll;
+    width: 260px;
+    padding: 1.25rem;
+    &.compact_menu {
+      z-index: 1001;
+      width: 85px;
+      overflow-y: initial;
+      #logoutmenu {
+        .ui.dropdown .menu > .item:hover,
+        .ui.dropdown .menu > .active.item {
+          background: @white !important;
+          color: @textColor !important;
+          font-weight: 400 !important;
+          cursor: default;
+        }
+        .brand.header {
+          max-width: 500px;
+          white-space: normal;
+        }
+      }
+      .ui.menu .dropdown.item.active-menu {
+        background: @lightGaletteColor;
+      }
+      .ui.toggle.checkbox {
+        line-height: 1rem;
+        input {
+          width: 3rem;
+          height: 1rem;
+          &:checked ~ label::after {
+            left: 1.35rem;
+          }
+        }
+        label {
+          min-height: 1rem;
+          padding-left: 4rem;
+          &::before {
+            width: 2.4rem;
+            height: 1rem;
+          }
+          &::after {
+            width: 1rem;
+            height: 1rem;
+          }
+        }
+      }
+    }
+  }
+
+  .ui.segments.header .compact.segment.languages {
+    display: block;
+  }
+
+  html:not(.public_page) body:not(.front-page) footer.page-footer .footer-wrapper,
+  body:not(.front-page) section.content {
+    margin-left: 260px;
+    flex: 1 1 auto;
+    &.extended {
+      margin-left: 85px;
+    }
+  }
+
+  section.desktop .container {
+    max-width: 695px;
+    margin: 0 auto;
+  }
+
+  /*
+   * .pusher doesn't play well with sticky position children.
+   * It is required for sidebars, which are only used at the moment on
+   * lower resolutions. So it is safe to reset its overflow property.
+   *
+   */
+  body.pushable > .pusher:not(.overflowing) {
+    overflow: unset;
+  }
+  .position-sticky {
+    position: sticky;
+    top: 0px;
+    z-index: 10;
+  }
+}
+
+@media only screen and (max-width: 1199px) {
+  aside.computer.toc {
+    .ui.text.compact.small.fluid.menu {
+      font-size: .8em;
+
+      .ui.buttons .button {
+        padding: .5em;
+      }
+    }
+  }
+}
+
+@media only screen and (min-width: 1200px) {
+  aside.toc {
+    width: 350px;
+  }
+
+  html:not(.public_page) body:not(.front-page) footer.page-footer .footer-wrapper,
+  body:not(.front-page) section.content {
+    margin-left: 350px;
+  }
+
+  section.desktop .container {
+    max-width: 850px;
+  }
+}
+
+/*---------------------------------
+    Desktop main activities
+----------------------------------*/
+#main-activities a i {
+  opacity: .6;
+}
+
+#main-activities a:hover i {
+  opacity: 1;
+  color: @primaryColor;
+}
+
+#main-activities .header {
+  color: @textColor;
+}
+
+/*-------------------------
+      Spacings
+--------------------------*/
+.filters .segment .button,
+.infoline .segments .fitted.segment .label,
+.infoline .segments .fitted.segment .tiny.button {
+  margin-bottom: 0.75em;
+}
+
+/* Ensure consistent spacing at the top of every page */
+.main-content {
+  & > noscript:first-child,
+  & > noscript:first-child + div[role=alert] + script,
+  & > noscript:first-child + script,
+  & > noscript:first-child + .ui.modal,
+  & > noscript:first-child + div[role=alert] + script + .ui.modal,
+  & > noscript:first-child + script + .ui.modal {
+    & + .ui.message,
+    & + .ui.table,
+    & + .ui.pointing.menu,
+    & + form .infoline:first-child .ui.horizontal.segments,
+    & + .ui.fitted.segment {
+      margin-top: 0;
+    }
+  }
+  & > noscript:first-child > .ui.message:first-child,
+  & > noscript:first-child + div[role=alert] > .ui.message:first-child {
+    margin-top: 0;
+  }
+}
+
+/*-----------------------
+    Sortable items
+------------------------*/
+ul.sortable-items {
+  list-style-type: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sortable-items {
+  .ui.segment {
+    cursor: move;
+    background-color: @evenLineBackgroundColor;
+
+    &:hover {
+      background-color: @activeLineBackgroundColor;
+    }
+  }
+}
+
+/*--------------------
+    Leading dots
+---------------------*/
+ul.leaders {
+  display: block!important;
+  padding: 0 0 .3rem 0;
+  overflow-x: hidden;
+  list-style: none;
+  overflow: hidden;
+}
+ul.leaders li {
+  position: relative;
+}
+ul.leaders li:before {
+  width: 100%;
+  content: "";
+  border-bottom: 1px dotted @textColor;
+  height: 1rem;
+  position: absolute;
+  bottom: .5rem;
+}
+ul.leaders span:first-child {
+  padding-right: 0.33em;
+  background: white;
+  position: relative;
+  z-index: 1;
+}
+ul.leaders span + span {
+  padding-left: 0.33em;
+  position: absolute;
+  background: white;
+  right: 0;
+
+  &.ui.radio.checkbox {
+    position: absolute;
+    top: .3rem;
+  }
+}
+
+/*-------------------------
+    Back top top button
+--------------------------*/
+#back2top {
+  display: none;
+  position: fixed;
+  right: .5rem;
+  bottom: .5rem;
+  z-index: 2;
+  border: 1px solid @borderColor;
+}
+
+/*------------------------------------------------
+    Fix conflicts between SUI and icons classes
+-------------------------------------------------*/
+.ui.card.icon {
+  width: auto;
+  display: inline-block;
+  margin-right: .25rem;
+  box-shadow: none !important;
+}
+
+/*---------------------------------
+    Fix Summernote modal display
+----------------------------------*/
+
+.note-modal-backdrop,
+.note-modal .note-group-select-from-files {
+  display: none !important;
+}
+
+.note-modal.open {
+  background: rgba(0,0,0,0.5);
+}
+
+.note-modal .note-modal-content {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  transform: translateX(-50%) translateY(-50%);
+  margin: 30px 0;
+}
+
+.required .note-editable {
+  font-weight: normal;
+}
+
+.note-modal .note-modal-footer {
+  height: 62px;
+}
+
+.note-modal .note-btn {
+  padding: 10px;
+}
+
+@media only screen and (min-width: 768px) {
+  .note-modal-content {
+    margin: 0;
+  }
+}
+
+/*-----------------------------
+    Summernote display
+------------------------------*/
+tfoot .note-editor .note-editable,
+.field .note-editor.note-frame .note-editing-area .note-editable[contenteditable="false"] {
+    background-color: #fff;
+}
+.ui.corner.labeled .note-editor {
+  width: 100%;
+}
+
+/*-------------------------
+    Print stylesheet
+--------------------------*/
+/* Relative dates (advanced search): switch next to the date, relative
+   controls wrapping on narrow columns */
+.relative-date {
+  display: flex;
+  align-items: flex-start;
+  gap: .25em;
+
+  > .ui.calendar,
+  > .relative-controls {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  > .relative-toggle.ui.button {
+    margin: 0;
+  }
+
+  > .relative-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .25em;
+
+    > .relative-anchor {
+      flex: 1 1 100%;
+    }
+    > .relative-sign {
+      flex: 0 0 4.5em;
+    }
+    > .relative-amount {
+      flex: 1 1 4em;
+      width: auto;
+    }
+    > .relative-unit {
+      flex: 2 1 6em;
+    }
+  }
+}
+
+@media print {
+  html,
+  body.pushable,
+  body.pushable > .pusher {
+    overflow: unset;
+  }
+
+  body,
+  body.pushable {
+    background: #fff;
+  }
+
+  html.public_page section.vertically.centered {
+    justify-content: start;
+  }
+
+  .ui.fixed.menu + .pusher {
+    padding-top: 0;
+  }
+
+  .loggedin #main {
+    background-image: none;
+  }
+  body:not(.loggedin) #main {
+    width: 100%;
+  }
+
+  .logo {
+    margin-top: 0 !important;
+  }
+
+  table.listing tbody tr:hover > td {
+    background-color: inherit !important;
+  }
+
+  .displaynone,
+  .visually-hidden,
+  #top-navbar,
+  aside.toc,
+  #recup_mailing,
+  form.filters,
+  .ui.horizontal.checkboxes.segments,
+  table input[type=checkbox],
+  .infoline .button,
+  .infoline .right.aligned.segment,
+  .actions_row,
+  .ui.pagination.menu,
+  footer.page-footer,
+  #back2top {
+    display: none !important;
+  }
+}
+
+/*----------------------------------------------------------
+    Site map: every entry of the main menu on one page
+-----------------------------------------------------------*/
+.site-map-toc.ui.list {
+  margin-bottom: 1.5em;
+  & > .item {
+    padding: .3em 0;
+  }
+}
+.site-map-menu.ui.segment {
+  scroll-margin-top: 4em;
+}
+.site-map-entries {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+  gap: 1em 2em;
+  margin: 0 0 1em;
+  padding: 0;
+  list-style: none;
+  & > li > a {
+    font-weight: bold;
+  }
+}
+.site-map-description {
+  margin: .2em 0 0;
+  font-size: .9em;
+}
+.site-map-shortcuts {
+  margin: .4em 0 0;
+  padding: 0 0 0 .7em;
+  list-style: none;
+  border-left: 2px solid @internalBorderColor;
+  font-size: .9em;
+  line-height: 1.6;
+  & > li {
+    display: inline;
+    white-space: nowrap;
+  }
+  & > li:not(:last-child)::after {
+    content: "\00B7";
+    margin: 0 .2em 0 .45em;
+    color: @mutedTextColor;
+  }
+}
+.site-map-section {
+  margin-top: 1em;
+  padding-top: .5em;
+  border-top: 1px solid @internalBorderColor;
+}
+.site-map-menu.ui.segment > h2.ui.header > .icon {
+  font-size: 1em;
+}
+
+/* Folding titles of the main menu are buttons: drop what browsers give a
+ * button, the menu styles them as it does any title */
+:where(button[data-fold]) {
+    appearance: none;
+    width: 100%;
+    margin: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+}
+
+/* First launch assistant button of the header: on mobile, its icon and
+ * progress only; the text is still read by screen readers */
+@media only screen and (max-width: @largestMobileScreen) {
+    #first_launch_open .first-launch-open-text {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+}
+
+/* First launch assistant: its headings get the focus when a screen loads, so
+ * that it is read out; there is nothing to show for that */
+#first_launch_modal h2[tabindex="-1"]:focus {
+    outline: none;
+}
+
+/* First launch assistant: what comes next, as light tiles */
+.first-launch-next {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .75em;
+}
+a.first-launch-next-item {
+    flex: 1 1 13em;
+    display: flex;
+    align-items: center;
+    gap: .75em;
+    padding: .6em .75em;
+    border-radius: @defaultBorderRadius;
+    background: fade(@black, 4%);
+    color: @textColor;
+    line-height: 1.3;
+}
+a.first-launch-next-item:hover,
+a.first-launch-next-item:focus {
+    background: fade(@black, 8%);
+    color: @textColor;
+}
+.first-launch-next-icon {
+    flex: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25em;
+    height: 2.25em;
+    border-radius: @defaultBorderRadius;
+    background: fade(@black, 8%);
+    color: @textColor;
+}
+.first-launch-next-icon .icon {
+    margin: 0;
+}
+.first-launch-next-description {
+    display: block;
+    font-size: .9em;
+}
+
+/*---------------------------------------------------
+     Numbered steps, each one followed by what it
+     asks for (two-factor authentication enrolment)
+----------------------------------------------------*/
+ol.numbered-steps {
+    list-style: none;
+    counter-reset: step;
+    margin: 0;
+    padding: 0;
+
+    & > li {
+        counter-increment: step;
+        position: relative;
+        padding-left: 3em;
+        min-height: 2em;
+
+        &:not(:last-child) {
+            padding-bottom: 1.5em;
+        }
+        &::before {
+            content: counter(step);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 2em;
+            height: 2em;
+            line-height: 2em;
+            border-radius: 50%;
+            text-align: center;
+            font-weight: bold;
+            background: @primaryColor;
+            color: @primaryTextColor;
+        }
+        /* a line that ties a step to the next one */
+        &:not(:last-child)::after {
+            content: '';
+            position: absolute;
+            top: 2.25em;
+            bottom: .25em;
+            left: calc(1em - 1px);
+            border-left: 2px solid @internalBorderColor;
+        }
+    }
+
+    .step-title {
+        margin: 0 0 1em;
+        padding-top: .25em;
+        font-weight: bold;
+    }
+    & > li > .step-title:last-child {
+        margin-bottom: 0;
+    }
+}
+
+/*---------------------------------
+     Two-factor authentication
+----------------------------------*/
+h2.ui.attached.accordion-styled.header {
+    font-size: @relativeLarge;
+
+    & > .icon {
+        font-size: 1em;
+    }
+}
+.tfa-block:not(:last-child) {
+    margin-bottom: 1.5em;
+}
+.ui.message + .tfa-block {
+    margin-top: 1.5em;
+}
+.tfa-key {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1em 1.5em;
+
+    & > .field {
+        flex: 1 1 14em;
+        min-width: 0;
+    }
+}
+/* the code stays black on white, so that it can be scanned in any theme */
+img.tfa-qrcode {
+    flex: none;
+    padding: .5em;
+    background: #fff;
+    border: 1px solid @internalBorderColor;
+    border-radius: @defaultBorderRadius;
+}
+.ui.form .tfa-secret,
+.tfa-codes code {
+    font-family: monospace;
+    letter-spacing: .05em;
+}
+.ui.form .field .ui.input.tfa-code,
+.ui.form .inline.field input.tfa-code,
+.ui.form .field input.tfa-code {
+    width: 12em;
+    max-width: 100%;
+}
+ul.tfa-codes {
+    columns: 2 10em;
+    column-gap: 2em;
+    margin: 1.5em 0;
+    padding: 1em 1.5em;
+    list-style: none;
+    border: 1px dashed @internalBorderColor;
+    border-radius: @defaultBorderRadius;
+
+    li {
+        padding: .25em 0;
+        font-size: 1.15em;
+    }
+}
+.tfa-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: .5em;
+
+    & > .button {
+        margin: 0;
+    }
+}
+
+/*******************************
+     Biscuit (proof of concept)
+*******************************/
+
+@font-face { font-family: 'PT Sans'; src: url('themes/galette/assets/fonts/ptsans-regular-webfont.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'PT Sans'; font-weight: bold; src: url('themes/galette/assets/fonts/ptsans-bold-webfont.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'PT Sans'; font-style: italic; src: url('themes/galette/assets/fonts/ptsans-italic-webfont.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'PT Sans'; font-style: italic; font-weight: bold; src: url('themes/galette/assets/fonts/ptsans-bolditalic-webfont.woff2') format('woff2'); font-display: swap; }
+
+@biscuitImage: 'themes/galette/assets/images/biscuit.svg';
+@biscuitPrimary: var(--primaryColor, @galetteColor);
+@biscuitPrimaryText: var(--primaryTextColor, @biscuitBlack);
+
+body {
+  background: @pageBackground;
+}
+.loggedin #main,
+.loggedin #main.rtl {
+  background: @pageBackground;
+}
+
+/*--- Main menu: light, dark in dark mode ---*/
+@media only screen and (min-width: 992px) {
+  aside.computer.toc {
+    background: @galetteNavBackground;
+    color: @biscuitNavText;
+    padding: 1rem .75rem;
+    border-right: 1px solid @biscuitNavLine;
+    scrollbar-color: @biscuitNavLine @galetteNavBackground;
+  }
+}
+@media only screen and (min-width: 1200px) {
+  aside.toc {
+    width: 280px;
+  }
+  html:not(.public_page) body:not(.front-page) footer.page-footer .footer-wrapper,
+  body:not(.front-page) section.content {
+    margin-left: 280px;
+  }
+}
+
+#sidemenu,
+#sidebarmenu {
+  /* who is logged in, with the superadmin, demo... badges */
+  .user-box {
+    border: 1px solid @biscuitNavLine;
+    border-radius: 6px;
+    margin: 0 0 1rem;
+    & > nav.ui.text.menu {
+      margin: 0;
+      padding: 0 .25rem;
+    }
+    .item {
+      color: @biscuitNavText;
+      line-height: 1.25;
+    }
+    .ui.icon.buttons .button {
+      background: transparent;
+      color: @biscuitNavText;
+      box-shadow: none;
+      &:hover {
+        background: @biscuitNavHover;
+        color: @biscuitNavHead;
+      }
+    }
+    .user-modes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 0 .6rem .6rem;
+      .ui.label {
+        margin: 0;
+        font-size: .8rem;
+      }
+    }
+  }
+  /* organisation logo, then its name and slogan */
+  .sidemenu-brand {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .35rem;
+    margin: 0 .25rem 1rem;
+    text-align: center;
+    img.logo {
+      display: block;
+      max-width: 100%;
+      max-height: 110px;
+      width: auto;
+      height: auto;
+    }
+    .name {
+      color: @biscuitNavHead;
+      font-weight: bold;
+      font-size: 1.2rem;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+      hyphens: auto;
+    }
+    .slogan {
+      color: @biscuitNavText;
+      font-size: .9rem;
+      line-height: 1.3;
+    }
+  }
+  .menu-search .ui.input > input {
+    background: @biscuitNavHover;
+    border-color: @biscuitNavLine;
+    color: @biscuitNavHead;
+    &::placeholder {
+      color: @biscuitNavText;
+    }
+  }
+  .ui.input > .search.icon {
+    color: @biscuitNavText;
+  }
+  &:not(.compact_menu) .ui.vertical.menu {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    & > a.item:hover,
+    & > a.item.active {
+      background: transparent !important;
+    }
+    .title > i.icon,
+    a.item > .title > i.icon {
+      color: @biscuitNavAccent;
+    }
+    .item {
+      color: @biscuitNavText;
+      &::before {
+        display: none;
+      }
+    }
+    & > .item {
+      padding: .15rem 0;
+    }
+    .title,
+    a.item > .title {
+      color: @biscuitNavHead;
+      font-weight: bold;
+      border-radius: 5px;
+      padding: .55rem .75rem;
+    }
+    button.title:hover,
+    a.item:hover > .title {
+      background: @biscuitNavHover;
+      color: @biscuitNavHead;
+    }
+    .content {
+      padding: .15rem 0 .35rem 1.6rem;
+    }
+    .content > a.item {
+      padding: .45rem .75rem;
+      margin: 1px 0;
+      border-radius: 5px;
+      font-size: 1rem;
+      &:hover {
+        background: @biscuitNavHover;
+        color: @biscuitNavHead;
+      }
+      &.active {
+        background: @biscuitPrimary;
+        color: @biscuitPrimaryText;
+        font-weight: bold;
+      }
+    }
+    a.active.item > .title,
+    a.active.item > .title > i.icon {
+      background: @biscuitPrimary;
+      color: @biscuitPrimaryText;
+    }
+  }
+  .ui.toggle.checkbox label,
+  .ui.toggle.checkbox.mini label {
+    color: @biscuitNavText;
+  }
+}
+
+/*--- Compact main menu: icons only ---*/
+#sidemenu.compact_menu {
+  .ui.vertical.menu {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    margin: 0 0 .75rem;
+    & > .item {
+      color: @biscuitNavHead;
+      background: transparent;
+      border-radius: 5px;
+      padding: .7rem 0 !important;
+      margin: 1px 0;
+      &::before {
+        display: none;
+      }
+      & > i.icon:not(.dropdown) {
+        /* neutral at rest, the accent only on hover: a column of yellow icons
+           was too loud in dark mode */
+        color: @biscuitNavText;
+      }
+      &.dropdown > i.icon:not(.dropdown) {
+        /* room for the arrow, without widening the menu */
+        transform: translateX(-4px);
+      }
+      & > i.dropdown.icon {
+        right: 1px;
+      }
+      &:hover {
+        background: @biscuitNavHover;
+        & > i.icon:not(.dropdown) {
+          color: @biscuitNavAccent;
+        }
+      }
+      &.active {
+        background: @biscuitPrimary;
+        & > i.icon {
+          color: @biscuitPrimaryText;
+        }
+      }
+      &.red,
+      &.red > i.icon {
+        color: @red;
+      }
+    }
+    & > .item > i.icon:not(.dropdown) {
+      /* the column has room for them: the menu is "tiny", icons were 12px */
+      font-size: 1.5em;
+    }
+    & > .item > .menu {
+      /* same size as the entries of the row actions menu; items are in em */
+      font-size: 1rem !important;
+    }
+    & > .item .menu .item {
+      color: @textColor;
+      padding: .6rem .9rem !important;
+    }
+    & > .item.menu-search-open,
+    & > .item.darkmode.button {
+      border: 0 !important;
+      box-shadow: none !important;
+    }
+  }
+  .user-modes .ui.label {
+    font-size: .7rem;
+  }
+}
+
+/*--- Page header: yellow, with the biscuit ---*/
+#main .ui.horizontal.segments.header,
+.without-bg #main .ui.horizontal.segments.header {
+  background: @biscuitPrimary url(@biscuitImage) no-repeat right -28px top -34px / 136px;
+  color: @biscuitPrimaryText;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: .6rem 120px .6rem 1.5rem;
+  & > .center.aligned.segment {
+    text-align: left;
+  }
+  h1 {
+    font-size: 2rem;
+    color: @biscuitPrimaryText;
+  }
+  .ui.basic.button,
+  .ui.basic.buttons .button {
+    box-shadow: 0 0 0 1px @biscuitBlack inset !important;
+    color: @biscuitBlack !important;
+    background: transparent !important;
+  }
+  .ui.menu {
+    background: transparent;
+    box-shadow: none;
+    border: 1px solid @biscuitBlack;
+    .item, .dropdown.item {
+      color: @biscuitBlack;
+    }
+  }
+}
+html[dir=rtl] #main .ui.horizontal.segments.header {
+  background-position: left -28px top -34px;
+  padding: .6rem 1.5rem .6rem 120px;
+  & > .center.aligned.segment {
+    text-align: right;
+  }
+}
+
+/*--- Full width header (desktop), shrinks on scroll ---*/
+#biscuit-header {
+  display: none;
+}
+@media only screen and (min-width: 992px) {
+  body.loggedin {
+    --biscuit-header: 80px;
+    &.biscuit-scrolled {
+      --biscuit-header: 50px;
+    }
+    & > .pusher {
+      padding-top: 80px !important;
+    }
+    aside.toc {
+      top: var(--biscuit-header);
+      height: calc(100% - var(--biscuit-header));
+      transition: top .2s ease, height .2s ease;
+    }
+  }
+  #biscuit-header {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 999; /* under the dimmer of the modals (1000) */
+    height: var(--biscuit-header);
+    padding: 0 130px 0 1.25rem;
+    background: @biscuitPrimary url(@biscuitImage) no-repeat right -30px center / 130px;
+    color: @biscuitBlack;
+    box-shadow: 0 1px 0 #0003;
+    transition: height .2s ease, background-size .2s ease;
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: .85rem;
+      min-width: 0;
+      color: @biscuitBlack;
+      text-decoration: none;
+    }
+    img.logo {
+      height: calc(var(--biscuit-header) - 18px);
+      width: auto;
+      transition: height .2s ease;
+    }
+    .names {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      line-height: 1.15;
+    }
+    .name {
+      font-weight: bold;
+      font-size: 1.45rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 38vw;
+      transition: font-size .2s ease;
+    }
+    .slogan {
+      font-size: .95rem;
+    }
+    .spacer {
+      flex: 1;
+    }
+    /* who is logged in, badges as icons, dark mode and log off in one pill */
+    .userbox {
+      display: flex;
+      align-items: center;
+      gap: .15rem;
+      height: 38px;
+      padding: 0 .25rem 0 .6rem;
+      border: 1px solid @biscuitBlack;
+      border-radius: 999px;
+      font-size: .95rem;
+      .who {
+        display: flex;
+        align-items: center;
+        gap: .35rem;
+        font-weight: bold;
+        white-space: nowrap;
+        i.icon {
+          font-size: 1.45em;
+          margin: 0;
+        }
+      }
+      .modes {
+        display: flex;
+        gap: 2px;
+        margin-left: .2rem;
+        .ui.label {
+          margin: 0;
+          padding: .35em;
+          font-size: 0;
+          line-height: 1;
+          background: transparent !important;
+          color: @biscuitBlack !important;
+          border: 0;
+          & > i.icon {
+            font-size: .8rem;
+            margin: 0;
+          }
+        }
+      }
+      .sep {
+        width: 1px;
+        height: 20px;
+        background: #0000004d;
+        margin: 0 .3rem;
+      }
+      button.darkmode,
+      a.logout {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: @biscuitBlack;
+        cursor: pointer;
+        i.icon {
+          margin: 0;
+        }
+        &:hover,
+        &:focus-visible {
+          background: @biscuitBlack;
+          color: @biscuitPrimary;
+        }
+      }
+    }
+    /* page title, shown instead of the name once scrolled */
+    .page-title {
+      display: none;
+      font-weight: bold;
+      font-size: 1.3rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .ui.menu.languages {
+      margin: 0;
+      min-height: 38px;
+      background: transparent;
+      border: 0;
+      border-radius: 999px;
+      box-shadow: none;
+      font-size: .95rem;
+      &:hover {
+        background: #0000001a;
+      }
+      .item::before {
+        display: none;
+      }
+      /* only the pill changes on hover: the item's own hover background made it flicker */
+      .item,
+      .dropdown.item,
+      .dropdown.item:hover,
+      .active.dropdown.item {
+        color: @biscuitBlack;
+        background: transparent !important;
+        border-radius: 999px;
+        transition: none;
+      }
+    }
+  }
+  body.biscuit-scrolled #biscuit-header {
+    background-size: 80px;
+    .names {
+      display: none;
+    }
+    .page-title:not(:empty) {
+      display: block;
+    }
+  }
+  body.loggedin aside.toc.compact_menu {
+    width: 64px;
+    padding-left: .5rem;
+    padding-right: .5rem;
+  }
+  body:not(.front-page) section.content.extended {
+    margin-left: 64px;
+  }
+  /* Galette links at the foot of the menu, always visible */
+  body.loggedin aside.toc {
+    display: flex;
+    flex-direction: column;
+    /* a short screen scrolls the menu, it does not squeeze it */
+    & > * {
+      flex-shrink: 0;
+    }
+  }
+  #sidemenu .sidemenu-foot {
+    position: sticky;
+    bottom: -1.25rem;
+    margin: auto -.75rem -1.25rem;
+    padding: .6rem 1.25rem .9rem;
+    background: @galetteNavBackground;
+    border-top: 1px solid @biscuitNavLine;
+    /* above the compact switch, which is positioned */
+    z-index: 2;
+    .ui.link.list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: .35rem;
+      margin: 0;
+      .item {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        border-radius: 50%;
+        color: @biscuitNavText;
+        i.icon {
+          font-size: 1.3rem;
+          margin: 0;
+          color: inherit;
+        }
+        .ui.label {
+          margin: 0;
+        }
+        /* the text stays for screen readers, and shows on hover */
+        .text {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          overflow: hidden;
+          clip: rect(0 0 0 0);
+          white-space: nowrap;
+        }
+        &:hover,
+        &:focus-visible {
+          background: transparent;
+          color: @biscuitPrimary;
+        }
+      }
+    }
+  }
+  #sidemenu.compact_menu .sidemenu-foot {
+    padding: .5rem 0 .8rem;
+    margin-left: -.5rem;
+    margin-right: -.5rem;
+    .ui.link.list {
+      flex-direction: column;
+      align-items: center;
+      gap: .1rem;
+      .item {
+        width: 30px;
+        height: 30px;
+        i.icon {
+          font-size: 1rem;
+        }
+      }
+    }
+  }
+  body.loggedin footer.page-footer .footer-wrapper > .row:first-child {
+    display: none;
+  }
+  body.loggedin footer.page-footer .footer-wrapper:not(:has(> .row + .row)) {
+    display: none;
+  }
+  /* these now live in the header */
+  #sidemenu .user-box,
+  #sidemenu .sidemenu-brand,
+  #sidemenu #logoutmenu,
+  #main .ui.horizontal.segments.header .languages {
+    display: none !important;
+  }
+  /* the page title is no longer a yellow band */
+  #main .ui.horizontal.segments.header,
+  .without-bg #main .ui.horizontal.segments.header {
+    background: transparent;
+    padding: 1rem 1.5rem .25rem;
+    h1 {
+      color: @darkTextColor;
+    }
+    .ui.basic.button,
+    .ui.basic.buttons .button {
+      box-shadow: 0 0 0 1px @biscuitLine inset !important;
+      color: @textColor !important;
+    }
+  }
+}
+
+/*--- Content boxes ---*/
+.main-content .ui.segment:not(.basic):not(.header) {
+  border-color: @biscuitLine;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+/*--- Public pages ---*/
+#top-navbar,
+#top-navbar.ui.menu {
+  background: @biscuitBlack;
+  border: 0;
+  .item {
+    color: #fff;
+    background: transparent;
+  }
+  .ui.button:not(.primary) {
+    background: transparent;
+    color: #fff;
+    box-shadow: 0 0 0 1px #ffffff66 inset;
+  }
+  /* small screens: no frame on the menu button, no dividers, no shadow */
+  box-shadow: none;
+  .item::before {
+    display: none;
+  }
+  .ui.toc.item.button {
+    box-shadow: none;
+    border: 0;
+    border-radius: 0;
+  }
+}
+body h1.ui.block.header {
+  background: @biscuitPrimary url(@biscuitImage) no-repeat right -24px top -40px / 120px;
+  color: @biscuitPrimaryText;
+  border: 0;
+}
+
+/*--- Login page: yellow band, card over it ---*/
+body.pushable.front-page:not(.loggedin) footer.page-footer {
+  /* the band makes the page taller: the footer must not rise over the form */
+  margin-top: 0;
+}
+body.front-page {
+  & > .pusher {
+    overflow-x: hidden;
+  }
+  section.vertically.centered {
+    justify-content: flex-start;
+    height: auto;
+    padding-bottom: 40px;
+  }
+  /* organisation logo and name, as a full width band */
+  section.vertically.centered > .ui.basic.center.aligned.fitted.segment {
+    position: relative;
+    overflow: hidden;
+    width: 100vw;
+    margin: 0 calc(50% - 50vw);
+    padding: 42px 16px 92px;
+    /* fills the gap left under the fixed top bar */
+    box-shadow: 0 -12px 0 @biscuitPrimary;
+    background: @biscuitPrimary url(@biscuitImage) no-repeat right max(2vw, -40px) bottom -70px / min(270px, 42vw);
+    img.logo {
+      margin: 0 auto 10px;
+      max-height: 96px;
+      width: auto;
+    }
+    .ui.large.header,
+    .ui.large.header .sub.header {
+      color: @biscuitBlack;
+    }
+    .ui.large.header {
+      margin: 0;
+      font-size: 2.4rem;
+      line-height: 1.1;
+      .sub.header {
+        font-size: 1.15rem;
+        margin-top: 6px;
+      }
+    }
+  }
+  /* page title, top of the card */
+  h1.ui.block.header {
+    align-self: center;
+    width: 100%;
+    box-sizing: border-box;
+    max-width: 420px;
+    margin: -58px auto 0 !important;
+    padding: 26px 28px 4px;
+    background: @biscuitSurface;
+    color: @darkTextColor;
+    text-align: left;
+    font-size: 1.6rem;
+    border-radius: 10px 10px 0 0;
+    box-shadow: 0 8px 28px #0000002e;
+    clip-path: inset(-40px -40px 0 -40px);
+    z-index: 1;
+  }
+  .main-content {
+    align-self: center;
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 0;
+    & > form .ui.segments,
+    & > form > .ui.segment {
+      margin: 0;
+      border: 0 !important;
+      border-radius: 0 0 10px 10px !important;
+      box-shadow: 0 8px 28px #0000002e;
+      clip-path: inset(0 -40px -40px -40px);
+      background: @biscuitSurface;
+    }
+    & > form .ui.segments > .ui.segment {
+      border: 0;
+      background: @biscuitSurface;
+    }
+    & > form .ui.segment:first-child {
+      padding: 14px 28px 22px;
+    }
+    & > form .ui.secondary.segment {
+      padding: 0 28px 22px;
+      text-align: left;
+      border-top: 0;
+    }
+    .field > label {
+      font-size: 15px;
+      margin-bottom: 5px;
+    }
+    .ui.submit.button {
+      margin-top: 6px;
+      font-size: 17px;
+    }
+    .demo-accounts {
+      margin-top: 22px;
+    }
+  }
+}
+
+@media only screen and (max-width: 767px) {
+  body.front-page {
+    h1.ui.block.header,
+    .main-content {
+      width: calc(100% - 24px);
+    }
+    section.vertically.centered > .ui.basic.center.aligned.fitted.segment {
+      padding-bottom: 86px;
+    }
+  }
+}
+
+/*--- Tabs: underlined, as on the websites ---*/
+#main .ui.inverted.pointing.menu.tabbed {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid @biscuitLine;
+  border-radius: 0;
+  box-shadow: none;
+  .item {
+    color: @biscuitSoft;
+    font-weight: bold;
+    background: transparent;
+    border-radius: 0;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    &::before,
+    &::after {
+      display: none;
+    }
+    &:hover {
+      color: @darkTextColor;
+      background: transparent;
+    }
+    &.active {
+      color: @darkTextColor;
+      background: transparent;
+      border-bottom-color: @biscuitPrimary;
+    }
+  }
+}
+
+@media only screen and (max-width: 991px) {
+  #main .ui.horizontal.segments.header {
+    background-size: 96px;
+    background-position: right -22px top -26px;
+    padding-right: 80px;
+  }
+}
+
+/*-------------------------
+     List row actions
+--------------------------*/
+body .ui.tertiary.icon.button.row-actions {
+  margin: 0;
+  padding: .55em .6em;
+  color: @textColor;
+  border-radius: 4px;
+  &:hover,
+  &[aria-expanded="true"] {
+    background: fade(@textColor, 10%);
+    box-shadow: none;
+  }
+}
+/* icon only buttons: a ring on keyboard focus, as other buttons, rather than
+   the underline of tertiary buttons that only makes sense under a text */
+body .ui.tertiary.icon.button:not(.dropdown) {
+  &:hover,
+  &:focus {
+    box-shadow: none;
+  }
+  &:focus-visible {
+    outline: 3px solid @focusRingColor;
+  }
+}
+body .ui.popup.row-actions-menu {
+  padding: 4px;
+  border-color: @biscuitLine;
+  min-width: 13rem;
+  max-width: min(22rem, 90vw);
+  & > .ui.vertical.menu {
+    margin: 0;
+    border: 0;
+    box-shadow: none;
+    background: transparent;
+    width: 100%;
+    & > button.item {
+      width: 100%;
+      margin: 0;
+      border: 0;
+      background: transparent;
+      font: inherit;
+      line-height: 1.3;
+      cursor: pointer;
+    }
+    & > .item {
+      display: flex;
+      align-items: center;
+      gap: .65rem;
+      padding: .6rem .75rem;
+      border-radius: 4px;
+      color: @textColor;
+      line-height: 1.3;
+      text-align: left;
+      text-decoration: none;
+      white-space: normal;
+      &::before {
+        display: none;
+      }
+      & > .icon {
+        float: none;
+        flex: none;
+        margin: 0;
+        color: inherit;
+        opacity: .85;
+      }
+      &:hover,
+      &:focus-visible {
+        background: fade(@textColor, 8%);
+        color: @textColor;
+        outline: none;
+      }
+      &:focus-visible {
+        box-shadow: 0 0 0 1px @textColor inset;
+      }
+      &.delete {
+        color: @rowActionsDelete;
+      }
+      &.delete:not(:first-child) {
+        margin-top: 4px;
+        border-top: 1px solid @biscuitLine;
+        border-radius: 0 0 4px 4px;
+      }
+    }
+  }
+}
+
+/*--- Button glued to an input (translate, file chooser): framed like the input ---*/
+.ui.action.input > .ui.button {
+  box-shadow: 0 0 0 1px @borderColor inset;
+  &.disabled {
+    /* faded border lines look broken: fade the icon only */
+    opacity: 1 !important;
+    & > i.icon {
+      opacity: .45;
+    }
+  }
+}
+
+/*--- Compact menu: the switch is centred ---*/
+#sidemenu.compact_menu > .ui.basic.fitted.segment {
+  text-align: center;
+  .ui.toggle.checkbox {
+    display: inline-block;
+    label {
+      padding-left: 2.25rem;
+    }
+  }
+}
+
+/*--- Member card: plain icons next to the name and the details ---*/
+#member_card {
+  .header a.tooltip i.icon,
+  button.ui.icon-only.link.button:not(.btnlegend) i.icon {
+    color: @mutedTextColor;
+  }
+  .header a.tooltip:hover i.icon,
+  button.ui.icon-only.link.button:not(.btnlegend):hover i.icon {
+    color: @textColor;
+  }
+}
+
+/*--- A disabled choice mutes the links that go with it (reminders);
+     they can still be followed, hence no opacity ---*/
+.ui.form .inline.field:has(> .ui.disabled.checkbox) > a:not(:hover):not(:focus) {
+  color: @mutedTextColor;
+}
+
+/*--- Focused fields: one thick border in the text colour, no ring around it
+     (the site component is compiled before the form one, hence body) ---*/
+body .ui.form input:not([type="checkbox"]):not([type="radio"]):not(:user-invalid):focus,
+body .ui.form textarea:not(:user-invalid):focus,
+body .ui.input > input:not(:user-invalid):focus,
+body .ui.form .ui.search.dropdown > input.search:focus {
+  outline: none;
+  border-color: @textColor;
+  box-shadow: 0 0 0 1px @textColor;
+}
+body .main-content .ui.selection.dropdown:not(.tertiary):focus {
+  outline: none;
+  border-color: @textColor;
+  box-shadow: 0 0 0 1px @textColor;
+}
+/* a field already flagged invalid keeps its colour, thickened the same way */
+body .ui.form:not(.initial) .field input:user-invalid:focus,
+body .ui.form:not(.initial) .field textarea:user-invalid:focus {
+  outline: none;
+  box-shadow: 0 0 0 1px @formErrorBorder;
+}
+
+/*--- File chooser: the focused field and its button read as one framed block ---*/
+body .ui.file.input input[type="file"]:focus + label.ui.button:not(.basic):not(.tertiary) {
+  outline: none;
+  color: @textColor;
+  box-shadow: 0 0 0 1px @textColor inset, 0 0 0 1px @textColor;
+}
+
+/*--- Radios and checkboxes: no ring around them; when focused,
+     the box border takes the text colour ---*/
+body .ui.form input[type="checkbox"]:focus,
+body .ui.form input[type="radio"]:focus,
+body .ui.checkbox:not(.invisible) input:focus ~ label::before {
+  outline: none;
+}
+body .ui.checkbox:not(.invisible):not(.toggle):not(.slider) input:focus-visible ~ label::before {
+  border-color: @textColor;
+}
+body .ui.toggle.checkbox input:focus-visible ~ label::before,
+body .ui.slider.checkbox input:focus-visible ~ label::before {
+  box-shadow: 0 0 0 1px @textColor;
+}
+
+/*--- Pagination (lists, previous/next member): a box in the surface tone,
+     not a black bar on a light page ---*/
+body .ui.inverted.pagination.menu {
+  background: @biscuitBox;
+  box-shadow: 0 0 0 1px @biscuitLine inset;
+  & > .item,
+  & > a.item {
+    color: @textColor;
+    &::before {
+      background: @biscuitLine;
+    }
+  }
+  & > a.item:not(.disabled):hover,
+  & > .item.active {
+    color: @biscuitBlack;
+  }
+  & > .item.disabled {
+    color: @textColor !important;
+    opacity: .45;
+  }
+}
+
+/*--- List info line: label and page size at the height of the tiny buttons ---*/
+body .infoline {
+  .ui.label {
+    padding-top: .7857em;
+    padding-bottom: .7857em;
+  }
+  .ui.selection.dropdown {
+    min-height: 0;
+    padding-top: 7.5px;
+    padding-bottom: 7.5px;
+    line-height: 14px;
+    & > .dropdown.icon {
+      padding-top: 7.5px;
+      padding-bottom: 7.5px;
+      height: auto;
+    }
+  }
+}
+
+/*--- Small screens: the Biscuit header sits between the top bar and the page ---*/
+body > .ui.fixed.menu ~ .pusher {
+  padding-top: 3.8rem;
+}
+@media print {
+  body > .ui.fixed.menu ~ .pusher {
+    padding-top: 0;
+  }
+}
+
+/* dark mode switch of the side menu: basic black is unreadable on dark */
+body .ui.basic.black.darkmode.button {
+  color: @textColor !important;
+  box-shadow: 0 0 0 1px @biscuitLine inset !important;
+  .icon {
+    color: inherit;
+  }
+}
+
+/*--- Small screens: page title in the top bar once the page scrolled ---*/
+#top-navbar .header.item .page-title {
+  display: none;
+}
+@media only screen and (max-width: 991px) {
+  body.loggedin.biscuit-scrolled #top-navbar .header.item {
+    min-width: 0;
+    flex: 1 1 auto;
+    & > img.logo {
+      margin-right: .75rem;
+    }
+    & > span:not(.page-title) {
+      display: none;
+    }
+    & > .page-title:not(:empty) {
+      display: block;
+      font-size: 1.15rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+  }
+}
+
+/*--- Mobile side menu: fewer lines, big icon buttons for the user ---*/
+body #sidebarmenu.ui.menu {
+  border: 0;
+  box-shadow: none;
+  .item::before {
+    display: none;
+  }
+  & > .item {
+    border: 0;
+  }
+  .user-actions {
+    display: flex;
+    gap: .5rem;
+    padding: .75rem 0 0;
+    .ui.basic.icon.button {
+      flex: 1 1 0;
+      margin: 0;
+      padding: .9rem 0;
+      font-size: 1.25rem;
+      background: transparent !important;
+      color: @biscuitNavText !important;
+      box-shadow: 0 0 0 1px @biscuitNavLine inset !important;
+      border-radius: 6px;
+      &:hover,
+      &:focus-visible {
+        background: @biscuitNavHover !important;
+        color: @biscuitNavHead !important;
+      }
+      .icon {
+        margin: 0 !important;
+        color: inherit;
+      }
+    }
+    .logout.red.button .icon {
+      color: #e5484d !important;
+    }
+    .logout.purple.button .icon {
+      color: #a66ee8 !important;
+    }
+  }
+}
+
+/*--- Contrasts found by axe (AA) ---*/
+/* blue tertiary buttons (list selection links, legend): the text tone of blue */
+body .ui.blue.tertiary.button {
+  color: @blueTextColor;
+  &:hover,
+  &:focus {
+    color: @blueTextColor;
+  }
+}
+/* grey texts (hints): lighter on dark backgrounds */
+body .ui.grey.text,
+body span.ui.grey.text {
+  color: @biscuitGreyText;
+}
+/* links within a sentence are told from the text by more than their colour */
+body #main p > a:not(.ui) {
+  text-decoration: underline;
+  text-underline-offset: .15em;
+}
+/* experimental mark on an active, yellow, accordion title */
+body .ui.accordion .active.title .experimental {
+  color: @biscuitPrimaryText;
+}

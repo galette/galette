@@ -1,0 +1,5 @@
+@checkboxBackground: #202022;
+@checkboxFocusBackground: #202022;
+@checkboxActiveBackground: #202022;
+@checkboxActiveFocusBackground: #202022;
+@disabledCheckboxLabelColor: #dddcd8;

@@ -29,7 +29,6 @@ $core_acls = [
     'takeRole'                          => 'role:manage',
     'adminCredentials'                  => 'superadmin',
     'storeAdminCredentials'             => 'superadmin',
-    'writeDarkCSS'                      => 'staff', //served to every visitor
     '/(.+)?admin(.+)?/i'                => 'superadmin',
     '/(.+)?[aA]dvancedConfig(.+)?/i'    => 'superadmin',
     '/(.+)?telemetry(.+)?/i'            => 'config:preferences',

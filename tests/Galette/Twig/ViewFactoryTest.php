@@ -88,9 +88,16 @@ class ViewFactoryTest extends GaletteTestCase
         $factory = new ViewFactory();
         $plugin_base = realpath(GALETTE_PLUGINS_PATH . 'plugin-test1/templates/default');
 
-        foreach (['default', 'biscuit', $this->theme] as $theme) {
+        $base = rtrim(GALETTE_TPL_THEME_DIR, '/');
+        $core_paths = [
+            'default' => [$base],
+            //has templates of its own in core, but none in the plugins
+            'biscuit' => [dirname($base) . '/biscuit', $base],
+            $this->theme => [$base]
+        ];
+        foreach ($core_paths as $theme => $expected) {
             $paths = $factory->getTemplatesPaths($this->test_plugins, $theme);
-            $this->assertSame([rtrim(GALETTE_TPL_THEME_DIR, '/')], $paths['__main__']);
+            $this->assertSame($expected, $paths['__main__']);
             //plugin without any theme directory is still found
             $this->assertSame([$plugin_base], array_map(realpath(...), $paths['PluginGalettePlugin1']));
             //plugins without templates have no namespace

@@ -46,8 +46,8 @@ test.describe('Authentication', () => {
     await page.locator('.ui.toast.warning i[role="button"]').click();
     await expect(page.locator('.ui.toast.warning')).toBeHidden();
 
-    const logoutLink = page.locator('[href*="/logout"]');
-    await logoutLink.last().click();
+    // the theme decides where the link is shown
+    await page.locator('[href*="/logout"]:visible').first().click();
 
     await expect(page).toHaveURL('/login');
     await expect(page.locator('input#login')).toBeVisible();

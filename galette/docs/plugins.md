@@ -838,7 +838,9 @@ the theme, exposed as CSS variables, with the current color as a fallback:
 | `--galette-line` | Borders |
 | `--galette-link` | Links |
 
-The dark mode is generated from the page, these variables included.
+Each theme has a dark stylesheet of its own, which gives these variables their
+dark values: a stylesheet using them follows the dark mode, hardcoded colors
+stay as they are.
 
 Static files of `webroot/` are served by the `plugin_res` route:
 

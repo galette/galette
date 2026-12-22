@@ -47,8 +47,23 @@
             // Default options
             const lighten = (color, value) => Chart.helpers.color(color).lighten(value).rgbString();
             Chart.defaults.font.family = "'PT Sans','Helvetica Neue',Arial,Helvetica,sans-serif";
-            Chart.defaults.font.color = 'rgb(99, 107, 112)';
-            Chart.defaults.backgroundColor = 'rgb(158, 226, 226)';
+            // colours follow the theme (light or dark) instead of being fixed
+            const themeInk = getComputedStyle(document.body).color;
+            const themeFade = (color, alpha) => Chart.helpers.color(color).alpha(alpha).rgbString();
+            // first opaque background behind the charts
+            let themePaper = 'rgb(255, 255, 255)';
+            for (let el = document.querySelector('canvas'); el; el = el.parentElement) {
+                const bg = getComputedStyle(el).backgroundColor;
+                if (bg !== 'transparent' && !/rgba\(.*, 0\)$/.test(bg)) { themePaper = bg; break; }
+            }
+            const labelPaper = themePaper;
+            const labelLine = themeFade(themeInk, 0.25);
+            Chart.defaults.color = themeInk;
+            Chart.defaults.borderColor = themeFade(themeInk, 0.12);
+            // on a dark page, pastel colours glare: deeper ones instead
+            const themeDark = Chart.helpers.color(themePaper).rgb.r < 128;
+            const soften = (color) => themeDark ? color : lighten(color, 0.2);
+            Chart.defaults.backgroundColor = themeDark ? 'rgb(38, 139, 150)' : 'rgb(158, 226, 226)';
 
             const _members_status_pie_ctx = document.getElementById('{{ constant('Galette\\IO\\Charts::MEMBERS_STATUS_PIE') }}').getContext('2d');
             let _members_status_pie_total = {{ charts.MembersStatusPieData }}.reduce(getSum, 0);
@@ -71,8 +86,8 @@
                             customize(context) {
                               const colors = context.colors;
                               return {
-                                background: lighten(colors.background, 0.2),
-                                border: lighten(colors.border, 0.2)
+                                background: soften(colors.background),
+                                border: soften(colors.border)
                               };
                             }
                         },
@@ -92,8 +107,8 @@
                             formatter: function(value, context) {
                                   return Math.fround(value / _members_status_pie_total * 100).toFixed(1) + ' %';
                             },
-                            backgroundColor: 'rgb(255, 255, 255)',
-                            borderColor: 'rgb(229, 229, 229)',
+                            backgroundColor: labelPaper,
+                            borderColor: labelLine,
                             borderWidth: 1,
                             borderRadius: 4,
                         }
@@ -122,8 +137,8 @@
                             customize(context) {
                               const colors = context.colors;
                               return {
-                                background: lighten(colors.background, 0.2),
-                                border: lighten(colors.border, 0.2)
+                                background: soften(colors.background),
+                                border: soften(colors.border)
                               };
                             }
                         },
@@ -142,8 +157,8 @@
                             formatter: function(value, context) {
                                   return Math.fround(value / _members_statedue_pie_total * 100).toFixed(1) + ' %';
                             },
-                            backgroundColor: 'rgb(255, 255, 255)',
-                            borderColor: 'rgb(229, 229, 229)',
+                            backgroundColor: labelPaper,
+                            borderColor: labelLine,
                             borderWidth: 1,
                             borderRadius: 4,
                         }
@@ -172,8 +187,8 @@
                             customize(context) {
                               const colors = context.colors;
                               return {
-                                background: lighten(colors.background, 0.2),
-                                border: lighten(colors.border, 0.2)
+                                background: soften(colors.background),
+                                border: soften(colors.border)
                               };
                             }
                         },
@@ -192,8 +207,8 @@
                             formatter: function(value, context) {
                                   return Math.fround(value / _contribs_types_pie_total * 100).toFixed(1) + ' %';
                             },
-                            backgroundColor: 'rgb(255, 255, 255)',
-                            borderColor: 'rgb(229, 229, 229)',
+                            backgroundColor: labelPaper,
+                            borderColor: labelLine,
                             borderWidth: 1,
                             borderRadius: 4,
                         }
@@ -222,8 +237,8 @@
                             customize(context) {
                               const colors = context.colors;
                               return {
-                                background: lighten(colors.background, 0.2),
-                                border: lighten(colors.border, 0.2)
+                                background: soften(colors.background),
+                                border: soften(colors.border)
                               };
                             }
                         },
@@ -242,8 +257,8 @@
                             formatter: function(value, context) {
                                   return Math.fround(value / _companies_individuals_total * 100).toFixed(1) + ' %';
                             },
-                            backgroundColor: 'rgb(255, 255, 255)',
-                            borderColor: 'rgb(229, 229, 229)',
+                            backgroundColor: labelPaper,
+                            borderColor: labelLine,
                             borderWidth: 1,
                             borderRadius: 4,
                         }
@@ -297,8 +312,8 @@
                             //bars are narrow: the tooltip has the whole amount
                             display: 'auto',
                             formatter: (value) => _formatAmount(value, true),
-                            backgroundColor: 'rgb(255, 255, 255)',
-                            borderColor: 'rgb(229, 229, 229)',
+                            backgroundColor: labelPaper,
+                            borderColor: labelLine,
                             borderWidth: 1,
                             borderRadius: 4,
                         }
@@ -327,8 +342,8 @@
                             boxPadding: 8,
                         },
                         datalabels: {
-                            backgroundColor: 'rgb(255, 255, 255)',
-                            borderColor: 'rgb(229, 229, 229)',
+                            backgroundColor: labelPaper,
+                            borderColor: labelLine,
                             borderWidth: 1,
                             borderRadius: 4,
                         }

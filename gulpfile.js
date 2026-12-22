@@ -113,9 +113,6 @@ const paths = {
     codemirrorformatting: [
       'https://cdnjs.cloudflare.com/ajax/libs/codemirror/2.36.0/formatting.js'
     ],
-    darkreader: [
-      './node_modules/darkreader/darkreader.js'
-    ],
     maps: [
       './node_modules/leaflet/dist/leaflet.js',
       './node_modules/leaflet.fullscreen/dist/Control.FullScreen.umd.js',
@@ -288,16 +285,6 @@ function scripts() {
     .pipe(gulp.dest(paths.assets.js))
     .pipe(browserSync.stream());
 
-  const darkreader = gulp.src(paths.scripts.darkreader)
-    .pipe(concat('darkreader.min.js'))
-    .pipe(uglify({
-      output: {
-        comments: /^!/
-      }
-    }))
-    .pipe(gulp.dest(paths.assets.js))
-    .pipe(browserSync.stream());
-
   const maps = gulp.src(paths.scripts.maps)
     .pipe(concat('maps.min.js'))
     .pipe(uglify({
@@ -313,7 +300,7 @@ function scripts() {
     .pipe(gulp.dest(paths.assets.js))
     .pipe(browserSync.stream());
 
-  return merge(main, masschanges, chartjs, sortablejs, summernote, codemirror, codemirrorxml, codemirrorformatting, darkreader, maps, mapslocate);
+  return merge(main, masschanges, chartjs, sortablejs, summernote, codemirror, codemirrorxml, codemirrorformatting, maps, mapslocate);
 }
 
 function mapsgl() {

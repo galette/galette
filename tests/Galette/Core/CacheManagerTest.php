@@ -66,7 +66,7 @@ class CacheManagerTest extends BaseGaletteTestCase
         file_put_contents($this->versions . '/v1.3.3/templates/.gitignore', '*');
         file_put_contents($this->current . '/releases.cache', 'releases');
         file_put_contents($this->current . '/' . str_repeat('a1', 16) . '.cache', 'news');
-        file_put_contents($this->current . '/dark.css', 'body{}');
+        file_put_contents($this->current . '/galette_printlogo_converted.png', 'png');
         file_put_contents($this->current . '/myplugin/data.txt', 'plugin');
         file_put_contents($this->current . '/.htaccess', 'Require all denied');
         file_put_contents($this->versions . '/v1.3.3/templates/old.php', 'old');
@@ -176,7 +176,7 @@ class CacheManagerTest extends BaseGaletteTestCase
 
         $this->assertTrue($manager->clear('releases'));
         $this->assertFileDoesNotExist($this->current . '/releases.cache');
-        $this->assertFileExists($this->current . '/dark.css');
+        $this->assertFileExists($this->current . '/galette_printlogo_converted.png');
     }
 
     /**

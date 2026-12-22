@@ -49,7 +49,6 @@ class UpdateAndMaintenance
         'do-two-factor',
         'logout',
         'logo',
-        'getDarkCSS',
     ];
 
     /**

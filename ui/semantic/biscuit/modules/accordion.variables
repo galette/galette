@@ -1,0 +1,12 @@
+/*******************************
+    Galette Variable Overrides
+*******************************/
+
+@styledBoxShadow : 0 1px 2px 0 @primaryColor, 0 0 0 1px @primaryColor;
+/* Biscuit: collapsed titles on a neutral box, open ones in yellow */
+@styledTitleBackground: @biscuitBox;
+@styledTitleColor: @darkTextColor;
+@styledActiveTitleBackground: @primaryColor;
+@styledActiveTitleColor: @biscuitBlack;
+@styledTitleHoverBackground: @biscuitLine;
+@styledTitleHoverColor: @darkTextColor;

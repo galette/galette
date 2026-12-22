@@ -190,8 +190,8 @@ fieldset {
 .ui.form .ui.search.selection.dropdown:focus-within,
 .main-content .ui.selection.dropdown:not(.tertiary):focus {
   outline: none;
-  border-color: @blueFocus;
-  box-shadow: 0 0 0 1px @blueFocus;
+  border-color: @focusRingColor;
+  box-shadow: 0 0 0 1px @focusRingColor;
 }
 .ui.form .ui.search.dropdown > input.search:focus {
   outline: none;
@@ -207,23 +207,23 @@ fieldset {
 /* File chooser: frame its button like the field, as one block */
 .ui.file.input input[type="file"]:focus + label.ui.button:not(.basic):not(.tertiary) {
   outline: none;
-  box-shadow: 0 0 0 1px @blueFocus inset, 0 0 0 1px @blueFocus;
+  box-shadow: 0 0 0 1px @focusRingColor inset, 0 0 0 1px @focusRingColor;
 }
 /* Styled checkboxes and radios: color the box border rather than
    drawing a ring around it */
 .ui.checkbox:not(.invisible):not(.toggle):not(.slider) input:focus-visible ~ label::before {
-  border-color: @blueFocus;
+  border-color: @focusRingColor;
 }
 .ui.toggle.checkbox:not(.invisible) input:focus-visible ~ label::before,
 .ui.slider.checkbox:not(.invisible) input:focus-visible ~ label::before {
-  box-shadow: 0 0 0 1px @blueFocus;
+  box-shadow: 0 0 0 1px @focusRingColor;
 }
 /* Native checkboxes and radios, and dropdowns without a field border,
    keep an outline */
 .ui.form input[type="checkbox"]:focus,
 .ui.form input[type="radio"]:focus,
 .main-content .ui.dropdown:not(.selection):not(.tertiary):focus {
-  outline: 3px solid @blueFocus;
+  outline: 3px solid @focusRingColor;
 }
 
 /*--------------------------------------------------

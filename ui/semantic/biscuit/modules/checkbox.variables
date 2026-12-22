@@ -1,0 +1,10 @@
+/************************************
+     Galette Variable Overrides
+************************************/
+
+/* smaller switches: 36 × 18 px lane, centred on the label line */
+@toggleLaneWidth: 2.25rem;
+@toggleHandleSize: 1.125rem;
+@toggleLaneVerticalOffset: .2rem;
+@toggleHandleOffset: .2rem;
+@toggleLabelDistance: @toggleLaneWidth + .75rem;

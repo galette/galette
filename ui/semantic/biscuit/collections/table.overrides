@@ -1,0 +1,482 @@
+/*******************************
+         Galette Overrides
+*******************************/
+
+/*----------------------
+     Striped tables
+-----------------------*/
+
+.ui.striped:not(.basic).table > tbody > tr,
+.ui.striped:not(.basic).table > tr {
+    background-color: @evenLineBackgroundColor;
+}
+
+.ui.striped:not(.basic).table > tbody > tr:nth-child(2n),
+.ui.striped:not(.basic).table > tr:nth-child(2n) {
+    background-color: @oddLineBackgroundColor;
+}
+
+.ui.basic.striped.table > tbody > tr:nth-child(2n),
+.ui.basic.striped.table > tr:nth-child(2n) {
+    a:not(.label):not(.button) {
+        color: darken(@linkColor, 5);
+    }
+}
+
+/*----------------------
+     Listing tables
+-----------------------*/
+table.listing {
+    tbody tr:hover > td {
+        background-color: @activeLineBackgroundColor !important;
+
+        a {
+            color: darken(@linkColor, 5);
+        }
+    }
+    td {
+        line-height:1.5em;
+        padding:.1em .2em;
+
+        a:not(.icon-only):not(.button) {
+            text-decoration: underline
+        }
+    }
+    tfoot .bottom.aligned button {
+        margin-bottom: 1px;
+    }
+}
+td.emptylist {
+    background-color: @evenLineBackgroundColor;
+    text-align: center;
+    font-style: italic;
+}
+@media only screen and (max-width: @largestMobileScreen) {
+    table.ui.table.listing:not(.unstackable) {
+        & > thead {
+            display: none !important;
+        }
+        & td {
+            &[data-scope="id"] {
+                float: left;
+            }
+            &[data-scope="row"] {
+                font-weight: bold;
+                input[type="checkbox"] {
+                    float: right;
+                }
+            }
+            &[data-col-label]::before {
+                display: inline-block;
+                content: attr(data-col-label);
+                width: 10em;
+                font-weight: bold;
+            }
+            &.actions_row {
+                text-align: center;
+            }
+        }
+    }
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr:hover,
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr:hover > td {
+        background: @activeLineBackgroundColor !important;
+    }
+}
+@media only screen and (min-width: @tabletBreakpoint) {
+    .large-table-wrapper {
+        max-width: 100%;
+        overflow-x: auto;
+    }
+}
+
+/*-------------------------
+     Membership status
+--------------------------*/
+#legende .table th.cotis-ok,
+.ui.ui.table.listing tbody tr.cotis-ok > td {
+    background-color: @cotisOkBackgroundColor;
+}
+#legende .table th.cotis-never,
+.ui.ui.table.listing tbody tr.cotis-never > td {
+    background-color: @cotisNeverBackgroundColor;
+}
+#legende .table th.cotis-exempt,
+.ui.ui.table.listing tbody tr.cotis-exempt > td {
+    background-color: @cotisExemptBackgroundColor;
+}
+#legende .table th.cotis-soon,
+.ui.ui.table.listing tbody tr.cotis-soon > td {
+    background-color: @cotisSoonBackgroundColor;
+}
+#legende .table th.cotis-late,
+#legende .table th.transaction-uncomplete,
+.ui.ui.table.listing tbody tr.cotis-late > td,
+.ui.ui.table.listing tbody tr.transaction-uncomplete > td {
+    background-color: @cotisLateBackgroundColor;
+}
+#legende .table th.cotis-lastday,
+.ui.ui.table.listing tbody tr.cotis-lastday > td {
+    background-color: @cotisLastdayBackgroundColor;
+}
+#legende .table th.cotis-normal,
+#legende .table th.transaction-normal,
+.ui.ui.table.listing tbody tr.cotis-normal > td,
+.ui.ui.table.listing tbody tr.transaction-normal > td {
+    background-color: @cotisOkBackgroundColor;
+}
+#legende .table th.cotis-give,
+.ui.ui.table.listing tbody tr.cotis-give > td {
+    background-color: @cotisLateBackgroundColor;
+}
+.ui.ui.table.listing tbody tr:not(.cotis-never) > td a:not(.button) {
+    color: darken(@linkColor, 5);
+}
+@media only screen and (max-width: @largestMobileScreen) {
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr.cotis-ok,
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr.cotis-ok > td {
+        background-color: @cotisOkBackgroundColor;
+    }
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr.cotis-never,
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr.cotis-never > td {
+        background-color: @cotisNeverBackgroundColor;
+    }
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr.cotis-exempt,
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr.cotis-exempt > td {
+        background-color: @cotisExemptBackgroundColor;
+    }
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr.cotis-soon,
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr.cotis-soon > td {
+        background-color: @cotisSoonBackgroundColor;
+    }
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr.cotis-late,
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr.cotis-late > td,
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr.transaction-uncomplete,
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr.transaction-uncomplete > td {
+        background-color: @cotisLateBackgroundColor;
+    }
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr.cotis-lastday,
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr.cotis-lastday > td {
+        background-color: @cotisLastdayBackgroundColor;
+    }
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr.cotis-normal,
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr.cotis-normal > td,
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr.transaction-normal,
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr.transaction-normal > td {
+        background-color: @cotisOkBackgroundColor;
+    }
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr.cotis-give,
+    .ui.ui.ui.ui.table.listing:not(.unstackable) > tbody > tr.cotis-give > td {
+        background-color: @cotisLateBackgroundColor;
+    }
+}
+
+/*-------------------------
+     Legends display
+--------------------------*/
+#legende .table {
+    th {
+        text-align: center;
+    }
+    .color-sample {
+        border: @rowBorder;
+    }
+}
+
+/*-----------------------------
+     <th> outside <thead>
+------------------------------*/
+.ui.table > tbody > tr > th {
+    padding: @cellVerticalPadding @cellHorizontalPadding;
+    text-align: @cellTextAlign;
+}
+tr.with-headers th {
+    background: @lightSecondaryColor;
+}
+
+.ui.definition.table tr th.definition,
+.ui.definition.table > tbody > tr > th:first-child:not(.ignored),
+.ui.definition.table > tr > th:first-child:not(.ignored) {
+    background: @definitionColumnBackground;
+    font-weight: @definitionColumnFontWeight;
+    color: @headerColor;
+    font-size: @definitionColumnFontSize;
+}
+.ui.definition.table > tbody > tr > th,
+.ui.definition.table > tr > th {
+  border-top: @rowBorder;
+}
+.ui.definition.table > tbody > tr:first-child > th,
+.ui.definition.table > tr:first-child > th {
+    border-top: none;
+}
+
+/*---------------------------------------------
+     Member's groups and roles on its form
+----------------------------------------------*/
+#member_groups,
+#member_roles {
+    & > tbody > tr,
+    & > tr {
+        & > th,
+        & th {
+            border-top: @rowBorder;
+            font-weight: normal;
+        }
+        &:hover {
+            th,
+            td {
+                background-color: lighten(@activeLineBackgroundColor, 2);
+
+                .group-remove:hover,
+                .role-remove:hover {
+                    background-color: @white;
+                }
+            }
+        }
+    }
+    & > tbody > tr:first-child > th,
+    & > tr:first-child > th {
+        border-top: none;
+    }
+    span.small.text {
+        display: block;
+        margin-top: .25em;
+    }
+    @media only screen and (max-width: @largestMobileScreen) {
+        & > thead {
+            display: none !important;
+        }
+        & > tbody > tr,
+        & > tr {
+            & > th,
+            & th {
+              border-top: none;
+              padding-left: @responsiveCellHorizontalPadding;
+              padding-bottom: .5em;
+            }
+        }
+        & th,
+        & td {
+            &.center.aligned,
+            &.right.aligned {
+                text-align: left !important;
+            }
+            &[data-col-label]::before {
+                float: left;
+                content: attr(data-col-label);
+                margin-right: 1em;
+                font-weight: bold;
+            }
+        }
+        tr[hidden] {
+            display:none !important;
+        }
+    }
+}
+@media only screen and (max-width: @largestMobileScreen) {
+    table.ui.table.first-launch-ctypes:not(.unstackable) {
+        & > thead {
+            display: none !important;
+        }
+        & td[data-col-label]::before {
+            display: block;
+            content: attr(data-col-label);
+            margin-bottom: .25em;
+            font-weight: bold;
+        }
+    }
+}
+#groups_field,
+#roles_field {
+    .fields.group-add,
+    .fields.role-add {
+        .field.role,
+        .field.group {
+            flex-grow: 2;
+        }
+        .field.action {
+            align-self: center;
+        }
+        /* stands for a label, so the button is centered on the dropdowns */
+        .field.action::before {
+            content: '\00a0';
+            display: block;
+            font-size: @relativeSmall;
+            margin: 0 0 @4px 0;
+        }
+    }
+}
+@media only screen and (max-width: @largestMobileScreen) {
+    #member_groups > tbody > tr:nth-last-child(2),
+    #member_groups > tr:nth-last-child(2),
+    #member_roles > tbody > tr:last-child,
+    #member_roles > tr:last-child {
+        border-bottom: none;
+        box-shadow: none;
+    }
+    #groups_field,
+    #roles_field {
+        .fields.group-add,
+        .fields.role-add {
+            .field.action::before {
+                display:none;
+            }
+        }
+    }
+}
+
+/*------------------
+     Plugins list
+-------------------*/
+tr.plugins th {
+   padding-top: 1rem;
+   padding-bottom: 1rem;
+   background: @pluginsActiveBackground;
+}
+
+tr.inactives.plugins th {
+    background: @pluginsInactiveBackground;
+    border-top: @rowBorder;
+    border-bottom: @rowBorder;
+}
+@media only screen and (max-width: @largestMobileScreen) {
+    .ui.ui.ui.ui.table:not(.unstackable) > tbody > tr.with-headers,
+    .ui.ui.ui.ui.table:not(.unstackable) > tbody > tr.with-headers:hover,
+    .ui.ui.ui.ui.table:not(.unstackable) > tbody > tr.with-headers > th {
+        background: @lightSecondaryColor !important;
+    }
+    .ui.ui.ui.ui.table:not(.unstackable) > tbody > tr.plugins,
+    .ui.ui.ui.ui.table:not(.unstackable) > tbody > tr.plugins:hover,
+    .ui.ui.ui.ui.table:not(.unstackable) > tbody > tr.plugins > th {
+        background: @pluginsActiveBackground !important;
+    }
+    .ui.ui.ui.ui.table:not(.unstackable) > tbody > tr.inactives.plugins,
+    .ui.ui.ui.ui.table:not(.unstackable) > tbody > tr.inactives.plugins:hover,
+    .ui.ui.ui.ui.table:not(.unstackable) > tbody > tr.inactives.plugins > th {
+        background: @pluginsInactiveBackground !important;
+    }
+}
+
+/* Advanced configuration: the only listing holding form fields. Without this
+   the inputs keep their natural width, the table stops shrinking with its
+   container and the save buttons end up out of reach below ~1450px. */
+#advanced_config .ui.action.input {
+    width: 100%;
+}
+
+#advanced_config .ui.action.input > input {
+    min-width: 0;
+    width: auto;
+    flex: 1 1 auto;
+}
+
+#advanced_config code {
+    word-break: break-all;
+}
+
+#advanced_config .advanced-config-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.25em;
+}
+
+#advanced_config .advanced-config-actions > form:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+/* a toggle does not stretch on its own, which would leave its save button
+   hanging in the middle of the cell instead of at the right edge */
+#advanced_config .ui.action.input > .ui.checkbox {
+    flex: 1 1 auto;
+}
+
+/* landing from the constants table below: say which row was aimed at, the
+   jump alone gives no clue on a table this long */
+#advanced_config > tbody > tr:target,
+#advanced_config > tbody > tr:target:hover {
+    background: @lightSecondaryColor;
+    box-shadow: inset 3px 0 0 0 @primaryColor;
+}
+
+.advanced-config-jump {
+    display: inline-block;
+    white-space: nowrap;
+}
+
+/* the setting linked to sits above this table, so the arrow has to point
+   there rather than further down the page */
+.advanced-config-jump > i.icon {
+    transform: rotate(180deg);
+}
+
+/* Webhooks deliveries: payloads and errors are long unbroken strings */
+#webhook_deliveries pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+#webhook_deliveries code {
+    overflow-wrap: anywhere;
+}
+
+/*-------------------------------------------
+     Biscuit: status as a stripe and a pill
+--------------------------------------------*/
+#main .ui.table.listing {
+    border-color: @internalBorderColor;
+    border-radius: 8px;
+    & > thead > tr > th {
+        background: @biscuitSurface;
+        color: @biscuitSoft;
+        font-size: .95em;
+        border-bottom: 2px solid @internalBorderColor;
+        a {
+            color: inherit;
+        }
+    }
+    & > tbody > tr > td {
+        background-color: @biscuitSurface;
+        border-top-color: @internalBorderColor;
+    }
+    & > tbody > tr:hover > td {
+        background-color: @biscuitBox !important;
+    }
+    td.username_row > a {
+        color: @darkTextColor;
+        font-weight: bold;
+        text-decoration: none;
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+.biscuit-stripe(@color) {
+    & > td:first-child {
+        box-shadow: inset 4px 0 0 @color;
+    }
+}
+#main .ui.table.listing > tbody > tr {
+    &.cotis-ok, &.cotis-normal, &.transaction-normal { .biscuit-stripe(@biscuitOk); }
+    &.cotis-late, &.cotis-give, &.transaction-uncomplete { .biscuit-stripe(@biscuitLate); }
+    &.cotis-soon, &.cotis-lastday { .biscuit-stripe(@biscuitSoon); }
+    &.cotis-exempt { .biscuit-stripe(@biscuitFree); }
+}
+.dues-state {
+    display: inline-block;
+    padding: .1em .7em;
+    border-radius: 99px;
+    font-weight: bold;
+    font-size: .93em;
+    background: @biscuitBox;
+    color: @biscuitSoft;
+}
+tr.cotis-ok .dues-state, tr.cotis-normal .dues-state, th.cotis-ok, th.cotis-normal, th.transaction-normal { background: @biscuitOkBackground !important; color: @biscuitOkText; }
+tr.cotis-late .dues-state, tr.cotis-give .dues-state, th.cotis-late, th.cotis-give, th.transaction-uncomplete { background: @biscuitLateBackground !important; color: @biscuitLateText; }
+tr.cotis-soon .dues-state, tr.cotis-lastday .dues-state, th.cotis-soon, th.cotis-lastday { background: @biscuitSoonBackground !important; color: @biscuitSoonText; }
+tr.cotis-exempt .dues-state, th.cotis-exempt { background: @biscuitFreeBackground !important; color: @biscuitFreeText; }
+
+/*--- Biscuit: yellow rule under the headers of lists ---*/
+#main table.listing.ui.table > thead > tr > th {
+  border-bottom: 2px solid @primaryColor;
+}

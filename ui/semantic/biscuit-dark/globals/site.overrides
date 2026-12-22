@@ -1,0 +1,121 @@
+/* Biscuit dark: what variables do not reach */
+#main .ui.inverted.pointing.menu.tabbed .active.item {
+  color: #fff !important;
+}
+.ui.horizontal.segments.header i.circular.basic.question.icon {
+  background: transparent;
+  box-shadow: 0 0 0 .1em @biscuitBlack inset;
+  color: @biscuitBlack;
+}
+
+/* Summernote (lite) editor: its own sheet loads after ours, hence body */
+.note-editor.note-frame,
+.note-editor.note-airframe {
+  border-color: @borderColor;
+  .note-toolbar,
+  .note-statusbar {
+    background: #202022;
+    border-color: @borderColor;
+  }
+  .note-editing-area .note-editable,
+  .note-codable {
+    background: #19191a;
+    color: @textColor;
+  }
+  .note-statusbar .note-resizebar .note-icon-bar {
+    border-top-color: @borderColor;
+  }
+}
+body .note-btn,
+body .note-dropdown-menu,
+body .note-modal-content {
+  background: #2a2a2c;
+  color: @textColor;
+  border-color: @borderColor;
+}
+body .note-btn:hover,
+body .note-btn:focus,
+body .note-btn.active {
+  background: #333335;
+  color: @textColor;
+}
+body .note-dropdown-item:hover {
+  background: #333335;
+}
+body .note-modal-content .note-input {
+  background: #19191a;
+  color: @textColor;
+  border-color: @borderColor;
+}
+
+/* read-only editors (PDF models before the code view) are white in light mode: here, the field colour */
+body .field .note-editor.note-frame .note-editing-area .note-editable[contenteditable="false"],
+body tfoot .note-editor .note-editable {
+  background-color: #202022;
+  color: @textColor;
+}
+
+/* Labeled icon buttons: the icon box is invisible on plain dark buttons */
+body .ui.labeled.icon.button:not(.primary):not(.secondary):not(.red):not(.orange):not(.yellow):not(.olive):not(.green):not(.teal):not(.blue):not(.violet):not(.purple):not(.pink):not(.brown):not(.grey):not(.black):not(.positive):not(.negative) > .icon {
+  background-color: rgba(255, 255, 255, .06);
+}
+
+/* basic orange labels */
+body .ui.orange.basic.label {
+  color: @orangeTextColor !important;
+}
+
+/* CodeMirror, the html editor code view */
+body .CodeMirror {
+  background: @inputBackground;
+  color: @textColor;
+}
+body .CodeMirror-gutters {
+  background: @offWhite;
+  border-right-color: @borderColor;
+}
+body .CodeMirror-linenumber { color: @lightTextColor; }
+body .CodeMirror-cursor { border-left-color: @textColor; }
+body .CodeMirror-selected,
+body .CodeMirror-focused .CodeMirror-selected { background: rgba(140, 203, 230, .25); }
+body .CodeMirror-activeline-background { background: @subtleTransparentBlack; }
+body .cm-s-default .cm-tag { color: #8fd18f; }
+body .cm-s-default .cm-attribute { color: @linkColor; }
+body .cm-s-default .cm-string { color: #f0a58f; }
+body .cm-s-default .cm-keyword { color: #d4a6f0; }
+body .cm-s-default .cm-comment { color: #d8b277; }
+body .cm-s-default .cm-bracket { color: @mutedTextColor; }
+body .cm-s-default .cm-qualifier,
+body .cm-s-default .cm-property { color: #8fd1c8; }
+body .cm-s-default .cm-number { color: #a8d8a0; }
+body .CodeMirror-matchingbracket { color: #8fd18f !important; }
+
+/* maps controls and popups; tiles stay as they are */
+body .leaflet-bar a,
+body .leaflet-control-layers,
+body .leaflet-popup-content-wrapper,
+body .leaflet-popup-tip,
+body .maplibregl-ctrl-group,
+body .maplibregl-popup-content {
+  background: @offWhite;
+  color: @textColor;
+}
+body .leaflet-bar a { border-bottom-color: @borderColor; }
+body .leaflet-bar a:hover { background: @inputBackground; }
+body .leaflet-bar a.leaflet-disabled {
+  background: @offWhite;
+  color: @lightTextColor;
+}
+body .leaflet-popup-content a,
+body .maplibregl-popup-content a { color: @linkColor; }
+body .maplibregl-ctrl-group button + button { border-top-color: @borderColor; }
+body .maplibregl-ctrl button .maplibregl-ctrl-icon { filter: invert(1); }
+body .maplibregl-popup-anchor-bottom .maplibregl-popup-tip { border-top-color: @offWhite; }
+body .maplibregl-popup-anchor-top .maplibregl-popup-tip { border-bottom-color: @offWhite; }
+body .leaflet-control-attribution,
+body .maplibregl-ctrl-attrib {
+  background: rgba(20, 20, 21, .8) !important;
+  color: @mutedTextColor;
+}
+body .leaflet-control-attribution a,
+body .maplibregl-ctrl-attrib a { color: @linkColor; }

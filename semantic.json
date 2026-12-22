@@ -1,6 +1,13 @@
 {
   "components": ["reset", "site", "button", "container", "divider", "header", "icon", "input", "label", "list", "loader", "segment", "step", "form", "grid", "menu", "message", "table", "card", "item", "statistic", "accordion", "checkbox", "dimmer", "dropdown", "popup", "sidebar", "tab", "transition", "text", "calendar", "progress", "toast", "modal", "api", "search", "emoji"],
-  "palettes": {
-    "light": null
+  "themes": {
+    "classic": {
+      "palettes": {"light": null, "dark": "ui/semantic/galette-dark"}
+    },
+    "biscuit": {
+      "layers": ["ui/semantic/biscuit"],
+      "files": "ui/themes/biscuit",
+      "palettes": {"light": null, "dark": "ui/semantic/biscuit-dark"}
+    }
   }
 }
