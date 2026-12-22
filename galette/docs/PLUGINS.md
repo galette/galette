@@ -1034,7 +1034,8 @@ that order. SQL scripts of an update class live in `scripts/sql/`: a
 `scripts/upgrade-to-<version>-<engine>.sql` file would be taken for a script
 of its own, and replaced by the update class of the same version.
 
-Plugin translations are loaded, in the language of the user running the update.
+The constants of `_config.inc.php` are available, and plugin translations are
+loaded, in the language of the user running the update.
 The plugin version is stored once all scripts have run.
 
 ### Default data {#plugins_default_data}
