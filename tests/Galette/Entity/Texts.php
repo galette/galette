@@ -437,6 +437,12 @@ class Texts extends GaletteTestCase
         $texts
             ->setMember($this->getMemberOne())
             ->setNoContribution();
+
+        //core texts are sent without any value for plugin patterns
+        $texts->getTexts('pwd', \Galette\Core\I18n::DEFAULT_LANG);
+        $this->assertStringContainsString('[Galette]', $texts->getSubject());
+        $this->assertStringContainsString((string)$this->getMemberOne()->login, $texts->getBody());
+
         $texts->getTexts('fake_lent', \Galette\Core\I18n::DEFAULT_LANG);
         $texts->setReplacements(['object_name' => 'Drill & bits']);
         $this->assertSame('[Galette] Drill & bits lent', $texts->getSubject());
