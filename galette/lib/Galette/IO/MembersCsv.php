@@ -26,6 +26,7 @@ use Galette\Filters\MembersList;
 use Safe\Exceptions\FilesystemException;
 use Analog\Analog;
 use Galette\Core\Logs;
+use Galette\DynamicFields\Boolean;
 
 use function Safe\fclose;
 use function Safe\fopen;
@@ -284,6 +285,10 @@ class MembersCsv extends CsvOut
 
             foreach ($dynamic_columns as $k => [$field, $pos]) {
                 $value = $members_dynamics[(int)$field->getId()][(int)$member->{Adherent::PK}][$pos] ?? null;
+                if ($value === null && $pos === 0 && $field instanceof Boolean) {
+                    //unchecked booleans are not stored
+                    $value = '0';
+                }
                 $member->$k = $value === null ? '' : DynamicFieldsSet::getTextValue($field, $value);
             }
         }
