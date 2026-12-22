@@ -42,7 +42,7 @@ var _bindFomanticComponents = function() {
         $(this).closest('.ui.dropdown').dropdown(
             'setting',
             'maxSelections',
-            parseInt($(this).attr('data-maxselections'), 10)
+            Number.parseInt($(this).attr('data-maxselections'), 10)
         );
     });
 
@@ -52,7 +52,7 @@ var _bindFomanticComponents = function() {
         // Set default action : simply open the link selected.
         action: function(text, value, element) {
             /* a menu section only opens its entries */
-            if (element && element[0] && element[0].href) {
+            if (element?.[0]?.href) {
                 location.href = element[0].href;
             }
         }
@@ -603,15 +603,16 @@ var _bindShowMore = function() {
     });
 }
 
+/* Text without case nor accents, to search in it. */
+var _normalizeText = function(text) {
+    return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+};
+
 /* Search in mailing recipients, whatever the case, the accents and the order of
  * the words. All recipients are searched, those that are not displayed included.
  * Bound on document: recipients are also loaded in modals.
  */
 var _bindRecipientsSearch = function() {
-    var _normalize = function(text) {
-        return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-    };
-
     /* Text is only ever set as text: names come from members. */
     var _highlight = function(element, words) {
         var
@@ -624,7 +625,7 @@ var _bindRecipientsSearch = function() {
 
         /* Normalizing may change the length: keep where each character comes from. */
         Array.from(_text).forEach(function(character, index) {
-            var _normalized = _normalize(character);
+            var _normalized = _normalizeText(character);
             _plain += _normalized;
             for (var i = 0; i < _normalized.length; i++) {
                 _origin.push(index);
@@ -640,10 +641,10 @@ var _bindRecipientsSearch = function() {
 
         Array.from(_text).forEach(function(character, index) {
             var _mark = _marked[index] === true;
-            if (!_parts.length || _parts[_parts.length - 1].mark !== _mark) {
+            if (!_parts.length || _parts.at(-1).mark !== _mark) {
                 _parts.push({mark: _mark, text: ''});
             }
-            _parts[_parts.length - 1].text += character;
+            _parts.at(-1).text += character;
         });
         element.replaceChildren(..._parts.map(function(part) {
             if (!part.mark) {
@@ -661,7 +662,7 @@ var _bindRecipientsSearch = function() {
             $list      = $('#' + $search.attr('aria-controls')),
             $status    = $('#' + $search.data('status')),
             $more      = $('.show-more[aria-controls="' + $search.attr('aria-controls') + '"]'),
-            _words     = _normalize($search.val()).split(/\s+/).filter(Boolean),
+            _words     = _normalizeText($search.val()).split(/\s+/).filter(Boolean),
             _searching = _words.length > 0,
             _expanded  = $more.attr('aria-expanded') === 'true',
             _found     = 0
@@ -677,7 +678,7 @@ var _bindRecipientsSearch = function() {
                 _text  = $entry.data('search')
             ;
             if (_text === undefined) {
-                _text = _normalize($entry.text());
+                _text = _normalizeText($entry.text());
                 $entry.data('search', _text);
             }
 
