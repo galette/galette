@@ -92,6 +92,10 @@ class Password extends GaletteTestCase
             }
         }
 
+        //only strength matters here
+        $this->preferences->pref_password_length = 6;
+        $this->preferences->pref_password_blacklist = false;
+
         if ($level < PasswordStrength::VeryStrong->value) {
             $this->preferences->pref_password_strength = $level + 1;
             $password = new \Galette\Util\Password($this->preferences);
@@ -175,7 +179,10 @@ class Password extends GaletteTestCase
             ['mypassisgreat', false],
             ['starwars', true],
             ['123456', true],
-            ['588795', false]
+            ['588795', false],
+            ['Password123', true],
+            ['motdepasse', true],
+            ['galette123', true]
         ];
     }
 
@@ -229,6 +236,7 @@ class Password extends GaletteTestCase
             'mynickname'
         ];
 
+        $this->preferences->pref_password_length = 6;
         $this->preferences->pref_password_strength = PasswordStrength::None->value;
         $password = new \Galette\Util\Password($this->preferences);
         $password->addPersonalInformation($infos);

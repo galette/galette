@@ -526,7 +526,7 @@ const TEST_MEMBER = {
   lastName:  'E2ETest',
   firstName: 'User',
   login:     'e2e.test.user',  // Unique login
-  password:  'E2E-T3st!',
+  password:  'E2E-T3st!pwd',
   email:     'e2e.test.user@example.test',
 };
 ```

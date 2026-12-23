@@ -318,9 +318,13 @@ class Password
         $file = GALETTE_DATA_PATH . '/blacklist.txt';
 
         if (!file_exists($file)) {
-            //copy default provided list
-            $worst500 = explode(PHP_EOL, file_get_contents(GALETTE_ROOT . 'includes/pass_blacklist'));
-            file_put_contents($file, implode(PHP_EOL, $worst500));
+            $default = GALETTE_ROOT . 'includes/pass_blacklist';
+            if (is_writable(GALETTE_DATA_PATH)) {
+                //copy default provided list, so it can be changed
+                file_put_contents($file, file_get_contents($default));
+            } else {
+                $file = $default;
+            }
         }
 
         $blacklist = explode(PHP_EOL, file_get_contents($file));

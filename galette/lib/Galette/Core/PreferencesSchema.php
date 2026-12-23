@@ -795,8 +795,8 @@ final class PreferencesSchema
                 'default' => Adherent::AFTER_ADD_DEFAULT,
             ],
             /* Security related */
-            'pref_password_length' => ['type' => self::TYPE_INT, 'default' => 6],
-            'pref_password_blacklist' => ['type' => self::TYPE_BOOL, 'default' => false],
+            'pref_password_length' => ['type' => self::TYPE_INT, 'default' => 10],
+            'pref_password_blacklist' => ['type' => self::TYPE_BOOL, 'default' => true],
             'pref_password_strength' => ['type' => self::TYPE_INT, 'default' => PasswordStrength::None->value],
             'pref_default_paymenttype' => ['type' => self::TYPE_INT, 'default' => PaymentType::CHECK],
             //not set on update: only the association knows what its amounts are

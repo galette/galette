@@ -118,7 +118,7 @@ test.describe.serial('Email addresses confirmation', () => {
     const id = `e2e.mail.${Date.now()}`;
     const former = `${id}@example.com`;
     const address = `${id}.new@example.com`;
-    const password = 'E2E-T3st!';
+    const password = 'E2E-T3st!pwd';
 
     const admin = await loggedInAs('superadmin');
     const form = new MemberFormPage(admin);

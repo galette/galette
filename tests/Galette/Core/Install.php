@@ -702,7 +702,7 @@ define('PREFIX_DB', '" . PREFIX_DB . "');
      */
     public function testAdminPasswordMinLength(): void
     {
-        $this->assertSame(6, \Galette\Core\Install::getAdminPasswordMinLength());
+        $this->assertSame(10, \Galette\Core\Install::getAdminPasswordMinLength());
     }
 
     /**
@@ -715,10 +715,19 @@ define('PREFIX_DB', '" . PREFIX_DB . "');
         $report = $checker->getReport('aB1');
         $this->assertFalse($report['valid']);
         $this->assertSame(3, $report['score']);
-        $this->assertSame(['Too short (6 characters minimum, 3 found)'], $report['errors']);
+        $this->assertSame(['Too short (10 characters minimum, 3 found)'], $report['errors']);
         $this->assertNull($report['warnings']);
 
-        $report = $checker->getReport('abcdeFG1!');
+        //long enough, but too common
+        $report = $checker->getReport('Password123');
+        $this->assertFalse($report['valid']);
+        $this->assertSame(['Password is blacklisted!'], $report['errors']);
+
+        //length is enough, no strength level is required
+        $report = $checker->getReport('three small biscuits');
+        $this->assertTrue($report['valid']);
+
+        $report = $checker->getReport('abcdeFGH1!');
         $this->assertTrue($report['valid']);
         $this->assertSame(4, $report['score']);
         $this->assertSame([], $report['errors']);

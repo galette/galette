@@ -230,7 +230,7 @@ class TwoFactorAuthTest extends GaletteTestCase
     public function testPolicy(): void
     {
         $member = $this->createMember($this->dataAdherentOne());
-        $this->login->logIn(self::notNull($member->login), 'J^B-()f');
+        $this->login->logIn(self::notNull($member->login), 'J^B-()f7kWz');
         $this->assertFalse($this->login->isAdmin());
 
         $this->preferences->pref_2fa_mode = TwoFactorAuth::MODE_OPTIONAL;
@@ -269,7 +269,7 @@ class TwoFactorAuthTest extends GaletteTestCase
 
             $this->preferences->pref_2fa_mode = TwoFactorAuth::MODE_REQUIRED_ALL;
             $member = $this->createMember($this->dataAdherentOne());
-            $this->login->logIn(self::notNull($member->login), 'J^B-()f');
+            $this->login->logIn(self::notNull($member->login), 'J^B-()f7kWz');
             $this->assertFalse($tfa->isRequiredFor($this->login));
 
             $this->preferences->pref_2fa_suspended_until = 1000;
@@ -347,7 +347,7 @@ class TwoFactorAuthTest extends GaletteTestCase
                 $this->assertSame($superadmin, $tfa->isRequiredFor($this->login));
                 $this->login->logOut();
 
-                $this->assertTrue($this->login->logIn(self::notNull($member->login), 'J^B-()f'));
+                $this->assertTrue($this->login->logIn(self::notNull($member->login), 'J^B-()f7kWz'));
                 $this->assertSame($simple, $tfa->isRequiredFor($this->login));
                 //whatever the policy, members can reach the page to manage theirs
                 $this->assertContains('two-factor-manage', $this->myAccountRoutes());
@@ -395,7 +395,7 @@ class TwoFactorAuthTest extends GaletteTestCase
 
             //and members can still reach their second factor
             $member = $this->createMember($this->dataAdherentOne());
-            $this->assertTrue($this->login->logIn(self::notNull($member->login), 'J^B-()f'));
+            $this->assertTrue($this->login->logIn(self::notNull($member->login), 'J^B-()f7kWz'));
             $this->assertContains('two-factor-manage', $this->myAccountRoutes());
         } finally {
             $this->preferences = $kept;
