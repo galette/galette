@@ -12,6 +12,11 @@ namespace Galette\Tests\Core;
 
 use Galette\Tests\BaseGaletteTestCase;
 
+use function Safe\getimagesize;
+use function Safe\imagecreatetruecolor;
+use function Safe\imagewebp;
+use function Safe\unlink;
+
 /**
  * Print logo tests class
  *
@@ -30,14 +35,57 @@ class PrintLogo extends BaseGaletteTestCase
         $this->assertNull($logo->getDestDir());
         $this->assertNull($logo->getFileName());
 
-        $this->assertSame(
-            $logo->getPath(),
-            GALETTE_CACHE_DIR . '/galette_printlogo_converted.png'
+        $this->assertMatchesRegularExpression(
+            '#^' . preg_quote(GALETTE_CACHE_DIR, '#') . '/galette_printlogo_converted\.[0-9a-f]{32}\.png$#',
+            $logo->getPath()
         );
 
         $this->assertSame('image/png', $logo->getMime());
         $this->assertSame('png', $logo->getFormat());
         $this->assertFalse($logo->isCustom());
+    }
+
+    /**
+     * Test the converted logo follows the logo it comes from
+     */
+    public function testConvertedLogoFollowsLogo(): void
+    {
+        $source = GALETTE_CACHE_DIR . '/logo_to_convert.webp';
+        $converted = [];
+
+        try {
+            foreach ([10, 20] as $size) {
+                imagewebp(imagecreatetruecolor($size, $size), $source);
+                $logo = $this->getPrintLogoFrom($source);
+                $path = $logo->getPath();
+                $converted[] = $path;
+                $this->assertSame($size, getimagesize($path)[0]);
+            }
+
+            //the same logo is not converted again
+            $this->assertSame($path, $this->getPrintLogoFrom($source)->getPath());
+            $this->assertNotSame($converted[0], $converted[1]);
+        } finally {
+            foreach ([$source, ...$converted] as $file) {
+                if (file_exists($file)) {
+                    unlink($file);
+                }
+            }
+        }
+    }
+
+    /**
+     * Get a print logo built upon given file
+     *
+     * @param string $path Path to a WEBP image
+     */
+    private function getPrintLogoFrom(string $path): \Galette\Core\PrintLogo
+    {
+        $logo = new \Galette\Core\PrintLogo();
+        foreach (['file_path' => $path, 'format' => 'webp'] as $name => $value) {
+            (new \ReflectionProperty(\Galette\Core\PrintLogo::class, $name))->setValue($logo, $value);
+        }
+        return $logo;
     }
 
     /**

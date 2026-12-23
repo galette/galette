@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Core;
 
+use function Safe\hash_file;
 use function Safe\imagecreatefromwebp;
 use function Safe\imagepng;
 
@@ -77,7 +78,12 @@ class PrintLogo extends Logo
         //TCPDF does not support background transparency for WEBP images, create a PNG version
         $this->format = 'png';
         $this->mime = 'image/png';
-        $converted_logo_path = sprintf('%s/%s.%s', GALETTE_CACHE_DIR, 'galette_printlogo_converted', 'png');
+        //named after the contents of the logo, to be converted again once the logo has changed
+        $converted_logo_path = sprintf(
+            '%s/galette_printlogo_converted.%s.png',
+            GALETTE_CACHE_DIR,
+            hash_file('xxh128', $this->file_path)
+        );
         if (!file_exists($converted_logo_path)) {
             $print_logo = imagecreatefromwebp($this->file_path);
             imagepng($print_logo, $converted_logo_path);
