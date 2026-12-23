@@ -73,5 +73,8 @@
 /* Biscuit */
 @activeItemBackground: @primaryColor;
 @activeHoverItemBackground: @primaryColor;
-@tabularActiveBackground: #ffffff;
+@tabularActiveBackground: @white;
 @invertedBackground: @biscuitBlack;
+@background: @white;
+@dropdownBackground: @white;
+@verticalBackground: @white;

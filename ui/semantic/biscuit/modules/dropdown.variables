@@ -1,0 +1,6 @@
+/*******************************
+    Galette Variables
+*******************************/
+
+/* Biscuit */
+@menuBackground: @white;

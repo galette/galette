@@ -3,7 +3,7 @@
 *******************************/
 
 /* Biscuit: plain buttons are white with a border, as on the websites */
-@backgroundColor: #ffffff;
+@backgroundColor: @white;
 @textColor: #2c2c2d;
 @borderBoxShadowColor: #b9bcbe;
 @hoverBackgroundColor: #f3f3f2;
@@ -12,3 +12,4 @@
 
 /* Labeled icon buttons: text closer to the icon */
 @labeledIconPadding: (@labeledIconWidth + .85em);
+@basicHoverBackground: @white;

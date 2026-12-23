@@ -1,0 +1,6 @@
+/**********************************
+     Galette Variable Overrides
+**********************************/
+
+/* Biscuit */
+@resultsBackground: @white;

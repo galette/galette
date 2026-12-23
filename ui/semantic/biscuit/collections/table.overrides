@@ -455,7 +455,7 @@ tr.inactives.plugins th {
         background-color: @biscuitBox !important;
     }
     td.username_row > a {
-        color: @darkTextColor;
+        color: @biscuitNameText;
         font-weight: bold;
         text-decoration: none;
         &:hover {
