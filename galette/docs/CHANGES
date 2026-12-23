@@ -45,8 +45,6 @@ Improvements
 - Plugins databases are installed and updated with a single confirmation, all at once if needed; invalid or incompatible plugins are disabled and reported as such
 - Console commands have been reviewed
 - Debug bar for the super administrator, in debug mode
-- A demonstration of a version that is not published yet says so on every page, and can link to the stable one
-- Maintenance and update pages follow the theme, and the dark mode of the device; the super administrator can log in from the former
 
 Fixes
 
