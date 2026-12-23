@@ -39,6 +39,7 @@ use Laminas\Db\Sql\Predicate\IsNotNull;
 use Galette\Core\Db;
 use Galette\Core\EmailCheck;
 use Galette\Core\Picture;
+use Galette\Core\Galette;
 use Galette\Core\GaletteMail;
 use Galette\Core\Password;
 use Galette\Core\Preferences;
@@ -174,6 +175,8 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     private ?string $email = null;
     /** Address as stored, to know when it changes */
     private string $stored_email = '';
+    /** Login as stored, the one a demonstration account is known by */
+    private string $stored_login = '';
     /** Address the last store has replaced */
     private string $former_email = '';
     /** Has the password been changed since the member has been loaded? */
@@ -480,6 +483,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         }
         $this->due_free = $r->bool_exempt_adh == 1;
         $this->login = $r->login_adh;
+        $this->stored_login = (string)$r->login_adh;
         $this->password = $r->mdp_adh;
         $this->password_changed = false;
         $this->creation_date = $r->date_crea_adh;
@@ -1126,14 +1130,53 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     }
 
     /**
+     * Must username and password be kept as they are?
+     *
+     * Those of the accounts offered on a demonstration are public: a visitor
+     * changing them would lock the next ones out.
+     */
+    public function hasLockedCredentials(): bool
+    {
+        return !empty($this->id) && Galette::isDemoAccount($this->stored_login);
+    }
+
+    /**
+     * Is this member an account offered on a demonstration?
+     *
+     * @param Db  $zdb    Database instance
+     * @param int $id_adh Member identifier
+     */
+    private static function isDemoMember(Db $zdb, int $id_adh): bool
+    {
+        if (Galette::getDemoAccounts() === []) {
+            return false;
+        }
+
+        $select = $zdb->select(self::TABLE);
+        $select->columns(['login_adh'])->where([self::PK => $id_adh]);
+        $row = $zdb->execute($select)->current();
+        return $row !== null && Galette::isDemoAccount((string)$row->login_adh);
+    }
+
+    /**
      * Change password for a given user
      *
      * @param Db     $zdb    Database instance
      * @param int    $id_adh Member identifier
      * @param string $pass   New password
+     *
+     * @return bool false when the password of this account cannot be changed
      */
     public static function updatePassword(Db $zdb, int $id_adh, string $pass): bool
     {
+        if (self::isDemoMember($zdb, $id_adh)) {
+            Analog::log(
+                'Password of demonstration account `' . $id_adh . '` cannot be changed.',
+                Analog::WARNING
+            );
+            return false;
+        }
+
         $cpass = \Galette\Util\Password::hash($pass);
 
         $update = $zdb->update(self::TABLE);
@@ -1255,6 +1298,10 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $values = $this->sanitizeCheckedValues($values);
         $fields = $this->getFields($this->self_adh);
         $values = $this->normalizeCheckedValues($values);
+        if ($this->hasLockedCredentials()) {
+            //silently ignored, as locked preferences are: stored ones are kept
+            unset($values['login_adh'], $values['mdp_adh'], $values['mdp_adh2']);
+        }
 
         foreach ($fields as $key) {
             $this->checkField(key: strtolower($key), values: $values, required: $required, disabled: $disabled);
@@ -2169,6 +2216,9 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         if (!$this->password) {
             unset($values['mdp_adh']);
         }
+        if ($this->hasLockedCredentials()) {
+            unset($values['login_adh'], $values['mdp_adh']);
+        }
 
         $update = $this->zdb->update(self::TABLE);
         $update->set($values);
@@ -2831,6 +2881,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         $this->creation_date = date("Y-m-d");
         //drop login
         $this->login = null;
+        $this->stored_login = '';
         //reset picture
         $this->picture = new Picture();
         //remove birthdate

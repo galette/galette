@@ -231,6 +231,10 @@ class PreferencesSchema extends GaletteTestCase
     {
         $this->assertTrue(Schema::isDemoLocked('pref_webhooks_allow_local'));
         $this->assertContains('pref_webhooks_allow_local', Schema::getDemoLocked());
+        //nor open an access to the shared accounts, or lock visitors out of them
+        foreach (['pref_webhooks_enabled', 'pref_api_enabled', 'pref_openid_enabled', 'pref_2fa_mode'] as $name) {
+            $this->assertTrue(Schema::isDemoLocked($name), $name . ' should be locked');
+        }
         $this->assertFalse(Schema::isDemoLocked('pref_nom'));
     }
 

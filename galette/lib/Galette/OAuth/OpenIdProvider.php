@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\OAuth;
 
+use Galette\Core\Galette;
 use Galette\Core\Plugins;
 use Galette\Core\Preferences;
 use Galette\Core\SlimApp;
@@ -72,11 +73,12 @@ final readonly class OpenIdProvider
      *
      * Always, while the OAuth2 plugin is active: sites still using its former
      * addresses would lose their access. Never without the PHP extension
-     * applications need.
+     * applications need, nor on a demonstration, whose accounts are public.
      */
     public function isEnabled(): bool
     {
-        return ServerFactory::isAvailable()
+        return !Galette::isDemo()
+            && ServerFactory::isAvailable()
             && ($this->preferences->pref_openid_enabled || $this->getKeepingPlugin() !== null);
     }
 

@@ -11,8 +11,10 @@ declare(strict_types=1);
 namespace Galette\Console\Command\Api;
 
 use Galette\Console\Command\AbstractServiceSwitch;
+use Galette\Core\Galette;
 use Galette\Core\ServiceSwitches;
 use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -32,6 +34,11 @@ class ApiEnable extends AbstractServiceSwitch
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        if (Galette::isDemo()) {
+            $this->io->error('The REST API cannot be enabled in demo mode.');
+            return Command::FAILURE;
+        }
+
         $this->io->title('Enable the REST API');
 
         return $this->change(ServiceSwitches::API, enabled: true);

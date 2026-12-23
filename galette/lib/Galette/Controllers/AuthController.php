@@ -339,6 +339,11 @@ class AuthController extends AbstractController
      */
     private function suggestSecondFactor(TwoFactorAuth $tfa, PendingAuthorization $pending): void
     {
+        //enrolment is refused there
+        if (Galette::isDemo()) {
+            return;
+        }
+
         $cookie = $this->suggestionCookie();
         if (isset($_COOKIE[$cookie]) && $_COOKIE[$cookie]) {
             return;

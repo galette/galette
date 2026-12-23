@@ -80,10 +80,14 @@
         {% else %}
                 <p>{{ _T("Adding a code from an application on your phone makes a stolen password useless on its own.") }}</p>
         {% endif %}
+        {% if callstatic('\\Galette\\Core\\Galette', 'isDemo') %}
+                <p><strong>{{ _T("Not available on the demonstration") }}</strong></p>
+        {% else %}
                 <a href="{{ url_for('two-factor-enrol') }}" class="ui labeled icon primary button">
                     <i class="mobile alternate icon" aria-hidden="true"></i>
                     {{ _T("Enable two-factor authentication") }}
                 </a>
+        {% endif %}
             </div>
     {% endif %}
         </div>

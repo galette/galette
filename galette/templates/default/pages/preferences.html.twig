@@ -584,18 +584,23 @@
         </div>{# /tab segment #}
 
 {% if login.isAdmin() %}
+{% set is_demo = callstatic('\\Galette\\Core\\Galette', 'isDemo') %}
         <div class="ui{{ tab == 'security' ? ' active' }} tab segment" data-tab="security">
                 <div class="inline field">
                     <label for="pref_2fa_mode" title="{{ _T("Asks for a code from an application on the member's phone in addition to their password, so that a stolen password is not enough on its own. Every member can turn it on from their account; members who have to hold one are sent to enrolment at their next login.") }}">{{ _T("Two-factor authentication:") }}</label>
-                    <select name="pref_2fa_mode" id="pref_2fa_mode" aria-describedby="pref_2fa_mode-tip" class="ui dropdown">
+                    <select name="pref_2fa_mode" id="pref_2fa_mode" aria-describedby="{{ is_demo ? 'pref_2fa_mode-demo' : 'pref_2fa_mode-tip' }}" class="ui dropdown{% if is_demo %} disabled{% endif %}"{% if is_demo %} disabled="disabled"{% endif %}>
                         <option value="{{ constant('Galette\\Core\\TwoFactorAuth::MODE_OPTIONAL') }}"{% if pref.pref_2fa_mode == constant('Galette\\Core\\TwoFactorAuth::MODE_OPTIONAL') %} selected="selected"{% endif %}>{{ _T("Optional, each member decides") }}</option>
                         <option value="{{ constant('Galette\\Core\\TwoFactorAuth::MODE_REQUIRED_STAFF') }}"{% if pref.pref_2fa_mode == constant('Galette\\Core\\TwoFactorAuth::MODE_REQUIRED_STAFF') %} selected="selected"{% endif %}>{{ _T("Required for administrators and staff") }}</option>
                         <option value="{{ constant('Galette\\Core\\TwoFactorAuth::MODE_REQUIRED_ALL') }}"{% if pref.pref_2fa_mode == constant('Galette\\Core\\TwoFactorAuth::MODE_REQUIRED_ALL') %} selected="selected"{% endif %}>{{ _T("Required for everyone") }}</option>
                     </select>
+{% if is_demo %}
+                    <span id="pref_2fa_mode-demo" class="ui small text">{{ _T("Not available on the demonstration") }}</span>
+{% else %}
                     {% include "components/forms/tip.html.twig" with {
                         tip: _T("When it is required, members who cannot give a code are locked out. From the server, the twofactor:reset console command removes the second factor of an account, and twofactor:suspend stops asking for codes for a few hours."),
                         id: "pref_2fa_mode"
                     } only %}
+{% endif %}
                 </div>
                 <div class="inline field required">
                     <label for="pref_password_length">{{ _T("Password length:") }}</label>
@@ -666,6 +671,14 @@
 
                 </div>
                 <div class="inline field">
+        {% if is_demo %}
+                    {# locked: nothing is sent #}
+                    <div class="ui right aligned toggle checkbox disabled">
+                        <input type="checkbox" id="pref_webhooks_enabled" aria-describedby="pref_webhooks_enabled-demo" disabled="disabled"/>
+                        <label for="pref_webhooks_enabled">{{ _T("Enable webhooks:") }}</label>
+                    </div>
+                    <span id="pref_webhooks_enabled-demo" class="ui small text">{{ _T("Not available on the demonstration") }}</span>
+        {% else %}
                     {# an unchecked box sends nothing, as a form displayed without it does #}
                     <input type="hidden" name="pref_webhooks_enabled" value="0"/>
                     <input type="hidden" name="displayed_pref_webhooks_enabled" value="{{ preferences.pref_webhooks_enabled ? 1 : 0 }}"/>
@@ -678,8 +691,17 @@
                         tip: _T("Lets Galette notify the external services set up from the webhooks page. While disabled, nothing is sent to any of them: notifications are kept, and sent once webhooks are enabled. Remove beforehand the webhooks that must not get them."),
                         id: "pref_webhooks_enabled"
                     } only %}
+        {% endif %}
                 </div>
                 <div class="inline field">
+        {% if is_demo %}
+                    {# locked: nothing is sent #}
+                    <div class="ui right aligned toggle checkbox disabled">
+                        <input type="checkbox" id="pref_api_enabled" aria-describedby="pref_api_enabled-demo" disabled="disabled"/>
+                        <label for="pref_api_enabled">{{ _T("Enable the REST API:") }}</label>
+                    </div>
+                    <span id="pref_api_enabled-demo" class="ui small text">{{ _T("Not available on the demonstration") }}</span>
+        {% else %}
                     {# an unchecked box sends nothing, as a form displayed without it does #}
                     <input type="hidden" name="pref_api_enabled" value="0"/>
                     <input type="hidden" name="displayed_pref_api_enabled" value="{{ preferences.pref_api_enabled ? 1 : 0 }}"/>
@@ -692,13 +714,21 @@
                         tip: _T("Lets other applications read Galette data, on behalf of the members who allow them to. Disabling it deletes nothing: tokens and applications work again once it is back on."),
                         id: "pref_api_enabled"
                     } only %}
+        {% endif %}
                 </div>
         {% if pref.pref_api_enabled %}
                 <p>{{ _T("API address:") }} <code id="api_address">{{ preferences.getURL() }}{{ base_path() }}{{ constant('Galette\\Core\\SlimApp::API_PATH') }}{{ constant('Galette\\Core\\SlimApp::API_VERSION_PATH') }}</code></p>
         {% endif %}
     {% if applications_available %}
                 <div class="inline field">
-        {% if openid_kept_by %}
+        {% if is_demo %}
+                    {# locked: nothing is sent #}
+                    <div class="ui right aligned toggle checkbox disabled">
+                        <input type="checkbox" id="pref_openid_enabled" aria-describedby="pref_openid_enabled-demo" disabled="disabled"/>
+                        <label for="pref_openid_enabled">{{ _T("Enable signing in on other sites:") }}</label>
+                    </div>
+                    <span id="pref_openid_enabled-demo" class="ui small text">{{ _T("Not available on the demonstration") }}</span>
+        {% elseif openid_kept_by %}
                     {# nothing is sent: the stored setting is left as it is #}
                     <div class="ui right aligned toggle checkbox disabled">
                         <input type="checkbox" id="pref_openid_enabled" aria-describedby="pref_openid_enabled-tip" checked="checked" disabled="disabled"/>

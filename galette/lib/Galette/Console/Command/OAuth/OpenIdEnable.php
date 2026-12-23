@@ -11,8 +11,10 @@ declare(strict_types=1);
 namespace Galette\Console\Command\OAuth;
 
 use Galette\Console\Command\AbstractServiceSwitch;
+use Galette\Core\Galette;
 use Galette\Core\ServiceSwitches;
 use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 
@@ -32,6 +34,11 @@ class OpenIdEnable extends AbstractServiceSwitch
      */
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
+        if (Galette::isDemo()) {
+            $this->io->error('Signing in on other sites cannot be enabled in demo mode.');
+            return Command::FAILURE;
+        }
+
         $this->io->title('Enable signing in on other sites');
 
         return $this->change(ServiceSwitches::OPENID, enabled: true);
