@@ -1,12 +1,15 @@
-# Introduction {#mainpage}
+# Make Galette your own {#mainpage}
 
-Galette is an open source web application for membership and contribution management, specially designed for non-profit organizations.
+Galette is a free web application to manage the members and contributions of associations. Fix it, improve it, or add what you miss with a plugin.
 
-- [Contributing code](@ref development): how to change Galette itself;
-- [Plugin development](@ref plugins): how to write a plugin;
-- [Upgrading plugins to Galette 2.0](@ref upgrade20): what plugins must change.
-
-The rest of this site describes the classes of Galette, from the comments of its code.
+- [Contributing code](@ref development)<br>
+  Change Galette itself, from the first run to the pull request.
+- [Plugin development](@ref plugins)<br>
+  Add features to Galette without changing its code.
+- [Upgrading plugins to 2.0](@ref upgrade20)<br>
+  What a plugin has to change to work with Galette 2.0.
+- <a href="annotated.html">Classes</a><br>
+  Every class of Galette, from the comments of its code.
 
 ## Generating this documentation
 

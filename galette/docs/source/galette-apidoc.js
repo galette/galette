@@ -73,12 +73,28 @@
     content.prepend(el('h1', 'title', document.title.replace(/^.*?: /, '')));
   }
 
-  /* What is deprecated is about to be gone: only crumbs are left. */
-  if (/\/deprecated\.html$/.test(location.pathname)) {
-    var crumbs = el('img', 'crumbs');
-    crumbs.alt = '';
-    crumbs.src = 'crumbs.svg';
-    content.querySelector('.headertitle').append(crumbs);
+  /* A picture beside the title of the guides; what is deprecated is about to be gone,
+     only crumbs are left. */
+  var pictures = { development: 'code', plugins: 'plugin', upgrade20: 'upgrade', deprecated: 'crumbs' };
+  var page = location.pathname.split('/').pop().replace('.html', '') || 'index';
+  function picture(name) {
+    var image = el('img', 'picture ' + name);
+    image.alt = '';
+    image.src = name + '.svg';
+    return image;
+  }
+  if (page in pictures) {
+    content.querySelector('.headertitle').append(picture(pictures[page]));
+  }
+
+  /* The home page opens on a banner, as the other sites of Galette. */
+  if (page === 'index') {
+    var hero = el('div', 'hero');
+    var pitch = el('div');
+    pitch.append(content.querySelector('h1'), content.querySelector('.textblock > p'));
+    hero.append(pitch, picture('logo'));
+    document.getElementById('top').append(hero);
+    document.body.classList.add('home');
   }
 
   /* The letters of an index come right below the title. */

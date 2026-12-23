@@ -618,8 +618,8 @@ div.contents,
   line-height: 1.2;
 }
 
-/* Crumbs beside the title of the deprecated list */
-.headertitle:has(> .crumbs) {
+/* Picture beside the title */
+.headertitle:has(> .picture) {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -627,14 +627,141 @@ div.contents,
   margin-bottom: 20px;
 }
 
-#doc-content .headertitle:has(> .crumbs) .title {
+#doc-content .headertitle:has(> .picture) .title {
   margin: 0;
 }
 
-.crumbs {
+.picture {
   flex: none;
-  width: clamp(96px, 26vw, 220px);
+  width: clamp(80px, 20vw, 130px);
   height: auto;
+}
+
+.picture.crumbs {
+  width: clamp(96px, 26vw, 220px);
+}
+
+/* Home page: a banner, then a card for each guide */
+.home .biscuit {
+  display: none;
+}
+
+.home .bar {
+  padding-right: 0;
+}
+
+.hero {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px 60px;
+  max-width: 1390px;
+  margin: auto;
+  padding: 36px 0 32px;
+}
+
+.hero .title {
+  margin: 0 0 .35em;
+  padding: 0;
+  color: inherit;
+  font-size: clamp(34px, 4.6vw, 54px);
+  font-weight: 700;
+  line-height: 1.12;
+}
+
+.hero p {
+  max-width: 34em;
+  margin: 0;
+  font-size: 20px;
+  line-height: 1.5;
+}
+
+.picture.logo {
+  width: min(42%, 480px);
+}
+
+.home .textblock > ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.home .textblock > ul > li {
+  position: relative;
+  margin: 0;
+  padding: 0 20px 18px;
+  border-radius: 8px;
+  background: var(--box);
+  overflow: hidden;
+}
+
+.home .textblock > ul > li > a {
+  display: flex;
+  align-items: center;
+  min-height: 84px;
+  margin: 0 -20px 14px;
+  padding: 10px 20px 10px 92px;
+  background: var(--yellow) var(--icon) 16px center / 60px no-repeat;
+  color: var(--dark) !important;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-decoration: none;
+}
+
+/* The whole card is a link. */
+.home .textblock > ul > li > a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.home .textblock > ul > li > a:hover {
+  text-decoration: underline;
+}
+
+.home .textblock > ul > li > a:focus-visible {
+  outline: 0 !important;
+}
+
+.home .textblock > ul > li:has(> a:focus-visible) {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+
+.home .textblock > ul br {
+  display: none;
+}
+
+.home a[href="development.html"] {
+  --icon: url("code.svg");
+}
+
+.home a[href="plugins.html"] {
+  --icon: url("plugin.svg");
+}
+
+.home a[href="upgrade20.html"] {
+  --icon: url("upgrade.svg");
+}
+
+.home a[href="annotated.html"] {
+  --icon: url("classes.svg");
+}
+
+@media (max-width: 820px) {
+  .hero {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    padding: 24px 0 12px;
+  }
+
+  .picture.logo {
+    width: min(100%, 300px);
+  }
 }
 
 div.header .lead {
