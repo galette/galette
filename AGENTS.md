@@ -29,6 +29,9 @@ DB=mysql galette/vendor/bin/phpunit --test-suffix=.php tests/Galette/
 # Run tests (PostgreSQL)
 DB=pgsql galette/vendor/bin/phpunit --test-suffix=.php tests/Galette/
 
+# Run demonstration mode tests (GALETTE_MODE cannot change during a run)
+TESTENV=DEMO DB=pgsql galette/vendor/bin/phpunit --test-suffix=.php tests/GaletteDemo/
+
 # Check code quality
 vendor/bin/php-cs-fixer fix --dry-run
 vendor/bin/phpcs

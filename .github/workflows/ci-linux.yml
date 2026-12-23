@@ -195,6 +195,15 @@ jobs:
         run: galette/vendor/bin/phpunit --test-suffix=.php --coverage-filter galette/lib --coverage-php tests/coverage/unit.cov tests/Galette/
         if: matrix.coverage == 'pcov'
 
+      # GALETTE_MODE is a constant: demonstration mode needs a run of its own
+      - name: Demonstration mode tests
+        run: TESTENV=DEMO galette/vendor/bin/phpunit --test-suffix=.php --no-coverage tests/GaletteDemo/
+        if: matrix.coverage != 'pcov'
+
+      - name: Demonstration mode tests (with coverage)
+        run: TESTENV=DEMO galette/vendor/bin/phpunit --test-suffix=.php --coverage-filter galette/lib --coverage-php tests/coverage/demo.cov tests/GaletteDemo/
+        if: matrix.coverage == 'pcov'
+
       - name: Merge code coverage
         run: |
           # phpcov must read reports with the code coverage version that wrote them
