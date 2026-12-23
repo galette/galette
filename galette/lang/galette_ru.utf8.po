@@ -10215,7 +10215,7 @@ msgstr ""
 msgid "\"%1$s\" group managers"
 msgstr "Менеджеры группы «%1$s»"
 
-msgid "Choose wich reminder(s) you want to send:"
+msgid "Choose which reminder(s) you want to send:"
 msgstr "Выберите, какое(ие) напоминание(я) вы хотите отправить:"
 
 msgid "preview"

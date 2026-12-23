@@ -10112,7 +10112,7 @@ msgid "\"%1$s\" group managers"
 msgstr ""
 
 #, fuzzy
-msgid "Choose wich reminder(s) you want to send:"
+msgid "Choose which reminder(s) you want to send:"
 msgstr "Trieu els recordatoris wich que voleu enviar"
 
 msgid "preview"

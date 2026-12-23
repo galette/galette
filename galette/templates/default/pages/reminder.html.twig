@@ -12,7 +12,7 @@
 {% set labels_disabled = count_impending_nomail == 0 and count_late_nomail == 0 %}
         <form id="send_reminders" action="{{ url_for("doReminders") }}" method="post" enctype="multipart/form-data" class="ui form">
             <div class="ui top attached accordion-styled header">
-                {{ _T("Choose wich reminder(s) you want to send:") }}
+                {{ _T("Choose which reminder(s) you want to send:") }}
             </div>
             <div class="ui bottom attached accordion-styled segment">
                 <div class="active content field">

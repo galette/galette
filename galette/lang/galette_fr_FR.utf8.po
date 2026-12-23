@@ -10752,7 +10752,7 @@ msgstr "Aucun envoi public"
 msgid "\"%1$s\" group managers"
 msgstr "Responsables du groupe « %1$s »"
 
-msgid "Choose wich reminder(s) you want to send:"
+msgid "Choose which reminder(s) you want to send:"
 msgstr "Choisissez le ou les rappels que vous souhaitez envoyer :"
 
 msgid "preview"
