@@ -260,4 +260,24 @@ class ThemesTest extends BaseGaletteTestCase
         //no base directory
         $this->assertSame([], Themes::templatesPaths($root . '/nonexistent/default', 'other'));
     }
+
+    /**
+     * Test links to stylesheets: light or dark as the device is
+     */
+    public function testStylesheetLinks(): void
+    {
+        $links = Themes::stylesheetLinks('./', rtl: false, theme: Themes::DEFAULT);
+        $this->assertMatchesRegularExpression(
+            '#href="\./themes/biscuit/ui/semantic\.min\.css[^"]*" media="\(prefers-color-scheme: light\)"#',
+            $links
+        );
+        $this->assertMatchesRegularExpression(
+            '#href="\./themes/biscuit/ui/semantic\.dark\.min\.css[^"]*" media="\(prefers-color-scheme: dark\)"#',
+            $links
+        );
+
+        $links = Themes::stylesheetLinks('/', rtl: true, theme: Themes::DEFAULT);
+        $this->assertStringContainsString('ui/semantic.rtl.min.css', $links);
+        $this->assertStringContainsString('ui/semantic.dark.rtl.min.css', $links);
+    }
 }

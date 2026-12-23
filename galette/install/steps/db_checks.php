@@ -32,10 +32,6 @@ if ($db_connected === true) {
     $permsdb_ok = $db_checks['ok'];
     $result = $db_checks['checks'];
 }
-?>
-    <h2><?php echo _T("Check of the database"); ?></h2>
-<?php
-echo '<p>' . _T("Database exists and connection parameters are OK.") . '</p>';
 
 if ($supported_db === false) {
     echo '<p class="ui red message">' . _T("Incompatible database version.")
@@ -57,45 +53,28 @@ if (!$conndb_ok) {
         <p><?php echo _T("Database can't be reached. Please go back to enter the connection parameters again."); ?></p>
     <?php
 } elseif ($supported_db === true) {
-    ?>
-        <h2><?php echo _T("Permissions on the base"); ?></h2>
-    <?php
     if (!$permsdb_ok) {
         echo '<div class="ui red message">';
-        echo '<h1>';
+        echo '<p>';
         if ($install->isInstall()) {
             echo _T("GALETTE hasn't got enough permissions on the database to continue the installation.");
         } elseif ($install->isUpgrade()) {
             echo _T("GALETTE hasn't got enough permissions on the database to continue the update.");
         }
-        echo '</h1>';
+        echo '</p>';
         echo '</div>';
     }
-    ?>
-        <ul class="leaders">
-        <?php
-        foreach ($result as $r) {
-            ?>
-            <li>
-                <span><?php echo $r['message'] ?></span>
-                <span><?php echo $install->getValidationImage($r['res']); ?></span>
-            </li>
-            <?php
-        } ?>
-        </ul>
-        <?php
+    echo $install->getReportChecklist(_T("Permissions on the base"), $result);
 }
 ?>
 
-    <div class="ui section divider"></div>
-
     <form action="installer.php" method="POST" class="ui form">
-        <div class="ui mobile reversed tablet reversed computer reversed equal width grid">
-            <div class="right aligned column">
+        <div class="installer-actions">
+            <div>
                 <button type="submit"<?php echo (!$conndb_ok || !$permsdb_ok) ? ' disabled="disabled"' : ''; ?> class="ui right labeled primary icon button"><i class="angle double <?php echo $i18n->isRtl() ? 'left' : 'right'; ?> icon" aria-hidden="true"></i> <?php echo _T("Next step"); ?></button>
                 <?php echo ($conndb_ok && $permsdb_ok) ? '<input type="hidden" name="install_dbperms_ok" value="1"/>' : ''; ?>
             </div>
-            <div class="left aligned column">
+            <div>
                 <button type="submit" id="btnback" name="stepback_btn" formnovalidate class="ui labeled icon button"><i class="angle double <?php echo $i18n->isRtl() ? 'right' : 'left'; ?> icon" aria-hidden="true"></i> <?php echo _T("Back"); ?></button>
             </div>
         </div>

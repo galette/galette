@@ -55,10 +55,8 @@ if (!$telemetry->isRegistered()) {
             </div>
         </div>
 
-        <div class="ui section divider"></div>
-
-        <div class="ui equal width grid">
-            <div class="right aligned column">
+        <div class="installer-actions">
+            <div>
                 <button type="submit" class="ui right labeled primary icon button"><i class="angle double <?php echo $i18n->isRtl() ? 'left' : 'right'; ?> icon" aria-hidden="true"></i> <?php echo _T("Next step"); ?></button>
                 <input type="hidden" name="install_telemetry_ok" value="1"/>
             </div>

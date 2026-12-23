@@ -24,6 +24,7 @@ Improvements
 - Main menu entries are grouped in folding sections, a menu search (/ or Ctrl+K) finds pages, tabs and forms, and a site map lists every page
 - Actions of each row of the lists are gathered in a menu, with a label for each one
 - Pages follow the light or dark mode of the device, until a member chooses one
+- Installer looks like the login page, on phones too; long lists are folded, and failed operations are listed with their reason
 - Better support of screen readers and keyboard
 - Pages are served faster, with fewer database queries
 - Browsers load scripts and stylesheets again once they have changed: no need to empty their cache after an update

@@ -136,7 +136,7 @@ class UpdateAndMaintenance
         <title>' . $title . '</title>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width"/>
-' . $this->getStylesheets($path) . '
+' . Themes::stylesheetLinks($path, $this->i18n->isRTL()) . '
         <link rel="shortcut icon" href="' . $favicon . '"/>
     </head>
     <body class="front-page service-page pushable">
@@ -155,30 +155,6 @@ class UpdateAndMaintenance
         </main>
     </body>
 </html>';
-    }
-
-    /**
-     * Get links to the stylesheets, light or dark as the device is
-     *
-     * Nobody is logged in and the database may be missing: there is no choice
-     * from a member to follow.
-     *
-     * @param string $path Base path, with an ending /
-     */
-    private function getStylesheets(string $path): string
-    {
-        $suffix = ($this->i18n->isRTL() ? '.rtl' : '') . '.min.css';
-        $light = 'ui/semantic' . $suffix;
-        $dark = 'ui/semantic.dark' . $suffix;
-        $link = static fn(string $asset, string $media): string
-            => '        <link rel="stylesheet" type="text/css" href="' . $path . Themes::assetUrl($asset) . '"' . $media . '/>';
-
-        //a theme without a dark stylesheet keeps its light one
-        if (!Themes::hasAsset($dark, fallback: false)) {
-            return $link($light, '');
-        }
-        return $link($light, ' media="(prefers-color-scheme: light)"') . "\n"
-            . $link($dark, ' media="(prefers-color-scheme: dark)"');
     }
 
     /**

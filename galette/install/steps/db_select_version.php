@@ -125,33 +125,31 @@ if ($raw_current === GALETTE_DB_VERSION && !isset($_POST['force_select_version']
     }
     ?>
 
-        <div class="ui section divider"></div>
-
-    <?php
-    if (count($versions) == 0) {
-        ?>
-        <div class="ui mobile reversed tablet reversed computer reversed equal width grid">
-            <div class="right aligned column">
+        <?php
+        if (count($versions) == 0) {
+            ?>
+        <div class="installer-actions">
+            <div>
                 <input type="submit" class="ui icon button" name="abort_btn" value="<?php echo _T("Cancel"); ?>"/>
                 <button type="submit" class="ui right labeled primary icon button"><i class="angle double <?php echo $i18n->isRtl() ? 'left' : 'right'; ?> icon" aria-hidden="true"></i> <?php echo _T("Next step"); ?></button>
             </div>
-            <div class="left aligned column">
+            <div>
                 <button type="submit" id="btnback" name="stepback_btn" formnovalidate class="ui labeled icon button"><i class="angle double <?php echo $i18n->isRtl() ? 'right' : 'left'; ?> icon" aria-hidden="true"></i> <?php echo _T("Back"); ?></button>
             </div>
         </div>
-        <?php
-    } else {
-        ?>
-        <div class="ui mobile reversed tablet reversed computer reversed equal width grid">
-            <div class="right aligned column">
+            <?php
+        } else {
+            ?>
+        <div class="installer-actions">
+            <div>
                 <button type="submit" class="ui right labeled primary icon button"><i class="angle double <?php echo $i18n->isRtl() ? 'left' : 'right'; ?> icon" aria-hidden="true"></i> <?php echo _T("Next step"); ?></button>
             </div>
-            <div class="left aligned column">
+            <div>
                 <button type="submit" id="btnback" name="stepback_btn" formnovalidate class="ui labeled icon button"><i class="angle double <?php echo $i18n->isRtl() ? 'right' : 'left'; ?> icon" aria-hidden="true"></i> <?php echo _T("Back"); ?></button>
             </div>
         </div>
     </form>
-        <?php
-    }
+            <?php
+        }
 }
 ?>

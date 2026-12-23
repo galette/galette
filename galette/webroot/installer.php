@@ -261,11 +261,11 @@ header('Content-Type: text/html; charset=UTF-8');
         <title><?php echo _T("Galette Installation") . ' - ' . $install->getStepDetail('title'); ?></title>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width" />
-        <link rel="stylesheet" type="text/css" href="./<?php echo Themes::assetUrl('ui/semantic' . ($i18n->isRtl() ? '.rtl' : '') . '.min.css', $theme); ?>" />
+<?php echo Themes::stylesheetLinks('./', $i18n->isRTL(), $theme) . "\n"; ?>
         <link rel="shortcut icon" href="./<?php echo Themes::assetUrl('images/favicon.png', $theme); ?>" />
         <script type="text/javascript" src="./<?php echo Assets::url('js/jquery.min.js'); ?>"></script>
     </head>
-    <body class="pushable">
+    <body class="installer pushable">
         <a href="#main-content" class="skiptocontent visually-hidden focusable"><?php echo _T("Skip to content"); ?></a>
         <header id="top-navbar" class="ui fixed menu bgcolor">
             <div class="ui wide container">
@@ -339,54 +339,26 @@ foreach ($i18n->getList() as $langue) {
                         </div>
                     </div>
                 </noscript>
-                <div class="ui basic segment">
-                    <div class="ui basic center aligned fitted segment">
-                        <img class="icon" width="200" alt="" src="./<?php echo Themes::assetUrl('images/galette.webp', $theme); ?>"/>
-                    </div>
-                    <a id="main-content" tabindex="-1"></a>
-                    <h1 class="ui block center aligned header">
-                        <?php echo $install->getStepDetail('title'); ?>
-                    </h1>
-<?php
-if (count($error_detected) > 0) {
-    ?>
-                    <div id="errorbox" class="ui red message">
-                        <h1><?php echo _T("- ERROR -"); ?></h1>
-                        <ul>
-    <?php
-    foreach ($error_detected as $error) {
-        ?>
-                            <li><?php echo $error; ?></li>
-        <?php
-    }
-    ?>
-                        </ul>
-                    </div>
-    <?php
-}
-?>
-                    <div class="ui mobile reversed stackable two column grid">
-                        <div class="four wide column">
-                            <div class="ui stackable mini vertical steps fluid">
+                <div class="installer-band">
+                    <img width="200" alt="" src="./<?php echo Themes::assetUrl('images/galette.webp', $theme); ?>"/>
+                </div>
+                <a id="main-content" tabindex="-1"></a>
 <?php
 $steps = [
     [
         'id' => GaletteInstall::STEP_CHECK,
         'current' => $install->isCheckStep(),
-        'icon' => 'tasks',
         //TRANS: installation step title, where the system requirements are verified
         'title' => _Tx("installation step", "Checks")
     ],
     [
         'id' => GaletteInstall::STEP_DB,
         'current' => $install->isDbStep(),
-        'icon' => 'database',
         'title' => _T("Database")
     ],
     [
         'id' => GaletteInstall::STEP_DB_CHECKS,
         'current' => $install->isDbCheckStep(),
-        'icon' => 'key',
         'title' => _T("Database access and permissions")
     ]
 ];
@@ -394,74 +366,97 @@ if ($install->isUpgrade()) {
     $steps[] = [
         'id' => GaletteInstall::STEP_VERSION,
         'current' => $install->isVersionSelectionStep(),
-        'icon' => 'tag',
         'title' => _T("Version selection")
     ];
     $steps[] = [
         'id' => GaletteInstall::STEP_DB_UPGRADE,
         'current' => $install->isDbUpgradeStep(),
-        'icon' => 'sync alt',
         'title' => _T("Database upgrade")
     ];
 } else {
     $steps[] = [
         'id' => GaletteInstall::STEP_DB_INSTALL,
         'current' => $install->isDbinstallStep(),
-        'icon' => 'spinner',
         'title' => _T("Database installation")
     ];
     $steps[] = [
         'id' => GaletteInstall::STEP_ADMIN,
         'current' => $install->isAdminStep(),
-        'icon' => 'user',
         'title' => _T("Admin parameters")
     ];
 }
 $steps[] = [
     'id' => GaletteInstall::STEP_TELEMETRY,
     'current' => $install->isTelemetryStep(),
-    'icon' => 'chart bar',
     'title' => _T("Telemetry")
 ];
 $steps[] = [
     'id' => GaletteInstall::STEP_GALETTE_INIT,
     'current' => $install->isGaletteInitStep(),
-    'icon' => 'cogs',
     'title' => _T("Galette initialization")
 ];
 $steps[] = [
     'id' => GaletteInstall::STEP_END,
     'current' => $install->isEndStep(),
-    'icon' => 'flag checkered',
     'title' => _T("End!")
 ];
 
-foreach ($steps as $step) {
-    $passed = $install->isStepPassed($step['id']);
-    $disabled = !$step['current'] && !$passed;
-    $state = $disabled ? ' disabled' : '';
-    if ($step['current']) {
-        $state = ' active';
+$current_step = (int)array_search(needle: true, haystack: array_column($steps, 'current'), strict: true) + 1;
+?>
+                <div class="installer-card<?php echo $install_disabled ? ' alone' : ''; ?>">
+<?php
+if (!$install_disabled) {
+    ?>
+                    <nav class="installer-steps" aria-label="<?php echo _T("Installation steps"); ?>">
+                        <p class="position">
+    <?php
+    //TRANS: %1$s is the current step number, %2$s the count of steps
+    echo sprintf(_T('Step %1$s of %2$s'), (string)$current_step, (string)count($steps));
+    ?>
+                        </p>
+                        <div class="progression" aria-hidden="true"><div style="width: <?php echo (int)round(100 * $current_step / count($steps)); ?>%"></div></div>
+                        <ol>
+    <?php
+    foreach ($steps as $step) {
+        $passed = !$step['current'] && $install->isStepPassed($step['id']);
+        ?>
+                            <li<?php echo $step['current'] ? ' aria-current="step"' : ''; ?>>
+        <?php
+        if ($passed) {
+            ?>
+                                <i class="check icon" aria-hidden="true"></i>
+                                <span class="visually-hidden"><?php echo _T("Ok"); ?></span>
+            <?php
+        }
+        ?>
+                                <span><?php echo $step['title']; ?></span>
+                            </li>
+        <?php
     }
     ?>
-                                <div
-                                    class="step<?php echo $state; ?>"
-                                    <?php if ($disabled) {
-                                        echo 'aria-disabled="true"';
-                                    } ?>
-                                >
-                                    <i class="<?php echo $step['icon']; ?> icon<?php echo $passed ? ' green' : ''; ?>"></i>
-                                    <div class="content">
-                                        <div class="title"><?php echo $step['title']; ?></div>
-                                    </div>
-                                </div>
+                        </ol>
+                    </nav>
     <?php
 }
 ?>
-                            </div>
-                        </div>
-                        <div class="twelve wide column">
+                    <div class="installer-content">
+                        <h1><?php echo $install_disabled ? _T("The installer is disabled.") : $install->getStepDetail('title'); ?></h1>
 <?php
+if (count($error_detected) > 0) {
+    ?>
+                        <div id="errorbox" class="ui red message" role="alert">
+                            <ul class="list">
+    <?php
+    foreach ($error_detected as $error) {
+        ?>
+                                <li><?php echo $error; ?></li>
+        <?php
+    }
+    ?>
+                            </ul>
+                        </div>
+    <?php
+}
 if ($install_disabled) {
     include_once __DIR__ . '/../install/steps/disabled.php';
 } elseif ($install->isCheckStep()) {
@@ -484,7 +479,6 @@ if ($install_disabled) {
     include_once __DIR__ . '/../install/steps/end.php';
 }
 ?>
-                        </div>
                     </div>
                 </div>
                 <footer class="ui basic center aligned segment">

@@ -85,45 +85,50 @@ if (!$date_ok) { // @phpstan-ignore booleanNot.alwaysFalse
     echo '<p class="ui red message">' . _T("Your PHP date settings are not correct. Maybe you've missed the timezone settings that is mandatory since PHP 5.3?") . '</p>';
 }
 ?>
-    <ul class="leaders">
-        <li>
-            <span><?php echo _T("PHP version"); ?> (<?php echo PHP_VERSION . ' >= ' . GALETTE_PHP_MIN; ?>)</span>
-            <span><?php echo $install->getValidationImage($php_ok); ?></span>
-        </li>
-        <li>
-            <span><?php echo _T("Date settings"); ?></span>
-            <span><?php echo $install->getValidationImage($date_ok); ?></span>
-        </li>
-    </ul>
-
-    <h3><?php echo _T("PHP Modules"); ?></h3>
 <?php
+$php_checks = [
+    [
+        'message' => _T("PHP version") . ' (' . PHP_VERSION . ' >= ' . GALETTE_PHP_MIN . ')',
+        'res' => $php_ok
+    ],
+    [
+        'message' => _T("Date settings"),
+        'res' => $date_ok
+    ]
+];
+echo $install->getChecklist(
+    title: 'PHP',
+    items: $install->getReportItems($php_checks),
+    passed: (int)$php_ok + (int)$date_ok,
+    total: count($php_checks)
+);
+
 if (!$modules_ok) {
     echo '<p class="ui red message">' . _T("Some PHP modules are missing. Please install them or contact your support.<br/>More information on required modules may be found in the documentation.") . '</p>';
 }
-?>
-    <ul class="leaders">
-        <?php echo $cm->toHtml(); ?>
-    </ul>
+$modules_count = count($cm->getGoods());
+echo $install->getChecklist(
+    title: _T("PHP Modules"),
+    items: $cm->toHtml(),
+    passed: $modules_count,
+    total: $modules_count + count($cm->getMissings())
+);
 
-    <h3><?php echo _T("Files permissions"); ?></h3>
-    <ul class="leaders">
-<?php
+//paths are formatted, items cannot come from a report
+$files_items = '';
 foreach ($files_status as $label => $status) {
-    ?>
-        <li>
-            <span><?php echo $label ?> <code><?php echo htmlspecialchars($install->getDisplayPath($status['path'])); ?></code></span>
-            <span><?php echo $install->getValidationImage($status['writable']); ?></span>
-        </li>
-    <?php
+    $files_items .= '<li><span>' . $label . ' <code>' . htmlspecialchars($install->getDisplayPath($status['path'])) . '</code></span>'
+        . '<span>' . $install->getValidationImage($status['writable']) . '</span></li>';
 }
-?>
-        <li>
-            <span><?php echo _T("Encryption key"); ?> <code><?php echo $key_path(); ?></code></span>
-            <span><?php echo $install->getValidationImage($key_ok); ?></span>
-        </li>
-    </ul>
-<?php
+$files_items .= '<li><span>' . _T("Encryption key") . ' <code>' . $key_path() . '</code></span>'
+    . '<span>' . $install->getValidationImage($key_ok) . '</span></li>';
+echo $install->getChecklist(
+    title: _T("Files permissions"),
+    items: $files_items,
+    passed: count(array_filter(array_column($files_status, 'writable'))) + (int)$key_ok,
+    total: count($files_status) + 1
+);
+
 if ($perms_ok && !$key_ok) {
     $key_message = sprintf(
         //TRANS: %1$s is the path of the encryption key file
@@ -175,9 +180,8 @@ if (!$perms_ok) {
     <?php
 }
 ?>
-    <div class="ui section divider"></div>
-    <div class="ui equal width grid">
-        <div class="right aligned column">
+    <div class="installer-actions">
+        <div>
     <?php
     if (!$perms_ok || !$key_ok || !$modules_ok || !$php_ok || !$date_ok) { //@phpstan-ignore booleanNot.alwaysFalse
         ?>

@@ -177,6 +177,78 @@ class Install
     }
 
     /**
+     * HTML list of checks or operations, that can be folded
+     *
+     * @param string $title  List title
+     * @param string $items  HTML items, see getReportItems()
+     * @param int    $passed Count of succeeded items
+     * @param int    $total  Count of items
+     * @param ?bool  $open   Whether list is unfolded; null to unfold it if something failed
+     *
+     * @return string html string
+     */
+    public function getChecklist(string $title, string $items, int $passed, int $total, ?bool $open = null): string
+    {
+        $success = $passed === $total;
+        return '<details class="checklist"' . ($open ?? !$success ? ' open' : '') . '>
+            <summary>
+                ' . $this->getValidationImage($success) . '
+                <span>' . $title . ' <span class="count">' . $passed . '/' . $total . '</span></span>
+                <i class="angle down icon" aria-hidden="true"></i>
+            </summary>
+            <ul class="leaders">' . $items . '</ul>
+        </details>';
+    }
+
+    /**
+     * HTML items of a report
+     *
+     * @param array<array{message: ?string, res: bool, debug?: string}> $report Report entries
+     *
+     * @return string html string
+     */
+    public function getReportItems(array $report): string
+    {
+        $items = '';
+        foreach ($report as $entry) {
+            $items .= '<li><span>' . htmlspecialchars((string)$entry['message']) . '</span>'
+                . '<span>' . $this->getValidationImage($entry['res']) . '</span></li>';
+        }
+        return $items;
+    }
+
+    /**
+     * HTML checklist of a report, preceded by what failed and why
+     *
+     * @param string                                                    $title  List title
+     * @param array<array{message: ?string, res: bool, debug?: string}> $report Report entries
+     *
+     * @return string html string
+     */
+    public function getReportChecklist(string $title, array $report): string
+    {
+        $failed = array_filter($report, static fn(array $entry): bool => !$entry['res']);
+
+        $html = '';
+        if (count($failed) > 0) {
+            $html .= '<div class="ui red message failures"><div class="header">' . _T("Failed operations") . '</div><ul tabindex="0">';
+            foreach ($failed as $entry) {
+                $html .= '<li><code>' . htmlspecialchars((string)$entry['message']) . '</code>'
+                    . (isset($entry['debug']) ? '<br/>' . htmlspecialchars($entry['debug']) : '') . '</li>';
+            }
+            $html .= '</ul></div>';
+        }
+
+        return $html . $this->getChecklist(
+            title: $title,
+            items: $this->getReportItems($report),
+            passed: count($report) - count($failed),
+            total: count($report),
+            open: false
+        );
+    }
+
+    /**
      * Get a path to display, resolved even if it does not exist yet
      *
      * @param string $path Path
