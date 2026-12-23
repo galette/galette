@@ -15,6 +15,9 @@
     </a>
     <span class="page-title" aria-hidden="true"></span>
     <span class="spacer"></span>
+{% if callstatic('\\Galette\\Core\\Galette', 'isDemo') %}
+    {% include "elements/demo_badge.html.twig" %}
+{% endif %}
     <nav class="ui compact tiny menu languages" aria-label="{{ _T('Language menu') }}">
         {% include "elements/language.html.twig" with {
                 ui: "dropdown"
