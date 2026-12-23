@@ -233,6 +233,9 @@ abstract class AbstractMigration extends DoctrineMigration
                     ->create();
             }
             $this->execute($this->platform->getCreateForeignKeySQL($foreign_key, $this->getTableName($table)));
+            if (!$this->zdb->isPostgres()) {
+                $this->renameForeignKeyIndex($table, $column, $builder->build());
+            }
         }
     }
 
@@ -344,6 +347,35 @@ abstract class AbstractMigration extends DoctrineMigration
         foreach ($described->getIndexes() as $index) {
             if ($index->getIndexedColumns()[0]->getColumnName()->toString() === $column) {
                 $this->execute($this->platform->getCreateIndexSQL($index, $this->getTableName($table)));
+                return;
+            }
+        }
+    }
+
+    /**
+     * Give its name back to the index of a foreign key
+     *
+     * MySQL replaces an index it had created on its own for a former foreign key, and names
+     * the new one after the constraint.
+     *
+     * @param string $table     Table name
+     * @param string $column    Column name
+     * @param Table  $described Described table
+     */
+    private function renameForeignKeyIndex(string $table, string $column, Table $described): void
+    {
+        $constraint = $this->getForeignKeys($table)[$column];
+        if (!$this->indexExists($table, $constraint)) {
+            return;
+        }
+        foreach ($described->getIndexes() as $index) {
+            if ($index->getIndexedColumns()[0]->getColumnName()->toString() === $column) {
+                $this->execute(sprintf(
+                    'ALTER TABLE %1$s RENAME INDEX %2$s TO %3$s',
+                    $this->getTableName($table),
+                    $this->platform->quoteSingleIdentifier($constraint),
+                    $index->getObjectName()->toSQL($this->platform)
+                ));
                 return;
             }
         }
