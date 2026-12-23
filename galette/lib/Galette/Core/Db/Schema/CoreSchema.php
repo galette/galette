@@ -251,9 +251,10 @@ class CoreSchema
 
         $this->table('cotisations')
             ->id('id_cotis')
-            ->reference('id_type_cotis', 'types_cotisation', 'id_type_cotis')
             ->reference('id_adh', 'adherents', 'id_adh')
+            ->reference('id_type_cotis', 'types_cotisation', 'id_type_cotis')
             ->decimal('montant_cotis', 15, 2)
+            ->reference('type_paiement_cotis', 'paymenttypes', 'type_id')
             ->longText('info_cotis', nullable: true)
             ->date('date_enreg')
             ->date('date_debut_cotis')
@@ -263,8 +264,7 @@ class CoreSchema
                 table: 'transactions',
                 column: 'trans_id',
                 nullable: true
-            )
-            ->reference('type_paiement_cotis', 'paymenttypes', 'type_id');
+            );
 
         $this->table('payments_schedules')
             ->id('id_schedule')
@@ -766,8 +766,8 @@ class CoreSchema
 
         foreach (['groups_managers', 'groups_members'] as $table) {
             $this->table($table)
-                ->reference('id_adh', 'adherents', 'id_adh')
                 ->reference('id_group', 'groups', 'id_group')
+                ->reference('id_adh', 'adherents', 'id_adh')
                 ->primary('id_group', 'id_adh');
         }
     }
