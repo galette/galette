@@ -4,6 +4,8 @@
 
 @fontName                   : 'PT Sans';
 @importFonts                : false;
+/* surfaces are off-white, and text is dark grey: pure ones are tiring to read */
+@white                      : #fcfbf8;
 @pageBackground             : #f7f7f5;
 @darkTextColor              : #19191a;
 @defaultBorderRadius        : 5px;
@@ -27,7 +29,7 @@
 @lightPrimaryColor          : @lightGaletteColor;
 @lightSecondaryColor        : @lightGrey;
 
-@textColor                  : #2c2c2d;
+@textColor                  : #3d3d3f;
 
 @linkColor                  : #005f85;
 
@@ -41,8 +43,8 @@
 @blueTextColor              : darken(@blue, 8);
 @infoTextColor              : #1f657b;
 
-@oddLineBackgroundColor     : #ffffff;
-@evenLineBackgroundColor    : #ffffff;
+@oddLineBackgroundColor     : @white;
+@evenLineBackgroundColor    : @white;
 @activeLineBackgroundColor  : #f3f3f2;
 
 @borderColor                : #b9bcbe;
@@ -86,7 +88,8 @@
 @biscuitLate                : #d4402f;
 @biscuitSoon                : #e2a100;
 @biscuitFree                : #2b8bbf;
-@biscuitSurface             : #ffffff;
+@biscuitSurface             : @white;
+@biscuitNameText            : @textColor;
 @biscuitOkBackground        : #e6f4ea;
 @biscuitOkText              : #1c6b2c;
 @biscuitLateBackground      : #fde6e3;

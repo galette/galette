@@ -5,6 +5,7 @@
 *******************************/
 
 @pageBackground             : #141415;
+@white                      : #ffffff;
 @textColor                  : #dddcd8;
 @darkTextColor              : #ffffff;
 @linkColor                  : #8ccbe6;
@@ -111,6 +112,7 @@
 @biscuitLine                : #414143;
 @biscuitBox                 : #2a2a2c;
 @biscuitSurface             : #19191a;
+@biscuitNameText            : #ffffff;
 @galetteNavBackground       : #0e0e0f;
 @biscuitNavText             : #c9c8c4;
 @biscuitNavHead             : #ffffff;

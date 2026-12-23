@@ -669,7 +669,7 @@ ul.leaders span + span {
 ------------------------------*/
 tfoot .note-editor .note-editable,
 .field .note-editor.note-frame .note-editing-area .note-editable[contenteditable="false"] {
-    background-color: #fff;
+    background-color: @white;
 }
 .ui.corner.labeled .note-editor {
   width: 100%;
