@@ -13,7 +13,7 @@
 
 import { Page, test, expect } from '@playwright/test';
 
-const INK = { light: 'rgb(44, 44, 45)', dark: 'rgb(221, 220, 216)' };
+const INK = { light: 'rgb(61, 61, 63)', dark: 'rgb(221, 220, 216)' };
 
 async function expectScheme(page: Page, scheme: 'light' | 'dark'): Promise<void> {
   await expect(page.locator('body')).toHaveCSS('color', INK[scheme]);
