@@ -13,7 +13,7 @@ when plugins do use what it changes.
 
 1. Set `compver` to `2.0.0`, in a [plugin definition](@ref upgrade20_plugin_definition):
    plugins still declaring `1.3.0` are disabled.
-2. Replace [globals and `new`](@ref upgrade20_services_instead_of_globals) with injected
+2. Replace [globals and direct instantiations](@ref upgrade20_services_instead_of_globals) with injected
    services and the object factory: this is most of the work.
 3. Add the [nonce](@ref upgrade20_content_security_policy) to every `<script>` tag.
 4. Run PHPStan [with the core configuration](@ref plugins_quality): it finds the
