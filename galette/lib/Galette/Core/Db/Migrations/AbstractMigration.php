@@ -11,11 +11,16 @@ declare(strict_types=1);
 namespace Galette\Core\Db\Migrations;
 
 use Doctrine\DBAL\Schema\Column;
+use Doctrine\DBAL\Schema\Index;
+use Doctrine\DBAL\Schema\Index\IndexedColumn;
+use Doctrine\DBAL\Schema\Index\IndexType;
+use Doctrine\DBAL\Schema\Name\UnqualifiedName;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\DBAL\Schema\Table;
 use Doctrine\Migrations\AbstractMigration as DoctrineMigration;
 use Galette\Core\Db;
 use Galette\Core\Db\Schema\TableBuilder;
+use LogicException;
 use Psr\Log\LoggerInterface;
 
 use function Safe\preg_match;
@@ -84,11 +89,11 @@ abstract class AbstractMigration extends DoctrineMigration
     }
 
     /**
-     * MySQL commits on each change of structure, a transaction would be of no use
+     * Transactions are up to the migrator: Doctrine would not tell Galette how they end
      */
     final public function isTransactional(): bool
     {
-        return $this->zdb->isPostgres();
+        return false;
     }
 
     /**
@@ -146,11 +151,16 @@ abstract class AbstractMigration extends DoctrineMigration
      *
      * @param string                        $table    Table name
      * @param callable(TableBuilder): mixed $describe Describes the columns, as they must be
-     * @param ?string                       $using    How PostgreSQL converts values, when it cannot find out
+     * @param ?string                       $using    How PostgreSQL converts values, when it cannot find out;
+     *                                                for one column only
      */
     protected function changeColumn(string $table, callable $describe, ?string $using = null): void
     {
-        foreach ($this->build($table, $describe)->build()->getColumns() as $column) {
+        $columns = $this->build($table, $describe)->build()->getColumns();
+        if ($using !== null && count($columns) > 1) {
+            throw new LogicException('Columns that need a conversion have to be changed one by one.');
+        }
+        foreach ($columns as $column) {
             $this->execute(sprintf(
                 'ALTER TABLE %1$s %2$s',
                 $this->getTableName($table),
@@ -165,7 +175,10 @@ abstract class AbstractMigration extends DoctrineMigration
     }
 
     /**
-     * Drop a column
+     * Drop a column, along with its foreign key and all indexes that use it
+     *
+     * PostgreSQL drops them on its own. MySQL would refuse, or keep indexes on the remaining
+     * columns: a unique one would then refuse valid rows.
      *
      * @param string $table  Table name
      * @param string $column Column name
@@ -173,6 +186,26 @@ abstract class AbstractMigration extends DoctrineMigration
     protected function dropColumn(string $table, string $column): void
     {
         if ($this->columnExists($table, $column)) {
+            $indexes = array_filter(
+                $this->getIndexes($table),
+                static fn(array $index): bool => in_array($column, $index['columns'], strict: true)
+            );
+            if (in_array(needle: true, haystack: array_column($indexes, 'primary'), strict: true)) {
+                throw new LogicException(sprintf(
+                    'Column %1$s.%2$s is part of the primary key, it cannot be dropped.',
+                    $this->getTableName($table),
+                    $column
+                ));
+            }
+            if (!$this->zdb->isPostgres()) {
+                $this->dropForeignKey($table, $column);
+                foreach (array_keys($indexes) as $name) {
+                    $this->execute($this->platform->getDropIndexSQL(
+                        $this->platform->quoteSingleIdentifier($name),
+                        $this->getTableName($table)
+                    ));
+                }
+            }
             $this->execute(sprintf(
                 'ALTER TABLE %1$s DROP COLUMN %2$s',
                 $this->getTableName($table),
@@ -184,6 +217,9 @@ abstract class AbstractMigration extends DoctrineMigration
     /**
      * Add indexes, unique or not
      *
+     * On MySQL, an index is named after its first column by default, as the one of a foreign
+     * key: another name has to be given when both start with the same column.
+     *
      * @param string                        $table    Table name
      * @param callable(TableBuilder): mixed $describe Describes indexes, and the columns they use
      */
@@ -191,14 +227,25 @@ abstract class AbstractMigration extends DoctrineMigration
     {
         $described = $this->build($table, $describe)->build();
         $table_name = $this->getTableName($table);
-        foreach ($described->getIndexes() as $index) {
-            if (!$this->indexExists($table, $index->getObjectName()->toString())) {
+        foreach ($this->getDescribedIndexes($described) as $index) {
+            $columns = array_map(
+                static fn(IndexedColumn $column): string => $column->getColumnName()->toString(),
+                $index->getIndexedColumns()
+            );
+            $unique = $index->getType() === IndexType::UNIQUE;
+            $name = $index->getObjectName()->toString();
+            if (!$this->hasIndex(table: $table, name: $name, columns: $columns, unique: $unique)) {
                 $this->execute($this->platform->getCreateIndexSQL($index, $table_name));
             }
         }
         foreach ($described->getUniqueConstraints() as $constraint) {
+            $columns = array_map(
+                static fn(UnqualifiedName $column): string => $column->toString(),
+                $constraint->getColumnNames()
+            );
             //PostgreSQL gives the name of the constraint to its index
-            if (!$this->indexExists($table, (string)$constraint->getObjectName()?->toString())) {
+            $name = (string)$constraint->getObjectName()?->toString();
+            if (!$this->hasIndex(table: $table, name: $name, columns: $columns, unique: true)) {
                 $this->execute($this->platform->getCreateUniqueConstraintSQL($constraint, $table_name));
             }
         }
@@ -309,19 +356,74 @@ abstract class AbstractMigration extends DoctrineMigration
     }
 
     /**
-     * Does an index exist?
+     * Is an index already there?
+     *
+     * @param string       $table   Table name
+     * @param string       $name    Index name
+     * @param list<string> $columns Columns it must have
+     * @param bool         $unique  Whether it must be unique
+     *
+     * @throws LogicException When its name is the one of another index
+     */
+    private function hasIndex(string $table, string $name, array $columns, bool $unique): bool
+    {
+        $index = $this->getIndexes($table)[$name] ?? null;
+        if ($index === null) {
+            return false;
+        }
+        if ($index['columns'] !== $columns || $index['unique'] !== $unique) {
+            throw new LogicException(sprintf(
+                'Table %1$s already has another index named %2$s: give another name to the one on %3$s.',
+                $this->getTableName($table),
+                $name,
+                implode(', ', $columns)
+            ));
+        }
+        return true;
+    }
+
+    /**
+     * Get the indexes of a table, including the one of its primary key
      *
      * @param string $table Table name
-     * @param string $index Index name
+     *
+     * @return array<string, array{columns: list<string>, unique: bool, primary: bool}> Indexes, by name
      */
-    private function indexExists(string $table, string $index): bool
+    private function getIndexes(string $table): array
     {
-        return $this->exists(
-            $this->zdb->isPostgres()
-                ? 'pg_indexes WHERE schemaname = %1$s AND tablename = ? AND indexname = ?'
-                : 'information_schema.statistics WHERE table_schema = %1$s AND table_name = ? AND index_name = ?',
-            $this->getTableName($table),
-            $index
+        $query = $this->zdb->isPostgres()
+            ? 'SELECT ic.relname, a.attname, CASE WHEN i.indisunique THEN 1 ELSE 0 END,
+                CASE WHEN i.indisprimary THEN 1 ELSE 0 END
+                FROM pg_index i
+                INNER JOIN pg_class ic ON ic.oid = i.indexrelid
+                INNER JOIN pg_class t ON t.oid = i.indrelid
+                INNER JOIN pg_namespace n ON n.oid = t.relnamespace AND n.nspname = current_schema()
+                CROSS JOIN LATERAL unnest(i.indkey) WITH ORDINALITY AS k(attnum, position)
+                INNER JOIN pg_attribute a ON a.attrelid = t.oid AND a.attnum = k.attnum
+                WHERE t.relname = ? ORDER BY ic.relname, k.position'
+            : "SELECT index_name, column_name, 1 - non_unique, CASE WHEN index_name = 'PRIMARY' THEN 1 ELSE 0 END
+                FROM information_schema.statistics
+                WHERE table_schema = DATABASE() AND table_name = ? ORDER BY index_name, seq_in_index";
+        $indexes = [];
+        foreach ($this->connection->fetchAllNumeric($query, [$this->getTableName($table)]) as [$name, $column, $unique, $primary]) {
+            $indexes[(string)$name] ??= ['columns' => [], 'unique' => (bool)(int)$unique, 'primary' => (bool)(int)$primary];
+            $indexes[(string)$name]['columns'][] = (string)$column;
+        }
+        return $indexes;
+    }
+
+    /**
+     * Get the indexes that have been described, primary key aside: it is created with the table
+     *
+     * @param Table $described Described table
+     *
+     * @return array<Index>
+     */
+    private function getDescribedIndexes(Table $described): array
+    {
+        return array_filter(
+            $described->getIndexes(),
+            static fn(Index $index): bool => strtolower($index->getObjectName()->toString()) !== 'primary'
         );
     }
 
@@ -344,7 +446,7 @@ abstract class AbstractMigration extends DoctrineMigration
         ) {
             return;
         }
-        foreach ($described->getIndexes() as $index) {
+        foreach ($this->getDescribedIndexes($described) as $index) {
             if ($index->getIndexedColumns()[0]->getColumnName()->toString() === $column) {
                 $this->execute($this->platform->getCreateIndexSQL($index, $this->getTableName($table)));
                 return;
@@ -365,10 +467,10 @@ abstract class AbstractMigration extends DoctrineMigration
     private function renameForeignKeyIndex(string $table, string $column, Table $described): void
     {
         $constraint = $this->getForeignKeys($table)[$column];
-        if (!$this->indexExists($table, $constraint)) {
+        if (!isset($this->getIndexes($table)[$constraint])) {
             return;
         }
-        foreach ($described->getIndexes() as $index) {
+        foreach ($this->getDescribedIndexes($described) as $index) {
             if ($index->getIndexedColumns()[0]->getColumnName()->toString() === $column) {
                 $this->execute(sprintf(
                     'ALTER TABLE %1$s RENAME INDEX %2$s TO %3$s',
@@ -438,7 +540,8 @@ abstract class AbstractMigration extends DoctrineMigration
     private function getPostgresChange(Column $column, ?string $using): string
     {
         $alter = 'ALTER ' . $column->getObjectName()->toSQL($this->platform);
-        $definition = $column->toArray();
+        //a column keeps numbering its rows, but PostgreSQL does not want to be told with the type
+        $definition = ['autoincrement' => false] + $column->toArray();
         //types Doctrine does not know come along with the default value
         $type = $column->getColumnDefinition() !== null
             ? preg_replace('/( DEFAULT .+)? (NOT )?NULL$/', '', $column->getColumnDefinition())
