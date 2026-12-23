@@ -44,16 +44,19 @@ class Version202612231100 extends AbstractMigration
             ->where(['nom_pref' => 'pref_2fa_mode', 'val_pref' => ['0', '']]);
         $this->zdb->execute($update);
 
-        $this->dropFeatureFlags();
+        $this->keepPolicy();
     }
 
     /**
-     * Drop feature flags, and keep the two-factor policy that applied
+     * Keep the two-factor policy that applied
      *
      * Mandatory policies were held back by a flag: stored without it, they read
      * as "optional" and must not start to apply because of the upgrade.
+     *
+     * Flags are removed by the next migration: if this one is interrupted, it still
+     * has to know which ones were on.
      */
-    private function dropFeatureFlags(): void
+    private function keepPolicy(): void
     {
         $select = $this->zdb->select(Preferences::TABLE);
         $select->where(['nom_pref' => ['pref_feature_flags', 'pref_2fa_mode']]);
@@ -71,11 +74,6 @@ class Version202612231100 extends AbstractMigration
             $this->zdb->execute($update);
             $this->report->warning(_T('Two-factor authentication remains optional: the mandatory policy that was stored did not apply. It can be chosen from the security settings.'));
         }
-
-        //last: an interrupted upgrade still knows which flags were on
-        $delete = $this->zdb->delete(Preferences::TABLE);
-        $delete->where(['nom_pref' => 'pref_feature_flags']);
-        $this->zdb->execute($delete);
     }
 
     /**

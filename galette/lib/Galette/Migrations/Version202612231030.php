@@ -16,6 +16,7 @@ use Galette\Access\Roles;
 use Galette\Core\Db\Migrations\AbstractMigration;
 use Galette\Core\Db\Schema\TableBuilder;
 use Galette\Core\Preferences;
+use Throwable;
 
 /**
  * Create roles, from what rights settings allowed
@@ -95,9 +96,18 @@ class Version202612231030 extends AbstractMigration
             return;
         }
         foreach ($settings as $row) {
-            $rights[$row['nom_pref']] = (bool)$row['val_pref'];
+            //PostgreSQL stored false booleans as 'f'
+            $rights[$row['nom_pref']] = !in_array((string)$row['val_pref'], ['', '0', 'f'], strict: true);
         }
-        (new Roles($this->zdb, new Permissions()))->installInit($rights);
+        //all roles or none: once there, they are not created again
+        $this->zdb->beginTransaction();
+        try {
+            (new Roles($this->zdb, new Permissions()))->installInit($rights);
+            $this->zdb->commit();
+        } catch (Throwable $e) {
+            $this->zdb->rollback();
+            throw $e;
+        }
 
         $delete = $this->zdb->delete(Preferences::TABLE);
         $delete->where(['nom_pref' => array_keys($rights)]);

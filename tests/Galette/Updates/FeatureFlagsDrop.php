@@ -13,6 +13,7 @@ namespace Galette\Tests\Updates;
 use Galette\Core\Preferences;
 use Galette\Core\TwoFactorAuth;
 use Galette\Migrations\Version202612231100;
+use Galette\Migrations\Version202612231105;
 use Galette\Tests\GaletteTestCase;
 use Galette\Tests\MigrationHelper;
 use Galette\Updater\AbstractUpdater;
@@ -87,7 +88,10 @@ class FeatureFlagsDrop extends GaletteTestCase
         $former = $_ENV;
         $_ENV = array_merge($_ENV, $environment);
         try {
-            $report = $this->migrate(Version202612231100::class, 'dropFeatureFlags')->getEntries();
+            $report = $this->migrate(Version202612231100::class, 'keepPolicy')->getEntries();
+            //interrupted before it was recorded: the policy does not change
+            $this->assertSame([], $this->migrate(Version202612231100::class, 'keepPolicy')->getEntries());
+            $this->migrate(Version202612231105::class);
         } finally {
             $_ENV = $former;
         }

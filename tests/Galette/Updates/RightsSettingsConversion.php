@@ -15,6 +15,7 @@ use Galette\Core\Preferences;
 use Galette\Migrations\Version202612231030;
 use Galette\Tests\GaletteTestCase;
 use Galette\Tests\MigrationHelper;
+use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
  * Rights settings conversion into system roles permissions (2.0 migration)
@@ -46,14 +47,32 @@ class RightsSettingsConversion extends GaletteTestCase
     }
 
     /**
-     * Test system roles get what rights settings allowed, and settings are removed
+     * How a disabled setting may be stored
+     *
+     * @return array<string, array{string}>
      */
-    public function testConversion(): void
+    public static function disabledProvider(): array
+    {
+        return [
+            'zero'                     => ['0'],
+            'empty'                    => [''],
+            'PostgreSQL false boolean' => ['f'],
+        ];
+    }
+
+    /**
+     * Test system roles get what rights settings allowed, and settings are removed
+     *
+     * @param string $disabled Value of a disabled setting
+     */
+    #[DataProvider('disabledProvider')]
+    public function testConversion(string $disabled): void
     {
         $settings = [
             'pref_bool_create_member' => '1',
             'pref_bool_groupsmanagers_edit_member' => '1',
-            'pref_bool_groupsmanagers_exports' => '0',
+            'pref_bool_groupsmanagers_exports' => $disabled,
+            'pref_bool_groupsmanagers_mailings' => $disabled,
         ];
         foreach ($settings as $name => $value) {
             $insert = $this->zdb->insert(Preferences::TABLE);
