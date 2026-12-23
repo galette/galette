@@ -1409,6 +1409,8 @@ html[dir=rtl] #main .ui.horizontal.segments.header {
     & > .demo-mode.ui.orange.label {
       flex: none;
       margin: 0;
+      /* orange does not stand out on the yellow header */
+      background: rgba(255, 255, 255, .65) !important;
     }
     .brand {
       display: flex;
