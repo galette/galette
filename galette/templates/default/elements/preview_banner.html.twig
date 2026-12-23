@@ -6,10 +6,9 @@
 
 {# The demonstration runs a version that is not published yet: always displayed, it cannot be closed.
  # Not translated on purpose: it only shows on demonstrations, until the release #}
-{% set previewed_release = callstatic('\\Galette\\Core\\Galette', 'getPreviewedRelease') %}
-{% if previewed_release is not null %}
+{% if callstatic('\\Galette\\Core\\Galette', 'getPreviewedRelease') is not null %}
         <aside class="preview-banner" lang="en" dir="ltr" aria-label="Preview">
             <i class="flask icon" aria-hidden="true"></i>
-            <p>Preview of Galette {{ previewed_release }}, under development: some features change.</p>
+            <p>This instance runs an early version of Galette, which may be unstable or change.</p>
         </aside>
 {% endif %}
