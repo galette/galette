@@ -1,0 +1,21 @@
+{#
+ # This file is part of Galette (https://galette.eu).
+ # SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ # SPDX-License-Identifier: GPL-3.0-or-later
+ #}
+
+{# The demonstration runs a version that is not published yet: always displayed, it cannot be closed #}
+{% set previewed_release = callstatic('\\Galette\\Core\\Galette', 'getPreviewedRelease') %}
+{% if previewed_release is not null %}
+    {% set stable_url = callstatic('\\Galette\\Core\\Galette', 'getStableDemoUrl') %}
+        <aside class="preview-banner" aria-label="{{ _T("Preview") }}">
+            <i class="flask icon" aria-hidden="true"></i>
+            <p>
+                {# TRANS: %1$s is a version number #}
+                {{ _T("Preview of Galette %1$s, under development: some features are missing or will change.")|format(previewed_release) }}
+    {% if stable_url is not null %}
+                <a href="{{ stable_url }}">{{ _T("See the stable version") }}</a>
+    {% endif %}
+            </p>
+        </aside>
+{% endif %}

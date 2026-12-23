@@ -48,6 +48,7 @@
 
     // Other constants
     define('GALETTE_MODE', $random_val([\Galette\Core\Galette::MODE_PROD, \Galette\Core\Galette::MODE_DEV, \Galette\Core\Galette::MODE_MAINT, \Galette\Core\Galette::MODE_DEMO]));
+    define('GALETTE_DEMO_STABLE_URL', $random_val(['https://demo.example.com', '']));
     define('GALETTE_DEBUG', $random_val([false, true]));
     define('GALETTE_LOG_LVL', $random_val([\Analog\Analog::URGENT, \Analog\Analog::ALERT, \Analog\Analog::CRITICAL, \Analog\Analog::ERROR, \Analog\Analog::WARNING, \Analog\Analog::NOTICE, \Analog\Analog::INFO, \Analog\Analog::DEBUG]));
     define('GALETTE_THEME', $random_val(['themes/classic/', 'themes/alternative/']));
