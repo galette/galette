@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The laptop of the sites of Galette, with what a developer has on screen -->
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="400" viewBox="0 0 640 400">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#f1f2f2"/>
+      <stop offset="1" stop-color="#a9acae"/>
+    </linearGradient>
+  </defs>
+  <style>
+    .cursor { animation: blink 1.2s steps(1) infinite; }
+    @keyframes blink { 50% { opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .cursor { animation: none; } }
+  </style>
+  <path d="M36 382V18A18 18 0 0 1 54 0h532a18 18 0 0 1 18 18v364z" fill="#111"/>
+  <path d="M0 382h640v4a14 14 0 0 1-14 14H14a14 14 0 0 1-14-14z" fill="url(#base)"/>
+  <rect x="48" y="12" width="544" height="358" rx="5" fill="#2f3134"/>
+  <g font-family="ui-monospace, 'DejaVu Sans Mono', Menlo, Consolas, monospace">
+    <rect x="62" y="24" width="430" height="290" rx="8" fill="#19191a" stroke="#5a5a5d"/>
+    <path d="M62 50v-18a8 8 0 0 1 8-8h414a8 8 0 0 1 8 8v18z" fill="#414143"/>
+    <circle cx="78" cy="37" r="4.5" fill="#d8432e"/><circle cx="93" cy="37" r="4.5" fill="#ffb619"/><circle cx="108" cy="37" r="4.5" fill="#2f86b5"/>
+    <text x="277" y="42" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#f1f2f2">TitlesController.php</text>
+    <g font-size="14">
+      <text x="94" y="72" text-anchor="end" fill="#77787b">1</text>
+      <text x="106" y="72" xml:space="preserve"><tspan fill="#b4b7b9">#[</tspan><tspan fill="#ffd585">Route</tspan><tspan fill="#b4b7b9">(</tspan></text>
+      <text x="94" y="92.5" text-anchor="end" fill="#77787b">2</text>
+      <text x="106" y="92.5" xml:space="preserve"><tspan fill="#f1f2f2">    name: </tspan><tspan fill="#9bd6a5">'editTitle'</tspan><tspan fill="#b4b7b9">,</tspan></text>
+      <text x="94" y="113" text-anchor="end" fill="#77787b">3</text>
+      <text x="106" y="113" xml:space="preserve"><tspan fill="#f1f2f2">    pattern: </tspan><tspan fill="#9bd6a5">'/titles/edit/{id:\d+}'</tspan><tspan fill="#b4b7b9">,</tspan></text>
+      <text x="94" y="133.5" text-anchor="end" fill="#77787b">4</text>
+      <text x="106" y="133.5" xml:space="preserve"><tspan fill="#f1f2f2">    methods: </tspan><tspan fill="#b4b7b9">[</tspan><tspan fill="#9bd6a5">'GET'</tspan><tspan fill="#b4b7b9">]</tspan></text>
+      <text x="94" y="154" text-anchor="end" fill="#77787b">5</text>
+      <text x="106" y="154" xml:space="preserve"><tspan fill="#b4b7b9">)]</tspan></text>
+      <text x="94" y="174.5" text-anchor="end" fill="#77787b">6</text>
+      <text x="106" y="174.5" xml:space="preserve"><tspan fill="#ffc07a">public function </tspan><tspan fill="#ffb619">edit</tspan><tspan fill="#b4b7b9">(</tspan></text>
+      <text x="94" y="195" text-anchor="end" fill="#77787b">7</text>
+      <text x="106" y="195" xml:space="preserve"><tspan fill="#ffd585">    Request </tspan><tspan fill="#8ccbe6">$request</tspan><tspan fill="#b4b7b9">,</tspan></text>
+      <text x="94" y="215.5" text-anchor="end" fill="#77787b">8</text>
+      <text x="106" y="215.5" xml:space="preserve"><tspan fill="#ffd585">    Response </tspan><tspan fill="#8ccbe6">$response</tspan><tspan fill="#b4b7b9">,</tspan></text>
+      <text x="94" y="236" text-anchor="end" fill="#77787b">9</text>
+      <text x="106" y="236" xml:space="preserve"><tspan fill="#ffc07a">    int </tspan><tspan fill="#8ccbe6">$id</tspan></text>
+      <text x="94" y="256.5" text-anchor="end" fill="#77787b">10</text>
+      <text x="106" y="256.5" xml:space="preserve"><tspan fill="#b4b7b9">): </tspan><tspan fill="#ffd585">Response</tspan></text>
+      <text x="94" y="277" text-anchor="end" fill="#77787b">11</text>
+      <text x="106" y="277" xml:space="preserve"><tspan fill="#b4b7b9">{</tspan></text>
+      <text x="94" y="297.5" text-anchor="end" fill="#77787b">12</text>
+      <text x="106" y="297.5" xml:space="preserve"><tspan fill="#8ccbe6">    $title</tspan><tspan fill="#b4b7b9"> = </tspan><tspan fill="#8ccbe6">$this</tspan><tspan fill="#b4b7b9">-&gt;factory</tspan></text>
+    </g>
+    <rect x="300" y="212" width="280" height="146" rx="8" fill="#19191a" stroke="#5a5a5d"/>
+    <path d="M300 238v-18a8 8 0 0 1 8-8h264a8 8 0 0 1 8 8v18z" fill="#414143"/>
+    <circle cx="316" cy="225" r="4.5" fill="#d8432e"/><circle cx="331" cy="225" r="4.5" fill="#ffb619"/><circle cx="346" cy="225" r="4.5" fill="#2f86b5"/>
+    <text x="440" y="230" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#f1f2f2">Terminal</text>
+    <g font-size="13.5">
+      <text x="314" y="258" xml:space="preserve"><tspan fill="#ffb619">$ </tspan><tspan fill="#f1f2f2">bin/serve</tspan></text>
+      <text x="314" y="279" xml:space="preserve"><tspan fill="#9bd6a5">==&gt; </tspan><tspan fill="#b4b7b9">Starting the pgsql database</tspan></text>
+      <text x="314" y="300" xml:space="preserve"><tspan fill="#f1f2f2">Galette is served on</tspan></text>
+      <text x="314" y="321" xml:space="preserve"><tspan fill="#8ccbe6">http://127.0.0.1:8080/</tspan></text>
+      <text x="314" y="342" xml:space="preserve"><tspan fill="#ffb619">$ </tspan></text>
+      <rect class="cursor" x="332" y="331" width="8" height="15" fill="#f1f2f2"/>
+    </g>
+  </g>
+</svg>

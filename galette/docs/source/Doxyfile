@@ -1303,7 +1303,7 @@ HTML_EXTRA_FILES       = ../../../ui/images/favicon.png \
                          classes.svg \
                          code.svg \
                          crumbs.svg \
-                         logo.svg \
+                         laptop.svg \
                          plugin.svg \
                          upgrade.svg \
                          galette-apidoc.js \

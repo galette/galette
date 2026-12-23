@@ -642,15 +642,20 @@ div.contents,
 }
 
 /* Home page: a banner, then a card for each guide */
-.home .biscuit {
-  display: none;
-}
+@media (min-width: 821px) {
+  .home .biscuit img {
+    top: -120px;
+    right: -90px;
+    width: clamp(340px, 33vw, 440px);
+  }
 
-.home .bar {
-  padding-right: 0;
+  .home .bar {
+    padding-right: clamp(120px, 27vw, 340px);
+  }
 }
 
 .hero {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -676,8 +681,8 @@ div.contents,
   line-height: 1.5;
 }
 
-.picture.logo {
-  width: min(42%, 480px);
+.picture.laptop {
+  width: min(50%, 640px);
 }
 
 .home .textblock > ul {
@@ -754,13 +759,14 @@ div.contents,
 
 @media (max-width: 820px) {
   .hero {
-    flex-direction: column-reverse;
+    flex-direction: column;
     align-items: flex-start;
     padding: 24px 0 12px;
   }
 
-  .picture.logo {
-    width: min(100%, 300px);
+  .picture.laptop {
+    width: min(100%, 520px);
+    margin: auto;
   }
 }
 

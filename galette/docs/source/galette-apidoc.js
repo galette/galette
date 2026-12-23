@@ -92,7 +92,7 @@
     var hero = el('div', 'hero');
     var pitch = el('div');
     pitch.append(content.querySelector('h1'), content.querySelector('.textblock > p'));
-    hero.append(pitch, picture('logo'));
+    hero.append(pitch, picture('laptop'));
     document.getElementById('top').append(hero);
     document.body.classList.add('home');
   }
