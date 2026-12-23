@@ -10,7 +10,10 @@ declare(strict_types=1);
 
 namespace Galette\Tests\Updates;
 
+use Galette\Migrations\Version202612231010;
 use Galette\Tests\GaletteTestCase;
+use Galette\Tests\MigrationHelper;
+use Galette\Updater\AbstractUpdater;
 use Laminas\Db\Adapter\Adapter;
 
 use function Safe\file_get_contents;
@@ -20,12 +23,14 @@ use function Safe\tempnam;
 use function Safe\unlink;
 
 /**
- * 2.00 upgrade script tests: pictures stored in the database are written to disk
+ * Pictures stored in the database are written to disk (2.0 migration)
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 class PicturesRestore extends GaletteTestCase
 {
+    use MigrationHelper;
+
     //the pictures table is created and dropped, which implicitly commits transactions on MySQL
     protected bool $db_transactions = false;
 
@@ -41,7 +46,6 @@ class PicturesRestore extends GaletteTestCase
     {
         parent::setUp();
         $this->seed = 20261121;
-        include_once GALETTE_BASE_PATH . '/install/scripts/upgrade-to-2.00.php';
         $this->zdb->drop(self::TABLE, maymiss: true);
     }
 
@@ -92,16 +96,6 @@ class PicturesRestore extends GaletteTestCase
     }
 
     /**
-     * Get updater
-     */
-    private function getUpdater(): \Galette\Updates\UpgradeTo200
-    {
-        $updater = new \Galette\Updates\UpgradeTo200();
-        (new \ReflectionProperty($updater, 'zdb'))->setValue($updater, $this->zdb);
-        return $updater;
-    }
-
-    /**
      * Expect a file, and remove it on tear down
      *
      * @param string $file File path
@@ -140,9 +134,8 @@ class PicturesRestore extends GaletteTestCase
             self::notNull($other->id) => ['in database', 'png'],
         ]);
 
-        $updater = $this->getUpdater();
-        $this->assertTrue((new \ReflectionMethod($updater, 'update'))->invoke($updater));
-        $this->assertFalse($updater->hasErrors());
+        $report = $this->migrate(Version202612231010::class)->getEntries();
+        $this->assertFalse($this->zdb->tableExists(self::TABLE));
 
         $this->assertSame("logo\0binary", file_get_contents($logo));
         $this->assertSame('print logo', file_get_contents($print_logo));
@@ -156,20 +149,18 @@ class PicturesRestore extends GaletteTestCase
             [
                 [
                     'message' => '3 pictures have been written to ' . GALETTE_PHOTOS_PATH . '.',
-                    'type' => \Galette\Updater\AbstractUpdater::REPORT_SUCCESS,
-                    'res' => true
+                    'res' => true,
+                    'type' => AbstractUpdater::REPORT_SUCCESS
                 ]
             ],
-            $updater->getReport()
+            $report
         );
 
         //restored member picture is found
         $this->assertTrue((new \Galette\Core\Picture($member->id))->hasPicture());
 
         //running again writes nothing
-        $updater = $this->getUpdater();
-        $this->assertTrue((new \ReflectionMethod($updater, 'update'))->invoke($updater));
-        $this->assertSame([], $updater->getReport());
+        $this->assertSame([], $this->migrate(Version202612231010::class)->getEntries());
     }
 
     /**
@@ -177,9 +168,7 @@ class PicturesRestore extends GaletteTestCase
      */
     public function testWithoutTable(): void
     {
-        $updater = $this->getUpdater();
-        $this->assertTrue((new \ReflectionMethod($updater, 'update'))->invoke($updater));
-        $this->assertSame([], $updater->getReport());
+        $this->assertSame([], $this->migrate(Version202612231010::class)->getEntries());
     }
 
     /**
@@ -191,7 +180,19 @@ class PicturesRestore extends GaletteTestCase
         //a file cannot be a directory
         $file = $this->track(tempnam(sys_get_temp_dir(), 'galette-pictures'));
 
-        $updater = $this->getUpdater();
+        //as plugins do from their update scripts
+        $updater = new class extends AbstractUpdater {
+            protected ?string $db_version = '9.99';
+
+            /**
+             * Update instructions
+             */
+            protected function update(): bool
+            {
+                return true;
+            }
+        };
+        (new \ReflectionProperty($updater, 'zdb'))->setValue($updater, $this->zdb);
         $this->assertFalse(
             (new \ReflectionMethod($updater, 'restorePictures'))->invoke(
                 $updater,

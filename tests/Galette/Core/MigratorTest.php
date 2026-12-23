@@ -35,7 +35,7 @@ use function Safe\preg_grep;
  */
 class MigratorTest extends BaseGaletteTestCase
 {
-    private const array TABLES = ['migrtest_children', 'migrtest_parents', 'migrtest_dropped', Migrator::TABLE];
+    private const array TABLES = ['migrtest_children', 'migrtest_parents', 'migrtest_dropped'];
     /** A table of another application, with a type Doctrine does not know */
     private const string OTHER_TABLE = 'migrtest_not_galette';
 
@@ -79,7 +79,6 @@ class MigratorTest extends BaseGaletteTestCase
             ],
             $migrator->getPending()
         );
-        $this->assertNotContains(PREFIX_DB . Migrator::TABLE, $this->zdb->getTables(PREFIX_DB . Migrator::TABLE));
 
         $this->assertTrue($migrator->run(), print_r($migrator->getReport(), return: true));
         $this->assertSame(
@@ -462,5 +461,9 @@ class MigratorTest extends BaseGaletteTestCase
         foreach ([...array_map(static fn(string $table): string => PREFIX_DB . $table, self::TABLES), self::OTHER_TABLE] as $table) {
             $this->zdb->dbal->executeStatement('DROP TABLE IF EXISTS ' . $table);
         }
+        //migrations of Galette are recorded in the same table
+        $this->zdb->dbal->executeStatement(
+            'DELETE FROM ' . PREFIX_DB . Migrator::TABLE . " WHERE version LIKE '%Tests%'"
+        );
     }
 }

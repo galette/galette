@@ -15,6 +15,7 @@ use Safe\Exceptions\DirException;
 use Safe\Exceptions\FilesystemException;
 use Throwable;
 use Analog\Analog;
+use Galette\Core\Db\Migrations\CoreMigrations;
 use Galette\Util\Password;
 use Laminas\Db\Adapter\Adapter;
 
@@ -777,7 +778,9 @@ class Install
                 $done = $this->runUpdateScript($zdb, $scripts_path . $val, $key);
             }
             if (!$done) {
+                //next scripts rely on this one, and would hide it has to be run again
                 $fatal_error = true;
+                break;
             }
 
             Analog::log(
@@ -786,7 +789,48 @@ class Install
             );
         }
 
+        if ($spath === null && !$fatal_error) {
+            return $this->runMigrations($zdb);
+        }
         return !$fatal_error;
+    }
+
+    /**
+     * Run migrations of Galette, or record them all for a new instance
+     *
+     * @param Db $zdb Database instance
+     */
+    private function runMigrations(Db $zdb): bool
+    {
+        $migrations = new CoreMigrations($zdb);
+        if (!$this->isUpgrade()) {
+            $migrations->getMigrator()->markAsDone();
+            return true;
+        }
+
+        try {
+            if (!$zdb->isPostgres()) {
+                //scripts from old versions change it
+                $zdb->dbal->executeStatement('SET NAMES utf8mb4');
+            }
+            $migrations->adoptScripted($zdb->getDbVersion());
+            $migrator = $migrations->getMigrator();
+            $done = $migrator->run();
+            $this->report = array_merge($this->report, $migrator->getReport());
+            if ($done) {
+                $this->updateDbVersion($zdb, GALETTE_DB_VERSION);
+            }
+            return $done;
+        } catch (Throwable $e) {
+            //failures of migrations themselves are already reported
+            Logs::exception($e, 'Unable to run migrations', Analog::ERROR);
+            $this->report[] = [
+                'message' => _T('Database has not been upgraded!'),
+                'res'     => false,
+                'debug'   => $e->getMessage()
+            ];
+            return false;
+        }
     }
 
     /**

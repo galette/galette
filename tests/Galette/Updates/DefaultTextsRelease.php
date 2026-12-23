@@ -11,7 +11,9 @@ declare(strict_types=1);
 namespace Galette\Tests\Updates;
 
 use Galette\Entity\Texts;
+use Galette\Migrations\Version202612231090;
 use Galette\Tests\GaletteTestCase;
+use Galette\Tests\MigrationHelper;
 use Galette\Updater\AbstractUpdater;
 
 use function Safe\file_put_contents;
@@ -19,12 +21,14 @@ use function Safe\tempnam;
 use function Safe\unlink;
 
 /**
- * Removal of emails texts that were never customized (2.00 upgrade script)
+ * Removal of emails texts that were never customized (2.0 migration)
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 class DefaultTextsRelease extends GaletteTestCase
 {
+    use MigrationHelper;
+
     /** Default texts as they were stored, from several releases */
     private const string SUBJECT_EN = '[{ASSO_NAME}] Your identifiers';
     private const string SUBJECT_FR = '[{ASSO_NAME}] Vos Identifiants';
@@ -102,7 +106,7 @@ class DefaultTextsRelease extends GaletteTestCase
             }
         }
 
-        $updater = $this->release($this->sums);
+        $report = $this->migrate(Version202612231090::class, 'releaseDefaultTexts', $this->sums)->getEntries();
 
         $stored = [];
         foreach ($this->zdb->execute($this->zdb->select(Texts::TABLE)) as $row) {
@@ -113,7 +117,7 @@ class DefaultTextsRelease extends GaletteTestCase
         $this->assertSame($expected, $stored);
 
         //the former language code is not reported
-        $messages = array_column($updater->getReport(), 'message');
+        $messages = array_column($report, 'message');
         $this->assertCount(2, $messages);
         $this->assertStringContainsString(': 6.', $messages[0]);
         $this->assertStringContainsString(': 6.', $messages[1]);
@@ -124,34 +128,18 @@ class DefaultTextsRelease extends GaletteTestCase
      */
     public function testUnknownReleases(): void
     {
-        $updater = $this->release('/nonexistent.php');
-        $this->assertSame([], $updater->getReport());
+        $this->assertSame([], $this->migrate(Version202612231090::class, 'releaseDefaultTexts', '/nonexistent.php')->getEntries());
 
         $insert = $this->zdb->insert(Texts::TABLE);
         $insert->values(['tref' => 'pwd', 'tlang' => 'en_US', 'tsubject' => self::SUBJECT_EN, 'tbody' => self::PWD_EN]);
         $this->zdb->execute($insert);
 
-        $updater = $this->release('/nonexistent.php');
-        $report = $updater->getReport();
+        $report = $this->migrate(Version202612231090::class, 'releaseDefaultTexts', '/nonexistent.php')->getEntries();
         $this->assertCount(1, $this->zdb->execute($this->zdb->select(Texts::TABLE)));
         $this->assertSame(
             [AbstractUpdater::REPORT_WARNING, AbstractUpdater::REPORT_SUCCESS],
             array_column($report, 'type')
         );
         $this->assertStringContainsString('/nonexistent.php', $report[0]['message']);
-    }
-
-    /**
-     * Run the part of the upgrade script that releases texts
-     *
-     * @param string $file Hashes of released texts
-     */
-    private function release(string $file): AbstractUpdater
-    {
-        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-2.00.php';
-        $updater = new \Galette\Updates\UpgradeTo200();
-        (new \ReflectionProperty($updater, 'zdb'))->setValue($updater, $this->zdb);
-        (new \ReflectionMethod($updater, 'releaseDefaultTexts'))->invoke($updater, $file);
-        return $updater;
     }
 }

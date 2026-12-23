@@ -10,9 +10,12 @@ declare(strict_types=1);
 
 namespace Galette\Tests\Updates;
 
+use Galette\Core\Db\Migrations\Report;
 use Galette\Core\Preferences;
 use Galette\Core\Themes;
+use Galette\Migrations\Version202612231140;
 use Galette\Tests\GaletteTestCase;
+use Galette\Tests\MigrationHelper;
 use Galette\Updater\AbstractUpdater;
 
 use function Safe\file_get_contents;
@@ -22,14 +25,16 @@ use function Safe\rmdir;
 use function Safe\unlink;
 
 /**
- * Default theme renaming (2.00 upgrade script)
+ * Default theme renaming (2.0 migration)
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 class ThemeRename extends GaletteTestCase
 {
+    use MigrationHelper;
+
     private string $themes_path;
-    private AbstractUpdater $updater;
+    private Report $report;
 
     /**
      * Set up tests
@@ -39,11 +44,7 @@ class ThemeRename extends GaletteTestCase
         parent::setUp();
         $this->themes_path = sys_get_temp_dir() . '/galette-themes-' . uniqid() . '/';
         mkdir($this->themes_path . 'classic', recursive: true);
-
-        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-2.00.php';
-        $this->updater = new \Galette\Updates\UpgradeTo200();
-        $zdb = new \ReflectionProperty($this->updater, 'zdb');
-        $zdb->setValue($this->updater, $this->zdb);
+        $this->report = new Report();
     }
 
     /**
@@ -72,7 +73,7 @@ class ThemeRename extends GaletteTestCase
     private function getMessages(int $type): array
     {
         return array_column(
-            array_filter($this->updater->getReport(), static fn(array $entry): bool => $entry['type'] === $type),
+            array_filter($this->report->getEntries(), static fn(array $entry): bool => $entry['type'] === $type),
             'message'
         );
     }
@@ -86,7 +87,7 @@ class ThemeRename extends GaletteTestCase
         $update->set(['val_pref' => 'default'])->where(['nom_pref' => 'pref_theme']);
         $this->zdb->execute($update);
 
-        (new \ReflectionMethod($this->updater, 'keepTheme'))->invoke($this->updater);
+        $this->migrate(Version202612231140::class);
 
         $select = $this->zdb->select(Preferences::TABLE);
         $select->where(['nom_pref' => 'pref_theme']);
@@ -98,7 +99,7 @@ class ThemeRename extends GaletteTestCase
      */
     private function keepLocalFiles(): void
     {
-        (new \ReflectionMethod($this->updater, 'keepLocalFiles'))->invoke($this->updater, $this->themes_path);
+        $this->report = $this->migrate(Version202612231140::class, 'keepLocalFiles', $this->themes_path);
     }
 
     /**
@@ -132,7 +133,7 @@ class ThemeRename extends GaletteTestCase
     {
         mkdir($this->themes_path . 'default');
         $this->keepLocalFiles();
-        $this->assertSame([], $this->updater->getReport());
+        $this->assertSame([], $this->report->getEntries());
     }
 
     /**

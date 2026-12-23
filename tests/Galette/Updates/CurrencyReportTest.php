@@ -11,17 +11,21 @@ declare(strict_types=1);
 namespace Galette\Tests\Updates;
 
 use Galette\Core\Preferences;
+use Galette\Migrations\Version202612231150;
 use Galette\Tests\GaletteTestCase;
+use Galette\Tests\MigrationHelper;
 use Galette\Updater\AbstractUpdater;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * Request to choose a currency in the update report (2.00 upgrade script)
+ * Request to choose a currency in the update report (2.0 migration)
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 class CurrencyReportTest extends GaletteTestCase
 {
+    use MigrationHelper;
+
     /**
      * Stored currencies, null when there is no such preference yet
      *
@@ -54,18 +58,9 @@ class CurrencyReportTest extends GaletteTestCase
             $this->zdb->execute($insert);
         }
 
-        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-2.00.php';
-        $updater = new \Galette\Updates\UpgradeTo200();
-        $zdb = new \ReflectionProperty($updater, 'zdb');
-        $zdb->setValue($updater, $this->zdb);
-        $post_update = new \ReflectionMethod($updater, 'postUpdate');
-        $this->assertTrue($post_update->invoke($updater));
-
-        $warnings = array_filter(
-            $updater->getReport(),
-            fn(array $entry): bool => $entry['type'] === AbstractUpdater::REPORT_WARNING
-                && str_contains($entry['message'], 'currency')
+        $this->assertSame(
+            $asked ? [AbstractUpdater::REPORT_WARNING] : [],
+            array_column($this->migrate(Version202612231150::class)->getEntries(), 'type')
         );
-        $this->assertCount($asked ? 1 : 0, $warnings);
     }
 }

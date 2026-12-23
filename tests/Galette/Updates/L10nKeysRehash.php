@@ -11,16 +11,19 @@ declare(strict_types=1);
 namespace Galette\Tests\Updates;
 
 use Galette\Core\L10n;
+use Galette\Migrations\Version202612231000;
 use Galette\Tests\GaletteTestCase;
-use Galette\Updater\AbstractUpdater;
+use Galette\Tests\MigrationHelper;
 
 /**
- * Labels translations keys, from md5 to the current hash (2.00 upgrade script)
+ * Labels translations keys, from md5 to the current hash (2.0 migration)
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 class L10nKeysRehash extends GaletteTestCase
 {
+    use MigrationHelper;
+
     /**
      * Cleanup after each test method
      */
@@ -30,18 +33,6 @@ class L10nKeysRehash extends GaletteTestCase
         $delete->where->like('text_orig', 'Rehash test %');
         $this->zdb->execute($delete);
         parent::tearDown();
-    }
-
-    /**
-     * Get 2.00 upgrade script
-     */
-    private function getUpdater(): AbstractUpdater
-    {
-        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-2.00.php';
-        $updater = new \Galette\Updates\UpgradeTo200();
-        $zdb = new \ReflectionProperty($updater, 'zdb');
-        $zdb->setValue($updater, $this->zdb);
-        return $updater;
     }
 
     /**
@@ -67,11 +58,9 @@ class L10nKeysRehash extends GaletteTestCase
             $this->zdb->execute($insert);
         }
 
-        $updater = $this->getUpdater();
-        $update = new \ReflectionMethod($updater, 'update');
-        $this->assertTrue($update->invoke($updater));
+        $this->migrate(Version202612231000::class);
         //running it again changes nothing
-        $this->assertTrue($update->invoke($updater));
+        $this->migrate(Version202612231000::class);
 
         $l10n = $this->container->get(L10n::class);
         foreach ($translations as [$orig, $locale, $trans]) {

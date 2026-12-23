@@ -19,7 +19,9 @@ use Galette\Core\ProvidedSecret;
 use Galette\Core\SecretBox;
 use Galette\Core\TwoFactorSecret;
 use Galette\Entity\Webhook;
+use Galette\Migrations\Version202612231110;
 use Galette\Tests\GaletteTestCase;
+use Galette\Tests\MigrationHelper;
 use Galette\Updater\AbstractUpdater;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
@@ -38,6 +40,8 @@ use function Safe\unlink;
  */
 class StoredSecretsTest extends GaletteTestCase
 {
+    use MigrationHelper;
+
     protected int $seed = 20261217;
 
     private const string TOTP = 'GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ';
@@ -198,29 +202,19 @@ class StoredSecretsTest extends GaletteTestCase
     }
 
     /**
-     * 2.00 upgrade script
+     * 2.0 migration
      */
     public function testUpgrade(): void
     {
-        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-2.00.php';
-        $updater = new \Galette\Updates\UpgradeTo200();
-        $zdb = new \ReflectionProperty($updater, 'zdb');
-        $zdb->setValue($updater, $this->zdb);
-
-        $encrypt = new \ReflectionMethod($updater, 'encryptSecrets');
-        $encrypt->invoke($updater);
+        $report = $this->migrate(Version202612231110::class)->getEntries();
         $this->assertAllSealed();
         $this->assertSame(
-            [['message' => 'Stored secrets have been encrypted.', 'type' => AbstractUpdater::REPORT_SUCCESS]],
-            array_map(
-                fn(array $entry): array => ['message' => $entry['message'], 'type' => $entry['type']],
-                $updater->getReport()
-            )
+            [['message' => 'Stored secrets have been encrypted.', 'res' => true, 'type' => AbstractUpdater::REPORT_SUCCESS]],
+            $report
         );
 
         //nothing left to report
-        $encrypt->invoke($updater);
-        $this->assertCount(1, $updater->getReport());
+        $this->assertSame([], $this->migrate(Version202612231110::class)->getEntries());
     }
 
     /**

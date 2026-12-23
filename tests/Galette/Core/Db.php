@@ -643,6 +643,7 @@ class Db extends BaseGaletteTestCase
             'galette_roles',
             'galette_roles_permissions',
             'galette_members_roles',
+            'galette_migrations',
             'galette_known_permissions',
             'galette_positions',
             'galette_api_tokens',

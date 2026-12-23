@@ -12,27 +12,18 @@ namespace Galette\Tests\Updates;
 
 use Galette\Access\Roles;
 use Galette\Core\Preferences;
+use Galette\Migrations\Version202612231030;
 use Galette\Tests\GaletteTestCase;
-use Galette\Updater\AbstractUpdater;
+use Galette\Tests\MigrationHelper;
 
 /**
- * Rights settings conversion into system roles permissions (2.00 upgrade script)
+ * Rights settings conversion into system roles permissions (2.0 migration)
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 class RightsSettingsConversion extends GaletteTestCase
 {
-    /**
-     * Get 2.00 upgrade script
-     */
-    private function getUpdater(): AbstractUpdater
-    {
-        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-2.00.php';
-        $updater = new \Galette\Updates\UpgradeTo200();
-        $zdb = new \ReflectionProperty($updater, 'zdb');
-        $zdb->setValue($updater, $this->zdb);
-        return $updater;
-    }
+    use MigrationHelper;
 
     /**
      * Get permissions of a system role
@@ -70,9 +61,7 @@ class RightsSettingsConversion extends GaletteTestCase
             $this->zdb->execute($insert);
         }
 
-        $updater = $this->getUpdater();
-        $post_update = new \ReflectionMethod($updater, 'postUpdate');
-        $this->assertTrue($post_update->invoke($updater));
+        $this->migrate(Version202612231030::class);
 
         $this->assertSame(['member:create-child'], $this->getRolePermissions(Roles::MEMBER));
         //exports were disabled, editing members enabled; other settings were missing, defaults apply
@@ -81,5 +70,9 @@ class RightsSettingsConversion extends GaletteTestCase
         $select = $this->zdb->select(Preferences::TABLE);
         $select->where(['nom_pref' => array_keys(Roles::LEGACY_RIGHTS)]);
         $this->assertCount(0, $this->zdb->execute($select));
+
+        //interrupted before it was recorded: settings are gone, roles do not go back to default rights
+        $this->migrate(Version202612231030::class);
+        $this->assertSame(['member:create-child'], $this->getRolePermissions(Roles::MEMBER));
     }
 }

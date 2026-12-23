@@ -11,17 +11,20 @@ declare(strict_types=1);
 namespace Galette\Tests\Updates;
 
 use Galette\Entity\Adherent;
+use Galette\Migrations\Version202612231060;
 use Galette\Tests\GaletteTestCase;
-use Galette\Updater\AbstractUpdater;
+use Galette\Tests\MigrationHelper;
 use Laminas\Db\Sql\Expression;
 
 /**
- * Members name keys, computed for existing members (2.00 upgrade script)
+ * Members name keys, computed for existing members (2.0 migration)
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 class NameKeysFill extends GaletteTestCase
 {
+    use MigrationHelper;
+
     protected int $seed = 20261213;
 
     /**
@@ -31,18 +34,6 @@ class NameKeysFill extends GaletteTestCase
     {
         $this->cleanMembers();
         parent::tearDown();
-    }
-
-    /**
-     * Get 2.00 upgrade script
-     */
-    private function getUpdater(): AbstractUpdater
-    {
-        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-2.00.php';
-        $updater = new \Galette\Updates\UpgradeTo200();
-        $zdb = new \ReflectionProperty($updater, 'zdb');
-        $zdb->setValue($updater, $this->zdb);
-        return $updater;
     }
 
     /**
@@ -69,11 +60,9 @@ class NameKeysFill extends GaletteTestCase
         $update->set([Adherent::NAME_KEY => 'kept|key'])->where([Adherent::PK => $member_two->id]);
         $this->zdb->execute($update);
 
-        $updater = $this->getUpdater();
-        $fill = new \ReflectionMethod($updater, 'fillNameKeys');
-        $fill->invoke($updater);
+        $this->migrate(Version202612231060::class);
         //running it again changes nothing
-        $fill->invoke($updater);
+        $this->migrate(Version202612231060::class);
 
         $select = $this->zdb->select(Adherent::TABLE);
         $select->columns([Adherent::PK, Adherent::NAME_KEY])

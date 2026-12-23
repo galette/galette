@@ -130,12 +130,17 @@ class Migrator
 
     /**
      * Record pending migrations as done, without running them: the database is already up to date
+     *
+     * @param ?string $until Last migration to record, all of them by default
      */
-    public function markAsDone(): void
+    public function markAsDone(?string $until = null): void
     {
         $storage = $this->factory->getMetadataStorage();
         $storage->ensureInitialized();
         foreach ($this->getNewMigrations() as $migration) {
+            if ($until !== null && strcmp((string)$migration->getVersion(), $until) > 0) {
+                continue;
+            }
             $storage->complete(new ExecutionResult(
                 $migration->getVersion(),
                 Direction::UP,
