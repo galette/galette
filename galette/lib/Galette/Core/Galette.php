@@ -245,7 +245,7 @@ class Galette
     /**
      * Is this login one of the given accounts?
      *
-     * @param string                                                           $login    Login to look for
+     * @param string                                                            $login    Login to look for
      * @param array<int, array{login: string, password: string, label: string}> $accounts Accounts
      */
     public static function hasAccount(string $login, array $accounts): bool
