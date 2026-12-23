@@ -1406,6 +1406,13 @@ html[dir=rtl] #main .ui.horizontal.segments.header {
     color: @biscuitPrimaryText;
     box-shadow: 0 1px 0 #0003;
     transition: height .2s ease, background-size .2s ease;
+    & > .demo-mode.ui.orange.label {
+      flex: none;
+      margin: 0;
+      /* orange does not stand out on the yellow header */
+      background: #1b1c1d !important;
+      color: #fff !important;
+    }
     .brand {
       display: flex;
       align-items: center;
@@ -1465,6 +1472,10 @@ html[dir=rtl] #main .ui.horizontal.segments.header {
         display: flex;
         gap: 2px;
         margin-left: .2rem;
+        /* already in the header, with its text */
+        .demo-mode {
+          display: none;
+        }
         .ui.label {
           margin: 0;
           padding: .35em;
