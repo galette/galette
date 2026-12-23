@@ -14,6 +14,12 @@ use Galette\Enums\PasswordStrength;
 use Galette\Tests\GaletteTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function Safe\chmod;
+use function Safe\file_get_contents;
+use function Safe\file_put_contents;
+use function Safe\fileperms;
+use function Safe\unlink;
+
 /**
  * Password tests class
  *
@@ -202,6 +208,38 @@ class Password extends GaletteTestCase
         $this->preferences->pref_password_blacklist = false;
         $password = new \Galette\Util\Password($this->preferences);
         $this->assertFalse($password->isBlacklisted($pass));
+    }
+
+    /**
+     * Test provided blacklist is used when it cannot be copied to data directory
+     */
+    public function testBlacklistWithReadOnlyDataDirectory(): void
+    {
+        if (posix_geteuid() === 0) {
+            $this->markTestSkipped('Directories are always writable for root.');
+        }
+
+        $file = GALETTE_DATA_PATH . '/blacklist.txt';
+        $previous = file_exists($file) ? file_get_contents($file) : null;
+        if ($previous !== null) {
+            unlink($file);
+        }
+
+        $this->preferences->pref_password_blacklist = true;
+        $password = new \Galette\Util\Password($this->preferences);
+
+        $mode = fileperms(GALETTE_DATA_PATH) & 0o777;
+        chmod(GALETTE_DATA_PATH, 0o555);
+        try {
+            $this->assertTrue($password->isBlacklisted('starwars'));
+            $this->assertFalse($password->isBlacklisted('mypassisgreat'));
+            $this->assertFileDoesNotExist($file);
+        } finally {
+            chmod(GALETTE_DATA_PATH, $mode);
+            if ($previous !== null) {
+                file_put_contents($file, $previous);
+            }
+        }
     }
 
     /**
