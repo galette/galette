@@ -230,6 +230,30 @@ class Galette
     }
 
     /**
+     * Is this login one of the accounts offered on a demonstration instance?
+     *
+     * Their credentials are public and shared, they must keep working for the
+     * next visitor. Never true out of demonstration mode.
+     *
+     * @param string $login Login to look for
+     */
+    public static function isDemoAccount(string $login): bool
+    {
+        return static::hasAccount($login, static::getDemoAccounts());
+    }
+
+    /**
+     * Is this login one of the given accounts?
+     *
+     * @param string                                                           $login    Login to look for
+     * @param array<int, array{login: string, password: string, label: string}> $accounts Accounts
+     */
+    public static function hasAccount(string $login, array $accounts): bool
+    {
+        return in_array($login, array_column($accounts, 'login'), strict: true);
+    }
+
+    /**
      * Keep well-formed demonstration accounts only
      *
      * Each one needs a login and a password; its label falls back to the login.

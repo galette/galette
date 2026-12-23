@@ -50,7 +50,8 @@
  * - PROD
  * - DEV (deprecated since 1.1.0, use GALETTE_DEBUG)
  * - MAINT (only super-admin can login)
- * - DEMO (superadmin credentials and mail settings are locked)
+ * - DEMO (superadmin credentials, mail settings, REST API, signing in on other
+ *   sites and two-factor authentication are locked)
  */
 //define('GALETTE_MODE', 'MAINT');
 
@@ -68,7 +69,8 @@
  * Accounts offered on the login page, in DEMO mode only
  *
  * Each one gets a button logging in with it. The label is optional, and
- * falls back to the login.
+ * falls back to the login. Username and password of the members listed here
+ * cannot be changed.
  */
 //define('GALETTE_DEMO_ACCOUNTS', [
 //    ['login' => 'admin', 'password' => 'admin', 'label' => 'Super administrator'],

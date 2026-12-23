@@ -13,6 +13,7 @@ namespace Galette\Controllers;
 use Analog\Analog;
 use Galette\Controllers\Attributes\Route;
 use Galette\Core\AuthThrottle;
+use Galette\Core\Galette;
 use Galette\Core\SecretBox;
 use Galette\Core\TwoFactorAuth;
 use Galette\Entity\Adherent;
@@ -179,6 +180,10 @@ class TwoFactorController extends AbstractController
     )]
     public function enrol(Response $response, TwoFactorAuth $tfa): Response
     {
+        if (Galette::isDemo()) {
+            return $this->refuseInDemo($response);
+        }
+
         $secret = $tfa->storeFor($this->login);
 
         if ($secret->isEnabled()) {
@@ -230,6 +235,10 @@ class TwoFactorController extends AbstractController
     )]
     public function doEnrol(Request $request, Response $response, TwoFactorAuth $tfa): Response
     {
+        if (Galette::isDemo()) {
+            return $this->refuseInDemo($response);
+        }
+
         $secret = $tfa->storeFor($this->login);
         if (!$secret->isLoaded() || $secret->isEnabled()) {
             return $this->redirectTo($response, 'two-factor-manage');
@@ -520,6 +529,21 @@ class TwoFactorController extends AbstractController
     {
         //the home page redirects to the kept one
         return ($this->session->urlRedirect ?? null) === null ? 'two-factor-manage' : 'slash';
+    }
+
+    /**
+     * Refuse to enrol on a demonstration: its accounts are shared, the next
+     * visitor would not have the code
+     *
+     * @param Response $response Response
+     */
+    private function refuseInDemo(Response $response): Response
+    {
+        $this->flash->addMessage(
+            'error_detected',
+            _T("Application runs under demo mode. This functionnality is not enabled, sorry.")
+        );
+        return $this->redirectTo($response, 'two-factor-manage');
     }
 
     /**

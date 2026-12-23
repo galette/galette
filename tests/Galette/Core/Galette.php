@@ -243,6 +243,23 @@ class Galette extends GaletteTestCase
         define('GALETTE_DEMO_ACCOUNTS', [['login' => 'admin', 'password' => 'admin']]);
         $this->assertFalse(\Galette\Core\Galette::isDemo());
         $this->assertSame([], \Galette\Core\Galette::getDemoAccounts());
+        $this->assertFalse(\Galette\Core\Galette::isDemoAccount('admin'));
+    }
+
+    /**
+     * An account is looked for by its exact login
+     */
+    public function testHasAccount(): void
+    {
+        $accounts = \Galette\Core\Galette::filterDemoAccounts([
+            ['login' => 'admin', 'password' => 'secret', 'label' => 'Super administrator'],
+            ['login' => 'leia.organa', 'password' => 'secret'],
+        ]);
+        $this->assertTrue(\Galette\Core\Galette::hasAccount('leia.organa', $accounts));
+        $this->assertFalse(\Galette\Core\Galette::hasAccount('leia', $accounts));
+        $this->assertFalse(\Galette\Core\Galette::hasAccount('Super administrator', $accounts));
+        $this->assertFalse(\Galette\Core\Galette::hasAccount('', $accounts));
+        $this->assertFalse(\Galette\Core\Galette::hasAccount('admin', []));
     }
 
     /**

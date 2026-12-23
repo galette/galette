@@ -100,6 +100,11 @@
                             {% set description = _T('(at least %1$s characters)')|format(2) %}
                         {% endif %}
 
+                        {% set credentials_locked = entry.field_id in ['login_adh', 'mdp_adh'] and member.hasLockedCredentials() %}
+                        {% if credentials_locked %}
+                            {% set description = _T("Username and password of this account are locked on the demonstration.") %}
+                        {% endif %}
+
                         {% if entry.field_id == 'bool_admin_adh' %}
                             {% set checked = member.isAdmin() %}
                         {% endif %}
@@ -124,7 +129,7 @@
                                 value: value,
                                 required: entry.required,
                                 readonly: entry.readonly,
-                                disabled: entry.disabled,
+                                disabled: entry.disabled or credentials_locked,
                                 label: entry.label,
                                 title: title,
                                 size: size,

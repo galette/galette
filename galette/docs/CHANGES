@@ -43,6 +43,7 @@ Improvements
 - SMTP and database passwords can be provided by the server environment: GALETTE_SMTP_PASSWORD and GALETTE_DB_PASSWORD, or GALETTE_SMTP_PASSWORD_FILE and GALETTE_DB_PASSWORD_FILE
 - Documents, mailings attachments and dynamic fields files are restricted to a list of extensions, set from the advanced configuration
 - Plugins databases are installed and updated with a single confirmation, all at once if needed; invalid or incompatible plugins are disabled and reported as such
+- Demonstration mode locks the REST API, signing in on other sites, two-factor authentication, and the username and password of the accounts offered on the login page
 - Console commands have been reviewed
 - Debug bar for the super administrator, in debug mode
 

@@ -1224,6 +1224,12 @@ class Preferences implements DynamicsInterface
             && $name == 'pref_mail_method'
         ) {
             return GaletteMail::METHOD_DISABLED;
+        } elseif (
+            Galette::isDemo()
+            && in_array($name, [ServiceSwitches::API, ServiceSwitches::OPENID], strict: true)
+        ) {
+            //off whatever is stored: anybody can log in on a demonstration
+            return false;
         } elseif (PreferencesSchema::getType($name) === PreferencesSchema::TYPE_HTML) {
             //a value meant to be rendered as markup is purified again on
             //the way out: it may predate the check on the way in

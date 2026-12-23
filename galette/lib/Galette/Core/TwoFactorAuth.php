@@ -167,6 +167,11 @@ class TwoFactorAuth
      */
     public function isRequiredFor(Authentication $login): bool
     {
+        //nobody can enrol on a demonstration, its accounts are shared
+        if (Galette::isDemo()) {
+            return false;
+        }
+
         //enrolling means typing a code, which is what cannot be done while
         //the second factor is suspended
         if ($this->isSuspended()) {

@@ -809,6 +809,7 @@ final class PreferencesSchema
                 'min' => TwoFactorAuth::MODE_OPTIONAL,
                 'max' => TwoFactorAuth::MODE_REQUIRED_ALL,
                 'error' => self::ERR_2FA_MODE,
+                'demo_locked' => true,
             ],
             /*
              * The second factor of the super administrator. That account is not
@@ -866,8 +867,18 @@ final class PreferencesSchema
                 'demo_locked' => true,
                 'acl' => self::ACL_SUPERADMIN,
             ],
-            'pref_api_enabled' => ['type' => self::TYPE_BOOL, 'default' => false, 'conditional' => true],
-            'pref_openid_enabled' => ['type' => self::TYPE_BOOL, 'default' => false, 'conditional' => true],
+            'pref_api_enabled' => [
+                'type' => self::TYPE_BOOL,
+                'default' => false,
+                'conditional' => true,
+                'demo_locked' => true,
+            ],
+            'pref_openid_enabled' => [
+                'type' => self::TYPE_BOOL,
+                'default' => false,
+                'conditional' => true,
+                'demo_locked' => true,
+            ],
             /* Throttling of failed authentication attempts */
             'pref_throttle_account_ip_attempts' => [
                 'type' => self::TYPE_INT,

@@ -766,7 +766,7 @@ class MainMenu
      */
     private function hasApplications(): bool
     {
-        return ServerFactory::isAvailable() && (
+        return !Galette::isDemo() && ServerFactory::isAvailable() && (
             $this->preferences->pref_api_enabled
             || $this->preferences->pref_openid_enabled
             || OpenIdProvider::findKeepingPlugin($this->plugins) !== null
