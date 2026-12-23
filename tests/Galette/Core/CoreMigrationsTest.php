@@ -18,6 +18,7 @@ use Galette\Core\Install;
 use Galette\Entity\PaymentType;
 use Galette\Migrations\Version202612231130;
 use Galette\Migrations\Version202612231160;
+use Galette\Migrations\Version202612231170;
 use Galette\Tests\BaseGaletteTestCase;
 use Galette\Tests\MigrationHelper;
 
@@ -240,6 +241,55 @@ class CoreMigrationsTest extends BaseGaletteTestCase
     }
 
     /**
+     * PDF models are linked to their parent, whatever MySQL ignored
+     */
+    public function testPdfModels(): void
+    {
+        $table = PREFIX_DB . 'pdfmodels';
+        $rules = 'SELECT COUNT(*) FROM information_schema.referential_constraints WHERE constraint_schema = '
+            . ($this->zdb->isPostgres() ? 'current_schema()' : 'DATABASE()') . ' AND constraint_name = ?';
+        $name = $this->zdb->isPostgres()
+            ? $table . '_model_parent_fkey'
+            : (string)$this->zdb->dbal->fetchOne(
+                'SELECT constraint_name FROM information_schema.key_column_usage WHERE table_schema = DATABASE()'
+                . ' AND table_name = ? AND referenced_table_name IS NOT NULL',
+                [$table]
+            );
+        $this->assertNotSame('', $name);
+        $before = (int)$this->zdb->dbal->fetchOne($rules, [$name]);
+        $this->assertGreaterThan(0, $before);
+
+        $this->zdb->dbal->executeStatement(
+            'ALTER TABLE ' . $table . ($this->zdb->isPostgres() ? ' DROP CONSTRAINT ' . $name : ' DROP FOREIGN KEY `' . $name . '`')
+        );
+        $model = ['model_name' => 'Test', 'model_type' => 1];
+        try {
+            foreach ([[9998, null], [9999, 9998], [10000, 12345]] as [$id, $parent]) {
+                $this->zdb->dbal->insert($table, ['model_id' => $id, 'model_parent' => $parent] + $model);
+            }
+
+            $this->migrate(Version202612231170::class);
+            $this->assertSame($before, (int)$this->zdb->dbal->fetchOne($rules, [$name]));
+            $this->assertSame(
+                [9998 => null, 9999 => 9998, 10000 => null],
+                array_map(
+                    static fn(mixed $parent): ?int => $parent === null ? null : (int)$parent,
+                    $this->zdb->dbal->fetchAllKeyValue(
+                        'SELECT model_id, model_parent FROM ' . $table . ' WHERE model_id >= 9998 ORDER BY model_id'
+                    )
+                )
+            );
+            //nothing more to do
+            $this->migrate(Version202612231170::class);
+            $this->assertSame($before, (int)$this->zdb->dbal->fetchOne($rules, [$name]));
+        } finally {
+            foreach ([10000, 9999, 9998] as $id) {
+                $this->zdb->dbal->delete($table, ['model_id' => $id]);
+            }
+        }
+    }
+
+    /**
      * Drop foreign keys of schedules, and their indexes
      */
     private function dropSchedulesKeys(): void
@@ -292,7 +342,7 @@ class CoreMigrationsTest extends BaseGaletteTestCase
 
         $install = $this->getInstall();
         $this->assertTrue($install->executeScripts($this->zdb));
-        $this->assertSame(['Payment types of schedules', 'Password settings'], array_column($install->getDbInstallReport(), 'message'));
+        $this->assertSame(['Payment types of schedules', 'Password settings', 'Parents of PDF models'], array_column($install->getDbInstallReport(), 'message'));
         $this->assertTrue($this->zdb->isUpToDate());
 
         //former versions have everything to run
@@ -334,7 +384,7 @@ class CoreMigrationsTest extends BaseGaletteTestCase
             $this->assertFalse($install->isFromNewerVersion($this->zdb));
 
             $this->migrations->prepare('1.300');
-            $this->assertCount(19, $this->migrations->getMissing());
+            $this->assertCount(20, $this->migrations->getMissing());
             $this->assertSame([], $this->migrations->getUnknown());
             $this->assertSame(CoreMigrations::STARTED_VERSION, $this->zdb->getDbVersion());
 

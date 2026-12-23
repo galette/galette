@@ -322,8 +322,8 @@ vendor/bin/phpcs
 6. Commit and create PR
 
 ### Modifying Database Schema
-1. Change the structure in `galette/install/scripts/mysql.sql` and `pgsql.sql`, and in `galette/lib/Galette/Core/Db/Schema/CoreSchema.php`; `CoreSchemaTest` fails when they differ
-2. Add the update to `galette/install/scripts/sql/upgrade-to-<version>-mysql.sql` and `-pgsql.sql`, run by `galette/install/scripts/upgrade-to-<version>.php`
+1. Change the structure in `galette/lib/Galette/Core/Db/Schema/CoreSchema.php`, for new instances
+2. Add a migration for existing instances, `galette/lib/Galette/Migrations/Version<YYYYMMDDHHMM>.php`; scripts in `galette/install/scripts/` are frozen
 3. Test migration on clean database and on existing database with data
 4. Update relevant model classes
 5. Add tests for new schema changes
@@ -462,7 +462,7 @@ Preferences do this declaratively rather than one call at a time: `PreferencesSc
 8. **Use correct PHP version for Composer.** Check `php --version` or use `php82` if available.
 9. **Read error messages carefully.** They usually explain what's wrong.
 10. **Consider performance.** Galette handles thousands of members; optimize accordingly.
-11. **Create migrations for schema changes.** Never modify database structure without a migration file in `galette/install/scripts/`.
+11. **Create migrations for schema changes.** Never modify database structure without a migration in `galette/lib/Galette/Migrations/`.
 12. **Work on `develop` branch** unless told otherwise.
 13. **Performance Matters:** consider performance implications of changes, especially in loops and database queries.
 14. **Test Coverage:** Add tests for new features. If modifying existing code, ensure existing tests still pass with the correct test command.

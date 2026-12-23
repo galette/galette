@@ -62,7 +62,7 @@ galette/
 ├── data/               # Logs, photos, cache...
 ├── docs/               # CHANGES, and these pages
 ├── includes/           # Startup, services, access rules
-├── install/scripts/    # Database creation and updates
+├── install/scripts/    # Database updates from old versions
 ├── lang/               # Translations
 ├── lib/Galette/        # PHP classes, see below
 ├── plugins/            # Installed plugins
@@ -218,8 +218,7 @@ change for both. Queries are described in
 
 A change of the structure needs:
 
-1. the new structure in `galette/install/scripts/mysql.sql` and `pgsql.sql`, and in
-   `Galette\Core\Db\Schema\CoreSchema`, for new instances;
+1. the new structure in `Galette\Core\Db\Schema\CoreSchema`, for new instances;
 2. a migration, in `galette/lib/Galette/Migrations/`, for existing ones.
 
 A migration is written once, in PHP, for both engines. Its class and its file are

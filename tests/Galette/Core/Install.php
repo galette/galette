@@ -137,13 +137,16 @@ class Install extends BaseGaletteTestCase
 
         $this->assertSame($knowns, $update_scripts);
 
-        //for installation, only one script is present :)
+        //plugins have only one script for installation
         $this->install->setMode(\Galette\Core\Install::INSTALL);
         $update_scripts = $this->install->getScripts(
             GALETTE_BASE_PATH . '/install'
         );
 
         $this->assertSame(['current' => \Galette\Core\Db::PGSQL . '.sql'], $update_scripts);
+
+        //tables of Galette are described in PHP
+        $this->assertSame([], $this->install->getScripts());
     }
 
     /**
