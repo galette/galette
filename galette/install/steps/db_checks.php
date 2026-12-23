@@ -9,6 +9,7 @@
 declare(strict_types=1);
 
 use Galette\Core\Db as GaletteDb;
+use Galette\Core\Install as GaletteInstall;
 
 /**
  * @var \Galette\Core\Install $install
@@ -66,12 +67,40 @@ if (!$conndb_ok) {
     }
     echo $install->getReportChecklist(_T("Permissions on the base"), $result);
 }
+
+//an update starts as soon as this step is passed, if installed version is known
+$update_from = false;
+if ($install->isUpgrade() && $db_connected === true && $supported_db && $permsdb_ok) {
+    $detected = $install->getCurrentVersion($zdb);
+    if ($detected !== false && $detected !== GALETTE_DB_VERSION) {
+        $update_from = GaletteInstall::getReleaseName($detected);
+    }
+}
+if ($update_from !== false) {
+    ?>
+        <dl class="update-versions">
+            <div>
+                <dt><?php echo _T("Installed version"); ?></dt>
+                <dd><?php echo htmlspecialchars($update_from); ?></dd>
+            </div>
+            <i class="arrow <?php echo $i18n->isRtl() ? 'left' : 'right'; ?> icon" aria-hidden="true"></i>
+            <div>
+                <dt><?php echo _T("New version"); ?></dt>
+                <dd><?php echo htmlspecialchars(ltrim(GALETTE_VERSION, 'v')); ?></dd>
+            </div>
+        </dl>
+        <div class="ui orange message">
+            <div class="header"><?php echo _T("Back up your database and your files first"); ?></div>
+            <p><?php echo _T("The update cannot be undone: a backup is the only way to go back to the installed version."); ?></p>
+        </div>
+    <?php
+}
 ?>
 
     <form action="installer.php" method="POST" class="ui form">
         <div class="installer-actions">
             <div>
-                <button type="submit"<?php echo (!$conndb_ok || !$permsdb_ok) ? ' disabled="disabled"' : ''; ?> class="ui right labeled primary icon button"><i class="angle double <?php echo $i18n->isRtl() ? 'left' : 'right'; ?> icon" aria-hidden="true"></i> <?php echo _T("Next step"); ?></button>
+                <button type="submit"<?php echo (!$conndb_ok || !$permsdb_ok) ? ' disabled="disabled"' : ''; ?> class="ui right labeled primary icon button"><i class="angle double <?php echo $i18n->isRtl() ? 'left' : 'right'; ?> icon" aria-hidden="true"></i> <?php echo $update_from !== false ? _T("Update the database") : _T("Next step"); ?></button>
                 <?php echo ($conndb_ok && $permsdb_ok) ? '<input type="hidden" name="install_dbperms_ok" value="1"/>' : ''; ?>
             </div>
             <div>

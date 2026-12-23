@@ -706,6 +706,49 @@ define('PREFIX_DB', '" . PREFIX_DB . "');
     }
 
     /**
+     * Superadmin password follows the default rules of all passwords
+     */
+    public function testAdminPasswordChecker(): void
+    {
+        $checker = $this->install->getAdminPasswordChecker($this->zdb, 'admin');
+
+        $report = $checker->getReport('aB1');
+        $this->assertFalse($report['valid']);
+        $this->assertSame(3, $report['score']);
+        $this->assertSame(['Too short (6 characters minimum, 3 found)'], $report['errors']);
+        $this->assertNull($report['warnings']);
+
+        $report = $checker->getReport('abcdeFG1!');
+        $this->assertTrue($report['valid']);
+        $this->assertSame(4, $report['score']);
+        $this->assertSame([], $report['errors']);
+    }
+
+    /**
+     * Galette release a database version comes from
+     */
+    public function testReleaseName(): void
+    {
+        $this->assertSame('1.3.x', \Galette\Core\Install::getReleaseName('1.300'));
+        $this->assertSame('1.3.x', \Galette\Core\Install::getReleaseName('1.30'));
+        $this->assertSame('2.0.x', \Galette\Core\Install::getReleaseName('2.000'));
+        //these ones are not release names, and are kept as is
+        $this->assertSame('0.70', \Galette\Core\Install::getReleaseName('0.70'));
+        $this->assertSame('0.96', \Galette\Core\Install::getReleaseName('0.96'));
+    }
+
+    /**
+     * Step before an update is not named as the one of an installation
+     */
+    public function testUpdateConfirmationStep(): void
+    {
+        $this->install->setMode(\Galette\Core\Install::UPDATE);
+        $this->install->atDbCheckStep();
+        $this->assertSame('Before updating', $this->install->getStepDetail('title'));
+        $this->assertSame('installation/update.html', $this->install->getStepDetail('documentation'));
+    }
+
+    /**
      * Test report checklist: folded, with failures and their reason ahead
      */
     public function testReportChecklist(): void

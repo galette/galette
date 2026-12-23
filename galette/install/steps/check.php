@@ -75,7 +75,14 @@ $key_path = fn(bool $full = false): string => htmlspecialchars(
     $install->getDisplayPath(dirname($secret_box->getKeyFile()), full: $full) . basename($secret_box->getKeyFile())
 );
 ?>
-    <h2><?php echo _T("Welcome to the Galette Install!"); ?></h2>
+<?php
+if ($install->isUpgrade()) {
+    echo '<p>' . _T("Galette is already installed here: it will be updated, and your data and settings kept.")
+        . '<br/>' . _T("The database is not changed until you confirm the update, on next step.") . '</p>';
+} else {
+    echo '<h2>' . _T("Welcome to the Galette Install!") . '</h2>';
+}
+?>
 <?php
 if ($perms_ok && $key_ok && $modules_ok && $php_ok && $date_ok) { //@phpstan-ignore booleanAnd.rightAlwaysTrue
     echo '<p class="ui green message">' . _T("Galette requirements are met :)") . '</p>';
@@ -117,10 +124,10 @@ echo $install->getChecklist(
 //paths are formatted, items cannot come from a report
 $files_items = '';
 foreach ($files_status as $label => $status) {
-    $files_items .= '<li><span>' . $label . ' <code>' . htmlspecialchars($install->getDisplayPath($status['path'])) . '</code></span>'
+    $files_items .= '<li><span>' . $label . '<code>' . htmlspecialchars($install->getDisplayPath($status['path'])) . '</code></span>'
         . '<span>' . $install->getValidationImage($status['writable']) . '</span></li>';
 }
-$files_items .= '<li><span>' . _T("Encryption key") . ' <code>' . $key_path() . '</code></span>'
+$files_items .= '<li><span>' . _T("Encryption key") . '<code>' . $key_path() . '</code></span>'
     . '<span>' . $install->getValidationImage($key_ok) . '</span></li>';
 echo $install->getChecklist(
     title: _T("Files permissions"),
