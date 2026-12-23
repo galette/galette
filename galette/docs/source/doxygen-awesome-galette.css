@@ -879,7 +879,7 @@ table.markdownTable {
 }
 
 table.markdownTable :is(th, td) {
-  padding: 9px 14px 9px 0 !important;
+  padding: 9px 14px !important;
   border: 0 !important;
   border-bottom: 1px solid var(--line) !important;
   border-radius: 0 !important;
