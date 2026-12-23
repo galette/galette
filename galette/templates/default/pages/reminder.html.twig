@@ -22,7 +22,7 @@
                             <label for="reminder_impending">{{ _T("Impending due date") }}</label>
                         </div>
                         <a class="show_previews" id="impending" href="#impending_preview">({{ _T("preview") }})</a> -
-                        <a href="{{ url_for("reminders-filter", {"membership": "nearly", "mail": "withmail"}) }}">{{ _T("%s members with an email address")|replace({"%s": count_impending}) }}</a>
+                        <a href="{{ url_for("reminders-filter", {"membership": "nearly", "mail": "withmail"}) }}">{{ _T("%s members with an email address")|replace({"%s": count_impending}) }}</a> -
                         <a href="{{ url_for("reminders-filter", {"membership": "nearly", "mail": "withoutmail"}) }}">{{ _T("%s members without email address")|replace({"%s": count_impending_nomail}) }}</a>
                     </div>
                     <div class="inline field">
@@ -31,7 +31,7 @@
                             <label for="reminder_late">{{ _T("Late") }}</label>
                         </div>
                         <a class="show_previews" id="late" href="#late_preview">({{ _T("preview") }})</a> -
-                        <a href="{{ url_for("reminders-filter", {"membership": "late", "mail": "withmail"}) }}">{{ _T("%s members with an email address")|replace({"%s": count_late}) }}</a>
+                        <a href="{{ url_for("reminders-filter", {"membership": "late", "mail": "withmail"}) }}">{{ _T("%s members with an email address")|replace({"%s": count_late}) }}</a> -
                         <a href="{{ url_for("reminders-filter", {"membership": "late", "mail": "withoutmail"}) }}">{{ _T("%s members without email address")|replace({"%s": count_late_nomail}) }}</a>
                     </div>
                     <div class="inline field">
