@@ -285,6 +285,146 @@ class MigratorTest extends BaseGaletteTestCase
     }
 
     /**
+     * On MySQL, a foreign key may rely on the index of several columns that goes with a column
+     */
+    public function testDropColumnSharingIndex(): void
+    {
+        $describe = static fn(TableBuilder $table) => $table
+            ->id('id_child')
+            ->reference('id_parent', 'migrtest_parents', 'id_parent')
+            ->string('label', 20)
+            ->unique(['id_parent', 'label']);
+        $this->change('createTable', 'migrtest_parents', static fn(TableBuilder $table) => $table->id('id_parent'));
+        $this->change('createTable', 'migrtest_children', $describe);
+        $this->change('dropColumn', 'migrtest_children', 'label');
+
+        $description = $this->describe();
+        $this->assertCount(2, $description['columns']);
+        $this->assertCount($this->zdb->isPostgres() ? 1 : 2, $description['indexes']);
+        $this->assertNotEmpty(preg_grep('/migrtest_parents/', $description['keys']));
+    }
+
+    /**
+     * A column can start to number rows, after those that are already there
+     */
+    public function testNumberColumn(): void
+    {
+        $this->zdb->dbal->executeStatement(
+            'CREATE TABLE ' . PREFIX_DB . 'migrtest_children (id_child integer NOT NULL DEFAULT 0, label varchar(20), PRIMARY KEY (id_child))'
+        );
+        $this->zdb->dbal->insert(PREFIX_DB . 'migrtest_children', ['id_child' => 7, 'label' => 'a']);
+        for ($i = 0; $i < 2; ++$i) {
+            $this->change('changeColumn', 'migrtest_children', static fn(TableBuilder $table) => $table->id('id_child'));
+        }
+        $this->zdb->dbal->insert(PREFIX_DB . 'migrtest_children', ['label' => 'b']);
+        $this->assertSame(
+            ['7', '8'],
+            array_map(strval(...), $this->zdb->dbal->fetchFirstColumn($this->getSelect() . ' ORDER BY id_child'))
+        );
+    }
+
+    /**
+     * On MySQL, the index of a foreign key does not take the name of another one
+     */
+    public function testForeignKeyIndexName(): void
+    {
+        $this->createSample();
+        $describe = static fn(TableBuilder $table) => $table
+            ->reference('id_parent', 'migrtest_parents', 'id_parent')
+            ->string('label', 20)
+            ->unique(['id_parent', 'label'], 'galette_migrtest_unique');
+        if (!$this->zdb->isPostgres()) {
+            //as former updates did: MySQL names the index
+            $this->change('dropForeignKey', 'migrtest_children', 'id_parent');
+            $this->zdb->dbal->executeStatement('ALTER TABLE ' . PREFIX_DB . 'migrtest_children DROP INDEX id_parent');
+            $this->zdb->dbal->executeStatement(
+                'ALTER TABLE ' . PREFIX_DB . 'migrtest_children ADD FOREIGN KEY (id_parent) REFERENCES '
+                . PREFIX_DB . 'migrtest_parents (id_parent)'
+            );
+        }
+        $this->change('dropForeignKey', 'migrtest_children', 'id_parent');
+        $this->change('addForeignKey', 'migrtest_children', $describe);
+        $this->change('addIndex', 'migrtest_children', $describe);
+        $indexes = $this->describe()['indexes'];
+        $this->assertNotEmpty(preg_grep(
+            $this->zdb->isPostgres() ? '/UNIQUE.*id_parent, label/' : '/galette_migrtest_unique \| label \| 0/',
+            $indexes
+        ));
+    }
+
+    /**
+     * On MySQL, a constraint may have the name of an index a former one left
+     */
+    public function testForeignKeyNamedAsIndex(): void
+    {
+        $this->createSample();
+        $this->change('dropForeignKey', 'migrtest_children', 'id_parent');
+        $this->change('addIndex', 'migrtest_children', static fn(TableBuilder $table) => $table
+            ->unsigned('id_parent')
+            ->index(['id_parent'], 'galette_migrtest_left', 'galette_migrtest_children_ibfk_1'));
+
+        $describe = static fn(TableBuilder $table) => $table->reference(
+            name: 'id_other',
+            table: 'migrtest_parents',
+            column: 'id_parent',
+            nullable: true
+        );
+        $this->change('addColumn', 'migrtest_children', $describe);
+        $this->change('addForeignKey', 'migrtest_children', $describe);
+        $description = $this->describe();
+        $this->assertNotEmpty(preg_grep('/id_other/', $description['keys']));
+        if (!$this->zdb->isPostgres()) {
+            $this->assertNotEmpty(preg_grep('/^galette_migrtest_children_ibfk_1 \| id_parent/', $description['indexes']));
+            $this->assertNotEmpty(preg_grep('/^id_other \| id_other/', $description['indexes']));
+        }
+    }
+
+    /**
+     * What follows the transaction may fail, once the migration is recorded
+     */
+    public function testAfterCommitFails(): void
+    {
+        $migrator = $this->getSingleMigrator(static function (Db $zdb): void {
+            $zdb->afterCommit(static function (): void {
+                throw new \RuntimeException('Cannot write file');
+            });
+        });
+        $this->assertFalse($migrator->run());
+        $this->expectLogEntry(Analog::ERROR, 'Unable to run migration ' . SingleMigration::class);
+        $this->assertSame(['Cannot write file'], array_column($migrator->getReport(), 'debug'));
+        $this->assertSame(0, $this->zdb->dbal->getTransactionNestingLevel());
+    }
+
+    /**
+     * PostgreSQL may refuse to commit
+     */
+    public function testCommitRefused(): void
+    {
+        if (!$this->zdb->isPostgres()) {
+            $this->markTestSkipped('There is no transaction on MySQL');
+        }
+        $this->createSample();
+        $calls = new \ArrayObject();
+        $migrator = $this->getSingleMigrator(static function (Db $zdb) use ($calls): void {
+            $zdb->afterCommit(static function () use ($calls): void {
+                $calls->append('done');
+            });
+            $zdb->dbal->executeStatement(
+                'ALTER TABLE ' . PREFIX_DB . 'migrtest_children ADD parent integer DEFAULT 99 REFERENCES '
+                . PREFIX_DB . 'migrtest_parents (id_parent) DEFERRABLE INITIALLY DEFERRED'
+            );
+            $zdb->dbal->insert(PREFIX_DB . 'migrtest_children', ['id_parent' => 1, 'label' => 'orphan']);
+        });
+        $this->assertFalse($migrator->run());
+        $this->expectLogEntry(Analog::ERROR, 'Unable to run migration ' . SingleMigration::class);
+        $this->assertSame([SingleMigration::class => 'Single change'], $this->getSingleMigrator(static fn() => null)->getPending());
+        $this->zdb->beginTransaction();
+        $this->zdb->commit();
+        $this->assertCount(0, $calls);
+        $this->assertSame(0, $this->zdb->dbal->getTransactionNestingLevel());
+    }
+
+    /**
      * Create tables to change
      */
     private function createSample(): void

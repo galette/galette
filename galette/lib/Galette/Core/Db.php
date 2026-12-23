@@ -884,8 +884,18 @@ class Db
         //from tests, the outermost transaction belongs to the test and is never committed
         $floor = $this->no_commit ? 1 : 0;
         if ($this->dbal->getTransactionNestingLevel() > $floor) {
-            //releases the savepoint of a nested transaction
-            $this->dbal->commit();
+            try {
+                //releases the savepoint of a nested transaction
+                $this->dbal->commit();
+            } catch (Throwable $e) {
+                //refused: what waited for this transaction must not run with a later one
+                $level = $this->dbal->getTransactionNestingLevel();
+                $this->after_commit = array_values(array_filter(
+                    $this->after_commit,
+                    static fn(array $entry): bool => $entry[0] <= $level
+                ));
+                throw $e;
+            }
             $level = $this->dbal->getTransactionNestingLevel();
             //what the nested transaction registered now belongs to the outer one
             foreach ($this->after_commit as $index => [$registered, $callback]) {
