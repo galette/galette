@@ -15,7 +15,6 @@ use Galette\Core\Logs;
 use Galette\Controllers\Attributes\Route;
 use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
-use Galette\Enums\PasswordStrength;
 use Galette\Filters\MembersList;
 use Galette\Navigation\NewsFeed;
 use Galette\Repository\Members;
@@ -435,24 +434,9 @@ class AjaxController extends AbstractController
             $this->preferences->pref_password_blacklist = $post['pref_password_blacklist'];
         }
 
-        $pass = new Password($this->preferences);
-        $valid = $pass->isValid($post['value']);
-        $score = $pass->getStrenght();
-        $required = PasswordStrength::tryFrom((int)$this->preferences->pref_password_strength)
-            ?? PasswordStrength::None;
-
         return $this->withJson(
             $response,
-            [
-                'valid'     => $valid,
-                'score'     => $score,
-                'level'     => PasswordStrength::from($score)->getLabel(),
-                'required'  => $required->value,
-                'rules'     => $pass->getRules($post['value']),
-                'errors'    => $pass->getErrors(),
-                'others'    => $pass->getOtherErrors(),
-                'warnings'  => ($valid ? $pass->getStrenghtErrors() : null)
-            ]
+            (new Password($this->preferences))->getReport((string)$post['value'])
         );
     }
 }

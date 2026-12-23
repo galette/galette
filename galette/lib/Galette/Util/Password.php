@@ -274,6 +274,41 @@ class Password
     }
 
     /**
+     * Check a password, and get all that the strength gauge displays
+     *
+     * @param string $password Password to check
+     *
+     * @return array{
+     *     valid: bool,
+     *     score: int,
+     *     level: string,
+     *     required: int,
+     *     rules: array{length: ?array{label: string, met: bool}, strength: array<int, array{label: string, met: bool}>},
+     *     errors: array<int, string>,
+     *     others: array<int, string>,
+     *     warnings: ?array<int, string>
+     * }
+     */
+    public function getReport(string $password): array
+    {
+        $valid = $this->isValid($password);
+        $score = $this->getStrenght();
+        $required = PasswordStrength::tryFrom((int)$this->preferences->pref_password_strength)
+            ?? PasswordStrength::None;
+
+        return [
+            'valid'     => $valid,
+            'score'     => $score,
+            'level'     => PasswordStrength::from($score)->getLabel(),
+            'required'  => $required->value,
+            'rules'     => $this->getRules($password),
+            'errors'    => $this->getErrors(),
+            'others'    => $this->getOtherErrors(),
+            'warnings'  => ($valid ? $this->getStrenghtErrors() : null)
+        ];
+    }
+
+    /**
      * Build password blacklist
      *
      * @return array<int, string>
