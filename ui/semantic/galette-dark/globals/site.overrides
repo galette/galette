@@ -258,3 +258,8 @@ each(@darkTextOn, {
     color: #19191a;
   }
 });
+/* leading dots end under the labels, on the background of modals */
+ul.leaders span:first-child,
+ul.leaders span + span {
+  background: #19191a;
+}
