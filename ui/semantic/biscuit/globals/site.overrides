@@ -306,6 +306,24 @@ body:not(.loggedin) main.pusher.dimmed.closing ~ footer.page-footer {
   nav {
     display: none;
   }
+  /* a long name is cut, it does not push the badge out of the screen */
+  .header.item {
+    flex: 0 1 auto;
+    min-width: 0;
+    & > img.logo {
+      flex: none;
+    }
+    & > span {
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+  }
+  .demo-badge {
+    flex: none;
+    margin-left: auto;
+  }
 }
 body.topbar-folded #top-navbar {
   .foldedTopbar();
@@ -2567,9 +2585,10 @@ body > .ui.fixed.menu ~ .pusher {
   body.loggedin.biscuit-scrolled #top-navbar .header.item {
     min-width: 0;
     flex: 1 1 auto;
-    & > img.logo {
-      margin-right: .75rem;
-    }
+    /* same height as with the logo */
+    min-height: 3.76rem;
+    /* the title needs all the room */
+    & > img.logo,
     & > span:not(.page-title) {
       display: none;
     }
