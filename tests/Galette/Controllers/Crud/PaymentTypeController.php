@@ -10,7 +10,10 @@ declare(strict_types=1);
 
 namespace Galette\Tests\Controllers;
 
+use Galette\Entity\Contribution;
 use Galette\Entity\PaymentType;
+use Galette\Entity\ScheduledPayment;
+use Galette\Entity\Transaction;
 use Galette\Tests\GaletteRoutingTestCase;
 
 /**
@@ -27,10 +30,12 @@ class PaymentTypeController extends GaletteRoutingTestCase
      */
     public function tearDown(): void
     {
+        $this->zdb->execute($this->zdb->delete(ScheduledPayment::TABLE));
+        $this->cleanContributions();
+        $this->cleanMembers();
         $delete = $this->zdb->delete(PaymentType::TABLE);
         $delete->where->like('type_name', 'Test payment type%');
         $this->zdb->execute($delete);
-        $this->cleanMembers();
 
         parent::tearDown();
     }
@@ -194,5 +199,83 @@ class PaymentTypeController extends GaletteRoutingTestCase
         );
         $this->expectLogEntry(\Analog\Analog::ERROR, 'You cannot delete system payment types!');
         $this->assertSame(PaymentType::CASH, $this->getTypeId('Cash'));
+    }
+
+    /**
+     * Payment types used by a contribution, a transaction or a scheduled payment cannot be removed
+     */
+    public function testUsedType(): void
+    {
+        $this->logSuperAdmin();
+        $this->getMemberOne();
+        $this->contrib = new Contribution($this->zdb, $this->login);
+        $this->createContribution();
+
+        $type = new PaymentType($this->zdb);
+        $type->name = 'Test payment type used';
+        $this->assertTrue($type->store());
+        $id = $this->getTypeId('Test payment type used');
+        $type = new PaymentType($this->zdb, $id);
+        $this->assertFalse($type->isUsed());
+
+        //contribution
+        $update = $this->zdb->update(Contribution::TABLE);
+        $update->set(['type_paiement_cotis' => $id])->where([Contribution::PK => $this->contrib->id]);
+        $this->zdb->execute($update);
+        $this->checkUsedTypeIsKept($id);
+        $update = $this->zdb->update(Contribution::TABLE);
+        $update->set(['type_paiement_cotis' => PaymentType::SCHEDULED])->where([Contribution::PK => $this->contrib->id]);
+        $this->zdb->execute($update);
+        $this->assertFalse($type->isUsed());
+
+        //transaction
+        $insert = $this->zdb->insert(Transaction::TABLE);
+        $insert->values([
+            'trans_date' => date('Y-m-d'),
+            'trans_amount' => 92,
+            'trans_desc' => 'FAKER' . $this->seed,
+            'id_adh' => $this->adh->id,
+            'type_paiement_trans' => $id,
+        ]);
+        $this->zdb->execute($insert);
+        $this->checkUsedTypeIsKept($id);
+        $delete = $this->zdb->delete(Transaction::TABLE);
+        $delete->where(['type_paiement_trans' => $id]);
+        $this->zdb->execute($delete);
+        $this->assertFalse($type->isUsed());
+
+        //scheduled payment
+        $schedule = new ScheduledPayment($this->zdb);
+        $this->assertTrue($schedule->check([
+            Contribution::PK => $this->contrib->id,
+            'id_paymenttype' => $id,
+            'scheduled_date' => date('Y-m-d'),
+            'amount' => 10.0,
+        ]));
+        $this->assertTrue($schedule->store());
+        $this->checkUsedTypeIsKept($id);
+        $this->assertTrue((new ScheduledPayment($this->zdb))->load($schedule->getId()));
+
+        //entity refuses as well
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage("Cannot delete this label: it's still used");
+        $type->remove();
+    }
+
+    /**
+     * Check removal of a used payment type is refused, with an explicit message
+     *
+     * @param int $id Payment type id
+     */
+    private function checkUsedTypeIsKept(int $id): void
+    {
+        $request = $this->createRequest('doRemovePaymentType', ['id' => (string)$id], 'POST')
+            ->withParsedBody(['confirm' => '1']);
+        $this->expectRedirect(
+            $this->app->handle($request),
+            $this->routeparser->urlFor('paymentTypes'),
+            ['error_detected' => ["Cannot delete this label: it's still used"]]
+        );
+        $this->assertSame($id, $this->getTypeId('Test payment type used'));
     }
 }

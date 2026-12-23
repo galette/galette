@@ -148,6 +148,10 @@ class PaymentType implements \Stringable
             throw new \RuntimeException(_T("You cannot delete system payment types!"));
         }
 
+        if ($this->isUsed()) {
+            throw new \RuntimeException(_T("Cannot delete this label: it's still used"));
+        }
+
         try {
             $delete = $this->zdb->delete(self::TABLE);
             $delete->where([self::PK => $id]);
@@ -162,6 +166,37 @@ class PaymentType implements \Stringable
         } catch (Throwable $e) {
             Logs::exception($e, 'Unable to delete payment type ' . $id);
             throw $e;
+        }
+    }
+
+    /**
+     * Check if this payment type is used by a contribution, a transaction or a scheduled payment
+     *
+     * Database cannot be relied on: on MySQL and MariaDB, scheduled payments
+     * are deleted along with their payment type.
+     */
+    public function isUsed(): bool
+    {
+        $id = (int)$this->id;
+        $columns = [
+            Contribution::TABLE => 'type_paiement_cotis',
+            Transaction::TABLE => 'type_paiement_trans',
+            ScheduledPayment::TABLE => 'id_paymenttype'
+        ];
+
+        try {
+            foreach ($columns as $table => $column) {
+                $select = $this->zdb->select($table);
+                $select->columns([$column])->where([$column => $id])->limit(1);
+                if ($this->zdb->execute($select)->count() > 0) {
+                    return true;
+                }
+            }
+            return false;
+        } catch (Throwable $e) {
+            Logs::exception($e, 'Unable to check if payment type #' . $id . ' is used.');
+            //in case of error, we consider that it is used, to avoid errors
+            return true;
         }
     }
 
