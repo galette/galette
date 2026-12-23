@@ -1,0 +1,111 @@
+/*******************************
+   Settings of the device
+*******************************/
+/* Shared by all themes: imported at the end of their site.overrides.
+   Nothing here names a color, palettes do not have to know about it. */
+
+/*---------------
+    Text size
+----------------*/
+/* Fomantic sets the root size in pixels, what ignores the default font size
+   of the browser. This is the same 14px when it is left to 16px. */
+html {
+  font-size: 87.5%;
+}
+body {
+  font-size: 1rem;
+}
+
+/*---------------
+   Animations
+----------------*/
+.reducedMotion() {
+  /* a toast is closed when its "progressing" animation ends, after the display
+     time set in its style attribute: no rule may take over */
+  *:not(.progressing),
+  *::before,
+  *::after {
+    /* not none, nor 0: Fomantic waits for the end of animations and transitions */
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+  /* something is going on: loaders keep spinning, slower */
+  .ui.loader::before,
+  .ui.loader::after,
+  .ui.loading::before,
+  .ui.loading::after,
+  .ui.loading > i.icon::before,
+  .ui.loading > i.icon::after,
+  .ui.loading .input > i.icon::before,
+  .ui.loading .input > i.icon::after,
+  i.loading.icon {
+    animation-duration: 2s !important;
+    animation-iteration-count: infinite !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reducedMotion();
+}
+
+/*---------------
+  Forced colors
+----------------*/
+/* High contrast modes replace colors with the ones of the device, and drop
+   backgrounds and shadows: what was drawn with them is outlined instead.
+   Outlines do not change sizes. */
+@media (forced-colors: active) {
+  /* body: components come after and reset their outline */
+  body .ui.button,
+  body .ui.label,
+  body .ui.message,
+  body .ui.modal,
+  body .ui.popup,
+  body .ui.toast,
+  body .ui.card {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+  body .ui.button,
+  body .ui.label {
+    outline-color: ButtonText;
+  }
+
+  /* focus is told by a color or a shadow */
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+  /* the input of a checkbox is not displayed */
+  .ui.checkbox input:focus-visible ~ label::before {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px;
+  }
+
+  /* checked radio buttons and toggles are filled */
+  .ui.radio.checkbox input:checked ~ label::after {
+    forced-color-adjust: none;
+    background-color: CanvasText !important;
+  }
+  .ui.toggle.checkbox {
+    label::before {
+      outline: 1px solid CanvasText;
+      outline-offset: -1px;
+    }
+    label::after {
+      forced-color-adjust: none;
+      background: CanvasText !important;
+      box-shadow: none !important;
+    }
+    input:checked ~ label::before {
+      forced-color-adjust: none;
+      background-color: Highlight !important;
+      outline-color: Highlight;
+    }
+    input:checked ~ label::after {
+      background: HighlightText !important;
+    }
+  }
+}
