@@ -99,6 +99,7 @@ class Migrator
             $description = $migration->getMigration()->getDescription();
             //MySQL commits on each change of structure, a transaction would be of no use
             $transaction = $this->zdb->isPostgres();
+            $level = $this->zdb->dbal->getTransactionNestingLevel();
             if ($transaction) {
                 $this->zdb->beginTransaction();
             }
@@ -118,8 +119,9 @@ class Migrator
             } catch (Throwable $e) {
                 Logs::exception($e, 'Unable to run migration ' . $migration->getVersion(), Analog::ERROR);
                 $this->report->error($description, $e->getMessage());
-                if ($transaction) {
-                    $this->zdb->rollback();
+                //nothing to roll back when committing is what failed, or what had to follow
+                if ($this->zdb->dbal->getTransactionNestingLevel() > $level) {
+                    $this->rollback();
                 }
                 return false;
             }
@@ -129,19 +131,36 @@ class Migrator
     }
 
     /**
+     * Roll back the current migration, whose failure is already reported
+     */
+    private function rollback(): void
+    {
+        try {
+            $this->zdb->rollback();
+        } catch (Throwable $e) {
+            //connection may be lost: the server rolls back on its own
+            Logs::exception($e, 'Unable to roll back migration', Analog::ERROR);
+        }
+    }
+
+    /**
      * Record pending migrations as done, without running them: the database is already up to date
+     *
+     * All are recorded or none: those that would be missing would then be run.
      */
     public function markAsDone(): void
     {
         $storage = $this->factory->getMetadataStorage();
         $storage->ensureInitialized();
-        foreach ($this->getNewMigrations() as $migration) {
-            $storage->complete(new ExecutionResult(
-                $migration->getVersion(),
-                Direction::UP,
-                new DateTimeImmutable()
-            ));
-        }
+        $this->zdb->dbal->transactional(function () use ($storage): void {
+            foreach ($this->getNewMigrations() as $migration) {
+                $storage->complete(new ExecutionResult(
+                    $migration->getVersion(),
+                    Direction::UP,
+                    new DateTimeImmutable()
+                ));
+            }
+        });
     }
 
     /**
