@@ -71,7 +71,11 @@ class Version202612231160 extends AbstractMigration
             'ALTER TABLE %1$s ENGINE=InnoDB, CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_520_ci',
             $table
         ));
-        $this->report->success(sprintf(_T('Table %1$s has been converted to InnoDB/utf8mb4.'), $table));
+        $this->report->success(sprintf(
+            //TRANS: %1$s is a table name
+            _T('Table %1$s has been converted to InnoDB/utf8mb4.'),
+            $table
+        ));
     }
 
     /**
@@ -93,6 +97,7 @@ class Version202612231160 extends AbstractMigration
         ));
         if ($removed > 0) {
             $this->report->warning(sprintf(
+                //TRANS: %1$s is a number of rows, %2$s a column name, %3$s a table name
                 _T('%1$s orphaned rows (unknown %2$s) have been removed from %3$s.'),
                 (string)$removed,
                 $column,

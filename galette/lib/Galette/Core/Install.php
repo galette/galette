@@ -64,12 +64,16 @@ class Install
         '0.701' => '0.71',
         '0.702' => '0.74',
         '0.703' => '0.75',
-        '0.704' => '0.76'
+        '0.704' => '0.76',
+        //all scripts have been run, not all migrations
+        CoreMigrations::STARTED_VERSION => '1.300'
     ];
 
     protected int $step;
     private ?string $mode;
     private ?string $installed_version = null;
+    /** Database version once scripts and migrations have been run, even if they failed */
+    private ?string $reached_version = null;
 
     private string $db_type;
     private string $db_host;
@@ -763,6 +767,28 @@ class Install
      */
     public function executeScripts(Db $zdb, ?string $spath = null): bool
     {
+        if ($spath !== null || !$this->isUpgrade()) {
+            return $this->doExecuteScripts($zdb, $spath);
+        }
+
+        $current = $this->getCurrentVersion($zdb);
+        if ($this->reached_version !== null && $current !== false && $current !== $this->reached_version) {
+            //a backup has been restored since the last try
+            $this->installed_version = $current;
+        }
+        $done = $this->doExecuteScripts($zdb, $spath);
+        $this->reached_version = $this->getCurrentVersion($zdb) ?: null;
+        return $done;
+    }
+
+    /**
+     * Execute SQL scripts, from the installed version
+     *
+     * @param Db      $zdb   Database instance
+     * @param ?string $spath Path to scripts
+     */
+    private function doExecuteScripts(Db $zdb, ?string $spath): bool
+    {
         $fatal_error = false;
         $update_scripts = $this->getScripts($spath);
         $this->report = [];
@@ -815,8 +841,16 @@ class Install
      */
     public function isFromNewerVersion(Db $zdb): bool
     {
-        $version = $this->getCurrentVersion($zdb);
-        return $version !== false && (float)$version > (float)GALETTE_DB_VERSION
+        try {
+            $version = $zdb->getDbVersion(check_table: true);
+        } catch (\LogicException) {
+            // no log: already logged by Db::getDbVersion()
+            return false;
+        }
+        if (CoreMigrations::isFormer($version)) {
+            return false;
+        }
+        return (float)$version > (float)GALETTE_DB_VERSION
             || (new CoreMigrations($zdb))->getUnknown() !== [];
     }
 
@@ -846,7 +880,7 @@ class Install
                 //scripts from old versions change it
                 $zdb->dbal->executeStatement('SET NAMES utf8mb4');
             }
-            $migrations->adoptScripted($zdb->getDbVersion());
+            $migrations->prepare($zdb->getDbVersion());
             $migrator = $migrations->getMigrator();
             $done = $migrator->run();
             $this->report = array_merge($this->report, $migrator->getReport());
@@ -1740,6 +1774,7 @@ class Install
     public function setInstalledVersion(?string $version): self
     {
         $this->installed_version = $version;
+        $this->reached_version = null;
         return $this;
     }
 

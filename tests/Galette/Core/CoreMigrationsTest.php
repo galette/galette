@@ -246,9 +246,85 @@ class CoreMigrationsTest extends BaseGaletteTestCase
 
         //former versions have everything to run
         $this->zdb->dbal->executeStatement('DROP TABLE ' . PREFIX_DB . Migrator::TABLE);
-        $this->migrations->adoptScripted('1.300');
-        $this->assertContains(Version202612231130::class, $this->migrations->getMissing());
-        $this->assertContains(Version202612231160::class, $this->migrations->getMissing());
+        try {
+            $this->migrations->prepare('1.300');
+            $this->assertContains(Version202612231130::class, $this->migrations->getMissing());
+            $this->assertContains(Version202612231160::class, $this->migrations->getMissing());
+        } finally {
+            $install->updateDbVersion($this->zdb, GALETTE_DB_VERSION);
+        }
+    }
+
+    /**
+     * A restored backup leaves the table of migrations, that does not match the database anymore
+     */
+    public function testRestoredBackup(): void
+    {
+        $plugin = 'GalettePlugin\Migrations\Version202601010000';
+        foreach ([$this->getUnknownVersion(), $plugin] as $version) {
+            $this->zdb->dbal->insert(PREFIX_DB . Migrator::TABLE, ['version' => $version]);
+        }
+        $install = $this->getInstall();
+        try {
+            $install->updateDbVersion($this->zdb, '1.300');
+            $this->assertFalse($this->zdb->isUpToDate());
+            $this->expectLogEntry(Analog::WARNING, 'Database version 1.300 does not match');
+            //the version tells, not migrations of the former database
+            $this->assertFalse($install->isFromNewerVersion($this->zdb));
+
+            $this->migrations->prepare('1.300');
+            $this->assertCount(18, $this->migrations->getMissing());
+            $this->assertSame([], $this->migrations->getUnknown());
+            $this->assertSame(CoreMigrations::STARTED_VERSION, $this->zdb->getDbVersion());
+
+            //an interrupted update goes on
+            $this->migrations->getMigrator()->markAsDone(Version202612231130::class);
+            $missing = $this->migrations->getMissing();
+            $this->migrations->prepare($this->zdb->getDbVersion());
+            $this->assertSame($missing, $this->migrations->getMissing());
+            $this->assertSame('1.300', $install->getCurrentVersion($this->zdb));
+            $this->assertSame(1, $this->zdb->dbal->delete(PREFIX_DB . Migrator::TABLE, ['version' => $plugin]));
+        } finally {
+            $install->updateDbVersion($this->zdb, GALETTE_DB_VERSION);
+        }
+    }
+
+    /**
+     * Trying again starts from the database as it is, not as it was left
+     */
+    public function testRestoredBeforeRetry(): void
+    {
+        $install = new class extends Install {
+            /** @var ?list<string> Versions of scripts to run */
+            public ?array $listed = null;
+
+            /**
+             * List scripts, and stop there
+             *
+             * @param ?string $path Path to scripts
+             */
+            public function getScripts(?string $path = null): array
+            {
+                $this->listed = array_map(strval(...), array_keys(parent::getScripts($path)));
+                return $this->listed === [] ? [] : throw new \RuntimeException('Not to be run');
+            }
+        };
+        $this->initInstall($install);
+        $this->assertTrue($install->executeScripts($this->zdb));
+        $this->assertSame([], $install->listed);
+        $this->assertTrue($install->executeScripts($this->zdb));
+        $this->assertSame([], $install->listed);
+
+        try {
+            $install->updateDbVersion($this->zdb, '1.200');
+            $install->executeScripts($this->zdb);
+            $this->fail('Scripts must be run again');
+        } catch (\RuntimeException $e) {
+            $this->assertSame('Not to be run', $e->getMessage());
+        } finally {
+            $install->updateDbVersion($this->zdb, GALETTE_DB_VERSION);
+        }
+        $this->assertSame(['1.201', '1.21', '1.30'], $install->listed);
     }
 
     /**
@@ -257,13 +333,23 @@ class CoreMigrationsTest extends BaseGaletteTestCase
     private function getInstall(): Install
     {
         $install = new Install();
+        $this->initInstall($install);
+        return $install;
+    }
+
+    /**
+     * Set up an installer to update the current database
+     *
+     * @param Install $install Installer
+     */
+    private function initInstall(Install $install): void
+    {
         $errors = [];
         $install->setMode(Install::UPDATE);
         $install->setDbType(TYPE_DB, $errors);
         $install->setTablesPrefix(PREFIX_DB);
         $install->setInstalledVersion((string)$install->getCurrentVersion($this->zdb));
         $this->assertSame([], $errors);
-        return $install;
     }
 
     /**

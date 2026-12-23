@@ -33,6 +33,14 @@ final readonly class CoreMigrations
     private const string LAST_SCRIPTED = self::CORE_NAMESPACE . '\Version202612231150';
 
     /**
+     * Database version while migrations run from a version that had none
+     *
+     * A restored backup brings the former version back, but leaves the table of migrations as it
+     * is: what it tells does not match the database anymore. An interrupted update keeps this one.
+     */
+    public const string STARTED_VERSION = '1.900';
+
+    /**
      * Constructor
      *
      * @param Db $zdb Database instance
@@ -84,13 +92,34 @@ final readonly class CoreMigrations
     }
 
     /**
-     * Record what the update script used before migrations already did
+     * Does the database come from a version that had no migrations?
+     *
+     * Those that are recorded, if any, are not the ones of this database.
      *
      * @param string $version Database version
      */
-    public function adoptScripted(string $version): void
+    public static function isFormer(string $version): bool
     {
-        if ((float)$version >= 2.0 && $this->getDone() === null) {
+        return (float)$version < (float)self::STARTED_VERSION;
+    }
+
+    /**
+     * Prepare the database before running migrations: record what the update script used before
+     * them already did, or forget those that had been run before a backup was restored
+     *
+     * @param string $version Database version
+     */
+    public function prepare(string $version): void
+    {
+        if (self::isFormer($version)) {
+            foreach ($this->getDone() ?? [] as $done) {
+                $this->zdb->dbal->delete(PREFIX_DB . Migrator::TABLE, ['version' => $done]);
+            }
+            //comes last: if interrupted before, everything is forgotten again
+            $this->zdb->dbal->executeStatement(
+                'UPDATE ' . PREFIX_DB . 'database SET version = ' . self::STARTED_VERSION
+            );
+        } elseif ((float)$version >= 2.0 && $this->getDone() === null) {
             $this->getMigrator()->markAsDone(self::LAST_SCRIPTED);
         }
     }
