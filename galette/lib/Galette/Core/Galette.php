@@ -316,26 +316,6 @@ class Galette
     }
 
     /**
-     * Address of the demonstration of the published version, if there is one
-     */
-    public static function getStableDemoUrl(): ?string
-    {
-        return defined('GALETTE_DEMO_STABLE_URL')
-            ? static::filterWebUrl(constant('GALETTE_DEMO_STABLE_URL'))
-            : null;
-    }
-
-    /**
-     * Keep a web address only
-     *
-     * @param mixed $url Declared address
-     */
-    public static function filterWebUrl(mixed $url): ?string
-    {
-        return is_string($url) && preg_match('#^https?://[^\s/]#i', $url) === 1 ? $url : null;
-    }
-
-    /**
      * Is maintenance mode enabled
      */
     public static function isUnderMaintenance(): bool

@@ -288,21 +288,6 @@ class Galette extends GaletteTestCase
     }
 
     /**
-     * Only a web address is linked from the preview banner
-     */
-    public function testFilterWebUrl(): void
-    {
-        $this->assertSame(
-            'https://demo.example.com/path',
-            \Galette\Core\Galette::filterWebUrl('https://demo.example.com/path')
-        );
-        foreach (['', 'javascript:alert(1)', 'demo.example.com', 'https://', null, true, ['https://demo.example.com']] as $url) {
-            $this->assertNull(\Galette\Core\Galette::filterWebUrl($url));
-        }
-        $this->assertNull(\Galette\Core\Galette::getStableDemoUrl());
-    }
-
-    /**
      * Test jsonDecode
      */
     public function testJsonDecode(): void
