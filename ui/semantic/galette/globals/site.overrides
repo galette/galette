@@ -1223,3 +1223,9 @@ body .color-schemes {
     }
   }
 }
+
+/*---------------
+  Accessibility
+----------------*/
+/* Settings of the device, the same for all themes */
+@import (less) "accessibility.less";

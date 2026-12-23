@@ -7,6 +7,11 @@
 /**
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
+/* Whether animations are to be avoided, as asked on the device */
+var _prefersReducedMotion = function() {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
 /* Fomantic UI components */
 var _bindFomanticComponents = function() {
     var
@@ -532,7 +537,9 @@ var _bind_messages = function() {
     });
 
     /* Apply transitions on inline messages */
-    $('.message.with-transition').transition('flash');
+    if (!_prefersReducedMotion()) {
+        $('.message.with-transition').transition('flash');
+    }
 }
 
 /* Copy to clipboard buttons (components/copy_button.html.twig).
@@ -705,6 +712,12 @@ var _bindRecipientsSearch = function() {
 }
 
 $(function() {
+    /* Style sheets shorten CSS animations; this is for the ones jQuery runs,
+     * as when an accordion opens. */
+    if (_prefersReducedMotion()) {
+        $.fx.off = true;
+    }
+
     /* First, so that a failure further down never costs the user a message. */
     _whenToastsAllowed(_bind_messages);
 

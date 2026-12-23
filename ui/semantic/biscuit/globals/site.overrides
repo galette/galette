@@ -1943,13 +1943,6 @@ body .password-strength-bar {
     opacity: 0;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  body .password-strength-bar,
-  body .password-strength-bar span.filled {
-    animation: none;
-    transition: none;
-  }
-}
 body .password-strength-text {
   flex-direction: column;
   gap: 2px;
@@ -2735,3 +2728,9 @@ body .color-schemes {
     }
   }
 }
+
+/*---------------
+  Accessibility
+----------------*/
+/* Settings of the device, the same for all themes */
+@import (less) "accessibility.less";
