@@ -346,8 +346,7 @@ $_preferences = [
 ```
 
 The class extends `Galette\IO\PdfAdhesionForm`. `pref_adhesion_form` is the only
-preference that can be replaced this way, others are ignored. `plugin-fullcard`
-is an example.
+preference that can be replaced this way, others are ignored.
 
 ### PublicPagesProviderInterface
 
