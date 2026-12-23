@@ -10004,7 +10004,7 @@ msgstr ""
 msgid "\"%1$s\" group managers"
 msgstr "\"%1$s\" குழு மேலாளர்கள்"
 
-msgid "Choose wich reminder(s) you want to send:"
+msgid "Choose which reminder(s) you want to send:"
 msgstr "எந்த நினைவூட்டல்களைத் தேர்வுசெய்க) நீங்கள் அனுப்ப விரும்புகிறீர்கள்:"
 
 msgid "preview"

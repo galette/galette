@@ -14584,7 +14584,7 @@ msgid "\"%1$s\" group managers"
 msgstr ""
 
 #: ../templates/default/pages/reminder.html.twig:15
-msgid "Choose wich reminder(s) you want to send:"
+msgid "Choose which reminder(s) you want to send:"
 msgstr ""
 
 #: ../templates/default/pages/reminder.html.twig:24

@@ -10193,7 +10193,7 @@ msgstr ""
 msgid "\"%1$s\" group managers"
 msgstr "Керівники групи \"%1$s\""
 
-msgid "Choose wich reminder(s) you want to send:"
+msgid "Choose which reminder(s) you want to send:"
 msgstr "Виберіть нагадування, які потрібно надіслати:"
 
 msgid "preview"

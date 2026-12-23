@@ -10384,7 +10384,7 @@ msgstr ""
 msgid "\"%1$s\" group managers"
 msgstr "Gruppansvariga för ”%1$s”"
 
-msgid "Choose wich reminder(s) you want to send:"
+msgid "Choose which reminder(s) you want to send:"
 msgstr "Välj vilka påminnelser du vill skicka:"
 
 msgid "preview"

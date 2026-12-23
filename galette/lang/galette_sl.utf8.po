@@ -10493,7 +10493,7 @@ msgstr ""
 msgid "\"%1$s\" group managers"
 msgstr "Upravitelji skupine »%1$s«"
 
-msgid "Choose wich reminder(s) you want to send:"
+msgid "Choose which reminder(s) you want to send:"
 msgstr "Izberite, katere opomnike želite poslati:"
 
 msgid "preview"
