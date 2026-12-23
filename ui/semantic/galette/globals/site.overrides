@@ -953,12 +953,6 @@ a.first-launch-next-item:focus {
     & > p {
         margin: 0;
     }
-    a {
-        color: inherit;
-        font-weight: bold;
-        text-decoration: underline;
-        white-space: nowrap;
-    }
 }
 
 /*---------------------------------------------------

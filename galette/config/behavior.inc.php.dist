@@ -74,14 +74,6 @@
 //    ['login' => 'admin', 'password' => 'admin', 'label' => 'Super administrator'],
 //]);
 
-/**
- * Address of the demonstration of the published version, in DEMO mode only
- *
- * Linked from the banner displayed on every page while the demonstrated
- * version is not published yet.
- */
-//define('GALETTE_DEMO_STABLE_URL', 'https://demo.example.com');
-
 /*
  * Settings moved to the advanced configuration page
  *

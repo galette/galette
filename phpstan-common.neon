@@ -49,7 +49,6 @@ parameters:
         - GALETTE_INSTALLER
         - GALETTE_LOGGER_CHECKED
         - GALETTE_MODE
-        - GALETTE_DEMO_STABLE_URL
         - GALETTE_DEBUG
         - GALETTE_LOG_LVL
         - GALETTE_THEME
