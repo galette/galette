@@ -296,7 +296,7 @@ body:not(.loggedin) main.pusher.dimmed.closing ~ footer.page-footer {
 /* menu button instead of the top bar entries: small screens, or entries that do not fit */
 .foldedTopbar() {
   button.toc {
-    width: 52px;
+    width: 44px;
     margin-right: 0;
     justify-content: center;
     .icon {
@@ -310,6 +310,7 @@ body:not(.loggedin) main.pusher.dimmed.closing ~ footer.page-footer {
   .header.item {
     flex: 0 1 auto;
     min-width: 0;
+    padding-left: .25rem;
     & > img.logo {
       flex: none;
     }
@@ -319,6 +320,9 @@ body:not(.loggedin) main.pusher.dimmed.closing ~ footer.page-footer {
       text-overflow: ellipsis;
       white-space: nowrap;
     }
+  }
+  &.ui.menu .header.item > img.logo {
+    margin-right: .75rem;
   }
   .demo-badge {
     flex: none;
