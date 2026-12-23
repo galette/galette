@@ -109,6 +109,17 @@ if (
     }
 }
 
+if (isset($_POST['check_password'], $zdb) && !$install_disabled && $install->isAdminStep()) {
+    //strength gauge: the route of the application does not work until Galette is installed
+    header('Content-Type: application/json');
+    echo \Safe\json_encode(
+        $install
+            ->getAdminPasswordChecker($zdb, (string)($_POST['login'] ?? ''))
+            ->getReport((string)($_POST['value'] ?? ''))
+    );
+    exit;
+}
+
 if ($install_disabled) {
     //installer is disabled: do not process any step transition
     $install->atCheckStep();
@@ -205,12 +216,14 @@ if ($install_disabled) {
     }
     if ($_POST['install_adminpass'] == '') {
         $error_detected[] = _T("No password");
-    } elseif (mb_strlen((string)$_POST['install_adminpass']) < GaletteInstall::getAdminPasswordMinLength()) {
-        $error_detected[] = sprintf(
-            _T('Too short (%1$s characters minimum, %2$s found)'),
-            (string)GaletteInstall::getAdminPasswordMinLength(),
-            (string)mb_strlen((string)$_POST['install_adminpass'])
+    } else {
+        $pwcheck = $install->getAdminPasswordChecker(
+            $zdb, // @phpstan-ignore variable.undefined ($zdb is defined since postCheckDb step, and we're at admin.)
+            (string)$_POST['install_adminlogin']
         );
+        if (!$pwcheck->isValid((string)$_POST['install_adminpass'])) {
+            $error_detected = array_merge($error_detected, $pwcheck->getErrors());
+        }
     }
     if (
         !isset($_POST['install_passwdverified'])
@@ -258,7 +271,7 @@ header('Content-Type: text/html; charset=UTF-8');
 <!DOCTYPE html>
 <html lang="<?php echo $i18n->getWebID(); ?>"<?php echo $i18n->isRtl() ? ' dir="rtl"' : ''; ?>>
     <head>
-        <title><?php echo _T("Galette Installation") . ' - ' . $install->getStepDetail('title'); ?></title>
+        <title><?php echo ($install->isUpgrade() ? _T("Galette update") : _T("Galette installation")) . ' - ' . $install->getStepDetail('title'); ?></title>
         <meta charset="UTF-8"/>
         <meta name="viewport" content="width=device-width" />
 <?php echo Themes::stylesheetLinks('./', $i18n->isRTL(), $theme) . "\n"; ?>
@@ -267,18 +280,12 @@ header('Content-Type: text/html; charset=UTF-8');
     </head>
     <body class="installer pushable">
         <a href="#main-content" class="skiptocontent visually-hidden focusable"><?php echo _T("Skip to content"); ?></a>
-        <header id="top-navbar" class="ui fixed menu bgcolor">
-            <div class="ui wide container">
-                <div class="header item">
-                    <span><?php echo _T("Galette installation") ?></span>
-                </div>
-                <div class="ui right item">
-                    <a class="circular ui basic mini icon button" href="<?php echo $i18n->getDocumentationBaseUrl(); ?><?php echo $install->getStepDetail('documentation'); ?>" target="_blank" data-position="left center" title="<?php echo _T("Read the manual"); ?>">
-                        <i class="question icon"></i>
-                        <span class="visually-hidden"><?php echo _T("Read the manual"); ?></span>
-                    </a>
-                </div>
-                <div class="language ui dropdown navigation item">
+        <header class="installer-header">
+            <span class="title"><?php echo $install->isUpgrade() ? _T("Galette update") : _T("Galette installation"); ?></span>
+            <a class="manual ui basic button" href="<?php echo $i18n->getDocumentationBaseUrl(); ?><?php echo $install->getStepDetail('documentation'); ?>" target="_blank">
+                <i class="question circle icon" aria-hidden="true"></i><span class="text"><?php echo _T("Read the manual"); ?></span>
+            </a>
+                <div class="language ui dropdown navigation basic button">
                     <i class="icon language" aria-hidden="true"></i>
                     <span class="visually-hidden"><?php echo _T("Choose your language"); ?></span>
                     <span><?php echo $i18n->getName(); ?></span>
@@ -326,7 +333,6 @@ foreach ($i18n->getList() as $langue) {
 ?>
                     </div>
                 </div>
-            </div>
         </header>
         <main class="pusher">
             <section id="main" class="ui wide container">
@@ -350,24 +356,30 @@ $steps = [
         'current' => $install->isCheckStep(),
         //TRANS: installation step title, where the system requirements are verified
         'title' => _Tx("installation step", "Checks")
-    ],
-    [
+    ]
+];
+//on update, database access comes from configuration file and version from database:
+//these steps are only listed when the user really goes through them
+if (!$install->isUpgrade() || $install->isDbStep()) {
+    $steps[] = [
         'id' => GaletteInstall::STEP_DB,
         'current' => $install->isDbStep(),
         'title' => _T("Database")
-    ],
-    [
-        'id' => GaletteInstall::STEP_DB_CHECKS,
-        'current' => $install->isDbCheckStep(),
-        'title' => _T("Database access and permissions")
-    ]
+    ];
+}
+$steps[] = [
+    'id' => GaletteInstall::STEP_DB_CHECKS,
+    'current' => $install->isDbCheckStep(),
+    'title' => $install->isUpgrade() ? _T("Before updating") : _T("Database access and permissions")
 ];
 if ($install->isUpgrade()) {
-    $steps[] = [
-        'id' => GaletteInstall::STEP_VERSION,
-        'current' => $install->isVersionSelectionStep(),
-        'title' => _T("Version selection")
-    ];
+    if ($install->isVersionSelectionStep()) {
+        $steps[] = [
+            'id' => GaletteInstall::STEP_VERSION,
+            'current' => true,
+            'title' => _T("Version selection")
+        ];
+    }
     $steps[] = [
         'id' => GaletteInstall::STEP_DB_UPGRADE,
         'current' => $install->isDbUpgradeStep(),
@@ -481,23 +493,21 @@ if ($install_disabled) {
 ?>
                     </div>
                 </div>
-                <footer class="ui basic center aligned segment">
-                    <div class="row">
+                <footer class="installer-footer">
                         <nav class="ui horizontal bulleted link list">
                             <a id="copyright" href="https://galette.eu/" class="item">
-                                <i class="icon cookie bite"></i>
+                                <i class="icon cookie bite" aria-hidden="true"></i>
                                 Galette<?php echo $install_disabled ? '' : ' ' . Galette::gitVersion(time: false); ?>
                             </a>
                             <a href="https://doc.galette.eu" class="item">
-                                <i class="icon book"></i>
+                                <i class="icon book" aria-hidden="true"></i>
                                <?php echo _T("Documentation"); ?>
                             </a>
                             <a href="https://framapiaf.org/@galette" class="item">
-                                <i class="icon mastodon"></i>
+                                <i class="icon mastodon" aria-hidden="true"></i>
                                 @galette
                             </a>
                         </nav>
-                    </div>
                 </footer>
             </section>
         </main>

@@ -30,8 +30,10 @@ if ($config_file_ok === true && $objects_ok === true) {
     $disable_ok = $install->disableInstaller();
     //previous version scripts may still be cached, i.e. when a symlink has been switched
     (new Opcache())->reset();
-    echo '<p class="ui green message">' . _T("Configuration file created!")
-        . '<br/>' . _T("Data initialized.") . '</p>';
+    echo '<p class="ui green message">'
+        //an update keeps the configuration file as is
+        . ($install->isUpgrade() ? '' : _T("Configuration file created!") . '<br/>')
+        . _T("Data initialized.") . '</p>';
     if ($disable_ok !== true) {
         echo '<p class="ui orange message">'
             . sprintf(

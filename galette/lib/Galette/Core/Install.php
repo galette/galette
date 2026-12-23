@@ -15,6 +15,7 @@ use Safe\Exceptions\DirException;
 use Safe\Exceptions\FilesystemException;
 use Throwable;
 use Analog\Analog;
+use Galette\Util\Password;
 use Laminas\Db\Adapter\Adapter;
 
 use function Safe\define;
@@ -119,8 +120,8 @@ class Install
                 $step_documentation = 'installation/galette.html#database';
                 break;
             case self::STEP_DB_CHECKS:
-                $step_title = _T("Database access and permissions");
-                $step_documentation = 'installation/galette.html#id1';
+                $step_title = $this->isUpgrade() ? _T("Before updating") : _T("Database access and permissions");
+                $step_documentation = $this->isUpgrade() ? 'installation/update.html' : 'installation/galette.html#id1';
                 break;
             case self::STEP_VERSION:
                 $step_title = _T("Previous version selection");
@@ -1074,6 +1075,27 @@ class Install
     }
 
     /**
+     * Password checker for super administrator
+     *
+     * Applies the default rules of all passwords; preferences do not exist yet at installation.
+     *
+     * @param Db     $zdb   Database instance
+     * @param string $login Super administrator login, that cannot be used as password
+     */
+    public function getAdminPasswordChecker(Db $zdb, string $login): Password
+    {
+        $preferences = new Preferences($zdb, load: false);
+        $schema = PreferencesSchema::getCore();
+        $preferences->pref_password_length = (int)$schema['pref_password_length']['default'];
+        $preferences->pref_password_blacklist = (bool)$schema['pref_password_blacklist']['default'];
+        $preferences->pref_password_strength = (int)$schema['pref_password_strength']['default'];
+
+        $checker = new Password($preferences);
+        $checker->addPersonalInformation([$login]);
+        return $checker;
+    }
+
+    /**
      * Results of the database rights check, in display order
      *
      * Operations that have not been checked are left out.
@@ -1103,7 +1125,7 @@ class Install
     public function setAdminInfos(string $login, string $pass): self
     {
         $this->admin_login = $login;
-        $this->admin_pass = \Galette\Util\Password::hash($pass);
+        $this->admin_pass = Password::hash($pass);
         return $this;
     }
 
@@ -1667,6 +1689,18 @@ class Install
             // no log: already logged by Db::getDbVersion()
             return false;
         }
+    }
+
+    /**
+     * Galette release a database version comes from, as users know it
+     *
+     * Since 1.0, database version is the one of the release: 1.30 is for all 1.3.x ones.
+     *
+     * @param string $version Database version, see getCurrentVersion()
+     */
+    public static function getReleaseName(string $version): string
+    {
+        return preg_replace('/^([1-9]\d*\.\d)0+$/', '$1.x', $version);
     }
 
     /**

@@ -1942,13 +1942,41 @@ body.installer {
   #main {
     padding-top: 0;
   }
+  /* on the yellow band, that goes on right under it */
+  .installer-header {
+    position: relative;
+    /* the languages menu opens over the page */
+    z-index: 10;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    padding: 12px 20px;
+    background: @biscuitPrimary;
+    color: @biscuitPrimaryText;
+    .title {
+      margin-right: auto;
+      font-size: 1.15rem;
+      font-weight: bold;
+    }
+    & > .ui.basic.button {
+      margin: 0;
+      background: transparent !important;
+      box-shadow: none !important;
+      color: @biscuitPrimaryText !important;
+      &:hover {
+        background: #0000001a !important;
+      }
+      &:focus-visible {
+        outline: 3px solid @biscuitPrimaryText;
+      }
+    }
+  }
   .installer-band {
     width: 100vw;
     margin: 0 calc(50% - 50vw);
-    padding: 66px 16px 104px;
+    padding: 14px 16px 104px;
     text-align: center;
-    /* fills the gap left under the fixed top bar */
-    box-shadow: 0 -14px 0 @biscuitPrimary;
     background: @biscuitPrimary url(@biscuitImage) no-repeat right max(2vw, -40px) bottom -70px / min(270px, 42vw);
     img {
       width: auto;
@@ -2038,18 +2066,34 @@ body.installer {
     }
   }
   .installer-content {
+    display: flex;
+    flex-direction: column;
     padding: 28px 34px 30px;
+    /* buttons stay at the bottom of the card, however short the step is */
+    & > form:last-of-type {
+      display: flex;
+      flex: 1 0 auto;
+      flex-direction: column;
+      margin: 0;
+    }
+    .installer-actions {
+      margin-top: auto;
+    }
     h1 {
       margin: 0 0 18px;
       font-size: 1.75rem;
       line-height: 1.2;
     }
     h2 {
-      margin: 20px 0 12px;
+      margin: 0 0 12px;
       font-size: 1.2rem;
     }
     code {
       overflow-wrap: anywhere;
+      unicode-bidi: plaintext;
+    }
+    & > .ui.message {
+      margin: 0 0 14px;
     }
     .failures ul {
       max-height: 20rem;
@@ -2062,7 +2106,7 @@ body.installer {
     }
   }
   .checklist {
-    margin: 12px 0;
+    margin: 0 0 12px;
     border: 1px solid @biscuitLine;
     border-radius: 8px;
     summary {
@@ -2092,12 +2136,61 @@ body.installer {
     &[open] .angle.icon {
       transform: rotate(180deg);
     }
+    /* rows rather than leading dots: paths take their own line */
     ul.leaders {
       margin: 0;
-      padding: 0 14px 12px;
+      padding: 0 14px 6px;
       li {
-        padding-right: 2rem;
+        display: flex;
+        gap: 14px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 9px 0;
+        border-top: 1px solid @biscuitLine;
+        line-height: 1.4;
+        &::before {
+          display: none;
+        }
       }
+      span:first-child {
+        min-width: 0;
+        padding: 0;
+      }
+      span + span {
+        position: static;
+        flex: none;
+        padding: 0;
+      }
+      code {
+        display: block;
+        margin-top: 2px;
+        color: @biscuitSoft;
+        font-size: .9em;
+      }
+    }
+  }
+  .update-versions {
+    display: flex;
+    gap: 22px;
+    align-items: center;
+    justify-content: center;
+    margin: 4px 0 14px;
+    padding: 18px;
+    border-radius: 8px;
+    background: @biscuitBox;
+    text-align: center;
+    dt {
+      color: @biscuitSoft;
+    }
+    dd {
+      margin: 4px 0 0;
+      font-size: 1.75rem;
+      font-weight: bold;
+      line-height: 1.2;
+    }
+    & > .icon {
+      margin: 0;
+      font-size: 1.5rem;
     }
   }
   .installer-actions {
@@ -2105,9 +2198,7 @@ body.installer {
     flex-flow: row-reverse wrap;
     gap: 10px;
     justify-content: space-between;
-    margin-top: 24px;
     padding-top: 20px;
-    border-top: 1px solid @biscuitLine;
     & > div {
       display: flex;
       flex-wrap: wrap;
@@ -2117,13 +2208,56 @@ body.installer {
       margin: 0;
     }
   }
-  footer {
-    margin-top: 22px;
+  .installer-footer {
+    padding: 26px 14px;
+    text-align: center;
+    .ui.list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 26px;
+      justify-content: center;
+      margin: 0;
+      & > .item {
+        display: inline-flex;
+        gap: 7px;
+        align-items: center;
+        margin: 0;
+        padding: 0;
+        font-size: 1rem;
+        line-height: 1.4;
+        &::before {
+          display: none;
+        }
+        & > .icon {
+          width: auto;
+          height: auto;
+          margin: 0;
+          padding: 0;
+          font-size: 1.3em;
+          line-height: 1;
+        }
+      }
+    }
   }
   @media only screen and (max-width: 767px) {
+    .installer-header {
+      padding: 8px 12px;
+      flex-wrap: nowrap;
+      gap: 0;
+      & > .ui.basic.button {
+        padding: .7em .5em !important;
+        white-space: nowrap;
+      }
+      .manual .text {
+        .visually-hidden();
+      }
+      .manual .icon {
+        margin: 0 !important;
+      }
+    }
     .installer-band {
-      padding: 58px 16px 86px;
-      background-position: right -44px top 6px;
+      padding: 10px 16px 86px;
+      background-position: right -44px bottom 10px;
       background-size: 110px;
     }
     .installer-card {

@@ -34,6 +34,7 @@ use Galette\Core\Install as GaletteInstall;
         <?php echo sprintf(_T('(at least %1$s characters)'), GaletteInstall::getAdminPasswordMinLength()); ?>
         <?php echo _T("For a stronger password, mix lowercase and uppercase letters, numbers and special characters."); ?>
     </div>
+    <div id="install_adminpass-strength"></div>
 
     <div class="installer-actions">
         <div>
@@ -43,6 +44,19 @@ use Galette\Core\Install as GaletteInstall;
 </form>
 <script type="text/javascript">
     $(function(){
+        galettePasswordStrength({
+            input: '#install_adminpass',
+            container: '#install_adminpass-strength',
+            url: 'installer.php',
+            data: function() {
+                return {check_password: 1, login: $('#install_adminlogin').val()};
+            },
+            labels: <?php echo \Safe\json_encode([
+                'valid' => _T("Password is valid :)"),
+                'invalid' => _T("Password is not valid!"),
+                'group' => _T('At least %1$s of the following rules:')
+            ], JSON_HEX_TAG); ?>
+        });
         $('#adminform').submit(function(){
             if ( $('#install_adminpass').val() == $('#install_adminpass_verif').val() ) {
                 return true;
