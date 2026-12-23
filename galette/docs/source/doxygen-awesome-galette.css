@@ -618,6 +618,25 @@ div.contents,
   line-height: 1.2;
 }
 
+/* Crumbs beside the title of the deprecated list */
+.headertitle:has(> .crumbs) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 20px;
+}
+
+#doc-content .headertitle:has(> .crumbs) .title {
+  margin: 0;
+}
+
+.crumbs {
+  flex: none;
+  width: clamp(96px, 26vw, 220px);
+  height: auto;
+}
+
 div.header .lead {
   margin: -.6em 0 1.4em;
   color: var(--soft);

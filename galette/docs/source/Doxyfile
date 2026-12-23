@@ -1300,6 +1300,7 @@ HTML_EXTRA_STYLESHEET  = doxygen-awesome.css \
 
 HTML_EXTRA_FILES       = ../../../ui/images/favicon.png \
                          biscuit.svg \
+                         crumbs.svg \
                          galette-apidoc.js \
                          fonts/ptsans-regular-webfont.woff2 \
                          fonts/ptsans-bold-webfont.woff2 \
