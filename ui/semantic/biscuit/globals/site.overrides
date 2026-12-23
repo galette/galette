@@ -1241,10 +1241,23 @@ body {
     }
     .title,
     a.item > .title {
-      color: @biscuitNavHead;
+      color: @textColor;
       font-weight: bold;
       border-radius: 5px;
       padding: .55rem .75rem;
+    }
+    /* sections stay behind the titles of the menu, unless they are open */
+    .menu-sections > .title.menu-section {
+      color: @biscuitNavText;
+      font-weight: normal;
+      padding: .65rem .75rem;
+      &:hover {
+        color: @biscuitNavHead;
+      }
+      &.active {
+        color: @textColor;
+        font-weight: bold;
+      }
     }
     button.title:hover,
     a.item:hover > .title {
@@ -1252,11 +1265,11 @@ body {
       color: @biscuitNavHead;
     }
     .content {
-      padding: .15rem 0 .35rem 1.6rem;
+      padding: .15rem 0 .75rem 1.6rem;
     }
     .content > a.item {
       padding: .45rem .75rem;
-      margin: 1px 0;
+      margin: 3px 0;
       border-radius: 5px;
       font-size: 1rem;
       &:hover {
