@@ -1,5 +1,17 @@
 /*******************************
-    Biscuit dark: neutral message
+    Biscuit dark: messages
 *******************************/
 
 @background: @offWhite;
+
+/* Colored messages take the shades of the states */
+@redBackground    : @negativeBackgroundColor;
+@redBorderColor   : @negativeBorderColor;
+@orangeBackground : @warningBackgroundColor;
+@orangeBorderColor: @warningBorderColor;
+@yellowBackground : @warningBackgroundColor;
+@yellowBorderColor: @warningBorderColor;
+@greenBackground  : @positiveBackgroundColor;
+@greenBorderColor : @positiveBorderColor;
+@blueBackground   : @infoBackgroundColor;
+@blueBorderColor  : @infoBorderColor;
