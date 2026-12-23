@@ -73,6 +73,14 @@
     content.prepend(el('h1', 'title', document.title.replace(/^.*?: /, '')));
   }
 
+  /* What is deprecated is about to be gone: only crumbs are left. */
+  if (/\/deprecated\.html$/.test(location.pathname)) {
+    var crumbs = el('img', 'crumbs');
+    crumbs.alt = '';
+    crumbs.src = 'crumbs.svg';
+    content.querySelector('.headertitle').append(crumbs);
+  }
+
   /* The letters of an index come right below the title. */
   content.querySelectorAll('.contents > h3').forEach(function (letter) {
     letter.setAttribute('role', 'heading');
