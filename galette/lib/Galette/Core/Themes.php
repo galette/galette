@@ -279,6 +279,32 @@ final class Themes
     }
 
     /**
+     * Get links to the stylesheets, light or dark as the device is
+     *
+     * For pages displayed while the database may be missing: there is no choice
+     * from a member to follow.
+     *
+     * @param string  $path  Base path, with an ending /
+     * @param bool    $rtl   Right to left language
+     * @param ?string $theme Theme name, current one if null
+     */
+    public static function stylesheetLinks(string $path, bool $rtl, ?string $theme = null): string
+    {
+        $suffix = ($rtl ? '.rtl' : '') . '.min.css';
+        $light = 'ui/semantic' . $suffix;
+        $dark = 'ui/semantic.dark' . $suffix;
+        $link = static fn(string $asset, string $media): string
+            => '        <link rel="stylesheet" type="text/css" href="' . $path . self::assetUrl($asset, $theme) . '"' . $media . '/>';
+
+        //a theme without a dark stylesheet keeps its light one
+        if (!self::hasAsset($dark, $theme, fallback: false)) {
+            return $link($light, '');
+        }
+        return $link($light, ' media="(prefers-color-scheme: light)"') . "\n"
+            . $link($dark, ' media="(prefers-color-scheme: dark)"');
+    }
+
+    /**
      * Get templates directories, by priority: the theme one if it exists,
      * then the base one
      *

@@ -30,25 +30,12 @@ if ($db_installed === false) {
     }
     echo '<p class="ui green message">' . $msg . '</p>';
 }
+echo $install->getReportChecklist(_T("Operations on the database"), $install->getDbInstallReport());
 ?>
-    <ul class="leaders">
-<?php
-foreach ($install->getDbInstallReport() as $r) {
-    ?>
-        <li>
-            <span><?php echo $r['message']; ?></span>
-            <span><?php echo $install->getValidationImage($r['res']); ?></span>
-        </li>
-    <?php
-}
-?>
-    </ul>
-
-    <div class="ui section divider"></div>
 
     <form action="installer.php" method="POST" class="ui form">
-        <div class="ui mobile reversed tablet reversed computer reversed equal width grid">
-            <div class="right aligned column">
+        <div class="installer-actions">
+            <div>
 <?php
 if (!$db_installed) {
     ?>
@@ -69,7 +56,7 @@ if ($db_installed) {
 if (!$db_installed) {
     //once DB is installed, that does not make sense to go back
     ?>
-                <div class="column">
+                <div>
                     <button type="submit" id="btnback" name="stepback_btn" formnovalidate class="ui labeled icon button"><i class="angle double <?php echo $i18n->isRtl() ? 'right' : 'left'; ?> icon" aria-hidden="true"></i> <?php echo _T("Back"); ?></button>
                 </div>
     <?php

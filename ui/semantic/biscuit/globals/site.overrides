@@ -565,14 +565,14 @@ ul.leaders li:before {
 }
 ul.leaders span:first-child {
   padding-right: 0.33em;
-  background: white;
+  background: @biscuitSurface;
   position: relative;
   z-index: 1;
 }
 ul.leaders span + span {
   padding-left: 0.33em;
   position: absolute;
-  background: white;
+  background: @biscuitSurface;
   right: 0;
 
   &.ui.radio.checkbox {
@@ -1834,6 +1834,232 @@ body.front-page.service-page .main-content > .ui.segment {
     }
     section.vertically.centered > .ui.basic.center.aligned.fitted.segment {
       padding-bottom: 86px;
+    }
+  }
+}
+
+/*--- Installer: yellow band, card over it with the steps aside ---*/
+body.installer {
+  & > .pusher {
+    overflow-x: hidden;
+  }
+  #main {
+    padding-top: 0;
+  }
+  .installer-band {
+    width: 100vw;
+    margin: 0 calc(50% - 50vw);
+    padding: 66px 16px 104px;
+    text-align: center;
+    /* fills the gap left under the fixed top bar */
+    box-shadow: 0 -14px 0 @biscuitPrimary;
+    background: @biscuitPrimary url(@biscuitImage) no-repeat right max(2vw, -40px) bottom -70px / min(270px, 42vw);
+    img {
+      width: auto;
+      max-height: 92px;
+    }
+  }
+  .installer-card {
+    position: relative;
+    display: grid;
+    grid-template-columns: 290px minmax(0, 1fr);
+    max-width: 1000px;
+    margin: -72px auto 0;
+    border-radius: 10px;
+    box-shadow: 0 8px 28px #0000002e;
+    background: @biscuitSurface;
+    &.alone {
+      display: block;
+      max-width: 560px;
+    }
+  }
+  .installer-steps {
+    padding: 30px 22px 30px 28px;
+    border-right: 1px solid @biscuitLine;
+    .position,
+    .progression {
+      display: none;
+    }
+    ol {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: step;
+    }
+    li {
+      counter-increment: step;
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: 46px;
+      padding: 6px 0 6px 42px;
+      color: @biscuitSoft;
+      line-height: 1.25;
+      &::before,
+      & > .check.icon {
+        position: absolute;
+        top: calc(50% - 15px);
+        left: 0;
+        z-index: 1;
+        box-sizing: border-box;
+        width: 30px;
+        height: 30px;
+        margin: 0;
+        border: 2px solid @biscuitLine;
+        border-radius: 50%;
+        background: @biscuitSurface;
+        font-size: 1rem;
+        font-weight: bold;
+        line-height: 26px;
+        text-align: center;
+      }
+      &::before {
+        content: counter(step);
+      }
+      & > .check.icon {
+        border-color: @biscuitOkText;
+        background: @biscuitOkText;
+        color: @biscuitSurface;
+      }
+      /* a line that ties a step to the next one */
+      &:not(:last-child)::after {
+        content: '';
+        position: absolute;
+        top: 50%;
+        left: 14px;
+        height: 100%;
+        border-left: 2px solid @biscuitLine;
+      }
+      &[aria-current] {
+        color: @textColor;
+        font-weight: bold;
+        &::before {
+          border-color: @biscuitPrimary;
+          background: @biscuitPrimary;
+          color: @biscuitPrimaryText;
+        }
+      }
+    }
+  }
+  .installer-content {
+    padding: 28px 34px 30px;
+    h1 {
+      margin: 0 0 18px;
+      font-size: 1.75rem;
+      line-height: 1.2;
+    }
+    h2 {
+      margin: 20px 0 12px;
+      font-size: 1.2rem;
+    }
+    code {
+      overflow-wrap: anywhere;
+    }
+    .failures ul {
+      max-height: 20rem;
+      margin: .5rem 0 0;
+      padding-left: 1.2rem;
+      overflow-y: auto;
+      li + li {
+        margin-top: .5rem;
+      }
+    }
+  }
+  .checklist {
+    margin: 12px 0;
+    border: 1px solid @biscuitLine;
+    border-radius: 8px;
+    summary {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      padding: 12px 14px;
+      font-weight: bold;
+      cursor: pointer;
+      list-style: none;
+      &::-webkit-details-marker {
+        display: none;
+      }
+      .count {
+        margin-left: 4px;
+        color: @biscuitSoft;
+        font-weight: normal;
+      }
+      .icon {
+        flex: none;
+        margin: 0;
+      }
+      .angle.icon {
+        margin-left: auto;
+      }
+    }
+    &[open] .angle.icon {
+      transform: rotate(180deg);
+    }
+    ul.leaders {
+      margin: 0;
+      padding: 0 14px 12px;
+      li {
+        padding-right: 2rem;
+      }
+    }
+  }
+  .installer-actions {
+    display: flex;
+    flex-flow: row-reverse wrap;
+    gap: 10px;
+    justify-content: space-between;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid @biscuitLine;
+    & > div {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .ui.button {
+      margin: 0;
+    }
+  }
+  footer {
+    margin-top: 22px;
+  }
+  @media only screen and (max-width: 767px) {
+    .installer-band {
+      padding: 58px 16px 86px;
+      background-position: right -44px top 6px;
+      background-size: 110px;
+    }
+    .installer-card {
+      display: block;
+      margin-top: -62px;
+    }
+    .installer-steps {
+      padding: 20px 18px 0;
+      border: 0;
+      ol {
+        display: none;
+      }
+      .position {
+        display: block;
+        margin: 0 0 6px;
+        color: @biscuitSoft;
+        font-weight: bold;
+      }
+      .progression {
+        display: block;
+        height: 6px;
+        overflow: hidden;
+        border-radius: 3px;
+        background: @biscuitLine;
+        & > div {
+          height: 100%;
+          background: @biscuitPrimary;
+        }
+      }
+    }
+    .installer-content {
+      padding: 18px 18px 22px;
     }
   }
 }

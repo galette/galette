@@ -24,11 +24,9 @@ if ($install->isUpgrade()) {
 ?>
     </p>
 
-    <div class="ui section divider"></div>
-
     <form action="<?php echo GALETTE_BASE_PATH; ?>" method="get">
-        <div class="ui equal width grid">
-            <div class="right aligned column">
+        <div class="installer-actions">
+            <div>
                 <button type="submit" class="ui right labeled primary icon button"><i class="home icon" aria-hidden="true"></i> <?php echo _T("Homepage"); ?></button>
             </div>
         </div>

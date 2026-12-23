@@ -24,9 +24,6 @@ $displayed_file = '<code>' . htmlentities(
 
 ?>
     <div class="ui orange message">
-        <div class="header">
-            <?php echo _T("The installer is disabled."); ?>
-        </div>
         <p><?php echo _T("For security reasons, Galette installer is disabled by default."); ?></p>
         <p>
 <?php
@@ -39,13 +36,11 @@ echo sprintf(
         </p>
     </div>
 
-    <div class="ui section divider"></div>
-
-    <div class="ui mobile reversed tablet reversed computer reversed equal width grid">
-        <div class="right aligned column">
+    <div class="installer-actions">
+        <div>
             <a href="installer.php" class="ui right labeled primary icon button"><i class="sync alt icon" aria-hidden="true"></i> <?php echo _T("I have created the file, reload"); ?></a>
         </div>
-        <div class="left aligned column">
+        <div>
             <a href="<?php echo GALETTE_BASE_PATH; ?>" class="ui labeled icon button"><i class="home icon" aria-hidden="true"></i> <?php echo _T("Homepage"); ?></a>
         </div>
     </div>

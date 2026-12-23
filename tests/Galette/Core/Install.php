@@ -706,6 +706,44 @@ define('PREFIX_DB', '" . PREFIX_DB . "');
     }
 
     /**
+     * Test report checklist: folded, with failures and their reason ahead
+     */
+    public function testReportChecklist(): void
+    {
+        $report = [
+            ['message' => 'CREATE TABLE one', 'res' => true],
+            ['message' => "DEFAULT '<b>'", 'res' => false, 'debug' => 'relation <two> is missing'],
+        ];
+
+        $html = $this->install->getReportChecklist('Operations', $report);
+        $this->assertStringContainsString('class="ui red message failures"', $html);
+        $this->assertStringContainsString('relation &lt;two&gt; is missing', $html);
+        $this->assertStringContainsString('<span class="count">1/2</span>', $html);
+        $this->assertStringContainsString('<details class="checklist">', $html);
+        $this->assertStringNotContainsString('<b>', $html);
+        $this->assertSame(3, substr_count($html, '<li>'));
+
+        $html = $this->install->getReportChecklist('Operations', [$report[0]]);
+        $this->assertStringNotContainsString('failures', $html);
+        $this->assertStringContainsString('<span class="count">1/1</span>', $html);
+    }
+
+    /**
+     * Test checklist: unfolded when something is wrong
+     */
+    public function testChecklist(): void
+    {
+        $this->assertStringContainsString(
+            '<details class="checklist">',
+            $this->install->getChecklist(title: 'Modules', items: '<li>one</li>', passed: 1, total: 1)
+        );
+        $this->assertStringContainsString(
+            '<details class="checklist" open>',
+            $this->install->getChecklist(title: 'Modules', items: '<li>one</li>', passed: 0, total: 1)
+        );
+    }
+
+    /**
      * Test display path
      */
     public function testGetDisplayPath(): void
