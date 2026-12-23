@@ -110,8 +110,8 @@ class UpdateAndMaintenance
     /**
      * Renders the page
      *
-     * @param Request              $request  PSR7 request
-     * @param array<string, mixed> $contents HTML page contents
+     * @param Request                            $request  PSR7 request
+     * @param array{title: string, body: string} $contents Title as text, body as HTML
      */
     private function renderPage(Request $request, array $contents): string
     {
@@ -126,28 +126,59 @@ class UpdateAndMaintenance
             $path .= '/';
         }
 
+        $title = htmlspecialchars($contents['title'], ENT_QUOTES);
+        $logo = $path . Themes::assetUrl('images/galette.webp');
+        $favicon = $path . Themes::assetUrl('images/favicon.png');
 
-        return "<!DOCTYPE html>
-<html class=\"public_page\" lang=\"" . $this->i18n->getWebID() . "\"" . ($this->i18n->isRTL() ? " dir=\"rtl\"" : "") . ">
+        return '<!DOCTYPE html>
+<html class="public_page" lang="' . $this->i18n->getWebID() . '"' . ($this->i18n->isRTL() ? ' dir="rtl"' : '') . '>
     <head>
-        <title>" . $contents['title'] . "</title>
-        <meta charset=\"UTF-8\"/>
-        <link rel=\"stylesheet\" type=\"text/css\" href=\"" . $path . Themes::assetUrl('ui/semantic.min.css') . "\"/>
-        <link rel=\"shortcut icon\" href=\"" . $path . Themes::assetUrl('images/favicon.png') . "\"/>
+        <title>' . $title . '</title>
+        <meta charset="UTF-8"/>
+        <meta name="viewport" content="width=device-width"/>
+' . $this->getStylesheets($path) . '
+        <link rel="shortcut icon" href="' . $favicon . '"/>
     </head>
-    <body class=\"notup2date pushable\">
-        <div class=\"pusher\">
-            <div id=\"main\" class=\"ui container\">
-                <div class=\"ui basic segment\">
-                    <div class=\"ui basic center aligned fitted segment\">
-                        <img width=\"200\" src=\"" . $path . Themes::assetUrl('images/galette.webp') . "\" alt=\"\"/>
+    <body class="front-page service-page pushable">
+        <main class="pusher">
+            <div id="main" class="ui text container">
+                <section class="vertically centered">
+                    <div class="ui basic center aligned fitted segment">
+                        <img width="200" class="logo" src="' . $logo . '" alt="Galette"/>
                     </div>
-                    <div class=\"ui center aligned message\">" . $contents['body'] . "</div>
-                </div>
+                    <h1 class="ui block center aligned header">' . $title . '</h1>
+                    <div class="main-content">
+                        <div class="ui segment">' . $contents['body'] . '</div>
+                    </div>
+                </section>
             </div>
-        </div>
+        </main>
     </body>
-</html>";
+</html>';
+    }
+
+    /**
+     * Get links to the stylesheets, light or dark as the device is
+     *
+     * Nobody is logged in and the database may be missing: there is no choice
+     * from a member to follow.
+     *
+     * @param string $path Base path, with an ending /
+     */
+    private function getStylesheets(string $path): string
+    {
+        $suffix = ($this->i18n->isRTL() ? '.rtl' : '') . '.min.css';
+        $light = 'ui/semantic' . $suffix;
+        $dark = 'ui/semantic.dark' . $suffix;
+        $link = static fn(string $asset, string $media): string
+            => '        <link rel="stylesheet" type="text/css" href="' . $path . Themes::assetUrl($asset) . '"' . $media . '/>';
+
+        //a theme without a dark stylesheet keeps its light one
+        if (!Themes::hasAsset($dark, fallback: false)) {
+            return $link($light, '');
+        }
+        return $link($light, ' media="(prefers-color-scheme: light)"') . "\n"
+            . $link($dark, ' media="(prefers-color-scheme: dark)"');
     }
 
     /**
@@ -159,8 +190,11 @@ class UpdateAndMaintenance
     {
         $contents = [];
         $contents['title'] = _T("Galette is currently under maintenance!");
-        $contents['body'] = "<h1>" . $contents['title'] . "</h1>
-            <p>" . _T("The Galette instance you are requesting is currently under maintenance. Please come back later.") . "</p>";
+        $contents['body'] = '<p>'
+            . _T("The Galette instance you are requesting is currently under maintenance. Please come back later.")
+            . '</p>
+            <p><a class="service-login" href="' . $this->routeParser->urlFor('login') . '">'
+            . _T("Log in as super administrator") . '</a></p>';
         return $this->renderPage($request, $contents);
     }
 
@@ -173,9 +207,8 @@ class UpdateAndMaintenance
     {
         $contents = [];
         $contents['title'] = _T("Galette needs update!");
-        $contents['body'] = "<h1>" . $contents['title'] . "</h1>
-            <p>" . _T("Your Galette database is not present, or not up to date.") . "</p>
-            <p><em>" . _T("Please run install or upgrade procedure (check the documentation)") . "</em></p>";
+        $contents['body'] = '<p>' . _T("Your Galette database is not present, or not up to date.") . '</p>
+            <p><em>' . _T("Please run install or upgrade procedure (check the documentation)") . '</em></p>';
         return $this->renderPage($request, $contents);
     }
 }

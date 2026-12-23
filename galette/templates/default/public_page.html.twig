@@ -28,11 +28,17 @@
         {% include 'elements/navigation/navigation_sidebar.html.twig' %}
         {% include 'elements/navigation/navigation_topbar.html.twig' %}
         <main class="pusher">
+{% if not (login.isLogged() and ext_auth is not defined) %}
+            {% include 'elements/preview_banner.html.twig' %}
+{% endif %}
             <div id="main" class="{{ main_classes|join(' ') }}">
 {% if login.isLogged() and ext_auth is not defined %}
                 {% include "elements/navigation/navigation_aside.html.twig" %}
 {% endif %}
                 <section class="{% if login.isLogged() and ext_auth is not defined %}content{% else %}vertically centered{% endif %}">
+{% if login.isLogged() and ext_auth is not defined %}
+                    {% include 'elements/preview_banner.html.twig' %}
+{% endif %}
 {% if not login.isLogged() or ext_auth is defined %}
     {% if ext_auth is not defined %}
                     <div class="ui basic center aligned fitted segment">

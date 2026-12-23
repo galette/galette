@@ -131,6 +131,10 @@ final class BehaviorConstants
                 self::TYPE_ACCOUNTS,
                 _T("Accounts offered on the login page in DEMO mode, each with its login, password and label."),
             ],
+            'GALETTE_DEMO_STABLE_URL' => [
+                self::TYPE_VALUE,
+                _T("Address of the demonstration of the published version, linked from the preview banner in DEMO mode."),
+            ],
         ];
     }
 

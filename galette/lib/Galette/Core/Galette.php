@@ -292,6 +292,50 @@ class Galette
     }
 
     /**
+     * Release this demonstration instance is a preview of
+     *
+     * @return ?string Release number, null when the demonstrated version is
+     *                 published, or out of demonstration mode
+     */
+    public static function getPreviewedRelease(): ?string
+    {
+        return static::isDemo() ? static::getUpcomingRelease(GALETTE_VERSION) : null;
+    }
+
+    /**
+     * Release a version not published yet leads to
+     *
+     * @param string $version Version, as in GALETTE_VERSION
+     *
+     * @return ?string Release number, null for a published version
+     */
+    public static function getUpcomingRelease(string $version): ?string
+    {
+        preg_match('/^v?(\d+(?:\.\d+)*)[-.]?(?:dev|alpha|beta|rc)/i', $version, $matches);
+        return $matches[1] ?? null;
+    }
+
+    /**
+     * Address of the demonstration of the published version, if there is one
+     */
+    public static function getStableDemoUrl(): ?string
+    {
+        return defined('GALETTE_DEMO_STABLE_URL')
+            ? static::filterWebUrl(constant('GALETTE_DEMO_STABLE_URL'))
+            : null;
+    }
+
+    /**
+     * Keep a web address only
+     *
+     * @param mixed $url Declared address
+     */
+    public static function filterWebUrl(mixed $url): ?string
+    {
+        return is_string($url) && preg_match('#^https?://[^\s/]#i', $url) === 1 ? $url : null;
+    }
+
+    /**
      * Is maintenance mode enabled
      */
     public static function isUnderMaintenance(): bool

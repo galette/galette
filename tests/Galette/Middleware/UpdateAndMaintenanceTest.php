@@ -148,5 +148,42 @@ class UpdateAndMaintenanceTest extends GaletteTestCase
             _T("Galette needs update!"),
             (string)$response->getBody()
         );
+        //nothing to log in to
+        $this->assertStringNotContainsString('/login', (string)$response->getBody());
+    }
+
+    /**
+     * The maintenance page suits phones, and leads the super administrator to
+     * the login page
+     */
+    public function testMaintenancePageContents(): void
+    {
+        $body = (string)$this->handle(UpdateAndMaintenance::MAINTENANCE, '/', 'slash')->getBody();
+        $this->assertStringContainsString('<meta name="viewport"', $body);
+        $this->assertStringContainsString(
+            'href="' . $this->container->get(RouteParser::class)->urlFor('login') . '"',
+            $body
+        );
+        $this->assertStringContainsString('ui/semantic.min.css', $body);
+        $this->assertStringNotContainsString('.rtl.', $body);
+        $this->assertStringNotContainsString('dir="rtl"', $body);
+    }
+
+    /**
+     * Right to left languages have their own stylesheet
+     */
+    public function testMaintenancePageRightToLeft(): void
+    {
+        $i18n = $this->container->get(I18n::class);
+        $lang = $i18n->getID();
+        try {
+            $i18n->changeLanguage('ar');
+            $body = (string)$this->handle(UpdateAndMaintenance::MAINTENANCE, '/', 'slash')->getBody();
+        } finally {
+            $i18n->changeLanguage($lang);
+        }
+        $this->assertStringContainsString('dir="rtl"', $body);
+        $this->assertStringContainsString('ui/semantic.rtl.min.css', $body);
+        $this->assertStringNotContainsString('ui/semantic.min.css', $body);
     }
 }

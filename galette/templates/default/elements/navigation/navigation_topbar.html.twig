@@ -19,6 +19,12 @@
             {% endif %}
         </span>
     </div>
+    {# out of the menu, which is folded when it does not fit #}
+    {% if callstatic('\\Galette\\Core\\Galette', 'isDemo') %}
+    <div class="item demo-badge">
+        {% include "elements/demo_badge.html.twig" %}
+    </div>
+    {% endif %}
     <nav class="ui fluid container" aria-label="{{ _T('Public pages menu') }}">
         {% include "elements/navigation/public_pages.html.twig" with {
                 tips_position: "bottom center",
@@ -31,10 +37,5 @@
                 ui: "dropdown"
         } %}
 
-        {% if callstatic('\\Galette\\Core\\Galette', 'isDemo') %}
-            <div class="item">
-                {% include "elements/modes.html.twig" %}
-            </div>
-        {% endif %}
     </nav>
 </header>

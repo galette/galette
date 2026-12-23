@@ -263,6 +263,46 @@ class Galette extends GaletteTestCase
     }
 
     /**
+     * Only a version that is not published yet leads to a release
+     */
+    public function testGetUpcomingRelease(): void
+    {
+        foreach (
+            [
+                'v2.0-dev' => '2.0',
+                'v2.0.0-alpha1' => '2.0.0',
+                'v2.0.0-beta.2' => '2.0.0',
+                'v2.0.0RC1' => '2.0.0',
+                '2.1.0-rc1' => '2.1.0',
+            ] as $version => $release
+        ) {
+            $this->assertSame($release, \Galette\Core\Galette::getUpcomingRelease($version), $version);
+        }
+
+        foreach (['v2.0.0', '1.3.5', 'v2.0.0.1', '', 'dev'] as $version) {
+            $this->assertNull(\Galette\Core\Galette::getUpcomingRelease($version), $version);
+        }
+
+        //tests do not run in demonstration mode
+        $this->assertNull(\Galette\Core\Galette::getPreviewedRelease());
+    }
+
+    /**
+     * Only a web address is linked from the preview banner
+     */
+    public function testFilterWebUrl(): void
+    {
+        $this->assertSame(
+            'https://demo.example.com/path',
+            \Galette\Core\Galette::filterWebUrl('https://demo.example.com/path')
+        );
+        foreach (['', 'javascript:alert(1)', 'demo.example.com', 'https://', null, true, ['https://demo.example.com']] as $url) {
+            $this->assertNull(\Galette\Core\Galette::filterWebUrl($url));
+        }
+        $this->assertNull(\Galette\Core\Galette::getStableDemoUrl());
+    }
+
+    /**
      * Test jsonDecode
      */
     public function testJsonDecode(): void

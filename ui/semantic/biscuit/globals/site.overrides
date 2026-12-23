@@ -916,6 +916,52 @@ a.first-launch-next-item:focus {
 }
 
 /*---------------------------------------------------
+     Demonstration of a version not published yet
+----------------------------------------------------*/
+/* public pages: above the page, not beside it */
+.pusher:has(> .preview-banner) {
+    flex-direction: column;
+}
+@media only screen and (max-width: 767px) {
+    body:not(.loggedin) .preview-banner + #main {
+        /* it has side margins */
+        width: auto !important;
+    }
+}
+/* white on orange is not readable enough */
+.demo-mode.ui.orange.label {
+    color: #1b1c1d !important;
+}
+.preview-banner {
+    /* over the band of the login page, that fills the gap above it */
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: .5rem;
+    padding: .6rem 1rem;
+    border-bottom: 1px solid @borderColor;
+    background: @infoBackgroundColor;
+    color: @infoTextColor;
+    text-align: center;
+
+    & > .icon {
+        flex: none;
+        margin: 0;
+    }
+    & > p {
+        margin: 0;
+    }
+    a {
+        color: inherit;
+        font-weight: bold;
+        text-decoration: underline;
+        white-space: nowrap;
+    }
+}
+
+/*---------------------------------------------------
      Numbered steps, each one followed by what it
      asks for (two-factor authentication enrolment)
 ----------------------------------------------------*/
@@ -1764,6 +1810,16 @@ body.front-page {
       margin-top: 22px;
     }
   }
+}
+/* maintenance, database to update: the same card, with a message */
+body.front-page.service-page .main-content > .ui.segment {
+  margin: 0;
+  padding: 14px 28px 22px;
+  border: 0;
+  border-radius: 0 0 10px 10px;
+  box-shadow: 0 8px 28px #0000002e;
+  clip-path: inset(0 -40px -40px -40px);
+  background: @biscuitSurface;
 }
 
 @media only screen and (max-width: 767px) {
