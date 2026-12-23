@@ -490,15 +490,65 @@ html.dark-mode iframe#MSearchResults {
 }
 
 #nav-tree .arrow {
-  display: inline-block;
+  display: inline-flex;
   flex: none;
   min-width: 16px;
   margin: 0;
   box-sizing: content-box;
   color: var(--soft);
-  font-size: 10px;
   text-align: center;
   opacity: 1;
+}
+
+/* Chevrons, in place of the characters of Doxygen */
+.arrow[data-open] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 21px;
+  margin: 0;
+  color: var(--soft);
+  font-size: 0;
+}
+
+#nav-tree .item > a:has(> .arrow) {
+  display: flex;
+}
+
+.arrow[data-open]::before,
+.side summary::before {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  border: solid currentcolor;
+  border-width: 0 2px 2px 0;
+  vertical-align: middle;
+  transform: rotate(-45deg);
+  transition: transform .15s;
+}
+
+.arrow[data-open="true"]::before,
+.side [open] > summary::before {
+  transform: translateY(-2px) rotate(45deg);
+}
+
+.arrow[data-open]:hover,
+a:focus-visible > .arrow[data-open] {
+  color: var(--head);
+}
+
+.side summary::before {
+  display: none;
+  margin: 0 10px 0 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrow[data-open]::before,
+  .side summary::before {
+    transition: none;
+  }
 }
 
 #nav-tree .label {
@@ -987,13 +1037,11 @@ footer p:first-child a:any-link {
   }
 
   .toc summary {
-    display: list-item;
-    list-style: disclosure-closed inside;
     cursor: pointer;
   }
 
-  .toc [open] > summary {
-    list-style-type: disclosure-open;
+  .toc summary::before {
+    display: inline-block;
   }
 }
 
@@ -1030,17 +1078,19 @@ footer p:first-child a:any-link {
   }
 
   .menu summary {
-    display: list-item;
-    list-style: disclosure-closed inside;
     cursor: pointer;
   }
 
-  .menu [open] > summary {
-    list-style-type: disclosure-open;
+  .menu summary::before {
+    display: inline-block;
   }
 
   #nav-tree {
     max-height: 70vh;
+  }
+
+  #nav-tree .arrow[data-open] {
+    height: 29px;
   }
 
   #nav-tree .label a {

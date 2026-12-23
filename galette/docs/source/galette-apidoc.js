@@ -120,6 +120,23 @@
     fold(menu, 'Menu', '(max-width: 820px)').append(side);
   }
 
+  /* Doxygen writes a character for a branch, open or closed: say which one to the
+     stylesheet, that draws a chevron instead. */
+  function arrows(node) {
+    var found = node.closest('.arrow') ? [node.closest('.arrow')] : node.querySelectorAll('.arrow');
+    found.forEach(function (arrow) {
+      var open = arrow.textContent === '\u25BC';
+      if (open || arrow.textContent === '\u25BA') arrow.dataset.open = open;
+    });
+  }
+  [side, content].forEach(function (part) {
+    if (!part) return;
+    arrows(part);
+    new MutationObserver(function (changes) {
+      changes.forEach(function (change) { arrows(change.target); });
+    }).observe(part, { childList: true, subtree: true });
+  });
+
   /* Contents of the page */
   var entries = [];
   var found = content.querySelectorAll('h2.groupheader, h2.memtitle, .textblock > h1, .textblock > h2, .textblock > h3');
