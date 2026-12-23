@@ -142,6 +142,11 @@ if (!defined('GALETTE_PLUGINS_PATH')) {
     }
 }
 
+if ($testenv === 'DEMO') {
+    define('GALETTE_MODE', 'DEMO'); //@phpstan-ignore theCodingMachineSafe.function
+    define('GALETTE_DEMO_ACCOUNTS', [['login' => 'demo.account', 'password' => 'demo']]); //@phpstan-ignore theCodingMachineSafe.function
+}
+
 if (!defined('GALETTE_MODE')) {
     define('GALETTE_MODE', 'PROD'); //@phpstan-ignore theCodingMachineSafe.function
 }
