@@ -231,7 +231,7 @@ body {
   line-height: 1.2;
 }
 
-.site a + a {
+.bar .site a + a {
   font-weight: 400;
 }
 
