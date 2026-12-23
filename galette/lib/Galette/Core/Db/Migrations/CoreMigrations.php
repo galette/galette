@@ -24,13 +24,13 @@ use function Safe\glob;
  */
 final readonly class CoreMigrations
 {
-    public const string NAMESPACE = 'Galette\Migrations';
+    public const string CORE_NAMESPACE = 'Galette\Migrations';
     public const string PATH = GALETTE_ROOT . 'lib/Galette/Migrations';
     /**
      * Last migration development databases already had, from the update script used before
      * migrations: they are in version 2.000 without any recorded migration
      */
-    private const string LAST_SCRIPTED = self::NAMESPACE . '\Version202612231150';
+    private const string LAST_SCRIPTED = self::CORE_NAMESPACE . '\Version202612231150';
 
     /**
      * Constructor
@@ -67,7 +67,7 @@ final readonly class CoreMigrations
      */
     public function getMigrator(): Migrator
     {
-        return new Migrator($this->zdb, self::NAMESPACE, self::PATH);
+        return new Migrator($this->zdb, self::CORE_NAMESPACE, self::PATH);
     }
 
     /**
@@ -90,7 +90,7 @@ final readonly class CoreMigrations
     private function getAvailable(): array
     {
         return array_map(
-            static fn(string $file): string => self::NAMESPACE . '\\' . basename($file, '.php'),
+            static fn(string $file): string => self::CORE_NAMESPACE . '\\' . basename($file, '.php'),
             glob(self::PATH . '/Version*.php')
         );
     }
@@ -108,7 +108,7 @@ final readonly class CoreMigrations
         $versions = $this->zdb->dbal->fetchFirstColumn('SELECT version FROM ' . PREFIX_DB . Migrator::TABLE);
         return array_values(array_filter(
             array_map(strval(...), $versions),
-            static fn(string $version): bool => str_starts_with($version, self::NAMESPACE . '\\')
+            static fn(string $version): bool => str_starts_with($version, self::CORE_NAMESPACE . '\\')
         ));
     }
 }

@@ -127,6 +127,6 @@ class CoreMigrationsTest extends BaseGaletteTestCase
      */
     private function getUnknownVersion(): string
     {
-        return CoreMigrations::NAMESPACE . '\Version999901010000';
+        return CoreMigrations::CORE_NAMESPACE . '\Version999901010000';
     }
 }
