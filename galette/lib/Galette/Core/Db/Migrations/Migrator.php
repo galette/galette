@@ -23,6 +23,7 @@ use Doctrine\Migrations\Version\ExecutionResult;
 use Doctrine\Migrations\Version\MigrationFactory as DoctrineFactory;
 use Galette\Core\Db;
 use Galette\Core\Logs;
+use LogicException;
 use Psr\Log\NullLogger;
 use Safe\DateTimeImmutable;
 use Throwable;
@@ -51,7 +52,7 @@ class Migrator
      * @param string $namespace Migrations namespace
      * @param string $path      Migrations directory
      */
-    public function __construct(Db $zdb, string $namespace, string $path)
+    public function __construct(private readonly Db $zdb, string $namespace, string $path)
     {
         $storage = new TableMetadataStorageConfiguration();
         $storage->setTableName(PREFIX_DB . self::TABLE);
@@ -96,17 +97,30 @@ class Migrator
 
         foreach ($this->getNewMigrations() as $migration) {
             $description = $migration->getMigration()->getDescription();
+            //MySQL commits on each change of structure, a transaction would be of no use
+            $transaction = $this->zdb->isPostgres();
+            if ($transaction) {
+                $this->zdb->beginTransaction();
+            }
             try {
-                $this->factory->getMigrator()->migrate(
-                    $this->factory->getMigrationPlanCalculator()->getPlanForVersions(
-                        [$migration->getVersion()],
-                        Direction::UP
-                    ),
-                    new MigratorConfiguration()
+                $plan = $this->factory->getMigrationPlanCalculator()->getPlanForVersions(
+                    [$migration->getVersion()],
+                    Direction::UP
                 );
+                $this->factory->getMigrator()->migrate($plan, new MigratorConfiguration());
+                if ($plan->getLast()->getResult()?->isSkipped() === true) {
+                    //Doctrine does not record it: the database would never be up to date
+                    throw new LogicException('A migration cannot be skipped: it has to return when there is nothing to do.');
+                }
+                if ($transaction) {
+                    $this->zdb->commit();
+                }
             } catch (Throwable $e) {
                 Logs::exception($e, 'Unable to run migration ' . $migration->getVersion(), Analog::ERROR);
                 $this->report->error($description, $e->getMessage());
+                if ($transaction) {
+                    $this->zdb->rollback();
+                }
                 return false;
             }
             $this->report->success($description);

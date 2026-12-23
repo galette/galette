@@ -12,13 +12,21 @@ namespace Galette\Tests\Core;
 
 use Analog\Analog;
 use Doctrine\DBAL\Schema\ForeignKeyConstraint\ReferentialAction;
+use Doctrine\Migrations\Exception\SkipMigration;
+use Galette\Core\Db;
+use Galette\Core\Db\Migrations\AbstractMigration;
 use Galette\Core\Db\Migrations\Migrator;
+use Galette\Core\Db\Migrations\Report;
 use Galette\Core\Db\Schema\TableBuilder;
 use Galette\Tests\BaseGaletteTestCase;
+use Galette\Tests\Migrations\Single\Version202601010000 as SingleMigration;
 use Galette\Tests\Migrations\Version202601010000;
 use Galette\Tests\Migrations\Version202601020000;
 use Galette\Tests\Migrations\Version202601030000;
 use Galette\Updater\AbstractUpdater;
+use Psr\Log\NullLogger;
+
+use function Safe\preg_grep;
 
 /**
  * Migrations tests
@@ -133,6 +141,209 @@ class MigratorTest extends BaseGaletteTestCase
     }
 
     /**
+     * What waits for the end of the transaction knows how it ended
+     */
+    public function testAfterCommit(): void
+    {
+        $calls = new \ArrayObject();
+        $register = static function (Db $zdb) use ($calls): void {
+            $zdb->afterCommit(static function () use ($calls): void {
+                $calls->append('done');
+            });
+        };
+
+        $migrator = $this->getSingleMigrator(static function (Db $zdb) use ($register): void {
+            $register($zdb);
+            throw new \RuntimeException('Interrupted');
+        });
+        $this->assertFalse($migrator->run());
+        $this->expectLogEntry(Analog::ERROR, 'Unable to run migration ' . SingleMigration::class);
+        $this->zdb->beginTransaction();
+        $this->zdb->commit();
+        //there is no transaction on MySQL: changes are already there
+        $this->assertCount($this->zdb->isPostgres() ? 0 : 1, $calls);
+
+        $calls->exchangeArray([]);
+        $this->assertTrue($this->getSingleMigrator($register)->run());
+        $this->assertCount(1, $calls);
+        $this->assertSame(0, $this->zdb->dbal->getTransactionNestingLevel());
+    }
+
+    /**
+     * A skipped migration would remain to be run forever
+     */
+    public function testSkipped(): void
+    {
+        $migrator = $this->getSingleMigrator(static function (): void {
+            throw new SkipMigration('Nothing to do');
+        });
+        $this->assertFalse($migrator->run());
+        $this->expectLogEntry(Analog::ERROR, 'A migration cannot be skipped');
+        $this->assertSame([SingleMigration::class => 'Single change'], $migrator->getPending());
+        $this->assertSame(0, $this->zdb->dbal->getTransactionNestingLevel());
+    }
+
+    /**
+     * An index is not mistaken for another one that has the same name
+     */
+    public function testAddIndex(): void
+    {
+        $this->createSample();
+        $describe = static fn(TableBuilder $table) => $table
+            ->id('id_child')
+            ->unsigned('id_parent')
+            ->string('label', 20)
+            ->index(['id_parent', 'label'], 'galette_migrtest_sample', 'galette_migrtest_sample');
+        $this->change('addIndex', 'migrtest_children', $describe);
+        $this->change('addIndex', 'migrtest_children', $describe);
+        $this->assertCount(1, preg_grep('/sample.* label|sample.*label/', $this->describe()['indexes']));
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('already has another index named galette_migrtest_sample');
+        $this->change('addIndex', 'migrtest_children', static fn(TableBuilder $table) => $table
+            ->string('label', 20)
+            ->index(['label'], 'galette_migrtest_sample', 'galette_migrtest_sample'));
+    }
+
+    /**
+     * On MySQL, the index of a foreign key has the default name of those that start with its column
+     */
+    public function testAddIndexNamedAsForeignKey(): void
+    {
+        $this->createSample();
+        $describe = static fn(TableBuilder $table) => $table
+            ->unsigned('id_parent')
+            ->string('label', 20)
+            ->unique(['id_parent', 'label']);
+        if (!$this->zdb->isPostgres()) {
+            $this->expectException(\LogicException::class);
+            $this->expectExceptionMessage('already has another index named id_parent');
+        }
+        $this->change('addIndex', 'migrtest_children', $describe);
+        $this->assertNotEmpty(preg_grep('/UNIQUE.*id_parent, label/', $this->describe()['indexes']));
+    }
+
+    /**
+     * A numbered column can be changed, and still numbers rows
+     */
+    public function testChangeNumberedColumn(): void
+    {
+        $this->createSample();
+        $before = $this->describe();
+        $this->change('changeColumn', 'migrtest_children', static fn(TableBuilder $table) => $table->id('id_child'));
+        $this->assertSame($before, $this->describe());
+        foreach (['a', 'b'] as $label) {
+            $this->zdb->dbal->insert(PREFIX_DB . 'migrtest_children', ['id_parent' => 1, 'label' => $label]);
+        }
+        $this->assertSame(
+            ['1', '2'],
+            array_map(strval(...), $this->zdb->dbal->fetchFirstColumn($this->getSelect() . ' ORDER BY id_child'))
+        );
+    }
+
+    /**
+     * A conversion is for one column
+     */
+    public function testChangeColumnsUsing(): void
+    {
+        $this->createSample();
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('one by one');
+        $this->change(
+            'changeColumn',
+            'migrtest_children',
+            static fn(TableBuilder $table) => $table->text('label')->text('other'),
+            'label::text'
+        );
+    }
+
+    /**
+     * Foreign key and indexes of a column are dropped with it, whatever the engine
+     */
+    public function testDropColumn(): void
+    {
+        $this->createSample();
+        $this->change('addIndex', 'migrtest_children', static fn(TableBuilder $table) => $table
+            ->unsigned('id_parent')
+            ->string('label', 20)
+            ->unique(['label', 'id_parent'], 'galette_migrtest_unique'));
+        $this->change('dropColumn', 'migrtest_children', 'id_parent');
+        $this->change('dropColumn', 'migrtest_children', 'id_parent');
+
+        $columns = $this->zdb->dbal->fetchFirstColumn(
+            'SELECT column_name FROM information_schema.columns WHERE table_schema = '
+            . ($this->zdb->isPostgres() ? 'current_schema()' : 'DATABASE()') . ' AND table_name = ?',
+            [PREFIX_DB . 'migrtest_children']
+        );
+        sort($columns);
+        $this->assertSame(['id_child', 'label', 'other'], $columns);
+        //only the primary key remains: the same label can be used twice
+        $this->assertCount(1, $this->describe(['indexes'])['indexes']);
+
+        $this->expectException(\LogicException::class);
+        $this->expectExceptionMessage('is part of the primary key');
+        $this->change('dropColumn', 'migrtest_children', 'id_child');
+    }
+
+    /**
+     * Create tables to change
+     */
+    private function createSample(): void
+    {
+        $this->change('createTable', 'migrtest_parents', static fn(TableBuilder $table) => $table->id('id_parent'));
+        $this->zdb->dbal->executeStatement('INSERT INTO ' . PREFIX_DB . 'migrtest_parents (id_parent) VALUES (1)');
+        $this->change('createTable', 'migrtest_children', static fn(TableBuilder $table) => $table
+            ->id('id_child')
+            ->reference('id_parent', 'migrtest_parents', 'id_parent')
+            ->string('label', 20)
+            ->string('other', 20, nullable: true));
+    }
+
+    /**
+     * Call what migrations use to change the database
+     *
+     * @param string $method    Method name
+     * @param mixed  ...$params Parameters
+     */
+    private function change(string $method, mixed ...$params): void
+    {
+        $migration = new class ($this->zdb, new Report(), new NullLogger()) extends AbstractMigration {
+            /**
+             * What the migration does
+             */
+            protected function getTitle(): string
+            {
+                return 'Test';
+            }
+
+            /**
+             * Change the database
+             */
+            protected function migrate(): void
+            {
+            }
+        };
+        (new \ReflectionMethod(AbstractMigration::class, $method))->invoke($migration, ...$params);
+    }
+
+    /**
+     * Get a migrator with a single migration
+     *
+     * @param \Closure(Db): void $change What the migration does
+     */
+    private function getSingleMigrator(\Closure $change): Migrator
+    {
+        $migrator = new Migrator(
+            $this->zdb,
+            'Galette\Tests\Migrations\Single',
+            GALETTE_ROOT . '../tests/fixtures/migrations/single'
+        );
+        $migrator->getPending();
+        SingleMigration::$change = $change;
+        return $migrator;
+    }
+
+    /**
      * Check the database once migrated: rows are kept, and tables are the same as if created at once
      */
     private function assertMigrated(): void
@@ -186,9 +397,11 @@ class MigratorTest extends BaseGaletteTestCase
     /**
      * Describe columns, indexes and foreign keys of the changed table
      *
+     * @param list<string> $kinds What to describe
+     *
      * @return array<string, list<string>>
      */
-    private function describe(): array
+    private function describe(array $kinds = ['columns', 'indexes', 'keys']): array
     {
         $queries = $this->zdb->isPostgres()
             ? [
@@ -212,7 +425,7 @@ class MigratorTest extends BaseGaletteTestCase
                         WHERE k.table_schema = DATABASE() AND k.table_name = ?'
             ];
         $description = [];
-        foreach ($queries as $kind => $query) {
+        foreach (array_intersect_key($queries, array_flip($kinds)) as $kind => $query) {
             $rows = array_map(
                 static fn(array $row): string => implode(' | ', $row),
                 $this->zdb->dbal->fetchAllNumeric($query, [PREFIX_DB . 'migrtest_children'])
@@ -245,7 +458,8 @@ class MigratorTest extends BaseGaletteTestCase
      */
     private function dropTables(): void
     {
-        foreach ([self::OTHER_TABLE, ...array_map(static fn(string $table): string => PREFIX_DB . $table, self::TABLES)] as $table) {
+        //last one always exists: MySQL does not complain about it
+        foreach ([...array_map(static fn(string $table): string => PREFIX_DB . $table, self::TABLES), self::OTHER_TABLE] as $table) {
             $this->zdb->dbal->executeStatement('DROP TABLE IF EXISTS ' . $table);
         }
     }
