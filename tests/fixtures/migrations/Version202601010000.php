@@ -40,8 +40,18 @@ class Version202601010000 extends AbstractMigration
             ->unique(['name']));
         $this->createTable('migrtest_children', static fn(TableBuilder $table) => $table
             ->id('id_child')
-            ->reference('id_parent', 'migrtest_parents', 'id_parent', ReferentialAction::CASCADE)
-            ->reference('id_other', 'migrtest_parents', 'id_parent', nullable: true)
+            ->reference(
+                name: 'id_parent',
+                table: 'migrtest_parents',
+                column: 'id_parent',
+                on_delete: ReferentialAction::CASCADE
+            )
+            ->reference(
+                name: 'id_other',
+                table: 'migrtest_parents',
+                column: 'id_parent',
+                nullable: true
+            )
             ->string('label', 20, default: 'a')
             ->text('old', nullable: true));
 

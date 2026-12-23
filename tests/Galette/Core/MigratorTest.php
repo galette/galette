@@ -147,16 +147,26 @@ class MigratorTest extends BaseGaletteTestCase
         $this->zdb->dbal->executeStatement('DROP TABLE ' . PREFIX_DB . 'migrtest_children');
         $builder = (new TableBuilder('migrtest_children', PREFIX_DB, $this->zdb->isPostgres()))
             ->id('id_child')
-            ->reference('id_other', 'migrtest_parents', 'id_parent', nullable: true)
+            ->reference(
+                name: 'id_other',
+                table: 'migrtest_parents',
+                column: 'id_parent',
+                nullable: true
+            )
             ->reference('id_parent', 'migrtest_parents', 'id_parent')
-            ->string('label', 100, nullable: true, default: 'b')
+            ->string(
+                name: 'label',
+                length: 100,
+                nullable: true,
+                default: 'b'
+            )
             ->datetime('since', nullable: true)
             ->boolean('active', default: true)
             ->reference(
-                'id_third',
-                'migrtest_parents',
-                'id_parent',
-                ReferentialAction::SET_NULL,
+                name: 'id_third',
+                table: 'migrtest_parents',
+                column: 'id_parent',
+                on_delete: ReferentialAction::SET_NULL,
                 nullable: true
             )
             ->index(['active'], 'galette_migrtest_children_active', 'galette_migrtest_children_active')

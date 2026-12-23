@@ -41,7 +41,7 @@ class Version202601020000 extends AbstractMigration
             ->boolean('active', default: true)
             ->unsigned('id_third', nullable: true));
         $this->changeColumn('migrtest_children', static fn(TableBuilder $table) => $table
-            ->string('label', 100, nullable: true, default: 'b'));
+            ->string(name: 'label', length: 100, nullable: true, default: 'b'));
         $this->dropColumn('migrtest_children', 'old');
         $this->addIndex('migrtest_children', static fn(TableBuilder $table) => $table
             ->string('label', 100)
@@ -51,7 +51,13 @@ class Version202601020000 extends AbstractMigration
         $this->dropForeignKey('migrtest_children', 'id_parent');
         $this->addForeignKey('migrtest_children', static fn(TableBuilder $table) => $table
             ->reference('id_parent', 'migrtest_parents', 'id_parent')
-            ->reference('id_third', 'migrtest_parents', 'id_parent', ReferentialAction::SET_NULL, nullable: true));
+            ->reference(
+                name: 'id_third',
+                table: 'migrtest_parents',
+                column: 'id_parent',
+                on_delete: ReferentialAction::SET_NULL,
+                nullable: true
+            ));
 
         if (self::$fail) {
             throw new \RuntimeException('Interrupted');
