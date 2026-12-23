@@ -499,7 +499,8 @@ vendor/bin/phpstan analyse
 
 ### Database Changes
 
-1. Change the structure in `galette/install/scripts/mysql.sql` and `pgsql.sql` (new instances)
+1. Change the structure in `galette/install/scripts/mysql.sql` and `pgsql.sql` (new instances), and in
+   `galette/lib/Galette/Core/Db/Schema/CoreSchema.php`; `CoreSchemaTest` fails when they differ
 2. Add the update of existing instances to `galette/install/scripts/sql/upgrade-to-<version>-mysql.sql` and
    `upgrade-to-<version>-pgsql.sql`, run by the update class `galette/install/scripts/upgrade-to-<version>.php`;
    complete the files of the next version when they exist
