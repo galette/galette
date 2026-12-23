@@ -89,6 +89,7 @@ const paths = {
     main: [
       './node_modules/js-cookie/dist/js.cookie.js',
       './ui/js/dropdown-a11y.js',
+      './ui/js/password-strength.js',
       './ui/js/common.js'
     ],
     masschanges: [
