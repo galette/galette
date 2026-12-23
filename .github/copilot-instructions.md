@@ -322,7 +322,7 @@ vendor/bin/phpcs
 6. Commit and create PR
 
 ### Modifying Database Schema
-1. Change the structure in `galette/install/scripts/mysql.sql` and `pgsql.sql`
+1. Change the structure in `galette/install/scripts/mysql.sql` and `pgsql.sql`, and in `galette/lib/Galette/Core/Db/Schema/CoreSchema.php`; `CoreSchemaTest` fails when they differ
 2. Add the update to `galette/install/scripts/sql/upgrade-to-<version>-mysql.sql` and `-pgsql.sql`, run by `galette/install/scripts/upgrade-to-<version>.php`
 3. Test migration on clean database and on existing database with data
 4. Update relevant model classes
