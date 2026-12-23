@@ -270,6 +270,14 @@ class PaymentTypeController extends CrudController
     protected function doDelete(array $args, array $post): bool
     {
         $ptype = new PaymentType($this->zdb, (int)$args['id']);
+        if (!$ptype->isSystemType() && $ptype->isUsed()) {
+            $this->flash->addMessage(
+                'error_detected',
+                _T("Cannot delete this label: it's still used")
+            );
+            return false;
+        }
+
         return $ptype->remove();
     }
 
