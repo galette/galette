@@ -71,6 +71,19 @@ final readonly class CoreMigrations
     }
 
     /**
+     * Record all migrations for a new instance, that may replace a former one
+     *
+     * Those it had run and that this version does not know are forgotten.
+     */
+    public function markAsNew(): void
+    {
+        foreach ($this->getUnknown() as $version) {
+            $this->zdb->dbal->delete(PREFIX_DB . Migrator::TABLE, ['version' => $version]);
+        }
+        $this->getMigrator()->markAsDone();
+    }
+
+    /**
      * Record what the update script used before migrations already did
      *
      * @param string $version Database version

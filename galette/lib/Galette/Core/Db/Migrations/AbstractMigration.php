@@ -22,6 +22,7 @@ use Galette\Core\Db;
 use Galette\Core\Db\Schema\TableBuilder;
 use LogicException;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 use function Safe\preg_match;
 use function Safe\preg_replace;
@@ -466,7 +467,11 @@ abstract class AbstractMigration extends DoctrineMigration
      */
     private function renameForeignKeyIndex(string $table, string $column, Table $described): void
     {
-        $constraint = $this->getForeignKeys($table)[$column];
+        $constraint = $this->getForeignKeys($table)[$column] ?? throw new RuntimeException(sprintf(
+            'Foreign key on %1$s.%2$s has not been created: the engine of the table may not support it.',
+            $this->getTableName($table),
+            $column
+        ));
         if (!isset($this->getIndexes($table)[$constraint])) {
             return;
         }

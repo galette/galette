@@ -17,6 +17,10 @@ use Galette\Core\Install;
 use Galette\Migrations\Version202612231130;
 use Galette\Migrations\Version202612231160;
 use Galette\Tests\BaseGaletteTestCase;
+use Galette\Tests\MigrationHelper;
+
+use function Safe\preg_match_all;
+use function Safe\preg_replace;
 
 /**
  * Migrations of Galette itself tests
@@ -25,6 +29,8 @@ use Galette\Tests\BaseGaletteTestCase;
  */
 class CoreMigrationsTest extends BaseGaletteTestCase
 {
+    use MigrationHelper;
+
     //changing tables implicitly commits transactions on MySQL
     protected bool $db_transactions = false;
 
@@ -85,6 +91,144 @@ class CoreMigrationsTest extends BaseGaletteTestCase
         $this->assertSame([$this->getUnknownVersion()], $this->migrations->getUnknown());
         $this->assertFalse($this->zdb->isUpToDate());
         $this->expectLogEntry(Analog::ERROR, 'Database comes from a newer version of Galette');
+    }
+
+    /**
+     * A database from a newer version is left as it is
+     */
+    public function testNewerIsNotUpdated(): void
+    {
+        $install = $this->getInstall();
+        $this->assertFalse($install->isFromNewerVersion($this->zdb));
+
+        $this->zdb->dbal->insert(PREFIX_DB . Migrator::TABLE, ['version' => $this->getUnknownVersion()]);
+        $this->zdb->dbal->delete(PREFIX_DB . Migrator::TABLE, ['version' => Version202612231130::class]);
+        $this->assertTrue($install->isFromNewerVersion($this->zdb));
+        $this->assertFalse($install->executeScripts($this->zdb));
+        $this->assertSame(
+            [['message' => Install::getNewerVersionMessage(), 'res' => false]],
+            $install->getDbInstallReport()
+        );
+        $this->assertSame([Version202612231130::class], $this->migrations->getMissing());
+        $this->expectLogEntry(Analog::ERROR, 'Database comes from a newer version of Galette');
+        $this->migrations->markAsNew();
+
+        //no migration tells it, but the version does
+        try {
+            $install->updateDbVersion($this->zdb, '9.000');
+            $this->assertFalse($install->executeScripts($this->zdb));
+            $this->assertSame('9.000', $this->zdb->getDbVersion());
+        } finally {
+            $install->updateDbVersion($this->zdb, GALETTE_DB_VERSION);
+        }
+        $this->expectLogEntry(Analog::ERROR, 'Database comes from a newer version of Galette');
+    }
+
+    /**
+     * A new instance forgets migrations of the former one, those of plugins aside
+     */
+    public function testNewInstance(): void
+    {
+        $plugin = 'GalettePlugin\Migrations\Version202601010000';
+        foreach ([$this->getUnknownVersion(), $plugin] as $version) {
+            $this->zdb->dbal->insert(PREFIX_DB . Migrator::TABLE, ['version' => $version]);
+        }
+
+        $this->migrations->markAsNew();
+        $this->assertSame([], $this->migrations->getUnknown());
+        $this->assertTrue($this->zdb->isUpToDate());
+        $this->assertSame(1, $this->zdb->dbal->delete(PREFIX_DB . Migrator::TABLE, ['version' => $plugin]));
+    }
+
+    /**
+     * Schedules get the same table as new instances, whatever former updates left
+     */
+    public function testSchedules(): void
+    {
+        if ($this->zdb->isPostgres()) {
+            $this->markTestSkipped('Foreign key is only changed on MySQL');
+        }
+        $table = PREFIX_DB . 'payments_schedules';
+        $expected = [
+            'CONSTRAINT FOREIGN KEY (`id_cotis`) REFERENCES `' . PREFIX_DB . 'cotisations` (`id_cotis`) ON DELETE CASCADE ON UPDATE CASCADE',
+            'CONSTRAINT FOREIGN KEY (`id_paymenttype`) REFERENCES `' . PREFIX_DB . 'paymenttypes` (`type_id`) ON UPDATE CASCADE',
+            'ENGINE=InnoDB',
+            'KEY `id_cotis` (`id_cotis`)',
+            'KEY `id_paymenttype` (`id_paymenttype`)',
+            'PRIMARY KEY (`id_schedule`)'
+        ];
+
+        //as 1.3 had it: MySQL named the index
+        $this->dropSchedulesKeys();
+        $this->zdb->dbal->executeStatement(
+            'ALTER TABLE ' . $table . ' ADD FOREIGN KEY (id_cotis) REFERENCES ' . PREFIX_DB . 'cotisations (id_cotis)'
+            . ' ON DELETE CASCADE ON UPDATE CASCADE, ADD FOREIGN KEY (id_paymenttype) REFERENCES ' . PREFIX_DB
+            . 'paymenttypes (type_id) ON DELETE CASCADE ON UPDATE CASCADE'
+        );
+        $this->assertSame([], $this->migrate(Version202612231160::class)->getEntries());
+        $this->assertSame($expected, $this->getDefinition($table));
+
+        //an engine without foreign keys, and a schedule without its contribution
+        $this->dropSchedulesKeys();
+        $this->zdb->dbal->executeStatement('ALTER TABLE ' . $table . ' ENGINE=MyISAM');
+        $this->zdb->dbal->insert($table, [
+            'id_cotis' => 999999,
+            'id_paymenttype' => 1,
+            'creation_date' => '2026-12-23',
+            'scheduled_date' => '2026-12-23',
+            'amount' => 10
+        ]);
+        $this->assertSame(
+            [
+                'Table ' . $table . ' has been converted to InnoDB/utf8mb4.',
+                '1 orphaned rows (unknown id_cotis) have been removed from ' . $table . '.'
+            ],
+            array_column($this->migrate(Version202612231160::class)->getEntries(), 'message')
+        );
+        $this->assertSame($expected, $this->getDefinition($table));
+    }
+
+    /**
+     * Drop foreign keys of schedules, and their indexes
+     */
+    private function dropSchedulesKeys(): void
+    {
+        $table = PREFIX_DB . 'payments_schedules';
+        $keys = $this->zdb->dbal->fetchFirstColumn(
+            'SELECT constraint_name FROM information_schema.key_column_usage'
+            . ' WHERE table_schema = DATABASE() AND referenced_table_name IS NOT NULL AND table_name = ?',
+            [$table]
+        );
+        foreach ($keys as $key) {
+            $this->zdb->dbal->executeStatement('ALTER TABLE ' . $table . ' DROP FOREIGN KEY `' . $key . '`');
+        }
+        $indexes = $this->zdb->dbal->fetchFirstColumn(
+            "SELECT DISTINCT index_name FROM information_schema.statistics"
+            . " WHERE table_schema = DATABASE() AND index_name <> 'PRIMARY' AND table_name = ?",
+            [$table]
+        );
+        foreach ($indexes as $index) {
+            $this->zdb->dbal->executeStatement('ALTER TABLE ' . $table . ' DROP INDEX `' . $index . '`');
+        }
+    }
+
+    /**
+     * Get keys and engine of a table; names of foreign keys depend on the server and its version
+     *
+     * @param string $table Table name
+     *
+     * @return list<string>
+     */
+    private function getDefinition(string $table): array
+    {
+        $row = $this->zdb->dbal->fetchNumeric('SHOW CREATE TABLE ' . $table);
+        $this->assertNotFalse($row);
+        //restricting is the default, that some servers do not tell
+        $definition = preg_replace(['/CONSTRAINT `[^`]+`/', '/ ON DELETE RESTRICT/'], ['CONSTRAINT', ''], (string)$row[1]);
+        preg_match_all('/(?:CONSTRAINT|PRIMARY KEY|(?<=  )KEY) .+?(?=,?$)|ENGINE=\w+/m', $definition, $matches);
+        $lines = $matches[0];
+        sort($lines);
+        return $lines;
     }
 
     /**

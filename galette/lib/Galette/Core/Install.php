@@ -769,6 +769,15 @@ class Install
         $this->scripts_root = $spath ?? GALETTE_ROOT . '/install';
         $scripts_path = $this->scripts_root . '/scripts/';
 
+        if ($spath === null && $this->isUpgrade() && $this->isFromNewerVersion($zdb)) {
+            Analog::log('Database comes from a newer version of Galette, it is not updated.', Analog::ERROR);
+            $this->report[] = [
+                'message' => self::getNewerVersionMessage(),
+                'res'     => false
+            ];
+            return false;
+        }
+
         foreach ($update_scripts as $key => $val) {
             if (str_ends_with($val, '.sql')) {
                 //just a SQL script, run it
@@ -781,6 +790,10 @@ class Install
                 //next scripts rely on this one, and would hide it has to be run again
                 $fatal_error = true;
                 break;
+            }
+            if ($this->isUpgrade()) {
+                //trying again starts from the script that failed
+                $this->installed_version = (string)$key;
             }
 
             Analog::log(
@@ -796,6 +809,26 @@ class Install
     }
 
     /**
+     * Does the database come from a version of Galette newer than this one?
+     *
+     * @param Db $zdb Database instance
+     */
+    public function isFromNewerVersion(Db $zdb): bool
+    {
+        $version = $this->getCurrentVersion($zdb);
+        return $version !== false && (float)$version > (float)GALETTE_DB_VERSION
+            || (new CoreMigrations($zdb))->getUnknown() !== [];
+    }
+
+    /**
+     * Get what to tell when the database comes from a newer version of Galette
+     */
+    public static function getNewerVersionMessage(): string
+    {
+        return _T('The database comes from a newer version of Galette: install this version, or restore a backup.');
+    }
+
+    /**
      * Run migrations of Galette, or record them all for a new instance
      *
      * @param Db $zdb Database instance
@@ -804,7 +837,7 @@ class Install
     {
         $migrations = new CoreMigrations($zdb);
         if (!$this->isUpgrade()) {
-            $migrations->getMigrator()->markAsDone();
+            $migrations->markAsNew();
             return true;
         }
 

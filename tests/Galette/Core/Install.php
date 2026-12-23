@@ -16,6 +16,7 @@ use function Safe\chmod;
 use function Safe\file_get_contents;
 use function Safe\file_put_contents;
 use function Safe\fileperms;
+use function Safe\glob;
 use function Safe\json_decode;
 use function Safe\mkdir;
 use function Safe\putenv;
@@ -1017,6 +1018,57 @@ define('PREFIX_DB', '" . PREFIX_DB . "');
             ],
             $this->install->getDbInstallReport()
         );
+    }
+
+    /**
+     * Update stops at the first script that fails, and starts again from this one
+     */
+    public function testExecuteScriptsStopsOnFailure(): void
+    {
+        $path = sys_get_temp_dir() . '/galette-update-report-' . uniqid();
+        mkdir($path . '/scripts', 0o755, recursive: true);
+        foreach (['9.91' => 'true', '9.92' => 'false', '9.93' => 'true'] as $version => $result) {
+            file_put_contents(
+                $path . '/scripts/upgrade-to-' . $version . '.php',
+                sprintf(
+                    <<<'PHP'
+                        <?php
+
+                        declare(strict_types=1);
+
+                        namespace Galette\Updates;
+
+                        class UpgradeTo%1$s extends \Galette\Updater\AbstractUpdater
+                        {
+                            protected ?string $db_version = GALETTE_DB_VERSION;
+
+                            protected function update(): bool
+                            {
+                                return %2$s;
+                            }
+                        }
+                        PHP,
+                    str_replace('.', '', $version),
+                    $result
+                )
+            );
+        }
+
+        try {
+            $errors = [];
+            $this->install->setMode(\Galette\Core\Install::UPDATE);
+            $this->install->setDbType(TYPE_DB, $errors);
+            $this->assertSame([], $errors);
+            $this->install->setInstalledVersion('9.90');
+            $this->assertFalse($this->install->executeScripts($this->zdb, $path));
+            $this->assertSame([true, false], array_column($this->install->getDbInstallReport(), 'res'));
+            $this->assertSame(['9.92', '9.93'], array_keys($this->install->getScripts($path)));
+        } finally {
+            array_map(unlink(...), glob($path . '/scripts/*.php'));
+            rmdir($path . '/scripts');
+            rmdir($path);
+        }
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'Unable to run 9.92 update script');
     }
 
     /**
