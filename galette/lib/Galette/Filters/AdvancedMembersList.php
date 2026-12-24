@@ -621,6 +621,11 @@ class AdvancedMembersList extends MembersList
                             ) {
                                 continue;
                             }
+                            if (is_array($cd)) {
+                                //a dynamic choice: keep only scalar options, so
+                                //nothing but values ever reaches the query
+                                $cd = array_values(array_filter($cd, is_scalar(...)));
+                            }
                             $this->contrib_dynamic[$id] = $cd;
                         }
                     } else {
@@ -702,7 +707,11 @@ class AdvancedMembersList extends MembersList
                         if (is_array($value) || trim((string)$value) !== '') {
                             $id = str_starts_with($name, 'cdsc_') ? substr($name, 5, strlen($name)) : substr($name, 4, strlen($name));
                             $dyn_field = DynamicField::loadFieldType($zdb, (int)$id);
-                            if ($dyn_field instanceof \Galette\DynamicFields\Date) {
+                            if (is_array($value)) {
+                                //a dynamic choice: keep only scalar options, so
+                                //nothing but values ever reaches the query
+                                $value = array_values(array_filter($value, is_scalar(...)));
+                            } elseif ($dyn_field instanceof \Galette\DynamicFields\Date) {
                                 if (RelativeDate::isRelative($value)) {
                                     if (!$this->isUsableRelativeDate($value, $dyn_field->getName())) {
                                         break;

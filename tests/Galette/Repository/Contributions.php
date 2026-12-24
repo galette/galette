@@ -311,6 +311,12 @@ class Contributions extends GaletteTestCase
         $this->assertFalse($contrib instanceof \Galette\Entity\Contribution);
 
         $this->assertSame([], $contributions->getArrayList([]));
+
+        //a posted array element must never reach the query as SQL
+        $this->assertSame([], $contributions->getArrayList([['(SELECT 1)' => 'literal']]));
+        $list = $contributions->getArrayList([['(SELECT 1)' => 'literal'], $this->contrib->id], as_contrib: true);
+        $this->assertCount(1, $list);
+        $this->assertStringNotContainsString('(SELECT 1)', $this->zdb->query_string);
     }
 
     /**

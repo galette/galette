@@ -184,6 +184,14 @@ class ScheduledPaymentsList extends Pagination
                 case 'member_filter':
                     $this->$name = (int)$value;
                     break;
+                case 'selected':
+                    //a posted selection must never reach a query as anything
+                    //but a list of positive integers
+                    $this->selected = is_array($value) ? array_values(array_unique(array_filter(
+                        array_map(intval(...), array_filter($value, is_scalar(...))),
+                        static fn(int $id): bool => $id > 0
+                    ))) : [];
+                    break;
                 default:
                     $this->$name = $value;
                     break;

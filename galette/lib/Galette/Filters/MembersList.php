@@ -155,6 +155,21 @@ class MembersList extends Pagination
 
             switch ($name) {
                 case 'selected':
+                    if (is_array($value)) {
+                        //a posted selection must never reach a query as anything
+                        //but a list of positive integers
+                        $this->selected = array_values(array_unique(array_filter(
+                            array_map(intval(...), array_filter($value, is_scalar(...))),
+                            static fn(int $id): bool => $id > 0
+                        )));
+                    } elseif ($value !== null) {
+                        Analog::log(
+                            '[MembersList] Value for property `selected`'
+                            . ' should be an array (' . gettype($value) . ' given)',
+                            Analog::WARNING
+                        );
+                    }
+                    break;
                 case 'unreachable':
                     if (is_array($value)) {
                         $this->$name = $value;

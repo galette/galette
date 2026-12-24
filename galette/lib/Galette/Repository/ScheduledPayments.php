@@ -80,6 +80,10 @@ class ScheduledPayments
      */
     public function getArrayList(array $ids, bool $as_object = false, ?array $fields = null): array
     {
+        $ids = array_values(array_unique(array_filter(
+            array_map(intval(...), array_filter($ids, is_scalar(...))),
+            static fn(int $id): bool => $id > 0
+        )));
         if (count($ids) < 1) {
             Analog::log('No scheduled payment selected.', Analog::INFO);
             return [];
@@ -412,7 +416,15 @@ class ScheduledPayments
      */
     public function remove(int|array $ids, History $hist, bool $transaction = true): bool
     {
-        $list = is_array($ids) ? $ids : [$ids];
+        $list = array_values(array_unique(array_filter(
+            array_map(intval(...), array_filter(is_array($ids) ? $ids : [$ids], is_scalar(...))),
+            static fn(int $id): bool => $id > 0
+        )));
+
+        if ($list === []) {
+            Analog::log('No valid scheduled payment to remove.', Analog::INFO);
+            return false;
+        }
 
         try {
             if ($transaction) {

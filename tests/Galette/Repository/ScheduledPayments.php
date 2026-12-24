@@ -189,6 +189,12 @@ class ScheduledPayments extends GaletteTestCase
         $this->assertCount(2, $list);
         $contrib = array_pop($list);
         $this->assertFalse($contrib instanceof \Galette\Entity\ScheduledPayment);
+
+        //a posted array element must never reach the query as SQL
+        $this->assertSame([], $scheduledPayments->getArrayList([['(SELECT 1)' => 'literal']]));
+        $list = $scheduledPayments->getArrayList([['(SELECT 1)' => 'literal'], $id_1], as_object: true);
+        $this->assertCount(1, $list);
+        $this->assertStringNotContainsString('(SELECT 1)', $this->zdb->query_string);
     }
 
     /**
