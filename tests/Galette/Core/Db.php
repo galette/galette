@@ -363,11 +363,12 @@ class Db extends BaseGaletteTestCase
     }
 
     /**
-     * Test the local laminas-db hardening refuses a [value => literal] predicate
-     * argument with a non-integer key, so a posted array cannot inject SQL
+     * Test the local laminas-db hardening refuses a [value => type] predicate
+     * argument with a non-integer key, whatever the type, so a posted array
+     * cannot inject SQL nor name an arbitrary column
      * (patches/laminas-db-array-predicate.patch)
      */
-    public function testArrayPredicateLiteralRefused(): void
+    public function testArrayPredicateNonIntegerKeyRefused(): void
     {
         //a legitimate value list still builds and runs
         $select = $this->zdb->select('preferences', 'p');
@@ -375,22 +376,38 @@ class Db extends BaseGaletteTestCase
         $this->zdb->execute($select);
         $this->assertStringContainsStringIgnoringCase('in (', $this->zdb->query_string);
 
-        //the [value => literal] array form, as a posted body x[0][<SQL>]=literal
-        //would decode to, is refused instead of being written verbatim
-        $thrown = false;
-        try {
-            $select = $this->zdb->select('preferences', 'p');
-            $select->where->in('p.nom_pref', [['(SELECT 1)' => 'literal']]);
-            $this->zdb->execute($select);
-        } catch (\Throwable) {
-            $thrown = true;
+        //all the [value => type] forms a posted body x[0][<payload>]=<type>
+        //would decode to are refused instead of being used: "literal" and
+        //"select" would write the key verbatim, "identifier" as a column name,
+        //and a non-string type slips through the loose in_array() upstream
+        $payloads = [
+            [['(SELECT 1)' => 'literal']],
+            [['(SELECT 1)' => 'select']],
+            [['id_adh' => 'identifier']],
+            [['(SELECT 1)' => 'value']],
+            [['(SELECT 1)' => true]],
+        ];
+        foreach ($payloads as $payload) {
+            $thrown = false;
+            try {
+                $select = $this->zdb->select('preferences', 'p');
+                $select->where->in('p.nom_pref', $payload);
+                $this->zdb->execute($select);
+            } catch (\Throwable) {
+                $thrown = true;
+            }
+            $this->assertTrue(
+                $thrown,
+                'A [value => type] predicate with a non-integer key must be refused: '
+                . print_r($payload, return: true)
+            );
+            $this->assertStringNotContainsString('(SELECT 1)', $this->zdb->query_string);
+            $this->assertStringNotContainsString('id_adh', $this->zdb->query_string);
         }
         $this->expectLogEntry(
             \Analog\Analog::ERROR,
-            'Refusing a [value => literal] predicate argument with a non-integer key'
+            'Refusing a [value => type] predicate argument with a non-integer key'
         );
-        $this->assertTrue($thrown, 'The [value => literal] predicate form must be refused');
-        $this->assertStringNotContainsString('(SELECT 1)', $this->zdb->query_string);
     }
 
     /**

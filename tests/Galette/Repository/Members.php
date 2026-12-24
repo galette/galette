@@ -2292,10 +2292,11 @@ class Members extends GaletteTestCase
         $this->assertFalse($members->getArrayList(['abc', -1, 0]));
 
         //a posted array element must never reach the query as SQL
-        $list = $members->getArrayList([['(SELECT 1)' => 'literal'], $this->mids[0]]);
+        $list = $members->getArrayList([['(SELECT 1)' => 'literal'], $this->mids[0]]); //@phpstan-ignore argument.type
+        $this->assertIsArray($list);
         $this->assertCount(1, $list);
         $this->assertStringNotContainsString('(SELECT 1)', $this->zdb->query_string);
-        $this->assertFalse($members->getArrayList([['(SELECT 1)' => 'literal']]));
+        $this->assertFalse($members->getArrayList([['(SELECT 1)' => 'literal']])); //@phpstan-ignore argument.type
 
         //anonymous users cannot get anything...
         $this->login->logOut();
@@ -2511,9 +2512,9 @@ class Members extends GaletteTestCase
         $this->assertGreaterThan(0, $before);
 
         //a crafted array element is dropped: no member is removed, no SQL injected
-        $members->removeMembers([['(SELECT 515151)' => 'literal']]);
+        $members->removeMembers([['(SELECT 515151)' => 'literal']]); //@phpstan-ignore argument.type
         $this->assertStringNotContainsString('(SELECT 515151)', $this->zdb->query_string);
-        $this->assertSame($before, $this->container->make(\Galette\Repository\Members::class)->getList()->count());
+        $this->assertCount($before, $this->container->make(\Galette\Repository\Members::class)->getList());
 
         $this->login->logOut();
     }

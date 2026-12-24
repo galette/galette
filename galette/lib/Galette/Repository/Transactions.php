@@ -274,12 +274,14 @@ class Transactions
      */
     public function remove(array|int $ids, History $hist): bool
     {
-        $list = [];
-        if (is_numeric($ids)) {
-            //we've got only one identifier
-            $list[] = $ids;
-        } else {
-            $list = $ids;
+        $list = array_values(array_unique(array_filter(
+            array_map(intval(...), array_filter(is_array($ids) ? $ids : [$ids], is_scalar(...))),
+            static fn(int $id): bool => $id > 0
+        )));
+
+        if ($list === []) {
+            Analog::log('No valid transaction to remove.', Analog::INFO);
+            return false;
         }
 
         try {
