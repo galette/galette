@@ -38,6 +38,8 @@ class CsvOut extends Csv
     public const string DEFAULT_DIRECTORY = GALETTE_EXPORTS_PATH;
     //UTF-8 byte order mark, so spreadsheets like Excel detect the encoding
     public const string UTF8_BOM = "\xEF\xBB\xBF";
+    //End of the names of tables exports files, up to Galette 1.3.5
+    private const string FORMER_TABLE_SUFFIX = '_full.csv';
 
     private string $legacy_parameted_file = 'exports.xml';
     private string $parameted_file = 'exports.yaml';
@@ -141,6 +143,31 @@ class CsvOut extends Csv
         } catch (FilesystemException $e) {
             Logs::exception($e, 'Unable to write ' . $what . ' CSV export to ' . $this->getPath(), Analog::ERROR);
         }
+    }
+
+    /**
+     * Is a file a table export from Galette 1.3.5 or older? Those are no longer available.
+     *
+     * @param string $name File name
+     */
+    public static function isFormerTableExport(string $name): bool
+    {
+        //some filesystems are not case-sensitive
+        $name = strtolower($name);
+        return str_starts_with($name, strtolower(PREFIX_DB)) && str_ends_with($name, self::FORMER_TABLE_SUFFIX);
+    }
+
+    /**
+     * Retrieve a list of already existing CSV files
+     *
+     * @return array<int, array<string,string>>
+     */
+    public function getExisting(): array
+    {
+        return array_values(array_filter(
+            parent::getExisting(),
+            static fn(array $file): bool => !self::isFormerTableExport($file['name'])
+        ));
     }
 
     /**

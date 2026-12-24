@@ -99,7 +99,7 @@ class CsvController extends GaletteRoutingTestCase
             $test_response = $this->app->handle($request);
             $this->assertSame(['Location' => [$this->routeparser->urlFor('export')]], $test_response->getHeaders());
             $this->assertSame(301, $test_response->getStatusCode());
-            $this->assertFileDoesNotExist(\Galette\IO\CsvOut::DEFAULT_DIRECTORY . 'otherapp_users_full.csv');
+            $this->assertFileDoesNotExist(\Galette\IO\CsvOut::DEFAULT_DIRECTORY . 'otherapp_users_table.csv');
             $this->expectFlashData([]);
             $this->expectLogEntry(\Analog\Analog::WARNING, 'Trying to export unknown table otherapp_users');
         } finally {
@@ -107,8 +107,8 @@ class CsvController extends GaletteRoutingTestCase
                 'DROP ' . ($this->zdb->isPostgres() ? '' : 'TEMPORARY ') . 'TABLE otherapp_users',
                 \Laminas\Db\Adapter\Adapter::QUERY_MODE_EXECUTE
             );
-            if (file_exists(\Galette\IO\CsvOut::DEFAULT_DIRECTORY . 'otherapp_users_full.csv')) {
-                unlink(\Galette\IO\CsvOut::DEFAULT_DIRECTORY . 'otherapp_users_full.csv');
+            if (file_exists(\Galette\IO\CsvOut::DEFAULT_DIRECTORY . 'otherapp_users_table.csv')) {
+                unlink(\Galette\IO\CsvOut::DEFAULT_DIRECTORY . 'otherapp_users_table.csv');
             }
         }
     }
@@ -120,7 +120,7 @@ class CsvController extends GaletteRoutingTestCase
      */
     private function exportTable(string $table): string
     {
-        $file = PREFIX_DB . $table . '_full.csv';
+        $file = PREFIX_DB . $table . '_table.csv';
         $request = $this->createRequest('doExport', [], 'POST')
             ->withParsedBody(['export_tables' => [PREFIX_DB . $table]]);
         $test_response = $this->app->handle($request);
@@ -161,7 +161,7 @@ class CsvController extends GaletteRoutingTestCase
             $request = $this->createRequest('doExport', [], 'POST')->withParsedBody(['export_tables' => [$table]]);
             $test_response = $this->app->handle($request);
             $this->assertSame(301, $test_response->getStatusCode());
-            $this->assertFileDoesNotExist(CsvOut::DEFAULT_DIRECTORY . $table . '_full.csv');
+            $this->assertFileDoesNotExist(CsvOut::DEFAULT_DIRECTORY . $table . '_table.csv');
             $this->expectFlashData([]);
             $this->expectLogEntry(\Analog\Analog::WARNING, 'Trying to export unknown table ' . $table);
         }
@@ -259,7 +259,7 @@ class CsvController extends GaletteRoutingTestCase
                 \Galette\Entity\Document::TABLE
             ];
             foreach ($tables as $table) {
-                $path = CsvOut::DEFAULT_DIRECTORY . PREFIX_DB . $table . '_full.csv';
+                $path = CsvOut::DEFAULT_DIRECTORY . PREFIX_DB . $table . '_table.csv';
                 if (file_exists($path)) {
                     unlink($path);
                 }
@@ -320,6 +320,50 @@ class CsvController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test tables exports from former versions are neither listed nor served
+     */
+    public function testFormerTablesExports(): void
+    {
+        $former = PREFIX_DB . \Galette\Entity\Adherent::TABLE . '_full.csv';
+        //only names of former tables exports are concerned
+        $other = 'members_full.csv';
+        $contents = '"id_adh"' . "\r\n" . '"1"' . "\r\n";
+        try {
+            foreach ([$former, $other] as $file) {
+                file_put_contents(CsvOut::DEFAULT_DIRECTORY . $file, $contents);
+            }
+
+            $this->logSuperAdmin();
+            $body = (string)$this->app->handle($this->createRequest('export'))->getBody();
+            $this->assertStringNotContainsString($former, $body);
+            $this->assertStringContainsString($other, $body);
+
+            $request = $this->createRequest('getCsv', ['type' => 'export', 'file' => $former]);
+            $test_response = $this->app->handle($request);
+            $this->assertSame(404, $test_response->getStatusCode());
+            $this->expectLogEntry(
+                \Analog\Analog::WARNING,
+                'A request has been made to get a former table export named `' . $former . '`.'
+            );
+
+            $request = $this->createRequest('getCsv', ['type' => 'export', 'file' => $other]);
+            $test_response = $this->app->handle($request);
+            $this->assertSame(200, $test_response->getStatusCode());
+            $this->assertSame($contents, (string)$test_response->getBody());
+
+            //files are kept on disk
+            $this->assertFileExists(CsvOut::DEFAULT_DIRECTORY . $former);
+            $this->login->logOut();
+        } finally {
+            foreach ([$former, $other] as $file) {
+                if (file_exists(CsvOut::DEFAULT_DIRECTORY . $file)) {
+                    unlink(CsvOut::DEFAULT_DIRECTORY . $file);
+                }
+            }
+        }
+    }
+
+    /**
      * Test do export (doExport, get file, remove file)
      */
     public function testDoExport(): void
@@ -376,21 +420,21 @@ class CsvController extends GaletteRoutingTestCase
             'written_exports' => [
                 sprintf(
                     '<a href="%s">%s</a>',
-                    $this->routeparser->urlFor('getCsv', ['type' => 'export', 'file' => 'galette_groups_full.csv']),
-                    'galette_groups (galette_groups_full.csv)'
+                    $this->routeparser->urlFor('getCsv', ['type' => 'export', 'file' => 'galette_groups_table.csv']),
+                    'galette_groups (galette_groups_table.csv)'
                 )
             ]
         ]);
 
         //get file
         $route_name = 'getCsv';
-        $route_arguments = ['type' => 'export', 'file' => 'galette_groups_full.csv'];
+        $route_arguments = ['type' => 'export', 'file' => 'galette_groups_table.csv'];
         $get_request = $this->createRequest($route_name, $route_arguments, 'GET');
         $test_response = $this->app->handle($get_request);
         $expected_headers = [
             'Content-Description' => ['File Transfer'],
             'Content-Type' => ['text/csv'],
-            'Content-Disposition' => ['attachment;filename="galette_groups_full.csv"'],
+            'Content-Disposition' => ['attachment;filename="galette_groups_table.csv"'],
             'Pragma' => ['public'],
             'Content-Transfer-Encoding' => ['binary'],
             'Expires' => ['0'],
