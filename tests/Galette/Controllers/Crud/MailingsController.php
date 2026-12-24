@@ -758,15 +758,17 @@ class MailingsController extends GaletteRoutingTestCase
             'a.pdf' => ["%PDF-1.4\n%%EOF\n", 'application/pdf', ''],
             'b.html' => [
                 '<!DOCTYPE html><html><body><script>alert(1)</script></body></html>',
-                'text/html',
+                'application/octet-stream',
                 "attachment; filename*=UTF-8''b.html"
             ],
             'c.svg' => [
                 '<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>',
-                'image/svg+xml',
+                'application/octet-stream',
                 "attachment; filename*=UTF-8''c.svg"
             ],
             'd.txt' => ['Some text', 'text/plain', ''],
+            //type comes from the name, not from the contents
+            'e.txt' => ['<!DOCTYPE html><html><body>Some text</body></html>', 'text/plain', ''],
         ];
         $dir = GALETTE_ATTACHMENTS_PATH . $mailing_id . '/';
         \Safe\mkdir($dir, recursive: true);

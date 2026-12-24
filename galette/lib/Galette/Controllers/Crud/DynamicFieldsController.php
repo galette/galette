@@ -12,7 +12,7 @@ namespace Galette\Controllers\Crud;
 
 use Galette\Core\Galette;
 use Galette\Core\Preferences;
-use Galette\IO\File;
+use Galette\IO\ServedFile;
 use Galette\Controllers\Attributes\Route;
 use Galette\Repository\DynamicFieldsSet;
 use Throwable;
@@ -23,11 +23,7 @@ use Galette\DynamicFields\DynamicField;
 use Analog\Analog;
 use Galette\Core\Logs;
 
-use function Safe\file_get_contents;
-use function Safe\fopen;
-use function Safe\fwrite;
 use function Safe\rename;
-use function Safe\rewind;
 
 /**
  * Galette dynamic fields controller
@@ -291,22 +287,14 @@ class DynamicFieldsController extends CrudController
         }
 
         if (file_exists(GALETTE_FILES_PATH . $filename)) {
-            $type = File::getMimeType(GALETTE_FILES_PATH . $filename);
+            foreach ($object->getDynamicFields()->getValues($fid) as $value) {
+                //the name the file has been stored with, whatever the requested one is
+                if ((int)$value['val_index'] === $pos && (string)$value['field_val'] !== '') {
+                    $name = (string)$value['field_val'];
+                }
+            }
 
-            $response = $response->withHeader('Content-Description', 'File Transfer')
-                ->withHeader('Content-Type', $type)
-                ->withHeader('Content-Disposition', 'attachment;filename="' . $name . '"')
-                ->withHeader('Pragma', 'no-cache')
-                ->withHeader('Content-Transfer-Encoding', 'binary')
-                ->withHeader('Expires', '0')
-                ->withHeader('Cache-Control', 'must-revalidate')
-                ->withHeader('Pragma', 'public');
-
-            $stream = fopen('php://memory', 'r+');
-            fwrite($stream, file_get_contents(GALETTE_FILES_PATH . $filename));
-            rewind($stream);
-
-            return $response->withBody(new \Slim\Psr7\Stream($stream));
+            return ServedFile::download($response, GALETTE_FILES_PATH . $filename, $name);
         } else {
             Analog::log(
                 'A request has been made to get a dynamic file named `'
