@@ -44,6 +44,7 @@ Changes
 - Links of dynamic fields were wrong when the address, or the file name, contained an ampersand or a quote
 - Labels and their translations are always displayed as text
 - Deleting a payment type also deleted scheduled payments using it on MySQL and MariaDB; a payment type in use can no longer be deleted
+- Web installer asks for the code written in the ENABLE_INSTALL file, and its steps can no longer be skipped; administrators are told as long as the file is there
 - PDF documents kept the former logo once it had been changed, when it is a WEBP image
 - Username, password and email address of a member can only be changed by someone with the same rights or more
 - Tables CSV exports are limited to management data, and respect fields visibility

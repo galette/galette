@@ -20,12 +20,14 @@ use Laminas\Db\Adapter\Adapter;
 use function Safe\define;
 use function Safe\fclose;
 use function Safe\file_get_contents;
+use function Safe\file_put_contents;
 use function Safe\fopen;
 use function Safe\fwrite;
 use function Safe\opendir;
 use function Safe\preg_match;
 use function Safe\preg_replace;
 use function Safe\realpath;
+use function Safe\rename;
 use function Safe\unlink;
 
 /**
@@ -46,6 +48,9 @@ class Install
     public const int STEP_TELEMETRY = 8;
     public const int STEP_GALETTE_INIT = 9;
     public const int STEP_END = 10;
+
+    /** Minimal length of the code stored in the enable file */
+    public const int ENABLE_CODE_MIN_LENGTH = 8;
 
     public const string INSTALL = 'i';
     public const string UPDATE = 'u';
@@ -1380,6 +1385,60 @@ class Install
     public function isInstallEnabled(): bool
     {
         return file_exists($this->getEnableInstallFilePath());
+    }
+
+    /**
+     * Get the code to enter to use the installer, stored in the enable file.
+     *
+     * The enable file is usually created empty: a random code is then written
+     * in it. Only someone who has access to files on the server can read it.
+     * It can also be chosen, if it is long enough.
+     *
+     * @return ?string Null when there is no code, and none can be written
+     */
+    public function getEnableCode(): ?string
+    {
+        $enable_file = $this->getEnableInstallFilePath();
+        if (!$this->isInstallEnabled()) {
+            return null;
+        }
+
+        try {
+            $code = trim(file_get_contents($enable_file));
+            if (mb_strlen($code) >= self::ENABLE_CODE_MIN_LENGTH) {
+                return $code;
+            }
+        } catch (Throwable $e) {
+            Logs::exception($e, 'Unable to read installer enable file: ' . $enable_file, Analog::WARNING);
+            return null;
+        }
+
+        $code = bin2hex(random_bytes(8));
+        try {
+            if (is_writable($enable_file)) {
+                file_put_contents($enable_file, $code . "\n");
+            } else {
+                //file may belong to someone else, in a directory that is writable
+                $new_file = $enable_file . '.new';
+                file_put_contents($new_file, $code . "\n");
+                rename($new_file, $enable_file);
+            }
+        } catch (Throwable $e) {
+            Logs::exception($e, 'Unable to write installer enable file: ' . $enable_file, Analog::WARNING);
+            return null;
+        }
+        return $code;
+    }
+
+    /**
+     * Check the code entered to use the installer
+     *
+     * @param string $code Entered code
+     */
+    public function checkEnableCode(string $code): bool
+    {
+        $expected = $this->getEnableCode();
+        return $expected !== null && hash_equals($expected, trim($code));
     }
 
     /**
