@@ -3103,7 +3103,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
      */
     public function canDelete(Login $login): bool
     {
-        return $this->isGranted('member:delete', $login);
+        return !$this->outranks($login) && $this->isGranted('member:delete', $login);
     }
 
     /**

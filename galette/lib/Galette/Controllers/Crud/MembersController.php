@@ -2674,17 +2674,29 @@ class MembersController extends CrudController
         }
         $members = $this->factory->make(Members::class, ['filters' => $filters]);
 
-        $ids = !is_array($post['id']) ? (array)$post['id'] : $post['id'];
+        //members that are checked must be the ones that are removed
+        $ids = array_map(intval(...), (array)$post['id']);
         foreach ($ids as $id) {
-            $member = $this->factory->make(Adherent::class, ['args' => (int)$id, 'deps' => false]);
+            $member = $this->factory->make(Adherent::class, ['args' => $id, 'deps' => false]);
             if (!$this->accessControl->can('member:delete', $member)) {
                 Analog::log(
-                    'Trying to remove member #' . (int)$id . ' without appropriate ACLs',
+                    'Trying to remove member #' . $id . ' without appropriate ACLs',
                     Analog::WARNING
                 );
                 $this->flash->addMessage(
                     'error_detected',
                     _T("You do not have permission for requested URL.")
+                );
+                return false;
+            }
+            if ($member->outranks($this->login)) {
+                $this->flash->addMessage(
+                    'error_detected',
+                    sprintf(
+                        //TRANS: parameter is the member name
+                        _T('You are not allowed to remove %1$s.'),
+                        $member->sfullname
+                    )
                 );
                 return false;
             }

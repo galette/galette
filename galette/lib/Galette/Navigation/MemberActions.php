@@ -87,18 +87,20 @@ class MemberActions
                 icon: 'receipt green'
             );
 
-            $title = sprintf(
-                //TRANS: parameter is the member name
-                _T('%1$s: remove from database'),
-                $member->sname
-            );
-            $actions[] = new MenuEntry(
-                label: _T('Delete'),
-                route: new RouteTarget('removeMember', ['id' => $member->id]),
-                title: $title,
-                icon: 'user times red',
-                extraClass: 'delete'
-            );
+            if (!$member->outranks($this->login)) {
+                $title = sprintf(
+                    //TRANS: parameter is the member name
+                    _T('%1$s: remove from database'),
+                    $member->sname
+                );
+                $actions[] = new MenuEntry(
+                    label: _T('Delete'),
+                    route: new RouteTarget('removeMember', ['id' => $member->id]),
+                    title: $title,
+                    icon: 'user times red',
+                    extraClass: 'delete'
+                );
+            }
         }
 
         array_push($actions, ...$this->getLocalizeActions($member));

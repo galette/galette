@@ -1109,7 +1109,7 @@ class Adherent extends GaletteTestCase
     }
 
     /**
-     * Test canEditCredentials, and their check
+     * Test canEditCredentials and canDelete depending on ranks, and check of credentials
      */
     #[AllowMockObjectsWithoutExpectations]
     public function testCredentials(): void
@@ -1165,6 +1165,7 @@ class Adherent extends GaletteTestCase
         ];
 
         $this->grantToRole(\Galette\Access\Roles::MANAGER, 'member:edit');
+        $this->grantToRole(\Galette\Access\Roles::MANAGER, 'member:delete');
         foreach ($ranks as $rank => [$values, $expecteds]) {
             $this->assertTrue($member->check($values, [], []));
             $this->assertTrue($member->store());
@@ -1175,6 +1176,8 @@ class Adherent extends GaletteTestCase
                 $message = $who . ' on ' . $rank . ' member';
                 $target = $load($who, $member);
                 $this->assertSame($expected, $target->canEditCredentials($logins[$who]), $message);
+                //members cannot remove themselves
+                $this->assertSame($expected && $who !== 'self', $target->canDelete($logins[$who]), $message);
                 if ($who === 'other') {
                     //cannot edit member at all
                     continue;
@@ -1222,6 +1225,7 @@ class Adherent extends GaletteTestCase
         $this->assertTrue($group->setMembers([$child]));
         $this->assertTrue($load('manager', $child)->canEditCredentials($logins['manager']));
         $this->revokeFromRole(\Galette\Access\Roles::MANAGER, 'member:edit');
+        $this->revokeFromRole(\Galette\Access\Roles::MANAGER, 'member:delete');
         $this->assertFalse($load('manager', $child)->canEditCredentials($logins['manager']));
 
         //parents can, unless their child has more rights
