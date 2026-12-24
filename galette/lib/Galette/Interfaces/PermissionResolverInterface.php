@@ -43,12 +43,12 @@ interface PermissionResolverInterface
     public function getGroupScope(Login $login, Permission $permission): ?array;
 
     /**
-     * Get permissions a member has from the roles explicitly given to them
+     * Get permissions a member has from the roles explicitly given to them, and the groups they manage
      *
      * @param int $member Member identifier
      *
      * @return array{global: array<string, true>, groups: array<int, array<string, true>>} Permissions names as keys;
      *                                                                                     groups identifiers as keys of groups
      */
-    public function getGivenPermissions(int $member): array;
+    public function getExtraPermissions(int $member): array;
 }

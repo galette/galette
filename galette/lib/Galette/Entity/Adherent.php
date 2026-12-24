@@ -3042,7 +3042,8 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
      * Does member have more rights than given login?
      *
      * They do as an administrator, as a staff member, or when a role that has
-     * been given to them grants something login is not allowed to do.
+     * been given to them, or a group they manage, grants something login is not
+     * allowed to do.
      *
      * @param Login $login Login instance
      */

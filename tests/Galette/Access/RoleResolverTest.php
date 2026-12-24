@@ -344,14 +344,14 @@ class RoleResolverTest extends GaletteTestCase
         };
 
         //no given role
-        $this->assertSame(['global' => [], 'groups' => []], $this->resolver->getGivenPermissions($two));
+        $this->assertSame(['global' => [], 'groups' => []], $this->resolver->getExtraPermissions($two));
         $this->assertFalse($beyond());
 
         $editor = $this->createRole('Editor', ['member:edit']);
         $this->giveRole($two, $editor, $first);
         $this->assertSame(
             ['global' => [], 'groups' => [$first => ['member:edit' => true]]],
-            $this->resolver->getGivenPermissions($two)
+            $this->resolver->getExtraPermissions($two)
         );
         $this->assertTrue($beyond());
 
@@ -390,6 +390,64 @@ class RoleResolverTest extends GaletteTestCase
         $this->assertFalse($this->access->hasPermissionsBeyond($two));
         $this->login->logOut();
         $this->assertTrue($this->access->hasPermissionsBeyond($two));
+    }
+
+    /**
+     * Test comparison of the permissions of members who manage groups
+     */
+    public function testGroupManagersPermissionsBeyond(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $two = (int)$member_two->id;
+
+        $this->logSuperAdmin();
+        $groups = [];
+        foreach (['First', 'Second'] as $name) {
+            $group = $this->container->make(\Galette\Entity\Group::class);
+            $group->setName($name);
+            $this->assertTrue($group->store());
+            $groups[] = $group;
+        }
+        $this->login->logOut();
+        [$first, $second] = $groups;
+
+        $beyond = function (array $one_manages, array $two_manages) use ($groups, $member_one, $member_two): bool {
+            $this->login->logOut();
+            $this->logSuperAdmin();
+            foreach ($groups as $group) {
+                $managers = [
+                    ...(in_array($group, $one_manages, strict: true) ? [$member_one] : []),
+                    ...(in_array($group, $two_manages, strict: true) ? [$member_two] : [])
+                ];
+                $this->assertTrue($group->setManagers($managers));
+            }
+            $this->login->logOut();
+            $this->resolver->reset();
+            $this->logMemberOne();
+            return $this->access->hasPermissionsBeyond((int)$member_two->id);
+        };
+
+        $this->assertFalse($beyond([$first], []));
+        $this->assertFalse($beyond([$first], [$first]));
+        $this->assertFalse($beyond([$first, $second], [$first]));
+        $this->assertTrue($beyond([], [$first]));
+        $this->assertTrue($beyond([$first], [$second]));
+        $this->assertTrue($beyond([$first], [$first, $second]));
+        $this->assertSame(
+            [(int)$first->getId(), (int)$second->getId()],
+            array_keys($this->resolver->getExtraPermissions($two)['groups'])
+        );
+
+        //a role given on the other group, that grants everything its managers can do
+        $manager = $this->createRole('Deputy manager', [], 3);
+        $this->giveRole((int)$member_one->id, $manager, (int)$second->getId());
+        $this->assertFalse($beyond([$first], [$first, $second]));
+
+        //staff members can do all of this on every group
+        $this->getStaffMember($member_one);
+        $this->assertFalse($beyond([], [$first, $second]));
+        $this->login->logOut();
     }
 
     /**
