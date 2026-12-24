@@ -343,6 +343,37 @@ class Db extends BaseGaletteTestCase
     }
 
     /**
+     * Test the local laminas-db hardening refuses a [value => literal] predicate
+     * argument with a non-integer key, so a posted array cannot inject SQL
+     * (patches/laminas-db-array-predicate.patch)
+     */
+    public function testArrayPredicateLiteralRefused(): void
+    {
+        //a legitimate value list still builds and runs
+        $select = $this->zdb->select('preferences', 'p');
+        $select->where->in('p.nom_pref', ['pref_nom', 'pref_mail']);
+        $this->zdb->execute($select);
+        $this->assertStringContainsStringIgnoringCase('in (', $this->zdb->query_string);
+
+        //the [value => literal] array form, as a posted body x[0][<SQL>]=literal
+        //would decode to, is refused instead of being written verbatim
+        $thrown = false;
+        try {
+            $select = $this->zdb->select('preferences', 'p');
+            $select->where->in('p.nom_pref', [['(SELECT 1)' => 'literal']]);
+            $this->zdb->execute($select);
+        } catch (\Throwable) {
+            $thrown = true;
+        }
+        $this->expectLogEntry(
+            \Analog\Analog::ERROR,
+            'Refusing a [value => literal] predicate argument with a non-integer key'
+        );
+        $this->assertTrue($thrown, 'The [value => literal] predicate form must be refused');
+        $this->assertStringNotContainsString('(SELECT 1)', $this->zdb->query_string);
+    }
+
+    /**
      * Test selectAll
      */
     public function testSelectAll(): void
