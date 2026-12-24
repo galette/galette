@@ -1,0 +1,189 @@
+<?php
+
+/**
+ * This file is part of Galette (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+declare(strict_types=1);
+
+namespace Galette\IO;
+
+use Galette\Core\Db;
+use Galette\Core\Login;
+use Galette\DynamicFields\DynamicField;
+use Galette\Entity\Adherent;
+use Galette\Entity\Contribution;
+use Galette\Entity\ContributionsTypes;
+use Galette\Entity\Document;
+use Galette\Entity\DynamicFieldsHandle;
+use Galette\Entity\FieldsConfig;
+use Galette\Entity\Group;
+use Galette\Entity\PaymentType;
+use Galette\Entity\PdfModel;
+use Galette\Entity\ScheduledPayment;
+use Galette\Entity\Social;
+use Galette\Entity\Status;
+use Galette\Entity\Texts;
+use Galette\Entity\Title;
+use Galette\Entity\Transaction;
+use Galette\Repository\DynamicFieldsSet;
+use Laminas\Db\Metadata\Source\Factory;
+use Laminas\Db\Sql\Select;
+
+/**
+ * Tables CSV exports
+ *
+ * @author Johan Cwiklinski <johan@x-tnd.be>
+ */
+
+class TablesCsv extends CsvOut
+{
+    /** Management data tables; any other one cannot be exported */
+    private const array TABLES = [
+        Adherent::TABLE,
+        Status::TABLE,
+        Title::TABLE,
+        Social::TABLE,
+        Contribution::TABLE,
+        ContributionsTypes::TABLE,
+        Transaction::TABLE,
+        ScheduledPayment::TABLE,
+        PaymentType::TABLE,
+        Group::TABLE,
+        Group::GROUPSUSERS_TABLE,
+        Group::GROUPSMANAGERS_TABLE,
+        DynamicField::TABLE,
+        DynamicFieldsHandle::TABLE,
+        Document::TABLE,
+        Texts::TABLE,
+        PdfModel::TABLE
+    ];
+
+    /** Columns that are never exported, per table */
+    private const array EXCLUDED_COLUMNS = [
+        Adherent::TABLE => ['mdp_adh']
+    ];
+
+    /**
+     * Default constructor
+     *
+     * @param Db           $zdb           Db instance
+     * @param Login        $login         Login instance
+     * @param FieldsConfig $fields_config FieldsConfig instance
+     */
+    public function __construct(
+        private readonly Db $zdb,
+        private readonly Login $login,
+        private readonly FieldsConfig $fields_config
+    ) {
+        parent::__construct();
+    }
+
+    /**
+     * Get tables that can be exported
+     *
+     * @return array<string> prefixed names
+     */
+    public function getTables(): array
+    {
+        return array_map(static fn(string $table): string => PREFIX_DB . $table, self::TABLES);
+    }
+
+    /**
+     * Get select on data of a table the current user can export
+     *
+     * @param string $table Prefixed name, one of those from getTables()
+     */
+    public function getSelect(string $table): Select
+    {
+        $name = substr($table, strlen(PREFIX_DB));
+        $metadata = Factory::createSourceFromAdapter($this->zdb->db);
+
+        $select = $this->zdb->select($name);
+        $select->columns($this->getColumns($name, $metadata->getColumnNames($table)));
+
+        //order on primary key: rows order is not guaranteed otherwise
+        foreach ($metadata->getConstraints($table) as $constraint) {
+            if ($constraint->isPrimaryKey()) {
+                $select->order($constraint->getColumns());
+            }
+        }
+
+        if ($name === DynamicFieldsHandle::TABLE) {
+            //0 is not a valid id: no value if there are no accessible fields
+            $select->where->in(DynamicField::PK, [0, ...$this->getDynamicFieldsIds()]);
+        } elseif ($name === Document::TABLE) {
+            $denied = $this->getDeniedVisibilities();
+            if (count($denied) > 0) {
+                $select->where->notIn('visible', $denied);
+            }
+        }
+
+        return $select;
+    }
+
+    /**
+     * Get columns of a table the current user can export
+     *
+     * @param string        $name    Table name, without prefix
+     * @param array<string> $columns All table columns
+     *
+     * @return array<string>
+     */
+    private function getColumns(string $name, array $columns): array
+    {
+        $columns = array_diff($columns, self::EXCLUDED_COLUMNS[$name] ?? []);
+        if ($name === Adherent::TABLE) {
+            $columns = array_filter($columns, $this->isMemberColumnVisible(...));
+        }
+        return array_values($columns);
+    }
+
+    /**
+     * Can current user see a column of the members table? Same rules as members export.
+     *
+     * @param string $column Column name
+     */
+    private function isMemberColumnVisible(string $column): bool
+    {
+        $visibility = (int)($this->fields_config->getVisibilities()[$column] ?? FieldsConfig::NOBODY);
+        if ($visibility === FieldsConfig::NOBODY && in_array($column, [Adherent::PK, 'parent_id'], strict: true)) {
+            //links between rows are kept
+            $visibility = FieldsConfig::MANAGER;
+        }
+        return FieldsConfig::isGranted($visibility, $this->login->getAccessLevel());
+    }
+
+    /**
+     * Get ids of the dynamic fields the current user can see
+     *
+     * @return array<int>
+     */
+    private function getDynamicFieldsIds(): array
+    {
+        $fieldset = new DynamicFieldsSet($this->zdb, $this->login);
+        $ids = [];
+        foreach (array_keys(DynamicFieldsSet::getClasses()) as $form_name) {
+            array_push($ids, ...array_keys($fieldset->getList($form_name)));
+        }
+        return $ids;
+    }
+
+    /**
+     * Get documents visibilities the current user has no access to. Same rules as documents list:
+     * administrators see documents nobody else can.
+     *
+     * @return array<int>
+     */
+    private function getDeniedVisibilities(): array
+    {
+        $access_level = $this->login->getAccessLevel();
+        $denied = array_values(array_filter(
+            [FieldsConfig::ADMIN, FieldsConfig::STAFF, FieldsConfig::MANAGER],
+            static fn(int $visibility): bool => !FieldsConfig::isGranted($visibility, $access_level)
+        ));
+        return $denied === [] ? [] : [FieldsConfig::NOBODY, ...$denied];
+    }
+}
