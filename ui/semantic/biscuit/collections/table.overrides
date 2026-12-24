@@ -485,7 +485,6 @@ tr.inactives.plugins th {
     display: inline-block;
     padding: .1em .7em;
     border-radius: 99px;
-    font-weight: bold;
     font-size: .93em;
     background: @biscuitBox;
     color: @biscuitSoft;
