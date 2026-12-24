@@ -1,3 +1,7 @@
 /*******************************
     Galette Variable Overrides
 *******************************/
+
+/* Fomantic fades texts and lists, that are then too pale on colored backgrounds */
+@messageTextOpacity: 1;
+@listOpacity: 1;
