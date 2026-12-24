@@ -92,6 +92,16 @@ class TablesCsv extends CsvOut
     }
 
     /**
+     * Get name of the file a table is exported to
+     *
+     * @param string $table Prefixed name, one of those from getTables()
+     */
+    public function getTableFilename(string $table): string
+    {
+        return $table . '_table.csv';
+    }
+
+    /**
      * Get select on data of a table the current user can export
      *
      * @param string $table Prefixed name, one of those from getTables()

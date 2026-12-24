@@ -47,6 +47,7 @@ Changes
 - PDF documents kept the former logo once it had been changed, when it is a WEBP image
 - Username, password and email address of a member can only be changed by someone with the same rights or more
 - Tables CSV exports are limited to management data, and respect fields visibility
+- Tables CSV exports files have a new name; those written by previous versions are no longer listed nor available for download, and can be removed from the exports directory
 - A member can only be removed by someone with the same rights or more
 
 1.3.4 -> 1.3.5
