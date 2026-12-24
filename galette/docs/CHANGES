@@ -43,6 +43,7 @@ Changes
 - Links of dynamic fields were wrong when the address, or the file name, contained an ampersand or a quote
 - Deleting a payment type also deleted scheduled payments using it on MySQL and MariaDB; a payment type in use can no longer be deleted
 - PDF documents kept the former logo once it had been changed, when it is a WEBP image
+- Username, password and email address of a member can only be changed by someone with the same rights or more
 
 1.3.4 -> 1.3.5
 

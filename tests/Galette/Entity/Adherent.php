@@ -721,6 +721,163 @@ class Adherent extends GaletteTestCase
     }
 
     /**
+     * Get a login with given rights
+     *
+     * @param array<string> $rights  Methods that return true
+     * @param int[]         $managed Managed groups
+     */
+    private function getLoginWithRights(array $rights, array $managed = []): \Galette\Core\Login
+    {
+        $login = $this->getMockBuilder(\Galette\Core\Login::class)
+            ->setConstructorArgs([$this->zdb, $this->i18n])
+            ->onlyMethods(['isAdmin', 'isStaff', 'isGroupManager'])
+            ->getMock();
+        $login->method('isAdmin')->willReturn(in_array('isAdmin', $rights));
+        $login->method('isStaff')->willReturn(in_array('isStaff', $rights));
+        $login->method('isGroupManager')->willReturnCallback(
+            fn($gid) => count($managed) > 0 && ($gid === null || in_array($gid, $managed))
+        );
+        return $login;
+    }
+
+    /**
+     * Test canEditCredentials, and their check
+     */
+    #[AllowMockObjectsWithoutExpectations]
+    public function testCredentials(): void
+    {
+        global $login;
+
+        $refused = ['- You are not allowed to change the username, the password or the email address of this member.'];
+
+        $this->logSuperAdmin();
+        $member = $this->getMemberOne();
+        $group = new \Galette\Entity\Group();
+        $group->setName('Managed group');
+        $this->assertTrue($group->store());
+        $this->assertTrue($group->setMembers([$member]));
+
+        $child = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Johny',
+            'parent_id'     => $member->id,
+            'attach'        => true,
+            'login_adh'     => 'child.johny.doe',
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+
+        $logins = [
+            'admin'     => $this->getLoginWithRights(['isAdmin']),
+            'staff'     => $this->getLoginWithRights(['isStaff']),
+            'manager'   => $this->getLoginWithRights([], [$group->getId()]),
+            'self'      => $this->getLoginWithRights([]),
+            'other'     => $this->getLoginWithRights([])
+        ];
+        $logins['self']->setId($member->id);
+        $superadmin = $login;
+
+        $ranks = [
+            'simple' => [
+                ['bool_admin_adh' => '0', 'id_statut' => (string)$member->status],
+                ['admin' => true, 'staff' => true, 'manager' => true, 'self' => true, 'other' => false]
+            ],
+            'staff'  => [
+                ['bool_admin_adh' => '0', 'id_statut' => '1'],
+                ['admin' => true, 'staff' => true, 'manager' => false, 'self' => true, 'other' => false]
+            ],
+            'admin'  => [
+                ['bool_admin_adh' => '1', 'id_statut' => (string)$member->status],
+                ['admin' => true, 'staff' => false, 'manager' => false, 'self' => true, 'other' => false]
+            ],
+            'admin and staff' => [
+                ['bool_admin_adh' => '1', 'id_statut' => '1'],
+                ['admin' => true, 'staff' => false, 'manager' => false, 'self' => true, 'other' => false]
+            ]
+        ];
+
+        $this->preferences->pref_bool_groupsmanagers_edit_member = true;
+        foreach ($ranks as $rank => [$values, $expecteds]) {
+            $login = $superadmin;
+            $this->assertTrue($member->check($values, [], []));
+            $this->assertTrue($member->store());
+            $this->assertTrue($member->load($member->id));
+            $stored = [$member->login, $member->email, $member->password];
+
+            foreach ($expecteds as $who => $expected) {
+                $message = $who . ' on ' . $rank . ' member';
+                $login = $logins[$who];
+                $this->assertSame($expected, $member->canEditCredentials($login), $message);
+                if ($who === 'other') {
+                    //cannot edit member at all
+                    continue;
+                }
+
+                //stored values are posted back by the form, password is empty
+                $unchanged = [
+                    'nom_adh'   => 'Changed name',
+                    'login_adh' => $member->login,
+                    'email_adh' => $member->email,
+                    'mdp_adh'   => '',
+                    'mdp_adh2'  => ''
+                ];
+                $this->assertTrue($member->check($unchanged, [], []), $message);
+                $this->assertSame('Changed name', $member->name);
+                $this->assertTrue($member->load($member->id));
+
+                $changes = [
+                    ['login_adh' => 'changed.login'],
+                    ['email_adh' => 'changed@example.org'],
+                    ['mdp_adh' => 'Ch@ng3d-passw0rd', 'mdp_adh2' => 'Ch@ng3d-passw0rd']
+                ];
+                foreach ($changes as $change) {
+                    $check = $member->check($change, [], []);
+                    if ($expected) {
+                        $this->assertTrue($check, $message);
+                    } else {
+                        $this->assertSame($refused, $check, $message);
+                        $this->expectLogEntry(\Analog\Analog::ERROR, $refused[0]);
+                        $this->assertSame($stored, [$member->login, $member->email, $member->password], $message);
+                    }
+                    $this->assertTrue($member->load($member->id));
+                }
+            }
+        }
+
+        //email address cannot be removed either, and is not reported as missing when it is required
+        $login = $logins['staff'];
+        $this->assertSame($refused, $member->check(['email_adh' => ''], [], []));
+        $this->expectLogEntry(\Analog\Analog::ERROR, $refused[0]);
+        $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);
+        $update->set(['email_adh' => null])->where([\Galette\Entity\Adherent::PK => $member->id]);
+        $this->zdb->execute($update);
+        $this->assertTrue($member->load($member->id));
+        $this->assertTrue($member->check(['email_adh' => ''], ['email_adh' => true], []));
+
+        //group managers cannot anymore if they are not allowed to edit members
+        $this->assertTrue($child->load($child->id));
+        $this->assertTrue($group->setMembers([$child]));
+        $this->assertTrue($child->load($child->id));
+        $this->assertTrue($child->canEditCredentials($logins['manager']));
+        $this->preferences->pref_bool_groupsmanagers_edit_member = false;
+        $this->assertFalse($child->canEditCredentials($logins['manager']));
+
+        //parents can, unless their child has more rights
+        $this->assertTrue($child->canEditCredentials($logins['self']));
+        $login = $superadmin;
+        $this->assertTrue($child->check(['id_statut' => '1', 'attach' => true, 'parent_id' => $member->id], [], []));
+        $this->assertTrue($child->store());
+        $this->assertTrue($child->load($child->id));
+        $this->assertTrue($child->isStaff());
+        $this->assertTrue($child->canEdit($logins['self']));
+        $this->assertFalse($child->canEditCredentials($logins['self']));
+
+        //there are no credentials yet on a new member
+        $this->assertTrue((new \Galette\Entity\Adherent($this->zdb))->canEditCredentials($logins['staff']));
+
+        $this->cleanMembers();
+    }
+
+    /**
      * Test canDelete
      */
     #[AllowMockObjectsWithoutExpectations]
