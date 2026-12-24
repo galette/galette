@@ -90,12 +90,9 @@
                     });
                     if (window.matchMedia) {
                         window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', event => {
-                            if (event.matches) {
-                                _cookie_value = 1;
-                            }
                             Cookies.set(
                                 'galette_dark_mode',
-                                _cookie_value,
+                                event.matches ? 1 : 0,
                                 {
                                     expires: 365,
                                     path: '/'
