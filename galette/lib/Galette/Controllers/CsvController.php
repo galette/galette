@@ -17,7 +17,6 @@ use Galette\Filters\ScheduledPaymentsList;
 use Galette\IO\ContributionsCsv;
 use Galette\IO\ContributionsCsvIn;
 use Galette\IO\ScheduledPaymentsCsv;
-use Laminas\Db\Metadata\Source\Factory;
 use Laminas\Db\ResultSet\ResultSet;
 use Safe\Exceptions\FilesystemException;
 use Slim\Exception\HttpNotFoundException;
@@ -29,6 +28,7 @@ use Galette\IO\Csv;
 use Galette\IO\CsvIn;
 use Galette\IO\CsvOut;
 use Galette\IO\MembersCsv;
+use Galette\IO\TablesCsv;
 use Galette\Repository\DynamicFieldsSet;
 use Galette\Repository\Groups;
 use Analog\Analog;
@@ -58,6 +58,8 @@ class CsvController extends AbstractController
     protected CsvIn $csvin;
     #[Inject]
     protected MembersCsv $members_csv;
+    #[Inject]
+    protected TablesCsv $tables_csv;
     #[Inject]
     protected ScheduledPaymentsCsv $scheduled_payments_csv;
 
@@ -106,7 +108,7 @@ class CsvController extends AbstractController
     )]
     public function export(Response $response, CsvOut $csv): Response
     {
-        $tables_list = $this->zdb->getTables();
+        $tables_list = $this->tables_csv->getTables();
         $parameted = $csv->getParametedExports();
         $existing = $csv->getExisting();
 
@@ -140,7 +142,7 @@ class CsvController extends AbstractController
         $written = [];
 
         if (isset($post['export_tables']) && $post['export_tables'] != '') {
-            $tables = $this->zdb->getTables();
+            $tables = $this->tables_csv->getTables();
             foreach ($post['export_tables'] as $table) {
                 $entry = $this->exportTable($csv, $table, $tables);
                 if ($entry !== null) {
@@ -188,13 +190,13 @@ class CsvController extends AbstractController
      *
      * @param CsvOut        $csv    CSV instance
      * @param mixed         $table  Posted table name
-     * @param array<string> $tables Galette tables
+     * @param array<string> $tables Tables that can be exported
      *
      * @return ?array{name: string, file: string} Written export, if any
      */
     private function exportTable(CsvOut $csv, mixed $table, array $tables): ?array
     {
-        //only Galette tables can be exported
+        //only management data can be exported
         if (!in_array($table, $tables, strict: true)) {
             Analog::log(
                 'Trying to export unknown table ' . (is_scalar($table) ? $table : gettype($table)),
@@ -202,15 +204,7 @@ class CsvController extends AbstractController
             );
             return null;
         }
-        $select = $this->zdb->sql->select($table);
-        //order on primary key: rows order is not guaranteed otherwise
-        $metadata = Factory::createSourceFromAdapter($this->zdb->db);
-        foreach ($metadata->getConstraints($table) as $constraint) {
-            if ($constraint->isPrimaryKey()) {
-                $select->order($constraint->getColumns());
-            }
-        }
-        $results = $this->zdb->execute($select);
+        $results = $this->zdb->execute($this->tables_csv->getSelect($table));
 
         if ($results->count() > 0) {
             $filename = $table . '_full.csv';
