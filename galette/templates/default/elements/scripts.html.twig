@@ -8,10 +8,8 @@
         <script type="text/javascript" src="{{ base_path() }}/assets/js/galette-main.bundle.min.js"></script>
     {% set darkcssfile = constant('GALETTE_CACHE_DIR') ~ "dark.css" %}
     {# The stylesheet shipped with Galette knows nothing of those #}
-    {% set darkcss_customized = preferences.pref_enable_custom_colors
-        or plugin_headers|length != 0
-        or file_exists(constant('_CURRENT_THEME_PATH') ~ "galette_local.css")
-    %}
+    {% set darkcss_local = file_exists(constant('_CURRENT_THEME_PATH') ~ "galette_local.css") %}
+    {% set darkcss_customized = preferences.pref_enable_custom_colors or plugin_headers|length != 0 or darkcss_local %}
     {# The generated stylesheet is served to every visitor: only staff may store it #}
     {% set darkcss_writer = login.isSuperAdmin() or login.isAdmin() or login.isStaff() %}
     {% set darkcss_generate = darkcss_customized and darkcss_writer and not file_exists(darkcssfile) %}
