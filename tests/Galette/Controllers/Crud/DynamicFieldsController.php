@@ -665,7 +665,9 @@ class DynamicFieldsController extends GaletteRoutingTestCase
             $expected_headers = [
                 'Content-Description' => ['File Transfer'],
                 'Content-Type' => ['image/png'],
-                'Content-Disposition' => ['attachment;filename="' . $dynfile_id . '"'],
+                'X-Content-Type-Options' => ['nosniff'],
+                //the stored name, not the requested one
+                'Content-Disposition' => ['attachment;filename="galette_pro.png"'],
                 'Pragma' => ['public'],
                 'Content-Transfer-Encoding' => ['binary'],
                 'Expires' => ['0'],
@@ -888,6 +890,7 @@ class DynamicFieldsController extends GaletteRoutingTestCase
             [
                 'Content-Description' => ['File Transfer'],
                 'Content-Type' => ['image/png'],
+                'X-Content-Type-Options' => ['nosniff'],
                 'Content-Disposition' => ['attachment;filename="galette_pro.png"'],
                 'Pragma' => ['public'],
                 'Content-Transfer-Encoding' => ['binary'],

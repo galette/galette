@@ -20,6 +20,7 @@ use Galette\Core\MailingHistory;
 use Galette\Core\MailingQueue;
 use Galette\Filters\MailingsList;
 use Galette\Filters\MembersList;
+use Galette\IO\ServedFile;
 use Galette\Repository\Members;
 use Slim\Exception\HttpNotFoundException;
 use Analog\Analog;
@@ -813,7 +814,7 @@ class MailingsController extends CrudController
         }
         $attachment = $attachments[$pos];
         $filepath = $attachment->getDestDir() . $attachment->getFileName();
-        $mime = $attachment->getMimeType($filepath);
+        $mime = ServedFile::getMimeType($attachment->getFileName());
 
         $response = $response
             ->withHeader('Content-type', $mime)
