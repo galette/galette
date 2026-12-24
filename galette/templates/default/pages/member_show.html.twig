@@ -75,21 +75,21 @@
                         <table class="ui very basic definition striped stackable padded table">
     {% for element in elements|filter(e => e.field_id != 'parent_id') %}
                 {% if element.field_id == 'nom_adh' %}
-                    {% set value = member.sfullname %}
+                    {% set value = member.sfullname|escape %}
                 {% elseif element.field_id == 'pref_lang' %}
-                    {% set value = pref_lang %}
+                    {% set value = pref_lang|escape %}
                 {% elseif element.field_id == 'adresse_adh' %}
                     {% set value = member.saddress|escape|nl2br %}
                 {% elseif element.field_id == 'bool_display_info' %}
-                    {% set value = member.sappears_in_list %}
+                    {% set value = member.sappears_in_list|escape %}
                 {% elseif element.field_id == 'activite_adh' %}
-                    {% set value = member.sactive %}
+                    {% set value = member.sactive|escape %}
                 {% elseif element.field_id == 'id_statut' %}
-                    {% set value = member.sstatus %}
+                    {% set value = member.sstatus|escape %}
                 {% elseif element.field_id == 'bool_admin_adh' %}
-                    {% set value = member.sadmin %}
+                    {% set value = member.sadmin|escape %}
                 {% elseif element.field_id == 'bool_exempt_adh' %}
-                    {% set value = member.sdue_free %}
+                    {% set value = member.sdue_free|escape %}
                 {% elseif element.field_id == 'info_adh' %}
                     {% set value = member.others_infos_admin|escape|nl2br %}
                 {% elseif element.field_id == 'info_public_adh' %}

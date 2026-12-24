@@ -86,4 +86,49 @@ test.describe('Dynamic translations', () => {
     await ModalHelper.clickConfirm(page);
     await expect(page.locator('tbody tr', { hasText: label })).toHaveCount(0);
   });
+
+  test('Labels - displayed as they have been entered', async ({ loggedInPage: page }) => {
+    //an entity is text just as any other: it must not be decoded
+    const label = `E2E R&amp;D type ${Date.now()}`;
+
+    await page.goto('/contributions-types');
+    await page.locator('#libelle_type_cotis').fill(label);
+    await page.locator('button[name="valid"]').click();
+    await page.waitForURL(/\/contributions-types/);
+
+    const row = page.locator('tbody tr', { hasText: label });
+    await RowActionsHelper.click(row, 'a.single-edit');
+    const modal = await ModalHelper.waitForOpen(page);
+    await expect(modal.locator('> .header')).toContainText(label);
+    await ModalHelper.clickCancel(page);
+    await modal.waitFor({ state: 'hidden' });
+
+    //cleanup
+    await RowActionsHelper.click(row, 'a.delete');
+    await ModalHelper.clickConfirm(page);
+    await expect(page.locator('tbody tr', { hasText: label })).toHaveCount(0);
+  });
+
+  test('Labels - displayed as they have been entered in the advanced search', async ({ loggedInPage: page }) => {
+    const label = `E2E R&amp;D status ${Date.now()}`;
+
+    await page.goto('/status');
+    await page.locator('#libelle_statut').fill(label);
+    await page.locator('#priorite_statut').fill('95');
+    await page.locator('button[name="valid"]').click();
+    await page.waitForURL(/\/status/);
+
+    await page.goto('/advanced-search');
+    const criteria = page.locator('.origselect').first();
+    await criteria.click();
+    await criteria.locator('.item[data-value="id_statut"]').click();
+    await expect(page.locator('select[name="free_text[]"] option', { hasText: label })).toHaveCount(1);
+
+    //cleanup
+    await page.goto('/status');
+    const row = page.locator('tbody tr', { hasText: label });
+    await RowActionsHelper.click(row, 'a.delete');
+    await ModalHelper.clickConfirm(page);
+    await expect(page.locator('tbody tr', { hasText: label })).toHaveCount(0);
+  });
 });

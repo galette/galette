@@ -781,13 +781,13 @@
     {% else %}
         {% set type = constant("Galette\\DynamicFields\\DynamicField::LINE") %}
     {% endif %}
-                {{ key }}: { type:'{{ type }}'{% if fvalues is defined %}, values: {{ fvalues|json_encode|raw }}{% endif %} },
+                {{ key }}: { type:'{{ type }}'{% if fvalues is defined %}, values: {{ fvalues|json_encode(constant('JSON_HEX_TAG'))|raw }}{% endif %} },
 {% endfor %}
 {% for field in adh_dynamics %}
     {% if get_class(field) == "Galette\\DynamicFields\\Separator" %}
             {# do nothing #}
     {% elseif get_class(field) == "Galette\\DynamicFields\\Choice" %}
-                dyn_{{ field.getId() }}: { type:'{{ field.getType() }}', values: {{ field.getValues()|json_encode|raw }} },
+                dyn_{{ field.getId() }}: { type:'{{ field.getType() }}', values: {{ field.getValues()|json_encode(constant('JSON_HEX_TAG'))|raw }} },
     {% else %}
                 dyn_{{ field.getId() }}: { type:'{{ field.getType() }}' },
     {% endif %}
@@ -799,6 +799,11 @@
 
             {% include "elements/js/calendar.js.twig" with {selector: '.fs-calendar'} %}
             {% include "elements/js/relative_date.js.twig" %}
+
+            {# labels are text #}
+            var _getOption = function(value, label) {
+                return $('<option/>').attr('value', value).text(label).prop('outerHTML');
+            }
 
             var _fs_dropdown = function(selector) {
                 if ( !selector ) {
@@ -832,11 +837,11 @@
                                 var _options = '';
                                 if (Array.isArray(_field.values)) {
                                     for (var i = 0; i < _field.values.length; i++) {
-                                        _options += '<option value="' + i + '">' + _field.values[i] + '</option>';
+                                        _options += _getOption(i, _field.values[i]);
                                     }
                                 } else {
                                     for (key in _field.values) {
-                                        _options += '<option value="' + key + '">' + _field.values[key] + '</option>';
+                                        _options += _getOption(key, _field.values[key]);
                                     }
                                 }
                                 _html += '<label for="free_text_' + _current_index + '" class="visually-hidden">{{ _T("Choice") }}</label>'

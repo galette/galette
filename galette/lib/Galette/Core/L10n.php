@@ -52,6 +52,16 @@ class L10n
     }
 
     /**
+     * Get a translation as text: just as labels, translations cannot carry any markup.
+     *
+     * @param string $text_trans Translated text
+     */
+    private function asText(string $text_trans): string
+    {
+        return strip_tags($text_trans);
+    }
+
+    /**
      * Is text translated by Galette itself (gettext)?
      *
      * Such a text will never use dynamic translations.
@@ -158,7 +168,7 @@ class L10n
                         'text_orig' => $text_orig,
                         'text_orig_sum' => self::sum($text_orig),
                         'text_locale' => $lang->getLongID(),
-                        'text_trans' => $text_trans
+                        'text_trans' => $this->asText($text_trans)
                     ];
 
                     $insert = $this->zdb->insert(self::TABLE);
@@ -300,7 +310,7 @@ class L10n
             }
 
             $values = [
-                'text_trans' => $text_trans
+                'text_trans' => $this->asText($text_trans)
             ];
 
             if ($exists) {
@@ -347,7 +357,8 @@ class L10n
                     $select->columns(['text_orig_sum', 'text_trans'])->where(['text_locale' => $text_locale]);
                     $translations = [];
                     foreach ($this->zdb->execute($select) as $row) {
-                        $translations[(string)$row->text_orig_sum] = (string)$row->text_trans;
+                        //translations may have been stored before markup was removed
+                        $translations[(string)$row->text_orig_sum] = $this->asText((string)$row->text_trans);
                     }
                     return $translations;
                 }
