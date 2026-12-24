@@ -484,7 +484,7 @@ tr.inactives.plugins th {
 .dues-state {
     display: inline-block;
     padding: .1em .7em;
-    border-radius: 99px;
+    border-radius: @defaultBorderRadius;
     font-size: .93em;
     background: @biscuitBox;
     color: @biscuitSoft;

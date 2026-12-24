@@ -403,12 +403,10 @@
             {% elseif column.field_id == 'sexe_adh' %}
                 {% set value = member.sgender %}
             {% elseif propname == 'contribstatus' %}
-                {%  if member.isSponsor() %}
-                    {% set value = '<i class="donate green icon tooltip" title="' ~ _T("Is a sponsor") ~ '"></i>' %}
-                {% else %}
-                    {% set value = '<i class="ui icon" aria-hidden="true"></i>' %}
+                {% set value = '<span class="dues-state">' ~ member.contribstatus ~ '</span>' %}
+                {% if member.isSponsor() %}
+                    {% set value = value ~ ' <i class="donate green icon tooltip" title="' ~ _T("Is a sponsor") ~ '"></i>' %}
                 {% endif %}
-                {% set value = value ~ '<span class="dues-state">' ~ member.contribstatus ~ '</span>' %}
                 {% set escaped = true %}
             {% endif %}
 
