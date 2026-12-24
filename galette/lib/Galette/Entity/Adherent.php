@@ -2314,11 +2314,38 @@ class Adherent implements AccessManagementInterface
     /**
      * Does member have more rights than given login?
      *
+     * They do as an administrator, as a staff member, or when they manage a
+     * group login does not manage.
+     *
      * @param Login $login Login instance
      */
     public function outranks(Login $login): bool
     {
-        return !$login->isAdmin() && ($this->isAdmin() || $this->isStaff() && !$login->isStaff());
+        if ($login->isAdmin()) {
+            return false;
+        }
+
+        return $this->isAdmin()
+            || !$login->isStaff() && ($this->isStaff() || $this->managesOtherGroups($login));
+    }
+
+    /**
+     * Does member manage a group given login does not manage?
+     *
+     * @param Login $login Login instance
+     */
+    private function managesOtherGroups(Login $login): bool
+    {
+        if (!isset($this->id)) {
+            return false;
+        }
+
+        foreach ($this->getManagedGroups() as $group) {
+            if (!$login->isGroupManager($group->getId())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
@@ -2335,7 +2362,7 @@ class Adherent implements AccessManagementInterface
             return true;
         }
 
-        return !$this->outranks($login) && $this->canEdit($login);
+        return $this->canEdit($login) && !$this->outranks($login);
     }
 
     /**
@@ -2380,7 +2407,7 @@ class Adherent implements AccessManagementInterface
     public function canDelete(Login $login): bool
     {
         //FIXME: too large.
-        return !$this->outranks($login) && $this->canEdit($login);
+        return $this->canEdit($login) && !$this->outranks($login);
     }
 
     /**

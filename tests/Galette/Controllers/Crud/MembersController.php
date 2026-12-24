@@ -3273,6 +3273,99 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test a group manager on a member of the group who manages another one
+     */
+    public function testGroupManagerOnOtherManager(): void
+    {
+        $fc = $this->container->get(\Galette\Entity\FieldsConfig::class);
+        $fields = $fc->getCategorizedFields();
+        foreach ($fields as &$fieldset) {
+            foreach ($fieldset as &$field) {
+                if ($field['field_id'] === 'activite_adh') {
+                    $field['visible'] = \Galette\Entity\FieldsConfig::MANAGER;
+                }
+            }
+        }
+        unset($fieldset, $field);
+        $this->assertTrue($fc->setFields($fields));
+
+        $member_two = $this->getMemberTwo();
+        $id = (int)$member_two->id;
+        $group = $this->logGroupManager();
+        $this->login->logOut();
+        $this->logSuperAdmin();
+        $this->assertTrue($group->setMembers([$member_two]));
+        $other = new \Galette\Entity\Group();
+        $other->setName('Managed by member two');
+        $this->assertTrue($other->store());
+        $this->assertTrue($other->setManagers([$member_two]));
+        $this->login->logOut();
+        $this->preferences->pref_bool_groupsmanagers_edit_member = true;
+
+        $edit = fn(array $values): \Psr\Http\Message\ResponseInterface => $this->app->handle(
+            $this->createRequest('doEditMember', ['id' => (string)$id], 'POST')
+                ->withParsedBody(['id_adh' => (string)$id, 'groups_adh' => [$group->getId() . '|' . $group->getName()]] + $values)
+        );
+        $load = fn(): \Galette\Entity\Adherent => new \Galette\Entity\Adherent($this->zdb, $id, deps: false);
+
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $this->assertTrue($this->login->isGroupManager());
+        $this->assertFalse($this->login->isStaff());
+
+        $refused = '- You are not allowed to change the username, the password or the email address of this member.';
+        $changes = [
+            [
+                ['activite_adh' => '0'],
+                '- You are not allowed to activate or deactivate the account of ' . $member_two->sfullname . '.'
+            ],
+            [['email_adh' => 'changed@example.org'], $refused],
+            [['mdp_adh' => 'Ch@ng3d-passw0rd', 'mdp_adh2' => 'Ch@ng3d-passw0rd'], $refused]
+        ];
+        foreach ($changes as [$values, $message]) {
+            $edit($values);
+            $this->expectLogEntry(\Analog\Analog::ERROR, $message);
+            $this->expectFlashData(['error_detected' => [$message]]);
+            $this->session->member = null;
+
+            $stored = $load();
+            $this->assertTrue($stored->isActive());
+            $this->assertSame($member_two->email, $stored->email);
+            $this->assertSame($member_two->password, $stored->password);
+        }
+        $this->assertFalse($load()->canDelete($this->login));
+
+        //other fields can
+        $edit(['nom_adh' => 'Changed name']);
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertSame('Changed name', $load()->name);
+        $this->login->logOut();
+
+        //so can credentials, once both manage the other group
+        $this->logSuperAdmin();
+        $this->assertTrue($other->setManagers([$this->getMemberOne(), $member_two]));
+        $this->login->logOut();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $edit(['email_adh' => 'changed@example.org']);
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertSame('changed@example.org', $load()->email);
+        $this->assertTrue($load()->canDelete($this->login));
+        $this->login->logOut();
+
+        //staff members can as well, whatever the groups
+        $this->logSuperAdmin();
+        $this->assertTrue($other->setManagers([$member_two]));
+        $this->login->logOut();
+        $this->getStaffMember($this->getMemberOne());
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $this->assertTrue($this->login->isStaff());
+        $edit(['email_adh' => 'staff@example.org']);
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertSame('staff@example.org', $load()->email);
+        $this->login->logOut();
+    }
+
+    /**
      * Test member photo
      */
     public function testMemberPhoto(): void
