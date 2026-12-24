@@ -8,6 +8,7 @@
 
 declare(strict_types=1);
 
+use Galette\Core\Galette;
 use Galette\Core\Plugins;
 use Galette\Core\SlimApp;
 use Galette\Core\Themes;
@@ -15,6 +16,7 @@ use Galette\OAuth\PostedAuthorization;
 use RKA\SessionMiddleware;
 
 use function Safe\define;
+use function Safe\ini_get;
 use function Safe\ini_set;
 
 if (!defined('GLOB_BRACE')) {
@@ -78,7 +80,9 @@ if ($installer || !defined('PREFIX_DB') || !defined('NAME_DB')) {
 $session_name = 'galette_' . $session_name;
 $session = new SessionMiddleware([
     'name'      => $session_name,
-    'lifetime'  => $session_lifetime
+    'lifetime'  => $session_lifetime,
+    //the middleware overrides the setting of PHP
+    'secure'    => Galette::isHttps() || (bool)ini_get('session.cookie_secure')
 ]);
 
 if (session_status() === PHP_SESSION_NONE) {

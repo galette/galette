@@ -1196,6 +1196,50 @@ class AuthControllerTest extends GaletteRoutingTestCase
     }
 
     /**
+     * A pending secret is only displayed again in the session that asked for it, and for a while
+     */
+    public function testPendingSecretIsRenewed(): void
+    {
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $tfa = new \Galette\Core\TwoFactorAuth($this->preferences, new \Galette\Core\SystemClock(), $this->zdb);
+        $member = $this->createMember($this->dataAdherentOne());
+        $secret = new \Galette\Core\TwoFactorSecret($this->zdb);
+        $entry = 'two_factor_pending_secret';
+
+        $display = function () use ($secret, $member): string {
+            $this->assertSame(200, $this->app->handle($this->createRequest('two-factor-enrol'))->getStatusCode());
+            $this->assertTrue($secret->load(self::notNull($member->id)));
+            return $secret->getSecret();
+        };
+
+        $this->assertTrue($this->login->logIn(self::notNull($member->login), 'J^B-()f'));
+        $first = $display();
+        $this->assertSame($first, $display());
+
+        //from another session, it can neither be enabled nor displayed
+        unset($_SESSION[$entry]);
+        $this->app->handle($this->enrolRequest($tfa->getCodeAt($first)));
+        $secret->load(self::notNull($member->id));
+        $this->assertFalse($secret->isEnabled());
+        $this->flash_data = [];
+        $second = $display();
+        $this->assertNotSame($first, $second);
+
+        //displayed too long ago
+        $_SESSION[$entry]['time'] = time() - 601;
+        $third = $display();
+        $this->assertNotSame($second, $third);
+
+        //taking time to enter the code is fine
+        $_SESSION[$entry]['time'] = time() - 601;
+        $this->assertSame(200, $this->app->handle($this->enrolRequest($tfa->getCodeAt($third)))->getStatusCode());
+        $secret->load(self::notNull($member->id));
+        $this->assertTrue($secret->isEnabled());
+        $this->assertArrayNotHasKey($entry, $_SESSION);
+        $this->flash_data = [];
+    }
+
+    /**
      * Build a POST carrying a code
      *
      * @param string $route Route name

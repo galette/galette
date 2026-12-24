@@ -327,4 +327,28 @@ class Galette extends GaletteTestCase
         $this->expectExceptionMessage('JSON encode error: Malformed UTF-8 characters, possibly incorrectly encoded');
         \Galette\Core\Galette::jsonEncode($data);
     }
+
+    /**
+     * HTTPS is detected on the server, or on the proxy in front of it
+     */
+    public function testIsHttps(): void
+    {
+        $server = $_SERVER;
+        unset($_SERVER['HTTPS'], $_SERVER['HTTP_X_FORWARDED_PROTO']);
+
+        try {
+            $this->assertFalse(\Galette\Core\Galette::isHttps());
+            $_SERVER['HTTPS'] = 'off';
+            $this->assertFalse(\Galette\Core\Galette::isHttps());
+            $_SERVER['HTTP_X_FORWARDED_PROTO'] = 'http';
+            $this->assertFalse(\Galette\Core\Galette::isHttps());
+            $_SERVER['HTTP_X_FORWARDED_PROTO'] = 'https';
+            $this->assertTrue(\Galette\Core\Galette::isHttps());
+            unset($_SERVER['HTTP_X_FORWARDED_PROTO']);
+            $_SERVER['HTTPS'] = 'on';
+            $this->assertTrue(\Galette\Core\Galette::isHttps());
+        } finally {
+            $_SERVER = $server;
+        }
+    }
 }
