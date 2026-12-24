@@ -596,7 +596,9 @@ class AuthThrottle
      */
     protected function clientAddress(): string
     {
-        return PHP_SAPI === 'cli' ? '127.0.0.1' : History::findUserIPAddress();
+        return isset($_SERVER['REMOTE_ADDR'])
+            ? History::findUserIPAddress($this->preferences)
+            : '127.0.0.1'; //command line
     }
 
     /**

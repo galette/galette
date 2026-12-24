@@ -552,6 +552,30 @@ class AuthThrottleTest extends GaletteTestCase
     }
 
     /**
+     * Addresses are told apart behind a proxy, once its depth is configured
+     */
+    public function testAddressBehindProxy(): void
+    {
+        $server = $_SERVER;
+        $_SERVER['REMOTE_ADDR'] = '192.0.2.10';
+        $_SERVER['HTTP_X_FORWARDED_FOR'] = '203.0.113.7';
+        $address = new \ReflectionMethod(AuthThrottle::class, 'clientAddress');
+
+        try {
+            $this->assertSame('192.0.2.10', $address->invoke($this->throttle));
+
+            $this->preferences->setValue('pref_x_forwarded_for_index', 1, $this->login);
+            $this->assertSame('203.0.113.7', $address->invoke($this->throttle));
+
+            unset($_SERVER['REMOTE_ADDR'], $_SERVER['HTTP_X_FORWARDED_FOR']);
+            $this->assertSame('127.0.0.1', $address->invoke($this->throttle));
+        } finally {
+            $this->preferences->resetValue('pref_x_forwarded_for_index', $this->login);
+            $_SERVER = $server;
+        }
+    }
+
+    /**
      * A throttle that counts as if the attempt came from a given address
      *
      * @param string $address Client address to pretend to come from

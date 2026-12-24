@@ -1569,4 +1569,16 @@ class Galette
             }
         }
     }
+
+    /**
+     * Has current request been sent over HTTPS, directly or through a proxy?
+     */
+    public static function isHttps(): bool
+    {
+        //CGI and FastCGI servers may set HTTPS to "off" on plain HTTP
+        $https = strtolower((string)($_SERVER['HTTPS'] ?? ''));
+
+        return $https !== '' && $https !== 'off'
+            || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+    }
 }

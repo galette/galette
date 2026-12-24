@@ -16,6 +16,7 @@ use Galette\Core\AuthThrottle;
 use Galette\Core\TwoFactorAuth;
 use Galette\Entity\Adherent;
 use Galette\Core\TwoFactorSecret;
+use Galette\Core\TwoFactorStore;
 use Galette\Core\TwoFactorSuperAdmin;
 use Slim\Exception\HttpNotFoundException;
 use Slim\Psr7\Request;
@@ -28,6 +29,12 @@ use Slim\Psr7\Response;
  */
 class TwoFactorController extends AbstractController
 {
+    /** Session entry telling which pending secret has been displayed, and when */
+    private const string PENDING_SESSION = 'two_factor_pending_secret';
+
+    /** How long a pending secret can be displayed again, in seconds */
+    private const int PENDING_LIFETIME = 600;
+
     /**
      * Ask for the second factor.
      *
@@ -195,13 +202,18 @@ class TwoFactorController extends AbstractController
         }
 
         //a pending secret is reused, so reloading the page does not invalidate
-        //a QR code the member has just scanned
-        if (!$secret->isLoaded()) {
+        //a QR code the member has just scanned; but not for long, nor from
+        //another session: whoever opened it might not be the member
+        if (!$this->isPendingSecret($secret, self::PENDING_LIFETIME)) {
             if ($secret instanceof TwoFactorSuperAdmin) {
                 $secret->create($tfa->createSecret());
             } else {
                 $secret->create((int)$this->login->id, $tfa->createSecret());
             }
+            $this->session->{self::PENDING_SESSION} = [
+                'secret' => hash('sha256', $secret->getSecret()),
+                'time' => time()
+            ];
         }
 
         $this->view->render(
@@ -236,7 +248,7 @@ class TwoFactorController extends AbstractController
             return $this->redirectTo($response, 'two-factor-manage');
         }
 
-        if (!$tfa->verify($secret, self::postedCode($request))) {
+        if (!$this->isPendingSecret($secret) || !$tfa->verify($secret, self::postedCode($request))) {
             $this->flash->addMessage(
                 'error_detected',
                 _T("That code does not match. Check your application clock, then try again.")
@@ -245,6 +257,7 @@ class TwoFactorController extends AbstractController
         }
 
         $secret->enable();
+        $this->session->delete(self::PENDING_SESSION);
         $this->history->add(_T("Two-factor authentication enabled"));
 
         if (!$secret instanceof TwoFactorSecret) {
@@ -258,6 +271,22 @@ class TwoFactorController extends AbstractController
         }
 
         return $this->showRecoveryCodes($response, $secret->generateRecoveryCodes());
+    }
+
+    /**
+     * Has the pending secret been displayed in current session?
+     *
+     * @param TwoFactorStore $secret   Second factor
+     * @param ?int           $lifetime Maximum age in seconds, null for any
+     */
+    private function isPendingSecret(TwoFactorStore $secret, ?int $lifetime = null): bool
+    {
+        $pending = $this->session->{self::PENDING_SESSION};
+
+        return $secret->isLoaded()
+            && is_array($pending)
+            && hash_equals($pending['secret'], hash('sha256', $secret->getSecret()))
+            && ($lifetime === null || $pending['time'] > time() - $lifetime);
     }
 
     /**

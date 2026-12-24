@@ -26,6 +26,7 @@ use Psr\Http\Message\ServerRequestInterface as Request;
 use Psr\Http\Server\RequestHandlerInterface as RequestHandler;
 
 use function Safe\define;
+use function Safe\ini_get;
 use function Safe\ini_set;
 use function Safe\parse_url;
 
@@ -74,7 +75,9 @@ if ($installer || !defined('PREFIX_DB') || !defined('NAME_DB')) {
 $session_name = 'galette_' . $session_name;
 $session = new SessionMiddleware([
     'name'      => $session_name,
-    'lifetime'  => $session_lifetime
+    'lifetime'  => $session_lifetime,
+    //the middleware overrides the setting of PHP
+    'secure'    => Galette::isHttps() || (bool)ini_get('session.cookie_secure')
 ]);
 
 if (session_status() === PHP_SESSION_NONE) {
