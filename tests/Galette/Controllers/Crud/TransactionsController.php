@@ -1459,7 +1459,7 @@ class TransactionsController extends GaletteRoutingTestCase
             'id' => (string)$transaction_one->id,
             'cid' => (string)$contribution_one->id
         ];
-        $request = $this->createRequest($route_name, $route_arguments);
+        $request = $this->createRequest($route_name, $route_arguments, 'POST');
 
         //login is required to access this page
         //Refused from authenticate middleware
@@ -1491,7 +1491,7 @@ class TransactionsController extends GaletteRoutingTestCase
             'id' => (string)$transaction_two->id,
             'cid' => (string)$contribution_two->id
         ];
-        $request = $this->createRequest($route_name, $route_arguments);
+        $request = $this->createRequest($route_name, $route_arguments, 'POST');
 
         //test with group manager
         $g1 = new \Galette\Entity\Group();
@@ -1559,7 +1559,8 @@ class TransactionsController extends GaletteRoutingTestCase
                 [
                     'id' => (string)$transaction->id,
                     'cid' => (string)$contribution->id
-                ]
+                ],
+                'POST'
             );
             $test_response = $this->app->handle($request);
             $this->assertSame(
@@ -1629,7 +1630,7 @@ class TransactionsController extends GaletteRoutingTestCase
             'id' => (string)$transaction_one->id,
             'cid' => (string)$contribution_one->id
         ];
-        $request = $this->createRequest($route_name, $route_arguments);
+        $request = $this->createRequest($route_name, $route_arguments, 'POST');
 
         //login is required to access this page
         //Refused from authenticate middleware
@@ -1666,7 +1667,7 @@ class TransactionsController extends GaletteRoutingTestCase
             'id' => (string)$transaction_two->id,
             'cid' => (string)$contribution_two->id
         ];
-        $request = $this->createRequest($route_name, $route_arguments);
+        $request = $this->createRequest($route_name, $route_arguments, 'POST');
 
         //test with group manager
         $g1 = new \Galette\Entity\Group();

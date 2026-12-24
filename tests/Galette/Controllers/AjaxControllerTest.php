@@ -199,7 +199,7 @@ class AjaxControllerTest extends GaletteRoutingTestCase
     {
         $requests = [
             $this->createRequest('telemetryInfos'),
-            $this->createRequest('setRegistered'),
+            $this->createRequest('setRegistered', method: 'POST'),
         ];
         foreach ($requests as $request) {
             $this->expectLogin($this->app->handle($request));

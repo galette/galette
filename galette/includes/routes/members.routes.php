@@ -254,8 +254,7 @@ $app->get(
 )->setName('duplicateMember')->add(Authenticate::class);
 
 //saved searches
-$app->map(
-    ['GET', 'POST'],
+$app->post(
     '/save-search',
     [Crud\SavedSearchesController::class, 'doAdd']
 )->setName('saveSearch')->add(Authenticate::class);

@@ -1130,6 +1130,7 @@ class Galette
                         'id' => $member->id
                     ]
                 ],
+                'method' => 'post',
                 'icon' => 'user secret grey'
             ];
         }

@@ -21,13 +21,13 @@ test.describe('Import/Export', () => {
 
       await expect(page).toHaveURL(/\/export/);
       await expect(page.locator('h1, h2')).toContainText(/Export/i);
-      await expect(page.locator('form')).toBeVisible({ timeout: 10000 });
+      await expect(page.locator('form:not(#post-action)')).toBeVisible({ timeout: 10000 });
     });
 
     test('Export - Has export options', async ({ loggedInPage: page }) => {
       await page.goto('/export');
 
-      await page.locator('form').waitFor({ state: 'visible', timeout: 10000 });
+      await page.locator('form:not(#post-action)').waitFor({ state: 'visible', timeout: 10000 });
 
       // Should have checkboxes for export options
       const checkboxes = page.locator('input[type="checkbox"]');
@@ -46,7 +46,7 @@ test.describe('Import/Export', () => {
     test('Export - Generate CSV export', async ({ loggedInPage: page }) => {
       await page.goto('/export');
 
-      await page.locator('form').waitFor({ state: 'visible', timeout: 10000 });
+      await page.locator('form:not(#post-action)').waitFor({ state: 'visible', timeout: 10000 });
 
       // Select at least one export option (e.g., members)
       const membersCheckbox = page.locator('#galete_adherents');
@@ -143,7 +143,7 @@ test.describe('Import/Export', () => {
       await page.goto('/import');
 
       // Page should have import instructions or form
-      const hasForm = await page.locator('form').count() > 0;
+      const hasForm = await page.locator('form:not(#post-action)').count() > 0;
       const hasSegment = await page.locator('.ui.segment').count() > 0;
 
       expect(hasForm || hasSegment).toBeTruthy();
@@ -158,7 +158,7 @@ test.describe('Import/Export', () => {
       await page.goto('/export');
 
       // Check that page loaded successfully
-      await expect(page.locator('form')).toBeVisible({ timeout: 10000 });
+      await expect(page.locator('form:not(#post-action)')).toBeVisible({ timeout: 10000 });
 
       // No error messages should be visible
       const errorMessages = page.locator('.ui.error.message, .ui.negative.message');

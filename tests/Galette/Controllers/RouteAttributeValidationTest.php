@@ -510,4 +510,47 @@ class RouteAttributeValidationTest extends GaletteRoutingTestCase
             . "handle the named route):\n" . implode("\n", $errors)
         );
     }
+
+    /**
+     * Actions that change something are not reachable with a GET request
+     */
+    public function testActionsAreNotReachableWithGet(): void
+    {
+        //logout is a link on purpose
+        $allowed = ['logout'];
+        $posted = [
+            'saveSearch',
+            'pluginsActivation',
+            'attach_contribution',
+            'detach_contribution',
+            'impersonate',
+            'unimpersonate',
+            'retrieve-pass',
+            'moveDynamicField',
+            'setRegistered',
+            'removeImportModel',
+        ];
+        $routes = $this->getRouteAttributesFromControllers();
+        $names = array_map(fn(array $data): string => $data['route']->name, array_values($routes));
+        $this->assertSame([], array_values(array_diff($posted, $names)));
+
+        $errors = [];
+        foreach ($routes as $data) {
+            $route = $data['route'];
+            if (!in_array('GET', $route->getMethods(), strict: true) || in_array($route->name, $allowed, strict: true)) {
+                continue;
+            }
+            if (
+                in_array($route->name, $posted, strict: true)
+                || preg_match('/^do([A-Z]|-)/', $route->name) === 1
+                || preg_match(
+                    '/^(do[A-Z]|(store|delete|remove|save|attach|detach|move|toggle|send|retrieve|impersonate|unimpersonate|log(in|out)$))/',
+                    $data['method']
+                ) === 1 && $route->name !== 'login'
+            ) {
+                $errors[] = sprintf('%s (%s::%s())', $route->name, $data['class'], $data['method']);
+            }
+        }
+        $this->assertSame([], $errors, "Routes that change something must be POST only:\n" . implode("\n", $errors));
+    }
 }

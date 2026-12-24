@@ -77,12 +77,12 @@ $app->get(
     [Crud\TransactionsController::class, 'edit']
 )->setName('editTransaction')->add(Authenticate::class);
 
-$app->get(
+$app->post(
     '/transaction/{id}/attach/{cid}',
     [Crud\TransactionsController::class, 'attach']
 )->setName('attach_contribution')->add(Authenticate::class);
 
-$app->get(
+$app->post(
     '/transaction/{id}/detach/{cid}',
     [Crud\TransactionsController::class, 'detach']
 )->setName('detach_contribution')->add(Authenticate::class);

@@ -149,6 +149,7 @@
             $('#register').on('click', function(e) {
                 $.ajax({
                     url:  '{{ url_for('setRegistered') }}',
+                    type: 'POST',
                     success: function(data) {
     {%  if orig is defined and orig == 'desktop' %}
                         $('#register').remove();

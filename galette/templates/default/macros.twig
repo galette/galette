@@ -124,25 +124,43 @@
     </a>
 {% endmacro %}
 
-{% macro drawListAction(title, route, icon, extra_class) %}
+{% macro drawListAction(title, route, icon, extra_class, method) %}
+    {% set is_post = method|default('get')|lower == 'post' %}
+    {% if is_post %}
+    <button
+            type="submit"
+            form="post-action"
+            formaction="{{ url_for(route.name, route.args|default([])) }}"
+            class="ui {{ extra_class|default('') }} icon-only button"
+    >
+    {% else %}
     <a
             href="{{ url_for(route.name, route.args|default([])) }}"
             class="{{ extra_class|default('') }} icon-only"
     >
+    {% endif %}
         <i class="ui {{ icon }} icon" aria-hidden="true"></i>
         <span class="visually-hidden">{{ title }}</span>
-    </a>
+    {% if is_post %}</button>{% else %}</a>{% endif %}
 {% endmacro %}
 
-{% macro drawDetailedAction(label, title, route, icon) %}
+{% macro drawDetailedAction(label, title, route, icon, method) %}
+    {% set is_post = method|default('get')|lower == 'post' %}
+    {% if is_post %}
+    <button
+        type="submit"
+        form="post-action"
+        formaction="{{ url_for(route.name, route.args|default([])) }}"
+    {% else %}
     <a
         href="{{ url_for(route.name, route.args|default([])) }}"
+    {% endif %}
         title="{{ title }}"
         class="ui item"
     >
         <i class="{{ icon }} icon" aria-hidden="true"></i>
         {{ label }}
-    </a>
+    {% if is_post %}</button>{% else %}</a>{% endif %}
 {% endmacro %}
 
 {% macro drawBatchActionsList(batch_actions) %}

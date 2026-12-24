@@ -24,13 +24,25 @@
                 <i class="icon adjust" aria-hidden="true"></i>
                 {% if login.isDarkModeEnabled() %}{{ _T("Disable dark mode") }}{% else %}{{ _T("Enable dark mode") }}{% endif %}
             </button>
-            <a
-                class="ui fluid {% if login.isImpersonated() %}purple{% else %}red{% endif %} basic button"
-                href="{% if login.isImpersonated() %}{{ url_for("unimpersonate") }}{% else %}{{ url_for("logout") }}{% endif %}"
+            {% if login.isImpersonated() %}
+            <button
+                class="ui fluid purple basic button"
+                type="submit"
+                form="post-action"
+                formaction="{{ url_for("unimpersonate") }}"
             >
-                <i class="icon {% if login.isImpersonated() %}user secret{% else %}sign out alternate{% endif %}" aria-hidden="true"></i>
-                {% if login.isImpersonated() %}{{ _T("Unimpersonate") }}{% else %}{{ _T("Log off") }}{% endif %}
+                <i class="icon user secret" aria-hidden="true"></i>
+                {{ _T("Unimpersonate") }}
+            </button>
+            {% else %}
+            <a
+                class="ui fluid red basic button"
+                href="{{ url_for("logout") }}"
+            >
+                <i class="icon sign out alternate" aria-hidden="true"></i>
+                {{ _T("Log off") }}
             </a>
+            {% endif %}
         </div>
     {% else %}
         {% if not login.getCompactMenu() %}
@@ -50,15 +62,29 @@
                                 <i class="icon adjust" aria-hidden="true"></i>
                                 <span class="visually-hidden">{% if login.isDarkModeEnabled() %}{{ _T("Disable dark mode") }}{% else %}{{ _T("Enable dark mode") }}{% endif %}</span>
                             </button>
-                            <a
-                                class="ui {% if login.isImpersonated() %}purple{% else %}red{% endif %} icon button"
-                                href="{% if login.isImpersonated() %}{{ url_for("unimpersonate") }}{% else %}{{ url_for("logout") }}{% endif %}"
-                                title="{% if login.isImpersonated() %}{{ _T("Unimpersonate") }}{% else %}{{ _T("Log off") }}{% endif %}"
+                            {% if login.isImpersonated() %}
+                            <button
+                                class="ui purple icon button"
+                                type="submit"
+                                form="post-action"
+                                formaction="{{ url_for("unimpersonate") }}"
+                                title="{{ _T("Unimpersonate") }}"
                                 data-position="bottom right"
                             >
-                                <i class="icon {% if login.isImpersonated() %}user secret{% else %}sign out alternate{% endif %}" aria-hidden="true"></i>
-                                <span class="visually-hidden">{% if login.isImpersonated() %}{{ _T("Unimpersonate") }}{% else %}{{ _T("Log off") }}{% endif %}</span>
+                                <i class="icon user secret" aria-hidden="true"></i>
+                                <span class="visually-hidden">{{ _T("Unimpersonate") }}</span>
+                            </button>
+                            {% else %}
+                            <a
+                                class="ui red icon button"
+                                href="{{ url_for("logout") }}"
+                                title="{{ _T("Log off") }}"
+                                data-position="bottom right"
+                            >
+                                <i class="icon sign out alternate" aria-hidden="true"></i>
+                                <span class="visually-hidden">{{ _T("Log off") }}</span>
                             </a>
+                            {% endif %}
                         </div>
                     </div>
                 </div>
@@ -104,15 +130,29 @@
                     <i class="icon adjust" aria-hidden="true"></i>
                     <span class="visually-hidden">{% if login.isDarkModeEnabled() %}{{ _T("Disable dark mode") }}{% else %}{{ _T("Enable dark mode") }}{% endif %}</span>
                 </button>
-                <a
-                    class="item{% if login.isImpersonated() %} purple{% else %} red{% endif %}"
-                    href="{% if login.isImpersonated() %}{{ url_for("unimpersonate") }}{% else %}{{ url_for("logout") }}{% endif %}"
-                    title="{% if login.isImpersonated() %}{{ _T("Unimpersonate") }}{% else %}{{ _T("Log off") }}{% endif %}"
+                {% if login.isImpersonated() %}
+                <button
+                    class="ui item purple button"
+                    type="submit"
+                    form="post-action"
+                    formaction="{{ url_for("unimpersonate") }}"
+                    title="{{ _T("Unimpersonate") }}"
                     data-position="right center"
                 >
-                    <i class="icon {% if login.isImpersonated() %}user secret{% else %}sign out alternate{% endif %}" aria-hidden="true"></i>
-                    <span class="visually-hidden">{% if login.isImpersonated() %}{{ _T("Unimpersonate") }}{% else %}{{ _T("Log off") }}{% endif %}</span>
+                    <i class="icon user secret" aria-hidden="true"></i>
+                    <span class="visually-hidden">{{ _T("Unimpersonate") }}</span>
+                </button>
+                {% else %}
+                <a
+                    class="item red"
+                    href="{{ url_for("logout") }}"
+                    title="{{ _T("Log off") }}"
+                    data-position="right center"
+                >
+                    <i class="icon sign out alternate" aria-hidden="true"></i>
+                    <span class="visually-hidden">{{ _T("Log off") }}</span>
                 </a>
+                {% endif %}
             </nav>
         {% endif %}
     {% endif %}

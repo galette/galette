@@ -62,7 +62,7 @@ test.describe('Advanced Search', () => {
 
         await page.waitForSelector('form, h1', { timeout: 10000 });
 
-        const hasForm = await page.locator('form').count() > 0;
+        const hasForm = await page.locator('form:not(#post-action)').count() > 0;
         expect(hasForm).toBeTruthy();
       }
     });
@@ -74,7 +74,7 @@ test.describe('Advanced Search', () => {
 
       if (await advancedLink.count() > 0) {
         await advancedLink.click();
-        await page.waitForSelector('form', { timeout: 10000 });
+        await page.waitForSelector('form:not(#post-action)', { timeout: 10000 });
 
         // Should have multiple filter fields
         const selectFields = await page.locator('select').count();
@@ -91,7 +91,7 @@ test.describe('Advanced Search', () => {
 
       if (await advancedLink.count() > 0) {
         await advancedLink.click();
-        await page.waitForSelector('form', { timeout: 10000 });
+        await page.waitForSelector('form:not(#post-action)', { timeout: 10000 });
 
         const submitButton = page.locator('button[type="submit"], input[type="submit"]');
         const buttonExists = await submitButton.count() > 0;

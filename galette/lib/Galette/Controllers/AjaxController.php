@@ -307,7 +307,7 @@ class AjaxController extends AbstractController
     #[Route(
         name: 'setRegistered',
         pattern: '/ajax/telemetry/registered',
-        methods: ['GET']
+        methods: ['POST']
     )]
     public function telemetryRegistered(Response $response): Response
     {

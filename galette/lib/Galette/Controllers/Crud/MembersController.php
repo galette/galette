@@ -898,15 +898,10 @@ class MembersController extends CrudController
         }
 
         if (isset($post['savesearch'])) {
+            //307: criteria must be posted again
             return $response
-                ->withStatus(301)
-                ->withHeader(
-                    'Location',
-                    $this->routeparser->urlFor(
-                        'saveSearch',
-                        $post
-                    )
-                );
+                ->withStatus(307)
+                ->withHeader('Location', $this->routeparser->urlFor('saveSearch'));
         }
 
         $this->session->{$this->getFilterName(static::getDefaultFilterName())} = $filters;

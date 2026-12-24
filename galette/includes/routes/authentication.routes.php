@@ -83,12 +83,12 @@ $app->get(
 )->setName('logout');
 
 //impersonating
-$app->get(
+$app->post(
     '/impersonate/{id:\d+}',
     [AuthController::class, 'impersonate']
 )->setName('impersonate')->add(Authenticate::class);
 
-$app->get(
+$app->post(
     '/unimpersonate',
     [AuthController::class, 'unimpersonate']
 )->setName('unimpersonate')->add(Authenticate::class);
@@ -100,8 +100,7 @@ $app->get(
 )->setName('password-lost');
 
 //retrieve password procedure
-$app->map(
-    ['GET', 'POST'],
+$app->post(
     '/retrieve-pass' . '[/{' . Adherent::PK . ':\d+}]',
     [AuthController::class, 'retrievePassword']
 )->setName('retrieve-pass');

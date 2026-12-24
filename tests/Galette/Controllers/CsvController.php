@@ -771,7 +771,29 @@ class CsvController extends GaletteRoutingTestCase
             trim((string)$test_response->getBody())
         );
 
+        //displaying the page does not remove the model
+        $test_response = $this->app->handle(
+            $this->createRequest(route_name: 'importModel', query_params: ['remove' => 'true'])
+        );
+        $this->expectOK($test_response);
+        $this->assertStringContainsString(
+            'formaction="' . $this->routeparser->urlFor('removeImportModel') . '"',
+            (string)$test_response->getBody()
+        );
+        $test_response = $this->app->handle($get_request);
+        $this->assertSame(
+            CsvOut::UTF8_BOM . '"nom_adh";"email_adh"',
+            trim((string)$test_response->getBody())
+        );
+
+        //remove model, back to defaults
+        $remove_request = $this->createRequest('removeImportModel', [], 'POST');
+        $this->expectRedirect($this->app->handle($remove_request), $this->routeparser->urlFor('importModel'));
+        $test_response = $this->app->handle($get_request);
+        $this->assertStringContainsString('"prenom_adh"', (string)$test_response->getBody());
+
         $this->login->logOut();
+        $this->expectLogin($this->app->handle($remove_request));
     }
 
     /**

@@ -51,7 +51,7 @@ test.describe('Mailings', () => {
       // Should display mailing form or members selection
       await page.waitForSelector('h1, h2, form', { timeout: 10000 });
 
-      const hasForm = await page.locator('form').count() > 0;
+      const hasForm = await page.locator('form:not(#post-action)').count() > 0;
       const hasTitle = await page.locator('h1, h2').count() > 0;
 
       expect(hasForm || hasTitle).toBeTruthy();

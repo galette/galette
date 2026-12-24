@@ -52,7 +52,7 @@ $app->group('/ajax', function (RouteCollectorProxy $app): void {
         [AjaxController::class, 'telemetrySend']
     )->setName('telemetrySend')->add(Authenticate::class);
 
-    $app->get(
+    $app->post(
         '/telemetry/registered',
         [AjaxController::class, 'telemetryRegistered']
     )->setName('setRegistered')->add(Authenticate::class);

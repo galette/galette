@@ -362,7 +362,7 @@ class AuthController extends AbstractController
     #[Route(
         name: 'impersonate',
         pattern: '/impersonate/{id:\d+}',
-        methods: ['GET']
+        methods: ['POST']
     )]
     public function impersonate(Response $response, int $id): Response
     {
@@ -406,7 +406,7 @@ class AuthController extends AbstractController
     #[Route(
         name: 'unimpersonate',
         pattern: '/unimpersonate',
-        methods: ['GET']
+        methods: ['POST']
     )]
     public function unimpersonate(Request $request, Response $response): Response
     {
@@ -478,7 +478,7 @@ class AuthController extends AbstractController
     #[Route(
         name: 'retrieve-pass',
         pattern: '/retrieve-pass[/{' . Adherent::PK . ':\d+}]',
-        methods: ['GET', 'POST'],
+        methods: ['POST'],
         requiresAuth: false
     )]
     public function retrievePassword(

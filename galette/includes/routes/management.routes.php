@@ -78,7 +78,7 @@ $app->get(
 )->setName('plugins')->add(Authenticate::class);
 
 //plugins (de)activation
-$app->get(
+$app->post(
     '/plugins/{action:activate|deactivate}/{module_id}',
     [PluginsController::class, 'togglePlugin']
 )->setName('pluginsActivation')->add(Authenticate::class);
@@ -186,6 +186,11 @@ $app->post(
     '/import/model/store',
     [CsvController::class, 'storeModel']
 )->setName('storeImportModel')->add(Authenticate::class);
+
+$app->post(
+    '/import/model/remove',
+    [CsvController::class, 'removeModel']
+)->setName('removeImportModel')->add(Authenticate::class);
 
 $app->get(
     '/models/pdf[/{id:\d+}]',
@@ -352,7 +357,7 @@ $app->get(
     [Crud\DynamicFieldsController::class, 'list']
 )->setName('configureDynamicFields')->add(Authenticate::class);
 
-$app->get(
+$app->post(
     '/fields/dynamic/move/{form_name:adh|contrib|trans|prefs}'
         . '/{direction:' . DynamicField::MOVE_UP . '|' . DynamicField::MOVE_DOWN . '}/{id:\d+}',
     [Crud\DynamicFieldsController::class, 'move']

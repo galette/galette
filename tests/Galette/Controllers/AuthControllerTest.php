@@ -31,7 +31,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
      */
     public function testUnimpersonateRequiresImpersonatedSession(): void
     {
-        $request = $this->createRequest('unimpersonate');
+        $request = $this->createRequest('unimpersonate', method: 'POST');
 
         //not logged-in: refused by authenticate middleware
         $test_response = $this->app->handle($request);
@@ -74,7 +74,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
         $this->logSuperAdmin();
         $before_impersonate = session_id();
         $test_response = $this->app->handle(
-            $this->createRequest('impersonate', ['id' => (string)$member->id])
+            $this->createRequest('impersonate', ['id' => (string)$member->id], 'POST')
         );
         $this->assertSame(301, $test_response->getStatusCode());
         $this->assertNotSame($before_impersonate, session_id());
@@ -83,7 +83,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
         $this->flash_data = [];
 
         $before_unimpersonate = session_id();
-        $test_response = $this->app->handle($this->createRequest('unimpersonate'));
+        $test_response = $this->app->handle($this->createRequest('unimpersonate', method: 'POST'));
 
         $this->assertSame(301, $test_response->getStatusCode());
         $this->assertNotSame($before_unimpersonate, session_id());
@@ -118,7 +118,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
         $superadmin->enable();
 
         $test_response = $this->app->handle(
-            $this->createRequest('impersonate', ['id' => (string)$member->id])
+            $this->createRequest('impersonate', ['id' => (string)$member->id], 'POST')
         );
         $this->assertSame(301, $test_response->getStatusCode());
         $this->assertTrue($this->session->login->isImpersonated());
@@ -127,7 +127,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
         $this->flash_data = [];
 
         //and no challenge on the way back either
-        $test_response = $this->app->handle($this->createRequest('unimpersonate'));
+        $test_response = $this->app->handle($this->createRequest('unimpersonate', method: 'POST'));
 
         $this->assertSame(301, $test_response->getStatusCode());
         $this->assertTrue($this->session->login->isSuperAdmin());
@@ -320,7 +320,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
 
         $this->logSuperAdmin();
         $test_response = $this->app->handle(
-            $this->createRequest('retrieve-pass', [\Galette\Entity\Adherent::PK => (string)$member->id])
+            $this->createRequest('retrieve-pass', [\Galette\Entity\Adherent::PK => (string)$member->id], 'POST')
         );
         $this->login->logout();
 
@@ -350,7 +350,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
         $this->assertTrue($this->login->isStaff());
         $this->assertFalse($this->login->isAdmin());
         $test_response = $this->app->handle(
-            $this->createRequest('retrieve-pass', [\Galette\Entity\Adherent::PK => (string)$admin->id])
+            $this->createRequest('retrieve-pass', [\Galette\Entity\Adherent::PK => (string)$admin->id], 'POST')
         );
         $this->login->logout();
 
@@ -374,7 +374,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
     {
         $this->logSuperAdmin();
         $test_response = $this->app->handle(
-            $this->createRequest('retrieve-pass', [\Galette\Entity\Adherent::PK => '999999'])
+            $this->createRequest('retrieve-pass', [\Galette\Entity\Adherent::PK => '999999'], 'POST')
         );
         $this->login->logout();
 
@@ -809,7 +809,7 @@ class AuthControllerTest extends GaletteRoutingTestCase
         \Galette\Core\GaletteMail::trustRequest(trusted: false);
         $this->logSuperAdmin();
         $test_response = $this->app->handle(
-            $this->createRequest('retrieve-pass', [\Galette\Entity\Adherent::PK => (string)$member->id])
+            $this->createRequest('retrieve-pass', [\Galette\Entity\Adherent::PK => (string)$member->id], 'POST')
         );
         $this->login->logout();
 

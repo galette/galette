@@ -19,13 +19,13 @@ test.describe('Forms', () => {
     await page.goto('/member/add');
     await expect(page).toHaveURL(/\/member\/add/);
 
-    await expect(page.locator('form, [role="form"]')).toBeVisible({ timeout: 10000 });
+    await expect(page.locator('form:not(#post-action), [role="form"]')).toBeVisible({ timeout: 10000 });
     await expect(page.locator('h1, h2')).toContainText(/add|create|new|member|adhérent/i);
   });
 
   test('Forms - Member form has required fields', async ({ loggedInPage: page }) => {
     await page.goto('/member/add');
-    await page.locator('form, [role="form"]').waitFor({ state: 'visible', timeout: 10000 });
+    await page.locator('form:not(#post-action), [role="form"]').waitFor({ state: 'visible', timeout: 10000 });
 
     const firstNameInput = page.locator('input[name*="prenom"], input[name*="firstname"]').first();
     const lastNameInput = page.locator('input[name*="nom"], input[name*="lastname"]').first();
@@ -65,7 +65,7 @@ test.describe('Forms', () => {
       await memberLink.click({ timeout: 5000 });
       await expect(page.locator('h1, h2')).toBeVisible({ timeout: 10000 });
 
-      const form = page.locator('form, [role="form"]');
+      const form = page.locator('form:not(#post-action), [role="form"]');
       if (await form.isVisible({ timeout: 5000 })) {
         const inputValue = await page.locator('input').first().inputValue();
         expect(inputValue || '').toBeTruthy();
@@ -77,7 +77,7 @@ test.describe('Forms', () => {
   test('Forms - Contribution add form displays', async ({ loggedInPage: page }) => {
     await page.goto('/contribution/add');
 
-    const form = page.locator('form, [role="form"]');
+    const form = page.locator('form:not(#post-action), [role="form"]');
     if (await form.isVisible({ timeout: 5000 })) {
       await expect(page.locator('h1, h2')).toBeVisible({ timeout: 10000 });
     }
@@ -86,7 +86,7 @@ test.describe('Forms', () => {
   test('Forms - Contribution form has amount field', async ({ loggedInPage: page }) => {
     await page.goto('/contribution/add');
 
-    const form = page.locator('form, [role="form"]');
+    const form = page.locator('form:not(#post-action), [role="form"]');
     if (await form.isVisible({ timeout: 5000 })) {
       const amountInput = page.locator('input[type="number"], input[name*="amount"], input[name*="montant"]').first();
 
@@ -101,7 +101,7 @@ test.describe('Forms', () => {
   test('Forms - Contribution form has date fields', async ({ loggedInPage: page }) => {
     await page.goto('/contribution/add');
 
-    const form = page.locator('form, [role="form"]');
+    const form = page.locator('form:not(#post-action), [role="form"]');
     if (await form.isVisible({ timeout: 5000 })) {
       const dateInputs = page.locator('input[type="date"], input[name*="date"]');
       const dateCount = await dateInputs.count();
@@ -114,7 +114,7 @@ test.describe('Forms', () => {
   test('Forms - All forms have submit button', async ({ loggedInPage: page }) => {
     await page.goto('/member/add');
 
-    const form = page.locator('form, [role="form"]');
+    const form = page.locator('form:not(#post-action), [role="form"]');
     await form.waitFor({ state: 'visible', timeout: 10000 });
 
     const submitBtn = page.locator('button[type="submit"], button:has-text("Save"), button:has-text("Enregistrer")').first();

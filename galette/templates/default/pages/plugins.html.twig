@@ -66,13 +66,15 @@
         <td class="collapsing" data-col-label="{{ _T('Release date') }}">{{ plugin.date }}</td>
         <td class="actions_row collapsing">
             {% if is_enabled %}
-                <a
-                    href="{{ url_for("pluginsActivation", {"action": "deactivate", "module_id": name}) }}"
-                    class="toggleActivation use icon-only"
+                <button
+                    type="submit"
+                    form="post-action"
+                    formaction="{{ url_for("pluginsActivation", {"action": "deactivate", "module_id": name}) }}"
+                    class="ui toggleActivation use icon-only button"
                 >
                     <i class="ui toggle on red icon" aria-hidden="true"></i>
                     <span class="visually-hidden">{{ _T("Click here to deactivate plugin '%1$s'")|format(plugin.name) }}</span>
-                </a>
+                </button>
                 {% if plugins.needsDatabase(name) %}
                     <a
                         href="{{ url_for("pluginInitDb", {"id": name}) }}"
@@ -96,13 +98,15 @@
                 {% endif %}
 
                 {%  if show_activate %}
-                    <a
-                        href="{{ url_for("pluginsActivation", {"action": "activate", "module_id": name}) }}"
-                        class="toggleActivation delete icon-only"
+                    <button
+                        type="submit"
+                        form="post-action"
+                        formaction="{{ url_for("pluginsActivation", {"action": "activate", "module_id": name}) }}"
+                        class="ui toggleActivation delete icon-only button"
                     >
                         <i class="ui toggle off grey icon tooltip" aria-hidden="true"></i>
                         <span class="visually-hidden">{{ _T("Activate plugin '%1$s'")|format(plugin.name) }}</span>
-                    </a>
+                    </button>
                 {% endif %}
             {% endif %}
         </td>
@@ -150,7 +154,7 @@
     <script type="text/javascript">
         $(function() {
     {% if callstatic('\\Galette\\Core\\Galette', 'isDemo') %}
-            $('.initdb, a.toggleActivation').click(function(){
+            $('.initdb, button.toggleActivation').click(function(){
                 {% include "elements/js/modal.js.twig" with {
                     modal_title_twig: _T("Application runs under demo mode. This functionnality is not enabled, sorry.")|e("js"),
                     modal_without_content: true,

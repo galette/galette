@@ -162,10 +162,6 @@ class MailingsController extends CrudController
                 $mailing = new Mailing($this->preferences, ($members !== false) ? $members : []);
             }
 
-            if (isset($get['remove_attachment'])) {
-                $mailing->removeAttachment($get['remove_attachment']);
-            }
-
             if ($mailing->current_step !== Mailing::STEP_SENT) {
                 $this->session->mailing = $mailing;
             }
@@ -288,6 +284,14 @@ class MailingsController extends CrudController
                 $m = new Members();
                 $members = $m->getArrayList($filters->selected);
                 $mailing = new Mailing($this->preferences, ($members !== false) ? $members : []);
+            }
+
+            if (isset($post['remove_attachment'])) {
+                $mailing->removeAttachment((string)$post['remove_attachment']);
+                $this->session->mailing = $mailing;
+                return $response
+                    ->withStatus(301)
+                    ->withHeader('Location', $this->routeparser->urlFor('mailing'));
             }
 
             if (

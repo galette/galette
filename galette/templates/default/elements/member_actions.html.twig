@@ -20,20 +20,21 @@
 
 {% if forms_only is defined and forms_only %}
     {% if two_factor_reset %}
-        {# a POST, unlike the new password link: this removes a protection from someone else's account #}
         <form id="two_factor_reset_form" action="{{ url_for("do-two-factor-reset", {"id": member.id}) }}" method="post"></form>
     {% endif %}
 {% else %}
     {% set edit = edit is defined and edit %}
     {% if login.isSuperAdmin() %}
-        <a
-            href="{{ url_for("impersonate", {"id": member.id}) }}"
+        <button
+            type="submit"
+            form="post-action"
+            formaction="{{ url_for("impersonate", {"id": member.id}) }}"
             class="ui small icon button tooltip"
             title="{{ _T("Log in as %1$s")|format(member.sname) }}"
         >
             <i class="user secret icon" aria-hidden="true"></i>
             <span class="visually-hidden">{{ _T("Log in as %1$s")|format(member.sname) }}</span>
-        </a>
+        </button>
     {% endif %}
 <div class="ui buttons">
     {% if edit %}
@@ -63,15 +64,17 @@
         <span class="visually-hidden">{{ _T("More actions") }}</span>
         <div class="menu">
         {% if preferences.pref_mail_method != constant('Galette\\Core\\GaletteMail::METHOD_DISABLED') and (login.isAdmin() or login.isStaff()) and member.canEditCredentials(login) %}
-            <a
-                href="{{ url_for("retrieve-pass", {"id_adh": member.id}) }}"
+            <button
+                type="submit"
+                form="post-action"
+                formaction="{{ url_for("retrieve-pass", {"id_adh": member.id}) }}"
                 id="btn_lostpassword"
                 title="{{ _T("Send member a link to generate a new password, as if had used the 'lost password' functionality.") }}"
                 class="ui item"
             >
                 <i class="unlock alternate icon" aria-hidden="true"></i>
                 {{ _T("New password") }}
-            </a>
+            </button>
         {% endif %}
         {% if two_factor_reset %}
             <button
@@ -134,7 +137,7 @@
             </a>
             {% set actions = callstatic('\\Galette\\Core\\Galette', 'getDetailedActions', member) %}
             {% for action in actions %}
-                {{ macros.drawDetailedAction(action.label, action.title ?? '', action.route, action.icon) }}
+                {{ macros.drawDetailedAction(action.label, action.title ?? '', action.route, action.icon, action.method ?? null) }}
             {% endfor %}
         {% endif %}
         </div>

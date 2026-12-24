@@ -83,7 +83,7 @@ class PluginsController extends AbstractController
     #[Route(
         name: 'pluginsActivation',
         pattern: '/plugins/{action:activate|deactivate}/{module_id}',
-        methods: ['GET']
+        methods: ['POST']
     )]
     public function togglePlugin(Response $response, string $action, string $module_id): Response
     {

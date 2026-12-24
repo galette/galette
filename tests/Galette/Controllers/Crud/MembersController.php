@@ -828,6 +828,14 @@ class MembersController extends GaletteRoutingTestCase
             $member_three->sfullname,
             $body
         );
+
+        //save search: criteria are posted again to the saved searches
+        $this->logSuperAdmin();
+        $request = $this->createRequest($filterroute_name, [], 'POST')
+            ->withParsedBody(['filter_str' => 'Durand', 'savesearch' => '']);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(['Location' => [$this->routeparser->urlFor('saveSearch')]], $test_response->getHeaders());
+        $this->assertSame(307, $test_response->getStatusCode());
     }
 
     /**
@@ -1507,7 +1515,7 @@ class MembersController extends GaletteRoutingTestCase
             'href="' . $this->routeparser->urlFor('member', $route_arguments) . '"',
             $body
         );
-        $impersonate_link = 'href="' . $this->routeparser->urlFor('impersonate', $route_arguments) . '"';
+        $impersonate_link = 'formaction="' . $this->routeparser->urlFor('impersonate', $route_arguments) . '"';
         $this->assertStringContainsString($impersonate_link, $body);
 
         //member that does not exists
@@ -1677,7 +1685,7 @@ class MembersController extends GaletteRoutingTestCase
         $this->assertStringContainsString($member_one->sfullname, $body);
         $this->assertStringContainsString($member_one->getEmail(), $body);
         $this->assertStringContainsString(
-            'href="' . $this->routeparser->urlFor('impersonate', $route_arguments) . '"',
+            'formaction="' . $this->routeparser->urlFor('impersonate', $route_arguments) . '"',
             $body
         );
 

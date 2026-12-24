@@ -25,7 +25,7 @@
                     <td class="center actions_row collapsing">
     {% set actions = callstatic('\\Galette\\Core\\Galette', 'getListActions', member) %}
     {% for action in actions %}
-        {{ macros.drawListAction(action.label, action.route, action.icon, action.extra_class ?? null) }}
+        {{ macros.drawListAction(action.label, action.route, action.icon, action.extra_class ?? null, action.method ?? null) }}
     {% endfor %}
                     </td>
 {% endmacro %}

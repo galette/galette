@@ -541,7 +541,7 @@ class DynamicFieldsController extends CrudController
         name: 'moveDynamicField',
         pattern: '/fields/dynamic/move/{form_name:adh|contrib|trans|prefs}'
             . '/{direction:' . DynamicField::MOVE_UP . '|' . DynamicField::MOVE_DOWN . '}/{id:\d+}',
-        methods: ['GET']
+        methods: ['POST']
     )]
     public function move(
         Response $response,
