@@ -10,6 +10,8 @@ declare(strict_types=1);
 
 namespace Galette\Util;
 
+use Galette\Converter\HardBreakConverter;
+use Galette\Converter\HeaderConverter;
 use Galette\Converter\ImageConverter;
 use Galette\Converter\ParagraphConverter;
 use Galette\Converter\TextConverter;
@@ -193,6 +195,8 @@ class Html
         //do not escape Markdown special characters, result is used as plain text
         $environment->addConverter(new TextConverter());
         $environment->addConverter(new ParagraphConverter());
+        $environment->addConverter(new HeaderConverter());
+        $environment->addConverter(new HardBreakConverter());
 
         $config = $converter->getConfig();
         $config->setOption('strip_tags', value: true); //remove all tags

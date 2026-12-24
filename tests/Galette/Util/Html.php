@@ -299,6 +299,15 @@ class Html extends GaletteTestCase
                 //but kept between inline elements
                 'input' => '<div><em>an item</em> <em>another one</em></div>',
                 'expected' => '*an item* *another one*'
+            ],
+            [
+                //line breaks never stay as HTML
+                'input' => '<p><strong>Hello,<br/><br/>your membership</strong> expires</p>',
+                'expected' => "**Hello,\n\nyour membership** expires"
+            ],
+            [
+                'input' => '<h3>C #</h3><p>text</p>',
+                'expected' => "### C #\n\ntext"
             ]
         ];
     }
