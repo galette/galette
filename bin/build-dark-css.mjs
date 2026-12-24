@@ -30,6 +30,14 @@ export const OUTPUT = join(ROOT, 'ui/css/dark.css');
 //same as in galette/templates/default/elements/scripts.html.twig
 const THEME = { brightness: 100, contrast: 90, sepia: 10 };
 
+const HEADER = `/**
+ * This file is part of Galette (https://galette.eu).
+ * SPDX-FileCopyrightText: Copyright © 2003-2026 The Galette Team
+ * SPDX-License-Identifier: GPL-3.0-or-later
+ */
+
+`;
+
 const USAGE = `Usage: node bin/build-dark-css.mjs [options]
 
 Generate ui/css/dark.css from the built theme: run "npm run build" and
@@ -50,7 +58,7 @@ export async function generateDarkCSS(page) {
   }, THEME);
 
   //those variables are only set while DarkReader is running: keep their fallback
-  return css
+  return HEADER + css
     .replace(/var\(--darkreader-(?:background|text|border)-[0-9a-f]+, (#[0-9a-f]+|rgba?\([^()]*\))\)/g, '$1')
     .replace(/^\/\*\s[\s\S]*?\*\/\s*/, '')
     .trimEnd() + '\n';
