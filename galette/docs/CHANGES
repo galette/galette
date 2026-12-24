@@ -123,6 +123,7 @@ Plugins
 - A member can only be removed by someone with the same rights or more
 - The account of a member can only be activated or deactivated by someone with the same rights or more
 - The status of a staff member can only be changed by staff members and administrators
+- Group managers do not have the same rights as a member who manages a group they do not manage themselves
 - Actions that change data are now sent with forms
 
 1.3.4 -> 1.3.5
