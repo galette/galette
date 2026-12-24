@@ -317,6 +317,82 @@ class RoleResolverTest extends GaletteTestCase
     }
 
     /**
+     * Test comparison of the permissions given to a member with those of a login
+     */
+    public function testPermissionsBeyond(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $one = (int)$member_one->id;
+        $two = (int)$member_two->id;
+
+        $this->logSuperAdmin();
+        $groups = [];
+        foreach (['First', 'Second'] as $name) {
+            $group = $this->container->make(\Galette\Entity\Group::class);
+            $group->setName($name);
+            $this->assertTrue($group->store());
+            $groups[] = (int)$group->getId();
+        }
+        $this->login->logOut();
+        [$first, $second] = $groups;
+
+        $beyond = function () use ($two): bool {
+            $this->login->logOut();
+            $this->logMemberOne();
+            return $this->access->hasPermissionsBeyond($two);
+        };
+
+        //no given role
+        $this->assertSame(['global' => [], 'groups' => []], $this->resolver->getGivenPermissions($two));
+        $this->assertFalse($beyond());
+
+        $editor = $this->createRole('Editor', ['member:edit']);
+        $this->giveRole($two, $editor, $first);
+        $this->assertSame(
+            ['global' => [], 'groups' => [$first => ['member:edit' => true]]],
+            $this->resolver->getGivenPermissions($two)
+        );
+        $this->assertTrue($beyond());
+
+        //the same role, on another group
+        $this->giveRole($one, $editor, $second);
+        $this->assertTrue($beyond());
+        //on the same one
+        $this->giveRole($one, $editor, $first);
+        $this->assertFalse($beyond());
+        //for all groups
+        $this->giveRole($two, $editor);
+        $this->assertTrue($beyond());
+        $this->giveRole($one, $editor);
+        $this->assertFalse($beyond());
+
+        //a permission that has no effect on a group, nor one that does not exist
+        $webmaster = $this->createRole('Webmaster', ['config:preferences', 'unknown:permission']);
+        $this->giveRole($two, $webmaster, $first);
+        $this->assertFalse($beyond());
+        $this->giveRole($two, $webmaster);
+        $this->assertTrue($beyond());
+
+        //inherited permissions count as well
+        $this->giveRole($one, $webmaster);
+        $this->assertFalse($beyond());
+        $deputy = $this->createRole('Deputy', [], 4);
+        $this->giveRole($two, $deputy);
+        $this->assertTrue($beyond());
+        $this->getStaffMember($member_one);
+        $this->assertFalse($beyond());
+        $this->login->logOut();
+
+        //the super administrator is granted everything
+        $this->logSuperAdmin();
+        $this->giveRole($two, $this->createRole('Manager', ['role:manage']));
+        $this->assertFalse($this->access->hasPermissionsBeyond($two));
+        $this->login->logOut();
+        $this->assertTrue($this->access->hasPermissionsBeyond($two));
+    }
+
+    /**
      * Test exports permissions are granted separately
      */
     public function testSplitExports(): void

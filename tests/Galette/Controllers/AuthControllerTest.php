@@ -1687,6 +1687,50 @@ class AuthControllerTest extends GaletteRoutingTestCase
     }
 
     /**
+     * Neither a new password link nor a second factor reset, for a member whose
+     * roles grant them more than staff
+     */
+    public function testCredentialsOfMemberWithGivenRole(): void
+    {
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $member = $this->createMember($this->dataAdherentOne());
+        $this->enrol((int)$member->id);
+        $m2data = ['pref_lang' => 'en_US'] + $this->dataAdherentTwo();
+        $this->getStaffMember($this->createMember($m2data));
+
+        $role = $this->container->make(\Galette\Access\Role::class);
+        $role->setName('Webmaster');
+        $role->setPermissions(['role:manage'], $this->container->get(\Galette\Access\Permissions::class));
+        $this->assertTrue($role->save());
+        $this->assertTrue($this->container->get(\Galette\Access\Roles::class)->give((int)$member->id, $role->getId()));
+        $this->container->get(\Galette\Access\RoleResolver::class)->reset();
+
+        $this->assertTrue($this->login->login($m2data['login_adh'], $m2data['mdp_adh']));
+        $this->assertTrue($this->login->isStaff());
+
+        $test_response = $this->app->handle(
+            $this->createRequest('do-two-factor-reset', ['id' => (string)$member->id], 'POST')
+        );
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectFlashData(['error_detected' => ['You do not have permission for requested URL.']]);
+        $this->expectLogEntry(Analog::WARNING, 'Refused a second factor reset');
+        $still_there = new \Galette\Core\TwoFactorSecret($this->zdb);
+        $this->assertTrue($still_there->load((int)$member->id));
+
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_PHPMAIL;
+        $test_response = $this->app->handle(
+            $this->createRequest('retrieve-pass', ['id_adh' => (string)$member->id], 'POST')
+        );
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
+        $this->login->logOut();
+        $this->assertSame(['Location' => [$this->routeparser->urlFor('slash')]], $test_response->getHeaders());
+        $this->expectFlashData([]);
+        $select = $this->zdb->select(\Galette\Core\Password::TABLE);
+        $select->where([\Galette\Entity\Adherent::PK => $member->id]);
+        $this->assertCount(0, $this->zdb->execute($select));
+    }
+
+    /**
      * The two ways the challenge used to let an attempt pass uncounted: a code
      * that is not a string at all, and a factor removed mid-challenge
      */

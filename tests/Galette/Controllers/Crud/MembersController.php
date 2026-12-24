@@ -5302,6 +5302,76 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test a member whose given role grants more than staff: credentials and removal
+     */
+    public function testMemberWithGivenRole(): void
+    {
+        $refused = '- You are not allowed to change the username, the password or the email address of this member.';
+        $member_one = $this->getMemberOne();
+        $member_one_id = (int)$member_one->id;
+        $m2data = $this->dataAdherentTwo();
+        $member_two = $this->getMemberTwo();
+        $this->logSuperAdmin();
+        $this->assertTrue($member_two->check(['pref_lang' => 'en_US', 'id_statut' => '1'], [], []));
+        $this->assertTrue($member_two->store());
+        $this->login->logout();
+
+        $role = $this->container->make(\Galette\Access\Role::class);
+        $role->setName('Webmaster');
+        $role->setPermissions(['document:manage'], $this->container->get(\Galette\Access\Permissions::class));
+        $this->assertTrue($role->save());
+        $this->assertTrue($this->container->get(\Galette\Access\Roles::class)->give($member_one_id, $role->getId()));
+
+        $edit = fn(array $values): \Psr\Http\Message\ResponseInterface => $this->app->handle(
+            $this->createRequest('doEditMember', ['id' => (string)$member_one_id], 'POST')
+                ->withParsedBody(['id_adh' => (string)$member_one_id] + $values)
+        );
+        $load = fn(): \Galette\Entity\Adherent => $this->container->make(
+            \Galette\Entity\Adherent::class,
+            ['args' => $member_one_id, 'deps' => false]
+        );
+
+        //staff members can manage documents as well
+        $this->assertTrue($this->login->login($m2data['login_adh'], $m2data['mdp_adh']));
+        $this->assertTrue($this->login->isStaff());
+        $edit(['email_adh' => 'first@example.org']);
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertSame('first@example.org', $load()->email);
+
+        //they cannot manage roles
+        $role->setPermissions(['document:manage', 'role:manage'], $this->container->get(\Galette\Access\Permissions::class));
+        $this->assertTrue($role->save());
+        $this->container->get(\Galette\Access\RoleResolver::class)->reset();
+
+        $edit(['email_adh' => 'second@example.org']);
+        $this->expectLogEntry(\Analog\Analog::ERROR, $refused);
+        $this->expectFlashData(['error_detected' => [$refused]]);
+        $this->session->member = null;
+        $this->assertSame('first@example.org', $load()->email);
+
+        $this->app->handle(
+            $this->createRequest('doRemoveMember', [], 'POST')
+                ->withParsedBody(['id' => [(string)$member_one_id], 'confirm' => true])
+        );
+        $this->expectFlashData(['error_detected' => ['You are not allowed to remove ' . $load()->sfullname . '.']]);
+        $this->assertSame($member_one_id, $load()->id);
+
+        //other fields can still be changed
+        $edit(['nom_adh' => 'Changed name']);
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertSame('Changed name', $load()->name);
+        $this->login->logout();
+
+        //member themselves can change them
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $edit(['email_adh' => 'second@example.org']);
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertSame('second@example.org', $load()->email);
+        $this->login->logout();
+    }
+
+    /**
      * Test removal of a member who has more rights
      */
     public function testDeleteMemberWithMoreRights(): void
