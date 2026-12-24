@@ -615,16 +615,21 @@ class AdvancedMembersList extends MembersList
                                 $this->discard(sprintf(_T('dynamic field #%1$s no longer exists'), $id));
                                 continue;
                             }
+                            if (is_array($cd)) {
+                                if (!$dyn_field instanceof \Galette\DynamicFields\Choice) {
+                                    //an array is only legitimate for a multiple
+                                    //choice; discard forged input for other types
+                                    continue;
+                                }
+                                //a dynamic choice: keep only scalar options, so
+                                //nothing but values ever reaches the query
+                                $cd = array_values(array_filter($cd, is_scalar(...)));
+                            }
                             if (
                                 RelativeDate::isRelative($cd)
                                 && !$this->isUsableRelativeDate($cd, $dyn_field->getName())
                             ) {
                                 continue;
-                            }
-                            if (is_array($cd)) {
-                                //a dynamic choice: keep only scalar options, so
-                                //nothing but values ever reaches the query
-                                $cd = array_values(array_filter($cd, is_scalar(...)));
                             }
                             $this->contrib_dynamic[$id] = $cd;
                         }
@@ -708,6 +713,11 @@ class AdvancedMembersList extends MembersList
                             $id = str_starts_with($name, 'cdsc_') ? substr($name, 5, strlen($name)) : substr($name, 4, strlen($name));
                             $dyn_field = DynamicField::loadFieldType($zdb, (int)$id);
                             if (is_array($value)) {
+                                if (!$dyn_field instanceof \Galette\DynamicFields\Choice) {
+                                    //an array is only legitimate for a multiple
+                                    //choice; discard forged input for other types
+                                    break;
+                                }
                                 //a dynamic choice: keep only scalar options, so
                                 //nothing but values ever reaches the query
                                 $value = array_values(array_filter($value, is_scalar(...)));

@@ -211,6 +211,65 @@ class AdvancedMembersList extends GaletteTestCase
     }
 
     /**
+     * Test only a multiple choice may receive an array as search value
+     */
+    public function testDynamicContributionArraySanitized(): void
+    {
+        $choice = \Galette\DynamicFields\DynamicField::getFieldType($this->zdb, \Galette\DynamicFields\DynamicField::CHOICE);
+        $this->assertTrue(
+            $choice->store([
+                'form_name'      => 'contrib',
+                'field_name'     => 'Choice',
+                'field_perm'     => \Galette\Entity\FieldsConfig::USER_WRITE,
+                'field_type'     => \Galette\DynamicFields\DynamicField::CHOICE,
+                'field_required' => 0,
+                'field_repeat'   => 1,
+                'fixed_values'   => "one\ntwo\nthree"
+            ]),
+            implode(' ', $choice->getErrors() + $choice->getWarnings())
+        );
+        $choice_id = (int)$choice->getId();
+
+        $date = \Galette\DynamicFields\DynamicField::getFieldType($this->zdb, \Galette\DynamicFields\DynamicField::DATE);
+        $this->assertTrue(
+            $date->store([
+                'form_name'      => 'contrib',
+                'field_name'     => 'Date',
+                'field_perm'     => \Galette\Entity\FieldsConfig::USER_WRITE,
+                'field_type'     => \Galette\DynamicFields\DynamicField::DATE,
+                'field_required' => 0,
+                'field_repeat'   => 1
+            ]),
+            implode(' ', $date->getErrors() + $date->getWarnings())
+        );
+        $date_id = (int)$date->getId();
+
+        //a multiple choice legitimately posts an array: only scalar options are
+        //kept, a crafted array element cannot reach the query
+        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters->{'cdsc_' . $choice_id} = ['0', '2', ['(SELECT 1)' => 'literal']];
+        $this->assertSame([$choice_id => ['0', '2']], $filters->contrib_dynamic);
+
+        //a date field never posts an array: a forged one is discarded, and
+        //setting it no longer raises nor stores a value that would later break
+        //the advanced search page
+        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters->{'cds_' . $date_id} = ['2026-01-01'];
+        $this->assertSame([], $filters->contrib_dynamic);
+
+        //same through the array shape stored in saved searches
+        $filters = new \Galette\Filters\AdvancedMembersList();
+        $filters->contrib_dynamic = [
+            $choice_id => ['0', ['(SELECT 1)' => 'literal']],
+            $date_id   => ['2026-01-01']
+        ];
+        $this->assertSame([$choice_id => ['0']], $filters->contrib_dynamic);
+
+        $this->assertTrue($date->remove());
+        $this->assertTrue($choice->remove());
+    }
+
+    /**
      * Test reinit resets every date
      */
     public function testReinit(): void

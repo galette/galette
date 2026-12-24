@@ -311,4 +311,22 @@ class Transactions extends GaletteTestCase
         $list = $transactions->getList(as_trans: true);
         $this->assertCount(0, $list);
     }
+
+    /**
+     * Test a crafted array selection cannot inject SQL nor remove anything
+     */
+    public function testRemoveArrayInjection(): void
+    {
+        $this->logSuperAdmin();
+        $transactions = new \Galette\Repository\Transactions($this->zdb, $this->login);
+
+        $this->getMemberOne();
+        $this->createTransaction();
+        $this->assertCount(1, $transactions->getList(as_trans: true));
+
+        //a crafted array element is dropped: nothing removed, no SQL injected
+        $this->assertFalse($transactions->remove([['(SELECT 525252)' => 'literal']], $this->history)); //@phpstan-ignore argument.type
+        $this->assertStringNotContainsString('(SELECT 525252)', $this->zdb->query_string);
+        $this->assertCount(1, $transactions->getList(as_trans: true));
+    }
 }
