@@ -107,4 +107,18 @@ class ConfirmRemovalTest extends GaletteRoutingTestCase
         $this->assertStringContainsString('<p>Related data will be removed as well.</p>', $html);
         $this->assertStringNotContainsString('warning', $html);
     }
+
+    /**
+     * Only plain identifiers are removed: a nested array must not end up as entry 1
+     */
+    public function testNestedIdsAreIgnored(): void
+    {
+        $controller = $this->container->get(\Galette\Controllers\Crud\TitlesController::class);
+        $method = new \ReflectionMethod($controller, 'getIdsToRemove');
+
+        foreach ([[['3', '5'], [3, 5]], [[['1']], []], [['3', ['1']], [3]]] as [$posted, $expected]) {
+            $args = [];
+            $this->assertSame($expected, $method->invokeArgs($controller, [&$args, ['id' => $posted]]));
+        }
+    }
 }

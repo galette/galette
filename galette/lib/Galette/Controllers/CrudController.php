@@ -148,7 +148,8 @@ abstract class CrudController extends AbstractController
 
         //type
         if (is_array($ids)) {
-            $ids = array_map(intval(...), $ids);
+            //a nested array would be converted to 1
+            $ids = array_map(intval(...), array_filter($ids, is_scalar(...)));
         } elseif (is_string($ids)) {
             $ids = (int)$ids;
         }
