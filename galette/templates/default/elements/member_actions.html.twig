@@ -62,7 +62,7 @@
         <i class="ellipsis vertical icon" aria-hidden="true"></i>
         <span class="visually-hidden">{{ _T("More actions") }}</span>
         <div class="menu">
-        {% if preferences.pref_mail_method != constant('Galette\\Core\\GaletteMail::METHOD_DISABLED') and can('member:credentials', member) %}
+        {% if preferences.pref_mail_method != constant('Galette\\Core\\GaletteMail::METHOD_DISABLED') and can('member:credentials', member) and not member.outranks(login) %}
             <a
                 href="{{ url_for("retrieve-pass", {"id_adh": member.id}) }}"
                 id="btn_lostpassword"

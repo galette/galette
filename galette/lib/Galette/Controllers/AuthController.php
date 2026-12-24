@@ -637,7 +637,11 @@ class AuthController extends AbstractController
         }
         $adh = $this->factory->make(Adherent::class, ['args' => $id_adh]);
         //permission may be granted on some groups only: check it on the member
-        if ($adh->id !== null && $this->accessControl->can('member:credentials', $adh)) {
+        if (
+            $adh->id !== null
+            && $this->accessControl->can('member:credentials', $adh)
+            && !$adh->outranks($this->login)
+        ) {
             return $adh;
         }
         return null;

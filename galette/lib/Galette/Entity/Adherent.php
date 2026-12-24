@@ -151,6 +151,9 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     public const int AFTER_ADD_LIST = 4;
     public const int AFTER_ADD_HOME = 5;
 
+    /** @var array<string> Fields that give access to the account */
+    private const array CREDENTIALS_FIELDS = ['login_adh', 'mdp_adh', 'email_adh'];
+
     private ?int $id = null;
     //Identity
     private Title|string|null $title = null;
@@ -1301,6 +1304,16 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         if ($this->hasLockedCredentials()) {
             //silently ignored, as locked preferences are: stored ones are kept
             unset($values['login_adh'], $values['mdp_adh'], $values['mdp_adh2']);
+        }
+        if (!$this->canEditCredentials($this->current_login)) {
+            if ($this->hasCredentialsChange($values)) {
+                $this->errors[] = _T("- You are not allowed to change the username, the password or the email address of this member.");
+            }
+            //stored ones are kept, and cannot be asked for
+            foreach (self::CREDENTIALS_FIELDS as $credential) {
+                unset($values[$credential]);
+                $disabled[] = $credential;
+            }
         }
 
         foreach ($fields as $key) {
@@ -3022,6 +3035,55 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     public function canEdit(Login $login): bool
     {
         return $this->isGranted('member:edit', $login);
+    }
+
+    /**
+     * Does member have more rights than given login?
+     *
+     * @param Login $login Login instance
+     */
+    public function outranks(Login $login): bool
+    {
+        return !$login->isAdmin() && ($this->isAdmin() || $this->isStaff() && !$login->isStaff());
+    }
+
+    /**
+     * Can current logged-in user change username, password and email address of the member?
+     *
+     * They give access to the account. Being allowed to edit the member is not enough:
+     * nobody can change those of a member who has more rights than they do.
+     *
+     * @param Login $login Login instance
+     */
+    public function canEditCredentials(Login $login): bool
+    {
+        if (!isset($this->id) || $login->id == $this->id || $login->isAdmin()) {
+            return true;
+        }
+
+        return !$this->outranks($login) && $this->canEdit($login);
+    }
+
+    /**
+     * Do values change username, password or email address of the member?
+     *
+     * @param array<string,mixed> $values Values to check
+     */
+    private function hasCredentialsChange(array $values): bool
+    {
+        foreach (self::CREDENTIALS_FIELDS as $field) {
+            if (!isset($values[$field])) {
+                continue;
+            }
+            $value = is_string($values[$field]) ? trim($values[$field]) : $values[$field];
+            //stored password is never sent to the form: an empty one means no change
+            $stored = $field === 'mdp_adh' ? '' : (string)$this->{$this->fields[$field]['propname']};
+            if ($value !== $stored) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

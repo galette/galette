@@ -4075,6 +4075,113 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test username, password and email address of a member who has more rights
+     */
+    public function testEditMemberCredentials(): void
+    {
+        $refused = '- You are not allowed to change the username, the password or the email address of this member.';
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $m2data = $this->dataAdherentTwo();
+        $this->logSuperAdmin();
+        $this->assertTrue($member_two->check(['pref_lang' => 'en_US', 'id_statut' => '1'], [], []));
+        $this->assertTrue($member_two->store());
+        $this->login->logout();
+        $adm_member = $this->getAdminMember($member_one);
+        $member_one->load((int)$member_one->id);
+
+        $route_arguments = ['id' => (string)$member_one->id];
+        $page = $this->createRequest('editMember', $route_arguments);
+        $locked = '/<input[^>]+name="%1$s"[^>]+disabled="disabled"/';
+        $fields = ['login_adh', 'email_adh', 'mdp_adh', 'mdp_adh2'];
+        $recover_link = $this->routeparser->urlFor('retrieve-pass', $route_arguments);
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_PHPMAIL;
+
+        $values = [
+            'id_adh'    => (string)$member_one->id,
+            'nom_adh'   => 'Staff changed name',
+        ];
+        $changes = [
+            ['login_adh' => 'changed.login'],
+            ['email_adh' => 'changed@example.org'],
+            ['mdp_adh' => 'Ch@ng3d-passw0rd', 'mdp_adh2' => 'Ch@ng3d-passw0rd']
+        ];
+
+        //staff member, on an administrator
+        $this->assertTrue($this->login->login($m2data['login_adh'], $m2data['mdp_adh']));
+        $this->assertTrue($this->login->isStaff());
+        $this->assertFalse($this->login->isAdmin());
+
+        $test_response = $this->app->handle($page);
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        foreach ($fields as $field) {
+            $this->assertMatchesRegularExpression(sprintf($locked, $field), $body);
+        }
+        $this->assertStringNotContainsString($recover_link, $body);
+
+        foreach ($changes as $change) {
+            $request = $this->createRequest('doEditMember', $route_arguments, 'POST')
+                ->withParsedBody($values + $change);
+            $test_response = $this->app->handle($request);
+            $this->assertSame(
+                ['Location' => [$this->routeparser->urlFor('editMember', $route_arguments)]],
+                $test_response->getHeaders()
+            );
+            $this->expectLogEntry(\Analog\Analog::ERROR, $refused);
+            $this->expectFlashData(['error_detected' => [$refused]]);
+
+            //nothing has been stored
+            $stored = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_one->id]);
+            $this->assertSame($member_one->name, $stored->name);
+            $this->assertSame($member_one->login, $stored->login);
+            $this->assertSame($member_one->email, $stored->email);
+            $this->assertSame($member_one->password, $stored->password);
+        }
+
+        //other fields can still be changed
+        $request = $this->createRequest('doEditMember', $route_arguments, 'POST')->withParsedBody($values);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('member', $route_arguments)]],
+            $test_response->getHeaders()
+        );
+        $this->expectNoLogEntry();
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $stored = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_one->id]);
+        $this->assertSame('Staff changed name', $stored->name);
+        $this->assertSame($member_one->login, $stored->login);
+        $this->assertSame($member_one->email, $stored->email);
+        $this->assertSame($member_one->password, $stored->password);
+        $this->login->logout();
+
+        //staff member, on a simple member
+        $this->resetAdminStatus($adm_member);
+        $this->assertTrue($this->login->login($m2data['login_adh'], $m2data['mdp_adh']));
+        $test_response = $this->app->handle($page);
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        foreach ($fields as $field) {
+            $this->assertStringContainsString('name="' . $field . '"', $body);
+            $this->assertDoesNotMatchRegularExpression(sprintf($locked, $field), $body);
+        }
+        $this->assertStringContainsString($recover_link, $body);
+
+        $request = $this->createRequest('doEditMember', $route_arguments, 'POST')
+            ->withParsedBody($values + array_merge(...$changes));
+        $this->app->handle($request);
+        $this->expectNoLogEntry();
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $stored = $this->container->make(\Galette\Entity\Adherent::class, ['args' => $member_one->id]);
+        $this->assertSame('changed.login', $stored->login);
+        $this->assertSame('changed@example.org', $stored->email);
+        $this->assertTrue(password_verify('Ch@ng3d-passw0rd', (string)$stored->password));
+
+        $this->login->logout();
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_DISABLED;
+    }
+
+    /**
      * Test member photo
      */
     public function testMemberPhoto(): void

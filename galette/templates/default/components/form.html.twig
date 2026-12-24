@@ -103,6 +103,9 @@
                         {% set credentials_locked = entry.field_id in ['login_adh', 'mdp_adh'] and member.hasLockedCredentials() %}
                         {% if credentials_locked %}
                             {% set description = _T("Username and password of this account are locked on the demonstration.") %}
+                        {% elseif entry.field_id in ['login_adh', 'mdp_adh', 'email_adh'] and not member.canEditCredentials(login) %}
+                            {% set credentials_locked = true %}
+                            {% set description = _T("You are not allowed to change it for this member.") %}
                         {% endif %}
 
                         {% if entry.field_id == 'bool_admin_adh' %}
