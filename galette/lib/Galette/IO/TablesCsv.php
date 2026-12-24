@@ -127,7 +127,13 @@ class TablesCsv extends CsvOut
         $metadata = Factory::createSourceFromAdapter($this->zdb->db);
 
         $select = $this->zdb->select($name);
-        $select->columns($this->getColumns($name, $metadata->getColumnNames($table)));
+        $columns = [];
+        foreach ($metadata->getColumns($table) as $column) {
+            $columns[(int)$column->getOrdinalPosition()] = $column->getName();
+        }
+        //MySQL does not list columns in the table order
+        ksort($columns);
+        $select->columns($this->getColumns($name, $columns));
 
         //order on primary key: rows order is not guaranteed otherwise
         foreach ($metadata->getConstraints($table) as $constraint) {
