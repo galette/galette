@@ -2290,6 +2290,16 @@ class Adherent implements AccessManagementInterface
     }
 
     /**
+     * Does member have more rights than given login?
+     *
+     * @param Login $login Login instance
+     */
+    public function outranks(Login $login): bool
+    {
+        return !$login->isAdmin() && ($this->isAdmin() || $this->isStaff() && !$login->isStaff());
+    }
+
+    /**
      * Can current logged-in user change username, password and email address of the member?
      *
      * They give access to the account. Being allowed to edit the member is not enough:
@@ -2303,11 +2313,7 @@ class Adherent implements AccessManagementInterface
             return true;
         }
 
-        if ($this->isAdmin() || $this->isStaff() && !$login->isStaff()) {
-            return false;
-        }
-
-        return $this->canEdit($login);
+        return !$this->outranks($login) && $this->canEdit($login);
     }
 
     /**
@@ -2340,7 +2346,7 @@ class Adherent implements AccessManagementInterface
     public function canDelete(Login $login): bool
     {
         //FIXME: too large.
-        return $this->canEdit($login);
+        return !$this->outranks($login) && $this->canEdit($login);
     }
 
     /**

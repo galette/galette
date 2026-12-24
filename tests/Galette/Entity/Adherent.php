@@ -741,7 +741,7 @@ class Adherent extends GaletteTestCase
     }
 
     /**
-     * Test canEditCredentials, and their check
+     * Test canEditCredentials and canDelete depending on ranks, and check of credentials
      */
     #[AllowMockObjectsWithoutExpectations]
     public function testCredentials(): void
@@ -807,6 +807,10 @@ class Adherent extends GaletteTestCase
                 $message = $who . ' on ' . $rank . ' member';
                 $login = $logins[$who];
                 $this->assertSame($expected, $member->canEditCredentials($login), $message);
+                if ($who !== 'self') {
+                    //rights of this one are not those of the member
+                    $this->assertSame($expected, $member->canDelete($login), $message);
+                }
                 if ($who === 'other') {
                     //cannot edit member at all
                     continue;

@@ -1066,29 +1066,30 @@ class Galette
         }
 
         if ($login->isAdmin() || $login->isStaff()) {
-            $actions = array_merge($actions, [
-                [
-                    'label' => sprintf(
-                        //TRANS: parameter is the member name
-                        _T('%1$s: contributions'),
-                        $member->sname
-                    ),
-                    'title' => sprintf(
-                        //TRANS: parameter is the member name
-                        _T('%1$s: contributions'),
-                        $member->sname
-                    ),
-                    'route' => [
-                        'name' => 'contributions',
-                        'args' => [
-                            "type" => "contributions",
-                            "option" => "member",
-                            'value' => $member->id
-                        ]
-                    ],
-                    'icon' => 'receipt green'
+            $actions[] = [
+                'label' => sprintf(
+                    //TRANS: parameter is the member name
+                    _T('%1$s: contributions'),
+                    $member->sname
+                ),
+                'title' => sprintf(
+                    //TRANS: parameter is the member name
+                    _T('%1$s: contributions'),
+                    $member->sname
+                ),
+                'route' => [
+                    'name' => 'contributions',
+                    'args' => [
+                        "type" => "contributions",
+                        "option" => "member",
+                        'value' => $member->id
+                    ]
                 ],
-                [
+                'icon' => 'receipt green'
+            ];
+
+            if ($member->canDelete($login)) {
+                $actions[] = [
                     'label' => sprintf(
                         //TRANS: parameter is the member name
                         _T('%1$s: remove from database'),
@@ -1107,8 +1108,8 @@ class Galette
                     ],
                     'icon' => 'user times red',
                     'extra_class' => 'delete'
-                ]
-            ]);
+                ];
+            }
         }
 
         if ($login->isSuperAdmin()) {

@@ -1981,7 +1981,22 @@ class MembersController extends CrudController
         }
         $members = new Members($filters);
 
-        $ids = !is_array($post['id']) ? (array)$post['id'] : $post['id'];
+        //members that are checked must be the ones that are removed
+        $ids = array_map(intval(...), (array)$post['id']);
+        foreach ($ids as $id) {
+            $member = new Adherent($this->zdb, $id, deps: false);
+            if (!$member->canDelete($this->login)) {
+                $this->flash->addMessage(
+                    'error_detected',
+                    sprintf(
+                        //TRANS: parameter is the member name
+                        _T('You are not allowed to remove %1$s.'),
+                        $member->sfullname
+                    )
+                );
+                return false;
+            }
+        }
 
         $removed = $members->removeMembers($ids);
         foreach ($members->getErrors() as $error) {

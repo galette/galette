@@ -4004,6 +4004,77 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test removal of a member who has more rights
+     */
+    public function testDeleteMemberWithMoreRights(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $simple = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Johny',
+            'login_adh'     => 'simple.johny.doe',
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $m2data = $this->dataAdherentTwo();
+        $this->logSuperAdmin();
+        $this->assertTrue($member_two->check(['pref_lang' => 'en_US', 'id_statut' => '1'], [], []));
+        $this->assertTrue($member_two->store());
+        $this->login->logout();
+        $adm_member = $this->getAdminMember($member_one);
+
+        $count = function (int ...$ids): int {
+            $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE)
+                ->where([\Galette\Entity\Adherent::PK => $ids]);
+            return $this->zdb->execute($select)->count();
+        };
+        $remove = fn(int ...$ids): \Psr\Http\Message\ResponseInterface => $this->app->handle(
+            $this->createRequest('doRemoveMember', [], 'POST')
+                ->withParsedBody(['id' => array_map(strval(...), $ids), 'confirm' => true])
+        );
+        $remove_link = fn(int $id): string => $this->routeparser->urlFor('removeMember', ['id' => (string)$id]);
+
+        //staff member cannot remove an administrator
+        $this->assertTrue($this->login->login($m2data['login_adh'], $m2data['mdp_adh']));
+        $this->assertTrue($this->login->isStaff());
+        $this->assertFalse($this->login->isAdmin());
+
+        $refused = ['error_detected' => ['You are not allowed to remove ' . $adm_member->sfullname . '.']];
+        $test_response = $remove((int)$adm_member->id);
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('members')]],
+            $test_response->getHeaders()
+        );
+        $this->expectFlashData($refused);
+        $this->assertSame(1, $count((int)$adm_member->id));
+
+        //nobody is removed when one cannot be
+        $remove((int)$simple->id, (int)$adm_member->id);
+        $this->expectFlashData($refused);
+        $this->assertSame(2, $count((int)$simple->id, (int)$adm_member->id));
+
+        //action is not proposed
+        $body = (string)$this->app->handle($this->createRequest('members'))->getBody();
+        $this->assertStringContainsString($remove_link((int)$simple->id), $body);
+        $this->assertStringNotContainsString($remove_link((int)$adm_member->id), $body);
+
+        //simple member can be removed
+        $remove((int)$simple->id);
+        $this->expectFlashData(['success_detected' => ['Successfully deleted!']]);
+        $this->assertSame(0, $count((int)$simple->id));
+        $this->login->logout();
+
+        //administrator can remove a staff member
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $this->assertTrue($this->login->isAdmin());
+        $remove((int)$member_two->id);
+        $this->expectFlashData(['success_detected' => ['Successfully deleted!']]);
+        $this->assertSame(0, $count((int)$member_two->id));
+        $this->login->logout();
+    }
+
+    /**
      * Test removal errors are displayed
      */
     public function testDeleteMemberErrorIsDisplayed(): void
