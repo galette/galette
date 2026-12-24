@@ -207,7 +207,7 @@ class CsvController extends AbstractController
         $results = $this->zdb->execute($this->tables_csv->getSelect($table));
 
         if ($results->count() > 0) {
-            $filename = $table . '_full.csv';
+            $filename = $this->tables_csv->getTableFilename($table);
             $filepath = CsvOut::DEFAULT_DIRECTORY . $filename;
             try {
                 $fp = fopen($filepath, 'w');
@@ -617,6 +617,13 @@ class CsvController extends AbstractController
 
         //let's ensure we do not have a path here
         $filename = basename($file);
+        if ($type === 'export' && CsvOut::isFormerTableExport($filename)) {
+            Analog::log(
+                'A request has been made to get a former table export named `' . $filename . '`.',
+                Analog::WARNING
+            );
+            throw new HttpNotFoundException($request);
+        }
         $filepath = $type === 'export' ? CsvOut::DEFAULT_DIRECTORY : CsvIn::DEFAULT_DIRECTORY;
         $filepath .= $filename;
         return $this->sendResponse(
