@@ -3041,11 +3041,20 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     /**
      * Does member have more rights than given login?
      *
+     * They do as an administrator, as a staff member, or when a role that has
+     * been given to them grants something login is not allowed to do.
+     *
      * @param Login $login Login instance
      */
     public function outranks(Login $login): bool
     {
-        return !$login->isAdmin() && ($this->isAdmin() || $this->isStaff() && !$login->isStaff());
+        if ($login->isAdmin()) {
+            return false;
+        }
+
+        return $this->isAdmin()
+            || $this->isStaff() && !$login->isStaff()
+            || isset($this->id) && $this->accessControl->hasPermissionsBeyond($this->id, $login);
     }
 
     /**

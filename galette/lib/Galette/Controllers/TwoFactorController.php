@@ -408,6 +408,15 @@ class TwoFactorController extends AbstractController
             );
         }
 
+        //roles given to the member may grant them more
+        if ($member->outranks($this->login)) {
+            return $this->refuseReset(
+                $response,
+                $id,
+                _T("You do not have permission for requested URL.")
+            );
+        }
+
         $secret = new TwoFactorSecret($this->zdb);
         if (!$secret->load($id)) {
             $this->flash->addMessage(

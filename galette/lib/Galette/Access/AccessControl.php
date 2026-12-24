@@ -79,4 +79,35 @@ class AccessControl
         }
         return $scope;
     }
+
+    /**
+     * Do roles explicitly given to a member grant permissions login does not have?
+     *
+     * @param int    $member Member identifier
+     * @param ?Login $login  Login to check, current one if null
+     */
+    public function hasPermissionsBeyond(int $member, ?Login $login = null): bool
+    {
+        $login ??= $this->login;
+        $given = $this->resolver->getGivenPermissions($member);
+        //permissions of plugins that are not active have no effect
+        $permissions = $this->permissions->getAll();
+
+        foreach (array_intersect_key($permissions, $given['global']) as $permission) {
+            if ($this->resolver->getGroupScope($login, $permission) !== null) {
+                return true;
+            }
+        }
+
+        foreach ($given['groups'] as $group => $names) {
+            foreach (array_intersect_key($permissions, $names) as $permission) {
+                $scope = $this->resolver->getGroupScope($login, $permission);
+                if ($permission->hasGroupScope() && $scope !== null && !in_array($group, $scope, strict: true)) {
+                    return true;
+                }
+            }
+        }
+
+        return false;
+    }
 }

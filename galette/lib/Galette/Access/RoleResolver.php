@@ -51,6 +51,9 @@ class RoleResolver implements PermissionResolverInterface
     /** @var array<string, array{global: array<string, true>, groups: array<int, array<string, true>>}> */
     private array $grants = [];
 
+    /** @var ?array<int, array<array{role: int, group: ?int}>> Roles explicitly given, per member */
+    private ?array $given = null;
+
     private bool $synced = false;
 
     /**
@@ -170,6 +173,42 @@ class RoleResolver implements PermissionResolverInterface
     }
 
     /**
+     * Get permissions a member has from the roles explicitly given to them
+     *
+     * @param int $member Member identifier
+     *
+     * @return array{global: array<string, true>, groups: array<int, array<string, true>>}
+     */
+    public function getGivenPermissions(int $member): array
+    {
+        if ($this->given === null) {
+            //few members have given roles: all at once, rather than one query per member of a list
+            $this->given = [];
+            foreach ($this->zdb->execute($this->zdb->select(Roles::MEMBERS_TABLE)) as $row) {
+                $this->given[(int)$row->id_adh][] = [
+                    'role' => (int)$row->id_role,
+                    'group' => $row->id_group === null ? null : (int)$row->id_group
+                ];
+            }
+        }
+
+        $global = [];
+        $groups = [];
+        foreach ($this->given[$member] ?? [] as ['role' => $role, 'group' => $group]) {
+            if ($group === null) {
+                $global[] = $role;
+            } else {
+                $groups[$group][] = $role;
+            }
+        }
+
+        return [
+            'global' => $this->getPermissionsOf($global),
+            'groups' => array_map($this->getPermissionsOf(...), $groups)
+        ];
+    }
+
+    /**
      * Forget loaded roles and grants, after they have been changed
      */
     public function reset(): void
@@ -177,6 +216,7 @@ class RoleResolver implements PermissionResolverInterface
         $this->roles = null;
         $this->roles_permissions = null;
         $this->grants = [];
+        $this->given = null;
     }
 
     /**
