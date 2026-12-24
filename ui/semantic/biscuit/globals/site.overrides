@@ -965,12 +965,13 @@ a.first-launch-next-item:focus {
     padding: .6rem 1rem;
     border-bottom: 1px solid @borderColor;
     background: @infoBackgroundColor;
-    color: @infoTextColor;
+    color: @textColor;
     text-align: center;
 
     & > .icon {
         flex: none;
         margin: 0;
+        color: @infoTextColor;
     }
     & > p {
         margin: 0;

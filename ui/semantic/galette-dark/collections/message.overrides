@@ -1,0 +1,31 @@
+/*******************************
+    Classic dark: messages
+*******************************/
+
+/* Plain text: only the box, its header and its icon carry the color */
+.plain-message(@color, @accent) {
+  .ui.@{color}.message {
+    color: @textColor;
+  }
+  .ui.@{color}.message > .icon:not(.close) {
+    color: @accent;
+  }
+}
+.plain-message(info, @infoTextColor);
+.plain-message(success, @positiveTextColor);
+.plain-message(positive, @positiveTextColor);
+.plain-message(warning, @warningTextColor);
+.plain-message(error, @negativeTextColor);
+.plain-message(negative, @negativeTextColor);
+.plain-message(red, @redTextColor);
+.plain-message(orange, @orangeTextColor);
+.plain-message(yellow, @yellowTextColor);
+.plain-message(olive, @oliveTextColor);
+.plain-message(green, @greenTextColor);
+.plain-message(teal, @tealTextColor);
+.plain-message(blue, @blueTextColor);
+.plain-message(violet, @violetTextColor);
+.plain-message(purple, @purpleTextColor);
+.plain-message(pink, @pinkTextColor);
+.plain-message(brown, @brownTextColor);
+.plain-message(grey, @greyTextColor);

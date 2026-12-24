@@ -67,6 +67,12 @@
 @infoColor: @blue;
 @warningColor: #e35a00;
 
+/* Backgrounds of the states: the ones of Fomantic are almost white, and look the same */
+@positiveBackgroundColor: #e2f3e2;
+@negativeBackgroundColor: #fde6e3;
+@infoBackgroundColor    : #e4f1f7;
+@warningBackgroundColor : #fff3d6;
+
 /* Fields left empty are only shown in error once the user has tried
    to fill or submit them: see form.overrides */
 @variationFormInvalid: false;
