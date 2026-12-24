@@ -162,15 +162,22 @@ class Html
      */
     public static function strip(string $html): string
     {
-        //decode until nothing changes: `&amp;lt;script&amp;gt;` would
-        //otherwise come back as markup once the tags are gone
+        //what is decoded last may be markup again: start over until nothing changes
         do {
-            $previous = $html;
-            $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5);
-        } while ($html !== $previous);
+            $stripped = $html;
 
-        //clean() first: strip_tags() alone would keep a script's body as text
-        return html_entity_decode(strip_tags(self::clean($html)), ENT_QUOTES | ENT_HTML5);
+            //decode until nothing changes: `&amp;lt;script&amp;gt;` would
+            //otherwise come back as markup once the tags are gone
+            do {
+                $previous = $html;
+                $html = html_entity_decode($html, ENT_QUOTES | ENT_HTML5);
+            } while ($html !== $previous);
+
+            //clean() first: strip_tags() alone would keep a script's body as text
+            $html = html_entity_decode(strip_tags(self::clean($html)), ENT_QUOTES | ENT_HTML5);
+        } while ($html !== $stripped);
+
+        return $html;
     }
 
     /**

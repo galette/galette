@@ -123,6 +123,7 @@ class ApiToken extends GaletteTestCase
     {
         $token = $this->getToken()->setName(' <b>Backup</b> & <script>alert(1)</script>co ');
         $this->assertSame('Backup & co', $token->getName());
+        $this->assertSame('Backup', $token->setName('<![CDATA[<b>Backup</b>]]>')->getName());
         $this->assertNotSame([], $token->setName('<b></b>')->validate());
     }
 

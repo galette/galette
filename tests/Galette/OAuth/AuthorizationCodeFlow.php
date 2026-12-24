@@ -1014,6 +1014,23 @@ class AuthorizationCodeFlow extends GaletteApiTestCase
     }
 
     /**
+     * The name of the application is text, in a message displayed as HTML
+     */
+    public function testSignInEscapesApplicationName(): void
+    {
+        $this->build();
+        $client = $this->storeClient(confidential: false)->setName('R&D <3');
+        $this->assertTrue($client->save());
+        $this->assertSame(302, $this->consent($this->params(['client_id' => $client->getClientId()]))->getStatusCode());
+        $this->session->urlRedirect = null;
+        $this->assertSame(
+            ['info_detected' => ['Sign in to authorize the application R&amp;D &lt;3.']],
+            $this->flash_data['slimFlash'] ?? []
+        );
+        $this->flash_data = [];
+    }
+
+    /**
      * Signing in is asked without naming an application that cannot be used
      */
     public function testSignInWithoutApplication(): void

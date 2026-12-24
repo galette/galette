@@ -163,7 +163,15 @@ class Html extends GaletteTestCase
             //come back as markup once the tags are gone
             ['input' => '&lt;script&gt;alert(1)&lt;/script&gt;Nom', 'expected' => 'Nom'],
             ['input' => '&amp;lt;script&amp;gt;alert(1)&amp;lt;/script&amp;gt;Nom', 'expected' => 'Nom'],
+            //neither can what a CDATA section holds
+            ['input' => '<![CDATA[<b>bold</b>]]> text', 'expected' => 'bold text'],
+            ['input' => '<![CDATA[<script>alert(1)</script>]]>Nom', 'expected' => 'Nom'],
+            ['input' => '<![CDATA[<img src=x onerror=alert(1)>]]>Nom', 'expected' => 'Nom'],
+            ['input' => '&lt;![CDATA[&lt;script&gt;alert(1)&lt;/script&gt;]]&gt;Nom', 'expected' => 'Nom'],
+            ['input' => '<![CDATA[<![CDATA[<b>bold</b>]]>]]> text', 'expected' => 'bold text'],
+            ['input' => '<![CDATA[3 < 5]]>', 'expected' => '3 < 5'],
             //what comes back is text, not entities: the caller escapes it
+            ['input' => 'R&D', 'expected' => 'R&D'],
             ['input' => 'Amis & Compagnie', 'expected' => 'Amis & Compagnie'],
             ['input' => '3 < 5 and 5 > 3', 'expected' => '3 < 5 and 5 > 3'],
             ['input' => 'https://galette.eu/rss?a=1&b=2', 'expected' => 'https://galette.eu/rss?a=1&b=2'],

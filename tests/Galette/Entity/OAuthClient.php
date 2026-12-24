@@ -30,6 +30,7 @@ class OAuthClient extends GaletteTestCase
     {
         $client = (new Client($this->zdb))->setName(' <b>Calendar</b> & co ');
         $this->assertSame('Calendar & co', $client->getName());
+        $this->assertSame('Calendar', $client->setName('<![CDATA[<b>Calendar</b>]]>')->getName());
     }
 
     /**

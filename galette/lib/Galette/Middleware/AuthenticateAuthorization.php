@@ -80,8 +80,12 @@ class AuthenticateAuthorization extends Authenticate
         $client_id = $request->getQueryParams()['client_id'] ?? null;
         $client = is_string($client_id) ? OAuthClient::findByClientId($this->zdb, $client_id) : null;
         if ($client?->isActive() === true) {
-            //TRANS: %1$s is the name of the application asking for access
-            $message = sprintf(_T('Sign in to authorize the application %1$s.'), $client->getName());
+            $message = sprintf(
+                //TRANS: %1$s is the name of the application asking for access
+                _T('Sign in to authorize the application %1$s.'),
+                //messages are displayed as HTML
+                htmlspecialchars($client->getName())
+            );
         } else {
             $message = _T('Sign in to authorize the application.');
         }
