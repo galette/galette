@@ -155,26 +155,40 @@
     </a>
 {% endmacro %}
 
-{% macro drawListAction(title, route, icon, extra_class, tooltip) %}
+{% macro drawListAction(title, route, icon, extra_class, tooltip, is_posted) %}
+    {% if is_posted %}
+    <button
+            type="submit"
+            form="post-action"
+            formaction="{{ url_for(route.name, route.args|default([])) }}"
+    {% else %}
     <a
             href="{{ url_for(route.name, route.args|default([])) }}"
+    {% endif %}
             class="{{ extra_class|default('') }} item"
             {% if tooltip is not empty and tooltip != title %}title="{{ tooltip }}"{% endif %}
     >
         <i class="ui {{ icon }} icon" aria-hidden="true"></i>
         <span class="text">{{ title }}</span>
-    </a>
+    {% if is_posted %}</button>{% else %}</a>{% endif %}
 {% endmacro %}
 
-{% macro drawDetailedAction(label, title, route, icon, extra_class) %}
+{% macro drawDetailedAction(label, title, route, icon, extra_class, is_posted) %}
+    {% if is_posted %}
+    <button
+        type="submit"
+        form="post-action"
+        formaction="{{ url_for(route.name, route.args|default([])) }}"
+    {% else %}
     <a
         href="{{ url_for(route.name, route.args|default([])) }}"
+    {% endif %}
         title="{{ title }}"
         class="ui item{% if extra_class %} {{ extra_class }}{% endif %}"
     >
         <i class="{{ icon }} icon" aria-hidden="true"></i>
         {{ label }}
-    </a>
+    {% if is_posted %}</button>{% else %}</a>{% endif %}
 {% endmacro %}
 
 {% macro drawBatchActionsList(batch_actions) %}

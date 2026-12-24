@@ -111,4 +111,27 @@ class PluginsControllerTest extends GaletteRoutingTestCase
         );
         $this->assertStringNotContainsString('New version:', $body);
     }
+
+    /**
+     * Plugins are (de)activated from a POST request only
+     */
+    public function testToggleRequiresPost(): void
+    {
+        $this->logSuperAdmin();
+        $plugins = $this->container->get(\Galette\Core\Plugins::class);
+        $this->assertTrue($plugins->moduleExists('plugin-test2'));
+
+        $route_arguments = ['action' => 'deactivate', 'module_id' => 'plugin-test2'];
+        $test_response = $this->app->handle($this->createRequest('pluginsActivation', $route_arguments));
+        $this->assertSame(405, $test_response->getStatusCode());
+        $this->assertTrue($plugins->moduleExists('plugin-test2'));
+
+        //buttons post to the same URL
+        $body = (string)$this->app->handle($this->createRequest('plugins'))->getBody();
+        $this->assertStringContainsString(
+            'formaction="' . $this->routeparser->urlFor('pluginsActivation', $route_arguments) . '"',
+            $body
+        );
+        $this->assertStringContainsString('<form id="post-action" method="post"></form>', $body);
+    }
 }

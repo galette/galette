@@ -45,14 +45,27 @@
             <span class="visually-hidden">{% if debugbar_active %}{{ _T("Disable debug bar") }}{% else %}{{ _T("Enable debug bar") }}{% endif %}</span>
         </button>
 {% endif %}
+        {% if login.isImpersonated() %}
+        <button
+            class="logout"
+            type="submit"
+            form="post-action"
+            formaction="{{ url_for("unimpersonate") }}"
+            title="{{ _T("Unimpersonate") }}"
+        >
+            <i class="icon user secret" aria-hidden="true"></i>
+            <span class="visually-hidden">{{ _T("Unimpersonate") }}</span>
+        </button>
+        {% else %}
         <a
             class="logout"
-            href="{% if login.isImpersonated() %}{{ url_for("unimpersonate") }}{% else %}{{ url_for("logout") }}{% endif %}"
-            title="{% if login.isImpersonated() %}{{ _T("Unimpersonate") }}{% else %}{{ _T("Log off") }}{% endif %}"
+            href="{{ url_for("logout") }}"
+            title="{{ _T("Log off") }}"
         >
-            <i class="icon {% if login.isImpersonated() %}user secret{% else %}sign out alternate{% endif %}" aria-hidden="true"></i>
-            <span class="visually-hidden">{% if login.isImpersonated() %}{{ _T("Unimpersonate") }}{% else %}{{ _T("Log off") }}{% endif %}</span>
+            <i class="icon sign out alternate" aria-hidden="true"></i>
+            <span class="visually-hidden">{{ _T("Log off") }}</span>
         </a>
+        {% endif %}
     </div>
 </header>
 <script nonce="{{ csp_nonce() }}">

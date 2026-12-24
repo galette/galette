@@ -607,7 +607,7 @@ class DynamicFieldsController extends CrudController
         name: 'moveDynamicField',
         pattern: '/fields/dynamic/move/{form_name:' . DynamicFieldsSet::FORMS_PLACEHOLDER . '}'
             . '/{direction:' . DynamicField::MOVE_UP . '|' . DynamicField::MOVE_DOWN . '}/{id:\d+}',
-        methods: ['GET']
+        methods: ['POST']
     )]
     public function move(
         Response $response,

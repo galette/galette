@@ -68,13 +68,7 @@ class SavedSearchesController extends GaletteRoutingTestCase
     {
         $requests = [
             $this->createRequest('searches'),
-            $this->createRequest(
-                route_name: 'saveSearch',
-                route_args: [],
-                method: 'GET',
-                content_type: 'text/html',
-                query_params: ['search_title' => 'Test search']
-            ),
+            $this->createRequest('saveSearch', [], 'POST')->withParsedBody(['search_title' => 'Test search']),
             $this->createRequest('editSearch', ['id' => '1']),
             $this->createRequest('loadSearch', ['id' => '1']),
         ];
@@ -93,13 +87,13 @@ class SavedSearchesController extends GaletteRoutingTestCase
         $this->logMemberOne();
 
         //save from members list
-        $request = $this->createRequest(
-            route_name: 'saveSearch',
-            route_args: [],
-            method: 'GET',
-            content_type: 'text/html',
-            query_params: ['search_title' => 'Test search', 'filter_str' => 'Test', 'nbshow' => '10', 'page' => '2']
-        );
+        $request = $this->createRequest('saveSearch', [], 'POST')->withParsedBody([
+            'search_title' => 'Test search',
+            'filter_str' => 'Test',
+            'nbshow' => '10',
+            'page' => '2',
+            'savesearch' => ''
+        ]);
         $this->expectRedirect(
             $this->app->handle($request),
             $this->routeparser->urlFor('members'),
@@ -111,6 +105,7 @@ class SavedSearchesController extends GaletteRoutingTestCase
         $filters->filter_str = 'Advanced';
         $this->session->members_filter = $filters;
         $request = $this->createRequest('saveSearch', [], 'POST')
+            ->withHeader('X-Requested-With', 'XMLHttpRequest')
             ->withParsedBody(['search_title' => 'Test advanced search', 'advanced_search' => '1']);
         $test_response = $this->app->handle($request);
         $this->assertSame(200, $test_response->getStatusCode());
@@ -290,5 +285,26 @@ class SavedSearchesController extends GaletteRoutingTestCase
             ['error_detected' => ['Saved search does not exist.']]
         );
         $this->expectLogEntry(\Analog\Analog::WARNING, 'Unable to load saved search #999999');
+    }
+
+    /**
+     * Searches are saved from a POST request only
+     */
+    public function testSaveRequiresPost(): void
+    {
+        $this->logSuperAdmin();
+        $request = $this->createRequest(route_name: 'saveSearch', query_params: ['search_title' => 'From a link']);
+        $this->assertSame(405, $this->app->handle($request)->getStatusCode());
+        $this->assertSame([], $this->getSearches());
+        $this->flash_data = [];
+
+        //title is not sent when JavaScript is disabled
+        $request = $this->createRequest('saveSearch', [], 'POST')
+            ->withParsedBody(['filter_str' => 'Test', 'savesearch' => '']);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(301, $test_response->getStatusCode());
+        $searches = $this->getSearches();
+        $this->assertSame([''], array_keys($searches));
+        $this->assertSame(['filter_str' => 'Test'], json_decode($searches['']->parameters, associative: true));
     }
 }

@@ -94,7 +94,7 @@ async function expectActive(page: Page, plugin: string): Promise<void> {
 }
 
 async function toggleActivation(page: Page, action: 'activate' | 'deactivate'): Promise<void> {
-  const entry = `a.toggleActivation[href$="/${action}/${INSTALL_ID}"]`;
+  const entry = `button.toggleActivation[formaction$="/${action}/${INSTALL_ID}"]`;
   await RowActionsHelper.click(RowActionsHelper.rowWith(page.locator('table tbody tr'), entry), entry);
 }
 
@@ -180,7 +180,7 @@ test.describe('Plugins database', () => {
     await page.goto('/plugins');
     await toggleActivation(page, 'deactivate');
     //entries are in the actions menu, not shown until it is opened
-    await expect(page.locator(`a.toggleActivation[href$="/activate/${INSTALL_ID}"]`)).toHaveCount(1);
+    await expect(page.locator(`button.toggleActivation[formaction$="/activate/${INSTALL_ID}"]`)).toHaveCount(1);
 
     //database got outdated while the plugin was disabled
     await setDbVersion(request, INSTALL_ID, '0.05');

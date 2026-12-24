@@ -33,6 +33,8 @@ final readonly class MenuEntry
      *                                     never displayed
      * @param list<MenuEntry>  $shortcuts  Entries the menu search finds, but the menu
      *                                     does not display (a tab of the page, for example)
+     * @param bool             $isPosted   Whether the route is posted, for an action that changes
+     *                                     something; only for member actions
      */
     public function __construct(
         public string $label,
@@ -43,7 +45,8 @@ final readonly class MenuEntry
         public array $children = [],
         public ?string $extraClass = null,
         public array $keywords = [],
-        public array $shortcuts = []
+        public array $shortcuts = [],
+        public bool $isPosted = false
     ) {
         if ($route === null && $children === []) {
             throw new \InvalidArgumentException(sprintf('Navigation entry "%s" leads nowhere', $label));
@@ -54,7 +57,8 @@ final readonly class MenuEntry
      * Build from an array, as plugins provide them
      *
      * @param array<string, mixed> $data Entry, with the same keys as the constructor
-     *                                   parameters; "extra_class" for $extraClass.
+     *                                   parameters; "extra_class" for $extraClass,
+     *                                   "method" set to "post" for $isPosted.
      *                                   "children" and "shortcuts" are lists of entries
      *
      * @throws \InvalidArgumentException when entry is invalid
@@ -79,7 +83,8 @@ final readonly class MenuEntry
             children: self::listFromArray(is_array($data['children'] ?? null) ? $data['children'] : []),
             extraClass: self::stringOrNull($data['extra_class'] ?? null),
             keywords: $keywords,
-            shortcuts: self::listFromArray(is_array($data['shortcuts'] ?? null) ? $data['shortcuts'] : [])
+            shortcuts: self::listFromArray(is_array($data['shortcuts'] ?? null) ? $data['shortcuts'] : []),
+            isPosted: strtolower(self::stringOrNull($data['method'] ?? null) ?? '') === 'post'
         );
     }
 
@@ -126,7 +131,8 @@ final readonly class MenuEntry
             children: $this->children,
             extraClass: $this->extraClass,
             keywords: $keyword === null ? $this->keywords : [...$this->keywords, $keyword],
-            shortcuts: $this->shortcuts
+            shortcuts: $this->shortcuts,
+            isPosted: $this->isPosted
         );
     }
 

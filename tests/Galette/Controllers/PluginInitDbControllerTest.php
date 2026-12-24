@@ -412,7 +412,7 @@ class PluginInitDbControllerTest extends GaletteRoutingTestCase
             $this->plugins->loadModules($this->preferences, GALETTE_PLUGINS_PATH);
             $this->assertSame(Plugins::DISABLED_EXPLICIT, $this->plugins->getDisabledCause($plugin_id));
 
-            $request = $this->createRequest('pluginsActivation', ['action' => 'activate', 'module_id' => $plugin_id]);
+            $request = $this->createRequest('pluginsActivation', ['action' => 'activate', 'module_id' => $plugin_id], 'POST');
             $test_response = $this->app->handle($request);
 
             $this->assertSame(301, $test_response->getStatusCode());

@@ -412,7 +412,7 @@ class TransactionsController extends ContributionsController
     #[Route(
         name: 'attach_contribution',
         pattern: '/transaction/{id}/attach/{cid}',
-        methods: ['GET']
+        methods: ['POST']
     )]
     public function attach(Response $response, int $id, int $cid): Response
     {
@@ -465,7 +465,7 @@ class TransactionsController extends ContributionsController
     #[Route(
         name: 'detach_contribution',
         pattern: '/transaction/{id}/detach/{cid}',
-        methods: ['GET']
+        methods: ['POST']
     )]
     public function detach(Response $response, int $id, int $cid): Response
     {

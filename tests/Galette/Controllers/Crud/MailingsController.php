@@ -1199,4 +1199,54 @@ class MailingsController extends GaletteRoutingTestCase
             $this->preferences->load();
         }
     }
+
+    /**
+     * Attachments are removed from a POST request only
+     */
+    public function testRemoveAttachment(): void
+    {
+        $this->logSuperAdmin();
+        $this->preferences->pref_mail_method = \Galette\Core\GaletteMail::METHOD_PHPMAIL;
+
+        $insert = $this->zdb->insert(MailingHistory::TABLE);
+        $insert->values([
+            'mailing_sender' => null,
+            'mailing_subject' => 'Draft with attachment',
+            'mailing_body' => 'See attached file',
+            'mailing_date' => '2026-01-01 00:00:00',
+            'mailing_recipients' => '[]',
+            'mailing_sent' => false
+        ]);
+        $this->zdb->execute($insert);
+        $select = $this->zdb->select(MailingHistory::TABLE);
+        $select->where(['mailing_subject' => 'Draft with attachment']);
+        $mailing_id = (int)$this->zdb->executeRow($select)->mailing_id;
+
+        $dir = GALETTE_ATTACHMENTS_PATH . $mailing_id . '/';
+        \Safe\mkdir($dir, recursive: true);
+        \Safe\file_put_contents($dir . 'note.txt', 'Some text');
+
+        try {
+            $test_response = $this->app->handle($this->createRequest(
+                route_name: 'mailing',
+                query_params: ['from' => (string)$mailing_id, 'remove_attachment' => 'note.txt']
+            ));
+            $this->assertSame(200, $test_response->getStatusCode());
+            $this->assertFileExists($dir . 'note.txt');
+
+            $test_response = $this->app->handle(
+                $this->createRequest('doMailing', [], 'POST')->withParsedBody(['remove_attachment' => 'note.txt'])
+            );
+            $this->assertSame(301, $test_response->getStatusCode());
+            $this->assertSame($this->routeparser->urlFor('mailing'), $test_response->getHeaderLine('Location'));
+            $this->assertFileDoesNotExist($dir . 'note.txt');
+        } finally {
+            unset($this->session->mailing_draft);
+            $this->login->logOut();
+            if (file_exists($dir . 'note.txt')) {
+                \Safe\unlink($dir . 'note.txt');
+            }
+            \Safe\rmdir($dir);
+        }
+    }
 }

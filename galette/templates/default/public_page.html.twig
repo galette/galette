@@ -85,6 +85,11 @@
             <i class="arrow up icon" aria-hidden="true"></i>
             <span class="visually-hidden">{{ _T("Back to top") }}</span>
         </a>
+{% if login.isLogged() %}
+        {# Actions that change something are posted: their buttons, wherever they
+           are, use this form along with their own formaction attribute. #}
+        <form id="post-action" method="post"></form>
+{% endif %}
         {% include "elements/scripts.html.twig" %}
         {% block javascripts %}{% endblock %}
         {# If some additional scripts should be added from plugins, we load the relevant template file

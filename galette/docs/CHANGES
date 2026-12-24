@@ -121,6 +121,7 @@ Plugins
 - PDF documents kept the former logo once it had been changed, when it is a WEBP image
 - Username, password and email address of a member can only be changed by someone with the same rights or more
 - A member can only be removed by someone with the same rights or more
+- Actions that change data are now sent with forms
 
 1.3.4 -> 1.3.5
 

@@ -10,6 +10,7 @@
 
 import { expect } from '@playwright/test';
 import { test } from '../fixtures/auth.fixture';
+import { RowActionsHelper } from '../helpers/row-actions';
 import { DropdownHelper } from '@e2e/helpers';
 
 test.describe('Advanced Search', () => {
@@ -62,7 +63,7 @@ test.describe('Advanced Search', () => {
 
         await page.waitForSelector('form, h1', { timeout: 10000 });
 
-        const hasForm = await page.locator('form').count() > 0;
+        const hasForm = await page.locator('form:not(#post-action)').count() > 0;
         expect(hasForm).toBeTruthy();
       }
     });
@@ -74,7 +75,7 @@ test.describe('Advanced Search', () => {
 
       if (await advancedLink.count() > 0) {
         await advancedLink.click();
-        await page.waitForSelector('form', { timeout: 10000 });
+        await page.waitForSelector('form:not(#post-action)', { timeout: 10000 });
 
         // Should have multiple filter fields
         const selectFields = await page.locator('select').count();
@@ -91,7 +92,7 @@ test.describe('Advanced Search', () => {
 
       if (await advancedLink.count() > 0) {
         await advancedLink.click();
-        await page.waitForSelector('form', { timeout: 10000 });
+        await page.waitForSelector('form:not(#post-action)', { timeout: 10000 });
 
         const submitButton = page.locator('button[type="submit"], input[type="submit"]');
         const buttonExists = await submitButton.count() > 0;
@@ -152,7 +153,8 @@ test.describe('Advanced Search', () => {
 
       if (count > 0) {
         // There are saved searches, verify they're clickable
-        await expect(searchLinks.first()).toBeVisible();
+        const menu = await RowActionsHelper.open(page.locator('table.listing tbody tr').first());
+        await expect(menu.locator('a[href*="save-search"], a[href*="load"]').first()).toBeVisible();
       }
     });
 

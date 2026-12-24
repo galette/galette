@@ -86,22 +86,28 @@
             {% endif %}
             {% set row_actions %}
             {% if is_enabled %}
-                <a title="{{ _T("Click here to deactivate plugin '%1$s'")|format(plugin.name) }}"
-                    href="{{ url_for("pluginsActivation", {"action": "deactivate", "module_id": name}) }}"
+                <button
+                    type="submit"
+                    form="post-action"
+                    formaction="{{ url_for("pluginsActivation", {"action": "deactivate", "module_id": name}) }}"
+                    title="{{ _T("Click here to deactivate plugin '%1$s'")|format(plugin.name) }}"
                     class="toggleActivation use item"
                 >
                     <i class="ui toggle on red icon" aria-hidden="true"></i>
                     <span class="text">{{ _T("Disable") }}</span>
-                </a>
+                </button>
             {% else %}
                 {%  if show_activate %}
-                    <a title="{{ _T("Activate plugin '%1$s'")|format(plugin.name) }}"
-                        href="{{ url_for("pluginsActivation", {"action": "activate", "module_id": name}) }}"
+                    <button
+                        type="submit"
+                        form="post-action"
+                        formaction="{{ url_for("pluginsActivation", {"action": "activate", "module_id": name}) }}"
+                        title="{{ _T("Activate plugin '%1$s'")|format(plugin.name) }}"
                         class="toggleActivation item"
                     >
                         <i class="ui toggle off grey icon" aria-hidden="true"></i>
                         <span class="text">{{ _T("Enable") }}</span>
-                    </a>
+                    </button>
                 {% endif %}
             {% endif %}
             {% endset %}
@@ -168,7 +174,7 @@
     <script nonce="{{ csp_nonce() }}" type="text/javascript">
         $(function() {
     {% if callstatic('\\Galette\\Core\\Galette', 'isDemo') %}
-            $('.initdb, a.toggleActivation').click(function(){
+            $('.initdb, button.toggleActivation').click(function(){
                 {% include "elements/js/modal.js.twig" with {
                     modal_title_twig: _T("Application runs under demo mode. This functionnality is not enabled, sorry.")|e("js"),
                     modal_without_content: true,

@@ -27,10 +27,10 @@
     {% set actions = member_list_actions(member) %}
     {# the removal comes last, apart from the other entries #}
     {% for action in actions|filter(a => 'delete' not in (a.extraClass ?? '')|split(' ')) %}
-        {{ macros.drawListAction(action.label, action.route, action.icon, action.extraClass, action.title) }}
+        {{ macros.drawListAction(action.label, action.route, action.icon, action.extraClass, action.title, action.isPosted) }}
     {% endfor %}
     {% for action in actions|filter(a => 'delete' in (a.extraClass ?? '')|split(' ')) %}
-        {{ macros.drawListAction(action.label, action.route, action.icon, action.extraClass, action.title) }}
+        {{ macros.drawListAction(action.label, action.route, action.icon, action.extraClass, action.title, action.isPosted) }}
     {% endfor %}
                         {% endset %}
                         {% include "elements/row_actions.html.twig" with {items: row_actions, label: _T("Actions for %1$s")|format(member.sname)} %}

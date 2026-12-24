@@ -43,15 +43,17 @@
                 {{ _T('Generate empty CSV file') }}
             </a>
             {% if not defaults_loaded %}
-            <a
+            <button
                 id="delete"
                 class="ui labeled icon button delete tooltip"
-                href="{{ url_for('importModel') }}?remove=true"
+                type="submit"
+                form="post-action"
+                formaction="{{ url_for('removeImportModel') }}"
                 title="{{ _T('Remove model and back to defaults') }}"
             >
                 <i class="trash icon" aria-hidden="true"></i>
                 {{ _T('Remove model') }}
-            </a>
+            </button>
             {% endif %}
         </div>
     </div>

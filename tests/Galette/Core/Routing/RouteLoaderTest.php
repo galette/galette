@@ -64,6 +64,48 @@ class RouteLoaderTest extends GaletteTestCase
     }
 
     /**
+     * Actions that change something are not reachable with a GET request
+     */
+    public function testActionsAreNotReachableWithGet(): void
+    {
+        //logout is a link on purpose
+        $allowed = ['login', 'logout'];
+        $posted = [
+            'saveSearch',
+            'pluginsActivation',
+            'attach_contribution',
+            'detach_contribution',
+            'impersonate',
+            'unimpersonate',
+            'retrieve-pass',
+            'moveDynamicField',
+            'removeImportModel',
+        ];
+        $routes = (new RouteLoader())->collect(GALETTE_ROOT . 'lib/Galette/Controllers', 'Galette\\Controllers');
+        $names = array_map(fn(array $entry): string => $entry['route']->name, $routes);
+        $this->assertSame([], array_values(array_diff($posted, $names)));
+
+        $errors = [];
+        foreach ($routes as $entry) {
+            $route = $entry['route'];
+            if (!in_array('GET', $route->getMethods(), strict: true) || in_array($route->name, $allowed, strict: true)) {
+                continue;
+            }
+            if (
+                in_array($route->name, $posted, strict: true)
+                || \Safe\preg_match('/^do([A-Z]|-)/', $route->name) === 1
+                || \Safe\preg_match(
+                    '/^(do[A-Z]|store|delete|remove|save|attach|detach|move|toggle|send|retrieve|impersonate|unimpersonate)/',
+                    $entry['method']
+                ) === 1
+            ) {
+                $errors[] = sprintf('%s (%s::%s())', $route->name, $entry['class'], $entry['method']);
+            }
+        }
+        $this->assertSame([], $errors, "Routes that change something must be POST only:\n" . implode("\n", $errors));
+    }
+
+    /**
      * Routes are registered with their middlewares
      */
     public function testRegisteredRoutes(): void

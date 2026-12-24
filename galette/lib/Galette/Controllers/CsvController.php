@@ -821,11 +821,6 @@ class CsvController extends AbstractController
     {
         $model->load($this->zdb);
 
-        if (isset($request->getQueryParams()['remove'])) {
-            $model->remove($this->zdb);
-            $model->load($this->zdb);
-        }
-
         /** FIXME:
          * - set fields that should not be part of import
          */
@@ -980,6 +975,23 @@ class CsvController extends AbstractController
                 _T("Import model has not been stored :(")
             );
         }
+
+        return $response
+            ->withStatus(301)
+            ->withHeader('Location', $this->routeparser->urlFor('importModel'));
+    }
+
+    /**
+     * Remove CSV model, and go back to defaults
+     */
+    #[Route(
+        name: 'removeImportModel',
+        pattern: '/import/model/remove',
+        methods: ['POST']
+    )]
+    public function removeModel(Response $response, ImportModel $model): Response
+    {
+        $model->remove($this->zdb);
 
         return $response
             ->withStatus(301)

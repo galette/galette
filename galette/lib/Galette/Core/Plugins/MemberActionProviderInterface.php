@@ -22,6 +22,9 @@ interface MemberActionProviderInterface
     /**
      * Get member actions
      *
+     * An action that changes something must set `method` to `post`: its route
+     * must not answer to GET requests.
+     *
      * @param Adherent $member Current member
      *
      * @return array<int, string|array<string,mixed>>
@@ -30,6 +33,9 @@ interface MemberActionProviderInterface
 
     /**
      * Get detailed member actions
+     *
+     * An action that changes something must set `method` to `post`: its route
+     * must not answer to GET requests.
      *
      * @param Adherent $member Current member
      *

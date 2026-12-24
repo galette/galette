@@ -125,10 +125,6 @@ class MailingsController extends CrudController
                 return $mailing;
             }
 
-            if (isset($get['remove_attachment'])) {
-                $mailing->removeAttachment($get['remove_attachment']);
-            }
-
             if ($mailing->current_step !== Mailing::STEP_SENT) {
                 $this->keepMailing($mailing);
             }
@@ -286,10 +282,7 @@ class MailingsController extends CrudController
         $goto = $history_url;
 
         //We're done :-)
-        if (
-            isset($post['mailing_done'])
-            || isset($post['mailing_cancel'])
-        ) {
+        if ($this->isEnding($post)) {
             return $this->endMailing($response, $redirect_url);
         }
 
@@ -312,6 +305,14 @@ class MailingsController extends CrudController
                 errors: [_T('No member selected for mailing!')],
                 redirect_url: $redirect_url
             );
+        }
+
+        if (isset($post['remove_attachment'])) {
+            $mailing->removeAttachment((string)$post['remove_attachment']);
+            $this->keepMailing($mailing);
+            return $response
+                ->withStatus(301)
+                ->withHeader('Location', $this->routeparser->urlFor('mailing'));
         }
 
         if ($this->isComposing($post)) {
@@ -433,6 +434,16 @@ class MailingsController extends CrudController
         $m = $this->factory->make(Members::class);
         $members = $m->getArrayList($filters->selected, permission: 'mailing:send');
         return $this->factory->make(Mailing::class, ['members' => ($members !== false) ? $members : []]);
+    }
+
+    /**
+     * Is mailing done, or cancelled?
+     *
+     * @param array<string,mixed> $post Posted values
+     */
+    private function isEnding(array $post): bool
+    {
+        return isset($post['mailing_done']) || isset($post['mailing_cancel']);
     }
 
     /**

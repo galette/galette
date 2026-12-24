@@ -68,18 +68,18 @@ class SavedSearchesController extends CrudController
     #[Route(
         name: 'saveSearch',
         pattern: '/save-search',
-        methods: ['GET', 'POST'],
+        methods: ['POST'],
         requiresAuth: true
     )]
     public function doAdd(Request $request, Response $response): Response
     {
-        $post = $request->getMethod() === 'POST' ? $this->getPostedData($request) : $request->getQueryParams();
+        $post = $this->getPostedData($request);
+        //name of the button, when posted from the members list form
+        unset($post['savesearch']);
 
-        $name = null;
-        if (isset($post['search_title'])) {
-            $name = $post['search_title'];
-            unset($post['search_title']);
-        }
+        //no title when JavaScript is disabled
+        $name = $post['search_title'] ?? '';
+        unset($post['search_title']);
 
         //when using advanced search, no parameters are sent
         if (isset($post['advanced_search'])) {
@@ -116,14 +116,13 @@ class SavedSearchesController extends CrudController
             }
         }
 
-        if ($request->getMethod() === 'GET') {
-            return $response
-                ->withStatus(301)
-                ->withHeader('Location', $this->routeparser->urlFor(MembersController::getDefaultFilterName()));
-        } else {
-            //called from ajax, return json
+        if ($this->isAjax($request)) {
             return $this->withJson($response, ['success' => $check]);
         }
+
+        return $response
+            ->withStatus(301)
+            ->withHeader('Location', $this->routeparser->urlFor(MembersController::getDefaultFilterName()));
     }
 
     // /CRUD - Create

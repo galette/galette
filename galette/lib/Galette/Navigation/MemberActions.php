@@ -115,7 +115,8 @@ class MemberActions
                 label: _T('Impersonate'),
                 route: new RouteTarget('impersonate', ['id' => $member->id]),
                 title: $title,
-                icon: 'user secret grey'
+                icon: 'user secret grey',
+                isPosted: true
             );
         }
 

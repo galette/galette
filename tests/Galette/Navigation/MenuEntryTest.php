@@ -57,6 +57,20 @@ class MenuEntryTest extends TestCase
     }
 
     /**
+     * An action that changes something is posted
+     */
+    public function testPosted(): void
+    {
+        $data = ['label' => 'Close', 'route' => ['name' => 'events_close']];
+        $this->assertFalse(MenuEntry::fromArray($data)->isPosted);
+        $this->assertFalse(MenuEntry::fromArray($data + ['method' => 'get'])->isPosted);
+        $this->assertFalse(MenuEntry::fromArray($data + ['method' => ['post']])->isPosted);
+        $entry = MenuEntry::fromArray($data + ['method' => 'POST']);
+        $this->assertTrue($entry->isPosted);
+        $this->assertTrue($entry->withLabel('Close event')->isPosted);
+    }
+
+    /**
      * Entries grouping children have no route
      */
     public function testChildren(): void

@@ -538,13 +538,13 @@ class DynamicFieldsController extends GaletteRoutingTestCase
         $this->assertGreaterThan($rank_1, $rank_2);
 
         //login is required to access this page
-        $request = $this->createRequest($route_name, $route_arguments);
+        $request = $this->createRequest($route_name, $route_arguments, 'POST');
         $test_response = $this->app->handle($request);
         $this->expectLogin($test_response);
 
         //test with logged-in user
         $this->logSuperAdmin();
-        $request = $this->createRequest($route_name, $route_arguments);
+        $request = $this->createRequest($route_name, $route_arguments, 'POST');
         $test_response = $this->app->handle($request);
         $this->login->logout();
         $this->assertSame(
@@ -569,7 +569,7 @@ class DynamicFieldsController extends GaletteRoutingTestCase
         //field that does not exist
         $this->logSuperAdmin();
         $route_arguments['id'] = (string)++$field_id_2;
-        $request = $this->createRequest($route_name, $route_arguments);
+        $request = $this->createRequest($route_name, $route_arguments, 'POST');
         $test_response = $this->app->handle($request);
         $this->login->logout();
         $this->assertSame(

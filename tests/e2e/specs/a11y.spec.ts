@@ -485,7 +485,7 @@ test.describe('Accessibility', () => {
   // Import/Export
   test('A11y - Export page', async ({ loggedInPage: page }) => {
     await page.goto('/export');
-    await page.locator('form').waitFor({ state: 'visible' });
+    await page.locator('form:not(#post-action)').waitFor({ state: 'visible' });
 
     const results = await axeBuilder(page).analyze();
     expect(results.violations, formatViolations(results.violations)).toEqual([]);
