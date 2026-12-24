@@ -100,8 +100,15 @@
                             {% set description = _T('(at least %1$s characters)')|format(2) %}
                         {% endif %}
 
-                        {% set credentials_locked = entry.field_id in ['login_adh', 'mdp_adh', 'email_adh'] and not member.canEditCredentials(login) %}
-                        {% if credentials_locked %}
+                        {% set locked = false %}
+                        {% if entry.field_id in ['login_adh', 'mdp_adh', 'email_adh'] %}
+                            {% set locked = not member.canEditCredentials(login) %}
+                        {% elseif entry.field_id == 'activite_adh' and member.id %}
+                            {% set locked = member.outranks(login) %}
+                        {% elseif entry.field_id == 'id_statut' and member.id %}
+                            {% set locked = not member.canChangeStatus(login) %}
+                        {% endif %}
+                        {% if locked %}
                             {% set description = _T("You are not allowed to change it for this member.") %}
                         {% endif %}
 
@@ -129,7 +136,7 @@
                                 value: value,
                                 required: entry.required,
                                 readonly: entry.readonly,
-                                disabled: entry.disabled or credentials_locked,
+                                disabled: entry.disabled or locked,
                                 label: entry.label,
                                 title: title,
                                 size: size,

@@ -50,6 +50,8 @@ Changes
 - Tables CSV exports are limited to management data, and respect fields visibility
 - Tables CSV exports files have a new name; those written by previous versions are no longer listed nor available for download, and can be removed from the exports directory
 - A member can only be removed by someone with the same rights or more
+- The account of a member can only be activated or deactivated by someone with the same rights or more
+- The status of a staff member can only be changed by staff members and administrators
 - Actions that change data are now sent with forms
 - Various Dark mode behavior improvements
 

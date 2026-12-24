@@ -1090,6 +1090,19 @@ class Adherent implements AccessManagementInterface
             }
         }
 
+        if (isset($this->id) && $this->outranks($login)) {
+            if (isset($values['activite_adh']) && (bool)$values['activite_adh'] !== $this->isActive()) {
+                $this->errors[] = sprintf(
+                    //TRANS: parameter is the member name
+                    _T('- You are not allowed to activate or deactivate the account of %1$s.'),
+                    $this->sfullname
+                );
+            }
+            //stored one is kept
+            unset($values['activite_adh']);
+            $disabled[] = 'activite_adh';
+        }
+
         $fields = self::getFields($this->self_adh);
 
         //reset company name if needed
@@ -1498,6 +1511,15 @@ class Adherent implements AccessManagementInterface
                             Analog::CRITICAL
                         );
                         throw new \RuntimeException('No right to store member #' . $this->id);
+                    }
+
+                    if ($value !== $this->$prop && !$this->canChangeStatus($login)) {
+                        $this->errors[] = sprintf(
+                            //TRANS: parameter is the member name
+                            _T('- You are not allowed to change the status of %1$s.'),
+                            $this->sfullname
+                        );
+                        break;
                     }
                     $this->$prop = $value;
                 } catch (Throwable $e) {
@@ -2314,6 +2336,18 @@ class Adherent implements AccessManagementInterface
         }
 
         return !$this->outranks($login) && $this->canEdit($login);
+    }
+
+    /**
+     * Can current logged-in user change the status of the member?
+     *
+     * Staff members get their rights from it: others cannot take it back.
+     *
+     * @param Login $login Login instance
+     */
+    public function canChangeStatus(Login $login): bool
+    {
+        return !$this->isStaff() || $login->isStaff() || $login->isAdmin();
     }
 
     /**
