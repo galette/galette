@@ -73,6 +73,16 @@
 {% endif %}
                     <div class="main-content">
                         {% include 'elements/noscript.html.twig' %}
+{% if installer_enabled and (login.isSuperAdmin() or login.isAdmin()) %}
+                        <div id="installer-enabled" class="ui orange icon message">
+                            <i class="exclamation triangle icon" aria-hidden="true"></i>
+                            <div class="content">
+                                <div class="header">{{ _T("The installer is enabled") }}</div>
+                                {# TRANS: parameter is the name of the file to remove #}
+                                <p>{{ _T("If you are neither installing nor updating Galette, remove the %1$s file from its data directory.")|format('ENABLE_INSTALL') }}</p>
+                            </div>
+                        </div>
+{% endif %}
                         {% include "elements/messages_inline.html.twig" %}
                         {% block content %}{{ _T('Page content') }}{% endblock %}
                     </div>

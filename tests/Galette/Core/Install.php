@@ -371,6 +371,55 @@ class Install extends BaseGaletteTestCase
     }
 
     /**
+     * Test the code stored in the installer enable file
+     */
+    public function testEnableCode(): void
+    {
+        $enable_file = $this->install->getEnableInstallFilePath();
+        $backup = file_exists($enable_file) ? file_get_contents($enable_file) : null;
+
+        try {
+            //no file, no code; nothing is accepted
+            if ($backup !== null) {
+                unlink($enable_file);
+            }
+            $this->assertNull($this->install->getEnableCode());
+            $this->assertFalse($this->install->checkEnableCode(''));
+            $this->assertFileDoesNotExist($enable_file);
+
+            //a code is written in an empty file, and kept
+            file_put_contents($enable_file, '');
+            $code = $this->install->getEnableCode();
+            $this->assertMatchesRegularExpression('/^[0-9a-f]{16}$/', (string)$code);
+            $this->assertSame($code, trim(file_get_contents($enable_file)));
+            $this->assertSame($code, (new \Galette\Core\Install())->getEnableCode());
+
+            $this->assertTrue($this->install->checkEnableCode((string)$code));
+            $this->assertTrue($this->install->checkEnableCode(' ' . $code . "\n"));
+            $this->assertFalse($this->install->checkEnableCode(''));
+            $this->assertFalse($this->install->checkEnableCode('0'));
+            $this->assertFalse($this->install->checkEnableCode(substr((string)$code, 0, 8)));
+
+            //it can be chosen
+            file_put_contents($enable_file, "my own code\r\n");
+            $this->assertSame('my own code', $this->install->getEnableCode());
+            $this->assertTrue($this->install->checkEnableCode('my own code'));
+            $this->assertFalse($this->install->checkEnableCode((string)$code));
+
+            //but not when it is too short
+            file_put_contents($enable_file, "short\n");
+            $this->assertFalse($this->install->checkEnableCode('short'));
+            $this->assertMatchesRegularExpression('/^[0-9a-f]{16}$/', (string)$this->install->getEnableCode());
+        } finally {
+            if ($backup !== null) {
+                file_put_contents($enable_file, $backup);
+            } elseif (file_exists($enable_file)) {
+                unlink($enable_file);
+            }
+        }
+    }
+
+    /**
      * Test installer enable file lifecycle (fail-safe: presence enables)
      */
     public function testInstallEnabledLifecycle(): void

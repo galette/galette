@@ -84,6 +84,7 @@ $container->set(\Slim\Views\Twig::class, function (ContainerInterface $c) {
     $view->getEnvironment()->addGlobal('plugins', $plugins);
     $view->getEnvironment()->addGlobal('preferences', $c->get(\Galette\Core\Preferences::class));
     $view->getEnvironment()->addGlobal('existing_mailing', $c->get(\RKA\Session::class)->mailing !== null);
+    $view->getEnvironment()->addGlobal('installer_enabled', (new \Galette\Core\Install())->isInstallEnabled());
     $view->getEnvironment()->addGlobal('html_editor', value: false);
     $view->getEnvironment()->addGlobal('require_charts', value: false);
     $view->getEnvironment()->addGlobal('require_mass', value: false);

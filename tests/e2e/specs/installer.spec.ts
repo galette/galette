@@ -18,6 +18,7 @@ import { InstallerHelper } from '../helpers';
 // Screens are identified by their form controls rather than by their labels,
 // the installer is displayed in the browser language.
 const DISABLED_RELOAD = 'a[href="installer.php"].primary';
+const CODE_FIELD = '#install_code';
 const CHECKS_STEP = 'input[name="install_permsok"]';
 const DB_STEP = 'select[name="install_dbtype"]';
 const DB_CHECKS_STEP = 'input[name="install_dbperms_ok"]';
@@ -29,6 +30,7 @@ const VERSION_STEP = 'button[name="force_select_version"]';
 async function gotoChecksStep(page: Page): Promise<void> {
   InstallerHelper.enable();
   await page.goto('/installer.php?raz');
+  await InstallerHelper.unlock(page);
   await expect(page.locator(CHECKS_STEP)).toBeAttached();
 }
 
@@ -77,6 +79,42 @@ test.describe('Installer', () => {
     await expect(page.locator('.steps i.question.icon')).toHaveCount(0);
   });
 
+  test('Installer - nothing is available without the code', async ({ page }) => {
+    InstallerHelper.enable();
+    await page.goto('/installer.php?raz');
+    await expect(page.locator(CODE_FIELD)).toBeVisible();
+    await expect(page.locator(CHECKS_STEP)).toHaveCount(0);
+
+    // A wrong code does not open anything
+    await page.locator(CODE_FIELD).fill('not the right code');
+    await submitStep(page, CODE_FIELD);
+    await expect(page.locator('#errorbox')).toBeVisible();
+    await expect(page.locator(CODE_FIELD)).toBeVisible();
+
+    // Neither does submitting a step directly
+    const response = await page.request.post('/installer.php', { form: { install_permsok: '1' } });
+    const body = await response.text();
+    expect(body).toContain('id="install_code"');
+    expect(body).not.toContain('install_dbperms_ok');
+  });
+
+  test('Installer - steps cannot be skipped', async ({ page }) => {
+    await gotoChecksStep(page);
+
+    for (const form of [
+      { install_dbtype: 'mysql', install_dbhost: 'example.org', install_dbport: '3306', install_dbuser: 'u',
+        install_dbpass: 'p', install_dbname: 'n', install_dbprefix: 'galette_' },
+      { install_dbperms_ok: '1' },
+      { previous_version: '0' },
+      { install_dbwrite_ok: '1' },
+      { install_telemetry_ok: '1' },
+      { install_prefs_ok: '1' },
+    ]) {
+      const response = await page.request.post('/installer.php', { form });
+      expect(await response.text(), Object.keys(form)[0]).toContain('install_permsok');
+    }
+  });
+
   test('Installer - update reads credentials from configuration file', async ({ page }) => {
     await gotoChecksStep(page);
     await submitStep(page, CHECKS_STEP);
@@ -86,18 +124,15 @@ test.describe('Installer', () => {
     await expect(page.locator(DB_STEP)).toHaveCount(0);
   });
 
-  test('Installer - going back from database step lands on checks', async ({ page }) => {
+  test('Installer - going back from database checks lands on checks', async ({ page }) => {
     await gotoChecksStep(page);
     await submitStep(page, CHECKS_STEP);
 
-    // Back once: database step, where credentials can be entered by hand
-    await page.locator('#btnback').click();
-    await expect(page.locator(DB_STEP)).toBeAttached();
-
-    // Back twice: checks step. There is no installation mode step anymore,
-    // and no way out of it if the installer stops there.
+    // On update, the database is the one of the configuration file: its step
+    // is skipped on the way back too.
     await page.locator('#btnback').click();
     await expect(page.locator(CHECKS_STEP)).toBeAttached();
+    await expect(page.locator(DB_STEP)).toHaveCount(0);
   });
 
   test('Installer - up to date database asks for confirmation', async ({ page }) => {
