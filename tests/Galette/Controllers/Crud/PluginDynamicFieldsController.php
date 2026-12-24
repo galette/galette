@@ -834,6 +834,7 @@ class PluginDynamicFieldsController extends GaletteRoutingTestCase
         $expected_headers = [
             'Content-Description' => ['File Transfer'],
             'Content-Type' => ['image/png'],
+            'X-Content-Type-Options' => ['nosniff'],
             'Content-Disposition' => ['attachment;filename="galette_pro.png"'],
             'Pragma' => ['public'],
             'Content-Transfer-Encoding' => ['binary'],

@@ -14,7 +14,7 @@ use Galette\Core\Galette;
 use Galette\Core\Preferences;
 use Galette\Interfaces\AccessManagementInterface;
 use Galette\Interfaces\DynamicsInterface;
-use Galette\IO\File;
+use Galette\IO\ServedFile;
 use Galette\Controllers\Attributes\Route;
 use Galette\Repository\DynamicFieldsSet;
 use Throwable;
@@ -26,11 +26,7 @@ use Galette\DynamicFields\File as FileField;
 use Analog\Analog;
 use Galette\Core\Logs;
 
-use function Safe\file_get_contents;
-use function Safe\fopen;
-use function Safe\fwrite;
 use function Safe\rename;
-use function Safe\rewind;
 
 /**
  * Galette dynamic fields controller
@@ -275,25 +271,11 @@ class DynamicFieldsController extends CrudController
         }
 
         //a file left on disk once its value is gone is not sent
-        $stored = $this->isDynamicFileStored($object, $fid, $pos);
+        $stored = $this->getStoredDynamicFileName($object, $fid, $pos);
 
-        if ($stored && file_exists(GALETTE_FILES_PATH . $filename)) {
-            $type = File::getMimeType(GALETTE_FILES_PATH . $filename);
-
-            $response = $response->withHeader('Content-Description', 'File Transfer')
-                ->withHeader('Content-Type', $type)
-                ->withHeader('Content-Disposition', 'attachment;filename="' . $name . '"')
-                ->withHeader('Pragma', 'no-cache')
-                ->withHeader('Content-Transfer-Encoding', 'binary')
-                ->withHeader('Expires', '0')
-                ->withHeader('Cache-Control', 'must-revalidate')
-                ->withHeader('Pragma', 'public');
-
-            $stream = fopen('php://memory', 'r+');
-            fwrite($stream, file_get_contents(GALETTE_FILES_PATH . $filename));
-            rewind($stream);
-
-            return $response->withBody(new \Slim\Psr7\Stream($stream));
+        if ($stored !== null && file_exists(GALETTE_FILES_PATH . $filename)) {
+            //the name the file has been stored with, whatever the requested one is
+            return ServedFile::download($response, GALETTE_FILES_PATH . $filename, $stored);
         } else {
             Analog::log(
                 'A request has been made to get a dynamic file named `'
@@ -370,24 +352,24 @@ class DynamicFieldsController extends CrudController
     }
 
     /**
-     * Does an object still hold a value for a dynamic file occurrence?
+     * Get the name a dynamic file has been stored with, null if object no longer holds it
      *
      * @param DynamicsInterface $object Object the file belongs to
      * @param int               $fid    Dynamic field ID
      * @param int               $pos    Dynamic field position
      */
-    private function isDynamicFileStored(DynamicsInterface $object, int $fid, int $pos): bool
+    private function getStoredDynamicFileName(DynamicsInterface $object, int $fid, int $pos): ?string
     {
         $dynamics = $object->getDynamicFields();
         if (!in_array($pos, $dynamics->getValueIndexes($fid), strict: true)) {
-            return false;
+            return null;
         }
         foreach ($dynamics->getValues($fid) as $value) {
             if ((int)$value['val_index'] === $pos && (string)$value['field_val'] !== '') {
-                return true;
+                return (string)$value['field_val'];
             }
         }
-        return false;
+        return null;
     }
 
     /**

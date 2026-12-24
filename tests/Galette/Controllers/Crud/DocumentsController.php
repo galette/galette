@@ -540,6 +540,7 @@ class DocumentsController extends GaletteRoutingTestCase
         $expected_headers = [
             'Content-Description' => ['File Transfer'],
             'Content-Type' => ['application/pdf'],
+            'X-Content-Type-Options' => ['nosniff'],
             'Content-Disposition' => ['attachment;filename="' . $this->pdf_filename . '"'],
             'Pragma' => ['public'],
             'Content-Transfer-Encoding' => ['binary'],

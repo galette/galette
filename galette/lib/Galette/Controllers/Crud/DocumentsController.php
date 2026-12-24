@@ -16,7 +16,7 @@ use Galette\Entity\Document;
 use Galette\Filters\DocumentsList;
 use Galette\Middleware\PublicPages;
 use Galette\Repository\Documents;
-use Galette\IO\File;
+use Galette\IO\ServedFile;
 use Throwable;
 use Galette\Controllers\CrudController;
 use Slim\Psr7\Request;
@@ -24,11 +24,6 @@ use Slim\Psr7\Response;
 use Analog\Analog;
 use Galette\Core\Logs;
 use Galette\Helpers\ListFiltersHelper;
-
-use function Safe\file_get_contents;
-use function Safe\fopen;
-use function Safe\fwrite;
-use function Safe\rewind;
 
 /**
  * Galette documents controller
@@ -323,23 +318,9 @@ class DocumentsController extends CrudController
             );
         }
 
-        if (file_exists($document->getDestDir() . $document->getDocumentFilename())) {
-            $type = File::getMimeType($document->getDestDir() . $document->getDocumentFilename());
-
-            $response = $response->withHeader('Content-Description', 'File Transfer')
-                ->withHeader('Content-Type', $type)
-                ->withHeader('Content-Disposition', 'attachment;filename="' . $document->getDocumentFilename() . '"')
-                ->withHeader('Pragma', 'no-cache')
-                ->withHeader('Content-Transfer-Encoding', 'binary')
-                ->withHeader('Expires', '0')
-                ->withHeader('Cache-Control', 'must-revalidate')
-                ->withHeader('Pragma', 'public');
-
-            $stream = fopen('php://memory', 'r+');
-            fwrite($stream, file_get_contents($document->getDestDir() . $document->getDocumentFilename()));
-            rewind($stream);
-
-            return $response->withBody(new \Slim\Psr7\Stream($stream));
+        $path = $document->getDestDir() . $document->getDocumentFilename();
+        if (file_exists($path)) {
+            return ServedFile::download($response, $path, $document->getDocumentFilename());
         } else {
             Analog::log(
                 'A request has been made to get a document file named `'
