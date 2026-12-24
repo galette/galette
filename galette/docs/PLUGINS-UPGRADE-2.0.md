@@ -396,4 +396,6 @@ Nothing to change for these, but a plugin may gain from them:
 - [amounts](@ref plugins_currency) written with the currency of the instance;
 - [colors](@ref plugins_colors) of the theme, dark mode included;
 - [dynamic fields](@ref plugins_dynamic_fields) on its own objects;
-- [geographic positions](@ref plugins_positions) of its own objects.
+- [geographic positions](@ref plugins_positions) of its own objects;
+- [tables](@ref plugins_exportable_tables) offered on the exports page, where
+  those of plugins no longer are by default.

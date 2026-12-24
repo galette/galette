@@ -538,6 +538,36 @@ them, to display a legend.
 Declares other sites the plugin pages load files from, or send forms to; see
 [Content Security Policy](@ref plugins_csp).
 
+### ExportableTablesProviderInterface {#plugins_exportable_tables}
+
+Since Galette 2.0.0, the exports page only offers core management data: a
+plugin table can be exported once the plugin declares it.
+
+```php
+use Galette\Core\Plugins\ExportableTable;
+use Galette\Core\Plugins\ExportableTablesProviderInterface;
+
+public function getExportableTables(): array
+{
+    return [
+        new ExportableTable(name: 'myplugin_things', permission: 'myplugin:read'),
+        new ExportableTable(
+            name: 'myplugin_places',
+            permission: 'myplugin:read',
+            excluded_columns: ['access_code']
+        ),
+    ];
+}
+```
+
+- `name` is the table name, without Galette prefix.
+- `permission` is required to export the table, on all groups since the whole
+  table is exported. It can be one [of the plugin](@ref plugins_permissions),
+  or of the core.
+- `excluded_columns` are never exported.
+- Only declare management data; never settings, tokens nor credentials. Core
+  tables are ignored.
+
 ### InstallInitInterface
 
 Creates default data on install; see [Default data](@ref plugins_default_data).

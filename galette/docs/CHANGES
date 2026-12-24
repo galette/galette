@@ -70,6 +70,7 @@ Plugins
 
 - Plugins must be updated to work with Galette 2.0; what has to be changed is described in PLUGINS-UPGRADE-2.0.md
 - Plugins can have their own permissions, emails, console commands, scheduled tasks, dynamic fields and geographic positions, see PLUGINS.md
+- Plugins declare which of their tables can be exported, none is by default; see PLUGINS.md
 
 1.3.5 -> 1.3.6
 
