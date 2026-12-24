@@ -1134,7 +1134,13 @@ class GaletteController extends GaletteRoutingTestCase
         $stream = (new \Slim\Psr7\Factory\StreamFactory())->createStream($css);
 
         return $this->createRequest('writeDarkCSS', method: 'POST')->withUploadedFiles([
-            'css' => new \Slim\Psr7\UploadedFile($stream, 'dark.css', 'text/css', strlen($css), $error)
+            'css' => new \Slim\Psr7\UploadedFile(
+                fileNameOrStream: $stream,
+                name: 'dark.css',
+                type: 'text/css',
+                size: strlen($css),
+                error: $error
+            )
         ]);
     }
 
