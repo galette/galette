@@ -4394,7 +4394,7 @@ class MembersController extends GaletteRoutingTestCase
      */
     public function testPhotoInPublicGallery(): void
     {
-        $member_one = $this->getMemberOne();
+        $member_one = $this->createMember(['bool_exempt_adh' => true] + $this->dataAdherentOne());
         $this->assertTrue($member_one->appearsInMembersList());
 
         $fakedata = new \Galette\Util\FakeData();

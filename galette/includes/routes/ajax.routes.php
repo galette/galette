@@ -30,17 +30,17 @@ $app->group('/ajax', function (RouteCollectorProxy $app): void {
     $app->post(
         '/suggest/towns/{term}',
         [AjaxController::class, 'suggestTowns']
-    )->setName('suggestTown');
+    )->setName('suggestTown')->add(Authenticate::class);
 
     $app->post(
         '/suggest/countries/{term}',
         [AjaxController::class, 'suggestCountries']
-    )->setName('suggestCountry');
+    )->setName('suggestCountry')->add(Authenticate::class);
 
     $app->post(
         '/suggest/regions/{term}',
         [AjaxController::class, 'suggestRegions']
-    )->setName('suggestRegion');
+    )->setName('suggestRegion')->add(Authenticate::class);
 
     $app->get(
         '/telemetry/infos',

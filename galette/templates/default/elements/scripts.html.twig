@@ -136,7 +136,7 @@
                 _compactMenu();
     {% endif %}
 
-    {% if autocomplete_options is defined %}
+    {% if autocomplete_options is defined and login.isLogged() %}
                 $('#ville_adh_field, #lieu_naissance_field').search({
                     apiSettings: {
                         url: '{{ url_for('suggestTown', {'term': '{query}'}) }}',

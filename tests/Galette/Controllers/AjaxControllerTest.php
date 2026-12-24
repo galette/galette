@@ -159,13 +159,18 @@ class AjaxControllerTest extends GaletteRoutingTestCase
      */
     public function testSuggestions(): void
     {
-        $this->getMemberOne();
+        $member = $this->getMemberOne();
 
         $suggestions = [
             'suggestTown' => ['artel', [['title' => 'Martel']]],
             'suggestCountry' => ['ntarct', [['title' => 'Antarctique']]],
             'suggestRegion' => ['aribb', [['title' => 'Caribbean']]],
         ];
+        foreach ($suggestions as $route => [$term, $expected]) {
+            $this->expectLogin($this->app->handle($this->createRequest($route, ['term' => $term], 'POST')));
+        }
+
+        $this->assertTrue($this->login->logIn($member->login, 'J^B-()f'));
         foreach ($suggestions as $route => [$term, $expected]) {
             $this->assertSame(
                 ['success' => true, 'results' => $expected],
@@ -179,11 +184,12 @@ class AjaxControllerTest extends GaletteRoutingTestCase
             );
         }
 
-        //towns are also suggested from birth places
-        $this->assertCount(
-            1,
-            $this->getJson($this->createRequest('suggestTown', ['term' => 'Meunier'], 'POST'))['results']
-        );
+        //towns are also suggested from birth places, for staff members only
+        $request = $this->createRequest('suggestTown', ['term' => 'Meunier'], 'POST');
+        $this->assertCount(0, $this->getJson($request)['results']);
+        $this->login->logOut();
+        $this->logSuperAdmin();
+        $this->assertCount(1, $this->getJson($request)['results']);
     }
 
     /**

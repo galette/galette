@@ -21,6 +21,7 @@ use Galette\Filters\MembersList;
 use Galette\Repository\Members;
 use Galette\Util\Password;
 use Galette\Util\Telemetry;
+use Laminas\Db\Sql\Select;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 use Throwable;
@@ -128,8 +129,7 @@ class AjaxController extends AbstractController
     #[Route(
         name: 'suggestTown',
         pattern: '/ajax/suggest/towns/{term}',
-        methods: ['POST'],
-        requiresAuth: false
+        methods: ['POST']
     )]
     public function suggestTowns(Response $response, string $term): Response
     {
@@ -140,11 +140,16 @@ class AjaxController extends AbstractController
             $select1->columns(['ville_adh']);
             $select1->where->like('ville_adh', '%' . html_entity_decode($term) . '%');
 
-            $select2 = $this->zdb->select(Adherent::TABLE);
-            $select2->columns(['lieu_naissance']);
-            $select2->where->like('lieu_naissance', '%' . html_entity_decode($term) . '%');
+            //birth places are only suggested to those who can see every member
+            if ($this->login->isAdmin() || $this->login->isStaff()) {
+                $select2 = $this->zdb->select(Adherent::TABLE);
+                $select2->columns(['lieu_naissance']);
+                $select2->where->like('lieu_naissance', '%' . html_entity_decode($term) . '%');
 
-            $select1->combine($select2);
+                $select1->combine($select2);
+            } else {
+                $select1->quantifier(Select::QUANTIFIER_DISTINCT);
+            }
 
             $select = $this->zdb->sql->select();
             $select->from(['sub' => $select1])
@@ -176,8 +181,7 @@ class AjaxController extends AbstractController
     #[Route(
         name: 'suggestCountry',
         pattern: '/ajax/suggest/countries/{term}',
-        methods: ['POST'],
-        requiresAuth: false
+        methods: ['POST']
     )]
     public function suggestCountries(Response $response, string $term): Response
     {
@@ -215,8 +219,7 @@ class AjaxController extends AbstractController
     #[Route(
         name: 'suggestRegion',
         pattern: '/ajax/suggest/regions/{term}',
-        methods: ['POST'],
-        requiresAuth: false
+        methods: ['POST']
     )]
     public function suggestRegions(Response $response, string $term): Response
     {
