@@ -10,9 +10,10 @@ declare(strict_types=1);
 
 namespace Galette\Core\Db\Migrations;
 
+use Analog\Analog;
 use Galette\Core\Db;
 
-use function Safe\glob;
+use function Safe\scandir;
 
 /**
  * Migrations of Galette itself
@@ -39,6 +40,28 @@ final readonly class CoreMigrations
      * is: what it tells does not match the database anymore. An interrupted update keeps this one.
      */
     public const string STARTED_VERSION = '1.900';
+
+    /**
+     * Tables that migrations create, those that reference others first
+     *
+     * No backup of a version without migrations has them: restoring one leaves them as they are.
+     */
+    public const array ADDED_TABLES = [
+        'oauth_refresh_tokens',
+        'oauth_codes',
+        'oauth_consents',
+        'oauth_keys',
+        'api_tokens',
+        'oauth_clients',
+        'webhooks_deliveries',
+        'webhooks',
+        'email_checks',
+        'members_roles',
+        'roles_permissions',
+        'known_permissions',
+        'roles',
+        'positions'
+    ];
 
     /**
      * Constructor
@@ -112,7 +135,11 @@ final readonly class CoreMigrations
     public function prepare(string $version): void
     {
         if (self::isFormer($version)) {
-            foreach ($this->getDone() ?? [] as $done) {
+            $recorded = $this->getDone();
+            if ($recorded !== null) {
+                $this->dropAddedTables();
+            }
+            foreach ($recorded ?? [] as $done) {
                 $this->zdb->dbal->delete(PREFIX_DB . Migrator::TABLE, ['version' => $done]);
             }
             //comes last: if interrupted before, everything is forgotten again
@@ -125,16 +152,53 @@ final readonly class CoreMigrations
     }
 
     /**
+     * Drop tables a restored backup left behind
+     *
+     * Their rows are about members of the former database: tokens would give access to the
+     * accounts of whoever has the same identifiers now.
+     */
+    private function dropAddedTables(): void
+    {
+        $postgres = $this->zdb->isPostgres();
+        if (!$postgres) {
+            //tables of plugins may reference them
+            $this->zdb->dbal->executeStatement('SET FOREIGN_KEY_CHECKS=0');
+        }
+        try {
+            foreach (self::ADDED_TABLES as $table) {
+                if ($this->zdb->tableExists($table)) {
+                    $this->zdb->dbal->executeStatement(
+                        'DROP TABLE ' . PREFIX_DB . $table . ($postgres ? ' CASCADE' : '')
+                    );
+                    Analog::log(
+                        'Table ' . PREFIX_DB . $table . ' does not come from the restored database, it has been dropped.',
+                        Analog::INFO
+                    );
+                }
+            }
+        } finally {
+            if (!$postgres) {
+                $this->zdb->dbal->executeStatement('SET FOREIGN_KEY_CHECKS=1');
+            }
+        }
+    }
+
+    /**
      * Get migrations of this version
      *
      * @return list<string>
      */
     private function getAvailable(): array
     {
-        return array_map(
-            static fn(string $file): string => self::CORE_NAMESPACE . '\\' . basename($file, '.php'),
-            glob(self::PATH . '/Version*.php')
+        //glob() would take brackets in the path for a pattern
+        $files = array_filter(
+            scandir(self::PATH),
+            static fn(string $file): bool => str_starts_with($file, 'Version') && str_ends_with($file, '.php')
         );
+        return array_values(array_map(
+            static fn(string $file): string => self::CORE_NAMESPACE . '\\' . basename($file, '.php'),
+            $files
+        ));
     }
 
     /**

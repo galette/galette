@@ -11,16 +11,20 @@ declare(strict_types=1);
 namespace Galette\Tests\Core;
 
 use Analog\Analog;
+use Galette\Core\Db\Migrations\AbstractMigration;
 use Galette\Core\Db\Migrations\CoreMigrations;
 use Galette\Core\Db\Migrations\Migrator;
 use Galette\Core\Install;
+use Galette\Entity\PaymentType;
 use Galette\Migrations\Version202612231130;
 use Galette\Migrations\Version202612231160;
 use Galette\Tests\BaseGaletteTestCase;
 use Galette\Tests\MigrationHelper;
 
+use function Safe\file_get_contents;
 use function Safe\preg_match_all;
 use function Safe\preg_replace;
+use function Safe\scandir;
 
 /**
  * Migrations of Galette itself tests
@@ -168,24 +172,71 @@ class CoreMigrationsTest extends BaseGaletteTestCase
         $this->assertSame([], $this->migrate(Version202612231160::class)->getEntries());
         $this->assertSame($expected, $this->getDefinition($table));
 
-        //an engine without foreign keys, and a schedule without its contribution
+        //an engine without foreign keys, a schedule without its contribution, and another without its payment type
         $this->dropSchedulesKeys();
         $this->zdb->dbal->executeStatement('ALTER TABLE ' . $table . ' ENGINE=MyISAM');
-        $this->zdb->dbal->insert($table, [
-            'id_cotis' => 999999,
-            'id_paymenttype' => 1,
-            'creation_date' => '2026-12-23',
-            'scheduled_date' => '2026-12-23',
-            'amount' => 10
+        $schedule = ['creation_date' => '2026-12-23', 'scheduled_date' => '2026-12-23', 'amount' => 10];
+        $this->zdb->dbal->insert($table, ['id_cotis' => 999999, 'id_paymenttype' => PaymentType::CASH] + $schedule);
+        $contribution = $this->addContribution();
+        try {
+            $this->zdb->dbal->insert($table, ['id_cotis' => $contribution, 'id_paymenttype' => 999999] + $schedule);
+            $this->assertSame(
+                [
+                    'Table ' . $table . ' has been converted to InnoDB/utf8mb4.',
+                    '1 orphaned rows (unknown id_cotis) have been removed from ' . $table . '.',
+                    '1 scheduled payments had an unknown payment type, it has been replaced with "Other".'
+                ],
+                array_column($this->migrate(Version202612231160::class)->getEntries(), 'message')
+            );
+            $this->expectLogEntry(Analog::WARNING, 'Scheduled payment removed, its contribution does not exist');
+            $this->expectLogEntry(Analog::WARNING, 'Payment type of a scheduled payment does not exist');
+            $this->assertSame($expected, $this->getDefinition($table));
+            $this->assertSame(
+                [$contribution => PaymentType::OTHER],
+                array_map(intval(...), $this->zdb->dbal->fetchAllKeyValue('SELECT id_cotis, id_paymenttype FROM ' . $table))
+            );
+        } finally {
+            $this->removeContribution($contribution);
+        }
+    }
+
+    /**
+     * Add a contribution, and its member
+     */
+    private function addContribution(): int
+    {
+        $this->zdb->dbal->insert(PREFIX_DB . 'adherents', [
+            'id_statut' => (int)$this->zdb->dbal->fetchOne('SELECT MIN(id_statut) FROM ' . PREFIX_DB . 'statuts'),
+            'nom_adh' => 'Schedules',
+            'sexe_adh' => 0,
+            'adresse_adh' => '',
+            'login_adh' => 'migration-schedules',
+            'mdp_adh' => 'none',
+            'date_crea_adh' => '2026-12-23',
+            'date_modif_adh' => '2026-12-23'
         ]);
-        $this->assertSame(
-            [
-                'Table ' . $table . ' has been converted to InnoDB/utf8mb4.',
-                '1 orphaned rows (unknown id_cotis) have been removed from ' . $table . '.'
-            ],
-            array_column($this->migrate(Version202612231160::class)->getEntries(), 'message')
-        );
-        $this->assertSame($expected, $this->getDefinition($table));
+        $this->zdb->dbal->insert(PREFIX_DB . 'cotisations', [
+            'id_adh' => (int)$this->zdb->dbal->lastInsertId(),
+            'id_type_cotis' => (int)$this->zdb->dbal->fetchOne('SELECT MIN(id_type_cotis) FROM ' . PREFIX_DB . 'types_cotisation'),
+            'montant_cotis' => 10,
+            'type_paiement_cotis' => PaymentType::SCHEDULED,
+            'date_enreg' => '2026-12-23',
+            'date_debut_cotis' => '2026-12-23',
+            'date_fin_cotis' => '2027-12-22'
+        ]);
+        return (int)$this->zdb->dbal->lastInsertId();
+    }
+
+    /**
+     * Remove a contribution, its member and its schedules
+     *
+     * @param int $id Contribution identifier
+     */
+    private function removeContribution(int $id): void
+    {
+        $this->zdb->dbal->delete(PREFIX_DB . 'payments_schedules', ['id_cotis' => $id]);
+        $this->zdb->dbal->delete(PREFIX_DB . 'cotisations', ['id_cotis' => $id]);
+        $this->zdb->dbal->delete(PREFIX_DB . 'adherents', ['login_adh' => 'migration-schedules']);
     }
 
     /**
@@ -265,7 +316,17 @@ class CoreMigrationsTest extends BaseGaletteTestCase
             $this->zdb->dbal->insert(PREFIX_DB . Migrator::TABLE, ['version' => $version]);
         }
         $install = $this->getInstall();
+        $webhooks = PREFIX_DB . 'webhooks';
+        $webhook = [
+            'name' => 'Restored',
+            'url' => 'https://example.com/',
+            'secret' => 'secret',
+            'events' => '[]',
+            'creation_date' => '2026-12-23 00:00:00',
+            'modification_date' => '2026-12-23 00:00:00'
+        ];
         try {
+            $this->zdb->dbal->insert($webhooks, $webhook);
             $install->updateDbVersion($this->zdb, '1.300');
             $this->assertFalse($this->zdb->isUpToDate());
             $this->expectLogEntry(Analog::WARNING, 'Database version 1.300 does not match');
@@ -277,15 +338,52 @@ class CoreMigrationsTest extends BaseGaletteTestCase
             $this->assertSame([], $this->migrations->getUnknown());
             $this->assertSame(CoreMigrations::STARTED_VERSION, $this->zdb->getDbVersion());
 
+            //no token nor webhook of the former database is left
+            foreach (CoreMigrations::ADDED_TABLES as $added) {
+                $this->assertFalse($this->zdb->tableExists($added), $added);
+            }
+            $this->createAddedTables();
+            $this->assertSame(0, (int)$this->zdb->dbal->fetchOne('SELECT COUNT(*) FROM ' . $webhooks));
+
             //an interrupted update goes on
+            $this->zdb->dbal->insert($webhooks, $webhook);
             $this->migrations->getMigrator()->markAsDone(Version202612231130::class);
             $missing = $this->migrations->getMissing();
             $this->migrations->prepare($this->zdb->getDbVersion());
             $this->assertSame($missing, $this->migrations->getMissing());
+            $this->assertSame(1, $this->zdb->dbal->delete($webhooks, ['secret' => 'secret']));
             $this->assertSame('1.300', $install->getCurrentVersion($this->zdb));
             $this->assertSame(1, $this->zdb->dbal->delete(PREFIX_DB . Migrator::TABLE, ['version' => $plugin]));
         } finally {
+            $this->createAddedTables();
             $install->updateDbVersion($this->zdb, GALETTE_DB_VERSION);
+        }
+    }
+
+    /**
+     * All tables that migrations create are known, none would survive a restored backup
+     */
+    public function testAddedTables(): void
+    {
+        $created = [];
+        foreach (scandir(CoreMigrations::PATH) as $file) {
+            if (str_ends_with($file, '.php')) {
+                preg_match_all('/->createTable\(\s*(?:table: )?\'(\w+)\'/', file_get_contents(CoreMigrations::PATH . '/' . $file), $matches);
+                $created = array_merge($created, $matches[1]);
+            }
+        }
+        $this->assertEqualsCanonicalizing(CoreMigrations::ADDED_TABLES, $created);
+    }
+
+    /**
+     * Create again the tables that have been dropped
+     */
+    private function createAddedTables(): void
+    {
+        foreach ([1030, 1040, 1050, 1070, 1120] as $number) {
+            /** @var class-string<AbstractMigration> $migration */
+            $migration = CoreMigrations::CORE_NAMESPACE . '\Version20261223' . $number;
+            $this->migrate($migration);
         }
     }
 
