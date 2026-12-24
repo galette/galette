@@ -98,13 +98,38 @@ class ImagesController extends AbstractController
         if (
             $adh->canEdit($this->login)
                 && $this->fields_config->isVisibleFor('photo', $this->login->getAccessLevel())
-            || ($this->preferences->showPublicPage($this->login, 'pref_publicpages_visibility_membersgallery')
-                || $this->preferences->showPublicPage($this->login, 'pref_publicpages_visibility_staffgallery'))
-            && $adh->appearsInMembersList()
+            || $this->isInPublicGallery($adh)
         ) {
             $picture = $adh->getPicture();
         }
 
         return $this->sendResponse($response, $picture);
+    }
+
+    /**
+     * Is member displayed in one of the galleries current user can see?
+     *
+     * Same criteria as public lists, see {@link \Galette\Repository\Members}
+     *
+     * @param Adherent $adh Member
+     */
+    private function isInPublicGallery(Adherent $adh): bool
+    {
+        if (!$adh->appearsInMembersList()) {
+            return false;
+        }
+
+        if (
+            $this->preferences->showPublicPage($this->login, 'pref_publicpages_visibility_membersgallery')
+            && $adh->isActive()
+            && $adh->isUp2Date()
+        ) {
+            return true;
+        }
+
+        return $this->preferences->showPublicPage($this->login, 'pref_publicpages_visibility_staffgallery')
+            && ($adh->isStaff()
+                || $this->preferences->pref_bool_groupsmanagers_are_staff
+                    && $adh->getManagedGroups() !== []);
     }
 }

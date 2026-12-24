@@ -310,7 +310,12 @@ class DocumentsController extends CrudController
     ): Response {
         $document = new Document($this->zdb, $id);
 
-        if (!$document->canShow($this->login)) {
+        //visitors get documents from the public page only
+        $visible = $document->canShow($this->login)
+            && ($this->login->isLogged()
+                || $this->preferences->showPublicPage($this->login, 'pref_publicpages_visibility_documents'));
+
+        if (!$visible) {
             return $this->redirectWithErrors(
                 response: $response,
                 errors: [_T("You do not have permission for requested URL.")],

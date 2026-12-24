@@ -569,6 +569,31 @@ class DocumentsController extends GaletteRoutingTestCase
     }
 
     /**
+     * Visitors get documents as long as they can see the public page
+     */
+    public function testGetPublicDocument(): void
+    {
+        $document = $this->createStatusDocument();
+        $request = $this->createRequest('getDocumentFile', ['id' => (string)$document->getId()]);
+
+        //public page is not active by default
+        $test_response = $this->app->handle($request);
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectFlashData(['error_detected' => ['You do not have permission for requested URL.']]);
+
+        $this->preferences->pref_publicpages_visibility_documents = \Galette\Enums\PublicPageVisibility::Everyone->value;
+        $test_response = $this->app->handle($request);
+        $this->preferences->pref_publicpages_visibility_documents = \Galette\Enums\PublicPageVisibility::StaffOnly->value;
+        $this->assertSame(200, $test_response->getStatusCode());
+
+        //members do not need the public page
+        $member = $this->getMemberOne();
+        $this->assertTrue($this->login->logIn(self::notNull($member->login), 'J^B-()f'));
+        $this->assertSame(200, $this->app->handle($request)->getStatusCode());
+        $this->login->logout();
+    }
+
+    /**
      * Test get document file
      */
     #[AllowMockObjectsWithoutExpectations]

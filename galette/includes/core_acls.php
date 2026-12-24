@@ -85,6 +85,9 @@ $core_acls = [
     'dashboard'                         => 'member',
     'siteMap'                           => 'member',
     'ajaxNews'                          => 'member', //dashboard news, displayed to whoever the dashboard is
+    'suggestTown'                       => 'member',
+    'suggestCountry'                    => 'member',
+    'suggestRegion'                     => 'member',
     //every member manages their own second factor
     'two-factor-manage'                 => 'member',
     'two-factor-enrol'                  => 'member',

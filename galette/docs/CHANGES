@@ -83,6 +83,7 @@ Plugins
 - Members mass change review failed with an error when the selection was lost from the session
 - Members import split lines longer than 1000 characters, and could hide the actual error when it failed
 - Stricter access checks on the transactions list
+- Stricter access checks on contents available to visitors: documents, pictures and towns suggestions
 - Stricter checks on sign in and sessions, behind a proxy and over HTTPS especially
 - Stricter access checks on the members advanced search
 - Installer database checks kept failing on CREATE once DROP had been refused, even after granting it
