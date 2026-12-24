@@ -39,7 +39,11 @@ define('GALETTE_BASE_PATH', '../'); //@phpstan-ignore theCodingMachineSafe.funct
 require_once __DIR__ . '/../includes/galette.inc.php';
 /** @var Plugins $plugins */
 
-session_start(); //@phpstan-ignore theCodingMachineSafe.function
+session_start([ //@phpstan-ignore theCodingMachineSafe.function
+    'use_strict_mode' => true,
+    'cookie_httponly' => true,
+    'cookie_samesite' => 'Strict'
+]);
 $session_name = 'galette_install_' . str_replace('.', '_', GALETTE_VERSION);
 $session = &$_SESSION['galette'][$session_name];
 
@@ -85,12 +89,34 @@ if (
 $install_disabled = !$install->isInstallEnabled()
     && !$install->isStepPassed(GaletteInstall::STEP_TELEMETRY);
 
+//Anyone can reach this page: the code stored in the enable file has to be
+//entered first. It is checked again on each request, along with the file.
+$code_key = hash('xxh128', GALETTE_ROOT) . '_code';
+if (!$install_disabled && isset($_POST['install_code']) && is_string($_POST['install_code'])) {
+    if ($install->checkEnableCode($_POST['install_code'])) {
+        session_regenerate_id(delete_old_session: true); //@phpstan-ignore theCodingMachineSafe.function
+        $session[$code_key] = trim($_POST['install_code']);
+    } else {
+        $error_detected[] = _T("Wrong installation code");
+    }
+}
+$install_locked = !$install_disabled
+    && !$install->isStepPassed(GaletteInstall::STEP_TELEMETRY)
+    && !$install->checkEnableCode($session[$code_key] ?? '');
+//nothing about this instance is told until the code has been entered
+$install_closed = $install_disabled || $install_locked;
+
 if ($install->isStepPassed(GaletteInstall::STEP_TYPE)) {
     define('GALETTE_LOGGER_CHECKED', value: true); //@phpstan-ignore theCodingMachineSafe.function
 
     $log_path = GALETTE_LOGS_PATH . $logfile . '.log';
     $galette_run_log = LevelName::init(Handler\File::init($log_path));
     Analog::handler($galette_run_log);
+}
+
+if ($install_closed) {
+    //do not process any step transition, nor use the database
+    $install->atCheckStep();
 }
 
 if (
@@ -109,7 +135,7 @@ if (
     }
 }
 
-if (isset($_POST['check_password'], $zdb) && !$install_disabled && $install->isAdminStep()) {
+if (isset($_POST['check_password'], $zdb) && !$install_closed && $install->isAdminStep()) {
     //strength gauge: the route of the application does not work until Galette is installed
     header('Content-Type: application/json');
     echo \Safe\json_encode(
@@ -120,17 +146,19 @@ if (isset($_POST['check_password'], $zdb) && !$install_disabled && $install->isA
     exit;
 }
 
-if ($install_disabled) {
-    //installer is disabled: do not process any step transition
+//A step can only be submitted when it is the current one; anything else
+//displays the current step again.
+if ($install_closed) {
     $install->atCheckStep();
 } elseif (isset($_POST['stepback_btn'])) {
     $install->atPreviousStep();
-    if ($install->isTypeStep()) {
+    if ($install->isTypeStep() || ($install->isUpgrade() && $install->isDbStep())) {
         //Galette installer has no type step anymore, it is only used by plugins.
         //Without this, going back from database step would render an empty page.
+        //On update, database comes from the config file: there is nothing to change.
         $install->atCheckStep();
     }
-} elseif (isset($_POST['install_permsok']) && $_POST['install_permsok'] == 1) {
+} elseif (isset($_POST['install_permsok']) && $_POST['install_permsok'] == 1 && $install->isCheckStep()) {
     if ($install->isUpgrade()) {
         //read credentials from the existing config file, no need to ask again
         if ($install->loadExistingConfigForUpdate($error_detected)) {
@@ -143,7 +171,7 @@ if ($install_disabled) {
     } else {
         $install->atDbStep();
     }
-} elseif (isset($_POST['install_dbtype'])) {
+} elseif (isset($_POST['install_dbtype']) && $install->isDbStep()) {
     $install->setDbType($_POST['install_dbtype'], $error_detected);
 
     if (empty($_POST['install_dbhost'])) {
@@ -181,7 +209,7 @@ if ($install_disabled) {
         $install->atDbCheckStep();
         $install->initDbConstants();
     }
-} elseif (isset($_POST['install_dbperms_ok'])) {
+} elseif (isset($_POST['install_dbperms_ok']) && $install->isDbCheckStep()) {
     if ($install->isInstall()) {
         $install->atDbInstallStep();
     } elseif ($install->isUpgrade()) {
@@ -196,17 +224,17 @@ if ($install_disabled) {
             $install->atVersionSelection();
         }
     }
-} elseif (isset($_POST['previous_version'])) {
+} elseif (isset($_POST['previous_version']) && $install->isVersionSelectionStep()) {
     $install->setInstalledVersion($_POST['previous_version']);
     $install->atDbUpgradeStep();
-} elseif (isset($_POST['install_dbwrite_ok']) && $install->isInstall()) {
+} elseif (isset($_POST['install_dbwrite_ok']) && $install->isDbinstallStep()) {
     $install->atAdminStep();
-} elseif (isset($_POST['install_dbwrite_ok']) && $install->isUpgrade()) {
+} elseif (isset($_POST['install_dbwrite_ok']) && $install->isDbUpgradeStep()) {
     $install->atTelemetryStep();
 } elseif (
     isset($_POST['install_adminlogin'])
     && isset($_POST['install_adminpass'])
-    && $install->isInstall()
+    && $install->isAdminStep()
 ) {
     if ($_POST['install_adminlogin'] == '') {
         $error_detected[] = _T("No user name");
@@ -241,7 +269,7 @@ if ($install_disabled) {
         );
         $install->atTelemetryStep();
     }
-} elseif (isset($_POST['install_telemetry_ok'])) {
+} elseif (isset($_POST['install_telemetry_ok']) && $install->isTelemetryStep()) {
     if (isset($_POST['send_telemetry'])) {
         $preferences = new Preferences($zdb); // @phpstan-ignore variable.undefined ($zdb is defined since postCheckDb step, and we're at telemetry.)
         $plugins = new Plugins();
@@ -257,7 +285,7 @@ if ($install_disabled) {
         }
     }
     $install->atGaletteInitStep();
-} elseif (isset($_POST['install_prefs_ok'])) {
+} elseif (isset($_POST['install_prefs_ok']) && $install->isGaletteInitStep()) {
     $install->atEndStep();
 }
 
@@ -413,11 +441,18 @@ $steps[] = [
     'title' => _T("End!")
 ];
 
+$page_title = $install->getStepDetail('title');
+if ($install_disabled) {
+    $page_title = _T("The installer is disabled.");
+} elseif ($install_locked) {
+    $page_title = _T("Installation code");
+}
+
 $current_step = (int)array_search(needle: true, haystack: array_column($steps, 'current'), strict: true) + 1;
 ?>
-                <div class="installer-card<?php echo $install_disabled ? ' alone' : ''; ?>">
+                <div class="installer-card<?php echo $install_closed ? ' alone' : ''; ?>">
 <?php
-if (!$install_disabled) {
+if (!$install_closed) {
     ?>
                     <nav class="installer-steps" aria-label="<?php echo _T("Installation steps"); ?>">
                         <p class="position">
@@ -452,7 +487,7 @@ if (!$install_disabled) {
 }
 ?>
                     <div class="installer-content">
-                        <h1><?php echo $install_disabled ? _T("The installer is disabled.") : $install->getStepDetail('title'); ?></h1>
+                        <h1><?php echo $page_title; ?></h1>
 <?php
 if (count($error_detected) > 0) {
     ?>
@@ -471,6 +506,8 @@ if (count($error_detected) > 0) {
 }
 if ($install_disabled) {
     include_once __DIR__ . '/../install/steps/disabled.php';
+} elseif ($install_locked) {
+    include_once __DIR__ . '/../install/steps/code.php';
 } elseif ($install->isCheckStep()) {
     include_once __DIR__ . '/../install/steps/check.php';
 } elseif ($install->isDbStep()) {
@@ -497,7 +534,7 @@ if ($install_disabled) {
                         <nav class="ui horizontal bulleted link list">
                             <a id="copyright" href="https://galette.eu/" class="item">
                                 <i class="icon cookie bite" aria-hidden="true"></i>
-                                Galette<?php echo $install_disabled ? '' : ' ' . Galette::gitVersion(time: false); ?>
+                                Galette<?php echo $install_closed ? '' : ' ' . Galette::gitVersion(time: false); ?>
                             </a>
                             <a href="https://doc.galette.eu" class="item">
                                 <i class="icon book" aria-hidden="true"></i>

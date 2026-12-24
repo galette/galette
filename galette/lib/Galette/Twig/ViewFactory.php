@@ -14,6 +14,7 @@ use Galette\Core\Db;
 use Galette\Core\FirstLaunch;
 use Galette\Core\Galette;
 use Galette\Core\I18n;
+use Galette\Core\Install;
 use Galette\Core\Login;
 use Galette\Core\Logo;
 use Galette\Core\Plugins;
@@ -98,6 +99,7 @@ class ViewFactory
         $env->addGlobal('preferences', $preferences);
         $env->addGlobal('first_launch_assistant', $c->get(FirstLaunch::class));
         $env->addGlobal('existing_mailing', $c->get(Session::class)->mailing !== null);
+        $env->addGlobal('installer_enabled', (new Install())->isInstallEnabled());
         $env->addGlobal('html_editor', value: false);
         $env->addGlobal('require_charts', value: false);
         $env->addGlobal('require_mass', value: false);

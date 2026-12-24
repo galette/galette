@@ -75,6 +75,12 @@ test.describe('Accessibility', () => {
 
       await page.goto('/installer.php');
       await page.locator('h1').waitFor({ state: 'visible' });
+      await expect(page.locator('#install_code')).toBeVisible();
+
+      const code_results = await axeBuilder(page).analyze();
+      expect(code_results.violations, formatViolations(code_results.violations)).toEqual([]);
+
+      await InstallerHelper.unlock(page);
       await expect(page.locator('input[name="install_permsok"]')).toBeAttached();
 
       const results = await axeBuilder(page).analyze();
