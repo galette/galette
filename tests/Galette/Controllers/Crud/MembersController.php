@@ -4182,6 +4182,180 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test activation and deactivation of the account of a member who has more rights
+     */
+    public function testActivationOfMemberWithMoreRights(): void
+    {
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $simple = $this->createMember([
+            'nom_adh'       => 'Doe',
+            'prenom_adh'    => 'Johny',
+            'login_adh'     => 'simple.johny.doe',
+            'adresse_adh'   => '1 street',
+            'cp_adh'        => '69007',
+            'ville_adh'     => 'Somewhere',
+            'fingerprint'   => 'FAKER' . $this->seed
+        ]);
+        $m2data = $this->dataAdherentTwo();
+        $this->logSuperAdmin();
+        $this->assertTrue($member_two->check(['pref_lang' => 'en_US', 'id_statut' => '1'], [], []));
+        $this->assertTrue($member_two->store());
+        $this->login->logout();
+        $adm_member = $this->getAdminMember($member_one);
+        $refused = '- You are not allowed to activate or deactivate the account of ' . $adm_member->sfullname . '.';
+
+        $is_active = fn(int $id): bool => $this->container->make(\Galette\Entity\Adherent::class, ['args' => $id, 'deps' => false])->isActive();
+        $edit = fn(int $id, array $values): \Psr\Http\Message\ResponseInterface => $this->app->handle(
+            $this->createRequest('doEditMember', ['id' => (string)$id], 'POST')
+                ->withParsedBody(['id_adh' => (string)$id] + $values)
+        );
+        $mass_change = fn(array $ids, array $values): \Psr\Http\Message\ResponseInterface => $this->app->handle(
+            $this->createRequest('massstoremembers', [], 'POST')
+                ->withParsedBody(['confirm' => 1, 'id' => $ids] + $values)
+        );
+        $locked = '/<select name="activite_adh"[^>]+disabled="disabled"/';
+        $page = fn(int $id): string => (string)$this->app->handle(
+            $this->createRequest('editMember', ['id' => (string)$id])
+        )->getBody();
+
+        //staff member cannot deactivate an administrator
+        $this->assertTrue($this->login->login($m2data['login_adh'], $m2data['mdp_adh']));
+        $this->assertTrue($this->login->isStaff());
+        $this->assertFalse($this->login->isAdmin());
+
+        $this->assertDoesNotMatchRegularExpression($locked, $page((int)$simple->id));
+        $this->assertMatchesRegularExpression($locked, $page((int)$adm_member->id));
+        $edit((int)$adm_member->id, ['activite_adh' => '0']);
+        $this->expectLogEntry(\Analog\Analog::ERROR, $refused);
+        $this->expectFlashData(['error_detected' => [$refused]]);
+        $this->session->member = null;
+        $this->assertTrue($is_active((int)$adm_member->id));
+
+        //other changes are accepted, with or without the current value
+        foreach ([[], ['activite_adh' => '1']] as $values) {
+            $edit((int)$adm_member->id, ['nom_adh' => 'Staff changed name'] + $values);
+            $this->expectNoLogEntry();
+            $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+            $this->assertTrue($is_active((int)$adm_member->id));
+        }
+
+        //mass change applies to other members only
+        $adm_member->load((int)$adm_member->id);
+        $refused = '- You are not allowed to activate or deactivate the account of ' . $adm_member->sfullname . '.';
+        $mass_change([$simple->id, $adm_member->id], ['activite_adh' => '0']);
+        $this->expectLogEntry(\Analog\Analog::ERROR, $refused);
+        $this->expectFlashData([
+            'success_detected' => ['1 member has been changed successfully!'],
+            'error_detected' => [$refused]
+        ]);
+        $this->assertFalse($is_active((int)$simple->id));
+        $this->assertTrue($is_active((int)$adm_member->id));
+
+        //simple member can be activated again
+        $edit((int)$simple->id, ['activite_adh' => '1']);
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertTrue($is_active((int)$simple->id));
+        $this->login->logout();
+
+        //administrator can deactivate a staff member, and activate them again
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $this->assertTrue($this->login->isAdmin());
+        foreach (['0', '1'] as $value) {
+            $edit((int)$member_two->id, ['activite_adh' => $value]);
+            $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+            $this->assertSame((bool)$value, $is_active((int)$member_two->id));
+        }
+        $this->login->logout();
+
+        //staff member cannot activate an administrator that has been deactivated
+        $this->logSuperAdmin();
+        $edit((int)$adm_member->id, ['bool_admin_adh' => '1', 'activite_adh' => '0']);
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertFalse($is_active((int)$adm_member->id));
+        $this->login->logout();
+
+        $this->assertTrue($this->login->login($m2data['login_adh'], $m2data['mdp_adh']));
+        $edit((int)$adm_member->id, ['activite_adh' => '1']);
+        $this->expectLogEntry(\Analog\Analog::ERROR, $refused);
+        $this->expectFlashData(['error_detected' => [$refused]]);
+        $this->session->member = null;
+        $this->assertFalse($is_active((int)$adm_member->id));
+        $this->login->logout();
+    }
+
+    /**
+     * Test a group manager on a staff member of the group: neither account activation nor credentials can be changed
+     */
+    public function testGroupManagerOnStaffMember(): void
+    {
+        $fc = $this->container->get(\Galette\Entity\FieldsConfig::class);
+        $fields = $fc->getCategorizedFields();
+        foreach ($fields as &$fieldset) {
+            foreach ($fieldset as &$field) {
+                if ($field['field_id'] === 'activite_adh') {
+                    $field['visible'] = \Galette\Entity\FieldsConfig::MANAGER;
+                }
+            }
+        }
+        unset($fieldset, $field);
+        $this->assertTrue($fc->setFields($fields));
+
+        $group = $this->logGroupManager();
+        $this->login->logOut();
+        $this->logSuperAdmin();
+        $member_two = $this->getMemberTwo();
+        $this->assertTrue($member_two->check(['pref_lang' => 'en_US', 'id_statut' => '1'], [], []));
+        $this->assertTrue($member_two->store());
+        $this->assertTrue($group->setMembers([$member_two]));
+        $this->login->logOut();
+        $id = (int)$member_two->id;
+
+        $edit = fn(array $values): \Psr\Http\Message\ResponseInterface => $this->app->handle(
+            $this->createRequest('doEditMember', ['id' => (string)$id], 'POST')
+                ->withParsedBody(['id_adh' => (string)$id, 'groups_adh' => [$group->getId() . '|' . $group->getName()]] + $values)
+        );
+        $load = fn(): \Galette\Entity\Adherent => $this->container->make(\Galette\Entity\Adherent::class, ['args' => $id, 'deps' => false]);
+
+        $this->grantToRole(\Galette\Access\Roles::MANAGER, ['member:edit', 'member:manage']);
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $this->assertFalse($this->login->isStaff());
+
+        $body = (string)$this->app->handle($this->createRequest('editMember', ['id' => (string)$id]))->getBody();
+        $refused = '- You are not allowed to change the username, the password or the email address of this member.';
+        $changes = [
+            [
+                ['activite_adh' => '0'],
+                '- You are not allowed to activate or deactivate the account of ' . $member_two->sfullname . '.'
+            ],
+            [['email_adh' => 'changed@example.org'], $refused],
+            [['mdp_adh' => 'Ch@ng3d-passw0rd', 'mdp_adh2' => 'Ch@ng3d-passw0rd'], $refused]
+        ];
+        foreach ($changes as [$values, $message]) {
+            $field = array_key_first($values);
+            $this->assertMatchesRegularExpression('/<(select|input)[^>]+name="' . $field . '"[^>]+disabled="disabled"/', $body);
+
+            $edit($values);
+            $this->expectLogEntry(\Analog\Analog::ERROR, $message);
+            $this->expectFlashData(['error_detected' => [$message]]);
+            $this->session->member = null;
+
+            $stored = $load();
+            $this->assertTrue($stored->isActive());
+            $this->assertSame($member_two->email, $stored->email);
+            $this->assertSame($member_two->password, $stored->password);
+        }
+
+        //other fields can
+        $edit(['nom_adh' => 'Changed name']);
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertSame('Changed name', $load()->name);
+        $this->login->logOut();
+    }
+
+    /**
      * Test member photo
      */
     public function testMemberPhoto(): void

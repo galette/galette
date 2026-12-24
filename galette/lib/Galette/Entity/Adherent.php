@@ -1315,6 +1315,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
                 $disabled[] = $credential;
             }
         }
+        $values = $this->checkActivation($values);
 
         foreach ($fields as $key) {
             $this->checkField(key: strtolower($key), values: $values, required: $required, disabled: $disabled);
@@ -3062,6 +3063,32 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
         }
 
         return !$this->outranks($login) && $this->canEdit($login);
+    }
+
+    /**
+     * Check account is not activated nor deactivated by someone who has less rights than the member
+     *
+     * @param array<string,mixed> $values Values to check
+     *
+     * @return array<string,mixed> Values, without the one that cannot be changed
+     */
+    private function checkActivation(array $values): array
+    {
+        if (!isset($this->id, $values['activite_adh']) || !$this->outranks($this->current_login)) {
+            return $values;
+        }
+
+        if ((bool)$values['activite_adh'] !== $this->isActive()) {
+            $this->errors[] = sprintf(
+                //TRANS: parameter is the member name
+                _T('- You are not allowed to activate or deactivate the account of %1$s.'),
+                $this->sfullname
+            );
+        }
+
+        //stored one is kept
+        unset($values['activite_adh']);
+        return $values;
     }
 
     /**

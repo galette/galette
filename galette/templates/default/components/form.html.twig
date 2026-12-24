@@ -100,11 +100,14 @@
                             {% set description = _T('(at least %1$s characters)')|format(2) %}
                         {% endif %}
 
-                        {% set credentials_locked = entry.field_id in ['login_adh', 'mdp_adh'] and member.hasLockedCredentials() %}
-                        {% if credentials_locked %}
+                        {% set locked = entry.field_id in ['login_adh', 'mdp_adh'] and member.hasLockedCredentials() %}
+                        {% if locked %}
                             {% set description = _T("Username and password of this account are locked on the demonstration.") %}
                         {% elseif entry.field_id in ['login_adh', 'mdp_adh', 'email_adh'] and not member.canEditCredentials(login) %}
-                            {% set credentials_locked = true %}
+                            {% set locked = true %}
+                            {% set description = _T("You are not allowed to change it for this member.") %}
+                        {% elseif entry.field_id == 'activite_adh' and member.id and member.outranks(login) %}
+                            {% set locked = true %}
                             {% set description = _T("You are not allowed to change it for this member.") %}
                         {% endif %}
 
@@ -132,7 +135,7 @@
                                 value: value,
                                 required: entry.required,
                                 readonly: entry.readonly,
-                                disabled: entry.disabled or credentials_locked,
+                                disabled: entry.disabled or locked,
                                 label: entry.label,
                                 title: title,
                                 size: size,
