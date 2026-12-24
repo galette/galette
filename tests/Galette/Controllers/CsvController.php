@@ -868,9 +868,11 @@ class CsvController extends GaletteRoutingTestCase
             ]
         );
 
-        //no valid member in selection: headers only
+        //a selection that matches no member: headers only
+        //(0 is not a valid identifier and is now dropped from the selection,
+        //so a positive but unknown id is used to keep a non-empty selection)
         $filters = new \Galette\Filters\MembersList();
-        $filters->selected = [0];
+        $filters->selected = [9999999];
         $this->session->$filter_name = $filters;
         $test_response = $this->app->handle($request);
         $this->assertSame(200, $test_response->getStatusCode());
