@@ -74,7 +74,7 @@ class CsvController extends GaletteRoutingTestCase
     }
 
     /**
-     * Test only Galette tables can be exported
+     * Test tables that do not belong to Galette cannot be exported
      */
     public function testDoExportUnknownTable(): void
     {
@@ -116,6 +116,161 @@ class CsvController extends GaletteRoutingTestCase
                 unlink(\Galette\IO\CsvOut::DEFAULT_DIRECTORY . 'otherapp_users_full.csv');
             }
         }
+    }
+
+    /**
+     * Export a table, and get resulting file contents
+     *
+     * @param string $table Table name, without prefix
+     */
+    private function exportTable(string $table): string
+    {
+        $file = PREFIX_DB . $table . '_full.csv';
+        $request = $this->createRequest('doExport', [], 'POST')
+            ->withParsedBody(['export_tables' => [PREFIX_DB . $table]]);
+        $test_response = $this->app->handle($request);
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->expectNoLogEntry();
+        $path = $this->routeparser->urlFor('getCsv', ['type' => 'export', 'file' => $file]);
+        $this->expectFlashData([
+            'written_exports' => [
+                sprintf('<a href="%1$s">%2$s (%3$s)</a>', $path, PREFIX_DB . $table, $file)
+            ]
+        ]);
+
+        $test_response = $this->app->handle($this->createRequest('getCsv', ['type' => 'export', 'file' => $file]));
+        $this->assertSame(200, $test_response->getStatusCode());
+        return (string)$test_response->getBody();
+    }
+
+    /**
+     * Test only management data tables can be exported
+     */
+    public function testDoExportOtherTables(): void
+    {
+        $exportable = $this->container->get(\Galette\IO\TablesCsv::class)->getTables();
+        $tables = $this->zdb->getTables();
+        $this->assertSame([], array_diff($exportable, $tables));
+        $refused = array_values(array_diff($tables, $exportable));
+        $this->assertContains(PREFIX_DB . \Galette\Core\Preferences::TABLE, $refused);
+        $this->assertContains(PREFIX_DB . \Galette\Core\History::TABLE, $refused);
+
+        $this->logSuperAdmin();
+        $body = (string)$this->app->handle($this->createRequest('export'))->getBody();
+        foreach ($exportable as $table) {
+            $this->assertStringContainsString('value="' . $table . '"', $body);
+        }
+        foreach ($refused as $table) {
+            $this->assertStringNotContainsString('value="' . $table . '"', $body);
+
+            $request = $this->createRequest('doExport', [], 'POST')->withParsedBody(['export_tables' => [$table]]);
+            $test_response = $this->app->handle($request);
+            $this->assertSame(301, $test_response->getStatusCode());
+            $this->assertFileDoesNotExist(CsvOut::DEFAULT_DIRECTORY . $table . '_full.csv');
+            $this->expectFlashData([]);
+            $this->expectLogEntry(\Analog\Analog::WARNING, 'Trying to export unknown table ' . $table);
+        }
+
+        $this->login->logOut();
+    }
+
+    /**
+     * Test tables exports only hold what the current user can see
+     */
+    public function testDoExportTablesVisibility(): void
+    {
+        $fields_config = $this->container->get(\Galette\Entity\FieldsConfig::class);
+        $fields_config->installInit();
+        $member_one = $this->getMemberOne();
+        $staff_member = $this->getStaffMember($member_one);
+        $mdata = $this->dataAdherentOne();
+
+        $this->logSuperAdmin();
+        $staff_field = $this->createDynamicField(\Galette\DynamicFields\DynamicField::LINE, 'For staff');
+        $admin_field = $this->createDynamicField(
+            \Galette\DynamicFields\DynamicField::LINE,
+            'For administrators',
+            ['field_perm' => \Galette\Entity\FieldsConfig::ADMIN]
+        );
+        $this->storeDynamicValues([
+            [(int)$member_one->id, $staff_field, 1, 'staff value'],
+            [(int)$member_one->id, $admin_field, 1, 'administrators value']
+        ]);
+        $documents = [
+            'staff.pdf'  => \Galette\Entity\FieldsConfig::STAFF,
+            'admin.pdf'  => \Galette\Entity\FieldsConfig::ADMIN,
+            'nobody.pdf' => \Galette\Entity\FieldsConfig::NOBODY
+        ];
+        foreach ($documents as $filename => $visible) {
+            $insert = $this->zdb->insert(\Galette\Entity\Document::TABLE);
+            $insert->values([
+                'type'          => 'Export',
+                'visible'       => $visible,
+                'filename'      => $filename,
+                'creation_date' => '2026-12-24 10:00:00'
+            ]);
+            $this->zdb->execute($insert);
+        }
+        $update = $this->zdb->update(\Galette\Entity\FieldsConfig::TABLE);
+        $update->set(['visible' => \Galette\Entity\FieldsConfig::ADMIN])->where([
+            'table_name' => \Galette\Entity\Adherent::TABLE,
+            'field_id' => 'info_adh'
+        ]);
+        $this->zdb->execute($update);
+        $fields_config->load();
+
+        try {
+            //super admin gets everything, but passwords
+            $body = $this->exportTable(\Galette\Entity\Adherent::TABLE);
+            $this->assertStringStartsWith(CsvOut::UTF8_BOM . '"id_adh";', $body);
+            $this->assertStringContainsString('"info_adh"', $body);
+            $this->assertStringContainsString('"parent_id"', $body);
+            $this->assertStringContainsString('"' . $mdata['login_adh'] . '"', $body);
+            $this->assertStringNotContainsString('mdp_adh', $body);
+            $this->assertStringNotContainsString('$2y$', $body);
+            $body = $this->exportTable(\Galette\Entity\DynamicFieldsHandle::TABLE);
+            $this->assertStringContainsString('"staff value"', $body);
+            $this->assertStringContainsString('"administrators value"', $body);
+            $body = $this->exportTable(\Galette\Entity\Document::TABLE);
+            foreach (array_keys($documents) as $filename) {
+                $this->assertStringContainsString('"' . $filename . '"', $body);
+            }
+            $this->login->logOut();
+
+            $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+            $this->assertTrue($this->login->isStaff());
+            $this->assertFalse($this->login->isAdmin());
+            $body = $this->exportTable(\Galette\Entity\Adherent::TABLE);
+            $this->assertStringStartsWith(CsvOut::UTF8_BOM . '"id_adh";', $body);
+            $this->assertStringContainsString('"info_public_adh"', $body);
+            $this->assertStringContainsString('"parent_id"', $body);
+            $this->assertStringNotContainsString('"info_adh"', $body);
+            $this->assertStringNotContainsString('mdp_adh', $body);
+            $this->assertStringNotContainsString('$2y$', $body);
+            $body = $this->exportTable(\Galette\Entity\DynamicFieldsHandle::TABLE);
+            $this->assertStringContainsString('"staff value"', $body);
+            $this->assertStringNotContainsString('"administrators value"', $body);
+            $body = $this->exportTable(\Galette\Entity\Document::TABLE);
+            $this->assertStringContainsString('"staff.pdf"', $body);
+            $this->assertStringNotContainsString('"admin.pdf"', $body);
+            $this->assertStringNotContainsString('"nobody.pdf"', $body);
+            $this->login->logOut();
+        } finally {
+            $fields_config->installInit();
+            $fields_config->load();
+            $tables = [
+                \Galette\Entity\Adherent::TABLE,
+                \Galette\Entity\DynamicFieldsHandle::TABLE,
+                \Galette\Entity\Document::TABLE
+            ];
+            foreach ($tables as $table) {
+                $path = CsvOut::DEFAULT_DIRECTORY . PREFIX_DB . $table . '_full.csv';
+                if (file_exists($path)) {
+                    unlink($path);
+                }
+            }
+        }
+        $this->resetStaffStatus($staff_member, $member_one);
     }
 
     /**
