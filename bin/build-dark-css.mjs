@@ -11,7 +11,9 @@
  *
  * DarkReader needs the CSS engine of a browser: this is not part of the build, that
  * has none. The result is versioned, and has to be generated again each time the
- * Galette theme, Fomantic UI or DarkReader change; e2e tests check it is up to date.
+ * Galette theme, Fomantic UI, DarkReader or Playwright change; e2e tests check it is
+ * up to date. The browser is always the one of Playwright: another version may write
+ * the same styles in a different way.
  */
 
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -30,9 +32,9 @@ const THEME = { brightness: 100, contrast: 90, sepia: 10 };
 
 const USAGE = `Usage: node bin/build-dark-css.mjs [options]
 
-Generate ui/css/dark.css from the built theme: run "npm run build" first.
+Generate ui/css/dark.css from the built theme: run "npm run build" and
+"npx playwright install chromium" first.
 
-  --chromium=PATH   Browser to use (default: the one of Playwright)
   -h, --help        Display this help`;
 
 /**
@@ -56,14 +58,14 @@ export async function generateDarkCSS(page) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
   const { values } = parseArgs({
-    options: { chromium: { type: 'string' }, help: { type: 'boolean', short: 'h' } }
+    options: { help: { type: 'boolean', short: 'h' } }
   });
 
   if (values.help) {
     console.log(USAGE);
   } else {
     const { chromium } = await import('@playwright/test');
-    const browser = await chromium.launch({ executablePath: values.chromium });
+    const browser = await chromium.launch();
     try {
       const css = await generateDarkCSS(await browser.newPage());
       mkdirSync(dirname(OUTPUT), { recursive: true });
