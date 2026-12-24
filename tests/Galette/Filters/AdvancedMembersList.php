@@ -368,6 +368,54 @@ class AdvancedMembersList extends GaletteTestCase
     }
 
     /**
+     * Test only a multiple choice may receive an array as search value
+     */
+    public function testDynamicContributionArraySanitized(): void
+    {
+        $choice_id = $this->createDynamicField(
+            \Galette\DynamicFields\DynamicField::CHOICE,
+            'Contribution choice field',
+            ['form_name' => 'contrib', 'fixed_values' => "one\ntwo\nthree"]
+        );
+        $date_id = $this->createDynamicField(
+            \Galette\DynamicFields\DynamicField::DATE,
+            'Contribution date field',
+            ['form_name' => 'contrib']
+        );
+        $line_id = $this->createDynamicField(
+            \Galette\DynamicFields\DynamicField::LINE,
+            'Contribution line field',
+            ['form_name' => 'contrib']
+        );
+
+        //a multiple choice legitimately posts an array: only scalar options are
+        //kept, a crafted array element cannot reach the query
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
+        $filters->{'cdsc_' . $choice_id} = ['0', '2', ['(SELECT 1)' => 'literal']];
+        $this->assertSame([$choice_id => ['0', '2']], $filters->contrib_dynamic);
+        $this->assertSame([], $filters->validate($this->zdb, $this->preferences, $this->login));
+        $this->assertSame([$choice_id => ['0', '2']], $filters->contrib_dynamic);
+
+        //other fields never post an array: a forged one is discarded, so it
+        //cannot break the advanced search page later
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
+        $filters->{'cds_' . $date_id} = ['2026-01-01'];
+        $filters->{'cds_' . $line_id} = ['text'];
+        $filters->validate($this->zdb, $this->preferences, $this->login);
+        $this->assertSame([], $filters->contrib_dynamic);
+
+        //same through the array shape stored in saved searches
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
+        $filters->contrib_dynamic = [
+            $choice_id => ['0', ['(SELECT 1)' => 'literal']],
+            $date_id   => ['2026-01-01'],
+            $line_id   => 'text'
+        ];
+        $filters->validate($this->zdb, $this->preferences, $this->login);
+        $this->assertSame([$choice_id => ['0'], $line_id => 'text'], $filters->contrib_dynamic);
+    }
+
+    /**
      * Test groups criteria get a placeholder row back once all have been discarded
      */
     public function testGroupsPlaceholder(): void

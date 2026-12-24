@@ -87,7 +87,7 @@ Plugins
 - Stricter access checks on contents available to visitors: documents, pictures and towns suggestions
 - Stricter checks on sign in and sessions, behind a proxy and over HTTPS especially
 - Stricter access checks on the members advanced search
-- Selections of members, contributions, scheduled payments and saved searches are checked before being used
+- Selections of members, contributions, transactions, scheduled payments and saved searches are checked before being used
 - Installer database checks kept failing on CREATE once DROP had been refused, even after granting it
 - Update from a version older than 1.2.0 failed on MariaDB 12
 - Update from a version older than 1.2.0 failed on MySQL 9.6 and above

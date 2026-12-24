@@ -919,6 +919,12 @@ class AdvancedMembersList extends MembersList
                 continue;
             }
 
+            if (!$this->isUsableCriteria($dyn_field, $cd)) {
+                //forged input
+                unset($this->contrib_dynamic[$id]);
+                continue;
+            }
+
             if (!$dyn_field instanceof \Galette\DynamicFields\Date || !is_string($cd)) {
                 continue;
             }
@@ -942,6 +948,19 @@ class AdvancedMembersList extends MembersList
         }
 
         return $discarded;
+    }
+
+    /**
+     * Can a value be searched on a dynamic field?
+     *
+     * An array is only legitimate for a multiple choice.
+     *
+     * @param DynamicField $field Dynamic field
+     * @param mixed        $value Searched value
+     */
+    private function isUsableCriteria(DynamicField $field, mixed $value): bool
+    {
+        return !is_array($value) || $field instanceof \Galette\DynamicFields\Choice;
     }
 
     /**
