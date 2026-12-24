@@ -408,7 +408,7 @@ class TwoFactorController extends AbstractController
             );
         }
 
-        //roles given to the member may grant them more
+        //roles given to the member, or groups they manage, may grant them more
         if ($member->outranks($this->login)) {
             return $this->refuseReset(
                 $response,

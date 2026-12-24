@@ -4356,6 +4356,66 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test a group manager on a member of the group who manages another one
+     */
+    public function testGroupManagerOnOtherManager(): void
+    {
+        $member_two = $this->getMemberTwo();
+        $id = (int)$member_two->id;
+        $group = $this->logGroupManager();
+        $this->login->logOut();
+        $this->logSuperAdmin();
+        $this->assertTrue($group->setMembers([$member_two]));
+        $other = $this->container->make(\Galette\Entity\Group::class);
+        $other->setName('Managed by member two');
+        $this->assertTrue($other->store());
+        $this->assertTrue($other->setManagers([$member_two]));
+        $this->login->logOut();
+        $this->grantToRole(\Galette\Access\Roles::MANAGER, ['member:edit', 'member:delete']);
+
+        $edit = fn(array $values): \Psr\Http\Message\ResponseInterface => $this->app->handle(
+            $this->createRequest('doEditMember', ['id' => (string)$id], 'POST')
+                ->withParsedBody(['id_adh' => (string)$id, 'groups_adh' => [$group->getId() . '|' . $group->getName()]] + $values)
+        );
+        $load = fn(): \Galette\Entity\Adherent => $this->container->make(\Galette\Entity\Adherent::class, ['args' => $id, 'deps' => false]);
+        $log_manager = function (): void {
+            $mdata = $this->dataAdherentOne();
+            $this->container->get(\Galette\Access\RoleResolver::class)->reset();
+            $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+            $this->assertTrue($this->login->isGroupManager());
+            $this->assertFalse($this->login->isStaff());
+        };
+
+        $log_manager();
+        $refused = '- You are not allowed to change the username, the password or the email address of this member.';
+        foreach ([['email_adh' => 'changed@example.org'], ['mdp_adh' => 'Ch@ng3d-passw0rd', 'mdp_adh2' => 'Ch@ng3d-passw0rd']] as $values) {
+            $edit($values);
+            $this->expectLogEntry(\Analog\Analog::ERROR, $refused);
+            $this->expectFlashData(['error_detected' => [$refused]]);
+            $this->session->member = null;
+            $this->assertSame($member_two->email, $load()->email);
+            $this->assertSame($member_two->password, $load()->password);
+        }
+        $this->assertFalse($load()->canDelete($this->login));
+
+        //other fields can
+        $edit(['nom_adh' => 'Changed name']);
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertSame('Changed name', $load()->name);
+        $this->login->logOut();
+
+        //so can credentials, once both manage the other group
+        $this->logSuperAdmin();
+        $this->assertTrue($other->setManagers([$this->getMemberOne(), $member_two]));
+        $this->login->logOut();
+        $log_manager();
+        $edit(['email_adh' => 'changed@example.org']);
+        $this->expectFlashData(['success_detected' => ['Member account has been modified.']]);
+        $this->assertSame('changed@example.org', $load()->email);
+        $this->login->logOut();
+    }
+
+    /**
      * Test member photo
      */
     public function testMemberPhoto(): void
@@ -5302,7 +5362,7 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
-     * Test a member whose given role grants more than staff: credentials and removal
+     * Test a member whose given role grants more than staff: credentials, activation and removal
      */
     public function testMemberWithGivenRole(): void
     {
@@ -5348,6 +5408,13 @@ class MembersController extends GaletteRoutingTestCase
         $this->expectFlashData(['error_detected' => [$refused]]);
         $this->session->member = null;
         $this->assertSame('first@example.org', $load()->email);
+
+        $refused = '- You are not allowed to activate or deactivate the account of ' . $load()->sfullname . '.';
+        $edit(['activite_adh' => '0']);
+        $this->expectLogEntry(\Analog\Analog::ERROR, $refused);
+        $this->expectFlashData(['error_detected' => [$refused]]);
+        $this->session->member = null;
+        $this->assertTrue($load()->isActive());
 
         $this->app->handle(
             $this->createRequest('doRemoveMember', [], 'POST')
