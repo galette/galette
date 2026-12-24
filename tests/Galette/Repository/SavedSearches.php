@@ -226,7 +226,7 @@ class SavedSearches extends GaletteTestCase
 
         //a crafted array element is dropped: no search removed, no SQL injected
         $searches = new \Galette\Repository\SavedSearches($this->zdb, $this->login, $this->preferences);
-        $this->assertFalse($searches->remove([['(SELECT 1)' => 'literal']], $this->history));
+        $this->assertFalse($searches->remove([['(SELECT 1)' => 'literal']], $this->history)); //@phpstan-ignore argument.type
         $this->expectLogEntry(
             \Analog\Analog::WARNING,
             'Asking to remove searches, but without providing an array or a single numeric value.'
