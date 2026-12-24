@@ -13,6 +13,9 @@ namespace Galette\IO;
 use Galette\Access\AccessControl;
 use Galette\Core\Db;
 use Galette\Core\Login;
+use Galette\Core\Plugins;
+use Galette\Core\Plugins\ExportableTable;
+use Galette\Core\Plugins\ExportableTablesProviderInterface;
 use Galette\DynamicFields\DynamicField;
 use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
@@ -43,7 +46,7 @@ class TablesCsv extends CsvOut
 {
     /**
      * Management data tables, and the permission required on all groups to export each one, if any;
-     * any other table cannot be exported
+     * any other table cannot be exported, but those plugins declare
      */
     private const array TABLES = [
         Adherent::TABLE => 'member:read',
@@ -85,12 +88,14 @@ class TablesCsv extends CsvOut
      * @param Login         $login         Login instance
      * @param FieldsConfig  $fields_config FieldsConfig instance
      * @param AccessControl $accessControl Access control service
+     * @param Plugins       $plugins       Plugins instance
      */
     public function __construct(
         private readonly Db $zdb,
         private readonly Login $login,
         private readonly FieldsConfig $fields_config,
-        private readonly AccessControl $accessControl
+        private readonly AccessControl $accessControl,
+        private readonly Plugins $plugins
     ) {
         parent::__construct();
     }
@@ -102,8 +107,30 @@ class TablesCsv extends CsvOut
      */
     public function getTables(): array
     {
-        $tables = array_filter(self::TABLES, $this->isGrantedOnAll(...));
+        $tables = array_filter(
+            self::TABLES + array_map(
+                static fn(ExportableTable $table): string => $table->permission,
+                $this->getPluginsTables()
+            ),
+            $this->isGrantedOnAll(...)
+        );
         return array_map(static fn(string $table): string => PREFIX_DB . $table, array_keys($tables));
+    }
+
+    /**
+     * Get tables plugins declare
+     *
+     * @return array<string, ExportableTable> Tables, indexed by name without prefix
+     */
+    private function getPluginsTables(): array
+    {
+        $tables = [];
+        foreach ($this->plugins->getProviders(ExportableTablesProviderInterface::class) as $plugin) {
+            foreach ($plugin->getExportableTables() as $table) {
+                $tables[$table->name] = $table;
+            }
+        }
+        return array_diff_key($tables, self::TABLES);
     }
 
     /**
@@ -175,7 +202,8 @@ class TablesCsv extends CsvOut
      */
     private function getColumns(string $name, array $columns): array
     {
-        $columns = array_diff($columns, self::EXCLUDED_COLUMNS[$name] ?? []);
+        $excluded = self::EXCLUDED_COLUMNS[$name] ?? $this->getPluginsTables()[$name]->excluded_columns ?? [];
+        $columns = array_diff($columns, $excluded);
         if ($name === Adherent::TABLE) {
             $columns = array_filter($columns, $this->isMemberColumnVisible(...));
         }
