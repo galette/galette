@@ -1475,7 +1475,7 @@ html[dir=rtl] #main .ui.horizontal.segments.header {
     .spacer {
       flex: 1;
     }
-    /* who is logged in, badges as icons, dark mode and log off in one pill */
+    /* who is logged in, badges as icons, dark mode and log off in one block */
     .userbox {
       display: flex;
       align-items: center;
@@ -1483,7 +1483,7 @@ html[dir=rtl] #main .ui.horizontal.segments.header {
       height: 38px;
       padding: 0 .25rem 0 .6rem;
       border: 1px solid @biscuitPrimaryText;
-      border-radius: 999px;
+      border-radius: @defaultBorderRadius;
       font-size: .95rem;
       .who {
         display: flex;
@@ -1533,7 +1533,7 @@ html[dir=rtl] #main .ui.horizontal.segments.header {
         width: 30px;
         height: 30px;
         border: 0;
-        border-radius: 50%;
+        border-radius: @defaultBorderRadius;
         background: transparent;
         color: @biscuitPrimaryText;
         cursor: pointer;
@@ -1562,24 +1562,48 @@ html[dir=rtl] #main .ui.horizontal.segments.header {
       min-height: 38px;
       background: transparent;
       border: 0;
-      border-radius: 999px;
+      border-radius: @defaultBorderRadius;
       box-shadow: none;
       font-size: .95rem;
-      &:hover {
-        background: #0000001a;
-      }
-      .item::before {
-        display: none;
-      }
-      /* only the pill changes on hover: the item's own hover background made it flicker */
-      .item,
-      .dropdown.item,
-      .dropdown.item:hover,
-      .active.dropdown.item {
+      /* direct child only: languages of the list keep their own colors */
+      & > .dropdown.item {
+        gap: .4em;
+        min-width: 9.5em;
+        border: 1px solid transparent;
+        border-radius: @defaultBorderRadius;
         color: @biscuitPrimaryText;
-        background: transparent !important;
-        border-radius: 999px;
+        background: transparent;
         transition: none;
+        &::before {
+          display: none;
+        }
+        & > .dropdown.icon {
+          margin-left: auto;
+        }
+        /* same colors on hover and open, so that nothing blinks on click */
+        &:hover,
+        &.active,
+        &.visible {
+          color: @textColor;
+          background: @biscuitSurface;
+          border-color: @borderColor;
+        }
+        /* open: the button and its list are one block */
+        &.active,
+        &.visible {
+          border-bottom-color: transparent;
+          border-radius: @defaultBorderRadius @defaultBorderRadius 0 0;
+        }
+        & > .menu {
+          left: -1px;
+          right: -1px;
+          min-width: 0;
+          margin: 0;
+          background: @biscuitSurface;
+          border-color: @borderColor;
+          border-top: 0;
+          border-radius: 0 0 @defaultBorderRadius @defaultBorderRadius;
+        }
       }
     }
   }
