@@ -7,6 +7,7 @@
 import { closeSync, existsSync, openSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import { expect, type Page } from '@playwright/test';
 
 /**
  * Helper for the web installer enable file.
@@ -28,12 +29,14 @@ export class InstallerHelper {
   // Where Galette looks for the file depends on how the server was started:
   // tests/router_e2e.php moves GALETTE_DATA_PATH to tests/tests-data (see
   // tests/test_env.inc.php), a plain instance keeps galette/data. Rather than
-  // guess, write the marker in every candidate - it is an empty file, and both
-  // paths are gitignored. Playwright runs from the repo root.
+  // guess, write the marker in every candidate - both paths are gitignored. Playwright runs from the repo root.
   private static readonly candidates = [
     'tests/tests-data',
     'galette/data',
   ].map(dir => path.resolve(process.cwd(), dir, 'ENABLE_INSTALL'));
+
+  // Galette asks for the content of the enable file before anything else
+  static readonly code = 'e2e installer code';
 
   private static readonly lockFile = path.join(tmpdir(), 'galette-e2e-installer.lock');
 
@@ -50,7 +53,16 @@ export class InstallerHelper {
       );
     }
 
-    written.forEach(file => writeFileSync(file, ''));
+    written.forEach(file => writeFileSync(file, InstallerHelper.code));
+  }
+
+  /**
+   * Enter the installation code
+   */
+  static async unlock(page: Page): Promise<void> {
+    await page.locator('#install_code').fill(InstallerHelper.code);
+    await page.locator('form:has(#install_code) button[type="submit"]').click();
+    await expect(page.locator('#install_code')).toHaveCount(0);
   }
 
   /**

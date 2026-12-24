@@ -12,8 +12,10 @@ namespace Galette\Tests\Core;
 
 use Galette\Tests\BaseGaletteTestCase;
 
+use function Safe\chmod;
 use function Safe\file_get_contents;
 use function Safe\file_put_contents;
+use function Safe\fileperms;
 use function Safe\json_decode;
 use function Safe\mkdir;
 use function Safe\putenv;
@@ -383,6 +385,104 @@ class Install extends BaseGaletteTestCase
 
         $this->expectException(\InvalidArgumentException::class);
         $this->install->setTheme('test_' . uniqid());
+    }
+
+    /**
+     * Test the code stored in the installer enable file
+     */
+    public function testEnableCode(): void
+    {
+        $enable_file = $this->install->getEnableInstallFilePath();
+        $backup = file_exists($enable_file) ? file_get_contents($enable_file) : null;
+
+        try {
+            //no file, no code; nothing is accepted
+            if ($backup !== null) {
+                unlink($enable_file);
+            }
+            $this->assertNull($this->install->getEnableCode());
+            $this->assertFalse($this->install->checkEnableCode(''));
+            $this->assertFileDoesNotExist($enable_file);
+
+            //a code is written in an empty file, and kept
+            file_put_contents($enable_file, '');
+            $code = $this->install->getEnableCode();
+            $this->assertMatchesRegularExpression('/^[0-9a-f]{16}$/', (string)$code);
+            $this->assertSame($code, trim(file_get_contents($enable_file)));
+            $this->assertSame($code, (new \Galette\Core\Install())->getEnableCode());
+
+            $this->assertTrue($this->install->checkEnableCode((string)$code));
+            $this->assertTrue($this->install->checkEnableCode(' ' . $code . "\n"));
+            $this->assertFalse($this->install->checkEnableCode(''));
+            $this->assertFalse($this->install->checkEnableCode('0'));
+            $this->assertFalse($this->install->checkEnableCode(substr((string)$code, 0, 8)));
+
+            //it can be chosen
+            file_put_contents($enable_file, "my own code\r\n");
+            $this->assertSame('my own code', $this->install->getEnableCode());
+            $this->assertTrue($this->install->checkEnableCode('my own code'));
+            $this->assertFalse($this->install->checkEnableCode((string)$code));
+
+            //but not when it is too short
+            file_put_contents($enable_file, "short\n");
+            $this->assertFalse($this->install->checkEnableCode('short'));
+            $this->assertMatchesRegularExpression('/^[0-9a-f]{16}$/', (string)$this->install->getEnableCode());
+        } finally {
+            if ($backup !== null) {
+                file_put_contents($enable_file, $backup);
+            } elseif (file_exists($enable_file)) {
+                unlink($enable_file);
+            }
+        }
+    }
+
+    /**
+     * Test the installation code when the enable file belongs to someone else
+     */
+    public function testEnableCodeUnwritableFile(): void
+    {
+        $enable_file = $this->install->getEnableInstallFilePath();
+        $directory = dirname($enable_file);
+        $mode = fileperms($directory) & 0o777;
+        $backup = file_exists($enable_file) ? file_get_contents($enable_file) : null;
+
+        try {
+            //file cannot be written, but it can be replaced
+            file_put_contents($enable_file, '');
+            chmod($enable_file, 0o444);
+            $code = $this->install->getEnableCode();
+            $this->assertMatchesRegularExpression('/^[0-9a-f]{16}$/', (string)$code);
+            $this->assertSame($code, trim(file_get_contents($enable_file)));
+            $this->assertFileDoesNotExist($enable_file . '.new');
+
+            //neither file nor directory can be written: nothing is accepted
+            unlink($enable_file);
+            file_put_contents($enable_file, '');
+            chmod($enable_file, 0o444);
+            chmod($directory, 0o555);
+            clearstatcache();
+            if (is_writable($enable_file)) {
+                $this->markTestSkipped('Permissions are not enforced for the current user');
+            }
+            $this->assertNull($this->install->getEnableCode());
+            $this->expectLogEntry(\Analog\Analog::WARNING, 'Unable to write installer enable file');
+            $this->assertSame('', file_get_contents($enable_file));
+
+            //file cannot be read
+            chmod($enable_file, 0o000);
+            clearstatcache();
+            $this->assertNull($this->install->getEnableCode());
+            $this->expectLogEntry(\Analog\Analog::WARNING, 'Unable to read installer enable file');
+        } finally {
+            chmod($directory, $mode);
+            if (file_exists($enable_file)) {
+                chmod($enable_file, 0o644);
+                unlink($enable_file);
+            }
+            if ($backup !== null) {
+                file_put_contents($enable_file, $backup);
+            }
+        }
     }
 
     /**

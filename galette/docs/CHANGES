@@ -115,6 +115,7 @@ Plugins
 - Links of dynamic fields were wrong when the address, or the file name, contained an ampersand or a quote
 - Labels and their translations are always displayed as text
 - Deleting a payment type also deleted scheduled payments using it on MySQL and MariaDB; a payment type in use can no longer be deleted
+- Web installer asks for the code written in the ENABLE_INSTALL file
 - Tables CSV exports are limited to management data, and respect fields visibility
 - Tables CSV exports files have a new name; those written by previous versions are no longer listed nor available for download, and can be removed from the exports directory
 - PDF documents kept the former logo once it had been changed, when it is a WEBP image
