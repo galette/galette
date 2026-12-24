@@ -401,6 +401,8 @@
         {% else %}
             {% set propname = column.propname %}
             {% set value = null %}
+            {# do not inherit from the previous column #}
+            {% set escaped = false %}
 
             {% if column.field_id == 'nom_adh' %}
                 {% set value = member.sfullname %}
@@ -448,7 +450,7 @@
                 {% else %}
                     {% set value = propvalue %}
                 {% endif %}
-            {% elseif escaped is not defined %}
+            {% elseif not escaped %}
                 {% set value = value|e('html') %}
             {% endif %}
 
