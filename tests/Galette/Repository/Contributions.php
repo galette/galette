@@ -313,8 +313,8 @@ class Contributions extends GaletteTestCase
         $this->assertSame([], $contributions->getArrayList([]));
 
         //a posted array element must never reach the query as SQL
-        $this->assertSame([], $contributions->getArrayList([['(SELECT 1)' => 'literal']]));
-        $list = $contributions->getArrayList([['(SELECT 1)' => 'literal'], $this->contrib->id], as_contrib: true);
+        $this->assertSame([], $contributions->getArrayList([['(SELECT 1)' => 'literal']])); //@phpstan-ignore argument.type
+        $list = $contributions->getArrayList([['(SELECT 1)' => 'literal'], $this->contrib->id], as_contrib: true); //@phpstan-ignore argument.type
         $this->assertCount(1, $list);
         $this->assertStringNotContainsString('(SELECT 1)', $this->zdb->query_string);
     }
@@ -337,6 +337,26 @@ class Contributions extends GaletteTestCase
 
         $list = $contributions->getList(as_contrib: true);
         $this->assertCount(0, $list);
+    }
+
+    /**
+     * Test that a crafted array selection cannot inject SQL nor remove anything
+     */
+    public function testRemoveArrayInjection(): void
+    {
+        $this->logSuperAdmin();
+        $contributions = new \Galette\Repository\Contributions($this->zdb, $this->login);
+
+        $this->getMemberOne();
+        $this->createContribution();
+        $this->assertCount(1, $contributions->getList(as_contrib: true));
+
+        //a crafted array element is dropped: nothing removed, no SQL injected
+        $this->assertFalse($contributions->remove([['(SELECT 424242)' => 'literal']], $this->history)); //@phpstan-ignore argument.type
+        $this->assertStringNotContainsString('(SELECT 424242)', $this->zdb->query_string);
+        $this->assertCount(1, $contributions->getList(as_contrib: true));
+
+        $this->login->logOut();
     }
 
     /**

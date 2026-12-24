@@ -1,18 +1,19 @@
 --- a/src/Sql/AbstractExpression.php
 +++ b/src/Sql/AbstractExpression.php
-@@ -57,6 +57,18 @@
+@@ -57,6 +57,19 @@
                  return $this->buildNormalizedArgument($value, $defaultType);
              }
  
-+            // Galette hardening (not upstream): the [value => type] array form
-+            // writes the key to the query verbatim when the type is "literal".
++            // Galette hardening (not upstream): in the [value => type] array
++            // form, the key is written to the query -- verbatim for the
++            // "literal" and "select" types, as a column name for "identifier".
 +            // Posted data decoded as such an array is therefore an SQL
 +            // injection. Galette never builds predicate arguments this way, so
-+            // refuse a literal whose key did not come from trusted integer
-+            // indexing rather than trusting the key.
-+            if (! is_int($key) && $value === self::TYPE_LITERAL) {
++            // refuse any key that did not come from trusted integer indexing
++            // rather than trusting it.
++            if (! is_int($key)) {
 +                throw new Exception\InvalidArgumentException(
-+                    'Refusing a [value => literal] predicate argument with a non-integer key'
++                    'Refusing a [value => type] predicate argument with a non-integer key'
 +                );
 +            }
 +
