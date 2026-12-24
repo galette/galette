@@ -39,8 +39,9 @@
 {% endif %}
 
 {% set darkcssfile = constant('GALETTE_CACHE_DIR') ~ "dark.css" %}
-{% if login.isDarkModeEnabled() and file_exists(darkcssfile) %}
-    <link rel="stylesheet" type="text/css" href="{{ url_for('getDarkCSS') }}">
+{% if login.isDarkModeEnabled() %}
+    {# The stylesheet staff generated for this instance if any, the one shipped with Galette otherwise #}
+    <link id="darkcss" rel="stylesheet" type="text/css" href="{% if file_exists(darkcssfile) %}{{ url_for('getDarkCSS') }}{% else %}{{ base_path() }}/assets/css/dark.css{% endif %}">
 {% endif %}
 
 {% if preferences.pref_noindex %}

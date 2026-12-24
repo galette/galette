@@ -11,6 +11,7 @@
     "install-deps": "npm run clean && composer install --prefer-dist --no-progress --optimize-autoloader --ignore-platform-reqs && npm ci --no-audit",
     "first-build": "npx gulp",
     "build": "npx gulp",
+    "build:dark": "node bin/build-dark-css.mjs",
     "rebuild": "npm run install-deps && npx gulp",
     "watch": "npx gulp watch",
     "test": "playwright test --project \"a11y\" --project \"chromium\"",

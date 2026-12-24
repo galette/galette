@@ -1126,15 +1126,16 @@ class GaletteController extends GaletteRoutingTestCase
     /**
      * Build a request storing given dark mode stylesheet
      *
-     * @param string $css Stylesheet contents
+     * @param string $css   Stylesheet contents
+     * @param int    $error Upload error
      */
-    private function createDarkCssRequest(string $css): \Slim\Psr7\Request
+    private function createDarkCssRequest(string $css, int $error = UPLOAD_ERR_OK): \Slim\Psr7\Request
     {
-        $request = $this->createRequest('writeDarkCSS', method: 'POST', content_type: 'text/css');
-        $request->getBody()->write($css);
-        $request->getBody()->rewind();
+        $stream = (new \Slim\Psr7\Factory\StreamFactory())->createStream($css);
 
-        return $request;
+        return $this->createRequest('writeDarkCSS', method: 'POST')->withUploadedFiles([
+            'css' => new \Slim\Psr7\UploadedFile($stream, 'dark.css', 'text/css', strlen($css), $error)
+        ]);
     }
 
     /**
@@ -1147,7 +1148,6 @@ class GaletteController extends GaletteRoutingTestCase
             unlink($cssfile);
         }
 
-        //characters a form encoded body would mangle
         $css = 'input[type="text"] { color: #fff; } a + b { content: "&"; }' . "\n";
 
         try {
@@ -1175,11 +1175,17 @@ class GaletteController extends GaletteRoutingTestCase
             $this->assertSame(200, $test_response->getStatusCode());
             $this->assertSame($css, file_get_contents($cssfile));
 
-            //an empty or oversized body is refused, and leaves the stored file alone
+            //a missing, empty, partial or oversized file is refused, and leaves the stored one alone
+            $test_response = $this->app->handle($this->createRequest('writeDarkCSS', method: 'POST'));
+            $this->assertSame(400, $test_response->getStatusCode());
             $test_response = $this->app->handle($this->createDarkCssRequest('  '));
             $this->assertSame(400, $test_response->getStatusCode());
             $test_response = $this->app->handle($this->createDarkCssRequest(str_repeat('a', 5 * 1024 * 1024 + 1)));
             $this->assertSame(413, $test_response->getStatusCode());
+            $test_response = $this->app->handle($this->createDarkCssRequest('', UPLOAD_ERR_INI_SIZE));
+            $this->assertSame(413, $test_response->getStatusCode());
+            $test_response = $this->app->handle($this->createDarkCssRequest('a', UPLOAD_ERR_PARTIAL));
+            $this->assertSame(400, $test_response->getStatusCode());
             $this->assertSame($css, file_get_contents($cssfile));
             $this->login->logOut();
             $this->resetStaffStatus($staff_member, $member_one);

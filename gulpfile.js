@@ -65,6 +65,10 @@ var paths = {
     ],
     codemirror: [
       'https://cdnjs.cloudflare.com/ajax/libs/codemirror/3.24.0/codemirror.css'
+    ],
+    // generated, see bin/build-dark-css.mjs
+    dark: [
+      './ui/css/dark.css'
     ]
   },
   scripts: {
@@ -158,7 +162,12 @@ function styles() {
     .pipe(gulp.dest(paths.assets.css))
     .pipe(browserSync.stream());
 
-  return merge(summernote, codemirror);
+  // not minified: this version of clean-css does not know about @layer
+  dark = gulp.src(paths.styles.dark)
+    .pipe(gulp.dest(paths.assets.css))
+    .pipe(browserSync.stream());
+
+  return merge(summernote, codemirror, dark);
 }
 
 function scripts() {

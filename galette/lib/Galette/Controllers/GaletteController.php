@@ -17,6 +17,7 @@ use Galette\Entity\FieldsConfig;
 use Galette\Entity\Social;
 use Galette\Repository\PaymentTypes;
 use Galette\Util\Telemetry;
+use Psr\Http\Message\UploadedFileInterface;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
 use Galette\Core\Logo;
@@ -984,13 +985,24 @@ class GaletteController extends AbstractController
     )]
     public function writeDarkCss(Request $request, Response $response): Response
     {
-        //raw body: a parsed form body would mangle the CSS
-        $css = (string)$request->getBody();
-        if (trim($css) === '') {
+        //sent as a file: web application firewalls may refuse a raw stylesheet
+        $file = $request->getUploadedFiles()['css'] ?? null;
+        if (!$file instanceof UploadedFileInterface) {
             return $response->withStatus(400);
         }
-        if (strlen($css) > self::DARK_CSS_MAX_SIZE) {
+        if (
+            in_array($file->getError(), [UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE], strict: true)
+            || $file->getSize() > self::DARK_CSS_MAX_SIZE
+        ) {
             return $response->withStatus(413);
+        }
+        if ($file->getError() !== UPLOAD_ERR_OK) {
+            return $response->withStatus(400);
+        }
+
+        $css = (string)$file->getStream();
+        if (trim($css) === '') {
+            return $response->withStatus(400);
         }
 
         //never let a reader get a partially written file
