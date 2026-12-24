@@ -161,13 +161,10 @@ class SavedSearches
      */
     public function remove(int|array $ids, History $hist, bool $transaction = true): bool
     {
-        $list = [];
-        if (is_numeric($ids)) {
-            //we've got only one identifier
-            $list[] = $ids;
-        } else {
-            $list = $ids;
-        }
+        $list = array_values(array_unique(array_filter(
+            array_map(intval(...), array_filter(is_array($ids) ? $ids : [$ids], is_scalar(...))),
+            static fn(int $id): bool => $id > 0
+        )));
 
         if (!count($list)) {
             //not numeric and not an array: incorrect.

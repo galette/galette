@@ -1525,6 +1525,16 @@ class Members extends GaletteTestCase
         $list = $members->getList();
 
         $this->assertCount(1, $list);
+
+        //a crafted array element posted for a dynamic choice field is dropped:
+        //the scalar options still match, but nothing reaches the query as SQL
+        $filters = new \Galette\Filters\AdvancedMembersList($this->preferences);
+        $filters->{'cdsc_' . $cdf->getId()} = [0, ['(SELECT 1)' => 'literal'], 2];
+        $members = $this->container->make(\Galette\Repository\Members::class, ['filters' => $filters]);
+        $list = $members->getList();
+
+        $this->assertCount(1, $list);
+        $this->assertStringNotContainsString('(SELECT 1)', $this->zdb->query_string);
     }
 
     /**
@@ -2281,6 +2291,12 @@ class Members extends GaletteTestCase
         $this->assertCount(1, $list);
         $this->assertFalse($members->getArrayList(['abc', -1, 0]));
 
+        //a posted array element must never reach the query as SQL
+        $list = $members->getArrayList([['(SELECT 1)' => 'literal'], $this->mids[0]]);
+        $this->assertCount(1, $list);
+        $this->assertStringNotContainsString('(SELECT 1)', $this->zdb->query_string);
+        $this->assertFalse($members->getArrayList([['(SELECT 1)' => 'literal']]));
+
         //anonymous users cannot get anything...
         $this->login->logOut();
         $this->assertFalse($members->getArrayList($selected));
@@ -2480,6 +2496,25 @@ class Members extends GaletteTestCase
         //remove mailing so member can be removed
         $this->assertTrue($mailhist->removeEntries($mailing_id, $this->history));
         $this->assertTrue($members->removeMembers(self::notNull($member->id)));
+        $this->login->logOut();
+    }
+
+    /**
+     * Test a posted array element cannot inject SQL nor remove a member
+     */
+    public function testRemoveMembersArrayInjection(): void
+    {
+        $this->logSuperAdmin();
+
+        $members = $this->container->make(\Galette\Repository\Members::class);
+        $before = $members->getList()->count();
+        $this->assertGreaterThan(0, $before);
+
+        //a crafted array element is dropped: no member is removed, no SQL injected
+        $members->removeMembers([['(SELECT 515151)' => 'literal']]);
+        $this->assertStringNotContainsString('(SELECT 515151)', $this->zdb->query_string);
+        $this->assertSame($before, $this->container->make(\Galette\Repository\Members::class)->getList()->count());
+
         $this->login->logOut();
     }
 

@@ -119,6 +119,15 @@ trait DatesFilterHelper
             Analog::DEBUG
         );
 
+        if ($name === 'selected') {
+            //a posted selection must never reach a query as anything
+            //but a list of positive integers
+            $value = is_array($value) ? array_values(array_unique(array_filter(
+                array_map(intval(...), array_filter($value, is_scalar(...))),
+                static fn(int $id): bool => $id > 0
+            ))) : [];
+        }
+
         if ($name === 'start_date_filter' || $name === 'end_date_filter') {
             $this->setFilterDate($name, $value, $name === 'start_date_filter');
         } elseif (in_array($name, $this->getIntFilterFields())) {

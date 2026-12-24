@@ -600,7 +600,7 @@ class AdvancedMembersList extends MembersList
     {
         if (is_array($value)) {
             //fields existence and dates are checked from validate()
-            $this->contrib_dynamic = $value;
+            $this->contrib_dynamic = array_map($this->keepScalarOptions(...), $value);
         } else {
             Analog::log(
                 '[AdvancedMembersList] Value for dynamic contribution fields filter should be an '
@@ -704,8 +704,19 @@ class AdvancedMembersList extends MembersList
         if (is_array($value) || trim((string)$value) !== '') {
             $id = str_starts_with($name, 'cdsc_') ? substr($name, 5, strlen($name)) : substr($name, 4, strlen($name));
             //field existence and dates are checked from validate()
-            $this->contrib_dynamic[$id] = $value;
+            $this->contrib_dynamic[$id] = $this->keepScalarOptions($value);
         }
+    }
+
+    /**
+     * Keep only scalar options of a dynamic choice, so nothing but values
+     * ever reaches the query
+     *
+     * @param mixed $value Criteria
+     */
+    private function keepScalarOptions(mixed $value): mixed
+    {
+        return is_array($value) ? array_values(array_filter($value, is_scalar(...))) : $value;
     }
 
     /**

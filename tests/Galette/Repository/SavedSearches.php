@@ -199,4 +199,44 @@ class SavedSearches extends GaletteTestCase
 
         $this->login->logOut();
     }
+
+    /**
+     * Test a posted array element cannot inject SQL nor remove a search
+     *
+     * @throws \Throwable
+     */
+    public function testRemoveArrayInjection(): void
+    {
+        global $i18n; // globals :(
+        $i18n = $this->i18n;
+        $i18n->changeLanguage('en_US');
+
+        $this->getMemberOne();
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+
+        $saved = new \Galette\Entity\SavedSearch($this->zdb, $this->login, $this->preferences);
+        $this->assertTrue($saved->check([
+            'parameters'    => ['filter_str' => ''],
+            'form'          => 'Adherent',
+            'name'          => 'Member search'
+        ]));
+        $this->assertTrue($saved->store());
+        $sid = $saved->id;
+
+        //a crafted array element is dropped: no search removed, no SQL injected
+        $searches = new \Galette\Repository\SavedSearches($this->zdb, $this->login, $this->preferences);
+        $this->assertFalse($searches->remove([['(SELECT 1)' => 'literal']], $this->history));
+        $this->expectLogEntry(
+            \Analog\Analog::WARNING,
+            'Asking to remove searches, but without providing an array or a single numeric value.'
+        );
+        $this->assertStringNotContainsString('(SELECT 1)', $this->zdb->query_string);
+
+        $select = $this->zdb->select(\Galette\Entity\SavedSearch::TABLE);
+        $select->where->in(\Galette\Entity\SavedSearch::PK, [$sid]);
+        $this->assertSame(1, $this->zdb->execute($select)->count());
+
+        $this->login->logOut();
+    }
 }

@@ -112,8 +112,12 @@ class ContributionsList extends GaletteTestCase
         $filters->max_amount = 42.5;
         $this->assertSame(42.5, $filters->max_amount);
 
-        $filters->selected = [0, 1, 2];
-        $this->assertSame([0, 1, 2], $filters->selected);
+        $filters->selected = [1, 2, 3];
+        $this->assertSame([1, 2, 3], $filters->selected);
+        //a posted selection is reduced to positive integers; crafted array
+        //elements and invalid values are dropped
+        $filters->selected = ['2', 0, -1, ['(SELECT 1)' => 'literal'], 2, 3];
+        $this->assertSame([2, 3], $filters->selected);
 
         //reinit and test defaults are back
         $filters->reinit();
