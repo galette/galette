@@ -51,6 +51,7 @@ Changes
 - Tables CSV exports files have a new name; those written by previous versions are no longer listed nor available for download, and can be removed from the exports directory
 - A member can only be removed by someone with the same rights or more
 - Actions that change data are now sent with forms
+- Dark mode was enabled when the device switched back to its light mode
 
 1.3.4 -> 1.3.5
 
