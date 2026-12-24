@@ -337,6 +337,37 @@ class AuthControllerTest extends GaletteRoutingTestCase
     }
 
     /**
+     * Staff cannot ask a new password link for a member who has more rights
+     */
+    public function testRecoveryFromStaffForAdmin(): void
+    {
+        $member = $this->createMember($this->dataAdherentOne());
+        $admin = $this->getAdminMember($member);
+        $m2data = ['pref_lang' => 'en_US'] + $this->dataAdherentTwo();
+        $this->getStaffMember($this->createMember($m2data));
+
+        $this->assertTrue($this->login->login($m2data['login_adh'], $m2data['mdp_adh']));
+        $this->assertTrue($this->login->isStaff());
+        $this->assertFalse($this->login->isAdmin());
+        $test_response = $this->app->handle(
+            $this->createRequest('retrieve-pass', [\Galette\Entity\Adherent::PK => (string)$admin->id])
+        );
+        $this->login->logout();
+
+        $this->assertSame(301, $test_response->getStatusCode());
+        $this->assertSame(
+            ['Location' => [$this->routeparser->urlFor('member', ['id' => (string)$admin->id])]],
+            $test_response->getHeaders()
+        );
+        $this->expectFlashData(['error_detected' => ['You do not have permission for requested URL.']]);
+
+        //no token was issued
+        $select = $this->zdb->select(\Galette\Core\Password::TABLE);
+        $select->where([\Galette\Entity\Adherent::PK => $admin->id]);
+        $this->assertSame(0, $this->zdb->execute($select)->count());
+    }
+
+    /**
      * Staff asking a new password link for a member that does not exist gets an error message
      */
     public function testRecoveryFromStaffForUnknownMember(): void

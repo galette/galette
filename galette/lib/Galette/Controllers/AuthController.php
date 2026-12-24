@@ -534,6 +534,16 @@ class AuthController extends AbstractController
             $adh = new Adherent($this->zdb, $id_adh);
             //no login when the member does not exist: name it by its id in messages
             $login_adh = $adh->login ?? (string)$id_adh;
+
+            if (!$adh->canEditCredentials($this->login)) {
+                $this->flash->addMessage(
+                    'error_detected',
+                    _T("You do not have permission for requested URL.")
+                );
+                return $response
+                    ->withStatus(301)
+                    ->withHeader('Location', $redirect_url);
+            }
         } else {
             $post = $request->getParsedBody();
             $login_adh = htmlspecialchars((string)$post['login'], ENT_QUOTES);
