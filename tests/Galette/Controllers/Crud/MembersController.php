@@ -4172,6 +4172,60 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test status and choices labels are displayed as text
+     */
+    public function testLabelsAreText(): void
+    {
+        $member = $this->getMemberOne();
+        $this->logSuperAdmin();
+
+        $status_table = \Galette\Entity\Status::TABLE;
+        $status_pk = \Galette\Entity\Status::PK;
+        $insert = $this->zdb->insert($status_table);
+        $insert->values([$status_pk => 4242, 'libelle_statut' => 'A <b>bold</b> status', 'priorite_statut' => 99]);
+        $this->zdb->execute($insert);
+        $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);
+        $update->set([$status_pk => 4242])->where([\Galette\Entity\Adherent::PK => $member->id]);
+        $this->zdb->execute($update);
+
+        $size = $this->createDynamicField(
+            \Galette\DynamicFields\DynamicField::CHOICE,
+            'Size',
+            ['fixed_values' => "Small\n<b>Medium</b>"]
+        );
+        $this->storeDynamicValues([[$member->id, $size, 1, '1']]);
+
+        //columns order does not matter
+        $lists_config = $this->container->get(\Galette\Entity\ListsConfig::class);
+        $lists_config->load();
+        $this->assertTrue($lists_config->setListFields(array_map(
+            $lists_config->getField(...),
+            ['id_adh', 'list_adh_name', 'list_adh_contribstatus', 'id_statut']
+        )));
+        $test_response = $this->app->handle($this->createRequest('members'));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertMatchesRegularExpression('/<td data-col-label="Status[^"]*">\s*A &lt;b&gt;bold&lt;\/b&gt; status/', $body);
+        $this->assertStringNotContainsString('<b>', $body);
+
+        $test_response = $this->app->handle($this->createRequest('member', ['id' => (string)$member->id]));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('A &lt;b&gt;bold&lt;/b&gt; status', $body);
+        $this->assertStringContainsString('&lt;b&gt;Medium&lt;/b&gt;', $body);
+        $this->assertStringNotContainsString('<b>', $body);
+
+        $test_response = $this->app->handle($this->createRequest('advanced-search'));
+        $this->expectOK($test_response);
+        $body = (string)$test_response->getBody();
+        $this->assertStringContainsString('\\u003Cb\\u003Ebold', $body);
+        $this->assertStringContainsString('\\u003Cb\\u003EMedium', $body);
+        $this->assertStringNotContainsString('<b>', $body);
+
+        $this->login->logOut();
+    }
+
+    /**
      * Test criteria on contributions need to be allowed to see contributions
      */
     public function testAdvancedSearchOnContributions(): void

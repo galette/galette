@@ -65,7 +65,8 @@
         var _this = $(this);
         var _url = _this.attr('href');
         {% if modal_title_data_attr is defined %}
-            var _datamodaltitle = _this.data('modal-title');
+            {# modal title is HTML, attribute is text #}
+            var _datamodaltitle = $('<div/>').text(_this.attr('data-modal-title') || '').html();
             {% set modal_title = "_datamodaltitle" %}
         {% endif %}
         $.ajax({

@@ -168,6 +168,33 @@ class L10n extends GaletteTestCase
     }
 
     /**
+     * Test translations are text, whether they are being stored or already were
+     */
+    public function testTranslationsAreText(): void
+    {
+        $text = 'A text for markup test';
+        $select = $this->zdb->select(\Galette\Core\L10n::TABLE);
+        $select->columns(['text_trans'])->where(['text_orig' => $text, 'text_locale' => 'fr_FR.utf8']);
+
+        $expected = [
+            '<b>Un</b> texte' => 'Un texte',
+            '<![CDATA[<b>Un</b> texte]]>' => 'Un texte]]>',
+            'Moins de < 18 ans & "autres"' => 'Moins de < 18 ans & "autres"'
+        ];
+        foreach ($expected as $translation => $stored) {
+            $this->assertTrue($this->l10n->updateDynamicTranslation($text, 'fr_FR.utf8', $translation));
+            $this->assertSame($stored, $this->zdb->execute($select)->current()->text_trans);
+            $this->assertSame($stored, $this->l10n->getDynamicTranslation($text, 'fr_FR.utf8'));
+        }
+
+        //stored by a previous version
+        $update = $this->zdb->update(\Galette\Core\L10n::TABLE);
+        $update->set(['text_trans' => '<b>Un</b> texte'])->where(['text_orig' => $text]);
+        $this->zdb->execute($update);
+        $this->assertSame('Un texte', $this->l10n->getDynamicTranslation($text, 'fr_FR.utf8'));
+    }
+
+    /**
      * Test dynamic translation flow (add/update/get/delete)
      */
     public function testDynamicTranslationFlow(): void
