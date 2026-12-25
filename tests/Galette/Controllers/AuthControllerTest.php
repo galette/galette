@@ -1872,6 +1872,65 @@ class AuthControllerTest extends GaletteRoutingTestCase
     }
 
     /**
+     * An open session is no way around the counters: a failed attempt counts
+     * the same, and clears nothing
+     */
+    public function testFailuresCountFromAnOpenSession(): void
+    {
+        $member = $this->createMember($this->dataAdherentOne());
+        $target = $this->createMember($this->dataAdherentTwo());
+        $admin = $this->preferences->pref_admin_login;
+        $scope = \Galette\Core\AuthThrottle::SCOPE_ACCOUNT;
+
+        $this->app->handle($this->loginRequest(self::notNull($member->login), 'J^B-()f7kWz'));
+        $this->assertTrue($this->login->isLogged());
+        $this->flash_data = [];
+
+        foreach ([1, 2] as $count) {
+            $test_response = $this->app->handle($this->loginRequest(self::notNull($target->login), 'wrong'));
+            $this->assertSame([$this->routeparser->urlFor('login')], $test_response->getHeader('Location'));
+            $this->expectFlashData(['error_detected' => ['Login failed.']]);
+            $this->expectLogEntry(Analog::WARNING, 'Passwords mismatch for login');
+            $this->assertSame($count, $this->countFailures($scope, self::notNull($target->login)));
+
+            $this->app->handle($this->loginRequest($admin, 'wrong'));
+            $this->expectFlashData(['error_detected' => ['Login failed.']]);
+            $this->assertSame($count, $this->countFailures($scope, $admin));
+        }
+
+        //the session itself is left as it was
+        $this->assertTrue($this->login->isLogged());
+        $this->assertSame($member->id, $this->login->id);
+
+        //and logging in as someone else from there still works
+        $this->app->handle($this->loginRequest(self::notNull($target->login), $this->dataAdherentTwo()['mdp_adh']));
+        $this->assertSame($target->id, $this->login->id);
+        $this->assertSame(0, $this->countFailures($scope, self::notNull($target->login)));
+        $this->flash_data = [];
+    }
+
+    /**
+     * Same thing while the second factor is awaited
+     */
+    public function testFailuresCountWhileSecondFactorIsPending(): void
+    {
+        $member = $this->createMember($this->dataAdherentOne());
+        $target = $this->createMember($this->dataAdherentTwo());
+        $this->preferences->pref_2fa_mode = \Galette\Core\TwoFactorAuth::MODE_OPTIONAL;
+        $this->enrol(self::notNull($member->id));
+
+        $this->app->handle($this->loginRequest(self::notNull($member->login), 'J^B-()f7kWz'));
+        $this->assertTrue($this->login->isTwoFactorPending());
+        $this->flash_data = [];
+
+        $test_response = $this->app->handle($this->loginRequest(self::notNull($target->login), 'wrong'));
+        $this->assertSame([$this->routeparser->urlFor('login')], $test_response->getHeader('Location'));
+        $this->expectFlashData(['error_detected' => ['Login failed.']]);
+        $this->expectLogEntry(Analog::WARNING, 'Passwords mismatch for login');
+        $this->assertSame(1, $this->countFailures(\Galette\Core\AuthThrottle::SCOPE_ACCOUNT, self::notNull($target->login)));
+    }
+
+    /**
      * Failures counted on a scope for an identifier
      *
      * @param string $scope      Scope name
