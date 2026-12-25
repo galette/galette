@@ -18,8 +18,8 @@ use Doctrine\DBAL\Types\Types;
 /**
  * Tables of Galette, described once for both MySQL and PostgreSQL
  *
- * Not used to install yet: any change must also be done in install/scripts/mysql.sql
- * and install/scripts/pgsql.sql. Tests check that they all give the same database.
+ * Used to create the database of new instances. Any change also needs a migration, for
+ * existing ones: update tests check that both give the same database.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -55,25 +55,49 @@ class CoreSchema
     }
 
     /**
-     * Get the queries that create all tables, foreign keys last
+     * Get the queries that drop all tables
+     *
+     * On MySQL, checks of foreign keys have to be disabled first.
      *
      * @return list<string>
      */
-    public function getCreateQueries(): array
+    public function getDropQueries(): array
+    {
+        return array_map(
+            fn(string $name): string => 'DROP TABLE IF EXISTS ' . $this->prefix . $name . ($this->postgres ? ' CASCADE' : ''),
+            array_keys($this->tables)
+        );
+    }
+
+    /**
+     * Get the queries that create tables and their indexes
+     *
+     * @return array<string, list<string>> Queries, by table name with its prefix
+     */
+    public function getTablesQueries(): array
     {
         $queries = [];
-        $foreign_keys = [];
+        foreach ($this->tables as $name => $builder) {
+            $queries[$this->prefix . $name] = $this->platform->getCreateTableSQL($builder->build());
+        }
+        return $queries;
+    }
+
+    /**
+     * Get the queries that create foreign keys, once all tables are there
+     *
+     * @return list<string>
+     */
+    public function getForeignKeysQueries(): array
+    {
+        $queries = [];
         foreach ($this->tables as $builder) {
-            $table = $builder->build();
-            array_push($queries, ...$this->platform->getCreateTableSQL($table));
+            $table = $builder->build()->getObjectName()->toSQL($this->platform);
             foreach ($builder->getForeignKeys() as $foreign_key) {
-                $foreign_keys[] = $this->platform->getCreateForeignKeySQL(
-                    $foreign_key,
-                    $table->getObjectName()->toSQL($this->platform)
-                );
+                $queries[] = $this->platform->getCreateForeignKeySQL($foreign_key, $table);
             }
         }
-        return [...$queries, ...$foreign_keys];
+        return $queries;
     }
 
     /**
@@ -227,9 +251,10 @@ class CoreSchema
 
         $this->table('cotisations')
             ->id('id_cotis')
-            ->reference('id_type_cotis', 'types_cotisation', 'id_type_cotis')
             ->reference('id_adh', 'adherents', 'id_adh')
+            ->reference('id_type_cotis', 'types_cotisation', 'id_type_cotis')
             ->decimal('montant_cotis', 15, 2)
+            ->reference('type_paiement_cotis', 'paymenttypes', 'type_id')
             ->longText('info_cotis', nullable: true)
             ->date('date_enreg')
             ->date('date_debut_cotis')
@@ -239,8 +264,7 @@ class CoreSchema
                 table: 'transactions',
                 column: 'trans_id',
                 nullable: true
-            )
-            ->reference('type_paiement_cotis', 'paymenttypes', 'type_id');
+            );
 
         $this->table('payments_schedules')
             ->id('id_schedule')
@@ -742,8 +766,8 @@ class CoreSchema
 
         foreach (['groups_managers', 'groups_members'] as $table) {
             $this->table($table)
-                ->reference('id_adh', 'adherents', 'id_adh')
                 ->reference('id_group', 'groups', 'id_group')
+                ->reference('id_adh', 'adherents', 'id_adh')
                 ->primary('id_group', 'id_adh');
         }
     }

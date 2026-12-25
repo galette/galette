@@ -369,18 +369,6 @@ class TableBuilder
     }
 
     /**
-     * Change what happens when a referenced row is removed
-     *
-     * @param non-empty-string  $name      Column name
-     * @param ReferentialAction $on_delete What to do
-     */
-    public function onDelete(string $name, ReferentialAction $on_delete): self
-    {
-        $this->references[$name]['on_delete'] = $on_delete;
-        return $this;
-    }
-
-    /**
      * Get the table, without its foreign keys
      *
      * Doctrine adds an index to each foreign key of a table, even when another one already
