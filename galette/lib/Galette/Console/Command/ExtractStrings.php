@@ -56,6 +56,8 @@ use function Safe\unlink;
 )]
 class ExtractStrings extends AbstractCommand
 {
+    use TwigCacheDirectories;
+
     private const string CORE_DOMAIN = 'galette';
 
     /** xgettext keywords: plugins ones have the translation domain as last argument */
@@ -189,39 +191,23 @@ class ExtractStrings extends AbstractCommand
         ];
 
         try {
-            $this->runCommand(new MakeTwigCache($this->basepath), ['plugin' => $plugin]);
+            //a plugin may have no template
+            $templates = is_dir($root . '/templates/default') && $this->hasTemplatesFiles($root . '/templates/default');
+            if ($templates) {
+                $this->runCommand(new MakeTwigCache($this->basepath), ['plugin' => $plugin]);
+            }
             $this->runXgettext(
                 xgettext: $tools['xgettext'],
                 lang_dir: $lang_dir,
                 domain: $domain,
-                plugin: $plugin !== null
+                plugin: $plugin !== null,
+                templates: $templates
             );
-            $this->runCommand(new TwigPotReferences($this->basepath), ['pot' => $pot, 'plugin' => $plugin]);
-
-            //msginit would merge into an existing file
-            if (is_file($en_us)) {
-                unlink($en_us);
+            if ($templates) {
+                $this->runCommand(new TwigPotReferences($this->basepath), ['pot' => $pot, 'plugin' => $plugin]);
             }
-            $this->runProcess(
-                command: [$tools['msginit'], '--no-translator', '-i', '-', '--locale=en_US.utf8', '-o', $domain . '_en_US.po'],
-                cwd: $lang_dir,
-                stdin: str_replace('charset=CHARSET', 'charset=UTF-8', file_get_contents($pot)),
-                env: ['LANG' => 'C', 'LC_ALL' => 'C']
-            );
-            //msginit guesses a package name and version from the name of parent directories
-            file_put_contents(
-                $en_us,
-                preg_replace(
-                    [
-                        '/^(# English translations for ).+( package\.)$/m',
-                        '/^(# Copyright \(C\) \d+ THE ).+(\'S COPYRIGHT HOLDER)$/m',
-                        '/^(# This file is distributed under the same license as the ).+( package\.)$/m',
-                        '/^("Project-Id-Version: ).+(\\\\n")$/m',
-                    ],
-                    ['$1PACKAGE$2', '$1PACKAGE$2', '$1PACKAGE$2', '$1PACKAGE VERSION$2'],
-                    file_get_contents($en_us)
-                )
-            );
+
+            $this->writeEnUs($tools['msginit'], $pot, $en_us);
         } catch (Throwable $e) {
             //do not leave half-written files
             foreach ($previous as $file => $content) {
@@ -239,6 +225,41 @@ class ExtractStrings extends AbstractCommand
             max(0, preg_match_all('/^msgid /m', file_get_contents($pot)) - 1),
             $this->keepUnchanged($previous)
         ];
+    }
+
+    /**
+     * Create the en_US file again from the POT file
+     *
+     * @param string $msginit Path to msginit
+     * @param string $pot     POT file
+     * @param string $en_us   en_US file
+     */
+    private function writeEnUs(string $msginit, string $pot, string $en_us): void
+    {
+        //msginit would merge into an existing file
+        if (is_file($en_us)) {
+            unlink($en_us);
+        }
+        $this->runProcess(
+            command: [$msginit, '--no-translator', '-i', '-', '--locale=en_US.utf8', '-o', basename($en_us)],
+            cwd: dirname($en_us),
+            stdin: str_replace('charset=CHARSET', 'charset=UTF-8', file_get_contents($pot)),
+            env: ['LANG' => 'C', 'LC_ALL' => 'C']
+        );
+        //msginit guesses a package name and version from the name of parent directories
+        file_put_contents(
+            $en_us,
+            preg_replace(
+                [
+                    '/^(# English translations for ).+( package\.)$/m',
+                    '/^(# Copyright \(C\) \d+ THE ).+(\'S COPYRIGHT HOLDER)$/m',
+                    '/^(# This file is distributed under the same license as the ).+( package\.)$/m',
+                    '/^("Project-Id-Version: ).+(\\\\n")$/m',
+                ],
+                ['$1PACKAGE$2', '$1PACKAGE$2', '$1PACKAGE$2', '$1PACKAGE VERSION$2'],
+                file_get_contents($en_us)
+            )
+        );
     }
 
     /**
@@ -264,19 +285,21 @@ class ExtractStrings extends AbstractCommand
     /**
      * Write the POT file from PHP sources and compiled templates
      *
-     * @param string $xgettext Path to xgettext
-     * @param string $lang_dir Lang directory
-     * @param string $domain   Translation domain
-     * @param bool   $plugin   Whether strings of a plugin are extracted
+     * @param string $xgettext  Path to xgettext
+     * @param string $lang_dir  Lang directory
+     * @param string $domain    Translation domain
+     * @param bool   $plugin    Whether strings of a plugin are extracted
+     * @param bool   $templates Whether templates have been compiled; a former cache is not read
      */
-    private function runXgettext(string $xgettext, string $lang_dir, string $domain, bool $plugin): void
+    private function runXgettext(string $xgettext, string $lang_dir, string $domain, bool $plugin, bool $templates): void
     {
+        $cache = $templates ? $this->findFiles($lang_dir, $plugin ? '../tempcache' : '../../tempcache', 'twig') : [];
         //paths relative to the lang directory, they are the references of the POT file
         $sources = $plugin
             ? [
                 ...$this->findFiles(lang_dir: $lang_dir, directory: '..', extension: 'php', recursive: false),
                 ...$this->findFiles($lang_dir, '../lib', 'php'),
-                ...$this->findFiles($lang_dir, '../tempcache', 'twig'),
+                ...$cache,
             ]
             : [
                 ...$this->findFiles(lang_dir: $lang_dir, directory: '..', extension: 'php', recursive: false),
@@ -284,7 +307,7 @@ class ExtractStrings extends AbstractCommand
                 ...$this->findFiles($lang_dir, '../webroot', 'php'),
                 ...$this->findFiles($lang_dir, '../includes', 'php'),
                 ...$this->findFiles($lang_dir, '../install', 'php'),
-                ...$this->findFiles($lang_dir, '../../tempcache', 'twig'),
+                ...$cache,
             ];
 
         $command = [$xgettext];

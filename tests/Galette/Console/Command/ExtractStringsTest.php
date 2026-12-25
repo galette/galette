@@ -220,6 +220,32 @@ class ExtractStringsTest extends TestCase
     }
 
     /**
+     * Test a plugin without templates is extracted from its PHP files only
+     */
+    public function testPluginWithoutTemplates(): void
+    {
+        unlink($this->plugin_dir . '/templates/default/sample.html.twig');
+        rmdir($this->plugin_dir . '/templates/default');
+        rmdir($this->plugin_dir . '/templates');
+        //left by a former extraction, when the plugin had templates
+        mkdir($this->plugin_dir . '/tempcache');
+        file_put_contents(
+            $this->plugin_dir . '/tempcache/old.html.twig',
+            "<?php\necho _T('From a former template', 'extract');\n"
+        );
+
+        $tester = new CommandTester(new ExtractStrings(GALETTE_BASE_PATH));
+        $tester->execute(['plugin' => $this->plugin]);
+        $this->assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        $this->assertStringContainsString('extract: 2 message(s), changed', $tester->getDisplay());
+
+        $content = file_get_contents($this->plugin_dir . '/lang/extract.pot');
+        $this->assertStringContainsString('msgid "Hello %1$s"', $content);
+        $this->assertStringNotContainsString('From a former template', $content);
+        $this->assertFileExists($this->plugin_dir . '/lang/extract_en_US.po');
+    }
+
+    /**
      * Test files are left as they were when extraction fails
      */
     public function testFailureKeepsFiles(): void
@@ -253,6 +279,8 @@ class ExtractStringsTest extends TestCase
         mkdir($root . '/plugins/plugin-nopot/lang', 0o755, recursive: true);
         $missing = basename(dirname(glob($root . '/plugins/plugin-missing-*/lang')[0]));
         file_put_contents($root . '/plugins/' . $missing . '/lang/missing.pot', '');
+        mkdir($root . '/plugins/' . $missing . '/templates/default', 0o755, recursive: true);
+        file_put_contents($root . '/plugins/' . $missing . '/templates/default/sample.html.twig', '');
         file_put_contents($root . '/index.php', "<?php\n//TRANS: a comment\necho _T('A core string');\n");
 
         $tester = new CommandTester(new ExtractStrings($root));
