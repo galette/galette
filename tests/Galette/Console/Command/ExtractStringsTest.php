@@ -169,6 +169,9 @@ class ExtractStringsTest extends TestCase
 
         $translated = file_get_contents($en_us);
         $this->assertStringContainsString('charset=UTF-8', $translated);
+        //whatever the name of the directory Galette is in
+        $this->assertStringContainsString('# English translations for PACKAGE package.', $translated);
+        $this->assertStringContainsString('"Project-Id-Version: PACKAGE VERSION\n"', $translated);
         $this->assertStringContainsString(
             <<<'PO'
                 msgid "From a template"

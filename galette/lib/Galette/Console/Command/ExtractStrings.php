@@ -208,6 +208,20 @@ class ExtractStrings extends AbstractCommand
                 stdin: str_replace('charset=CHARSET', 'charset=UTF-8', file_get_contents($pot)),
                 env: ['LANG' => 'C', 'LC_ALL' => 'C']
             );
+            //msginit guesses a package name and version from the name of parent directories
+            file_put_contents(
+                $en_us,
+                preg_replace(
+                    [
+                        '/^(# English translations for ).+( package\.)$/m',
+                        '/^(# Copyright \(C\) \d+ THE ).+(\'S COPYRIGHT HOLDER)$/m',
+                        '/^(# This file is distributed under the same license as the ).+( package\.)$/m',
+                        '/^("Project-Id-Version: ).+(\\\\n")$/m',
+                    ],
+                    ['$1PACKAGE$2', '$1PACKAGE$2', '$1PACKAGE$2', '$1PACKAGE VERSION$2'],
+                    file_get_contents($en_us)
+                )
+            );
         } catch (Throwable $e) {
             //do not leave half-written files
             foreach ($previous as $file => $content) {
@@ -360,7 +374,14 @@ class ExtractStrings extends AbstractCommand
      */
     private function withoutDates(string $content): string
     {
-        return preg_replace('/^"(POT-Creation-Date|PO-Revision-Date): .*$/m', '', $content);
+        return preg_replace(
+            [
+                '/^"(POT-Creation-Date|PO-Revision-Date): .*$/m',
+                '/^# (Copyright \(C\)|Automatically generated,) \d+/m',
+            ],
+            '',
+            $content
+        );
     }
 
     /**
