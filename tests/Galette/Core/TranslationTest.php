@@ -45,8 +45,8 @@ class TranslationTest extends GaletteTestCase
         $this->i18n->changeLanguage('fr_FR');
         $this->assertSame('Adhérents', _T('Members'));
         $this->assertSame('Vérifications', _Tx('installation step', 'Checks'));
-        $this->assertSame('Fonctionnalités activées', _Tn('Feature turned on', 'Features turned on', 2));
-        $this->assertSame('Fonctionnalité activée', _Tn('Feature turned on', 'Features turned on', 1));
+        $this->assertSame('%1$s jours', _Tn('%1$s day', '%1$s days', 2));
+        $this->assertSame('%1$s jour', _Tn('%1$s day', '%1$s days', 1));
     }
 
     /**
@@ -80,7 +80,7 @@ class TranslationTest extends GaletteTestCase
         Translation::reset();
 
         $this->assertSame('Members', _T('Members'));
-        $this->assertSame('Features turned on', _Tn('Feature turned on', 'Features turned on', 2));
+        $this->assertSame('%1$s days', _Tn('%1$s day', '%1$s days', 2));
         $this->assertSame('Checks', _Tx('installation step', 'Checks'));
         $this->assertSame('', _T(''));
     }
