@@ -274,7 +274,7 @@ class SessionLoginTest extends GaletteRoutingTestCase
         $this->expectFlashData(['success_detected' => ['Your password has been changed!']]);
         $this->assertTrue($this->nextRequest()->isLogged());
 
-        $newpass = 'Y3t-an0ther';
+        $newpass = 'yet another biscuit';
         $stored = $this->getStoredPassword();
         $test_response = $this->app->handle(
             $this->createRequest('doEditMember', ['id' => (string)$this->adh->id], 'POST')->withParsedBody(

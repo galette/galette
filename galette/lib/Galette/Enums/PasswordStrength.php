@@ -14,7 +14,9 @@ namespace Galette\Enums;
  * How strong a member password has to be
  *
  * Values are the ones stored in pref_password_strength and are ordered, so
- * they can be compared: the higher, the stricter.
+ * they can be compared: the higher, the stricter. They are also the scores
+ * passwords get, from 0 (guessed at once) to 4 (out of reach); a password
+ * is accepted when its score reaches the required level.
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
@@ -48,5 +50,15 @@ enum PasswordStrength: int
             self::Strong => _T('Strong'),
             self::VeryStrong => _T('Very strong'),
         };
+    }
+
+    /**
+     * Get translated label of a password score
+     *
+     * No password scores "None": the lowest score is a very weak one.
+     */
+    public function getScoreLabel(): string
+    {
+        return $this === self::None ? _T('Very weak') : $this->getLabel();
     }
 }

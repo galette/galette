@@ -212,11 +212,11 @@ test('Member test', async ({ loggedInAs }) => {
 
 **Available roles:**
 - `'superadmin'` - admin / admin (full access)
-- `'admin'` - leia.organa / G@l3tte-E2E! (administration rights)
-- `'treasurer'` - morpheus / G@l3tte-E2E! (financial management)
-- `'secretary'` - turanga.leela / G@l3tte-E2E! (administrative tasks)
-- `'member'` - luke.skywalker / G@l3tte-E2E! (standard member)
-- `'groupManager'` - anakin.skywalker / G@l3tte-E2E! (group manager)
+- `'admin'` - leia.organa / Biscuit-E2E-42! (administration rights)
+- `'treasurer'` - morpheus / Biscuit-E2E-42! (financial management)
+- `'secretary'` - turanga.leela / Biscuit-E2E-42! (administrative tasks)
+- `'member'` - luke.skywalker / Biscuit-E2E-42! (standard member)
+- `'groupManager'` - anakin.skywalker / Biscuit-E2E-42! (group manager)
 
 See `TEST_CREDENTIALS.md` for complete fixture user list.
 
@@ -526,7 +526,7 @@ const TEST_MEMBER = {
   lastName:  'E2ETest',
   firstName: 'User',
   login:     'e2e.test.user',  // Unique login
-  password:  'E2E-T3st!',
+  password:  'E2E-T3st!pwd',
   email:     'e2e.test.user@example.test',
 };
 ```

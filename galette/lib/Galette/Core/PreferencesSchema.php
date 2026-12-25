@@ -25,6 +25,7 @@ use Galette\Maps\Center;
 use Galette\Maps\Precision;
 use Galette\Maps\TileProviders;
 use Galette\Repository\Members;
+use Galette\Util\Password;
 
 use function Safe\preg_match;
 
@@ -119,6 +120,8 @@ final class PreferencesSchema
     public const string ERR_EMAIL = 'email';
     public const string ERR_POSITIVE_NUMBER = 'positive_number';
     public const string ERR_2FA_MODE = 'two_factor_mode';
+    public const string ERR_PASSWORD_LENGTH = 'password_length';
+    public const string ERR_PASSWORD_STRENGTH = 'password_strength';
     public const string ERR_THROTTLE_ATTEMPTS = 'throttle_attempts';
     public const string ERR_THROTTLE_SECONDS = 'throttle_seconds';
     public const string ERR_PUBLIC_PAGE_VISIBILITY = 'public_page_visibility';
@@ -795,9 +798,21 @@ final class PreferencesSchema
                 'default' => Adherent::AFTER_ADD_DEFAULT,
             ],
             /* Security related */
-            'pref_password_length' => ['type' => self::TYPE_INT, 'default' => 6],
-            'pref_password_blacklist' => ['type' => self::TYPE_BOOL, 'default' => false],
-            'pref_password_strength' => ['type' => self::TYPE_INT, 'default' => PasswordStrength::None->value],
+            'pref_password_length' => [
+                'type' => self::TYPE_INT,
+                'default' => Password::MIN_LENGTH,
+                'min' => Password::MIN_LENGTH,
+                'max' => Password::MAX_BYTES,
+                'error' => self::ERR_PASSWORD_LENGTH,
+            ],
+            'pref_password_blacklist' => ['type' => self::TYPE_BOOL, 'default' => true],
+            'pref_password_strength' => [
+                'type' => self::TYPE_INT,
+                'default' => PasswordStrength::Strong->value,
+                'min' => PasswordStrength::None->value,
+                'max' => PasswordStrength::VeryStrong->value,
+                'error' => self::ERR_PASSWORD_STRENGTH,
+            ],
             'pref_default_paymenttype' => ['type' => self::TYPE_INT, 'default' => PaymentType::CHECK],
             //not set on update: only the association knows what its amounts are
             'pref_currency' => ['type' => self::TYPE_CURRENCY, 'default' => ''],
@@ -1341,6 +1356,9 @@ final class PreferencesSchema
             //TRANS: parameter is the setting name
             self::ERR_POSITIVE_NUMBER => _T('- Value for \'%1$s\' must be a positive number!'),
             self::ERR_2FA_MODE => _T("- Unknown two-factor authentication mode!"),
+            //TRANS: %2$s and %3$s are the lowest and the highest number of characters
+            self::ERR_PASSWORD_LENGTH => _T('- The password length must be between %2$s and %3$s characters!'),
+            self::ERR_PASSWORD_STRENGTH => _T("- Unknown password strength!"),
             //throttling can be made as generous as wanted, but not turned off
             //TRANS: first parameter is the setting name, second the lowest value it takes
             self::ERR_THROTTLE_ATTEMPTS => _T('- Value for \'%1$s\' must be %2$s attempts or more!'),
@@ -1374,6 +1392,7 @@ final class PreferencesSchema
         //translatable string, where gettext warns about it
         $args = [...$args, ...match ($id) {
             self::ERR_THROTTLE_ATTEMPTS => [(string)AuthThrottle::MIN_ATTEMPTS],
+            self::ERR_PASSWORD_LENGTH => [(string)Password::MIN_LENGTH, (string)Password::MAX_BYTES],
             self::ERR_THROTTLE_SECONDS => [(string)AuthThrottle::MIN_SECONDS],
             self::ERR_CSP_SOURCES, self::ERR_CSP_ORIGINS => ['https://example.org'],
             default => [],

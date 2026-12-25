@@ -359,7 +359,7 @@ class Adherent extends GaletteTestCase
         $this->assertTrue($pw_checked);
 
         //reset original password
-        \Galette\Entity\Adherent::updatePassword($this->zdb, self::notNull($this->adh->id), 'J^B-()f');
+        \Galette\Entity\Adherent::updatePassword($this->zdb, self::notNull($this->adh->id), 'J^B-()f7kWz');
     }
 
     /**
@@ -445,7 +445,12 @@ class Adherent extends GaletteTestCase
             'mdp_adh'   => 'short',
             'mdp_adh2'  => 'short'
         ];
-        $expected = ['Too short (6 characters minimum, 5 found)'];
+        $expected = [
+            'Too short (8 characters minimum, 5 found)',
+            'Password is too easy to guess',
+            'Common words are easy to guess.',
+            'Add another word or two, uncommon words are better.'
+        ];
         $check = $adh->check($data, [], []);
         $this->assertSame($expected, $check);
         $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
@@ -631,7 +636,7 @@ class Adherent extends GaletteTestCase
         $adh = $this->container->make(\Galette\Entity\Adherent::class);
         $adh->setSelfMembership();
 
-        $data = ['mdp_adh' => 'mypassword', 'mdp_adh2' => 'another one', 'mdp_crypt' => ''];
+        $data = ['mdp_adh' => 'my own password', 'mdp_adh2' => 'another one', 'mdp_crypt' => ''];
         $expected = ['Password misrepeated: '];
         $this->assertSame($expected, $adh->check($data, [], []));
         $this->expectLogEntry(\Analog\Analog::ERROR, $expected[0]);
@@ -639,9 +644,9 @@ class Adherent extends GaletteTestCase
         //repeated password is not checked
         $adh = $this->container->make(\Galette\Entity\Adherent::class);
         $adh->setSelfMembership();
-        $data = ['mdp_adh' => 'mypassword', 'mdp_adh2' => 'another one', 'mdp_crypt' => 'any'];
+        $data = ['mdp_adh' => 'my own password', 'mdp_adh2' => 'another one', 'mdp_crypt' => 'any'];
         $this->assertTrue($adh->check($data, [], []));
-        $this->assertTrue(password_verify('mypassword', self::notNull($adh->password)));
+        $this->assertTrue(password_verify('my own password', self::notNull($adh->password)));
     }
 
     /**

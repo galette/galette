@@ -91,7 +91,7 @@ class MaintenanceLoginTest extends GaletteRoutingTestCase
     {
         $member = $this->createMember($this->dataAdherentOne());
 
-        $test_response = $this->app->handle($this->loginRequest(self::notNull($member->login), 'J^B-()f'));
+        $test_response = $this->app->handle($this->loginRequest(self::notNull($member->login), 'J^B-()f7kWz'));
 
         $this->expectRedirect(
             $test_response,

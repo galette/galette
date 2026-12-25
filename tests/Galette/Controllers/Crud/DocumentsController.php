@@ -589,7 +589,7 @@ class DocumentsController extends GaletteRoutingTestCase
 
         //members do not need the public page
         $member = $this->getMemberOne();
-        $this->assertTrue($this->login->logIn(self::notNull($member->login), 'J^B-()f'));
+        $this->assertTrue($this->login->logIn(self::notNull($member->login), 'J^B-()f7kWz'));
         $this->assertSame(200, $this->app->handle($request)->getStatusCode());
         $this->login->logout();
     }

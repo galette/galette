@@ -29,31 +29,31 @@ export const ROLE_CREDENTIALS: Record<UserRole, { login: string; password: strin
   },
   admin: {
     login: 'leia.organa',
-    password: 'G@l3tte-E2E!',
+    password: 'Biscuit-E2E-42!',
   },
   staff: {
     login: 'morpheus', // treasurer status, staff without being an administrator
-    password: 'G@l3tte-E2E!',
+    password: 'Biscuit-E2E-42!',
   },
   member: {
     login: 'luke.skywalker',
-    password: 'G@l3tte-E2E!',
+    password: 'Biscuit-E2E-42!',
   },
   groupManager: {
     login: 'anakin.skywalker', // Group manager of Skywalker Family
-    password: 'G@l3tte-E2E!',
+    password: 'Biscuit-E2E-42!',
   },
   otherGroupManager: {
     login: 'esteban.dore', // Group manager of Les Explorateurs Solaires
-    password: 'G@l3tte-E2E!',
+    password: 'Biscuit-E2E-42!',
   },
   treasury: {
     login: 'hermione.granger', // "Trésorerie" role, for all groups
-    password: 'G@l3tte-E2E!',
+    password: 'Biscuit-E2E-42!',
   },
   groupSecretary: {
     login: 'sally.ragdoll', // "Secrétariat de groupe" role, for Les Âmes Errantes only
-    password: 'G@l3tte-E2E!',
+    password: 'Biscuit-E2E-42!',
   },
 };
 

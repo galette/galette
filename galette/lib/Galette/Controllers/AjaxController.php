@@ -12,6 +12,7 @@ namespace Galette\Controllers;
 
 use Analog\Analog;
 use Galette\Core\Logs;
+use Galette\Core\Password as RecoveryPassword;
 use Galette\Controllers\Attributes\Route;
 use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
@@ -420,10 +421,11 @@ class AjaxController extends AbstractController
         methods: ['POST'],
         requiresAuth: false
     )]
-    public function passwordStrength(Request $request, Response $response): Response
+    public function passwordStrength(Request $request, Response $response, RecoveryPassword $recovery): Response
     {
         //post params may be passed from security tab test password
         $post = $this->getPostedData($request);
+        $value = is_string($post['value'] ?? null) ? $post['value'] : '';
 
         if (isset($post['pref_password_length'])) {
             $this->preferences->pref_password_length = $post['pref_password_length'];
@@ -437,9 +439,52 @@ class AjaxController extends AbstractController
             $this->preferences->pref_password_blacklist = $post['pref_password_blacklist'];
         }
 
-        return $this->withJson(
-            $response,
-            (new Password($this->preferences))->getReport((string)$post['value'])
+        $password = new Password($this->preferences);
+        //what the form knows about the account: a password built on it is as easy to guess here as it is once sent
+        if (is_array($post['personal'] ?? null)) {
+            $password->addPersonalInformation(
+                array_values(array_filter(array_slice($post['personal'], 0, 10), is_string(...)))
+            );
+        }
+
+        //same checks as when the member is stored
+        $member = array_filter(is_array($post['member'] ?? null) ? $post['member'] : [], is_string(...));
+        $stored = $this->getEditedMember($post['id_adh'] ?? null);
+        $password->setMemberInformation(
+            name: $member['name'] ?? $stored?->name,
+            surname: $member['surname'] ?? $stored?->surname,
+            nickname: $member['nickname'] ?? $stored?->nickname,
+            login: $member['login'] ?? $stored?->login,
+            email: $member['email'] ?? $stored?->email,
+            town: $member['town'] ?? $stored?->town,
+            birthdate: $member['birthdate'] ?? $stored?->rbirthdate
         );
+
+        //recovery page does not tell who the member is, but their information is refused there as well
+        if (is_string($post['hash'] ?? null) && $id_adh = $recovery->isTokenValid($post['hash'])) {
+            $password->setAdherent($this->factory->make(Adherent::class, ['args' => $id_adh, 'deps' => false]));
+        }
+
+        return $this->withJson($response, $password->getReport($value));
+    }
+
+    /**
+     * Get the member whose password is being changed, to know what the form does not display
+     *
+     * Anyone can check a password: a member is only known to those who can change their password,
+     * others would guess personal information from what is refused.
+     *
+     * @param mixed $id Member identifier, as sent
+     */
+    private function getEditedMember(mixed $id): ?Adherent
+    {
+        //larger values are not supported by the database
+        $id = filter_var($id, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 2147483647]]);
+        if ($id === false || !$this->login->isLogged()) {
+            return null;
+        }
+
+        $member = $this->factory->make(Adherent::class, ['args' => $id, 'deps' => false]);
+        return isset($member->id) && $member->canEditCredentials($this->login) ? $member : null;
     }
 }

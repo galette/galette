@@ -64,7 +64,7 @@ class SeedFixtures extends AbstractCommand
     public const string FIXTURE_FINGERPRINT = 'E2E_FIXTURE';
 
     /** Default password for all fixture members */
-    public const string FIXTURE_PASSWORD = 'G@l3tte-E2E!';
+    public const string FIXTURE_PASSWORD = 'Biscuit-E2E-42!';
 
     #[Inject]
     protected Db $zdb;

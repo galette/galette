@@ -12,13 +12,15 @@ galettePasswordStrength({
     //input is not always wrapped into an .ui.input
     container: $('{{ selector }}').closest('{{ selector ~ '_field'|e('js') }}'),
     url: '{{ url_for("checkPassword") }}',
+{% if confirm is defined %}
+    confirm: '{{ confirm|e('js') }}',
+{% endif %}
     data: function() {
         return { {{ extra_data|raw }} };
     },
     labels: {
-        valid: '{{ _T("Password is valid :)")|e('js') }}',
-        invalid: '{{ _T("Password is not valid!")|e('js') }}',
-        group: '{{ _T("At least %1$s of the following rules:")|e('js') }}'
+        accepted: '{{ _T("Password accepted.")|e('js') }}',
+        show: '{{ _T("Show password")|e('js') }}'
     },
     error: function() {
         {% include "elements/js/modal.js.twig" with {

@@ -14,6 +14,7 @@ use Galette\Core\ProvidedSecret;
 use Galette\Core\SecretBox;
 use Galette\Core\Themes;
 use Galette\Core\Translation;
+use Galette\Util\Password;
 use Throwable;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -251,7 +252,6 @@ class Install extends AbstractCommand
         $galette_sa_pass = $this->getSuperAdminPassword($input, $io);
 
         $displayed_sa_pass = str_pad('', mb_strlen($galette_sa_pass), '*');
-        $this->warnShortPassword($io, $galette_sa_pass);
 
         $io->definitionList(
             'Database information',
@@ -307,6 +307,8 @@ class Install extends AbstractCommand
                 'PREFIX_DB' => $db_prefix
             ]
         );
+
+        $this->warnWeakPassword($io, $install->getAdminPasswordChecker($zdb, $galette_sa), $galette_sa_pass);
 
         if (!$this->installDatabase(io: $io, install: $install, zdb: $zdb)) {
             return Command::FAILURE;
@@ -473,18 +475,19 @@ class Install extends AbstractCommand
     }
 
     /**
-     * Warn about a short superadmin password;
-     * only a warning: automated installs (CI, demo, tests) rely on short passwords
+     * Warn about a superadmin password that does not follow the default rules;
+     * only a warning: automated installs (CI, demo, tests) rely on weak passwords
      *
      * @param SymfonyStyle $io       IO
+     * @param Password     $checker  Password checker
      * @param string       $password Superadmin password
      */
-    private function warnShortPassword(SymfonyStyle $io, string $password): void
+    private function warnWeakPassword(SymfonyStyle $io, Password $checker, string $password): void
     {
-        if (mb_strlen($password) < \Galette\Core\Install::getAdminPasswordMinLength()) {
-            $io->warning(sprintf(
-                'Superadmin password is shorter than %1$s characters; web installer would have refused it.',
-                \Galette\Core\Install::getAdminPasswordMinLength()
+        if (!$checker->isValid($password)) {
+            $io->warning(array_merge(
+                ['Superadmin password is too weak; web installer would have refused it.'],
+                $checker->getErrors()
             ));
         }
     }

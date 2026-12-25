@@ -798,31 +798,40 @@ define('PREFIX_DB', '" . PREFIX_DB . "');
     }
 
     /**
-     * Superadmin password minimum length follows passwords default one
-     */
-    public function testAdminPasswordMinLength(): void
-    {
-        $this->assertSame(6, \Galette\Core\Install::getAdminPasswordMinLength());
-    }
-
-    /**
      * Superadmin password follows the default rules of all passwords
      */
     public function testAdminPasswordChecker(): void
     {
-        $checker = $this->install->getAdminPasswordChecker($this->zdb, 'admin');
+        $checker = $this->install->getAdminPasswordChecker($this->zdb, 'gadmin');
 
         $report = $checker->getReport('aB1');
         $this->assertFalse($report['valid']);
-        $this->assertSame(3, $report['score']);
-        $this->assertSame(['Too short (6 characters minimum, 3 found)'], $report['errors']);
-        $this->assertNull($report['warnings']);
+        $this->assertSame(0, $report['score']);
+        $this->assertSame(3, $report['required']);
+        $this->assertSame('Too short (8 characters minimum, 3 found)', $report['errors'][0]);
+        $this->assertNotEmpty($report['feedback']);
 
-        $report = $checker->getReport('abcdeFG1!');
+        //long enough, but too common
+        $report = $checker->getReport('Password123');
+        $this->assertFalse($report['valid']);
+        $this->assertSame(['Password is blacklisted!'], $report['errors']);
+
+        //all kinds of characters, but easy to guess
+        $report = $checker->getReport('abcdeFGH1!');
+        $this->assertFalse($report['valid']);
+        $this->assertSame(2, $report['score']);
+
+        //built on the login
+        $report = $checker->getReport('gadmin-2026');
+        $this->assertFalse($report['valid']);
+        $this->assertContains('Your personal information is easy to guess.', $report['feedback']);
+
+        $report = $checker->getReport('three small biscuits');
         $this->assertTrue($report['valid']);
         $this->assertSame(4, $report['score']);
         $this->assertSame([], $report['errors']);
     }
+
 
     /**
      * Galette release a database version comes from

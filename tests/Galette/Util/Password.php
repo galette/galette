@@ -14,6 +14,12 @@ use Galette\Enums\PasswordStrength;
 use Galette\Tests\GaletteTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function Safe\chmod;
+use function Safe\file_get_contents;
+use function Safe\file_put_contents;
+use function Safe\fileperms;
+use function Safe\unlink;
+
 /**
  * Password tests class
  *
@@ -24,86 +30,67 @@ class Password extends GaletteTestCase
     /**
      * Passwords data provider
      *
-     * @return array<int, array{0: int, 1: string, 2: array<int, string>}>
+     * @return array<int, array{0: int, 1: string}>
      */
     public static function passProvider(): array
     {
         return [
-            // [strength, password, errors]
-            [PasswordStrength::Weak->value, 'weaker', ['A', '1', '@']],
-            [PasswordStrength::Weak->value, '123456', ['nl', '@']],
-            [PasswordStrength::Weak->value, '²²²²²²', ['nl', '@']],
-            [PasswordStrength::Weak->value, 'foobar', ['A', '1', '@']],
-            [PasswordStrength::Weak->value, 'ömgwat', ['A', '1', '@']],
-            [PasswordStrength::Weak->value, '!.!.!.', ['nl', '1']],
-            [PasswordStrength::Weak->value, '!.!.!﴾', ['nl', '1']],
-            [PasswordStrength::Weak->value, '7857375923752947', ['nl', '@']],
-            [PasswordStrength::Weak->value, 'FSDFJSLKFFSDFDSF', ['a', '1', '@']],
-            [PasswordStrength::Weak->value, 'FÜKFJSLKFFSDFDSF', ['a', '1', '@']],
-            [PasswordStrength::Weak->value, 'fjsfjdljfsjsjjlsj', ['A', '1', '@']],
-
-            [PasswordStrength::Medium->value, 'wee6eak', ['A', '@']],
-            [PasswordStrength::Medium->value, 'foobar!', ['A', '1']],
-            [PasswordStrength::Medium->value, 'Foobar', ['1', '@']],
-            [PasswordStrength::Medium->value, '123456!', ['nl']],
-            [PasswordStrength::Medium->value, 'fjsfjdljfsjsjjls1', ['A', '@']],
-            [PasswordStrength::Medium->value, '785737592375294b', ['A', '@']],
-
-            [PasswordStrength::Strong->value, 'Foobar﴾', ['1']],
-            [PasswordStrength::Strong->value, 'foo-b0r!', ['A']],
-
-            [PasswordStrength::VeryStrong->value, 'Foobar!55!', []],
-            [PasswordStrength::VeryStrong->value, 'Foobar$55', []],
-            [PasswordStrength::VeryStrong->value, 'Foobar€55', []],
-            [PasswordStrength::VeryStrong->value, 'Foobar€55', []],
-            [PasswordStrength::VeryStrong->value, 'Foobar$55_4&F', []],
-            [PasswordStrength::VeryStrong->value, 'L33RoyJ3Jenkins!', []],
+            //guessed at once, whatever their length
+            [0, 'aaaaaaaa'],
+            [0, '12345678'],
+            [0, 'qwertyuiop'],
+            //what is known of the instance adds nothing to a year
+            [0, 'galette2026'],
+            [1, 'Galette-2026'],
+            [1, 'azertyui'],
+            [1, 'Motdepasse1'],
+            [1, 'tennis1998'],
+            [1, 'p@ssw0rd!'],
+            [1, 'zxcvbnm,./'],
+            [1, 'ettelag99'],
+            //all kinds of characters do not make a strong password
+            [2, 'Aa1!aaaa'],
+            [2, 'abcdeFGH1!'],
+            [2, 'Foobar!55!'],
+            [2, 'biscuit sec'],
+            [3, 'kawa-lait'],
+            //neither uppercase letters, numbers nor special characters are needed
+            [4, 'trois petits biscuits'],
+            [4, 'Foobar$55_4&F'],
+            [4, 'L33RoyJ3Jenkins!'],
         ];
     }
 
     /**
      * Test password validation
      *
-     * @param int                $level  Password level
-     * @param string             $pass   Password
-     * @param array<int, string> $errors Errors
+     * @param int    $level Password level
+     * @param string $pass  Password
      */
     #[DataProvider('passProvider')]
-    public function testValidatePassword(int $level, string $pass, array $errors): void
+    public function testValidatePassword(int $level, string $pass): void
     {
-        //error messages mapping
-        foreach ($errors as &$err) {
-            switch ($err) {
-                case 'nl':
-                    $err = 'Does not contains letters';
-                    break;
-                case 'a':
-                    $err = 'Does not contains lowercase letters';
-                    break;
-                case 'A':
-                    $err = 'Does not contains uppercase letters';
-                    break;
-                case 1:
-                    $err = 'Does not contains numbers';
-                    break;
-                case '@':
-                    $err = 'Does not contains special characters';
-                    break;
-            }
-        }
+        //only strength matters here
+        $this->preferences->pref_password_length = 8;
+        $this->preferences->pref_password_blacklist = false;
 
         if ($level < PasswordStrength::VeryStrong->value) {
             $this->preferences->pref_password_strength = $level + 1;
             $password = new \Galette\Util\Password($this->preferences);
             $this->assertFalse($password->isValid($pass));
-            $this->assertEquals($errors, $password->getErrors());
+            $this->assertSame($level, $password->getStrenght());
+            $this->assertSame('Password is too easy to guess', $password->getErrors()[0]);
+            $this->assertSame(
+                'Add another word or two, uncommon words are better.',
+                $password->getErrors()[count($password->getErrors()) - 1]
+            );
         }
 
         $this->preferences->pref_password_strength = $level;
         $password = new \Galette\Util\Password($this->preferences);
         $this->assertTrue($password->isValid($pass), implode(', ', $password->getErrors()));
         $this->assertSame([], $password->getErrors());
-        $this->assertEquals($errors, $password->getStrenghtErrors());
+        $this->assertSame($level, $password->getStrenght());
     }
 
     /**
@@ -114,52 +101,462 @@ class Password extends GaletteTestCase
         $this->assertSame('None', PasswordStrength::None->getLabel());
         $this->assertSame('Strong', PasswordStrength::Strong->getLabel());
         $this->assertSame('Very strong', PasswordStrength::VeryStrong->getLabel());
+
+        //no password scores "None"
+        $this->assertSame('Very weak', PasswordStrength::None->getScoreLabel());
+        $this->assertSame('Weak', PasswordStrength::Weak->getScoreLabel());
+        $this->assertSame('Very strong', PasswordStrength::VeryStrong->getScoreLabel());
     }
 
     /**
-     * Test rules, reported to the strength indicator
+     * Passwords, and what makes them easy to guess
+     *
+     * @return array<string, array{0: string, 1: array<int, string>}>
      */
-    public function testGetRules(): void
+    public static function feedbackProvider(): array
     {
-        $this->preferences->pref_password_length = 6;
+        return [
+            'common password and year' => [
+                'tennis1998',
+                ['It looks like a commonly used password.', 'Dates and years are easy to guess.']
+            ],
+            'date' => ['19800501', ['Dates and years are easy to guess.']],
+            'keyboard' => ['zxcvbnm,./', ['Keyboard patterns are easy to guess.']],
+            'repeat' => ['aaaaaaaa', ['Repeats, like "aaa" or "abcabc", are easy to guess.']],
+            'sequence' => ['abcdeFGH1!', ['Sequences, like "abc" or "6543", are easy to guess.']],
+            'substitutions' => [
+                'p@ssw0rd!',
+                [
+                    'It looks like a commonly used password.',
+                    'Predictable substitutions, like "@" for "a", do not help much.'
+                ]
+            ],
+            'reversed' => [
+                'elppa1234',
+                ['It looks like a commonly used password.', 'Reversed words are not much harder to guess.']
+            ],
+            'name' => ['robert1980', ['Common names are easy to guess.', 'Dates and years are easy to guess.']],
+            'word' => ['weaker12', ['Common words are easy to guess.']],
+            'galette' => ['galette2026', ['Names of the association and of Galette are easy to guess.']],
+            'galette, disguised' => ['G4l3tt3!!', ['Names of the association and of Galette are easy to guess.']],
+            'association' => ['Les Amis du Biscuit', ['Names of the association and of Galette are easy to guess.']],
+            'personal' => ['dupont2024', ['Your personal information is easy to guess.']],
+            'personal, reversed' => ['tnopud75', ['Your personal information is easy to guess.']],
+            'personal, part of the email' => ['Durand!2024', ['Your personal information is easy to guess.']],
+        ];
+    }
+
+    /**
+     * Test advice given on a weak password
+     *
+     * @param string             $pass     Password
+     * @param array<int, string> $expected Expected advice
+     */
+    #[DataProvider('feedbackProvider')]
+    public function testGetFeedback(string $pass, array $expected): void
+    {
+        $this->preferences->pref_nom = 'Les Amis du Biscuit';
+        $this->preferences->pref_password_blacklist = false;
+        $this->preferences->pref_password_strength = PasswordStrength::Strong->value;
+
+        //no advice before a password has been checked
+        $this->assertSame([], (new \Galette\Util\Password($this->preferences))->getFeedback());
+
+        $password = new \Galette\Util\Password($this->preferences);
+        $password->addPersonalInformation(['Dupont', 'jean.durand@example.org']);
+        $this->assertFalse($password->isValid($pass));
+
+        $feedback = $password->getFeedback();
+        foreach ($expected as $advice) {
+            $this->assertContains($advice, $feedback);
+        }
+        $this->assertSame('Add another word or two, uncommon words are better.', array_pop($feedback));
+        //advice explains the refusal
+        $this->assertSame(
+            array_merge(['Password is too easy to guess'], $password->getFeedback()),
+            $password->getErrors()
+        );
+
+        //advice is not cumulated across checks, and a strong password gets none
+        $this->assertTrue($password->isValid('trois petits biscuits'));
+        $this->assertSame([], $password->getFeedback());
+    }
+
+    /**
+     * Advice is given below the "strong" score, even when nothing is required
+     */
+    public function testGetFeedbackWithoutRequirement(): void
+    {
+        $this->preferences->pref_password_blacklist = false;
+        $this->preferences->pref_password_strength = PasswordStrength::None->value;
+
+        $password = new \Galette\Util\Password($this->preferences);
+        $this->assertTrue($password->isValid('tennis1998'));
+        $this->assertContains('It looks like a commonly used password.', $password->getFeedback());
+        $this->assertSame([], $password->getErrors());
+
+        //the highest level asks for more than a strong password
+        $this->preferences->pref_password_strength = PasswordStrength::VeryStrong->value;
+        $password = new \Galette\Util\Password($this->preferences);
+        $this->assertFalse($password->isValid('kawa-lait'));
+        $this->assertSame(
+            ['Add another word or two, uncommon words are better.'],
+            $password->getFeedback()
+        );
+    }
+
+    /**
+     * Test what is reported to the strength indicator
+     */
+    public function testGetReport(): void
+    {
+        $this->preferences->pref_password_length = 10;
         $this->preferences->pref_password_strength = PasswordStrength::Strong->value;
         $this->preferences->pref_password_blacklist = true;
 
-        //valid with the strong policy, but without any special character
+        //strong, without any uppercase letter, number or special character
         $password = new \Galette\Util\Password($this->preferences);
-        $this->assertTrue($password->isValid('Kawa42'));
-        $this->assertSame(3, $password->getStrenght());
-        $this->assertSame([], $password->getOtherErrors());
         $this->assertSame(
             [
-                'length' => ['label' => 'At least 6 characters', 'met' => true],
-                'strength' => [
-                    ['label' => 'Letters', 'met' => true],
-                    ['label' => 'Lowercase and uppercase letters', 'met' => true],
-                    ['label' => 'Numbers', 'met' => true],
-                    ['label' => 'Special characters', 'met' => false],
-                ]
+                'valid' => true,
+                'score' => 4,
+                'level' => 'Very strong',
+                'required' => 3,
+                'guess_time' => 'guessed in centuries',
+                'summary' => [],
+                'errors' => [],
+                'feedback' => [],
             ],
-            $password->getRules('Kawa42')
+            $password->getReport('trois petits biscuits')
         );
 
-        //strength errors are not cumulated across checks
-        $this->assertTrue($password->isValid('Kawa42'));
-        $this->assertSame(['Does not contains special characters'], $password->getStrenghtErrors());
+        //strong enough, but too short
+        $report = $password->getReport('kawa-lait');
+        $this->assertFalse($report['valid']);
+        $this->assertSame(3, $report['score']);
+        $this->assertSame('Strong', $report['level']);
+        $this->assertSame(
+            ['1 more character is needed.', 'Passwords have at least 10 characters.'],
+            $report['summary']
+        );
+        $this->assertSame(['Too short (10 characters minimum, 9 found)'], $report['errors']);
+        $this->assertSame([], $report['feedback']);
 
-        //rules are still reported for a blacklisted password
-        $this->assertFalse($password->isValid('starwars'));
-        $this->assertSame(['Password is blacklisted!'], $password->getOtherErrors());
-        $rules = $password->getRules('starwars');
-        $this->assertTrue(self::notNull($rules['length'])['met']);
-        $this->assertTrue($rules['strength'][0]['met']);
-        $this->assertFalse($rules['strength'][1]['met']);
+        //long enough, but too easy to guess
+        $report = $password->getReport('abcdeFGH1!');
+        $this->assertFalse($report['valid']);
+        $this->assertSame(2, $report['score']);
+        $this->assertSame('Medium', $report['level']);
+        $feedback = [
+            'Sequences, like "abc" or "6543", are easy to guess.',
+            'Add another word or two, uncommon words are better.'
+        ];
+        $this->assertSame($feedback, $report['feedback']);
+        $this->assertSame($feedback, $report['summary']);
+        $this->assertSame(array_merge(['Password is too easy to guess'], $feedback), $report['errors']);
 
-        //no length rule when there is no minimum
-        $this->preferences->pref_password_length = 0;
+        //advice is still reported for a blacklisted password, which scores nothing
+        $report = $password->getReport('Password123');
+        $this->assertFalse($report['valid']);
+        $this->assertSame(0, $report['score']);
+        $this->assertSame('Very weak', $report['level']);
+        $this->assertSame('guessed in less than a second', $report['guess_time']);
+        $this->assertSame(
+            ['This password is not allowed, it is one of the first to be tried.', 'Choose another one.'],
+            $report['summary']
+        );
+        $this->assertSame(['Password is blacklisted!'], $report['errors']);
+        $this->assertContains('It looks like a commonly used password.', $report['feedback']);
+
+        //a stored level that cannot be read requires the default one
+        $this->preferences->pref_password_strength = PasswordStrength::Strong->value;
+        $stored = new \ReflectionProperty($this->preferences, 'prefs');
+        $stored->setValue(
+            $this->preferences,
+            ['pref_password_strength' => '99', 'pref_password_length' => '0'] + $stored->getValue($this->preferences)
+        );
         $password = new \Galette\Util\Password($this->preferences);
-        $password->isValid('abc');
-        $this->assertNull($password->getRules('abc')['length']);
+        $report = $password->getReport('Motdepasse1');
+        $this->assertSame(PasswordStrength::Strong->value, $report['required']);
+        $this->assertFalse($report['valid']);
+        //nothing about length when there is no minimum
+        $this->assertStringNotContainsString('characters', implode(' ', $report['summary']));
+    }
+
+    /**
+     * Only the main reason is told, along with what to do
+     */
+    public function testReportSummary(): void
+    {
+        $this->preferences->pref_password_length = 8;
+        $this->preferences->pref_password_strength = PasswordStrength::Strong->value;
+        $this->preferences->pref_password_blacklist = true;
+        $advice = 'Add another word or two, uncommon words are better.';
+
+        $password = new \Galette\Util\Password($this->preferences);
+        $password->addPersonalInformation(['Dupont', 'Lyon']);
+
+        //several patterns, only one is told
+        $report = $password->getReport('tennis1998');
+        $this->assertGreaterThan(2, count($report['feedback']));
+        $this->assertSame([$report['feedback'][0], $advice], $report['summary']);
+
+        //no known pattern
+        $this->assertSame(['It is still too easy to guess.', $advice], $password->getReport('velobleu')['summary']);
+
+        //too short goes first
+        $this->assertSame(
+            ['3 more characters are needed.', 'Passwords have at least 8 characters.'],
+            $password->getReport('lilas')['summary']
+        );
+
+        //made of personal information
+        $this->assertSame(
+            ['Do not use any of your personal information as password!'],
+            $password->getReport('Dupont-Lyon')['summary']
+        );
+
+        //accepted, but could be better
+        $this->preferences->pref_password_strength = PasswordStrength::Weak->value;
+        $report = (new \Galette\Util\Password($this->preferences))->getReport('velobleu');
+        $this->assertTrue($report['valid']);
+        $this->assertSame([$advice], $report['summary']);
+    }
+
+    /**
+     * Guess times, and the number of guesses they come from
+     *
+     * @return array<string, array{0: float, 1: string}>
+     */
+    public static function guessTimeProvider(): array
+    {
+        return [
+            'nothing' => [0, 'guessed in less than a second'],
+            'second' => [10, 'guessed in 1 second'],
+            'seconds' => [300, 'guessed in 30 seconds'],
+            'minutes' => [15000, 'guessed in 25 minutes'],
+            'hour' => [36000, 'guessed in 1 hour'],
+            'days' => [1728000, 'guessed in 2 days'],
+            'months' => [1e8, 'guessed in 4 months'],
+            'years' => [7.8e9, 'guessed in 25 years'],
+            'centuries' => [1e12, 'guessed in centuries'],
+        ];
+    }
+
+    /**
+     * Test time needed to guess a password
+     *
+     * @param float  $guesses  Guesses needed
+     * @param string $expected Expected text
+     */
+    #[DataProvider('guessTimeProvider')]
+    public function testGetGuessTime(float $guesses, string $expected): void
+    {
+        $password = new \Galette\Util\Password($this->preferences);
+        (new \ReflectionProperty($password, 'guesses'))->setValue($password, $guesses);
+        $this->assertSame($expected, $password->getGuessTime());
+    }
+
+    /**
+     * What is known about the member does not make a password longer to guess
+     */
+    public function testGuessTimeWithPersonalInformation(): void
+    {
+        $password = new \Galette\Util\Password($this->preferences);
+        $this->assertStringContainsString('year', $password->getReport('Durand-en-2026')['guess_time']);
+
+        $password->addPersonalInformation(['Durand']);
+        $this->assertStringNotContainsString('year', $password->getReport('Durand-en-2026')['guess_time']);
+    }
+
+    /**
+     * Short names are found by chance in passwords, they do not make them weaker
+     */
+    public function testShortPersonalInformation(): void
+    {
+        $this->preferences->pref_password_length = 8;
+        $this->preferences->pref_password_strength = PasswordStrength::Strong->value;
+
+        $password = new \Galette\Util\Password($this->preferences);
+        $password->addPersonalInformation(['Li']);
+        $this->assertTrue($password->isValid('xkvelimoq'), implode(', ', $password->getErrors()));
+        //exact match is still refused
+        $password->isValid('li');
+        $this->assertSame(
+            ['Do not use any of your personal information as password!'],
+            $password->getOtherErrors()
+        );
+
+        $name = $this->preferences->pref_nom;
+        try {
+            $this->preferences->pref_nom = 'AS';
+            $password = new \Galette\Util\Password($this->preferences);
+            $this->assertTrue($password->isValid('xkvasemoq'), implode(', ', $password->getErrors()));
+        } finally {
+            $this->preferences->pref_nom = $name;
+        }
+    }
+
+    /**
+     * Digits of other scripts are the same as ASCII ones
+     */
+    public function testOtherDigits(): void
+    {
+        $password = new \Galette\Util\Password($this->preferences);
+        $expected = $password->calculateStrength('1980abcd');
+        foreach (['19٨٠abcd', '19８０abcd', '١٩٨٠abcd'] as $pass) {
+            $this->assertSame($expected, $password->calculateStrength($pass));
+        }
+
+        //years are also found in what is known
+        $password->addPersonalInformation(['biscuit١٩٨٠']);
+        $this->assertFalse($password->isValid('biscuit1980'));
+        $this->assertNotEmpty($password->getOtherErrors());
+    }
+
+    /**
+     * Anyone can check a password: broken or huge values must neither fail nor last
+     */
+    public function testUnexpectedValues(): void
+    {
+        $password = new \Galette\Util\Password($this->preferences);
+        $password->addPersonalInformation(["Dur\xE9and"]);
+        $this->assertFalse($password->getReport("Dur\xE9and")['valid']);
+
+        $words = [];
+        for ($i = 0; $i < 50000; ++$i) {
+            $words[] = 'word' . $i;
+        }
+        $this->assertSame(
+            255,
+            mb_strlen($password->addPersonalInformation([implode(' ', $words)])[1])
+        );
+        $start = microtime(as_float: true);
+        $this->assertFalse($password->isValid(str_repeat('word1 biscuit ', 150000)));
+        $this->assertLessThan(5, microtime(as_float: true) - $start);
+    }
+
+    /**
+     * Test passwords longer than what is hashed
+     */
+    public function testTooLong(): void
+    {
+        $this->preferences->pref_password_blacklist = false;
+        $password = new \Galette\Util\Password($this->preferences);
+
+        $pass = substr(str_repeat('trois petits biscuits et une galette ', 2), 0, 72);
+        $this->assertTrue($password->isValid($pass), implode(', ', $password->getErrors()));
+
+        $error = 'Too long (72 characters maximum, accented ones count for several)';
+        $this->assertFalse($password->isValid($pass . '!'));
+        $this->assertSame([$error], $password->getErrors());
+        $this->assertSame([$error], $password->getOtherErrors());
+
+        //bytes are counted, as they are when hashing
+        $pass = 'é' . substr($pass, 0, 70);
+        $this->assertTrue($password->isValid($pass), implode(', ', $password->getErrors()));
+        $this->assertFalse($password->isValid($pass . 'é'));
+        $this->assertSame([$error], $password->getErrors());
+    }
+
+    /**
+     * A long list of common passwords must neither refuse strong passwords nor last
+     */
+    public function testLongLocalBlacklist(): void
+    {
+        $file = GALETTE_DATA_PATH . '/blacklist.txt';
+        $previous = file_exists($file) ? file_get_contents($file) : null;
+
+        $this->preferences->pref_password_strength = PasswordStrength::Strong->value;
+        $this->preferences->pref_password_blacklist = true;
+        $password = new \Galette\Util\Password($this->preferences);
+
+        try {
+            $words = [];
+            for ($i = 0; $i < 100000; ++$i) {
+                $words[] = 'word' . $i;
+            }
+            array_splice(array: $words, offset: 5000, length: 0, replacement: ['trois', 'petits', 'biscuits']);
+            file_put_contents($file, implode(PHP_EOL, $words));
+
+            $start = microtime(as_float: true);
+            $this->assertTrue($password->isValid('trois petits biscuits'), implode(', ', $password->getErrors()));
+            $this->assertFalse($password->isValid('biscuits'));
+            $this->assertFalse($password->isValid('biscuits-42'));
+            $this->assertLessThan(5, microtime(as_float: true) - $start);
+        } finally {
+            if ($previous !== null) {
+                file_put_contents($file, $previous);
+            } else {
+                unlink($file);
+            }
+        }
+    }
+
+    /**
+     * Many characters that may stand for letters must not make the check last
+     */
+    public function testManySubstitutions(): void
+    {
+        $password = new \Galette\Util\Password($this->preferences);
+        $characters = '4@8({[<3691!|70$5+%2';
+
+        $limit = new \ReflectionMethod($password, 'limitSubstitutions');
+        $this->assertSame('448((((39911175557%2', $limit->invoke(null, '4@8({[<3691!|75$5+%2'));
+        //common ones are kept as they are
+        $this->assertSame('p@$$w0rd!', $limit->invoke(null, 'p@$$w0rd!'));
+
+        $start = microtime(as_float: true);
+        $password->isValid('galette' . substr(str_repeat($characters, 4), 0, 65));
+        $password->isValid(str_repeat($characters . 'galette', 2));
+        $this->assertLessThan(1, microtime(as_float: true) - $start);
+
+        //personal information is still found among them
+        $password->addPersonalInformation(['1986-06-16']);
+        $this->assertFalse($password->isValid('1986-06-16!@$'));
+        $this->assertNotEmpty($password->getOtherErrors());
+    }
+
+    /**
+     * Test what the administrator added to the blacklist
+     */
+    public function testLocalBlacklist(): void
+    {
+        $file = GALETTE_DATA_PATH . '/blacklist.txt';
+        $previous = file_exists($file) ? file_get_contents($file) : null;
+
+        $this->preferences->pref_password_strength = PasswordStrength::Strong->value;
+        $this->preferences->pref_password_blacklist = true;
+        $password = new \Galette\Util\Password($this->preferences);
+
+        try {
+            //a copy made by a previous release, completed by the administrator
+            file_put_contents($file, implode(PHP_EOL, ['123456', 'Saucisson', '']));
+
+            $this->assertTrue($password->isBlacklisted('saucisson'));
+            //provided list is still used, even for what the copy does not have
+            $this->assertTrue($password->isBlacklisted('motdepasse'));
+            $this->assertFalse($password->isBlacklisted(''));
+
+            //added words are easy to guess in longer passwords
+            $this->assertFalse($password->isValid('saucisson-42'));
+            $forbidden = 'Passwords that are not allowed are easy to guess, even in a longer one.';
+            $this->assertContains($forbidden, $password->getFeedback());
+            foreach (['nossicuas-42', '$auc1ss0n-42'] as $pass) {
+                $this->assertFalse($password->isValid($pass), $pass);
+                $this->assertContains($forbidden, $password->getFeedback(), $pass);
+            }
+
+            $this->preferences->pref_password_blacklist = false;
+            $password = new \Galette\Util\Password($this->preferences);
+            $this->assertTrue($password->isValid('saucisson-42'), implode(', ', $password->getErrors()));
+        } finally {
+            if ($previous !== null) {
+                file_put_contents($file, $previous);
+            } else {
+                unlink($file);
+            }
+        }
     }
 
     /**
@@ -175,7 +572,10 @@ class Password extends GaletteTestCase
             ['mypassisgreat', false],
             ['starwars', true],
             ['123456', true],
-            ['588795', false]
+            ['588795', false],
+            ['Password123', true],
+            ['motdepasse', true],
+            ['galette123', true]
         ];
     }
 
@@ -195,6 +595,38 @@ class Password extends GaletteTestCase
         $this->preferences->pref_password_blacklist = false;
         $password = new \Galette\Util\Password($this->preferences);
         $this->assertFalse($password->isBlacklisted($pass));
+    }
+
+    /**
+     * Test provided blacklist is used when it cannot be copied to data directory
+     */
+    public function testBlacklistWithReadOnlyDataDirectory(): void
+    {
+        if (posix_geteuid() === 0) {
+            $this->markTestSkipped('Directories are always writable for root.');
+        }
+
+        $file = GALETTE_DATA_PATH . '/blacklist.txt';
+        $previous = file_exists($file) ? file_get_contents($file) : null;
+        if ($previous !== null) {
+            unlink($file);
+        }
+
+        $this->preferences->pref_password_blacklist = true;
+        $password = new \Galette\Util\Password($this->preferences);
+
+        $mode = fileperms(GALETTE_DATA_PATH) & 0o777;
+        chmod(GALETTE_DATA_PATH, 0o555);
+        try {
+            $this->assertTrue($password->isBlacklisted('starwars'));
+            $this->assertFalse($password->isBlacklisted('mypassisgreat'));
+            $this->assertFileDoesNotExist($file);
+        } finally {
+            chmod(GALETTE_DATA_PATH, $mode);
+            if ($previous !== null) {
+                file_put_contents($file, $previous);
+            }
+        }
     }
 
     /**
@@ -223,12 +655,14 @@ class Password extends GaletteTestCase
     public function testPersonalInformation(): void
     {
         $infos = [
-            'mylogin',
-            'myname',
+            'mylogin8',
+            'mynameis',
             'mysurname',
             'mynickname'
         ];
 
+        $this->preferences->pref_password_length = 8;
+        $this->preferences->pref_password_blacklist = false;
         $this->preferences->pref_password_strength = PasswordStrength::None->value;
         $password = new \Galette\Util\Password($this->preferences);
         $password->addPersonalInformation($infos);
@@ -242,14 +676,32 @@ class Password extends GaletteTestCase
         $password->addPersonalInformation($infos);
         foreach ($infos as $info) {
             $this->assertFalse($password->isValid($info));
-            $this->assertEquals(
-                ['Do not use any of your personal information as password!'],
+            $this->assertContains(
+                'Do not use any of your personal information as password!',
                 $password->getErrors()
+            );
+            $this->assertSame(
+                ['Do not use any of your personal information as password!'],
+                $password->getOtherErrors()
             );
         }
 
-        $this->assertFalse($password->isValid('MyLoGiN'));
-        $this->assertTrue($password->isValid('iMyLoGiN'));
+        $this->assertFalse($password->isValid('MyLoGiN8'));
+        //a few more characters, or several information put together, are not another password
+        $this->assertFalse($password->isValid('iMyLoGiN8'));
+        $this->assertFalse($password->isValid('mynameis-MySurname!'));
+        $this->assertSame(
+            ['Do not use any of your personal information as password!'],
+            $password->getOtherErrors()
+        );
+        $this->assertTrue($password->isValid('MyLoGiN8-fjord'), implode(', ', $password->getErrors()));
+        //found in a longer password, it still makes it easy to guess
+        $this->preferences->pref_password_strength = PasswordStrength::Strong->value;
+        $password = new \Galette\Util\Password($this->preferences);
+        $password->addPersonalInformation($infos);
+        $this->assertFalse($password->isValid('MyLoGiN8-2024'));
+        $this->assertContains('Your personal information is easy to guess.', $password->getFeedback());
+        $this->preferences->pref_password_strength = PasswordStrength::Weak->value;
 
         //create member
         $adh = $this->container->make(\Galette\Entity\Adherent::class);
@@ -305,5 +757,23 @@ class Password extends GaletteTestCase
 
         $this->assertFalse($password->isValid('19800501'));
         $this->assertFalse($password->isValid('01051980'));
+
+        //at the default level, names of the member cannot be dressed up
+        $this->preferences->pref_password_strength = PasswordStrength::Strong->value;
+        $password = new \Galette\Util\Password($this->preferences);
+        $password->setAdherent($adh);
+        foreach (['Pignon2024!', 'nongip_1980', 'Pignon-2024', 'Paris-Pignon-1980'] as $pass) {
+            $this->assertFalse($password->isValid($pass), $pass);
+            $this->assertContains('Your personal information is easy to guess.', $password->getFeedback(), $pass);
+        }
+        foreach (['Pignon-Paris', 'jean-cloud75', 'Paris.Pignon!'] as $pass) {
+            $this->assertFalse($password->isValid($pass), $pass);
+            $this->assertSame(
+                ['Do not use any of your personal information as password!'],
+                $password->getOtherErrors(),
+                $pass
+            );
+        }
+        $this->assertTrue($password->isValid('Pignon aime les biscuits'), implode(', ', $password->getErrors()));
     }
 }

@@ -8,14 +8,14 @@ Profiles of `loggedInAs()`, in `fixtures/auth.fixture.ts`:
 | Profile             | Login                | Password       | Access                                        |
 |---------------------|----------------------|----------------|-----------------------------------------------|
 | `superadmin`        | admin                | admin          | everything, no member card                    |
-| `admin`             | leia.organa          | G@l3tte-E2E!   | Administrator role                            |
-| `staff`             | morpheus             | G@l3tte-E2E!   | Staff member role (treasurer status)          |
-| `member`            | luke.skywalker       | G@l3tte-E2E!   | Member role; parent of Ben Skywalker          |
-| `groupManager`      | anakin.skywalker     | G@l3tte-E2E!   | Group manager of "Skywalker Family"           |
-| `otherGroupManager` | esteban.dore         | G@l3tte-E2E!   | Group manager of "Les Explorateurs Solaires"  |
-| `treasury`          | hermione.granger     | G@l3tte-E2E!   | "Trésorerie" role, for all groups             |
-| `groupSecretary`    | sally.ragdoll        | G@l3tte-E2E!   | "Secrétariat de groupe" role, for "Les Âmes Errantes" |
-| All others          | *(see login column)* | G@l3tte-E2E!   |                                               |
+| `admin`             | leia.organa          | Biscuit-E2E-42!   | Administrator role                            |
+| `staff`             | morpheus             | Biscuit-E2E-42!   | Staff member role (treasurer status)          |
+| `member`            | luke.skywalker       | Biscuit-E2E-42!   | Member role; parent of Ben Skywalker          |
+| `groupManager`      | anakin.skywalker     | Biscuit-E2E-42!   | Group manager of "Skywalker Family"           |
+| `otherGroupManager` | esteban.dore         | Biscuit-E2E-42!   | Group manager of "Les Explorateurs Solaires"  |
+| `treasury`          | hermione.granger     | Biscuit-E2E-42!   | "Trésorerie" role, for all groups             |
+| `groupSecretary`    | sally.ragdoll        | Biscuit-E2E-42!   | "Secrétariat de groupe" role, for "Les Âmes Errantes" |
+| All others          | *(see login column)* | Biscuit-E2E-42!   |                                               |
 
 Specs changing permissions of the roles, `specs/roles-changes.spec.ts`, run in
 the `roles` project, on their own: `npx playwright test --project roles`.

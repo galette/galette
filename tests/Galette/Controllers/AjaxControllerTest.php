@@ -208,7 +208,7 @@ class AjaxControllerTest extends GaletteRoutingTestCase
             $this->expectLogin($this->app->handle($this->createRequest($route, ['term' => $term], 'POST')));
         }
 
-        $this->assertTrue($this->login->logIn(self::notNull($member->login), 'J^B-()f'));
+        $this->assertTrue($this->login->logIn(self::notNull($member->login), 'J^B-()f7kWz'));
         foreach ($suggestions as $route => [$term, $expected]) {
             $this->assertSame(
                 ['success' => true, 'results' => $expected],
@@ -364,8 +364,17 @@ class AjaxControllerTest extends GaletteRoutingTestCase
         $this->assertFalse($result['valid']);
         $this->assertSame(\Galette\Enums\PasswordStrength::Strong->value, $result['required']);
         $this->assertNotEmpty($result['errors']);
-        $this->assertNull($result['warnings']);
-        $this->assertNotEmpty($result['rules']);
+        $this->assertSame(
+            ['7 more characters are needed.', 'Passwords have at least 12 characters.'],
+            $result['summary']
+        );
+        $this->assertStringStartsWith('guessed in', $result['guess_time']);
+        $this->assertSame(0, $result['score']);
+        $this->assertSame('Very weak', $result['level']);
+        $this->assertSame(
+            ['Common words are easy to guess.', 'Add another word or two, uncommon words are better.'],
+            $result['feedback']
+        );
 
         $result = $this->getJson($request->withParsedBody([
             'value' => 'Th1s-1s/A_Str0ng*Passw0rd',
@@ -374,6 +383,101 @@ class AjaxControllerTest extends GaletteRoutingTestCase
         ]));
         $this->assertTrue($result['valid']);
         $this->assertSame([], $result['errors']);
+        $this->assertSame([], $result['feedback']);
         $this->assertGreaterThanOrEqual(\Galette\Enums\PasswordStrength::Strong->value, $result['score']);
+
+        //what the form knows about the account is easy to guess
+        $values = ['value' => 'Durand-en-2026', 'pref_password_blacklist' => '0'];
+        $result = $this->getJson($request->withParsedBody($values));
+        $this->assertTrue($result['valid']);
+
+        $result = $this->getJson($request->withParsedBody($values + ['personal' => ['Durand', ['ignored'], '']]));
+        $this->assertFalse($result['valid']);
+        $this->assertContains('Your personal information is easy to guess.', $result['feedback']);
+
+        //same information as when the member is stored: birth date, initials
+        $member = ['name' => 'Durand', 'surname' => 'Jean', 'birthdate' => '1980-05-01', 'town' => ['ignored']];
+        foreach (['19800501-ab', '01051980-ab', 'JDurand-ab'] as $value) {
+            $result = $this->getJson($request->withParsedBody(['value' => $value, 'member' => $member]));
+            $this->assertFalse($result['valid'], $value);
+            $this->assertContains(
+                'Do not use any of your personal information as password!',
+                $result['errors'],
+                $value
+            );
+        }
+
+        //only strings can be checked
+        $result = $this->getJson($request->withParsedBody(['value' => ['Durand']]));
+        $this->assertFalse($result['valid']);
+    }
+
+    /**
+     * Information the form does not display is known for those who can change the password only
+     */
+    public function testPasswordStrengthOnMember(): void
+    {
+        $member = $this->getMemberTwo();
+        //member two speaks catalan, messages are checked in english
+        $this->assertTrue($member->check(['pref_lang' => 'en_US'], [], []));
+        $this->assertTrue($member->store());
+        $request = $this->createRequest('checkPassword', [], 'POST');
+        $birthdate = (new DateTime(self::notNull($member->rbirthdate)))->format('dmY') . '-ab';
+        $error = 'Do not use any of your personal information as password!';
+
+        $errors = fn(string $value, array $post = []): array => $this->getJson(
+            $request->withParsedBody(['value' => $value, 'id_adh' => (string)$member->id] + $post)
+        )['errors'];
+
+        //nobody is logged in
+        $this->assertNotContains($error, $errors($birthdate));
+
+        //member one manages a group the member does not belong to, then belongs to
+        $this->grantToRole(\Galette\Access\Roles::MANAGER, ['member:edit']);
+        $group = $this->logGroupManager();
+        $this->assertNotContains($error, $errors($birthdate));
+        $this->assertTrue($group->setMembers([$member]));
+        $this->assertContains($error, $errors($birthdate));
+        $this->login->logOut();
+
+        //the member
+        $this->assertTrue($this->login->logIn(self::notNull($member->login), $this->dataAdherentTwo()['mdp_adh']));
+        $this->assertContains($error, $errors($birthdate));
+
+        //what has been entered replaces what is stored, even when emptied
+        $this->assertNotContains($error, $errors($birthdate, ['member' => ['birthdate' => '']]));
+        $this->assertContains($error, $errors($member->name . '-ab'));
+        $this->assertNotContains($error, $errors($member->name . '-ab', ['member' => [
+            'name' => 'Skywalker', 'surname' => '', 'nickname' => '', 'login' => '', 'email' => ''
+        ]]));
+        $this->assertContains($error, $errors('Skywalker-ab', ['member' => ['name' => 'Skywalker']]));
+        $this->login->logOut();
+
+        //unknown members are ignored
+        $this->logSuperAdmin();
+        $this->assertContains($error, $errors($birthdate));
+        foreach (['0', '999999999', '99999999999999999999', '-1', 'abc', ['1']] as $id) {
+            $result = $this->getJson($request->withParsedBody(['value' => $birthdate, 'id_adh' => $id]));
+            $this->assertNotContains($error, $result['errors']);
+        }
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'No member #999999999');
+    }
+
+    /**
+     * Recovery page does not know the member, their information is refused nevertheless
+     */
+    public function testPasswordStrengthOnRecovery(): void
+    {
+        $member = $this->getMemberOne();
+        $recovery = $this->container->get(\Galette\Core\Password::class);
+        $this->assertTrue($recovery->generateNewPassword(self::notNull($member->id)));
+
+        $request = $this->createRequest('checkPassword', [], 'POST');
+        $values = ['value' => $member->name . '-en-2026'];
+        $this->assertTrue($this->getJson($request->withParsedBody($values + ['hash' => 'unknown']))['valid']);
+
+        $result = $this->getJson($request->withParsedBody($values + ['hash' => $recovery->getToken()]));
+        $this->assertFalse($result['valid']);
+        $this->assertContains('Your personal information is easy to guess.', $result['feedback']);
     }
 }

@@ -91,7 +91,8 @@
         "lcobucci/jwt": "^5.6",
         "paragonie/sodium_compat_ext_sodium": "^1.0",
         "defuse/php-encryption": "^2.4",
-        "doctrine/migrations": "^3.10"
+        "doctrine/migrations": "^3.10",
+        "bjeavons/zxcvbn-php": "^1.4"
     },
     "require-dev": {
         "squizlabs/php_codesniffer": "^4.0",

@@ -38,7 +38,7 @@ const ISSUER = 'https://galette.test';
 const SUITE = 'https://localhost.emobix.co.uk:8443/test/a/galette/';
 //a member whose file is complete, see dev:seed-fixtures
 const LOGIN = 'luke.skywalker';
-const PASSWORD = 'G@l3tte-E2E!';
+const PASSWORD = 'Biscuit-E2E-42!';
 
 $zdb = new Db();
 $update = $zdb->update(Preferences::TABLE);

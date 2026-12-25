@@ -7,15 +7,16 @@
 /**
  * Password strength gauge, under a password field
  *
- * The server checks the password, and tells which rules are met. The bar has one
- * part for each strength rule; themes draw it their own way.
+ * The server checks the password: it scores how hard it is to guess, and tells
+ * what makes it weak. The bar has one part for each level. Password fields also get a button that shows what is being typed.
  *
  * @param {Object}          options           Options
  * @param {string}          options.input     Selector of the password field
  * @param {string|jQuery}   options.container Element the gauge is added to
  * @param {string}          options.url       URL that checks the password
  * @param {function}        options.data      Returns the data to send along with the password
- * @param {Object}          options.labels    Translated texts: valid, invalid and group
+ * @param {Object}          options.labels    Translated texts: accepted and show
+ * @param {string}          [options.confirm] Selector of the confirmation field, shown along with the password
  * @param {function}        [options.error]   Called when the password cannot be checked
  */
 var galettePasswordStrength = function(options) {
@@ -24,11 +25,8 @@ var galettePasswordStrength = function(options) {
     var _wrapper = _input.closest('.ui.input').length ? _input.closest('.ui.input') : _input;
     var _block = $(
         '<div class="password-strength" hidden>'
-        + '<div class="password-strength-summary">'
         + '<div class="password-strength-bar" aria-hidden="true"><span></span><span></span><span></span><span></span></div>'
         + '<output class="password-strength-text" aria-live="polite"></output>'
-        + '</div>'
-        + '<ul class="password-strength-rules"></ul>'
         + '</div>'
     );
     _container.append(_block);
@@ -36,79 +34,59 @@ var galettePasswordStrength = function(options) {
     var _timer = null;
     var _sequence = 0;
 
-    var _rule = function(label, state) {
-        var _icons = {
-            met: 'check circle green',
-            missing: 'times circle red',
-            optional: 'circle outline grey'
+    //the test field of the settings is already readable
+    if (_input.attr('type') === 'password' && options.labels.show) {
+        if (!_wrapper.is('.ui.input')) {
+            _wrapper = _input.wrap('<div class="ui input"></div>').parent();
+        }
+        var _fields = _input.add(options.confirm ? $(options.confirm) : null);
+        var _toggle = $('<button type="button" class="password-toggle" aria-pressed="false"></button>')
+            .attr('aria-label', options.labels.show)
+            .append('<i class="eye icon" aria-hidden="true"></i>');
+        var _show = function(shown) {
+            _fields.attr('type', shown ? 'text' : 'password');
+            _toggle.attr('aria-pressed', shown ? 'true' : 'false');
+            _toggle.find('i').toggleClass('slash', shown);
         };
-        var _li = $('<li></li>').addClass(state);
-        _li.append($('<i class="ui icon" aria-hidden="true"></i>').addClass(_icons[state]));
-        _li.append($('<span></span>').text(label));
-        return _li;
-    };
+        _toggle.on('click', function() {
+            _show(_toggle.attr('aria-pressed') !== 'true');
+            _input.trigger('focus');
+        });
+        _wrapper.addClass('password-toggle-input').append(_toggle);
+
+        //browsers remember what text fields are sent
+        _input.closest('form').on('submit', function() {
+            _show(false);
+        });
+    }
 
     var _render = function(res) {
         var _bar = _block.find('.password-strength-bar');
         var _txt = _block.find('.password-strength-text');
-        var _rules = _block.find('.password-strength-rules');
 
-        //a valid password is "good" once it reaches the required level, and at least 3 rules
+        //a valid password is "good" once it reaches the required level, and is at least a strong one
         var _status = 'bad';
-        if (res.valid) {
-            _status = res.score >= Math.max(res.required, 3) ? 'good' : 'fair';
+        if (res.valid && res.score >= Math.max(res.required, 3)) {
+            _status = 'good';
+        } else if (res.valid || res.score >= 2) {
+            _status = 'fair';
         }
 
         _bar.attr('class', 'password-strength-bar ' + _status);
-        _bar.toggleClass('complete', res.score === _bar.children().length);
         _bar.find('span').each(function(index) {
             $(this).toggleClass('filled', index < res.score);
-            $(this).toggleClass('threshold', index + 1 === res.required);
         });
 
-        _txt.empty();
-        //a refused password may meet every rule but length: do not call it strong
+        var _level = $('<strong class="password-strength-level"></strong>').addClass(_status).text(res.level);
         if (res.valid) {
-            _txt.append($('<strong class="password-strength-level"></strong>').addClass(_status).text(res.level));
+            _level.prepend($('<i class="ui check icon" aria-hidden="true"></i>'));
         }
-        var _message = $('<span></span>');
-        if (res.valid) {
-            _message.append($('<i class="ui check circle green icon" aria-hidden="true"></i>'));
-            _message.append(document.createTextNode(options.labels.valid));
-        } else {
-            _message.append($('<i class="ui times circle red icon" aria-hidden="true"></i>'));
-            _message.append(document.createTextNode(options.labels.invalid));
-        }
-        _txt.append(_message);
-
-        _rules.empty();
-        for (var i = 0; i < res.others.length; i++) {
-            _rules.append(_rule(res.others[i], 'missing'));
-        }
-        if (res.rules.length) {
-            _rules.append(_rule(res.rules.length.label, res.rules.length.met ? 'met' : 'missing'));
-        }
-
-        var _strength = res.rules.strength;
-        if (_strength.length) {
-            var _enough = res.score >= res.required;
-            var _list = $('<ul></ul>');
-            for (var j = 0; j < _strength.length; j++) {
-                var _state = _strength[j].met ? 'met' : (_enough ? 'optional' : 'missing');
-                _list.append(_rule(_strength[j].label, _state));
-            }
-
-            if (res.required > 0) {
-                var _head = $('<li class="password-strength-group"></li>');
-                _head.append($('<span></span>').text(
-                    options.labels.group.replace('%1$s', res.required)
-                ));
-                _head.append(_list);
-                _rules.append(_head);
-            } else {
-                _rules.append(_list.children());
-            }
-        }
+        var _summary = res.valid ? [options.labels.accepted].concat(res.summary) : res.summary;
+        _txt.empty().append(
+            $('<span></span>').append(_level, document.createTextNode(' · ' + res.guess_time)),
+            $('<span class="password-strength-advice"></span>').text(_summary.join(' '))
+        );
+        _block.toggleClass('accepted', res.valid);
 
         _block.prop('hidden', false);
 
@@ -116,6 +94,7 @@ var galettePasswordStrength = function(options) {
         _block.css('padding-left', '');
         if (_container.hasClass('inline')) {
             _block.css('padding-left', Math.max(0, _wrapper.offset().left - _container.offset().left));
+            _block.find('.password-strength-bar').css('max-width', _wrapper.outerWidth());
         }
     };
 

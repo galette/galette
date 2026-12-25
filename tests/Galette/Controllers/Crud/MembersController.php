@@ -3358,8 +3358,8 @@ class MembersController extends GaletteRoutingTestCase
                 'nom_adh' => 'Kept name',
                 'ville_adh' => 'Kept town',
                 'email_adh' => 'not an email',
-                'mdp_adh' => 'kept password',
-                'mdp_adh2' => 'kept password'
+                'mdp_adh' => 'a kept biscuit password',
+                'mdp_adh2' => 'a kept biscuit password'
             ] + $this->dataAdherentOne();
             unset($values['date_crea_adh']);
             $test_response = $this->app->handle($case['store']->withParsedBody($values));

@@ -2326,7 +2326,15 @@ class Preferences extends GaletteTestCase
 
         //a refused password leaves the login alone, even a valid one
         $this->assertFalse($this->preferences->storeAdminCredentials('GSuperUser', 'abc', $this->login));
-        $this->assertSame(['Too short (6 characters minimum, 3 found)'], $this->preferences->getErrors());
+        $this->assertSame(
+            [
+                'Too short (8 characters minimum, 3 found)',
+                'Password is too easy to guess',
+                'Sequences, like "abc" or "6543", are easy to guess.',
+                'Add another word or two, uncommon words are better.'
+            ],
+            $this->preferences->getErrors()
+        );
         $prefs = new \Galette\Core\Preferences($this->zdb);
         $this->assertSame('admin', $prefs->pref_admin_login);
         $this->assertSame($stored_pass, $prefs->pref_admin_pass);

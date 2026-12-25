@@ -44,72 +44,78 @@
     display: none;
   }
 }
-.password-strength-summary {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: .3em .7em;
-}
 .password-strength-bar {
-  display: inline-flex;
-  gap: 3px;
+  display: flex;
+  gap: 4px;
 
   span {
-    position: relative;
-    width: 2.2em;
-    height: .4em;
+    flex: 1;
+    height: 6px;
     border-radius: 1em;
-    background-color: rgba(0, 0, 0, .1);
+    background-color: @strongTransparentBlack;
   }
   &.bad span.filled { background-color: @red; }
   &.fair span.filled { background-color: @orange; }
   &.good span.filled { background-color: @green; }
-
-  /* required level marker */
-  span.threshold::after {
-    content: '';
-    position: absolute;
-    right: -2px;
-    top: -.3em;
-    bottom: -.3em;
-    width: 1px;
-    background-color: @mutedTextColor;
-  }
 }
 .password-strength-text {
-  display: inline-flex;
-  align-items: center;
-  gap: .6em;
-  font-size: .92em;
+  display: block;
+  margin-top: .4em;
+  line-height: 1.4;
 
+  > span {
+    display: block;
+  }
   .password-strength-level {
-    &.bad { color: @red; }
-    &.fair { color: @orange; }
-    &.good { color: @green; }
+    &.bad { color: @redTextColor; }
+    &.fair { color: @orangeTextColor; }
+    &.good { color: @greenTextColor; }
+  }
+  .password-strength-advice {
+    font-size: .92em;
+    color: @mutedTextColor;
   }
   i.icon {
     margin: 0 .2em 0 0;
   }
 }
-.password-strength-rules {
-  margin: .5em 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: .88em;
-  line-height: 1.6;
-  color: @mutedTextColor;
 
-  ul {
+/*----------------------
+     Show password
+-----------------------*/
+.ui.input.password-toggle-input {
+  position: relative;
+
+  > input {
+    padding-right: 2.6em !important;
+  }
+  > .password-toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 2.6em;
     margin: 0;
-    padding-left: 1.4em;
-    list-style: none;
+    padding: 0;
+    border: 0;
+    border-radius: 0 @defaultBorderRadius @defaultBorderRadius 0;
+    background: transparent;
+    color: @mutedTextColor;
+    cursor: pointer;
+
+    &:hover,
+    &[aria-pressed=true] {
+      color: @textColor;
+    }
+    &:focus-visible {
+      outline: 2px solid @primaryColor;
+      outline-offset: -2px;
+    }
+    i.icon {
+      margin: 0;
+    }
   }
-  li.met,
-  li.missing {
-    color: @textColor;
-  }
-  i.icon {
-    width: 1.2em;
-    margin: 0 .2em 0 0;
-  }
+}
+.ui.message[hidden] {
+  display: none;
 }

@@ -854,6 +854,8 @@ class AuthController extends AbstractController
             );
         }
 
+        $checkpass->setAdherent($this->factory->make(Adherent::class, ['args' => $id_adh, 'deps' => false]));
+
         $errors = [];
         if ($post['mdp_adh'] == '') {
             $errors[] = _T("No password");

@@ -25,6 +25,7 @@ Improvements
 - Actions of each row of the lists are gathered in a menu, with a label for each one
 - Pages follow the light or dark mode of the device, until a member chooses one
 - Installer looks like the login page, on phones too; long lists are folded, and failed operations are listed with their reason; before an update, it tells which version is installed and asks for a backup
+- Safer passwords: weak or common ones are refused, and members see how long it would take to guess theirs
 - Better support of screen readers and keyboard
 - Text follows the default size set in the browser; animations are reduced, and controls stay visible in high contrast modes, when the device asks for it
 - Pages are served faster, with fewer database queries

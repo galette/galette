@@ -20,7 +20,7 @@ const TEST_MEMBER = {
   zipcode:   '1234',
   city:      'New-New-York',
   login:     'e2e.test.user',
-  password:  'E2E-T3st!',
+  password:  'E2E-T3st!pwd',
   email:     'e2e.test.user@example.test',
 
 };

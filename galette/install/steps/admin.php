@@ -8,7 +8,7 @@
 
 declare(strict_types=1);
 
-use Galette\Core\Install as GaletteInstall;
+use Galette\Util\Password;
 
 /**
  * @var \Galette\Core\I18n $i18n
@@ -23,7 +23,7 @@ use Galette\Core\Install as GaletteInstall;
     <div class="two fields">
         <div class="required field">
             <label for="install_adminpass"><?php echo _T("Password:"); ?></label>
-            <input type="password" name="install_adminpass" id="install_adminpass" value="" minlength="<?php echo GaletteInstall::getAdminPasswordMinLength(); ?>" aria-describedby="install_adminpass-description" autocomplete="new-password" required/>
+            <input type="password" name="install_adminpass" id="install_adminpass" value="" minlength="<?php echo Password::MIN_LENGTH; ?>" aria-describedby="install_adminpass-description" autocomplete="new-password" required/>
         </div>
         <div class="required field">
             <label for="install_adminpass_verif"><?php echo _T("Retype password:"); ?></label>
@@ -31,10 +31,11 @@ use Galette\Core\Install as GaletteInstall;
         </div>
     </div>
     <div class="field-description" id="install_adminpass-description">
-        <?php echo sprintf(_T('(at least %1$s characters)'), GaletteInstall::getAdminPasswordMinLength()); ?>
-        <?php echo _T("For a stronger password, mix lowercase and uppercase letters, numbers and special characters."); ?>
+        <?php echo sprintf(_T('(at least %1$s characters)'), Password::MIN_LENGTH); ?>
+        <?php echo _T("A few uncommon words make a strong password that is easy to remember; common passwords, names and dates are refused."); ?>
     </div>
     <div id="install_adminpass-strength"></div>
+    <div id="install_adminpass-mismatch" class="ui negative message" role="alert" hidden><?php echo _T("Password mismatch!"); ?></div>
 
     <div class="installer-actions">
         <div>
@@ -48,22 +49,26 @@ use Galette\Core\Install as GaletteInstall;
             input: '#install_adminpass',
             container: '#install_adminpass-strength',
             url: 'installer.php',
+            confirm: '#install_adminpass_verif',
             data: function() {
                 return {check_password: 1, login: $('#install_adminlogin').val()};
             },
             labels: <?php echo \Safe\json_encode([
-                'valid' => _T("Password is valid :)"),
-                'invalid' => _T("Password is not valid!"),
-                'group' => _T('At least %1$s of the following rules:')
+                'accepted' => _T("Password accepted."),
+                'show' => _T("Show password")
             ], JSON_HEX_TAG); ?>
         });
-        $('#adminform').submit(function(){
-            if ( $('#install_adminpass').val() == $('#install_adminpass_verif').val() ) {
+        var _mismatch = $('#install_adminpass-mismatch');
+        $('#install_adminpass, #install_adminpass_verif').on('input', function() {
+            _mismatch.prop('hidden', true);
+        });
+        $('#adminform').on('submit', function() {
+            if ($('#install_adminpass').val() == $('#install_adminpass_verif').val()) {
                 return true;
-            } else {
-                alert("<?php echo _T("Password mismatch!") ?>");
-                return false;
             }
+            _mismatch.prop('hidden', false);
+            $('#install_adminpass_verif').trigger('focus');
+            return false;
         });
     });
 </script>

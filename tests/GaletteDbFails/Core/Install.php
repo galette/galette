@@ -56,9 +56,11 @@ class Install extends BaseGaletteTestCase
     }
 
     /**
-     * Test command line installer refuses unsupported database version
+     * Run command line installer, that stops on the unsupported database version
+     *
+     * @param string $password Superadmin password
      */
-    public function testCliInstallRefused(): void
+    private function runCliInstall(string $password): CommandTester
     {
         $tester = new CommandTester(new InstallCommand(GALETTE_ROOT));
         $tester->execute(
@@ -72,16 +74,39 @@ class Install extends BaseGaletteTestCase
                 '--dbuser' => USER_DB,
                 '--dbpass' => PWD_DB,
                 '--admin' => 'admin',
-                '--password' => 'Str0ng!Passw0rd'
+                '--password' => $password
             ],
             ['interactive' => false]
         );
+        return $tester;
+    }
+
+    /**
+     * Test command line installer refuses unsupported database version
+     */
+    public function testCliInstallRefused(): void
+    {
+        $tester = $this->runCliInstall('Str0ng!Passw0rd');
 
         $this->assertSame(Command::FAILURE, $tester->getStatusCode());
         $this->assertMatchesRegularExpression(
             '/Minimum version for .+ engine is/',
             $tester->getDisplay()
         );
+        $this->assertStringNotContainsString('Superadmin password is too weak', $tester->getDisplay());
         $this->assertSame([], $this->zdb->getTables('cli_'));
+    }
+
+    /**
+     * Test command line installer warns about a common password, even a long enough one
+     */
+    public function testCliInstallWarnsAboutCommonPassword(): void
+    {
+        $display = $this->runCliInstall('Password123')->getDisplay();
+
+        $this->assertStringContainsString('Superadmin password is too weak', $display);
+        $this->assertStringContainsString('Password is blacklisted!', $display);
+        //only a warning: installation goes on, up to the database version check
+        $this->assertMatchesRegularExpression('/Minimum version for .+ engine is/', $display);
     }
 }

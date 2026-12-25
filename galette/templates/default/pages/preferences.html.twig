@@ -606,13 +606,14 @@
                     <label for="pref_password_length">{{ _T("Password length:") }}</label>
                     <div class="ui right corner labeled input">
                         <div class="ui corner label">
+                            {# TRANS: %1$s is the minimum number of characters #}
                             {% include "components/forms/tip.html.twig" with {
-                                tip: _T("Minimum password length required for all accounts. Minimal size is 6."),
+                                tip: _T("Minimum password length required for all accounts. Minimal size is %1$s.")|format(constant('Galette\\Util\\Password::MIN_LENGTH')),
                                 id: "pref_password_length",
                                 small: false
                             } only %}
                         </div>
-                        <input type="number" name="pref_password_length" id="pref_password_length" aria-describedby="pref_password_length-tip" value="{{ pref.pref_password_length }}" min="6" size="7" required="required"/>
+                        <input type="number" name="pref_password_length" id="pref_password_length" aria-describedby="pref_password_length-tip" value="{{ pref.pref_password_length }}" min="{{ constant('Galette\\Util\\Password::MIN_LENGTH') }}" max="{{ constant('Galette\\Util\\Password::MAX_BYTES') }}" size="7" required="required"/>
                     </div>
                 </div>
                 <div class="inline field">
@@ -628,24 +629,21 @@
                 <div class="inline field">
                     <label for="pref_password_strength" title="{{ _T("Enforce password strength") }}">{{ _T("Password strength:") }}</label>
                     <select name="pref_password_strength" id="pref_password_strength" aria-describedby="pref_password_strength-tip" class="ui dropdown">
-                        <option value="{{ constant('Galette\\Core\\Preferences::PWD_NONE') }}"{% if pref.pref_password_strength == constant('Galette\\Core\\Preferences::PWD_NONE') %} selected="selected"{% endif %}>{{ _T("None (default)") }}</option>
-                        <option value="{{ constant('Galette\\Core\\Preferences::PWD_WEAK') }}"{% if pref.pref_password_strength == constant('Galette\\Core\\Preferences::PWD_WEAK') %} selected="selected"{% endif %}>{{ _T("Weak") }}</option>
-                        <option value="{{ constant('Galette\\Core\\Preferences::PWD_MEDIUM') }}"{% if pref.pref_password_strength == constant('Galette\\Core\\Preferences::PWD_MEDIUM') %} selected="selected"{% endif %}>{{ _T("Medium") }}</option>
-                        <option value="{{ constant('Galette\\Core\\Preferences::PWD_STRONG') }}"{% if pref.pref_password_strength == constant('Galette\\Core\\Preferences::PWD_STRONG') %} selected="selected"{% endif %}>{{ _T("Strong") }}</option>
-                        <option value="{{ constant('Galette\\Core\\Preferences::PWD_VERY_STRONG') }}"{% if pref.pref_password_strength == constant('Galette\\Core\\Preferences::PWD_VERY_STRONG') %} selected="selected"{% endif %}>{{ _T("Very strong") }}</option>
+                        {% for level in enum('Galette\\Enums\\PasswordStrength').cases() %}
+                        <option value="{{ level.value }}"{% if pref.pref_password_strength == level.value %} selected="selected"{% endif %}>{{ level.getLabel() }}</option>
+                        {% endfor %}
                     </select>
                     {% set strength_tip %}
-                        <p>{{ _T("Enforce minimal password strength for all password.") }}<br/>
-                        {{ _T("Levels are:") }}</p>
+                        <p>{{ _T("Passwords are scored on how hard they are to guess: common passwords, words, names, dates, keyboard patterns and what is known about the member all make a password weaker, whatever characters it is made of. A few uncommon words are enough for a strong one.") }}<br/>
+                        {{ _T("A password is refused when it is below the level required:") }}</p>
                         <ul>
-                            <li><em>* {{ _T("None") }}</em> {{ _T("for no strength enforcement") }}</li>
-                            <li><em>* {{ _T("Weak") }}</em> {{ _T("require at least one matched rule") }}</li>
-                            <li><em>* {{ _T("Medium") }}</em> {{ _T("require at least two matched rules") }}</li>
-                            <li><em>* {{ _T("Strong") }}</em> {{ _T("require at least three matched rules (recommended for most usages)") }}</li>
-                            <li><em>* {{ _T("Very strong") }}</em> {{ _T("requires all rules.") }}</li>
+                            <li><em>* {{ _T("None") }}</em> {{ _T("accepts any password") }}</li>
+                            <li><em>* {{ _T("Weak") }}</em> {{ _T("refuses passwords guessed at once") }}</li>
+                            <li><em>* {{ _T("Medium") }}</em> {{ _T("resists a few attempts on the login page") }}</li>
+                            <li><em>* {{ _T("Strong") }}</em> {{ _T("resists repeated attempts on the login page (recommended)") }}</li>
+                            <li><em>* {{ _T("Very strong") }}</em> {{ _T("also resists someone who stole the database; many members will find it hard to reach.") }}</li>
                         </ul>
-                        <p>{{ _T("Rules include lower case characters, upper case characters, numbers, and special characters.") }}<br/>
-                        {{ _T("Note that with any enforcement level, user cannot use his personal information (name, login, ...) as password.") }}</p>
+                        <p>{{ _T("Unless the level is None, members cannot use their personal information (name, login, ...) as password.") }}</p>
                     {% endset %}
                     {% include "components/forms/tip.html.twig" with {
                         tip: strength_tip,
