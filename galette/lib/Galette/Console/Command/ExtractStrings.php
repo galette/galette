@@ -300,7 +300,8 @@ class ExtractStrings extends AbstractCommand
             '--msgid-bugs-address=translations@galette.eu',
             '--force-po'
         );
-        if (!$plugin) {
+        //older xgettext do not look at git for the creation date, nor know the option
+        if (!$plugin && str_contains($this->runProcess([$xgettext, '--help'], $lang_dir, ''), '--no-git')) {
             $command[] = '--no-git';
         }
         array_push($command, '-o', $domain . '.pot', '--files-from=-');
@@ -409,8 +410,10 @@ class ExtractStrings extends AbstractCommand
      * @param string               $cwd     Directory to run command from
      * @param string               $stdin   Standard input
      * @param array<string,string> $env     Environment variables to set
+     *
+     * @return string Standard output
      */
-    private function runProcess(array $command, string $cwd, string $stdin, array $env = []): void
+    private function runProcess(array $command, string $cwd, string $stdin, array $env = []): string
     {
         $process = proc_open(
             command: implode(' ', array_map(escapeshellarg(...), $command)),
@@ -421,7 +424,7 @@ class ExtractStrings extends AbstractCommand
         );
         fwrite($pipes[0], $stdin);
         fclose($pipes[0]);
-        stream_get_contents($pipes[1]);
+        $stdout = stream_get_contents($pipes[1]);
         $stderr = trim(stream_get_contents($pipes[2]));
         fclose($pipes[1]);
         fclose($pipes[2]);
@@ -433,5 +436,6 @@ class ExtractStrings extends AbstractCommand
         if ($stderr !== '' && $this->output->isVerbose()) {
             $this->io->writeln($stderr);
         }
+        return $stdout;
     }
 }
