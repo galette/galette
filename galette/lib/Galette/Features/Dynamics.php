@@ -107,8 +107,7 @@ trait Dynamics
         //values are ignored, stored ones are kept
         $used_fields = array_filter(
             $fields,
-            fn(DynamicField $field): bool => !$this->isDynamicFieldHidden($field)
-                && !$this->isReadOnlyDynamicField($field)
+            fn(DynamicField $field): bool => !$this->isDynamicFieldIgnored($field)
         );
 
         $dynamic_fields = array_filter(
@@ -499,6 +498,16 @@ trait Dynamics
     }
 
     /**
+     * Are posted values ignored for a dynamic field, and stored ones kept?
+     *
+     * @param DynamicField $field Dynamic field
+     */
+    private function isDynamicFieldIgnored(DynamicField $field): bool
+    {
+        return $this->isDynamicFieldHidden($field) || $this->isReadOnlyDynamicField($field);
+    }
+
+    /**
      * Does a file field keep a stored file once the form is stored?
      *
      * @param int               $field_id Field ID
@@ -552,7 +561,7 @@ trait Dynamics
         $stored = [];
 
         foreach ($this->getDynamicUploads($files) as [$field_id, $field, $file, $val_index]) {
-            if ($this->isDynamicFieldHidden($field) || $this->isReadOnlyDynamicField($field)) {
+            if ($this->isDynamicFieldIgnored($field)) {
                 continue;
             }
 
