@@ -41,6 +41,7 @@ Improvements
 - Several values of a repeatable choice dynamic field can be picked in a single list
 - Forms displayed again after an error show everything that was submitted; files have to be selected again, a message names them
 - Two-factor authentication is always available, and optional by default; the twofactor:suspend command stops asking for it for a few hours
+- A Content Security Policy limits the scripts pages can run and the sites they can talk to; customized pages may need changes: scripts written in them are blocked, and external sites have to be allowed from the advanced configuration
 - Secrets such as the SMTP password are stored encrypted, with a key created in the configuration directory, to be backed up along with the database; see the secrets:status and secrets:encrypt commands
 - SMTP and database passwords can be provided by the server environment: GALETTE_SMTP_PASSWORD and GALETTE_DB_PASSWORD, or GALETTE_SMTP_PASSWORD_FILE and GALETTE_DB_PASSWORD_FILE
 - Documents, mailings attachments and dynamic fields files are restricted to a list of extensions, set from the advanced configuration
