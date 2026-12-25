@@ -372,8 +372,9 @@ class SessionLoginTest extends GaletteRoutingTestCase
         $this->assertClosed();
 
         //signing in again opens a new session
+        $since = time();
         $login = $this->openSession();
-        $this->updatePreference('pref_sessions_valid_from', (string)time());
+        $this->updatePreference('pref_sessions_valid_from', (string)$since);
         $this->assertSame($login, $this->nextRequest());
     }
 
