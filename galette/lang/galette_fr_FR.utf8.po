@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-22 21:42+0100\n"
+"POT-Creation-Date: 2026-12-25 16:28+0100\n"
 "PO-Revision-Date: 2026-12-20 09:00+0000\n"
 "Last-Translator: Johan Cwiklinski "
 "<trasher@users.noreply.hosted.weblate.org>\n"
@@ -237,16 +237,6 @@ msgstr "Membre du bureau"
 msgid "Administrator"
 msgstr "Administrateur"
 
-msgid "Feature turned on"
-msgid_plural "Features turned on"
-msgstr[0] "Fonctionnalité activée"
-msgstr[1] "Fonctionnalités activées"
-
-msgid "Feature turned off"
-msgid_plural "Features turned off"
-msgstr[0] "Fonctionnalité désactivée"
-msgstr[1] "Fonctionnalités désactivées"
-
 msgid "API token created"
 msgstr "Jeton d’API créé"
 
@@ -354,27 +344,6 @@ msgstr "La préférence '%1$s' a été enregistrée."
 msgid "Preference '%1$s' has been reset to its default."
 msgstr "La préférence '%1$s' a été réinitialisée à sa valeur par défaut."
 
-#, php-format
-msgid "Set by the %s constant in behavior.inc.php, which takes precedence."
-msgstr "Défini par la constante %s dans behavior.inc.php, qui a la précédence."
-
-msgid "An error occurred :("
-msgstr "Une erreur est survenue :("
-
-#. TRANS: parameter is a comma separated list of feature names
-#, php-format
-msgid "Feature turned on: %1$s."
-msgid_plural "Features turned on: %1$s."
-msgstr[0] "Fonctionnalité activée : %1$s."
-msgstr[1] "Fonctionnalités activées : %1$s."
-
-#. TRANS: parameter is a comma separated list of feature names
-#, php-format
-msgid "Feature turned off: %1$s."
-msgid_plural "Features turned off: %1$s."
-msgstr[0] "Fonctionnalité désactivée : %1$s."
-msgstr[1] "Fonctionnalités désactivées : %1$s."
-
 msgid "OPcache has been reset."
 msgstr "OPcache a été réinitialisé."
 
@@ -389,6 +358,9 @@ msgstr "Le cache a été vidé."
 
 msgid "Previous versions caches have been deleted."
 msgstr "Les caches des versions précédentes ont été supprimés."
+
+msgid "An error occurred :("
+msgstr "Une erreur est survenue :("
 
 msgid "All sessions have been closed, but yours."
 msgstr "Toutes les sessions ont été fermées, sauf la vôtre."
@@ -1041,6 +1013,11 @@ msgstr "Supprimer l’adhérent %1$s"
 msgid "You are about to remove %1$s members."
 msgstr "Vous êtes sur le point de supprimer %1$s adhérents."
 
+#. TRANS: parameter is the member name
+#, php-format
+msgid "You are not allowed to remove %1$s."
+msgstr "Vous n'êtes pas autorisé à supprimer %1$s."
+
 #. TRANS: parameter is the member identifier
 #, php-format
 msgid "No member #%1$s."
@@ -1122,6 +1099,9 @@ msgstr "Le type de paiement « %1$s » a été modifié avec succès."
 #, php-format
 msgid "Remove payment type %1$s"
 msgstr "Supprimer le type de paiement %1$s"
+
+msgid "Cannot delete this label: it's still used"
+msgstr "Impossible de supprimer cet intitulé : il est toujours utilisé"
 
 #. TRANS: %1$s is the role name
 #, php-format
@@ -2103,13 +2083,6 @@ msgid "Dump every SQL query to the logs."
 msgstr "Écrit chaque requête SQL dans les journaux."
 
 msgid ""
-"Features to activate, among those declared in the feature flags registry. "
-"Takes precedence over the features turned on from this page."
-msgstr ""
-"Fonctionnalités à activer, parmi celles déclarées dans le registre des "
-"fonctionnalités. Prévaut sur les fonctionnalités activées depuis cette page."
-
-msgid ""
 "Accounts offered on the login page in DEMO mode, each with its login, "
 "password and label."
 msgstr ""
@@ -2265,6 +2238,9 @@ msgstr "Type d’installation"
 msgid "Database"
 msgstr "Base de données"
 
+msgid "Before updating"
+msgstr "Avant la mise à jour"
+
 msgid "Database access and permissions"
 msgstr "Accès et permissions de la base de données"
 
@@ -2288,6 +2264,9 @@ msgstr "Initialisation de Galette"
 
 msgid "End!"
 msgstr "Fin !"
+
+msgid "Failed operations"
+msgstr "Opérations en échec"
 
 msgid "Database type unknown"
 msgstr "Type de base inconnu"
@@ -2579,6 +2558,16 @@ msgstr "- La valeur de '%1$s' doit être un nombre positif !"
 
 msgid "- Unknown two-factor authentication mode!"
 msgstr "- Mode d'authentification deux facteurs inconnu !"
+
+#. TRANS: %2$s and %3$s are the lowest and the highest number of characters
+#, php-format
+msgid "- The password length must be between %2$s and %3$s characters!"
+msgstr ""
+"- La longueur du mot de passe doit être comprise entre %2$s et %3$s "
+"caractères !"
+
+msgid "- Unknown password strength!"
+msgstr "- Robustesse de mot de passe inconnue !"
 
 #. TRANS: first parameter is the setting name, second the lowest value it takes
 #, php-format
@@ -3377,6 +3366,13 @@ msgstr "N'est plus adhérent"
 msgid "Late of %1$s days (since %2$s)"
 msgstr "En retard de %1$s jours (depuis le %2$s)"
 
+msgid ""
+"- You are not allowed to change the username, the password or the email "
+"address of this member."
+msgstr ""
+"- Vous n'êtes pas autorisé à modifier l'identifiant, le mot de passe ou "
+"l'adresse de courriel de cet adhérent."
+
 msgid "You have to select a group you own!"
 msgstr "Vous devez sélectionner un groupe que vous gérez !"
 
@@ -3477,6 +3473,11 @@ msgstr " (%1$s ans)"
 #, php-format
 msgid "Duplicated from %1$s (%2$s)"
 msgstr "Dupliqué depuis %1$s (%2$s)"
+
+#. TRANS: parameter is the member name
+#, php-format
+msgid "- You are not allowed to activate or deactivate the account of %1$s."
+msgstr "- Vous n'êtes pas autorisé à activer ou désactiver le compte de %1$s."
 
 msgid "A token must belong to a member."
 msgstr "Un jeton doit appartenir à un adhérent."
@@ -3604,9 +3605,6 @@ msgstr[1] "%1$s mois"
 
 msgid "Label does not exist"
 msgstr "L’intitulé n’existe pas"
-
-msgid "Cannot delete this label: it's still used"
-msgstr "Impossible de supprimer cet intitulé : il est toujours utilisé"
 
 msgid "Document type"
 msgstr "Type de document"
@@ -3909,13 +3907,16 @@ msgid "Weak"
 msgstr "Faible"
 
 msgid "Medium"
-msgstr "Moyenne"
+msgstr "Moyen"
 
 msgid "Strong"
 msgstr "Fort"
 
 msgid "Very strong"
 msgstr "Très fort"
+
+msgid "Very weak"
+msgstr "Très faible"
 
 msgid "Inherit"
 msgstr "Hérite"
@@ -4794,6 +4795,9 @@ msgstr ""
 "L’instance de Galette demandée est actuellement en cours de maintenance. "
 "Merci de revenir plus tard."
 
+msgid "Log in as super administrator"
+msgstr "Se connecter en tant que super administrateur"
+
 msgid "Galette needs update!"
 msgstr "Galette requiert une mise à jour !"
 
@@ -5326,6 +5330,13 @@ msgstr "La photo n’a pas été enregistrée !"
 msgid "Photo has not been copied!"
 msgstr "La photo n’a pas été copiée !"
 
+#. TRANS: %1$s is the maximum number of characters
+#, php-format
+msgid "Too long (%1$s characters maximum, accented ones count for several)"
+msgstr ""
+"Trop long (%1$s caractères maximum, les caractères accentués comptent pour "
+"plusieurs)"
+
 msgid "Password is blacklisted!"
 msgstr "Le mot de passe est sur liste noire !"
 
@@ -5333,40 +5344,122 @@ msgstr "Le mot de passe est sur liste noire !"
 msgid "Too short (%1$s characters minimum, %2$s found)"
 msgstr "Trop court (%1$s caractères minimum, %2$s trouvés)"
 
+msgid "Password is too easy to guess"
+msgstr "Le mot de passe est trop facile à deviner"
+
 msgid "Do not use any of your personal information as password!"
 msgstr "N'utilisez pas vos informations personnelles comme mot de passe !"
 
-msgid "Does not contains lowercase letters"
-msgstr "Ne contient pas de lettres minuscules"
+msgid "Add another word or two, uncommon words are better."
+msgstr "Ajoutez un mot ou deux, de préférence peu courants."
 
-msgid "Does not contains uppercase letters"
-msgstr "Ne contient pas de lettres majuscules"
+msgid "Your personal information is easy to guess."
+msgstr "Vos informations personnelles sont faciles à deviner."
 
-msgid "Does not contains letters"
-msgstr "Ne contient pas de lettres"
+msgid "Names of the association and of Galette are easy to guess."
+msgstr "Les noms de l'association et de Galette sont faciles à deviner."
 
-msgid "Does not contains numbers"
-msgstr "Ne contient pas de chiffres"
+msgid "Passwords that are not allowed are easy to guess, even in a longer one."
+msgstr ""
+"Les mots de passe interdits sont faciles à deviner, même au sein d'un plus "
+"long."
 
-msgid "Does not contains special characters"
-msgstr "Ne contient pas de caractères spéciaux"
+msgid "It looks like a commonly used password."
+msgstr "Il ressemble à un mot de passe courant."
 
-msgid "Letters"
-msgstr "Lettres"
+msgid "Common names are easy to guess."
+msgstr "Les noms courants sont faciles à deviner."
 
-msgid "Lowercase and uppercase letters"
-msgstr "Lettres minuscules et majuscules"
+msgid "Common words are easy to guess."
+msgstr "Les mots courants sont faciles à deviner."
 
-msgid "Numbers"
-msgstr "Chiffres"
+msgid "Predictable substitutions, like \"@\" for \"a\", do not help much."
+msgstr ""
+"Les substitutions prévisibles, comme « @ » pour « a », n'aident pas beaucoup."
 
-msgid "Special characters"
-msgstr "Caractères spéciaux"
+msgid "Reversed words are not much harder to guess."
+msgstr "Les mots inversés ne sont guère plus difficiles à deviner."
+
+msgid "Keyboard patterns are easy to guess."
+msgstr "Les suites de touches du clavier sont faciles à deviner."
+
+msgid "Repeats, like \"aaa\" or \"abcabc\", are easy to guess."
+msgstr "Les répétitions, comme « aaa » ou « abcabc », sont faciles à deviner."
+
+msgid "Sequences, like \"abc\" or \"6543\", are easy to guess."
+msgstr "Les séquences, comme « abc » ou « 6543 », sont faciles à deviner."
+
+msgid "Dates and years are easy to guess."
+msgstr "Les dates et les années sont faciles à deviner."
+
+msgid "guessed in less than a second"
+msgstr "deviné en moins d'une seconde"
+
+msgid "guessed in centuries"
+msgstr "deviné en plusieurs siècles"
+
+#. TRANS: %1$d is the number of seconds
+#, php-format
+msgid "guessed in %1$d second"
+msgid_plural "guessed in %1$d seconds"
+msgstr[0] "deviné en %1$d seconde"
+msgstr[1] "deviné en %1$d secondes"
+
+#. TRANS: %1$d is the number of minutes
+#, php-format
+msgid "guessed in %1$d minute"
+msgid_plural "guessed in %1$d minutes"
+msgstr[0] "deviné en %1$d minute"
+msgstr[1] "deviné en %1$d minutes"
+
+#. TRANS: %1$d is the number of hours
+#, php-format
+msgid "guessed in %1$d hour"
+msgid_plural "guessed in %1$d hours"
+msgstr[0] "deviné en %1$d heure"
+msgstr[1] "deviné en %1$d heures"
+
+#. TRANS: %1$d is the number of days
+#, php-format
+msgid "guessed in %1$d day"
+msgid_plural "guessed in %1$d days"
+msgstr[0] "deviné en %1$d jour"
+msgstr[1] "deviné en %1$d jours"
+
+#. TRANS: %1$d is the number of months
+#, php-format
+msgid "guessed in %1$d month"
+msgid_plural "guessed in %1$d months"
+msgstr[0] "deviné en %1$d mois"
+msgstr[1] "deviné en %1$d mois"
+
+#. TRANS: %1$d is the number of years
+#, php-format
+msgid "guessed in %1$d year"
+msgid_plural "guessed in %1$d years"
+msgstr[0] "deviné en %1$d an"
+msgstr[1] "deviné en %1$d ans"
+
+msgid "This password is not allowed, it is one of the first to be tried."
+msgstr "Ce mot de passe est interdit, c'est l'un des premiers à être essayés."
+
+msgid "Choose another one."
+msgstr "Choisissez-en un autre."
+
+#. TRANS: %1$d is the number of missing characters
+#, php-format
+msgid "%1$d more character is needed."
+msgid_plural "%1$d more characters are needed."
+msgstr[0] "Il manque %1$d caractère."
+msgstr[1] "Il manque %1$d caractères."
 
 #. TRANS: %1$s is the minimum number of characters
 #, php-format
-msgid "At least %1$s characters"
-msgstr "Au moins %1$s caractères"
+msgid "Passwords have at least %1$s characters."
+msgstr "Les mots de passe comptent au moins %1$s caractères."
+
+msgid "It is still too easy to guess."
+msgstr "Il est encore trop facile à deviner."
 
 #, php-format
 msgid "%1$s day"
@@ -5459,6 +5552,9 @@ msgstr "Groupe supprimé"
 msgid "Test event"
 msgstr "Évènement de test"
 
+msgid "Wrong installation code"
+msgstr "Code d'installation incorrect"
+
 msgid "No host"
 msgstr "Aucun hôte"
 
@@ -5477,14 +5573,14 @@ msgstr "Pas de préfixe de table"
 msgid "The username cannot contain the @ character"
 msgstr "L’identifiant ne peut pas contenir le caractère @"
 
-msgid "Galette Installation"
+msgid "Galette update"
+msgstr "Mise à jour de Galette"
+
+msgid "Galette installation"
 msgstr "Installation de Galette"
 
 msgid "Skip to content"
 msgstr "Aller au contenu"
-
-msgid "Galette installation"
-msgstr "Installation de Galette"
 
 msgid "Read the manual"
 msgstr "Lire la documentation"
@@ -5515,6 +5611,20 @@ msgstr "Sélection de la version"
 
 msgid "Database installation"
 msgstr "Installation de la base de données"
+
+msgid "The installer is disabled."
+msgstr "L'installeur est désactivé."
+
+msgid "Installation code"
+msgstr "Code d'installation"
+
+msgid "Installation steps"
+msgstr "Étapes de l'installation"
+
+#. TRANS: %1$s is the current step number, %2$s the count of steps
+#, php-format
+msgid "Step %1$s of %2$s"
+msgstr "Étape %1$s sur %2$s"
 
 msgid "Documentation"
 msgstr "Documentation"
@@ -5742,6 +5852,26 @@ msgstr "Impossible de migrer les choix du champ %d : %s"
 msgid "System roles have been created."
 msgstr "Les rôles système ont été créés."
 
+msgid ""
+"Two-factor authentication remains optional: the mandatory policy that was "
+"stored did not apply. It can be chosen from the security settings."
+msgstr ""
+"L'authentification à deux facteurs reste facultative : l'obligation "
+"enregistrée ne s'appliquait pas. Elle peut être choisie dans les réglages de "
+"sécurité."
+
+#. TRANS: %1$s is the minimum number of characters
+#, php-format
+msgid ""
+"New passwords must have at least %1$s characters, be hard to guess and not "
+"be common ones. Existing passwords still work; requirements can be changed "
+"from the security settings."
+msgstr ""
+"Les nouveaux mots de passe doivent compter au moins %1$s caractères, être "
+"difficiles à deviner et ne pas être courants. Les mots de passe existants "
+"fonctionnent toujours ; les exigences peuvent être modifiées dans les "
+"réglages de sécurité."
+
 #. TRANS: %1$s is a file name, %2$s a directory
 #, php-format
 msgid "%1$s has been copied to %2$s."
@@ -5825,25 +5955,31 @@ msgstr ""
 msgid "Please chose the parameters of the admin account on Galette"
 msgstr "Veuillez choisir les paramètres du compte administrateur Galette"
 
+msgid "Retype password:"
+msgstr "Retaper le mot de passe :"
+
 #, php-format
 msgid "(at least %1$s characters)"
 msgstr "(au moins %1$s caractères)"
 
 msgid ""
-"For a stronger password, mix lowercase and uppercase letters, numbers and "
-"special characters."
+"A few uncommon words make a strong password that is easy to remember; common "
+"passwords, names and dates are refused."
 msgstr ""
-"Pour un mot de passe plus robuste, mélangez minuscules, majuscules, chiffres "
-"et caractères spéciaux."
+"Quelques mots peu courants forment un mot de passe robuste et facile à "
+"retenir ; les mots de passe courants, les noms et les dates sont refusés."
 
-msgid "Retype password:"
-msgstr "Retaper le mot de passe :"
+msgid "Password mismatch!"
+msgstr "Les mots de passe ne correspondent pas !"
 
 msgid "Next step"
 msgstr "Étape suivante"
 
-msgid "Password mismatch!"
-msgstr "Les mots de passe ne correspondent pas !"
+msgid "Password accepted."
+msgstr "Mot de passe accepté."
+
+msgid "Show password"
+msgstr "Afficher le mot de passe"
 
 msgid "Photos"
 msgstr "Photos"
@@ -5862,6 +5998,18 @@ msgstr "Fichiers"
 
 msgid "Plugins data"
 msgstr "Données des plugins"
+
+msgid ""
+"Galette is already installed here: it will be updated, and your data and "
+"settings kept."
+msgstr ""
+"Galette est déjà installé ici : il sera mis à jour, vos données et vos "
+"réglages seront conservés."
+
+msgid "The database is not changed until you confirm the update, on next step."
+msgstr ""
+"La base de données n'est pas modifiée tant que vous n'avez pas confirmé la "
+"mise à jour, à l'étape suivante."
 
 msgid "Welcome to the Galette Install!"
 msgstr "Bienvenue à l’installation de Galette !"
@@ -5882,9 +6030,6 @@ msgstr "Version de PHP"
 msgid "Date settings"
 msgstr "Paramètres de date"
 
-msgid "PHP Modules"
-msgstr "Modules PHP"
-
 msgid ""
 "Some PHP modules are missing. Please install them or contact your support."
 "<br/>More information on required modules may be found in the documentation."
@@ -5893,11 +6038,14 @@ msgstr ""
 "votre support.<br/>Davantage d’informations sur les modules requis pourront "
 "être trouvées dans la documentation."
 
-msgid "Files permissions"
-msgstr "Permissions de fichiers"
+msgid "PHP Modules"
+msgstr "Modules PHP"
 
 msgid "Encryption key"
 msgstr "Clé de chiffrement"
+
+msgid "Files permissions"
+msgstr "Permissions de fichiers"
 
 #. TRANS: %1$s is the path of the encryption key file
 #, php-format
@@ -5958,6 +6106,29 @@ msgstr ""
 msgid "Retry"
 msgstr "Réessayer"
 
+#. TRANS: %1$s is the name of the file
+#, php-format
+msgid "Galette is unable to write a code in the %1$s file."
+msgstr "Galette ne peut pas écrire de code dans le fichier %1$s."
+
+#, php-format
+msgid ""
+"To go on, enter the code written in the %1$s file of Galette data directory."
+msgstr ""
+"Pour continuer, saisissez le code inscrit dans le fichier %1$s du dossier de "
+"données de Galette."
+
+#, php-format
+msgid ""
+"If you cannot read it, replace it with a code of your own, at least %1$s "
+"characters long."
+msgstr ""
+"Si vous ne pouvez pas le lire, remplacez-le par un code de votre choix, d'au "
+"moins %1$s caractères."
+
+msgid "Homepage"
+msgstr "Page d’accueil"
+
 msgid "If it hadn't been made, create a database and a user for Galette."
 msgstr ""
 "Si ce n’est pas déjà fait, créez une base de données et un utilisateur pour "
@@ -5998,12 +6169,6 @@ msgstr "(Indiquez le préfixe ACTUEL de vos tables Galette)"
 msgid "Back"
 msgstr "Retour"
 
-msgid "Check of the database"
-msgstr "Vérification de la base"
-
-msgid "Database exists and connection parameters are OK."
-msgstr "La base existe et les paramètres de connexion sont corrects."
-
 msgid "Incompatible database version."
 msgstr "Version de base de données Incompatible."
 
@@ -6023,9 +6188,6 @@ msgstr ""
 "La base n’est pas accessible. Veuillez revenir en arrière pour saisir à "
 "nouveau les paramètres de connexion."
 
-msgid "Permissions on the base"
-msgstr "Permissions sur la base"
-
 msgid ""
 "GALETTE hasn't got enough permissions on the database to continue the "
 "installation."
@@ -6039,6 +6201,28 @@ msgstr ""
 "Galette ne dispose pas de droits suffisants sur la base de données pour "
 "poursuivre la mise à jour."
 
+msgid "Permissions on the base"
+msgstr "Permissions sur la base"
+
+msgid "Installed version"
+msgstr "Version installée"
+
+msgid "New version"
+msgstr "Nouvelle version"
+
+msgid "Back up your database and your files first"
+msgstr "Sauvegardez d'abord votre base de données et vos fichiers"
+
+msgid ""
+"The update cannot be undone: a backup is the only way to go back to the "
+"installed version."
+msgstr ""
+"La mise à jour ne peut pas être annulée : une sauvegarde est le seul moyen "
+"de revenir à la version installée."
+
+msgid "Update the database"
+msgstr "Mettre à jour la base de données"
+
 msgid "Database has not been installed!"
 msgstr "La base de données n’a pas été installée !"
 
@@ -6050,6 +6234,9 @@ msgstr "La base de données a été installée :)"
 
 msgid "Database has been upgraded :)"
 msgstr "La base de données a été mise à jour :)"
+
+msgid "Operations on the database"
+msgstr "Opérations sur la base de données"
 
 msgid "It seems you already use latest Galette version!"
 msgstr "Il semble que vous utilisiez déjà la dernière version de Galette !"
@@ -6102,9 +6289,6 @@ msgstr "et"
 msgid "Cancel"
 msgstr "Annuler"
 
-msgid "The installer is disabled."
-msgstr "L'installeur est désactivé."
-
 msgid "For security reasons, Galette installer is disabled by default."
 msgstr ""
 "Pour des raisons de sécurité, l'installeur de Galette est désactivé par "
@@ -6120,9 +6304,6 @@ msgstr ""
 
 msgid "I have created the file, reload"
 msgstr "J'ai créé le fichier, recharger"
-
-msgid "Homepage"
-msgstr "Page d’accueil"
 
 msgid "Galette has been successfully installed!"
 msgstr "Galette a été installé avec succès !"
@@ -6145,6 +6326,9 @@ msgstr ""
 msgid "Remember to remove it manually to re-secure the installer."
 msgstr ""
 "Rappelez-vous de le supprimer manuellement pour sécuriser l'installateur."
+
+msgid "Initialized data"
+msgstr "Données initialisées"
 
 msgid "Send anonymous and imprecise data about your Galette instance"
 msgstr ""
@@ -6308,6 +6492,14 @@ msgstr ""
 "affichée sur la page trombinoscope.<br>Notez que les administrateurs peuvent "
 "désactiver les pages publiques ; dans ce cas, ce paramètre n’aura aucun "
 "effet."
+
+msgid "Username and password of this account are locked on the demonstration."
+msgstr ""
+"L'identifiant et le mot de passe de ce compte sont verrouillés sur la "
+"démonstration."
+
+msgid "You are not allowed to change it for this member."
+msgstr "Vous n'êtes pas autorisé à le modifier pour cet adhérent."
 
 msgid "(numbers only)"
 msgstr "(chiffres uniquement)"
@@ -6548,6 +6740,15 @@ msgid ""
 msgstr ""
 "Extension d'adhésion donnée par une cotisation de ce type. La valeur par "
 "défaut se règle dans les préférences, onglet « Paramètres »."
+
+msgid ""
+"This application runs under DEMO mode, all features may not be available."
+msgstr ""
+"Cette application tourne en mode DEMO, toutes les fonctionnalités peuvent ne "
+"pas être disponibles."
+
+msgid "Demonstration"
+msgstr "Démonstration"
 
 msgid "Permissions"
 msgstr "Permissions"
@@ -6907,6 +7108,17 @@ msgstr "Rôle des personnes à ajouter"
 msgid "No member attached"
 msgstr "Aucun adhérent attaché"
 
+msgid "The installer is enabled"
+msgstr "L'installateur est activé"
+
+#, php-format
+msgid ""
+"If you are neither installing nor updating Galette, remove the %1$s file "
+"from its data directory."
+msgstr ""
+"Si vous n'êtes pas en train d'installer ou de mettre à jour Galette, "
+"supprimez le fichier %1$s de son dossier de données."
+
 msgid "S,M,T,W,T,F,S"
 msgstr "D,L,M,M,J,V,S"
 
@@ -7061,16 +7273,6 @@ msgstr "Envoyer"
 msgid "An error occurred testing mail server connection :("
 msgstr ""
 "Une erreur est survenue lors du test de la connexion au serveur mail :("
-
-msgid "Password is valid :)"
-msgstr "Mot de passe valide :)"
-
-msgid "Password is not valid!"
-msgstr "Mot de passe invalide !"
-
-#, php-format
-msgid "At least %1$s of the following rules:"
-msgstr "Au moins %1$s des règles suivantes :"
 
 msgid "An error occurred checking password :("
 msgstr "Une erreur est survenue lors de la vérification du mot de passe :("
@@ -7317,15 +7519,6 @@ msgstr ""
 
 msgid "Superadmin"
 msgstr "Superadmin"
-
-msgid ""
-"This application runs under DEMO mode, all features may not be available."
-msgstr ""
-"Cette application tourne en mode DEMO, toutes les fonctionnalités peuvent ne "
-"pas être disponibles."
-
-msgid "Demonstration"
-msgstr "Démonstration"
 
 msgid "Maintenance"
 msgstr "Maintenance"
@@ -8039,9 +8232,6 @@ msgstr "Aller"
 msgid "This page can break your installation, be very careful."
 msgstr "Cette page peut casser votre installation, soyez très prudent."
 
-msgid "Experimental features"
-msgstr "Fonctionnalités expérimentales"
-
 msgid "Constants"
 msgstr "Constantes"
 
@@ -8066,6 +8256,10 @@ msgstr ""
 
 msgid "unknown"
 msgstr "inconnu"
+
+#, php-format
+msgid "Set by the %s constant in behavior.inc.php, which takes precedence."
+msgstr "Défini par la constante %s dans behavior.inc.php, qui a la précédence."
 
 msgid "locked"
 msgstr "verrouillé"
@@ -8117,31 +8311,6 @@ msgstr "Réinitialiser au défaut"
 msgid "Reset '%s' to its default"
 msgstr "Réinitialiser '%s' à son défaut"
 
-msgid ""
-"These features are meant to be tested. Enable one to try it on this "
-"instance, and tell us how it goes; disable it again at any time."
-msgstr ""
-"Ces fonctionnalités sont destinées à être testées. Activez-en une pour "
-"l'essayer sur cette instance, et faites-nous part de vos retours ; vous "
-"pouvez la désactiver à tout moment."
-
-msgid "Description"
-msgstr "Description"
-
-msgid "Requirements"
-msgstr "Prérequis"
-
-msgid "Disable"
-msgstr "Désactiver"
-
-msgid "Enable"
-msgstr "Activer"
-
-msgid ""
-"Declared in behavior.inc.php or in the environment, which takes precedence."
-msgstr ""
-"Déclarée dans behavior.inc.php ou dans l'environnement, qui a la précédence."
-
 #, php-format
 msgid ""
 "Galette reads these from %s, so they cannot be edited from here. One marked "
@@ -8151,6 +8320,9 @@ msgstr ""
 "Galette les lit depuis %s, donc ils ne peuvent pas être modifiés d'ici. Le "
 "entrées dépréciées sont toujours déclarées ici bien qu'un réglage ci-dessus "
 "le remplace, et annule ce réglage jusqu'à ce que vous le supprimiez."
+
+msgid "Description"
+msgstr "Description"
 
 #, php-format
 msgid "Replaced by the \"%s\" setting."
@@ -10343,9 +10515,15 @@ msgstr "Inconnu"
 msgid "Click here to deactivate plugin '%1$s'"
 msgstr "Cliquez ici pour désactiver le plugin « %1$s »"
 
+msgid "Disable"
+msgstr "Désactiver"
+
 #, php-format
 msgid "Activate plugin '%1$s'"
 msgstr "Activer le plugin « %1$s »"
+
+msgid "Enable"
+msgstr "Activer"
 
 msgid ""
 "Enter a text (HTML allowed) that will be displayed in the footer of every "
@@ -10601,13 +10779,28 @@ msgstr "Requise pour les administrateurs et membres du bureau"
 msgid "Required for everyone"
 msgstr "Requise pour tous"
 
+msgid "Not available on the demonstration"
+msgstr "Non disponible sur la démonstration"
+
+msgid ""
+"When it is required, members who cannot give a code are locked out. From the "
+"server, the twofactor:reset console command removes the second factor of an "
+"account, and twofactor:suspend stops asking for codes for a few hours."
+msgstr ""
+"Lorsqu'elle est obligatoire, les adhérents qui ne peuvent pas fournir de "
+"code ne peuvent plus se connecter. Depuis le serveur, la commande console "
+"twofactor:reset retire le second facteur d'un compte, et twofactor:suspend "
+"cesse de demander les codes pendant quelques heures."
+
 msgid "Password length:"
 msgstr "Longueur du mot de passe :"
 
-msgid "Minimum password length required for all accounts. Minimal size is 6."
+#, php-format
+msgid ""
+"Minimum password length required for all accounts. Minimal size is %1$s."
 msgstr ""
-"Longueur minimale du mot de passe requis pour tous les comptes. La taille "
-"minimale est 6."
+"Longueur minimale du mot de passe exigée pour tous les comptes. La taille "
+"minimale est de %1$s."
 
 msgid "Enable password blacklists"
 msgstr "Activer la liste noire des mots de passe"
@@ -10624,50 +10817,52 @@ msgstr ""
 "pouvez ajouter les vôtres."
 
 msgid "Enforce password strength"
-msgstr "Respect de la complexité du mot de passe"
+msgstr "Imposer la robustesse du mot de passe"
 
 msgid "Password strength:"
-msgstr "Complexité du mot de passe :"
-
-msgid "None (default)"
-msgstr "Aucun (défaut)"
-
-msgid "Enforce minimal password strength for all password."
-msgstr "Respect de la longueur minimale du mot de passe pour tous les comptes."
-
-msgid "Levels are:"
-msgstr "Les niveaux sont :"
-
-msgid "for no strength enforcement"
-msgstr "pour désactiver la complexité"
-
-msgid "require at least one matched rule"
-msgstr "requiert le respect d'au moins une règle"
-
-msgid "require at least two matched rules"
-msgstr "requiert le respect d'au moins deux règles"
-
-msgid "require at least three matched rules (recommended for most usages)"
-msgstr ""
-"requiert le respect d'au moins trois règles (recommandé pour la plupart des "
-"utilisations)"
-
-msgid "requires all rules."
-msgstr "requiert le respect de toutes les règles."
+msgstr "Robustesse du mot de passe :"
 
 msgid ""
-"Rules include lower case characters, upper case characters, numbers, and "
-"special characters."
+"Passwords are scored on how hard they are to guess: common passwords, words, "
+"names, dates, keyboard patterns and what is known about the member all make "
+"a password weaker, whatever characters it is made of. A few uncommon words "
+"are enough for a strong one."
 msgstr ""
-"Les règles comprennent les caractères minuscules, les caractères majuscules, "
-"les nombres et les caractères spéciaux."
+"Les mots de passe sont évalués selon la difficulté à les deviner : les mots "
+"de passe courants, les mots, les noms, les dates, les suites de touches du "
+"clavier et ce qui est connu de l'adhérent affaiblissent un mot de passe, "
+"quels que soient les caractères qui le composent. Quelques mots peu courants "
+"suffisent pour qu'il soit fort."
+
+msgid "A password is refused when it is below the level required:"
+msgstr "Un mot de passe est refusé lorsqu'il est en dessous du niveau exigé :"
+
+msgid "accepts any password"
+msgstr "accepte n'importe quel mot de passe"
+
+msgid "refuses passwords guessed at once"
+msgstr "refuse les mots de passe devinés immédiatement"
+
+msgid "resists a few attempts on the login page"
+msgstr "résiste à quelques tentatives sur la page de connexion"
+
+msgid "resists repeated attempts on the login page (recommended)"
+msgstr ""
+"résiste à des tentatives répétées sur la page de connexion (recommandé)"
 
 msgid ""
-"Note that with any enforcement level, user cannot use his personal "
-"information (name, login, ...) as password."
+"also resists someone who stole the database; many members will find it hard "
+"to reach."
 msgstr ""
-"Notez qu'avec n'importe quel niveau de complexité, l'utilisateur ne pourra "
-"utiliser ses informations personnelles (nom, login, ...) comme mot de passe."
+"résiste aussi à une personne qui aurait volé la base de données ; de "
+"nombreux adhérents auront du mal à l'atteindre."
+
+msgid ""
+"Unless the level is None, members cannot use their personal information "
+"(name, login, ...) as password."
+msgstr ""
+"Sauf si le niveau est Aucun, les adhérents ne peuvent pas utiliser leurs "
+"informations personnelles (nom, identifiant, ...) comme mot de passe."
 
 msgid "Test a password:"
 msgstr "Tester un mot de passe :"
@@ -11393,6 +11588,162 @@ msgstr "Envois"
 
 msgid "Public page content"
 msgstr "Contenu page publique"
+
+#~ msgid "Feature turned on"
+#~ msgid_plural "Features turned on"
+#~ msgstr[0] "Fonctionnalité activée"
+#~ msgstr[1] "Fonctionnalités activées"
+
+#~ msgid "Feature turned off"
+#~ msgid_plural "Features turned off"
+#~ msgstr[0] "Fonctionnalité désactivée"
+#~ msgstr[1] "Fonctionnalités désactivées"
+
+#, php-format
+#~ msgid "Feature turned on: %1$s."
+#~ msgid_plural "Features turned on: %1$s."
+#~ msgstr[0] "Fonctionnalité activée : %1$s."
+#~ msgstr[1] "Fonctionnalités activées : %1$s."
+
+#, php-format
+#~ msgid "Feature turned off: %1$s."
+#~ msgid_plural "Features turned off: %1$s."
+#~ msgstr[0] "Fonctionnalité désactivée : %1$s."
+#~ msgstr[1] "Fonctionnalités désactivées : %1$s."
+
+#~ msgid ""
+#~ "Features to activate, among those declared in the feature flags registry. "
+#~ "Takes precedence over the features turned on from this page."
+#~ msgstr ""
+#~ "Fonctionnalités à activer, parmi celles déclarées dans le registre des "
+#~ "fonctionnalités. Prévaut sur les fonctionnalités activées depuis cette "
+#~ "page."
+
+#~ msgid "Does not contains lowercase letters"
+#~ msgstr "Ne contient pas de lettres minuscules"
+
+#~ msgid "Does not contains uppercase letters"
+#~ msgstr "Ne contient pas de lettres majuscules"
+
+#~ msgid "Does not contains letters"
+#~ msgstr "Ne contient pas de lettres"
+
+#~ msgid "Does not contains numbers"
+#~ msgstr "Ne contient pas de chiffres"
+
+#~ msgid "Does not contains special characters"
+#~ msgstr "Ne contient pas de caractères spéciaux"
+
+#~ msgid "Letters"
+#~ msgstr "Lettres"
+
+#~ msgid "Lowercase and uppercase letters"
+#~ msgstr "Lettres minuscules et majuscules"
+
+#~ msgid "Numbers"
+#~ msgstr "Chiffres"
+
+#~ msgid "Special characters"
+#~ msgstr "Caractères spéciaux"
+
+#, php-format
+#~ msgid "At least %1$s characters"
+#~ msgstr "Au moins %1$s caractères"
+
+#~ msgid "Galette Installation"
+#~ msgstr "Installation de Galette"
+
+#~ msgid ""
+#~ "For a stronger password, mix lowercase and uppercase letters, numbers and "
+#~ "special characters."
+#~ msgstr ""
+#~ "Pour un mot de passe plus robuste, mélangez minuscules, majuscules, "
+#~ "chiffres et caractères spéciaux."
+
+#~ msgid "Check of the database"
+#~ msgstr "Vérification de la base"
+
+#~ msgid "Database exists and connection parameters are OK."
+#~ msgstr "La base existe et les paramètres de connexion sont corrects."
+
+#~ msgid "Password is valid :)"
+#~ msgstr "Mot de passe valide :)"
+
+#~ msgid "Password is not valid!"
+#~ msgstr "Mot de passe invalide !"
+
+#, php-format
+#~ msgid "At least %1$s of the following rules:"
+#~ msgstr "Au moins %1$s des règles suivantes :"
+
+#~ msgid "Experimental features"
+#~ msgstr "Fonctionnalités expérimentales"
+
+#~ msgid ""
+#~ "These features are meant to be tested. Enable one to try it on this "
+#~ "instance, and tell us how it goes; disable it again at any time."
+#~ msgstr ""
+#~ "Ces fonctionnalités sont destinées à être testées. Activez-en une pour "
+#~ "l'essayer sur cette instance, et faites-nous part de vos retours ; vous "
+#~ "pouvez la désactiver à tout moment."
+
+#~ msgid "Requirements"
+#~ msgstr "Prérequis"
+
+#~ msgid ""
+#~ "Declared in behavior.inc.php or in the environment, which takes "
+#~ "precedence."
+#~ msgstr ""
+#~ "Déclarée dans behavior.inc.php ou dans l'environnement, qui a la "
+#~ "précédence."
+
+#~ msgid ""
+#~ "Minimum password length required for all accounts. Minimal size is 6."
+#~ msgstr ""
+#~ "Longueur minimale du mot de passe requis pour tous les comptes. La taille "
+#~ "minimale est 6."
+
+#~ msgid "None (default)"
+#~ msgstr "Aucun (défaut)"
+
+#~ msgid "Enforce minimal password strength for all password."
+#~ msgstr ""
+#~ "Respect de la longueur minimale du mot de passe pour tous les comptes."
+
+#~ msgid "Levels are:"
+#~ msgstr "Les niveaux sont :"
+
+#~ msgid "for no strength enforcement"
+#~ msgstr "pour désactiver la complexité"
+
+#~ msgid "require at least one matched rule"
+#~ msgstr "requiert le respect d'au moins une règle"
+
+#~ msgid "require at least two matched rules"
+#~ msgstr "requiert le respect d'au moins deux règles"
+
+#~ msgid "require at least three matched rules (recommended for most usages)"
+#~ msgstr ""
+#~ "requiert le respect d'au moins trois règles (recommandé pour la plupart "
+#~ "des utilisations)"
+
+#~ msgid "requires all rules."
+#~ msgstr "requiert le respect de toutes les règles."
+
+#~ msgid ""
+#~ "Rules include lower case characters, upper case characters, numbers, and "
+#~ "special characters."
+#~ msgstr ""
+#~ "Les règles comprennent les caractères minuscules, les caractères "
+#~ "majuscules, les nombres et les caractères spéciaux."
+
+#~ msgid ""
+#~ "Note that with any enforcement level, user cannot use his personal "
+#~ "information (name, login, ...) as password."
+#~ msgstr ""
+#~ "Notez qu'avec n'importe quel niveau de complexité, l'utilisateur ne "
+#~ "pourra utiliser ses informations personnelles (nom, login, ...) comme mot "
+#~ "de passe."
 
 #~ msgid "Disable dark mode"
 #~ msgstr "Désactiver le mode sombre"
