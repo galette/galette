@@ -292,7 +292,7 @@ class CoreMigrationsTest extends BaseGaletteTestCase
 
         $install = $this->getInstall();
         $this->assertTrue($install->executeScripts($this->zdb));
-        $this->assertSame(['Payment types of schedules'], array_column($install->getDbInstallReport(), 'message'));
+        $this->assertSame(['Payment types of schedules', 'Password settings'], array_column($install->getDbInstallReport(), 'message'));
         $this->assertTrue($this->zdb->isUpToDate());
 
         //former versions have everything to run
@@ -334,7 +334,7 @@ class CoreMigrationsTest extends BaseGaletteTestCase
             $this->assertFalse($install->isFromNewerVersion($this->zdb));
 
             $this->migrations->prepare('1.300');
-            $this->assertCount(18, $this->migrations->getMissing());
+            $this->assertCount(19, $this->migrations->getMissing());
             $this->assertSame([], $this->migrations->getUnknown());
             $this->assertSame(CoreMigrations::STARTED_VERSION, $this->zdb->getDbVersion());
 

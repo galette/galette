@@ -12,30 +12,20 @@ namespace Galette\Tests\Updates;
 
 use Galette\Core\Preferences;
 use Galette\Enums\PasswordStrength;
+use Galette\Migrations\Version202612231165;
 use Galette\Tests\GaletteTestCase;
+use Galette\Tests\MigrationHelper;
 use Galette\Updater\AbstractUpdater;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * Password settings raised to the new defaults (2.00 upgrade script)
+ * Password settings raised to the new defaults (2.0 migration)
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 class PasswordSettingsRaise extends GaletteTestCase
 {
-    private AbstractUpdater $updater;
-
-    /**
-     * Set up tests
-     */
-    public function setUp(): void
-    {
-        parent::setUp();
-        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-2.00.php';
-        $this->updater = new \Galette\Updates\UpgradeTo200();
-        $zdb = new \ReflectionProperty($this->updater, 'zdb');
-        $zdb->setValue($this->updater, $this->zdb);
-    }
+    use MigrationHelper;
 
     /**
      * Get stored password settings: length, strength, blacklist
@@ -104,11 +94,10 @@ class PasswordSettingsRaise extends GaletteTestCase
                 $this->zdb->execute($update);
             }
 
-            (new \ReflectionMethod($this->updater, 'raisePasswordSettings'))->invoke($this->updater);
+            $report = $this->migrate(Version202612231165::class)->getEntries();
             $this->assertSame($expected, $this->getStored());
 
             //the administrator is only told about settings that have been changed
-            $report = $this->updater->getReport();
             if ($stored === $expected) {
                 $this->assertSame([], $report);
             } else {
