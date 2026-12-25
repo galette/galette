@@ -328,6 +328,8 @@ abstract class Authentication
     /**
      * Display logged in member name
      *
+     * The full text is HTML, the name is escaped. The name alone is plain text.
+     *
      * @param bool $only_name If we want only the name without any additional text
      */
     public function loggedInAs(bool $only_name = false): string
@@ -337,7 +339,7 @@ abstract class Authentication
             return sprintf(
                 //TRANS: parameter is the logged in user name
                 _T('Logged in as:<br/>%1$s'),
-                $n
+                htmlspecialchars($n, ENT_QUOTES)
             );
         } else {
             return $n;

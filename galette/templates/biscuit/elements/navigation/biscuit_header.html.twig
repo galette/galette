@@ -24,9 +24,10 @@
         } %}
     </nav>
     <div class="userbox">
-        <span class="who" title="{{ login.loggedInAs()|replace({'<br/>': ' ', '<br />': ' ', '<br>': ' '})|striptags }}">
+        {# the name is already escaped #}
+        <span class="who" title="{{ login.loggedInAs()|replace({'<br/>': ' ', '<br />': ' ', '<br>': ' '})|striptags|raw }}">
             <i class="user circle icon" aria-hidden="true"></i>
-            <span class="visually-hidden">{{ login.loggedInAs()|replace({'<br/>': ' ', '<br />': ' ', '<br>': ' '})|striptags }}</span>
+            <span class="visually-hidden">{{ login.loggedInAs()|replace({'<br/>': ' ', '<br />': ' ', '<br>': ' '})|striptags|raw }}</span>
             <span aria-hidden="true">{{ login.loggedInAs(true) }}</span>
         </span>
         <span class="modes">

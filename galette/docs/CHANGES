@@ -89,6 +89,7 @@ Plugins
 - Stricter access checks on contents available to visitors: documents, pictures and towns suggestions
 - Stricter checks on sign in and sessions, behind a proxy and over HTTPS especially
 - Failed sign in attempts are counted the same whether a session is already open or not
+- Name of the logged in member is always displayed as text
 - Stricter access checks on the members advanced search
 - Selections of members, contributions, transactions, scheduled payments and saved searches are checked before being used
 - Installer database checks kept failing on CREATE once DROP had been refused, even after granting it

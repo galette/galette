@@ -1931,6 +1931,55 @@ class AuthControllerTest extends GaletteRoutingTestCase
     }
 
     /**
+     * The name of the logged in member is text, wherever it is displayed
+     */
+    public function testLoggedInNameIsText(): void
+    {
+        $member = $this->createMember($this->dataAdherentOne());
+        $update = $this->zdb->update(\Galette\Entity\Adherent::TABLE);
+        $update->set(['nom_adh' => 'A"b<i>c'])->where(['id_adh' => $member->id]);
+        $this->zdb->execute($update);
+        $this->assertTrue($this->login->logIn(self::notNull($member->login), 'J^B-()f7kWz'));
+
+        $this->assertStringContainsString('A"b<i>c', $this->login->loggedInAs(only_name: true));
+        $this->assertStringContainsString('<br/>A&quot;b&lt;i&gt;c', $this->login->loggedInAs());
+
+        //any request does: url_for() is only known to Twig from there
+        $this->app->handle($this->createRequest('login'));
+        $twig = $this->container->get(\Slim\Views\Twig::class);
+        $cookie = $_COOKIE;
+        foreach ([[], ['ui' => 'item'], ['ui' => 'menu']] as $params) {
+            foreach (['', '1'] as $compact) {
+                $_COOKIE['galette_compact_menu'] = $compact;
+                $html = $twig->fetch('elements/logged_user.html.twig', $params + ['login' => $this->login]);
+                $this->assertStringContainsString('A&quot;b&lt;i&gt;c', $html);
+                $this->assertStringNotContainsString('A"b', $html);
+                $this->assertStringNotContainsString('<i>c', $html);
+                if ($compact !== '' && !isset($params['ui'])) {
+                    //read as HTML by the tooltip once the attribute is decoded
+                    $this->assertStringContainsString('&lt;br/&gt;A&amp;quot;b&amp;lt;i&amp;gt;c', $html);
+                }
+            }
+        }
+        $_COOKIE = $cookie;
+
+        //Biscuit has its own header
+        $loader = $twig->getLoader();
+        $this->assertInstanceOf(\Twig\Loader\FilesystemLoader::class, $loader);
+        $paths = $loader->getPaths();
+        $loader->setPaths([GALETTE_ROOT . 'templates/biscuit', GALETTE_ROOT . 'templates/default']);
+        $_COOKIE['galette_compact_menu'] = '1';
+        $html = $twig->fetch('elements/navigation/biscuit_header.html.twig', ['login' => $this->login]);
+        $html .= $twig->fetch('elements/logged_user.html.twig', ['login' => $this->login]);
+        $loader->setPaths($paths);
+        $_COOKIE = $cookie;
+        $this->assertStringContainsString('title="Logged in as: A&quot;b&lt;i&gt;c', $html);
+        $this->assertStringContainsString('data-html="Logged in as:&lt;br/&gt;A&amp;quot;b&amp;lt;i&amp;gt;c', $html);
+        $this->assertStringNotContainsString('A"b', $html);
+        $this->assertStringNotContainsString('<i>c', $html);
+    }
+
+    /**
      * Failures counted on a scope for an identifier
      *
      * @param string $scope      Scope name
