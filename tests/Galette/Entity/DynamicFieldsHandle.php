@@ -532,6 +532,104 @@ class DynamicFieldsHandle extends GaletteTestCase
     }
 
     /**
+     * Test fields a member can only read keep their values, whatever is posted
+     */
+    public function testReadOnlyFieldsAreKept(): void
+    {
+        $this->logSuperAdmin();
+        $read = \Galette\Entity\FieldsConfig::USER_READ;
+        $text = $this->createField(
+            type: \Galette\DynamicFields\DynamicField::TEXT,
+            name: 'Read only text',
+            repeat: 1,
+            perm: $read,
+            required: true
+        )->getId();
+        $bool = $this->createField(
+            type: \Galette\DynamicFields\DynamicField::BOOLEAN,
+            name: 'Read only flag',
+            repeat: null,
+            perm: $read
+        )->getId();
+        $file = $this->createField(
+            type: \Galette\DynamicFields\DynamicField::FILE,
+            name: 'Read only file',
+            repeat: null,
+            perm: $read
+        )->getId();
+        $hidden = $this->createField(
+            type: \Galette\DynamicFields\DynamicField::TEXT,
+            name: 'Hidden text',
+            repeat: 1,
+            perm: \Galette\Entity\FieldsConfig::STAFF
+        )->getId();
+        $free = $this->createField(\Galette\DynamicFields\DynamicField::TEXT, 'Free text', 1)->getId();
+
+        $this->getMemberOne();
+        $dynamics = $this->getMemberWithDynamics()->getDynamicFields();
+        foreach ([$text => 'kept', $bool => '1', $file => 'kept.txt', $hidden => 'kept', $free => 'old'] as $id => $value) {
+            $dynamics->setValue(item: $this->adh->id, field: $id, index: 1, value: $value);
+        }
+        $this->assertTrue($dynamics->storeValues($this->adh->id));
+        /** @var \Galette\DynamicFields\File $stored_field */
+        $stored_field = $dynamics->getFields()[$file];
+        $stored = GALETTE_FILES_PATH . $stored_field->getFileName($this->adh->id, 1);
+        $this->files[] = $stored;
+        file_put_contents($stored, 'kept');
+
+        $mdata = $this->dataAdherentOne();
+        $post = $mdata + [
+            'info_field_' . $text . '_1' => 'changed',
+            'info_field_' . $text . '_2' => 'added',
+            'info_field_' . $file . '_1' => '1',
+            'info_field_' . $hidden . '_1' => 'changed',
+            'info_field_' . $free . '_1' => 'new'
+        ];
+        $upload = function () use ($file): array {
+            $tmp = tempnam(sys_get_temp_dir(), 'galette');
+            $this->files[] = $tmp;
+            file_put_contents($tmp, 'changed');
+            return ['info_field_' . $file . '_1' => new \Slim\Psr7\UploadedFile(
+                fileNameOrStream: $tmp,
+                name: 'changed.txt',
+                size: 7,
+                error: UPLOAD_ERR_OK
+            )];
+        };
+
+        $this->login->logout();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        //with values posted, then with none at all
+        foreach ([$post, $mdata] as $values) {
+            $adh = $this->getMemberWithDynamics();
+            $files = $upload();
+            $this->assertTrue($adh->check(values: $values, required: [], disabled: [], files: $files), implode(' ', $adh->getErrors()));
+            $this->assertTrue($adh->store());
+            $this->assertTrue($adh->handleFiles($files));
+        }
+        $this->login->logout();
+
+        $this->logSuperAdmin();
+        $adh = $this->getMemberWithDynamics();
+        $this->assertSame([1 => 'kept'], $this->getStoredOccurrences($adh, $text));
+        $this->assertSame([1 => '1'], $this->getStoredOccurrences($adh, $bool));
+        $this->assertSame([1 => 'kept.txt'], $this->getStoredOccurrences($adh, $file));
+        $this->assertSame([1 => 'kept'], $this->getStoredOccurrences($adh, $hidden));
+        $this->assertSame([1 => 'new'], $this->getStoredOccurrences($adh, $free));
+        $this->assertStringEqualsFile($stored, 'kept');
+
+        //staff members still change them
+        $files = $upload();
+        $values = $mdata + ['info_field_' . $text . '_1' => 'changed'];
+        $this->assertTrue($adh->check(values: $values, required: [], disabled: [], files: $files), implode(' ', $adh->getErrors()));
+        $this->assertTrue($adh->store());
+        $this->assertTrue($adh->handleFiles($files));
+        $adh = $this->getMemberWithDynamics();
+        $this->assertSame([1 => 'changed'], $this->getStoredOccurrences($adh, $text));
+        $this->assertStringEqualsFile($stored, 'changed');
+    }
+
+    /**
      * Store a file occurrence for an object, and write its file on disk
      *
      * @param object                      $object Object (member, contribution, ...)
