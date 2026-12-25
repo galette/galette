@@ -105,6 +105,12 @@ trait Dynamics
                     continue;
                 }
 
+                //not a field of this form for current login, or one they can only read
+                $field = $fields[(int)$field_id] ?? null;
+                if ($field === null || $this->isReadOnlyDynamicField($field)) {
+                    continue;
+                }
+
                 $dynamic_fields[$key] = [
                     'value'     => $value,
                     'field_id'  => $field_id,
@@ -117,6 +123,7 @@ trait Dynamics
                 $pattern = '/' . $this->name_pattern . $field->getId() . '_(\d)/';
                 if (
                     $field instanceof Boolean
+                    && !$this->isReadOnlyDynamicField($field)
                     && !isset($disabled[$this->name_pattern . $field->getId() . '_1'])
                     && !preg_grep($pattern, array_keys($dynamic_fields))
                 ) {
@@ -346,7 +353,7 @@ trait Dynamics
             }
 
             $field = $fields[(int)$field_id] ?? null;
-            if (!$field instanceof File) {
+            if (!$field instanceof File || $this->isReadOnlyDynamicField($field)) {
                 continue;
             }
 
