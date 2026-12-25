@@ -163,19 +163,22 @@ class AuthController extends AbstractController
                 ->withHeader('Location', $this->routeparser->urlFor('login'));
         }
 
+        //the session may already be open: what matters is the outcome of this
+        //attempt, not the state the session was in before it
+        $authenticated = false;
         if ($nick === $this->preferences->pref_admin_login) {
             $pw_superadmin = password_verify(
                 (string)$password,
                 $this->preferences->pref_admin_pass
             );
             if ($pw_superadmin) {
-                $this->login->logAdmin($nick, $this->preferences);
+                $authenticated = $this->login->logAdmin($nick, $this->preferences);
             }
         } else {
-            $this->login->logIn($nick, $password);
+            $authenticated = $this->login->logIn($nick, $password);
         }
 
-        if ($this->login->isTwoFactorPending()) {
+        if ($authenticated && $this->login->isTwoFactorPending()) {
             //credentials are accepted, the session is not logged in yet. Storing
             //it is safe and avoids carrying the password over to the next
             //request: isLogged() stays false, so Authenticate keeps refusing.
@@ -185,7 +188,7 @@ class AuthController extends AbstractController
                 ->withHeader('Location', $this->routeparser->urlFor('two-factor'));
         }
 
-        if ($this->login->isLogged()) {
+        if ($authenticated && $this->login->isLogged()) {
             $throttle->recordSuccess((string)$nick);
 
             //privileges just changed: rotate the session id so that an
