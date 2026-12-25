@@ -103,10 +103,12 @@ trait Dynamics
         }
 
         $fields = $this->dynamics->getFields();
-        //fields the object does not use: posted values are ignored, stored ones are kept
+        //fields the object does not use, or current login can only read: posted
+        //values are ignored, stored ones are kept
         $used_fields = array_filter(
             $fields,
             fn(DynamicField $field): bool => !$this->isDynamicFieldHidden($field)
+                && !$this->isReadOnlyDynamicField($field)
         );
 
         $dynamic_fields = array_filter(
@@ -330,7 +332,6 @@ trait Dynamics
                 || isset($disabled[$this->name_pattern . $field_id . '_1'])
                 || $field instanceof File
                 || !$field->hasData()
-                || $this->isReadOnlyDynamicField($field)
                 || !$this->isDynamicFieldRequired($field)
             ) {
                 continue;
@@ -361,7 +362,6 @@ trait Dynamics
             if (
                 !$field instanceof File
                 || !$this->isDynamicFieldRequired($field)
-                || $this->isReadOnlyDynamicField($field)
                 || isset($received[$field_id])
                 || $this->keepsDynamicFile($field_id, $posted_values[$field_id] ?? [])
             ) {
@@ -552,7 +552,7 @@ trait Dynamics
         $stored = [];
 
         foreach ($this->getDynamicUploads($files) as [$field_id, $field, $file, $val_index]) {
-            if ($this->isDynamicFieldHidden($field)) {
+            if ($this->isDynamicFieldHidden($field) || $this->isReadOnlyDynamicField($field)) {
                 continue;
             }
 
