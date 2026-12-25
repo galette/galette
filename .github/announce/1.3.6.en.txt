@@ -1,0 +1,14 @@
+Galette 1.3.6 is out of the oven, between the Yule log and the galette des rois! 🥧
+
+Fixes only, several of them security related: upgrading is recommended.
+
+🔒 Security fixes
+📋 Long lists no longer skip or repeat entries
+💶 Cents no longer block the last part of a payment
+✉️ Mailing previews stay readable
+🌙 Improved dark mode
+🐛 And a few other fixes
+
+https://galette.eu/site/post/2026/12/28/galette-1-3-6/
+
+#Galette #FreeSoftware #OpenSource #NonProfit

@@ -1,0 +1,14 @@
+Entre la bûche et la galette des rois, Galette 1.3.6 sort du four ! 🥧
+
+Uniquement des corrections, dont plusieurs relatives à la sécurité : la mise à jour est recommandée.
+
+🔒 Correctifs de sécurité
+📋 Les longues listes n'oublient plus de lignes et n'en répètent plus
+💶 Les centimes ne bloquent plus le dernier versement
+✉️ Les aperçus de mailings restent lisibles
+🌙 Mode sombre amélioré
+🐛 Et quelques autres corrections
+
+https://galette.eu/site/fr/post/2026/12/28/galette-1-3-6/
+
+#Galette #LogicielLibre #Associations
