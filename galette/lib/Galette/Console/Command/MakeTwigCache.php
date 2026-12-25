@@ -102,10 +102,15 @@ class MakeTwigCache extends AbstractCommand
         foreach ($sets as $set) {
             $loader = new FilesystemLoader($set['directories'], dirname($directory));
             $twig = $this->getMockedTwigEnvironment($loader);
-            $twig->setCache($this->getTwigCacheHandler($set['cache']));
+            $cache = $this->getTwigCacheHandler($set['cache']);
 
+            //templates are not loaded: Twig would not write again the ones
+            //the current process knows already
             foreach ($progress_bar->iterate($this->getTemplatesFiles($set['directories'][0])) as $file) {
-                $twig->load($file);
+                $cache->write(
+                    $cache->generateKey($file, $twig->getTemplateClass($file)),
+                    $twig->compileSource($loader->getSourceContext($file))
+                );
             }
         }
 

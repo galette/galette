@@ -194,13 +194,23 @@ class CompileLocales extends AbstractCommand
      */
     public static function findMsgfmt(): ?string
     {
+        return self::findBinary('msgfmt');
+    }
+
+    /**
+     * Find a gettext tool executable in PATH
+     *
+     * @param string $name Tool name (msgfmt, xgettext, msginit...)
+     */
+    public static function findBinary(string $name): ?string
+    {
         $path = getenv('PATH');
         if ($path === false) {
             return null;
         }
         foreach (explode(PATH_SEPARATOR, $path) as $dir) {
-            foreach (['msgfmt', 'msgfmt.exe'] as $name) {
-                $candidate = $dir . DIRECTORY_SEPARATOR . $name;
+            foreach ([$name, $name . '.exe'] as $file) {
+                $candidate = $dir . DIRECTORY_SEPARATOR . $file;
                 if (is_file($candidate) && is_executable($candidate)) {
                     return $candidate;
                 }

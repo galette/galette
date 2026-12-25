@@ -1292,6 +1292,19 @@ Sources are `lang/<domain>.pot` and `lang/<domain>_<locale>.utf8.po`; MO files
 are compiled by `bin/console dev:compile-locales` and are not
 versioned.
 
+Strings are extracted from Galette, with the plugin directory name:
+
+```bash
+bin/console dev:extract plugin-myplugin
+```
+
+It reads the PHP files of the plugin root and of `lib/`, and the templates of
+`templates/default/`, then writes `lang/<domain>.pot` and
+`lang/<domain>_en_US.po`. The domain is the name of the POT file, or the plugin
+`route` the first time. `xgettext` and `msginit`, from gettext tools, are
+required. Plugins no longer need their own extraction scripts; a
+`lang/Makefile` may only call the command.
+
 Plurals, contexts and placeholders are explained in
 [Translations](@ref development_translations); give the plugin domain as last
 parameter: ``_Tn($singular, $plural, $count, 'myplugin')``.

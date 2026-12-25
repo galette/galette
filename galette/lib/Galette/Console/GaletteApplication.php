@@ -213,6 +213,7 @@ class GaletteApplication extends Application
             Command\MakeTwigCache::class => [],
             Command\TwigPotReferences::class => [],
             Command\CompileLocales::class => [],
+            Command\ExtractStrings::class => [],
         ];
     }
 
