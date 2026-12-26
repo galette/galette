@@ -134,6 +134,8 @@ class SubscriptionController extends AbstractController
             $errors[] = _T("- Non-valid E-Mail address!");
         }
         $expected = $this->session->gaptcha ?? null;
+        //an answer is only valid once, the form asks another question
+        $this->session->gaptcha = null;
         if (!is_numeric($gaptcha) || !$expected instanceof Gaptcha || !$expected->check((int)$gaptcha)) {
             $errors[] = _T('Invalid captcha');
         }

@@ -137,6 +137,7 @@ Plugins
 - Actions that change data are now sent with forms
 - CSV exports are safer to open in a spreadsheet, and lists exports are no longer kept on the server
 - Limits on password recovery requests are more consistent
+- Stricter checks on the registration form
 
 1.3.4 -> 1.3.5
 

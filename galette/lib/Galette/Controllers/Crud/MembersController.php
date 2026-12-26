@@ -2109,9 +2109,7 @@ class MembersController extends CrudController
             disabled: $disabled,
             files: $files
         );
-        if ($valid !== true) {
-            $error_detected = array_merge($error_detected, $valid);
-        }
+        $error_detected = $this->getCheckErrors($error_detected, $valid);
 
         $homonyms = count($error_detected) === 0
             ? $this->getHomonymsToConfirm($member, $post, $stored_name_key)
@@ -2167,6 +2165,21 @@ class MembersController extends CrudController
     }
 
     /**
+     * Get the errors to display once posted values have been checked
+     *
+     * Without a valid captcha, values are only kept to fill the form again.
+     *
+     * @param array<string>      $errors Errors on self subscription
+     * @param true|array<string> $valid  Result of the check of posted values
+     *
+     * @return array<string> Errors
+     */
+    private function getCheckErrors(array $errors, true|array $valid): array
+    {
+        return $errors !== [] || $valid === true ? $errors : $valid;
+    }
+
+    /**
      * Mark self subscription, and check its captcha
      *
      * @param Adherent            $member Member
@@ -2186,10 +2199,11 @@ class MembersController extends CrudController
                 return $errors;
             }
 
-            //check captcha
-            /** @var Gaptcha $gaptcha */
+            //check captcha; an answer is only valid once, the form asks another question
+            /** @var ?Gaptcha $gaptcha */
             $gaptcha = $this->session->gaptcha;
-            if (!isset($post['gaptcha']) || !$gaptcha->check((int)$post['gaptcha'])) {
+            $this->session->gaptcha = null;
+            if ($gaptcha === null || !isset($post['gaptcha']) || !$gaptcha->check((int)$post['gaptcha'])) {
                 $errors[] = _T('Invalid captcha');
             }
         }

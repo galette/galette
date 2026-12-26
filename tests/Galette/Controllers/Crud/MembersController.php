@@ -3092,6 +3092,66 @@ class MembersController extends GaletteRoutingTestCase
     }
 
     /**
+     * Without a valid captcha, only the captcha error is displayed
+     */
+    public function testSelfSubscriptionInvalidCaptcha(): void
+    {
+        $existing = $this->getMemberTwo();
+        $this->login->logout();
+
+        $this->preferences->pref_bool_selfsubscribe = true;
+        $this->assertTrue($this->preferences->store());
+
+        $data = $this->dataAdherentOne();
+        unset($data['mdp_adh'], $data['mdp_adh2']);
+        $data['login_adh'] = $existing->login;
+        $data['email_adh'] = $existing->email;
+
+        $newCaptcha = function (): void {
+            $gaptcha = new \Galette\Core\Gaptcha(new \Galette\Core\I18n());
+            (new \ReflectionClass($gaptcha))->getProperty('gaptcha')->setValue($gaptcha, 8);
+            $this->session->gaptcha = $gaptcha;
+        };
+        $subscribe = function (array $data): void {
+            $request = $this->createRequest('storeselfmembers', [], 'POST')->withParsedBody($data);
+            $test_response = $this->app->handle($request);
+            $this->assertSame(['Location' => [$this->routeparser->urlFor('subscribe')]], $test_response->getHeaders());
+            $this->assertSame(301, $test_response->getStatusCode());
+            //details are for logs only
+            $this->expectLogEntry(\Analog\Analog::ERROR, 'This username is already in use');
+        };
+
+        //wrong answer
+        $newCaptcha();
+        $subscribe(['gaptcha' => 9] + $data);
+        $this->expectFlashData(['error_detected' => ['Invalid captcha']]);
+        //values are kept to fill the form again
+        $this->assertSame($data['nom_adh'], $this->session->form_values_member_subscribe['nom_adh']);
+
+        //no answer
+        $newCaptcha();
+        $subscribe($data);
+        $this->expectFlashData(['error_detected' => ['Invalid captcha']]);
+
+        //right answer: the form is checked
+        $newCaptcha();
+        $subscribe(['gaptcha' => 8] + $data);
+        $this->expectFlashData([
+            'error_detected' => [
+                '- This E-Mail address is already used by another member!',
+                '- This username is already in use, please choose another one!'
+            ]
+        ]);
+
+        //the same answer cannot be used again
+        $subscribe(['gaptcha' => 8] + $data);
+        $this->expectFlashData(['error_detected' => ['Invalid captcha']]);
+
+        $this->preferences->pref_bool_selfsubscribe = false;
+        $this->assertTrue($this->preferences->store());
+    }
+
+    /**
      * A self subscribed member cannot choose a parent
      */
     public function testSelfSubscriptionIgnoresParent(): void

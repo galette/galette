@@ -312,6 +312,15 @@ class SubscriptionControllerTest extends GaletteRoutingTestCase
             $this->post('sendSubscribeCode', ['email' => self::EMAIL, 'gaptcha' => '8']),
             ['Invalid captcha']
         );
+
+        //the same answer cannot be used again
+        $this->expectBack($this->askCode(self::EMAIL));
+        $this->assertCount(1, $this->getRecordedMails());
+        $this->expectBack(
+            $this->post('sendSubscribeCode', ['email' => self::EMAIL, 'gaptcha' => '8']),
+            ['Invalid captcha']
+        );
+        $this->assertCount(1, $this->getRecordedMails());
     }
 
     /**
