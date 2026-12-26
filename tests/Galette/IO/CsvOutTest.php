@@ -18,6 +18,7 @@ use function Safe\fclose;
 use function Safe\file_get_contents;
 use function Safe\file_put_contents;
 use function Safe\fopen;
+use function Safe\scandir;
 use function Safe\tempnam;
 use function Safe\unlink;
 
@@ -45,6 +46,75 @@ class CsvOutTest extends TestCase
             CsvOut::UTF8_BOM . '"Član";"Name"' . Csv::NEWLINE . '"Ahčin";"Jože"' . Csv::NEWLINE,
             $result
         );
+    }
+
+    /**
+     * Test values a spreadsheet would read as formulas are exported as text
+     */
+    public function testFormulasAreExportedAsText(): void
+    {
+        $values = [
+            //stored value => exported one
+            '=1+1' => "'=1+1",
+            '=HYPERLINK("https://example.org")' => "'=HYPERLINK(\"\"https://example.org\"\")",
+            '+1+cmd' => "'+1+cmd",
+            '-1+cmd' => "'-1+cmd",
+            '- first item' => "'- first item",
+            '@SUM(1,1)' => "'@SUM(1,1)",
+            "\t=1+1" => "'\t=1+1",
+            "\r=1+1" => "'\r=1+1",
+            "\n=1+1" => "'\n=1+1",
+            //already looks prefixed: must be read back as it is stored
+            "'=1+1" => "''=1+1",
+            //nothing to change
+            '+33612345678' => '+33612345678',
+            '+33 (0)6 12-34.56/78' => '+33 (0)6 12-34.56/78',
+            '-12.50' => '-12.50',
+            '-1 234,50' => '-1 234,50',
+            '-' => '-',
+            'Durand' => 'Durand',
+            "'s-Hertogenbosch" => "'s-Hertogenbosch",
+            'a=b' => 'a=b',
+            '' => ''
+        ];
+
+        $csv = new CsvOut();
+        foreach ($values as $value => $expected) {
+            $this->assertSame(
+                CsvOut::UTF8_BOM . '"' . $expected . '"' . Csv::NEWLINE,
+                $csv->export(
+                    rs: [['name' => (string)$value]],
+                    separator: Csv::DEFAULT_SEPARATOR,
+                    quote: Csv::DEFAULT_QUOTE
+                )
+            );
+        }
+    }
+
+    /**
+     * Test a list export that fails leaves no file
+     */
+    public function testFailedListExportLeavesNoFile(): void
+    {
+        $csv = new class extends CsvOut {
+            /**
+             * Export a list; the second row cannot be exported
+             */
+            public function exportList(): void
+            {
+                $this->writeExport([['name' => 'Durand'], ['name' => new \stdClass()]], ['Name', 'Other']);
+            }
+        };
+
+        $existing = scandir(CsvOut::DEFAULT_DIRECTORY);
+        try {
+            $csv->exportList();
+            $this->fail('Export should have failed');
+        } catch (\Error $e) {
+            $this->assertStringContainsString('could not be converted to string', $e->getMessage());
+        }
+        $this->assertSame('', $csv->getPath());
+        $this->assertSame($existing, scandir(CsvOut::DEFAULT_DIRECTORY));
     }
 
     /**

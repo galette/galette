@@ -23,13 +23,7 @@ use Galette\Repository\Titles;
 use Galette\Repository\Members;
 use Galette\Entity\FieldsConfig;
 use Galette\Filters\MembersList;
-use Safe\Exceptions\FilesystemException;
-use Analog\Analog;
-use Galette\Core\Logs;
 use Galette\DynamicFields\Boolean;
-
-use function Safe\fclose;
-use function Safe\fopen;
 
 /**
  * Members CSV exports
@@ -39,9 +33,6 @@ use function Safe\fopen;
 
 class MembersCsv extends CsvOut
 {
-    private readonly string $filename;
-    private readonly string $path;
-
     /**
      * Default constructor
      *
@@ -59,9 +50,8 @@ class MembersCsv extends CsvOut
         private readonly array $members_fields,
         private readonly Status $status
     ) {
-        $this->filename = __('filtered_memberslist') . '.csv';
-        $this->path = self::DEFAULT_DIRECTORY . $this->filename;
         parent::__construct();
+        $this->setExportFileName(__('filtered_memberslist') . '.csv');
     }
 
     /**
@@ -293,19 +283,7 @@ class MembersCsv extends CsvOut
             }
         }
 
-        try {
-            $fp = fopen($this->path, 'w');
-            $this->export(
-                rs: $members_list,
-                separator: self::DEFAULT_SEPARATOR,
-                quote: self::DEFAULT_QUOTE,
-                titles: $labels,
-                file: $fp
-            );
-            fclose($fp);
-        } catch (FilesystemException $e) {
-            Logs::exception($e, 'Unable to write members CSV export to ' . $this->path, Analog::ERROR);
-        }
+        $this->writeExport($members_list, $labels);
     }
 
     /**
@@ -356,21 +334,5 @@ class MembersCsv extends CsvOut
         }
 
         return $members_groups;
-    }
-
-    /**
-     * Get file path on disk
-     */
-    public function getPath(): string
-    {
-        return $this->path;
-    }
-
-    /**
-     * Get file name
-     */
-    public function getFileName(): string
-    {
-        return $this->filename;
     }
 }

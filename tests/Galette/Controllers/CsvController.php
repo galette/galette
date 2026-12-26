@@ -18,6 +18,7 @@ use function Safe\copy;
 use function Safe\file_get_contents;
 use function Safe\file_put_contents;
 use function Safe\json_encode;
+use function Safe\scandir;
 use function Safe\unlink;
 
 /**
@@ -879,6 +880,52 @@ class CsvController extends GaletteRoutingTestCase
         $lines = array_filter(explode("\n", (string)$test_response->getBody()));
         $this->assertCount(1, $lines);
         $this->assertStringStartsWith(CsvOut::UTF8_BOM . '"Member id";', $lines[0]);
+
+        unset($this->session->$filter_name);
+        $this->login->logOut();
+    }
+
+    /**
+     * Test members exports do not share their file, and leave none behind
+     */
+    public function testMembersExportsAreSeparate(): void
+    {
+        $this->logSuperAdmin();
+        $member_one = $this->getMemberOne();
+        $member_two = $this->getMemberTwo();
+        $existing = scandir(CsvOut::DEFAULT_DIRECTORY);
+
+        //two exports at the same time: both are written before being read
+        $exports = [];
+        foreach ([$member_one, $member_two] as $member) {
+            $filters = new \Galette\Filters\MembersList();
+            $filters->selected = [$member->id];
+            $export = $this->container->make(\Galette\IO\MembersCsv::class);
+            $export->exportMembers($filters);
+            $exports[] = $export;
+        }
+        $this->assertNotSame($exports[0]->getPath(), $exports[1]->getPath());
+        $this->assertSame('filtered_memberslist.csv', $exports[0]->getFileName());
+        $first = file_get_contents($exports[0]->getPath());
+        $this->assertStringContainsString($member_one->email, $first);
+        $this->assertStringNotContainsString($member_two->email, $first);
+        $this->assertStringContainsString($member_two->email, file_get_contents($exports[1]->getPath()));
+
+        foreach ($exports as $export) {
+            $export->removeExport();
+            $this->assertSame('', $export->getPath());
+        }
+
+        //nothing remains on disk once sent
+        $controller = $this->container->get(\Galette\Controllers\CsvController::class);
+        $filter_name = $controller->getFilterName(\Galette\Controllers\Crud\MembersController::getDefaultFilterName());
+        $filters = new \Galette\Filters\MembersList();
+        $filters->selected = [$member_one->id];
+        $this->session->$filter_name = $filters;
+        $test_response = $this->app->handle($this->createRequest('csv-memberslist', [], 'POST'));
+        $this->assertSame(200, $test_response->getStatusCode());
+        $this->assertStringContainsString($member_one->email, (string)$test_response->getBody());
+        $this->assertSame($existing, scandir(CsvOut::DEFAULT_DIRECTORY));
 
         unset($this->session->$filter_name);
         $this->login->logOut();
