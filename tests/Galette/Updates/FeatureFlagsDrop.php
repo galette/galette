@@ -12,30 +12,21 @@ namespace Galette\Tests\Updates;
 
 use Galette\Core\Preferences;
 use Galette\Core\TwoFactorAuth;
+use Galette\Migrations\Version202612231100;
+use Galette\Migrations\Version202612231105;
 use Galette\Tests\GaletteTestCase;
+use Galette\Tests\MigrationHelper;
 use Galette\Updater\AbstractUpdater;
 use PHPUnit\Framework\Attributes\DataProvider;
 
 /**
- * Feature flags removal (2.00 upgrade script)
+ * Feature flags removal (2.0 migration)
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 class FeatureFlagsDrop extends GaletteTestCase
 {
-    private AbstractUpdater $updater;
-
-    /**
-     * Set up tests
-     */
-    public function setUp(): void
-    {
-        parent::setUp();
-        include_once GALETTE_BASE_PATH . 'install/scripts/upgrade-to-2.00.php';
-        $this->updater = new \Galette\Updates\UpgradeTo200();
-        $zdb = new \ReflectionProperty($this->updater, 'zdb');
-        $zdb->setValue($this->updater, $this->zdb);
-    }
+    use MigrationHelper;
 
     /**
      * Get a stored preference, null when there is none
@@ -97,7 +88,10 @@ class FeatureFlagsDrop extends GaletteTestCase
         $former = $_ENV;
         $_ENV = array_merge($_ENV, $environment);
         try {
-            (new \ReflectionMethod($this->updater, 'dropFeatureFlags'))->invoke($this->updater);
+            $report = $this->migrate(Version202612231100::class, 'keepPolicy')->getEntries();
+            //interrupted before it was recorded: the policy does not change
+            $this->assertSame([], $this->migrate(Version202612231100::class, 'keepPolicy')->getEntries());
+            $this->migrate(Version202612231105::class);
         } finally {
             $_ENV = $former;
         }
@@ -106,7 +100,7 @@ class FeatureFlagsDrop extends GaletteTestCase
         $this->assertNull($this->getStored('pref_feature_flags'));
 
         //the administrator is only told about a policy that has been changed
-        $types = array_column($this->updater->getReport(), 'type');
+        $types = array_column($report, 'type');
         $this->assertSame($policy === $expected ? [] : [AbstractUpdater::REPORT_WARNING], $types);
     }
 }

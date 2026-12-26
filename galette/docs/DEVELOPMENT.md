@@ -218,19 +218,41 @@ change for both. Queries are described in
 
 A change of the structure needs:
 
-1. the new structure in `galette/install/scripts/mysql.sql` and `pgsql.sql`, for new
-   instances;
-2. the update of existing ones, in
-   `galette/install/scripts/sql/upgrade-to-<version>-mysql.sql` and
-   `upgrade-to-<version>-pgsql.sql`;
-3. an update class, `galette/install/scripts/upgrade-to-<version>.php`, which runs
-   these scripts and does what SQL cannot do. It extends
-   `Galette\Updater\AbstractUpdater`; `upgrade-to-2.00.php` is an example;
-4. the new version in `GALETTE_DB_VERSION`, in
-   `galette/includes/sys_config/versions.inc.php`.
+1. the new structure in `galette/install/scripts/mysql.sql` and `pgsql.sql`, and in
+   `Galette\Core\Db\Schema\CoreSchema`, for new instances;
+2. a migration, in `galette/lib/Galette/Migrations/`, for existing ones.
 
-When the files of the next version already exist, complete them instead of adding a
-version. Bugfix releases normally do not change the database.
+A migration is written once, in PHP, for both engines. Its class and its file are
+named after the date and time it is written, such as `Version202701151030`:
+
+```php
+class Version202701151030 extends AbstractMigration
+{
+    protected function getTitle(): string
+    {
+        return _T('Members nicknames');
+    }
+
+    protected function migrate(): void
+    {
+        $this->addColumn('adherents', static fn(TableBuilder $table) => $table
+            ->string('nickname', 100, nullable: true));
+    }
+}
+```
+
+`Galette\Core\Db\Migrations\AbstractMigration` provides what is needed to create and
+drop tables, and to add, change and drop columns, indexes and foreign keys. All of
+these can be run again: MySQL cannot roll back a change of structure, so an
+interrupted migration starts over. Changes of data must follow the same rule: remove
+what they rely on last.
+
+Describe tables as they are when the migration is written, never from `CoreSchema`,
+which will change after it. Once released, a migration does not change anymore: add
+another one.
+
+Scripts in `galette/install/scripts/` update instances older than 1.3; do not add any.
+Bugfix releases normally do not change the database.
 
 ## Translations {#development_translations}
 

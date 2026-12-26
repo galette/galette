@@ -13,19 +13,20 @@ namespace Galette\Tests\Updates;
 use Galette\Core\Preferences;
 use Galette\Maps\Coordinates;
 use Galette\Maps\Positions;
+use Galette\Migrations\Version202612231040;
 use Galette\Tests\GaletteTestCase;
+use Galette\Tests\MigrationHelper;
 use Laminas\Db\Adapter\Adapter;
 
 /**
- * 2.00 upgrade script tests: maps plugin positions are taken over
- *
- * Only maps steps are run: the script also creates roles tables, which exist
- * already.
+ * Maps plugin positions are taken over (2.0 migration)
  *
  * @author Johan Cwiklinski <johan@x-tnd.be>
  */
 class MapsPositionsTakeOver extends GaletteTestCase
 {
+    use MigrationHelper;
+
     //the plugin table is created and dropped, which implicitly commits transactions on MySQL
     protected bool $db_transactions = false;
 
@@ -39,7 +40,6 @@ class MapsPositionsTakeOver extends GaletteTestCase
     {
         parent::setUp();
         $this->seed = 20261015;
-        include_once GALETTE_BASE_PATH . '/install/scripts/upgrade-to-2.00.php';
         $this->zdb->execute($this->zdb->delete(Positions::TABLE));
         $this->deleteEnabledPreference();
     }
@@ -114,19 +114,6 @@ class MapsPositionsTakeOver extends GaletteTestCase
     }
 
     /**
-     * Run maps step of the upgrade script
-     */
-    private function runUpgrade(): \Galette\Updates\UpgradeTo200
-    {
-        $updater = new \Galette\Updates\UpgradeTo200();
-        (new \ReflectionProperty($updater, 'zdb'))->setValue($updater, $this->zdb);
-        (new \ReflectionMethod($updater, 'takeOverMapsPositions'))->invoke($updater);
-
-        $this->assertFalse($updater->hasErrors());
-        return $updater;
-    }
-
-    /**
      * Test positions stored by the plugin are taken over, and maps kept enabled
      */
     public function testTakeOverPluginPositions(): void
@@ -134,7 +121,7 @@ class MapsPositionsTakeOver extends GaletteTestCase
         $member = $this->getMemberOne();
         $this->createPluginTable([self::notNull($member->id) => ['48.856614', '2.352222'], 999999 => ['45.764043', '4.835659']]);
 
-        $updater = $this->runUpgrade();
+        $report = $this->migrate(Version202612231040::class)->getEntries();
 
         //positions of members that no longer exist are left behind
         $rows = $this->getPositions();
@@ -148,7 +135,7 @@ class MapsPositionsTakeOver extends GaletteTestCase
         $this->assertSame('1', $this->getEnabledPreference());
         $this->assertSame(
             'Members positions from the maps plugin have been taken over, the plugin can be removed.',
-            $updater->getReport()[0]['message']
+            $report[0]['message']
         );
     }
 
@@ -174,7 +161,7 @@ class MapsPositionsTakeOver extends GaletteTestCase
             longitude: 2.0
         );
 
-        $this->runUpgrade();
+        $this->migrate(Version202612231040::class);
 
         $rows = $this->getPositions();
         $this->assertCount(2, $rows);
@@ -185,50 +172,14 @@ class MapsPositionsTakeOver extends GaletteTestCase
     }
 
     /**
-     * Test positions are taken over before roles are created, which may fail
-     */
-    public function testTakeOverBeforeRoles(): void
-    {
-        $member = $this->getMemberOne();
-        $this->createPluginTable([self::notNull($member->id) => ['48.856614', '2.352222']]);
-
-        $updater = new \Galette\Updates\UpgradeTo200();
-        (new \ReflectionProperty($updater, 'zdb'))->setValue($updater, $this->zdb);
-
-        //roles cannot be stored: their table is missing
-        $roles = PREFIX_DB . \Galette\Access\Roles::TABLE;
-        $this->zdb->db->query(
-            'ALTER TABLE ' . $roles . ' RENAME TO ' . $roles . '_moved',
-            Adapter::QUERY_MODE_EXECUTE
-        );
-        try {
-            (new \ReflectionMethod($updater, 'postUpdate'))->invoke($updater);
-            $this->fail('Roles creation was expected to fail');
-        } catch (\Throwable $e) {
-            $this->assertNotInstanceOf(\PHPUnit\Framework\AssertionFailedError::class, $e);
-        } finally {
-            $this->zdb->db->query(
-                'ALTER TABLE ' . $roles . '_moved RENAME TO ' . $roles,
-                Adapter::QUERY_MODE_EXECUTE
-            );
-        }
-        //logged by Db, then by Roles
-        $this->expectLogEntry(\Analog\Analog::ERROR, 'Query error: DELETE FROM');
-        $this->expectLogEntry(\Analog\Analog::WARNING, 'Unable to initialize system roles');
-
-        $this->assertNotNull((new Positions($this->zdb))->get(Coordinates::TYPE, self::notNull($member->id)));
-        $this->assertFalse($this->zdb->tableExists(self::PLUGIN_TABLE));
-    }
-
-    /**
      * Test nothing happens when the plugin was not installed, maps staying disabled
      */
     public function testWithoutPlugin(): void
     {
-        $updater = $this->runUpgrade();
+        $report = $this->migrate(Version202612231040::class)->getEntries();
 
         $this->assertSame([], $this->getPositions());
         $this->assertNull($this->getEnabledPreference());
-        $this->assertSame([], $updater->getReport());
+        $this->assertSame([], $report);
     }
 }

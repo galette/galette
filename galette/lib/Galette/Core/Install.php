@@ -15,6 +15,7 @@ use Safe\Exceptions\DirException;
 use Safe\Exceptions\FilesystemException;
 use Throwable;
 use Analog\Analog;
+use Galette\Core\Db\Migrations\CoreMigrations;
 use Galette\Util\Password;
 use Laminas\Db\Adapter\Adapter;
 
@@ -63,12 +64,16 @@ class Install
         '0.701' => '0.71',
         '0.702' => '0.74',
         '0.703' => '0.75',
-        '0.704' => '0.76'
+        '0.704' => '0.76',
+        //all scripts have been run, not all migrations
+        CoreMigrations::STARTED_VERSION => '1.300'
     ];
 
     protected int $step;
     private ?string $mode;
     private ?string $installed_version = null;
+    /** Database version once scripts and migrations have been run, even if they failed */
+    private ?string $reached_version = null;
 
     private string $db_type;
     private string $db_host;
@@ -762,11 +767,42 @@ class Install
      */
     public function executeScripts(Db $zdb, ?string $spath = null): bool
     {
+        if ($spath !== null || !$this->isUpgrade()) {
+            return $this->doExecuteScripts($zdb, $spath);
+        }
+
+        $current = $this->getCurrentVersion($zdb);
+        if ($this->reached_version !== null && $current !== false && $current !== $this->reached_version) {
+            //a backup has been restored since the last try
+            $this->installed_version = $current;
+        }
+        $done = $this->doExecuteScripts($zdb, $spath);
+        $this->reached_version = $this->getCurrentVersion($zdb) ?: null;
+        return $done;
+    }
+
+    /**
+     * Execute SQL scripts, from the installed version
+     *
+     * @param Db      $zdb   Database instance
+     * @param ?string $spath Path to scripts
+     */
+    private function doExecuteScripts(Db $zdb, ?string $spath): bool
+    {
         $fatal_error = false;
         $update_scripts = $this->getScripts($spath);
         $this->report = [];
         $this->scripts_root = $spath ?? GALETTE_ROOT . '/install';
         $scripts_path = $this->scripts_root . '/scripts/';
+
+        if ($spath === null && $this->isUpgrade() && $this->isFromNewerVersion($zdb)) {
+            Analog::log('Database comes from a newer version of Galette, it is not updated.', Analog::ERROR);
+            $this->report[] = [
+                'message' => self::getNewerVersionMessage(),
+                'res'     => false
+            ];
+            return false;
+        }
 
         foreach ($update_scripts as $key => $val) {
             if (str_ends_with($val, '.sql')) {
@@ -777,7 +813,13 @@ class Install
                 $done = $this->runUpdateScript($zdb, $scripts_path . $val, $key);
             }
             if (!$done) {
+                //next scripts rely on this one, and would hide it has to be run again
                 $fatal_error = true;
+                break;
+            }
+            if ($this->isUpgrade()) {
+                //trying again starts from the script that failed
+                $this->installed_version = (string)$key;
             }
 
             Analog::log(
@@ -786,7 +828,76 @@ class Install
             );
         }
 
+        if ($spath === null && !$fatal_error) {
+            return $this->runMigrations($zdb);
+        }
         return !$fatal_error;
+    }
+
+    /**
+     * Does the database come from a version of Galette newer than this one?
+     *
+     * @param Db $zdb Database instance
+     */
+    public function isFromNewerVersion(Db $zdb): bool
+    {
+        try {
+            $version = $zdb->getDbVersion(check_table: true);
+        } catch (\LogicException) {
+            // no log: already logged by Db::getDbVersion()
+            return false;
+        }
+        if (CoreMigrations::isFormer($version)) {
+            return false;
+        }
+        return (float)$version > (float)GALETTE_DB_VERSION
+            || (new CoreMigrations($zdb))->getUnknown() !== [];
+    }
+
+    /**
+     * Get what to tell when the database comes from a newer version of Galette
+     */
+    public static function getNewerVersionMessage(): string
+    {
+        return _T('The database comes from a newer version of Galette: install this version, or restore a backup.');
+    }
+
+    /**
+     * Run migrations of Galette, or record them all for a new instance
+     *
+     * @param Db $zdb Database instance
+     */
+    private function runMigrations(Db $zdb): bool
+    {
+        $migrations = new CoreMigrations($zdb);
+        if (!$this->isUpgrade()) {
+            $migrations->markAsNew();
+            return true;
+        }
+
+        try {
+            if (!$zdb->isPostgres()) {
+                //scripts from old versions change it
+                $zdb->dbal->executeStatement('SET NAMES utf8mb4');
+            }
+            $migrations->prepare($zdb->getDbVersion());
+            $migrator = $migrations->getMigrator();
+            $done = $migrator->run();
+            $this->report = array_merge($this->report, $migrator->getReport());
+            if ($done) {
+                $this->updateDbVersion($zdb, GALETTE_DB_VERSION);
+            }
+            return $done;
+        } catch (Throwable $e) {
+            //failures of migrations themselves are already reported
+            Logs::exception($e, 'Unable to run migrations', Analog::ERROR);
+            $this->report[] = [
+                'message' => _T('Database has not been upgraded!'),
+                'res'     => false,
+                'debug'   => $e->getMessage()
+            ];
+            return false;
+        }
     }
 
     /**
@@ -1663,6 +1774,7 @@ class Install
     public function setInstalledVersion(?string $version): self
     {
         $this->installed_version = $version;
+        $this->reached_version = null;
         return $this;
     }
 

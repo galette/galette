@@ -70,9 +70,13 @@ if (!$conndb_ok) {
 
 //an update starts as soon as this step is passed, if installed version is known
 $update_from = false;
+$from_newer = false;
 if ($install->isUpgrade() && $db_connected === true && $supported_db && $permsdb_ok) {
     $detected = $install->getCurrentVersion($zdb);
-    if ($detected !== false && $detected !== GALETTE_DB_VERSION) {
+    $from_newer = $install->isFromNewerVersion($zdb);
+    if ($from_newer) {
+        echo '<p class="ui red message">' . GaletteInstall::getNewerVersionMessage() . '</p>';
+    } elseif ($detected !== false && !$zdb->isUpToDate()) {
         $update_from = GaletteInstall::getReleaseName($detected);
     }
 }
@@ -100,8 +104,8 @@ if ($update_from !== false) {
     <form action="installer.php" method="POST" class="ui form">
         <div class="installer-actions">
             <div>
-                <button type="submit"<?php echo (!$conndb_ok || !$permsdb_ok) ? ' disabled="disabled"' : ''; ?> class="ui right labeled primary icon button"><i class="angle double <?php echo $i18n->isRtl() ? 'left' : 'right'; ?> icon" aria-hidden="true"></i> <?php echo $update_from !== false ? _T("Update the database") : _T("Next step"); ?></button>
-                <?php echo ($conndb_ok && $permsdb_ok) ? '<input type="hidden" name="install_dbperms_ok" value="1"/>' : ''; ?>
+                <button type="submit"<?php echo (!$conndb_ok || !$permsdb_ok || $from_newer) ? ' disabled="disabled"' : ''; ?> class="ui right labeled primary icon button"><i class="angle double <?php echo $i18n->isRtl() ? 'left' : 'right'; ?> icon" aria-hidden="true"></i> <?php echo $update_from !== false ? _T("Update the database") : _T("Next step"); ?></button>
+                <?php echo ($conndb_ok && $permsdb_ok && !$from_newer) ? '<input type="hidden" name="install_dbperms_ok" value="1"/>' : ''; ?>
             </div>
             <div>
                 <button type="submit" id="btnback" name="stepback_btn" formnovalidate class="ui labeled icon button"><i class="angle double <?php echo $i18n->isRtl() ? 'right' : 'left'; ?> icon" aria-hidden="true"></i> <?php echo _T("Back"); ?></button>
