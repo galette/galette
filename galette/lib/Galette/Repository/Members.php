@@ -2212,6 +2212,8 @@ class Members
      */
     public function getDropdownMembers(Db $zdb, Login $login, ?int $current = null): array
     {
+        global $container;
+
         $members = [];
         $required_fields = [
             'id_adh',
@@ -2219,6 +2221,8 @@ class Members
             'prenom_adh',
             'pseudo_adh'
         ];
+        $show_nick = $login->isAdmin()
+            || $container->get(FieldsConfig::class)->isVisibleFor('pseudo_adh', $login->getAccessLevel());
 
         $list_members = [];
         if ($login->isAdmin() || $login->isStaff()) {
@@ -2236,7 +2240,7 @@ class Members
                     surname: $member->prenom_adh,
                     title: false,
                     id: (int)$member->id_adh,
-                    nick: $member->pseudo_adh
+                    nick: $show_nick ? $member->pseudo_adh : false
                 );
             }
         }
@@ -2244,7 +2248,7 @@ class Members
         //check if current attached member is part of the list
         if ($current !== null && !isset($members[$current])) {
             $members
-                = [$current => Adherent::getSName(zdb: $zdb, id: $current, wid: true, wnick: true)]
+                = [$current => Adherent::getSName(zdb: $zdb, id: $current, wid: true, wnick: $show_nick)]
                 + $members
             ;
         }

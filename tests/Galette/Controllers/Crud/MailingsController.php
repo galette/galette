@@ -231,6 +231,72 @@ class MailingsController extends GaletteRoutingTestCase
     }
 
     /**
+     * Test email addresses of recipients respect fields visibility in the preview
+     */
+    public function testPreviewHiddenEmails(): void
+    {
+        $mail_method = $this->preferences->pref_mail_method;
+        $this->preferences->pref_mail_method = GaletteMail::METHOD_PHPMAIL;
+        $this->preferences->pref_bool_groupsmanagers_mailings = true;
+        $group = $this->logGroupManager();
+        $sender_id = $this->login->id;
+        $this->login->logOut();
+        $member_two = $this->getMemberTwo();
+        $this->logSuperAdmin();
+        $this->assertTrue($group->setMembers([$member_two]));
+        $this->login->logOut();
+
+        $insert = $this->zdb->insert(\Galette\Core\MailingHistory::TABLE);
+        $insert->values([
+            'mailing_sender' => $sender_id,
+            'mailing_subject' => 'Hidden emails',
+            'mailing_body' => 'Mailing body',
+            'mailing_date' => '2026-01-01 00:00:00',
+            'mailing_recipients' => \Safe\json_encode([$member_two->id => $member_two->email]),
+            'mailing_sent' => true
+        ]);
+        $this->zdb->execute($insert);
+        $select = $this->zdb->select(\Galette\Core\MailingHistory::TABLE);
+        $select->where(['mailing_subject' => 'Hidden emails']);
+        $mailing_id = (string)$this->zdb->execute($select)->current()->mailing_id;
+
+        $check = function (int $visible, bool $shown) use ($member_two, $mailing_id): void {
+            $update = $this->zdb->update(\Galette\Entity\FieldsConfig::TABLE);
+            $update->set(['visible' => $visible])->where([
+                'table_name' => \Galette\Entity\Adherent::TABLE,
+                'field_id' => 'email_adh'
+            ]);
+            $this->zdb->execute($update);
+            $this->container->get(\Galette\Entity\FieldsConfig::class)->load();
+
+            $test_response = $this->app->handle($this->createRequest('mailingPreview', ['id' => $mailing_id]));
+            $this->expectOK($test_response);
+            $body = (string)$test_response->getBody();
+            $this->assertStringContainsString($member_two->sname, $body);
+            $this->assertSame($shown, str_contains($body, $member_two->email));
+        };
+
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $check(\Galette\Entity\FieldsConfig::MANAGER, true);
+        $check(\Galette\Entity\FieldsConfig::STAFF, false);
+        $this->login->logOut();
+
+        $this->getStaffMember($this->getMemberOne());
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $this->assertTrue($this->login->isStaff());
+        $check(\Galette\Entity\FieldsConfig::STAFF, true);
+        $check(\Galette\Entity\FieldsConfig::ADMIN, false);
+        $this->login->logOut();
+
+        $this->logSuperAdmin();
+        $check(\Galette\Entity\FieldsConfig::ADMIN, true);
+        $this->login->logOut();
+
+        $this->preferences->pref_mail_method = $mail_method;
+    }
+
+    /**
      * Test group managers only remind late members of groups they manage
      */
     public function testGroupManagerReminder(): void

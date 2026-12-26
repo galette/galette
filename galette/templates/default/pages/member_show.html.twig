@@ -123,11 +123,11 @@
                                 <th scope="row" class="three wide column">{{ element.label }}</th>
                                 <td>
                 {% if element.field_id == 'nom_adh' %}
-                    {% if member.isCompany() %}
+                    {% if member.isCompany() and member.canShowField('societe_adh', login) %}
                                     <i class="ui building outline icon" aria-hidden="true"></i>
-                    {% elseif member.isMan() %}
+                    {% elseif member.isMan() and member.canShowField('sexe_adh', login) %}
                                     <i class="ui mars icon" aria-hidden="true"></i>
-                    {% elseif member.isWoman() %}
+                    {% elseif member.isWoman() and member.canShowField('sexe_adh', login) %}
                                     <i class="ui venus icon" aria-hidden="true"></i>
                     {% endif %}
                 {% endif %}

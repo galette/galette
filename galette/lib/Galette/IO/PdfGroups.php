@@ -145,9 +145,9 @@ class PdfGroups extends Pdf
             foreach ($members as $m) {
                 $align = ($this->i18n->isRTL() ? 'R' : 'L');
                 $this->Cell(w: 80, h: 7, txt: $m->sname, border: 1, ln: 0, align: $align);
-                $this->Cell(w: 50, h: 7, txt: $m->email, border: 1, ln: 0, align: $align);
-                $this->Cell(w: 30, h: 7, txt: $m->phone, border: 1, ln: 0, align: $align);
-                $this->Cell(w: 30, h: 7, txt: $m->gsm, border: 1, ln: 1, align: $align);
+                $this->Cell(w: 50, h: 7, txt: $m->canShowField('email_adh', $this->login) ? $m->email : '', border: 1, ln: 0, align: $align);
+                $this->Cell(w: 30, h: 7, txt: $m->canShowField('tel_adh', $this->login) ? $m->phone : '', border: 1, ln: 0, align: $align);
+                $this->Cell(w: 30, h: 7, txt: $m->canShowField('gsm_adh', $this->login) ? $m->gsm : '', border: 1, ln: 1, align: $align);
             }
             $this->Cell(w: 190, h: 0, txt: '', border: 'T');
             $first = false;

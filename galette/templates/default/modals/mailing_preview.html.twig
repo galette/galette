@@ -31,7 +31,7 @@
         {% else %}
             {% set email = recipient.email %}
         {% endif %}
-                            <li{% if loop.index > max_displayed %} class="displaynone"{% endif %}><a href="mailto:{{ email }}">{{ recipient.sname }} <small>{{ email }}</small></a></li>
+                            <li{% if loop.index > max_displayed %} class="displaynone"{% endif %}>{% if recipient.canShowField('email_adh', login) %}<a href="mailto:{{ email }}">{{ recipient.sname }} <small>{{ email }}</small></a>{% else %}{{ recipient.sname }}{% endif %}</li>
     {% endfor %}
                         </ul>
     {% if count > max_displayed %}
