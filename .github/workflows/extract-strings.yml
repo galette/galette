@@ -22,6 +22,6 @@ jobs:
       contents: read
     uses: galette/.github/.github/workflows/extract-strings.yml@main
     with:
-      bot-client-id: ${{ vars.RELEASE_BOT_CLIENT_ID }}
+      bot-client-id: ${{ vars.GALETTE_BOT_CLIENT_ID }}
     secrets:
-      BOT_PRIVATE_KEY: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+      BOT_PRIVATE_KEY: ${{ secrets.GALETTE_BOT_PRIVATE_KEY }}
