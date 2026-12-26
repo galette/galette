@@ -220,11 +220,20 @@ jobs:
         run: echo "enabled=${{ secrets.SONAR_TOKEN != '' }}" >> "$GITHUB_OUTPUT"
         if: matrix.coverage == 'pcov'
 
+      # SonarQube Cloud answers an error now and then: one more try before failing
       - name: SonarQube Cloud analysis
+        id: sonar-analysis
         uses: SonarSource/sonarqube-scan-action@v9
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         if: matrix.coverage == 'pcov' && steps.sonar.outputs.enabled == 'true'
+        continue-on-error: true
+
+      - name: SonarQube Cloud analysis (second try)
+        uses: SonarSource/sonarqube-scan-action@v9
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+        if: steps.sonar-analysis.outcome == 'failure'
 
       - name: Upload code coverage (codecov)
         uses: codecov/codecov-action@v7
