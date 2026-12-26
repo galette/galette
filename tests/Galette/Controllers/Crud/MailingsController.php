@@ -164,6 +164,37 @@ class MailingsController extends GaletteRoutingTestCase
     }
 
     /**
+     * Displaying the mailings history, whatever the address, keeps it
+     */
+    public function testListKeepsHistory(): void
+    {
+        $insert = $this->zdb->insert(MailingHistory::TABLE);
+        $insert->values([
+            'mailing_sender' => null,
+            'mailing_subject' => 'Kept in history',
+            'mailing_body' => 'Any body',
+            'mailing_date' => '2026-01-01 00:00:00',
+            'mailing_recipients' => '[]',
+            'mailing_sent' => true
+        ]);
+        $this->zdb->execute($insert);
+        $this->assertCount(1, $this->getStoredMailings());
+
+        $this->logSuperAdmin();
+        $test_response = $this->app->handle($this->createRequest('mailings'));
+        $this->expectOK($test_response);
+        $this->assertStringContainsString('Kept in history', (string)$test_response->getBody());
+
+        $request = $this->createRequest('mailings', ['option' => 'reset', 'value' => '1']);
+        $this->assertSame('/mailings/reset/1', $request->getUri()->getPath());
+        $this->assertSame(404, $this->app->handle($request)->getStatusCode());
+        $this->assertCount(1, $this->getStoredMailings());
+        $this->flash_data = [];
+
+        $this->login->logOut();
+    }
+
+    /**
      * Test group managers can only reuse mailings they sent
      */
     public function testGroupManagerMailingsHistory(): void
