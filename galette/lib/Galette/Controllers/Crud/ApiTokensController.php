@@ -219,7 +219,7 @@ class ApiTokensController extends CrudController
         if (!isset($post['clear_filter'])) {
             $filters = [
                 'member' => $member === false ? null : $member,
-                'status' => in_array($status, [self::STATUS_ACTIVE, self::STATUS_EXPIRED], true) ? $status : null
+                'status' => in_array($status, [self::STATUS_ACTIVE, self::STATUS_EXPIRED], strict: true) ? $status : null
             ];
         }
         $this->session->{$this->getFilterName('all_api_tokens')} = $filters;
