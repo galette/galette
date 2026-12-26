@@ -112,7 +112,7 @@ $app->post(
 
 //mailings management
 $app->get(
-    '/mailings[/{option:page|order|reset}/{value}]',
+    '/mailings[/{option:page|order}/{value}]',
     [Crud\MailingsController::class, 'list']
 )->setName('mailings')->add(Authenticate::class);
 
