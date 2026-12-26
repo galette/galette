@@ -569,8 +569,11 @@ class AuthThrottle
         $scopes = [];
         $address = self::normalizeAddress($this->clientAddress());
 
-        if (trim($login) !== '' && $this->accountExists($login)) {
-            $scopes[self::SCOPE_RECOVERY_ACCOUNT] = $login;
+        if (trim($login) !== '') {
+            //counted whether the account exists or not, so that being refused
+            //says nothing about whether it does. The address counter bounds how
+            //many of these one address can open.
+            $scopes[self::SCOPE_RECOVERY_ACCOUNT] = mb_substr($login, 0, 255);
         }
         if ($address !== '') {
             $scopes[self::SCOPE_RECOVERY_IP] = $address;

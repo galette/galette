@@ -284,13 +284,34 @@ class AuthThrottleTest extends GaletteTestCase
         $this->assertNull($this->getRow(AuthThrottle::SCOPE_ACCOUNT, $login));
         $this->assertNull($this->getRow(AuthThrottle::SCOPE_ACCOUNT_IP, $login . '|127.0.0.1'));
 
-        //an unknown login is only counted on the address, as everywhere else
         $this->assertSame(
             $threshold,
             $this->getFailures(AuthThrottle::SCOPE_RECOVERY_IP, '127.0.0.1')
         );
-        $this->throttle->recordRecovery('no.such.member' . $this->seed);
-        $this->assertNull($this->getRow(AuthThrottle::SCOPE_RECOVERY_ACCOUNT, 'no.such.member' . $this->seed));
+    }
+
+    /**
+     * An unknown login is refused as any other, from another address too
+     */
+    public function testUnknownLoginRecoveryIsCountedLikeAnyOther(): void
+    {
+        $known = $this->createMember($this->dataAdherentOne())->login;
+        //longer than what the column stores
+        $unknown = str_repeat('é', 300);
+
+        foreach ([$known, $unknown] as $i => $login) {
+            for ($j = 0; $j < $this->preferences->pref_throttle_recovery_attempts; $j++) {
+                $this->throttleFrom('192.0.2.1' . $i)->recordRecovery($login);
+            }
+            $this->assertRemainingDelay(
+                $this->preferences->pref_throttle_delay,
+                $this->throttleFrom('192.0.2.2' . $i)->getRecoveryDelay($login)
+            );
+        }
+
+        //without a login, there is only the address
+        $this->throttleFrom('192.0.2.30')->recordRecovery(' ');
+        $this->assertNull($this->getRow(AuthThrottle::SCOPE_RECOVERY_ACCOUNT, ' '));
     }
 
     /**
