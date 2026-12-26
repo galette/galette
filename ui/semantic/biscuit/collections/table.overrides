@@ -481,6 +481,13 @@ tr.inactives.plugins th {
     &.cotis-soon, &.cotis-lastday { .biscuit-stripe(@biscuitSoon); }
     &.cotis-exempt { .biscuit-stripe(@biscuitFree); }
 }
+/* row aimed at in the advanced configuration: cells hide the background and the stripe of the row */
+#main #advanced_config > tbody > tr:target {
+    .biscuit-stripe(@primaryColor);
+    &, & > td {
+        background-color: @highlightedRowBackground;
+    }
+}
 .dues-state {
     display: inline-block;
     padding: .1em .7em;
