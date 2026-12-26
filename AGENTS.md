@@ -661,7 +661,9 @@ failure, without asking to enable debug mode.
 - In debug mode, a missing or outdated MO file is logged as a warning
 - Hashes of the default emails texts of former releases (`galette/install/scripts/mail-texts-sums.php`) are not versioned
   either: `bin/mail-texts-sums` writes them from git tags, after `composer install`/`composer update` and from `bin/release`
-- After updating translatable strings: `cd galette/lang && make extract`
+- After updating translatable strings: `bin/console dev:extract` (`plugin-name` argument for a plugin, `--all` for the core
+  and every plugin; requires `xgettext` and `msginit` from gettext tools). It writes `lang/<domain>.pot` and
+  `lang/<domain>_en_US.po`, and leaves them untouched when only the creation date would change
 
 ## Key Configuration Files
 

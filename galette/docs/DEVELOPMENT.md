@@ -263,7 +263,7 @@ Use single quotes: PHP would replace `$s` between double ones. Never build a
 sentence from several translated pieces.
 
 Do not touch the files of `galette/lang/` in a pull request: maintainers extract
-the new texts, and translations are made on
+the new texts with `bin/console dev:extract`, and translations are made on
 [Weblate](https://hosted.weblate.org/projects/galette/).
 `bin/console dev:compile-locales` compiles them, after a `git pull` for example.
 

@@ -70,14 +70,14 @@ $logfile = 'galette_cli'; // phpcs:ignore SlevomatCodingStandard.Variables.Unuse
 require_once $basepath . 'vendor/autoload.php';
 require_once $basepath . 'includes/sys_config/versions.inc.php';
 
-// Compiling locales only works on files; boot without database, like the installer.
+// Compiling locales and extracting strings only work on files; boot without database, like the installer.
 // Options may come before the command name, look for it rather than at argv[1];
 // names from before 2.0 are still accepted
 $installer = in_array(
     \Galette\Console\GaletteApplication::canonicalName(
         (string)(new \Symfony\Component\Console\Input\ArgvInput())->getFirstArgument()
     ),
-    ['install', 'dev:compile-locales'],
+    ['install', 'dev:compile-locales', 'dev:extract'],
     strict: true
 );
 
