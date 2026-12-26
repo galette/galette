@@ -1626,15 +1626,18 @@ class MembersController extends CrudController
 
         $success_detected = [];
         $error_detected = [];
+        $valid_captcha = true;
 
         if ($this->isSelfMembership() && !isset($post[Adherent::PK])) {
             //mark as self membership
             $member->setSelfMembership();
 
-            //check captcha
-            /** @var Gaptcha $gaptcha */
+            //check captcha; an answer is only valid once, the form asks another question
+            /** @var ?Gaptcha $gaptcha */
             $gaptcha = $this->session->gaptcha;
-            if (!isset($post['gaptcha']) || !$gaptcha->check((int)$post['gaptcha'])) {
+            $this->session->gaptcha = null;
+            if ($gaptcha === null || !isset($post['gaptcha']) || !$gaptcha->check((int)$post['gaptcha'])) {
+                $valid_captcha = false;
                 $error_detected[] = _T('Invalid captcha');
             }
         }
@@ -1748,7 +1751,8 @@ class MembersController extends CrudController
             disabled: $disabled,
             files: $files
         );
-        if ($valid !== true) {
+        //without a valid captcha, values are only kept to fill the form again
+        if ($valid !== true && $valid_captcha) {
             $error_detected = array_merge($error_detected, $valid);
         }
 
