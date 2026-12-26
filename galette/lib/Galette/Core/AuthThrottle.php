@@ -13,6 +13,7 @@ namespace Galette\Core;
 use Analog\Analog;
 use ArrayObject;
 use Galette\Entity\Adherent;
+use Laminas\Db\Sql\Expression;
 use Laminas\Db\Sql\Predicate\PredicateSet;
 use Safe\DateTime;
 use Throwable;
@@ -99,6 +100,16 @@ class AuthThrottle
      */
     public const int MIN_SECONDS = 60;
 
+    /**
+     * Shortest time counters are kept, in seconds.
+     *
+     * Callers of recordEvent() count over windows of their own, which are not known here.
+     */
+    private const int MIN_RETENTION = 3600;
+
+    /** Leading bytes of IPv4 addresses mapped in IPv6 ones (::ffff:192.0.2.10) */
+    private const string MAPPED_PREFIX = "\0\0\0\0\0\0\0\0\0\0\xff\xff";
+
     /** Separates the two parts of an account and address identifier */
     private const string IDENTIFIER_SEPARATOR = '|';
     /**
@@ -110,6 +121,18 @@ class AuthThrottle
      * for somebody who already holds their password.
      */
     public const string SCOPE_SECOND_FACTOR = 'second-factor';
+
+    /**
+     * Scopes a successful authentication clears.
+     *
+     * Their window starts again with each failure: only a success, or a pause
+     * as long as the window, makes them forget.
+     */
+    private const array CLEARED_ON_SUCCESS = [
+        self::SCOPE_ACCOUNT,
+        self::SCOPE_ACCOUNT_IP,
+        self::SCOPE_SECOND_FACTOR
+    ];
 
     /**
      * Default constructor
@@ -214,16 +237,18 @@ class AuthThrottle
      * The threshold and the window belong to the caller, since nothing here
      * knows what its form is worth; both are held to the same floors as the
      * rest, so a plugin cannot turn its own limit off either. How long a lock
-     * lasts is the site-wide setting: an administrator sets that once.
+     * lasts is the site-wide setting: an administrator sets that once. A caller
+     * counting over a longer window can ask for a lock as long as it.
      *
      * @param string $scope      Scope name
      * @param string $identifier What is counted
      * @param int    $attempts   Failures before refusing
-     * @param int    $window     Seconds over which they are counted
+     * @param int    $window     Seconds over which they are counted, an hour at most
+     * @param ?int   $lock       Seconds attempts are refused for, site-wide setting when null
      */
-    public function recordEvent(string $scope, string $identifier, int $attempts, int $window): void
+    public function recordEvent(string $scope, string $identifier, int $attempts, int $window, ?int $lock = null): void
     {
-        $this->bump(scope: $scope, identifier: $identifier, attempts: $attempts, window: $window);
+        $this->bump(scope: $scope, identifier: $identifier, attempts: $attempts, window: $window, lock: $lock);
     }
 
     /**
@@ -426,7 +451,8 @@ class AuthThrottle
                 $this->preferences->pref_throttle_recovery_window,
                 $this->preferences->pref_throttle_subscribe_window,
                 $this->preferences->pref_throttle_second_factor_window,
-                $this->preferences->pref_throttle_delay
+                $this->preferences->pref_throttle_delay,
+                self::MIN_RETENTION
             );
             $limit = new DateTime();
             $limit->modify('-' . max(1, $keep) . ' seconds');
@@ -469,7 +495,7 @@ class AuthThrottle
      *
      * An IPv6 end host commonly owns a whole /64, so counting exact addresses
      * would leave an attacker an enormous margin. IPv4 addresses are counted
-     * as they are.
+     * as they are, including when they come mapped in an IPv6 one.
      *
      * @param string $address Client address
      *
@@ -487,6 +513,9 @@ class AuthThrottle
 
         try {
             $packed = inet_pton($address);
+            if (str_starts_with($packed, self::MAPPED_PREFIX)) {
+                return inet_ntop(substr($packed, strlen(self::MAPPED_PREFIX)));
+            }
             return inet_ntop(substr($packed, 0, 8) . str_repeat("\0", 8)) . '/64';
         } catch (Throwable $e) {
             Logs::exception($e, 'Cannot group client address ' . $address, Analog::WARNING);
@@ -585,7 +614,8 @@ class AuthThrottle
     {
         $address = self::normalizeAddress($this->clientAddress());
 
-        return $address === '' ? [] : [self::SCOPE_SUBSCRIBE_IP => $address];
+        //an unknown address is still counted, all together
+        return [self::SCOPE_SUBSCRIBE_IP => $address === '' ? 'unknown' : $address];
     }
 
     /**
@@ -635,51 +665,116 @@ class AuthThrottle
      *
      * @param string $scope      Scope name
      * @param string $identifier Login or grouped address
+     * @param ?int   $attempts   Threshold of the caller, core preference when null
+     * @param ?int   $window     Window of the caller, core preference when null
+     * @param ?int   $lock       Lock duration of the caller, core preference when null
      */
-    private function bump(string $scope, string $identifier, ?int $attempts = null, ?int $window = null): void
-    {
-        $row = $this->getRow($scope, $identifier);
+    private function bump(
+        string $scope,
+        string $identifier,
+        ?int $attempts = null,
+        ?int $window = null,
+        ?int $lock = null
+    ): void {
         $now = new DateTime();
 
-        $failures = 1;
-        if ($row !== null) {
-            $failures = (int)$row->failures + 1;
-            if ($this->windowElapsed(scope: $scope, row: $row, now: $now, window: $window)) {
-                //the sliding window moved past the whole series, start over
-                $failures = 1;
-            }
-        }
-
-        $duration = $this->lockDuration($scope, $failures, $attempts);
-        $values = [
-            'failures'      => $failures,
-            'last_failure'  => $now->format('Y-m-d H:i:s'),
-            'locked_until'  => $duration > 0
-                ? (clone $now)->modify('+' . $duration . ' seconds')->format('Y-m-d H:i:s')
-                : null
-        ];
-
-        if ($row === null || $failures === 1) {
-            $values['first_failure'] = $now->format('Y-m-d H:i:s');
-        }
-
-        if ($row === null) {
-            $query = $this->zdb->insert(self::TABLE);
-            $query->values($values + ['scope' => $scope, 'identifier' => $identifier]);
-        } else {
-            $query = $this->zdb->update(self::TABLE);
-            $query->set($values)->where([self::PK => $row->{self::PK}]);
-        }
-
         try {
-            $this->zdb->execute($query);
-        } catch (Throwable $e) {
-            if ($this->zdb->isDuplicateException($query, $e)) {
-                //a concurrent attempt inserted the row first, its count stands
+            $row = $this->getRow($scope, $identifier);
+            if ($row === null) {
+                if ($this->open($scope, $identifier, $now)) {
+                    return;
+                }
+                //a concurrent attempt inserted the row first, add to its count
+                $row = $this->getRow($scope, $identifier);
+                if ($row === null) {
+                    return;
+                }
+            }
+
+            if (
+                $this->windowElapsed(scope: $scope, row: $row, now: $now, window: $window)
+                && $this->restart($row, $now)
+            ) {
                 return;
             }
+
+            //the database adds, not PHP: attempts made at the same time all count
+            $update = $this->zdb->update(self::TABLE);
+            $update->set(
+                [
+                    'failures'     => new Expression('failures + 1'),
+                    'last_failure' => $now->format('Y-m-d H:i:s')
+                ]
+            )->where([self::PK => $row->{self::PK}]);
+            $this->zdb->execute($update);
+
+            $failures = (int)($this->getRow($scope, $identifier)->failures ?? 0);
+            $duration = $this->lockDuration(scope: $scope, failures: $failures, attempts: $attempts, lock: $lock);
+            if ($duration > 0) {
+                $update = $this->zdb->update(self::TABLE);
+                $update->set(
+                    ['locked_until' => (clone $now)->modify('+' . $duration . ' seconds')->format('Y-m-d H:i:s')]
+                )->where([self::PK => $row->{self::PK}]);
+                $this->zdb->execute($update);
+            }
+        } catch (Throwable $e) {
             Logs::exception($e, 'An error occurred recording an authentication failure', Analog::WARNING);
         }
+    }
+
+    /**
+     * Open the counter of a scope, with its first failure
+     *
+     * @param string   $scope      Scope name
+     * @param string   $identifier Login or grouped address
+     * @param DateTime $now        Current time
+     *
+     * @return bool false when the counter already exists
+     */
+    private function open(string $scope, string $identifier, DateTime $now): bool
+    {
+        $insert = $this->zdb->insert(self::TABLE);
+        $insert->values(
+            [
+                'scope'         => $scope,
+                'identifier'    => $identifier,
+                'failures'      => 1,
+                'first_failure' => $now->format('Y-m-d H:i:s'),
+                'last_failure'  => $now->format('Y-m-d H:i:s')
+            ]
+        );
+
+        try {
+            $this->zdb->execute($insert);
+            return true;
+        } catch (Throwable $e) {
+            if ($this->zdb->isDuplicateException($insert, $e)) {
+                return false;
+            }
+            throw $e;
+        }
+    }
+
+    /**
+     * Start a new series on an existing counter
+     *
+     * @param ArrayObject<string, int|string> $row Stored counter
+     * @param DateTime                        $now Current time
+     *
+     * @return bool false when a concurrent attempt already did
+     */
+    private function restart(ArrayObject $row, DateTime $now): bool
+    {
+        $update = $this->zdb->update(self::TABLE);
+        $update->set(
+            [
+                'failures'      => 1,
+                'first_failure' => $now->format('Y-m-d H:i:s'),
+                'last_failure'  => $now->format('Y-m-d H:i:s'),
+                'locked_until'  => null
+            ]
+        )->where([self::PK => $row->{self::PK}, 'last_failure' => $row->last_failure]);
+        return $this->zdb->execute($update)->count() > 0;
     }
 
     /**
@@ -690,9 +785,13 @@ class AuthThrottle
      * is given a much longer one, since what it looks for -- an attack spread
      * over many addresses -- is also what can be spread over time.
      *
-     * @param string                          $scope Scope name
-     * @param ArrayObject<string, int|string> $row   Stored counter
-     * @param DateTime                        $now   Current time
+     * Counters nothing clears are counted from their first event: from the last
+     * one, occasional but regular events would add up until they lock.
+     *
+     * @param string                          $scope  Scope name
+     * @param ArrayObject<string, int|string> $row    Stored counter
+     * @param DateTime                        $now    Current time
+     * @param ?int                            $window Window of the caller, core preference when null
      */
     private function windowElapsed(string $scope, ArrayObject $row, DateTime $now, ?int $window): bool
     {
@@ -700,9 +799,11 @@ class AuthThrottle
             return false;
         }
 
-        $seconds = $this->window($scope, $window);
+        $start = in_array($scope, self::CLEARED_ON_SUCCESS, strict: true)
+            ? $row->last_failure
+            : $row->first_failure ?? $row->last_failure;
 
-        return (new DateTime((string)$row->last_failure))->getTimestamp() + $seconds < $now->getTimestamp();
+        return (new DateTime((string)$start))->getTimestamp() + $this->window($scope, $window) <= $now->getTimestamp();
     }
 
     /**
@@ -765,16 +866,17 @@ class AuthThrottle
      * @param string $scope    Scope name
      * @param int    $failures Failures counted so far
      * @param ?int   $attempts Threshold of the caller, core preference when null
+     * @param ?int   $lock     Duration of the caller, core preference when null
      *
      * @return int seconds, 0 when the threshold is not reached
      */
-    private function lockDuration(string $scope, int $failures, ?int $attempts): int
+    private function lockDuration(string $scope, int $failures, ?int $attempts, ?int $lock): int
     {
         if ($failures < $this->threshold($scope, $attempts)) {
             return 0;
         }
 
-        return max(self::MIN_SECONDS, $this->preferences->pref_throttle_delay);
+        return max(self::MIN_SECONDS, $lock ?? $this->preferences->pref_throttle_delay);
     }
 
     /**
