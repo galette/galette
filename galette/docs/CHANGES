@@ -111,6 +111,7 @@ Plugins
 - Lists search forms had less space below their buttons than above their fields
 - Members CSV export left yes/no dynamic fields empty instead of No when they were never checked
 - Super administrator could not log in while Galette was under maintenance
+- Pages with an upload size limit could not be displayed on Windows
 - Lists with several pages could skip some entries and repeat others, when many of them shared the same date, amount, type...
 - Open sessions are kept in step with the state of the account
 - System information page manual link pointed to an unrelated section
