@@ -89,6 +89,7 @@ Plugins
 - Stricter access checks on contents available to visitors: documents, pictures and towns suggestions
 - Stricter checks on sign in and sessions, behind a proxy and over HTTPS especially
 - Failed sign in attempts are counted the same whether a session is already open or not
+- Limits on sign in attempts and on public forms are more reliable
 - Name of the logged in member is always displayed as text
 - Read only dynamic fields are left unchanged when members edit their own file
 - Stricter access checks on the members advanced search

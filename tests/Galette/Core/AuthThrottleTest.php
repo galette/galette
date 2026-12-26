@@ -15,6 +15,11 @@ use Galette\Core\AuthThrottle;
 use Galette\Core\Db;
 use Galette\Core\Preferences;
 use Galette\Tests\GaletteTestCase;
+use Laminas\Db\Adapter\Driver\Pdo\Result;
+use Laminas\Db\ResultSet\ResultSet;
+use Laminas\Db\Sql\Expression;
+use Laminas\Db\Sql\SqlInterface;
+use Laminas\Db\Sql\Update;
 use Safe\DateTime;
 
 /**
@@ -45,6 +50,10 @@ class AuthThrottleTest extends GaletteTestCase
     {
         //IPv4 is counted as is
         $this->assertSame('192.0.2.10', AuthThrottle::normalizeAddress('192.0.2.10'));
+
+        //also when it comes mapped in an IPv6 address
+        $this->assertSame('192.0.2.10', AuthThrottle::normalizeAddress('::ffff:192.0.2.10'));
+        $this->assertSame('192.0.2.10', AuthThrottle::normalizeAddress('::ffff:c000:20a'));
 
         //every address of a /64 lands on the same counter
         $this->assertSame(
@@ -311,6 +320,13 @@ class AuthThrottleTest extends GaletteTestCase
 
         //and another address is free to subscribe
         $this->assertSame(0, $this->throttleFrom('192.0.2.80')->getSubscribeDelay());
+
+        //visitors whose address is unknown are counted together
+        $unknown = $this->throttleFrom('');
+        for ($i = 0; $i < $threshold; $i++) {
+            $unknown->recordSubscribe();
+        }
+        $this->assertGreaterThan(0, $unknown->getSubscribeDelay());
     }
 
     /**
@@ -370,17 +386,103 @@ class AuthThrottleTest extends GaletteTestCase
         $scope = 'plugin-payment';
         $this->throttle->clearEvent($scope, 'some-login');
 
-        $count = fn() => $this->throttle->recordEvent(scope: $scope, identifier: 'some-login', attempts: 3, window: 3600, lock: 3600);
+        $count = fn() => $this->throttle->recordEvent(
+            scope: $scope,
+            identifier: 'some-login',
+            attempts: 3,
+            window: 3600,
+            lock: 3600
+        );
         $count();
         $count();
-        $update = $this->zdb->update(AuthThrottle::TABLE);
-        $update->set(['last_failure' => date('Y-m-d H:i:s', time() - 3000)])->where(['scope' => $scope]);
-        $this->zdb->execute($update);
+        $this->ageRow($scope, 'some-login', 3000);
         $this->assertTrue($this->throttle->cleanExpired());
 
         $count();
         $this->assertSame(3600, $this->getStoredDelay($scope, 'some-login'));
+
+        //once the lock is over, counting starts again
+        $this->ageRow($scope, 'some-login', 3600);
+        $this->assertSame(0, $this->throttle->getDelayForEvent($scope, 'some-login'));
+        $count();
+        $this->assertSame(1, $this->getFailures($scope, 'some-login'));
+        $this->assertSame(0, $this->throttle->getDelayForEvent($scope, 'some-login'));
+
         $this->throttle->clearEvent($scope, 'some-login');
+    }
+
+    /**
+     * Events that are regular but below the limit never add up until they lock
+     */
+    public function testRegularEventsDoNotAddUp(): void
+    {
+        $scope = 'plugin-payment';
+        $this->throttle->clearEvent($scope, 'some-login');
+
+        for ($i = 0; $i < 12; $i++) {
+            $this->throttle->recordEvent(scope: $scope, identifier: 'some-login', attempts: 5, window: 3600);
+            $this->throttle->recordSubscribe();
+            $this->assertSame(0, $this->throttle->getDelayForEvent($scope, 'some-login'));
+            $this->assertSame(0, $this->throttle->getSubscribeDelay());
+            $this->ageRow($scope, 'some-login', 1200);
+            $this->ageRow(AuthThrottle::SCOPE_SUBSCRIBE_IP, '127.0.0.1', 1200);
+        }
+
+        $this->throttle->clearEvent($scope, 'some-login');
+    }
+
+    /**
+     * Failures on an account add up until a success, or a pause as long as the window
+     */
+    public function testAccountFailuresAddUp(): void
+    {
+        $login = self::notNull($this->createMember($this->dataAdherentOne())->login);
+        $pause = intdiv($this->preferences->pref_throttle_account_window * 2, 3);
+
+        for ($i = 1; $i <= 4; $i++) {
+            $this->throttle->recordFailure($login);
+            $this->assertSame($i, $this->getFailures(AuthThrottle::SCOPE_ACCOUNT, $login));
+            $this->ageRow(AuthThrottle::SCOPE_ACCOUNT, $login, $pause);
+        }
+    }
+
+    /**
+     * An attempt recorded while another one is being recorded is counted as well
+     */
+    public function testConcurrentEventsAreAllCounted(): void
+    {
+        $zdb = new class extends Db {
+            public bool $concurrent = false;
+
+            /**
+             * Execute query, after the one of a concurrent attempt if asked to
+             *
+             * @param SqlInterface $sql SQL object
+             */
+            public function execute(SqlInterface $sql): ResultSet|Result
+            {
+                if ($this->concurrent && $sql instanceof Update) {
+                    $this->concurrent = false;
+                    $update = $this->update(AuthThrottle::TABLE);
+                    $update->set(['failures' => new Expression('failures + 1')])
+                        ->where(['scope' => 'plugin-concurrent']);
+                    parent::execute($update);
+                }
+                return parent::execute($sql);
+            }
+        };
+        $throttle = new AuthThrottle($zdb, $this->preferences, clean: false);
+        $throttle->clearEvent('plugin-concurrent', 'some-login');
+
+        try {
+            $throttle->recordEvent(scope: 'plugin-concurrent', identifier: 'some-login', attempts: 3, window: 600);
+            $zdb->concurrent = true;
+            $throttle->recordEvent(scope: 'plugin-concurrent', identifier: 'some-login', attempts: 3, window: 600);
+            $this->assertFalse($zdb->concurrent);
+            $this->assertGreaterThan(0, $throttle->getDelayForEvent('plugin-concurrent', 'some-login'));
+        } finally {
+            $throttle->clearEvent('plugin-concurrent', 'some-login');
+        }
     }
 
     /**
