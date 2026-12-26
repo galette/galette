@@ -87,6 +87,7 @@ Plugins
 - Members import split lines longer than 1000 characters, and could hide the actual error when it failed
 - Stricter access checks on the transactions list
 - Stricter access checks on documents management
+- Stricter checks on the mailings history list
 - Stricter access checks on contents available to visitors: documents, pictures and towns suggestions
 - Stricter checks on sign in and sessions, behind a proxy and over HTTPS especially
 - Failed sign in attempts are counted the same whether a session is already open or not

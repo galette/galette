@@ -676,7 +676,7 @@ class MailingsController extends CrudController
      */
     #[Route(
         name: 'mailings',
-        pattern: '/mailings[/{option:page|order|reset}/{value}]',
+        pattern: '/mailings[/{option:page|order}/{value}]',
         methods: ['GET']
     )]
     public function list(Request $request, Response $response, ?string $option = null, int|string|null $value = null): Response
@@ -704,17 +704,6 @@ class MailingsController extends CrudController
                 break;
             case 'order':
                 $filters->orderby = $value;
-                break;
-            case 'reset':
-                $mailhist->clean();
-                //reinitialize object after flush
-                $filters = new MailingsList($this->preferences);
-                $mailhist = new MailingHistory(
-                    zdb: $this->zdb,
-                    login: $this->login,
-                    preferences: $this->preferences,
-                    filters: $filters
-                );
                 break;
             default:
                 break;
