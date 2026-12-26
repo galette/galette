@@ -108,6 +108,9 @@
 @pluginsActiveBackground    : #1f3324;
 @pluginsInactiveBackground  : #3e2a18;
 
+/* Title rows inside lists, and row aimed at in the advanced configuration */
+@highlightedRowBackground   : @midWhite;
+
 @biscuitSoft                : #b4b7b9;
 @biscuitLine                : #414143;
 @biscuitBox                 : #2a2a2c;

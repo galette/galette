@@ -113,6 +113,9 @@
 @pluginsActiveBackground    : #1f3324;
 @pluginsInactiveBackground  : #3e2a18;
 
+/* Title rows inside lists, and row aimed at in the advanced configuration */
+@highlightedRowBackground   : @midWhite;
+
 
 
 /* States (messages, and form fields: an empty required one is :invalid) */

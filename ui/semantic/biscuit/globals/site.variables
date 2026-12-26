@@ -67,6 +67,9 @@
 @pluginsActiveBackground    : #d9f7d8;
 @pluginsInactiveBackground  : #ffead8;
 
+/* Title rows inside lists, and row aimed at in the advanced configuration */
+@highlightedRowBackground   : @lightSecondaryColor;
+
 @infoColor: @blue;
 @warningColor: #e35a00;
 

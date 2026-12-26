@@ -202,7 +202,7 @@ td.emptylist {
     text-align: @cellTextAlign;
 }
 tr.with-headers th {
-    background: @lightSecondaryColor;
+    background: @highlightedRowBackground;
 }
 
 .ui.definition.table tr th.definition,
@@ -355,7 +355,7 @@ tr.inactives.plugins th {
     .ui.ui.ui.ui.table:not(.unstackable) > tbody > tr.with-headers,
     .ui.ui.ui.ui.table:not(.unstackable) > tbody > tr.with-headers:hover,
     .ui.ui.ui.ui.table:not(.unstackable) > tbody > tr.with-headers > th {
-        background: @lightSecondaryColor !important;
+        background: @highlightedRowBackground !important;
     }
     .ui.ui.ui.ui.table:not(.unstackable) > tbody > tr.plugins,
     .ui.ui.ui.ui.table:not(.unstackable) > tbody > tr.plugins:hover,
@@ -407,7 +407,7 @@ tr.inactives.plugins th {
    jump alone gives no clue on a table this long */
 #advanced_config > tbody > tr:target,
 #advanced_config > tbody > tr:target:hover {
-    background: @lightSecondaryColor;
+    background: @highlightedRowBackground;
     box-shadow: inset 3px 0 0 0 @primaryColor;
 }
 
