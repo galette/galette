@@ -65,10 +65,9 @@ jobs:
 
     services:
       db:
-        image: ${{ github.event.pull_request.head.repo.fork && 'mirror.gcr.io/library/' || '' }}${{ matrix.db-image }}
-        credentials:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+        image: ${{ (github.event.pull_request.head.repo.fork || vars.DOCKERHUB_USERNAME == '') && 'mirror.gcr.io/library/' || '' }}${{ matrix.db-image }}
+        # an empty user or password is refused: no credentials at all without both
+        credentials: ${{ fromJSON(vars.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' && format('{{"username":{0},"password":{1}}}', toJSON(vars.DOCKERHUB_USERNAME), toJSON(secrets.DOCKERHUB_TOKEN)) || '{}') }}
         env:
           POSTGRES_USER: galette_tests
           POSTGRES_PASSWORD: g@l3tte
@@ -234,10 +233,9 @@ jobs:
 
     services:
       db:
-        image: ${{ github.event.pull_request.head.repo.fork && 'mirror.gcr.io/library/' || '' }}${{ matrix.db-image }}
-        credentials:
-          username: ${{ vars.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+        image: ${{ (github.event.pull_request.head.repo.fork || vars.DOCKERHUB_USERNAME == '') && 'mirror.gcr.io/library/' || '' }}${{ matrix.db-image }}
+        # an empty user or password is refused: no credentials at all without both
+        credentials: ${{ fromJSON(vars.DOCKERHUB_USERNAME != '' && secrets.DOCKERHUB_TOKEN != '' && format('{{"username":{0},"password":{1}}}', toJSON(vars.DOCKERHUB_USERNAME), toJSON(secrets.DOCKERHUB_TOKEN)) || '{}') }}
         env:
           POSTGRES_USER: galette_tests
           POSTGRES_PASSWORD: g@l3tte
