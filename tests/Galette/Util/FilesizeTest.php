@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Tests\Util;
 
+use Galette\Core\I18n;
 use Galette\Util\Filesize;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -66,19 +67,43 @@ class FilesizeTest extends TestCase
     }
 
     /**
-     * The locale Galette set is used, English when none is
+     * The current Galette language is used, whatever the system locale is
+     *
+     * On Windows, LC_MESSAGES does not exist and locales have other names.
      */
     public function testDefaultLocale(): void
     {
-        $previous = setlocale(LC_MESSAGES, '0');
+        global $i18n;
+
+        $previous_i18n = $i18n;
+        $previous_locale = setlocale(LC_ALL, '0');
         try {
-            setlocale(LC_MESSAGES, 'C');
+            setlocale(LC_ALL, 'C');
+
+            $i18n = new I18n('fr_FR');
+            $this->assertSame("1,5\u{202F}ko", Filesize::fromBytes(1536));
+
+            $i18n = new I18n('en_US');
             $this->assertSame('1.5 kB', Filesize::fromBytes(1536));
-            if (setlocale(LC_MESSAGES, 'fr_FR.utf8', 'fr_FR.UTF-8') !== false) {
-                $this->assertSame("1,5\u{202F}ko", Filesize::fromBytes(1536));
-            }
         } finally {
-            setlocale(LC_MESSAGES, $previous);
+            $i18n = $previous_i18n;
+            setlocale(LC_ALL, $previous_locale);
+        }
+    }
+
+    /**
+     * English is used when no language is set
+     */
+    public function testNoLanguage(): void
+    {
+        global $i18n;
+
+        $previous = $i18n;
+        try {
+            $i18n = null;
+            $this->assertSame('1.5 kB', Filesize::fromBytes(1536));
+        } finally {
+            $i18n = $previous;
         }
     }
 

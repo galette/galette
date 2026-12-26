@@ -10,6 +10,7 @@ declare(strict_types=1);
 
 namespace Galette\Util;
 
+use Galette\Core\I18n;
 use MessageFormatter;
 
 /**
@@ -55,14 +56,16 @@ class Filesize
     }
 
     /**
-     * Locale Galette set for the request
+     * Locale of the current Galette language
      *
-     * Galette sets the POSIX locale, which the intl default locale does not follow.
+     * The POSIX locale is not reliable here: PHP has no LC_MESSAGES on Windows,
+     * locale names differ there, and the locale may not be installed at all.
      */
     private static function getLocale(): string
     {
-        $locale = setlocale(LC_MESSAGES, '0');
-        return in_array($locale, [false, 'C', 'POSIX'], strict: true) ? 'en_US' : $locale;
+        global $i18n;
+
+        return $i18n instanceof I18n ? $i18n->getID() : I18n::DEFAULT_LANG;
     }
 
     /**
