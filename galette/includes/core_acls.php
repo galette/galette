@@ -46,6 +46,7 @@ $core_acls = [
     'removeApiTokens'                   => 'member',
     'doRemoveApiTokens'                 => 'member',
     'allApiTokens'                      => 'api:manage',
+    'filterAllApiTokens'                => 'api:manage',
     //every member may give an application an access, on their own behalf
     'oauthAuthorize'                    => 'member',
     'doOauthAuthorize'                  => 'member',

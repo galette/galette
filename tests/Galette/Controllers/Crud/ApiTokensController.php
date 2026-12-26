@@ -16,7 +16,9 @@ use Galette\Entity\OAuthClient;
 use Galette\Navigation\MainMenu;
 use Galette\Tests\GaletteRoutingTestCase;
 use Psr\Http\Message\ResponseInterface;
+use Safe\DateTimeImmutable;
 
+use function Safe\preg_match_all;
 use function Safe\strtotime;
 
 /**
@@ -71,15 +73,17 @@ class ApiTokensController extends GaletteRoutingTestCase
     /**
      * Store a token
      *
-     * @param int    $id_adh Member id
-     * @param string $name   Token name
+     * @param int     $id_adh     Member id
+     * @param string  $name       Token name
+     * @param ?string $expiration Expiration date, null for none
      */
-    private function storeToken(int $id_adh, string $name): ApiToken
+    private function storeToken(int $id_adh, string $name, ?string $expiration = null): ApiToken
     {
         $token = (new ApiToken($this->zdb))
             ->setMemberId($id_adh)
             ->setName($name)
-            ->setScopes([ApiToken::SCOPE_READ]);
+            ->setScopes([ApiToken::SCOPE_READ])
+            ->setExpirationDate($expiration === null ? null : new DateTimeImmutable($expiration));
         $this->assertTrue($token->save());
         return $token;
     }
@@ -498,6 +502,81 @@ class ApiTokensController extends GaletteRoutingTestCase
             ['success_detected' => ['Successfully deleted!']]
         );
         $this->assertSame(0, $this->countTokens());
+    }
+
+    /**
+     * Tokens of all members can be filtered on their owner, and on their status
+     */
+    public function testFilterAllTokens(): void
+    {
+        $this->setApi();
+        $one = self::notNull($this->getMemberOne()->id);
+        $two = self::notNull($this->getMemberTwo()->id);
+        $this->storeToken($one, 'Lasting');
+        $this->storeToken($one, 'Finished', '-1 day');
+        $this->storeToken($two, 'Coming', '+1 day');
+        //the one of an application is renewed: it is not seen as expired
+        $client = (new OAuthClient($this->zdb))->setName('Agenda');
+        $client->setRedirectUris('https://example.org/callback');
+        $this->assertTrue($client->save());
+        $this->assertTrue(
+            (new ApiToken($this->zdb))
+                ->setMemberId($two)
+                ->setClient($client)
+                ->setScopes([ApiToken::SCOPE_READ])
+                ->setExpirationDate(new DateTimeImmutable('-1 hour'))
+                ->save()
+        );
+
+        //reserved to those allowed to manage the API
+        $this->logMemberOne();
+        $this->expectAuthMiddlewareRefused(
+            $this->app->handle($this->createRequest('filterAllApiTokens', [], 'POST'))
+        );
+        $this->flash_data = [];
+        $this->login->logOut();
+
+        $this->logSuperAdmin();
+        $all = ['Lasting', 'Finished', 'Coming', 'Agenda'];
+        $this->assertSame($all, $this->filterTokens([]));
+        $this->assertSame(['Lasting', 'Finished'], $this->filterTokens(['member_filter' => (string)$one]));
+        $this->assertSame(['Finished'], $this->filterTokens(['status_filter' => 'expired']));
+        $this->assertSame(['Lasting', 'Coming', 'Agenda'], $this->filterTokens(['status_filter' => 'active']));
+        $this->assertSame(
+            ['Coming', 'Agenda'],
+            $this->filterTokens(['member_filter' => (string)$two, 'status_filter' => 'active'])
+        );
+        $this->assertSame([], $this->filterTokens(['member_filter' => (string)$two, 'status_filter' => 'expired']));
+        $body = (string)$this->app->handle($this->createRequest('allApiTokens'))->getBody();
+        $this->assertStringContainsString('No API token matches these filters.', $body);
+        $this->assertStringContainsString('<option value="' . $two . '" selected="selected">', $body);
+        $this->assertStringContainsString('<option value="expired" selected="selected">', $body);
+
+        //what makes no sense is ignored
+        $this->assertSame($all, $this->filterTokens(['member_filter' => ['1'], 'status_filter' => ['expired']]));
+        $this->assertSame($all, $this->filterTokens(['member_filter' => 'abc', 'status_filter' => 'none']));
+
+        $this->filterTokens(['status_filter' => 'expired']);
+        $this->assertSame($all, $this->filterTokens(['status_filter' => 'expired', 'clear_filter' => '']));
+    }
+
+    /**
+     * Filter the tokens of all members
+     *
+     * @param array<string,mixed> $post Posted filters
+     *
+     * @return list<string> Names of the listed tokens
+     */
+    private function filterTokens(array $post): array
+    {
+        $this->expectRedirect(
+            $this->app->handle($this->createRequest('filterAllApiTokens', [], 'POST')->withParsedBody($post)),
+            $this->routeparser->urlFor('allApiTokens')
+        );
+        $test_response = $this->app->handle($this->createRequest('allApiTokens'));
+        $this->expectOK($test_response);
+        preg_match_all('/<label for="entry_sel_\d+">([^<]+)</', (string)$test_response->getBody(), $matches);
+        return $matches[1];
     }
 
     /**
