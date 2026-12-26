@@ -334,7 +334,7 @@ class ExtractStrings extends AbstractCommand
             '--force-po'
         );
         //older xgettext do not look at git for the creation date, nor know the option
-        if (!$plugin && str_contains($this->runProcess([$xgettext, '--help'], $lang_dir, ''), '--no-git')) {
+        if (str_contains($this->runProcess([$xgettext, '--help'], $lang_dir, ''), '--no-git')) {
             $command[] = '--no-git';
         }
         array_push($command, '-o', $domain . '.pot', '--files-from=-');
