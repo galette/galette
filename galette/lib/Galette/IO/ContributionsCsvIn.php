@@ -452,7 +452,7 @@ class ContributionsCsvIn extends Csv
 
         $row = [];
         foreach ($header as $index => $column) {
-            $value = trim((string)$data[$index]);
+            $value = trim(self::unprotectValue((string)$data[$index]));
             if (!mb_check_encoding($value, 'UTF-8')) {
                 $this->addLineError($line, _T('file must be encoded in UTF-8'));
                 return null;

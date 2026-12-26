@@ -2362,6 +2362,57 @@ class CsvIn extends GaletteTestCase
     }
 
     /**
+     * Test exported values are imported as they were stored
+     */
+    public function testImportExportedValues(): void
+    {
+        $this->logSuperAdmin();
+        $fields = ['nom_adh', 'prof_adh', 'info_public_adh', 'tel_adh', 'fingerprint'];
+        $this->getModel($fields);
+        $file_name = 'test-import-exported.csv';
+        $rows = [
+            ['Formula', '=1+1', '- one' . "\n" . '- two', '+33612345678', 'FAKER_1'],
+            ['Quoted', "'=1+1", "''@home", '+33 6 12 34 56 78', 'FAKER_2'],
+            ['Regular', "'s-Hertogenbosch", 'a=b', '-', 'FAKER_3']
+        ];
+        file_put_contents(
+            GALETTE_IMPORTS_PATH . $file_name,
+            (new CsvOut())->export(
+                rs: $rows,
+                separator: CsvOut::DEFAULT_SEPARATOR,
+                quote: CsvOut::DEFAULT_QUOTE,
+                titles: $fields
+            )
+        );
+
+        try {
+            $cin = $this->container->make(\Galette\IO\CsvIn::class);
+            $this->assertTrue(
+                $cin->import(
+                    $file_name,
+                    $this->members_fields,
+                    $this->members_fields_cats,
+                    false
+                )
+            );
+            $this->assertSame([], $cin->getErrors());
+
+            foreach ($rows as $row) {
+                $select = $this->zdb->select(\Galette\Entity\Adherent::TABLE);
+                $select->columns($fields)->where(['fingerprint' => $row[4]]);
+                $results = $this->zdb->execute($select);
+                $this->assertCount(1, $results);
+                $stored = (array)self::notNull($results->current());
+                $this->assertSame($row[1], $stored['prof_adh']);
+                $this->assertSame($row[2], $stored['info_public_adh']);
+                $this->assertSame($row[3], $stored['tel_adh']);
+            }
+        } finally {
+            unlink(GALETTE_IMPORTS_PATH . $file_name);
+        }
+    }
+
+    /**
      * Test an error once the transaction has ended is reported, not hidden by another rollback
      */
     public function testImportErrorAfterCommit(): void

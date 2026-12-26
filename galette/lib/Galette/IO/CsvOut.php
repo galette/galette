@@ -26,6 +26,8 @@ use function Safe\fclose;
 use function Safe\fopen;
 use function Safe\fwrite;
 use function Safe\simplexml_load_file;
+use function Safe\tempnam;
+use function Safe\unlink;
 
 /**
  * CSV exports
@@ -44,6 +46,7 @@ class CsvOut extends Csv
     private string $legacy_parameted_file = 'exports.xml';
     private string $parameted_file = 'exports.yaml';
     private string $export_filename = '';
+    private string $export_path = '';
 
     /**
      * Default constructor
@@ -60,7 +63,7 @@ class CsvOut extends Csv
     }
 
     /**
-     * Set the file name of a list export, written in the exports directory
+     * Set the name a list export is sent with
      *
      * @param string $filename File name
      */
@@ -70,19 +73,19 @@ class CsvOut extends Csv
     }
 
     /**
-     * Get file path on disk
-     */
-    public function getPath(): string
-    {
-        return self::DEFAULT_DIRECTORY . $this->export_filename;
-    }
-
-    /**
-     * Get file name
+     * Get the name a list export is sent with
      */
     public function getFileName(): string
     {
         return $this->export_filename;
+    }
+
+    /**
+     * Get path on disk of the last list export; empty when there is none
+     */
+    public function getPath(): string
+    {
+        return $this->export_path;
     }
 
     /**
@@ -122,16 +125,20 @@ class CsvOut extends Csv
     }
 
     /**
-     * Write a list export to its file, with default separator and quote
+     * Write a list export, with default separator and quote
+     *
+     * Each export has a file of its own, several users may run the same one at
+     * the same time. It has to be removed with removeExport() once sent.
      *
      * @param ResultSet|array<int,mixed> $rows   Exported rows
      * @param array<string>              $labels Columns labels
-     * @param string                     $what   What is exported, for the log
      */
-    protected function writeExport(ResultSet|array $rows, array $labels, string $what): void
+    protected function writeExport(ResultSet|array $rows, array $labels): void
     {
+        $this->removeExport();
+        $this->export_path = tempnam(self::DEFAULT_DIRECTORY, 'list');
         try {
-            $fp = fopen($this->getPath(), 'w');
+            $fp = fopen($this->export_path, 'w');
             $this->export(
                 rs: $rows,
                 separator: self::DEFAULT_SEPARATOR,
@@ -140,9 +147,22 @@ class CsvOut extends Csv
                 file: $fp
             );
             fclose($fp);
-        } catch (FilesystemException $e) {
-            Logs::exception($e, 'Unable to write ' . $what . ' CSV export to ' . $this->getPath(), Analog::ERROR);
+        } catch (Throwable $e) {
+            //never leave, nor send, an incomplete export
+            $this->removeExport();
+            throw $e;
         }
+    }
+
+    /**
+     * Remove the file of the last list export
+     */
+    public function removeExport(): void
+    {
+        if ($this->export_path !== '' && file_exists($this->export_path)) {
+            unlink($this->export_path);
+        }
+        $this->export_path = '';
     }
 
     /**
@@ -267,7 +287,7 @@ class CsvOut extends Csv
         $elts = [];
         foreach ($values as $v) {
             //PostgreSQL booleans are read as such: false would be exported empty
-            $elts[] = $this->quoteValue(is_bool($v) ? (string)(int)$v : (string)($v ?? ''));
+            $elts[] = $this->quoteValue(self::protectValue(is_bool($v) ? (string)(int)$v : (string)($v ?? '')));
         }
 
         $this->result .= implode($this->separator, $elts) . self::NEWLINE;

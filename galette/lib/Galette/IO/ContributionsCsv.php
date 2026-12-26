@@ -84,7 +84,7 @@ class ContributionsCsv extends CsvOut
         }
         $this->setMembersNames($this->zdb, $contributions_list);
 
-        $this->writeExport($contributions_list, $labels, 'contributions');
+        $this->writeExport($contributions_list, $labels);
     }
 
     /**

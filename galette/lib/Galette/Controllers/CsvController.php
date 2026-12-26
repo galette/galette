@@ -99,6 +99,23 @@ class CsvController extends AbstractController
     }
 
     /**
+     * Send a list export, and remove its file
+     */
+    private function sendListExport(Request $request, Response $response, CsvOut $csv): Response
+    {
+        try {
+            return $this->sendResponse(
+                request: $request,
+                response: $response,
+                filepath: $csv->getPath(),
+                filename: $csv->getFileName()
+            );
+        } finally {
+            $csv->removeExport();
+        }
+    }
+
+    /**
      * Exports page
      */
     #[Route(
@@ -1032,15 +1049,7 @@ class CsvController extends AbstractController
         }
 
         $this->members_csv->exportMembers($filters);
-        $filepath = $this->members_csv->getPath();
-        $filename = $this->members_csv->getFileName();
-
-        return $this->sendResponse(
-            request: $request,
-            response: $response,
-            filepath: $filepath,
-            filename: $filename
-        );
+        return $this->sendListExport($request, $response, $this->members_csv);
     }
 
     /**
@@ -1070,15 +1079,7 @@ class CsvController extends AbstractController
         $csv = $this->factory->make(ContributionsCsv::class);
         $csv->exportContributions($filters);
 
-        $filepath = $csv->getPath();
-        $filename = $csv->getFileName();
-
-        return $this->sendResponse(
-            request: $request,
-            response: $response,
-            filepath: $filepath,
-            filename: $filename
-        );
+        return $this->sendListExport($request, $response, $csv);
     }
 
     /**
@@ -1098,14 +1099,6 @@ class CsvController extends AbstractController
         );
 
         $this->scheduled_payments_csv->exportScheduledPayments($filters);
-        $filepath = $this->scheduled_payments_csv->getPath();
-        $filename = $this->scheduled_payments_csv->getFileName();
-
-        return $this->sendResponse(
-            request: $request,
-            response: $response,
-            filepath: $filepath,
-            filename: $filename
-        );
+        return $this->sendListExport($request, $response, $this->scheduled_payments_csv);
     }
 }

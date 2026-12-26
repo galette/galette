@@ -21,6 +21,7 @@ use function Safe\fopen;
 use function Safe\fread;
 use function Safe\ftell;
 use function Safe\glob;
+use function Safe\preg_match;
 use function Safe\rewind;
 use function Safe\stream_get_contents;
 
@@ -129,6 +130,36 @@ abstract class Csv
             );
             return false;
         }
+    }
+
+    /**
+     * Prefix a value a spreadsheet would read as a formula with a single quote
+     *
+     * Numbers, amounts and phone numbers are kept as they are. A value that
+     * already looks prefixed is prefixed again, so unprotectValue() always
+     * gives the original value back.
+     *
+     * @param string $value Value to export
+     */
+    protected static function protectValue(string $value): string
+    {
+        if (
+            preg_match('/^\'*[=+\-@\t\r\n]/', $value) === 0
+            || preg_match('/^[+\-][\d\s.,()\/\-]*$/D', $value) === 1
+        ) {
+            return $value;
+        }
+        return "'" . $value;
+    }
+
+    /**
+     * Remove the prefix set by protectValue()
+     *
+     * @param string $value Imported value
+     */
+    protected static function unprotectValue(string $value): string
+    {
+        return preg_match('/^\'+[=+\-@\t\r\n]/', $value) === 1 ? substr($value, 1) : $value;
     }
 
     /**

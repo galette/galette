@@ -83,6 +83,6 @@ class ScheduledPaymentsCsv extends CsvOut
         }
         $this->setMembersNames($this->zdb, $scheduled_list);
 
-        $this->writeExport($scheduled_list, $labels, 'scheduled payments');
+        $this->writeExport($scheduled_list, $labels);
     }
 }

@@ -354,7 +354,7 @@ class CsvIn extends Csv
      */
     private function checkRow(Adherent $member, array $data, int $row, array &$dfields): bool
     {
-        foreach ($data as $col => $column) {
+        foreach ($this->unprotectRow($data) as $col => $column) {
             $column = trim((string)$column);
             if (!$this->checkColumn(member: $member, field: $this->fields[$col], column: $column, row: $row, dfields: $dfields)) {
                 return false;
@@ -626,6 +626,25 @@ class CsvIn extends Csv
     }
 
     /**
+     * Get the values of a row without the prefix exports may have added
+     *
+     * Passwords are never exported: those are kept as they are.
+     *
+     * @param array<int, ?string> $data Row, as read from the file
+     *
+     * @return array<int, ?string>
+     */
+    private function unprotectRow(array $data): array
+    {
+        foreach ($data as $col => $value) {
+            if ($value !== null && $this->fields[$col] !== 'mdp_adh') {
+                $data[$col] = self::unprotectValue($value);
+            }
+        }
+        return $data;
+    }
+
+    /**
      * Is field one of the groups pseudo fields
      *
      * @param string $field Import model column name
@@ -833,7 +852,7 @@ class CsvIn extends Csv
     {
         $values = [];
         $groups = [self::GROUPS_FIELD => [], self::MANAGED_GROUPS_FIELD => []];
-        foreach ($data as $col => $column) {
+        foreach ($this->unprotectRow($data) as $col => $column) {
             $field = $this->fields[$col];
             if ($this->isGroupsField($field)) {
                 //already checked, cannot fail

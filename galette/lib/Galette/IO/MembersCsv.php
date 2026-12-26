@@ -134,7 +134,7 @@ class MembersCsv extends CsvOut
             }
         }
 
-        $this->writeExport($members_list, $labels, 'members');
+        $this->writeExport($members_list, $labels);
     }
 
     /**

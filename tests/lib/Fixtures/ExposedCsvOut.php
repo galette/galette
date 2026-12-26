@@ -44,10 +44,9 @@ class ExposedCsvOut extends CsvOut
      *
      * @param array<int,mixed> $rows   Exported rows
      * @param array<string>    $labels Columns labels
-     * @param string           $what   What is exported, for the log
      */
-    public function publicWriteExport(array $rows, array $labels, string $what): void
+    public function publicWriteExport(array $rows, array $labels): void
     {
-        $this->writeExport($rows, $labels, $what);
+        $this->writeExport($rows, $labels);
     }
 }

@@ -705,4 +705,32 @@ class ContributionsCsvIn extends GaletteTestCase
             $events->getArrayCopy()
         );
     }
+
+    /**
+     * Test exported values are imported as they were stored
+     */
+    public function testImportExportedValues(): void
+    {
+        $values = ['=1+1', "'=1+1", '- one', '-12.50', "'s-Hertogenbosch"];
+        $rows = array_map(
+            //amounts differ: the same donation is not imported twice
+            fn(string $value, int $i): array => [(string)$this->one, (string)self::DONATION, (string)(10 + $i), $value],
+            $values,
+            array_keys($values)
+        );
+        file_put_contents(
+            GALETTE_IMPORTS_PATH . self::FILE,
+            (new CsvOut())->export(
+                rs: $rows,
+                separator: CsvOut::DEFAULT_SEPARATOR,
+                quote: CsvOut::DEFAULT_QUOTE,
+                titles: ['id_adh', 'id_type_cotis', 'montant_cotis', 'info_cotis']
+            )
+        );
+
+        $this->csv = $this->container->make(\Galette\IO\ContributionsCsvIn::class);
+        $this->assertTrue($this->csv->import(self::FILE, dryrun: false));
+        $this->assertSame([], $this->csv->getErrors());
+        $this->assertSame($values, array_column($this->getContributions(), 'info_cotis'));
+    }
 }
