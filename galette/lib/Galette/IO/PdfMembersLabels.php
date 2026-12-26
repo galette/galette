@@ -183,7 +183,7 @@ class PdfMembersLabels extends Pdf
     }
 
     /**
-     * Get lines to print on a member label
+     * Get lines to print on a member label, with the fields current user can see
      *
      * @param Adherent $member Member
      *
@@ -192,14 +192,25 @@ class PdfMembersLabels extends Pdf
     public function getLabelLines(Adherent $member): array
     {
         $lines = ['name' => $member->sfullname];
-        if ($member->isCompany()) {
+        if ($member->isCompany() && $member->canShowField('societe_adh')) {
             $lines['company'] = trim($member->company_name);
         }
-        foreach (explode(PHP_EOL, (string)$member->address) as $i => $address_line) {
-            $lines['address_' . $i] = $address_line;
+        if ($member->canShowField('adresse_adh')) {
+            foreach (explode(PHP_EOL, (string)$member->address) as $i => $address_line) {
+                $lines['address_' . $i] = $address_line;
+            }
         }
-        $lines['town'] = $member->zipcode . ' ' . $member->town;
-        $lines['country'] = (string)$member->country;
+        $town = array_filter(
+            ['cp_adh' => $member->zipcode, 'ville_adh' => $member->town],
+            fn(string $field): bool => $member->canShowField($field),
+            ARRAY_FILTER_USE_KEY
+        );
+        if ($town !== []) {
+            $lines['town'] = implode(' ', $town);
+        }
+        if ($member->canShowField('pays_adh')) {
+            $lines['country'] = (string)$member->country;
+        }
         return $lines;
     }
 }

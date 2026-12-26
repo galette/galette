@@ -35,7 +35,7 @@
                         {# Focused when opening the modal, instead of the search; must follow it, not to be first in the modal focus loop #}
                         <ul class="mailing-recipients" id="preview_recipients"{% if mode == 'ajax' and count > max_displayed %} tabindex="-1" autofocus{% endif %}>
     {% for recipient in recipients %}
-                            <li{% if loop.index > max_displayed %} class="show-more-entry displaynone"{% endif %}><a href="mailto:{{ recipient.email }}"><span>{{ recipient.name }}</span> <small>{{ recipient.email }}</small></a></li>
+                            <li{% if loop.index > max_displayed %} class="show-more-entry displaynone"{% endif %}>{% if show_emails %}<a href="mailto:{{ recipient.email }}"><span>{{ recipient.name }}</span> <small>{{ recipient.email }}</small></a>{% else %}<span>{{ recipient.name }}</span>{% endif %}</li>
     {% endfor %}
                         </ul>
     {% if count > max_displayed %}

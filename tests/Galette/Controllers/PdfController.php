@@ -661,11 +661,125 @@ class PdfController extends GaletteRoutingTestCase
         $this->assertStringContainsString($mdata['email_adh'], $this->getCardsText([$member_one]));
         $this->login->logOut();
 
-        //nor for staff
+        //nor for administrators
         $this->logSuperAdmin();
         $check_cards(true);
         $check_form(true);
         $this->login->logOut();
+    }
+
+    /**
+     * Test labels and groups PDF respect fields visibility, for group managers and staff members
+     */
+    public function testHiddenValuesOnLabelsAndGroups(): void
+    {
+        $group = $this->logGroupManager();
+        $this->login->logOut();
+        $this->logSuperAdmin();
+        $values = [
+            'societe_adh' => 'Hidden company',
+            'adresse_adh' => 'Hidden street',
+            'cp_adh' => '98765',
+            'ville_adh' => 'Hiddentown',
+            'pays_adh' => 'Hiddenland',
+            'email_adh' => 'hidden.email@galette.eu',
+            'tel_adh' => '0102030405',
+            'gsm_adh' => '0607080910'
+        ];
+        $member = $this->createMember([
+            'nom_adh' => 'Shown',
+            'prenom_adh' => 'Name',
+            'is_company' => true,
+            'login_adh' => 'hidden.values',
+            'fingerprint' => 'FAKER' . $this->seed
+        ] + $values);
+        $this->assertTrue($group->setMembers([$member]));
+        $this->login->logOut();
+
+        $check = function (array $hidden) use ($values, $member, $group): void {
+            $labels = implode(PHP_EOL, ($this->container->make(\Galette\IO\PdfMembersLabels::class))->getLabelLines($member));
+            $groups = $this->getGroupsText([$group]);
+            $this->assertStringContainsString('SHOWN', $labels);
+            $this->assertStringContainsString('SHOWN', $groups);
+            foreach ($values as $field => $value) {
+                $this->assertSame(
+                    !in_array($field, $hidden, strict: true),
+                    str_contains(in_array($field, ['email_adh', 'tel_adh', 'gsm_adh']) ? $groups : $labels, $value),
+                    $field
+                );
+            }
+        };
+        $set_visible = function (string $field, int $visible): void {
+            $update = $this->zdb->update(\Galette\Entity\FieldsConfig::TABLE);
+            $update->set(['visible' => $visible])->where([
+                'table_name' => \Galette\Entity\Adherent::TABLE,
+                'field_id' => $field
+            ]);
+            $this->zdb->execute($update);
+            $this->container->get(\Galette\Entity\FieldsConfig::class)->load();
+        };
+
+        $mdata = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $check([]);
+        foreach (array_keys($values) as $field) {
+            $set_visible($field, \Galette\Entity\FieldsConfig::STAFF);
+            $check([$field]);
+            $set_visible($field, \Galette\Entity\FieldsConfig::MANAGER);
+        }
+        $this->login->logOut();
+
+        //staff members see their fields, not the administrators ones
+        $this->getStaffMember($this->getMemberOne());
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $this->assertTrue($this->login->isStaff());
+        foreach (array_keys($values) as $field) {
+            $set_visible($field, \Galette\Entity\FieldsConfig::STAFF);
+        }
+        $check([]);
+        foreach (array_keys($values) as $field) {
+            $set_visible($field, \Galette\Entity\FieldsConfig::ADMIN);
+        }
+        $check(array_keys($values));
+        $this->login->logOut();
+
+        $this->logSuperAdmin();
+        $check([]);
+        $this->login->logOut();
+    }
+
+    /**
+     * Get texts printed on groups PDF
+     *
+     * @param array<\Galette\Entity\Group> $groups Groups
+     */
+    private function getGroupsText(array $groups): string
+    {
+        $pdf = new class (
+            prefs: $this->preferences,
+            i18n: $this->i18n,
+            logo: $this->container->get(\Galette\Core\Logo::class),
+            accessControl: $this->container->get(\Galette\Access\AccessControl::class)
+        ) extends \Galette\IO\PdfGroups {
+            public string $printed = '';
+
+            /**
+             * Keep printed text
+             *
+             * @param string $html HTML to print
+             * @param ?float $x    Horizontal position
+             * @param ?float $y    Vertical position
+             * @param float  $w    Width
+             * @param float  $h    Height
+             */
+            public function writeHTML(string $html, ?float $x = null, ?float $y = null, float $w = 0, float $h = 0): void
+            {
+                $this->printed .= $html;
+                parent::writeHTML($html, $x, $y, $w, $h);
+            }
+        };
+        $pdf->draw($groups);
+        return $pdf->printed;
     }
 
     /**

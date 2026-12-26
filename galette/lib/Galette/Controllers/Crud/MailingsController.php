@@ -952,6 +952,8 @@ class MailingsController extends CrudController
                 'mode'          => ($ajax ? 'ajax' : ''),
                 'mailing'       => $mailing,
                 'recipients'    => $mailing->recipients,
+                'show_emails'   => $this->login->isAdmin()
+                    || $this->fields_config->isVisibleFor('email_adh', $this->login->getAccessLevel()),
                 'sender'        => $mailing->getSender(stored: $id !== null),
                 'attachments'   => $attachments
 

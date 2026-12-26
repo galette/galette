@@ -2461,9 +2461,88 @@ class MembersController extends GaletteRoutingTestCase
         $this->assertStringContainsString($own['email_adh'], $get('memberVCard', $own_id));
         $this->login->logOut();
 
-        //nor for staff
+        //nor for administrators
         $this->logSuperAdmin();
         $check([]);
+        $this->login->logOut();
+    }
+
+    /**
+     * Test icons, nicknames and vCard respect fields visibility, for group managers and staff members
+     */
+    public function testHiddenIconsAndNicknames(): void
+    {
+        $group = $this->logGroupManager();
+        $this->login->logOut();
+        $this->logSuperAdmin();
+        $data = [
+            'prenom_adh' => 'Name',
+            'pseudo_adh' => 'hiddennick',
+            'sexe_adh' => \Galette\Entity\Adherent::WOMAN,
+            'email_adh' => 'hidden.email@galette.eu',
+            'tel_adh' => '0102030405',
+            'fingerprint' => 'FAKER' . $this->seed
+        ];
+        $woman = $this->createMember(['nom_adh' => 'Shown', 'login_adh' => 'hidden.woman'] + $data);
+        $company = $this->createMember([
+            'nom_adh' => 'Shownco',
+            'login_adh' => 'hidden.company',
+            'email_adh' => 'hidden.company@galette.eu',
+            'societe_adh' => 'Hidden company',
+            'is_company' => true
+        ] + $data);
+        $this->assertTrue($group->setMembers([$woman, $company]));
+        $this->login->logOut();
+
+        $get = function (string $route, array $args = []): string {
+            $test_response = $this->app->handle($this->createRequest($route, $args));
+            $this->assertSame(200, $test_response->getStatusCode());
+            return (string)$test_response->getBody();
+        };
+        $row = function (string $body, string $marker): string {
+            $rows = array_filter(explode('<tr', $body), fn(string $row): bool => str_contains($row, $marker));
+            $this->assertCount(1, $rows);
+            return (string)reset($rows);
+        };
+        $check = function (bool $shown) use ($get, $row, $group, $woman, $company): void {
+            $list = $get('members');
+            $persons = $get('editGroup', ['id' => (string)$group->getId()]);
+            $dropdown = $this->container->make(\Galette\Repository\Members::class)->getDropdownMembers();
+            foreach ([[$woman, 'venus', 'female'], [$company, 'building', 'building']] as [$member, $icon, $group_icon]) {
+                $id = ['id' => (string)$member->id];
+                $person = $row($persons, 'id="person_row_' . $member->id . '"');
+                $vcard = $get('memberVCard', $id);
+                $this->assertSame($shown, str_contains($row($list, 'id="member_checkbox_' . $member->id . '"'), $icon));
+                $this->assertSame($shown, str_contains($get('member', $id), 'ui ' . $icon));
+                $this->assertSame($shown, str_contains($person, $group_icon));
+                $this->assertSame($shown, str_contains($person, 'hiddennick'));
+                $this->assertSame($shown, str_contains($dropdown[self::notNull($member->id)], 'hiddennick'));
+                $this->assertSame($shown, str_contains($vcard, 'LANG'));
+                $this->assertSame($shown, str_contains($vcard, '0102030405'));
+                $this->assertStringContainsStringIgnoringCase('Shown', $dropdown[self::notNull($member->id)]);
+            }
+            $this->assertSame($shown, str_contains($get('member', ['id' => (string)$woman->id]), 'hidden.email@galette.eu'));
+        };
+        $fields = ['pseudo_adh', 'sexe_adh', 'societe_adh', 'pref_lang', 'email_adh', 'tel_adh'];
+
+        $own = $this->dataAdherentOne();
+        $this->assertTrue($this->login->login($own['login_adh'], $own['mdp_adh']));
+        $check(true);
+        $this->setFieldsVisibleFor(array_fill_keys($fields, \Galette\Entity\FieldsConfig::STAFF));
+        $check(false);
+        $this->login->logOut();
+
+        //staff members see their fields, not the administrators ones
+        $this->getStaffMember($this->getMemberOne());
+        $this->assertTrue($this->login->login($own['login_adh'], $own['mdp_adh']));
+        $this->assertTrue($this->login->isStaff());
+        $check(true);
+        $this->setFieldsVisibleFor(array_fill_keys($fields, \Galette\Entity\FieldsConfig::ADMIN));
+        $check(false);
+        $this->login->logOut();
+
+        $this->logSuperAdmin();
+        $check(true);
         $this->login->logOut();
     }
 

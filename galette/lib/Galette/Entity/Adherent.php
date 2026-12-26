@@ -3006,7 +3006,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
      * Can current logged-in user see the value of a field, out of the lists of fields
      * built from fields configuration?
      *
-     * Only group managers are restricted: members always see their own values, and their children ones.
+     * Administrators are not restricted; members always see their own values, and their children ones.
      *
      * @param string $field Field name
      * @param ?Login $login Login instance, current one if null
@@ -3018,7 +3018,6 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
             !$login->isLogged()
             || $login->isCron()
             || $login->isAdmin()
-            || $login->isStaff()
             || $login->id == $this->id
             || $this->hasParent() && $this->parent_id === $login->id
         ) {
@@ -3259,9 +3258,12 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     public function getVCard(): VCard
     {
         $vcard = new VCard([
-            'FN' => $this->sfullname,
-            'LANG' => $this->language
+            'FN' => $this->sfullname
         ]);
+
+        if (!empty($this->language) && $this->canShowField('pref_lang')) {
+            $vcard->add('LANG', $this->language);
+        }
 
         if (!empty($this->nickname) && $this->canShowField('pseudo_adh')) {
             $vcard->add('NICKNAME', $this->nickname);

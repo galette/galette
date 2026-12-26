@@ -15,6 +15,7 @@ use Galette\Core\Logo;
 use Galette\Core\I18n;
 use Analog\Analog;
 use Galette\Access\AccessControl;
+use Galette\Entity\Adherent;
 use Galette\Entity\Group;
 
 /**
@@ -113,12 +114,7 @@ class PdfGroups extends Pdf
 
             $rows = [];
             foreach ($group->getMembers() as $m) {
-                $rows[] = [
-                    '<td style="text-align:' . $align . ';">' . self::escape($m->sname) . '</td>',
-                    '<td dir="ltr">' . self::escape($m->email) . '</td>',
-                    '<td dir="ltr">' . self::escape($m->phone) . '</td>',
-                    '<td dir="ltr">' . self::escape($m->gsm) . '</td>'
-                ];
+                $rows[] = $this->getMemberCells($m, $align);
             }
             $html = $this->getHTMLTable(
                 ['42%', '26%', '16%', '16%'],
@@ -133,6 +129,28 @@ class PdfGroups extends Pdf
             $this->writeHTML($html);
             $first = false;
         }
+    }
+
+    /**
+     * Get table cells of a member, with the fields current user can see
+     *
+     * @param Adherent $member Member
+     * @param string   $align  Name alignment
+     *
+     * @return array<string>
+     */
+    private function getMemberCells(Adherent $member, string $align): array
+    {
+        $cells = ['<td style="text-align:' . $align . ';">' . self::escape($member->sname) . '</td>'];
+        $contacts = [
+            'email_adh' => $member->email,
+            'tel_adh' => $member->phone,
+            'gsm_adh' => $member->gsm
+        ];
+        foreach ($contacts as $field => $value) {
+            $cells[] = '<td dir="ltr">' . ($member->canShowField($field) ? self::escape($value) : '') . '</td>';
+        }
+        return $cells;
     }
 
     /**
