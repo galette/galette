@@ -17,6 +17,7 @@ use Galette\Core\Logs;
 use Galette\Entity\Attributes\Column;
 use Galette\Util\Html;
 use Galette\Util\IpRange;
+use Laminas\Db\Sql\Select;
 use Safe\DateTimeImmutable;
 use Throwable;
 
@@ -133,16 +134,30 @@ class ApiToken extends AbstractEntity
     /**
      * Get tokens, of one member or of all of them
      *
-     * @param Db   $zdb    Database instance
-     * @param ?int $id_adh Member id, null for all members
+     * @param Db    $zdb     Database instance
+     * @param ?int  $id_adh  Member id, null for all members
+     * @param ?bool $expired Only the expired tokens, or only the others; null for all.
+     *                       Those of applications are renewed: they are never seen as expired.
      *
      * @return array<int, self>
      */
-    public static function getList(Db $zdb, ?int $id_adh = null): array
+    public static function getList(Db $zdb, ?int $id_adh = null, ?bool $expired = null): array
     {
         $select = $zdb->select(self::TABLE);
         if ($id_adh !== null) {
             $select->where([Adherent::PK => $id_adh]);
+        }
+        if ($expired !== null) {
+            $now = (new DateTimeImmutable())->format(self::DATETIME_FORMAT);
+            if ($expired) {
+                $select->where->isNull('id_client')->lessThanOrEqualTo('expiration_date', $now);
+            } else {
+                $select->where->nest()
+                    ->isNotNull('id_client')
+                    ->or->isNull('expiration_date')
+                    ->or->greaterThan('expiration_date', $now)
+                    ->unnest();
+            }
         }
         $select->order([Adherent::PK, self::PK]);
 
@@ -152,6 +167,24 @@ class ApiToken extends AbstractEntity
             $tokens[$token->getId()] = $token;
         }
         return $tokens;
+    }
+
+    /**
+     * Get the ids of the members who have tokens
+     *
+     * @param Db $zdb Database instance
+     *
+     * @return list<int>
+     */
+    public static function getOwners(Db $zdb): array
+    {
+        $select = $zdb->select(self::TABLE);
+        $select->quantifier(Select::QUANTIFIER_DISTINCT)->columns([Adherent::PK]);
+        $owners = [];
+        foreach ($zdb->execute($select) as $row) {
+            $owners[] = (int)$row->{Adherent::PK};
+        }
+        return $owners;
     }
 
     /**

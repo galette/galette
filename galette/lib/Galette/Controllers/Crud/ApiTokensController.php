@@ -47,6 +47,9 @@ use Throwable;
 )]
 class ApiTokensController extends CrudController
 {
+    private const string STATUS_ACTIVE = 'active';
+    private const string STATUS_EXPIRED = 'expired';
+
     // CRUD - Create
 
     /**
@@ -168,8 +171,18 @@ class ApiTokensController extends CrudController
     )]
     public function listAll(Response $response): Response
     {
-
-        $tokens = ApiToken::getList($this->zdb);
+        $filters = $this->getFilters();
+        $tokens = ApiToken::getList(
+            $this->zdb,
+            $filters['member'],
+            $filters['status'] === null ? null : $filters['status'] === self::STATUS_EXPIRED
+        );
+        //the filtered member is kept, even once all their tokens are revoked
+        $members = Adherent::getSNames(
+            $this->zdb,
+            array_filter([...ApiToken::getOwners($this->zdb), $filters['member']])
+        );
+        asort($members, SORT_NATURAL | SORT_FLAG_CASE);
         $this->view->render(
             $response,
             'pages/api_tokens_list.html.twig',
@@ -177,21 +190,41 @@ class ApiTokensController extends CrudController
                 'page_title' => _T('API tokens of all members'),
                 'all' => true,
                 'tokens' => $tokens,
-                'members' => Adherent::getSNames(
-                    $this->zdb,
-                    array_map(fn(ApiToken $token): int => $token->getMemberId(), $tokens)
-                )
+                'members' => $members,
+                'filters' => $filters,
+                'statuses' => [
+                    self::STATUS_ACTIVE => _T('Active'),
+                    self::STATUS_EXPIRED => _T('Expired')
+                ]
             ]
         );
         return $response;
     }
 
     /**
-     * Filtering: no filters
+     * Filter the tokens of every member
      */
+    #[Route(
+        name: 'filterAllApiTokens',
+        pattern: '/api-tokens/all/filter',
+        methods: ['POST']
+    )]
     public function filter(Request $request, Response $response): Response
     {
-        throw new HttpNotFoundException($request);
+        $post = $this->getPostedData($request);
+        $member = filter_var($post['member_filter'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $status = $post['status_filter'] ?? null;
+
+        $filters = [];
+        if (!isset($post['clear_filter'])) {
+            $filters = [
+                'member' => $member === false ? null : $member,
+                'status' => in_array($status, [self::STATUS_ACTIVE, self::STATUS_EXPIRED], true) ? $status : null
+            ];
+        }
+        $this->session->{$this->getFilterName('all_api_tokens')} = $filters;
+
+        return $this->redirect($response, $this->routeparser->urlFor('allApiTokens'));
     }
 
     // /CRUD - Read
@@ -416,6 +449,20 @@ class ApiTokensController extends CrudController
     }
 
     // /CRUD - Delete
+
+    /**
+     * Get the filters of the list of all tokens
+     *
+     * @return array{member: ?int, status: ?string}
+     */
+    private function getFilters(): array
+    {
+        $filters = $this->session->{$this->getFilterName('all_api_tokens')};
+        return [
+            'member' => $filters['member'] ?? null,
+            'status' => $filters['status'] ?? null
+        ];
+    }
 
     /**
      * Render the tokens of the logged in member, with the creation form

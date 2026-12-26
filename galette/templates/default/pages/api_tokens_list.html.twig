@@ -68,9 +68,47 @@
     </form>
     {% endif %}
 
+    {% set filtered = all and (filters.member is not null or filters.status is not null) %}
+    {% if all and (members|length > 0 or filtered) %}
+    <form action="{{ url_for('filterAllApiTokens') }}" method="post" class="ui form filters">
+        <div class="ui secondary yellow segment">
+            <div class="two fields">
+                <div class="field">
+                    <label for="member_filter">{{ _T("Member") }}</label>
+                    <select name="member_filter" id="member_filter" class="ui search dropdown">
+                        <option value="0">{{ _T("All members") }}</option>
+                    {% for id, name in members %}
+                        <option value="{{ id }}"{% if id == filters.member %} selected="selected"{% endif %}>{{ name }}</option>
+                    {% endfor %}
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="status_filter">{{ _T("Status") }}</label>
+                    <select name="status_filter" id="status_filter" class="ui dropdown">
+                        <option value="0">{{ _T("All") }}</option>
+                    {% for status, label in statuses %}
+                        <option value="{{ status }}"{% if status == filters.status %} selected="selected"{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div class="ui right aligned basic fitted segment field">
+                <button type="submit" class="tooltip action ui labeled icon primary button" title="{{ _T('Apply filters') }}" name="filter">
+                    <i class="search icon" aria-hidden="true"></i>
+                    {{ _T('Filter') }}
+                </button>
+                <button type="submit" name="clear_filter" class="tooltip ui labeled icon button" title="{{ _T('Reset all filters to defaults') }}">
+                    <i class="trash red icon" aria-hidden="true"></i>
+                    {{ _T('Clear filter') }}
+                </button>
+            </div>
+        </div>
+    </form>
+    {% endif %}
+
     {% if tokens|length == 0 %}
     <div class="ui info message">
-        <p>{{ all ? _T("No member has an API token.") : _T("You have no API token.") }}</p>
+        <p>{{ filtered ? _T("No API token matches these filters.") : (all ? _T("No member has an API token.") : _T("You have no API token.")) }}</p>
     </div>
     {% else %}
     {% set date_format = _T('Y-m-d H:i:s') %}
