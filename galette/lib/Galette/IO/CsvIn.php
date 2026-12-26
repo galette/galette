@@ -291,7 +291,7 @@ class CsvIn extends Csv
             if ($row > 0) {
                 //header line is the first one. Here comes data
                 $col = 0;
-                foreach ($data as $column) {
+                foreach ($this->unprotectRow($data) as $column) {
                     $column = trim((string)$column);
 
                     //check required fields
@@ -475,6 +475,25 @@ class CsvIn extends Csv
     }
 
     /**
+     * Get the values of a row without the prefix exports may have added
+     *
+     * Passwords are never exported: those are kept as they are.
+     *
+     * @param array<int, ?string> $data Row, as read from the file
+     *
+     * @return array<int, ?string>
+     */
+    private function unprotectRow(array $data): array
+    {
+        foreach ($data as $col => $value) {
+            if ($value !== null && $this->fields[$col] !== 'mdp_adh') {
+                $data[$col] = self::unprotectValue($value);
+            }
+        }
+        return $data;
+    }
+
+    /**
      * Is field one of the groups pseudo fields
      *
      * @param string $field Import model column name
@@ -580,7 +599,7 @@ class CsvIn extends Csv
                     $col = 0;
                     $values = [];
                     $groups = [self::GROUPS_FIELD => [], self::MANAGED_GROUPS_FIELD => []];
-                    foreach ($data as $column) {
+                    foreach ($this->unprotectRow($data) as $column) {
                         if ($this->isGroupsField($this->fields[$col])) {
                             //already checked, cannot fail
                             $groups[$this->fields[$col]] += $this->resolveGroups((string)$column, $row) ?: [];

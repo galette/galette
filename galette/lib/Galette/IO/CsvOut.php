@@ -22,6 +22,8 @@ use function Safe\fclose;
 use function Safe\fopen;
 use function Safe\fwrite;
 use function Safe\simplexml_load_file;
+use function Safe\tempnam;
+use function Safe\unlink;
 
 /**
  * CSV exports
@@ -39,6 +41,8 @@ class CsvOut extends Csv
 
     private string $legacy_parameted_file = 'exports.xml';
     private string $parameted_file = 'exports.yaml';
+    private string $export_filename = '';
+    private string $export_path = '';
 
     /**
      * Default constructor
@@ -52,6 +56,73 @@ class CsvOut extends Csv
             $this->parameted_file = GALETTE_SYSCONFIG_PATH . $this->parameted_file;
         }
         $this->legacy_parameted_file = GALETTE_CONFIG_PATH . $this->legacy_parameted_file;
+    }
+
+    /**
+     * Set the name a list export is sent with
+     *
+     * @param string $filename File name
+     */
+    protected function setExportFileName(string $filename): void
+    {
+        $this->export_filename = $filename;
+    }
+
+    /**
+     * Get the name a list export is sent with
+     */
+    public function getFileName(): string
+    {
+        return $this->export_filename;
+    }
+
+    /**
+     * Get path on disk of the last list export; empty when there is none
+     */
+    public function getPath(): string
+    {
+        return $this->export_path;
+    }
+
+    /**
+     * Write a list export, with default separator and quote
+     *
+     * Each export has a file of its own, several users may run the same one at
+     * the same time. It has to be removed with removeExport() once sent.
+     *
+     * @param ResultSet|array<int,mixed> $rows   Exported rows
+     * @param array<string>              $labels Columns labels
+     */
+    protected function writeExport(ResultSet|array $rows, array $labels): void
+    {
+        $this->removeExport();
+        $this->export_path = tempnam(self::DEFAULT_DIRECTORY, 'list');
+        try {
+            $fp = fopen($this->export_path, 'w');
+            $this->export(
+                rs: $rows,
+                separator: self::DEFAULT_SEPARATOR,
+                quote: self::DEFAULT_QUOTE,
+                titles: $labels,
+                file: $fp
+            );
+            fclose($fp);
+        } catch (Throwable $e) {
+            //never leave, nor send, an incomplete export
+            $this->removeExport();
+            throw $e;
+        }
+    }
+
+    /**
+     * Remove the file of the last list export
+     */
+    public function removeExport(): void
+    {
+        if ($this->export_path !== '' && file_exists($this->export_path)) {
+            unlink($this->export_path);
+        }
+        $this->export_path = '';
     }
 
     /**
@@ -158,7 +229,7 @@ class CsvOut extends Csv
                     $elts[] = $this->quote . str_replace(
                         $this->quote,
                         $this->escaped,
-                        (string)($v ?? '')
+                        self::protectValue((string)($v ?? ''))
                     ) . $this->quote;
                 }
 

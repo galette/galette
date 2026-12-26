@@ -20,12 +20,6 @@ use Galette\Entity\ContributionsTypes;
 use Galette\Repository\Contributions;
 use Galette\Filters\ContributionsList;
 use Galette\Repository\PaymentTypes;
-use Safe\Exceptions\FilesystemException;
-use Analog\Analog;
-use Galette\Core\Logs;
-
-use function Safe\fclose;
-use function Safe\fopen;
 
 /**
  * Contributions CSV exports
@@ -35,9 +29,6 @@ use function Safe\fopen;
 
 class ContributionsCsv extends CsvOut
 {
-    private readonly string $filename;
-    private readonly string $path;
-
     /**
      * Default constructor
      *
@@ -48,9 +39,8 @@ class ContributionsCsv extends CsvOut
         private readonly Db $zdb,
         private readonly Login $login
     ) {
-        $this->filename = 'filtered_contributionslist.csv';
-        $this->path = self::DEFAULT_DIRECTORY . $this->filename;
         parent::__construct();
+        $this->setExportFileName('filtered_contributionslist.csv');
     }
 
     /**
@@ -134,34 +124,6 @@ class ContributionsCsv extends CsvOut
             }
         }
 
-        try {
-            $fp = fopen($this->path, 'w');
-            $this->export(
-                rs: $contributions_list,
-                separator: self::DEFAULT_SEPARATOR,
-                quote: self::DEFAULT_QUOTE,
-                titles: $labels,
-                file: $fp
-            );
-            fclose($fp);
-        } catch (FilesystemException $e) {
-            Logs::exception($e, 'Unable to write contributions CSV export to ' . $this->path, Analog::ERROR);
-        }
-    }
-
-    /**
-     * Get file path on disk
-     */
-    public function getPath(): string
-    {
-        return $this->path;
-    }
-
-    /**
-     * Get file name
-     */
-    public function getFileName(): string
-    {
-        return $this->filename;
+        $this->writeExport($contributions_list, $labels);
     }
 }
