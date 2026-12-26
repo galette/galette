@@ -524,6 +524,96 @@ class DocumentsController extends GaletteRoutingTestCase
     }
 
     /**
+     * Documents hidden from the list can neither be changed nor removed
+     */
+    public function testRestrictedDocument(): void
+    {
+        $member_one = $this->getMemberOne();
+        $mdata = $this->dataAdherentOne();
+        $list_url = $this->routeparser->urlFor('documentsList');
+        $refused = ['error_detected' => ['You do not have permission for requested URL.']];
+
+        $this->logSuperAdmin();
+        $document = $this->createStatusDocument(\Galette\Entity\FieldsConfig::ADMIN);
+        $id = $document->getId();
+        $route_arguments = ['id' => (string)$id];
+        $post = [
+            'document_type' => $document->getType(),
+            'comment' => 'Edited comment',
+            'visible' => \Galette\Entity\FieldsConfig::ALL,
+        ];
+        $this->login->logOut();
+
+        $edit_page = $this->createRequest('editDocument', $route_arguments);
+        $edit = $this->createRequest('doEditDocument', $route_arguments, 'POST')->withParsedBody($post);
+        $remove = $this->createRequest('doRemoveDocument', $route_arguments, 'POST')
+            ->withParsedBody(['id' => $id, 'confirm' => true]);
+
+        $staff_member = $this->getStaffMember($member_one);
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $this->assertTrue($this->login->isStaff());
+
+        //restricted to administrators, then inaccessible
+        foreach ([\Galette\Entity\FieldsConfig::ADMIN, \Galette\Entity\FieldsConfig::NOBODY] as $visible) {
+            $update = $this->zdb->update(\Galette\Entity\Document::TABLE);
+            $update->set(['visible' => $visible])->where([\Galette\Entity\Document::PK => $id]);
+            $this->zdb->execute($update);
+
+            $test_response = $this->app->handle($edit_page);
+            $this->expectRedirect($test_response, $list_url, $refused);
+            $this->assertStringNotContainsString($this->pdf_filename, (string)$test_response->getBody());
+
+            $this->expectRedirect($this->app->handle($edit), $list_url, $refused);
+            $this->expectRedirect($this->app->handle($remove), $list_url, $refused);
+
+            $stored = new \Galette\Entity\Document($this->zdb, $id);
+            $this->assertSame($visible, $stored->getPermission());
+            $this->assertSame('Status of the association', $stored->getComment());
+            $this->assertTrue(file_exists(GALETTE_DOCUMENTS_PATH . '/' . $this->pdf_filename));
+        }
+        $this->expectNoLogEntry();
+
+        //a document that does not exist is not created
+        $missing = ['id' => (string)($id + 1)];
+        $request = $this->createRequest('doEditDocument', $missing, 'POST')->withParsedBody($post);
+        $this->expectRedirect($this->app->handle($request), $list_url, $refused);
+        $this->expectLogEntry(\Analog\Analog::ERROR, 'An error occurred loading document #' . ($id + 1));
+        $this->assertCount(1, $this->zdb->execute($this->zdb->select(\Galette\Entity\Document::TABLE)));
+
+        $this->resetStaffStatus($staff_member, $member_one);
+
+        //administrators still handle inaccessible documents
+        $adm_member = $this->getAdminMember($member_one);
+        $this->assertTrue($this->login->login($mdata['login_adh'], $mdata['mdp_adh']));
+        $this->assertTrue($this->login->isAdmin());
+
+        $test_response = $this->app->handle($edit_page);
+        $this->expectOK($test_response);
+        $this->assertStringContainsString($this->pdf_filename, (string)$test_response->getBody());
+
+        $this->expectRedirect(
+            $this->app->handle($edit),
+            $list_url,
+            ['success_detected' => ['Document has been successfully stored!']]
+        );
+        $stored = new \Galette\Entity\Document($this->zdb, $id);
+        $this->assertSame(\Galette\Entity\FieldsConfig::ALL, $stored->getPermission());
+        $this->assertSame('Edited comment', $stored->getComment());
+
+        $update = $this->zdb->update(\Galette\Entity\Document::TABLE);
+        $update->set(['visible' => \Galette\Entity\FieldsConfig::NOBODY])->where([\Galette\Entity\Document::PK => $id]);
+        $this->zdb->execute($update);
+        $this->expectRedirect(
+            $this->app->handle($remove),
+            $list_url,
+            ['success_detected' => ['Successfully deleted!']]
+        );
+        $this->assertFalse(file_exists(GALETTE_DOCUMENTS_PATH . '/' . $this->pdf_filename));
+
+        $this->resetAdminStatus($adm_member);
+    }
+
+    /**
      * Test get document file
      */
     public function testGetDocument(): void

@@ -367,11 +367,14 @@ class DocumentsController extends CrudController
             $filters
         );
 
+        $document = new Document($this->zdb, $id);
+        if (!$document->canEdit($this->login)) {
+            return $this->refuse($response);
+        }
+
         if (isset($this->session->document)) {
             $document = $this->session->document;
             unset($this->session->document);
-        } else {
-            $document = new Document($this->zdb, $id);
         }
         $params = [
             'page_title'        => _T("Edit document"),
@@ -406,7 +409,22 @@ class DocumentsController extends CrudController
     public function doEdit(Request $request, Response $response, int $id): Response
     {
         $document = new Document($this->zdb, $id);
+        if (!$document->canEdit($this->login)) {
+            return $this->refuse($response);
+        }
         return $this->store($request, $response, $document);
+    }
+
+    /**
+     * Refuse a document current user cannot change, back to the list
+     */
+    private function refuse(Response $response): Response
+    {
+        return $this->redirectWithErrors(
+            response: $response,
+            errors: [_T("You do not have permission for requested URL.")],
+            redirect_url: $this->routeparser->urlFor('documentsList')
+        );
     }
 
     /**
@@ -502,6 +520,13 @@ class DocumentsController extends CrudController
     protected function doDelete(array $args, array $post): bool
     {
         $document = new Document($this->zdb, (int)$post['id']);
+        if (!$document->canEdit($this->login)) {
+            $this->flash->addMessage(
+                'error_detected',
+                _T("You do not have permission for requested URL.")
+            );
+            return false;
+        }
         return $document->remove();
     }
 

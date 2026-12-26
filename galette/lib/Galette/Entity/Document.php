@@ -117,6 +117,22 @@ class Document
     }
 
     /**
+     * Check if a document can be changed or removed
+     *
+     * Same rule as the management list: only administrators handle
+     * inaccessible documents.
+     *
+     * @param Login $login Login
+     */
+    public function canEdit(Login $login): bool
+    {
+        if ($this->getPermission() === FieldsConfig::NOBODY) {
+            return $login->getAccessLevel() >= Authentication::ACCESS_ADMIN;
+        }
+        return $this->canShow($login);
+    }
+
+    /**
      * Load document from a db ResultSet
      *
      * @param ArrayObject<string, int|string> $rs ResultSet
