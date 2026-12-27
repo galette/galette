@@ -1,0 +1,41 @@
+name: Check translations
+
+# Compiles the PO files of a pull request, whoever opened it: the whole CI does
+# not run when nothing else has changed.
+
+on:
+  pull_request:
+    paths:
+      - 'galette/lang/*.po'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.ref }}"
+  cancel-in-progress: true
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    name: Compile translations
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Gettext tools
+        uses: galette/.github/actions/apt-install@main
+        with:
+          packages: gettext
+
+      # same check as "bin/console dev:compile-locales"
+      - name: Compile translations
+        run: |
+          failed=0
+          for po in galette/lang/*.po; do
+            msgfmt --check -o /dev/null "$po" || failed=1
+          done
+          exit "$failed"

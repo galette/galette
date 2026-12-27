@@ -9,7 +9,7 @@ on:
     tags:
       - '*'
   pull_request:
-    # Translations from Weblate only: checked by weblate-merge.yml, and here once merged
+    # Translations only: compiled by check-translations.yml, and tested here once merged
     paths-ignore:
       - 'galette/lang/*.po'
   # Enable manual run
