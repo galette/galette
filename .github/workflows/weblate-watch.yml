@@ -1,0 +1,35 @@
+name: Watch Weblate pull requests
+
+# Mails about pull requests of Weblate "Merge Weblate pull request" said
+# nothing about; kept apart, to still work when that one is broken.
+
+on:
+  schedule:
+    # every morning
+    - cron: '43 5 * * *'
+  # Enable manual run
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: "${{ github.workflow }}"
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    if: github.repository == 'galette/galette'
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: galette/.github/.github/workflows/weblate-watch.yml@main
+    with:
+      branch: weblate-galette-galette
+      dry-run: ${{ vars.WEBLATE_MERGE_ENABLED != 'true' }}
+    secrets:
+      SMTP_HOST: ${{ secrets.BOT_SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.BOT_SMTP_PORT }}
+      SMTP_USER: ${{ secrets.BOT_SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.BOT_SMTP_PASSWORD }}
+      MAIL_FROM: ${{ secrets.BOT_MAIL_FROM }}
+      MAIL_TO: ${{ secrets.BOT_MAIL_TO }}

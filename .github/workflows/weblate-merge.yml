@@ -1,0 +1,52 @@
+name: Merge Weblate pull request
+
+# Merges the pull requests of Weblate when their translations are fine, mails
+# otherwise: see galette/.github. Nothing is approved, merged nor mailed as
+# long as the WEBLATE_MERGE_ENABLED repository variable is not "true".
+#
+# On pull_request_target, secrets are available: never check out nor run
+# anything from the pull request here.
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+    branches: [develop]
+  # Enable manual run
+  workflow_dispatch:
+    inputs:
+      number:
+        description: 'Number of the pull request'
+        type: number
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: "${{ github.workflow }}-${{ github.event.pull_request.number || inputs.number }}"
+  # never stopped between the approval and the merge
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    if: >-
+      github.repository == 'galette/galette'
+      && (github.event_name == 'workflow_dispatch'
+      || github.event.pull_request.user.login == 'hosted-weblate[bot]')
+    permissions:
+      contents: read
+      pull-requests: write
+    uses: galette/.github/.github/workflows/weblate-merge.yml@main
+    with:
+      number: ${{ github.event.pull_request.number || fromJSON(inputs.number) }}
+      path: galette/lang/*.po
+      branch: weblate-galette-galette
+      dry-run: ${{ vars.WEBLATE_MERGE_ENABLED != 'true' }}
+      bot-client-id: ${{ vars.GALETTE_BOT_CLIENT_ID }}
+    secrets:
+      BOT_PRIVATE_KEY: ${{ secrets.GALETTE_BOT_PRIVATE_KEY }}
+      SMTP_HOST: ${{ secrets.BOT_SMTP_HOST }}
+      SMTP_PORT: ${{ secrets.BOT_SMTP_PORT }}
+      SMTP_USER: ${{ secrets.BOT_SMTP_USER }}
+      SMTP_PASSWORD: ${{ secrets.BOT_SMTP_PASSWORD }}
+      MAIL_FROM: ${{ secrets.BOT_MAIL_FROM }}
+      MAIL_TO: ${{ secrets.BOT_MAIL_TO }}
