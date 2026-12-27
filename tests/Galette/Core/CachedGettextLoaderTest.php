@@ -18,7 +18,6 @@ use Laminas\I18n\Exception\InvalidArgumentException;
 use Laminas\I18n\Translator\Loader\Gettext;
 use PHPUnit\Framework\TestCase;
 
-use function Safe\copy;
 use function Safe\file_put_contents;
 use function Safe\filemtime;
 use function Safe\glob;
@@ -38,14 +37,18 @@ class CachedGettextLoaderTest extends TestCase
     private string $mo;
 
     /**
-     * Copy a MO file aside
+     * Write a MO file: real translations may change at any time
      */
     public function setUp(): void
     {
         $this->dir = GALETTE_DATA_PATH . 'gettextloader-' . bin2hex(random_bytes(4));
         mkdir($this->dir . '/cache', 0o755, recursive: true);
         $this->mo = $this->dir . '/galette.mo';
-        copy(GALETTE_ROOT . 'lang/fr_FR.utf8/LC_MESSAGES/galette.mo', $this->mo);
+        $this->writeMo($this->mo, [
+            '' => "Content-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=2; plural=(n > 1);\n",
+            'Members' => 'Adhérents',
+            "file\x00files" => "fichier\x00fichiers",
+        ]);
 
         //logs where tests read them, whichever test ran before
         global $galette_log_var;
@@ -103,7 +106,10 @@ class CachedGettextLoaderTest extends TestCase
         $this->assertSame('Adhérents', $loader->load('fr_FR.utf8', $this->mo)['Members']);
         $previous = $loader->getCacheFile($this->mo);
 
-        copy(GALETTE_ROOT . 'lang/de_DE.utf8/LC_MESSAGES/galette.mo', $this->mo);
+        $this->writeMo($this->mo, [
+            '' => "Content-Type: text/plain; charset=UTF-8\nPlural-Forms: nplurals=2; plural=(n != 1);\n",
+            'Members' => 'Mitglieder',
+        ]);
         touch($this->mo, filemtime($this->mo) + 10);
         clearstatcache();
 
