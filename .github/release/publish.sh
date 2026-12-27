@@ -11,16 +11,18 @@
 #   draft    create the draft release, or refresh its archive and notes
 #   doc      complete and merge the documentation pull request, publish it
 #   release  publish the draft release
+#   advisories  publish the draft security advisories fixed by the version
 #   site     complete and merge the website pull request
 #   docker   ask the Docker repository for its own release
 #   roadmap  move the Done cards of the version to Released
 #
 # Environment: VERSION; GH_TOKEN (the workflow token for draft and release,
-# the release bot one for the others); OWNER, the organisation; WEBSITE_REPO,
+# the advisories bot one for advisories, the release bot one for the others); OWNER, the organisation; WEBSITE_REPO,
 # DOC_REPO, DOCKER_REPO (owner/name); PROJECT_NUMBER; BOT_SLUG, the release
 # bot, for the commits; ARCHIVE and NOTES for draft; DOC_URL, the published
 # changelog of the documentation; REHEARSAL, true outside galette/galette
-# to rehearse a release with copies of the repositories.
+# to rehearse a release with copies of the repositories; ADVISORIES_DRY_RUN,
+# true to count the advisories without publishing them.
 #
 
 # GraphQL queries are single-quoted on purpose: $variables are theirs.
@@ -252,6 +254,70 @@ step_release() {
         >>"${GITHUB_STEP_SUMMARY:-/dev/null}"
 }
 
+# The draft advisories whose every patched version is exactly the one released.
+# Those in triage are not drafts, they are never read. Published ones neither:
+# running again only finds what is left.
+#
+# The logs are public and a draft is not: only numbers are printed. The errors
+# of gh hold the URL, thus the identifier of the advisory: nothing but their
+# HTTP status is shown.
+step_advisories() {
+    local drafts selected ready left id answer status published=0 failed=0
+    local errors="$WORK/advisories-errors"
+    local page="https://github.com/$GH_REPO/security/advisories?state=draft"
+
+    [[ -n ${GH_TOKEN:-} ]] || fail "no token to publish the security advisories, see the step above"
+    wait_for "https://github.com/$GITHUB_REPOSITORY/releases/download/$VERSION/$ARCHIVE_NAME" 1 \
+        || fail "$ARCHIVE_NAME is not online: the advisories are published after the release"
+
+    if ! drafts="$(gh api --paginate "repos/$GH_REPO/security-advisories?state=draft&per_page=100" 2>"$errors")"; then
+        status="$(grep -oE 'HTTP [0-9]{3}' "$errors" | head -n1 || true)"
+        fail "cannot read the security advisories (${status:-no answer}): does the app have the 'Repository security advisories' permission?"
+    fi
+
+    # Complete: a description, a score, and a CVE when high or critical.
+    selected="$(jq -cs --arg v "$VERSION" '
+        def trimmed: (. // "") | gsub("^\\s+|\\s+$"; "");
+        [ add // [] | .[]
+          | select(.state == "draft")
+          | select((.vulnerabilities // []) | length > 0 and all(.patched_versions | trimmed == $v))
+          | {
+              id: .ghsa_id,
+              complete: (
+                (.description | trimmed) != ""
+                and ([.cvss_severities.cvss_v3.score, .cvss_severities.cvss_v4.score] | any((. // 0) > 0))
+                and ((.severity | IN("high", "critical") | not) or (.cve_id | trimmed) != "")
+              )
+            }
+        ]' <<<"$drafts" 2>/dev/null)" || fail "cannot understand the list of security advisories"
+    ready="$(jq '[.[] | select(.complete)] | length' <<<"$selected")"
+    left="$(jq '[.[] | select(.complete | not)] | length' <<<"$selected")"
+
+    if [[ ${ADVISORIES_DRY_RUN:-false} == true ]]; then
+        notice "dry run: $ready security advisories to publish, $left incomplete; none published"
+        return 0
+    fi
+
+    while IFS= read -r id; do
+        [[ -n $id ]] || continue
+        if answer="$(gh api --method PATCH "repos/$GH_REPO/security-advisories/$id" \
+            -f state=published --jq .state 2>"$errors")" && [[ $answer == published ]]; then
+            published=$((published + 1))
+        else
+            failed=$((failed + 1))
+            status="$(grep -oE 'HTTP [0-9]{3}' "$errors" | head -n1 || true)"
+            echo "::warning::a security advisory could not be published (${status:-unexpected answer})"
+        fi
+    done < <(jq -r '.[] | select(.complete) | .id' <<<"$selected")
+
+    echo "$published security advisories published, $left incomplete, $failed failed."
+    echo "- security advisories: $published published, $left incomplete, $failed failed" \
+        >>"${GITHUB_STEP_SUMMARY:-/dev/null}"
+    if ((left + failed > 0)); then
+        fail "$((left + failed)) security advisories are still drafts: complete them on $page, then run this step again. 'git galette advisories $VERSION' tells what is missing"
+    fi
+}
+
 step_site() {
     # The website links the archive through galette.eu/download, which
     # redirects to the release: its link checker fails until it answers.
@@ -368,6 +434,6 @@ step_roadmap() {
 }
 
 case "${1:-}" in
-    draft | doc | release | site | docker | roadmap) "step_$1" ;;
-    *) fail "usage: $0 draft|doc|release|site|docker|roadmap" ;;
+    draft | doc | release | advisories | site | docker | roadmap) "step_$1" ;;
+    *) fail "usage: $0 draft|doc|release|advisories|site|docker|roadmap" ;;
 esac
