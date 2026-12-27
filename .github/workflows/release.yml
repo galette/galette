@@ -10,6 +10,9 @@ name: Release
 #               its version bump, is merged, master follows; waits for the
 #               changelog of the version to be online
 #     release   the draft release is published: the archive can be downloaded
+#     advisories  the draft security advisories fixed by exactly this version
+#               are published; an incomplete one stays a draft. A failure here
+#               stops nothing, the last job reports it
 #     site      the website pull request labelled release:<version> gets its
 #               version bump and is merged; waits for the post to be online
 #     docker    the Docker repository is asked for its own release
@@ -18,7 +21,7 @@ name: Release
 #
 # Every step can run again, alone or with those after it: run the workflow by
 # hand with the version and the step to start from. What is done already is
-# recognised and left alone.
+# recognised and left alone. The advisories one, last of the list, runs alone.
 #
 # Read from the tagged commit, like every workflow a tag starts: it has to be
 # on the maintenance branch and on develop.
@@ -43,9 +46,10 @@ on:
           - docker
           - roadmap
           - announce
+          - advisories
         default: build
       announce-dry-run:
-        description: 'Compose the announcement, publish nothing'
+        description: 'Compose the announcement and count the advisories, publish neither'
         type: boolean
         default: false
 
@@ -79,7 +83,7 @@ jobs:
             echo "::error::'${VERSION}' is not an X.Y.Z version"
             exit 1
           fi
-          steps=(build doc release site docker roadmap announce)
+          steps=(build doc release site docker roadmap announce advisories)
           start=''
           for i in "${!steps[@]}"; do
             [[ "${steps[$i]}" == "$FROM" ]] && start=$i
@@ -135,8 +139,10 @@ jobs:
     if: >-
       !cancelled() && needs.plan.result == 'success'
       && (needs.build.result == 'success' || needs.build.result == 'skipped')
-      && fromJSON(needs.plan.outputs.start) <= 5
+      && (fromJSON(needs.plan.outputs.start) <= 5 || fromJSON(needs.plan.outputs.start) == 7)
     runs-on: ubuntu-latest
+    outputs:
+      advisories: ${{ steps.advisories.outcome }}
     # Required reviewers, set in the repository settings: the one click of
     # the release.
     environment:
@@ -174,6 +180,7 @@ jobs:
       # release bot; the roadmap needs its organisation projects permission.
       - name: Mint a release bot token
         id: app-token
+        if: fromJSON(env.START) <= 5
         uses: actions/create-github-app-token@v3
         with:
           client-id: ${{ vars.RELEASE_BOT_CLIENT_ID }}
@@ -185,6 +192,7 @@ jobs:
             ${{ vars.RELEASE_DOCKER_REPO || 'docker' }}
 
       - name: Git credentials of the release bot
+        if: fromJSON(env.START) <= 5
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: gh auth setup-git
@@ -205,6 +213,28 @@ jobs:
         run: |
           echo release > "$RUNNER_TEMP/release-step"
           bash .github/release/publish.sh release
+
+      # The advisories have their own app, installed on this repository only:
+      # its key is a secret of the "release" environment, out of reach of a job
+      # that was not approved, since it also reads the drafts of what is not
+      # fixed yet. The logs are public: they only hold numbers.
+      - name: Mint an advisories bot token
+        id: advisories-token
+        if: fromJSON(env.START) <= 2 || fromJSON(env.START) == 7
+        continue-on-error: true
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.ADVISORIES_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.ADVISORIES_BOT_PRIVATE_KEY }}
+
+      - name: Security advisories
+        id: advisories
+        if: fromJSON(env.START) <= 2 || fromJSON(env.START) == 7
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ steps.advisories-token.outputs.token }}
+          ADVISORIES_DRY_RUN: ${{ inputs.announce-dry-run || 'false' }}
+        run: bash .github/release/publish.sh advisories
 
       - name: Website
         if: fromJSON(env.START) <= 3
@@ -245,6 +275,7 @@ jobs:
     needs: [plan, publish]
     if: >-
       !cancelled() && needs.plan.result == 'success'
+      && fromJSON(needs.plan.outputs.start) <= 6
       && (needs.publish.result == 'success'
           || (needs.publish.result == 'skipped' && fromJSON(needs.plan.outputs.start) == 6))
     permissions:
@@ -254,3 +285,21 @@ jobs:
       version: ${{ needs.plan.outputs.version }}
       dry-run: ${{ inputs.announce-dry-run || vars.RELEASE_REHEARSAL == 'true' }}
     secrets: inherit
+
+  # Red once everything else is done: neither the release nor its announcement
+  # wait for the advisories, but somebody has to look at them.
+  advisories-report:
+    name: Security advisories left
+    needs: [plan, publish, announce]
+    if: ${{ !cancelled() && needs.publish.outputs.advisories == 'failure' }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - name: Say what to do
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          message="security advisories fixed by ${VERSION} are not all published, see the 'Security advisories' step of the publish job. Drafts: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/security/advisories?state=draft. Then: gh workflow run release.yml --repo ${GITHUB_REPOSITORY} --ref <maintenance branch> -f version=${VERSION} -f from-step=advisories"
+          echo "::error::${message}"
+          echo "**${message}**" >> "$GITHUB_STEP_SUMMARY"
+          exit 1
