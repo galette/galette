@@ -14,11 +14,11 @@ Security fixes are released for the latest stable version only.
 
 Each report is reviewed by the maintainers, who assess its severity using CVSS. The score proposed in the report is a starting point; the final severity is ours to set.
 
-| Severity        | Handling                                                                                       |
-|-----------------|------------------------------------------------------------------------------------------------|
-| Critical, High  | Fixed in a release; advisory published with a CVE, a few months after the release.             |
-| Medium          | Fixed in a release; advisory published without a CVE, a few weeks after the release.          |
-| Low             | Handled as a regular bug: the advisory is closed and the fix ships with the next release.      |
+| Severity        | Handling                                                                                                                              |
+|-----------------|---------------------------------------------------------------------------------------------------------------------------------------|
+| Critical, High  | Fixed in a release; advisory published with a CVE, a few months after the release.                                                    |
+| Medium          | Fixed in a release; advisory published without a CVE, a few weeks after the release.                                                  |
+| Low             | Handled as a regular bug: the advisory is closed, we open an issue if a fix is still needed, and the fix ships with the next release. |
 
 Reporters are credited on published advisories.
 
