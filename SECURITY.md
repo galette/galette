@@ -16,10 +16,10 @@ Each report is reviewed by the maintainers, who assess its severity using CVSS. 
 
 | Severity        | Handling                                                                                                                              |
 |-----------------|---------------------------------------------------------------------------------------------------------------------------------------|
-| Critical, High  | Fixed in a release; advisory published with a CVE, a few months after the release.                                                    |
-| Medium          | Fixed in a release; advisory published without a CVE, a few weeks after the release.                                                  |
+| Critical, High  | Fixed in a release; advisory published along with the release, with a CVE.                                                            |
+| Medium          | Fixed in a release; advisory published along with the release, without a CVE.                                                         |
 | Low             | Handled as a regular bug: the advisory is closed, we open an issue if a fix is still needed, and the fix ships with the next release. |
 
 Reporters are credited on published advisories.
 
-Release notes and announcements only describe security fixes in general terms, so that users have time to upgrade before details are disclosed.
+Release notes, announcements and advisories only describe security issues in general terms, without any proof of concept. Update as soon as a release that fixes security issues is available.
