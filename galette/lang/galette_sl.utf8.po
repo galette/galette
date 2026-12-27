@@ -10,9 +10,9 @@ msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
 "POT-Creation-Date: 2026-12-25 16:28+0100\n"
-"PO-Revision-Date: 2026-12-23 21:53+0000\n"
-"Last-Translator: Jože Felicijan "
-"<felicijan@users.noreply.hosted.weblate.org>\n"
+"PO-Revision-Date: 2026-12-27 19:10+0000\n"
+"Last-Translator: Jože Felicijan <felicijan@users.noreply.hosted.weblate.org>"
+"\n"
 "Language-Team: Slovenian <https://hosted.weblate.org/projects/galette/"
 "galette/sl/>\n"
 "Language: sl\n"
@@ -998,7 +998,7 @@ msgstr "Odstranili boste %1$s članov."
 #. TRANS: parameter is the member name
 #, php-format
 msgid "You are not allowed to remove %1$s."
-msgstr ""
+msgstr "Ne smete odstraniti %1$s."
 
 #. TRANS: parameter is the member identifier
 #, php-format
@@ -2207,7 +2207,7 @@ msgid "Database"
 msgstr "Zbirka podatkov"
 
 msgid "Before updating"
-msgstr ""
+msgstr "Pred posodobitvijo"
 
 msgid "Database access and permissions"
 msgstr "Dostop do baze podatkov in dovoljenja"
@@ -2234,7 +2234,7 @@ msgid "End!"
 msgstr "Konec!"
 
 msgid "Failed operations"
-msgstr ""
+msgstr "Neuspešne operacije"
 
 msgid "Database type unknown"
 msgstr "Vrsta baze podatkov neznana"
@@ -2518,10 +2518,10 @@ msgstr "- Neznan način dvofaktorske avtentikacije!"
 #. TRANS: %2$s and %3$s are the lowest and the highest number of characters
 #, php-format
 msgid "- The password length must be between %2$s and %3$s characters!"
-msgstr ""
+msgstr "- Geslo mora biti dolgo od %2$s do %3$s znakov!"
 
 msgid "- Unknown password strength!"
-msgstr ""
+msgstr "- Neznana moč gesla!"
 
 #. TRANS: first parameter is the setting name, second the lowest value it takes
 #, php-format
@@ -3313,6 +3313,8 @@ msgid ""
 "- You are not allowed to change the username, the password or the email "
 "address of this member."
 msgstr ""
+"- Ne smete spremeniti uporabniškega imena, gesla ali e-poštnega naslova tega "
+"člana."
 
 msgid "You have to select a group you own!"
 msgstr "Izbrati moraš skupino, ki jo imaš v lasti!"
@@ -3415,7 +3417,7 @@ msgstr "Podvojeno iz %1$s (%2$s)"
 #. TRANS: parameter is the member name
 #, php-format
 msgid "- You are not allowed to activate or deactivate the account of %1$s."
-msgstr ""
+msgstr "- Ne smete aktivirati ali deaktivirati računa uporabnika %1$s."
 
 msgid "A token must belong to a member."
 msgstr "Žeton mora pripadati članu."
@@ -3847,7 +3849,7 @@ msgid "Very strong"
 msgstr "Zelo močan"
 
 msgid "Very weak"
-msgstr ""
+msgstr "Zelo šibko"
 
 msgid "Inherit"
 msgstr "Podedovanje"
@@ -4710,7 +4712,7 @@ msgstr ""
 "vrnite se pozneje."
 
 msgid "Log in as super administrator"
-msgstr ""
+msgstr "Prijavite se kot superadministrator"
 
 msgid "Galette needs update!"
 msgstr "Galette potrebuje posodobitev!"
@@ -5243,6 +5245,8 @@ msgstr "Fotografija ni bila kopirana!"
 #, php-format
 msgid "Too long (%1$s characters maximum, accented ones count for several)"
 msgstr ""
+"Predolgo (največ %1$s znakov; znaki s diakritičnimi znamenji štejejo za več "
+"znakov)"
 
 msgid "Password is blacklisted!"
 msgstr "Geslo je na črni listi!"
@@ -5252,132 +5256,134 @@ msgid "Too short (%1$s characters minimum, %2$s found)"
 msgstr "Prekratko (najmanj %1$s znakov, najdenih %2$s)"
 
 msgid "Password is too easy to guess"
-msgstr ""
+msgstr "Geslo je prelahko uganiti"
 
 msgid "Do not use any of your personal information as password!"
 msgstr "Ne uporabljajte svojih osebnih podatkov kot geslo!"
 
 msgid "Add another word or two, uncommon words are better."
-msgstr ""
+msgstr "Dodajte še kakšno besedo; bolje je uporabiti manj pogoste besede."
 
 msgid "Your personal information is easy to guess."
-msgstr ""
+msgstr "Vaše osebne podatke je lahko uganiti."
 
 msgid "Names of the association and of Galette are easy to guess."
-msgstr ""
+msgstr "Imeni društva in programa Galette je lahko uganiti."
 
 msgid "Passwords that are not allowed are easy to guess, even in a longer one."
 msgstr ""
+"Gesla, ki niso dovoljena, je lahko uganiti – tudi če so del daljšega gesla."
 
 msgid "It looks like a commonly used password."
-msgstr ""
+msgstr "Videti je, da gre za pogosto uporabljano geslo."
 
 msgid "Common names are easy to guess."
-msgstr ""
+msgstr "Pogosta imena je lahko uganiti."
 
 msgid "Common words are easy to guess."
-msgstr ""
+msgstr "Pogoste besede je lahko uganiti."
 
 msgid "Predictable substitutions, like \"@\" for \"a\", do not help much."
 msgstr ""
+"Predvidljive zamenjave, na primer »@« namesto »a«, ne pomagajo kaj dosti."
 
 msgid "Reversed words are not much harder to guess."
-msgstr ""
+msgstr "Besede, zapisane v obratnem vrstnem redu, ni dosti težje uganiti."
 
 msgid "Keyboard patterns are easy to guess."
-msgstr ""
+msgstr "Vzorce na tipkovnici je lahko uganiti."
 
 msgid "Repeats, like \"aaa\" or \"abcabc\", are easy to guess."
-msgstr ""
+msgstr "Ponovitve, kot sta »aaa« ali »abcabc«, je lahko uganiti."
 
 msgid "Sequences, like \"abc\" or \"6543\", are easy to guess."
-msgstr ""
+msgstr "Zaporedja, kot so »abc« ali »6543«, je lahko uganiti."
 
 msgid "Dates and years are easy to guess."
-msgstr ""
+msgstr "Datume in leta je lahko uganiti."
 
 msgid "guessed in less than a second"
-msgstr ""
+msgstr "ugotovljeno v manj kot sekundi"
 
 msgid "guessed in centuries"
-msgstr ""
+msgstr "ugotovljeno v stoletjih"
 
 #. TRANS: %1$d is the number of seconds
 #, php-format
 msgid "guessed in %1$d second"
 msgid_plural "guessed in %1$d seconds"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "ugotovljeno v %1$d sekundah"
+msgstr[1] "ugotovljeno v %1$d sekundah"
+msgstr[2] "ugotovljeno v %1$d sekundah"
+msgstr[3] "ugotovljeno v %1$d sekundah"
 
 #. TRANS: %1$d is the number of minutes
 #, php-format
 msgid "guessed in %1$d minute"
 msgid_plural "guessed in %1$d minutes"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "ugotovljeno v %1$d minutah"
+msgstr[1] "ugotovljeno v %1$d minutah"
+msgstr[2] "ugotovljeno v %1$d minutah"
+msgstr[3] "ugotovljeno v %1$d minutah"
 
 #. TRANS: %1$d is the number of hours
 #, php-format
 msgid "guessed in %1$d hour"
 msgid_plural "guessed in %1$d hours"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "ugotovljeno v %1$d urah"
+msgstr[1] "ugotovljeno v %1$d urah"
+msgstr[2] "ugotovljeno v %1$d urah"
+msgstr[3] "ugotovljeno v %1$d urah"
 
 #. TRANS: %1$d is the number of days
 #, php-format
 msgid "guessed in %1$d day"
 msgid_plural "guessed in %1$d days"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "ugotovljeno v %1$d dneh"
+msgstr[1] "ugotovljeno v %1$d dneh"
+msgstr[2] "ugotovljeno v %1$d dneh"
+msgstr[3] "ugotovljeno v %1$d dneh"
 
 #. TRANS: %1$d is the number of months
 #, php-format
 msgid "guessed in %1$d month"
 msgid_plural "guessed in %1$d months"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "ugotovljeno v %1$d mesecih"
+msgstr[1] "ugotovljeno v %1$d mesecih"
+msgstr[2] "ugotovljeno v %1$d mesecih"
+msgstr[3] "ugotovljeno v %1$d mesecih"
 
 #. TRANS: %1$d is the number of years
 #, php-format
 msgid "guessed in %1$d year"
 msgid_plural "guessed in %1$d years"
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "ugotovljeno v %1$d letih"
+msgstr[1] "ugotovljeno v %1$d letih"
+msgstr[2] "ugotovljeno v %1$d letih"
+msgstr[3] "ugotovljeno v %1$d letih"
 
 msgid "This password is not allowed, it is one of the first to be tried."
-msgstr ""
+msgstr "To geslo ni dovoljeno, saj je med prvimi, ki jih napadalci preizkusijo."
 
 msgid "Choose another one."
-msgstr ""
+msgstr "Izberite drugo."
 
 #. TRANS: %1$d is the number of missing characters
 #, php-format
 msgid "%1$d more character is needed."
 msgid_plural "%1$d more characters are needed."
-msgstr[0] ""
-msgstr[1] ""
-msgstr[2] ""
-msgstr[3] ""
+msgstr[0] "Potrebnih je še %1$d znakov."
+msgstr[1] "Potrebnih je še %1$d znakov."
+msgstr[2] "Potrebnih je še %1$d znakov."
+msgstr[3] "Potrebnih je še %1$d znakov."
 
 #. TRANS: %1$s is the minimum number of characters
 #, php-format
 msgid "Passwords have at least %1$s characters."
-msgstr ""
+msgstr "Gesla morajo vsebovati vsaj %1$s znakov."
 
 msgid "It is still too easy to guess."
-msgstr ""
+msgstr "Še vedno ga je prelahko uganiti."
 
 #, php-format
 msgid "%1$s day"
@@ -5477,7 +5483,7 @@ msgid "Test event"
 msgstr "Testni dogodek"
 
 msgid "Wrong installation code"
-msgstr ""
+msgstr "Napačna namestitvena koda"
 
 msgid "No host"
 msgstr "Brez gostitelja"
@@ -5498,7 +5504,7 @@ msgid "The username cannot contain the @ character"
 msgstr "Uporabniško ime ne sme vsebovati znaka @"
 
 msgid "Galette update"
-msgstr ""
+msgstr "Posodobitev sistema Galette"
 
 msgid "Galette installation"
 msgstr "Namestitev za Galette"
@@ -5540,15 +5546,15 @@ msgid "The installer is disabled."
 msgstr "Namestitveni program je onemogočen."
 
 msgid "Installation code"
-msgstr ""
+msgstr "Namestitvena koda"
 
 msgid "Installation steps"
-msgstr ""
+msgstr "Koraki namestitve"
 
 #. TRANS: %1$s is the current step number, %2$s the count of steps
 #, php-format
 msgid "Step %1$s of %2$s"
-msgstr ""
+msgstr "Korak %1$s od %2$s"
 
 msgid "Documentation"
 msgstr "Dokumentacija"
@@ -5775,6 +5781,8 @@ msgid ""
 "Two-factor authentication remains optional: the mandatory policy that was "
 "stored did not apply. It can be chosen from the security settings."
 msgstr ""
+"Dvofaktorska avtentikacija ostaja neobvezna: shranjeno obvezno pravilo ni "
+"bilo uveljavljeno. To lahko spremenite v varnostnih nastavitvah."
 
 #. TRANS: %1$s is the minimum number of characters
 #, php-format
@@ -5783,6 +5791,9 @@ msgid ""
 "be common ones. Existing passwords still work; requirements can be changed "
 "from the security settings."
 msgstr ""
+"Nova gesla morajo vsebovati vsaj %1$s znakov, biti težka za uganitev in ne "
+"smejo biti pogosta. Obstoječa gesla še naprej delujejo; zahteve lahko "
+"spremenite v varnostnih nastavitvah."
 
 #. TRANS: %1$s is a file name, %2$s a directory
 #, php-format
@@ -5878,6 +5889,8 @@ msgid ""
 "A few uncommon words make a strong password that is easy to remember; common "
 "passwords, names and dates are refused."
 msgstr ""
+"Nekaj manj pogostih besed tvori močno geslo, ki si ga je lahko zapomniti; "
+"pogosta gesla, imena in datumi niso dovoljeni."
 
 msgid "Password mismatch!"
 msgstr "Neujemanje gesla!"
@@ -5886,10 +5899,10 @@ msgid "Next step"
 msgstr "Naslednji korak"
 
 msgid "Password accepted."
-msgstr ""
+msgstr "Geslo sprejeto."
 
 msgid "Show password"
-msgstr ""
+msgstr "Prikaži geslo"
 
 msgid "Photos"
 msgstr "Fotografije"
@@ -5913,9 +5926,13 @@ msgid ""
 "Galette is already installed here: it will be updated, and your data and "
 "settings kept."
 msgstr ""
+"Sistem Galette je na tej lokaciji že nameščen: posodobljen bo, vaši podatki "
+"in nastavitve pa bodo ohranjeni."
 
 msgid "The database is not changed until you confirm the update, on next step."
 msgstr ""
+"Podatkovna zbirka se ne spremeni, dokler v naslednjem koraku ne potrdite "
+"posodobitve."
 
 msgid "Welcome to the Galette Install!"
 msgstr "Dobrodošli pri namestitvi Galette!"
@@ -6013,18 +6030,22 @@ msgstr "Poskusi znova"
 #. TRANS: %1$s is the name of the file
 #, php-format
 msgid "Galette is unable to write a code in the %1$s file."
-msgstr ""
+msgstr "Programu Galette ni uspelo zapisati kode v datoteko %1$s."
 
 #, php-format
 msgid ""
 "To go on, enter the code written in the %1$s file of Galette data directory."
 msgstr ""
+"Za nadaljevanje vnesite kodo, ki je zapisana v datoteki %1$s v podatkovnem "
+"imeniku programa Galette."
 
 #, php-format
 msgid ""
 "If you cannot read it, replace it with a code of your own, at least %1$s "
 "characters long."
 msgstr ""
+"Če je ne morete prebrati, jo nadomestite s svojo kodo, ki naj bo dolga vsaj "
+"%1$s znakov."
 
 msgid "Homepage"
 msgstr "Domača stran"
@@ -6103,21 +6124,23 @@ msgid "Permissions on the base"
 msgstr "Dovoljenja na osnovni postaji"
 
 msgid "Installed version"
-msgstr ""
+msgstr "Nameščena različica"
 
 msgid "New version"
-msgstr ""
+msgstr "Nova različica"
 
 msgid "Back up your database and your files first"
-msgstr ""
+msgstr "Najprej varnostno kopirajte svojo zbirko podatkov in datoteke."
 
 msgid ""
 "The update cannot be undone: a backup is the only way to go back to the "
 "installed version."
 msgstr ""
+"Posodobitve ni mogoče razveljaviti: varnostna kopija je edini način za "
+"vrnitev na prejšnjo nameščeno različico."
 
 msgid "Update the database"
-msgstr ""
+msgstr "Posodobite zbirko podatkov."
 
 msgid "Database has not been installed!"
 msgstr "Podatkovna baza ni nameščena!"
@@ -6132,7 +6155,7 @@ msgid "Database has been upgraded :)"
 msgstr "Baza podatkov je bila posodobljena :)"
 
 msgid "Operations on the database"
-msgstr ""
+msgstr "Operacije v zbirki podatkov."
 
 msgid "It seems you already use latest Galette version!"
 msgstr "Zdi se, da že uporabljate najnovejšo različico Galette!"
@@ -6221,7 +6244,7 @@ msgstr ""
 "Ne pozabite ga odstraniti ročno, da ponovno zaščitite namestitveni program."
 
 msgid "Initialized data"
-msgstr ""
+msgstr "Inicializirani podatki."
 
 msgid "Send anonymous and imprecise data about your Galette instance"
 msgstr "Pošljite anonimne in nenatančne podatke o svojem primerku Galette"
@@ -6383,9 +6406,11 @@ msgstr ""
 
 msgid "Username and password of this account are locked on the demonstration."
 msgstr ""
+"Uporabniško ime in geslo tega računa sta v predstavitveni različici "
+"zaklenjena."
 
 msgid "You are not allowed to change it for this member."
-msgstr ""
+msgstr "Za tega člana ju ni dovoljeno spreminjati."
 
 msgid "(numbers only)"
 msgstr "(samo številke)"
@@ -6992,13 +7017,15 @@ msgid "No member attached"
 msgstr "Ni priloženega člana"
 
 msgid "The installer is enabled"
-msgstr ""
+msgstr "Namestitveni program je omogočen."
 
 #, php-format
 msgid ""
 "If you are neither installing nor updating Galette, remove the %1$s file "
 "from its data directory."
 msgstr ""
+"Če sistema Galette ne nameščate in ne posodabljate, odstranite datoteko %1$s "
+"iz njenega imenika s podatki."
 
 msgid "S,M,T,W,T,F,S"
 msgstr "N,P,T,S,Č,P,S"
@@ -10619,13 +10646,17 @@ msgid "Required for everyone"
 msgstr "Zahtevano za vse"
 
 msgid "Not available on the demonstration"
-msgstr ""
+msgstr "V predstavitveni različici ni na voljo."
 
 msgid ""
 "When it is required, members who cannot give a code are locked out. From the "
 "server, the twofactor:reset console command removes the second factor of an "
 "account, and twofactor:suspend stops asking for codes for a few hours."
 msgstr ""
+"Kadar je to zahtevano, članom, ki ne morejo vnesti kode, je dostop "
+"onemogočen. Z ukazom `twofactor:reset` v konzoli strežnika lahko odstranite "
+"drugi faktor zaščite računa, ukaz `twofactor:suspend` pa za nekaj ur ustavi "
+"zahtevanje kod."
 
 msgid "Password length:"
 msgstr "Dolžina gesla:"
@@ -10634,6 +10665,8 @@ msgstr "Dolžina gesla:"
 msgid ""
 "Minimum password length required for all accounts. Minimal size is %1$s."
 msgstr ""
+"Za vse račune je določena najmanjša zahtevana dolžina gesla. Najmanjša "
+"dolžina znaša %1$s."
 
 msgid "Enable password blacklists"
 msgstr "Omogoči črne sezname gesel"
@@ -10661,31 +10694,41 @@ msgid ""
 "a password weaker, whatever characters it is made of. A few uncommon words "
 "are enough for a strong one."
 msgstr ""
+"Gesla se ocenjujejo glede na to, kako težko jih je uganiti: pogosta gesla, "
+"besede, imena, datumi, vzorci na tipkovnici in podatki, ki so znani o članu, "
+"zmanjšujejo varnost gesla – ne glede na to, iz katerih znakov je "
+"sestavljeno. Za močno geslo pogosto zadostuje že nekaj manj pogostih besed."
 
 msgid "A password is refused when it is below the level required:"
-msgstr ""
+msgstr "Geslo je zavrnjeno, če ne dosega zahtevane ravni varnosti:"
 
 msgid "accepts any password"
-msgstr ""
+msgstr "sprejme katero koli geslo;"
 
 msgid "refuses passwords guessed at once"
-msgstr ""
+msgstr "zavrne gesla, ki jih je mogoče hitro uganiti;"
 
 msgid "resists a few attempts on the login page"
-msgstr ""
+msgstr "je odporno proti nekaj poskusom prijave na prijavni strani;"
 
 msgid "resists repeated attempts on the login page (recommended)"
 msgstr ""
+"je odporno proti večkratnim poskusom prijave na prijavni strani (priporočeno)"
+";"
 
 msgid ""
 "also resists someone who stole the database; many members will find it hard "
 "to reach."
 msgstr ""
+"je odporno tudi v primeru kraje zbirke podatkov; večini članov bo takšno "
+"geslo težko uganiti."
 
 msgid ""
 "Unless the level is None, members cannot use their personal information "
 "(name, login, ...) as password."
 msgstr ""
+"Razen če je izbrana raven »Brez« (None), člani kot gesla ne smejo uporabiti "
+"svojih osebnih podatkov (ime, uporabniško ime ...)."
 
 msgid "Test a password:"
 msgstr "Preizkusite geslo:"
