@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-25 16:28+0100\n"
-"PO-Revision-Date: 2026-12-25 16:28+0100\n"
+"POT-Creation-Date: 2026-12-28 13:09+0100\n"
+"PO-Revision-Date: 2026-12-28 13:09+0100\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "Language: en_US\n"
@@ -54,7 +54,7 @@ msgstr "Transactions"
 
 #: ../lib/Galette/Access/Permissions.php:114
 #: ../lib/Galette/Controllers/Crud/GroupsController.php:150
-#: ../lib/Galette/Controllers/CsvController.php:799
+#: ../lib/Galette/Controllers/CsvController.php:816
 #: ../lib/Galette/IO/MembersCsv.php:220
 #: ../lib/Galette/Navigation/Dashboards.php:115
 #: ../lib/Galette/Navigation/MainMenu.php:344
@@ -66,8 +66,8 @@ msgid "Groups"
 msgstr "Groups"
 
 #: ../lib/Galette/Access/Permissions.php:115
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:736
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:1115
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:725
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:1106
 #: ../lib/Galette/Navigation/Dashboards.php:124
 #: ../lib/Galette/Navigation/MainMenu.php:354
 #: ../lib/Galette/Navigation/PublicMenu.php:156
@@ -93,7 +93,7 @@ msgid "Configuration"
 msgstr "Configuration"
 
 #: ../lib/Galette/Access/Permissions.php:118
-#: ../lib/Galette/Controllers/CsvController.php:120
+#: ../lib/Galette/Controllers/CsvController.php:137
 #: ../lib/Galette/Navigation/MainMenu.php:369 ../install/steps/check.php:48
 msgid "Exports"
 msgstr "Exports"
@@ -343,8 +343,9 @@ msgstr "Manage roles and their permissions"
 #: ../lib/Galette/Access/Roles.php:92 ../lib/Galette/IO/PdfMembersCards.php:457
 #: ../templates/default/elements/maps/legend.html.twig:12
 #: ../templates/default/modals/transaction_details.html.twig:59
-#: ../templates/default/pages/api_tokens_list.html.twig:84
-#: ../templates/default/pages/api_tokens_list.html.twig:99
+#: ../templates/default/pages/api_tokens_list.html.twig:77
+#: ../templates/default/pages/api_tokens_list.html.twig:122
+#: ../templates/default/pages/api_tokens_list.html.twig:137
 #: ../templates/default/pages/configuration_texts.html.twig:63
 #: ../templates/default/pages/contribution_form.html.twig:115
 #: ../templates/default/pages/contributions_list.html.twig:84
@@ -393,13 +394,13 @@ msgid "Administrator"
 msgstr "Administrator"
 
 #: ../lib/Galette/Console/Command/Api/ApiTokenCreate.php:133
-#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:128
-#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:138
+#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:131
+#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:141
 msgid "API token created"
 msgstr "API token created"
 
 #: ../lib/Galette/Console/Command/Api/ApiTokenRevoke.php:96
-#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:414
+#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:447
 msgid "API token revoked"
 msgstr "API token revoked"
 
@@ -436,7 +437,7 @@ msgid "Files are not kept when a form is displayed again: select %1$s again."
 msgstr "Files are not kept when a form is displayed again: select %1$s again."
 
 #: ../lib/Galette/Controllers/AbstractController.php:416
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2490
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2504
 #: ../lib/Galette/Controllers/GaletteController.php:463
 msgid "Delete failed"
 msgstr "Delete failed"
@@ -642,7 +643,7 @@ msgstr ""
 "in."
 
 #: ../lib/Galette/Controllers/AuthController.php:121
-#: ../lib/Galette/Controllers/AuthController.php:233
+#: ../lib/Galette/Controllers/AuthController.php:225
 #: ../lib/Galette/Controllers/TwoFactorController.php:142
 #: ../lib/Galette/Features/Replacements.php:333
 #: ../lib/Galette/Features/Replacements.php:373
@@ -654,32 +655,32 @@ msgstr ""
 msgid "Login"
 msgstr "Login"
 
-#: ../lib/Galette/Controllers/AuthController.php:228
+#: ../lib/Galette/Controllers/AuthController.php:220
 msgid "Your password is too weak! Please consider updating it."
 msgstr "Your password is too weak! Please consider updating it."
 
-#: ../lib/Galette/Controllers/AuthController.php:238
+#: ../lib/Galette/Controllers/AuthController.php:230
 msgid "Login failed."
 msgstr "Login failed."
 
-#: ../lib/Galette/Controllers/AuthController.php:239
+#: ../lib/Galette/Controllers/AuthController.php:231
 msgid "Authentication failed"
 msgstr "Authentication failed"
 
-#: ../lib/Galette/Controllers/AuthController.php:291
+#: ../lib/Galette/Controllers/AuthController.php:301
 #: ../templates/default/elements/footer_links.html.twig:12
 #: ../templates/default/elements/footer_links.html.twig:16
 msgid "A new Galette release is available."
 msgstr "A new Galette release is available."
 
-#: ../lib/Galette/Controllers/AuthController.php:293
+#: ../lib/Galette/Controllers/AuthController.php:303
 #: ../templates/default/elements/footer_links.html.twig:12
 #, php-format
 msgid "You currently use Galette %1$s, and %2$s is available."
 msgstr "You currently use Galette %1$s, and %2$s is available."
 
 #. TRANS: %1$d is the number of plugins that have a new release
-#: ../lib/Galette/Controllers/AuthController.php:315
+#: ../lib/Galette/Controllers/AuthController.php:325
 #: ../lib/Galette/Navigation/Dashboards.php:186
 #: ../lib/Galette/Navigation/MainMenu.php:596
 #, php-format
@@ -688,7 +689,7 @@ msgid_plural "%1$d plugins have a new release available"
 msgstr[0] "%1$d plugin has a new release available"
 msgstr[1] "%1$d plugins have a new release available"
 
-#: ../lib/Galette/Controllers/AuthController.php:396
+#: ../lib/Galette/Controllers/AuthController.php:406
 #: ../lib/Galette/Controllers/OAuthController.php:220
 #: ../lib/Galette/Controllers/OAuthController.php:268
 #: ../lib/Galette/Controllers/OAuthController.php:344
@@ -698,8 +699,8 @@ msgstr[1] "%1$d plugins have a new release available"
 #: ../templates/biscuit/elements/logged_user.html.twig:101
 #: ../templates/biscuit/elements/logged_user.html.twig:170
 #: ../templates/biscuit/elements/logged_user.html.twig:174
-#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:63
-#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:66
+#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:64
+#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:67
 #: ../templates/default/elements/logged_user.html.twig:48
 #: ../templates/default/elements/logged_user.html.twig:90
 #: ../templates/default/elements/logged_user.html.twig:94
@@ -710,42 +711,42 @@ msgid "Log off"
 msgstr "Log off"
 
 #. TRANS: parameter is the login
-#: ../lib/Galette/Controllers/AuthController.php:422
+#: ../lib/Galette/Controllers/AuthController.php:432
 #, php-format
 msgid "Impersonating as %1$s"
 msgstr "Impersonating as %1$s"
 
 #. TRANS: parameter is the member identifier
-#: ../lib/Galette/Controllers/AuthController.php:434
+#: ../lib/Galette/Controllers/AuthController.php:444
 #, php-format
 msgid "Unable to impersonate as %1$s"
 msgstr "Unable to impersonate as %1$s"
 
-#: ../lib/Galette/Controllers/AuthController.php:466
+#: ../lib/Galette/Controllers/AuthController.php:476
 msgid "Attempt to unimpersonate from a non impersonated session"
 msgstr "Attempt to unimpersonate from a non impersonated session"
 
-#: ../lib/Galette/Controllers/AuthController.php:474
-#: ../lib/Galette/Controllers/AuthController.php:480
+#: ../lib/Galette/Controllers/AuthController.php:484
+#: ../lib/Galette/Controllers/AuthController.php:490
 msgid "Impersonating ended"
 msgstr "Impersonating ended"
 
-#: ../lib/Galette/Controllers/AuthController.php:504
-#: ../lib/Galette/Controllers/AuthController.php:572
+#: ../lib/Galette/Controllers/AuthController.php:514
+#: ../lib/Galette/Controllers/AuthController.php:582
 msgid "Password recovery is not available. Please contact an administrator."
 msgstr "Password recovery is not available. Please contact an administrator."
 
-#: ../lib/Galette/Controllers/AuthController.php:515
-#: ../lib/Galette/Controllers/AuthController.php:827
+#: ../lib/Galette/Controllers/AuthController.php:525
+#: ../lib/Galette/Controllers/AuthController.php:837
 msgid "Password recovery"
 msgstr "Password recovery"
 
-#: ../lib/Galette/Controllers/AuthController.php:553
+#: ../lib/Galette/Controllers/AuthController.php:563
 #: ../templates/default/pages/mailing_form.html.twig:14
 msgid "Email sent is disabled in the preferences. Ask galette admin"
 msgstr "Email sent is disabled in the preferences. Ask galette admin"
 
-#: ../lib/Galette/Controllers/AuthController.php:617
+#: ../lib/Galette/Controllers/AuthController.php:627
 msgid ""
 "If an account matches, an email has been sent to its address.<br/>Please "
 "check your inbox and follow the instructions."
@@ -753,23 +754,23 @@ msgstr ""
 "If an account matches, an email has been sent to its address.<br/>Please "
 "check your inbox and follow the instructions."
 
-#: ../lib/Galette/Controllers/AuthController.php:660
+#: ../lib/Galette/Controllers/AuthController.php:670
 #: ../lib/Galette/Controllers/Crud/MembersController.php:358
 #: ../lib/Galette/Core/EmailConfirmation.php:105
 #: ../lib/Galette/Core/SubscriptionEmail.php:107
 msgid "Too many requests. Please try again later."
 msgstr "Too many requests. Please try again later."
 
-#: ../lib/Galette/Controllers/AuthController.php:662
+#: ../lib/Galette/Controllers/AuthController.php:672
 msgid "Password recovery throttled"
 msgstr "Password recovery throttled"
 
-#: ../lib/Galette/Controllers/AuthController.php:683
+#: ../lib/Galette/Controllers/AuthController.php:693
 #, php-format
 msgid "Your account (%s) do not contain any valid email address"
 msgstr "Your account (%s) do not contain any valid email address"
 
-#: ../lib/Galette/Controllers/AuthController.php:713
+#: ../lib/Galette/Controllers/AuthController.php:723
 #: ../lib/Galette/Events/MemberListener.php:218
 #, php-format
 msgid ""
@@ -777,81 +778,81 @@ msgid ""
 msgstr ""
 "An error occurred storing temporary password for %s. Please inform an admin."
 
-#: ../lib/Galette/Controllers/AuthController.php:738
+#: ../lib/Galette/Controllers/AuthController.php:748
 #, php-format
 msgid "Email sent to '%s' for password recovery."
 msgstr "Email sent to '%s' for password recovery."
 
-#: ../lib/Galette/Controllers/AuthController.php:744
+#: ../lib/Galette/Controllers/AuthController.php:754
 msgid "An email has been sent to the member."
 msgstr "An email has been sent to the member."
 
-#: ../lib/Galette/Controllers/AuthController.php:752
+#: ../lib/Galette/Controllers/AuthController.php:762
 #, php-format
 msgid "A problem happened while sending password for account '%s'"
 msgstr "A problem happened while sending password for account '%s'"
 
-#: ../lib/Galette/Controllers/AuthController.php:771
+#: ../lib/Galette/Controllers/AuthController.php:781
 #, php-format
 msgid "Mails address %s does not exist"
 msgstr "Mails address %s does not exist"
 
-#: ../lib/Galette/Controllers/AuthController.php:777
+#: ../lib/Galette/Controllers/AuthController.php:787
 #, php-format
 msgid "Login %s does not exist"
 msgstr "Login %s does not exist"
 
-#: ../lib/Galette/Controllers/AuthController.php:811
+#: ../lib/Galette/Controllers/AuthController.php:821
 msgid ""
 "This link is no longer valid. You should ask to retrieve your password again."
 msgstr ""
 "This link is no longer valid. You should ask to retrieve your password again."
 
-#: ../lib/Galette/Controllers/AuthController.php:861
+#: ../lib/Galette/Controllers/AuthController.php:871
 #: ../webroot/installer.php:189 ../webroot/installer.php:246
 msgid "No password"
 msgstr "No password"
 
-#: ../lib/Galette/Controllers/AuthController.php:864
+#: ../lib/Galette/Controllers/AuthController.php:874
 #: ../lib/Galette/Entity/Adherent.php:1832
 msgid "- The passwords don't match!"
 msgstr "- The passwords don't match!"
 
-#: ../lib/Galette/Controllers/AuthController.php:867
+#: ../lib/Galette/Controllers/AuthController.php:877
 msgid "Your password is too weak!"
 msgstr "Your password is too weak!"
 
-#: ../lib/Galette/Controllers/AuthController.php:876
+#: ../lib/Galette/Controllers/AuthController.php:886
 msgid "An error occurred while updating your password."
 msgstr "An error occurred while updating your password."
 
-#: ../lib/Galette/Controllers/AuthController.php:882
+#: ../lib/Galette/Controllers/AuthController.php:892
 #, php-format
 msgid "Password changed for member '%s'."
 msgstr "Password changed for member '%s'."
 
-#: ../lib/Galette/Controllers/AuthController.php:892
+#: ../lib/Galette/Controllers/AuthController.php:902
 msgid "Your password has been changed!"
 msgstr "Your password has been changed!"
 
-#: ../lib/Galette/Controllers/AuthController.php:920
+#: ../lib/Galette/Controllers/AuthController.php:930
 #: ../lib/Galette/Navigation/MainMenu.php:385
 msgid "Authentication attempts"
 msgstr "Authentication attempts"
 
-#: ../lib/Galette/Controllers/AuthController.php:941
+#: ../lib/Galette/Controllers/AuthController.php:951
 msgid "All authentication counters have been lifted."
 msgstr "All authentication counters have been lifted."
 
-#: ../lib/Galette/Controllers/AuthController.php:944
+#: ../lib/Galette/Controllers/AuthController.php:954
 msgid "The counter has been lifted."
 msgstr "The counter has been lifted."
 
-#: ../lib/Galette/Controllers/AuthController.php:948
+#: ../lib/Galette/Controllers/AuthController.php:958
 msgid "Authentication counters lifted"
 msgstr "Authentication counters lifted"
 
-#: ../lib/Galette/Controllers/AuthController.php:953
+#: ../lib/Galette/Controllers/AuthController.php:963
 msgid "Nothing to lift; it may have expired on its own."
 msgstr "Nothing to lift; it may have expired on its own."
 
@@ -871,32 +872,49 @@ msgstr "Application disconnected"
 msgid "%1$s no longer has any access to your account."
 msgstr "%1$s no longer has any access to your account."
 
-#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:76
+#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:79
 msgid "An API token cannot be created while the REST API is disabled."
 msgstr "An API token cannot be created while the REST API is disabled."
 
-#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:84
+#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:87
 msgid "An API token cannot be created on behalf of someone else."
 msgstr "An API token cannot be created on behalf of someone else."
 
-#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:107
+#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:110
 msgid "Expiration date is invalid."
 msgstr "Expiration date is invalid."
 
-#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:116
+#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:119
 msgid "An error occurred while storing the token."
 msgstr "An error occurred while storing the token."
 
-#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:177
+#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:190
 msgid "API tokens of all members"
 msgstr "API tokens of all members"
 
-#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:251
+#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:196
+#: ../lib/Galette/Entity/Adherent.php:2594
+#: ../templates/default/components/forms/account.html.twig:11
+#: ../templates/default/pages/oauth_client_form.html.twig:92
+#: ../templates/default/pages/oauth_clients_list.html.twig:54
+#: ../templates/default/pages/oauth_clients_list.html.twig:70
+#: ../templates/default/pages/webhook_form.html.twig:37
+#: ../templates/default/pages/webhooks_list.html.twig:57
+#: ../templates/default/pages/webhooks_list.html.twig:81
+msgid "Active"
+msgstr "Active"
+
+#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:197
+#: ../templates/default/pages/api_tokens_list.html.twig:174
+msgid "Expired"
+msgstr "Expired"
+
+#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:284
 msgid "No API token was selected, please check at least one."
 msgstr "No API token was selected, please check at least one."
 
 #. TRANS: %1$d is the number of API tokens
-#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:335
+#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:368
 #, php-format
 msgid "You are about to revoke %1$d API token."
 msgid_plural "You are about to revoke %1$d API tokens."
@@ -904,13 +922,13 @@ msgstr[0] "You are about to revoke %1$d API token."
 msgstr[1] "You are about to revoke %1$d API tokens."
 
 #. TRANS: %1$s is the name of an API token
-#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:342
-#: ../templates/default/pages/api_tokens_list.html.twig:142
+#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:375
+#: ../templates/default/pages/api_tokens_list.html.twig:180
 #, php-format
 msgid "Revoke API token %1$s"
 msgstr "Revoke API token %1$s"
 
-#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:393
+#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:426
 msgid ""
 "Nothing has been revoked: some of the selected API tokens no longer exist, "
 "or cannot be revoked by you. Reload the list, and try again."
@@ -918,16 +936,16 @@ msgstr ""
 "Nothing has been revoked: some of the selected API tokens no longer exist, "
 "or cannot be revoked by you. Reload the list, and try again."
 
-#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:432
+#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:479
 #: ../lib/Galette/Navigation/MainMenu.php:206
 #: ../lib/Galette/Navigation/MainMenu.php:581
-#: ../templates/default/pages/api_tokens_list.html.twig:80
+#: ../templates/default/pages/api_tokens_list.html.twig:118
 msgid "API tokens"
 msgstr "API tokens"
 
 #. TRANS: see https://www.php.net/manual/datetime.format.php
-#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:459
-#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:464
+#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:506
+#: ../lib/Galette/Controllers/Crud/ApiTokensController.php:511
 #: ../lib/Galette/Controllers/Crud/ContributionsController.php:91
 #: ../lib/Galette/DynamicFields/Date.php:186
 #: ../lib/Galette/Entity/Adherent.php:913
@@ -943,16 +961,16 @@ msgstr "API tokens"
 #: ../lib/Galette/Entity/ImportModel.php:171
 #: ../lib/Galette/Entity/SavedSearch.php:344
 #: ../lib/Galette/Entity/SavedSearch.php:462
-#: ../lib/Galette/Features/Dynamics.php:458
-#: ../lib/Galette/Features/Dynamics.php:477
-#: ../lib/Galette/Features/Dynamics.php:483
+#: ../lib/Galette/Features/Dynamics.php:457
+#: ../lib/Galette/Features/Dynamics.php:476
+#: ../lib/Galette/Features/Dynamics.php:482
 #: ../lib/Galette/Features/Replacements.php:611
 #: ../lib/Galette/Helpers/DatesHelper.php:35
 #: ../lib/Galette/Helpers/DatesHelper.php:68
 #: ../lib/Galette/Helpers/DatesHelper.php:78
 #: ../lib/Galette/Helpers/DatesHelper.php:177
 #: ../lib/Galette/Helpers/DatesHelper.php:215
-#: ../lib/Galette/Helpers/DatesHelper.php:242 ../lib/Galette/IO/CsvOut.php:96
+#: ../lib/Galette/Helpers/DatesHelper.php:242 ../lib/Galette/IO/CsvOut.php:99
 #: ../lib/Galette/IO/PdfAttendanceSheet.php:56
 #: ../lib/Galette/IO/PdfAttendanceSheet.php:100
 #: ../lib/Galette/IO/PdfAttendanceSheet.php:162
@@ -1020,30 +1038,32 @@ msgstr "- Unknown contribution type!"
 
 #: ../lib/Galette/Controllers/Crud/ContributionsController.php:880
 #: ../lib/Galette/Controllers/Crud/DocumentsController.php:316
+#: ../lib/Galette/Controllers/Crud/DocumentsController.php:425
+#: ../lib/Galette/Controllers/Crud/DocumentsController.php:526
 #: ../lib/Galette/Controllers/Crud/DynamicFieldsController.php:262
 #: ../lib/Galette/Controllers/Crud/MailingsController.php:88
 #: ../lib/Galette/Controllers/Crud/MailingsController.php:244
 #: ../lib/Galette/Controllers/Crud/MailingsController.php:271
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:890
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:917
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:986
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:1265
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:1326
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:1376
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:1391
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:1442
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:1463
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:879
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:906
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:977
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:1256
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:1317
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:1367
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:1382
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:1433
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:1454
 #: ../lib/Galette/Controllers/Crud/MembersController.php:128
 #: ../lib/Galette/Controllers/Crud/MembersController.php:306
 #: ../lib/Galette/Controllers/Crud/MembersController.php:402
 #: ../lib/Galette/Controllers/Crud/MembersController.php:439
 #: ../lib/Galette/Controllers/Crud/MembersController.php:510
 #: ../lib/Galette/Controllers/Crud/MembersController.php:1368
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2683
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2697
 #: ../lib/Galette/Controllers/Crud/ScheduledPaymentController.php:589
-#: ../lib/Galette/Controllers/CsvController.php:596
-#: ../lib/Galette/Controllers/CsvController.php:1014
-#: ../lib/Galette/Controllers/CsvController.php:1059
+#: ../lib/Galette/Controllers/CsvController.php:613
+#: ../lib/Galette/Controllers/CsvController.php:1031
+#: ../lib/Galette/Controllers/CsvController.php:1068
 #: ../lib/Galette/Controllers/MapsController.php:205
 #: ../lib/Galette/Controllers/MapsController.php:575
 #: ../lib/Galette/Controllers/PdfController.php:92
@@ -1225,20 +1245,20 @@ msgstr "New document"
 msgid "The file does not exists or cannot be read :("
 msgstr "The file does not exists or cannot be read :("
 
-#: ../lib/Galette/Controllers/Crud/DocumentsController.php:377
+#: ../lib/Galette/Controllers/Crud/DocumentsController.php:380
 #: ../templates/default/pages/documents_list.html.twig:143
 msgid "Edit document"
 msgstr "Edit document"
 
-#: ../lib/Galette/Controllers/Crud/DocumentsController.php:437
+#: ../lib/Galette/Controllers/Crud/DocumentsController.php:455
 msgid "An error occurred adding document :("
 msgstr "An error occurred adding document :("
 
-#: ../lib/Galette/Controllers/Crud/DocumentsController.php:448
+#: ../lib/Galette/Controllers/Crud/DocumentsController.php:466
 msgid "Document has been successfully stored!"
 msgstr "Document has been successfully stored!"
 
-#: ../lib/Galette/Controllers/Crud/DocumentsController.php:493
+#: ../lib/Galette/Controllers/Crud/DocumentsController.php:511
 #: ../templates/default/pages/documents_list.html.twig:150
 msgid "Delete document"
 msgstr "Delete document"
@@ -1423,52 +1443,52 @@ msgstr ""
 msgid "Mailing has been successfully sent!"
 msgstr "Mailing has been successfully sent!"
 
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:856
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:845
 #, php-format
 msgid "Remove mailing #%1$s"
 msgstr "Remove mailing #%1$s"
 
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:934
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:1275
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:923
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:1266
 msgid "No mailing in progress."
 msgstr "No mailing in progress."
 
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:950
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:939
 #: ../templates/default/pages/mailing_form.html.twig:281
 #: ../templates/default/pages/mailings_list.html.twig:350
 msgid "Mailing preview"
 msgstr "Mailing preview"
 
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:1050
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:1041
 msgid "Mailing is now public."
 msgstr "Mailing is now public."
 
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:1050
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:1041
 msgid "Mailing is now private."
 msgstr "Mailing is now private."
 
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:1056
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:1047
 msgid "Mailing does not exist."
 msgstr "Mailing does not exist."
 
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:1403
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:1394
 msgid "Sending mailing"
 msgstr "Sending mailing"
 
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:1413
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:1500
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:1404
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:1491
 msgid "Back to members list"
 msgstr "Back to members list"
 
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:1419
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:1410
 msgid "Mailings history"
 msgstr "Mailings history"
 
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:1491
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:1482
 msgid "Sending reminders"
 msgstr "Sending reminders"
 
-#: ../lib/Galette/Controllers/Crud/MailingsController.php:1504
+#: ../lib/Galette/Controllers/Crud/MailingsController.php:1495
 #: ../lib/Galette/Controllers/GaletteController.php:947
 #: ../lib/Galette/Navigation/Dashboards.php:151
 #: ../lib/Galette/Navigation/MainMenu.php:327
@@ -1527,7 +1547,7 @@ msgid "Advanced search"
 msgstr "Advanced search"
 
 #: ../lib/Galette/Controllers/Crud/MembersController.php:1326
-#: ../lib/Galette/Controllers/CsvController.php:1029
+#: ../lib/Galette/Controllers/CsvController.php:1046
 #: ../lib/Galette/Controllers/PdfController.php:147
 #: ../lib/Galette/Controllers/PdfController.php:235
 msgid "No member was selected, please check at least one name."
@@ -1570,12 +1590,12 @@ msgstr[0] "%1$s member has been changed successfully!"
 msgstr[1] "%1$s members has been changed successfully!"
 
 #: ../lib/Galette/Controllers/Crud/MembersController.php:2001
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2352
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2366
 msgid "An error occurred while saving the member."
 msgstr "An error occurred while saving the member."
 
 #: ../lib/Galette/Controllers/Crud/MembersController.php:2007
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2374
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2388
 msgid "An error occurred adding member to its groups."
 msgstr "An error occurred adding member to its groups."
 
@@ -1584,55 +1604,55 @@ msgstr "An error occurred adding member to its groups."
 msgid "Login required"
 msgstr "Login required"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2193
-#: ../lib/Galette/Controllers/SubscriptionController.php:138
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2207
+#: ../lib/Galette/Controllers/SubscriptionController.php:140
 msgid "Invalid captcha"
 msgstr "Invalid captcha"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2392
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2406
 msgid "An error occurred adding member to its groups as manager."
 msgstr "An error occurred adding member to its groups as manager."
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2410
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2424
 msgid "Member account has been modified."
 msgstr "Member account has been modified."
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2414
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2428
 msgid "New member has been successfully added."
 msgstr "New member has been successfully added."
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2417
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2431
 msgid "Your account has been created!"
 msgstr "Your account has been created!"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2422
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2436
 msgid "An email has been sent to you, check your inbox."
 msgstr "An email has been sent to you, check your inbox."
 
 #. TRANS: %1$d is the number of roles given, %2$d the number taken back, %3$d the member identifier
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2455
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2469
 #, php-format
 msgid "%1$d role(s) given, %2$d taken back for member #%3$d"
 msgstr "%1$d role(s) given, %2$d taken back for member #%3$d"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2642
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2656
 #, php-format
 msgid "Remove member %1$s"
 msgstr "Remove member %1$s"
 
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2651
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2665
 #, php-format
 msgid "You are about to remove %1$s members."
 msgstr "You are about to remove %1$s members."
 
 #. TRANS: parameter is the member name
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2692
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2706
 #, php-format
 msgid "You are not allowed to remove %1$s."
 msgstr "You are not allowed to remove %1$s."
 
 #. TRANS: parameter is the member identifier
-#: ../lib/Galette/Controllers/Crud/MembersController.php:2944
+#: ../lib/Galette/Controllers/Crud/MembersController.php:2958
 #: ../lib/Galette/Controllers/MapsController.php:63
 #, php-format
 msgid "No member #%1$s."
@@ -2143,7 +2163,7 @@ msgid "Remove webhook %1$s"
 msgstr "Remove webhook %1$s"
 
 #: ../lib/Galette/Controllers/CrudController.php:227
-#: ../lib/Galette/Controllers/CsvController.php:715
+#: ../lib/Galette/Controllers/CsvController.php:732
 #: ../lib/Galette/Controllers/HistoryController.php:162
 #: ../lib/Galette/Controllers/TextController.php:220
 msgid "Removal has not been confirmed!"
@@ -2158,13 +2178,13 @@ msgid "An error occurred trying to delete :("
 msgstr "An error occurred trying to delete :("
 
 #. TRANS: parameter is the table name
-#: ../lib/Galette/Controllers/CsvController.php:234
+#: ../lib/Galette/Controllers/CsvController.php:251
 #, php-format
 msgid "Table %1$s is empty, and has not been exported."
 msgstr "Table %1$s is empty, and has not been exported."
 
 #. TRANS: parameter is the export name
-#: ../lib/Galette/Controllers/CsvController.php:261
+#: ../lib/Galette/Controllers/CsvController.php:278
 #, php-format
 msgid ""
 "Export file could not be write on disk for '%1$s'. Make sure web server can "
@@ -2174,17 +2194,17 @@ msgstr ""
 "write in the exports directory."
 
 #. TRANS: parameter is the export name
-#: ../lib/Galette/Controllers/CsvController.php:271
+#: ../lib/Galette/Controllers/CsvController.php:288
 #, php-format
 msgid "An error occurred running parameted export '%1$s'."
 msgstr "An error occurred running parameted export '%1$s'."
 
-#: ../lib/Galette/Controllers/CsvController.php:304
+#: ../lib/Galette/Controllers/CsvController.php:321
 #: ../lib/Galette/Navigation/MainMenu.php:374 ../install/steps/check.php:49
 msgid "Imports"
 msgstr "Imports"
 
-#: ../lib/Galette/Controllers/CsvController.php:345
+#: ../lib/Galette/Controllers/CsvController.php:362
 msgid ""
 "You are not allowed to import groups managers; remove that column from the "
 "import model."
@@ -2193,36 +2213,36 @@ msgstr ""
 "import model."
 
 #. TRANS: %1$d is a number of rows
-#: ../lib/Galette/Controllers/CsvController.php:368
+#: ../lib/Galette/Controllers/CsvController.php:385
 #, php-format
 msgid "%1$d row has been skipped."
 msgid_plural "%1$d rows have been skipped."
 msgstr[0] "%1$d row has been skipped."
 msgstr[1] "%1$d rows have been skipped."
 
-#: ../lib/Galette/Controllers/CsvController.php:422
+#: ../lib/Galette/Controllers/CsvController.php:439
 msgid "An error occurred importing the file :("
 msgstr "An error occurred importing the file :("
 
 #. TRANS: %1$s is the file name
-#: ../lib/Galette/Controllers/CsvController.php:440
+#: ../lib/Galette/Controllers/CsvController.php:457
 #, php-format
 msgid "File '%1$s' can be imported, nothing has been stored (dry run)."
 msgstr "File '%1$s' can be imported, nothing has been stored (dry run)."
 
-#: ../lib/Galette/Controllers/CsvController.php:448
+#: ../lib/Galette/Controllers/CsvController.php:465
 #, php-format
 msgid "File '%1$s' has been successfully imported :)"
 msgstr "File '%1$s' has been successfully imported :)"
 
-#: ../lib/Galette/Controllers/CsvController.php:491
+#: ../lib/Galette/Controllers/CsvController.php:508
 #, php-format
 msgid "... and %1$s more error."
 msgid_plural "... and %1$s more errors."
 msgstr[0] "... and %1$s more error."
 msgstr[1] "... and %1$s more errors."
 
-#: ../lib/Galette/Controllers/CsvController.php:507
+#: ../lib/Galette/Controllers/CsvController.php:524
 #, php-format
 msgid ""
 "File '%1$s' can be imported: %2$s contribution would be created, nothing has "
@@ -2237,7 +2257,7 @@ msgstr[1] ""
 "File '%1$s' can be imported: %2$s contributions would be created, nothing "
 "has been stored (dry run)."
 
-#: ../lib/Galette/Controllers/CsvController.php:522
+#: ../lib/Galette/Controllers/CsvController.php:539
 #, php-format
 msgid "File '%1$s' has been successfully imported: %2$s contribution created."
 msgid_plural ""
@@ -2247,56 +2267,56 @@ msgstr[0] ""
 msgstr[1] ""
 "File '%1$s' has been successfully imported: %2$s contributions created."
 
-#: ../lib/Galette/Controllers/CsvController.php:560
+#: ../lib/Galette/Controllers/CsvController.php:577
 msgid "No file has been uploaded!"
 msgstr "No file has been uploaded!"
 
-#: ../lib/Galette/Controllers/CsvController.php:565
+#: ../lib/Galette/Controllers/CsvController.php:582
 msgid "Your file has been successfully uploaded!"
 msgstr "Your file has been successfully uploaded!"
 
-#: ../lib/Galette/Controllers/CsvController.php:671
+#: ../lib/Galette/Controllers/CsvController.php:688
 #, php-format
 msgid "Remove %1$s file %2$s"
 msgstr "Remove %1$s file %2$s"
 
 #. TRANS: parameter is the export name
-#: ../lib/Galette/Controllers/CsvController.php:727
+#: ../lib/Galette/Controllers/CsvController.php:744
 #, php-format
 msgid "'%1$s' file has been removed from disk."
 msgstr "'%1$s' file has been removed from disk."
 
 #. TRANS: parameter is the export name
-#: ../lib/Galette/Controllers/CsvController.php:736
+#: ../lib/Galette/Controllers/CsvController.php:753
 #, php-format
 msgid "Cannot remove '%1$s' from disk :/"
 msgstr "Cannot remove '%1$s' from disk :/"
 
 #. TRANS: %1$s is a dynamic field name, %2$s the occurrence number
-#: ../lib/Galette/Controllers/CsvController.php:789
+#: ../lib/Galette/Controllers/CsvController.php:806
 #: ../lib/Galette/IO/MembersCsv.php:281
 #, php-format
 msgid "%1$s (occurrence %2$s)"
 msgstr "%1$s (occurrence %2$s)"
 
-#: ../lib/Galette/Controllers/CsvController.php:800
+#: ../lib/Galette/Controllers/CsvController.php:817
 #: ../lib/Galette/IO/MembersCsv.php:221
 msgid "Managed groups"
 msgstr "Managed groups"
 
-#: ../lib/Galette/Controllers/CsvController.php:846
+#: ../lib/Galette/Controllers/CsvController.php:863
 msgid "CSV import model"
 msgstr "CSV import model"
 
-#: ../lib/Galette/Controllers/CsvController.php:876
+#: ../lib/Galette/Controllers/CsvController.php:893
 msgid "galette_import_model.csv"
 msgstr "galette_import_model.csv"
 
-#: ../lib/Galette/Controllers/CsvController.php:970
+#: ../lib/Galette/Controllers/CsvController.php:987
 msgid "Import model has been successfully stored :)"
 msgstr "Import model has been successfully stored :)"
 
-#: ../lib/Galette/Controllers/CsvController.php:975
+#: ../lib/Galette/Controllers/CsvController.php:992
 msgid "Import model has not been stored :("
 msgstr "Import model has not been stored :("
 
@@ -2361,7 +2381,7 @@ msgid "The email address has been confirmed."
 msgstr "The email address has been confirmed."
 
 #: ../lib/Galette/Controllers/EmailCheckController.php:178
-#: ../lib/Galette/Controllers/SubscriptionController.php:148
+#: ../lib/Galette/Controllers/SubscriptionController.php:150
 msgid "This code is no longer valid. Please start again."
 msgstr "This code is no longer valid. Please start again."
 
@@ -2389,7 +2409,7 @@ msgstr ""
 #. TRANS: parameter is an HTML link to the field with its name
 #: ../lib/Galette/Controllers/FirstLaunchController.php:364
 #: ../lib/Galette/Core/Preferences/Relations.php:215
-#: ../lib/Galette/Entity/Document.php:157
+#: ../lib/Galette/Entity/Document.php:173
 #: ../lib/Galette/Helpers/ChecksHelper.php:85
 #, php-format
 msgid "- Mandatory field %1$s empty."
@@ -3017,7 +3037,7 @@ msgid "Recovery codes"
 msgstr "Recovery codes"
 
 #. TRANS: parameter is the logged in user name
-#: ../lib/Galette/Core/Authentication.php:339
+#: ../lib/Galette/Core/Authentication.php:341
 #, php-format
 msgid "Logged in as:<br/>%1$s"
 msgstr "Logged in as:<br/>%1$s"
@@ -3443,6 +3463,7 @@ msgstr "Unable to create configuration file (%1$s)"
 #: ../templates/default/pages/advanced_config.html.twig:179
 #: ../templates/default/pages/advanced_search.html.twig:236
 #: ../templates/default/pages/advanced_search.html.twig:238
+#: ../templates/default/pages/api_tokens_list.html.twig:86
 #: ../templates/default/pages/webhook_deliveries.html.twig:43
 #: ../templates/default/pages/webhook_deliveries.html.twig:57
 msgid "Status"
@@ -3499,6 +3520,7 @@ msgstr "Last page (%1$s)"
 
 #: ../lib/Galette/Core/Pagination.php:345
 #: ../templates/default/elements/list.html.twig:36
+#: ../templates/default/pages/api_tokens_list.html.twig:88
 msgid "All"
 msgstr "All"
 
@@ -3565,10 +3587,10 @@ msgstr "Preference '%1$s' holds a secret and cannot be reset to its default!"
 
 #: ../lib/Galette/Core/Preferences.php:1442
 #: ../lib/Galette/Core/Preferences.php:1456
-#: ../lib/Galette/Entity/Document.php:324 ../lib/Galette/Entity/Texts.php:219
-#: ../lib/Galette/Entity/Texts.php:233 ../lib/Galette/IO/Csv.php:97
+#: ../lib/Galette/Entity/Document.php:340 ../lib/Galette/Entity/Texts.php:219
+#: ../lib/Galette/Entity/Texts.php:233 ../lib/Galette/IO/Csv.php:98
 #: ../templates/default/elements/modes.html.twig:25
-#: ../templates/default/pages/api_tokens_list.html.twig:76
+#: ../templates/default/pages/api_tokens_list.html.twig:114
 #: ../templates/default/pages/authentication_attempts.html.twig:10
 #: ../templates/default/pages/connected_applications.html.twig:17
 #: ../templates/default/pages/history.html.twig:127
@@ -3579,8 +3601,8 @@ msgid "Y-m-d H:i:s"
 msgstr "Y-m-d H:i:s"
 
 #: ../lib/Galette/Core/Preferences.php:1444
-#: ../templates/default/pages/api_tokens_list.html.twig:126
-#: ../templates/default/pages/api_tokens_list.html.twig:132
+#: ../templates/default/pages/api_tokens_list.html.twig:164
+#: ../templates/default/pages/api_tokens_list.html.twig:170
 #: ../templates/default/pages/webhooks_list.html.twig:92
 msgid "Never"
 msgstr "Never"
@@ -4022,7 +4044,7 @@ msgstr "Picture:"
 #: ../lib/Galette/Features/Replacements.php:261
 #: ../lib/Galette/Filters/MembersList.php:329
 #: ../lib/Galette/IO/PdfAttendanceSheet.php:185
-#: ../lib/Galette/IO/PdfGroups.php:126
+#: ../lib/Galette/IO/PdfGroups.php:122
 #: ../templates/default/elements/edit_core_fields.html.twig:12
 #: ../templates/default/elements/edit_dynamic_fields.html.twig:21
 #: ../templates/default/elements/first_launch/step.html.twig:54
@@ -4037,8 +4059,8 @@ msgstr "Picture:"
 #: ../templates/default/pages/advanced_config.html.twig:164
 #: ../templates/default/pages/advanced_config.html.twig:173
 #: ../templates/default/pages/api_tokens_list.html.twig:38
-#: ../templates/default/pages/api_tokens_list.html.twig:86
-#: ../templates/default/pages/api_tokens_list.html.twig:103
+#: ../templates/default/pages/api_tokens_list.html.twig:124
+#: ../templates/default/pages/api_tokens_list.html.twig:141
 #: ../templates/default/pages/configuration_payment_types.html.twig:16
 #: ../templates/default/pages/configuration_payment_types.html.twig:29
 #: ../templates/default/pages/configuration_payment_types.html.twig:48
@@ -4766,7 +4788,7 @@ msgstr "You have to select a group you own!"
 #. TRANS: %1$s date format, %2$s is the field name
 #. TRANS: %1$s is the date format, %2$s is the field name
 #: ../lib/Galette/Entity/Adherent.php:1678
-#: ../lib/Galette/Features/Dynamics.php:482
+#: ../lib/Galette/Features/Dynamics.php:481
 #: ../lib/Galette/Helpers/DatesHelper.php:77
 #: ../lib/Galette/Helpers/DatesHelper.php:131
 #, php-format
@@ -4854,17 +4876,6 @@ msgid "Email address confirmed"
 msgstr "Email address confirmed"
 
 #: ../lib/Galette/Entity/Adherent.php:2594
-#: ../templates/default/components/forms/account.html.twig:11
-#: ../templates/default/pages/oauth_client_form.html.twig:92
-#: ../templates/default/pages/oauth_clients_list.html.twig:54
-#: ../templates/default/pages/oauth_clients_list.html.twig:70
-#: ../templates/default/pages/webhook_form.html.twig:37
-#: ../templates/default/pages/webhooks_list.html.twig:57
-#: ../templates/default/pages/webhooks_list.html.twig:81
-msgid "Active"
-msgstr "Active"
-
-#: ../lib/Galette/Entity/Adherent.php:2594
 #: ../templates/default/components/forms/account.html.twig:12
 #: ../templates/default/pages/contributions_list.html.twig:201
 #: ../templates/default/pages/scheduledpayments_list.html.twig:190
@@ -4918,47 +4929,47 @@ msgid "Duplicated from %1$s (%2$s)"
 msgstr "Duplicated from %1$s (%2$s)"
 
 #. TRANS: parameter is the member name
-#: ../lib/Galette/Entity/Adherent.php:3094
+#: ../lib/Galette/Entity/Adherent.php:3093
 #, php-format
 msgid "- You are not allowed to activate or deactivate the account of %1$s."
 msgstr "- You are not allowed to activate or deactivate the account of %1$s."
 
-#: ../lib/Galette/Entity/ApiToken.php:209
+#: ../lib/Galette/Entity/ApiToken.php:242
 msgid "A token must belong to a member."
 msgstr "A token must belong to a member."
 
-#: ../lib/Galette/Entity/ApiToken.php:212
+#: ../lib/Galette/Entity/ApiToken.php:245
 #: ../lib/Galette/Entity/OAuthClient.php:217
 #: ../lib/Galette/Entity/Webhook.php:162
 msgid "Name is mandatory."
 msgstr "Name is mandatory."
 
 #. TRANS: %1$d is the maximum number of characters
-#: ../lib/Galette/Entity/ApiToken.php:216
+#: ../lib/Galette/Entity/ApiToken.php:249
 #: ../lib/Galette/Entity/OAuthClient.php:221
 #: ../lib/Galette/Entity/Webhook.php:166
 #, php-format
 msgid "Name must not exceed %1$d characters."
 msgstr "Name must not exceed %1$d characters."
 
-#: ../lib/Galette/Entity/ApiToken.php:222
+#: ../lib/Galette/Entity/ApiToken.php:255
 #: ../lib/Galette/Entity/OAuthClient.php:236
 msgid "Invalid scopes."
 msgstr "Invalid scopes."
 
 #. TRANS: %1$s is what was entered in place of an IP address
-#: ../lib/Galette/Entity/ApiToken.php:229
+#: ../lib/Galette/Entity/ApiToken.php:262
 #, php-format
 msgid "\"%1$s\" is not a valid IP address or range."
 msgstr "\"%1$s\" is not a valid IP address or range."
 
 #. TRANS: %1$d is the maximum number of addresses
-#: ../lib/Galette/Entity/ApiToken.php:237
+#: ../lib/Galette/Entity/ApiToken.php:270
 #, php-format
 msgid "A token cannot have more than %1$d allowed addresses."
 msgstr "A token cannot have more than %1$d allowed addresses."
 
-#: ../lib/Galette/Entity/ApiToken.php:242
+#: ../lib/Galette/Entity/ApiToken.php:275
 msgid "Expiration date must be in the future."
 msgstr "Expiration date must be in the future."
 
@@ -5141,12 +5152,12 @@ msgstr[1] "%1$s months"
 msgid "Label does not exist"
 msgstr "Label does not exist"
 
-#: ../lib/Galette/Entity/Document.php:158
+#: ../lib/Galette/Entity/Document.php:174
 #: ../templates/default/pages/document_form.html.twig:40
 msgid "Document type"
 msgstr "Document type"
 
-#: ../lib/Galette/Entity/Document.php:162 ../lib/Galette/IO/FileTrait.php:525
+#: ../lib/Galette/Entity/Document.php:178 ../lib/Galette/IO/FileTrait.php:525
 msgid "No file was uploaded"
 msgstr "No file was uploaded"
 
@@ -5173,7 +5184,7 @@ msgstr "Modified"
 
 #: ../lib/Galette/Entity/ListsConfig.php:305
 #: ../lib/Galette/Features/Replacements.php:321
-#: ../lib/Galette/IO/PdfGroups.php:128
+#: ../lib/Galette/IO/PdfGroups.php:124
 #: ../templates/default/elements/member_card.html.twig:44
 msgid "Phone"
 msgstr "Phone"
@@ -5708,36 +5719,36 @@ msgid "Members with the same name already exist"
 msgstr "Members with the same name already exist"
 
 #. TRANS: parameter is a field name
-#: ../lib/Galette/Features/Dynamics.php:308
+#: ../lib/Galette/Features/Dynamics.php:309
 #: ../lib/Galette/Features/Dynamics.php:341
-#: ../lib/Galette/Features/Dynamics.php:373
+#: ../lib/Galette/Features/Dynamics.php:372
 #, php-format
 msgid "Missing required field %1$s"
 msgstr "Missing required field %1$s"
 
 #. TRANS: parameter is a field name
-#: ../lib/Galette/Features/Dynamics.php:643
+#: ../lib/Galette/Features/Dynamics.php:652
 #, php-format
 msgid "File for %1$s could not be stored."
 msgstr "File for %1$s could not be stored."
 
 #. TRANS: parameter is a field name
-#: ../lib/Galette/Features/Dynamics.php:704
+#: ../lib/Galette/Features/Dynamics.php:713
 #, php-format
 msgid "File for %1$s has not been received, please send it again."
 msgstr "File for %1$s has not been received, please send it again."
 
-#: ../lib/Galette/Features/Dynamics.php:715 ../lib/Galette/IO/FileTrait.php:479
+#: ../lib/Galette/Features/Dynamics.php:724 ../lib/Galette/IO/FileTrait.php:479
 #, php-format
 msgid "File extension is not allowed, only %s files are."
 msgstr "File extension is not allowed, only %s files are."
 
-#: ../lib/Galette/Features/Dynamics.php:728 ../lib/Galette/IO/FileTrait.php:492
+#: ../lib/Galette/Features/Dynamics.php:737 ../lib/Galette/IO/FileTrait.php:492
 msgid "File does not comply with requirements."
 msgstr "File does not comply with requirements."
 
 #. TRANS: parameter is the maximum allowed size, units included
-#: ../lib/Galette/Features/Dynamics.php:740 ../lib/Galette/IO/FileTrait.php:483
+#: ../lib/Galette/Features/Dynamics.php:749 ../lib/Galette/IO/FileTrait.php:483
 #, php-format
 msgid "File is too big. Maximum allowed size is %1$s"
 msgstr "File is too big. Maximum allowed size is %1$s"
@@ -5888,8 +5899,8 @@ msgstr "Birth place"
 #: ../lib/Galette/Filters/AdvancedMembersList.php:761
 #: ../templates/default/pages/advanced_search.html.twig:123
 #: ../templates/default/pages/advanced_search.html.twig:386
-#: ../templates/default/pages/api_tokens_list.html.twig:89
-#: ../templates/default/pages/api_tokens_list.html.twig:124
+#: ../templates/default/pages/api_tokens_list.html.twig:127
+#: ../templates/default/pages/api_tokens_list.html.twig:162
 #: ../templates/default/pages/documents_list.html.twig:15
 #: ../templates/default/pages/documents_list.html.twig:139
 #: ../templates/default/pages/saved_searches_list.html.twig:16
@@ -5932,13 +5943,13 @@ msgid "Country"
 msgstr "Country"
 
 #: ../lib/Galette/Features/Replacements.php:325
-#: ../lib/Galette/IO/PdfGroups.php:129
+#: ../lib/Galette/IO/PdfGroups.php:125
 msgid "GSM"
 msgstr "GSM"
 
 #: ../lib/Galette/Features/Replacements.php:329
 #: ../lib/Galette/Features/Replacements.php:377
-#: ../lib/Galette/IO/PdfGroups.php:127
+#: ../lib/Galette/IO/PdfGroups.php:123
 #: ../templates/default/elements/member_card.html.twig:72
 #: ../templates/default/pages/configuration_texts.html.twig:46
 #: ../templates/default/pages/preferences.html.twig:491
@@ -6142,6 +6153,7 @@ msgid "Member ID"
 msgstr "Member ID"
 
 #: ../lib/Galette/Filters/MembersList.php:365
+#: ../templates/default/pages/api_tokens_list.html.twig:79
 msgid "All members"
 msgstr "All members"
 
@@ -6367,7 +6379,7 @@ msgid "An error occurred while importing contributions"
 msgstr "An error occurred while importing contributions"
 
 #. TRANS: parameter is the name of the file to import
-#: ../lib/Galette/IO/Csv.php:168
+#: ../lib/Galette/IO/Csv.php:199
 #, php-format
 msgid "File %1$s cannot be open!"
 msgstr "File %1$s cannot be open!"
@@ -6450,13 +6462,13 @@ msgid "Row %1$d (%2$s) has the same name as: %3$s"
 msgstr "Row %1$d (%2$s) has the same name as: %3$s"
 
 #. TRANS: first parameter is a group name, second the row in error
-#: ../lib/Galette/IO/CsvIn.php:664
+#: ../lib/Galette/IO/CsvIn.php:683
 #, php-format
 msgid "Group \"%1$s\" does not exist (row %2$s)"
 msgstr "Group \"%1$s\" does not exist (row %2$s)"
 
 #. TRANS: first parameter is a group name, second the row in error, third a list of groups full names
-#: ../lib/Galette/IO/CsvIn.php:676
+#: ../lib/Galette/IO/CsvIn.php:695
 #, php-format
 msgid ""
 "Several groups are named \"%1$s\" (row %2$s), use the full name of one of "
@@ -6466,22 +6478,22 @@ msgstr ""
 "them: %3$s"
 
 #. TRANS: first parameter is row, second member name
-#: ../lib/Galette/IO/CsvIn.php:771 ../lib/Galette/IO/CsvIn.php:787
+#: ../lib/Galette/IO/CsvIn.php:790 ../lib/Galette/IO/CsvIn.php:806
 #, php-format
 msgid "An error occurred storing member at row %1$s (%2$s):"
 msgstr "An error occurred storing member at row %1$s (%2$s):"
 
 #. TRANS: first parameter is row, second member name
-#: ../lib/Galette/IO/CsvIn.php:798
+#: ../lib/Galette/IO/CsvIn.php:817
 #, php-format
 msgid "An error occurred attaching member at row %1$s (%2$s) to its groups"
 msgstr "An error occurred attaching member at row %1$s (%2$s) to its groups"
 
-#: ../lib/Galette/IO/CsvIn.php:942
+#: ../lib/Galette/IO/CsvIn.php:961
 msgid "An error occurred while importing members"
 msgstr "An error occurred while importing members"
 
-#: ../lib/Galette/IO/CsvIn.php:945
+#: ../lib/Galette/IO/CsvIn.php:964
 msgid ""
 "Some rows have the same name as a member or as a previous row: choose to "
 "skip them, or to import them anyway."
@@ -6562,7 +6574,7 @@ msgid "attendance_sheet"
 msgstr "attendance_sheet"
 
 #: ../lib/Galette/IO/PdfAttendanceSheet.php:125
-#: ../lib/Galette/IO/PdfGroups.php:76 ../lib/Galette/IO/PdfMembersCards.php:99
+#: ../lib/Galette/IO/PdfGroups.php:77 ../lib/Galette/IO/PdfMembersCards.php:99
 #: ../lib/Galette/IO/PdfMembersLabels.php:59
 msgid "Generated by Galette"
 msgstr "Generated by Galette"
@@ -6584,15 +6596,15 @@ msgstr "receipt"
 msgid "invoice"
 msgstr "invoice"
 
-#: ../lib/Galette/IO/PdfGroups.php:46
+#: ../lib/Galette/IO/PdfGroups.php:47
 msgid "groups_list"
 msgstr "groups_list"
 
-#: ../lib/Galette/IO/PdfGroups.php:59 ../lib/Galette/IO/PdfGroups.php:74
+#: ../lib/Galette/IO/PdfGroups.php:60 ../lib/Galette/IO/PdfGroups.php:75
 msgid "Members by groups"
 msgstr "Members by groups"
 
-#: ../lib/Galette/IO/PdfGroups.php:161
+#: ../lib/Galette/IO/PdfGroups.php:179
 msgid "Managers:"
 msgstr "Managers:"
 
@@ -8876,8 +8888,8 @@ msgstr ""
 #: ../templates/biscuit/elements/logged_user.html.twig:78
 #: ../templates/biscuit/elements/logged_user.html.twig:147
 #: ../templates/biscuit/elements/logged_user.html.twig:151
-#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:42
-#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:45
+#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:43
+#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:46
 #: ../templates/default/elements/logged_user.html.twig:29
 #: ../templates/default/elements/logged_user.html.twig:68
 #: ../templates/default/elements/logged_user.html.twig:71
@@ -8892,8 +8904,8 @@ msgstr "Disable debug bar"
 #: ../templates/biscuit/elements/logged_user.html.twig:78
 #: ../templates/biscuit/elements/logged_user.html.twig:147
 #: ../templates/biscuit/elements/logged_user.html.twig:151
-#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:42
-#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:45
+#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:43
+#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:46
 #: ../templates/default/elements/logged_user.html.twig:29
 #: ../templates/default/elements/logged_user.html.twig:68
 #: ../templates/default/elements/logged_user.html.twig:71
@@ -8908,8 +8920,8 @@ msgstr "Enable debug bar"
 #: ../templates/biscuit/elements/logged_user.html.twig:91
 #: ../templates/biscuit/elements/logged_user.html.twig:160
 #: ../templates/biscuit/elements/logged_user.html.twig:164
-#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:54
-#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:57
+#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:55
+#: ../templates/biscuit/elements/navigation/biscuit_header.html.twig:58
 #: ../templates/default/elements/logged_user.html.twig:40
 #: ../templates/default/elements/logged_user.html.twig:80
 #: ../templates/default/elements/logged_user.html.twig:84
@@ -9229,7 +9241,7 @@ msgstr "Member of group"
 #: ../templates/default/elements/list.html.twig:115
 #: ../templates/default/elements/mailing_recipients_selection.html.twig:47
 #: ../templates/default/elements/row_actions.html.twig:20
-#: ../templates/default/pages/api_tokens_list.html.twig:92
+#: ../templates/default/pages/api_tokens_list.html.twig:130
 #: ../templates/default/pages/authentication_attempts.html.twig:31
 #: ../templates/default/pages/configuration_core_lists.html.twig:22
 #: ../templates/default/pages/configuration_payment_types.html.twig:17
@@ -9715,7 +9727,7 @@ msgid "Delete '%s' field"
 msgstr "Delete '%s' field"
 
 #: ../templates/default/elements/edit_dynamic_fields.html.twig:102
-#: ../templates/default/pages/api_tokens_list.html.twig:147
+#: ../templates/default/pages/api_tokens_list.html.twig:185
 #: ../templates/default/pages/configuration_payment_types.html.twig:76
 #: ../templates/default/pages/configuration_titles.html.twig:76
 #: ../templates/default/pages/contributions_list.html.twig:433
@@ -10299,7 +10311,7 @@ msgstr "An error occurred retrieving members :("
 #: ../templates/default/modals/telemetry.html.twig:58
 #: ../templates/default/modals/telemetry.html.twig:225
 #: ../templates/default/pages/advanced_config.html.twig:408
-#: ../templates/default/pages/api_tokens_list.html.twig:177
+#: ../templates/default/pages/api_tokens_list.html.twig:215
 #: ../templates/default/pages/configuration_dynamic_fields.html.twig:58
 #: ../templates/default/pages/configuration_dynamic_fields.html.twig:70
 #: ../templates/default/pages/configuration_dynamic_fields.html.twig:144
@@ -10527,12 +10539,12 @@ msgid "Show legend"
 msgstr "Show legend"
 
 #: ../templates/default/elements/list.html.twig:188
-#: ../templates/default/pages/api_tokens_list.html.twig:167
+#: ../templates/default/pages/api_tokens_list.html.twig:205
 msgid "(Un)Check all"
 msgstr "(Un)Check all"
 
 #: ../templates/default/elements/list.html.twig:189
-#: ../templates/default/pages/api_tokens_list.html.twig:168
+#: ../templates/default/pages/api_tokens_list.html.twig:206
 msgid "Invert selection"
 msgstr "Invert selection"
 
@@ -12302,6 +12314,7 @@ msgid "ends with"
 msgstr "ends with"
 
 #: ../templates/default/pages/advanced_search.html.twig:711
+#: ../templates/default/pages/api_tokens_list.html.twig:98
 #: ../templates/default/pages/contributions_list.html.twig:172
 #: ../templates/default/pages/documents_list.html.twig:115
 #: ../templates/default/pages/history.html.twig:110
@@ -12313,6 +12326,7 @@ msgid "Filter"
 msgstr "Filter"
 
 #: ../templates/default/pages/advanced_search.html.twig:716
+#: ../templates/default/pages/api_tokens_list.html.twig:102
 #: ../templates/default/pages/contributions_list.html.twig:176
 #: ../templates/default/pages/documents_list.html.twig:119
 #: ../templates/default/pages/history.html.twig:114
@@ -12412,8 +12426,8 @@ msgid "What the token is used for, to recognize it later."
 msgstr "What the token is used for, to recognize it later."
 
 #: ../templates/default/pages/api_tokens_list.html.twig:43
-#: ../templates/default/pages/api_tokens_list.html.twig:91
-#: ../templates/default/pages/api_tokens_list.html.twig:128
+#: ../templates/default/pages/api_tokens_list.html.twig:129
+#: ../templates/default/pages/api_tokens_list.html.twig:166
 msgid "Expiration date"
 msgstr "Expiration date"
 
@@ -12422,8 +12436,8 @@ msgid "Leave empty for a token that never expires."
 msgstr "Leave empty for a token that never expires."
 
 #: ../templates/default/pages/api_tokens_list.html.twig:54
-#: ../templates/default/pages/api_tokens_list.html.twig:88
-#: ../templates/default/pages/api_tokens_list.html.twig:117
+#: ../templates/default/pages/api_tokens_list.html.twig:126
+#: ../templates/default/pages/api_tokens_list.html.twig:155
 msgid "Allowed IP addresses"
 msgstr "Allowed IP addresses"
 
@@ -12444,54 +12458,77 @@ msgstr "Galette currently sees you with address %1$s."
 msgid "Create token"
 msgstr "Create token"
 
-#: ../templates/default/pages/api_tokens_list.html.twig:73
+#: ../templates/default/pages/api_tokens_list.html.twig:96
+#: ../templates/default/pages/contributions_list.html.twig:170
+#: ../templates/default/pages/documents_list.html.twig:113
+#: ../templates/default/pages/history.html.twig:108
+#: ../templates/default/pages/mailings_list.html.twig:151
+#: ../templates/default/pages/members_list.html.twig:184
+#: ../templates/default/pages/scheduledpayments_list.html.twig:158
+#: ../templates/default/pages/transactions_list.html.twig:93
+msgid "Apply filters"
+msgstr "Apply filters"
+
+#: ../templates/default/pages/api_tokens_list.html.twig:100
+#: ../templates/default/pages/contributions_list.html.twig:174
+#: ../templates/default/pages/documents_list.html.twig:117
+#: ../templates/default/pages/history.html.twig:112
+#: ../templates/default/pages/mailings_list.html.twig:155
+#: ../templates/default/pages/members_list.html.twig:192
+#: ../templates/default/pages/members_list.html.twig:210
+#: ../templates/default/pages/scheduledpayments_list.html.twig:162
+#: ../templates/default/pages/transactions_list.html.twig:97
+msgid "Reset all filters to defaults"
+msgstr "Reset all filters to defaults"
+
+#: ../templates/default/pages/api_tokens_list.html.twig:111
+msgid "No API token matches these filters."
+msgstr "No API token matches these filters."
+
+#: ../templates/default/pages/api_tokens_list.html.twig:111
 msgid "No member has an API token."
 msgstr "No member has an API token."
 
-#: ../templates/default/pages/api_tokens_list.html.twig:73
+#: ../templates/default/pages/api_tokens_list.html.twig:111
 msgid "You have no API token."
 msgstr "You have no API token."
 
-#: ../templates/default/pages/api_tokens_list.html.twig:78
-#: ../templates/default/pages/api_tokens_list.html.twig:144
+#: ../templates/default/pages/api_tokens_list.html.twig:116
+#: ../templates/default/pages/api_tokens_list.html.twig:182
 msgid "Revoke"
 msgstr "Revoke"
 
-#: ../templates/default/pages/api_tokens_list.html.twig:87
-#: ../templates/default/pages/api_tokens_list.html.twig:112
+#: ../templates/default/pages/api_tokens_list.html.twig:125
+#: ../templates/default/pages/api_tokens_list.html.twig:150
 msgid "Scopes"
 msgstr "Scopes"
 
-#: ../templates/default/pages/api_tokens_list.html.twig:90
-#: ../templates/default/pages/api_tokens_list.html.twig:125
+#: ../templates/default/pages/api_tokens_list.html.twig:128
+#: ../templates/default/pages/api_tokens_list.html.twig:163
 #: ../templates/default/pages/connected_applications.html.twig:25
 #: ../templates/default/pages/connected_applications.html.twig:46
 msgid "Last used"
 msgstr "Last used"
 
-#: ../templates/default/pages/api_tokens_list.html.twig:109
+#: ../templates/default/pages/api_tokens_list.html.twig:147
 #: ../templates/default/pages/connected_applications.html.twig:22
 #: ../templates/default/pages/connected_applications.html.twig:32
 msgid "Application"
 msgstr "Application"
 
-#: ../templates/default/pages/api_tokens_list.html.twig:121
+#: ../templates/default/pages/api_tokens_list.html.twig:159
 msgid "Any"
 msgstr "Any"
 
-#: ../templates/default/pages/api_tokens_list.html.twig:130
+#: ../templates/default/pages/api_tokens_list.html.twig:168
 msgid "Renewed by the application"
 msgstr "Renewed by the application"
 
-#: ../templates/default/pages/api_tokens_list.html.twig:136
-msgid "Expired"
-msgstr "Expired"
-
-#: ../templates/default/pages/api_tokens_list.html.twig:177
+#: ../templates/default/pages/api_tokens_list.html.twig:215
 msgid "No API token selected"
 msgstr "No API token selected"
 
-#: ../templates/default/pages/api_tokens_list.html.twig:177
+#: ../templates/default/pages/api_tokens_list.html.twig:215
 msgid ""
 "Please make sure to select at least one API token from the list to perform "
 "this action."
@@ -13200,27 +13237,6 @@ msgstr "All donations"
 #: ../templates/default/pages/contributions_list.html.twig:155
 msgid "Donations"
 msgstr "Donations"
-
-#: ../templates/default/pages/contributions_list.html.twig:170
-#: ../templates/default/pages/documents_list.html.twig:113
-#: ../templates/default/pages/history.html.twig:108
-#: ../templates/default/pages/mailings_list.html.twig:151
-#: ../templates/default/pages/members_list.html.twig:184
-#: ../templates/default/pages/scheduledpayments_list.html.twig:158
-#: ../templates/default/pages/transactions_list.html.twig:93
-msgid "Apply filters"
-msgstr "Apply filters"
-
-#: ../templates/default/pages/contributions_list.html.twig:174
-#: ../templates/default/pages/documents_list.html.twig:117
-#: ../templates/default/pages/history.html.twig:112
-#: ../templates/default/pages/mailings_list.html.twig:155
-#: ../templates/default/pages/members_list.html.twig:192
-#: ../templates/default/pages/members_list.html.twig:210
-#: ../templates/default/pages/scheduledpayments_list.html.twig:162
-#: ../templates/default/pages/transactions_list.html.twig:97
-msgid "Reset all filters to defaults"
-msgstr "Reset all filters to defaults"
 
 #: ../templates/default/pages/contributions_list.html.twig:194
 msgid "Show all your contributions"

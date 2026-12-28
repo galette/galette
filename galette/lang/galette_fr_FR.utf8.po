@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-25 16:28+0100\n"
+"POT-Creation-Date: 2026-12-28 13:09+0100\n"
 "PO-Revision-Date: 2026-12-20 09:00+0000\n"
 "Last-Translator: Johan Cwiklinski "
 "<trasher@users.noreply.hosted.weblate.org>\n"
@@ -567,6 +567,12 @@ msgstr "Une erreur est survenue lors de l’enregistrement du jeton."
 
 msgid "API tokens of all members"
 msgstr "Jetons d’API de tous les adhérents"
+
+msgid "Active"
+msgstr "Actif"
+
+msgid "Expired"
+msgstr "Expiré"
 
 msgid "No API token was selected, please check at least one."
 msgstr ""
@@ -3448,9 +3454,6 @@ msgstr "Fiche adhérent mise à jour"
 
 msgid "Email address confirmed"
 msgstr "Adresse de courriel confirmée"
-
-msgid "Active"
-msgstr "Actif"
 
 msgid "Inactive"
 msgstr "Inactif"
@@ -8735,6 +8738,15 @@ msgstr "Galette vous voit actuellement avec l’adresse %1$s."
 msgid "Create token"
 msgstr "Créer le jeton"
 
+msgid "Apply filters"
+msgstr "Appliquer les filres"
+
+msgid "Reset all filters to defaults"
+msgstr "Remise à zéro de tous les filtres"
+
+msgid "No API token matches these filters."
+msgstr ""
+
 msgid "No member has an API token."
 msgstr "Aucun adhérent n’a de jeton d’API."
 
@@ -8758,9 +8770,6 @@ msgstr "Toutes"
 
 msgid "Renewed by the application"
 msgstr "Renouvelé par l’application"
-
-msgid "Expired"
-msgstr "Expiré"
 
 msgid "No API token selected"
 msgstr "Aucun jeton d’API sélectionné"
@@ -9251,12 +9260,6 @@ msgstr "Tous les dons"
 
 msgid "Donations"
 msgstr "Dons"
-
-msgid "Apply filters"
-msgstr "Appliquer les filres"
-
-msgid "Reset all filters to defaults"
-msgstr "Remise à zéro de tous les filtres"
 
 msgid "Show all your contributions"
 msgstr "Voir toutes vos contributions"
