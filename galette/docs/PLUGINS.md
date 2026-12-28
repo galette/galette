@@ -965,6 +965,88 @@ class ListItems extends AbstractAction
 - Send only what the token owner may see on the web interface, and keep
   answers stable: applications cannot be updated along with the plugin.
 
+### Description of the endpoints {#plugins_api_description}
+
+Galette serves an OpenAPI description of its API at `/api/v1/openapi.json`,
+which `/api/v1/explorer` displays. A plugin describes its endpoints in
+`lib/{Namespace}/Api/openapi.yaml`, a fragment of such a description, merged
+into the one of the instance while the plugin is installed:
+
+```yaml
+tags:
+  - name: items
+    description: Items of my plugin
+
+paths:
+  /items:                    # relative to /plugins/myplugin
+    get:
+      operationId: listItems
+      tags: [items]
+      summary: List items
+      parameters:
+        - $ref: '#/components/parameters/page'
+        - $ref: '#/components/parameters/per_page'
+      responses:
+        '200':
+          description: A page of items
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data, meta]
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Item'
+                  meta:
+                    $ref: '#/components/schemas/PageMeta'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+components:
+  schemas:
+    Item:
+      type: object
+      required: [id, name]
+      additionalProperties: false
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+```
+
+- Only `tags`, `paths` and `components.schemas` are read.
+- Paths are relative to the plugin group. Schemas and `operationId` are
+  named after the plugin once merged (`myplugin.Item`,
+  `myplugin.listItems`), so they cannot clash with others.
+- A reference to a schema the fragment defines follows it; any other
+  reference is left as it is, and reaches the core description:
+  `Problem`, `PageMeta`, `Label`, the `id`, `page` and `per_page`
+  parameters, and the `BadRequest`, `Unauthorized`, `Forbidden`, `NotFound`
+  and `TooManyRequests` answers. Every operation documents the last four:
+  any endpoint answers 401 or 429 for a token that is refused, 403 while
+  the API is disabled, and 404 while the plugin is.
+- A fragment that cannot be read is ignored, and logged.
+
+Tests extending `Galette\Tests\GaletteApiTestCase` check each answer
+`apiRequest()` gets against the description, the fragment included: an
+answer that does not match it, or a status it does not document, fails the
+test. `assertPluginDocumented('plugin-myplugin')` checks every endpoint of
+the plugin is described, and nothing else is. Only the part of JSON Schema
+the core description uses is supported there: `type`, `enum`, `properties`,
+`required`, `additionalProperties`, `items`, `oneOf` and local `$ref`.
+
 ## Templates {#plugins_templates}
 
 Templates are in `templates/default/`, in the `@PluginGalette{Route}`
