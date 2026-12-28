@@ -209,6 +209,27 @@ class MemberNormalizer implements Normalizer
     }
 
     /**
+     * Get names of the fields, whoever they are sent to
+     *
+     * @return list<string>
+     */
+    public function getFields(): array
+    {
+        $names = [];
+        foreach ($this->members_fields as $column => $definition) {
+            if (in_array($column, self::NEVER, strict: true) || !FieldsConfig::isColumn($definition)) {
+                continue;
+            }
+            $names[] = isset(self::ADDRESS[$column])
+                ? 'address'
+                : self::NAMES[$column] ?? (string)($definition['propname'] ?? $column);
+        }
+        //not a column: parents are read from their own table
+        $names[] = 'parents';
+        return array_values(array_unique($names));
+    }
+
+    /**
      * Get raw database values
      *
      * Values are read again from the database, so that data is the stored one,

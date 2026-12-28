@@ -66,6 +66,11 @@ class MeChildren extends AbstractAction
             return $this->invalidPagination($response);
         }
         [$page, $per_page] = $pagination;
+        $known = [...$this->normalizer->getFields(), 'can_edit'];
+        $fields = $this->getFields($request, $known);
+        if ($fields === false) {
+            return $this->invalidFields($response, $known);
+        }
 
         $filters = new MembersList($this->preferences);
         $this->paginate($filters, $page, $per_page);
@@ -86,16 +91,16 @@ class MeChildren extends AbstractAction
 
         /** @var iterable<ArrayObject<string, mixed>> $rows */
         $rows = $this->zdb->execute($select);
-        $data = $this->normalizer->normalizeList($rows, $this->login->getAccessLevel(), Me::DUES);
         //a parent sees each of their children; whether they can change it depends on the link
         $editable = array_fill_keys(
             (new Ownership($this->zdb))->childrenIds((int)$this->login->id, write: true),
             value: true
         );
-        foreach ($data as &$child) {
+        $data = [];
+        foreach ($this->normalizer->normalizeList($rows, $this->login->getAccessLevel(), Me::DUES) as $child) {
             $child['can_edit'] = isset($editable[$child['id']]);
+            $data[] = $this->only($child, $fields);
         }
-        unset($child);
 
         return $this->listPage(
             response: $response,

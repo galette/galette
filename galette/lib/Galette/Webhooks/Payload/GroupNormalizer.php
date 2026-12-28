@@ -23,6 +23,9 @@ use Safe\DateTimeImmutable;
  */
 class GroupNormalizer implements Normalizer
 {
+    /** Names of the fields */
+    public const array FIELDS = ['id', 'name', 'parent_id', 'created_at'];
+
     /**
      * Can this normalizer handle given object?
      *

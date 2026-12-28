@@ -48,6 +48,11 @@ class Me extends AbstractAction
     #[Route(name: 'api.me', pattern: '/me', methods: ['GET'])]
     public function __invoke(Request $request, Response $response): Response
     {
+        $fields = $this->getFields($request, $this->normalizer->getFields());
+        if ($fields === false) {
+            return $this->invalidFields($response, $this->normalizer->getFields());
+        }
+
         $token = $this->getToken($request);
         $member = $this->normalizer->normalizeById(
             id: (int)$this->login->id,
@@ -62,7 +67,7 @@ class Me extends AbstractAction
         return $this->json(
             $response,
             [
-                'data' => $member,
+                'data' => $this->only($member, $fields),
                 'meta' => [
                     'token' => [
                         'id' => $token->getId(),

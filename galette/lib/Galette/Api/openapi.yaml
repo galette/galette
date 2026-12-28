@@ -58,6 +58,9 @@ info:
     Lists are paginated with `page` (from 1) and `per_page` (from 1 to 100, 20 by default).
     A page past the last one is empty.
 
+    Most of them can be sorted with `sort`, and every answer can be limited to some fields
+    with `fields`: `/members?fields=family_name,given_name&sort=-modification_date`.
+
     ## Names and values
 
     Names are in snake_case. Where OpenID Connect has a claim for some data, the API uses
@@ -125,6 +128,8 @@ paths:
 
         `due_date` and `dues_exempt` are always sent, even when the configuration of the
         instance hides them: members see the state of their dues on their own card.
+      parameters:
+        - $ref: '#/components/parameters/fields'
       responses:
         '200':
           description: Token owner
@@ -144,6 +149,8 @@ paths:
                     properties:
                       token:
                         $ref: '#/components/schemas/Token'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -170,6 +177,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/per_page'
+        - $ref: '#/components/parameters/fields'
       responses:
         '200':
           description: A page of children
@@ -211,6 +219,15 @@ paths:
       parameters:
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/per_page'
+        - $ref: '#/components/parameters/fields'
+        - name: sort
+          in: query
+          description: |
+            What the list is sorted on, with a leading `-` for the descending order.
+            `due_date` puts members exempt from fees apart. Without it, the list is sorted by family name.
+          schema:
+            type: string
+            enum: [family_name, '-family_name', nickname, '-nickname', status, '-status', due_date, '-due_date', modification_date, '-modification_date', id, '-id']
         - name: q
           in: query
           description: |
@@ -296,6 +313,7 @@ paths:
       summary: Get a member
       parameters:
         - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/fields'
       responses:
         '200':
           description: Member
@@ -308,6 +326,8 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/Member'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -329,6 +349,15 @@ paths:
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/per_page'
         - $ref: '#/components/parameters/member'
+        - $ref: '#/components/parameters/fields'
+        - name: sort
+          in: query
+          description: |
+            What the list is sorted on, with a leading `-` for the descending order.
+            Without it, the latest membership comes first.
+          schema:
+            type: string
+            enum: [record_date, '-record_date', begin_date, '-begin_date', end_date, '-end_date', member, '-member', type, '-type', amount, '-amount', payment_type, '-payment_type', id, '-id']
       responses:
         '200':
           description: A page of contributions
@@ -363,6 +392,7 @@ paths:
       summary: Get a contribution
       parameters:
         - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/fields'
       responses:
         '200':
           description: Contribution
@@ -375,6 +405,8 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/Contribution'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -396,6 +428,15 @@ paths:
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/per_page'
         - $ref: '#/components/parameters/member'
+        - $ref: '#/components/parameters/fields'
+        - name: sort
+          in: query
+          description: |
+            What the list is sorted on, with a leading `-` for the descending order.
+            Without it, the latest transaction comes first.
+          schema:
+            type: string
+            enum: [date, '-date', member, '-member', amount, '-amount', payment_type, '-payment_type', id, '-id']
       responses:
         '200':
           description: A page of transactions
@@ -430,6 +471,7 @@ paths:
       summary: Get a transaction
       parameters:
         - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/fields'
       responses:
         '200':
           description: Transaction
@@ -442,6 +484,8 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/Transaction'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -460,6 +504,7 @@ paths:
       parameters:
         - $ref: '#/components/parameters/page'
         - $ref: '#/components/parameters/per_page'
+        - $ref: '#/components/parameters/fields'
       responses:
         '200':
           description: A page of groups
@@ -494,6 +539,7 @@ paths:
       summary: Get a group
       parameters:
         - $ref: '#/components/parameters/id'
+        - $ref: '#/components/parameters/fields'
       responses:
         '200':
           description: Group
@@ -506,6 +552,8 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/Group'
+        '400':
+          $ref: '#/components/responses/BadRequest'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -847,6 +895,17 @@ components:
         minimum: 1
         maximum: 100
         default: 20
+    fields:
+      name: fields
+      in: query
+      description: |
+        Names of the fields to send, separated by commas: `family_name,given_name,email`.
+        Other ones are left out, even those marked as required; the identifier is always sent.
+        Only names of the first level are known: `address` is asked as a whole. An unknown name
+        leads to a 400 answer; a field the token owner is not allowed to see is not sent,
+        without any error.
+      schema:
+        type: string
     member:
       name: member
       in: query

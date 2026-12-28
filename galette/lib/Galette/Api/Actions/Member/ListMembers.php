@@ -72,6 +72,14 @@ class ListMembers extends AbstractAction
 
     /** Value of the group parameter for members who are in no group */
     private const string NO_GROUP = 'none';
+    private const array SORTS = [
+        'family_name' => Members::ORDERBY_NAME,
+        'nickname' => Members::ORDERBY_NICKNAME,
+        'status' => Members::ORDERBY_STATUS,
+        'due_date' => Members::ORDERBY_FEE_STATUS,
+        'modification_date' => Members::ORDERBY_MODIFDATE,
+        'id' => Members::ORDERBY_ID
+    ];
 
     /**
      * Constructor
@@ -114,9 +122,16 @@ class ListMembers extends AbstractAction
             return $this->invalidPagination($response);
         }
         [$page, $per_page] = $pagination;
+        $fields = $this->getFields($request, $this->normalizer->getFields());
+        if ($fields === false) {
+            return $this->invalidFields($response, $this->normalizer->getFields());
+        }
 
         $filters = new MembersList($this->preferences);
         $this->paginate($filters, $page, $per_page);
+        if (!$this->sort($request, $filters, self::SORTS)) {
+            return $this->invalidSort($response, self::SORTS);
+        }
         $params = $request->getQueryParams();
         $error = $this->setFilters($filters, $params);
         if ($error !== null) {
@@ -127,7 +142,10 @@ class ListMembers extends AbstractAction
         }
 
         $members = $this->factory->make(Members::class, ['filters' => $filters]);
-        $data = $this->normalizer->normalizeList($members->getVisibleMembersList(), $this->login->getAccessLevel());
+        $data = array_map(
+            fn(array $member): array => $this->only($member, $fields),
+            $this->normalizer->normalizeList($members->getVisibleMembersList(), $this->login->getAccessLevel())
+        );
 
         return $this->listPage(
             response: $response,

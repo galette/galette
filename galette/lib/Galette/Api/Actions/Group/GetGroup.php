@@ -53,6 +53,11 @@ class GetGroup extends AbstractAction
     #[Route(name: 'api.group', pattern: '/groups/{id:' . self::ID_PATTERN . '}', methods: ['GET'])]
     public function __invoke(Request $request, Response $response, int $id): Response
     {
+        $fields = $this->getFields($request, GroupNormalizer::FIELDS);
+        if ($fields === false) {
+            return $this->invalidFields($response, GroupNormalizer::FIELDS);
+        }
+
         $group = $this->factory->make(Group::class);
         if (!$group->load($id) || !$group->canShow($this->login)) {
             return $this->problem($response, 404, 'Group not found.');
@@ -60,7 +65,7 @@ class GetGroup extends AbstractAction
 
         return $this->json(
             $response,
-            ['data' => $this->normalizer->normalize($group, $this->login->getAccessLevel())]
+            ['data' => $this->only($this->normalizer->normalize($group, $this->login->getAccessLevel()), $fields)]
         );
     }
 }

@@ -53,6 +53,11 @@ class GetContribution extends AbstractAction
     #[Route(name: 'api.contribution', pattern: '/contributions/{id:' . self::ID_PATTERN . '}', methods: ['GET'])]
     public function __invoke(Request $request, Response $response, int $id): Response
     {
+        $fields = $this->getFields($request, ContributionNormalizer::FIELDS);
+        if ($fields === false) {
+            return $this->invalidFields($response, ContributionNormalizer::FIELDS);
+        }
+
         $contribution = $this->factory->make(Contribution::class);
         //quiet: clients must not be able to fill logs with errors
         if (!$contribution->load($id, quiet: true) || !$contribution->canShow($this->login)) {
@@ -61,7 +66,7 @@ class GetContribution extends AbstractAction
 
         return $this->json(
             $response,
-            ['data' => $this->normalizer->normalize($contribution, $this->login->getAccessLevel())]
+            ['data' => $this->only($this->normalizer->normalize($contribution, $this->login->getAccessLevel()), $fields)]
         );
     }
 }

@@ -22,6 +22,12 @@ use InvalidArgumentException;
  */
 class ContributionNormalizer implements Normalizer
 {
+    /** Names of the fields, whoever they are sent to */
+    public const array FIELDS = [
+        'id', 'kind', 'type', 'amount', 'currency', 'payment_type', 'record_date', 'begin_date', 'end_date',
+        'transaction_id', 'member', 'info'
+    ];
+
     /**
      * Constructor
      *
