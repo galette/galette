@@ -75,15 +75,14 @@ class Me extends GaletteApiTestCase
         $stored = self::notNull(\Galette\Entity\ApiToken::findByToken($this->zdb, $token));
         $this->assertSame(
             [
-                'token' => [
-                    'id' => $stored->getId(),
-                    'name' => 'Tests',
-                    'scopes' => ['read'],
-                    'expires_at' => null
-                ]
+                'id' => $stored->getId(),
+                'name' => 'Tests',
+                'scopes' => ['read'],
+                'expires_at' => null
             ],
-            $body['meta']
+            $body['meta']['token']
         );
+        $this->assertSame(['token', 'roles', 'permissions'], array_keys($body['meta']));
 
         //the same moment, whatever the time zone it is given in
         $expiration = new DateTimeImmutable('2090-07-01 12:00:00', new \DateTimeZone('Pacific/Auckland'));
@@ -134,5 +133,64 @@ class Me extends GaletteApiTestCase
 
         $body = $this->decode($this->apiRequest('/me', $token));
         $this->assertArrayHasKey('status', $body['data']);
+    }
+
+    /**
+     * Get what /me tells about the rights of a member
+     *
+     * @param int $id Member id
+     *
+     * @return array{0: list<string>, 1: array<string, string>} Roles, and scope of each permission
+     */
+    private function getRights(int $id): array
+    {
+        $this->login->logOut();
+        $meta = $this->decode($this->apiRequest('/me', $this->createToken($id)))['meta'];
+        return [$meta['roles'], array_column($meta['permissions'], 'scope', 'name')];
+    }
+
+    /**
+     * Roles and permissions of the token owner tell what an application can offer
+     */
+    public function testRolesAndPermissions(): void
+    {
+        $this->buildApi();
+        $one = $this->getMemberOne();
+        $two = $this->getMemberTwo();
+
+        //a simple member only reads what they own, which needs no permission
+        [$roles, $permissions] = $this->getRights((int)$two->id);
+        $this->assertSame([], $roles);
+        foreach (['member:read', 'contribution:read', 'transaction:read', 'group:read'] as $name) {
+            $this->assertArrayNotHasKey($name, $permissions);
+        }
+
+        $this->logGroupManager();
+        [$roles, $permissions] = $this->getRights((int)$one->id);
+        $this->assertSame(['groupmanager'], $roles);
+        $this->assertSame('groups', $permissions['member:read']);
+        $this->assertSame('groups', $permissions['group:read']);
+        $this->assertArrayNotHasKey('contribution:read', $permissions);
+        $this->assertArrayNotHasKey('member:delete', $permissions);
+
+        //as the OpenID Connect claim: staff members still are managers of their groups
+        $staff = $this->getStaffMember($one);
+        [$roles, $permissions] = $this->getRights((int)$staff->id);
+        $this->assertSame(['staff', 'groupmanager'], $roles);
+        foreach (['member:read', 'contribution:read', 'transaction:read', 'group:read'] as $name) {
+            $this->assertSame('all', $permissions[$name]);
+        }
+        $this->assertArrayNotHasKey('role:manage', $permissions);
+
+        $admin = $this->getAdminMember($two);
+        [$roles, $permissions] = $this->getRights((int)$admin->id);
+        $this->assertSame(['admin'], $roles);
+        $this->assertSame(['all'], array_values(array_unique($permissions)));
+        //known permissions only, the ones of plugins included
+        $all = array_keys($this->api_container->get(\Galette\Access\Permissions::class)->getAll());
+        $this->assertSame([], array_diff(array_keys($permissions), $all));
+        foreach (['member:read', 'role:manage', 'api:manage', 'plugin1:manage'] as $name) {
+            $this->assertArrayHasKey($name, $permissions);
+        }
     }
 }

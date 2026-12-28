@@ -1015,6 +1015,23 @@ class FieldsConfig
     }
 
     /**
+     * Get fields categories, as they are ordered
+     *
+     * @return list<array{id: int, label: string}> Labels are not translated
+     */
+    public function getCategories(): array
+    {
+        $categories = [];
+        foreach (FieldsCategories::getList($this->zdb) as $category) {
+            $categories[] = [
+                'id' => (int)$category[FieldsCategories::PK],
+                'label' => (string)$this->getCategoryLabel($category)
+            ];
+        }
+        return $categories;
+    }
+
+    /**
      * Get field configuration
      *
      * @param string $name Field name

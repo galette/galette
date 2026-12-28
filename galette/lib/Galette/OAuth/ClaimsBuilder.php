@@ -107,7 +107,7 @@ final readonly class ClaimsBuilder
                     $member->getGroups()
                 ))
             ],
-            OpenIdProvider::SCOPE_ROLES => ['roles' => $this->getRoles($member)],
+            OpenIdProvider::SCOPE_ROLES => ['roles' => self::getRoles($member)],
             OpenIdProvider::SCOPE_MEMBERSHIP => [
                 'membership_status' => (string)(new Status($this->zdb))->getLabel($member->status, translated: false),
                 'membership_up_to_date' => $member->isUp2Date(),
@@ -167,7 +167,7 @@ final readonly class ClaimsBuilder
      *
      * @return list<string>
      */
-    private function getRoles(Adherent $member): array
+    public static function getRoles(Adherent $member): array
     {
         return array_keys(array_filter([
             'admin' => $member->isAdmin(),

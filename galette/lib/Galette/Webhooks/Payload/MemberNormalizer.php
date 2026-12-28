@@ -59,6 +59,23 @@ class MemberNormalizer implements Normalizer
         'bool_exempt_adh' => 'dues_exempt',
         'bool_display_info' => 'publicly_listed'
     ];
+    /** Kind of value of columns, where it is not a short string */
+    private const array TYPES = [
+        'id_adh' => 'integer',
+        'id_statut' => 'label',
+        'titre_adh' => 'label',
+        'sexe_adh' => 'label',
+        'ddn_adh' => 'date',
+        'date_crea_adh' => 'date',
+        'date_modif_adh' => 'date',
+        'date_echeance' => 'date',
+        'email_adh' => 'email',
+        'tel_adh' => 'phone',
+        'gsm_adh' => 'phone',
+        'adresse_adh' => 'text',
+        'info_adh' => 'text',
+        'info_public_adh' => 'text'
+    ];
     /** Columns sent together as the address, under their public names */
     private const array ADDRESS = [
         'adresse_adh' => 'street_address',
@@ -220,13 +237,95 @@ class MemberNormalizer implements Normalizer
             if (in_array($column, self::NEVER, strict: true) || !FieldsConfig::isColumn($definition)) {
                 continue;
             }
-            $names[] = isset(self::ADDRESS[$column])
-                ? 'address'
-                : self::NAMES[$column] ?? (string)($definition['propname'] ?? $column);
+            $names[] = isset(self::ADDRESS[$column]) ? 'address' : $this->getName($column);
         }
         //not a column: parents are read from their own table
         $names[] = 'parents';
         return array_values(array_unique($names));
+    }
+
+    /**
+     * Describe the fields sent to an access level, as the member card orders them
+     *
+     * @param int           $access_level Access level the data is sent to
+     * @param array<string> $granted      Columns sent whatever their visibility is
+     *
+     * @return list<array{column: string, name: string, type: string, category: array{id: int, label: string}}>
+     *         Names of the address parts are paths: address.locality
+     */
+    public function describe(int $access_level, array $granted = []): array
+    {
+        $always = [...self::ALWAYS, ...$granted];
+        $categorized = $this->fields_config->getCategorizedFields();
+        $fields = [];
+        foreach ($this->fields_config->getCategories() as $category) {
+            foreach ($categorized[$category['id']] ?? [] as $field) {
+                $described = $this->describeColumn((string)$field['field_id'], $access_level, $always);
+                if ($described !== null) {
+                    $fields[] = $described + ['category' => $category];
+                }
+            }
+        }
+        return $fields;
+    }
+
+    /**
+     * Describe the field of a column
+     *
+     * @param string        $column       Column name
+     * @param int           $access_level Access level the data is sent to
+     * @param array<string> $always       Columns sent whatever their visibility is
+     *
+     * @return ?array{column: string, name: string, type: string} Null if the field is not sent
+     */
+    private function describeColumn(string $column, int $access_level, array $always): ?array
+    {
+        if ($column === 'parent_id') {
+            //not a column: parents are read from their own table, and always sent
+            return ['column' => $column, 'name' => 'parents', 'type' => 'members'];
+        }
+        if (
+            !$this->isSent($column, $access_level, $always)
+            || !FieldsConfig::isColumn($this->members_fields[$column])
+        ) {
+            return null;
+        }
+        return [
+            'column' => $column,
+            'name' => isset(self::ADDRESS[$column])
+                ? 'address.' . self::ADDRESS[$column]
+                : $this->getName($column),
+            'type' => in_array($column, self::BOOLEANS, strict: true)
+                ? 'boolean'
+                : self::TYPES[$column] ?? 'string'
+        ];
+    }
+
+    /**
+     * Get the public name of a column
+     *
+     * @param string $column Column name
+     */
+    private function getName(string $column): string
+    {
+        return self::NAMES[$column] ?? (string)($this->members_fields[$column]['propname'] ?? $column);
+    }
+
+    /**
+     * Is a column sent to an access level?
+     *
+     * @param string        $column       Column name
+     * @param int           $access_level Access level the data is sent to
+     * @param array<string> $always       Columns sent whatever their visibility is
+     */
+    private function isSent(string $column, int $access_level, array $always): bool
+    {
+        return !in_array($column, self::NEVER, strict: true)
+            && isset($this->members_fields[$column])
+            && (
+                in_array($column, $always, strict: true)
+                || $this->fields_config->isVisibleFor($column, $access_level)
+            );
     }
 
     /**
@@ -280,12 +379,7 @@ class MemberNormalizer implements Normalizer
         $data = [];
         $address = [];
         foreach ($row as $column => $value) {
-            if (
-                in_array($column, self::NEVER, strict: true)
-                || !isset($this->members_fields[$column])
-                || (!in_array($column, $always, strict: true)
-                    && !$this->fields_config->isVisibleFor($column, $access_level))
-            ) {
+            if (!$this->isSent($column, $access_level, $always)) {
                 continue;
             }
 
@@ -294,8 +388,7 @@ class MemberNormalizer implements Normalizer
                 continue;
             }
 
-            $key = self::NAMES[$column] ?? (string)($this->members_fields[$column]['propname'] ?? $column);
-            $data[$key] = match ($column) {
+            $data[$this->getName($column)] = match ($column) {
                 'id_statut' => $this->getStatus($value),
                 'titre_adh' => $this->getTitle($value),
                 'sexe_adh' => $this->getGender($value),

@@ -144,11 +144,25 @@ paths:
                     $ref: '#/components/schemas/Member'
                   meta:
                     type: object
-                    required: [token]
+                    required: [token, roles, permissions]
                     additionalProperties: false
                     properties:
                       token:
                         $ref: '#/components/schemas/Token'
+                      roles:
+                        description: Roles of the token owner, none for a simple member
+                        type: array
+                        items:
+                          type: string
+                          enum: [admin, staff, groupmanager]
+                      permissions:
+                        description: |
+                          What the token owner is allowed to do in Galette, beyond what they own:
+                          their own card and contributions, and the ones of their children, can always be read.
+                          Permissions of active plugins are listed as well. The token itself only reads.
+                        type: array
+                        items:
+                          $ref: '#/components/schemas/Permission'
         '400':
           $ref: '#/components/responses/BadRequest'
         '401':
@@ -297,6 +311,40 @@ paths:
                     $ref: '#/components/schemas/PageMeta'
         '400':
           $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /members/fields:
+    get:
+      operationId: listMembersFields
+      tags: [members]
+      summary: List fields of members
+      description: |
+        Fields the token owner may be sent about a member, as the member card of the web interface
+        orders them, with what is needed to display them. Which ones are listed depends on the
+        fields configuration of Galette and on the token owner.
+
+        `due_date` and `dues_exempt` are always listed: `/me` and `/me/children` always send them.
+      responses:
+        '200':
+          description: Fields
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/MemberField'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1118,6 +1166,43 @@ components:
           type: [string, 'null']
           format: date-time
           description: Last moment the token is valid, null when it never expires.
+
+    Permission:
+      type: object
+      required: [name, scope]
+      additionalProperties: false
+      properties:
+        name:
+          type: string
+          example: member:read
+        scope:
+          description: Granted for every member (`all`), or for the ones of some groups only (`groups`)
+          type: string
+          enum: [all, groups]
+
+    MemberField:
+      type: object
+      required: [name, label, translated_label, type, category]
+      additionalProperties: false
+      properties:
+        name:
+          description: Name of the field in a member; a path for the parts of the address
+          type: string
+          example: address.locality
+        label:
+          description: Label in English
+          type: string
+        translated_label:
+          description: Label in the language the token owner has chosen in Galette
+          type: string
+        type:
+          description: |
+            Kind of value: `label` is an identifier with its label, `members` a list of members
+            identifiers, `text` a string of several lines.
+          type: string
+          enum: [string, text, integer, boolean, date, email, phone, label, members]
+        category:
+          $ref: '#/components/schemas/Label'
 
     Label:
       type: object
