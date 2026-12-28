@@ -3147,7 +3147,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
             'sname' => static::getNameWithCase($this->name ?? '', $this->surname ?? ''),
             'rbirthdate' => $this->birthdate ?? null,
             'rdue_date' => $this->due_date ?? null,
-            'sgender' => $this->getGenderLabel(),
+            'sgender' => self::getGenderLabel($this->gender),
             'contribstatus' => $this->getDues(),
             default => throw new \RuntimeException("Virtual property '$name' not handled!"),
         };
@@ -3165,13 +3165,16 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
 
     /**
      * Get gender label
+     *
+     * @param int  $gender     Gender
+     * @param bool $translated Get the translated label, the original one otherwise
      */
-    private function getGenderLabel(): string
+    public static function getGenderLabel(int $gender, bool $translated = true): string
     {
-        return match ($this->gender) {
-            self::MAN => _T('Man'),
-            self::WOMAN => _T('Woman'),
-            default => _T('Unspecified'),
+        return match ($gender) {
+            self::MAN => $translated ? _T('Man') : 'Man',
+            self::WOMAN => $translated ? _T('Woman') : 'Woman',
+            default => $translated ? _T('Unspecified') : 'Unspecified',
         };
     }
 

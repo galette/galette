@@ -97,8 +97,8 @@ class MeChildren extends GaletteApiTestCase
         $body = $this->decode($this->apiRequest('/me/children', $token));
         $this->assertSame([(int)$zoe->id, (int)$anne->id, (int)$lucas->id], $this->getIds($body));
         $this->assertSame(['total' => 3, 'page' => 1, 'per_page' => 20], $body['meta']);
-        $this->assertSame('Hoarau', $body['data'][1]['name']);
-        $this->assertSame('Anne', $body['data'][1]['surname']);
+        $this->assertSame('Hoarau', $body['data'][1]['family_name']);
+        $this->assertSame('Anne', $body['data'][1]['given_name']);
         //each child tells whether the token owner can change it
         $this->assertSame([true, true, true], array_column($body['data'], 'can_edit'));
         $update = $this->zdb->update(Adherent::PARENTS_TABLE);
@@ -151,7 +151,7 @@ class MeChildren extends GaletteApiTestCase
         $body = $this->decode($this->apiRequest('/me/children', $token));
         $this->assertArrayHasKey('due_date', $body['data'][0]);
         $this->assertNull($body['data'][0]['due_date']);
-        $this->assertFalse($body['data'][0]['due_free']);
+        $this->assertFalse($body['data'][0]['dues_exempt']);
 
         $update = $this->zdb->update(Adherent::TABLE);
         $update->set(['date_echeance' => '2026-12-31', 'bool_exempt_adh' => true]);
@@ -160,12 +160,12 @@ class MeChildren extends GaletteApiTestCase
 
         $body = $this->decode($this->apiRequest('/me/children', $token));
         $this->assertSame('2026-12-31', $body['data'][0]['due_date']);
-        $this->assertTrue($body['data'][0]['due_free']);
+        $this->assertTrue($body['data'][0]['dues_exempt']);
 
         //hidden by the configuration of the fields
         $body = $this->decode($this->apiRequest('/members/' . $child->id, $token));
         $this->assertArrayNotHasKey('due_date', $body['data']);
-        $this->assertArrayNotHasKey('due_free', $body['data']);
+        $this->assertArrayNotHasKey('dues_exempt', $body['data']);
     }
 
     /**

@@ -43,7 +43,7 @@ class ListMembers extends AbstractAction
         'address' => Members::FILTER_ADDRESS,
         'email' => Members::FILTER_MAIL,
         'job' => Members::FILTER_JOB,
-        'infos' => Members::FILTER_INFOS,
+        'info' => Members::FILTER_INFOS,
         'id' => Members::FILTER_ID
     ];
 

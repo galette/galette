@@ -69,7 +69,7 @@ class Me extends AbstractAction
                         'name' => $token->getName(),
                         'scopes' => $token->getScopes(),
                         //with its time zone, clients may be in another one
-                        'expiration_date' => $expiration === null
+                        'expires_at' => $expiration === null
                             ? null
                             : (new DateTimeImmutable($expiration))->format(DATE_ATOM)
                     ]

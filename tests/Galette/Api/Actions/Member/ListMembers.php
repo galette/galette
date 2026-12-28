@@ -210,6 +210,8 @@ class ListMembers extends GaletteApiTestCase
             ['membership' => ''],
             ['email' => 'yes'],
             ['field' => 'password'],
+            //former name
+            ['field' => 'infos'],
             ['group' => 'abc'],
             ['group' => '0'],
             ['group' => '99999999999'],

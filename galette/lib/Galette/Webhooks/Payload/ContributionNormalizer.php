@@ -73,7 +73,7 @@ class ContributionNormalizer implements Normalizer
                 'id' => $subject->getPaymentTypeId(),
                 'label' => $subject->getPaymentType(translated: false),
             ],
-            'date' => $subject->getDate('date', translated: false),
+            'record_date' => $subject->getDate('date', translated: false),
             'begin_date' => $subject->getDate('begin_date', translated: false),
             //a donation end date is not stored, but kept on the object
             'end_date' => $subject->isFee() ? $subject->getDate('end_date', translated: false) : null,

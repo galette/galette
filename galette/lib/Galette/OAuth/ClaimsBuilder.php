@@ -16,6 +16,7 @@ use Galette\Entity\Adherent;
 use Galette\Entity\Group;
 use Galette\Entity\Social;
 use Galette\Entity\Status;
+use Galette\Webhooks\Payload\MemberNormalizer;
 
 use function Safe\preg_replace;
 
@@ -142,11 +143,8 @@ final readonly class ClaimsBuilder
      */
     private function getAddress(Adherent $member): ?array
     {
-        $town = trim($member->getZipcode() . ' ' . $member->getTown());
-        $lines = [$member->getAddress(), $town, $member->getRegion(), $member->getCountry()];
         $address = array_filter(
             [
-                'formatted' => implode("\n", array_filter($lines, static fn(string $line): bool => $line !== '')),
                 'street_address' => $member->getAddress(),
                 'locality' => $member->getTown(),
                 'region' => $member->getRegion(),
@@ -155,7 +153,9 @@ final readonly class ClaimsBuilder
             ],
             static fn(string $value): bool => $value !== ''
         );
-        return $address === [] ? null : $address;
+        $formatted = MemberNormalizer::formatAddress($address);
+        //written the same way in the API and in webhooks
+        return $formatted === null ? null : ['formatted' => $formatted] + $address;
     }
 
     /**

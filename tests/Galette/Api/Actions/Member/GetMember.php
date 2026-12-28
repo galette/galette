@@ -53,7 +53,7 @@ class GetMember extends GaletteApiTestCase
 
         $body = $this->decode($this->apiRequest('/members/' . $two->id, $token));
         $this->assertSame($two->id, $body['data']['id']);
-        $this->assertSame('Hoarau', $body['data']['name']);
+        $this->assertSame('Hoarau', $body['data']['family_name']);
         $this->assertArrayHasKey('status', $body['data']);
         $this->assertArrayNotHasKey('mdp_adh', $body['data']);
 

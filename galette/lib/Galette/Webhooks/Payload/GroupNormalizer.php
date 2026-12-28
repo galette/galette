@@ -12,6 +12,7 @@ namespace Galette\Webhooks\Payload;
 
 use Galette\Entity\Group;
 use InvalidArgumentException;
+use Safe\DateTimeImmutable;
 
 /**
  * Groups normalizer
@@ -50,7 +51,8 @@ class GroupNormalizer implements Normalizer
             'id' => $subject->getId(),
             'name' => $subject->getName(),
             'parent_id' => $subject->getParentGroup()?->getId(),
-            'creation_date' => $subject->getCreationDate(formatted: false),
+            //with its time zone, receivers may be in another one
+            'created_at' => (new DateTimeImmutable($subject->getCreationDate(formatted: false)))->format(DATE_ATOM),
         ];
     }
 }
