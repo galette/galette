@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PACKAGE VERSION\n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-25 16:28+0100\n"
+"POT-Creation-Date: 2026-12-28 13:09+0100\n"
 "PO-Revision-Date: 2026-12-01 07:51+0000\n"
 "Last-Translator: Pèire Bréchet <osm-oc@users.noreply.hosted.weblate.org>\n"
 "Language-Team: Occitan <https://hosted.weblate.org/projects/galette/galette/"
@@ -529,6 +529,12 @@ msgid "An error occurred while storing the token."
 msgstr ""
 
 msgid "API tokens of all members"
+msgstr ""
+
+msgid "Active"
+msgstr "Actiu"
+
+msgid "Expired"
 msgstr ""
 
 msgid "No API token was selected, please check at least one."
@@ -3207,9 +3213,6 @@ msgstr "Ficha de membre actualizada"
 
 msgid "Email address confirmed"
 msgstr ""
-
-msgid "Active"
-msgstr "Actiu"
 
 msgid "Inactive"
 msgstr "Inactiu"
@@ -8193,6 +8196,15 @@ msgstr ""
 msgid "Create token"
 msgstr ""
 
+msgid "Apply filters"
+msgstr "Aplicar lei filtres"
+
+msgid "Reset all filters to defaults"
+msgstr "Anullacion de totei lei filtres"
+
+msgid "No API token matches these filters."
+msgstr ""
+
 msgid "No member has an API token."
 msgstr ""
 
@@ -8215,9 +8227,6 @@ msgid "Any"
 msgstr ""
 
 msgid "Renewed by the application"
-msgstr ""
-
-msgid "Expired"
 msgstr ""
 
 msgid "No API token selected"
@@ -8679,12 +8688,6 @@ msgstr ""
 
 msgid "Donations"
 msgstr ""
-
-msgid "Apply filters"
-msgstr "Aplicar lei filtres"
-
-msgid "Reset all filters to defaults"
-msgstr "Anullacion de totei lei filtres"
 
 msgid "Show all your contributions"
 msgstr "Veire totei vòstrei contribucions"

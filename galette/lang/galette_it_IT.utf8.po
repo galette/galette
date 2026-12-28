@@ -34,7 +34,7 @@
 msgid ""
 msgstr ""
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-25 16:28+0100\n"
+"POT-Creation-Date: 2026-12-28 13:09+0100\n"
 "PO-Revision-Date: 2026-12-20 08:28+0000\n"
 "Last-Translator: Johan Cwiklinski "
 "<trasher@users.noreply.hosted.weblate.org>\n"
@@ -556,6 +556,12 @@ msgid "An error occurred while storing the token."
 msgstr ""
 
 msgid "API tokens of all members"
+msgstr ""
+
+msgid "Active"
+msgstr "Attivo"
+
+msgid "Expired"
 msgstr ""
 
 msgid "No API token was selected, please check at least one."
@@ -3249,9 +3255,6 @@ msgstr "Tessera socio aggiornata"
 
 msgid "Email address confirmed"
 msgstr ""
-
-msgid "Active"
-msgstr "Attivo"
 
 msgid "Inactive"
 msgstr "Inattivo"
@@ -8294,6 +8297,15 @@ msgstr ""
 msgid "Create token"
 msgstr ""
 
+msgid "Apply filters"
+msgstr "Applica filtri"
+
+msgid "Reset all filters to defaults"
+msgstr "Reimposta tutti i filtri sui valori predefiniti"
+
+msgid "No API token matches these filters."
+msgstr ""
+
 msgid "No member has an API token."
 msgstr ""
 
@@ -8316,9 +8328,6 @@ msgid "Any"
 msgstr ""
 
 msgid "Renewed by the application"
-msgstr ""
-
-msgid "Expired"
 msgstr ""
 
 msgid "No API token selected"
@@ -8789,12 +8798,6 @@ msgstr ""
 
 msgid "Donations"
 msgstr ""
-
-msgid "Apply filters"
-msgstr "Applica filtri"
-
-msgid "Reset all filters to defaults"
-msgstr "Reimposta tutti i filtri sui valori predefiniti"
 
 msgid "Show all your contributions"
 msgstr "Mostra elenco dei contributi"
