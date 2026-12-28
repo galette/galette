@@ -26,6 +26,7 @@ use Analog\Analog;
  * - InstallInitInterface: if the plugin creates default data when it is installed
  * - ContentSecurityPolicyProviderInterface: if the plugin pages need external origins (frames, APIs, ...)
  * - DynamicFormsProviderInterface: if the plugin objects get dynamic fields
+ * - ApiProviderInterface: if the plugin adds endpoints to the REST API
  *
  * Note: a plugin can implement one or more of these interfaces, but it is not mandatory to implement all of them.
  */

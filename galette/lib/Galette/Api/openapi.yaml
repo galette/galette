@@ -58,6 +58,12 @@ info:
     Lists are paginated with `page` (from 1) and `per_page` (from 1 to 100, 20 by default).
     A page past the last one is empty.
 
+    ## Plugins
+
+    Plugins may add their own endpoints, served under `/plugins/{plugin}`. `/plugins` lists the
+    plugins that have some on this instance, with the version of their answers: read it before
+    relying on any of them.
+
     ## Errors
 
     Errors are described with `application/problem+json` documents (RFC 9457).
@@ -88,6 +94,8 @@ tags:
     description: Transactions
   - name: groups
     description: Groups
+  - name: plugins
+    description: Plugins
   - name: oauth
     description: Access of third party applications
   - name: specification
@@ -485,6 +493,37 @@ paths:
                 properties:
                   data:
                     $ref: '#/components/schemas/Group'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '429':
+          $ref: '#/components/responses/TooManyRequests'
+
+  /plugins:
+    get:
+      operationId: listPlugins
+      tags: [plugins]
+      summary: List plugins that have endpoints
+      description: |
+        Plugins of the instance that add endpoints to the API, served under `/plugins/{id}`.
+        A plugin that is not listed is either missing, disabled, or without any endpoint.
+      responses:
+        '200':
+          description: Plugins
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                additionalProperties: false
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Plugin'
         '401':
           $ref: '#/components/responses/Unauthorized'
         '403':
@@ -1238,3 +1277,23 @@ components:
         creation_date:
           type: string
           example: '2026-12-17 10:00:00'
+
+    Plugin:
+      type: object
+      required: [id, name, version, api]
+      additionalProperties: false
+      properties:
+        id:
+          type: string
+          description: Its endpoints are served under `/plugins/{id}`
+          example: events
+        name:
+          type: string
+          example: Galette Events
+        version:
+          type: string
+          example: 3.0.0
+        api:
+          type: integer
+          description: Version of its endpoints, raised when their answers change in an incompatible way
+          example: 1

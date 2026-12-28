@@ -15,6 +15,7 @@ use Galette\Controllers\Attributes\Route;
 use Galette\Core\Galette;
 use Galette\Core\PhpExtensions;
 use Galette\Core\Plugins;
+use Galette\Core\Plugins\ApiProviderInterface;
 use Galette\Middleware\Authenticate;
 use Galette\Repository\DynamicFieldsSet;
 use RecursiveDirectoryIterator;
@@ -118,6 +119,93 @@ class RouteLoader
             $this->collect(GALETTE_ROOT . 'lib/Galette/Api/Actions', 'Galette\\Api\\Actions'),
             $authentication
         );
+        $this->loadPluginsApi($app, $authentication);
+    }
+
+    /**
+     * Register API routes of plugins, each under /plugins/{plugin route}
+     *
+     * Only for installed plugins that implement ApiProviderInterface.
+     *
+     * @template TContainerInterface of (\Psr\Container\ContainerInterface|null)
+     *
+     * @param RouteCollectorProxyInterface<TContainerInterface> $app            Route collector proxy
+     * @param string                                            $authentication Middleware authenticating requests
+     */
+    private function loadPluginsApi(RouteCollectorProxyInterface $app, string $authentication): void
+    {
+        /** @var \DI\Container $container */
+        $container = $app->getContainer();
+        $plugins = $container->get(Plugins::class);
+
+        foreach (array_keys($plugins->getProviders(ApiProviderInterface::class)) as $module_id) {
+            $module = $plugins->getModule($module_id);
+            $route = $module['route'];
+            if ($route === null) {
+                continue;
+            }
+
+            $this->declarePlugin($container, $module, $module_id);
+            [$routes, $fallbacks] = $this->splitFallbacks($this->collectPluginApi($module['root'], $route));
+            $app->group(
+                '/plugins/' . $route,
+                function (RouteCollectorProxy $app) use ($routes, $fallbacks, $authentication): void {
+                    $this->register($app, $routes, $authentication);
+                    $this->register($app, $fallbacks, $authentication);
+                }
+            );
+        }
+    }
+
+    /**
+     * Collect API routes declared on a plugin actions
+     *
+     * Actions are expected in lib/{Namespace}/Api/Actions/. Their routes all
+     * need a token, and are named after the plugin not to clash with the core
+     * ones, nor with another plugin ones.
+     *
+     * @param string $root  Plugin root directory
+     * @param string $route Plugin route
+     *
+     * @return list<array{class: class-string, method: string, route: Route}>
+     *
+     * @throws RuntimeException
+     */
+    public function collectPluginApi(string $root, string $route): array
+    {
+        $prefix = 'api.' . $route . '.';
+        $routes = $this->collectPlugin($root, 'Api/Actions');
+        foreach ($routes as $entry) {
+            $where = sprintf('%1$s::%2$s()', $entry['class'], $entry['method']);
+            if (!str_starts_with($entry['route']->name, $prefix)) {
+                throw new RuntimeException(sprintf(
+                    'Route "%1$s" declared for %2$s must have a name that starts with "%3$s"',
+                    $entry['route']->name,
+                    $where,
+                    $prefix
+                ));
+            }
+            if (!$entry['route']->requiresAuth) {
+                throw new RuntimeException(sprintf(
+                    'Route "%1$s" declared for %2$s must require authentication, as every plugin API route',
+                    $entry['route']->name,
+                    $where
+                ));
+            }
+        }
+        return $routes;
+    }
+
+    /**
+     * Give plugin information to its controllers and actions, see PluginControllerTrait
+     *
+     * @param \DI\Container        $container Container
+     * @param array<string, mixed> $module    Plugin information
+     * @param string               $module_id Plugin identifier
+     */
+    private function declarePlugin(\DI\Container $container, array $module, string $module_id): void
+    {
+        $container->set('Plugin ' . $module['name'], ['module' => $module, 'module_id' => $module_id]);
     }
 
     /**
@@ -157,7 +245,7 @@ class RouteLoader
 
                 //Declare routes for each plugin, relative to its own route
                 foreach ($modules as $module_id => $module) {
-                    $container->set('Plugin ' . $module['name'], ['module' => $module, 'module_id' => $module_id]);
+                    $this->declarePlugin($container, $module, $module_id);
 
                     $app->group(
                         '/' . $module['route'],
@@ -174,20 +262,24 @@ class RouteLoader
     }
 
     /**
-     * Collect routes declared on a plugin controllers
+     * Collect routes declared on a plugin controllers, or on its API actions
      *
      * Controllers are expected in lib/{Namespace}/Controllers/.
      *
-     * @param string $root Plugin root directory
+     * @param string $root      Plugin root directory
+     * @param string $directory Directory to scan, under the one of the plugin namespace
      *
      * @return list<array{class: class-string, method: string, route: Route}>
      */
-    protected function collectPlugin(string $root): array
+    protected function collectPlugin(string $root, string $directory = 'Controllers'): array
     {
         $routes = [];
-        foreach (glob($root . '/lib/*/Controllers', GLOB_ONLYDIR) as $directory) {
-            $namespace = basename(dirname($directory)) . '\\Controllers';
-            array_push($routes, ...$this->collect($directory, $namespace));
+        foreach (glob($root . '/lib/*', GLOB_ONLYDIR) as $namespace_directory) {
+            if (!is_dir($namespace_directory . '/' . $directory)) {
+                continue;
+            }
+            $namespace = basename($namespace_directory) . '\\' . str_replace('/', '\\', $directory);
+            array_push($routes, ...$this->collect($namespace_directory . '/' . $directory, $namespace));
         }
         return $routes;
     }
