@@ -15,10 +15,12 @@ use Galette\Controllers\Attributes\Route;
 use Galette\Core\Db;
 use Galette\Core\Login;
 use Galette\Core\Preferences;
+use Galette\Access\Ownership;
 use Galette\Entity\Adherent;
 use Galette\Filters\MembersList;
 use Galette\Webhooks\Payload\MemberNormalizer;
 use Laminas\Db\Sql\Expression;
+use Laminas\Db\Sql\Predicate\In;
 use Psr\Http\Message\ResponseInterface as Response;
 use Psr\Http\Message\ServerRequestInterface as Request;
 
@@ -67,7 +69,10 @@ class MeChildren extends AbstractAction
 
         $filters = new MembersList($this->preferences);
         $this->paginate($filters, $page, $per_page);
-        $where = ['parent_id' => (int)$this->login->id];
+        $where = new In(
+            Adherent::PK,
+            (new Ownership($this->zdb))->childrenOf((int)$this->login->id)
+        );
 
         $count = $this->zdb->select(Adherent::TABLE);
         $count->columns(['count' => new Expression('COUNT(*)')])->where($where);

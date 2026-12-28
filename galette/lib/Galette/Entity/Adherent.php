@@ -16,6 +16,7 @@ use League\Event\EventDispatcher;
 use Galette\Core\ObjectFactory;
 use Galette\Access\AccessControl;
 use Galette\Access\MembersScope;
+use Galette\Access\Ownership;
 use Galette\Util\Text;
 use DI\Attribute\Inject;
 use DateInterval;
@@ -845,6 +846,16 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
     }
 
     /**
+     * Is member owned by a user: is it their own card, or the one of one of their children?
+     *
+     * @param Login $login Login instance
+     */
+    public function isOwnedBy(Login $login): bool
+    {
+        return (new Ownership($this->zdb))->ownsMember($login, $this);
+    }
+
+    /**
      * Does member have children?
      */
     public function hasChildren(): bool
@@ -1532,10 +1543,12 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
      */
     private function checkManagedGroup(array $values): void
     {
-        $own_card = $this->id !== null && $this->id === $this->current_login->id;
-        $child_card = $this->parent_id === $this->current_login->id;
-
-        if (!($this->current_login->isGroupManager() && !$this->current_login->isAdmin() && !$this->current_login->isStaff() && !$own_card && !$child_card)) {
+        if (
+            !$this->current_login->isGroupManager()
+            || $this->current_login->isAdmin()
+            || $this->current_login->isStaff()
+            || $this->isOwnedBy($this->current_login)
+        ) {
             return;
         }
 
@@ -3018,8 +3031,7 @@ class Adherent implements AccessManagementInterface, DynamicsInterface
             !$login->isLogged()
             || $login->isCron()
             || $login->isAdmin()
-            || $login->id == $this->id
-            || $this->hasParent() && $this->parent_id === $login->id
+            || $this->isOwnedBy($login)
         ) {
             return true;
         }

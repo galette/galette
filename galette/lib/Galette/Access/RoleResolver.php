@@ -56,6 +56,8 @@ class RoleResolver implements PermissionResolverInterface
 
     private bool $synced = false;
 
+    private readonly Ownership $ownership;
+
     /**
      * Constructor
      *
@@ -66,6 +68,7 @@ class RoleResolver implements PermissionResolverInterface
         private readonly Db $zdb,
         private readonly ?Roles $repository = null
     ) {
+        $this->ownership = new Ownership($zdb);
     }
 
     /**
@@ -393,37 +396,11 @@ class RoleResolver implements PermissionResolverInterface
     private function owns(Login $login, mixed $subject): bool
     {
         if ($subject instanceof Adherent) {
-            if ($subject->id !== null && (int)$subject->id === (int)$login->id) {
-                return true;
-            }
-            return $subject->hasParent() && (int)$subject->parent_id === (int)$login->id;
+            return $this->ownership->ownsMember($login, $subject);
         }
 
         $member_id = $this->getOwnerIdOf($subject);
-        if ($member_id === null) {
-            return false;
-        }
-        return $member_id === (int)$login->id || $this->isParentOf($login, $member_id);
-    }
-
-    /**
-     * Is login the parent of a member?
-     *
-     * @param Login $login     Login
-     * @param int   $member_id Member identifier
-     */
-    private function isParentOf(Login $login, int $member_id): bool
-    {
-        if ($login->id === null) {
-            return false;
-        }
-
-        $select = $this->zdb->select(Adherent::TABLE);
-        $select->columns([Adherent::PK])->where([
-            Adherent::PK => $member_id,
-            'parent_id' => (int)$login->id
-        ]);
-        return $this->zdb->execute($select)->count() > 0;
+        return $member_id !== null && $this->ownership->owns($login, $member_id);
     }
 
     /**

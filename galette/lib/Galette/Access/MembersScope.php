@@ -63,18 +63,12 @@ final readonly class MembersScope
      */
     public function allows(int $id_adh): bool
     {
-        if ($this->groups === null || $id_adh === (int)$this->login->id) {
+        if ($this->groups === null) {
             return true;
         }
 
-        //children of current user
-        $select = $this->zdb->select(Adherent::TABLE);
-        $select->columns(['parent_id'])->where([Adherent::PK => $id_adh]);
-        $member = $this->zdb->execute($select)->current();
-        if ($member === null) {
-            return false;
-        }
-        if ($member->parent_id !== null && (int)$member->parent_id === (int)$this->login->id) {
+        //current user and their children
+        if ((new Ownership($this->zdb))->owns($this->login, $id_adh)) {
             return true;
         }
 
@@ -123,10 +117,8 @@ final readonly class MembersScope
             $members = [$this->login->id ?? 0];
         }
         if ($parent !== null) {
-            $children = $this->zdb->select(Adherent::TABLE);
-            $children->columns([Adherent::PK])->where(['parent_id' => $parent]);
-            foreach ($this->zdb->execute($children) as $child) {
-                $members[] = (int)$child->{Adherent::PK};
+            foreach ((new Ownership($this->zdb))->childrenIds($parent) as $child) {
+                $members[] = $child;
             }
         }
 

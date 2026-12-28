@@ -19,6 +19,7 @@ use Galette\Util\RelativeDate;
 use Galette\Events\GaletteEvent;
 use Galette\Access\AccessControl;
 use Galette\Access\MembersScope;
+use Galette\Access\Ownership;
 use Galette\Features\AccessControlled;
 use Galette\Features\HasEvent;
 use Galette\Interfaces\AccessManagementInterface;
@@ -359,11 +360,10 @@ class Contribution implements AccessManagementInterface, DynamicsInterface
             } else {
                 //restrict query on current member, their children, and members
                 //of the groups contributions can be displayed, created or edited on
-                $members = $select->where
-                    ->nest()
-                        ->equalTo('a.' . Adherent::PK, $this->login->id ?? 0)
-                        ->or
-                        ->equalTo('a.parent_id', $this->login->id ?? 0);
+                $members = $select->where->nest();
+                $members->addPredicate(
+                    (new Ownership($this->zdb))->predicate($this->login, 'a.' . Adherent::PK)
+                );
                 if (count($groups) > 0) {
                     $members
                         ->or

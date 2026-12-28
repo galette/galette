@@ -20,6 +20,7 @@ use Galette\Filters\ContributionsList;
 use Galette\Filters\TransactionsList;
 use Slim\Psr7\Request;
 use Slim\Psr7\Response;
+use Galette\Access\Ownership;
 use Galette\Entity\Adherent;
 use Galette\Entity\Contribution;
 use Galette\Entity\Transaction;
@@ -648,22 +649,7 @@ class ContributionsController extends CrudController
             return (int)$this->login->id;
         }
 
-        $member = $this->factory->make(
-            Adherent::class,
-            [
-                'args' => (int)$value,
-                'deps' => [
-                    'picture' => false,
-                    'groups' => false,
-                    'dues' => false,
-                    'parent' => true
-                ]
-            ]
-        );
-        if (
-            !($member->parent instanceof Adherent)
-            || $member->parent->id != $this->login->id
-        ) {
+        if (!(new Ownership($this->zdb))->owns($this->login, (int)$value)) {
             Analog::log(
                 'Trying to display ' . $type . ' for member #' . $value
                 . ' without appropriate ACLs',

@@ -106,7 +106,7 @@
                 {{ _T("Adhesion form") }}
             </a>
         {% endif %}
-        {% if permission_scope('contribution:read') == 'all' or login.id == member.id or (member.hasParent() and member.parent.id == login.id) %}
+        {% if permission_scope('contribution:read') == 'all' or member.isOwnedBy(login) %}
             <a
                 href="{{ url_for("contributions", {"type": "contributions", "option": "member", "value": member.id}) }}"
                 class="ui item"

@@ -13,6 +13,7 @@ namespace Galette\Entity;
 use ArrayObject;
 use Galette\Access\AccessControl;
 use Galette\Access\MembersScope;
+use Galette\Access\Ownership;
 use Galette\Events\GaletteEvent;
 use Galette\Interfaces\AccessManagementInterface;
 use Galette\Interfaces\DynamicsInterface;
@@ -185,11 +186,10 @@ class Transaction implements AccessManagementInterface, DynamicsInterface
             } else {
                 //restrict query on current member, their children, and members
                 //of the groups transactions can be displayed, attached or edited on
-                $members = $select->where
-                    ->nest()
-                        ->equalTo('a.' . Adherent::PK, $this->login->id ?? 0)
-                        ->or
-                        ->equalTo('a.parent_id', $this->login->id ?? 0);
+                $members = $select->where->nest();
+                $members->addPredicate(
+                    (new Ownership($this->zdb))->predicate($this->login, 'a.' . Adherent::PK)
+                );
                 if (count($groups) > 0) {
                     $members
                         ->or

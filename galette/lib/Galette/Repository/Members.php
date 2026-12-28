@@ -13,6 +13,7 @@ namespace Galette\Repository;
 use DI\Attribute\Inject;
 use Galette\Access\AccessControl;
 use Galette\Access\MembersScope;
+use Galette\Access\Ownership;
 use Galette\Core\History;
 use Galette\Core\Login;
 use League\Event\EventDispatcher;
@@ -891,11 +892,7 @@ class Members
      */
     private function getAccessibleMembersPredicate(Login $login, array $groups): PredicateSet
     {
-
-        $predicates = [
-            new Operator('a.' . self::PK, '=', $login->id),
-            new Operator('a.parent_id', '=', $login->id)
-        ];
+        $predicates = [(new Ownership($this->zdb))->predicate($login, 'a.' . self::PK)];
 
         if (count($groups) > 0) {
             $managed = $this->zdb->select(Group::GROUPSUSERS_TABLE, 'gr');

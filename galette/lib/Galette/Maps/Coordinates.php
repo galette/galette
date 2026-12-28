@@ -12,6 +12,7 @@ namespace Galette\Maps;
 
 use Galette\Access\AccessControl;
 use Galette\Access\MembersScope;
+use Galette\Access\Ownership;
 use Galette\Core\Db;
 use Galette\Core\Login;
 use Galette\Entity\Adherent;
@@ -104,7 +105,7 @@ class Coordinates
             ],
             'a.' . Adherent::PK . '=' . 'c.' . Positions::ID,
             //only what the map displays, and what access is checked on
-            ['nom_adh', 'prenom_adh', 'pseudo_adh', 'societe_adh', 'parent_id']
+            ['nom_adh', 'prenom_adh', 'pseudo_adh', 'societe_adh']
         );
         $where = $select->where;
         $where->equalTo('c.' . Positions::TYPE, self::TYPE);
@@ -116,9 +117,7 @@ class Coordinates
         $res = [];
         foreach ($this->zdb->execute($select) as $r) {
             $id_adh = (int)$r[Positions::ID];
-            $exact = $scope === null
-                || isset($readable[$id_adh])
-                || $this->isOwnOrChild($id_adh, (int)$r['parent_id']);
+            $exact = $scope === null || isset($readable[$id_adh]);
             $approximate = $step !== null && !$exact;
             $m = [
                 'id_adh'    => $id_adh,
@@ -143,7 +142,8 @@ class Coordinates
      * @param Where      $where  Where clause of the list query
      * @param array<int> $groups Groups member:read is granted on
      *
-     * @return array<int, true> Members of these groups, by identifier
+     * @return array<int, true> Members logged-in user can read, by identifier: these groups ones,
+     *                          themselves and their children
      */
     private function restrictToVisible(Where $where, array $groups): array
     {
@@ -155,12 +155,13 @@ class Coordinates
             ->unnest();
         $public->and->equalTo('a.bool_display_info', right: true);
         $public->unnest();
+        $readable = [];
         if ($this->login->isLogged()) {
-            $visible->or->equalTo('a.' . Adherent::PK, $this->login->id ?? 0);
-            $visible->or->equalTo('a.parent_id', $this->login->id ?? 0);
+            $ownership = new Ownership($this->zdb);
+            $visible->orPredicate($ownership->predicate($this->login, 'a.' . Adherent::PK));
+            $readable = array_fill_keys($ownership->ownedIds($this->login), value: true);
         }
 
-        $readable = [];
         if (count($groups) > 0) {
             $groups_members = (new MembersScope($this->zdb, $this->login, $groups))->getGroupsMembersSelect();
             $visible->or->in('a.' . Adherent::PK, $groups_members);
@@ -171,18 +172,6 @@ class Coordinates
         $visible->unnest();
 
         return $readable;
-    }
-
-    /**
-     * Is member the logged-in one, or one of their children?
-     *
-     * @param int $id_adh    Member ID
-     * @param int $parent_id Member parent ID, 0 if none
-     */
-    private function isOwnOrChild(int $id_adh, int $parent_id): bool
-    {
-        return $this->login->isLogged()
-            && ($id_adh === (int)$this->login->id || $parent_id === (int)$this->login->id);
     }
 
     /**

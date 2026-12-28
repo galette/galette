@@ -53,11 +53,9 @@ class EmailConfirmation
      */
     public function isAllowed(Adherent $member): bool
     {
-        $id = (int)$this->login->id;
         return $member->id !== null
-            && $id > 0
             && $this->preferences->pref_mail_method > GaletteMail::METHOD_DISABLED
-            && ($member->id === $id || $member->parent_id === $id);
+            && $member->isOwnedBy($this->login);
     }
 
     /**
