@@ -8745,7 +8745,7 @@ msgid "Reset all filters to defaults"
 msgstr "Remise à zéro de tous les filtres"
 
 msgid "No API token matches these filters."
-msgstr ""
+msgstr "Aucun jeton d’API ne correspond à ces filtres."
 
 msgid "No member has an API token."
 msgstr "Aucun adhérent n’a de jeton d’API."
