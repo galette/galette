@@ -16,7 +16,7 @@ Each report is reviewed by the maintainers, who assess its severity using CVSS. 
 
 | Severity        | Handling                                                                                                                              |
 |-----------------|---------------------------------------------------------------------------------------------------------------------------------------|
-| Critical, High  | Fixed in a release; advisory published along with the release, with a CVE.                                                            |
+| Critical, High  | Fixed in a release; advisory published along with the release, a CVE is requested.                                                    |
 | Medium          | Fixed in a release; advisory published along with the release, without a CVE.                                                         |
 | Low             | Handled as a regular bug: the advisory is closed, we open an issue if a fix is still needed, and the fix ships with the next release. |
 
