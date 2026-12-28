@@ -8,12 +8,13 @@
                         <div class="ui right corner labeled input">
                             <div class="ui corner label">
                                 {% include "components/forms/tip.html.twig" with {
-                                    tip: _T('Enter the base URL to your Galette instance. You should only change this parameter if the current page URL is not:<br/>%1$s')|format(preferences.getDefaultURL() ~ url_for('preferences')),
+                                    tip: _T("Used for links in emails. Galette detected the address below: copy it as is, unless members reach Galette at another one."),
                                     id: "pref_galette_url",
-                                    html: true,
                                     small: false
                                 } only %}
                             </div>
-                            <input type="text" name="pref_galette_url" id="pref_galette_url" aria-describedby="pref_galette_url-tip" placeholder="{{ preferences.getDefaultURL() }}" value="{{ pref.pref_galette_url }}"/>
+                            <input type="text" name="pref_galette_url" id="pref_galette_url" aria-describedby="pref_galette_url-tip pref_galette_url-detected" value="{{ pref.pref_galette_url }}"/>
                         </div>
+                        {# TRANS: parameter is the URL of the instance, as guessed by Galette #}
+                        <span class="field-description" id="pref_galette_url-detected">{{ _T('Detected address: %1$s')|format(preferences.getDefaultURL()) }}</span>
                     </div>
