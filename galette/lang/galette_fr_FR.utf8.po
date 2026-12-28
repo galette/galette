@@ -17,7 +17,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: translations@galette.eu\n"
-"POT-Creation-Date: 2026-12-28 13:09+0100\n"
+"POT-Creation-Date: 2026-12-28 14:55+0100\n"
 "PO-Revision-Date: 2026-12-20 09:00+0000\n"
 "Last-Translator: Johan Cwiklinski "
 "<trasher@users.noreply.hosted.weblate.org>\n"
@@ -7658,13 +7658,14 @@ msgstr "Membre du bureau duquel le numéro de téléphone doit être récupéré
 msgid "Website:"
 msgstr "Site Web :"
 
-#, php-format
 msgid ""
-"Enter the base URL to your Galette instance. You should only change this "
-"parameter if the current page URL is not:<br/>%1$s"
+"Used for links in emails. Galette detected the address below: copy it as is, "
+"unless members reach Galette at another one."
 msgstr ""
-"Entrez l’URL de votre instance Galette. Vous ne devriez modifier ce "
-"paramètre que si l’URL de la page courante n’est pas :<br/>%1$s"
+
+#, php-format
+msgid "Detected address: %1$s"
+msgstr ""
 
 msgid "Sender name:"
 msgstr "Nom expéditeur :"
@@ -11591,6 +11592,14 @@ msgstr "Envois"
 
 msgid "Public page content"
 msgstr "Contenu page publique"
+
+#, php-format
+#~ msgid ""
+#~ "Enter the base URL to your Galette instance. You should only change this "
+#~ "parameter if the current page URL is not:<br/>%1$s"
+#~ msgstr ""
+#~ "Entrez l’URL de votre instance Galette. Vous ne devriez modifier ce "
+#~ "paramètre que si l’URL de la page courante n’est pas :<br/>%1$s"
 
 #~ msgid "Feature turned on"
 #~ msgid_plural "Features turned on"
