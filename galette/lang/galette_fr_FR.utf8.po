@@ -7662,10 +7662,13 @@ msgid ""
 "Used for links in emails. Galette detected the address below: copy it as is, "
 "unless members reach Galette at another one."
 msgstr ""
+"Utilisée pour les liens des courriels. Galette a détecté l’adresse ci-"
+"dessous : recopiez-la telle quelle, sauf si les adhérents accèdent à Galette "
+"par une autre."
 
 #, php-format
 msgid "Detected address: %1$s"
-msgstr ""
+msgstr "Adresse détectée : %1$s"
 
 msgid "Sender name:"
 msgstr "Nom expéditeur :"
