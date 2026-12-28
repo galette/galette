@@ -261,54 +261,83 @@ step_release() {
 # The logs are public and a draft is not: only numbers are printed. The errors
 # of gh hold the URL, thus the identifier of the advisory: nothing but their
 # HTTP status is shown.
+#
+# A high or critical one needs a CVE, or a request for it: GitHub may take
+# weeks to answer, and does not tell that a request is pending. A maintainer
+# says so in a comment of the advisory, "CVE requested".
+ADVISORIES_ERRORS="$WORK/advisories-errors"
+
+advisories_status() {
+    grep -oE 'HTTP [0-9]{3}' "$ADVISORIES_ERRORS" | head -n1 || true
+}
+
+cve_requested() {
+    local comments status
+    if ! comments="$(gh api --paginate "repos/$GH_REPO/security-advisories/$1/comments?per_page=100" 2>"$ADVISORIES_ERRORS")"; then
+        status="$(advisories_status)"
+        echo "::warning::the comments of a security advisory cannot be read (${status:-no answer})"
+        return 1
+    fi
+    jq -es 'add // [] | any(
+        (.author_association | IN("OWNER", "MEMBER", "COLLABORATOR"))
+        and ((.body // "") | test("^\\s*CVE requested\\.?\\s*$"; "i"))
+    )' <<<"$comments" >/dev/null 2>&1
+}
+
 step_advisories() {
-    local drafts selected ready left id answer status published=0 failed=0
-    local errors="$WORK/advisories-errors"
+    local drafts selected ready=() left id state answer status published=0 failed=0
     local page="https://github.com/$GH_REPO/security/advisories?state=draft"
 
     [[ -n ${GH_TOKEN:-} ]] || fail "no token to publish the security advisories, see the step above"
     wait_for "https://github.com/$GITHUB_REPOSITORY/releases/download/$VERSION/$ARCHIVE_NAME" 1 \
         || fail "$ARCHIVE_NAME is not online: the advisories are published after the release"
 
-    if ! drafts="$(gh api --paginate "repos/$GH_REPO/security-advisories?state=draft&per_page=100" 2>"$errors")"; then
-        status="$(grep -oE 'HTTP [0-9]{3}' "$errors" | head -n1 || true)"
+    if ! drafts="$(gh api --paginate "repos/$GH_REPO/security-advisories?state=draft&per_page=100" 2>"$ADVISORIES_ERRORS")"; then
+        status="$(advisories_status)"
         fail "cannot read the security advisories (${status:-no answer}): does the app have the 'Repository security advisories' permission?"
     fi
 
-    # Complete: a description, a score, and a CVE when high or critical.
-    selected="$(jq -cs --arg v "$VERSION" '
+    # One line each: the identifier, then ready, cve (a CVE is needed) or
+    # incomplete (no description, or no score).
+    selected="$(jq -rs --arg v "$VERSION" '
         def trimmed: (. // "") | gsub("^\\s+|\\s+$"; "");
-        [ add // [] | .[]
-          | select(.state == "draft")
-          | select((.vulnerabilities // []) | length > 0 and all(.patched_versions | trimmed == $v))
-          | {
-              id: .ghsa_id,
-              complete: (
-                (.description | trimmed) != ""
-                and ([.cvss_severities.cvss_v3.score, .cvss_severities.cvss_v4.score] | any((. // 0) > 0))
-                and ((.severity | IN("high", "critical") | not) or (.cve_id | trimmed) != "")
-              )
-            }
-        ]' <<<"$drafts" 2>/dev/null)" || fail "cannot understand the list of security advisories"
-    ready="$(jq '[.[] | select(.complete)] | length' <<<"$selected")"
-    left="$(jq '[.[] | select(.complete | not)] | length' <<<"$selected")"
+        add // [] | .[]
+        | select(.state == "draft")
+        | select((.vulnerabilities // []) | length > 0 and all(.patched_versions | trimmed == $v))
+        | [
+            .ghsa_id,
+            (if (.description | trimmed) == ""
+                or ([.cvss_severities.cvss_v3.score, .cvss_severities.cvss_v4.score] | all((. // 0) <= 0))
+             then "incomplete"
+             elif (.severity | IN("high", "critical")) and (.cve_id | trimmed) == "" then "cve"
+             else "ready" end)
+          ]
+        | join(" ")' <<<"$drafts" 2>/dev/null)" || fail "cannot understand the list of security advisories"
+    left=0
+    while read -r id state; do
+        [[ -n $id ]] || continue
+        if [[ $state == ready ]] || { [[ $state == cve ]] && cve_requested "$id"; }; then
+            ready+=("$id")
+        else
+            left=$((left + 1))
+        fi
+    done <<<"$selected"
 
     if [[ ${ADVISORIES_DRY_RUN:-false} == true ]]; then
-        notice "dry run: $ready security advisories to publish, $left incomplete; none published"
+        notice "dry run: ${#ready[@]} security advisories to publish, $left incomplete; none published"
         return 0
     fi
 
-    while IFS= read -r id; do
-        [[ -n $id ]] || continue
+    for id in ${ready[@]+"${ready[@]}"}; do
         if answer="$(gh api --method PATCH "repos/$GH_REPO/security-advisories/$id" \
-            -f state=published --jq .state 2>"$errors")" && [[ $answer == published ]]; then
+            -f state=published --jq .state 2>"$ADVISORIES_ERRORS")" && [[ $answer == published ]]; then
             published=$((published + 1))
         else
             failed=$((failed + 1))
-            status="$(grep -oE 'HTTP [0-9]{3}' "$errors" | head -n1 || true)"
+            status="$(advisories_status)"
             echo "::warning::a security advisory could not be published (${status:-unexpected answer})"
         fi
-    done < <(jq -r '.[] | select(.complete) | .id' <<<"$selected")
+    done
 
     echo "$published security advisories published, $left incomplete, $failed failed."
     echo "- security advisories: $published published, $left incomplete, $failed failed" \
