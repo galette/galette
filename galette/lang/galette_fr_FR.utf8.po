@@ -8739,7 +8739,7 @@ msgid "Create token"
 msgstr "Créer le jeton"
 
 msgid "Apply filters"
-msgstr "Appliquer les filres"
+msgstr "Appliquer les filtres"
 
 msgid "Reset all filters to defaults"
 msgstr "Remise à zéro de tous les filtres"
